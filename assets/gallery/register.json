@@ -5086,7 +5086,7 @@
         "assets/gallery/candidates/ph-alarm-clock-01/preview/side.webp",
         "assets/gallery/candidates/ph-alarm-clock-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-alarm-clock-01/ph-alarm-clock-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -5705,7 +5705,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
+        "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.intake.json",
+        "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -5928,7 +5933,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb",
+        "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.intake.json",
+        "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.lod1.glb",
+        "apps/client/public/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -5999,7 +6009,7 @@
         "assets/gallery/candidates/ph-ceramic-vase-01/preview/side.webp",
         "assets/gallery/candidates/ph-ceramic-vase-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-ceramic-vase-01/ph-ceramic-vase-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -6028,7 +6038,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-ceramic-vase-01/ph-ceramic-vase-01.glb",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-01/ph-ceramic-vase-01.intake.json",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-01/ph-ceramic-vase-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-01/ph-ceramic-vase-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -6099,7 +6114,7 @@
         "assets/gallery/candidates/ph-ceramic-vase-02/preview/side.webp",
         "assets/gallery/candidates/ph-ceramic-vase-02/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-ceramic-vase-02/ph-ceramic-vase-02.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -6128,7 +6143,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.glb",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.intake.json",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.lod1.glb",
+        "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -6587,7 +6607,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-coffee-table-round-01/ph-coffee-table-round-01.glb",
+        "apps/client/public/assets/gallery/ph-coffee-table-round-01/ph-coffee-table-round-01.intake.json",
+        "apps/client/public/assets/gallery/ph-coffee-table-round-01/ph-coffee-table-round-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-coffee-table-round-01/ph-coffee-table-round-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -6945,7 +6970,7 @@
         "assets/gallery/candidates/ph-covered-car/preview/side.webp",
         "assets/gallery/candidates/ph-covered-car/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-covered-car/ph-covered-car.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -7045,7 +7070,7 @@
         "assets/gallery/candidates/ph-croissant/preview/side.webp",
         "assets/gallery/candidates/ph-croissant/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-croissant/ph-croissant.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -7074,7 +7099,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-croissant/ph-croissant.glb",
+        "apps/client/public/assets/gallery/ph-croissant/ph-croissant.intake.json",
+        "apps/client/public/assets/gallery/ph-croissant/ph-croissant.lod1.glb",
+        "apps/client/public/assets/gallery/ph-croissant/ph-croissant.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -7269,7 +7299,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
+        "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.intake.json",
+        "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -7516,7 +7551,7 @@
         "assets/gallery/candidates/ph-drawer-cabinet/preview/side.webp",
         "assets/gallery/candidates/ph-drawer-cabinet/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-drawer-cabinet/ph-drawer-cabinet.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -7545,7 +7580,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.glb",
+        "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.intake.json",
+        "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.lod1.glb",
+        "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -7704,7 +7744,7 @@
         "assets/gallery/candidates/ph-electric-stove/preview/side.webp",
         "assets/gallery/candidates/ph-electric-stove/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-electric-stove/ph-electric-stove.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -8010,7 +8050,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.glb",
+        "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.intake.json",
+        "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.lod1.glb",
+        "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -8169,7 +8214,7 @@
         "assets/gallery/candidates/ph-food-apple-01/preview/side.webp",
         "assets/gallery/candidates/ph-food-apple-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-food-apple-01/ph-food-apple-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -8198,7 +8243,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-food-apple-01/ph-food-apple-01.glb",
+        "apps/client/public/assets/gallery/ph-food-apple-01/ph-food-apple-01.intake.json",
+        "apps/client/public/assets/gallery/ph-food-apple-01/ph-food-apple-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-food-apple-01/ph-food-apple-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -9105,7 +9155,7 @@
         "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/side.webp",
         "assets/gallery/candidates/ph-hanging-picture-frame-02/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -9134,7 +9184,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.glb",
+        "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.intake.json",
+        "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.lod1.glb",
+        "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -12524,7 +12579,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
+        "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.intake.json",
+        "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.lod1.glb",
+        "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -12652,7 +12712,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-modern-arm-chair-01/ph-modern-arm-chair-01.glb",
+        "apps/client/public/assets/gallery/ph-modern-arm-chair-01/ph-modern-arm-chair-01.intake.json",
+        "apps/client/public/assets/gallery/ph-modern-arm-chair-01/ph-modern-arm-chair-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-modern-arm-chair-01/ph-modern-arm-chair-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -12759,7 +12824,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
+        "apps/client/public/assets/gallery/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.intake.json",
+        "apps/client/public/assets/gallery/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -12872,7 +12942,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.intake.json",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.lod2.glb"
+      ],
       "addedBy": "lane-34",
       "addedOn": "2026-12-14"
     },
@@ -12964,7 +13039,7 @@
         "assets/gallery/candidates/ph-modern-coffee-table-02/preview/side.webp",
         "assets/gallery/candidates/ph-modern-coffee-table-02/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-02/ph-modern-coffee-table-02.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -12993,7 +13068,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-02/ph-modern-coffee-table-02.glb",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-02/ph-modern-coffee-table-02.intake.json",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-02/ph-modern-coffee-table-02.lod1.glb",
+        "apps/client/public/assets/gallery/ph-modern-coffee-table-02/ph-modern-coffee-table-02.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -13104,7 +13184,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
+        "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.intake.json",
+        "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.lod1.glb",
+        "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -13731,7 +13816,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb",
+        "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.intake.json",
+        "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -13859,7 +13949,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-pachira-aquatica-01/ph-pachira-aquatica-01.glb",
+        "apps/client/public/assets/gallery/ph-pachira-aquatica-01/ph-pachira-aquatica-01.intake.json",
+        "apps/client/public/assets/gallery/ph-pachira-aquatica-01/ph-pachira-aquatica-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-pachira-aquatica-01/ph-pachira-aquatica-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -14728,7 +14823,7 @@
         "assets/gallery/candidates/ph-plastic-broom/preview/side.webp",
         "assets/gallery/candidates/ph-plastic-broom/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-plastic-broom/ph-plastic-broom.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -14757,7 +14852,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.glb",
+        "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.intake.json",
+        "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.lod1.glb",
+        "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -14918,7 +15018,7 @@
         "assets/gallery/candidates/ph-pot-enamel-01/preview/side.webp",
         "assets/gallery/candidates/ph-pot-enamel-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-pot-enamel-01/ph-pot-enamel-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -14947,7 +15047,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-pot-enamel-01/ph-pot-enamel-01.glb",
+        "apps/client/public/assets/gallery/ph-pot-enamel-01/ph-pot-enamel-01.intake.json",
+        "apps/client/public/assets/gallery/ph-pot-enamel-01/ph-pot-enamel-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-pot-enamel-01/ph-pot-enamel-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -15298,7 +15403,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb",
+        "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.intake.json",
+        "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.lod1.glb",
+        "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.lod2.glb"
+      ],
       "addedBy": "lane-34",
       "addedOn": "2026-12-14"
     },
@@ -15728,7 +15838,7 @@
         "assets/gallery/candidates/ph-rubber-duck-toy/preview/side.webp",
         "assets/gallery/candidates/ph-rubber-duck-toy/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-rubber-duck-toy/ph-rubber-duck-toy.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -15757,7 +15867,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.glb",
+        "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.intake.json",
+        "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.lod1.glb",
+        "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -15952,7 +16067,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-side-table-01/ph-side-table-01.glb",
+        "apps/client/public/assets/gallery/ph-side-table-01/ph-side-table-01.intake.json",
+        "apps/client/public/assets/gallery/ph-side-table-01/ph-side-table-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-side-table-01/ph-side-table-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16111,7 +16231,7 @@
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/side.webp",
         "assets/gallery/candidates/ph-small-wooden-table-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -16140,7 +16260,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
+        "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.intake.json",
+        "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16240,7 +16365,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-sofa-01/ph-sofa-01.glb",
+        "apps/client/public/assets/gallery/ph-sofa-01/ph-sofa-01.intake.json",
+        "apps/client/public/assets/gallery/ph-sofa-01/ph-sofa-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-sofa-01/ph-sofa-01.lod2.glb"
+      ],
       "addedBy": "lane-34",
       "addedOn": "2026-12-14"
     },
@@ -16544,7 +16674,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
+        "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.intake.json",
+        "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16651,7 +16786,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.intake.json",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16743,7 +16883,7 @@
         "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/side.webp",
         "assets/gallery/candidates/ph-steel-frame-shelves-03/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -16772,7 +16912,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.glb",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.intake.json",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.lod1.glb",
+        "apps/client/public/assets/gallery/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16879,7 +17024,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.glb",
+        "apps/client/public/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.intake.json",
+        "apps/client/public/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -16986,7 +17136,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.glb",
+        "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.intake.json",
+        "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.lod1.glb",
+        "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -17233,7 +17388,7 @@
         "assets/gallery/candidates/ph-ukulele-01/preview/side.webp",
         "assets/gallery/candidates/ph-ukulele-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-ukulele-01/ph-ukulele-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -17262,7 +17417,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.glb",
+        "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.intake.json",
+        "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -17891,7 +18051,7 @@
         "assets/gallery/candidates/ph-watering-can-metal-01/preview/side.webp",
         "assets/gallery/candidates/ph-watering-can-metal-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-watering-can-metal-01/ph-watering-can-metal-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -17920,7 +18080,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.glb",
+        "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.intake.json",
+        "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -18027,7 +18192,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
+        "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.intake.json",
+        "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -18513,7 +18683,7 @@
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/side.webp",
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/top.webp"
       ],
-      "candidateFile": null,
+      "candidateFile": "assets/gallery/candidates/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
       "status": "approved",
       "decision": {
         "by": "main-coordinator",
@@ -18542,7 +18712,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
+        "apps/client/public/assets/gallery/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.intake.json",
+        "apps/client/public/assets/gallery/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.lod1.glb",
+        "apps/client/public/assets/gallery/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },
@@ -18670,7 +18845,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
+        "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.intake.json",
+        "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.lod1.glb",
+        "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.lod2.glb"
+      ],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"
     },

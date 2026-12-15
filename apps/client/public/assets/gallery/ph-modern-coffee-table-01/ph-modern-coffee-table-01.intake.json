@@ -1,0 +1,79 @@
+{
+  "name": "ph-modern-coffee-table-01",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/modern_coffee_table_01",
+    "author": "Amin",
+    "title": "Modern Coffee Table 01",
+    "credit": null
+  },
+  "sourceTriangles": 4504,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4504,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 170364,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 63432,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 20112,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-coffee-table-01/ph-modern-coffee-table-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 253908,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "ph-watering-can-metal-01",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-watering-can-metal-01/ph-watering-can-metal-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/watering_can_metal_01",
+    "author": "Charles Nderitu",
+    "title": "Watering Can Metal 01",
+    "credit": null
+  },
+  "sourceTriangles": 11837,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1163,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 141868,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 483,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 50292,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 113,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 17148,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-watering-can-metal-01/ph-watering-can-metal-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 209308,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

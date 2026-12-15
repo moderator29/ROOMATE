@@ -1,0 +1,79 @@
+{
+  "name": "ph-small-wooden-table-01",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/ph-small-wooden-table-01/ph-small-wooden-table-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+    "author": "Ulan Cabanilla",
+    "title": "Small Wooden Table 01",
+    "credit": null
+  },
+  "sourceTriangles": 3410,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 119216,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 43988,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 193,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 17668,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-small-wooden-table-01/ph-small-wooden-table-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 180872,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

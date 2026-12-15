@@ -214,6 +214,20 @@ export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
   return material;
 }
 
+/**
+ * A loaded model's own material made to take part in the cutaway, like every
+ * painted prop: a real sofa between the camera and the player clears away
+ * the same as a built one did. Its program is keyed apart from the painted
+ * ones, so the injected cut is never shared with a shader that lacks it.
+ */
+export function takeCutaway(material: Material): void {
+  material.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    cut(shader, false);
+  };
+  material.customProgramCacheKey = () => 'roomate-model';
+}
+
 /** How much of the scene shows through glass, and how tight its highlight is. */
 const GLASS = { opacity: 0.32, shininess: 110, specular: '#d8e4ec' } as const;
 /** A polished surface: a clear, tight highlight without going mirror-black. */

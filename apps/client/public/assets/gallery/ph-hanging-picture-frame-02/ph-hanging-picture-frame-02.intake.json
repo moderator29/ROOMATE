@@ -1,0 +1,79 @@
+{
+  "name": "ph-hanging-picture-frame-02",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_02",
+    "author": "James Ray Cock",
+    "title": "Hanging Picture Frame 02",
+    "credit": null
+  },
+  "sourceTriangles": 3678,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1166,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 81052,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 478,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 35896,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 119,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 16432,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-hanging-picture-frame-02/ph-hanging-picture-frame-02.lod2.glb"
+    }
+  ],
+  "totalBytes": 133380,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

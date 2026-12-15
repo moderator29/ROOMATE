@@ -254,8 +254,14 @@
   cursor: not-allowed;
 }
 
-/* Chosen: off-white with dark type. Never gold: a filter is not earned. */
-.chipSelected {
+/*
+ * Chosen: off-white with dark type. Never gold: a filter is not earned.
+ *
+ * Written against `.chip` as well: the glass it composes can land later in
+ * the sheet than this file, and a lone class then lost to it, so a chosen
+ * chip looked exactly like the others (the wardrobe's slot tabs).
+ */
+.chip.chipSelected {
   background: var(--c-cream);
   border-color: var(--c-cream);
   color: var(--c-ink);

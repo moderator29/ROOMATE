@@ -117,6 +117,54 @@
   border-top: 1px solid var(--c-night-line);
 }
 
+/*
+ * The light finish: the phone's paper, for a sheet that is about the
+ * raccoon rather than the night (the wardrobe; UI-081 and the wave 25 to 27
+ * recommendations). Nothing is restyled piece by piece: the sheet renames
+ * the night and cream tokens its kit is drawn in to the device tokens, so
+ * every panel, chip, row and key inside it turns light together, and the
+ * primary key goes graphite with white type, as the phone's does.
+ */
+.light {
+  --c-night-deep: var(--c-device-screen);
+  --c-night: var(--c-device-sunken);
+  --c-night-lift: var(--c-device-raised);
+  --c-night-rise: var(--c-device-hover);
+  --c-night-line: var(--c-device-line);
+  --c-night-edge: var(--c-device-line-strong);
+  --c-cream: var(--c-device-ink);
+  --c-cream-soft: var(--c-device-muted);
+  --c-ink: var(--c-device-raised);
+  --c-gold: var(--c-device-ink);
+  --c-gold-light: var(--c-device-body);
+  --c-gold-deep: var(--c-device-line-strong);
+  --c-gold-ink: var(--c-device-raised);
+  --c-jade-fill: color-mix(in srgb, var(--c-jade) 18%, var(--c-device-raised));
+  --c-coral: var(--c-device-alert);
+  --c-scrim: var(--c-device-sunken);
+  --id-text: var(--c-device-ink);
+  --id-text-soft: var(--c-device-muted);
+  --id-text-faint: var(--c-device-muted);
+  --id-line: var(--c-device-line);
+  --id-line-strong: var(--c-device-line-strong);
+  --id-hover: var(--c-device-hover);
+  --id-press: var(--c-device-sunken);
+  --id-glass: var(--c-device-raised);
+  --id-glass-hover: var(--c-device-hover);
+  --id-focus: 0 0 0 2px var(--c-device-screen), 0 0 0 4px var(--c-device-ink);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--c-device-body) 10%, transparent);
+  --shadow-ambient: 0 1px 2px color-mix(in srgb, var(--c-device-body) 8%, transparent);
+
+  background: var(--c-device-screen);
+  border-left-color: var(--c-device-line);
+  color: var(--c-device-ink);
+}
+
+/* Paper has no night grain. */
+.light::before {
+  opacity: 0;
+}
+
 /* A tablet: a little wider, the world still a third of the frame. */
 @media (min-width: 1000px) {
   .sheet {

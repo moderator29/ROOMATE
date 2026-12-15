@@ -35,7 +35,7 @@ import { OutfitRail } from './wardrobe/OutfitRail.tsx';
 import styles from './WardrobeScreen.module.css';
 
 /** How tall the raccoon stands on a phone, before the wide layout grows it. */
-const STAGE_HEIGHT = 240;
+const STAGE_HEIGHT = 320;
 
 /**
  * How tall he stands on a phone held sideways.
@@ -44,7 +44,7 @@ const STAGE_HEIGHT = 240;
  * slot rows: the preview pushed the slots off the bottom and the first thing
  * a player saw of his own wardrobe was a scroll bar.
  */
-const SHORT_STAGE_HEIGHT = 156;
+const SHORT_STAGE_HEIGHT = 220;
 
 /**
  * The wardrobe.
@@ -126,6 +126,7 @@ export function WardrobeScreen(): React.JSX.Element {
   return (
     <ScreenSheet
       title={t('wardrobe.title')}
+      finish="light"
       onBack={() => {
         back();
       }}

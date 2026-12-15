@@ -1,0 +1,53 @@
+{
+  "bytes": 775352,
+  "triangles": 26436,
+  "vertices": 14236,
+  "meshes": 2,
+  "nodes": 7,
+  "materials": ["Material.008", "kit-palette"],
+  "textures": [
+    {
+      "name": "bananas_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39970
+    },
+    {
+      "name": "bananas_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 77242
+    },
+    {
+      "name": "bananas_diff-neutral",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39266
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 534
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 157534,
+  "sizeMetres": [0.24, 0.072, 0.24],
+  "min": [-0.12, 0, -0.12],
+  "max": [0.12, 0.072, 0.12],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

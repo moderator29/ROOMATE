@@ -3645,3 +3645,10 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 ### Not possible yet
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+## 15 December 2026: the prop kit (Lane G, `prop-kit`)
+
+- **One kit, one look.** Every flat, street and shop prop comes from `tools/props/`, which writes gallery candidates, and the list is in `packages/content/src/props/kit.ts` (`PROP_KIT`), which ids from docs/SMALL-DETAILS.md. The look is a warm palette atlas, Poly Haven CC0 surfaces (oak, walnut, linen, boucle, leather, velvet, knit, terry, concrete, marble, terrazzo) and a brushed metal we draw ourselves. Everything is in real metres, with the pivot at the floor centre.
+- **Code for hard things, sources for soft things.** Code builds the cabinets, shelving, appliances, frames and packaged goods, always with bevelled edges and turned profiles. The plants, cushions, fruit, clothes, slippers and chairs come from Poly Haven (CC0) or Sketchfab (CC0 or CC BY 4.0 only, licence checked on each model's page by `tools/sketchfab/licence.ts`), recoloured into the palette.
+- **Licence of what we make.** Recipes, and composites of several models, are registered as `ROOMATE-owned`. Each one's source page is its own `LICENCE.md`, which lists the recipe file and every third-party piece. A composite with any CC BY piece is registered as CC BY 4.0 and carries every credit line. `tools/assets/intake.ts` now maps `ROOMATE-owned` to the intake's licence of that name, which Lane 23's ledger already accepts.
+- **Nothing reaches the game unapproved.** Every candidate is registered as Shortlisted. The main coordinator approves, and `pnpm assets:intake` makes the LODs, KTX2 and meshopt files, which are lazy-loaded. Nothing goes into first load.

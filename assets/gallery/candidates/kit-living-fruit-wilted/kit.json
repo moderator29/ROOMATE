@@ -1,0 +1,17 @@
+{
+  "id": "kit-living-fruit-wilted",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/bananas",
+      "title": "Bananas",
+      "creator": "Alexander Shulha",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 26436,
+  "size": [0.24, 0.072, 0.24]
+}

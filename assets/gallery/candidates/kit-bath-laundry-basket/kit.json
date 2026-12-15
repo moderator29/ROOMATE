@@ -1,0 +1,17 @@
+{
+  "id": "kit-bath-laundry-basket",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/wicker_basket_02",
+      "title": "Wicker Basket 02",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": false,
+  "triangles": 11338,
+  "size": [0.444, 0.42, 0.453]
+}

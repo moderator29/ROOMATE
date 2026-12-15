@@ -1,0 +1,24 @@
+{
+  "bytes": 805424,
+  "triangles": 8704,
+  "vertices": 5359,
+  "meshes": 2,
+  "nodes": 10,
+  "materials": ["MI_MZRa_Monstera_B02b", "MI_MZRa_Monstera_B02a"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 75696 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 35752 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 110528 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 97006 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 33044 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 87340 }
+  ],
+  "textureBytes": 439366,
+  "sizeMetres": [1.134, 1.15, 1.002],
+  "min": [-0.567, 0, -0.501],
+  "max": [0.567, 1.15, 0.501],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

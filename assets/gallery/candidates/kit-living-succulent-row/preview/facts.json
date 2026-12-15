@@ -1,0 +1,53 @@
+{
+  "bytes": 555492,
+  "triangles": 9485,
+  "vertices": 6959,
+  "meshes": 4,
+  "nodes": 13,
+  "materials": ["cheiridopsis_succulent", "kit-palette"],
+  "textures": [
+    {
+      "name": "cheiridopsis_succulent_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 125992
+    },
+    {
+      "name": "cheiridopsis_succulent_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81468
+    },
+    {
+      "name": "cheiridopsis_succulent_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 61738
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 534
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 270254,
+  "sizeMetres": [0.384, 0.16, 0.11],
+  "min": [-0.192, 0, -0.055],
+  "max": [0.192, 0.16, 0.055],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,0 +1,39 @@
+{
+  "bytes": 924904,
+  "triangles": 11338,
+  "vertices": 6465,
+  "meshes": 1,
+  "nodes": 5,
+  "materials": ["wicker_basket_02"],
+  "textures": [
+    {
+      "name": "wicker_basket_02_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 285970
+    },
+    {
+      "name": "wicker_basket_02_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 232914
+    },
+    {
+      "name": "wicker_basket_02_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128824
+    }
+  ],
+  "textureBytes": 647708,
+  "sizeMetres": [0.444, 0.42, 0.454],
+  "min": [-0.222, 0, -0.227],
+  "max": [0.222, 0.42, 0.227],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

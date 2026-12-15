@@ -3258,3 +3258,17 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - So the airport moves from MALL to a new eighth agent, **AIRPORT**, inside and out. This goes above the seven-lane guideline in CLAUDE.md §2, because the founder's chat outranks it (§0).
 - Live boards are driven by the sim's flight timetable (packages/content airport and booking data). A board never shows a static image.
 - The welcome screens and onboarding flow: SCREENS takes a full high-gen pass after the first comedy piece. It runs in the new city look, with no "Sims" toy feel.
+
+## 15 December 2026, 03:10 UTC: the visual reboot (main coordinator)
+
+- `docs/design/VISUAL-REBOOT.md` is binding for every agent. It diagnoses why the game still reads as a dollhouse sim (camera, flat colour, toy palette, ambient light, cut walls, sparse sets, code-built props, cartoon HUD) and sets the rules that change all eight together.
+- **Camera:**
+  - Outdoors: a third-person chase camera with orbit and zoom. The high view is kept for the map only.
+  - Indoors: a lower camera; walls near the camera fade, never cut to stubs; ceilings visible.
+- **HUD v2:** thin, translucent, minimal; the identity boards' logo, gold and cream kept. The founder's chat outranks the chunky-panel rule in CLAUDE.md §6 here.
+- **Proposed dependencies** (each MIT, to be added by SYSTEMS with this line as the record):
+  - `@takram/three-atmosphere` (physical sky and aerial perspective);
+  - `@takram/three-clouds` (volumetric clouds, desktop and tablet);
+  - `realism-effects` (SSR and temporal reprojection);
+  - `three-custom-shader-material` (wetness, dirt and decals on PBR).
+    Pin exact versions and check three 0.187 compatibility before adding.

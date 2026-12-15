@@ -212,7 +212,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
         shortestTurn(info.facing, person.facing) * (1 - Math.exp(-MOTION_LIFE.turnRate * delta));
       const height = FIGURE_HEIGHT_M * person.look.height;
       giveWay(person.x, person.z, viewer, info.at);
-      s.sphere.center.set(info.at.x, height / 2, info.at.z);
+      s.sphere.center.set(info.at.x, (person.floorY ?? 0) + height / 2, info.at.z);
       s.sphere.radius = height / 2 + CROWD_LOD.cullMarginMetres;
       if (!s.frustum.intersectsSphere(s.sphere)) continue;
       visible.push({ person, d: Math.hypot(person.x - viewer.x, person.z - viewer.z), info });
@@ -255,7 +255,8 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
       const height = FIGURE_HEIGHT_M * person.look.height;
       const girth = person.look.girth;
       const seat = bake.seat[m] ?? 0.4;
-      const y = person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height);
+      const ground = person.floorY ?? 0;
+      const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
       s.coat.set(person.look.coat);
       s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
 
@@ -338,7 +339,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
       s.rotation.identity();
       s.position.set(
         info.at.x - GROUND_SHADOW.offsetMetres,
-        GROUND_SHADOW.heightMetres,
+        ground + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);

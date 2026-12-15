@@ -33,6 +33,27 @@ const NEUTRALS: readonly Rgb[] = [
   '#f4f1ea',
 ].map(rgb);
 
+/** What a spot in a shop is for: who the crowd puts there (`people/shopPeople.ts`). */
+export type FitMarkKind = 'till' | 'staff' | 'cook' | 'browse' | 'queue' | 'seat';
+
+/**
+ * A spot a fit leaves for a person, unit-local like `put`: `(du, dd)` is the
+ * way they face, except for `queue`, where it is the way the line grows
+ * from the customer being served, who faces `(faceU, faceD)`.
+ */
+export interface FitMark {
+  readonly kind: FitMarkKind;
+  readonly u: number;
+  readonly d: number;
+  readonly du: number;
+  readonly dd: number;
+  /** For a seat: the seat's height. */
+  readonly seatY?: number;
+  /** For a queue: the way the customer being served faces. */
+  readonly faceU?: number;
+  readonly faceD?: number;
+}
+
 /** Unit-local placing: `u` along the front from its middle, `d` inward from the glass, `y` up from the floor. */
 export interface Fitter {
   readonly w: number;
@@ -50,9 +71,20 @@ export interface Fitter {
   ): void;
   /** A colour from the brand, cycling through its palette and the neutrals. */
   tone(index: number): Rgb;
+  /** Leave a spot for a person. */
+  mark(spot: FitMark): void;
 }
 
-export function fitter(b: Builder, contract: UnitContract, brand?: Brand): Fitter {
+/**
+ * A fitter over a unit's contract. Without a builder it lays nothing and
+ * only collects the marks: the crowd's way of reading a fit.
+ */
+export function fitter(
+  b: Builder | null,
+  contract: UnitContract,
+  brand?: Brand,
+  marks?: FitMark[],
+): Fitter {
   const { front, frontage, depth, floorY } = contract;
   const alongX = front.nz !== 0;
   const palette =
@@ -64,6 +96,7 @@ export function fitter(b: Builder, contract: UnitContract, brand?: Brand): Fitte
     depth,
     floor: floorY,
     put(key, u, y, d, su, sy, sd, colour) {
+      if (b === null) return;
       const x = front.x + (alongX ? u : 0) - front.nx * d;
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
       const options = colour === undefined ? {} : { colour };
@@ -73,6 +106,9 @@ export function fitter(b: Builder, contract: UnitContract, brand?: Brand): Fitte
     tone(index) {
       const all = [...palette, ...NEUTRALS];
       return all[index % all.length] ?? [1, 1, 1];
+    },
+    mark(spot) {
+      marks?.push(spot);
     },
   };
 }
@@ -91,6 +127,10 @@ function shelving(
   const deep = 0.45;
   /* A run along a side wall faces into the shop: away from the wall it stands on. */
   const into = u > 0 ? -1 : 1;
+  for (const t of length > 3 ? [-length / 4, length / 4] : [0]) {
+    if (alongU) f.mark({ kind: 'browse', u: u + t, d: d - deep - 0.45, du: 0, dd: 1 });
+    else f.mark({ kind: 'browse', u: u + into * (deep + 0.45), d: d + t, du: -into, dd: 0 });
+  }
   if (alongU) f.put('darkMetal', u, height / 2, d, length, height, 0.04);
   else f.put('darkMetal', u, height / 2, d, 0.04, height, length);
   for (let r = 0; r < rows; r += 1) {
@@ -118,6 +158,9 @@ function rail(
   seed: number,
 ): void {
   const y = 1.55;
+  const into = u > 0 ? -1 : 1;
+  if (alongU) f.mark({ kind: 'browse', u, d: d - 0.7, du: 0, dd: 1 });
+  else f.mark({ kind: 'browse', u: u + into * 0.75, d, du: -into, dd: 0 });
   if (alongU) f.put('steel', u, y, d, length, 0.03, 0.03);
   else f.put('steel', u, y, d, 0.03, 0.03, length);
   const count = Math.floor(length / 0.11);
@@ -132,6 +175,7 @@ function rail(
 
 /** A low table with folded stacks on it. */
 function stackTable(f: Fitter, u: number, d: number, seed: number): void {
+  f.mark({ kind: 'browse', u: u + 0.3, d: d - 0.85, du: 0, dd: 1 });
   f.put('timber', u, 0.76, d, 1.6, 0.05, 0.9);
   f.put('darkMetal', u, 0.37, d, 1.4, 0.74, 0.7);
   for (let i = 0; i < 6; i += 1) {
@@ -152,6 +196,19 @@ function mannequin(f: Fitter, u: number, d: number, seed: number): void {
 
 /** A sales counter with a till screen. */
 function counter(f: Fitter, u: number, d: number, length: number, brand: Brand): void {
+  const till = u + length / 2 - 0.4;
+  f.mark({ kind: 'till', u: till, d: d + 0.6, du: 0, dd: -1 });
+  /* A queue for a counter deep in the shop runs back to the glass; near the glass, along it. */
+  const along = d < 3;
+  f.mark({
+    kind: 'queue',
+    u: till,
+    d: d - 0.75,
+    du: along ? (till > 0 ? -1 : 1) : 0,
+    dd: along ? 0 : -1,
+    faceU: 0,
+    faceD: 1,
+  });
   f.put('timber', u, 1.0, d, length, 0.05, 0.7);
   f.put('goods', u, 0.49, d, length, 0.98, 0.66, rgb(brand.palette.primary));
   f.put('darkMetal', u + length / 2 - 0.4, 1.2, d, 0.36, 0.26, 0.04);
@@ -171,6 +228,7 @@ function backBoards(f: Fitter, count: number, brand: Brand, height = 0.75): void
 
 /** A small round cafe table with two chairs. */
 function cafeTable(f: Fitter, u: number, d: number): void {
+  for (const s of [-1, 1]) f.mark({ kind: 'seat', u: u + s * 0.6, d, du: -s, dd: 0, seatY: 0.47 });
   f.put('stone', u, 0.74, d, 0.7, 0.04, 0.7);
   f.put('darkMetal', u, 0.37, d, 0.06, 0.74, 0.06);
   for (const s of [-1, 1]) {
@@ -182,7 +240,7 @@ function cafeTable(f: Fitter, u: number, d: number): void {
 
 type Fit = (f: Fitter, brand: Brand, seed: number) => void;
 
-const apparel: Fit = (f, _brand, seed) => {
+const apparel: Fit = (f, brand, seed) => {
   const side = f.w / 2 - 0.45;
   rail(f, -side, f.depth / 2 + 0.6, f.depth - 3.4, false, seed);
   rail(f, side, f.depth / 2 + 0.6, f.depth - 3.4, false, seed + 5);
@@ -192,14 +250,18 @@ const apparel: Fit = (f, _brand, seed) => {
   mannequin(f, -f.w / 2 + 1.0, 0.9, seed);
   mannequin(f, f.w / 2 - 1.0, 0.9, seed + 1);
   if (f.w > 9) mannequin(f, -f.w / 2 + 2.0, 1.0, seed + 2);
+  f.mark({ kind: 'staff', u: f.w / 4, d: f.depth - 1.3, du: 0, dd: 1 });
+  counter(f, -f.w / 2 + 2.2, f.depth - 2.4, 2.0, brand);
 };
 
-const shoes: Fit = (f, _brand, seed) => {
+const shoes: Fit = (f, brand, seed) => {
   shelving(f, -f.w / 2 + 0.3, f.depth / 2 + 0.5, f.depth - 2.8, false, 5, seed);
   shelving(f, f.w / 2 - 0.3, f.depth / 2 + 0.5, f.depth - 2.8, false, 5, seed + 3);
   f.put('timber', 0, 0.45, 4.5, 2.4, 0.06, 0.5);
   f.put('darkMetal', 0, 0.21, 4.5, 2.2, 0.42, 0.4);
   mannequin(f, -f.w / 2 + 1.1, 0.9, seed);
+  counter(f, 0, f.depth - 1.6, 2.0, brand);
+  f.mark({ kind: 'staff', u: 1.6, d: 4.5, du: -1, dd: 0 });
 };
 
 const tech: Fit = (f, brand, seed) => {
@@ -209,7 +271,9 @@ const tech: Fit = (f, brand, seed) => {
       const u = -1.2 + i * 0.8;
       f.put('darkMetal', u, 0.95, d, 0.5, 0.02, 0.32);
       f.put('goodsGlow', u, 0.962, d, 0.44, 0.005, 0.26, f.tone(i + seed));
+      if (i % 2 === 0) f.mark({ kind: 'browse', u: u + 0.4, d: d - 0.85, du: 0, dd: 1 });
     }
+    f.mark({ kind: 'staff', u: 1.4, d: d + 0.85, du: 0, dd: -1 });
   }
   backBoards(f, Math.max(3, Math.floor(f.w / 1.8)), brand, 0.9);
   counter(f, f.w / 2 - 1.6, f.depth - 2.2, 2.0, brand);
@@ -244,6 +308,8 @@ const foodCounter: Fit = (f, brand, _seed) => {
   f.put('steel', 0, 0.45, f.depth - 1.0, f.w - 1.2, 0.9, 0.75);
   f.put('steel', 0, 3.3, f.depth - 1.0, f.w - 1.6, 0.5, 1.0);
   f.put('goodsGlow', -f.w / 4, 0.96, f.depth - 1.0, 0.8, 0.02, 0.5, [1, 0.55, 0.2]);
+  f.mark({ kind: 'cook', u: -f.w / 4, d: f.depth - 2.0, du: 0, dd: 1 });
+  f.mark({ kind: 'cook', u: f.w / 5, d: f.depth - 2.0, du: 0, dd: 1 });
 };
 
 const barber: Fit = (f, brand, seed) => {
@@ -253,9 +319,14 @@ const barber: Fit = (f, brand, seed) => {
     f.put('goods', -f.w / 2 + 1.2, 0.55, d, 0.6, 0.16, 0.6, rgb(brand.palette.primary));
     f.put('darkMetal', -f.w / 2 + 1.2, 0.25, d, 0.12, 0.5, 0.12);
     f.put('goods', -f.w / 2 + 1.5, 0.95, d, 0.12, 0.7, 0.6, rgb(brand.palette.primary));
+    if (i < 2) {
+      f.mark({ kind: 'seat', u: -f.w / 2 + 1.25, d, du: -1, dd: 0, seatY: 0.63 });
+      f.mark({ kind: 'staff', u: -f.w / 2 + 1.3, d: d + 0.75, du: -0.6, dd: -1 });
+    }
   }
   f.put('timber', f.w / 2 - 0.5, 0.45, 4.5, 0.5, 0.06, 3.0);
   shelving(f, f.w / 2 - 0.3, f.depth - 1.6, 2.0, false, 3, seed);
+  counter(f, 0.6, 1.6, 1.4, brand);
 };
 
 const bank: Fit = (f, brand, _seed) => {
@@ -278,6 +349,8 @@ const gym: Fit = (f, brand, seed) => {
   }
   f.put('steel', 0, 1.4, f.depth - 0.25, f.w - 1.2, 2.0, 0.03);
   shelving(f, f.w / 2 - 0.4, 6.5, 2.2, false, 3, seed);
+  counter(f, -f.w / 2 + 2.0, 1.4, 2.4, brand);
+  f.mark({ kind: 'staff', u: 0, d: 4.6, du: 0, dd: -1 });
 };
 
 const arcade: Fit = (f, brand, seed) => {
@@ -288,8 +361,10 @@ const arcade: Fit = (f, brand, seed) => {
       f.put('darkMetal', u, 0.9, d, 0.8, 1.8, 0.8);
       f.put('goodsGlow', u, 1.35, d - 0.41, 0.6, 0.45, 0.01, f.tone(i + row + seed));
       f.put('goodsGlow', u, 1.78, d - 0.41, 0.7, 0.12, 0.01, rgb(brand.palette.accent));
+      if ((i + row) % 2 === 0) f.mark({ kind: 'browse', u, d: d - 0.85, du: 0, dd: 1 });
     }
   }
+  counter(f, f.w / 2 - 1.8, f.depth - 1.4, 2.0, brand);
 };
 
 const home: Fit = (f, brand, seed) => {
@@ -393,7 +468,18 @@ function dress(f: Fitter, brand: Brand): void {
 export function fitOut(b: Builder, contract: UnitContract, brand: Brand, seed: number): void {
   const f = fitter(b, contract, brand);
   dress(f, brand);
-  const fit =
-    contract.unit.category === 'food-court' ? foodCounter : (FITS[brand.category] ?? goodsShop);
-  fit(f, brand, seed);
+  fitFor(contract, brand)(f, brand, seed);
+}
+
+/** The spots a let unit's fit leaves for people, unit-local. Nothing is built. */
+export function fitMarks(contract: UnitContract, brand: Brand, seed: number): FitMark[] {
+  const marks: FitMark[] = [];
+  fitFor(contract, brand)(fitter(null, contract, brand, marks), brand, seed);
+  return marks;
+}
+
+function fitFor(contract: UnitContract, brand: Brand): Fit {
+  return contract.unit.category === 'food-court'
+    ? foodCounter
+    : (FITS[brand.category] ?? goodsShop);
 }

@@ -3251,3 +3251,10 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 ## 15 December 2026: Screens, the identity guard
 
 - **`own`: the family's states on a button's own skin.** What: a state-only member in `ui/family.module.css` (focus ring, press scale, disabled face, motion; nothing visual at rest). 38 buttons in 20 classes that wear a skin of their own (the phone's, seats on a seat map, pause cards, the jump keys) compose it, which brings "buttons outside the family" from 67 to 29 under a cap of 36 that was not raised. Why: composing the full `control` look and cancelling it with local values loses in dev, because Vite inlines a copy of every composed family rule into each composing sheet, so which rule wins depends on load order. A member with no visual properties cannot repaint anything. Moving one of these onto a full member (control, row, chip) is a look change for its screen, done with shots.
+
+## 15 December 2026, 02:55 UTC: an eighth agent, AIRPORT; the welcome flow to Screens (main coordinator)
+
+- The founder asked for the airport to come alive now: aircraft, live boards, ground vehicles, a rail link, everything (`docs/refs/chat-prompts/2026-12-15-airport-alive-and-whole-game.md`). MALL is mid-way through the mall, and waiting would cost hours.
+- So the airport moves from MALL to a new eighth agent, **AIRPORT**, inside and out. This goes above the seven-lane guideline in CLAUDE.md §2, because the founder's chat outranks it (§0).
+- Live boards are driven by the sim's flight timetable (packages/content airport and booking data). A board never shows a static image.
+- The welcome screens and onboarding flow: SCREENS takes a full high-gen pass after the first comedy piece. It runs in the new city look, with no "Sims" toy feel.

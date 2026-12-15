@@ -33,10 +33,13 @@ Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, 
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.
 
-- [ ] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens.
-- [ ] **Systems: the bit engine.** Content (`content/src/comedy/`: BitDef, roles, five-way choice, reaction tables, excuses, nicknames). Sim (`sim/src/comedy/`: casting, director, beat runner, ripple through the real needs, ledger, patience and relationships, flat memory and callbacks, clip log). Server intents zod-checked.
-- [ ] **Systems: the Boss Lady** joins Flat 3B as its fourth flatmate. **The Freeloader owns the dog.**
-- [ ] **Systems: Wave 1's seventeen bits as data,** each tested: it fires, it answers every way, it leaves its mark.
+- [x] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens (eda94959).
+- [x] **Systems: the bit engine.** Content `content/src/comedy/`; sim `sim/src/comedy/` (cast, director, stage, resolve, apply, callbacks, flatScene); flat memory in `ai/memory.ts`; clip log. Server: `comedyChoice` intent (zod), `comedyStage` message, `apps/server/src/rooms/comedyDesk.ts` wired into HouseRoom's tick; purchases only through the real purse, receipt chips only when accepted.
+- [x] **Systems: the Boss Lady** joins Flat 3B (`FLATMATES`; `ROOMMATES` adds her once World gives her a model). **The Freeloader owns the dog** (`pet/dog.ts`, Biscuit).
+- [x] **Systems: Wave 1's seventeen bits as data,** each tested in `sim/src/comedy/wave1.test.ts`: fires from the real flat, answers every way, remembered next day.
+- [ ] **Systems: the room holds what bits read.** The server does not yet hold the fridge, the bin, chores, flatmates' needs or the flat's cleanliness, so it passes no facts and `unheldCleanliness`: only bits that need none fire online. Feed `DeskScene.facts`, `mateNeeds` and `critical` (rent due, landlord at the door) from real room state.
+- [ ] **Systems: comedy ripple in the room.** HouseRoom settles purchases; needs, bonds, grudges and landlord patience from `applyComedyRipple` need the room to hold them (the solo game holds them already).
+- [ ] **Systems: the solo game's comedy desk** (client-side director over the local flat, same sim engine).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).

@@ -8,7 +8,15 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
-import { FLAT_3B, INTERACT, LIVE_VOICE, MOVEMENT, MULTIPLAYER, PURSE } from '@roomate/content';
+import {
+  COMEDY_TUNING,
+  FLAT_3B,
+  INTERACT,
+  LIVE_VOICE,
+  MOVEMENT,
+  MULTIPLAYER,
+  PURSE,
+} from '@roomate/content';
 import {
   EMPTY_GARAGE,
   buildObstacles,
@@ -29,6 +37,7 @@ import {
   type NightTicket,
   type Obstacles,
   type SimClock,
+  type Holdings,
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
@@ -73,6 +82,7 @@ import {
   groupInviteIntentSchema,
   groupLeaveIntentSchema,
   groupSendIntentSchema,
+  comedyChoiceIntentSchema,
   type GroupInvited,
   type GroupMessage,
   type Dm,
@@ -85,6 +95,7 @@ import {
   moveIntentSchema,
   pingIntentSchema,
   roomCodeSchema,
+  characterIdSchema,
   type InteractVerb,
   type SimEvent,
   type GiftId,
@@ -108,6 +119,14 @@ import {
 } from './groups.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
+import {
+  answerComedy,
+  openComedyDesk,
+  settleAnswered,
+  tickComedyDesk,
+  type Answered,
+  type ComedyDesk,
+} from './comedyDesk.js';
 import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
@@ -302,6 +321,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #calendar: Calendar = openCalendar(Date.now());
   readonly #social = new Map<string, SocialState>();
   /**
+   * The flat's comedy: its director, memory and clip log (`comedyDesk.ts`).
+   * Opened with the room's code as its seed, so the same flat plays the
+   * same bits. Shared places have none.
+   */
+  #comedy: ComedyDesk | null = null;
+  /**
    * Reports filed in this room, newest last and bounded.
    *
    * Kept in memory because there is no moderation store yet, and said so
@@ -359,6 +384,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.code = code;
     this.#code = code;
     if (this.isFlat) {
+      this.#comedy = openComedyDesk(seedFromString(code));
       /*
        * A flat outlives a moment with nobody in it. The host who pops out to
        * the shop comes back to the same code, and the friend who opens the
@@ -896,6 +922,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         lines: this.#chat.get(parsed.data.about)?.recent ?? [],
       });
       if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
+    });
+
+    /*
+     * An answer to a comedy bit: a run id and one of the ten answers, never
+     * a result. The desk checks the run is live, that this player is its
+     * chooser and that the bit offers it; anything else changes nothing.
+     */
+    this.onMessage(CLIENT_MESSAGE.comedyChoice, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = comedyChoiceIntentSchema.safeParse(payload);
+      if (!parsed.success || this.#comedy === null) return;
+      const done = answerComedy(this.#comedy, client.sessionId, parsed.data, this.#today());
+      if (!done.ok) return;
+      this.#comedy = done.desk;
+      this.#playAnswered(done.answered);
     });
 
     this.onMessage(CLIENT_MESSAGE.ping, (client, payload: unknown) => {
@@ -1886,5 +1927,48 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
     this.#dropFarCalls();
     this.#publishCalendar();
+    this.#tickComedy();
+  }
+
+  /**
+   * The flat's comedy, once a tick. The server knows who is in and the
+   * clock; what is in the fridge and how clean the flat is are not held
+   * here yet, so only bits that need neither can fire (TODO, comedy queue).
+   */
+  #tickComedy(): void {
+    if (this.#comedy === null) return;
+    const players = [...this.state.players.entries()].map(([id, player]) => ({
+      id,
+      character: characterIdSchema.catch('boss').parse(player.characterId),
+    }));
+    const turn = tickComedyDesk(this.#comedy, {
+      clock: this.#today(),
+      players,
+      facts: [],
+      cleanliness: COMEDY_TUNING.unheldCleanliness,
+      critical: false,
+    });
+    this.#comedy = turn.desk;
+    for (const stage of turn.stages) {
+      const answered = turn.answered.find((a) => a.stage === stage);
+      if (answered === undefined) this.broadcast(SERVER_MESSAGE.comedyStage, stage);
+      else this.#playAnswered(answered);
+    }
+  }
+
+  /** An answered bit: its purchases through the real purses, then its outcome to everyone. */
+  #playAnswered(answered: Answered): void {
+    const holdings: Record<string, Holdings> = {};
+    for (const [id, wallet] of this.#wallets) {
+      holdings[id] = { wallet, inventory: emptyInventory() };
+    }
+    const settled = settleAnswered(answered, holdings, this.#today());
+    for (const [id, held] of Object.entries(settled.holdings)) {
+      if (this.#wallets.get(id) === held.wallet) continue;
+      this.#wallets.set(id, held.wallet);
+      const player = this.state.players.get(id);
+      if (player) player.coinsMinor = held.wallet.balanceMinor;
+    }
+    this.broadcast(SERVER_MESSAGE.comedyStage, settled.stage);
   }
 }

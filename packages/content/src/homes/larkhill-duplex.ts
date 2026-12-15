@@ -483,7 +483,8 @@ export const DUPLEX_UPPER: InteriorDef = {
         { x: 5.05, z: 8.39, surfaceY: 0.64, facing: 180, pose: 'sit' },
       ],
     }),
-    piece('beanbag-snug', 'beanbag', 'snug', [6.3, 7.3], [0.7, 0.7, 0.5]),
+    // Turned to the TV, so it is sat in from the open floor, not the corner by the side table.
+    piece('beanbag-snug', 'beanbag', 'snug', [6.3, 7.3], [0.7, 0.7, 0.5], 180),
     piece('bookcase-snug', 'bookcase', 'snug', [2.85, 7.5], [1.1, 0.34, 1.8], 90),
     piece('tv-stand-snug', 'tv-stand', 'snug', [4.6, 6.4], [1.3, 0.4, 0.5]),
     onTop('tv-snug', 'tv', 'snug', [4.6, 6.4], [0.95, 0.07, 0.56], 0.5),

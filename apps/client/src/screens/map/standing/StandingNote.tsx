@@ -6,7 +6,7 @@
  * for a locked place, the one thing that opens it.
  */
 
-import { KeyRound } from 'lucide-react';
+import { KeyRound } from '../../../ui/icons/index.ts';
 import type { StandingView } from '@roomate/sim';
 import { StandingChip } from './StandingChip.tsx';
 import styles from './standing.module.css';

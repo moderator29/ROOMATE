@@ -84,7 +84,7 @@ function acrossFor(def: KindPointDef, width: number): readonly number[] {
   const usable = Math.max(0, width - def.row.inset * 2);
   const count = Math.max(1, Math.round(usable / def.row.pitch));
   const pitch = usable / count;
-  return Array.from({ length: count }, (_, i) => -usable / 2 + pitch * (i + 0.5));
+  return Array.from({ length: count }, (_, i) => -usable / 2 + pitch * (i + 0.5) + (def.du ?? 0));
 }
 
 function isHeld(use: PointUse): boolean {
@@ -113,8 +113,7 @@ export function pointsFrom(
   const out: PlacedPoint[] = [];
   for (const def of defs) {
     const lz = (def.v * piece.depth) / 2 + (def.dv ?? 0);
-    const surface =
-      def.surfaceOfHeight !== undefined ? piece.height * def.surfaceOfHeight : (def.surfaceY ?? 0);
+    const surface = piece.height * (def.surfaceOfHeight ?? 0) + (def.surfaceY ?? 0);
     for (const lx of acrossFor(def, piece.width)) {
       const index = counts.get(def.use) ?? 0;
       counts.set(def.use, index + 1);

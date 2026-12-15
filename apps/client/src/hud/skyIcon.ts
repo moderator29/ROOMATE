@@ -16,8 +16,8 @@ import {
   Sun,
   Sunrise,
   Sunset,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent as LucideIcon,
+} from '../ui/icons/index.ts';
 import type { DayPhase, WeatherId } from '@roomate/content';
 
 const BRIGHT: Readonly<Record<DayPhase, LucideIcon>> = {

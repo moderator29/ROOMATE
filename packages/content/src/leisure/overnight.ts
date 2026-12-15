@@ -95,6 +95,9 @@ const SILL = 0.6;
  * that nobody ever stands on furniture. When the lie-down is fixed, this is
  * the one line to change: `pose: 'lie'` at the head end.
  */
+/** The cushion's top, as `KIND_POINTS.lounger` has it. */
+const LOUNGER_SEAT_Y = 0.3;
+
 function lounger(id: string, roomId: string, x: number, z: number, rotation: number): Piece {
   return {
     id,
@@ -105,15 +108,22 @@ function lounger(id: string, roomId: string, x: number, z: number, rotation: num
     size: [0.62, 1.6, 0.42],
     rotation,
     solid: true,
-    restAt: [{ x, z, surfaceY: 0.3, facing: rotation, pose: 'sit' }],
+    restAt: [{ x, z, surfaceY: LOUNGER_SEAT_Y, facing: rotation, pose: 'sit' }],
   };
 }
 
-/** A seat with one sitting anchor on top of it, facing the way it faces. */
+/**
+ * A seat with one sitting anchor on top of it, facing the way it faces. The
+ * piece is turned the same way, so the prop and the sitter agree.
+ */
 function seat(
-  p: Omit<Piece, 'restAt'> & { readonly seatY: number; readonly facing: number },
+  p: Omit<Piece, 'restAt' | 'rotation'> & { readonly seatY: number; readonly facing: number },
 ): Piece {
-  return { ...p, restAt: [{ x: p.x, z: p.z, surfaceY: p.seatY, facing: p.facing, pose: 'sit' }] };
+  return {
+    ...p,
+    rotation: p.facing,
+    restAt: [{ x: p.x, z: p.z, surfaceY: p.seatY, facing: p.facing, pose: 'sit' }],
+  };
 }
 
 /* ================================================================= LOBBY */
@@ -332,8 +342,9 @@ const LOBBY_PIECES: readonly Piece[] = [
     rotation: 90,
     solid: true,
     restAt: [
-      { x: 0.85, z: 6.65, surfaceY: 0.45, facing: 90, pose: 'sit' },
-      { x: 0.85, z: 7.75, surfaceY: 0.45, facing: 90, pose: 'sit' },
+      /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
+      { x: 0.81, z: 6.72, surfaceY: 0.66, facing: 90, pose: 'sit' },
+      { x: 0.81, z: 7.68, surfaceY: 0.66, facing: 90, pose: 'sit' },
     ],
   },
   {
@@ -353,7 +364,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 3.9,
     z: 6.4,
     size: [0.9, 0.85, 0.85],
-    rotation: -90,
     solid: true,
     seatY: 0.42,
     facing: -90,
@@ -365,7 +375,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 3.9,
     z: 8.0,
     size: [0.9, 0.85, 0.85],
-    rotation: -90,
     solid: true,
     seatY: 0.42,
     facing: -90,
@@ -526,7 +535,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 13.25,
     z: 7.6,
     size: [0.48, 0.48, 0.85],
-    rotation: 90,
     solid: true,
     seatY: 0.46,
     facing: 90,
@@ -538,7 +546,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 14.75,
     z: 7.6,
     size: [0.48, 0.48, 0.85],
-    rotation: -90,
     solid: true,
     seatY: 0.46,
     facing: -90,
@@ -559,7 +566,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 15.85,
     z: 10.8,
     size: [0.48, 0.48, 0.85],
-    rotation: 90,
     solid: true,
     seatY: 0.46,
     facing: 90,
@@ -571,7 +577,6 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 16.8,
     z: 7.4,
     size: [0.9, 0.85, 0.85],
-    rotation: -90,
     solid: true,
     seatY: 0.42,
     facing: -90,
@@ -922,7 +927,6 @@ const ROOM_PIECES: readonly Piece[] = [
     x: 5.0,
     z: 1.0,
     size: [0.48, 0.48, 0.85],
-    rotation: 180,
     seatY: 0.46,
     facing: 180,
   }),
@@ -942,7 +946,6 @@ const ROOM_PIECES: readonly Piece[] = [
     x: 7.9,
     z: 1.2,
     size: [0.9, 0.85, 0.85],
-    rotation: -135,
     solid: true,
     seatY: 0.42,
     facing: -135,
@@ -1028,7 +1031,6 @@ const ROOM_PIECES: readonly Piece[] = [
     x: 0.4,
     z: 6.0,
     size: [0.9, 0.5, 0.42],
-    rotation: 90,
     solid: true,
     seatY: 0.42,
     facing: 90,
@@ -1248,7 +1250,6 @@ function cabin(tag: 'a' | 'b', top: number): readonly Piece[] {
       x: 2.0,
       z: top + 1.5,
       size: [1.0, 0.42, 0.42],
-      rotation: 90,
       solid: true,
       seatY: 0.42,
       facing: -90,
@@ -1433,7 +1434,6 @@ const ROOF_PIECES: readonly Piece[] = [
       x,
       z: 3.0,
       size: [0.48, 0.48, 0.85],
-      rotation: facing,
       solid: true,
       seatY: 0.46,
       facing,
@@ -1459,7 +1459,6 @@ const ROOF_PIECES: readonly Piece[] = [
       x,
       z: 3.0,
       size: [0.48, 0.48, 0.85],
-      rotation: facing,
       solid: true,
       seatY: 0.46,
       facing,
@@ -1672,7 +1671,7 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [0.9, 0.9, 1.5],
     solid: true,
   },
-  seat({
+  {
     id: 'overnight-garden-bench',
     kind: 'park-bench',
     room: 'roof-garden',
@@ -1681,9 +1680,15 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [1.8, 0.6, 0.8],
     rotation: 180,
     solid: true,
-    seatY: 0.42,
-    facing: 180,
-  }),
+    /* Three to the bench, the park bench's own row (`KIND_POINTS`). */
+    restAt: [-0.547, 0, 0.547].map((dx): RestAnchor => ({
+      x: 2.25 + dx,
+      z: 17.2,
+      surfaceY: 0.48,
+      facing: 180,
+      pose: 'sit',
+    })),
+  },
   {
     id: 'overnight-bed-garden',
     kind: 'planter-bed',

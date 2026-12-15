@@ -84,8 +84,11 @@ function dilate(mask: Uint8Array, width: number, height: number, reach: number):
 
 /** Feet: every triangle lower than this share of the body's height off the floor is shoe. */
 const SHOE_SHARE = 0.085;
-/** Bare-paw colour, a little lighter than the hands so the toes read. */
-const PAW = [0.22, 0.19, 0.18] as const;
+/**
+ * Bare paws in her own fur colour. The trainer's stitching and laces are
+ * kept, darkened, as the lines between the toes.
+ */
+const PAW = [0.6, 0.53, 0.47] as const;
 
 /**
  * Marks the texels the shoes are painted on, by rasterising every
@@ -176,7 +179,7 @@ async function redye(image: Uint8Array, doc: Document): Promise<Uint8Array> {
         (0.3 * (data[i * 3] ?? 0) + 0.59 * (data[i * 3 + 1] ?? 0) + 0.11 * (data[i * 3 + 2] ?? 0)) /
         255;
       for (let k = 0; k < 3; k += 1) {
-        out[i * 3 + k] = Math.round(Math.min(1, (PAW[k] ?? 0) * (0.85 + 0.3 * lum)) * 255);
+        out[i * 3 + k] = Math.round(Math.min(1, (PAW[k] ?? 0) * (0.35 + 0.75 * lum * lum)) * 255);
       }
       continue;
     }

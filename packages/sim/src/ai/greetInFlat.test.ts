@@ -79,8 +79,8 @@ describe('meeting the roommates in the real flat', () => {
     // a sleeping raccoon is not greetable, so the quest waits for him to get
     // up. That is the rule working, and it is why this runs to the evening.
     const { met, cast } = visit(true);
-    expect(cast).toBe(2);
-    expect([...met].sort()).toEqual(['billpayer', 'freeloader']);
+    expect(cast).toBe(3);
+    expect([...met].sort()).toEqual(['billpayer', 'bosslady', 'freeloader']);
   });
 
   it('never offers anybody who is asleep, at any hour of the day', () => {

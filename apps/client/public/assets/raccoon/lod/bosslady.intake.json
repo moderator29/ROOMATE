@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 512
       },
-      "bytes": 159764,
+      "bytes": 160284,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/raccoon/lod/bosslady.lod1.glb"
@@ -46,13 +46,13 @@
         "triangles": 2500,
         "textureSize": 512
       },
-      "bytes": 129732,
+      "bytes": 130252,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/raccoon/lod/bosslady.lod2.glb"
     }
   ],
-  "totalBytes": 289496,
+  "totalBytes": 290536,
   "downloadBudget": 2000000,
   "pass": true,
   "date": "2026-12-15"

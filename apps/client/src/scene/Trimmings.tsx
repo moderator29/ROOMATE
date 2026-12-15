@@ -2,9 +2,10 @@
  * A character's own fixed look, where the model does not carry it.
  *
  * The Boss Lady wears the Student's body re-dyed until a model of her own
- * is approved (DECISIONS, 15 December 2026), so her hair bun, the whistle
- * round her neck and the clipboard in her paw are drawn here (`CHARACTER_TRIMMINGS` in content). Each piece follows
- * a joint the way a bought cap does (`wearSockets.ts`): it lives beside the
+ * is approved (DECISIONS, 15 December 2026), so her hair bun, the longer
+ * hem of her cardigan, the whistle round her neck and the
+ * clipboard in her paw are drawn here (`CHARACTER_TRIMMINGS` in content).
+ * Each piece follows a joint the way a bought cap does (`wearSockets.ts`): it lives beside the
  * model in the character's own space and copies the joint every frame, and
  * head pieces scale with the measured head.
  *
@@ -14,28 +15,44 @@
 
 import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Quaternion, Vector3, type Group, type Object3D } from 'three';
+import { DoubleSide, Quaternion, Vector3, type Group, type Object3D } from 'three';
 import { TRIMMING_COLOURS as C, type TrimmingId } from '@roomate/content';
 import { followFit, followJoint, headFit, mountFor, type HeadFit } from './wearSockets.ts';
 
 const SOCKET: Record<TrimmingId, string> = {
   bun: 'head-top',
+  hem: 'hips',
   whistle: 'neck',
   clipboard: 'hand-right',
 };
 
 function Bun(): React.JSX.Element {
+  /* Her own hair: a soft base sunk into the head fur, the bun on it, the plum scrunchie between. */
   return (
-    <group position={[0, -0.05, -0.09]}>
-      <mesh castShadow position={[0, 0.05, 0]} scale={[1, 0.85, 1]}>
-        <sphereGeometry args={[0.068, 18, 14]} />
-        <meshStandardMaterial color={C.fur} roughness={0.95} />
+    <group position={[0, -0.08, -0.06]}>
+      <mesh position={[0, 0.01, 0]} scale={[1, 0.45, 1]}>
+        <sphereGeometry args={[0.085, 18, 12]} />
+        <meshStandardMaterial color={C.fur} roughness={1} />
       </mesh>
-      <mesh rotation-x={Math.PI / 2} position={[0, 0.0, 0]}>
-        <torusGeometry args={[0.058, 0.018, 10, 24]} />
+      <mesh castShadow position={[0, 0.075, 0]} scale={[1, 0.82, 1]}>
+        <sphereGeometry args={[0.058, 18, 14]} />
+        <meshStandardMaterial color={C.fur} roughness={1} />
+      </mesh>
+      <mesh rotation-x={Math.PI / 2} position={[0, 0.04, 0]}>
+        <torusGeometry args={[0.05, 0.016, 10, 24]} />
         <meshStandardMaterial color={C.plum} roughness={0.7} />
       </mesh>
     </group>
+  );
+}
+
+/** The cardigan's longer hem, flared a little over the hips. */
+function Hem(): React.JSX.Element {
+  return (
+    <mesh position={[0, -0.03, 0]}>
+      <cylinderGeometry args={[0.185, 0.215, 0.1, 28, 1, true]} />
+      <meshStandardMaterial color={C.knit} roughness={0.95} side={DoubleSide} />
+    </mesh>
   );
 }
 
@@ -127,6 +144,7 @@ function Clipboard(): React.JSX.Element {
 
 const PIECES: Record<TrimmingId, () => React.JSX.Element> = {
   bun: Bun,
+  hem: Hem,
   whistle: Whistle,
   clipboard: Clipboard,
 };
@@ -152,7 +170,6 @@ function Trimming({
   useFrame(() => {
     const piece = holder.current;
     if (!piece) return;
-    if (id === 'clipboard') piece.visible = !handsBusy.current;
     since.current += 1;
     if (since.current >= 30) {
       since.current = 0;
@@ -162,6 +179,8 @@ function Trimming({
       piece.scale.setScalar(head.current?.scale ?? 1);
     }
     const joint = mount.current.joint;
+    /* No skeleton yet (the model still loading, a capsule stand-in): nothing to wear it on. */
+    piece.visible = joint !== null && (id !== 'clipboard' || !handsBusy.current);
     if (joint === null) return;
     if (head.current !== null) {
       away.current.set(...(socket === 'eyes' ? head.current.eyes : head.current.top));

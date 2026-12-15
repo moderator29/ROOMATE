@@ -16,15 +16,23 @@ describe("the flat's household", () => {
     if (outsider === undefined) return;
     const household = startingRoommates(outsider.id);
     expect(household).toHaveLength(4);
+    /* Four flatmates and the player are five, and the flat sleeps four: the last one in is left out. */
     expect(household.map((mate) => mate.id)).toEqual([
       outsider.id,
-      ...ROOMMATES.map((mate) => mate.id),
+      'boss',
+      'billpayer',
+      'freeloader',
     ]);
   });
 
   it('never counts the player twice when they are one of the roommates', () => {
     const household = startingRoommates('boss');
-    expect(household.map((mate) => mate.id)).toEqual(['boss', 'billpayer', 'freeloader']);
+    expect(household.map((mate) => mate.id)).toEqual([
+      'boss',
+      'billpayer',
+      'freeloader',
+      'bosslady',
+    ]);
   });
 
   it('never holds more raccoons than the flat sleeps, however long the cast gets', () => {

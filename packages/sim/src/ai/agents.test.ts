@@ -161,10 +161,10 @@ function hashOf(run: Run): number {
 }
 
 describe('the flat runs without the player', () => {
-  it('has all three roommates doing things, in different places', () => {
+  it('has all four roommates doing things, in different places', () => {
     const run = live();
     const spots = run.state.agents.map((a) => `${Math.round(a.mover.x)},${Math.round(a.mover.z)}`);
-    expect(run.state.agents).toHaveLength(3);
+    expect(run.state.agents).toHaveLength(4);
     expect(new Set(spots).size).toBeGreaterThan(1);
     expect(run.speech.length).toBeGreaterThan(3);
     // They went somewhere: a raccoon standing on its spawn point all day is
@@ -340,13 +340,18 @@ describe('determinism', () => {
 describe('the slot the player has taken', () => {
   it('simulates the whole cast when nobody is playing one of them', () => {
     const state = createAgents(FLAT_3B, createRng(7));
-    expect(state.agents.map((a) => a.id).sort()).toEqual(['billpayer', 'boss', 'freeloader']);
+    expect(state.agents.map((a) => a.id).sort()).toEqual([
+      'billpayer',
+      'boss',
+      'bosslady',
+      'freeloader',
+    ]);
   });
 
   it('leaves out the roommate the player drives', () => {
     const state = createAgents(FLAT_3B, createRng(7), 'boss');
     expect(state.agents.map((a) => a.id)).not.toContain('boss');
-    expect(state.agents).toHaveLength(2);
+    expect(state.agents).toHaveLength(3);
   });
 
   it('still stands everyone left on a spawn point of their own', () => {

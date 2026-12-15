@@ -22,6 +22,37 @@ export const LIFE_CLIPS = [
 ] as const;
 export type LifeClip = (typeof LIFE_CLIPS)[number];
 
+/**
+ * The acting clips for the pitch films and the places they visit
+ * (`acting.ts`, `DECISIONS.md` 15 December): travelling, the TV line-up,
+ * life on the move and staff at work.
+ */
+export const ACTING_CLIPS = [
+  /* Travel. `seated`, `drive` and the end of `car-enter` and `seat-slide` sit a seat's height down. */
+  'car-enter',
+  'drive',
+  'seated',
+  'aisle-walk',
+  'seat-slide',
+  /* The TV line-up: each lands on a pose and holds it. */
+  'pose-arms-folded',
+  'pose-nod',
+  'pose-flex',
+  'pose-wink',
+  /* Life. `trolley-push` and `aisle-walk` play while walking. */
+  'phone-type',
+  'trolley-push',
+  'dance-groove',
+  'dance-party',
+  /* Staff at work. */
+  'desk-type',
+  'wand-scan',
+  'sweep',
+  'bar-serve',
+  'cook',
+] as const;
+export type ActingClip = (typeof ACTING_CLIPS)[number];
+
 /** Keyframed on the rig in code: every raccoon has every one. */
 export const AUTHORED_CLIPS = [
   /* Rest. */
@@ -55,6 +86,7 @@ export const AUTHORED_CLIPS = [
   'double-take',
   'eye-roll',
   'shiver',
+  ...ACTING_CLIPS,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

@@ -20,6 +20,12 @@ export type VoiceoverCast = Extract<
   'freeloader' | 'gymbro' | 'billpayer' | 'boss' | 'nightowl'
 >;
 
+/** The airport's own voices: the radio and the terminal (`docs/pitch/VO-airport.md`). */
+export type AirportVoice = 'tower' | 'pilot' | 'announcer';
+
+/** Every voice ROOMATE has in the account. */
+export type VoiceoverVoiceName = VoiceoverCast | AirportVoice;
+
 /** Text to speech settings, in the API's own names. */
 export interface VoiceoverSettings {
   /** 0.35 to 0.45 for comic lines: lower is more expressive and less steady. */
@@ -58,7 +64,7 @@ const ACCENT = 'Neutral international English accent, no regional accent.';
 
 const BASE = { similarity_boost: 0.75, use_speaker_boost: true } as const;
 
-export const VOICEOVER_VOICES: Readonly<Record<VoiceoverCast, VoiceoverVoice>> = {
+export const VOICEOVER_VOICES: Readonly<Record<VoiceoverVoiceName, VoiceoverVoice>> = {
   freeloader: {
     name: 'ROOMATE Freeloader',
     voiceId: 'sqGO4IKaS9rX0IRSHoZf',
@@ -138,5 +144,54 @@ export const VOICEOVER_VOICES: Readonly<Record<VoiceoverCast, VoiceoverVoice>> =
     },
     ttsModel: 'eleven_v3',
     settings: { ...BASE, stability: 0.4, style: 0.4, speed: 1 },
+  },
+  /* ---- The airport. Designed dry: the radio band and the hall are added in our mix. */
+  tower: {
+    name: 'ROOMATE Tower',
+    voiceId: 'NyH5khLerlQjOLVVauJZ',
+    design: {
+      model: 'eleven_ttv_v3',
+      description: `Adult female air traffic controller, calm, clipped, precise, unhurried, low-mid pitch, professional radio cadence, dry close microphone. ${ACCENT}`,
+      previewText:
+        'Bandit two-one-four, Riverside Ground, taxi to holding point runway two-seven via Alpha. Hopscotch five-zero-two, line up and wait. Lumen eight-one-six, cleared to land.',
+      seed: 909,
+      guidanceScale: 4,
+      chosenPreview: 1,
+      why: 'The calmest of six: the narrowest pitch range (2.7 semitones about 176 Hz), level and unhurried, the cleanest floor (-75 dB).',
+    },
+    ttsModel: 'eleven_v3',
+    settings: { ...BASE, stability: 0.45, style: 0.3, speed: 1 },
+  },
+  pilot: {
+    name: 'ROOMATE Pilot',
+    voiceId: 'h608lsUiTPBhpGOVtKB2',
+    design: {
+      model: 'eleven_ttv_v3',
+      description: `Adult male airline captain, cool, relaxed, brief, low baritone, calm confidence, slightly amused, dry close microphone. ${ACCENT}`,
+      previewText:
+        'Riverside Ground, Bandit two-one-four, ready to taxi. Folks, this is your captain speaking. We are number two for departure, so sit back, and please, stop fighting over the armrest.',
+      seed: 909,
+      guidanceScale: 4,
+      chosenPreview: 1,
+      why: 'The coolest and briefest of six: the same sample 2 to 3 s quicker than the rest, low (about 107 Hz) and relaxed.',
+    },
+    ttsModel: 'eleven_v3',
+    settings: { ...BASE, stability: 0.45, style: 0.3, speed: 1 },
+  },
+  announcer: {
+    name: 'ROOMATE Gate Announcer',
+    voiceId: '6GvNjv0PuqO9Ga2Te77O',
+    design: {
+      model: 'eleven_ttv_v3',
+      description: `Adult female airport announcer, warm, polished, smooth, friendly and clear, measured pace, a gentle smile in the voice. ${ACCENT}`,
+      previewText:
+        'Good evening, and welcome to Riverside International. Bandit Air flight two-one-four to Saltmere Coast is now boarding at gate one. Please have your boarding pass ready. Thank you.',
+      seed: 909,
+      guidanceScale: 4,
+      chosenPreview: 1,
+      why: 'Warm (a dark, rounded tone) yet brisk enough for a busy hall, with a gentle lift at phrase ends and a clean floor.',
+    },
+    ttsModel: 'eleven_v3',
+    settings: { ...BASE, stability: 0.45, style: 0.3, speed: 1 },
   },
 };

@@ -19,7 +19,7 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { MOTION_LIFE, SIT_POSE } from '@roomate/content';
+import { LOOK_AT, MOTION_LIFE, SIT_POSE } from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -100,6 +100,43 @@ export interface LifeInput {
   /** 0 standing still, 1 at walking pace and above. */
   readonly moving: number;
   readonly talking?: boolean;
+  /**
+   * Somebody to look at, as a turn from where the body faces: radians, yaw
+   * positive to his left, pitch positive down (`lookToward`). Null to look
+   * round as he pleases. The neck and head take their shares (`LOOK_AT`).
+   */
+  readonly lookAt?: { readonly yaw: number; readonly pitch: number } | null;
+  /** Extra head drop for a nod, radians, already shaped by the caller. */
+  readonly nod?: number;
+}
+
+/** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
+export function lookToward(
+  from: { readonly x: number; readonly y: number; readonly z: number },
+  facing: number,
+  to: { readonly x: number; readonly y: number; readonly z: number },
+): { readonly yaw: number; readonly pitch: number } {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const ahead = dx * Math.sin(facing) + dz * Math.cos(facing);
+  const across = dx * Math.cos(facing) - dz * Math.sin(facing);
+  const flat = Math.hypot(dx, dz);
+  return {
+    yaw: Math.atan2(across, ahead),
+    pitch: -Math.atan2(to.y - from.y, Math.max(flat, 0.05)),
+  };
+}
+
+/** The eyes' share of a look: what the head has not turned yet, as a gaze from -1 to 1. */
+export function eyesFor(
+  state: LifeState,
+  look: { readonly yaw: number; readonly pitch: number },
+): { readonly x: number; readonly y: number } {
+  const turned = LOOK_AT.neck + LOOK_AT.head;
+  return {
+    x: MathUtils.clamp((look.yaw - state.lookYaw * turned) / LOOK_AT.eyeReach, -1, 1),
+    y: MathUtils.clamp(-(look.pitch - state.lookPitch * turned) / LOOK_AT.eyeReach, -1, 1),
+  };
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -203,12 +240,27 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantYaw = away ? 0 : (next(state) * 2 - 1) * look.yaw;
     state.wantPitch = away ? 0 : (next(state) * 2 - 1) * look.pitch;
   }
-  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, life.look.rate, input.delta);
-  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, life.look.rate, input.delta);
-  const looking = (0.3 + 0.7 * still) * rig.lookScale;
-  turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
-  turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
-  turnInWorld(rig.head, side, state.lookPitch * looking);
+  const target = input.lookAt ?? null;
+  if (target !== null) {
+    state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
+    state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
+  }
+  const rate = target === null ? life.look.rate : LOOK_AT.rate;
+  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
+  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
+  if (target === null) {
+    const looking = (0.3 + 0.7 * still) * rig.lookScale;
+    turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
+    turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
+    turnInWorld(rig.head, side, state.lookPitch * looking);
+  } else {
+    /* Looking at somebody: neck and head take their shares, whatever he is doing. */
+    turnInWorld(rig.neck, UP, state.lookYaw * LOOK_AT.neck);
+    turnInWorld(rig.head, UP, state.lookYaw * LOOK_AT.head);
+    turnInWorld(rig.neck, side, state.lookPitch * LOOK_AT.neck);
+    turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head);
+  }
+  turnInWorld(rig.head, side, input.nod ?? 0);
 
   /* Somebody talking talks with their hands. */
   if (input.talking === true) {

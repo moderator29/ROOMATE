@@ -3,7 +3,13 @@
  * plain code (a duet, a script, a tool) can drive one without the renderer.
  */
 
-import type { AnimHint, CharacterClip, Expression } from '@roomate/content';
+import {
+  CAMERA_READABILITY,
+  LOOK_AT,
+  type AnimHint,
+  type CharacterClip,
+  type Expression,
+} from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 
 /** What the rig reads each frame. Driven players update this without rendering. */
@@ -56,6 +62,26 @@ export interface Motion {
   clipFallback?: CharacterClip | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
+  /**
+   * How loud his voice is this frame, 0 to 1: the mouth flaps to it
+   * (`scene/face/lipFlap.ts` reads it off a voice take or the babble).
+   * Unset or 0 is a closed mouth, as the expression has it.
+   */
+  talk?: number;
+  /**
+   * A point to look at, in metres in the world: whoever is speaking, the
+   * thing that just happened. `y` is the height of what he looks at (a
+   * raccoon's eyes are at `LOOK_HEIGHT_M`). Eyes lead, then the head and
+   * neck (`LOOK_AT`). Null to look round as he pleases.
+   */
+  lookAt?: { readonly x: number; readonly y: number; readonly z: number } | null;
+  /** Counts punchlines: each rise bursts the face (`FACE_FEEL.burst`). */
+  burst?: number;
+  /** Counts nods: each rise nods the head once (`NOD`). */
+  nod?: number;
 }
+
+/** Where a raccoon's eyes are above his feet, metres: aim `lookAt` here to meet them. */
+export const LOOK_HEIGHT_M = CAMERA_READABILITY.characterHeight * LOOK_AT.eyeShareOfHeight;
 
 export type MotionRef = { readonly current: Motion };

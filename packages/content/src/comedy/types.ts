@@ -338,7 +338,12 @@ export type FlatFact =
   | 'bin-full'
   | 'cold-out'
   | 'tv-on'
-  | 'delivery-due';
+  | 'delivery-due'
+  /** A lock bought for the fridge is on it (`FlatFitting`). */
+  | 'fridge-locked';
+
+/** Something a bit bought that stays fitted to the flat until it is taken off. */
+export type FlatFitting = 'fridge-lock';
 
 export interface BitWhen {
   /** Hours of the day, wrapping past midnight when `to` is smaller. */
@@ -349,6 +354,8 @@ export interface BitWhen {
   readonly facts?: readonly FlatFact[];
   /** A scar that must not be up yet: no fridge raid once the fridge is locked. */
   readonly withoutScar?: FlatScar;
+  /** Facts that must not hold: no raid on a fridge that is locked. */
+  readonly withoutFacts?: readonly FlatFact[];
 }
 
 /** Something that comes back on a later day. */

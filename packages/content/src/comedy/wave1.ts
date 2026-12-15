@@ -107,6 +107,8 @@ const MIDNIGHT_THIEF: BitDef = {
     culpritLow: { need: 'hunger', below: 60 },
     facts: ['labelled-food'],
     withoutScar: 'fridge-lock',
+    /* With the lock on, the raid is `the-combination` instead. */
+    withoutFacts: ['fridge-locked'],
   },
   setup: [
     go('culprit', at.object('fridge'), 'sneak'),
@@ -1131,7 +1133,7 @@ const WRONG_BEDROOM: BitDef = {
   scenarios: [117],
   moment: 'caught',
   roles: [culprit({ nightowl: 3, freeloader: 3, gymbro: 2 }), owner({}, 'asleep')],
-  when: { hours: { from: 0, to: 5 }, culpritLow: { need: 'energy', below: 30 } },
+  when: { hours: { from: 0, to: 5 }, culpritLow: { need: 'energy', below: 50 } },
   setup: [
     does('culprit', 'yawn'),
     face('culprit', 'sleepy'),

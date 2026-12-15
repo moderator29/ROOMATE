@@ -36,14 +36,38 @@ Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, 
 
 ---
 
+## CITY — downtown at the founder's level (Agent 4, 15 December 2026; branch `city`)
+
+Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
+
+- [x] Study every reference he sent (quality-bar videos, high-gen, next-gen, the four city frames) and write two lines per image.
+- [x] Towers out of the block cores behind the shops, set back so the frontage is the podium: `packages/world/src/district/towers.ts`, tuning in `packages/content/src/city/towers.ts`.
+- [x] Skyline ring of skyscrapers (40 to 235 m) replacing the haze boxes.
+- [x] Facades painted in code: curtain glass, stone, residential with balconies, dark glass with fins; colour, roughness and metal, relief normal, lit rooms (`apps/client/src/world/city/facadeMaps.ts`).
+- [x] Crowns: plant rooms, masts, lit bands, fin parapets.
+- [x] Signage from the brand bible: shop fascias and tower-crown names, one draw (`city/CitySigns.tsx`).
+- [ ] Screenshots of Market Row by day at 844x390 beside the refs; fix what does not match.
+- [ ] Car bonnet streaks: find the cause in a close shot and fix it.
+- [ ] Real paving and asphalt on the Row from the approved Poly Haven and ambientCG sets.
+- [ ] Palms in planters on the kerb.
+- [ ] HDRI sky by day and a golden hour as the backdrop.
+- [ ] Night: lit rooms, crown bands, facade wash lights, wet road reflections.
+- [ ] Podium shopfronts: double-height glass, lit interiors, dark frames.
+- [ ] Better cars: real CC0 models or Meshy, within budget.
+- [ ] The mall exterior and its atrium entrance.
+- [ ] The other districts on the same generator.
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.
 
-- [ ] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens.
-- [ ] **Systems: the bit engine.** Content (`content/src/comedy/`: BitDef, roles, five-way choice, reaction tables, excuses, nicknames). Sim (`sim/src/comedy/`: casting, director, beat runner, ripple through the real needs, ledger, patience and relationships, flat memory and callbacks, clip log). Server intents zod-checked.
-- [ ] **Systems: the Boss Lady** joins Flat 3B as its fourth flatmate. **The Freeloader owns the dog.**
-- [ ] **Systems: Wave 1's seventeen bits as data,** each tested: it fires, it answers every way, it leaves its mark.
+- [x] **Systems: stage-direction contract** `docs/design/COMEDY-BEATS.md`, published early for World and Screens (eda94959).
+- [x] **Systems: the bit engine.** Content `content/src/comedy/`; sim `sim/src/comedy/` (cast, director, stage, resolve, apply, callbacks, flatScene); flat memory in `ai/memory.ts`; clip log. Server: `comedyChoice` intent (zod), `comedyStage` message, `apps/server/src/rooms/comedyDesk.ts` wired into HouseRoom's tick; purchases only through the real purse, receipt chips only when accepted.
+- [x] **Systems: the Boss Lady** joins Flat 3B (`FLATMATES`; `ROOMMATES` adds her once World gives her a model). **The Freeloader owns the dog** (`pet/dog.ts`, Biscuit).
+- [x] **Systems: Wave 1's seventeen bits as data,** each tested in `sim/src/comedy/wave1.test.ts`: fires from the real flat, answers every way, remembered next day.
+- [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
+- [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
+- [ ] **Systems: the solo game's comedy desk** (client-side director over the local flat, same sim engine).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).

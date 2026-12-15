@@ -40,6 +40,8 @@ export const COMEDY_TUNING = {
   nicknameDays: 7,
   /** At most this many nicknames per person; the newest wins. */
   nicknamesPerPerson: 3,
+  /** Clip logs a flat keeps for Clip it: the latest bits, newest last. */
+  clipsKept: 12,
 } as const;
 
 /** How long each scar stays on the flat, in days. */

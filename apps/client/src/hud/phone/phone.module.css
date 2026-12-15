@@ -115,6 +115,17 @@
   color: var(--phone-text);
 }
 
+.back {
+  composes: iconKey from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  place-items: normal;
+  width: auto;
+  height: auto;
+  flex: 0 1 auto;
+}
+
 .back,
 .close {
   display: inline-flex;
@@ -136,13 +147,13 @@
 }
 
 @media (hover: hover) {
-  .back:hover,
+  .back:hover:not(:disabled),
   .close:hover {
     background: var(--phone-raised);
   }
 }
 
-.back:active,
+.back:active:not(:disabled),
 .close:active {
   background: var(--phone-raised);
   transform: translateY(1px);

@@ -8,14 +8,18 @@
  * to bed. Players are always awake: they are playing.
  */
 
-import { ROOMMATES, type CharacterId, type FlatFact, type RoommateDef } from '@roomate/content';
+import {
+  FLAT_HOLD,
+  ROOMMATES,
+  type CharacterId,
+  type FlatFact,
+  type RoommateDef,
+} from '@roomate/content';
 import { createNeeds, type Needs } from '../needs/needs.js';
 import type { ComedyActor, ComedyScene } from './scene.js';
 
-/** A band whose sleep pull is at least this strong is a flatmate's night. */
-const ASLEEP_FROM_BIAS = 1.5;
-
-function inBand(hour: number, from: number, to: number): boolean {
+/** Whether an hour falls in a band, wrapping past midnight when `to` is smaller. */
+export function inBand(hour: number, from: number, to: number): boolean {
   return from <= to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
@@ -23,7 +27,7 @@ function inBand(hour: number, from: number, to: number): boolean {
 export function flatmateAwake(mate: RoommateDef, hour: number): boolean {
   return !mate.schedule.some(
     (band) =>
-      (band.bias.sleep ?? 1) >= ASLEEP_FROM_BIAS && inBand(hour, band.fromHour, band.toHour),
+      (band.bias.sleep ?? 1) >= FLAT_HOLD.sleepBias && inBand(hour, band.fromHour, band.toHour),
   );
 }
 

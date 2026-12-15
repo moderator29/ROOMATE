@@ -185,7 +185,13 @@ test('Market Row, by day and by night', async ({ page }, info) => {
       await page.waitForTimeout(5000);
 
       const name = `${when.name}-${vantage}-${size}`;
-      await page.screenshot({ path: `${OUT}/${name}.jpg` });
+      /* CSS pixels at quality 72: a phone frame is 844 wide, not 1,688. */
+      await page.screenshot({
+        path: `${OUT}/${name}.jpg`,
+        type: 'jpeg',
+        quality: 72,
+        scale: 'css',
+      });
       costs[`${when.name}-${vantage}`] = await costOf(page);
     }
   }

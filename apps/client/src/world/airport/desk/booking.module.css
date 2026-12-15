@@ -55,6 +55,18 @@
   list-style: none;
 }
 
+.flight {
+  composes: row from '../../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  font-weight: inherit;
+}
+
+.seatRow {
+  composes: row from '../../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  font-weight: inherit;
+}
+
 .flight,
 .seatRow {
   composes: row from '../../../ui/surface.module.css';
@@ -74,8 +86,8 @@
     border-color 160ms ease-in-out;
 }
 
-.flight:active,
-.seatRow:active {
+.flight:active:not(:disabled),
+.seatRow:active:not(:disabled) {
   transform: scale(0.98);
 }
 

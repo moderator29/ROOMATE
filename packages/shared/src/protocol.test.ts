@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CLIENT_MESSAGE,
   buyVehicleIntentSchema,
+  clientMessageSchemas,
+  comedyChoiceIntentSchema,
   joinOptionsSchema,
   moveIntentSchema,
   roomCodeSchema,
@@ -94,5 +97,22 @@ describe('buying a vehicle', () => {
       expect(buyVehicleIntentSchema.safeParse({ kindId, requestId: 'r' }).success).toBe(false);
     }
     expect(buyVehicleIntentSchema.safeParse({ kindId: 'van', requestId: '' }).success).toBe(false);
+  });
+});
+
+describe('comedy on the wire', () => {
+  it('takes a run id and one of the ten answers, and never a figure', () => {
+    const ok = comedyChoiceIntentSchema.safeParse({
+      runId: 'd3-60-midnight-thief',
+      choice: 'excuse',
+      priceMinor: 900,
+    });
+    expect(ok.success).toBe(true);
+    expect(ok.data).toEqual({ runId: 'd3-60-midnight-thief', choice: 'excuse' });
+    expect(comedyChoiceIntentSchema.safeParse({ runId: 'd3', choice: 'win' }).success).toBe(false);
+    expect(comedyChoiceIntentSchema.safeParse({ runId: 'D3 <b>', choice: 'film' }).success).toBe(
+      false,
+    );
+    expect(clientMessageSchemas[CLIENT_MESSAGE.comedyChoice]).toBe(comedyChoiceIntentSchema);
   });
 });

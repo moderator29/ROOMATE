@@ -204,6 +204,8 @@ function windowSurround(
   ];
 }
 /** How far a lit pane stands proud of the glass it covers, in metres. */
+/** The Deep End's smoked shop glass. */
+const CLUB_GLASS = '#07090d';
 const GLOW_PROUD = 0.09;
 const GLOW_THICKNESS = 0.06;
 
@@ -516,7 +518,8 @@ export function buildingParts(
         building,
         { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 },
         { sx: frontWidth, sy: frontHeight, sz: GLASS_THICKNESS },
-        glass,
+        /* The club's glass is smoked dark, so its neon and bulbs carry the front. */
+        building.id === DEEP_END_LOT ? CLUB_GLASS : glass,
       ),
     );
     /*

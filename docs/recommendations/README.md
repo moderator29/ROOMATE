@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2056 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1548 film, 508 later. Done 89, in progress 33, assigned 159, open 1769, parked 6.
+**2056 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1548 film, 508 later. Done 91, in progress 37, assigned 159, open 1763, parked 6.
 
 ## How to read an item
 
@@ -100,7 +100,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 190   | 153  | 37    | 0    | 0           | 9        | 180  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 2    | 4           | 0        | 20   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 31    | 11   | 20    | 0    | 0           | 0        | 31   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |

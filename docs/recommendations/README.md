@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2218 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1620 film, 598 later. Done 140, in progress 72, assigned 153, open 1847, parked 6.
+**2229 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1631 film, 598 later. Done 140, in progress 72, assigned 153, open 1858, parked 6.
 
 ## How to read an item
 
@@ -91,8 +91,8 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 109   | 81   | 28    | 0    | 1           | 2        | 106  | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 1        | 66   | 0      |
-| [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
-| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 7    | 4           | 0        | 26   | 0      |
+| [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 1        | 70   | 0      |
+| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 43    | 39   | 4     | 7    | 4           | 0        | 32   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
@@ -186,3 +186,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 71, 16 December:** the pets, second pass: 8 items in [pets.md](pets.md), top three with file and line.
 - **Wave 72, 16 December:** shared materials, second pass: 8 items in [materials.md](materials.md), top three with file and line; MAT-004, 005 and 007 in progress.
 - **Wave 73, 16 December:** activities as played: 7 items in [activities.md](activities.md), top three with file and line.
+- **Wave 74, 16 December:** the airfield and the cabin as played: 11 items in [airport.md](airport.md) and [cabin-airfield.md](cabin-airfield.md), top three with file and line.

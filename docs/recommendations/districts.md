@@ -1,0 +1,13 @@
+# The hospital and the other districts
+
+5 items: 0 film, 5 later. Done 0, in progress 0, assigned 0, open 5, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+
+## The hospital and other districts (later rounds)
+
+| Id       | Item                                                      | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                                                                 | Replaces |
+| -------- | --------------------------------------------------------- | ---- | ------ | ------- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| DIST-001 | The hospital in the locked style.                         | L    | M      | new     | later | open   | The founder's list for a complete hospital (CLAUDE.md §2): nurses on rounds with charts (SYS-002), beds with rails and sheets (CHAR-033 sleep poses under the covers), drip stands with bags, monitors with a moving trace.  | R:HO-01  |
+| DIST-002 | The hospital's comedy.                                    | M    | M      | new     | later | open   | #103 the internet doctor (the phone's search results on screen), #105 the dramatic patient (a faint clip, a nurse unimpressed), #107 the medicine confusion, #104 the bill (UI-026's receipt) as triggers in the Mend visit. | R:HO-02  |
+| DIST-003 | Districts: one finished district beats five first passes. | M    | M      | A and E | later | open   | Freeze new districts until the film areas pass the art-direction test; bring each existing district to "finished" with the shared kits from this list (crowd, stalls, furniture, trees, water) before any new one starts.    | R:HO-03  |
+| DIST-004 | Shared world edges.                                       | S    | L      | A       | later | open   | IDEAS (Districts 3) proposed a shared hedgerow and field kit for map edges; add a far landform ring with aerial perspective so no district ever ends at a void.                                                              | R:HO-04  |
+| DIST-005 | Park and podium plaza life.                               | S    | L      | A       | later | open   | Joggers, a dog walker, a tai-chi group, a football kick-about (#93 to #96), benches with readers; the podium park's towers in glass and spandrel (TODO).                                                                     | R:HO-05  |

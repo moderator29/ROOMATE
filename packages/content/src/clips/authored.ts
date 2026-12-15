@@ -51,6 +51,7 @@ export const AUTHORED_CLIPS = [
   'hide-behind-back',
   'fake-call',
   'caught-freeze',
+  'double-take',
   'eye-roll',
   'shiver',
 ] as const;

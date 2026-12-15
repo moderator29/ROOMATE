@@ -119,6 +119,9 @@ export interface RigRest {
   } | null;
   /** Height of the rig in bind units, head top to toe. */
   readonly height: number;
+  /** The model, and the joints that can touch the floor, for grounding. */
+  readonly root: Object3D;
+  readonly contacts: readonly Object3D[];
 }
 
 function strip(name: string): string {
@@ -184,8 +187,21 @@ export function readRest(root: Object3D): RigRest | null {
   const top = at('mixamorig:HeadTop_End');
   const toe = at('mixamorig:LeftToe_End') ?? at('mixamorig:LeftToeBase');
   const height = top !== null && toe !== null ? Math.max(0.1, top.y - toe.y) : 1.8;
-  return { parts, others, hips, height };
+  const contacts = CONTACT_JOINTS.map((name) =>
+    bones.find((b) => strip(b.name) === strip(name)),
+  ).filter((bone): bone is (typeof bones)[number] => bone !== undefined);
+  return { parts, others, hips, height, root, contacts };
 }
+
+/** Joints that rest on the floor: the ankles and the balls of the feet. */
+const CONTACT_JOINTS = [
+  'mixamorig:LeftFoot',
+  'mixamorig:LeftToeBase',
+  'mixamorig:LeftToe_End',
+  'mixamorig:RightFoot',
+  'mixamorig:RightToeBase',
+  'mixamorig:RightToe_End',
+] as const;
 
 const euler = new Euler();
 const turn = new Quaternion();
@@ -321,6 +337,7 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
   const times = new Float32Array(frames);
   for (let f = 0; f < frames; f += 1) times[f] = Math.min(def.seconds, f / FPS);
   const tracks: KeyframeTrack[] = [];
+  const posed: { readonly bone: Object3D; readonly values: Float32Array }[] = [];
   const q = new Quaternion();
   for (const part of BODY_PARTS) {
     const rest = rig.parts[part];
@@ -354,6 +371,7 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
       }
       values.set([q.x, q.y, q.z, q.w], f * 4);
     }
+    posed.push({ bone: rest.bone, values });
     tracks.push(
       new QuaternionKeyframeTrack(
         `${rest.bone.name}.quaternion`,
@@ -392,11 +410,63 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
       offset.multiplyScalar(length * scaleOf(hips.fromBind));
       values.set([hips.rest.x + offset.x, hips.rest.y + offset.y, hips.rest.z + offset.z], f * 3);
     }
+    if (def.free !== true) ground(rig, hips, posed, values, frames);
     tracks.push(
       new VectorKeyframeTrack(`${hips.bone.name}.position`, Array.from(times), Array.from(values)),
     );
   }
   return new AnimationClip(name, def.seconds, tracks);
+}
+
+/** The lowest floor joint's height, in the model's own space, as posed now. */
+function lowest(rig: RigRest): number {
+  rig.root.updateMatrixWorld(true);
+  let low = Infinity;
+  for (const joint of rig.contacts) {
+    low = Math.min(low, at.setFromMatrixPosition(joint.matrixWorld).y);
+  }
+  return low;
+}
+
+const at = new Vector3();
+const lifted = new Vector3();
+
+/**
+ * Carries the hips so the lowest foot is on the floor in every frame, the
+ * way a planted foot is: knees bend and the body comes down with them. The
+ * model is posed frame by frame to measure it, and put back at rest after.
+ */
+function ground(
+  rig: RigRest,
+  hips: NonNullable<RigRest['hips']>,
+  posed: readonly { readonly bone: Object3D; readonly values: Float32Array }[],
+  values: Float32Array,
+  frames: number,
+): void {
+  const parent = hips.bone.parent;
+  if (rig.contacts.length === 0 || parent === null) return;
+  const restLocal = posed.map(({ bone }) => bone.quaternion.clone());
+  const restPosition = hips.bone.position.clone();
+  const floor = lowest(rig);
+  for (let f = 0; f < frames; f += 1) {
+    posed.forEach(({ bone, values: v }) => {
+      bone.quaternion.set(v[f * 4] ?? 0, v[f * 4 + 1] ?? 0, v[f * 4 + 2] ?? 0, v[f * 4 + 3] ?? 1);
+    });
+    hips.bone.position.set(values[f * 3] ?? 0, values[f * 3 + 1] ?? 0, values[f * 3 + 2] ?? 0);
+    const drop = floor - lowest(rig);
+    hips.bone.getWorldPosition(at);
+    lifted.copy(at).setY(at.y + drop);
+    parent.worldToLocal(at);
+    parent.worldToLocal(lifted);
+    hips.bone.position.add(lifted.sub(at));
+    values.set([hips.bone.position.x, hips.bone.position.y, hips.bone.position.z], f * 3);
+  }
+  posed.forEach(({ bone }, i) => {
+    const rest = restLocal[i];
+    if (rest !== undefined) bone.quaternion.copy(rest);
+  });
+  hips.bone.position.copy(restPosition);
+  rig.root.updateMatrixWorld(true);
 }
 
 function scaleOf(m: Matrix4): number {

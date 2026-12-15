@@ -81,6 +81,12 @@ export interface AuthoredClipDef {
   readonly breath?: { readonly degrees: number; readonly seconds: number };
   /** Plays while walking too, paced by speed, instead of giving way to the walk. */
   readonly moving?: boolean;
+  /**
+   * Leaves the hips where the keys put them. Every other clip is grounded as
+   * it is built: the hips are carried down or up so the lowest foot stays on
+   * the floor, whatever the knees are doing.
+   */
+  readonly free?: boolean;
 }
 
 /** Seconds each part trails the hips by: the overlap that gives a pose weight. */
@@ -191,6 +197,7 @@ const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({ t, pose: with
 export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>> = {
   /* ---- Rest. Built to lie back in the bed staging: on his back, one arm flung up. */
   'sleep-bed': {
+    free: true,
     seconds: 4.4,
     loop: true,
     breath: { degrees: 3, seconds: 4.4 },
@@ -229,6 +236,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   },
   /* Slumped on the cushions, head lolled, one paw off the edge. */
   'sleep-sofa': {
+    free: true,
     seconds: 4.4,
     loop: true,
     breath: { degrees: 3.5, seconds: 4.4 },
@@ -406,6 +414,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
 
   /* ---- Reactions. A startled hop back, and the landing. */
   'react-jump': {
+    free: true,
     seconds: 1.5,
     loop: false,
     keys: [
@@ -469,6 +478,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
     ],
   },
   cheer: {
+    free: true,
     seconds: 1.4,
     loop: true,
     keys: [
@@ -860,6 +870,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   },
   /* Feet out from under him, down on his backside, dazed, then up as if nothing happened. */
   'slip-fall': {
+    free: true,
     seconds: 4.6,
     loop: false,
     keys: [
@@ -894,7 +905,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rFore: { y: 20 },
       }),
       k(0.6, STAND, {
-        at: [0, -0.39, 0.02],
+        at: [0, -0.31, 0.02],
         spine: { x: -24 },
         chest: { x: 4 },
         head: { x: 20 },
@@ -910,7 +921,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rFore: { dir: [-0.3, -0.9, -0.3] },
       }),
       k(0.82, STAND, {
-        at: [0, -0.38, 0.02],
+        at: [0, -0.3, 0.02],
         spine: { x: -10 },
         chest: { x: 2 },
         head: { x: 0 },
@@ -924,7 +935,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rFore: { dir: [-0.3, -0.92, -0.2] },
       }),
       k(1.5, STAND, {
-        at: [0, -0.38, 0.02],
+        at: [0, -0.3, 0.02],
         spine: { x: -6, z: 6 },
         head: { x: 4, z: 14, y: 10 },
         lThigh: { x: -80, z: 12 },
@@ -937,7 +948,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rFore: { dir: [-0.3, -0.92, -0.2] },
       }),
       k(1.95, STAND, {
-        at: [0, -0.38, 0.02],
+        at: [0, -0.3, 0.02],
         spine: { x: -4, y: 10 },
         head: { x: -2, y: 40 },
         lThigh: { x: -80, z: 12 },
@@ -950,7 +961,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rFore: { dir: [-0.3, -0.92, -0.2] },
       }),
       k(2.4, STAND, {
-        at: [0, -0.38, 0.02],
+        at: [0, -0.3, 0.02],
         spine: { x: -4, y: -10 },
         head: { x: -2, y: -40 },
         lThigh: { x: -70, z: 12 },
@@ -1144,6 +1155,57 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
     ],
   },
   /* The whole head rolls with the eyes, then the paws drop in despair. */
+  /*
+   * The double take: a glance at the thing, back to his business as if it
+   * were nothing, a beat of nothing, then the head whips round with a jolt
+   * and holds. Anticipation (a small dip) before the snap; the hold is the joke.
+   */
+  'double-take': {
+    seconds: 2.6,
+    loop: false,
+    breath: { degrees: 1.5, seconds: 1.1 },
+    keys: [
+      k(0, STAND),
+      k(0.22, STAND, { head: { x: -2, y: -34 }, neck: { y: -8 } }),
+      k(0.42, STAND, { head: { x: -2, y: -34 }, neck: { y: -8 } }),
+      k(0.66, STAND, { head: { x: 2, y: 4 }, spine: { x: 3 } }),
+      k(0.9, STAND, { head: { x: 6, y: 2 }, spine: { x: 4 } }),
+      k(1.0, STAND, {
+        at: [0, -0.012, 0],
+        head: { x: 10, y: 0 },
+        spine: { x: 8 },
+        lArm: { z: -78, x: -4 },
+        rArm: { z: 78, x: -4 },
+      }),
+      k(1.12, STAND, {
+        at: [0, 0.018, -0.03],
+        spine: { x: -10, y: -10 },
+        chest: { x: -6, y: -6 },
+        neck: { y: -14 },
+        head: { x: -14, y: -40 },
+        lArm: { z: -52, x: -26 },
+        rArm: { z: 50, x: -36 },
+        lFore: { y: -64 },
+        rFore: { y: 70 },
+        lHand: { z: -20 },
+        rHand: { z: 20 },
+      }),
+      k(1.9, STAND, {
+        at: [0, 0.014, -0.028],
+        spine: { x: -9, y: -10 },
+        chest: { x: -6, y: -6 },
+        neck: { y: -14 },
+        head: { x: -13, y: -38 },
+        lArm: { z: -54, x: -24 },
+        rArm: { z: 52, x: -34 },
+        lFore: { y: -62 },
+        rFore: { y: 68 },
+        lHand: { z: -20 },
+        rHand: { z: 20 },
+      }),
+      k(2.6, STAND, { head: { x: -4, y: -26 }, neck: { y: -6 }, spine: { y: -4 } }),
+    ],
+  },
   'eye-roll': {
     seconds: 2.2,
     loop: false,
@@ -1249,6 +1311,10 @@ export const CLIP_FACES: Partial<
   'hide-behind-back': [{ at: 0, expression: 'guilty' }],
   'fake-call': [{ at: 0, expression: 'smug' }],
   'caught-freeze': [{ at: 0, expression: 'surprised' }],
+  'double-take': [
+    { at: 0, expression: 'neutral' },
+    { at: 1.02, expression: 'surprised' },
+  ],
   'eye-roll': [{ at: 0, expression: 'frustrated' }],
   shiver: [{ at: 0, expression: 'sad' }],
 };

@@ -6,6 +6,29 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
+
+Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, Quaternius, ambientCG), each in ASSETS.csv.
+
+- [~] **Intake and replace.** The 74 approved Poly Haven assets go through `pnpm assets:intake`
+  (`--no-ktx2`: UASTC normals broke the 800 KB prop cap). Catalogue
+  `packages/content/src/furniture/models.ts`, renderer `scene/props/FurnitureModel.tsx`.
+  Each interior shot before and after at four sizes: Flat 3B, the showcase homes,
+  The Overnight, the Mend and the mall units.
+- [ ] Sofa: Poly Haven's three sofas are all period pieces; the code-built sofa stays until a modern CC0 sofa is approved.
+- [ ] Beds, wardrobes and fridges have no Poly Haven model: shortlist KayKit or Quaternius with previews.
+- [~] **Doors** in every room of every home and building: they open when anyone walks up,
+  close behind them, swing smoothly with a soft sound. `scene/AutoDoors.tsx`, tuning
+  `AUTO_DOOR`; e2e `tests/e2e/auto-doors.spec.ts`. Leaves hang only in walls the cutaway
+  keeps whole. Still to do: rooms with no opening at all (Number 14, Overnight floor 9),
+  the existing front-door objects, crowds and staff as openers.
+- [ ] **The dog** from Quaternius Ultimate Animated Animals (the coordinator is fetching it). Not code-built.
+- [ ] **The city moved to the CITY agent** (15 December): skyscrapers, podium shops, the mall
+      exterior, roads, pavements, signage, night neon and cars. Its brief and references are with CITY.
+- [ ] Then: A (size, foreground fade, the 22–30% band, the room lit by the hour); B (lighting on PostStack and the lights, small edits, shared with CITY); comedy staging.
+
+---
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.

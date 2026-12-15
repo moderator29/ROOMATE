@@ -222,12 +222,21 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const resting = (interior?.objects ?? FLAT_3B.objects).find(
     (one) => one.id === query.get('rest'),
   );
+  /* `at=x,z` stands him on that spot: by a doorway, to film the door opening for him. */
+  const at = (query.get('at') ?? '').split(',').map(Number);
+  const standing = at.length === 2 && at.every(Number.isFinite) ? at : undefined;
+  if (standing !== undefined) {
+    motion.current.x = standing[0] ?? 0;
+    motion.current.z = standing[1] ?? 0;
+  }
   const aim: readonly [number, number, number] =
-    resting !== undefined
-      ? [resting.x, 0, resting.z]
-      : interior === undefined
-        ? [5.2, 0, 2.6]
-        : [interior.width / 2, 0, interior.depth / 2];
+    standing !== undefined
+      ? [standing[0] ?? 0, 0, standing[1] ?? 0]
+      : resting !== undefined
+        ? [resting.x, 0, resting.z]
+        : interior === undefined
+          ? [5.2, 0, 2.6]
+          : [interior.width / 2, 0, interior.depth / 2];
   if (query.has('ghost')) {
     motion.current.x = aim[0];
     motion.current.z = aim[2];

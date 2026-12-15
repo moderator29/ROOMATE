@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1609 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1265 film, 344 later. Done 51, in progress 8, assigned 134, open 1409, parked 7.
+**1621 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1269 film, 352 later. Done 51, in progress 8, assigned 134, open 1421, parked 7.
 
 ## How to read an item
 
@@ -84,7 +84,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 18       | 47   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 111   | 96   | 15    | 1    | 1           | 22       | 86   | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
-| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 62    | 39   | 23    | 0    | 0           | 0        | 62   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 0        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
@@ -139,3 +139,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 28, 15 December:** jobs and the work loop: 16 items in [systems.md](systems.md).
 - **Wave 29, 15 December:** the mall as a trip: 15 items in [mall.md](mall.md).
 - **Wave 30, 15 December:** the flat's tiers for richer homes: 15 items in [home-tiers.md](home-tiers.md) (new file).
+- **Wave 31, 15 December:** neighbours and the building's other flats: 12 items in [building.md](building.md).

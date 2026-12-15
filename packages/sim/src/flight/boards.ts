@@ -66,9 +66,10 @@ export function departureBoardStatus(flight: FlightDeparture, now: number): Depa
   if (until <= FLIGHTS.gateClosesSimMinutes + DEPARTURES_SHOW.finalCallFor) return 'final-call';
   if (until <= FLIGHTS.boardingOpensSimMinutes) return 'boarding';
   if (until <= FLIGHTS.checkInClosesSimMinutes) return 'go-to-gate';
-  if (until <= FLIGHTS.checkInOpensSimMinutes)
-    return flight.delayMinutes > 0 ? 'delayed' : 'check-in';
-  return flight.delayMinutes > 0 ? 'delayed' : 'on-time';
+  const delayKnown =
+    flight.delayMinutes > 0 && flight.scheduledAt - now <= DEPARTURES_SHOW.delayKnownWithin;
+  if (until <= FLIGHTS.checkInOpensSimMinutes) return delayKnown ? 'delayed' : 'check-in';
+  return delayKnown ? 'delayed' : 'on-time';
 }
 
 /** What one arrival's row says at a minute. */
@@ -78,7 +79,10 @@ export function arrivalBoardStatus(flight: FlightDeparture, now: number): Arriva
   if (since >= ARRIVALS_SHOW.bagsAfter) return 'baggage';
   if (since >= 0) return 'landed';
   if (since >= -ARRIVALS_SHOW.approachFrom) return 'approach';
-  return flight.delayMinutes > 0 ? 'delayed' : 'on-time';
+  const due = flight.arrivesAt - flight.delayMinutes;
+  return flight.delayMinutes > 0 && due - now <= ARRIVALS_SHOW.delayKnownWithin
+    ? 'delayed'
+    : 'on-time';
 }
 
 function daysAround(now: number): number[] {
@@ -97,7 +101,11 @@ export function departuresBoard(
 ): DepartureBoardRow[] {
   return daysAround(now)
     .flatMap((day) => flightsFrom('riverside-intl', day, seed))
-    .filter((f) => f.departsAt > now - DEPARTURES_SHOW.keepDeparted)
+    .filter(
+      (f) =>
+        f.departsAt > now - DEPARTURES_SHOW.keepDeparted &&
+        f.scheduledAt < now + DEPARTURES_SHOW.horizon,
+    )
     .sort((a, b) => a.scheduledAt - b.scheduledAt || a.flightId.localeCompare(b.flightId))
     .slice(0, rows)
     .map((f) => ({
@@ -135,7 +143,9 @@ export function arrivalsBoard(
   rows: number = FLIGHTS.boardRows,
 ): ArrivalBoardRow[] {
   return arrivalsAround(now, seed)
-    .filter((f) => f.arrivesAt > now - ARRIVALS_SHOW.keepFor)
+    .filter(
+      (f) => f.arrivesAt > now - ARRIVALS_SHOW.keepFor && f.arrivesAt < now + ARRIVALS_SHOW.horizon,
+    )
     .slice(0, rows)
     .map((f) => ({
       flightId: f.flightId,

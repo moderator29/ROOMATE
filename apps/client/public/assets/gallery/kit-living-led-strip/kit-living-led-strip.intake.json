@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-led-strip",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-led-strip/kit-living-led-strip.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-led-strip/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "LED strip in an aluminium channel, 1 m",
+    "credit": null
+  },
+  "sourceTriangles": 216,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 216,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 9980,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 216,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 9980,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 9476,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.lod2.glb"
+    }
+  ],
+  "totalBytes": 29436,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

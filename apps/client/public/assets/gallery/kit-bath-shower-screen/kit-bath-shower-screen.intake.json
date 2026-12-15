@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-shower-screen",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-bath-shower-screen/kit-bath-shower-screen.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-shower-screen/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Walk-in shower glass, black frame",
+    "credit": null
+  },
+  "sourceTriangles": 364,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 364,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 7092,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 364,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 7092,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 364,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7092,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.lod2.glb"
+    }
+  ],
+  "totalBytes": 21276,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

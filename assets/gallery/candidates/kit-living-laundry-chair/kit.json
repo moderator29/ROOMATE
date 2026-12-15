@@ -1,0 +1,17 @@
+{
+  "id": "kit-living-laundry-chair",
+  "pieces": [
+    {
+      "site": "Sketchfab",
+      "url": "https://sketchfab.com/3d-models/b22a278c882d4dd398bd3af3635ed804",
+      "title": "CC0 - Pile of Clothes 2",
+      "creator": "plaggy",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"CC0 - Pile of Clothes 2\" (https://sketchfab.com/3d-models/b22a278c882d4dd398bd3af3635ed804) by plaggy (https://sketchfab.com/plaggy), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+    }
+  ],
+  "ownParts": false,
+  "triangles": 4800,
+  "size": [0.698, 0.3, 0.347]
+}

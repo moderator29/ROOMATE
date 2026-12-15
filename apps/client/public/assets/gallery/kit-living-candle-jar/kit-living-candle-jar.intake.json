@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-candle-jar",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-candle-jar/kit-living-candle-jar.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-candle-jar/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Glass candle jar, burnt wick",
+    "credit": null
+  },
+  "sourceTriangles": 544,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 544,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 12360,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 494,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 12284,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 9696,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod2.glb"
+    }
+  ],
+  "totalBytes": 34340,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

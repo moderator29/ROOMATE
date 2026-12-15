@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-book-stack-bed",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-book-stack-bed/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "A stack of books with a bookmark",
+    "credit": null
+  },
+  "sourceTriangles": 1188,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1188,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 11544,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7412,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 4920,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.lod2.glb"
+    }
+  ],
+  "totalBytes": 23876,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

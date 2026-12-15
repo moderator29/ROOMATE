@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-desk-monitor",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-desk-monitor/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Monitor, keyboard, mouse and mat",
+    "credit": null
+  },
+  "sourceTriangles": 2160,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1886,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 39492,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 24508,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 12428,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.lod2.glb"
+    }
+  ],
+  "totalBytes": 76428,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

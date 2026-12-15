@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-toilet-roll-tower",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-toilet-roll-tower/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Tower of toilet rolls, an empty roll on top",
+    "credit": null
+  },
+  "sourceTriangles": 1232,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1190,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 11712,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8148,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 4848,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.lod2.glb"
+    }
+  ],
+  "totalBytes": 24708,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

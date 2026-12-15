@@ -130,7 +130,24 @@ const ROOM = /* glsl */ `
       /* Grazing views see the sky in the glass, not the room. */
       float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );
       float through = smoothstep( 0.05, 0.6, facing );
-      totalEmissiveRadiance = mix( inside, blindLight, behindBlind ) * through;
+      vec3 seen = mix( inside, blindLight, behindBlind );
+      /* Homes rather than offices in some rooms: curtains drawn to the sides, in a fabric of their own, lit through from behind. */
+      float home = roomHash( id + 5.3 );
+      if ( drawn == 0.0 && home > 0.5 ) {
+        float open = 0.1 + 0.22 * roomHash( id + 6.1 );
+        float edge = min( p.x, 1.0 - p.x );
+        float curtain = 1.0 - step( open, edge );
+        vec3 fabric = mix( vec3( 0.78, 0.62, 0.44 ), vec3( 0.55, 0.32, 0.28 ), roomHash( id + 4.4 ) );
+        fabric = mix( fabric, vec3( 0.42, 0.5, 0.46 ), step( 0.8, roomHash( id + 8.2 ) ) );
+        float folds = 0.78 + 0.22 * sin( p.x * 90.0 );
+        vec3 cloth = fabric * folds * ( dot( lit, vec3( 0.33 ) ) * 1.5 + uRoomDay * 0.9 );
+        seen = mix( seen, cloth, curtain );
+        /* A pot plant on the sill in a few of them, dark against the room. */
+        vec2 leaf = ( p - vec2( 0.5 + 0.25 * ( roomHash( id + 2.2 ) - 0.5 ), 0.12 ) ) * vec2( 1.0, 1.4 );
+        float plant = step( 0.82, home ) * ( 1.0 - step( 0.1, length( leaf ) ) );
+        seen = mix( seen, vec3( 0.04, 0.06, 0.04 ), plant );
+      }
+      totalEmissiveRadiance = seen * through;
       }
     }
   }

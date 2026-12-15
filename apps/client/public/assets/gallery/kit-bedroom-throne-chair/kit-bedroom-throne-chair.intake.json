@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-throne-chair",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-bedroom-throne-chair/kit-bedroom-throne-chair.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b",
+    "author": "clon6767",
+    "title": "Executive chair, black leather",
+    "credit": "\"Office Chair\" (https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b) by clon6767 (https://sketchfab.com/clon6767), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 6978,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4848,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 478928,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1882,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 141552,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 483,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48428,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.lod2.glb"
+    }
+  ],
+  "totalBytes": 668908,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

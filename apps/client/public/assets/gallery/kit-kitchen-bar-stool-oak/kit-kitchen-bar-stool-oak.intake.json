@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-bar-stool-oak",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-bar-stool-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bar stool, oak seat on black steel",
+    "credit": null
+  },
+  "sourceTriangles": 2144,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1832,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 80192,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 72596,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 25132,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 177920,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

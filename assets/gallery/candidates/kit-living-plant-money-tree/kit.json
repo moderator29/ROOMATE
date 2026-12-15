@@ -1,0 +1,17 @@
+{
+  "id": "kit-living-plant-money-tree",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/pachira_aquatica_01",
+      "title": "Pachira Aquatica 01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 24071,
+  "size": [0.686, 1.49, 0.596]
+}

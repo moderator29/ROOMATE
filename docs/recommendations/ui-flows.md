@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-233 items: 186 film, 47 later. Done 1, in progress 0, assigned 25, open 206, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+237 items: 189 film, 48 later. Done 1, in progress 0, assigned 25, open 210, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -357,3 +357,14 @@ The pause sheet and the Den as played (`apps/client/src/screens/pause/PauseSheet
 | UI-231 | "Paused" does not pause.       | S    | H      | Systems, UI | film  | open   | Solo, hold the sim while the sheet is open: pass the flag to `FlatGame` and skip `stepSim` (reset the stopwatch on resume, as the hidden-tab path does). In a live flat the room cannot stop, so title the sheet "The flat keeps going" instead. A test that the clock does not move while paused solo. | new      |
 | UI-232 | Settings and Leave are buried. | S    | M      | UI          | film  | open   | Put a row of three icon buttons (Settings, Help, Leave) right under "Back to it", and let the cards scroll below. Every way out of the pause sheet then fits in the first screen at 780x360.                                                                                                            | new      |
 | UI-233 | Shoot the Den, re-shoot pause. | S    | M      | UI          | film  | open   | Shoot the Den (the top card, a switch row, a choice sheet, the handle sheet) and the pause sheet at the four sizes in the current interface, and save them in `docs/screens/den/` and `docs/screens/pause/`.                                                                                            | new      |
+
+## Wave 94 (16 December): the day recap as played
+
+The day recap as played (`apps/client/src/screens/parts/DayRecap.tsx`, opened by `useDayWatch` when the sim day turns), read in the code on integration and in `docs/screens/lane35/after/recap-844x390.jpg` (14 December). The three most player-visible items come first, each with file and line. (1) At 844x390 the way on is out of sight: "Continue" sits at the end of the scrolling card (`DayRecap.tsx:281`; `DayRecap.module.css:241`), and the still cuts off at the rent bar with no button showing (UI-234). (2) The recap is the dark night card on a near-black scrim (`DayRecap.module.css:32`), which hides the flat whose day it sums up (UI-235). (3) The game runs on under it: nothing holds the sim while the card is open, so the first minutes of the new day pass while the player reads (same cause as UI-231) (UI-236).
+
+| Id     | Item                                | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                | Replaces |
+| ------ | ----------------------------------- | ---- | ------ | ------- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-234 | Continue is below the fold.         | S    | H      | UI      | film  | open   | Pin a gold "Continue" to the foot of the card, outside the scroll, so it shows at 780x360 and 844x390 from the first frame. Let only the bands scroll.                      | new      |
+| UI-235 | The recap hides the flat.           | S    | M      | UI      | film  | open   | Restyle the card in the light finish, as a side sheet on the right, over the flat dimmed and still, so the evening's mess is in view while the day is graded.               | new      |
+| UI-236 | The new day runs under the recap.   | S    | M      | Systems | film  | open   | Solo, hold the sim while the recap is open and resume on Continue, with the same hold as UI-231. Online, say the flat is still going.                                       | new      |
+| UI-237 | "Social 35%" is a stat, not a line. | S    | L      | UI      | later | open   | "How you held up" (`copy.ts:510`) shows the lowest need as a percent. Say it in words, one per need ("Lonely day. Call someone."), and keep the number for the needs panel. | new      |

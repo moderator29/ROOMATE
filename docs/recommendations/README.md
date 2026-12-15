@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2313 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1704 film, 609 later. Done 142, in progress 73, assigned 257, open 1835, parked 6.
+**2317 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1707 film, 610 later. Done 142, in progress 73, assigned 257, open 1839, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 0        | 46   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 233   | 186  | 47    | 1    | 0           | 25       | 206  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 237   | 189  | 48    | 1    | 0           | 25       | 210  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
@@ -207,3 +207,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 91, 16 December:** the Deep End as played: 4 items in [club.md](club.md), top three with file and line.
 - **Wave 92, 16 December:** the landlord's visit as played: 4 items in [landlord.md](landlord.md), top three with file and line; LORD-015 and LORD-016 marked assigned (TODO e9560bd6).
 - **Wave 93, 16 December:** weather in the flat as played: 3 items in [seasons-weather.md](seasons-weather.md), top three with file and line.
+- **Wave 94, 16 December:** the day recap as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.

@@ -1,0 +1,177 @@
+{
+  "lane": "systems",
+  "assets": [
+    {
+      "id": "acg-concrete034",
+      "name": "Concrete 034 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Concrete034",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.1 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3657575
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Concrete; tags: 34, concrete, grey, light, plaster, smooth. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-concrete034/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-plaster001",
+      "name": "Plaster 001 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Plaster001",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7414156
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Plaster; tags: 001, 1, clean, matte, modern, outdoor, plaster, rough. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-plaster001/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-paintedplaster017",
+      "name": "Painted Plaster 017 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/PaintedPlaster017",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4721132
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Painted Plaster; tags: 17, paint, painted, plaster, white. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-paintedplaster017/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-plaster007",
+      "name": "Plaster 007 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Plaster007",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 8071422
+      },
+      "intendedUse": "Plaster walls for every interior (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Plaster; tags: 7, broken, old, paint, plaster, wall, white. Found by search \"plaster\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-plaster007/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    }
+  ]
+}

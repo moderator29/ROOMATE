@@ -135,6 +135,8 @@ export function assembleBuilding(placement: BuildingPlacement, tier: KitTier): A
   design.volumes.forEach((volume, index) => {
     if (tier === 'far') {
       emitFar(sink, volume);
+      /* A pitched roof is the silhouette: it stays on at every distance. */
+      if (volume.roof.type === 'gable') emitRoof(sink, volume, tier);
     } else {
       const open = openLevels(design.vertical, volume);
       for (const side of SIDES) {

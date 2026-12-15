@@ -3259,3 +3259,99 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - **The comedy layer draws its own v2 plate instead of composing the kit's glass.** In development each sheet that composes a surface carries its own copy of it, and a later copy repainted the override (the `:where()` sweep is still queued). Its buttons compose the family's state-only `own`, so they keep the family's press, focus and disabled behaviour.
 - **The presenter is `apps/client/src/comedy/`.** `stage.ts` plays the `ComedyStage` parts that `state/comedy.ts` (Systems) receives, in order and on time, and answers through `useComedy().answer`. It owns only what is drawn: say, catchCam, sting, choice and chip. Bodies, props and faces in the same list are World's. A line goes through the HUD's own speech layer, so a joke and an ordinary line share one bubble. The HUD steps back during the catch and the choice, and comes back as it was.
 - **Dev-only harness `?comedy=<bit>&pace=1..5`.** It casts a real Wave 1 bit through the real engine. `pace` stretches the beats and what the player reads (lines, chips, the Clip it offer), so a review shot on a slow machine lands inside its moment. It is off in production builds (`import.meta.env.DEV`).
+
+## 15 December 2026, 02:55 UTC: an eighth agent, AIRPORT; the welcome flow to Screens (main coordinator)
+
+- The founder asked for the airport to come alive now: aircraft, live boards, ground vehicles, a rail link, everything (`docs/refs/chat-prompts/2026-12-15-airport-alive-and-whole-game.md`). MALL is mid-way through the mall, and waiting would cost hours.
+- So the airport moves from MALL to a new eighth agent, **AIRPORT**, inside and out. This goes above the seven-lane guideline in CLAUDE.md §2, because the founder's chat outranks it (§0).
+- Live boards are driven by the sim's flight timetable (packages/content airport and booking data). A board never shows a static image.
+- The welcome screens and onboarding flow: SCREENS takes a full high-gen pass after the first comedy piece. It runs in the new city look, with no "Sims" toy feel.
+
+## 15 December 2026, 03:10 UTC: the visual reboot (main coordinator)
+
+- `docs/design/VISUAL-REBOOT.md` is binding for every agent. It diagnoses why the game still reads as a dollhouse sim (camera, flat colour, toy palette, ambient light, cut walls, sparse sets, code-built props, cartoon HUD) and sets the rules that change all eight together.
+- **Camera:**
+  - Outdoors: a third-person chase camera with orbit and zoom. The high view is kept for the map only.
+  - Indoors: a lower camera; walls near the camera fade, never cut to stubs; ceilings visible.
+- **HUD v2:** thin, translucent, minimal; the identity boards' logo, gold and cream kept. The founder's chat outranks the chunky-panel rule in CLAUDE.md §6 here.
+- **Proposed dependencies** (each MIT, to be added by SYSTEMS with this line as the record):
+  - `@takram/three-atmosphere` (physical sky and aerial perspective);
+  - `@takram/three-clouds` (volumetric clouds, desktop and tablet);
+  - `realism-effects` (SSR and temporal reprojection);
+  - `three-custom-shader-material` (wetness, dirt and decals on PBR).
+    Pin exact versions and check three 0.187 compatibility before adding.
+
+## 2026-12-15: The shared render foundation (Systems)
+
+- **Where it lives.** One client module, `apps/client/src/render/foundation/`, with its tuning in `packages/content/src/render/look.ts`. Every scene uses it (`docs/design/RENDER-FOUNDATION.md`). Each district and hour gets one look, so a street, a lobby and a room at the same hour agree about the light.
+- **Sky light.** Seven approved Poly Haven HDRIs, 1k on every device, about 1.5 MB each and streamed after first load. PMREM already makes a 1k sky smooth for light and reflections, so 2k only costs bytes.
+- **Grade.** A 32³ lookup table baked on the CPU from six numbers (lift, gain, gamma, contrast, saturation, temperature) and rebaked in place as the hour moves. It is stored as bytes, because float textures do not filter linearly on many phones. There are no LUT image files to source or license.
+- **Materials.** PBR sets are baked from approved ambientCG sources to WebP at 1k (phones) and 2k (desktop), with occlusion, roughness and metalness packed into one ORM map. KTX2 can be added to the ladder later without changing callers.
+- **Getting materials in.** `tools/assets/fetch-ambientcg.ts` only registers candidates, as `discovered`. `tools/render/bake-pbr.ts` and `tools/render/fetch-hdri.ts` refuse anything the register does not show as approved.
+
+## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+
+- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
+- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
+- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+
+## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+
+- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
+- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
+- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
+- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
+- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
+- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
+- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+
+## 2026-12-15: The visual-reboot libraries, checked against three 0.187 (Systems)
+
+Each library is pinned exactly in `apps/client/package.json` and was checked in `/render.html` on three 0.187 before it went in.
+
+- **@takram/three-atmosphere 0.19.1 (MIT): added.** It gives a physical sky and aerial perspective by hour, and its peer range is three >= 0.170.
+  - Used through its plain classes (`AerialPerspectiveEffect`, `PrecomputedTexturesGenerator`) as one effect at the head of `PostStack` (`usePhysicalSky`).
+  - The game's own sun drives it, from the game clock. The world sits at a neutral mid latitude, with no place named.
+  - The scattering tables are built on the GPU in idle moments, so nothing is downloaded. The library's prebuilt tables would be about 4 MB.
+  - Mid and high tiers only. The low tier keeps the HDRI backdrop.
+- **@takram/three-geospatial 0.9.1 (MIT): added.** It is the atmosphere's own dependency, and we import its globe frame (`Ellipsoid`, `Geodetic`) directly, so it is pinned as a direct dependency.
+- **@takram/three-clouds 0.7.6 (MIT): added, desktop and tablet only.** It is the high tier and never a phone (`onPhone()`).
+  - Its textures are the library's procedural ones, and its jitter noise is made in code. It never fetches the library's default textures from GitHub, and it never uses the STBN file, whose licence we have not cleared.
+- **three-custom-shader-material 6.4.0 (MIT): added.** It patches a standard material in place, so PBR maps and `wearPbr` still apply.
+  - Its first use is wet ground (`wetSurface.ts`): darker, glossier, with world-space puddles that reflect the PMREM sky.
+  - The indoor camera's wall fade does not use it. That fade chains onto the `onBeforeCompile` patch the cutaway already puts on wall materials, so the two patches never fight over the same hook.
+- **realism-effects 1.1.2: rejected.** It imports `WebGLMultipleRenderTargets`, which three removed in r172, so it does not load on 0.187. It has had no release since May 2023.
+  - SSR on wet roads, floors and glass is replaced by the wet-surface material reflecting the PMREM HDRI. That is the cubemap path the visual reboot already gave phones, and now every device uses it.
+  - A planar reflector (drei `MeshReflectorMaterial`, already a dependency) remains an option for one hero floor on desktop, if a scene asks for it.
+- **@react-three/postprocessing: not added.** It is an optional peer of the takram packages, and we use their plain classes.
+
+## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+
+- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
+- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
+- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+
+## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+
+- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
+- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
+- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
+- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
+- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
+- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
+- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+
+## 15 December 2026, 03:30 UTC: MALL's choices while filling the mall (MALL)
+
+- **The mall's own tenants live outside the brand bible.** Toys, phones, jewellery, sports, sweets and phone cases are `MALL_TENANTS` in `packages/content/src/mall/tenants.ts`, read through `mallTenantById`. Adding them to `BRANDS` would break the bible's two-per-category rule for categories only the mall uses.
+- **`CrowdPerson.floorY` (optional).** The shared crowd renderer draws a person on their own floor, so one crowd covers all four mall levels and the escalators. Places that leave it out are unchanged.
+- **Real models are drawn instanced from the gallery.** `MallDressing.tsx` lifts a named part out of an approved file and draws one instanced mesh per material, so ninety-six chairs cost two draw calls. Shop fits stand models through `Fitter.model`, so a fit and its furniture stay in one place.
+- **Mall surfaces are streamed on entry.** The terrazzo (ambientCG Terrazzo013, approved) and the street's plaster set replace the drawn textures once they arrive, so the first load is untouched.
+
+## 15 December 2026, HOMES: the way up, gable roofs and the leaf specks
+
+- **Every multi-floor home has a stair in its data, and blocks over three storeys have a lift.** `StairDef.through` lets one stair rise from the street door through a stack of volumes, as `LiftBankDef.through` already did. `packages/content/src/homes/wayUp.test.ts` fails the build otherwise. Why: the founder asked for a way up in every home, and the audit found none in any house.
+- **The Boss's duplex is the only house with a lift.** The design calls for it (a four-storey tower). Every other house gets a stair only.
+- **The kit gains gable roofs** (`RoofType 'gable'`, with pitch, ridge direction and cover) and accent door leaves (`BayDef.finish` on a door). Why: the leafy suburb reference needs pitched cousins and accent doors for variety along a row.
+- **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
+- **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.

@@ -49,6 +49,8 @@ import {
   flatFacts,
   holdScene,
   openComedyDesk,
+  playerLeft,
+  playerUsed,
   settleAnswered,
   stepFlatHold,
   tickComedyDesk,
@@ -1342,6 +1344,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   #remove(sessionId: string): void {
     this.state.players.delete(sessionId);
+    if (this.#hold !== null) this.#hold = playerLeft(this.#hold, sessionId);
     void this.#publishMetadata();
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
@@ -1525,6 +1528,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (!point) return;
     const distance = Math.hypot(player.x - point.x, player.z - point.z);
     if (distance > INTERACT.reachMetres) return;
+
+    // What he used lands on his needs in the held flat, where bits read them.
+    if (this.#hold !== null) this.#hold = playerUsed(this.#hold, sessionId, object.kind, verb);
 
     if (objectId === 'fridge') {
       if (verb === 'open' && !this.state.fridge.open) {
@@ -1962,9 +1968,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return COMEDY_BITS;
   }
 
-  /** The held flat, for the comedy test to read. */
+  /** The held flat, for the comedy test to read and to set a scene in. */
   protected get heldFlat(): FlatHold | null {
     return this.#hold;
+  }
+
+  protected set heldFlat(hold: FlatHold) {
+    if (this.#hold !== null) this.#hold = hold;
   }
 
   /**
@@ -1978,7 +1988,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       id,
       character: characterIdSchema.catch('boss').parse(player.characterId),
     }));
-    this.#hold = stepFlatHold(this.#hold, this.#holdClock, now, players.length);
+    this.#hold = stepFlatHold(
+      this.#hold,
+      this.#holdClock,
+      now,
+      players.map((p) => p.id),
+    );
     this.#holdClock = now;
     const facts = flatFacts(this.#hold, now, this.#code ?? '', {
       // Food ordered today is on its way: the delivery a bit argues over.

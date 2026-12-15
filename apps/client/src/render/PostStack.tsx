@@ -9,17 +9,28 @@
  *
  * Renders at priority 1, which tells react-three-fiber the stack owns the
  * frame.
+ *
+ * With a `lut` (the render foundation's per-district, per-hour grade,
+ * `foundation/hooks.ts` `useGradeLut`), the grade is that table, applied
+ * after tone mapping in place of the fixed contrast and saturation. The
+ * table is updated in place as the hour moves; the stack is not rebuilt.
+ *
+ * With `sky` (the foundation's physical sky, `foundation/hooks.ts`
+ * `usePhysicalSky`), those effects run first, on the scene's own light,
+ * before bloom and tone mapping.
  */
 
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { AgXToneMapping, Color, HalfFloatType, NoToneMapping } from 'three';
+import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } from 'three';
 import {
   BloomEffect,
   BrightnessContrastEffect,
+  type Effect,
   EffectComposer,
   EffectPass,
   HueSaturationEffect,
+  LUT3DEffect,
   RenderPass,
   SMAAEffect,
   SMAAPreset,
@@ -31,7 +42,15 @@ import { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
 
-export function PostStack({ settings }: { readonly settings: TierSettings }): null {
+interface PostStackProps {
+  readonly settings: TierSettings;
+  /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
+  readonly lut?: Texture;
+  /** The physical sky's effects, run before everything else; kept by the caller. */
+  readonly sky?: readonly Effect[] | undefined;
+}
+
+export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -52,6 +71,7 @@ export function PostStack({ settings }: { readonly settings: TierSettings }): nu
       made.addPass(ao);
     }
     const effects = [
+      ...(sky ?? []),
       ...(settings.bloom
         ? [
             new BloomEffect({
@@ -63,8 +83,12 @@ export function PostStack({ settings }: { readonly settings: TierSettings }): nu
           ]
         : []),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
-      new BrightnessContrastEffect({ contrast: POST_FX.contrast }),
-      new HueSaturationEffect({ saturation: POST_FX.saturation }),
+      ...(lut === undefined
+        ? [
+            new BrightnessContrastEffect({ contrast: POST_FX.contrast }),
+            new HueSaturationEffect({ saturation: POST_FX.saturation }),
+          ]
+        : [new LUT3DEffect(lut)]),
       new VignetteEffect({
         darkness: POST_FX.vignetteDarkness,
         offset: POST_FX.vignetteOffset,
@@ -73,7 +97,7 @@ export function PostStack({ settings }: { readonly settings: TierSettings }): nu
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, settings]);
+  }, [gl, scene, camera, settings, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */

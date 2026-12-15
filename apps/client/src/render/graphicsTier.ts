@@ -35,6 +35,12 @@ function deviceHint(): DeviceHint {
   };
 }
 
+/** Whether this is a phone: clouds and screen-space reflections stay off on one. */
+export function onPhone(): boolean {
+  const device = deviceHint();
+  return device.coarse && device.shortSide < PHONE_SHORT_SIDE;
+}
+
 /** The tier and its settings, for a component inside or outside the canvas. */
 export function useGraphicsTier(): {
   readonly tier: GraphicsTier;

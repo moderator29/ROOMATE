@@ -119,6 +119,12 @@ export interface CrowdPerson {
    * however it likes, or not at all.
    */
   readonly reason: PauseReason | null;
+  /**
+   * The floor this person stands on, in metres above the ground the street
+   * is drawn on; left out, the ground itself. The street never sets it: it
+   * is for places with storeys, the mall's galleries and its escalator steps.
+   */
+  readonly floorY?: number;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */

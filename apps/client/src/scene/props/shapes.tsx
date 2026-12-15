@@ -49,7 +49,18 @@ export type Vec3 = readonly [number, number, number];
  * with a highlight: a terminal's curtain wall, a shop window, a windscreen.
  * Both are the quality bar's "nothing is a flat colour" (`docs/QUALITY-BAR.md`).
  */
-export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft' | 'pool' | 'gloss' | 'glass';
+export type Surface =
+  | 'solid'
+  | 'leaf'
+  | 'floor'
+  | 'glow'
+  | 'soft'
+  | 'pool'
+  | 'gloss'
+  | 'glass'
+  /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
+  | 'plaster'
+  | 'oak-slats';
 
 export type PartShape =
   | { readonly form: 'box'; readonly size: Vec3 }

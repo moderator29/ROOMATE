@@ -1,0 +1,79 @@
+{
+  "name": "rm-wardrobe-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-wardrobe-oak/rm-wardrobe-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-wardrobe-oak",
+    "credit": null
+  },
+  "sourceTriangles": 1476,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1476,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 70540,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1476,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 36724,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 16848,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 124112,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

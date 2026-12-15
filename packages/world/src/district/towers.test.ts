@@ -89,3 +89,36 @@ describe('the skyline ring', () => {
     }
   });
 });
+
+describe('the tower rebuild (15 December)', () => {
+  const towers = districtTowers(generateDistrict(MARKET_ROW));
+
+  it('makes the tallest tower the diagrid hero with a lit lantern', () => {
+    const heroes = towers.filter((tower) => tower.facade === 'diagrid');
+    expect(heroes).toHaveLength(1);
+    const top = (tower: (typeof towers)[number]): number =>
+      tower.tiers[tower.tiers.length - 1]?.top ?? 0;
+    const hero = heroes[0];
+    expect(hero?.crown).toBe('lantern');
+    expect(Math.max(...towers.map(top))).toBe(hero === undefined ? -1 : top(hero));
+  });
+
+  it('builds downtown in glass and stone-and-glass only', () => {
+    for (const tower of towers) {
+      expect(['curtain', 'stoneglass', 'fins', 'diagrid']).toContain(tower.facade);
+    }
+  });
+
+  it('cuts the corners of some towers and not others', () => {
+    const cut = towers.filter((tower) => (tower.tiers[0]?.chamfer ?? 0) > 0);
+    expect(cut.length).toBeGreaterThan(0);
+    expect(cut.length).toBeLessThan(towers.length);
+  });
+
+  it('gives every near tower a lit lobby at the pavement', () => {
+    for (const tower of towers) {
+      const boxes = towerBoxes(tower);
+      expect(boxes.some((box) => box.facade === 'shopfront' && box.base === 0)).toBe(true);
+    }
+  });
+});

@@ -15,6 +15,7 @@ import type {
   KitBoxPart,
   KitCylinderPart,
   KitParts,
+  KitPrismPart,
   KitQuadPart,
   RoomView,
 } from './types.js';
@@ -40,6 +41,7 @@ export class PartSink {
   readonly cylinders: KitCylinderPart[] = [];
   readonly blobs: KitBlobPart[] = [];
   readonly quads: KitQuadPart[] = [];
+  readonly prisms: KitPrismPart[] = [];
 
   /** A box by centre and size, building-local. */
   box(
@@ -119,6 +121,21 @@ export class PartSink {
     rz: number,
   ): void {
     this.blobs.push({ ...finishOf(finish), x, y, z, rx, ry, rz });
+  }
+
+  /** A gable end: a triangle `width` across and `height` tall, run `depth` along its own Z. */
+  prism(
+    finish: FinishId,
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    depth: number,
+    rotationY: number,
+  ): void {
+    if (width < EPSILON || height < EPSILON || depth < EPSILON) return;
+    this.prisms.push({ ...finishOf(finish), x, y, z, width, height, depth, rotationY });
   }
 
   quad(
@@ -241,6 +258,11 @@ export class PartSink {
           : { ...part, ...at, rx: part.rz, rz: part.rx };
       }),
       quads: this.quads.map((part) => ({
+        ...part,
+        ...move(part.x, part.z),
+        rotationY: part.rotationY + angle,
+      })),
+      prisms: this.prisms.map((part) => ({
         ...part,
         ...move(part.x, part.z),
         rotationY: part.rotationY + angle,

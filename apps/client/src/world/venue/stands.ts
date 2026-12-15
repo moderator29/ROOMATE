@@ -182,6 +182,31 @@ function arrivalLanding(at: {
   return { x: at.x, z: at.z, facing: radiansFromDegrees(at.facing) };
 }
 
+/**
+ * `street:<street id>:<0..1 along it>:<degrees>`: standing on a street's
+ * centre line, looking along it. The city proof pack's boulevard frame
+ * (`world/city/vantages.ts`), the vantage the founder's references are
+ * taken from, with no stall or shelter in front of the lens.
+ */
+function streetStand(
+  layout: DistrictLayout,
+  id: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const [, streetId, along, degrees] = id.split(':');
+  const street = layout.streets.find((candidate) => candidate.id === streetId);
+  const t = Number(along);
+  const facing = Number(degrees);
+  if (street === undefined || !Number.isFinite(t) || !Number.isFinite(facing)) return null;
+  return {
+    place: layout.def.id,
+    landing: {
+      x: street.from.x + (street.to.x - street.from.x) * t,
+      z: street.from.z + (street.to.z - street.from.z) * t,
+      facing: radiansFromDegrees(facing),
+    },
+  };
+}
+
 function openPlace(
   layout: DistrictLayout,
   id: string,
@@ -214,6 +239,7 @@ function openPlace(
       },
     };
   }
+  if (id.startsWith('street:')) return streetStand(layout, id);
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);

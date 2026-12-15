@@ -1,0 +1,79 @@
+{
+  "name": "rm-sofa-boucle-cream",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-sofa-boucle-cream/rm-sofa-boucle-cream.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-sofa-boucle-cream",
+    "credit": null
+  },
+  "sourceTriangles": 5153,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4849,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 77120,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-sofa-boucle-cream/rm-sofa-boucle-cream.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1997,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 35960,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-sofa-boucle-cream/rm-sofa-boucle-cream.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 485,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 14804,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-sofa-boucle-cream/rm-sofa-boucle-cream.lod2.glb"
+    }
+  ],
+  "totalBytes": 127884,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

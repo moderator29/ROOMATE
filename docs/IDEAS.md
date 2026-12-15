@@ -833,6 +833,24 @@ wording below.
 4. **Story-aware remarks.** After `tab-paid` or `tab-home`, the Freeloader's idle remarks in the flat pick up a line about it for a day. Small: a flag check in the remark picker.
 5. **A missions page in the phone.** One app that lists the chapter, the mission in hand and the ones done, so the story is findable from the phone as well as the HUD pill. Small to medium, Lane 4's phone frame.
 
+### 15 December — MALL, the mall full of life (not ranked yet)
+
+1. **Shop with the crowd.** A shopper the player bumps into turns, says a short line
+   and steps round; a cashier looks up when the player reaches the till. Small; the
+   marks and the near tier of the crowd are already there.
+2. **The ad screens play the player's story.** One cell in the screens' strip shows a
+   live line from the sim ("Flat 3B paid rent on time"), so the mall reacts to the flat.
+   Small; a canvas cell redrawn when the event lands.
+3. **Real retail fixtures.** Shortlist CC0 gondolas, wall bays and counters (Poly Haven,
+   Kenney retail sets with their licence pages checked) to replace the last code-built
+   shelving inside the shops. Medium, through the gallery register.
+4. **Rush hours you can feel.** Lunch and after-work peaks already swell the crowd; add a
+   queue spill outside the busiest food counters and a guard who closes a shutter at
+   closing time. Small.
+5. **Mall sound zones.** The walla is one bed today; a soft food-court clatter, a cafe
+   grinder and the supermarket's checkout beeps as positional sources near their units.
+   Small; quiet by default, never on the controls.
+
 ---
 
 ## Archive (superseded 14 December)
@@ -2566,3 +2584,21 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 - **Grow the eval from real questions.** Once the model is live, sample question lengths and topics from the usage counts (never the text) to see which topics players ask most, and add cases there. Small.
 - **A nightly mocked eval report.** Write the eval summary to `docs/screens/copilot/eval.txt` in CI so a drop in "model answered" shows up in review. Small.
 - **Limit headers for the sheet.** Return the remaining model questions for the minute in the stream's first event, so Nosy can say "two more this minute" before the player hits the wall. Small; Lane 24 draws it.
+
+## 15 December 2026: from the visual reboot (docs/design/VISUAL-REBOOT.md §4)
+
+1. Photo mode: free camera, depth of field, filters, share card. Medium.
+2. Weather that changes the city: wet reflective roads, puddles, umbrellas. Medium.
+3. A live city layer: timetabled buses, trams, aircraft overhead, delivery bikes, performers, pigeons. Large.
+4. Hour-by-hour lighting signatures with matching LUTs and sound beds. Small.
+5. A drone fly-in when arriving in each district. Small.
+6. Lived-in interior kits driven by the sim's real state. Medium.
+7. A road and traffic kit with engineered junctions. Medium.
+
+## CITY (Agent 4), 15 December 2026
+
+- **Per-tower reflection probes for the hero towers.** One extra cube bake from the hero's own position, so its glass mirrors the street it stands on rather than the district's middle. Small.
+- **Facade detail textures from ambientCG** (stone, brushed metal, glass grime) layered over the painted tiles with a second UV scale, so a facade holds up at two metres as well as two hundred. Medium; on Systems' texture loader.
+- **A "hero vantage" camera list per district** used by the proof pack, the drone fly-in and photo mode alike: one place where the best frames live. Small.
+- **Lit-window animation at dusk:** rooms switch on floor by floor over half an hour of sim time instead of all at once. Small.
+- **Skyline LOD:** ring towers past 300 m drawn as impostor cards baked from the real geometry, freeing budget for density nearer the street. Medium.

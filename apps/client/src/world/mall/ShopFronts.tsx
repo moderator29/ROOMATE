@@ -23,11 +23,13 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
-  BRANDS,
+  mallLetBrands,
   MALL_FRONT,
+  MALL_KIOSKS,
+  MALL_KIOSK_SIZE,
   MALL_UNITS,
   signAtlas,
-  brandById,
+  mallTenantById,
   unitContract,
   type Brand,
   type FrontFinish,
@@ -121,6 +123,21 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
       facing,
     );
   }
+  /* The kiosks' sign boxes, a face either side. */
+  for (const kiosk of MALL_KIOSKS) {
+    const cell = atlas.cells.find((entry) => entry.brandId === kiosk.brandId);
+    if (cell === undefined) continue;
+    for (const side of [-1, 1]) {
+      const width = MALL_KIOSK_SIZE.width - 0.2;
+      const quad = new PlaneGeometry(width, width / 4);
+      const uv = quad.getAttribute('uv');
+      for (let i = 0; i < uv.count; i += 1)
+        uv.setXY(i, uv.getX(i) === 0 ? cell.u0 : cell.u1, uv.getY(i) === 0 ? cell.v0 : cell.v1);
+      quad.rotateY(side > 0 ? 0 : Math.PI);
+      quad.translate(kiosk.x, MALL_KIOSK_SIZE.canopy + 0.38, kiosk.z + side * 0.16);
+      quads.push(quad);
+    }
+  }
   if (quads.length === 0) return null;
   const merged = mergeGeometries(quads, false);
   for (const quad of quads) quad.dispose();
@@ -135,7 +152,7 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
 export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): void {
   MALL_UNITS.forEach((unit, index) => {
     const contract = unitContract(unit);
-    const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
+    const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
     if (brand === undefined) {
       shutter(b, contract);
       return;
@@ -180,10 +197,7 @@ interface ShopFrontsProps {
 
 export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Element {
   const tenants = useMemo(() => {
-    const ids = new Set(
-      MALL_UNITS.map((unit) => unit.brandId).filter((id): id is string => id !== null),
-    );
-    return BRANDS.filter((brand) => ids.has(brand.id));
+    return mallLetBrands([...MALL_UNITS, ...MALL_KIOSKS]);
   }, []);
   const atlas = useMemo(() => signAtlas(tenants), [tenants]);
   const signTexture = useMemo(

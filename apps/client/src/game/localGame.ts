@@ -180,6 +180,7 @@ import {
   type PairView,
 } from './store.ts';
 import { tellStory } from '../story/missions/bus.ts';
+import { debugHour } from '../perf/stats.ts';
 
 /**
  * Where the washing up ends up. Cooking dirties the sink, not the cooker,
@@ -401,10 +402,17 @@ function objectNameOf(home: InteriorDef, objectId: string): string | null {
 function resumeFlat(): FlatSave {
   const held = useGameStore.getState();
   const running = !(held.clock.day === 1 && held.clock.minuteOfDay === 0);
-  if (running) return { clock: held.clock, household: held.household, needs: held.needs };
-  return (
-    readFlatSave() ?? { clock: createClock(), household: createHousehold(), needs: createNeeds() }
-  );
+  const resumed: FlatSave = running
+    ? { clock: held.clock, household: held.household, needs: held.needs }
+    : (readFlatSave() ?? {
+        clock: createClock(),
+        household: createHousehold(),
+        needs: createNeeds(),
+      });
+  /* The proof pack's held hour, so the HUD clock shows the hour the sky is lit for. */
+  const asked = typeof window === 'undefined' ? null : debugHour();
+  if (asked === null || running) return resumed;
+  return { ...resumed, clock: { ...resumed.clock, minuteOfDay: Math.round(asked * 60) } };
 }
 
 /**
@@ -495,7 +503,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   /** The day as it stands, to the save a reload starts from. */
   function save(): void {
-    writeFlatSave({ clock: state.clock, household: state.household, needs: state.needs });
+    const comedy = useComedy.getState().soloFlat;
+    const day = { clock: state.clock, household: state.household, needs: state.needs };
+    writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
 
@@ -1174,6 +1184,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * and it only plays in the flat itself.
    */
   const comedySeed = options.seed ?? home.id;
+  /* After a reload the flat's comedy memory comes back from the save; in the tab, from the store. */
+  const savedComedy =
+    useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1205,7 +1218,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
-    const ran = tickSolo(store.soloFlat ?? openSoloComedy(comedySeed), soloFlat());
+    const ran = tickSolo(store.soloFlat ?? savedComedy ?? openSoloComedy(comedySeed), soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
       const answered = ran.turn.answered.find((a) => a.stage === stage);

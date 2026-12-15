@@ -319,7 +319,12 @@ export async function prepareSourced(prop: KitSourced): Promise<string> {
   await target.transform(
     dedup(),
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 85 }),
+    textureCompress({
+      encoder: sharp,
+      targetFormat: 'webp',
+      resize: [prop.textureSize ?? 1024, prop.textureSize ?? 1024],
+      quality: 85,
+    }),
   );
   const glb = await io.writeBinary(target);
   const dir = repoFile(`${CANDIDATES_DIR}/${id}`);

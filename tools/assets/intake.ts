@@ -74,7 +74,7 @@ export function intakeArguments(
   if (licence === undefined) {
     return `"${entry.licence.name}" is not a licence the intake accepts (CC0 1.0, CC BY 4.0, CC BY 3.0, ROOMATE-owned).`;
   }
-  if (licence !== 'CC0-1.0' && entry.licence.attribution === null) {
+  if (licence.startsWith('CC-BY') && entry.licence.attribution === null) {
     return `${entry.id} is ${entry.licence.name} but the register has no credit line.`;
   }
   return [

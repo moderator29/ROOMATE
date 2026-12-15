@@ -6,8 +6,6 @@ Kit id `kit/kitchen/fruit-bowl-real`, refined by Lane G (the prop kit) on 2026-1
 
 - "Food Apple 01" by Oliver Harries: https://polyhaven.com/a/food_apple_01
   - Licence: CC0 1.0 (https://polyhaven.com/license), read on the model's own page on 2026-12-15 by lane-g. Poly Haven: "Our assets are all licensed as CC0".
-- "Food Apple 01" by Oliver Harries: https://polyhaven.com/a/food_apple_01
-  - Licence: CC0 1.0 (https://polyhaven.com/license), read on the model's own page on 2026-12-15 by lane-g. Poly Haven: "Our assets are all licensed as CC0".
 - "Lemon" by Kuutti Siitonen: https://polyhaven.com/a/lemon
   - Licence: CC0 1.0 (https://polyhaven.com/license), read on the model's own page on 2026-12-15 by lane-g. Poly Haven: "Our assets are all licensed as CC0".
 - "Bananas" by Alexander Shulha: https://polyhaven.com/a/bananas

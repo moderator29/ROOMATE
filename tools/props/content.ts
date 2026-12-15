@@ -41,7 +41,7 @@ const HEADER = `/**
 
 export type PropKitGroup = 'flat' | 'street' | 'shop';
 export type PropKitMount = 'floor' | 'wall' | 'ceiling' | 'surface';
-export type PropKitBudget = 'prop-small' | 'prop' | 'furniture';
+export type PropKitBudget = 'prop-small' | 'prop' | 'furniture' | 'tree' | 'building';
 
 export interface PropKitEntry {
   /** \`kit/<family>/<name>\`, as docs/SMALL-DETAILS.md names it. */

@@ -2955,7 +2955,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.glb",
+        "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-laundry-basket/kit-bath-laundry-basket.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3111,7 +3116,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.glb",
+        "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3189,7 +3199,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-plant-bath/kit-bath-plant-bath.glb",
+        "apps/client/public/assets/gallery/kit-bath-plant-bath/kit-bath-plant-bath.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-plant-bath/kit-bath-plant-bath.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-plant-bath/kit-bath-plant-bath.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3267,7 +3282,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-scale-floor/kit-bath-scale-floor.glb",
+        "apps/client/public/assets/gallery/kit-bath-scale-floor/kit-bath-scale-floor.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-scale-floor/kit-bath-scale-floor.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-scale-floor/kit-bath-scale-floor.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3345,7 +3365,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-shampoo-row/kit-bath-shampoo-row.glb",
+        "apps/client/public/assets/gallery/kit-bath-shampoo-row/kit-bath-shampoo-row.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-shampoo-row/kit-bath-shampoo-row.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-shampoo-row/kit-bath-shampoo-row.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3423,7 +3448,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.glb",
+        "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-shower-screen/kit-bath-shower-screen.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3501,7 +3531,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-soap-dispenser/kit-bath-soap-dispenser.glb",
+        "apps/client/public/assets/gallery/kit-bath-soap-dispenser/kit-bath-soap-dispenser.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-soap-dispenser/kit-bath-soap-dispenser.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-soap-dispenser/kit-bath-soap-dispenser.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3579,7 +3614,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-toilet-brush/kit-bath-toilet-brush.glb",
+        "apps/client/public/assets/gallery/kit-bath-toilet-brush/kit-bath-toilet-brush.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-toilet-brush/kit-bath-toilet-brush.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-toilet-brush/kit-bath-toilet-brush.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3657,7 +3697,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.glb",
+        "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3735,7 +3780,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.glb",
+        "apps/client/public/assets/gallery/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3891,7 +3941,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.glb",
+        "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -3969,7 +4024,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.glb",
+        "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bath-vanity-oak/kit-bath-vanity-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4125,7 +4185,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4203,7 +4268,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4281,7 +4351,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4437,7 +4512,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-desk-chair/kit-bedroom-desk-chair.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-chair/kit-bedroom-desk-chair.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-chair/kit-bedroom-desk-chair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-chair/kit-bedroom-desk-chair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4515,7 +4595,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4593,7 +4678,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4671,7 +4761,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-glass-water/kit-bedroom-glass-water.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-glass-water/kit-bedroom-glass-water.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-glass-water/kit-bedroom-glass-water.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-glass-water/kit-bedroom-glass-water.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4749,7 +4844,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-gym-bench/kit-bedroom-gym-bench.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-gym-bench/kit-bedroom-gym-bench.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-gym-bench/kit-bedroom-gym-bench.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-gym-bench/kit-bedroom-gym-bench.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4827,7 +4927,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -4905,7 +5010,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-monitors-three/kit-bedroom-monitors-three.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5061,7 +5171,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5139,7 +5254,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5217,7 +5337,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.intake.json",
+        "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-bedroom-throne-chair/kit-bedroom-throne-chair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5373,7 +5498,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-balcony-chairs/kit-hall-balcony-chairs.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-chairs/kit-hall-balcony-chairs.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-balcony-chairs/kit-hall-balcony-chairs.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-chairs/kit-hall-balcony-chairs.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5451,7 +5581,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5607,7 +5742,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-coat-hooks/kit-hall-coat-hooks.glb",
+        "apps/client/public/assets/gallery/kit-hall-coat-hooks/kit-hall-coat-hooks.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-coat-hooks/kit-hall-coat-hooks.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-coat-hooks/kit-hall-coat-hooks.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5763,7 +5903,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-key-bowl/kit-hall-key-bowl.glb",
+        "apps/client/public/assets/gallery/kit-hall-key-bowl/kit-hall-key-bowl.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-key-bowl/kit-hall-key-bowl.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-key-bowl/kit-hall-key-bowl.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5841,7 +5986,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-mug-planter/kit-hall-mug-planter.glb",
+        "apps/client/public/assets/gallery/kit-hall-mug-planter/kit-hall-mug-planter.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-mug-planter/kit-hall-mug-planter.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-mug-planter/kit-hall-mug-planter.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5919,7 +6069,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
+        "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.intake.json",
+        "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.lod1.glb",
+        "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -5997,7 +6152,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6075,7 +6235,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6153,7 +6318,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6231,7 +6401,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-chopping-board/kit-kitchen-chopping-board.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-chopping-board/kit-kitchen-chopping-board.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-chopping-board/kit-kitchen-chopping-board.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-chopping-board/kit-kitchen-chopping-board.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6309,7 +6484,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6387,7 +6567,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6465,7 +6650,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6543,7 +6733,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6621,7 +6816,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6699,7 +6899,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-island-oak/kit-kitchen-island-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6777,7 +6982,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6855,7 +7065,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -6933,7 +7148,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7089,7 +7309,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7167,7 +7392,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7245,7 +7475,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-pot-steam/kit-kitchen-pot-steam.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pot-steam/kit-kitchen-pot-steam.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-pot-steam/kit-kitchen-pot-steam.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-pot-steam/kit-kitchen-pot-steam.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7401,7 +7636,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7479,7 +7719,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7557,7 +7802,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-toaster-two/kit-kitchen-toaster-two.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-toaster-two/kit-kitchen-toaster-two.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-toaster-two/kit-kitchen-toaster-two.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-toaster-two/kit-kitchen-toaster-two.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7713,7 +7963,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-water-jug/kit-kitchen-water-jug.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7791,7 +8046,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-kitchen-wine-rack/kit-kitchen-wine-rack.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-wine-rack/kit-kitchen-wine-rack.intake.json",
+        "apps/client/public/assets/gallery/kit-kitchen-wine-rack/kit-kitchen-wine-rack.lod1.glb",
+        "apps/client/public/assets/gallery/kit-kitchen-wine-rack/kit-kitchen-wine-rack.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7869,7 +8129,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.glb",
+        "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.intake.json",
+        "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -7947,7 +8212,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.glb",
+        "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8025,7 +8295,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.glb",
+        "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.intake.json",
+        "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8103,7 +8378,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.glb",
+        "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.intake.json",
+        "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8259,7 +8539,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
+        "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.intake.json",
+        "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8337,7 +8622,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-console-controllers/kit-living-console-controllers.glb",
+        "apps/client/public/assets/gallery/kit-living-console-controllers/kit-living-console-controllers.intake.json",
+        "apps/client/public/assets/gallery/kit-living-console-controllers/kit-living-console-controllers.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-console-controllers/kit-living-console-controllers.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8415,7 +8705,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.glb",
+        "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.intake.json",
+        "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8493,7 +8788,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.glb",
+        "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.intake.json",
+        "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8571,7 +8871,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb",
+        "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.intake.json",
+        "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8649,7 +8954,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.glb",
+        "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.intake.json",
+        "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8727,7 +9037,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-fruit-wilted/kit-living-fruit-wilted.glb",
+        "apps/client/public/assets/gallery/kit-living-fruit-wilted/kit-living-fruit-wilted.intake.json",
+        "apps/client/public/assets/gallery/kit-living-fruit-wilted/kit-living-fruit-wilted.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-fruit-wilted/kit-living-fruit-wilted.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8805,7 +9120,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.glb",
+        "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.intake.json",
+        "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -8961,7 +9281,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.glb",
+        "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.intake.json",
+        "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-led-strip/kit-living-led-strip.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9039,7 +9364,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.glb",
+        "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.intake.json",
+        "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9195,7 +9525,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-pendant-globe/kit-living-pendant-globe.glb",
+        "apps/client/public/assets/gallery/kit-living-pendant-globe/kit-living-pendant-globe.intake.json",
+        "apps/client/public/assets/gallery/kit-living-pendant-globe/kit-living-pendant-globe.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-pendant-globe/kit-living-pendant-globe.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9273,7 +9608,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.intake.json",
+        "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9351,7 +9691,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.intake.json",
+        "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9429,7 +9774,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.intake.json",
+        "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9507,7 +9857,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.glb",
+        "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.intake.json",
+        "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9585,7 +9940,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.glb",
+        "apps/client/public/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.intake.json",
+        "apps/client/public/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9663,7 +10023,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.glb",
+        "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.intake.json",
+        "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9741,7 +10106,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.glb",
+        "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.intake.json",
+        "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9819,7 +10189,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-radiator-towel/kit-living-radiator-towel.glb",
+        "apps/client/public/assets/gallery/kit-living-radiator-towel/kit-living-radiator-towel.intake.json",
+        "apps/client/public/assets/gallery/kit-living-radiator-towel/kit-living-radiator-towel.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-radiator-towel/kit-living-radiator-towel.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -9897,7 +10272,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-remote-pair/kit-living-remote-pair.glb",
+        "apps/client/public/assets/gallery/kit-living-remote-pair/kit-living-remote-pair.intake.json",
+        "apps/client/public/assets/gallery/kit-living-remote-pair/kit-living-remote-pair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-remote-pair/kit-living-remote-pair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10053,7 +10433,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-router-lights/kit-living-router-lights.glb",
+        "apps/client/public/assets/gallery/kit-living-router-lights/kit-living-router-lights.intake.json",
+        "apps/client/public/assets/gallery/kit-living-router-lights/kit-living-router-lights.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-router-lights/kit-living-router-lights.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10131,7 +10516,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.glb",
+        "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.intake.json",
+        "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10209,7 +10599,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-slippers-pair/kit-living-slippers-pair.glb",
+        "apps/client/public/assets/gallery/kit-living-slippers-pair/kit-living-slippers-pair.intake.json",
+        "apps/client/public/assets/gallery/kit-living-slippers-pair/kit-living-slippers-pair.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-slippers-pair/kit-living-slippers-pair.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10365,7 +10760,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-socket-extension/kit-living-socket-extension.glb",
+        "apps/client/public/assets/gallery/kit-living-socket-extension/kit-living-socket-extension.intake.json",
+        "apps/client/public/assets/gallery/kit-living-socket-extension/kit-living-socket-extension.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-socket-extension/kit-living-socket-extension.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10443,7 +10843,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.glb",
+        "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.intake.json",
+        "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-speaker-smart/kit-living-speaker-smart.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10521,7 +10926,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.glb",
+        "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.intake.json",
+        "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10599,7 +11009,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.glb",
+        "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.intake.json",
+        "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10677,7 +11092,12 @@
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-vinyl-crate/kit-living-vinyl-crate.glb",
+        "apps/client/public/assets/gallery/kit-living-vinyl-crate/kit-living-vinyl-crate.intake.json",
+        "apps/client/public/assets/gallery/kit-living-vinyl-crate/kit-living-vinyl-crate.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-vinyl-crate/kit-living-vinyl-crate.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -10727,14 +11147,14 @@
         "assets/gallery/candidates/kit-living-wall-clock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-wall-clock/kit-living-wall-clock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 520 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -10746,10 +11166,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 520 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.glb",
+        "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.intake.json",
+        "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-living-wall-clock/kit-living-wall-clock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },

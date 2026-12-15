@@ -9,7 +9,7 @@ import type { SwatchId } from '../palette.ts';
 
 export type KitGroup = 'flat' | 'street' | 'shop';
 /** The intake's budget kinds (`packages/content/src/perf/assetBudgets.ts`). */
-export type KitKind = 'prop-small' | 'prop' | 'furniture';
+export type KitKind = 'prop-small' | 'prop' | 'furniture' | 'tree' | 'building';
 /** Where it is placed: on the floor, on a wall, hung from the ceiling, or on a surface such as a worktop. */
 export type KitMount = 'floor' | 'wall' | 'ceiling' | 'surface';
 
@@ -66,6 +66,8 @@ export interface KitSourced extends KitBase {
   readonly source: 'sourced';
   readonly pieces: readonly SourcePiece[];
   readonly extra?: () => Part[];
+  /** The largest texture side in pixels (default 1024): lower it when the download budget is tight. */
+  readonly textureSize?: number;
 }
 
 /** A prop that is already in the gallery (approved or integrated): the kit names it, nothing is rebuilt. */

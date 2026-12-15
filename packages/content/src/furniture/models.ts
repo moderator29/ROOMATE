@@ -38,6 +38,10 @@ export interface FurnitureModel {
   readonly part?: string;
   readonly stands?: number;
   readonly unit?: number;
+  /** A colour multiplied into the model's own, where Meshy missed the brief. */
+  readonly tint?: string;
+  /** A lamp's light: its own colour map lit in this colour, so the bright strip glows and blooms. */
+  readonly glow?: string;
 }
 
 const model = (
@@ -69,7 +73,8 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
      tan leather, a round black table, dark cabinetry, a ring pendant. */
   sofa: model('rm-sofa-boucle-cream'),
   table: model('rm-dining-table-oak'),
-  chair: model('rm-dining-chair-leather'),
+  /* Meshy made the leather grey; ref 16's chairs are warm tan. */
+  chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
   armchair: model('rm-armchair-boucle'),
   'coffee-table': model('rm-coffee-table-round'),
   'side-table': model('ph-side-table-01'),
@@ -80,7 +85,7 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   plant: model('ph-potted-plant-04', 'height'),
   'potted-tree': model('ph-calathea-orbifolia-01', 'height', 0, 'calathea_orbifolia_01_a'),
   'ceiling-fan': model('ph-ceiling-fan', 'height'),
-  'pendant-lamp': model('rm-pendant-ring', 'height'),
+  'pendant-lamp': { ...model('rm-pendant-ring', 'height'), glow: '#ffd7a1' },
   'table-lamp': model('ph-desk-lamp-arm-01', 'height'),
   'picnic-table': model('ph-wooden-picnic-table'),
   'menu-board': model('ph-standing-chalkboard-01'),
@@ -90,6 +95,10 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   wardrobe: model('rm-wardrobe-oak'),
   fridge: model('rm-fridge-steel'),
   cooker: model('rm-cooker-steel'),
+  /* The ref-16 sink unit and graphite washer. A washer a player can open
+     keeps its built door until the model carries a named one. */
+  sink: model('rm-sink-unit-dark'),
+  washer: model('rm-washer-graphite'),
   counter: { ...model('rm-kitchen-unit-dark'), unit: 0.6 },
 };
 

@@ -132,8 +132,13 @@ interface MovingObject {
 
 export interface SceneryProps {
   readonly objects: readonly InteriorObjectDef[];
-  /** Parts already in world space: the floor slab and the walls. */
+  /** Parts already in world space: the floor slab and the ceilings. */
   readonly structure: readonly PlacedPart[];
+  /**
+   * Walls, already in world space: merged apart from the props so they can
+   * fade near the low indoor camera (`camera/wallFade.ts`) on their own.
+   */
+  readonly walls?: readonly PlacedPart[];
   /** The interior's recolouring (`swap.ts`). Every part goes through it. */
   readonly swap?: MaterialSwap;
 }
@@ -146,7 +151,19 @@ function swapped(part: Part, swap: MaterialSwap): Part {
   return colour === part.colour ? part : { ...part, colour };
 }
 
-export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): React.JSX.Element {
+const NO_WALLS: readonly PlacedPart[] = [];
+
+export function Scenery({
+  objects,
+  structure,
+  walls = NO_WALLS,
+  swap = NO_SWAP,
+}: SceneryProps): React.JSX.Element {
+  const wallMeshes = useMemo(
+    () => paintParts(walls.map((p) => ({ ...p, part: swapped(p.part, swap) }))),
+    [walls, swap],
+  );
+  useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
   const { merged, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
@@ -213,11 +230,14 @@ export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): R
 
   return (
     <group>
-      {merged.map((mesh) => (
+      {[
+        ...merged.map((mesh) => ({ mesh, wall: false })),
+        ...wallMeshes.map((mesh) => ({ mesh, wall: true })),
+      ].map(({ mesh, wall }) => (
         <mesh
-          key={mesh.key}
+          key={`${wall ? 'wall|' : ''}${mesh.key}`}
           geometry={mesh.geometry}
-          material={paintedMaterialFor(mesh.surface, mesh.opacity)}
+          material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
           castShadow={
             mesh.surface === 'solid' || mesh.surface === 'leaf' || mesh.surface === 'gloss'
           }

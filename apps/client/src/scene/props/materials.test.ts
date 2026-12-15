@@ -41,6 +41,8 @@ describe('what the flat costs to draw', () => {
     // colour, so every prop colour now has its own hex (`palette.test.ts`),
     // and porcelain, the book spines and the curtain band stopped sharing a
     // batch with the fridge, the bunting and the rug.
-    expect(groupsOfFlat().size).toBeLessThanOrEqual(56);
+    // 58 since the real surfaces (15 December): the plaster and the oak
+    // slats are a material each, and every kit wall now draws in one.
+    expect(groupsOfFlat().size).toBeLessThanOrEqual(58);
   });
 });

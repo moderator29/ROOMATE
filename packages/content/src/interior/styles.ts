@@ -15,6 +15,7 @@
 
 import type { FloorKind, FloorSurface, InteriorStyleId, WallFinish } from '../apartment/types.js';
 import { KIT_COLOURS } from './kit.js';
+import type { PbrSetId } from '../render/look.js';
 
 /** How a floor material is drawn: its colours, its pattern and its sheen. */
 export interface FloorSurfaceDef {
@@ -38,6 +39,11 @@ export interface FloorSurfaceDef {
    * generated pattern once it has loaded.
    */
   readonly pbr?: InteriorTextureId;
+  /**
+   * A baked ambientCG set (`PBR_SETS`, the render foundation), worn over
+   * everything else once it has arrived: colour, normal and packed ORM.
+   */
+  readonly set?: PbrSetId;
 }
 
 /**
@@ -73,6 +79,8 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     variation: 0.14,
     roughness: 0.55,
     pbr: 'oak-floor',
+    /* Ref 16's floor: light wide oak boards. */
+    set: 'oak-light',
   },
   walnut: {
     base: '#6f4b34',
@@ -81,6 +89,7 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     module: [0.17, 1.2],
     variation: 0.12,
     roughness: 0.5,
+    set: 'oak-warm',
   },
   porcelain: {
     base: '#d6d2ca',
@@ -90,6 +99,7 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     variation: 0.05,
     roughness: 0.32,
     pbr: 'stone-floor',
+    set: 'travertine',
   },
   terrazzo: {
     base: '#d9d3c9',

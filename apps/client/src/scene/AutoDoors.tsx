@@ -14,13 +14,14 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Group, Object3D } from 'three';
+import { MeshStandardMaterial, type Group, type Object3D } from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
 import { doorObjectAngle, doorways, easeSwing, sideOf, type Doorway } from './autoDoors.ts';
+import { fadeNearCamera } from './camera/wallFade.ts';
 
 const DEG = Math.PI / 180;
 
@@ -170,6 +171,30 @@ function sound(id: 'doorOpen' | 'doorClose', x: number, z: number, px: number, p
   playSound(id, { gain: AUTO_DOOR.gain * (1 - far / AUTO_DOOR.hearWithin) });
 }
 
+/**
+ * The leaves' three materials, made once and shared by every door. A leaf
+ * is part of the wall it hangs in, so it fades near the low indoor camera
+ * the same way the wall does (`camera/wallFade.ts`).
+ */
+let leafMaterials: {
+  readonly leaf: MeshStandardMaterial;
+  readonly pull: MeshStandardMaterial;
+  readonly edge: MeshStandardMaterial;
+} | null = null;
+
+function doorMaterials(): NonNullable<typeof leafMaterials> {
+  if (leafMaterials !== null) return leafMaterials;
+  const { colours } = AUTO_DOOR;
+  const made = {
+    leaf: new MeshStandardMaterial({ color: colours.leaf, roughness: 0.55 }),
+    pull: new MeshStandardMaterial({ color: colours.pull, roughness: 0.35, metalness: 0.6 }),
+    edge: new MeshStandardMaterial({ color: colours.edge, roughness: 0.6 }),
+  };
+  for (const material of Object.values(made)) fadeNearCamera(material);
+  leafMaterials = made;
+  return made;
+}
+
 interface DoorLeavesProps {
   readonly door: Doorway;
   readonly height: number;
@@ -179,7 +204,8 @@ interface DoorLeavesProps {
 /** One doorway's leaf or pair, each on a hinge group at its jamb. */
 function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Element {
   const groups = useRef<(Group | null)[]>([]);
-  const { gap, thickness, colours } = AUTO_DOOR;
+  const { gap, thickness } = AUTO_DOOR;
+  const materials = doorMaterials();
   const span = door.width / door.leaves - gap * (door.leaves === 2 ? 1.5 : 2);
   const tall = height - gap * 2;
   const register = (index: number) => (group: Group | null) => {
@@ -195,21 +221,27 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
         const reach = -end;
         return (
           <group key={end} ref={register(index)} position={[end * (door.width / 2 - gap), gap, 0]}>
-            <mesh position={[(reach * span) / 2, tall / 2, 0]} castShadow receiveShadow>
+            <mesh
+              position={[(reach * span) / 2, tall / 2, 0]}
+              material={materials.leaf}
+              castShadow
+              receiveShadow
+            >
               <boxGeometry args={[span, tall, thickness]} />
-              <meshStandardMaterial color={colours.leaf} roughness={0.55} />
             </mesh>
             {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none. */}
             {!door.cut && (
-              <mesh position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]} castShadow>
+              <mesh
+                position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]}
+                material={materials.pull}
+                castShadow
+              >
                 <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
-                <meshStandardMaterial color={colours.pull} roughness={0.35} metalness={0.6} />
               </mesh>
             )}
             {/* The edge band the eye reads as a solid door rather than a board. */}
-            <mesh position={[reach * (span - 0.004), tall / 2, 0]}>
+            <mesh position={[reach * (span - 0.004), tall / 2, 0]} material={materials.edge}>
               <boxGeometry args={[0.008, tall, thickness + 0.002]} />
-              <meshStandardMaterial color={colours.edge} roughness={0.6} />
             </mesh>
           </group>
         );

@@ -3229,6 +3229,12 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - **Materials.** PBR sets are baked from approved ambientCG sources to WebP at 1k (phones) and 2k (desktop), with occlusion, roughness and metalness packed into one ORM map. KTX2 can be added to the ladder later without changing callers.
 - **Getting materials in.** `tools/assets/fetch-ambientcg.ts` only registers candidates, as `discovered`. `tools/render/bake-pbr.ts` and `tools/render/fetch-hdri.ts` refuse anything the register does not show as approved.
 
+## 15 December: Meshy repo budget 1600 to 2100, for the ref-16 interior set (World)
+
+- **The repo cap in `tools/meshy/plan.ts` is raised from 1600 to 2100**, under the founder's standing rule (+500 whenever the cap is hit, spent only where it is worth it). The coordinator's order of 15 December allowed up to 150 credits for Flat 3B's ref-16 rebuild after the founder rejected the living room.
+- **What it bought:** the ref-16 set, ten models at 15 credits each, every call logged in `tools/meshy/runs.json` before it was made: boucle sofa and armchair, round coffee table, dark kitchen unit, ring pendant, rattan chair, tan dining chair, upholstered bed, and a dark sink unit and graphite washer to replace the code-built ones (both are sim devices, so only their look changes).
+- **The code-built clothes horse leaves Flat 3B.** It was not a sim device and no ref-16 room has one; the other homes keep theirs.
+
 ## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
 
 - **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.

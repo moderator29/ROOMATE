@@ -247,6 +247,23 @@ const PIECES: readonly Piece[] = [
     prompt: `a supermarket open-front refrigerated display case, tall, four lit shelves of milk bottles, juice cartons and yoghurt pots in ${UNBRANDED}, ${STYLE}`,
     texture: `black steel body, bright white lit interior, cool white and pastel packaging, ${UNBRANDED}`,
     polycount: 2500,
+  /* The last of the ref-16 set: the sink and the washer the coordinator
+     ordered replaced on 15 December. Both are sim devices, so they keep
+     their objects and only their look changes. */
+  {
+    set: 'ref16',
+    id: 'rm-sink-unit-dark',
+    prompt: `one modern kitchen sink base cabinet sixty centimetres wide, a stone worktop with an inset square steel sink basin and a tall black arched mixer tap, a single flat handleless door, recessed kick plinth, ${STYLE}`,
+    texture:
+      'matte charcoal black flat cabinet door with fine wood grain, warm beige stone worktop, brushed steel basin, matte black tap',
+    polycount: 2000,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-washer-graphite',
+    prompt: `a compact modern front loading washing machine, square body, round glass door with a dark rim, small control panel strip along the top with one dial, ${STYLE}`,
+    texture: 'matte graphite grey body, smoked dark glass door, black dial, no text and no logo',
+    polycount: 2000,
   },
 ];
 

@@ -13,7 +13,16 @@
 
 import { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { Box3, Group, type Material, Mesh, type Object3D, Vector3 } from 'three';
+import {
+  Box3,
+  Color,
+  Group,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+  Vector3,
+} from 'three';
 import {
   furnitureModelUrl,
   runOf,
@@ -34,9 +43,14 @@ const prepared = new WeakSet<Object3D>();
  */
 const CUT_ABOVE = 1.2;
 
-function prepare(scene: Object3D, tall: boolean): void {
+/** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
+const GLOW_INTENSITY = 3;
+
+function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
+  const { tint, glow } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
+  const by = tint === undefined ? null : new Color(tint);
   scene.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     child.castShadow = true;
@@ -44,6 +58,15 @@ function prepare(scene: Object3D, tall: boolean): void {
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
     if (tall) for (const material of list) takeCutaway(material);
+    for (const material of list) {
+      if (!(material instanceof MeshStandardMaterial)) continue;
+      if (by !== null) material.color.multiply(by);
+      if (glow !== undefined) {
+        material.emissive.set(glow);
+        material.emissiveMap = material.map;
+        material.emissiveIntensity = GLOW_INTENSITY;
+      }
+    }
   });
 }
 
@@ -55,7 +78,7 @@ interface FurnitureModelProps {
 export function FurnitureModelView({ object, model }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useGLTF(furnitureModelUrl(model.asset));
   const placed = useMemo(() => {
-    prepare(scene, object.height > CUT_ABOVE);
+    prepare(scene, object.height > CUT_ABOVE, model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
@@ -97,6 +120,7 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
     model.fit,
     model.stands,
     model.unit,
+    model.tint,
     object.width,
     object.height,
     object.depth,

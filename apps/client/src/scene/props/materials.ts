@@ -27,6 +27,7 @@ import {
 } from 'three';
 import { CUTAWAY, IDLE, LIGHT_POOL } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
+import { fadeNearCamera } from '../camera/wallFade.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
 export const swayTime = { value: 0 };
@@ -298,8 +299,10 @@ function textured(id: InteriorTextureId): MeshStandardMaterial {
  * own alpha per vertex and every other surface ignored opacity before this
  * existed and ignores it still.
  */
-export function paintedMaterialFor(surface: Surface, opacity: number): Material {
-  const key = `painted|${surface}|${surface === 'pool' ? opacity : 1}`;
+export function paintedMaterialFor(surface: Surface, opacity: number, wall = false): Material {
+  /* Decals and light are never a wall: they keep the shared material. */
+  const fades = wall && surface !== 'glow' && surface !== 'soft' && surface !== 'pool';
+  const key = `painted|${surface}|${surface === 'pool' ? opacity : 1}${fades ? '|wall' : ''}`;
   const found = cache.get(key);
   if (found) return found;
 
@@ -323,6 +326,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number): Material 
   } else {
     material = light(UNPAINTED, surface === 'leaf', true);
   }
+  /* A wall fades near the low indoor camera, after its cutaway patch. */
+  if (fades) fadeNearCamera(material);
   cache.set(key, material);
   return material;
 }

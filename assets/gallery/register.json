@@ -7177,18 +7177,18 @@
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -7214,6 +7214,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -7411,18 +7417,18 @@
         "assets/gallery/candidates/ph-ceiling-fan/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -7448,6 +7454,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -8783,18 +8795,18 @@
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -8820,6 +8832,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -14081,18 +14099,18 @@
         "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -14118,6 +14136,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -14332,18 +14356,18 @@
         "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -14369,6 +14393,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -14450,18 +14480,18 @@
         "assets/gallery/candidates/ph-modern-coffee-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -14493,6 +14523,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -14704,18 +14740,18 @@
         "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -14741,6 +14777,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -16929,18 +16971,18 @@
         "assets/gallery/candidates/ph-potted-plant-04/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -16966,6 +17008,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -17605,18 +17653,18 @@
         "assets/gallery/candidates/ph-side-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-side-table-01/ph-side-table-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -17642,6 +17690,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -18218,18 +18272,18 @@
         "assets/gallery/candidates/ph-standing-chalkboard-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -18255,6 +18309,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -18336,18 +18396,18 @@
         "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -18373,6 +18433,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -18580,18 +18646,18 @@
         "assets/gallery/candidates/ph-street-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -18617,6 +18683,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -20280,18 +20352,18 @@
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -20311,6 +20383,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],
@@ -20413,18 +20491,18 @@
         "assets/gallery/candidates/ph-wooden-picnic-table/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
-      "status": "assigned",
+      "status": "integrated",
       "decision": {
-        "by": "main-coordinator",
+        "by": "world",
         "on": "2026-12-15",
-        "why": "Wired into the furniture catalogue by World",
+        "why": "Wired in packages/content/src/furniture/models.ts",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": "world",
-        "integrationStatus": "in-progress"
+        "integrationStatus": "integrated"
       },
       "history": [
         {
@@ -20450,6 +20528,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Wired into the furniture catalogue by World"
+        },
+        {
+          "status": "integrated",
+          "by": "world",
+          "on": "2026-12-15",
+          "why": "Wired in packages/content/src/furniture/models.ts"
         }
       ],
       "notes": [],

@@ -320,6 +320,66 @@ export const PBR_SETS = {
     source: 'PavingStones150',
     tileMetres: 2,
   },
+  /** Light oak boards: living rooms, ref 16. */
+  'oak-light': {
+    gallery: 'acg-woodfloor051',
+    source: 'WoodFloor051',
+    tileMetres: 2,
+  },
+  /** Warm oak boards: bedrooms. */
+  'oak-warm': {
+    gallery: 'acg-woodfloor064',
+    source: 'WoodFloor064',
+    tileMetres: 2,
+  },
+  /** Smooth warm plaster walls. */
+  'plaster-smooth': {
+    gallery: 'acg-plaster001',
+    source: 'Plaster001',
+    tileMetres: 2,
+  },
+  /** Painted plaster walls. */
+  'plaster-painted': {
+    gallery: 'acg-paintedplaster017',
+    source: 'PaintedPlaster017',
+    tileMetres: 2,
+  },
+  /** Microcement floors and walls. */
+  microcement: {
+    gallery: 'acg-concrete034',
+    source: 'Concrete034',
+    tileMetres: 2,
+  },
+  /** Slatted timber feature walls. */
+  'slat-wall': {
+    gallery: 'acg-woodsiding008',
+    source: 'WoodSiding008',
+    tileMetres: 2,
+  },
+  /** Upholstery weave. The scan is pale grey: the material's colour tints it cream. */
+  'cream-weave': {
+    gallery: 'acg-fabric086',
+    source: 'Fabric086',
+    tileMetres: 0.6,
+  },
+  /** Pale veined marble; the scan is cool grey, so tint it warm white. */
+  'marble-white': {
+    gallery: 'acg-marble012',
+    source: 'Marble012',
+    tileMetres: 2,
+  },
+  /** Dark stone counters. */
+  'marble-dark': {
+    gallery: 'acg-marble016',
+    source: 'Marble016',
+    tileMetres: 2,
+  },
+  /** Travertine stone floors. */
+  travertine: {
+    gallery: 'acg-travertine009',
+    source: 'Travertine009',
+    tileMetres: 1.5,
+  },
 } as const;
 
 export type PbrSetId = keyof typeof PBR_SETS;

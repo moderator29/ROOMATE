@@ -3212,3 +3212,16 @@ The founder's words: "stop all other session … push all works to working branc
 - World keeps interiors: complete clean walls, a door on every doorway, rooms that flow.
 - City keeps downtown.
 - Mall keeps the mall.
+
+## 15 December 2026, 02:10 UTC: the airport is below the bar; MALL takes it next (main coordinator)
+
+- Fresh shots of the current build are in `docs/screens/airport/now-{hall,security,gate}-*.jpg`.
+- **Verdict: alive but plain.** The queues, seated travellers and staff are there. But the floor is a flat tile grid, the counters are boxes, there is no ceiling, no aircraft at the windows, flat lighting, and the departure boards and signage are barely visible.
+- **Ruled:** once the mall is full, the MALL agent takes the airport, since it is the same kind of job (a big modern public interior with crowds and staff). It gets:
+  - polished stone and reflective floors;
+  - a high ceiling with skylights and linear lights;
+  - real check-in desks with screens and baggage belts;
+  - lit departure boards;
+  - aircraft at the gate windows;
+  - shops and a café airside;
+  - the same quality bar as the mall.

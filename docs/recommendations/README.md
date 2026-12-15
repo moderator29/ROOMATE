@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1778 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1367 film, 411 later. Done 51, in progress 9, assigned 136, open 1574, parked 8.
+**1908 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1416 film, 492 later. Done 72, in progress 9, assigned 136, open 1683, parked 8.
 
 ## How to read an item
 
@@ -109,6 +109,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 3        | 12   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 0        | 15   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 0        | 23   | 0      |
+| [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
 
 ## Waves after the clean-up
 
@@ -154,3 +155,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 42, 15 December:** a loading and error states sweep: 12 items in [ui-flows.md](ui-flows.md).
 - **Wave 43, 15 December:** the settings screen: 12 items in [ui-flows.md](ui-flows.md).
 - **Wave 44, 15 December:** a copy pass on every screen: 11 items in [ui-flows.md](ui-flows.md).
+- **Wave 45, 15 December:** the comedy library mapped to places: 130 items in [comedy-map.md](comedy-map.md) (new file), 21 already built.

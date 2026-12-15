@@ -385,6 +385,8 @@ function grained(
   const tiles: TileUniform = { value: SURFACE_DETAIL.tilesPerMetre };
   material.map = surfaceDetailMap();
   material.userData.roomateTiles = tiles;
+  /* The ground takes its winter from its own patch: the lying-snow cover leaves it be. */
+  if (ground !== undefined) material.userData.roomateGround = ground;
   material.onBeforeCompile = (shader) => {
     detailShaderPatch(shader, tiles);
     if (ground !== undefined) groundShaderPatch(shader, ground);

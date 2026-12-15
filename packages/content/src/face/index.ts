@@ -3,3 +3,4 @@
  */
 
 export * from './expressions.js';
+export * from './rigs.js';

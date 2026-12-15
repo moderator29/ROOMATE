@@ -35,6 +35,11 @@ const WearGrid = lazy(async () => {
   return { default: module.WearGrid };
 });
 
+const FaceSheet = lazy(async () => {
+  const module = await import('../dev/FaceSheet.tsx');
+  return { default: module.FaceSheet };
+});
+
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -56,6 +61,14 @@ export function App(): React.JSX.Element {
           from={query.get('from') ?? 'front'}
           only={query.get('only') ?? ''}
         />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('faces')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <FaceSheet query={query} />
       </Suspense>
     );
   }

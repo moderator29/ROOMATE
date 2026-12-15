@@ -14,6 +14,7 @@ import type {
   SpeechTone,
   CharacterId,
   DayPhase,
+  Expression,
   GoalId,
   HudMeterKey,
   InteractionVerb,
@@ -148,6 +149,8 @@ export interface AgentView {
    * own, and by the reason line, which says why this goal won.
    */
   readonly goal: GoalId | null;
+  /** The face the moment puts on him (`cueExpression`): surprised, guilty, or null for his own. */
+  readonly expression: Expression | null;
 }
 
 /**

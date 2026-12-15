@@ -64,6 +64,11 @@ export interface MoodPosture {
   readonly knees: number;
   /** One knee lifted off the floor (degrees at the hip): a recoil's weight on the other heel. */
   readonly footUp: number;
+  /**
+   * Deeper, slower breathing, 0 to 1: how sleepy and asleep read behind
+   * shades, where the lids cannot be seen. The head nods with each breath.
+   */
+  readonly breath: number;
 }
 
 const POSE = (
@@ -76,7 +81,8 @@ const POSE = (
   elbows: number,
   knees: number,
   footUp = 0,
-): MoodPosture => ({ spine, chest, head, tilt, shoulders, armsIn, elbows, knees, footUp });
+  breath = 0,
+): MoodPosture => ({ spine, chest, head, tilt, shoulders, armsIn, elbows, knees, footUp, breath });
 
 /**
  * Expression drives posture, in degrees: a sad raccoon slumps, a smug one
@@ -85,7 +91,7 @@ const POSE = (
  * over idle, walk and clips alike.
  */
 export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
-  /*                     spine chest head tilt shoulders armsIn elbows knees */
+  /*                     spine chest head tilt shoulders armsIn elbows knees footUp breath */
   neutral: POSE(0, 0, 0, 0, 0, 0, 0, 0),
   happy: POSE(-5, -8, -8, 6, -4, -2, 10, 0),
   /* Forward from the hips, head jutting at the target, elbows out, fists up. */
@@ -95,17 +101,27 @@ export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   frustrated: POSE(10, 6, 12, 0, 8, -6, 15, 3),
   /* The recoil: back from the hips, head back, both paws up and open at the chest, one foot up. */
   surprised: POSE(-14, -6, -4, 0, -4, 16, 95, 0, 28),
-  sleepy: POSE(14, 10, 22, 10, 12, 8, 0, 6),
+  sleepy: POSE(14, 10, 22, 10, 12, 8, 0, 6, 0, 0.7),
   sad: POSE(16, 12, 20, -5, 14, 10, 0, 7),
   guilty: POSE(12, 10, 18, -8, 12, 12, 20, 6),
   smug: POSE(-5, -9, 5, 10, -12, -10, 35, 0),
-  asleep: POSE(0, 0, 0, 0, 0, 0, 0, 0),
+  /* Lying down: no bend in the body, only the head lolled to one side and the slow breath of sleep. */
+  asleep: POSE(0, 0, 10, 16, 0, 0, 0, 0, 0, 1),
   wink: POSE(-4, -6, -4, 14, -4, 0, 10, 0),
   'side-eye': POSE(4, 0, 8, -8, 2, 4, 0, 0),
 };
 
 /** Seconds for the body to settle into a new feeling. */
 export const POSTURE_SECONDS = 0.45;
+
+/** The breath of a sleepy or sleeping raccoon, at `MoodPosture.breath` 1. */
+export const SLEEP_BREATH = {
+  /** Seconds a breath: slower than awake. */
+  seconds: 6.5,
+  /** Degrees on the chest, and the nod it gives the head. */
+  chestDegrees: 3.5,
+  headDegrees: 2.5,
+} as const;
 
 /**
  * The generated idle holds the left forearm out, palm up, as if offering

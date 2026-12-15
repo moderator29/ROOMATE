@@ -37,6 +37,8 @@ export interface FaceSlots {
   readonly c: Vector4;
   readonly d: Vector4;
   readonly e: Vector4;
+  /** Peer over the shades, 0 to 1; how much further a shaded brow moves; brow edge softness; mouth widening. */
+  readonly f: Vector4;
   readonly style: Vector4;
 }
 
@@ -107,16 +109,26 @@ function smooth(from: number, to: number, x: number): number {
  */
 function browFor(rig: FaceRig): Vector4 {
   const { eye, lens, brow } = rig;
-  const thickness = eye.ry * FACE_DRAW.browThickness;
+  const shaded = isShaded(rig);
+  const thickness =
+    eye.ry * FACE_DRAW.browThickness * (shaded ? FACE_DRAW.shaded.browThickness : 1);
   if (lens === null) {
     return new Vector4(brow.x, brow.y, eye.rx * FACE_DRAW.browLength, thickness);
   }
+  const length = Math.max(eye.rx * FACE_DRAW.browLength, lens.rx * FACE_DRAW.browLensSpan);
   return new Vector4(
     lens.x,
-    Math.max(brow.y, lens.y + lens.ry + FACE_DRAW.browAboveFrame),
-    Math.max(eye.rx * FACE_DRAW.browLength, lens.rx * FACE_DRAW.browLensSpan),
+    /* A thicker brow sits its own extra half-thickness higher, so it stays clear of the frame. */
+    Math.max(brow.y, lens.y + lens.ry + FACE_DRAW.browAboveFrame) +
+      (shaded ? thickness * (1 - 1 / FACE_DRAW.shaded.browThickness) * 0.5 : 0),
+    length * (shaded ? FACE_DRAW.shaded.browLength : 1),
     thickness,
   );
+}
+
+/** Eyes behind dark lenses: the brows and mouth carry the face. */
+export function isShaded(rig: FaceRig): boolean {
+  return rig.eye.style !== 'open';
 }
 
 function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots } {
@@ -127,6 +139,12 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     c: new Vector4(0, 0, 0, 1),
     d: new Vector4(),
     e: new Vector4(),
+    f: new Vector4(
+      0,
+      isShaded(rig) ? FACE_DRAW.shaded.browMove : 1,
+      isShaded(rig) ? FACE_DRAW.shaded.browSoft : 0,
+      isShaded(rig) ? FACE_DRAW.shaded.mouth : 1,
+    ),
     style: new Vector4(
       STYLE_CODE[eye.style],
       FACE_DRAW.lensShow,
@@ -143,7 +161,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceMouth: {
       value: new Vector4(
         mouth.y,
-        mouth.halfWidth * (eye.style === 'open' ? 1 : FACE_DRAW.mouthWidenBehindGlasses),
+        mouth.halfWidth * (isShaded(rig) ? FACE_DRAW.shaded.mouth : 1),
         nose.y,
         nose.ry,
       ),
@@ -159,6 +177,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceC: { value: slots.c },
     roomateFaceD: { value: slots.d },
     roomateFaceE: { value: slots.e },
+    roomateFaceF: { value: slots.f },
   };
   return { uniforms, slots };
 }

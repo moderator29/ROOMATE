@@ -60,6 +60,10 @@ test.describe('comedy on screen', () => {
     await expect(answers).toHaveCount(5);
     /* The HUD steps back while the flat waits on the player. */
     await expect(page.getByTestId('hud-strip')).toHaveCount(0);
+    /* The hide key stays reachable, faint. */
+    const hide = page.getByTestId('hud-hide');
+    await expect(hide).toBeVisible();
+    await expect(hide).toHaveCSS('opacity', '0.35');
     for (const answer of await answers.all()) {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

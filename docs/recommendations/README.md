@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2185 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1608 film, 577 later. Done 124, in progress 61, assigned 155, open 1839, parked 6.
+**2185 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1608 film, 577 later. Done 140, in progress 69, assigned 153, open 1817, parked 6.
 
 ## How to read an item
 
@@ -87,13 +87,13 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 127   | 114  | 13    | 19   | 4           | 0        | 104  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
-| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 0    | 0           | 2        | 60   | 0      |
+| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 109   | 81   | 28    | 0    | 1           | 2        | 106  | 0      |
-| [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 0    | 0           | 1        | 72   | 0      |
+| [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 1        | 66   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
-| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
-| [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 4    | 0           | 0        | 47   | 0      |
+| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 7    | 4           | 0        | 26   | 0      |
+| [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 37    | 0    | 37    | 4    | 4           | 0        | 29   | 0      |
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 42    | 19   | 23    | 2    | 4           | 0        | 36   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 87    | 60   | 27    | 1    | 0           | 5        | 80   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 87    | 60   | 27    | 2    | 1           | 5        | 78   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 55    | 16   | 39    | 2    | 2           | 0        | 51   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 5           | 0        | 11   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 3    | 1           | 0        | 10   | 0      |
@@ -181,3 +181,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 67, 16 December:** accessibility in play: 11 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 68, 16 December:** the multiplayer flat as played: 10 items in [multiplayer.md](multiplayer.md), top three with file and line.
 - **Wave 69, 16 December:** performance per scene, after the prop kit: 10 items in [systems.md](systems.md), top three with file and line.
+- **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 15 items and advance 9.

@@ -66,7 +66,11 @@
 
 /* v2: 40 px to the eye, 44 px to the thumb through `reach`. */
 .steerKey {
+  composes: iconKey from '../../ui/family.module.css';
   composes: glass reach from '../../ui/surface.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  flex: 0 1 auto;
+  padding: 1px 6px;
   display: grid;
   place-items: center;
   width: var(--key);
@@ -79,11 +83,17 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.steerKey:active {
+.steerKey:active:not(:disabled) {
   transform: scale(0.94);
 }
 
 .action {
+  composes: control from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  backdrop-filter: none;
+  justify-content: normal;
+  line-height: inherit;
+  white-space: normal;
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4));
   bottom: calc(var(--safe-bottom) + var(--s-4));
@@ -113,7 +123,7 @@
   border-radius: inherit;
 }
 
-.action:active {
+.action:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: var(--shadow-press);
 }

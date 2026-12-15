@@ -36,6 +36,12 @@
 }
 
 .action {
+  composes: control from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  line-height: inherit;
+  white-space: normal;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -63,7 +69,7 @@
 }
 
 @media (hover: hover) {
-  .action:hover {
+  .action:hover:not(:disabled) {
     background: var(--phone-hover);
   }
 
@@ -72,7 +78,7 @@
   }
 }
 
-.action:active {
+.action:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: var(--shadow-press);
 }
@@ -116,6 +122,10 @@
 }
 
 .row {
+  composes: row from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  font-family: inherit;
+  font-weight: inherit;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -133,12 +143,12 @@
 }
 
 @media (hover: hover) {
-  .row:hover {
+  .row:hover:not(:disabled) {
     background: var(--phone-raised);
   }
 }
 
-.row:active {
+.row:active:not(:disabled) {
   background: var(--phone-raised);
 }
 
@@ -332,6 +342,13 @@
 }
 
 .retry {
+  composes: control from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  justify-content: normal;
+  line-height: inherit;
+  white-space: normal;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -439,6 +456,13 @@
   color: var(--c-warn);
 }
 
+.send {
+  composes: iconKey from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 .send,
 .iconKey {
   display: inline-grid;
@@ -459,13 +483,16 @@
 }
 
 .iconKey {
+  composes: iconKey from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  backdrop-filter: none;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
   color: var(--phone-text);
 }
 
-.send:active {
+.send:active:not(:disabled) {
   transform: translateY(2px) scale(0.96);
   box-shadow: var(--shadow-press);
 }

@@ -20,6 +20,14 @@
 }
 
 .chip {
+  composes: chip chipPressable from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  display: inline-block;
+  align-items: normal;
+  gap: normal;
+  line-height: inherit;
   position: relative;
   flex: none;
   min-height: 32px;
@@ -44,12 +52,12 @@
 }
 
 @media (hover: hover) {
-  .chip:hover {
+  .chip:hover:not(:disabled) {
     background: var(--phone-hover);
   }
 }
 
-.chip:active {
+.chip:active:not(:disabled) {
   background: var(--phone-hover);
 }
 

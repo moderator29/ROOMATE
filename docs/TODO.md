@@ -34,6 +34,29 @@ city, the mall, the airport and the districts are frozen until the gate.
 
 ## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
 
+### Lane A: THE CITY for the pitch (15 December, `real-world`)
+
+- [x] The comedy runtime is committed (6600c7fa) and handed to Lane B.
+- [x] Winter, with `&season=winter`:
+  - falling snow, instanced and size-capped;
+  - lying snow on roofs, ledges and cars;
+  - slush, trodden snow and wet reflections on the road;
+  - a cold grade and fog, with warm windows.
+- [x] The street story outside Number 14 (`STREET_SCENE`):
+  - a chatting pair;
+  - two walking up together and waving;
+  - #60, the slip on ice into the pile, with the pretend recovery.
+- [x] Lane C's faces and clips are merged, and a clip falls back down
+      `clipChain`.
+- [x] The film camera (`&film=city`) and the frame-stepped capture.
+- [x] Street-face windows have frames and sills (district kit).
+- [ ] `docs/screens/style-frames/city.mp4`, 56 s at 1280x592 and 30 fps,
+      plus the stills.
+- [ ] Next:
+  - Number 14's own facade detail (door canopy, glass that reflects);
+  - snow on the window sills;
+  - the ambient crowd's human-like walkers kept out of the story's frame.
+
 1. [ ] Make the WIP cars green and do their paperwork. The street frame is
        dropped (no city yet).
 2. [ ] A comedy beat runtime: - staged beats with blocking, look-at, timing, dialogue bubbles and

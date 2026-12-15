@@ -2618,3 +2618,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 3. **Arrivals meet-and-greet.** Roommates waiting at the arrivals hall when a friend's flight shows "Landed", with the board as the cue. Medium.
 4. **Lost bag comedy.** Your bag fails to come out on the belt the board names, and you have to go to the desk. Medium.
 5. **A night airfield.** Apron floodlights, runway edge lights, beacon on the tower and aircraft strobes, all on the same clock. Small to medium.
+
+### From Lane A, the city in winter (15 December 2026)
+
+1. **Snow that remembers footsteps.** A small trail texture around the camera where raccoons walk, so a path shows across a snowy square and fills in again. Medium.
+2. **A street gag picked by who is out.** The street story picks its comedy beat from the library by which flatmates are standing on the pavement, so the slip lands on whoever is the most fun to watch fall. Medium.
+3. **Snowball duet.** A new duet kind, `snowball`: one throws, the other ducks or takes it in the face, with the "surprised" then "smug" expressions. Small, on Lane C's duet system.
+4. **Season switch on the phone's weather app.** The founder or a tester flips summer, rain and snow live, with the same grade and slush uniforms. Small.
+5. **Film mode as a photo mode.** The film camera's spline keys, set by hand in the game, become a share clip a player records of their own street. Medium.

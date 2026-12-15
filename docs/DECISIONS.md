@@ -3422,3 +3422,9 @@ The interface waits for the frames to be approved.
 - **Sim hook**: `expressionFromState(needs, mood)` in `packages/sim` gives the face a mood when nobody has asked for one (hungry when hunger is low, sleepy when energy is low, and so on).
 
 These names are fixed from now on; anything added later is added, not renamed.
+
+## 15 December 2026: the pitch city's winter and its street gag (Lane A)
+
+- **Winter is a look laid over the city, not a second city.** `&season=winter` turns on the falling snow, the lying-snow cover, road slush and the cold grade and fog. The sunny day is untouched. Why: the founder asked for snow and also for the clean sunny day, and one city with two looks keeps both consistent.
+- **The street's comedy plays on the flat's stage player.** The street's comedy is `STREET_SCENE`, played by the same `layBeats` and `blockScene` as the gate scene, with slides and tips added for the slip. Why: one comedy runtime for every place, so a beat written once plays anywhere.
+- **Windows have frames on the street face only.** Jambs, head and sill go on the street face and not on the flanks. Why: frames on every face broke the district's near-cell instance budget (2000). The street face is the one a player looks at.

@@ -57,11 +57,17 @@ Times Square energy, vehicles and the high-gen boards. They are translated
 into the locked style. Never copy their look literally if it fights the
 style, and never throw their ideas away.
 
+## Update, about 12:40: the city is back, small, for the pitch
+
+The founder says "no massive city yet" was a mistake. Build the city, but not
+too big: **a few chosen areas**, at the locked art direction, for him to
+pitch with. His detailed message is coming; until then, the apartment scene
+stays in progress and the choice of city areas waits for his list.
+
 ## The gate
 
 1. **One complete Flat 3B scene** at the agreed quality, with **three
    raccoons interacting** in a comedy beat from the library.
 2. A video of it goes to the founder.
 3. He approves.
-4. Only then does the work expand into the other environments. Until then,
-   the city, mall, airport and districts get no new building work.
+4. Only then does the work expand into the other environments. The city is no longer frozen (see the update above).

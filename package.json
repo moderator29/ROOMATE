@@ -37,6 +37,7 @@
     "meshy:characters": "tsx tools/meshy/make-characters.ts",
     "meshy:extend": "tsx tools/meshy/extend-clips.ts",
     "meshy:cat": "tsx tools/meshy/make-cat.ts",
+    "meshy:life": "tsx tools/meshy/add-life-clips.ts",
     "roster:crop": "tsx tools/roster/crop-roster.ts",
     "textures:surfaces": "tsx tools/textures/bake-surfaces.ts",
     "textures:building": "tsx tools/textures/bake-building.ts",

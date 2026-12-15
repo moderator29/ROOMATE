@@ -3167,3 +3167,9 @@ The founder's words: "stop all other session … push all works to working branc
   - Why: the money guardrail: a joke may cause a real economy event, never announce one that did not happen.
 - **The client answers a bit with a run id and one of ten answers.** The server checks the run is live, the sender is its chooser and the bit offers the answer. A roommate chooser answers in character at once; a player who lets `choiceTimeoutMinutes` pass is answered in character.
 - **The dog is Biscuit, the Freeloader's** (`packages/content/src/pet/dog.ts`), data side only; the body is World's CC0 dog (see above).
+
+## 15 December 2026, 01:15 UTC: a fifth agent, MALL (main coordinator)
+
+- The founder asked for the mall to be modern inside, with staff, people everywhere and many, many shops (`docs/refs/chat-prompts/2026-12-15-mall-full-of-life.md`). The mall shell exists (`apps/client/src/world/mall/`, `packages/content/src/mall/`), but it is empty: no people, no staff, and bare units.
+- Both World (interior furniture and doors) and City (the downtown skyline) are mid-job. So a fifth agent, **MALL**, owns the mall inside and out until it is full: staff on the rota, shopper crowds, fitted shops, a food court, kiosks, signage and sound.
+- Free sources only (approved Poly Haven, CC0 packs through the gallery). Meshy only for hero pieces, at most 150 credits, logged first. People use the existing raccoon cast and crowd system, scaled to the 0.82 size.

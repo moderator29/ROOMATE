@@ -56,6 +56,8 @@ const HDRI_DIR = fileURLToPath(
   new URL('../../apps/client/public/assets/sky/hdri/', import.meta.url),
 );
 const HDRI = process.env.PREVIEW_HDRI;
+/** `PREVIEW_LIGHT=night` dims the booth to a warm lamp under a dark sky (the materials board). */
+const LIGHT = process.env.PREVIEW_LIGHT;
 /** Rendered at twice the size and scaled down: cleaner edges than MSAA in software. */
 const SUPERSAMPLE = 2;
 
@@ -249,7 +251,10 @@ export async function renderPreviews(
       }
     });
     await page.goto(
-      `${ORIGIN}/booth.html${HDRI === undefined ? '' : `?hdri=${encodeURIComponent(HDRI)}`}`,
+      `${ORIGIN}/booth.html?${new URLSearchParams({
+        ...(HDRI === undefined ? {} : { hdri: HDRI }),
+        ...(LIGHT === undefined ? {} : { light: LIGHT }),
+      }).toString()}`,
     );
     await page.waitForFunction(() => (globalThis as unknown as Booth).assetBooth !== undefined);
     await page.evaluate(async (url) => {

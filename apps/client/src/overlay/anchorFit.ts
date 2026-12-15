@@ -21,6 +21,12 @@
 export const MARGIN = 8;
 
 /**
+ * How near a bubble's corner its tail may slide: the rounded corner's
+ * radius and half the tail, so the tail never hangs off the curve.
+ */
+export const TAIL_CORNER = 22;
+
+/**
  * How much of each side a caller's own controls have already taken.
  *
  * `CLAUDE.md` §3: the controls live on the edges and the middle of the
@@ -62,6 +68,12 @@ export interface AnchorFit {
   readonly y: number;
   /** How far the label itself should slide to stay readable. */
   readonly shift: number;
+  /**
+   * How far a bubble's tail slides back the other way, so it still points
+   * at the speaker while the box is held inside the screen. It stops short
+   * of the box's corners (`TAIL_CORNER`).
+   */
+  readonly tail: number;
   /** Too far out to be worth drawing: whatever it labels is not in shot. */
   readonly off: boolean;
 }
@@ -123,8 +135,10 @@ export function fitAnchorAt(
    * would only throw it across the screen on the way back in.
    */
   const shift = inFrame ? wanted : 0;
+  const reach = Math.max(0, half - TAIL_CORNER);
+  const tail = shift === 0 ? 0 : Math.min(Math.max(-shift, -reach), reach);
 
-  return { x, y, shift, off };
+  return { x, y, shift, tail, off };
 }
 
 /**
@@ -142,6 +156,7 @@ export function applyAnchorFit(
 ): AnchorFit {
   const fit = fitAnchorAt(element, x, y, width, height, inset);
   element.style.setProperty('--shift', `${fit.shift.toFixed(0)}px`);
+  element.style.setProperty('--tail', `${fit.tail.toFixed(0)}px`);
   element.style.setProperty('--off', fit.off ? '1' : '0');
   return fit;
 }

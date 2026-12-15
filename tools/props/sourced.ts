@@ -26,7 +26,7 @@ import {
 } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { gltfIO } from '../assets/glb-facts.ts';
-import { CANDIDATES_DIR, repoFile, today } from '../assets/register-file.ts';
+import { CANDIDATES_DIR, repoFile, today, writeJson } from '../assets/register-file.ts';
 import { downloadGlb, getModel } from '../sketchfab/api.ts';
 import { authorName, licenceGate, modelPage } from '../sketchfab/licence.ts';
 import { buildGlb } from './build.ts';
@@ -390,11 +390,15 @@ export async function prepareSourced(prop: KitSourced): Promise<string> {
     triangles,
     size,
   };
-  writeFileSync(join(dir, 'kit.json'), `${JSON.stringify(record, null, 2)}\n`);
-  writeFileSync(
-    join(dir, 'facts.json'),
-    `${JSON.stringify({ id, file: `${CANDIDATES_DIR}/${id}/${id}.glb`, bytes: glb.byteLength, triangles, materials: target.getRoot().listMaterials().length, size }, null, 2)}\n`,
-  );
+  await writeJson(`${CANDIDATES_DIR}/${id}/kit.json`, record);
+  await writeJson(`${CANDIDATES_DIR}/${id}/facts.json`, {
+    id,
+    file: `${CANDIDATES_DIR}/${id}/${id}.glb`,
+    bytes: glb.byteLength,
+    triangles,
+    materials: target.getRoot().listMaterials().length,
+    size,
+  });
   writeFileSync(join(dir, 'LICENCE.md'), licenceNote(prop, sources));
   return `${prop.id}: ${String(triangles)} tris, ${String(target.getRoot().listMaterials().length)} materials, ${size.join(' x ')} m, ${(glb.byteLength / 1024).toFixed(0)} kB (${sources.map((s) => `${s.site} ${s.licence}`).join(', ')})`;
 }

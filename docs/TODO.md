@@ -51,6 +51,12 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
        together); - traffic with the real cars; - a street comedy beat: #60 the slippery pavement, or #24 the broken
        slipper.
 5. [ ] The video: city, 45–60 s.
+6. [x] The Deep End's front as the old public baths turned club (film-2,
+       9d11d897 and 486cb660): limestone ashlar, arch and steps, cut band,
+       big neon wave and name, queue and bouncers; stand moved off the road.
+7. [ ] Low priority, Lane G (interiors): the shop windows either side of
+       the Deep End read as flat poster cards at night. Give them depth
+       (shelves, a counter, a lit back wall) like the curtained flats.
 
 ## Lane B: THE APARTMENT AND ITS SCENE (`real-look`)
 

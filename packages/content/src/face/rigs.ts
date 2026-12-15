@@ -219,8 +219,8 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   },
   /*
    * The Boss Lady wears the Student's body (`tools/characters/make-bosslady.ts`),
-   * so her face sits where his does; lashes, a firmer set brow and a pursed
-   * mouth make it hers.
+   * so her face sits where his does; lashes, a soft blush, a firmer set brow
+   * and a pursed mouth make it hers.
    */
   bosslady: {
     eye: { x: 0.125, y: 0.567, rx: 0.06, ry: 0.05, style: 'open', iris: 0x3b2a33, lid: 0x1e1a1b },
@@ -228,7 +228,8 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     brow: { x: 0.13, y: 0.69, colour: 0x2c2224 },
     nose: { y: 0.485, rx: 0.045, ry: 0.022 },
     mouth: { y: 0.406, halfWidth: 0.065, muzzle: 0xd8c9c1 },
-    neutral: { lid: 0.92, mouthCurve: 0.1, browTilt: -0.15 },
+    /* A soft colour in the cheeks at rest: her one touch of make-up. */
+    neutral: { lid: 0.92, mouthCurve: 0.1, browTilt: -0.15, blush: 0.3 },
     lashes: true,
   },
   techbro: {

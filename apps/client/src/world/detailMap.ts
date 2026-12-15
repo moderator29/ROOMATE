@@ -22,6 +22,7 @@
  */
 
 import {
+  Color,
   DataTexture,
   LinearMipmapLinearFilter,
   LinearFilter,
@@ -31,7 +32,7 @@ import {
   type Texture,
   UnsignedByteType,
 } from 'three';
-import { SURFACE_DETAIL } from '@roomate/content';
+import { SURFACE_DETAIL, WINTER } from '@roomate/content';
 
 /**
  * A stable value in 0..1 for a lattice point.
@@ -229,6 +230,19 @@ export interface TileUniform {
 export const STREET_WET: TileUniform = { value: 0 };
 
 /**
+ * How much snow is on the street, 0 to 1, shared by every ground material:
+ * slush on the road, trodden snow on the pavement (`WINTER`). Zero is the
+ * street as it always was; a change is a uniform, never a recompile.
+ */
+export const STREET_SNOW: TileUniform = { value: 0 };
+
+/** A colour as a GLSL vec3 literal. */
+function vec3Of(hex: string): string {
+  const c = new Color(hex);
+  return `vec3( ${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)} )`;
+}
+
+/**
  * The ground's own life: patched tarmac, wet patches and worn paint.
  *
  * `docs/QUALITY-BAR.md`, "Added 19:00": the ground is the hero. Asphalt
@@ -238,7 +252,10 @@ export const STREET_WET: TileUniform = { value: 0 };
  * metres, so a patch stays put on the road whatever the instance is.
  */
 export function groundShaderPatch(shader: ShaderParts, kind: 'asphalt' | 'paint' | 'paving'): void {
-  if (shader.uniforms !== undefined) shader.uniforms.roomateWet = STREET_WET;
+  if (shader.uniforms !== undefined) {
+    shader.uniforms.roomateWet = STREET_WET;
+    shader.uniforms.roomateSnow = STREET_SNOW;
+  }
   shader.vertexShader = `varying vec2 vRoomateMetres;\n${shader.vertexShader}`.replace(
     '#include <uv_vertex>',
     `#include <uv_vertex>
@@ -252,6 +269,7 @@ export function groundShaderPatch(shader: ShaderParts, kind: 'asphalt' | 'paint'
   const noise = `
 varying vec2 vRoomateMetres;
 uniform float roomateWet;
+uniform float roomateSnow;
 float roomateHash( vec2 p ) {
   return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
@@ -271,7 +289,9 @@ float roomateFbm( vec2 p ) {
       ? `
   float roomateWear = smoothstep( 0.45, 0.8, roomateFbm( vRoomateMetres * 1.7 ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.16 ), roomateWear * 0.65 );
-  roughnessFactor = mix( roughnessFactor, 0.9, roomateWear );`
+  roughnessFactor = mix( roughnessFactor, 0.9, roomateWear );
+  float roomateSlushPaint = smoothstep( 0.42, 0.7, roomateFbm( vRoomateMetres * 0.7 + 5.3 ) ) * roomateSnow;
+  diffuseColor.rgb = mix( diffuseColor.rgb, ${vec3Of(WINTER.slushColour)}, roomateSlushPaint * ${WINTER.slush.toFixed(3)} );`
       : kind === 'asphalt'
         ? `
   float roomatePatch = step( 0.68, roomateFbm( vRoomateMetres * 0.09 + 3.1 ) );
@@ -279,12 +299,18 @@ float roomateFbm( vec2 p ) {
   float roomateDamp = smoothstep( 0.52, 0.62, roomateFbm( vRoomateMetres * 0.06 ) + roomateWet * 0.35 );
   roomateDamp *= roomateWet;
   diffuseColor.rgb *= 1.0 - roomateDamp * 0.45;
-  roughnessFactor = mix( roughnessFactor, 0.06, roomateDamp );`
+  roughnessFactor = mix( roughnessFactor, 0.06, roomateDamp );
+  float roomateSlush = smoothstep( 0.5, 0.78, roomateFbm( vRoomateMetres * vec2( 0.35, 1.6 ) + 9.1 ) ) * roomateSnow;
+  diffuseColor.rgb = mix( diffuseColor.rgb, ${vec3Of(WINTER.slushColour)}, roomateSlush * ${WINTER.slush.toFixed(3)} );
+  roughnessFactor = mix( roughnessFactor, 0.45, roomateSlush );`
         : `
   float roomateStain = smoothstep( 0.55, 0.85, roomateFbm( vRoomateMetres * 0.25 + 7.7 ) );
   diffuseColor.rgb *= 1.0 - roomateStain * 0.12;
   float roomateDamp = smoothstep( 0.6, 0.7, roomateFbm( vRoomateMetres * 0.08 + 1.3 ) + roomateWet * 0.3 ) * roomateWet;
-  roughnessFactor = mix( roughnessFactor, 0.12, roomateDamp );`;
+  roughnessFactor = mix( roughnessFactor, 0.12, roomateDamp );
+  float roomateTrodden = smoothstep( 0.3, 0.62, roomateFbm( vRoomateMetres * 0.6 + 2.2 ) ) * roomateSnow;
+  diffuseColor.rgb = mix( diffuseColor.rgb, ${vec3Of(WINTER.coverColour)}, roomateTrodden * ${WINTER.pavement.toFixed(3)} );
+  roughnessFactor = mix( roughnessFactor, 0.8, roomateTrodden );`;
   shader.fragmentShader = `${noise}${shader.fragmentShader}`.replace(
     '#include <roughnessmap_fragment>',
     `#include <roughnessmap_fragment>${body}`,

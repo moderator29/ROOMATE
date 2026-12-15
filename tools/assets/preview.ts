@@ -34,7 +34,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Page, type Route } from '@playwright/test';
 import sharp from 'sharp';
 import { PREVIEW_POLICY_FULL } from '../../packages/shared/src/assetRegister.ts';
@@ -384,4 +384,7 @@ async function main(): Promise<void> {
   );
 }
 
-await main();
+// Run only as a command, so the library tool can import `renderPreviews`.
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

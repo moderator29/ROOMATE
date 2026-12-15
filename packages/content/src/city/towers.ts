@@ -463,3 +463,18 @@ export const TOWER_SHADOW = {
   lowSun: 0.03,
   fullSun: 0.14,
 } as const;
+
+/**
+ * The rooms behind the tower glass (`apps/client/src/world/city/roomGlass.ts`).
+ * A curtain wall's panels are narrow, so a room spans a few of them.
+ */
+export const TOWER_ROOMS = {
+  /** Panels to a room on a curtain wall (bays narrower than 2 m). */
+  curtainBays: 2,
+  /** How deep a room runs behind the glass, in metres. */
+  depthM: 5,
+  /** The daylight share a room shows through the glass by day. */
+  day: 0.32,
+  /** And at night, once the lamps are on: the room is lit or it is dark. */
+  night: 0.015,
+} as const;

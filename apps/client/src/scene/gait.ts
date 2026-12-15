@@ -10,7 +10,7 @@
  */
 
 import { BODY_FEEL, MOVEMENT } from '@roomate/content';
-import type { AnimHint } from '@roomate/content';
+import type { AnimHint, CharacterClip } from '@roomate/content';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -47,6 +47,6 @@ export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
  * The gait a pose counts as for hysteresis. An action pose is something you
  * do standing still, so it reads as an idle to `gaitForSpeed`.
  */
-export function poseGait(pose: Pose): Gait {
+export function poseGait(pose: Pose | CharacterClip): Gait {
   return pose === 'walk' || pose === 'run' ? pose : 'idle';
 }

@@ -15,6 +15,8 @@ export * from './reactions.js';
 export { WAVE_1 } from './wave1.js';
 export { FITTING_BITS } from './fittings.js';
 export * from './hold.js';
+export * from './directed.js';
+export { KITCHEN_3AM } from './kitchen3am.js';
 
 /** Every bit the game ships. Waves are appended as they are built. */
 export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
@@ -22,3 +24,6 @@ export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
 export function bitById(id: string): BitDef | undefined {
   return COMEDY_BITS.find((bit) => bit.id === id);
 }
+export * from './perform.js';
+export * from './script.js';
+export { GATE_SCENE } from './gateScene.js';

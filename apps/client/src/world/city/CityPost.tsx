@@ -7,21 +7,33 @@
  * downtown grade goes on the post stack either way.
  */
 
-import type { ComponentProps } from 'react';
+import { useMemo, type ComponentProps } from 'react';
 import { PostStack } from '../../render/PostStack.tsx';
 import { FarGround } from '../../render/foundation/FarGround.tsx';
 import { useGradeLut, useLook, usePhysicalSky } from '../../render/foundation/hooks.ts';
 import { CitySky } from './CitySky.tsx';
+import { winterGrade } from '../winter/winterLook.ts';
 
 interface CityPostProps {
   readonly settings: ComponentProps<typeof PostStack>['settings'];
   readonly hour: number;
   readonly night: number;
+  /** Winter: the hour's grade turned cold (`WINTER.grade`). */
+  readonly winter?: boolean;
 }
 
-export function CityPost({ settings, hour, night }: CityPostProps): React.JSX.Element {
+export function CityPost({
+  settings,
+  hour,
+  night,
+  winter = false,
+}: CityPostProps): React.JSX.Element {
   const look = useLook('downtown', hour);
-  const lut = useGradeLut(look.grade);
+  const grade = useMemo(
+    () => (winter ? winterGrade(look.grade) : look.grade),
+    [winter, look.grade],
+  );
+  const lut = useGradeLut(grade);
   const sky = usePhysicalSky(hour, look.band, settings.post);
   return (
     <>

@@ -66,6 +66,7 @@ import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
@@ -147,6 +148,8 @@ export interface Motion {
    * wins, as it does for `action`. Null for none.
    */
   clip?: CharacterClip | null;
+  /** Played in place of `clip` when the model has no such clip. Null for none. */
+  clipFallback?: CharacterClip | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
 }
@@ -207,6 +210,10 @@ function GlbRig({
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
+  // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
+  useEffect(() => {
+    if (player) markPlayerModelReady();
+  }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
     () => [...gltf.animations, ...authoredClips(gltf.scene)],
@@ -511,7 +518,10 @@ function GlbRig({
      * too: a sofa sleep is asked for with the sit action and the sleep-sofa
      * clip. Only a clip authored to move (the sneak) keeps playing on the move.
      */
-    const asked = motion.current.clip ?? null;
+    const named = motion.current.clip ?? null;
+    const standIn = motion.current.clipFallback ?? null;
+    const asked =
+      named !== null && (actions[named] ?? null) === null && standIn !== null ? standIn : named;
     const clipDef = asked !== null && isAuthoredClip(asked) ? AUTHORED_CLIP_DEFS[asked] : null;
     const clipPlays =
       asked !== null &&
@@ -751,6 +761,8 @@ export function CharacterRig({
   carrying,
   player = false,
 }: CharacterRigProps): React.JSX.Element {
+  // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
+  useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */

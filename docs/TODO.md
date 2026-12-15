@@ -36,6 +36,25 @@ first. After the videos, a brief round-up.
        dialogue bubbles.
 4. [ ] The capsule late-load fix.
 5. [ ] The video: apartment, 45–60 s.
+6. [x] Flat 3B dressed for the gate scene: lived-in dressing, a stocked fridge
+       that opens with its own light, pizza box and last slice, real lamp
+       light and real shadows, a snowy city through the windows
+       (`WinterView`), lit glass instead of a painted veil.
+7. [x] The life-sim cutaway camera for staged scenes: walls between the
+       camera and the room, across its sight line or beside it are cut;
+       ceiling fixtures hidden; a slow Catmull-Rom glide with push-ins.
+8. [x] The 3am night look (`NIGHT_HOME`): moonlight key, two lamps, the
+       fridge cone, a dim cool fill. Day look (`DAY_HOME`) for the day stills.
+9. [x] The capsule late-load fix (`perf/playerFirst.ts`): the player's model
+       loads ahead of the crowd.
+10. [x] The directed comedy runtime (`comedy/directed/`) and the gate scene
+        `KITCHEN_3AM` (#1, #4, #3, with personality reactions and bubbles).
+        Lane A's engine-scripted runtime (`comedy/gate/`) merged alongside.
+11. [x] The video: `docs/screens/style-frames/apartment.mp4`, 56 s, plus
+        stills.
+12. [ ] Next: a fridge door
+        model with door shelves; SSAO/AO bake for the flat shell; the sauce
+        dial is subtle at this camera distance.
 
 ## Lane C: CHARACTERS (`characters`)
 

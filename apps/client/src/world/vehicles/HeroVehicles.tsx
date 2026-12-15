@@ -14,6 +14,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import {
   COLLECTION_DRAW,
   PALETTE,
+  VEHICLE_MODELS,
   collectionModelForKind,
   collectionPaintFor,
   vehicleKind,
@@ -26,6 +27,16 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
 
+/**
+ * Whether an owned vehicle is drawn here. A kind the street fleet draws as a
+ * real modelled car (`VEHICLE_MODELS`) stays in the fleet: since the
+ * realism sweep that car is the truer look than the code-built collection
+ * body. Two-wheelers keep their collection models.
+ */
+function drawnHere(kindId: VehicleKindId): boolean {
+  return collectionModelForKind(kindId) !== undefined && VEHICLE_MODELS[kindId] === undefined;
+}
+
 /** Owned vehicles, split into the ones drawn as models and the rest. */
 export function splitOwned(mine: readonly DrawnVehicle[]): {
   readonly models: readonly DrawnVehicle[];
@@ -34,7 +45,7 @@ export function splitOwned(mine: readonly DrawnVehicle[]): {
   const models: DrawnVehicle[] = [];
   const fleet: DrawnVehicle[] = [];
   for (const vehicle of mine) {
-    if (collectionModelForKind(vehicle.kindId) === undefined) fleet.push(vehicle);
+    if (!drawnHere(vehicle.kindId)) fleet.push(vehicle);
     else models.push(vehicle);
   }
   return { models, fleet };
@@ -51,7 +62,7 @@ export function fleetOnly(drivenRef: { readonly current: DrawnVehicle | null }):
     get current(): DrawnVehicle | null {
       const driven = drivenRef.current;
       if (driven === null) return null;
-      return collectionModelForKind(driven.kindId) === undefined ? driven : null;
+      return drawnHere(driven.kindId) ? null : driven;
     },
   };
 }
@@ -130,6 +141,7 @@ export function HeroVehicles({
   const ridingColour = riding?.colour;
   const driven = useMemo(() => {
     if (ridingKind === undefined || ridingColour === undefined) return null;
+    if (!drawnHere(ridingKind)) return null;
     const model = collectionModelForKind(ridingKind);
     return model === undefined ? null : built(model, ridingKind, ridingColour);
   }, [ridingKind, ridingColour]);

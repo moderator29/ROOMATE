@@ -30280,6 +30280,438 @@
       "productionFiles": [],
       "addedBy": "lane-30",
       "addedOn": "2026-12-14"
+    },
+    {
+      "id": "sketchfab-kiri10",
+      "name": "Kiri '10 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Kiri '10 - Low poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 13035,
+        "vertices": 8369,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [1.71, 1.48, 4.35],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 12796 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "sketchfab-ace11",
+      "name": "Ace '11 - Low Poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Ace '11 - Low Poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 18442,
+        "vertices": 11590,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [1.83, 1.45, 3.84],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 18254 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "sketchfab-compact07",
+      "name": "Compact '07 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Compact '07 - Low poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 15081,
+        "vertices": 9137,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [1.74, 1.53, 2.69],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 14843 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "sketchfab-sigil07",
+      "name": "Sigil '07 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Sigil '07 - Low poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 16963,
+        "vertices": 10746,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [1.78, 1.38, 4.33],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 16755 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "sketchfab-shvan92",
+      "name": "Shvan '92 - Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Shvan '92 - Low poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 23045,
+        "vertices": 13762,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [2.35, 1.93, 4.9],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 22841 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
+    },
+    {
+      "id": "sketchfab-lct07",
+      "name": "LCT 3000 '07- Low poly model",
+      "category": "Vehicles",
+      "subcategory": "Cars",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052",
+        "creator": "DanielZhabotinsky",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"LCT 3000 '07- Low poly model\" by DanielZhabotinsky, CC BY 4.0"
+      },
+      "technical": {
+        "formats": ["gltf"],
+        "triangles": 15846,
+        "vertices": 9785,
+        "materials": 8,
+        "textures": "shared trim atlas (UCB set), tyre set, body clearcoat; re-encoded 1024 px WebP",
+        "textureFiles": [],
+        "scale": "metres",
+        "sizeMetres": [2.43, 2.84, 5.86],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Street traffic, kerb parking, showroom and lane cars (world/vehicle/modelLayer.ts)",
+      "replaces": "Code-built car bodies in world/vehicle/geometry",
+      "qualityNotes": "Realistic PBR game car, fictional design, 15658 triangles after refining; far LOD about a third.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "decision": {
+        "by": "agent-a",
+        "on": "2026-12-15",
+        "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped.",
+        "licenceVerifiedBy": "agent-a",
+        "approvedBy": null,
+        "approvedOn": null,
+        "verdict": null,
+        "conditions": null,
+        "assignedLane": null,
+        "integrationStatus": "not-started"
+      },
+      "history": [
+        {
+          "status": "discovered",
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "why": "Fetched by Agent A (real-world) for realistic street traffic; licence read on the model's own API record; plates and badges stripped."
+        }
+      ],
+      "notes": [
+        {
+          "by": "agent-a",
+          "on": "2026-12-15",
+          "text": "Refined into apps/client/public/assets/library/vehicles/street-cars.glb on branch real-world (plates and badges removed). Production files left empty until the coordinator approves."
+        }
+      ],
+      "productionFiles": [],
+      "addedBy": "agent-a",
+      "addedOn": "2026-12-15"
     }
   ]
 }

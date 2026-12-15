@@ -1,0 +1,117 @@
+/**
+ * A directed scene: a comedy bit blocked by hand, beat by beat, for the
+ * home camera to film (the founder's pitch videos, cutscenes).
+ *
+ * The engine's bits (`types.ts`) name roles and are cast at run time; a
+ * directed scene names the raccoons, where each one stands, and when, so
+ * the timing of every hold and every line is the director's. It is pure
+ * data: the client stages it (`apps/client/src/comedy/directed/`) as a
+ * function of the scene clock, so a frame looks the same however it was
+ * reached.
+ */
+
+import type { InteriorObjectDef } from '../apartment/types.js';
+import type { CharacterId } from '../characters.js';
+import type { CharacterClip } from '../clips/authored.js';
+import type { Expression } from '../face/expressions.js';
+import type { AnimHint, GestureKind } from '../interactions.js';
+import type { SpeechTone } from '../speech.js';
+
+/** A point on the floor plan, in metres: x, then z. */
+export type PlanPoint = readonly [number, number];
+
+/** One stretch of one raccoon's time: standing somewhere, or walking a path. */
+export interface Blocking {
+  /** Seconds from the start of the scene. */
+  readonly from: number;
+  readonly to: number;
+  /** Where he stands, or the path he walks over the beat at an even pace. */
+  readonly at?: PlanPoint;
+  readonly path?: readonly PlanPoint[];
+  /** Degrees, 0 is +z, while standing. A walk faces its own way. */
+  readonly facing?: number;
+  /** Stand facing another raccoon (by id) or a point, in place of `facing`. */
+  readonly look?: CharacterId | PlanPoint;
+  readonly action?: AnimHint;
+  /** A performance clip; a raccoon without it plays his action or idle. */
+  readonly clip?: CharacterClip;
+  /** Played when the raccoon's model has no `clip` (a life clip most carry). */
+  readonly fallback?: CharacterClip;
+  readonly expression?: Expression;
+  /** A small procedural gesture, played once from the start of the beat. */
+  readonly gesture?: GestureKind;
+  /** The id of the flat object he is sitting on. */
+  readonly rest?: string;
+  /** Catalogue lines in his hands. */
+  readonly carry?: readonly string[];
+  /** Sauce round his mouth, 0 to 1 (`FaceDials.sauce`): the evidence. */
+  readonly sauce?: number;
+}
+
+/** A line said over a raccoon's head, as a bubble. */
+export interface DirectedLine {
+  readonly who: CharacterId;
+  readonly from: number;
+  readonly to: number;
+  readonly text: string;
+  readonly tone: SpeechTone;
+}
+
+/** A door the scene opens and shuts (a fridge, a cupboard), by object id. */
+export interface DoorCue {
+  readonly objectId: string;
+  /** Seconds it starts to open, and starts to shut. */
+  readonly opens: number;
+  readonly shuts: number;
+}
+
+/** A thing on a surface that is there until somebody takes it. */
+export interface SceneProp {
+  readonly id: string;
+  readonly kind: 'pizza-box' | 'pizza-slice';
+  readonly at: readonly [number, number, number];
+  /** Degrees about y. */
+  readonly turn: number;
+  /** Seconds it is picked up; left out, it stays. */
+  readonly takenAt?: number;
+}
+
+/** Where the home camera is at a moment: what it looks at, and from where. */
+export interface ShotKey {
+  readonly t: number;
+  readonly target: readonly [number, number, number];
+  /** Degrees round from +z. */
+  readonly azimuth: number;
+  /** Degrees above level. */
+  readonly pitch: number;
+  /** Metres from the target. */
+  readonly distance: number;
+}
+
+export interface DirectedScene {
+  readonly id: string;
+  readonly title: string;
+  /** The comedy library entries it plays (`docs/founder/COMEDY-LIBRARY.md`). */
+  readonly scenarios: readonly number[];
+  readonly seconds: number;
+  /** The clock hour it is lit at. */
+  readonly hour: number;
+  readonly cast: readonly {
+    readonly id: CharacterId;
+    readonly blocking: readonly Blocking[];
+  }[];
+  readonly lines: readonly DirectedLine[];
+  readonly doors: readonly DoorCue[];
+  readonly props: readonly SceneProp[];
+  /** What is in the fridge tonight, by catalogue id. */
+  readonly fridge: readonly string[];
+  /** What the room has in it tonight, beyond the flat's own furniture. */
+  readonly dressing: readonly InteriorObjectDef[];
+  /**
+   * The flat's own objects taken off the set for this scene, by id: the ones
+   * that would stand in the middle of the blocking. A dressing piece can put
+   * the same thing back somewhere out of the way.
+   */
+  readonly struck: readonly string[];
+  readonly camera: readonly ShotKey[];
+}

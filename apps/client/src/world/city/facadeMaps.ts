@@ -295,7 +295,8 @@ export function paintFacade(
           : 230;
       surface[at + 1] = clamp(rough * 255);
       surface[at + 2] = clamp(metal * 255);
-      surface[at + 3] = 255;
+      /* Alpha marks the glass, where the shader opens a room behind the pane (`roomGlass.ts`). */
+      surface[at + 3] = what === 'glass' && !def.interior ? 255 : 0;
       /*
        * Curtain glass is tilted a hair per panel, so the sky it mirrors
        * breaks into panels; piers stand proud of everything.

@@ -14,9 +14,9 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { Suspense, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { NeutralToneMapping, PCFShadowMap } from 'three';
+import { Suspense, useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
   DEFAULT_HOUR,
@@ -24,6 +24,7 @@ import {
   LIGHTING,
   SURROUND,
   type CameraZoom,
+  type HomeLightLook,
   type InteriorDef,
   type InteriorObjectDef,
 } from '@roomate/content';
@@ -36,7 +37,9 @@ import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
-import { Surround } from './Surround.tsx';
+import { HomeLights } from './lighting/HomeLights.tsx';
+import { Surround, planBounds } from './Surround.tsx';
+import { WinterView } from './outside/WinterView.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
@@ -64,6 +67,39 @@ interface HouseSceneProps {
    * caller holds the place, looks its interior up, and hands it over.
    */
   readonly interior?: InteriorDef;
+  /**
+   * The life-sim home camera, driven by a child (a style frame, a cutscene):
+   * no player camera rig and no cutaway tube; the walls the camera looks
+   * over are cut down whichever way it orbits.
+   */
+  readonly director?: boolean;
+  /**
+   * Light the home with real lamps, a key through the windows and the fridge
+   * bulb (`HomeLightLook`), in place of the painted pools: for staged scenes.
+   */
+  readonly homeLight?: HomeLightLook | undefined;
+  /** What is outside the windows: the street as built, or the city under snow. */
+  readonly outside?: 'street' | 'winter';
+}
+
+/** Where the camera stands, read every frame by the life-sim cutaway. */
+const LOOKING = new Vector3();
+
+function CameraEye({
+  eye,
+  aim,
+}: {
+  readonly eye: { current: readonly [number, number, number] };
+  readonly aim: { current: readonly [number, number] };
+}): null {
+  useFrame(({ camera }) => {
+    eye.current = [camera.position.x, camera.position.y, camera.position.z];
+    // Where the view's centre meets the floor.
+    camera.getWorldDirection(LOOKING);
+    const reach = LOOKING.y < -1e-3 ? -camera.position.y / LOOKING.y : 0;
+    aim.current = [camera.position.x + LOOKING.x * reach, camera.position.z + LOOKING.z * reach];
+  });
+  return null;
 }
 
 /**
@@ -138,7 +174,12 @@ export function HouseScene({
   rooms,
   extras,
   interior = FLAT_3B,
+  director = false,
+  homeLight,
+  outside = 'street',
 }: HouseSceneProps): React.JSX.Element {
+  const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
+  const lookAt = useRef<readonly [number, number]>([0, 0]);
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
   const fallback =
     interior.id === FLAT_3B.id
@@ -210,17 +251,31 @@ export function HouseScene({
           round it (`Surround`), so above the wall tops is the sky over the
           Row and the haze hides where the ground ends. The founder, 14
           December: a room alone in grey is "another planet". */}
-      <SunRig hours={hour} centre={centre} haze={SURROUND.haze} voidProbe={devVoidProbe()} />
-      <CameraRig
-        target={aim}
-        targetRef={focusRef}
-        distance={range}
-        zoom={activeZoom}
-        plan={plan}
-        {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
-        indoors
-        rooms={interior.rooms}
+      <SunRig
+        hours={hour}
+        centre={centre}
+        haze={SURROUND.haze}
+        voidProbe={devVoidProbe()}
+        {...(homeLight === undefined
+          ? {}
+          : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
       />
+      {homeLight === undefined ? null : (
+        <HomeLights look={homeLight} objects={interior.objects} centre={centre} />
+      )}
+      {director ? <CameraEye eye={eye} aim={lookAt} /> : null}
+      {director ? null : (
+        <CameraRig
+          target={aim}
+          targetRef={focusRef}
+          distance={range}
+          zoom={activeZoom}
+          plan={plan}
+          {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
+          indoors
+          rooms={interior.rooms}
+        />
+      )}
       {/*
         Nothing tall is allowed to stand between the camera and the player —
         while the camera is still looking into the flat. From the building
@@ -228,17 +283,27 @@ export function HouseScene({
         of dissolved geometry punched through the middle of it would read as
         damage, so the cutaway eases shut on the way up.
       */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
+      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
       <Suspense fallback={null}>
         <InteriorRender hour={hour} focus={aim} />
       </Suspense>
       <Suspense fallback={null}>
-        <Surround interior={interior} />
+        {outside === 'winter' ? (
+          <WinterView
+            bounds={planBounds(interior)}
+            windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
+            cityWindows={homeLight?.cityWindows ?? 1}
+          />
+        ) : (
+          <Surround interior={interior} />
+        )}
         <Apartment
           apartment={interior}
           rooms={rooms}
           extras={extras}
           focusRef={focusRef ?? stillFocus}
+          cutFrom={director ? eye : undefined}
+          cutAim={director ? lookAt : undefined}
         />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}

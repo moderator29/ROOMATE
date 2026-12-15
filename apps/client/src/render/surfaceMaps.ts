@@ -44,6 +44,8 @@ export function keepSurface(id: SurfaceId, set: SurfaceSet): void {
  */
 export function dressIfLoaded(material: Material, id: SurfaceId | undefined): void {
   if (id === undefined || !(material instanceof MeshStandardMaterial)) return;
+  /* A material already wearing a baked PBR set (`world/city/RowPaving.tsx`) keeps it. */
+  if (material.userData.roomatePbr === true) return;
   const set = sets.get(id);
   if (set === undefined) return;
   const look = SURFACES[id];

@@ -1,20 +1,32 @@
 /**
- * Downtown's post stack, graded by the render foundation's look for the
- * hour (`docs/design/RENDER-FOUNDATION.md`): the LUT is a hook, so it lives
- * in this small component inside the canvas.
+ * What downtown draws behind and over the street: the sky and the grade.
+ *
+ * Where the post stack runs, the render foundation's physical sky
+ * (`docs/design/RENDER-FOUNDATION.md`) is the sky, with the far ground
+ * under its horizon; elsewhere, and until it is made, the panorama is. The
+ * downtown grade goes on the post stack either way.
  */
 
-import { PostStack } from '../../render/PostStack.tsx';
 import type { ComponentProps } from 'react';
-import { useGradeLut, useLook } from '../../render/foundation/hooks.ts';
+import { PostStack } from '../../render/PostStack.tsx';
+import { FarGround } from '../../render/foundation/FarGround.tsx';
+import { useGradeLut, useLook, usePhysicalSky } from '../../render/foundation/hooks.ts';
+import { CitySky } from './CitySky.tsx';
 
-export function CityPost({
-  settings,
-  hour,
-}: {
+interface CityPostProps {
   readonly settings: ComponentProps<typeof PostStack>['settings'];
   readonly hour: number;
-}): React.JSX.Element {
-  const lut = useGradeLut(useLook('downtown', hour).grade);
-  return <PostStack settings={settings} lut={lut} />;
+  readonly night: number;
+}
+
+export function CityPost({ settings, hour, night }: CityPostProps): React.JSX.Element {
+  const look = useLook('downtown', hour);
+  const lut = useGradeLut(look.grade);
+  const sky = usePhysicalSky(hour, look.band, settings.post);
+  return (
+    <>
+      {sky === undefined ? <CitySky hour={hour} night={night} /> : <FarGround />}
+      {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
+    </>
+  );
 }

@@ -379,10 +379,10 @@ export const CITY_SKY = {
    * cleaned panoramas' own horizon band (`ASSETS.csv`).
    */
   haze: {
-    near: 90,
-    far: 560,
-    colour: { day: '#a3c2dc', golden: '#c9a9b8', dusk: '#6a5a86' },
-    amount: { day: 0.42, golden: 0.42, dusk: 0.3 },
+    near: 160,
+    far: 760,
+    colour: { day: '#a3c2dc', golden: '#b4b6cc', dusk: '#6a5a86' },
+    amount: { day: 0.26, golden: 0.2, dusk: 0.2 },
   },
   /** Stone's share of the sky fill glass gets, so sun and shade model it. */
   stoneFill: 0.4,
@@ -432,3 +432,29 @@ export const STREET_WALL = {
   canopy: number;
   gardens: number;
 };
+
+/**
+ * The towers' long shadows on the street at a low sun
+ * (`apps/client/src/world/city/TowerShadows.tsx`). The sun's shadow map
+ * covers only the few dozen metres round the player; past that, a tower's
+ * shadow is a soft dark shape laid on the ground, which is what draws the
+ * long golden-hour stripes across the boulevard in ref 12 of 15 December.
+ */
+export const TOWER_SHADOW = {
+  /** How dark the shadow lies, 0 to 1, with the sun well up. */
+  strength: 0.42,
+  /** The longest a shadow is drawn, metres. */
+  reach: 420,
+  /** The ground the shadows are drawn over: a square this many metres on a side. */
+  span: 1100,
+  /** Texels on a side of the shadow picture. */
+  texels: 1024,
+  /** Metres above the road: just over the kerb, so pavements take it too. */
+  lift: 0.17,
+  /** Inside this distance from the player the sun's own shadow map is used instead. */
+  fadeFrom: 20,
+  fadeTo: 36,
+  /** The sun's height (sine of its elevation) where the shadow starts and is full. */
+  lowSun: 0.03,
+  fullSun: 0.14,
+} as const;

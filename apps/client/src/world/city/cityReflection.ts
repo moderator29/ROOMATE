@@ -47,7 +47,13 @@ export function useCityReflection(sky: Texture | null, lit: boolean): Texture | 
       const cube = new WebGLCubeRenderTarget(SIDE, { type: HalfFloatType });
       const camera = new CubeCamera(1, 4000, cube);
       camera.position.set(AT.x, AT.y, AT.z);
+      /* Taken under the panorama whatever the street shows behind: under the
+         physical sky the scene has no backdrop of its own, and glass that
+         mirrors a black sky reads as a hole. */
+      const behind = scene.background;
+      scene.background = sky;
       camera.update(gl, scene);
+      scene.background = behind;
       const pmrem = new PMREMGenerator(gl);
       const blurred = pmrem.fromCubemap(cube.texture);
       pmrem.dispose();

@@ -85,7 +85,8 @@ export function useAnisotropy(): number {
  * The physical sky's effects for `PostStack`'s `sky`, aimed at the game's
  * sun for this hour. Built once per renderer and camera; the hour only
  * re-aims it. Clouds come only on the high tier and never on a phone.
- * Nothing when `enabled` is false, so a scene keeps its HDRI backdrop.
+ * Nothing when `enabled` is false, or until the sky's tables are built,
+ * so a scene keeps its HDRI backdrop in the meantime.
  */
 export function usePhysicalSky(
   hour: number,
@@ -102,8 +103,14 @@ export function usePhysicalSky(
   useEffect(() => {
     if (!enabled) return undefined;
     const made = makePhysicalSky(gl, camera, { clouds });
-    setSky(made);
+    let live = true;
+    /* Handed over only once its tables are built: until then the scene
+       keeps its own backdrop instead of a black sky (CITY, 15 December). */
+    void made.ready.then(() => {
+      if (live) setSky(made);
+    });
     return () => {
+      live = false;
       setSky(null);
       made.dispose();
     };

@@ -5,6 +5,7 @@ export * from './district/generate.js';
 export * from './district/towers.js';
 export * from './district/frontage.js';
 export * from './district/outline.js';
+export * from './district/shadows.js';
 export * from './district/kit.js';
 export * from './district/street.js';
 export * from './district/camera.js';

@@ -62,11 +62,26 @@ test('Downtown from the pavement', async ({ page }, info) => {
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
   );
+  /* A cold start fetches and decodes every model; the first photograph
+     would catch the raccoon as his stand-in capsule. Warm the cache first. */
+  const [first] = CITY_VANTAGES;
+  if (first !== undefined) {
+    await page.goto(`/?at=${first.at}&debug=1#play`);
+    await page.waitForSelector('canvas', { timeout: 120_000 });
+    await page.waitForTimeout(40_000);
+  }
   let shots = 0;
   for (const when of HOURS) {
     for (const vantage of CITY_VANTAGES) {
       if (!wanted(when.name, vantage.name)) continue;
       const camera = vantage.view === 'street' ? `&view=street&face=${vantage.face}` : '';
+      /* The raccoon is the real model in every shot, never the stand-in capsule:
+         wait for its file (best effort: a cached file may not be fetched again). */
+      const raccoon = page
+        .waitForResponse((response) => response.url().includes('/assets/raccoon/'), {
+          timeout: 60_000,
+        })
+        .catch(() => undefined);
       await page.goto(`/?at=${vantage.at}&debug=1${camera}&hour=${when.hour}#play`);
       await page.waitForSelector('canvas', { timeout: 120_000 });
       await expect
@@ -74,8 +89,9 @@ test('Downtown from the pavement', async ({ page }, info) => {
           timeout: 60_000,
         })
         .toBe('mainland/riverside/market-row');
-      /* The sky, the signs and the crowd stream in. */
-      await page.waitForTimeout(9000);
+      await raccoon;
+      /* The sky, the signs, the crowd and the raccoon's rig stream in. */
+      await page.waitForTimeout(18_000);
       await page.screenshot({
         path: `${OUT}/${when.name}-${vantage.name}-${size}.jpg`,
         type: 'jpeg',

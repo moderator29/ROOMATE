@@ -213,8 +213,10 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
       night: 'rooftop-night',
     },
     environmentScale: 1.1,
-    fogScale: 1,
-    lean: { temperature: -0.08, saturation: 0.02, contrast: 0.03 },
+    /* CITY, 15 December: the far towers keep their edges and golden hour
+       stays warm sun on cool shade, not a brown wash (coordinator's note). */
+    fogScale: 0.6,
+    lean: { temperature: -0.16, saturation: 0.02, contrast: 0.05 },
   },
   /* Leafy modern homes: green, soft and a little warm. */
   residential: {

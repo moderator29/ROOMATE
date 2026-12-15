@@ -23,6 +23,10 @@ import '../transit/harness.css';
 /** Every district, by id, as a module fetched on first visit. */
 const LOADERS: Readonly<Record<string, () => Promise<DistrictModule>>> = {
   coast: () => import('../coast/CoastTown.tsx').then((m) => m.coastTown),
+  station: () => import('../stationQuarter/StationQuarter.tsx').then((m) => m.stationQuarter),
+  lake: () => import('../lakeResort/LakeResort.tsx').then((m) => m.lakeResort),
+  park: () => import('../podiumPark/PodiumPark.tsx').then((m) => m.podiumPark),
+  corner: () => import('../duskCorner/DuskCorner.tsx').then((m) => m.duskCorner),
 };
 
 function query(name: string): string | null {

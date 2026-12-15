@@ -66,10 +66,12 @@ Plan and refs: `docs/design/DISTRICTS-LEVEL.md`. Shots: `docs/screens/districts/
 - [x] DistrictSea, Landforms, DistrictLight (hard sun, shadows that follow the view)
 - [x] Coastal tram town "Gull Point" (refs 02, 16): line, fence, poles and wires, halt, crossing, blocks with balconies, planting, fields, sea and islands, trams with riders
 - [ ] Coast: cars on the road (Lane 19 vehicles), a hazard texture on the pole sleeves, night pass
-- [ ] Station quarter (ref 13)
-- [ ] Lakeside resort (ref 06)
-- [ ] Podium park (ref 03), judged from above
-- [ ] Dusk corner street (times-square 07)
+- [x] Station quarter "Kestrel Rise" (ref 13), first pass: viaduct platform, canopy, edge screens, trains, quarter below
+- [x] Lakeside resort "Stillwater Lodge" (ref 06), first pass: lake, conifer ridges, deck, pool, loungers, lodge with terrace
+- [x] Podium park "Terrace Gardens" (ref 03), first pass: podium pool, stair of seats, paths, fire pits, towers
+- [x] Dusk corner street "Palm Corner" (times-square 07), first pass: hedge median, tiled stucco blocks, palms, parked cars, lamp pools
+- [ ] Second pass on all four: tree crowns on Landforms (stacked cones, clumped broadleaf), a curtain-wall material with reflections, real hedge texture, traffic, night passes
+- [ ] Shortlist a roof-tile, gravel/ballast and rock set via the gallery for approval
 - [ ] Wire districts into the city map once CITY's district atlas lands
 
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)

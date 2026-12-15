@@ -76,3 +76,35 @@ VISUAL-REBOOT §3.
   far fog. The islands and hills fade into the haze.
 
 Shots: `docs/screens/districts/coast/` (phone 844x390 first).
+
+## 6. The other four, first pass (15 December)
+
+- **Kestrel Rise, station quarter** (ref 13). An island platform on a
+  viaduct, 7 m up. It has a coping, a tactile strip and a line; half-height
+  edge screens with a red band that stop at the doors; a steel canopy with
+  strip lights; drinks machines, benches and bins; hanging departure boards
+  in amber blocks; and name boards carrying the invented name. The
+  network's own trains (`rail/Train.tsx`) call on both tracks, with masts
+  and wires overhead. Below, a quarter of walk-ups and shops
+  (`districts/StreetBlocks.tsx`) carries poles and wires, bicycle racks
+  under the viaduct and taller rows fading into a morning haze.
+- **Stillwater Lodge, lakeside resort** (ref 06). A still lake
+  (`DistrictSea` calm) held by conifer ridges. A timber deck surrounds the
+  pool kit's pool, with rows of loungers, cream umbrellas, side tables,
+  planted beds and pale boulders. A long glass lodge stands on the shore
+  over a low wing whose roof is a planted terrace. It also has curving
+  paths, a stepped arc of seats and a jetty.
+- **Terrace Gardens, podium park** (ref 03), judged from above. A pool deck
+  on a podium carries sunbeds under yellow umbrellas, a pergola and a dark
+  pavilion. A twelve-step stair of timber seats full of people falls to the
+  park. There are sinuous paths, fire-pit circles ringed with chairs, and
+  ground-cover beds under the shrubs so the ground reads as planted, all
+  inside a ring of curtain-wall towers.
+- **Palm Corner, dusk corner street** (times-square ref 07). A divided
+  avenue with a clipped hedge on its median, a green bike lane and
+  crossings. Stucco blocks with tiled roofs and lit cafés under awnings line
+  it, with palms and planes along both pavements and Lane 19's cars parked
+  at the kerbs. Lamps throw warm pools of light, and towers stand far
+  behind.
+
+Shots: `docs/screens/districts/<station|lake|park|corner>/`.

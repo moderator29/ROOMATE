@@ -317,9 +317,9 @@ export function curtainWallTexture(): Texture | null {
       const x = col * 128;
       const y = row * 128;
       const panel = (row + col) % 2 === 0;
-      g.fillStyle = panel ? '#c9c7c0' : '#33404a';
+      g.fillStyle = panel ? '#8f9396' : '#3a4650';
       g.fillRect(x + 6, y + 6, 116, 74);
-      g.fillStyle = panel ? '#3a4752' : '#b9b7b0';
+      g.fillStyle = panel ? '#3f4b55' : '#868a8c';
       g.fillRect(x + 6, y + 84, 116, 38);
       if (!panel && row === 1 && col === 0) {
         g.fillStyle = '#e8d6a8';
@@ -332,4 +332,20 @@ export function curtainWallTexture(): Texture | null {
   g.fillStyle = '#16191c';
   for (const x of [0, 64, 128, 192]) g.fillRect(x, 0, 4, 256);
   return keep('curtain', c, true);
+}
+
+/** The warm pool of light a street lamp throws on the ground: bright at the middle, gone at the rim. */
+export function lightPoolTexture(): Texture | null {
+  const hit = made.get('pool');
+  if (hit !== undefined) return hit;
+  const pair = canvas(128, 128);
+  if (pair === null) return null;
+  const [c, g] = pair;
+  const glow = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  glow.addColorStop(0, 'rgba(255, 214, 150, 1)');
+  glow.addColorStop(0.45, 'rgba(255, 190, 120, 0.45)');
+  glow.addColorStop(1, 'rgba(255, 170, 100, 0)');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 128, 128);
+  return keep('pool', c, false);
 }

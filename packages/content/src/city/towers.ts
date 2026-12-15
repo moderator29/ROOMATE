@@ -384,6 +384,11 @@ export const CITY_SKY = {
     colour: { day: '#a3c2dc', golden: '#b4b6cc', dusk: '#6a5a86' },
     amount: { day: 0.26, golden: 0.2, dusk: 0.2 },
   },
+  /**
+   * Brings the baked travertine's pale average back to one, so the wall
+   * colour under it reads as the family's own (`CityTowers.tsx`).
+   */
+  stoneLift: 1.3,
   /** Stone's share of the sky fill glass gets, so sun and shade model it. */
   stoneFill: 0.4,
   /** How strongly tower glass and metal mirror the sky panorama. */

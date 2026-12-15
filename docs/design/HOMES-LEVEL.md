@@ -16,6 +16,7 @@ Timber poles carry sagging wires and there is a green street-name sign. Hedges a
 06 confirms the Leafy Modern material split. 08 and 14 set the "top areas" standard: from a drone, roofs, pools, lawns and tree canopies must read as designed, not as boxes on a green plain.
 
 **City-life districts 11, 04, 09 and 05.**
+
 - 11: a sculpted villa street at dusk.
 - 04: a tropical courtyard estate.
 - 09: a longhouse villa with a glass ground floor and timber fins.
@@ -26,12 +27,14 @@ All four are queued after Leafy Modern (§5).
 ## 2. Before
 
 Shots are in `docs/screens/homes/before/`:
+
 - `kit-street-phone.jpg`
 - `recs-larkhill-phone.jpg`
 - `landscape-kit-phone.jpg`
 - `kit-boss-phone.jpg`
 
 What was wrong:
+
 - A flat blue sky.
 - Toy lollipop trees in the kit harness.
 - No cars and no people.
@@ -42,13 +45,13 @@ What was wrong:
 
 ## 3. Options, ranked
 
-| Rank | Option | Verdict |
-|---|---|---|
-| 1 | **A lane generator in `packages/world/src/homes`** that places kit homes along a bending carriageway, with a client view that any district or harness mounts. It is pure and seeded, so it is testable and every device draws the same lane. | **Chosen** |
-| 2 | Hand-place homes in a one-off scene | Fast, but nothing reusable for Fern Close, Larkhill or the villa streets |
-| 3 | Extend CITY's district generator with a residential mode | CITY owns it and is mid-flight; too much shared churn |
-| 4 | Meshy whole houses | Out of budget (120 credits), not editable, no interiors or stairs |
-| 5 | Kit homes as they are, only a better sky | Fails the squint test: the ground and trees are the problem |
+| Rank | Option                                                                                                                                                                                                                                       | Verdict                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1    | **A lane generator in `packages/world/src/homes`** that places kit homes along a bending carriageway, with a client view that any district or harness mounts. It is pure and seeded, so it is testable and every device draws the same lane. | **Chosen**                                                               |
+| 2    | Hand-place homes in a one-off scene                                                                                                                                                                                                          | Fast, but nothing reusable for Fern Close, Larkhill or the villa streets |
+| 3    | Extend CITY's district generator with a residential mode                                                                                                                                                                                     | CITY owns it and is mid-flight; too much shared churn                    |
+| 4    | Meshy whole houses                                                                                                                                                                                                                           | Out of budget (120 credits), not editable, no interiors or stairs        |
+| 5    | Kit homes as they are, only a better sky                                                                                                                                                                                                     | Fails the squint test: the ground and trees are the problem              |
 
 ## 4. The plan, and what is built
 
@@ -90,6 +93,7 @@ What was wrong:
 ## 5. After Leafy Modern
 
 These are in the coordinator's order:
+
 1. The sculpted villa street at dusk (11).
 2. The tropical courtyard estate (04).
 3. The longhouse villa (09).

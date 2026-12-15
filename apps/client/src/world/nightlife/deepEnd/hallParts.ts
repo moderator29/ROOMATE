@@ -285,11 +285,11 @@ function bottleSlot(n: number): HallSlot {
   return pick ?? 'bottleClear';
 }
 
-/** Rows of bottles on the back bar's shelves and its top, and the beer taps on the bar. */
+/** A row of bottles on the back bar's top (the shelves' are `Bottles` in DeepEndHall), and the beer taps on the bar. */
 function bottles(s: Structure<HallSlot>): void {
   const b = H.bar;
   let n = 0;
-  for (const shelf of [1.06, 1.47, 1.97, 2.47]) {
+  for (const shelf of [1.06]) {
     for (let x = b.x0 + 0.25; x < b.x1 - 0.2; x += 0.16) {
       n += 1;
       if (n % 9 === 4) continue;

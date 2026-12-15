@@ -12,7 +12,6 @@
  */
 
 import { useMemo } from 'react';
-import { useGLTF } from '@react-three/drei';
 import {
   Box3,
   Color,
@@ -29,6 +28,7 @@ import {
   type FurnitureModel,
   type InteriorObjectDef,
 } from '@roomate/content';
+import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { takeCutaway } from './materials.ts';
 
 const DEG = Math.PI / 180;
@@ -76,7 +76,7 @@ interface FurnitureModelProps {
 }
 
 export function FurnitureModelView({ object, model }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useGLTF(furnitureModelUrl(model.asset));
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);

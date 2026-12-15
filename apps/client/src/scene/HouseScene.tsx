@@ -14,8 +14,8 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { Suspense, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Suspense, useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping, PCFShadowMap } from 'three';
 import {
   CAMERA,
@@ -64,6 +64,24 @@ interface HouseSceneProps {
    * caller holds the place, looks its interior up, and hands it over.
    */
   readonly interior?: InteriorDef;
+  /**
+   * The life-sim home camera, driven by a child (a style frame, a cutscene):
+   * no player camera rig and no cutaway tube; the walls the camera looks
+   * over are cut down whichever way it orbits.
+   */
+  readonly director?: boolean;
+}
+
+/** Where the camera stands, read every frame by the life-sim cutaway. */
+function CameraEye({
+  eye,
+}: {
+  readonly eye: { current: readonly [number, number, number] };
+}): null {
+  useFrame(({ camera }) => {
+    eye.current = [camera.position.x, camera.position.y, camera.position.z];
+  });
+  return null;
 }
 
 /**
@@ -138,7 +156,9 @@ export function HouseScene({
   rooms,
   extras,
   interior = FLAT_3B,
+  director = false,
 }: HouseSceneProps): React.JSX.Element {
+  const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
   const fallback =
     interior.id === FLAT_3B.id
@@ -211,16 +231,19 @@ export function HouseScene({
           Row and the haze hides where the ground ends. The founder, 14
           December: a room alone in grey is "another planet". */}
       <SunRig hours={hour} centre={centre} haze={SURROUND.haze} voidProbe={devVoidProbe()} />
-      <CameraRig
-        target={aim}
-        targetRef={focusRef}
-        distance={range}
-        zoom={activeZoom}
-        plan={plan}
-        {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
-        indoors
-        rooms={interior.rooms}
-      />
+      {director ? <CameraEye eye={eye} /> : null}
+      {director ? null : (
+        <CameraRig
+          target={aim}
+          targetRef={focusRef}
+          distance={range}
+          zoom={activeZoom}
+          plan={plan}
+          {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
+          indoors
+          rooms={interior.rooms}
+        />
+      )}
       {/*
         Nothing tall is allowed to stand between the camera and the player —
         while the camera is still looking into the flat. From the building
@@ -228,7 +251,7 @@ export function HouseScene({
         of dissolved geometry punched through the middle of it would read as
         damage, so the cutaway eases shut on the way up.
       */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
+      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
       <Suspense fallback={null}>
         <InteriorRender hour={hour} focus={aim} />
       </Suspense>
@@ -239,6 +262,7 @@ export function HouseScene({
           rooms={rooms}
           extras={extras}
           focusRef={focusRef ?? stillFocus}
+          cutFrom={director ? eye : undefined}
         />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}

@@ -348,6 +348,52 @@ export function cutForRoom(wall: WallDef, bounds: Bounds, room: Footprint | null
 }
 
 /**
+ * Whether a point is on the far side of a wall's line from the middle of
+ * the home: the test the life-sim cutaway cuts by. Exported for its test.
+ */
+export function wallFacesCamera(
+  wall: WallDef,
+  centre: readonly [number, number],
+  camera: readonly [number, number],
+): boolean {
+  const [x1, z1] = wall.from;
+  const [x2, z2] = wall.to;
+  const side = (x: number, z: number): number => (x2 - x1) * (z - z1) - (z2 - z1) * (x - x1);
+  const middle = side(centre[0], centre[1]);
+  const eye = side(camera[0], camera[1]);
+  // A wall through the middle itself is cut when the camera is clearly off its line.
+  if (Math.abs(middle) < 1e-6) return Math.abs(eye) > 1e-6;
+  return Math.sign(middle) !== Math.sign(eye);
+}
+
+/**
+ * The walls the orbiting camera looks over, as a set that changes only when
+ * the camera crosses a wall's line: a handful of renders in a whole orbit.
+ */
+function useCameraSideCut(
+  walls: readonly WallDef[],
+  bounds: Bounds,
+  cutFrom: { readonly current: readonly [number, number, number] } | undefined,
+): ReadonlySet<string> | null {
+  const [cut, setCut] = useState<ReadonlySet<string> | null>(null);
+  const key = useRef('');
+  useFrame(() => {
+    if (cutFrom === undefined) return;
+    const centre: readonly [number, number] = [
+      (bounds.minX + bounds.maxX) / 2,
+      (bounds.minZ + bounds.maxZ) / 2,
+    ];
+    const [x, , z] = cutFrom.current;
+    const ids = walls.filter((wall) => wallFacesCamera(wall, centre, [x, z])).map((w) => w.id);
+    const next = ids.join(',');
+    if (next === key.current) return;
+    key.current = next;
+    setCut(new Set(ids));
+  });
+  return cutFrom === undefined ? null : cut;
+}
+
+/**
  * The room the player is in, read from the moving focus every frame and
  * set only when it changes: walking through a door is a handful of renders
  * in a session, walking round a room is none.
@@ -664,6 +710,13 @@ export interface ApartmentProps {
    * old way.
    */
   readonly focusRef?: { readonly current: readonly [number, number, number] } | undefined;
+  /**
+   * The life-sim cutaway: where the camera stands, read every frame. Every
+   * wall with the camera on its far side from the middle of the home is cut
+   * to a lip, whichever way the camera has orbited, and no ceilings are
+   * drawn. Left out, the player-led cutaway above decides.
+   */
+  readonly cutFrom?: { readonly current: readonly [number, number, number] } | undefined;
 }
 
 export function Apartment({
@@ -671,6 +724,7 @@ export function Apartment({
   rooms,
   extras,
   focusRef,
+  cutFrom,
 }: ApartmentProps): React.JSX.Element {
   const visible = useMemo(
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
@@ -689,8 +743,10 @@ export function Apartment({
    * walls stay whole (the near ones fade, `camera/wallFade.ts`) and the
    * ceiling is drawn over every room, the one he is in included.
    */
-  const low = useLowCamera(style !== undefined && focusRef !== undefined);
-  const focusRoom = useFocusRoom(visible, focusRef, style !== undefined && (close || low));
+  const lowCamera = useLowCamera(style !== undefined && focusRef !== undefined);
+  const low = cutFrom === undefined && lowCamera;
+  const playerRoom = useFocusRoom(visible, focusRef, style !== undefined && (close || low));
+  const focusRoom = cutFrom === undefined ? playerRoom : null;
 
   const bounds = useMemo<Bounds>(
     () => ({
@@ -723,15 +779,18 @@ export function Apartment({
     [apartment.walls, bounds],
   );
 
+  const facingCut = useCameraSideCut(walls, bounds, cutFrom);
   /** The ones cut down to a lip, whose fixtures have to go with them. */
   const cutWalls = useMemo(
     () =>
-      low
-        ? []
-        : walls.filter((wall) =>
-            style === undefined ? occludes(wall, bounds) : cutForRoom(wall, bounds, focusRoom),
-          ),
-    [walls, bounds, style, focusRoom, low],
+      facingCut !== null
+        ? walls.filter((wall) => facingCut.has(wall.id))
+        : low
+          ? []
+          : walls.filter((wall) =>
+              style === undefined ? occludes(wall, bounds) : cutForRoom(wall, bounds, focusRoom),
+            ),
+    [walls, bounds, style, focusRoom, low, facingCut],
   );
   const cutIds = useMemo(() => new Set(cutWalls.map((wall) => wall.id)), [cutWalls]);
 

@@ -52,6 +52,7 @@ import type { CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { FRAME, bakeFar } from './crowdBake.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -71,7 +72,10 @@ interface CrowdProps {
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
 }
 
-export function Crowd(props: CrowdProps): React.JSX.Element {
+export function Crowd(props: CrowdProps): React.JSX.Element | null {
+  // The player's own model is fetched first; see `perf/playerFirst.ts`.
+  const go = usePlayerFirst();
+  if (!go) return null;
   return (
     <Suspense fallback={null}>
       <CrowdDrawn {...props} />

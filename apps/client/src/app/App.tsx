@@ -25,6 +25,11 @@ const RoomPreview = lazy(async () => {
   return { default: module.RoomPreview };
 });
 
+const StyleFrame = lazy(async () => {
+  const module = await import('../dev/styleFrame/StyleFrame.tsx');
+  return { default: module.StyleFrame };
+});
+
 const RecsPreview = lazy(async () => {
   const module = await import('../dev/RecsPreview.tsx');
   return { default: module.RecsPreview };
@@ -64,6 +69,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <RecsPreview query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.get('frame') === 'flat') {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <StyleFrame />
       </Suspense>
     );
   }

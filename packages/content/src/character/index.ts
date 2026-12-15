@@ -11,3 +11,4 @@ export * from './looks.js';
 export * from './builds.js';
 export * from './names.js';
 export * from './copy.js';
+export * from './life.js';

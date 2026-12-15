@@ -48,13 +48,16 @@ import {
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
+import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
+import type { AnimHint, Expression, GestureKind, LifeClip, Outfit } from '@roomate/content';
+import { MOVING_CLIPS } from '@roomate/content';
+import { driveFace } from './face/faceDriver.ts';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
@@ -128,6 +131,17 @@ export interface Motion {
    * lasts.
    */
   gesture?: Gesture | null;
+  /**
+   * A named life clip to play (`LIFE_CLIPS`): a phone call, a wave, a dance.
+   * It wins over `action` while standing; a moving clip (`MOVING_CLIPS`,
+   * carrying) also plays over the walk. A model without the clip ignores it.
+   */
+  clip?: LifeClip | null;
+  /**
+   * The face to show, handed each frame to the registered face driver
+   * (`scene/face/faceDriver.ts`). Null is the resting face.
+   */
+  expression?: Expression | null;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -187,7 +201,11 @@ function GlbRig({
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
   const { actions } = useAnimations(gltf.animations, wrapper);
-  const current = useRef<Pose>('idle');
+  useEffect(() => {
+    // Past the suspend: the model is in. Lets the crowd start loading.
+    if (player) markPlayerModelReady();
+  }, [player]);
+  const current = useRef<Pose | LifeClip>('idle');
   const lastFacing = useRef(motion.current.facing);
   /**
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
@@ -446,13 +464,22 @@ function GlbRig({
       if (lean.current) lean.current.position.y = lift;
     }
 
+    driveFace({ scene, characterId, expression: motion.current.expression ?? null, delta });
+
     const gait = gaitForSpeed(speed, poseGait(current.current));
     const action = motion.current.action;
     // An action only holds while they are standing on the spot. The moment
     // they move it drops, so no clip plays over a walk.
     /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
     const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
-    const want: Pose = gait === 'idle' && acting !== null ? acting : gait;
+    const asked = motion.current.clip ?? null;
+    const clip = asked !== null && actions[asked] ? asked : null;
+    const want: Pose | LifeClip =
+      clip !== null && (gait === 'idle' || MOVING_CLIPS.includes(clip))
+        ? clip
+        : gait === 'idle' && acting !== null
+          ? acting
+          : gait;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
@@ -496,7 +523,7 @@ function GlbRig({
        * it where the raccoon is sitting up; the mixer is taken off the
        * clock and that span is walked round instead.
        */
-      const hold = holdFor(current.current);
+      const hold = current.current === 'sit' ? holdFor(current.current) : undefined;
       if (hold === undefined) {
         held.current = 0;
       } else {
@@ -715,6 +742,8 @@ export function CharacterRig({
    * first render. One flag after mount is cheaper than a callback ref that
    * would re-run the lookup every time the group is touched.
    */
+  // The player's model is fetched before the crowd's (`perf/playerFirst.ts`).
+  useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);

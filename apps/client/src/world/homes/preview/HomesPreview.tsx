@@ -5,7 +5,8 @@
  * docs/design/VISUAL-REBOOT.md) and from a drone.
  * A developer tool, like `/architecture.html`: not a screen in the game.
  *
- * Query: `view` (street, chase, shoulder, home, block, above, drone, lane-end), `hour` (0 to
+ * Query: `lane` (linden-rise, fern-close), `view` (street, chase, shoulder, home, block,
+ * above, drone, lane-end, or any home's design id such as number-4), `hour` (0 to
  * 24), `tier` (low, mid, high), `life=off` for no people or cars, and
  * `at` / `look` (x along the lane, height, offset from its middle line).
  */
@@ -17,11 +18,12 @@ import {
   CITY_LIGHT,
   GRAPHICS_TIERS,
   LAMPS,
+  FERN_CLOSE,
   LINDEN_RISE,
   getWeather,
   type GraphicsTier,
 } from '@roomate/content';
-import { laneCentre } from '@roomate/world';
+import { laneCentre, laneEdges, leafyLane } from '@roomate/world';
 import { lampGlow } from '@roomate/sim';
 import { OutdoorLight } from '../../OutdoorLight.tsx';
 import { SkyLight } from '../../../render/SkyLight.tsx';
@@ -39,7 +41,13 @@ declare global {
   }
 }
 
-const c = (x: number): number => laneCentre(LINDEN_RISE, x);
+/** `lane=fern-close` for the roommates' close; Linden Rise otherwise. */
+const LANE =
+  new URLSearchParams(window.location.search).get('lane') === 'fern-close'
+    ? FERN_CLOSE
+    : LINDEN_RISE;
+
+const c = (x: number): number => laneCentre(LANE, x);
 
 type Point3 = readonly [number, number, number];
 type Frame = { readonly at: Point3; readonly look: Point3; readonly fov: number };
@@ -79,6 +87,25 @@ function framing(base: Frame): Frame {
   return { at: point('at') ?? base.at, look: point('look') ?? base.look, fov: base.fov };
 }
 
+/**
+ * `view=<design id>` (number-4, glasshouse, number-14, leafy-gable...):
+ * from the far pavement, a little along the lane, looking at that home.
+ */
+function homeFrame(id: string | null): Frame | null {
+  if (id === null) return null;
+  const home = leafyLane(LANE).homes.find((h) => h.placement.design.id === id);
+  if (home === undefined) return null;
+  const { x, z } = home.placement;
+  const side = home.side;
+  const across = laneEdges(LANE).verge + 0.9;
+  const tall = home.placement.design.kind === 'block' || home.placement.design.kind === 'tower';
+  return {
+    at: [x + 9, 1.75, c(x + 9) - side * across],
+    look: [x, tall ? 8 : 3.4, z + side * 9],
+    fov: 55,
+  };
+}
+
 /** The raccoon the chase camera rides, standing on the pavement ahead of the lens. */
 function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.Element {
   const motion = useMemo<MotionRef>(() => {
@@ -87,7 +114,7 @@ function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.El
     return { current: { x, z, facing, speed: 0, action: null } };
   }, [view]);
   return (
-    <group position-y={LINDEN_RISE.section.pavementHeight}>
+    <group position-y={LANE.section.pavementHeight}>
       <CharacterRig characterId="boss" motion={motion} player />
     </group>
   );
@@ -96,6 +123,7 @@ function Player({ view }: { readonly view: 'chase' | 'shoulder' }): React.JSX.El
 export function HomesPreview(): React.JSX.Element {
   const asked = query('view');
   const view: ViewId = asked !== null && asked in VIEWS ? (asked as ViewId) : 'street';
+  /* A home's own view keeps the street's shadow box and no player. */
   const hourAsked = Number(query('hour') ?? '11');
   const hour = Number.isFinite(hourAsked) ? hourAsked : 11;
   const tierAsked = query('tier');
@@ -104,7 +132,7 @@ export function HomesPreview(): React.JSX.Element {
     query('post') === 'off' ? { ...GRAPHICS_TIERS[tier], post: false } : GRAPHICS_TIERS[tier];
   const life = query('life') !== 'off';
   const night = lampGlow(hour, getWeather('bright'), LAMPS.onHour, LAMPS.offHour);
-  const frame = framing(VIEWS[view]);
+  const frame = framing(homeFrame(asked) ?? VIEWS[view]);
 
   /* The fitted shadow box sits between the eye and what it looks at, as it rides the player in game. */
   const focus = useMemo(
@@ -139,7 +167,7 @@ export function HomesPreview(): React.JSX.Element {
         <SkyLight night={night} />
         <LeafySky hour={hour} night={night} />
         <Suspense fallback={null}>
-          <LeafyLaneView def={LINDEN_RISE} night={night} hour={hour} focus={focus} life={life} />
+          <LeafyLaneView def={LANE} night={night} hour={hour} focus={focus} life={life} />
         </Suspense>
         {settings.post ? <PostStack settings={settings} /> : null}
         {view === 'chase' || view === 'shoulder' ? <Player view={view} /> : null}

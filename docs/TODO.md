@@ -63,11 +63,12 @@ Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md
 
 - [x] (a) Two lines per reference, before shots, ranked options, the plan.
 - [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
-- [~] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Shots in `docs/screens/homes/`.
+- [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
 - [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
 - [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
-- [ ] (c) Number 14, Number 4, Glasshouse and Tern House exteriors in the look.
-- [ ] (e) The apartment-block street at dusk (19.6) and night (21.5).
+- [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
+- [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.
+- [~] (e) The apartment-block street at dusk (19.6) and night (21.5): first shots taken. Still to fix: the night sky reads magenta, and the lamp pools are faint.
 - [ ] Adopt the lane into the game (Fern Close, Larkhill) once the chase camera lands.
 - [ ] Then: the villa street at dusk (11), the tropical estate (04), the longhouse villa (09), the clubhouse (05, 14), the gated compound from above (08).
 - [ ] Report to World: The Overnight floor 9 has no stair portal. Report to MALL: control-tower has 2 levels and no stair.

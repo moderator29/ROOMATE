@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LINDEN_RISE } from '@roomate/content';
+import { FERN_CLOSE, LINDEN_RISE } from '@roomate/content';
 import { laneCentre, laneEdges, leafyLane } from './leafyLane.js';
 import { lanePlanting } from './lanePlanting.js';
 
@@ -86,5 +86,23 @@ describe('lanePlanting', () => {
   });
   it('is the same on every device', () => {
     expect(lanePlanting(leafyLane(LINDEN_RISE), 'temperate')).toEqual(plants);
+  });
+});
+
+describe("Fern Close, the roommates' close", () => {
+  const close = leafyLane(FERN_CLOSE);
+  it('holds Number 4, Glasshouse and Number 14, each reachable from the pavement', () => {
+    for (const id of ['number-4', 'glasshouse', 'number-14']) {
+      const home = close.homes.find((h) => h.placement.design.id === id);
+      expect(home, id).toBeDefined();
+      expect(home?.building.access.length, id).toBeGreaterThan(0);
+      expect(home?.building.doors.length, id).toBeGreaterThan(0);
+    }
+  });
+  it('gives Number 14 lifts and Number 4 a stair', () => {
+    const block = close.homes.find((h) => h.placement.design.id === 'number-14');
+    const duplex = close.homes.find((h) => h.placement.design.id === 'number-4');
+    expect(block?.building.lifts.length).toBeGreaterThan(0);
+    expect(duplex?.placement.design.vertical?.stairs?.length).toBeGreaterThan(0);
   });
 });

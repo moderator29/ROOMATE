@@ -80,7 +80,10 @@ What was wrong:
 - [x] **The harness** `/homes.html`:
   - Views: eye level `street`; `chase` and `shoulder` (the VISUAL-REBOOT chase camera); `home`; `block`; `drone` and `above` (the top areas); `lane-end`.
   - Parameters: `hour`, `tier`, `life=off`, `post=off`, `at`, `look`.
-- [ ] **(c) The roommates' homes** in the look: Number 14 (Flat 3B's building), Number 4 at Larkhill, Glasshouse and Tern House.
+- [x] **(c) The roommates' homes** (`designs/roommates.ts`):
+  - Number 4 and Glasshouse, shown in Fern Close (`?lane=fern-close`).
+  - A Leafy Modern Number 14 for CITY to adopt.
+  - Tern House keeps its own Tower Quay tower.
 - [ ] **(e) The apartment-block street** at dusk and at night.
 - [ ] Adopt the lane into the game (Fern Close and Larkhill) once the chase camera lands.
 

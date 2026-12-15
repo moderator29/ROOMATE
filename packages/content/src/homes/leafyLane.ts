@@ -121,4 +121,30 @@ export const LINDEN_RISE: LeafyLaneDef = {
   walkers: 9,
 };
 
-export const LEAFY_LANES: readonly LeafyLaneDef[] = [LINDEN_RISE];
+/**
+ * Fern Close, Larkhill: the roommates' own close. Number 4 (a flat on each
+ * floor) and Glasshouse (the glass bungalow) stand among Leafy neighbours,
+ * with Number 14, Flat 3B's block, at the head of the close so the whole
+ * cast's homes can be seen in one look. Number 14 stands on Market Row in
+ * the game; it is here only for the harness view until CITY adopts it.
+ */
+export const FERN_CLOSE: LeafyLaneDef = {
+  ...LINDEN_RISE,
+  id: 'fern-close',
+  name: 'Fern Close',
+  seed: 'fern-close-1',
+  curve: { amplitude: 3, wavelength: 220, phase: 0.2 },
+  runOut: 60,
+  north: ['leafy-gable', 'number-4', 'duplex-split', 'glasshouse', 'leafy-eaves', 'number-14'],
+  south: [
+    'duplex-corner',
+    'leafy-eaves',
+    'duplex-stack',
+    'leafy-gable',
+    'duplex-split',
+    'leafy-eaves',
+  ],
+  walkers: 7,
+};
+
+export const LEAFY_LANES: readonly LeafyLaneDef[] = [LINDEN_RISE, FERN_CLOSE];

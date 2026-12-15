@@ -22,7 +22,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, collectionModelForKind, vehicleKind } from '@roomate/content';
+import { DRIVE_VIEW, HERO_CAR, collectionModelForKind, vehicleKind } from '@roomate/content';
 import {
   isParked,
   parkedAt,
@@ -42,7 +42,8 @@ import { perfStats } from '../../perf/stats.ts';
 import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
-import { seatFrameOf } from '../vehicles/seat.ts';
+import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
+import { seatRest } from '../vehicles/hero/ride.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -90,6 +91,18 @@ export function driveInputFrom(
   };
 }
 
+/** The hero car's driver's seat, in the world, for a car standing at `pose`. */
+export function heroSeatFrame(pose: { x: number; z: number; facing: number }): RestFrame {
+  const seat = seatRest('driver');
+  const hip = worldOf({ x: seat.origin.x, y: seat.origin.y, z: seat.origin.z }, pose);
+  return {
+    origin: hip,
+    head: { x: hip.x, z: hip.z },
+    facing: pose.facing,
+    pose: 'sit',
+  };
+}
+
 export function DriveSeat({
   vehicle,
   input,
@@ -103,6 +116,8 @@ export function DriveSeat({
 }: DriveSeatProps): null {
   const kind = useMemo(() => vehicleKind(vehicle.kindId), [vehicle.kindId]);
   const model = useMemo(() => collectionModelForKind(vehicle.kindId), [vehicle.kindId]);
+  /* The hero car (`HERO_CAR`) seats him on its own drawn seat, paws on the wheel. */
+  const hero = vehicle.kindId === HERO_CAR.street.kind;
   const braking = useDriving((s) => s.braking);
   const park = useDriving((s) => s.park);
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
@@ -173,8 +188,9 @@ export function DriveSeat({
     /* A kind with a model in the collection sits on the seat that model
        draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without
        one keeps the seat worked out from its box. */
-    const rest: RestFrame =
-      model === undefined
+    const rest: RestFrame = hero
+      ? heroSeatFrame(next)
+      : model === undefined
         ? {
             origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
             head: { x: seat.x, z: seat.z },
@@ -182,7 +198,9 @@ export function DriveSeat({
             pose: 'sit',
           }
         : seatFrameOf(model, next);
-    rideRef.current = { x: door.x, z: door.z, facing: next.facing, rest };
+    rideRef.current = hero
+      ? { x: door.x, z: door.z, facing: next.facing, rest, clip: 'drive' }
+      : { x: door.x, z: door.z, facing: next.facing, rest };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to

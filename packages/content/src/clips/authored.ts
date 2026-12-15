@@ -55,6 +55,12 @@ export const AUTHORED_CLIPS = [
   'double-take',
   'eye-roll',
   'shiver',
+  /* Travel and the airfield (Lane D). */
+  'drive',
+  'ride',
+  'squeeze',
+  'marshal',
+  'load-bag',
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

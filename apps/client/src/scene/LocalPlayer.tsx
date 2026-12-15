@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { stepMovement, type MoverState, type Obstacles } from '@roomate/sim';
-import type { CharacterId } from '@roomate/content';
+import type { CharacterClip, CharacterId } from '@roomate/content';
 import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
@@ -37,6 +37,8 @@ export interface Ride {
   readonly z: number;
   readonly facing: number;
   readonly rest: RestFrame;
+  /** What he does in the seat: hands on the wheel, say. Absent: the plain sit. */
+  readonly clip?: CharacterClip;
 }
 
 export interface LocalPlayerProps {
@@ -125,6 +127,8 @@ export function LocalPlayer({
    */
   const body = useMemo(() => ({ x: start.x, y: 0, z: start.z }), [start.x, start.z]);
   /** The arrival already honoured, so a re-render does not re-place anyone. */
+  /** Whether the clip on the body is a seat's, so getting out takes it off. */
+  const rideClip = useRef(false);
   const placed = useRef(arrivals);
   const latest = useRef(start);
   latest.current = start;
@@ -171,6 +175,14 @@ export function LocalPlayer({
        his head comes through the roof. */
     motion.current.action = ride ? 'sit' : action;
     motion.current.rest = ride ? ride.rest : rest;
+    /* A seat's own clip is the ride's, and goes with it when he gets out. */
+    if (ride?.clip !== undefined) {
+      motion.current.clip = ride.clip;
+      rideClip.current = true;
+    } else if (rideClip.current) {
+      motion.current.clip = null;
+      rideClip.current = false;
+    }
     motion.current.gesture = gesture;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;

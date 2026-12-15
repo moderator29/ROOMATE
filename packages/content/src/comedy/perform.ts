@@ -125,6 +125,11 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'double-take': ['look-around', 'idle'],
   'eye-roll': ['look-around', 'idle'],
   shiver: ['idle'],
+  drive: ['sit'],
+  ride: ['sit'],
+  squeeze: ['sit'],
+  marshal: ['wave', 'idle'],
+  'load-bag': ['carry', 'reach'],
   /* The generated clips only seven models carry. */
   'look-around': ['idle'],
   phone: ['stand-use'],

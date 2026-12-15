@@ -83,6 +83,11 @@ import {
 } from './duvet.ts';
 import { fitRestFrame, lieStage } from './restFit.ts';
 
+/** An authored clip played sitting down: the body is seated by its hips, as on `sit`. */
+function seatedClip(name: string): boolean {
+  return isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seated === true;
+}
+
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
 
@@ -577,7 +582,7 @@ function GlbRig({
 
     const root = lean.current?.parent ?? null;
     if (sitHip && hipBone && root) {
-      if (current.current === 'sit' || current.current === 'sleep-sofa') {
+      if (current.current === 'sit' || seatedClip(current.current)) {
         /* Off the drawn bones, in the world: scale, build and clip included.
            Eased, because the held span of the clip shifts about a little. */
         root.getWorldPosition(atRoot);

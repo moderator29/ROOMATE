@@ -50,6 +50,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
 - [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
 - [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
+- [ ] **Lane C / systems (multiplayer):** online, the AI copy of a character a real player uses still walks beside them (`RemoteRaccoons.tsx:57`). Flat verbs reach the room only from the test page (`NetGame.tsx:107`), so other players never see the fridge, eating or tidying.
+- [ ] **Lane H:** speech bubbles always hold 3.4 s (`speech.ts:247`); scale with the line's length. `DirectedStage.tsx:100-122` ignores reduced motion. `SpeechBubble.tsx:61` should be a live region so screen readers hear the flat.
+- [ ] **Perf (A, D, B):** add perf scene rows for the Deep End and the airport hall; re-measure the flat row with the prop kit and the fourth raccoon.
+- [ ] **Systems:** a `season` value on the sim clock; it unblocks snow, the coast and the invented festivals (Lantern Week, Kerb Day, The Big Vegetable, Landing Supper).
+- [ ] **Lane B (with the cat GLB):** the cat's sim (`packages/sim/src/pet`, `stepCat` at `cat.ts:335`) has no caller in the game. Wire Tuesday into the flat; Biscuit stays as data until it has a model.
+- [ ] **Systems:** one missed rent day drops patience 100 to 70, which equals noticeAt (`content journey/eviction.ts:20-22`), so the first late rent jumps straight to the notice. Add the "warned" step first. **Lane C:** the landlord needs a voice in VOICEOVER_VOICES.
+- [ ] **Lane G (material library):** one brass, one steel, one oak. Brass has 8 hex values in 8 files; the flat floor oak and the kit oak are separate sets; steel has three recipes.
 
 ## Lane A: THE CITY (`real-world`)
 

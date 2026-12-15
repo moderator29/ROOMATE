@@ -37,6 +37,11 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 - [ ] **Budget call:** life clips for the other 13 raccoons (338 credits) need the next +500. Decide before Systems starts.
 - [ ] Send the founder Flat 3B beside ref 16 (`docs/screens/flat-3b/ref16-low-living-beside-ref-phone.jpg`) once the light pass below is done. It is closer but not there.
 
+### Performance budget (fixed tonight, thin margin)
+
+- [x] CI's first-load budget failed at 8.75 MB (8 MB limit). Fixed by loading 512 HDRIs for light-only skies: now **7.73 MB, PASS** (measured locally with `pnpm perf:first-load`). See DECISIONS 05:40.
+- [ ] Only 0.27 MB of headroom. Before any new first-load asset lands (life clips for 13 more raccoons, title-scene models): compress the raccoon GLBs (meshopt plus KTX2) and measure again. Owner: Systems.
+
 ### Known bugs (open)
 
 - [ ] **Player raccoon is a brown capsule on the street** (StreetScene, Market Row). `boss.glb` loads (200) but GlbRig's `useGLTF` never resolves there; the flat renders it fine. Reproduced by Systems at `/?at=corner-shop&debug=1&hour=11#play` (profile boss, 844x390); repro script `sys-street.mjs` was in the scratchpad. Only console warnings: "Multiple active KTX2 loaders" and toNonIndexed. Suspects: a hook inside GlbRig that re-suspends on the street, or a loader-cache clash between GlbRig's plain `useGLTF(url)` and the KTX2/meshopt loaders of the crowd and `useAssetGLTF`. Owner: Systems. Top priority: the founder would see this on every street.

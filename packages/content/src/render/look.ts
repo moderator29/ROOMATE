@@ -28,9 +28,17 @@ export const HDRIS = {
 
 export type HdriId = keyof typeof HDRIS;
 
-/** Where a 1k sky is served from, by its id. */
-export function hdriUrl(id: HdriId): string {
-  return `/assets/sky/hdri/${HDRIS[id].slug}_1k.hdr`;
+/**
+ * The sizes a sky is served at. A sky that only lights a scene is blurred
+ * into 256 px cube faces by PMREM, so it loads the 512 file (a quarter of the
+ * bytes, the same light: `tools/render/downsize-hdri.py`); a sky shown as the
+ * backdrop loads the 1k file.
+ */
+export type HdriSize = '512' | '1k';
+
+/** Where a sky is served from, by its id and size. */
+export function hdriUrl(id: HdriId, size: HdriSize = '1k'): string {
+  return `/assets/sky/hdri/${HDRIS[id].slug}_${size}.hdr`;
 }
 
 /** The places a frame can be in, as far as the light is concerned. */

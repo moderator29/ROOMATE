@@ -3341,3 +3341,9 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **The airport draws its own grounds.** `INTERIOR_SETTINGS['riverside-intl'].ownGrounds` means no borrowed street is built round it.
 - **The airport lends the scene the Poly Haven sky (`SkyLight`)** until the shared HDRI, LUT and texture foundation from Systems lands. The hall shell reflects that sky, not a studio room.
 - **Ground surfaces:** four CC0 sets fetched by `tools/airport/fetch-surfaces.ts`. They are logged in ASSETS.csv.
+
+## 15 December 2026, 05:40 — light-only skies load a 512 HDRI; first load back under budget
+
+- **The breach:** CI's performance budget failed at 8.75 MB first load (budget 8 MB, CLAUDE.md §9). Two causes landed today: the flat's interior sky light (`urban_courtyard_02_1k.hdr`, 1.39 MB as served) and Systems' life clips, which grew each raccoon model by about 200 KB (three load on the title).
+- **The fix:** every served HDRI now also has a 512 version, made by `tools/render/downsize-hdri.py` (2x2 linear mean, RLE RGBE; mean light within 0.3% of the 1k). `HdriEnvironment` loads the 512 file when the sky only lights the scene (PMREM blurs it to 256 px cube faces anyway) and keeps the 1k file when the sky is the visible backdrop. `hdriUrl(id, size)` in `packages/content/src/render/look.ts`.
+- **Measured locally after the fix:** 7.73 MB as served (8.04 MB uncompressed), PASS. **The margin is only 0.27 MB.** Any new first-load asset (more life clips, title-scene models) must be paid for first: candidates are meshopt/KTX2 compression on the raccoon GLBs and deferring the title cast's clips.

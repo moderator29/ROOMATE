@@ -1,11 +1,13 @@
 /**
  * Image-based light from an approved sky (`HIGH-GEN-UPGRADE` item 2).
  *
- * The sky's 1k HDRI is fetched after first load, prefiltered once through
+ * The sky's HDRI is fetched after first load, prefiltered once through
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session, whatever mounts it. Until it arrives, and if it
- * never does, the scene keeps whatever light it already had.
+ * never does, the scene keeps whatever light it already had. A sky that
+ * only lights the scene loads the 512 file; a sky shown as the backdrop loads
+ * the sharper 1k file.
  */
 
 import { useEffect, useState } from 'react';
@@ -17,7 +19,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { hdriUrl, type HdriId } from '@roomate/content';
+import { hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
 
 interface Sky {
   /** Prefiltered, for `scene.environment`. */
@@ -26,13 +28,14 @@ interface Sky {
   readonly image: Texture;
 }
 
-const skies = new Map<HdriId, Promise<Sky>>();
+const skies = new Map<string, Promise<Sky>>();
 
-/** One sky, loaded and prefiltered once for the session. */
-export function loadSky(gl: WebGLRenderer, id: HdriId): Promise<Sky> {
-  const known = skies.get(id);
+/** One sky at one size, loaded and prefiltered once for the session. */
+export function loadSky(gl: WebGLRenderer, id: HdriId, size: HdriSize = '1k'): Promise<Sky> {
+  const key = `${id}:${size}`;
+  const known = skies.get(key);
   if (known !== undefined) return known;
-  const made = new HDRLoader().loadAsync(hdriUrl(id)).then((image) => {
+  const made = new HDRLoader().loadAsync(hdriUrl(id, size)).then((image) => {
     image.mapping = EquirectangularReflectionMapping;
     const pmrem = new PMREMGenerator(gl);
     const light = pmrem.fromEquirectangular(image).texture;
@@ -40,8 +43,8 @@ export function loadSky(gl: WebGLRenderer, id: HdriId): Promise<Sky> {
     return { light, image };
   });
   // A failed fetch is forgotten, so the next scene may try again.
-  made.catch(() => skies.delete(id));
-  skies.set(id, made);
+  made.catch(() => skies.delete(key));
+  skies.set(key, made);
   return made;
 }
 
@@ -64,7 +67,7 @@ export function HdriEnvironment({
 
   useEffect(() => {
     let live = true;
-    loadSky(gl, hdri)
+    loadSky(gl, hdri, background ? '1k' : '512')
       .then((loaded) => {
         if (live) setSky(loaded);
       })
@@ -73,7 +76,7 @@ export function HdriEnvironment({
     return () => {
       live = false;
     };
-  }, [gl, hdri]);
+  }, [gl, hdri, background]);
 
   useEffect(() => {
     if (sky === null) return;

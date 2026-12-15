@@ -1,0 +1,79 @@
+{
+  "name": "rm-pendant-ring",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/rm-pendant-ring/rm-pendant-ring.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-pendant-ring",
+    "credit": null
+  },
+  "sourceTriangles": 1207,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1207,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 92872,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-pendant-ring/rm-pendant-ring.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 775,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 40880,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-pendant-ring/rm-pendant-ring.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 193,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 16668,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-pendant-ring/rm-pendant-ring.lod2.glb"
+    }
+  ],
+  "totalBytes": 150420,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

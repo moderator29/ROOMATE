@@ -31,7 +31,7 @@ import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
-import { debugEnabled } from '../perf/stats.ts';
+import { debugHour } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -137,12 +137,7 @@ export function StreetScene({
    * sim day. Behind the same flag as the performance read-out and read
    * nowhere else: a player never reaches it.
    */
-  const asked = useMemo(() => {
-    if (typeof window === 'undefined' || !debugEnabled()) return null;
-    const raw = new URLSearchParams(window.location.search).get('hour');
-    const value = raw === null ? Number.NaN : Number(raw);
-    return Number.isFinite(value) ? value : null;
-  }, []);
+  const asked = useMemo(() => (typeof window === 'undefined' ? null : debugHour()), []);
   /*
    * The hour the street opens on, read once.
    *
@@ -431,7 +426,12 @@ export function StreetScene({
         <SkyLight night={sky.night} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
-        <CityTowers boxes={MARKET_ROW_CITY_BOXES} night={sky.night} shadows={settings.shadows} />
+        <CityTowers
+          boxes={MARKET_ROW_CITY_BOXES}
+          night={sky.night}
+          shadows={settings.shadows}
+          hour={sky.hour}
+        />
         <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
         <CitySky hour={sky.hour} night={sky.night} />
         {streetLevel ? (

@@ -17,8 +17,12 @@ export const CREDITS_PER_ACTION = 3;
  * same day — raise it by 500 whenever it is hit, record what the raise
  * bought in `docs/DECISIONS.md`, never block. It bought the five townsfolk
  * who stop the street being nine raccoons.
+ *
+ * 2100 on 15 December, the same standing authorisation: the ref-16
+ * furniture set the coordinator ordered (150 credits at most) would have
+ * crossed 1600. What it bought is in `docs/DECISIONS.md`.
  */
-export const CREDIT_BUDGET = 1600;
+export const CREDIT_BUDGET = 2100;
 
 /**
  * Library animations, from GET /openapi/v2/animations/library.

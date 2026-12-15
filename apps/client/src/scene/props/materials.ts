@@ -12,12 +12,15 @@
  * from between the camera and the player.
  */
 
+import { INTERIOR_TEXTURES, type InteriorTextureId } from '@roomate/content';
+import { dressInterior, worldMapped } from '../interiorTextures.ts';
 import {
   Color,
   type Material,
   MeshBasicMaterial,
   MeshDepthMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   MeshPhongMaterial,
   RGBADepthPacking,
   Vector3,
@@ -271,6 +274,23 @@ function light(colour: string, sway: boolean, vertexColors = false): MeshLambert
 const UNPAINTED = '#ffffff';
 
 /**
+ * A wall in a real surface: the set's maps tiled in world metres, the
+ * part's own colour multiplied in, lit physically so the plaster's tooth
+ * and the slats' grooves catch the light. It takes part in the cutaway.
+ */
+function textured(id: InteriorTextureId): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ vertexColors: true, metalness: 0 });
+  dressInterior(material, id);
+  material.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    cut(shader, false);
+    worldMapped(shader, INTERIOR_TEXTURES[id].metres);
+  };
+  material.customProgramCacheKey = () => `roomate-${id}`;
+  return material;
+}
+
+/**
  * The material a `paintParts` mesh is drawn with: one per surface, whatever
  * the palette, because the colour arrives in the vertices.
  *
@@ -288,6 +308,8 @@ export function paintedMaterialFor(surface: Surface, opacity: number): Material 
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   } else if (surface === 'gloss' || surface === 'glass') {
     material = polished(UNPAINTED, surface === 'glass', true);
+  } else if (surface === 'plaster' || surface === 'oak-slats') {
+    material = textured(surface);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,

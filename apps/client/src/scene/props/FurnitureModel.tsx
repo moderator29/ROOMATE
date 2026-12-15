@@ -7,13 +7,19 @@
  * evenly to the height and centred), stood on the object's elevation and
  * turned with it. So collision, anchors and verbs are untouched, and moving
  * a sofa in the content moves the model with it. The model's materials take
- * part in the cutaway, like every painted prop.
+ * part in the cutaway, like every painted prop. A fitted run (`unit`) is
+ * drawn as modules side by side, each fitted to its share of the run.
  */
 
 import { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Group, type Material, Mesh, type Object3D, Vector3 } from 'three';
-import { furnitureModelUrl, type FurnitureModel, type InteriorObjectDef } from '@roomate/content';
+import {
+  furnitureModelUrl,
+  runOf,
+  type FurnitureModel,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { takeCutaway } from './materials.ts';
 
 const DEG = Math.PI / 180;
@@ -58,25 +64,39 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
     const box = new Box3().setFromObject(copy);
     const size = box.getSize(new Vector3());
     const centre = box.getCenter(new Vector3());
-    const scale =
+    const tall = model.stands ?? object.height;
+    const fitTo = (x: number, z: number): Vector3 =>
       model.fit === 'box'
         ? new Vector3(
-            object.width / Math.max(size.x, 1e-3),
-            object.height / Math.max(size.y, 1e-3),
-            object.depth / Math.max(size.z, 1e-3),
+            x / Math.max(size.x, 1e-3),
+            tall / Math.max(size.y, 1e-3),
+            z / Math.max(size.z, 1e-3),
           )
-        : new Vector3().setScalar(object.height / Math.max(size.y, 1e-3));
-    return {
-      copy,
+        : new Vector3().setScalar(tall / Math.max(size.y, 1e-3));
+    const at = (scale: Vector3, x: number): Tile => ({
+      copy: copy.clone(true),
       scale,
-      offset: new Vector3(-centre.x * scale.x, -box.min.y * scale.y, -centre.z * scale.z),
+      offset: new Vector3(x - centre.x * scale.x, -box.min.y * scale.y, -centre.z * scale.z),
+    });
+    if (model.unit === undefined) {
+      return { turn: 0, tiles: [at(fitTo(object.width, object.depth), 0)] };
+    }
+    const run = runOf(object, model.unit);
+    const along = run.long / run.count;
+    const scale = fitTo(along, run.short);
+    return {
+      turn: run.alongZ ? -Math.PI / 2 : 0,
+      tiles: Array.from({ length: run.count }, (_, i) =>
+        at(scale, -run.long / 2 + along * (i + 0.5)),
+      ),
     };
   }, [
     scene,
-    object.height,
     model.part,
     model.turn,
     model.fit,
+    model.stands,
+    model.unit,
     object.width,
     object.height,
     object.depth,
@@ -86,11 +106,20 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
     <group
       name={object.id}
       position={[object.x, object.elevation ?? 0, object.z]}
-      rotation={[0, object.rotation * DEG, 0]}
+      rotation={[0, object.rotation * DEG + placed.turn, 0]}
     >
-      <group position={placed.offset} scale={placed.scale}>
-        <primitive object={placed.copy} />
-      </group>
+      {placed.tiles.map((tile, i) => (
+        <group key={i} position={tile.offset} scale={tile.scale}>
+          <primitive object={tile.copy} />
+        </group>
+      ))}
     </group>
   );
+}
+
+/** One copy of the model, scaled and placed in the object's frame. */
+interface Tile {
+  readonly copy: Object3D;
+  readonly scale: Vector3;
+  readonly offset: Vector3;
 }

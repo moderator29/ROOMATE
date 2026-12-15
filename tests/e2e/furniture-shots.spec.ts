@@ -9,7 +9,7 @@
 import { mkdir } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
-const OUT = 'docs/screens/furniture';
+const OUT = process.env['FURNITURE_OUT'] ?? 'docs/screens/furniture';
 const JPEG = { type: 'jpeg', quality: 72 } as const;
 const VIEWS = (process.env['FURNITURE_VIEWS'] ?? 'flat-living:/?room&debug=1&rest=sofa&anim=sit')
   .split(';')

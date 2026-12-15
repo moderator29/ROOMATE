@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1683 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1304 film, 379 later. Done 51, in progress 8, assigned 135, open 1482, parked 7.
+**1694 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1310 film, 384 later. Done 51, in progress 8, assigned 135, open 1493, parked 7.
 
 ## How to read an item
 
@@ -82,7 +82,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 2    | 1           | 70       | 165  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 0    | 0           | 1        | 90   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 18       | 47   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 123   | 103  | 20    | 1    | 1           | 22       | 98   | 1      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 22       | 109  | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 0        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
@@ -145,3 +145,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 34, 15 December:** money: rent, bills and the Jar: 12 items in [systems.md](systems.md).
 - **Wave 35, 15 December:** parties at the flat: 12 items in [flat-actions.md](flat-actions.md).
 - **Wave 36, 15 December:** the roommates' arguments and making up: 12 items in [comedy.md](comedy.md).
+- **Wave 37, 15 December:** bathroom comedy: 11 items in [comedy.md](comedy.md).

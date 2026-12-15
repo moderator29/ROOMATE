@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2318 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1708 film, 610 later. Done 147, in progress 73, assigned 265, open 1827, parked 6.
+**2318 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1708 film, 610 later. Done 147, in progress 73, assigned 281, open 1811, parked 6.
 
 ## How to read an item
 
@@ -94,17 +94,17 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 6        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 43    | 39   | 4     | 7    | 4           | 6        | 26   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
-| [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 0        | 46   | 0      |
+| [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 238   | 190  | 48    | 1    | 1           | 30       | 205  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 238   | 190  | 48    | 1    | 1           | 35       | 200  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 96    | 67   | 29    | 2    | 1           | 16       | 76   | 1      |
-| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 4        | 50   | 0      |
+| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 0    | 5           | 1        | 18   | 0      |
-| [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 2        | 22   | 0      |
+| [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 4        | 29   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
@@ -209,3 +209,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 93, 16 December:** weather in the flat as played: 3 items in [seasons-weather.md](seasons-weather.md), top three with file and line.
 - **Wave 94, 16 December:** the day recap as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 95, 16 December:** the Ranks screen: 1 item in [ui-flows.md](ui-flows.md); UI-168 marked assigned.
+- **Routing, 16 December:** CLUB-058 to 061, LORD-025 to 028, WX-056 to 058 and UI-234 to 238 marked assigned (TODO, routed 16 December).

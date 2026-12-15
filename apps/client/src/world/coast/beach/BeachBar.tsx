@@ -244,7 +244,11 @@ export function BeachBar(): React.JSX.Element {
         <mesh material={m.dark} castShadow>
           <boxGeometry args={[4.76, 1.0, 0.07]} />
         </mesh>
+        {/* Painted both sides: read from the sand and from the promenade. */}
         <mesh material={m.board} position-z={-0.037} rotation-y={Math.PI}>
+          <planeGeometry args={[4.6, 0.86]} />
+        </mesh>
+        <mesh material={m.board} position-z={0.037}>
           <planeGeometry args={[4.6, 0.86]} />
         </mesh>
       </group>

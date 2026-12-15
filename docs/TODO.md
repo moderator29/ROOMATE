@@ -524,10 +524,13 @@ Game first (4ef702d4, cbeaec4b): Gull Point is upgraded in the game, then shot.
 - [x] SMALL-DETAILS §17 first pass: sandcastles (one kicked), buckets and spades, sunscreen, a book on a lounger, swim flags, lifebuoys, bunting, deck chairs, surfboards, the ice-cream cart with its queue and a dropped cone, a beach ball game, gulls
 - [x] Arrival: boarding a flight to Saltmere Coast plays a landing card and puts him on the Gull Point halt (`state/trip.ts`, `world/coast/play/`); he walks the coast (halt, ramp, crossing, steps, sand, water's edge) and flies home from the halt to Number 14
 - [x] Takes fitted: `pnpm film3:takes` writes the take table from lengths.json; film 183.2 s
-- [ ] e2e `tests/e2e/coast-trip.spec.ts`: book, scan, board, land, stand, fly home (green on phone; other sizes at merge)
+- [x] e2e `tests/e2e/coast-trip.spec.ts`: book, scan, board, land, stand, fly home (green twice on phone)
 - [ ] Coast stills approved by the coordinator (four sizes, plus shore, above, promenade)
-- [ ] Snow on the flight home: the city's winter is only `?season=winter`; needs a season field from its owner
+- [x] Snow on the flight home: `SEASON` in packages/content (winter), `?season=` overrides in dev only
+- [x] Phone budget: COAST_DETAIL tiers, MergeLocal strips, lean blocks (numbers in the Lane E report)
+- [x] The Salty Gull's name board as painted planks
 - [ ] SMALL-DETAILS §17 rest: footprints, café terrace, fish-and-chips window, moored boats, pier lamps, sand on the steps, towels on balconies, the gull that steals chips, timetable and bench at the halt
+- [ ] Film beats (wave 49): a HUD-and-thumb gameplay shot; the overweight bag at check-in; the jet bridge (Lane D AP-15, when it lands); a sunburn beat on the way home
 - [ ] Film sets after approval: airport (AIRPORT_FILM_ANCHORS, take-off seen from the window, radio and PA), cabin, coast, snow; lips from voiceTakeLips; the take-off sound bed
 - [ ] Preview render at 640x296, stills, then the final render
 

@@ -112,7 +112,7 @@ export interface CoastDetail {
 
 export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>> = {
   high: {
-    crownShare: 0.12,
+    crownShare: 0.25,
     crownDetail: 0,
     hillStep: 9,
     coarseSand: false,
@@ -123,7 +123,7 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     smallThings: true,
   },
   mid: {
-    crownShare: 0.1,
+    crownShare: 0.15,
     crownDetail: 0,
     hillStep: 12,
     coarseSand: true,
@@ -134,7 +134,7 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     smallThings: true,
   },
   low: {
-    crownShare: 0.05,
+    crownShare: 0.08,
     crownDetail: 0,
     hillStep: 14,
     coarseSand: true,

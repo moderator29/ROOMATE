@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2203 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1615 film, 588 later. Done 140, in progress 69, assigned 153, open 1835, parked 6.
+**2211 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1618 film, 593 later. Done 140, in progress 72, assigned 153, open 1840, parked 6.
 
 ## How to read an item
 
@@ -110,7 +110,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
-| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 11    | 9    | 2     | 1    | 2           | 0        | 8    | 0      |
+| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 1    | 5           | 0        | 13   | 0      |
 
 ## Waves after the clean-up
 
@@ -184,3 +184,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Re-check 10, 16 December:** after the merge of 59580e24: the carriage (5f544aff, bb0f29cc), the airliner cabin (b53b1f09), traffic (20074cef), kerb zones (e30de1fa) and the first load (a580df9f) close 16 items and advance 8.
 - **Wave 70, 16 December:** the landlord, second pass: 10 items in [landlord.md](landlord.md), top three with file and line.
 - **Wave 71, 16 December:** the pets, second pass: 8 items in [pets.md](pets.md), top three with file and line.
+- **Wave 72, 16 December:** shared materials, second pass: 8 items in [materials.md](materials.md), top three with file and line; MAT-004, 005 and 007 in progress.

@@ -14,7 +14,8 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { Suspense, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
@@ -288,10 +289,10 @@ export function HouseScene({
         damage, so the cutaway eases shut on the way up.
       */}
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
-      <Suspense fallback={null}>
+      <ModelBoundary name="interior light" fade={false}>
         <InteriorRender hour={hour} focus={aim} />
-      </Suspense>
-      <Suspense fallback={null}>
+      </ModelBoundary>
+      <ModelBoundary name="flat" fade={false}>
         {outside === 'winter' ? (
           <WinterView
             bounds={planBounds(interior)}
@@ -311,7 +312,7 @@ export function HouseScene({
         />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}
-      </Suspense>
+      </ModelBoundary>
     </Canvas>
   );
 }

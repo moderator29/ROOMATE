@@ -8,7 +8,8 @@
  * invisible and the scene never blocks on art.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
@@ -986,7 +987,11 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <Suspense fallback={<CapsuleRig characterId={characterId} />}>
+        <ModelBoundary
+          name={model ?? characterId}
+          fallback={<CapsuleRig characterId={characterId} />}
+          broken={<CapsuleRig characterId={characterId} />}
+        >
           {model ? (
             <GlbRig
               url={model}
@@ -1001,7 +1006,7 @@ export function CharacterRig({
           ) : (
             <CapsuleRig characterId={characterId} />
           )}
-        </Suspense>
+        </ModelBoundary>
         {/*
           Inside the build wrapper, beside the model rather than parented to
           its bones: a metre here is a metre on the raccoon, and the piece

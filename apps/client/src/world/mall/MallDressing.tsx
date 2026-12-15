@@ -10,7 +10,8 @@
  * are drawn the same way.
  */
 
-import { Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import {
   Box3,
   type BufferGeometry,
@@ -159,9 +160,9 @@ export function MallDressing(): React.JSX.Element {
   return (
     <>
       {pieces.map((piece, i) => (
-        <Suspense key={`${piece.asset}:${piece.part}:${String(i)}`} fallback={null}>
+        <ModelBoundary key={`${piece.asset}:${piece.part}:${String(i)}`} name={piece.asset}>
           <PieceInstances piece={piece} />
-        </Suspense>
+        </ModelBoundary>
       ))}
     </>
   );

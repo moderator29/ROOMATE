@@ -12,7 +12,8 @@
  * a bike, lying on the bench).
  */
 
-import { Suspense, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import {
@@ -258,7 +259,7 @@ export function CentrePeople({
   const chair = find('lifeguard-chair-1');
   const bench = find('poolside-bench-1');
   return (
-    <Suspense fallback={null}>
+    <ModelBoundary name="centre people">
       {goers.map((cast, index) => (
         <GymGoer key={cast.characterId} world={world} cast={cast} index={index} />
       ))}
@@ -278,6 +279,6 @@ export function CentrePeople({
           />
         );
       })}
-    </Suspense>
+    </ModelBoundary>
   );
 }

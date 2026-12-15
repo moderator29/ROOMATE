@@ -11,7 +11,8 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   DEVICE_OF_KIND,
@@ -250,9 +251,9 @@ export function Scenery({
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
       {modelled.map(({ object, model }) => (
-        <Suspense key={object.id} fallback={null}>
+        <ModelBoundary key={object.id} name={object.id}>
           <FurnitureModelView object={object} model={model} />
-        </Suspense>
+        </ModelBoundary>
       ))}
       {moving.map((object) => (
         <group

@@ -12,7 +12,8 @@
  * a face is the face rig's own dial (`Motion.sauce`).
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import type { Group } from 'three';
@@ -111,8 +112,16 @@ function Director({ scene }: { readonly scene: DirectedScene }): null {
 }
 
 /** Suspends until every raccoon's model is in, then says so. */
-function Ready({ urls }: { readonly urls: readonly string[] }): null {
+function Ready({ urls }: { readonly urls: readonly string[] }): React.JSX.Element {
   useGLTF([...urls]);
+  return <MarkReady />;
+}
+
+/**
+ * The stage is ready: everything loaded, or a file failed and the cast
+ * plays on in whatever it has rather than holding the bit for ever.
+ */
+function MarkReady(): null {
   useEffect(() => {
     sceneClock.ready = true;
     return () => {
@@ -426,9 +435,9 @@ export function DirectedStage({
       <Director scene={scene} />
       <Sound scene={scene} floor={floor} />
       <Doors scene={scene} />
-      <Suspense fallback={null}>
+      <ModelBoundary name="directed cast" broken={<MarkReady />} fade={false}>
         <Ready urls={urls} />
-      </Suspense>
+      </ModelBoundary>
       {scene.cast.map((member) => (
         <Actor
           key={member.id}

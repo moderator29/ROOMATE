@@ -18,9 +18,13 @@ import {
   LoopRepeat,
   MathUtils,
   Mesh,
+  PerspectiveCamera,
   Quaternion,
   Vector3,
+  Vector4,
   type AnimationAction,
+  type Camera,
+  type WebGLRenderer,
   type MeshStandardMaterial,
   type Group,
   type Object3D,
@@ -30,6 +34,7 @@ import {
   BODY_FEEL,
   CUTAWAY,
   DEFAULT_BUILD,
+  FACE_DRAW,
   FACE_RIGS,
   clipChain,
   MOVEMENT,
@@ -396,7 +401,11 @@ function GlbRig({
             ? null
             : eyesFor(life.current, looking),
         motion.current.sauce ?? 0,
-        { talk: motion.current.talk ?? 0, burst: motion.current.burst ?? 0 },
+        {
+          talk: motion.current.talk ?? 0,
+          burst: motion.current.burst ?? 0,
+          far: farRead(renderer, camera, group),
+        },
       );
     }
 
@@ -448,6 +457,9 @@ function GlbRig({
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
+        idleClip: current.current === 'idle',
+        /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
+        acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
         posture: easePosture(
           posture.current,
           faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
@@ -630,6 +642,26 @@ const atBone = new Vector3();
 /** How high off the floor a bone ended up, in metres, after everything. */
 const atRoot = new Vector3();
 const facingAhead = new Vector3();
+
+const viewport = new Vector4();
+const headAt = new Vector3();
+
+/**
+ * How small his head is on screen: 0 close, 1 at the play camera's distance
+ * (`FACE_DRAW.shaded.far`). Measured against the viewport being drawn, so a
+ * cell of a faces sheet is judged at its own size.
+ */
+function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): number {
+  if (!(camera instanceof PerspectiveCamera)) return 0;
+  const { headMetres, fullBelowPx, noneAbovePx } = FACE_DRAW.shaded.far;
+  body.getWorldPosition(headAt);
+  headAt.y += LOOK_HEIGHT_M;
+  const distance = Math.max(0.1, camera.position.distanceTo(headAt));
+  renderer.getCurrentViewport(viewport);
+  const tall = viewport.w / renderer.getPixelRatio();
+  const px = (headMetres * tall) / (2 * Math.tan((camera.fov * Math.PI) / 360) * distance);
+  return 1 - MathUtils.smoothstep(px, fullBelowPx, noneAbovePx);
+}
 
 /** Where he is looking, as a turn from where he faces, or null for nowhere in particular. */
 function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number } | null {

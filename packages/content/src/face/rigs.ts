@@ -299,6 +299,14 @@ export const FACE_DRAW = {
     browMove: 1.4,
     /** Brow edge softness, as a share of the stroke's thickness. */
     browSoft: 0.28,
+    /**
+     * At the play camera a shaded face is a few dozen pixels tall, and the
+     * Boss's feelings ran together (15 December). The brows and mouth are
+     * pushed further from his neutral by up to `gain` as the head shrinks on
+     * screen: none while it is `noneAbovePx` tall or more, all of it at
+     * `fullBelowPx` or less. `headMetres` is the head's height for the sum.
+     */
+    far: { gain: 1.5, fullBelowPx: 45, noneAbovePx: 120, headMetres: 0.3 },
   },
   /** How far a full raise lifts the brows, and a full tilt turns them, in eye heights. */
   browLift: 1.35,

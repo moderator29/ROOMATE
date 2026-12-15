@@ -9,6 +9,7 @@
  */
 
 import {
+  FACE_DRAW,
   FACE_FEEL,
   NEUTRAL_DIALS,
   dialsFor,
@@ -121,6 +122,24 @@ export class FaceDriver {
     for (const [key, value] of Object.entries(FACE_FEEL.burst.dials) as [FaceDialKey, number][]) {
       out[key] = dials[key] + (value - dials[key]) * amount;
     }
+    return out;
+  }
+
+  /** A shaded face at a distance: its brows and mouth pushed further from his neutral. */
+  private farther(
+    dials: Readonly<Record<FaceDialKey, number>>,
+    far: number,
+  ): Readonly<Record<FaceDialKey, number>> {
+    if (!this.shaded || far <= 0) return dials;
+    const gain = 1 + (FACE_DRAW.shaded.far.gain - 1) * Math.min(1, far);
+    const out = { ...dials };
+    for (const key of FAR_PUSHED) {
+      out[key] = this.neutral[key] + (dials[key] - this.neutral[key]) * gain;
+    }
+    /* A full smile or frown pushed a little past the drawn range still reads; much past it tears. */
+    out.mouthOpen = Math.min(1, Math.max(0, out.mouthOpen));
+    out.mouthCurve = Math.min(1.25, Math.max(-1.25, out.mouthCurve));
+    out.mouthSkew = Math.min(1, Math.max(-1, out.mouthSkew));
     return out;
   }
 
@@ -260,7 +279,7 @@ export class FaceDriver {
     const shut = this.blink();
     const micro = FACE_FEEL.micro;
     const phase = (this.seconds / micro.seconds) * Math.PI * 2;
-    const n = this.burst(this.popped(target));
+    const n = this.farther(this.burst(this.popped(target)), act.far ?? 0);
     const lip = this.lipLevel;
     const mouthOpen = n.mouthOpen + lip * FACE_FEEL.lip.open * (1 - n.mouthOpen * 0.5);
     const mouthWidth = n.mouthWidth * (1 - lip * FACE_FEEL.lip.round);
@@ -296,7 +315,12 @@ export class FaceDriver {
 export interface FaceAct {
   readonly talk: number;
   readonly burst: number;
+  /** How small the head is on screen, 0 close to 1 far (`FACE_DRAW.shaded.far`). */
+  readonly far?: number;
 }
+
+/** The dials that carry a shaded face, pushed further from neutral at a distance. */
+const FAR_PUSHED = ['browRaise', 'browTilt', 'mouthCurve', 'mouthOpen', 'mouthSkew'] as const;
 
 const NO_ACT: FaceAct = { talk: 0, burst: 0 };
 

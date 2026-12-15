@@ -1,0 +1,39 @@
+{
+  "id": "kit-market-junk-stall",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/boombox",
+      "title": "Boombox",
+      "creator": "Thomas Paul Mouilleron",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/brass_pot_01",
+      "title": "Brass Pot 01",
+      "creator": "Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/industrial_pipe_lamp",
+      "title": "Industrial Pipe Lamp",
+      "creator": "Mateusz Sadek",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 24714,
+  "size": [
+    1.2,
+    0.42,
+    0.568
+  ]
+}

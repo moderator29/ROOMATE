@@ -1,0 +1,30 @@
+{
+  "id": "kit-market-crates-produce",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/food_apple_01",
+      "title": "Food Apple 01",
+      "creator": "Oliver Harries",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/food_pears_asian_01",
+      "title": "Pears Asian 01",
+      "creator": "Amal Kumar",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 27180,
+  "size": [
+    1.612,
+    0.39,
+    0.362
+  ]
+}

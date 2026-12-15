@@ -1,0 +1,95 @@
+{
+  "bytes": 496040,
+  "triangles": 15326,
+  "vertices": 8173,
+  "meshes": 5,
+  "nodes": 12,
+  "materials": ["hamburger_buns", "croissant", "oak", "knit-sand", "kit-palette", "walnut"],
+  "textures": [
+    {
+      "name": "hamburger_buns_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10346
+    },
+    {
+      "name": "hamburger_buns_diff",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9870
+    },
+    {
+      "name": "hamburger_buns_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 14988
+    },
+    {
+      "name": "croissant_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 18222
+    },
+    {
+      "name": "croissant_diff",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10756
+    },
+    {
+      "name": "croissant_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 12580
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 13222 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 8352 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 346 },
+    { "name": "knit-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 5960 },
+    { "name": "knit-colour", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 3006 },
+    { "name": "knit-normal", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 7444 },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 532
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    },
+    { "name": "walnut-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 3256 },
+    {
+      "name": "walnut-colour",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 11112
+    },
+    {
+      "name": "walnut-normal",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 1048
+    }
+  ],
+  "textureBytes": 131562,
+  "sizeMetres": [0.87, 0.11, 0.426],
+  "min": [-0.435, 0, -0.213],
+  "max": [0.435, 0.11, 0.213],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

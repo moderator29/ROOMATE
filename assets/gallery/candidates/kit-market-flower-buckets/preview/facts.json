@@ -1,0 +1,116 @@
+{
+  "bytes": 379092,
+  "triangles": 8534,
+  "vertices": 6377,
+  "meshes": 4,
+  "nodes": 13,
+  "materials": [
+    "flower_gazania",
+    "flower_ursinia",
+    "celandine_01",
+    "brushed-brushed-steel",
+    "kit-palette"
+  ],
+  "textures": [
+    {
+      "name": "flower_gazania_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 20966
+    },
+    {
+      "name": "flower_gazania_diff",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 15096
+    },
+    {
+      "name": "flower_gazania_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 12976
+    },
+    {
+      "name": "flower_ursinia_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 12138
+    },
+    {
+      "name": "flower_ursinia_diff-flower_ursinia_alpha",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 13468
+    },
+    {
+      "name": "flower_ursinia_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6400
+    },
+    {
+      "name": "celandine_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 9480
+    },
+    {
+      "name": "celandine_01_diff-celandine_01_alpha",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 13426
+    },
+    {
+      "name": "celandine_01_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6944
+    },
+    { "name": "brushed-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 756 },
+    {
+      "name": "brushed-colour",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 432
+    },
+    {
+      "name": "brushed-normal",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 564
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 532
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 113700,
+  "sizeMetres": [1.32, 0.62, 0.948],
+  "min": [-0.66, 0, -0.474],
+  "max": [0.66, 0.62, 0.474],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

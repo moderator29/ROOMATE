@@ -3592,3 +3592,7 @@ The car, airport and plane leave film 2 for film 3. Lane A still upgrades the ai
 ## 15 December 2026: the game first, then the films
 
 The user's words: "The game itself first then when the part is up to date then the video take in part." Every lane upgrades its areas and systems in the game itself first. Comedy, staff, sound and voices must work in normal play, not only in a directed film. A film is shot from an area only after that area is up to date in the game and the coordinator has approved its stills. A film-only fake (a set dressed just for the camera) is not allowed.
+
+## 15 December 2026: scope is the areas the three films need
+
+The user narrowed the scope: "not the entire game just the parts and enriching of all the areas the videos would need for the new quality". Lanes upgrade, in the game itself, only the areas, characters and systems the three films show (see `docs/pitch/THREE-FILMS.md`). Everything else waits in `docs/RECOMMENDATIONS.md` for a later round, unless it is a bug that would show in a film (such as the capsule bug).

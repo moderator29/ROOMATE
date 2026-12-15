@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Mesh, PlaneGeometry } from 'three';
+import { Mesh, Object3D, PlaneGeometry } from 'three';
 import type { ClimateBand, LeafyLaneDef, WeatherId } from '@roomate/content';
 import { lanePlanting, leafyLane } from '@roomate/world';
 import { Planting } from '../landscape/Planting.tsx';
@@ -34,6 +34,44 @@ export interface LeafyLaneViewProps {
   readonly focus: { readonly x: number; readonly z: number };
   /** People and cars: off for a bare architecture shot. */
   readonly life?: boolean;
+}
+
+/**
+ * A street lamp's light: a warm cone straight down that leaves a pool on the
+ * pavement and the road, the way the leafy reference's lamps would at dusk,
+ * not a glow that lights the whole street evenly.
+ */
+function LampPool({
+  x,
+  y,
+  z,
+  night,
+  pool,
+}: {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly night: number;
+  readonly pool: LeafyLaneDef['lamps']['pool'];
+}): React.JSX.Element {
+  const target = useMemo(() => {
+    const made = new Object3D();
+    made.position.set(x, 0, z);
+    made.updateMatrixWorld();
+    return made;
+  }, [x, z]);
+  return (
+    <spotLight
+      position={[x, y, z]}
+      target={target}
+      color="#ffcf8a"
+      intensity={pool.candela * night}
+      angle={pool.angle}
+      penumbra={0.65}
+      distance={pool.reach}
+      decay={2}
+    />
+  );
 }
 
 export function LeafyLaneView({
@@ -97,13 +135,13 @@ export function LeafyLaneView({
       <LaneFixtures lane={lane} night={night} />
       {night > 0.2
         ? lit.map((lamp) => (
-            <pointLight
+            <LampPool
               key={`${lamp.x}:${lamp.z}`}
-              position={[lamp.x, def.lamps.height - 0.3, lamp.z + (lamp.side < 0 ? 0.9 : -0.9)]}
-              color="#ffd59a"
-              intensity={26 * night}
-              distance={20}
-              decay={1.6}
+              x={lamp.x}
+              y={def.lamps.height - 0.35}
+              z={lamp.z + (lamp.side < 0 ? 0.9 : -0.9)}
+              night={night}
+              pool={def.lamps.pool}
             />
           ))
         : null}

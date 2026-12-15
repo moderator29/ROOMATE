@@ -47,7 +47,7 @@ export interface ImpostorAtlas {
 /** Which species are drawn as far cards: the trees. */
 export function hasImpostor(id: SpeciesId): boolean {
   const form = speciesOf(id).form;
-  return form === 'broadleaf' || form === 'conifer' || form === 'palm';
+  return form === 'broadleaf' || form === 'canopy' || form === 'conifer' || form === 'palm';
 }
 
 const atlases = new WeakMap<WebGLRenderer, Map<string, ImpostorAtlas>>();

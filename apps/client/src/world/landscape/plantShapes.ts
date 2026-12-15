@@ -176,6 +176,115 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   return b.build();
 }
 
+/**
+ * A mature avenue tree, the leafy suburb reference's: a thick, flared trunk
+ * that forks into a few heavy limbs, each carrying its own clump of
+ * foliage, and the clumps crowding into one broad dome that shades the
+ * road. Each clump is a shell of leaf cards over a darker core, lit from
+ * above: the crown has bright tops, shadowed undersides and gaps between
+ * masses, never one even ball.
+ */
+function canopy(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
+  const height = mid(species.height);
+  const spread = mid(species.spread);
+  const b = new PlantBuilder(height, species.wind);
+  const next = sequence(`${species.id}:${tier}`);
+  const bark = new Color(species.bark);
+  const near = tier === 'near';
+  const stem = height * species.clearStem;
+  const crown = height - stem;
+  const radius = species.trunkRadius;
+  const fork: Vec3 = [(next() - 0.5) * 0.3, stem, (next() - 0.5) * 0.3];
+
+  b.tube(
+    [[0, 0, 0], [0, 0.35, 0], [fork[0] * 0.5, stem * 0.55, fork[2] * 0.5], fork],
+    [radius * 1.7, radius * 1.2, radius, radius * 0.85],
+    near ? 10 : 6,
+    bark,
+  );
+
+  /* The clumps: one crowning the top, the rest in a ring that reaches out
+     over the road, low ones wider so the dome hangs over its own shade. */
+  const ring = near ? 8 : 6;
+  const clumps: { at: Vec3; r: number }[] = [
+    { at: [fork[0], stem + crown * 0.72, fork[2]], r: spread * 0.27 },
+  ];
+  for (let i = 0; i < ring; i += 1) {
+    const a = (i / ring) * Math.PI * 2 + next() * 0.5;
+    const low = i % 2 === 0;
+    const out = spread * (low ? 0.33 : 0.24) * (0.9 + next() * 0.2);
+    const up = crown * (low ? 0.32 : 0.55) * (0.9 + next() * 0.2);
+    clumps.push({
+      at: [fork[0] + Math.cos(a) * out, stem + up, fork[2] + Math.sin(a) * out],
+      r: spread * (low ? 0.24 : 0.22) * (0.85 + next() * 0.3),
+    });
+  }
+
+  /* A heavy limb to every clump but the top one, tapering into it. */
+  clumps.slice(1).forEach((clump) => {
+    const reach: Vec3 = [
+      fork[0] + (clump.at[0] - fork[0]) * 0.8,
+      fork[1] + (clump.at[1] - fork[1]) * 0.8,
+      fork[2] + (clump.at[2] - fork[2]) * 0.8,
+    ];
+    const bendAt: Vec3 = [
+      fork[0] + (reach[0] - fork[0]) * 0.45,
+      fork[1] + (reach[1] - fork[1]) * 0.6,
+      fork[2] + (reach[2] - fork[2]) * 0.45,
+    ];
+    b.tube([fork, bendAt, reach], [radius * 0.62, radius * 0.4, radius * 0.14], near ? 6 : 4, bark);
+  });
+
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const perClump = near ? 36 : 12;
+  const centre: Vec3 = [fork[0], stem + crown * 0.5, fork[2]];
+  clumps.forEach((clump, k) => {
+    for (let i = 0; i < perClump; i += 1) {
+      const y = 1 - (2 * (i + 0.5)) / perClump;
+      const around = Math.sqrt(1 - y * y);
+      const theta = golden * i + next() * 0.5;
+      const depth = 0.5 + next() * 0.5;
+      const dir: Vec3 = [Math.cos(theta) * around, y * 0.8, Math.sin(theta) * around];
+      const at: Vec3 = [
+        clump.at[0] + dir[0] * clump.r * depth,
+        clump.at[1] + dir[1] * clump.r * depth,
+        clump.at[2] + dir[2] * clump.r * depth,
+      ];
+      /* Light from above and outside: sunlit tops, dark undersides and cores. */
+      const lift = Math.min(1, Math.max(0, (at[1] - stem) / crown));
+      const outside = Math.min(
+        1,
+        Math.hypot(at[0] - centre[0], at[2] - centre[2]) / (spread * 0.5),
+      );
+      const shade =
+        (0.42 + 0.4 * lift + 0.18 * outside) * (0.72 + depth * 0.28) * (y < -0.3 ? 0.8 : 1);
+      const colour = leafColour(species, k * perClump + i).multiplyScalar(shade);
+      const out: Vec3 = norm([
+        at[0] - centre[0] + dir[0] * 0.8,
+        (at[1] - centre[1]) * 0.6 + 0.5,
+        at[2] - centre[2] + dir[2] * 0.8,
+      ]);
+      const facing: Vec3 = norm([
+        dir[0] + (next() - 0.5) * 0.9,
+        dir[1] * 0.5 + 0.25,
+        dir[2] + (next() - 0.5) * 0.9,
+      ]);
+      const frame = across(facing, next() * Math.PI * 2);
+      const size = clump.r * (near ? 0.78 : 1.25) * (0.8 + next() * 0.4);
+      const upVec = scale(norm(cross(frame.right, facing)), size);
+      b.card(
+        [at[0] - upVec[0] / 2, at[1] - upVec[1] / 2, at[2] - upVec[2] / 2],
+        upVec,
+        scale(frame.right, size),
+        'broadleaf',
+        colour,
+        out,
+      );
+    }
+  });
+  return b.build();
+}
+
 /** A conifer: a straight stem and whorls of drooping needle sprays. */
 function conifer(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const height = mid(species.height);
@@ -387,32 +496,35 @@ function hedge(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   const near = tier === 'near';
   const wall = species.form === 'green-wall';
   const core = new Color(species.leaf[0] ?? '#4d7536').multiplyScalar(0.78);
-  b.box([-0.5, 0, -0.42], [0.5, 0.95, 0.42], core);
+  /* The core sits well inside the leaves, so it only reads as shadow between them. */
+  b.box([-0.5, 0, -0.34], [0.5, 0.86, 0.34], core.clone().multiplyScalar(0.7));
   const faces: readonly { n: Vec3; place: () => Vec3; right: Vec3; up: Vec3 }[] = [
     {
       n: [0, 1, 0],
-      place: () => [next() - 0.5, 0.97, (next() - 0.5) * 0.85],
+      place: () => [next() - 0.5, 0.9 + next() * 0.12, (next() - 0.5) * 0.85],
       right: [0.5, 0, 0],
       up: [0, 0, 0.5],
     },
     {
       n: [0, 0, 1],
-      place: () => [next() - 0.5, 0.3 + next() * 0.62, 0.44],
+      place: () => [next() - 0.5, 0.32 + next() * 0.6, 0.36 + next() * 0.12],
       right: [0.5, 0, 0],
       up: [0, 0.5, 0],
     },
     {
       n: [0, 0, -1],
-      place: () => [next() - 0.5, 0.3 + next() * 0.62, -0.44],
+      place: () => [next() - 0.5, 0.32 + next() * 0.6, -0.36 - next() * 0.12],
       right: [-0.5, 0, 0],
       up: [0, 0.5, 0],
     },
   ];
-  const perFace = near ? 11 : 4;
+  const perFace = near ? 24 : 7;
   for (const face of wall ? faces.slice(1, 2) : faces) {
     for (let i = 0; i < perFace; i += 1) {
       const at = face.place();
-      const s = (near ? 0.42 : 0.7) * (0.8 + next() * 0.4);
+      const s = (near ? 0.5 : 0.75) * (0.75 + next() * 0.5);
+      /* Sunlit on top, shadowed towards the roots: a clipped mass, not a painted box. */
+      const shade = 0.62 + 0.38 * Math.min(1, at[1]);
       const turn = next() * Math.PI * 2;
       const right: Vec3 = scale(
         norm([
@@ -428,7 +540,7 @@ function hedge(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
         up,
         right,
         'broadleaf',
-        leafColour(species, i),
+        leafColour(species, i).multiplyScalar(shade),
         norm([face.n[0], face.n[1] + 0.5, face.n[2]]),
         0.6,
       );
@@ -560,6 +672,8 @@ function build(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   switch (species.form) {
     case 'broadleaf':
       return broadleaf(species, tier);
+    case 'canopy':
+      return canopy(species, tier);
     case 'conifer':
       return conifer(species, tier);
     case 'palm':

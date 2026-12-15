@@ -17,10 +17,10 @@ import { laneCentre, laneEdges, type LeafyLane } from './leafyLane.js';
 /** The back belt: how far past the deepest lot it starts, its rows, and its trees' spacing. */
 const BELT = {
   beyond: 3,
-  rows: [0, 7.5, 15],
-  spacing: 8.5,
+  rows: [0, 9, 18],
+  spacing: 11,
   jitter: 2.6,
-  species: ['street-plane', 'field-maple', 'scots-pine', 'field-maple', 'young-birch'],
+  species: ['avenue-oak', 'avenue-lime', 'scots-pine', 'avenue-oak', 'field-maple'],
 } as const satisfies {
   readonly beyond: number;
   readonly rows: readonly number[];
@@ -53,7 +53,7 @@ export function lanePlanting(lane: LeafyLane, band: ClimateBand): readonly Plant
         if (species === undefined) continue;
         const grown = grow(id, species, { x: along, z: laneCentre(lane.def, along) + across });
         /* Old trees, a storey or two over the roofs. */
-        const scale = 1.25 + roll(`${id}:age`) * 0.45;
+        const scale = 1 + roll(`${id}:age`) * 0.3;
         belt.push({ ...grown, height: grown.height * scale, spread: grown.spread * scale });
       }
     });

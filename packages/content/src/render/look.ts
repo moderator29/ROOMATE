@@ -219,7 +219,8 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
   /* Leafy modern homes: green, soft and a little warm. */
   residential: {
     skies: {
-      day: 'suburban-garden',
+      /* Not the garden sky: its green bounce turned cream boards mint (HOMES, 15 Dec). */
+      day: 'wide-street',
       golden: 'sky-on-fire',
       dusk: 'vignaioli-night',
       night: 'vignaioli-night',

@@ -229,7 +229,7 @@ export function LaneFixtures({
   }, [built, gl]);
 
   useEffect(() => {
-    built.head.emissiveIntensity = night * 2.4;
+    built.head.emissiveIntensity = night * 1.1;
   }, [built, night]);
 
   return (

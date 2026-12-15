@@ -33,6 +33,8 @@ export type PlantingSetting =
 /** The shape rule the client builds a species with. */
 export type PlantForm =
   | 'broadleaf'
+  /** A mature avenue tree: a forked trunk and clumped foliage in one broad dome. */
+  | 'canopy'
   | 'conifer'
   | 'palm'
   | 'hedge'
@@ -44,6 +46,8 @@ export type PlantForm =
 
 export type SpeciesId =
   | 'street-plane'
+  | 'avenue-lime'
+  | 'avenue-oak'
   | 'field-maple'
   | 'young-birch'
   | 'flowering-cherry'
@@ -116,6 +120,42 @@ const LOW_LOD: PlantLod = { near: 26, mid: 60, far: 140 };
 const HEDGE_LOD: PlantLod = { near: 32, mid: 90, far: 200 };
 
 export const SPECIES: Readonly<Record<SpeciesId, SpeciesDef>> = {
+  /* The leafy suburb reference's old street trees: tall, wide and dense
+     enough that the crowns of both verges nearly meet over the lane. */
+  'avenue-lime': {
+    id: 'avenue-lime',
+    name: 'Avenue lime',
+    form: 'canopy',
+    height: [12, 15],
+    spread: [10, 12.5],
+    clearStem: 0.3,
+    trunkRadius: 0.26,
+    leaf: ['#4f7a33', '#5b8638', '#466f2e', '#62903f'],
+    bark: '#8a8174',
+    bands: ['temperate'],
+    settings: ['street', 'residential', 'park'],
+    clearance: 0.9,
+    solid: true,
+    wind: { sway: 0.3, flutter: 0.07, rate: 0.26 },
+    lod: { near: 48, mid: 120, far: 360 },
+  },
+  'avenue-oak': {
+    id: 'avenue-oak',
+    name: 'Avenue oak',
+    form: 'canopy',
+    height: [11, 14],
+    spread: [11, 13.5],
+    clearStem: 0.26,
+    trunkRadius: 0.3,
+    leaf: ['#4a6f2f', '#557c34', '#3f632a', '#5d853a'],
+    bark: '#7a7166',
+    bands: ['temperate'],
+    settings: ['street', 'residential', 'park'],
+    clearance: 1,
+    solid: true,
+    wind: { sway: 0.25, flutter: 0.06, rate: 0.22 },
+    lod: { near: 48, mid: 120, far: 360 },
+  },
   'street-plane': {
     id: 'street-plane',
     name: 'Street plane',

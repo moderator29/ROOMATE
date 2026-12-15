@@ -84,9 +84,10 @@ export function plantMaterial(
     map,
     vertexColors: options.vertexColors ?? true,
     alphaTest: 0.42,
-    /* With the canvas's multisampling, leaf edges are feathered rather
-       than cut: soft silhouettes up close at no extra pass. */
-    alphaToCoverage: true,
+    /* No alpha-to-coverage: the post stack draws into a target without
+       multisampling, where it left lone leaf texels as white specks over
+       every crown. The stack's SMAA softens the cut edges instead. */
+    alphaToCoverage: false,
     side: DoubleSide,
   });
   material.onBeforeCompile = addWind;

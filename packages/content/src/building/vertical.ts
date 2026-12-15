@@ -124,7 +124,14 @@ export interface StairDef {
   readonly z: number;
   /** Which side the floor landing and its door face. */
   readonly faces: FaceSide;
-  /** Up to this level; omitted, the volume's top storey. */
+  /**
+   * Volumes stacked under this one that the stair climbs up through, lowest
+   * first: a house's stair starts on its ground floor volume and lands in the
+   * upper box. Levels are then counted from the lowest storey of the lowest
+   * volume, as a lift bank's are.
+   */
+  readonly through?: readonly string[];
+  /** Up to this level; omitted, the top storey of the stack. */
   readonly to?: number;
   /** An open stair with glass balustrades, in an atrium or a lobby, not a walled well. */
   readonly open?: boolean;

@@ -287,7 +287,7 @@ function doorBay(
   });
 
   if (c.tier !== 'near') {
-    c.sink.faceBox(c.face, 'metal-black', door0, door1, y0, head, 0, 0.03);
+    c.sink.faceBox(c.face, bay.finish ?? 'metal-black', door0, door1, y0, head, 0, 0.03);
     if (o1 - door1 > 0.25)
       pane(c, storey, door1, o1, y0 + 0.05, head, index, PROUD_GLASS, PROUD_ROOM);
     return;
@@ -297,7 +297,7 @@ function doorBay(
   wall(c, o1, a1, y0, y0 + h);
   wall(c, o0, o1, head, y0 + h);
   /* The leaf, recessed, with a tall steel pull. */
-  s.faceBox(c.face, 'metal-black', door0, door1, y0, head, -0.24, -0.18);
+  s.faceBox(c.face, bay.finish ?? 'metal-black', door0, door1, y0, head, -0.24, -0.18);
   s.faceBox(c.face, 'steel', door1 - 0.16, door1 - 0.12, y0 + 0.7, y0 + 1.6, -0.18, -0.13);
   /* A sidelight where the bay is wider than the leaf. */
   if (o1 - door1 > 0.25) {

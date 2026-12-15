@@ -99,6 +99,22 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [ ] Better cars: real CC0 models or Meshy, within budget.
 - [ ] Every street surface PBR (VISUAL-REBOOT 2.3), on Systems' texture foundation when it lands.
 
+## HOMES — the homes from outside (Agent 6, 15 December 2026; branch `homes`)
+
+Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md`, `docs/design/VISUAL-REBOOT.md`.
+
+- [x] (a) Two lines per reference, before shots, ranked options, the plan.
+- [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
+- [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
+- [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
+- [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
+- [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
+- [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.
+- [~] (e) The apartment-block street at dusk (19.6) and night (21.5): first shots taken. Still to fix: the night sky reads magenta, and the lamp pools are faint.
+- [ ] Adopt the lane into the game (Fern Close, Larkhill) once the chase camera lands.
+- [ ] Then: the villa street at dusk (11), the tropical estate (04), the longhouse villa (09), the clubhouse (05, 14), the gated compound from above (08).
+- [ ] Report to World: The Overnight floor 9 has no stair portal. Report to MALL: control-tower has 2 levels and no stair.
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.

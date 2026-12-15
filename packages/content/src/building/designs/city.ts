@@ -128,7 +128,10 @@ export const BLOCK_SIX: BuildingDesign = {
         finish: 'render-white',
       },
     ],
-    stairs: [{ id: 'stair', volume: 'flats', x: -2.4, z: -12.4, faces: 'front' }],
+    /* From the street door, not from the first floor of flats: residents walk in at the pavement. */
+    stairs: [
+      { id: 'stair', volume: 'flats', through: ['shops'], x: -2.4, z: -12.4, faces: 'front' },
+    ],
   },
   lot: {
     width: 30,

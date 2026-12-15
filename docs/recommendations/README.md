@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1730 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1334 film, 396 later. Done 51, in progress 9, assigned 135, open 1528, parked 7.
+**1743 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1338 film, 405 later. Done 51, in progress 9, assigned 135, open 1541, parked 7.
 
 ## How to read an item
 
@@ -95,7 +95,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
-| [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 62    | 50   | 12    | 10   | 0           | 1        | 51   | 0      |
+| [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 1        | 64   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 143   | 113  | 30    | 0    | 0           | 1        | 142  | 0      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 0           | 0        | 28   | 1      |
@@ -150,3 +150,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 38, 15 December:** night in the flat: 12 items in [flat-3b.md](flat-3b.md).
 - **Wave 39, 15 December:** the gym: 12 items in [activities.md](activities.md) (new file).
 - **Wave 40, 15 December:** the park: 12 items in [activities.md](activities.md).
+- **Wave 41, 15 December:** holidays away, the coast and further: 13 items in [coast.md](coast.md).

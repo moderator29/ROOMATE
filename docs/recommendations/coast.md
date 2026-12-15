@@ -1,6 +1,6 @@
 # The coast (Gull Point) and the lake resort
 
-62 items: 50 film, 12 later. Done 10, in progress 0, assigned 1, open 51, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+75 items: 54 film, 21 later. Done 10, in progress 0, assigned 1, open 64, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The coast and the lake resort (film 3's destination)
 
@@ -80,3 +80,31 @@ Gull Point is built: the town, the tram, the overhead wires, the beach data (`pa
 | COAST-060 | Sunset is the coast's moment, on a schedule.                | S    | M      | E    | film  | open         | At sunset the beach thins, the bar lights go on and the pier lamps warm up. It is the coast's best screenshot, so plan the film around it (COAST-006).                                                 | new      |
 | COAST-061 | Coast sound bed: surf, gulls, the tram, the bar.            | S    | M      | C    | film  | open         | Surf loudness by distance to the waterline, gulls in bursts, the tram bell at the crossing, and the bar's chatter near it. No control sounds.                                                          | new      |
 | COAST-062 | No brands or real places on the coast.                      | S    | H      | E    | film  | open         | The town is invented, so check every sign, the tram livery and the bar's name with the naming and neutrality guards.                                                                                   | new      |
+
+## Wave 41 (15 December): holidays away, the coast and further
+
+Route-ready findings first. The pieces of a holiday exist, separately:
+
+- flights to Saltmere Coast and Whitepine (`flight/routes.ts`);
+- the tram to Gull Point;
+- the Stillwater Lodge lake resort (`districts/lakeResort.ts`);
+- a hotel desk and bar in `sim/stay/`;
+- `sim/travel/arrival.ts`, which lands a journey on the nearest drawable spot.
+
+Seen in `docs/screens/districts/lake/game-844x390.jpg`. The airport wave found that boarding has no arrival (wave 22). This wave joins the pieces into a trip that starts at home and ends at home.
+
+| Id        | Item                                               | Size | Impact | Lane       | Round | Status | How to build                                                                                                                                                                                      | Replaces |
+| --------- | -------------------------------------------------- | ---- | ------ | ---------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| COAST-063 | A trip is one object, from booking to coming home. | M    | H      | Systems    | later | open   | A `trip` in the sim holds the outbound journey, the stay (hotel, nights) and the return. Every screen reads it, so the phone, the airport and the hotel desk agree on dates.                      | new      |
+| COAST-064 | The camera sits under a parasol.                   | S    | M      | E          | film  | open   | In the lake still a parasol canopy fills the top half of the frame. Fade props between the camera and the player (the dither the flat uses), or keep the camera above parasol height on the deck. | new      |
+| COAST-065 | The deck planks smear.                             | S    | M      | E          | film  | open   | The timber deck reads as stretched streaks, the same filtering problem as the station street (wave 24). Use anisotropic filtering and tile the planks at world scale.                             | new      |
+| COAST-066 | Pack a bag before you go.                          | S    | M      | UI, C      | later | open   | A short packing screen: three outfits from the wardrobe and one item. What you pack is what you can wear there. Forgetting swimwear is a gag at the pool.                                         | new      |
+| COAST-067 | The flat while you are away.                       | M    | H      | B, Systems | later | open   | The sim keeps running at home: plants dry, the roommates throw a party, and the Freeloader takes your bed. The phone gets messages from home during the trip, and you come back to the evidence.  | new      |
+| COAST-068 | Check in at the hotel, with a room that is yours.  | M    | H      | E          | later | open   | The desk in `sim/stay/desk.ts` gives a key card. The room has a bed, a balcony view and the minibar gag (prices on a card, paid in real coins only if used). It ties to COAST-008.                | new      |
+| COAST-069 | Days on holiday have a different rhythm.           | S    | M      | Systems    | later | open   | No work, needs drain more slowly and mood rises. The clock still runs, and the rent at home still falls due, so a long trip is a real choice.                                                     | new      |
+| COAST-070 | A holiday with the roommates.                      | M    | H      | B, MP      | later | open   | Book for the flat: seats together, rooms side by side, and one shared bit per day (sunburn, a lost key card, the snoring through the wall).                                                       | new      |
+| COAST-071 | Souvenirs that come home and stay.                 | S    | M      | B, G       | later | open   | A fridge magnet, a snow globe or a shell bought at the destination becomes a prop on a shelf in the flat for good. The flat collects your trips.                                                  | new      |
+| COAST-072 | Postcards to the flat.                             | S    | L      | UI         | later | open   | Send a postcard from the destination (a photo-mode frame). It appears on the fridge at home a day later, and the roommates comment on it.                                                         | new      |
+| COAST-073 | Coming home is a scene.                            | S    | H      | B          | later | open   | The door opens on whatever the flat became while you were away. Roommates greet you by personality, and somebody asks what you brought them.                                                      | new      |
+| COAST-074 | Every destination is invented and global.          | S    | H      | E          | film  | open   | Saltmere, Whitepine and Stillwater carry no real country or landmark. Run the neutrality guard on every trip string, sign and livery.                                                             | new      |
+| COAST-075 | Each destination loads on its own.                 | S    | H      | E          | film  | open   | Destinations stream when the trip starts, behind the told-travel shots, and never sit in the first load. Each has its own perf scene before it ships.                                             | new      |

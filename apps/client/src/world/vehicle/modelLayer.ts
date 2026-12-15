@@ -22,6 +22,7 @@ import {
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  type Object3D,
   type Texture,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -41,7 +42,7 @@ export interface StreetCars {
 let loading: Promise<StreetCars> | null = null;
 
 /** Float, world-placed, with the attribute set every batch shares. */
-function plain(mesh: Mesh): BufferGeometry {
+function plain(mesh: Mesh<BufferGeometry, Material>): BufferGeometry {
   mesh.updateWorldMatrix(true, false);
   const source = mesh.geometry;
   const made = new BufferGeometry();
@@ -90,25 +91,34 @@ function finished(name: string, from: Material): Material {
   return from;
 }
 
+/** A mesh with one material: every part in the file is one. */
+function isPartMesh(object: Object3D): object is Mesh<BufferGeometry, Material> {
+  return object instanceof Mesh && !Array.isArray(object.material);
+}
+
 /** Load the street's cars once per tab. */
 export function loadStreetCars(): Promise<StreetCars> {
   if (loading !== null) return loading;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loading = loader.loadAsync(STREET_CARS_URL).then((gltf) => {
-    const cars = new Map<string, { near: Map<string, BufferGeometry>; far: Map<string, BufferGeometry> }>();
+    const cars = new Map<
+      string,
+      { near: Map<string, BufferGeometry>; far: Map<string, BufferGeometry> }
+    >();
     const materials = new Map<string, Material>();
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((object) => {
-      if (!(object instanceof Mesh)) return;
+      if (!isPartMesh(object)) return;
+      const mesh = object;
       const parts = object.name.split('.');
       const car = parts[0];
       if (car === undefined) return;
       const far = parts[1] === 'far';
-      const material = object.material as Material;
+      const material = mesh.material;
       const name = material.name;
       if (!materials.has(name)) materials.set(name, finished(name, material));
       const entry = cars.get(car) ?? { near: new Map(), far: new Map() };
-      entry[far ? 'far' : 'near'].set(name, plain(object));
+      entry[far ? 'far' : 'near'].set(name, plain(mesh));
       cars.set(car, entry);
     });
     return { cars, materials };
@@ -167,7 +177,8 @@ export class ModelLayer {
       this.batches.push(batch);
       this.object.add(mesh);
     }
-    this.paint = this.batches.find((batch) => batch.mesh.material === source.materials.get('paint')) ?? null;
+    this.paint =
+      this.batches.find((batch) => batch.mesh.material === source.materials.get('paint')) ?? null;
     const lamp = source.materials.get('lamp');
     this.lamps = lamp instanceof MeshStandardMaterial ? lamp : null;
   }

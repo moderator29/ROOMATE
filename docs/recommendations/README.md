@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1924 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1431 film, 493 later. Done 73, in progress 9, assigned 168, open 1666, parked 8.
+**1936 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1441 film, 495 later. Done 73, in progress 9, assigned 168, open 1678, parked 8.
 
 ## How to read an item
 
@@ -107,7 +107,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 2        | 18   | 1      |
 | [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 4        | 11   | 0      |
-| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 1        | 14   | 0      |
+| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 0    | 0           | 1        | 26   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
 
@@ -157,3 +157,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 44, 15 December:** a copy pass on every screen: 11 items in [ui-flows.md](ui-flows.md).
 - **Wave 45, 15 December:** the comedy library mapped to places: 130 items in [comedy-map.md](comedy-map.md) (new file), 21 already built.
 - **Wave 46, 15 December:** Flat 3B, second pass room by room: 16 items in [flat-3b.md](flat-3b.md).
+- **Wave 47, 15 December:** window views per home: 12 items in [home-tiers.md](home-tiers.md).

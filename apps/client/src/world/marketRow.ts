@@ -8,7 +8,7 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
-import { DEEP_END_LOT, MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
+import { DEEP_END_LOT, MARKET_ROW, REGION_CLIMATE, TRAFFIC, squareObjects } from '@roomate/content';
 import {
   districtPlanting,
   districtTowers,
@@ -16,6 +16,7 @@ import {
   generateDistrict,
   plantObstacles,
   skylineRing,
+  streetRunOuts,
   streetWall,
   towerBoxes,
   towerObstacles,
@@ -105,7 +106,11 @@ export const MARKET_ROW_PLANTING = districtPlanting(
  */
 export const MARKET_ROW_TOWERS: readonly CityTower[] = [
   ...districtTowers(MARKET_ROW_LAYOUT),
-  ...skylineRing(MARKET_ROW_LAYOUT.bounds),
+  ...skylineRing(
+    MARKET_ROW_LAYOUT.bounds,
+    undefined,
+    streetRunOuts(MARKET_ROW_LAYOUT, TRAFFIC.runOutM),
+  ),
 ];
 
 /**

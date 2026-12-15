@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1594 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1258 film, 336 later. Done 51, in progress 8, assigned 134, open 1394, parked 7.
+**1609 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1265 film, 344 later. Done 51, in progress 8, assigned 134, open 1409, parked 7.
 
 ## How to read an item
 
@@ -107,6 +107,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 1        | 19   | 1      |
 | [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 3        | 12   | 0      |
+| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 0        | 15   | 0      |
 
 ## Waves after the clean-up
 
@@ -137,3 +138,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 27, 15 December:** social and sharing: 15 items in [social.md](social.md) (new file).
 - **Wave 28, 15 December:** jobs and the work loop: 16 items in [systems.md](systems.md).
 - **Wave 29, 15 December:** the mall as a trip: 15 items in [mall.md](mall.md).
+- **Wave 30, 15 December:** the flat's tiers for richer homes: 15 items in [home-tiers.md](home-tiers.md) (new file).

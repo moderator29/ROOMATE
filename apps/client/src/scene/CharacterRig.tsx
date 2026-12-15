@@ -31,6 +31,7 @@ import {
   CUTAWAY,
   DEFAULT_BUILD,
   FACE_RIGS,
+  clipChain,
   MOVEMENT,
   NEAR_FADE,
   PALETTE,
@@ -56,7 +57,14 @@ import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import { gaitForSpeed, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import type { AnimHint, CharacterClip, Expression, GestureKind, Outfit } from '@roomate/content';
+import type {
+  AnimHint,
+  CharacterClip,
+  Expression,
+  StageClip,
+  GestureKind,
+  Outfit,
+} from '@roomate/content';
 import { AUTHORED_CLIP_DEFS, CLIP_PACE, clipFace, isAuthoredClip } from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
@@ -520,8 +528,11 @@ function GlbRig({
      */
     const named = motion.current.clip ?? null;
     const standIn = motion.current.clipFallback ?? null;
-    const asked =
-      named !== null && (actions[named] ?? null) === null && standIn !== null ? standIn : named;
+    /* A model without the named clip plays the scene's stand-in, else the nearest one it carries (`clipChain`). */
+    const asked: StageClip | null =
+      named === null || (actions[named] ?? null) !== null
+        ? named
+        : (standIn ?? clipChain(named).find((name) => (actions[name] ?? null) !== null) ?? named);
     const clipDef = asked !== null && isAuthoredClip(asked) ? AUTHORED_CLIP_DEFS[asked] : null;
     const clipPlays =
       asked !== null &&

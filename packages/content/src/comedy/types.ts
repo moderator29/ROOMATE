@@ -82,7 +82,8 @@ export type ComedyMark =
   | 'heart'
   | 'music';
 
-export type ComedyFace = 'wide' | 'guilty' | 'chewing' | 'shock' | 'smug' | 'sleepy' | 'cross';
+export type ComedyFace =
+  'wide' | 'guilty' | 'chewing' | 'shock' | 'smug' | 'sleepy' | 'cross' | 'happy';
 
 export type ComedyGesture =
   | 'shrug'

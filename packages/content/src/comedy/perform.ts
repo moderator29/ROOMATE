@@ -37,6 +37,7 @@ export const FACE_EXPRESSION: Readonly<Record<ComedyFace, Expression>> = {
   smug: 'smug',
   sleepy: 'sleepy',
   cross: 'angry',
+  happy: 'happy',
 };
 
 /** A mark over the head says how it landed; the face says it too. */

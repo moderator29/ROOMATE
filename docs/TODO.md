@@ -64,6 +64,54 @@ first. After the videos, a brief round-up.
        facepalm; - hug, high-five, hand-over, shiver; - the react set.
 3. [ ] Pair interactions and character finish.
 4. [ ] Publish the API early; both videos use it.
+5. [ ] A facial expression system on every raccoon: - happy, angry, embarrassed, hungry, frustrated, surprised, sleepy,
+       sad; - blinking.
+6. [ ] New clips: sleep, argue, react set, talk, sneak, slip and fall,
+       hug, high-five, hand-over.
+7. [ ] Pair and group interactions: facing, spacing, matched clips and
+       expressions.
+8. [ ] Character finish: distinctive, beautifully modelled and shaded;
+       the approved T-poses kept.
+9. [ ] The showcase video.
+
+## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
+
+### Lane A: THE CITY for the pitch (15 December, `real-world`)
+
+- [x] The comedy runtime is committed (6600c7fa) and handed to Lane B.
+- [x] Winter, with `&season=winter`:
+  - falling snow, instanced and size-capped;
+  - lying snow on roofs, ledges and cars;
+  - slush, trodden snow and wet reflections on the road;
+  - a cold grade and fog, with warm windows.
+- [x] The street story outside Number 14 (`STREET_SCENE`):
+  - a chatting pair;
+  - two walking up together and waving;
+  - #60, the slip on ice into the pile, with the pretend recovery.
+- [x] Lane C's faces and clips are merged, and a clip falls back down
+      `clipChain`.
+- [x] The film camera (`&film=city`) and the frame-stepped capture.
+- [x] Street-face windows have frames and sills (district kit).
+- [x] `docs/screens/style-frames/city.mp4`, 56 s at 1280x592 and 30 fps,
+      plus the stills.
+- [ ] Next:
+  - Number 14's own facade detail (door canopy, glass that reflects);
+  - snow on the window sills;
+  - the ambient crowd's human-like walkers kept out of the story's frame.
+
+1. [ ] Make the WIP cars green and do their paperwork. The street frame is
+       dropped (no city yet).
+2. [ ] A comedy beat runtime: - staged beats with blocking, look-at, timing, dialogue bubbles and
+       sound cues; - personality-driven reactions; - player choices with outcomes.
+       Rules go in `packages/sim`, data in `packages/content`.
+3. [ ] Author the gate scene in Flat 3B with three raccoons. It chains
+       library beats: #1 the midnight kitchen thief (3am), #3 the last slice
+       of pizza and #4 sauce on the face, with each personality reacting
+       its own way (section 3 of the library).
+4. [ ] Record the gate video: - 45–60 s, cutaway camera; - uses Lane B's flat and Lane C's faces and clips as they land.
+       The coordinator integrates the three branches for the final cut.
+
+---
 
 <details><summary>Paused state, 12:10 (history)</summary>
 

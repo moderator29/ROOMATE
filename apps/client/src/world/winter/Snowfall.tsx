@@ -54,11 +54,12 @@ void main() {
   vec4 view = viewMatrix * vec4( p, 1.0 );
   gl_Position = projectionMatrix * view;
   float depth = max( 0.4, -view.z );
-  gl_PointSize = uPx * ( 0.45 + aFlake.w * 0.75 ) * uPixelRatio / depth;
+  gl_PointSize = min( uPx * ( 0.45 + aFlake.w * 0.75 ) / depth, ${WINTER.flakeMaxPx.toFixed(1)} ) * uPixelRatio;
   /* Thin out at the box's edge so the wrap never shows as a wall. */
   vec3 edge = abs( p - uCentre ) / ( uBox * 0.5 );
   vFade = 1.0 - smoothstep( 0.75, 1.0, max( edge.x, edge.z ) );
-  vFade *= smoothstep( 0.25, 1.2, depth );
+  /* Flakes right at the lens would read as blobs: they fade out instead. */
+  vFade *= smoothstep( 0.8, 3.2, depth );
 }
 `;
 

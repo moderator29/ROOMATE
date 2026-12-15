@@ -45,6 +45,13 @@ const MARK_MS = 1500;
 const PASSING_FACE_MS = 2200;
 /** A held gesture (the phone up, the arms crossed) is put down after this at the latest. */
 const HOLD_MAX_MS = 6000;
+/** How far back the body tips when the feet go on ice, radians. */
+const SLIP_PITCH = 0.5;
+/** A fall goes over backwards, nearly flat, with a little twist: into whatever is behind him. */
+const FALL_PITCH = 1.25;
+const FALL_ROLL = 0.18;
+/** How far the feet carry on along the ice, metres, unless the scene says. */
+const SLIP_SLIDE_M = 1.6;
 /** How far from somebody you stop when you go to them. */
 const ARM_M = 0.85;
 /** A line stays up a little after its beat, so the last word can be read. */
@@ -63,6 +70,16 @@ interface Leg {
   readonly t1: number;
   readonly path: readonly Point[];
   readonly length: number;
+  /** Carried along on his back or his feet, not walked: no gait, no turn. */
+  readonly slide?: boolean;
+}
+
+/** A tip of the whole body, about the feet: back (pitch) and over (roll), radians. */
+interface Tip {
+  readonly at: number;
+  readonly ms: number;
+  readonly pitch: number;
+  readonly roll: number;
 }
 
 interface Timed<T> {
@@ -83,6 +100,7 @@ interface ActorTrack {
   readonly faces: { at: number; face: Expression }[];
   /** A face that comes with a beat or a mark, and passes. */
   readonly passing: Timed<Expression>[];
+  readonly tips: Tip[];
   /** On stage from, and off it from. */
   enterAt: number;
   exitAt: number;
@@ -142,6 +160,10 @@ export interface ActorPose {
   /** What to play standing still, or null for the idle. */
   readonly clip: StageClip | null;
   readonly expression: Expression | null;
+  /** The body tipped back, radians: feet going on the ice. */
+  readonly pitch: number;
+  /** The body tipped over sideways, radians: in the snow pile. */
+  readonly roll: number;
 }
 
 export interface StagePose {
@@ -236,8 +258,9 @@ function spotKey(spot: Spot): string {
 export function blockScene(
   directions: readonly StageDirection[],
   script: Pick<SceneScriptDef, 'cast' | 'marks' | 'entrances'>,
-  flat: ApartmentDef,
+  flat: Pick<ApartmentDef, 'objects' | 'rooms'>,
   endMs: number,
+  slipSlideM: number = SLIP_SLIDE_M,
 ): Blocking {
   const tracks = new Map<string, ActorTrack>();
   /* Where each actor will be once the walk they are on ends. */
@@ -265,6 +288,7 @@ export function blockScene(
       clips: [],
       faces: [],
       passing: [],
+      tips: [],
       enterAt: entersLater ? Infinity : 0,
       exitAt: Infinity,
       startFacing: member.start.facingDeg * DEG,
@@ -312,12 +336,24 @@ export function blockScene(
     return { x: stop[0], z: stop[1], facingDeg: facingTo(stop, target) / DEG };
   };
 
-  const walk = (track: ActorTrack, d: StageDirection, from: Point, to: StageMark): void => {
+  const walk = (
+    track: ActorTrack,
+    d: StageDirection,
+    from: Point,
+    to: StageMark,
+    slide = false,
+  ): void => {
     const path: Point[] = [from, ...(to.via ?? []), [to.x, to.z]];
     const length = pathLength(path);
-    track.legs.push({ t0: d.atMs, t1: d.atMs + d.ms, path, length });
-    track.turns.push({ at: d.atMs + d.ms, facing: to.facingDeg * DEG });
+    track.legs.push({ t0: d.atMs, t1: d.atMs + d.ms, path, length, slide });
+    if (!slide) track.turns.push({ at: d.atMs + d.ms, facing: to.facingDeg * DEG });
     placed.set(track.id, [to.x, to.z]);
+  };
+
+  /** Which way he is facing once everything asked of him so far has played. */
+  const heading = (track: ActorTrack): number => {
+    const turn = track.turns.at(-1);
+    return turn === undefined ? track.startFacing : turn.facing;
   };
 
   const clip = (track: ActorTrack, d: StageDirection, value: StageClip, to?: number): void => {
@@ -494,15 +530,39 @@ export function blockScene(
       case 'face':
         track.faces.push({ at: d.atMs, face: FACE_EXPRESSION[d.face] });
         break;
-      case 'freeze':
-      case 'slip':
+      case 'freeze': {
+        const value = BEAT_CLIP.freeze;
+        if (value !== undefined) clip(track, d, value, d.atMs + d.ms + 900);
+        break;
+      }
+      case 'slip': {
+        /* The feet go: carried on along the ice, tipping back. */
+        const facing = heading(track);
+        const to: StageMark = {
+          x: here[0] + Math.sin(facing) * slipSlideM,
+          z: here[1] + Math.cos(facing) * slipSlideM,
+          facingDeg: facing / DEG,
+        };
+        walk(track, d, here, to, true);
+        track.tips.push({ at: d.atMs, ms: d.ms * 0.6, pitch: SLIP_PITCH, roll: 0 });
+        const value = BEAT_CLIP.slip;
+        if (value !== undefined) clip(track, d, value, d.atMs + d.ms);
+        break;
+      }
       case 'fall': {
-        const value = BEAT_CLIP[d.beat];
-        if (value !== undefined)
-          clip(track, d, value, d.atMs + d.ms + (d.beat === 'freeze' ? 900 : 0));
+        /* Over, and into whatever he was sliding at. */
+        const onto = d.onto === undefined ? null : markFor(d.onto, d.who);
+        if (onto !== null) {
+          walk(track, d, here, onto, true);
+          track.turns.push({ at: d.atMs, facing: onto.facingDeg * DEG });
+        }
+        track.tips.push({ at: d.atMs, ms: d.ms * 0.7, pitch: FALL_PITCH, roll: FALL_ROLL });
+        const value = BEAT_CLIP.fall;
+        if (value !== undefined) clip(track, d, value, d.atMs + d.ms);
         break;
       }
       case 'getUp':
+        track.tips.push({ at: d.atMs, ms: d.ms, pitch: 0, roll: 0 });
         break;
     }
     const passing = BEAT_EXPRESSION[d.beat];
@@ -554,6 +614,11 @@ function actorAt(track: ActorTrack, t: number): ActorPose {
     }
     const span = leg.t1 - leg.t0;
     const u = (t - leg.t0) / span;
+    if (leg.slide === true) {
+      /* A slide starts fast and slows, and is no walk. */
+      at = alongPath(leg.path, leg.length * (1 - (1 - u) * (1 - u))).at;
+      continue;
+    }
     const there = alongPath(leg.path, leg.length * ease(u));
     at = there.at;
     heading = there.heading;
@@ -574,6 +639,15 @@ function actorAt(track: ActorTrack, t: number): ActorPose {
     facing = settled;
   }
 
+  let pitch = 0;
+  let roll = 0;
+  for (const tip of track.tips) {
+    if (tip.at > t) break;
+    const k = ease(Math.min(1, (t - tip.at) / Math.max(1, tip.ms)));
+    pitch += (tip.pitch - pitch) * k;
+    roll += (tip.roll - roll) * k;
+  }
+
   const face = track.faces.filter((f) => f.at <= t).at(-1)?.face ?? null;
   const passing = latest(track.passing, t)?.value;
   return {
@@ -586,6 +660,8 @@ function actorAt(track: ActorTrack, t: number): ActorPose {
     speed,
     clip: latest(track.clips, t)?.value ?? null,
     expression: passing ?? face,
+    pitch,
+    roll,
   };
 }
 

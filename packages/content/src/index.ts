@@ -61,6 +61,7 @@ export * from './city/riverside-layout.js';
 export * from './city/market-row.js';
 export * from './city/towers.js';
 export * from './city/winter.js';
+export * from './city/film.js';
 export * from './city/crowd.js';
 export * from './city/crowdMotion.js';
 export * from './city/market.js';

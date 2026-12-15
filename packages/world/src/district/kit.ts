@@ -150,6 +150,53 @@ function place(
  * half of it stands out, and a lit pane stands clear of the glass again.
  */
 const GLASS_THICKNESS = 0.12;
+/** A window's frame: how wide its jambs and head are, and how far it stands proud, metres. */
+const FRAME_M = 0.09;
+const FRAME_PROUD = 0.1;
+/** The sill under it: how much wider than the frame, how deep and how thick, metres. */
+const SILL_OVER = 0.16;
+const SILL_DEPTH = 0.26;
+const SILL_M = 0.08;
+
+/**
+ * The surround a near window wears: two jambs and a head in the trim colour,
+ * and a sill that stands out under it and catches the light (and the snow).
+ * Without it a pane is a flat card on a wall. Four boxes in the band batch:
+ * matrices, not draw calls.
+ */
+function windowSurround(
+  building: BuildingRecord,
+  turn: boolean,
+  along: number,
+  onWall: number,
+  sign: number,
+  y: number,
+  width: number,
+  height: number,
+): KitInstance[] {
+  const box = (
+    dAlong: number,
+    dy: number,
+    w: number,
+    h: number,
+    depth: number,
+    proud: number,
+  ): KitInstance => {
+    const out = onWall + sign * proud;
+    const at = turn
+      ? { u: out, y: y + dy, v: along + dAlong }
+      : { u: along + dAlong, y: y + dy, v: out };
+    const size = turn ? { sx: depth, sy: h, sz: w } : { sx: w, sy: h, sz: depth };
+    return place('band', building, at, size, building.trim);
+  };
+  const half = width / 2 + FRAME_M / 2;
+  return [
+    box(-half, 0, FRAME_M, height + FRAME_M * 2, FRAME_PROUD, FRAME_PROUD / 2),
+    box(half, 0, FRAME_M, height + FRAME_M * 2, FRAME_PROUD, FRAME_PROUD / 2),
+    box(0, height / 2 + FRAME_M / 2, width + FRAME_M * 2, FRAME_M, FRAME_PROUD, FRAME_PROUD / 2),
+    box(0, -height / 2 - SILL_M / 2, width + SILL_OVER * 2, SILL_M, SILL_DEPTH, SILL_DEPTH / 2),
+  ];
+}
 /** How far a lit pane stands proud of the glass it covers, in metres. */
 const GLOW_PROUD = 0.09;
 const GLOW_THICKNESS = 0.06;
@@ -335,6 +382,21 @@ function windowsOf(
           : { sx: windowWidth, sy: windowHeight, sz: GLASS_THICKNESS };
         const at = face.turn ? { u: onWall, y, v: along } : { u: along, y, v: onWall };
         out.push(place('window', building, at, size, glass));
+        /* The street face wears a surround; the flanks and back stay plain cards (the cell budget). */
+        if (faceIndex === 0) {
+          out.push(
+            ...windowSurround(
+              building,
+              face.turn,
+              along,
+              onWall,
+              sign,
+              y,
+              windowWidth,
+              windowHeight,
+            ),
+          );
+        }
 
         /* Somebody is in, or they are not. Reference 06 is lit windows in a
            dark facade, never a wall of them. */

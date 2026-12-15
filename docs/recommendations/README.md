@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1438 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1133 film, 305 later. Done 50, in progress 8, assigned 123, open 1252, parked 5.
+**1459 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1150 film, 309 later. Done 50, in progress 8, assigned 124, open 1271, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 13    | 11   | 2     | 2    | 0           | 0        | 11   | 0      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 28    | 13   | 15    | 1    | 0           | 0        | 27   | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 49    | 30   | 19    | 1    | 0           | 1        | 46   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
@@ -127,3 +127,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 18, 15 December:** the showcase, the 3am kitchen thief, a deep pass for Lane B: 42 items in [comedy.md](comedy.md).
 - **Wave 19, 15 December:** story mode hooks: 21 items in [story.md](story.md) (new file).
 - **Wave 20, 15 December:** accessibility: 18 items in [ui-flows.md](ui-flows.md).
+- **Wave 21, 15 December:** performance on phones: 21 items in [systems.md](systems.md).

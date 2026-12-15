@@ -131,10 +131,10 @@ export const CHARACTER_TRIMMINGS: Readonly<Record<string, readonly TrimmingId[]>
 
 /** The trimmings' colours: her bun and scrunchie, a whistle's steel and cord, the clipboard. */
 export const TRIMMING_COLOURS = {
-  fur: '#a89a8e',
+  fur: '#8f857c',
   plum: '#6b3f8f',
   /** The cardigan as it renders: the re-dyed knit's own plum, darker than her accent. */
-  knit: '#40263f',
+  knit: '#52304f',
   steel: '#c9ccd1',
   cord: '#2a2326',
   board: '#9a6b43',

@@ -118,13 +118,14 @@ export const FLATMATES: readonly RoommateDef[] = [
   },
   {
     /*
-     * The Boss Lady (`docs/design/COMEDY.md` §2). Flat 3B has two bedrooms
-     * and a sofa, so she names bedroom B's bed as hers, which is a bit in
-     * itself; the sleep goal only prefers it, whoever gets there first.
+     * The Boss Lady (`docs/design/COMEDY.md` §2). Her own bed, `bed-c`, is in
+     * the fourth room of Lane B's bigger Flat 3B plan. Until that room is
+     * built the id names nothing, and the sleep goal sends her to whichever
+     * bed or sofa is free, as it does anyone whose bed is taken.
      */
     id: 'bosslady',
     personality: 'bossy',
-    bedObjectId: 'bed-b',
+    bedObjectId: 'bed-c',
     weights: { sleep: 0.9, eat: 1, wash: 1.2, tidy: 1.6, work: 1.2, fun: 0.7, social: 1.3 },
     baselineMood: 5,
     tidiness: 0.95,
@@ -192,6 +193,13 @@ export const AI = {
    * never goes to bed, which reads as nobody living there.
    */
   bedtimePressure: 0.45,
+  /**
+   * How much farther, in metres, a roommate will walk rather than sleep in
+   * another roommate's bed. The sofa is nobody's private bed. Without it the
+   * Boss Lady, whose room is not built yet, took the Bill-Payer's bed every
+   * night and he slept through the afternoons instead.
+   */
+  othersBedMetres: 12,
   /**
    * The longest a roommate sleeps outside their own sleeping hours.
    *

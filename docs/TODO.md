@@ -74,6 +74,23 @@ first. After the videos, a brief round-up.
        the approved T-poses kept.
 9. [ ] The showcase video.
 
+### Lane C queue (15 December 2026, branch `acting`), in order
+
+- [x] Boss Lady blockers: Boss barefoot paws on her rig (`tools/characters/bossladyFeet.ts`), back of head matched to the front (`bossladyHead.ts`), bun readable from behind, ribbed knit hem tucked under the cardigan, whistle hung low.
+- [x] Four roommates and a flat that sleeps four: one AI roommate makes way for an outside player, chosen by the house seed (`flatCast`), with a test that each is sent away over many joins.
+- [x] Her own bed id `bed-c`, with a test that no two roommates share a bed. Roommates avoid each other's beds (`AI.othersBedMetres`).
+- [ ] **Lane B:** build the fourth room in the bigger Flat 3B plan with a bed `bed-c` and a spawn point. Until then she sleeps on the sofa.
+- [ ] Shaded faces (high priority, founder): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
+- [ ] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio.
+- [ ] SH-01..15 showcase voices (`tools/voiceover/showcase.ts`).
+- [ ] CH-23 key and rim light (WIP commit), stills, including backlit.
+- [ ] CH-02 fur shingle (the Boss as the test case), CH-01 tail and ear springs.
+- [ ] Speech bubbles: clamp the whole box inside the safe area on both sides (`hud/SpeechLayer.tsx`, `overlay/anchorFit.ts`), with a test for an anchor 20 px from each edge.
+- [ ] Wave 25: the wool jumper as a skinned garment on the 28-joint rig; a test that every slot listed as worn has a mesh ("Flat cap" shows nothing); one cap, one pair of glasses and one backpack proved on all nine rigs before anything new.
+- [ ] Movement feel (wave 51, after the faces): MOVEMENT.walkSpeed 1.8 and the walk clip scaled by speed over authored speed now; author a walk at about 2 m/s; a blend table by from and to clip; a lean before the first step, a settle on stopping, a pivot clip for turns over 120 degrees; pick-up, put-down, door push and carry walk clips; check sit and lie have get-down and get-up phases.
+- [ ] Townsfolk (wave 55, after movement): no named roommate model in the crowd (`content/city/crowd.ts`), with a test; four more silhouettes (older raccoon with a cane, parent with child, office worker, worker in overalls); held props by role and weather (bag, coffee, phone, umbrella); winter outfits for the film 2 snow city.
+- [ ] Showcase clips, personality layers, the 3am thief reactions.
+
 ## SOUND — the films and the game heard (Lane C, 15 December 2026; branch `sound`)
 
 - [x] One cue table for the game and the films: `packages/content/src/comedy/soundCues.ts`

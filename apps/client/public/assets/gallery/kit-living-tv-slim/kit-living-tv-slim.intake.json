@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-tv-slim",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-tv-slim/kit-living-tv-slim.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-tv-slim/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Slim TV, 55 inch",
+    "credit": null
+  },
+  "sourceTriangles": 602,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 602,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 61160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 602,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 34360,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 20404,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-tv-slim/kit-living-tv-slim.lod2.glb"
+    }
+  ],
+  "totalBytes": 115924,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

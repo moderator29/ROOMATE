@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-print-arches",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-print-arches/kit-living-print-arches.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-print-arches/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Framed print, arches, oak frame",
+    "credit": null
+  },
+  "sourceTriangles": 542,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 542,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 88520,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 542,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 80568,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 30732,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-arches/kit-living-print-arches.lod2.glb"
+    }
+  ],
+  "totalBytes": 199820,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

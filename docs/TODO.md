@@ -24,6 +24,10 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane C:** fitted garments (the jumper renders as a cylinder); the "Flat cap" shows nothing; at-work cast barefoot, with glasses only where there's a reason.
 - [ ] **Lane D:** move Late Corner and Block Gate stops to the south kerb (ruling 15 December).
 - [ ] **Lane H:** dark sheets restyled in the light finish (phone, job board, shop, wardrobe). Open shifts first on the job board. `silentControls` widened. Clips record MP4 first, with a motto end card.
+- [ ] **Lane A:** gym is 254,658 triangles against a 220k budget; the debug stats box shows on the shipped still; members stand on the floor while `activity/stations.ts` choreography goes unused.
+- [ ] **Lane A:** Terrace Gardens: towers render a blue-white checker (a missing texture), hedges are hard pixelated cubes, the seat stair is packed like a stadium, the ground is blotchy.
+- [ ] **Lane C:** the dignity rule: no camera shot on the toilet or in the shower, with a test. Library #43 (the toilet roll) needs an item and a bit.
+- [ ] **Lane C:** the Boss Lady shares `bed-b` with the Bill-Payer; give her her own bed, and test that no two roommates share one.
 - [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
 
 ## Lane A: THE CITY (`real-world`)

@@ -3159,6 +3159,7 @@ The founder's words: "stop all other session … push all works to working branc
 - **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
 - **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
 - **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).
+
 ## 15 December 2026: Systems, the comedy engine
 
 - **The Boss Lady sleeps on `bed-b`'s side until World adds her room.** Flat 3B has two bedrooms; her bed is a bias, not a claim. She is in `FLATMATES` (the household's four) but not in `ROOMMATES` (the ones drawn) until she has a model, so no bit stages an actor the client cannot draw. Personality `bossy` ("In charge"). Barefoot by default, glasses on a chain.

@@ -79,9 +79,13 @@ first. After the videos, a brief round-up.
 - [x] Boss Lady blockers: Boss barefoot paws on her rig (`tools/characters/bossladyFeet.ts`), back of head matched to the front (`bossladyHead.ts`), bun readable from behind, ribbed knit hem tucked under the cardigan, whistle hung low.
 - [x] Four roommates and a flat that sleeps four: one AI roommate makes way for an outside player, chosen by the house seed (`flatCast`), with a test that each is sent away over many joins.
 - [x] Her own bed id `bed-c`, with a test that no two roommates share a bed. Roommates avoid each other's beds (`AI.othersBedMetres`).
+- [ ] Polish (no blocker): the bun as hair, with fur strands and texture, not a smooth ball on two rings.
 - [ ] **Lane B:** build the fourth room in the bigger Flat 3B plan with a bed `bed-c` and a spawn point. Until then she sleeps on the sofa.
-- [ ] Shaded faces (high priority, founder): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
-- [ ] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio.
+- [x] Shaded faces (high priority, founder), done 15 December (0e0362a5; sheets in `docs/screens/faces-shaded/`): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.
+- [x] VO-film1.md and VO-film2.md scripts in the VO-film3 format, with their character counts, before any audio. Film 1: 31 lines, 1,132 characters; film 2: 35 lines, 823.
+- [x] First load back under 8 MB: the Boss Lady comes home late (`LATE_HOME`), 7.81 MB measured (a580df9f).
+- [ ] Follow-up: the idle turns the head about 60 degrees after half a second on most rigs (pre-existing; seen in the sheets). Check it in play.
+- [ ] Follow-up: walk a late roommate in through the front door through the sim's own pathing, not a fade-up in place.
 - [ ] SH-01..15 showcase voices (`tools/voiceover/showcase.ts`).
 - [ ] CH-23 key and rim light (WIP commit), stills, including backlit.
 - [ ] CH-02 fur shingle (the Boss as the test case), CH-01 tail and ear springs.
@@ -4828,7 +4832,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
 
 Open, and honest about it:
 
-- [ ] **"Meet the Roomates" still says "all three".** The count is wrong now
+- [x] **"Meet the Roomates" still says "all three".** Fixed 15 December (Lane C): "Meet the Roommates", "Say hello to all.", target is the live cast. The count is wrong now
       and "roomates" as a plain noun reads as a typo. Whether the player is
       one of the three or a fourth raccoon is the founder's call, so the
       copy is flagged for Lane B rather than guessed at here.

@@ -15,6 +15,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk';
 import { takeWay } from './helpers/go';
+import { throughTheDoor } from './helpers/frontDoor.ts';
 
 const BUDGET_BYTES = 8 * 1024 * 1024;
 
@@ -78,6 +79,7 @@ test('the opening, the flat and its street come in under 8 MB', async ({ page },
   /* `?debug=1` only publishes the position the walk helper steers by. */
   await page.goto('/?debug=1');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 60_000 });
+  await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 120_000 });
   await page.waitForLoadState('networkidle');

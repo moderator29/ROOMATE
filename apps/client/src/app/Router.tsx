@@ -22,7 +22,6 @@ import {
   SettingsScreen,
   ShopScreen,
   StatsScreen,
-  TitleScreen,
   WelcomeScreen,
 } from '../screens/index.ts';
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
@@ -46,6 +45,7 @@ import { useStoryCue } from '../audio/useStoryCue.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
+import { FrontDoor } from '../welcome/FrontDoor.tsx';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
 import styles from './Router.module.css';
@@ -95,18 +95,22 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       );
     case 'title':
       return (
-        <TitleScreen
-          characterId={characterId}
-          created={created}
+        <FrontDoor
           onPlay={start}
           onCreate={() => {
             go(created ? 'wardrobe' : 'create');
           }}
-          onSettings={() => {
-            go('settings');
+          onMap={() => {
+            go('map');
+          }}
+          onFriends={() => {
+            go('friends');
           }}
           onLeaderboard={() => {
             go('leaderboard');
+          }}
+          onSettings={() => {
+            go('settings');
           }}
         />
       );

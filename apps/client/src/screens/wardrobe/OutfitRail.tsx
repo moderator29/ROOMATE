@@ -28,7 +28,6 @@ import {
   cx,
   feedback,
 } from '../../ui/index.ts';
-import { playSound } from '../../audio/index.ts';
 import { useThings } from '../../state/things.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { isOn, slotsOf, useOutfits, type SavedOutfit } from '../../state/outfits.ts';
@@ -99,12 +98,8 @@ export function OutfitRail(): React.JSX.Element {
     } else if (put.moved) {
       toast(outfitText('outfit.worn', { name: saved.name }), 'success');
     }
-    /*
-     * The sound is the clothes, not the button: it plays only when something
-     * actually moved. A tap that changes nothing is silent, and the game's
-     * own voice for changing clothes is already `cloth`.
-     */
-    if (put.moved) playSound('cloth');
+    /* A press, so a haptic and no sound: controls make no sound (founder,
+       9 December; `tools/guards/silentControls.test.ts`). */
     feedback(put.moved ? 'confirm' : 'tap');
   };
 

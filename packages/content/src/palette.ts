@@ -1200,15 +1200,17 @@ export const NEAR_FADE = {
 } as const;
 
 /**
- * A wall cut down for the camera, drawn as an architect's section: a dark cap
- * where the cut runs and a body a step darker than the plaster, so it reads
- * as the wall cut through, never as a loose pale beam on the floor
- * (coordinator's ruling, 15 December).
+ * A wall cut down for the camera, drawn as an architect's section. The lip
+ * keeps the wall's own plaster and skirting, and the cut face on top is a
+ * warm mid-tone a few steps under the plaster: seen from above it reads as
+ * the wall cut through, never as a loose black plank (coordinator, 15 December).
+ * A door leaf in a cut wall is cut on the same plane, so the line runs on.
  */
 export const CUT_SECTION = {
-  body: '#a79d90',
-  cap: '#2c2e31',
-  /** The cap's thickness, standing on the lip. */
+  /** Height every cut wall and every leaf in one is cut down to, in metres. */
+  height: 0.16,
+  cap: '#8a8075',
+  /** The cut face's thickness, standing on the lip. */
   capHeight: 0.014,
 } as const;
 

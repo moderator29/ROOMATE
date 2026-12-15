@@ -48,7 +48,7 @@ const DOOR_HEAD = SCALE.door.height;
 const RAIL_HEIGHT = 1.6;
 const RAIL_THICKNESS = 0.05;
 /** What a wall between the camera and the room is cut down to. */
-const CUT_HEIGHT = 0.16;
+const CUT_HEIGHT = CUT_SECTION.height;
 /** The floor above, seen in section on the wall tops: how thick, how far in. */
 const CEILING = { slab: 0.22, reach: 0.2, colour: PROPS.steel } as const;
 
@@ -544,15 +544,14 @@ function plainWall(run: WallRun, finish: WallFinish): Part[] {
 /** One wall run, in its own space: length on X, height on Y. */
 function wallParts(run: WallRun, finish: WallFinish): Part[] {
   const { length: l, thickness: t, height: h } = run;
-  // A cut wall is drawn in section: a darker body under a dark cap.
+  // A cut wall is drawn in section: its own plaster and skirting under the cut face.
   if (h <= CUT_HEIGHT + 0.001) {
     const cap = CUT_SECTION.capHeight;
+    const skirting = Math.min(WALL_TRIM.skirting, h - cap);
     return [
-      box(CUT_SECTION.body, [0, (h - cap) / 2, 0], [l, h - cap, t]),
+      box(finish.lower, [0, (h - cap) / 2, 0], [l, h - cap, t]),
+      box(finish.trim, [0, skirting / 2, 0], [l, skirting, t + 0.03]),
       box(CUT_SECTION.cap, [0, h - cap / 2, 0], [l + 0.004, cap, t + 0.004]),
-      // A thin shadow line down the outer face, so the lip has an edge
-      // without turning into a dark plank when seen from above.
-      box(FLOOR.slabEdge, [0, 0.02, t / 2 + 0.004], [l, 0.04, 0.008]),
     ];
   }
 

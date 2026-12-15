@@ -620,3 +620,18 @@
     animation: none;
   }
 }
+
+/*
+ * A phone held sideways is 390 tall: the mark sits higher and the start
+ * line lower, so the motto's two lines have their own room between them.
+ */
+@media (max-height: 560px) {
+  .door[data-beat='reveal'] .mark,
+  .door[data-beat='press'] .mark {
+    top: 36%;
+  }
+
+  .press {
+    padding-bottom: calc(var(--safe-bottom) + var(--s-4));
+  }
+}

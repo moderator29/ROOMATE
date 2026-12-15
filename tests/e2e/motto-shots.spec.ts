@@ -81,9 +81,12 @@ test.describe('the motto', () => {
     await expect(page.getByTestId('play-button')).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(1200);
     await jpegShot(page, `${OUT}/menu-${at}.jpg`);
+    /* The front door's loading card, then the scene loading behind it:
+       whichever a loaded machine is on when the shot is taken. */
     await page.getByTestId('play-button').click();
-    await expect(page.getByTestId('front-loading')).toBeVisible({ timeout: 15_000 });
-    await page.waitForTimeout(500);
+    await expect(
+      page.getByTestId('front-loading').or(page.getByTestId('scene-loading')),
+    ).toBeVisible({ timeout: 15_000 });
     await jpegShot(page, `${OUT}/loading-${at}.jpg`);
   });
 

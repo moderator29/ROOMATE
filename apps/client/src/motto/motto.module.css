@@ -6,13 +6,27 @@
 
 /* --- the title line, in two beats ------------------------------------------ */
 
+/*
+ * The title scene is lit by a low sun, so the line could land on bright sea
+ * or sky: a soft pool of the ink sits under it, wide and feathered, so the
+ * words read on any frame without a panel around them.
+ */
 .line {
   display: grid;
   justify-items: center;
   gap: 6px;
   margin: 0;
+  padding: var(--s-2) var(--s-6);
   text-align: center;
-  text-shadow: 0 1px 12px rgb(0 0 0 / 60%);
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 55%),
+    0 1px 14px rgb(0 0 0 / 70%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--v2-ink-base) 64%, transparent),
+    color-mix(in srgb, var(--v2-ink-base) 40%, transparent) 62%,
+    transparent
+  );
 }
 
 .calm {
@@ -20,7 +34,7 @@
   font-size: var(--t-body);
   font-weight: var(--v2-weight-body);
   letter-spacing: 0.04em;
-  color: var(--v2-text-soft);
+  color: color-mix(in srgb, var(--c-cream) 88%, transparent);
   animation: calmIn calc(var(--motion-smooth) * 2.4) var(--ease-smooth) both;
 }
 
@@ -153,7 +167,7 @@
 .stamp {
   position: fixed;
   z-index: 28;
-  top: calc(var(--safe-top) + var(--s-2));
+  top: calc(var(--safe-top) + var(--s-3));
   left: calc(var(--safe-left) + var(--s-3) + var(--key) + var(--s-3));
   pointer-events: none;
   transform: rotate(-6deg);

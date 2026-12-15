@@ -3160,6 +3160,10 @@ The founder's words: "stop all other session … push all works to working branc
   - Why: the money guardrail: a joke may cause a real economy event, never announce one that did not happen.
 - **The client answers a bit with a run id and one of ten answers.** The server checks the run is live, the sender is its chooser and the bit offers the answer. A roommate chooser answers in character at once; a player who lets `choiceTimeoutMinutes` pass is answered in character.
 - **The dog is Biscuit, the Freeloader's** (`packages/content/src/pet/dog.ts`), data side only; the body is World's CC0 dog (see above).
+- **Online, the server holds the flat a bit reads** (`packages/sim/src/comedy/hold.ts`), with the solo game's rules: dirt per occupant-hour, a real larder stocked on move-in, a bin that fills with living and goes out on bin day, and routines for the flatmates nobody plays, read off their own schedules (asleep in the sleep band, a meal at the start of each meal band, tidying in tidy bands). Rent and the jar stay the players': the server never charges or announces money it did not move, but the rent day itself is critical and no bit fires on it. A player's own needs live on their device; the server keeps only what bits did to them. A "delivery is due" when anybody in the flat ordered food at a counter today.
+  - Why: every Wave 1 bit must be able to fire online from real state, not a guess.
+- **A lock a player buys goes on the fridge and stays.** It is a fitting, not a scar: the midnight raid becomes `the-combination` (a new bit, kept apart from Wave 1's seventeen) until the lock comes off. Only a purchase the purse accepted fits anything.
+- **The wrong-bedroom bit asks for a tired culprit, not an exhausted one** (energy below 50, was 30). The Freeloader's real night (up until two after a day awake) leaves him in the forties; at 30 the bit could never fire from a real flat.
 
 ## 15 December 2026, 01:00 UTC: furniture after World's first real-furniture pass (main coordinator)
 

@@ -66,6 +66,7 @@ export function bitFits(
     return false;
   }
   if ((when.facts ?? []).some((fact) => !scene.facts.includes(fact))) return false;
+  if ((when.withoutFacts ?? []).some((fact) => scene.facts.includes(fact))) return false;
   if (when.withoutScar !== undefined && scarUp(memory, when.withoutScar, scene.day)) return false;
   const last = director.lastFiredDay[def.id];
   return last === undefined || scene.day - last >= def.cooldownDays;

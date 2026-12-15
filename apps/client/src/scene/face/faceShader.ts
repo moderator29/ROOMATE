@@ -179,11 +179,15 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.3, 0.02 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
   col = mix(col, vec3(0.886, 0.44, 0.486), tongueOut * mask);
   rough = mix(rough, 0.3, tongueOut);
-  // Sauce: blotches round the mouth, glossy.
-  float sauceN = roomateNoise(p * 55.0 + 3.1) * 0.7 + roomateNoise(p * 140.0) * 0.3;
-  float sauceZone = roomateCover(roomateEllipse(p - vec2(hw * 0.25, my - 0.01), vec2(hw * 1.35, roomateFaceMouth.y * 0.6)), px, 0.01);
-  float sauce = smoothstep(0.55, 0.62, sauceN + 0.25 * sauceZone) * sauceZone * roomateFaceE.z;
-  col = mix(col, vec3(0.66, 0.196, 0.11), sauce * mask);
+  // Sauce: a bold glossy smear round the mouth and a run down the chin, big
+  // enough to read from across the room, which is where the joke is seen.
+  float sauceN = roomateNoise(p * 38.0 + 3.1) * 0.7 + roomateNoise(p * 110.0) * 0.3;
+  float sauceZone = roomateCover(roomateEllipse(p - vec2(hw * 0.3, my - 0.014), vec2(hw * 1.75, roomateFaceMouth.y * 0.95)), px, 0.012);
+  float sauceCore = roomateCover(roomateEllipse(p - vec2(hw * 0.55, my - 0.006), vec2(hw * 0.75, roomateFaceMouth.y * 0.45)), px, 0.006);
+  vec2 drip = p - vec2(hw * 0.7, my - 0.05);
+  float sauceDrip = roomateCover(roomateEllipse(drip, vec2(hw * 0.2, 0.045)), px, 0.004);
+  float sauce = max(max(smoothstep(0.4, 0.48, sauceN + 0.3 * sauceZone) * sauceZone, sauceCore), sauceDrip) * roomateFaceE.z;
+  col = mix(col, vec3(0.66, 0.06, 0.03), sauce * mask);
   rough = mix(rough, 0.22, sauce);
 
   // ---- Blush on the cheeks.

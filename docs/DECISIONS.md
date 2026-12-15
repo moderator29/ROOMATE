@@ -3490,3 +3490,26 @@ These names are fixed from now on; anything added later is added, not renamed.
 - **Winter is a look laid over the city, not a second city.** `&season=winter` turns on the falling snow, the lying-snow cover, road slush and the cold grade and fog. The sunny day is untouched. Why: the founder asked for snow and also for the clean sunny day, and one city with two looks keeps both consistent.
 - **The street's comedy plays on the flat's stage player.** The street's comedy is `STREET_SCENE`, played by the same `layBeats` and `blockScene` as the gate scene, with slides and tips added for the slip. Why: one comedy runtime for every place, so a beat written once plays anywhere.
 - **Windows have frames on the street face only.** Jambs, head and sill go on the street face and not on the flanks. Why: frames on every face broke the district's near-cell instance budget (2000). The street face is the one a player looks at.
+
+## 15 December 2026, LOOK (Lane B): apartment polish round 2
+
+- **The fridge light is a soft spill with no shadow of its own.** Its small
+  shadow map threw jagged pale shapes across the floor. The cone is now fully
+  feathered (`penumbra` in `HomeLightLook.fridge`), cooler and lower, and the
+  moon still casts the room's shadows.
+- **The Gym Bro's trainers carry no logo.** The curved stripe on each side
+  read as a real sportswear mark (brand rule, CLAUDE.md §12). It is painted
+  out of the model's texture and the roster portrait, leaving plain cream and
+  green panels on a dark sole. His LODs were rebuilt from the model. The
+  approved reference images in `docs/refs/` are untouched.
+- **Speakers cheat out to the camera.** On his own line a standing raccoon
+  turns 60 % of the way from his partner towards the camera
+  (`cheatOut`, `speakingAt` in `comedy/directed/stager.ts`), as a stage actor
+  does. A walking one keeps his heading.
+- **The camera pushes in** on the founder's line, on the sauce (the thief
+  turns it to us, deadpan) and on "Your screen is off."
+- **The sauce is bolder**: a bigger, darker smear with a run down the chin.
+- **The cutaway aims at head height**, not the floor: on a low push-in the
+  floor point ran past the far wall, and the wall behind the actors was cut.
+- **The fridge door has shelves**: three trays with bottles and cartons, in
+  colours the flat already draws with, so they cost no new material.

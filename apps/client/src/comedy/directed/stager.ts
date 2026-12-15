@@ -193,6 +193,45 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
   };
 }
 
+/**
+ * How far a speaker turns from whoever he is talking to towards the camera,
+ * 0 to 1: the stage "cheat out", so a face is seen on its own punchline.
+ */
+export const CHEAT_SHARE = 0.6;
+/** Seconds the cheat takes to come in before a line and to go after it. */
+export const CHEAT_EASE = 0.4;
+/** Walking pace, in metres a second, at which a speaker no longer cheats. */
+const CHEAT_STILL = 0.3;
+
+/** How much a raccoon is cheating out at a time, 0 to 1: he is on a line. */
+export function speakingAt(lines: readonly DirectedLine[], who: string, t: number): number {
+  let weight = 0;
+  for (const line of lines) {
+    if (line.who !== who) continue;
+    const rise = (t - (line.from - CHEAT_EASE)) / CHEAT_EASE;
+    const fall = (line.to + CHEAT_EASE - t) / CHEAT_EASE;
+    const k = Math.max(0, Math.min(1, rise, fall));
+    weight = Math.max(weight, k * k * (3 - 2 * k));
+  }
+  return weight;
+}
+
+/**
+ * A facing (radians) turned part way to the camera, which looks from
+ * `cameraFacing` (radians, the way a raccoon would face to look into it).
+ * A raccoon on the move keeps his heading, so nobody walks sideways.
+ */
+export function cheatOut(
+  facing: number,
+  cameraFacing: number,
+  weight: number,
+  speed: number,
+): number {
+  const still = Math.max(0, 1 - speed / CHEAT_STILL);
+  const diff = Math.atan2(Math.sin(cameraFacing - facing), Math.cos(cameraFacing - facing));
+  return facing + diff * CHEAT_SHARE * weight * still;
+}
+
 /** Seconds a bubble takes to pop in, and to go. */
 export const BUBBLE_IN = 0.18;
 export const BUBBLE_OUT = 0.22;

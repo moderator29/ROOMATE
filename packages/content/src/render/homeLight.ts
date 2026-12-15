@@ -47,6 +47,12 @@ export interface HomeLightLook {
     readonly reach: number;
     /** Spot cone half-angle, in degrees. */
     readonly cone: number;
+    /**
+     * How much of the cone is feathered, 0 to 1. The fridge casts no shadow
+     * of its own: a small practical's shadow map threw hard, jagged pale
+     * shapes across the floor, where a fridge gives a soft cool spill.
+     */
+    readonly penumbra: number;
   };
   /** The city's glow outside: how bright the lit windows across the street are. */
   readonly cityWindows: number;
@@ -83,7 +89,7 @@ export const NIGHT_HOME: HomeLightLook = {
       shadows: false,
     },
   ],
-  fridge: { colour: '#dff0ff', intensity: 14, reach: 5.5, cone: 52 },
+  fridge: { colour: '#cfe3ff', intensity: 8, reach: 4.2, cone: 62, penumbra: 1 },
   cityWindows: 1,
 };
 
@@ -93,6 +99,6 @@ export const DAY_HOME: HomeLightLook = {
   sunScale: 1,
   key: { colour: '#fff1dc', intensity: 0.55, from: [2, 8, -6] },
   lamps: [],
-  fridge: { colour: '#f3f8ff', intensity: 8, reach: 3.5, cone: 52 },
+  fridge: { colour: '#f3f8ff', intensity: 5, reach: 3.5, cone: 62, penumbra: 1 },
   cityWindows: 0.15,
 };

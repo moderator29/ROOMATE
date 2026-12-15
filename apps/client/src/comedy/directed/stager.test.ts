@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, KITCHEN_3AM, type Blocking, type PlanPoint } from '@roomate/content';
 import {
+  CHEAT_SHARE,
   alongPath,
+  cheatOut,
   doorAt,
   facingTowards,
   glide,
   linesAt,
   positionAt,
+  speakingAt,
   stateAt,
   turnBetween,
   walkProgress,
@@ -105,6 +108,32 @@ describe('lines and doors', () => {
     expect(doorAt(cue, 0.5, 0.6, 0.8)).toBe(0);
     expect(doorAt(cue, 3, 0.6, 0.8)).toBe(1);
     expect(doorAt(cue, 6, 0.6, 0.8)).toBe(0);
+  });
+});
+
+describe('cheating out to the camera', () => {
+  const lines = [
+    { who: 'gymbro', from: 10, to: 12, text: 'Your screen is off.', tone: 'shout' },
+  ] as const;
+
+  it('comes in before the line, holds through it, and goes after', () => {
+    expect(speakingAt(lines, 'gymbro', 9)).toBe(0);
+    expect(speakingAt(lines, 'gymbro', 10)).toBe(1);
+    expect(speakingAt(lines, 'gymbro', 11)).toBe(1);
+    expect(speakingAt(lines, 'gymbro', 12.2)).toBeGreaterThan(0);
+    expect(speakingAt(lines, 'gymbro', 13)).toBe(0);
+    expect(speakingAt(lines, 'freeloader', 11)).toBe(0);
+  });
+
+  it('turns a standing speaker part of the way to the camera, the short way', () => {
+    const side = Math.PI / 2;
+    expect(cheatOut(side, 0, 1, 0)).toBeCloseTo(side * (1 - CHEAT_SHARE));
+    expect(cheatOut(side, 0, 0, 0)).toBe(side);
+    expect(cheatOut(-3, 3, 1, 0)).toBeLessThan(-3);
+  });
+
+  it('leaves a walking raccoon facing the way he walks', () => {
+    expect(cheatOut(1, 0, 1, 1.5)).toBe(1);
   });
 });
 

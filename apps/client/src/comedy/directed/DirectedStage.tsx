@@ -33,7 +33,16 @@ import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
-import { doorAt, glide, linesAt, positionAt, stateAt, type Locate } from './stager.ts';
+import {
+  cheatOut,
+  doorAt,
+  glide,
+  linesAt,
+  positionAt,
+  speakingAt,
+  stateAt,
+  type Locate,
+} from './stager.ts';
 import styles from './DirectedStage.module.css';
 
 const DEG = Math.PI / 180;
@@ -53,6 +62,9 @@ export const sceneClock: SceneClock = {
     sceneClock.time = 0;
   },
 };
+
+/** Which way a raccoon faces to look into the camera, radians: the Director's azimuth. */
+const cameraFacing = { current: 0 };
 
 /** The clock moves first each frame, and the camera with it. */
 function Director({ scene }: { readonly scene: DirectedScene }): null {
@@ -77,6 +89,7 @@ function Director({ scene }: { readonly scene: DirectedScene }): null {
       tz + Math.cos(azimuth * DEG) * flat,
     );
     camera.lookAt(tx, ty, tz);
+    cameraFacing.current = azimuth * DEG;
   });
   return null;
 }
@@ -96,11 +109,13 @@ function Ready({ urls }: { readonly urls: readonly string[] }): null {
 function Actor({
   id,
   blocking,
+  lines,
   objects,
   locate,
 }: {
   readonly id: CharacterId;
   readonly blocking: readonly Blocking[];
+  readonly lines: readonly DirectedLine[];
   readonly objects: readonly InteriorObjectDef[];
   readonly locate: Locate;
 }): React.JSX.Element {
@@ -113,7 +128,13 @@ function Actor({
     const m = motion.current;
     m.x = state.x;
     m.z = state.z;
-    m.facing = state.facing;
+    // On his own line a raccoon cheats out, so the camera gets the face.
+    m.facing = cheatOut(
+      state.facing,
+      cameraFacing.current,
+      speakingAt(lines, id, sceneClock.time),
+      state.speed,
+    );
     m.speed = state.speed;
     m.action = state.action;
     m.clip = state.clip;
@@ -390,6 +411,7 @@ export function DirectedStage({ scene, objects }: DirectedStageProps): React.JSX
           key={member.id}
           id={member.id}
           blocking={member.blocking}
+          lines={scene.lines}
           objects={objects}
           locate={locate}
         />

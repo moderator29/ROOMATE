@@ -84,6 +84,8 @@ interface HouseSceneProps {
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
 const LOOKING = new Vector3();
+/** Head height of a raccoon, metres: the height the director's aim is taken at. */
+const AIM_HEIGHT = 0.9;
 
 function CameraEye({
   eye,
@@ -94,9 +96,11 @@ function CameraEye({
 }): null {
   useFrame(({ camera }) => {
     eye.current = [camera.position.x, camera.position.y, camera.position.z];
-    // Where the view's centre meets the floor.
+    // Where the view's centre passes a raccoon's head height: what the shot
+    // is of. The floor hit ran on past the far wall on a low push-in, and the
+    // wall behind the actors was cut away with the ones in front of them.
     camera.getWorldDirection(LOOKING);
-    const reach = LOOKING.y < -1e-3 ? -camera.position.y / LOOKING.y : 0;
+    const reach = LOOKING.y < -1e-3 ? (AIM_HEIGHT - camera.position.y) / LOOKING.y : 0;
     aim.current = [camera.position.x + LOOKING.x * reach, camera.position.z + LOOKING.z * reach];
   });
   return null;

@@ -64,7 +64,7 @@ test('the quest card shows its whole line', async ({ page }, testInfo) => {
     'Above 85 by Day 3.',
     '4 chores by Day 5.',
     '3 days well fed.',
-    'Say hello to everyone.',
+    'Say hello to all.',
   ] as const;
 
   // Measured in the real card, in the real face and size: the one on screen

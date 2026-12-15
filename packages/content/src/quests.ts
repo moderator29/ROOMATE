@@ -107,7 +107,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: MEET_QUEST_ID,
     title: 'Meet the Roommates',
-    condition: 'Say hello to everyone.',
+    condition: 'Say hello to all.',
     done: 'You know everyone here now. For better or worse.',
     kind: 'roommates-met',
     /*

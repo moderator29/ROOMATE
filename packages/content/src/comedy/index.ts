@@ -30,3 +30,4 @@ export { GATE_SCENE } from './gateScene.js';
 export { STREET_SCENE, type StreetSceneDef } from './streetScene.js';
 export * from './soundCues.js';
 export * from './voices.js';
+export * from './voiceover.js';

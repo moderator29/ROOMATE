@@ -3541,3 +3541,15 @@ These names are fixed from now on; anything added later is added, not renamed.
 ## 15 December 2026: real voice-over for the pitch films
 
 The user proposed recording real voice-over for the pitch films. Decided yes. Spoken lines carry the comedy far better than babble in a pitch. The script, with timings and slots, is in `docs/pitch/VOICE-OVER-SCRIPT.md`. The recordings replace the synthesized babble in the films only. The game keeps the babble voices for now, because they cost no download and suit a global game. Whether real voices go into the game is a later decision. Recordings are used only with the speaker's consent for commercial use.
+
+## 15 December 2026: the raccoons' real voices and the films' voice-over (Lane C, `voiceover`)
+
+- **Five permanent voices, made with ElevenLabs Voice Design (`eleven_ttv_v3`) and saved in the account as "ROOMATE <raccoon>".** `VOICEOVER_VOICES` in `packages/content` holds each voice ID, the design prompt, the preview text, the seed, the chosen preview with the reason, the model (`eleven_v3`) and the settings. `docs/pitch/VOICES.md` explains how to make new lines in the same voices. Why: the founder wants these voices reused in story mode and later work.
+- **The voices were picked by measurement, not by ear.** No session can listen, so each preview was measured: pitch (YIN), pitch range, pace, brightness, noise between words, a spectrogram, and a transcript from speech to text. About 75 previews were generated in all.
+  - Asking for "loud" or "energetic" made every Gym Bro and Boss design shout at 250-350 Hz. Their final designs ask for a "deep bass voice, low pitch" and leave the loudness to the line tags. Both now sit around 120-140 Hz.
+- **Takes use Eleven v3 audio tags for delivery.** Stability steps 0.45, 0.40, 0.35 and style 0.3, 0.4, 0.5 across the three takes. Similarity is 0.75 and speaker boost is on. Speed is 0.9 for the Freeloader, 1.05 for the Gym Bro and 1.0 for the rest.
+  - v3 does not get shorter at a higher speed setting, so tight slots were met with faster deliveries ("[fast]", "[quickly]") and extra takes.
+- **The picture is never touched to fit a voice.** `pnpm audio:film <film> --voiceover` starts each line as its bubble appears. When the line before is still talking, the next one waits up to 0.4 s; beyond that, the earlier line starts up to 0.25 s before its own bubble. The video stream is copied unchanged, and its md5 is checked before and after.
+  - Some lines still run past their bubble, by up to 1.4 s (A07). The bubble windows in the scene are shorter than the script's maximum lengths. Re-rendering with longer bubbles would fix it; the founder decides.
+- **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
+- **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.

@@ -1,0 +1,102 @@
+{
+  "A01": {
+    "take": 1,
+    "why": "Whispered all through and pleased with itself; fits the 4 s slot (3.8 s). Take 3 was livelier but ran to 4.5 s."
+  },
+  "A02": {
+    "take": 4,
+    "why": "The only take inside 2.5 s (2.4 s), still shouted; the scene's tightest run follows it."
+  },
+  "A03": {
+    "take": 4,
+    "why": "Mouth-full and offhand, the shortest take (3.0 s); no take fits 2.5 s, so the next line waits a beat."
+  },
+  "A04": {
+    "take": 3,
+    "why": "Rises at the end (+4 semitones), the disbelief the line asks for; 1.4 s."
+  },
+  "A05": {
+    "take": 4,
+    "why": "The founder's line: the flattest, most deadpan reading (narrowest pitch range) and the shortest (2.6 s)."
+  },
+  "A06": {
+    "take": 3,
+    "why": "The shortest (2.0 s) and the most pointed; nothing fits 1.6 s, and the Gym Bro's own next line waits for it."
+  },
+  "A07": {
+    "take": 1,
+    "why": "Falls away at the end, heartbroken; 2.4 s. Take 2 slipped in a chuckle, take 3 ran over 3 s."
+  },
+  "A08": {
+    "take": 2,
+    "why": "Pompous, with a self-important pause after 'Sorry'; 2.4 s."
+  },
+  "A09": {
+    "take": 1,
+    "why": "Very serious, three clipped words, the only take inside 2.4 s (2.3 s)."
+  },
+  "A10": {
+    "take": 3,
+    "why": "'Your screen... is off.': the deadpan pause is the joke; 2.4 s inside a 5 s gap."
+  },
+  "A11": {
+    "take": 2,
+    "why": "Opens on a tired sigh; 2.7 s."
+  },
+  "A12": {
+    "take": 2,
+    "why": "Dry and a little smug; 1.2 s."
+  },
+  "C01": {
+    "take": 4,
+    "why": "Rapid and excited, rises on 'cereal'; the only take inside 2 s."
+  },
+  "C02": {
+    "take": 2,
+    "why": "Deadpan, falls at the end; 1.3 s."
+  },
+  "C03": {
+    "take": 2,
+    "why": "Drier still: almost no pitch movement at all; 1.2 s."
+  },
+  "C04": {
+    "take": 2,
+    "why": "Shouted joy and inside the slot (2.6 s)."
+  },
+  "C05": {
+    "take": 3,
+    "why": "Smug and the shortest (3.0 s); no take of eleven words fits 2.2 s, so the Gym Bro's line after it waits."
+  },
+  "C06": {
+    "take": 1,
+    "why": "The most pumped (19 semitones of swing), 2.1 s."
+  },
+  "C07": {
+    "take": 1,
+    "why": "Covering, then proud; 3.5 s inside 4 s."
+  },
+  "C08": {
+    "take": 2,
+    "why": "'Ten out of ten.' then a deadpan 'The landing needs work.'; 3.0 s."
+  },
+  "C09": {
+    "take": 2,
+    "why": "Chuckling to the camera; 2.5 s."
+  },
+  "gymbro-oof": {
+    "take": 3,
+    "why": "A clean single 'Oof.', 1.0 s. Take 1 added an 'Ugh', take 2 heard as 'Whew'."
+  },
+  "freeloader-gasp": {
+    "take": 1,
+    "why": "A real gasp into 'Huh.', 1.0 s."
+  },
+  "freeloader-munch": {
+    "take": 4,
+    "why": "A happy 'Mmm.' through a mouthful, 1.1 s: it fits the second between his first bite and his whispered line. The longer sighs ran into the line."
+  },
+  "boss-laugh": {
+    "take": 1,
+    "why": "A full laugh, 2.0 s, no words. Take 2 heard as 'Ho, ho, ho'."
+  }
+}

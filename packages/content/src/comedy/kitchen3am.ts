@@ -39,7 +39,7 @@ const CATCH: PlanPoint = [10.15, 2.3];
 const SLICE: PlanPoint = [7.5, 3.24];
 const TABLE_EAST: PlanPoint = [8.12, 3.2];
 const TABLE_WEST: PlanPoint = [5.92, 3.2];
-const BILL_STOP: PlanPoint = [9.15, 3.3];
+const BILL_STOP: PlanPoint = [9.25, 2.55];
 const BILL_EATS: PlanPoint = [8.75, 1.62];
 
 /** Where each raccoon waits, out of the shot, before his entrance. */
@@ -303,7 +303,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 38.6,
     to: 45.5,
-    path: [OFFSTAGE_BILL, [9.3, 5.5], [9.3, 4.2], BILL_STOP],
+    path: [OFFSTAGE_BILL, [9.4, 5.5], [9.5, 4.0], BILL_STOP],
     expression: 'sleepy',
     gesture: 'yawn',
   },
@@ -329,7 +329,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 49.7,
     to: 51.9,
-    path: [BILL_STOP, [9.2, 2.5], BILL_EATS],
+    path: [BILL_STOP, [9.1, 2.1], BILL_EATS],
     expression: 'sleepy',
     carry: ['cold-pizza-slice'],
   },
@@ -501,8 +501,8 @@ export const KITCHEN_3AM: DirectedScene = {
     { t: 34, target: [7.0, 0.95, 3.2], azimuth: 0, pitch: 28, distance: 4.6 },
     { t: 37.5, target: [7.0, 0.95, 3.2], azimuth: 2, pitch: 26, distance: 4.1 },
     { t: 41, target: [7.2, 0.95, 3.2], azimuth: 4, pitch: 29, distance: 4.6 },
-    { t: 45.5, target: [8.3, 0.95, 3.1], azimuth: 30, pitch: 31, distance: 5.2 },
-    { t: 50, target: [8.5, 0.95, 2.7], azimuth: 30, pitch: 32, distance: 5.6 },
+    { t: 45.5, target: [8.6, 0.95, 2.85], azimuth: 20, pitch: 31, distance: 5.4 },
+    { t: 50, target: [8.7, 0.95, 2.5], azimuth: 22, pitch: 32, distance: 5.6 },
     { t: 56, target: [8.4, 0.8, 2.8], azimuth: 28, pitch: 42, distance: 8.0 },
   ],
 };

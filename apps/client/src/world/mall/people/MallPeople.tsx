@@ -21,6 +21,7 @@ import {
 } from 'three';
 import { COMMONEST_BUILD, MALL_CROWD } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
+import { CrowdEar } from '../../../audio/CrowdEar.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
 import { bagGeometry, cartGeometry } from './propGeometry.ts';
 import { mallCast, type MovingPerson } from './mallCast.ts';
@@ -179,6 +180,8 @@ export function MallPeople({ hour, seconds, viewerRef }: MallPeopleProps): React
 
   return (
     <group>
+      {/* The atrium's walla follows the people actually within earshot. */}
+      <CrowdEar peopleRef={peopleRef} viewerRef={viewerRef} />
       <Crowd
         peopleRef={peopleRef}
         capacity={MALL_CROWD.capacity}

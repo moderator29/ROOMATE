@@ -7,7 +7,16 @@
  * too, so a diner always sits on a chair.
  */
 
-import { MALL_FOOD_COURT, MALL_INFO_DESK, foodCourtTables, mallLevelY } from '@roomate/content';
+import {
+  MALL_FOOD_COURT,
+  MALL_INFO_DESK,
+  MALL_KIOSKS,
+  MALL_KIOSK_SIZE,
+  foodCourtTables,
+  mallLevelY,
+  mallTenantById,
+} from '@roomate/content';
+import { rgb } from './fitKit.ts';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -97,7 +106,58 @@ function foodCourt(b: Builder): void {
   b.box('goodsGlow', f.hall.x1 + 0.6, y + 2.2, 0, 0.01, 0.4, 1.6, { colour: [0.98, 0.86, 0.6] });
 }
 
+/**
+ * A concourse kiosk: a counter in the brand's colour on three sides, a lit
+ * display along the hatch, four slim posts, a canopy, and the sign box on
+ * top (its faces are the sign atlas's, drawn by `ShopFronts.tsx`).
+ */
+function kiosks(b: Builder): void {
+  const k = MALL_KIOSK_SIZE;
+  for (const kiosk of MALL_KIOSKS) {
+    const brand = mallTenantById(kiosk.brandId);
+    if (brand === undefined) continue;
+    const { x, z, faces } = kiosk;
+    const body = rgb(brand.palette.primary);
+    const trim = rgb(brand.palette.secondary);
+    const hatch = z + (faces * k.depth) / 2;
+    b.box('goods', x, k.counter / 2, hatch - faces * 0.2, k.width, k.counter, 0.4, {
+      colour: body,
+    });
+    for (const side of [-1, 1])
+      b.box(
+        'goods',
+        x + side * (k.width / 2 - 0.2),
+        k.counter / 2,
+        z - faces * 0.2,
+        0.4,
+        k.counter,
+        k.depth - 0.4,
+        { colour: body },
+      );
+    b.box('stone', x, k.counter + 0.02, hatch - faces * 0.2, k.width + 0.1, 0.04, 0.5);
+    b.box('glass', x, k.counter + 0.2, hatch - faces * 0.1, k.width - 0.3, 0.32, 0.3);
+    b.box('goodsGlow', x, k.counter + 0.08, hatch - faces * 0.1, k.width - 0.4, 0.04, 0.24, {
+      colour: rgb(brand.palette.accent),
+    });
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        b.box(
+          'darkMetal',
+          x + sx * (k.width / 2 - 0.05),
+          k.canopy / 2,
+          z + sz * (k.depth / 2 - 0.05),
+          0.05,
+          k.canopy,
+          0.05,
+        );
+    b.box('goods', x, k.canopy + 0.05, z, k.width + 0.5, 0.1, k.depth + 0.5, { colour: trim });
+    b.box('lightLine', x, k.canopy - 0.01, z, k.width + 0.3, 0.01, k.depth + 0.3);
+    b.box('darkMetal', x, k.canopy + 0.38, z, k.width - 0.1, 0.56, 0.3);
+  }
+}
+
 export function buildMallFloor(b: Builder): void {
   infoDesk(b);
   foodCourt(b);
+  kiosks(b);
 }

@@ -111,6 +111,28 @@ export const MALL_WALKWAYS: Readonly<Record<'g' | 'l1' | 'l2', MallWalkway>> = {
   },
 };
 
+/**
+ * The kiosks on the ground-floor concourse: a coffee cart, a sweets kiosk
+ * and a phone-case stand, each on open floor clear of the lanes, the
+ * crossings, the benches and the planters. `faces` is the side the hatch
+ * opens to, along z.
+ */
+export interface MallKiosk {
+  readonly id: string;
+  readonly brandId: string;
+  readonly x: number;
+  readonly z: number;
+  readonly faces: 1 | -1;
+}
+
+export const MALL_KIOSK_SIZE = { width: 2.2, depth: 1.5, counter: 1.05, canopy: 2.55 } as const;
+
+export const MALL_KIOSKS: readonly MallKiosk[] = [
+  { id: 'kiosk-coffee', brandId: 'drip-theory', x: 6.5, z: 0, faces: -1 },
+  { id: 'kiosk-sweets', brandId: 'sugar-twist', x: 21, z: 0, faces: 1 },
+  { id: 'kiosk-cases', brandId: 'case-closed', x: -35.6, z: -3.4, faces: 1 },
+];
+
 /** Where a few people stop to talk, off the walking lanes: by planters and in open corners. */
 export const MALL_TALK_SPOTS: readonly {
   readonly level: MallLevelId;

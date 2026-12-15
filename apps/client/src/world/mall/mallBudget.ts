@@ -5,7 +5,7 @@
  * renderer's, counted apart.
  */
 
-import { MALL_UNITS, mallLetBrands, signAtlas } from '@roomate/content';
+import { MALL_KIOSKS, MALL_UNITS, mallLetBrands, signAtlas } from '@roomate/content';
 import { mallMaterials } from './mallMaterials.ts';
 import { signBytes } from './signTextures.ts';
 
@@ -18,5 +18,5 @@ export function mallTextureBytes(): number {
     seen.add(image);
     bytes += (image.width ?? 0) * (image.height ?? 0) * 4 * (4 / 3);
   }
-  return bytes + signBytes(signAtlas(mallLetBrands(MALL_UNITS)));
+  return bytes + signBytes(signAtlas(mallLetBrands([...MALL_UNITS, ...MALL_KIOSKS])));
 }

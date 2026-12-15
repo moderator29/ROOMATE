@@ -25,7 +25,10 @@ import {
   MALL_INFO_DESK,
   MALL_TALK_SPOTS,
   MALL_UNIFORMS,
+  MALL_KIOSKS,
+  MALL_KIOSK_SIZE,
   MALL_UNITS,
+  mallTenantById,
   foodCourtTables,
   mallBusyAt,
   mallLevelY,
@@ -70,7 +73,7 @@ const ROTA_DAY = 1;
 
 /** Bag colours: the primaries of the brands that trade in the mall. */
 function bagColours(): readonly string[] {
-  return mallLetBrands(MALL_UNITS).map((brand) => brand.palette.primary);
+  return mallLetBrands([...MALL_UNITS, ...MALL_KIOSKS]).map((brand) => brand.palette.primary);
 }
 
 function shoppers(busy: number, rand: Rand): MovingPerson[] {
@@ -192,6 +195,40 @@ function talkers(busy: number, rand: Rand): StillPerson[] {
   return out;
 }
 
+/** Each kiosk's seller inside the hatch, and whoever is waiting at it. */
+function kioskPeople(busy: number, rand: Rand): StillPerson[] {
+  const out: StillPerson[] = [];
+  for (const kiosk of MALL_KIOSKS) {
+    const brand = mallTenantById(kiosk.brandId);
+    const facing = kiosk.faces > 0 ? 0 : Math.PI;
+    out.push({
+      id: `${kiosk.id}-seller`,
+      role: 'mall-cashier',
+      x: kiosk.x,
+      y: 0,
+      z: kiosk.z - kiosk.faces * 0.15,
+      facing,
+      activity: 'standing',
+      seatY: null,
+      ...(brand === undefined ? {} : { coat: brand.palette.primary }),
+    });
+    const waiting = Math.round(rand() * (MALL_CROWD.queueMax + 1) * busy);
+    for (let i = 0; i < waiting; i += 1) {
+      out.push({
+        id: `${kiosk.id}-queue-${i}`,
+        role: 'mall-shopper',
+        x: kiosk.x + (i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * 0.35),
+        y: 0,
+        z: kiosk.z + kiosk.faces * (MALL_KIOSK_SIZE.depth / 2 + 0.55 + i * MALL_CROWD.queueGap),
+        facing: facing + Math.PI,
+        activity: 'queuing',
+        seatY: null,
+      });
+    }
+  }
+  return out;
+}
+
 /** The rota's people at the mall this hour: guards, cleaners and the desk. */
 function rotaStaff(hour: number): { still: StillPerson[]; moving: MovingPerson[] } {
   const minute = rotaMinute(createClock(ROTA_DAY, hour));
@@ -267,6 +304,7 @@ export function mallCast(hour: number): MallCast {
       ...shopPeople(hour, busy),
       ...sitters(busy, rand),
       ...talkers(busy, rand),
+      ...kioskPeople(busy, rand),
     ],
     moving: [...staff.moving, ...shoppers(busy, rand)],
   };

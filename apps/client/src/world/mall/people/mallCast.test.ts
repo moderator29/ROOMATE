@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ATRIUM_PLANTERS,
   MALL_BENCHES,
+  MALL_KIOSKS,
   MALL_COLUMN_XS,
   MALL_LEVELS,
   MALL_UNITS,
@@ -53,6 +54,7 @@ function walkable(level: MallLevelId, x: number, z: number): boolean {
       MALL_BENCHES.some((b) => Math.abs(x - b.x) < b.length / 2 + 0.2 && Math.abs(z - b.z) < 0.45)
     )
       return false;
+    if (MALL_KIOSKS.some((k) => Math.abs(x - k.x) < 1.4 && Math.abs(z - k.z) < 1.0)) return false;
   }
   return true;
 }

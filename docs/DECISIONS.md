@@ -3740,3 +3740,10 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Late Corner and Block Gate move to the south kerb of `street-e2` (z 33).** On the north kerb they sat over the player's own row outside Number 14. The coordinator ruled that the door matters more than where a stop sits. The player's vehicles keep their spots.
 - **The district's 4 KB data guard measures the rules only.** The kerb zones are copied from the stop table rather than typed in as rules, so they have their own 1 KB limit.
 - **2026-12-15: The Boss Lady comes home a little after the player (`LATE_HOME`).** Her model is asked for only once the player's raccoon has loaded, the page has had an idle moment and twelve seconds have passed; she then fades up on her soft shadow where her day has put her, never a capsule and never a lower-detail body. Why: her 609 KB file took the first load to 8.44 MB against the 8 MB budget; deferred, it measures 7.81 MB. The opening quest now asks for the live cast ("Say hello to all.": "everyone" ran past the pill's eighteen characters), not a fixed two.
+
+### 15 December 2026, late night: clothes are sold only once they are drawn
+
+- A wearable is on sale only when a raccoon visibly wears it. Tops and trousers (29 body, 7 legs) are not yet skinned, so they join `MISSING_WEARABLES` and leave the shops. Selling a garment nobody can see takes money for nothing.
+- `wornModels.test.ts` is a ratchet: the list can only shrink. A new sold item without a drawn mesh fails, and so does a listed item that has since got one.
+- Garments are skinned to the rig, never rigid shells. The wool jumper on the 28-joint rig is the template; the most-bought tops come back first (tee, hoodie, jacket, then jeans and shorts).
+- The flat stages its dressing: shell, seats, beds, fridge and hob first; decor, the cat and the interior HDR arrive after the player's raccoon, an idle moment and 6 s (`LATE_DRESSING`). Films and stills draw everything at once. First load 7.15 MB.

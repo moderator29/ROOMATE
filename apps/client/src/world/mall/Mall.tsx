@@ -11,6 +11,8 @@ import { Escalators } from './Escalators.tsx';
 import { FloorProbe } from './FloorProbe.tsx';
 import { type LiftDesk, Lifts } from './Lifts.tsx';
 import { MallShell } from './MallShell.tsx';
+import { MallDressing } from './MallDressing.tsx';
+import { MallSurfaces } from './MallSurfaces.tsx';
 import { ParkedCars } from './ParkedCars.tsx';
 import { MallPeople } from './people/MallPeople.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
@@ -51,6 +53,8 @@ export function Mall({
   return (
     <group>
       <MallShell hour={hour} />
+      <MallDressing />
+      <MallSurfaces />
       <ParkedCars />
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />

@@ -6,3 +6,4 @@ export * from './copy.js';
 export * from './floor.js';
 export * from './people.js';
 export * from './tenants.js';
+export * from './dressing.js';

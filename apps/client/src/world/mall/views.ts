@@ -23,7 +23,9 @@ export type MallView =
   | 'phones'
   | 'pharmacy'
   | 'fashion'
-  | 'sports';
+  | 'sports'
+  | 'dining'
+  | 'kiosk';
 
 export interface MallFraming {
   readonly position: readonly [number, number, number];
@@ -52,6 +54,8 @@ export const MALL_VIEWS: Readonly<Record<MallView, MallFraming>> = {
   pharmacy: { position: [-3.75, 7.3, -7.4], target: [-3.75, 7.3, -18], fov: 55 },
   fashion: { position: [-21, 7.3, -7.4], target: [-22.5, 7.1, -18], fov: 55 },
   sports: { position: [19.4, 12.9, 7.4], target: [21.6, 12.6, 18], fov: 55 },
+  dining: { position: [29.4, 12.9, -9.6], target: [36.5, 11, 3], fov: 55 },
+  kiosk: { position: [-2, 1.9, -5.2], target: [6.5, 1.2, 0], fov: 55 },
 };
 
 export function isMallView(value: string | null): value is MallView {

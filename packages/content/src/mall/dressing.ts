@@ -1,0 +1,154 @@
+/**
+ * The real models that dress the mall's public floor: approved CC0 pieces
+ * from the asset gallery (`assets/gallery/register.json`), drawn instanced in
+ * place of code-built boxes. The food court's tables and chairs, the ferns
+ * that skirt the planters, the plants on the galleries, the chalkboard menus
+ * at the food court's mouth and the wet-floor signs where the cleaners work.
+ *
+ * Each piece names its gallery asset, the node inside the file it takes (a
+ * Poly Haven file often holds several variants side by side), the level of
+ * detail it is drawn at, and every place it stands. Positions are on plan,
+ * `y` is the floor it stands on, `facing` in radians (0 looks along +z).
+ */
+
+import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from './layout.js';
+import { MALL_FOOD_COURT, foodCourtTables } from './floor.js';
+
+export interface MallPlacement {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly scale: number;
+}
+
+export interface MallDressingPiece {
+  /** The gallery asset id: an approved entry in the register. */
+  readonly asset: string;
+  /** The node inside the file to draw; its own footprint's middle is the pivot. */
+  readonly part: string;
+  /** Level of detail served: 0 full, 1 half, 2 far. */
+  readonly level: 0 | 1 | 2;
+  /** Whether it throws a shadow: furniture does, plants and signs do not. */
+  readonly shadow: boolean;
+  readonly places: readonly MallPlacement[];
+}
+
+const TURN = Math.PI / 2;
+
+function at(x: number, y: number, z: number, facing = 0, scale = 1): MallPlacement {
+  return { x, y, z, facing, scale };
+}
+
+function foodCourtTablesPlaced(): MallPlacement[] {
+  const y = mallLevelY(MALL_FOOD_COURT.level);
+  return foodCourtTables().map((t, i) => at(t.x, y, t.z, (i % 2) * TURN));
+}
+
+/** Four chairs round each table, each turned to face it. */
+function foodCourtChairs(): MallPlacement[] {
+  const f = MALL_FOOD_COURT;
+  const y = mallLevelY(f.level);
+  return foodCourtTables().flatMap((t) =>
+    [0, TURN, 2 * TURN, 3 * TURN].map((turn) =>
+      at(t.x + Math.sin(turn) * f.chairOffset, y, t.z + Math.cos(turn) * f.chairOffset, turn),
+    ),
+  );
+}
+
+/** Ferns along both long rims of every spine planter, and in the food court's dividers. */
+function ferns(): MallPlacement[] {
+  const out: MallPlacement[] = [];
+  const rimTop = 0.47;
+  ATRIUM_PLANTERS.forEach((r, p) => {
+    const span = r.x1 - r.x0 - 1.2;
+    for (let i = 0; i < 5; i += 1) {
+      const x = r.x0 + 0.6 + (span * i) / 4;
+      out.push(at(x, rimTop, r.z0 + 0.75, i * 1.3 + p, 1.25));
+      out.push(at(x + 0.25, rimTop, r.z1 - 0.75, i * 1.7 + p, 1.25));
+    }
+  });
+  const y = mallLevelY(MALL_FOOD_COURT.level) + 0.5;
+  for (const z of [-1.35, 1.35]) {
+    for (let i = 0; i < 7; i += 1) out.push(at(32.3 + i * 0.9, y, z, i * 2.1, 0.7));
+  }
+  return out;
+}
+
+/** A leafy plant in each low planter on the galleries' glass. */
+function galleryPlants(): MallPlacement[] {
+  const out: MallPlacement[] = [];
+  for (const level of ['l1', 'l2'] as const) {
+    const y = mallLevelY(level) + 0.45;
+    for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
+      for (const x of [-18.75, 11.25]) {
+        out.push(at(x - 0.55, y, z, x, 1.3));
+        out.push(at(x + 0.55, y, z, z, 1.3));
+      }
+    }
+  }
+  return out;
+}
+
+/** The menu boards at the food court's mouth, turned to the gallery. */
+function menuBoards(): MallPlacement[] {
+  const y = mallLevelY(MALL_FOOD_COURT.level);
+  return [at(29.6, y, 2.6), at(29.6, y, -2.6)];
+}
+
+/** Where the cleaners have just been: one sign by each pause on their rounds. */
+function wetFloorSigns(): MallPlacement[] {
+  const y = mallLevelY(MALL_FOOD_COURT.level);
+  return [at(28.7, y, 5.9, 0.4), at(18, 0, 6.5, -0.3), at(-12, 0, -6.5, 2.8)];
+}
+
+export const MALL_DRESSING: readonly MallDressingPiece[] = [
+  {
+    asset: 'ph-outdoor-table-chair-set-01',
+    part: 'outdoor_table_chair_set_01_table',
+    level: 1,
+    shadow: true,
+    places: foodCourtTablesPlaced(),
+  },
+  {
+    asset: 'ph-outdoor-table-chair-set-01',
+    part: 'outdoor_table_chair_set_01_chair_01',
+    level: 1,
+    shadow: true,
+    places: foodCourtChairs(),
+  },
+  { asset: 'ph-fern-02', part: 'fern_02_b', level: 2, shadow: false, places: ferns() },
+  {
+    asset: 'ph-calathea-orbifolia-01',
+    part: 'calathea_orbifolia_01_a',
+    level: 1,
+    shadow: false,
+    places: galleryPlants(),
+  },
+  {
+    asset: 'ph-standing-chalkboard-01',
+    part: 'standing_chalkboard_01',
+    level: 1,
+    shadow: true,
+    places: menuBoards(),
+  },
+  {
+    asset: 'ph-wetfloorsign-01',
+    part: 'WetFloorSign_01',
+    level: 1,
+    shadow: false,
+    places: wetFloorSigns(),
+  },
+];
+
+/**
+ * The poured terrazzo the public floor takes once the mall is entered: the
+ * approved CC0 set `acg-terrazzo013`, baked by `pnpm textures:mall`. One
+ * picture covers `tileMetres` of floor; the normal map is kept faint so the
+ * floor still reads polished.
+ */
+export const MALL_FLOOR_SURFACE = {
+  base: '/assets/textures/mall/terrazzo',
+  tileMetres: 2,
+  normalScale: 0.35,
+} as const;

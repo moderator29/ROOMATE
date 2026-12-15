@@ -5,30 +5,16 @@
  * way the game's does, and the fittings that hang from the ceiling pass
  * right in front of the lens there. They come down for the film; the room
  * keeps its light, which is the home light rig's, not the fittings'.
+ *
+ * Read from the flat by kind, so a fitting added to the flat (a cove strip,
+ * a downlight) comes down with the rest without anyone keeping a list.
  */
 
-export const CEILING_FIXTURES: readonly string[] = [
-  'fan-living',
-  'pendant-dining',
-  'light-hall',
-  'light-kitchen',
-  'light-dining',
-  'light-corridor',
-  'light-bedroom-a',
-  'light-bedroom-b',
-  'light-bathroom',
-  'downlight-1',
-  'downlight-2',
-  'downlight-3',
-  'downlight-4',
-  'downlight-5',
-  'downlight-6',
-  'downlight-7',
-  'downlight-8',
-  'downlight-9',
-  'downlight-10',
-  'downlight-11',
-  'downlight-12',
-  'downlight-13',
-  'downlight-14',
-];
+import { FLAT_3B } from '../apartment/flat-3b.js';
+
+/** What hangs from a ceiling. */
+const HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pendant-lamp']);
+
+export const CEILING_FIXTURES: readonly string[] = FLAT_3B.objects
+  .filter((object) => HUNG.has(object.kind) && (object.elevation ?? 0) > 1.5)
+  .map((object) => object.id);

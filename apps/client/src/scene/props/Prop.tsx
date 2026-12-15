@@ -180,19 +180,21 @@ export function Scenery({
       const built = build(object);
       /*
        * A kind with an approved model is drawn from it, keeping only its
-       * contact shadow from the build, unless something animates a named
+       * contact shadow and any light pool from the build, unless something animates a named
        * part of it (a fan's blades, a lamp's light): those stay built until
        * the model carries the same names.
        */
       const model = furnitureModelFor(object);
       if (model !== undefined && !(animatable && built.some((part) => part.node))) {
         real.push({ object, model });
-        if (shadow) {
+        /* The model is the fitting; the warm pool it throws on the floor stays built. */
+        const kept = built.filter((part) => part.surface === 'pool');
+        for (const part of shadow ? [...kept, shadow] : kept) {
           placed.push({
-            part: swapped(shadow, swap),
+            part: swapped(part, swap),
             matrix: world
               .clone()
-              .multiply(composeMatrix(shadow.at, shadow.turn ?? ORIGIN, shadow.scale ?? UNIT)),
+              .multiply(composeMatrix(part.at, part.turn ?? ORIGIN, part.scale ?? UNIT)),
           });
         }
         continue;

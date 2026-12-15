@@ -17,6 +17,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import type { Group } from 'three';
 import {
+  CAT_LOOK,
   CONTAINER_TIMING,
   containerFor,
   getCharacter,
@@ -28,9 +29,12 @@ import {
   type PlanPoint,
   type SceneFloor,
   type SceneProp,
+  type SceneWitness,
 } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
+import { CatRig } from '../../scene/CatRig.tsx';
+import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
@@ -189,6 +193,30 @@ function Actor({
     <>
       <CharacterRig characterId={id} motion={motion} carrying={carrying} />
     </>
+  );
+}
+
+/** Tuesday on her perch, turning to keep the one she is watching in view. */
+function Witness({
+  witness,
+  locate,
+}: {
+  readonly witness: SceneWitness;
+  readonly locate: Locate;
+}): React.JSX.Element {
+  const body = useRef<Group>(null);
+  const [x, y, z] = witness.at;
+  useFrame((_, delta) => {
+    const g = body.current;
+    const target = locate(witness.watches);
+    if (g === null || target === undefined) return;
+    const want = yawTowards({ x, z }, { x: target[0], z: target[1] });
+    g.rotation.y = turnTowards(g.rotation.y, want, CAT_LOOK.turnDegPerSecond * DEG * delta);
+  });
+  return (
+    <group ref={body} position={[x, y, z]}>
+      <CatRig clip={witness.clip} position={[0, 0, 0]} facing={0} />
+    </group>
   );
 }
 
@@ -461,6 +489,11 @@ export function DirectedStage({
         />
       ))}
       <Props scene={scene} />
+      {scene.witness === undefined ? null : (
+        <Suspense fallback={null}>
+          <Witness witness={scene.witness} locate={locate} />
+        </Suspense>
+      )}
       <Bubbles scene={scene} locate={locate} />
     </>
   );

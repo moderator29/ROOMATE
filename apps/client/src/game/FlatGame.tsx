@@ -67,6 +67,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
+import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
@@ -642,6 +643,10 @@ export function FlatGame({
             {inFlat ? (
               <>
                 <Roommates />
+                {/* Tuesday's spots are Flat 3B's own furniture, so she lives there only. */}
+                {interior.id === FLAT_3B.id ? (
+                  <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />
+                ) : null}
                 <DeviceAnimator objects={interior.objects} motion={motion} />
                 <TagProjector />
                 <PropAnimator objects={interior.objects} />

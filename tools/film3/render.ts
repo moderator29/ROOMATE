@@ -113,7 +113,7 @@ function takeClock(): void {
     return args.length === 0 ? new RealDate(start + now) : new RealDate(...(args as [number]));
   } as unknown as DateConstructor;
   Object.setPrototypeOf(Fixed, RealDate);
-  Fixed.prototype = RealDate.prototype;
+  Object.defineProperty(Fixed, 'prototype', { value: RealDate.prototype });
   Fixed.now = () => start + now;
   page.Date = Fixed;
   let seed = 0x2f6e2b1;

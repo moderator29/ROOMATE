@@ -161,7 +161,7 @@ export const REST = {
      */
     squash: 0.42,
     /** Metres below the turned edge over which the cloth comes down to that share. */
-    edgeBlend: 0.16,
+    edgeBlend: 0.08,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */

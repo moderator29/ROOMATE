@@ -50,7 +50,7 @@ async function build(props: readonly KitProp[]): Promise<void> {
     try {
       if (prop.source === 'recipe') {
         const result = await buildGlb(galleryId(prop), prop.build());
-        writeCandidate(galleryId(prop), result);
+        await writeCandidate(galleryId(prop), result);
         console.log(
           `${prop.id}: ${String(result.triangles)} tris, ${String(result.materials)} materials, ${result.size.join(' x ')} m, ${(result.glb.byteLength / 1024).toFixed(0)} kB`,
         );

@@ -4,7 +4,10 @@
  * cut to a smaller edge and re-encoded, duplicate textures folded into one,
  * the mesh thinned to a triangle target, then written back with meshopt.
  *
- *   pnpm tsx tools/perf/slim-gallery.ts <id> --texture <px> [--triangles <n>]
+ *   pnpm tsx tools/perf/slim-gallery.ts <id> --texture <px> [--triangles <n>] [--keep-above <px>]
+ *
+ * `--keep-above` leaves any texture wider than that edge untouched: a framed
+ * print's artwork stays sharp while its frame's wood maps shrink.
  *
  * Rewrites `apps/client/public/assets/gallery/<id>/<id>.glb` in place and
  * the lod0 line of its `<id>.intake.json` (bytes, texture edge, triangles).
@@ -51,7 +54,9 @@ async function main(): Promise<void> {
   const [id, ...args] = process.argv.slice(2);
   const edge = flag(args, 'texture');
   if (id === undefined || edge === undefined) {
-    console.error('Usage: tsx tools/perf/slim-gallery.ts <id> --texture <px> [--triangles <n>]');
+    console.error(
+      'Usage: tsx tools/perf/slim-gallery.ts <id> --texture <px> [--triangles <n>] [--keep-above <px>]',
+    );
     process.exit(1);
   }
   const target = flag(args, 'triangles');
@@ -65,14 +70,22 @@ async function main(): Promise<void> {
   });
   let document = await io.read(file);
   if (target !== undefined) document = (await simplifyTo(document, target)) ?? document;
-  for (const texture of document.getRoot().listTextures()) await shrink(texture, edge);
+  const keepAbove = flag(args, 'keep-above') ?? Infinity;
+  for (const texture of document.getRoot().listTextures()) {
+    if (Math.max(...(texture.getSize() ?? [0, 0])) > keepAbove) continue;
+    await shrink(texture, edge);
+  }
   await document.transform(dedup(), prune());
   writeFileSync(file, await io.writeBinary(document));
   const after = statSync(file).size;
 
   const intakeFile = repoFile(`apps/client/public/assets/gallery/${id}/${id}.intake.json`);
   const intake = JSON.parse(readFileSync(intakeFile, 'utf8')) as {
-    levels: { level: string; bytes: number; measured: { triangles: number; textureSize: number; textures: number } }[];
+    levels: {
+      level: string;
+      bytes: number;
+      measured: { triangles: number; textureSize: number; textures: number };
+    }[];
     totalBytes: number;
   };
   const lod0 = intake.levels.find((level) => level.level === 'lod0');

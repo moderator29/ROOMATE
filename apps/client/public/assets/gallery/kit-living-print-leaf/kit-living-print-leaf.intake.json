@@ -26,7 +26,7 @@
         "triangles": 2000,
         "textureSize": 1024
       },
-      "bytes": 88528,
+      "bytes": 42428,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.lod2.glb"
     }
   ],
-  "totalBytes": 199888,
+  "totalBytes": 153788,
   "downloadBudget": 500000,
   "pass": true,
   "date": "2026-12-15"

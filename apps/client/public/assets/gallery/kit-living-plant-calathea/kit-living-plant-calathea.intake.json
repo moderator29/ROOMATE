@@ -18,7 +18,7 @@
         "materials": 2,
         "meshes": 2,
         "textures": 5,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 73016,
+      "bytes": 41172,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.lod2.glb"
     }
   ],
-  "totalBytes": 120680,
+  "totalBytes": 88836,
   "downloadBudget": 250000,
   "pass": true,
   "date": "2026-12-15"

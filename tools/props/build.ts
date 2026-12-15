@@ -26,7 +26,7 @@ import {
   type LibraryMaterial,
 } from '../../packages/content/src/materials/library.ts';
 import { gltfIO } from '../assets/glb-facts.ts';
-import { CANDIDATES_DIR, repoFile } from '../assets/register-file.ts';
+import { CANDIDATES_DIR, repoFile, writeJson } from '../assets/register-file.ts';
 import type { Part } from './mesh.ts';
 import { glows, isSwatchId, paletteImages, swatchUv, SWATCHES, type SwatchId } from './palette.ts';
 import {
@@ -306,7 +306,7 @@ export async function buildGlb(
 }
 
 /** Writes the candidate file and its facts; returns the path from the repository root. */
-export function writeCandidate(id: string, result: BuildResult): string {
+export async function writeCandidate(id: string, result: BuildResult): Promise<string> {
   const dir = repoFile(`${CANDIDATES_DIR}/${id}`);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${id}.glb`);
@@ -319,6 +319,6 @@ export function writeCandidate(id: string, result: BuildResult): string {
     materials: result.materials,
     size: result.size,
   };
-  writeFileSync(join(dir, 'facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
+  await writeJson(`${CANDIDATES_DIR}/${id}/facts.json`, facts);
   return facts.file;
 }

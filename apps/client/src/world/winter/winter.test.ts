@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CITY_FILM, HOUR_LOOKS, WINTER } from '@roomate/content';
 import { splineAt } from './FilmCamera.tsx';
-import { winterGrade } from './winterLook.ts';
+import { winterGrade, winterSkyWeights } from './winterLook.ts';
 
 describe('winterGrade', () => {
   it('turns any hour colder and keeps the rest of its look', () => {
@@ -31,6 +31,24 @@ describe('splineAt', () => {
     const frame = 1 / 30;
     for (let s = 0; s < CITY_FILM.seconds; s += frame) {
       expect(splineAt(CITY_FILM, s + frame) - splineAt(CITY_FILM, s)).toBeLessThan(0.004);
+    }
+  });
+});
+
+describe('winterSkyWeights', () => {
+  it('is day at noon, deepest dusk at dusk, and night in the small hours', () => {
+    expect(winterSkyWeights(12)).toEqual({ dusk: 0, night: 0 });
+    expect(winterSkyWeights(WINTER.sky.duskAt).dusk).toBeCloseTo(1, 6);
+    expect(winterSkyWeights(23).night).toBe(1);
+    expect(winterSkyWeights(3).night).toBe(1);
+    expect(winterSkyWeights(7).dusk).toBeGreaterThan(0);
+  });
+
+  it('never leaves the 0 to 1 range at any hour', () => {
+    for (let h = 0; h < 24; h += 0.25) {
+      const { dusk, night } = winterSkyWeights(h);
+      expect(dusk).toBeGreaterThanOrEqual(0);
+      expect(dusk + night).toBeLessThanOrEqual(1.0001);
     }
   });
 });

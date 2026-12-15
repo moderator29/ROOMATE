@@ -45,6 +45,16 @@ export interface StreetSceneDef extends Pick<SceneScriptDef, 'cast' | 'marks' | 
   readonly ice: { readonly x: number; readonly z: number; readonly slideM: number };
   /** The snow pile at the kerb, metres. */
   readonly pile: { readonly x: number; readonly z: number; readonly radiusM: number };
+  /**
+   * The stretch of street the scene plays on, metres: the crowd is not
+   * drawn in it while the scene runs, so no passer-by walks through a beat.
+   */
+  readonly stage: {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minZ: number;
+    readonly maxZ: number;
+  };
 }
 
 /* The south pavement of the Row (street-e2), outside Number 14. Facing 90 is east. */
@@ -77,6 +87,7 @@ export const STREET_SCENE: StreetSceneDef = {
   entrances: { gymbro: { x: -17.6, z: Z + 0.25, facingDeg: 90 } },
   ice: { x: -17, z: Z + 0.25, slideM: 1.6 },
   pile: { x: -14.3, z: Z + 0.55, radiusM: 0.75 },
+  stage: { minX: -31, maxX: 8, minZ: Z - 3, maxZ: Z + 4 },
   beats: [
     /* The pair on the pavement, mid-story. */
     face('owner', 'happy'),

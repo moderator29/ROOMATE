@@ -16,12 +16,20 @@ describe('parked vehicles', () => {
     expect(bays).toHaveLength(1);
     for (const bay of bays) {
       const drawn = parked.find((vehicle) => vehicle.x === bay.x && vehicle.z === bay.z);
-      expect(drawn?.kindId).toBe('van');
+      expect(drawn?.kindId).toBe('delivery');
     }
   });
 
   it('parks no van anywhere else', () => {
-    const vans = parked.filter((vehicle) => vehicle.kindId === 'van');
+    const vans = parked.filter(
+      (vehicle) => vehicle.kindId === 'van' || vehicle.kindId === 'delivery',
+    );
     expect(vans).toHaveLength(bays.length);
+  });
+
+  it('never parks a car beside one of its own colour', () => {
+    for (let i = 1; i < parked.length; i += 1) {
+      expect(parked[i]?.colour, `car ${String(i)}`).not.toBe(parked[i - 1]?.colour);
+    }
   });
 });

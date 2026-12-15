@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2078 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 511 later. Done 103, in progress 50, assigned 158, open 1761, parked 6.
+**2078 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1567 film, 511 later. Done 107, in progress 53, assigned 158, open 1754, parked 6.
 
 ## How to read an item
 
@@ -96,7 +96,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 4    | 0           | 0        | 47   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
-| [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 4    | 4           | 0        | 19   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 202   | 163  | 39    | 0    | 0           | 9        | 192  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |

@@ -8,7 +8,9 @@
 
 import { useMemo } from 'react';
 import { useGameStore } from '../../game/store.ts';
+import { CHARACTERS } from '@roomate/content';
 import { flatThread, type FlatMessage } from './flatThread.ts';
+import { useComedyView, type ChatPost } from '../../comedy/useComedyView.ts';
 
 export function useFlatThread(): readonly FlatMessage[] {
   const clock = useGameStore((s) => s.clock);
@@ -17,7 +19,10 @@ export function useFlatThread(): readonly FlatMessage[] {
   const quest = useGameStore((s) => s.quest);
   const roommates = useGameStore((s) => s.roommates);
 
-  return useMemo(
+  /* The flat chat tells each bit again, from a flatmate who was there. */
+  const posts = useComedyView((s) => s.chat);
+
+  const own = useMemo(
     () =>
       flatThread({
         day: clock.day,
@@ -38,4 +43,21 @@ export function useFlatThread(): readonly FlatMessage[] {
       roommates,
     ],
   );
+
+  return useMemo(() => withBits(own, posts), [own, posts]);
+}
+
+/** The thread with the bits' posts in it, in the order they were sent. */
+export function withBits(
+  own: readonly FlatMessage[],
+  posts: readonly ChatPost[],
+): readonly FlatMessage[] {
+  if (posts.length === 0) return own;
+  const told: FlatMessage[] = [];
+  for (const post of posts) {
+    const from = CHARACTERS.find((one) => one.id === post.from);
+    if (from === undefined) continue;
+    told.push({ id: post.id, from: from.id, text: post.text, minute: post.minute, day: post.day });
+  }
+  return [...own, ...told].sort((a, b) => a.day - b.day || a.minute - b.minute);
 }

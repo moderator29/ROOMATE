@@ -773,6 +773,15 @@
   z-index: 4;
 }
 
+/*
+ * While a bit's five-way choice is open on the right edge, the lines move
+ * into the room left of it, so the line being answered stays readable.
+ */
+:global(:root[data-comedy-sheet]) .selfBubbles {
+  left: calc((100% - var(--comedy-sheet, 0px)) / 2);
+  width: min(300px, calc(100% - var(--comedy-sheet, 0px) - 2 * var(--s-3)));
+}
+
 .bubbleSlot {
   animation: pop var(--dur-base) var(--ease);
 }

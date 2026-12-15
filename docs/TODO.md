@@ -126,13 +126,13 @@ Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-pro
 - [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
 - [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
 - [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
-- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [x] **Screens: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet (`apps/client/src/comedy/`, `feed.ts` + `stage.ts`). World still plays the bodies from the same list.
 - [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).
-- [ ] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips.
-- [ ] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card.
+- [x] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips, in interface v2. Shots `docs/screens/comedy/`.
+- [~] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card. Built and wired; still to prove with shots and tests: a recorded clip, the episode title on the recap, the profile nicknames, the Flat Chat post, `feed.ts` and `withBits` unit tests.
 - [ ] **Wave 2:** the dog bits, the street and shops, winter. **Wave 3:** social, work, nightlife, sport, the Mend, travel. **Wave 4:** the rest, and player-made bits.
 
 ---

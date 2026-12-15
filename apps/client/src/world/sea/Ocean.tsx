@@ -19,7 +19,16 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, DoubleSide, ShaderMaterial, Vector2, Vector3, Vector4, type Mesh } from 'three';
+import {
+  Color,
+  DoubleSide,
+  PlaneGeometry,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  Vector4,
+  type Mesh,
+} from 'three';
 import {
   SEA_SHORE,
   SEA_SKY_DOME,
@@ -337,6 +346,28 @@ export function Ocean({
   );
   useEffect(() => () => detail.dispose(), [detail]);
 
+  /* Laid flat once here: an `onUpdate` on the geometry element is not
+     called for a geometry, which left both planes standing upright and,
+     with the shader flattening y, drawn as a line: no sea at all. */
+  const planes = useMemo(() => {
+    const flat = (size: number, segments: number): PlaneGeometry => {
+      const g = new PlaneGeometry(size, size, segments, segments);
+      g.rotateX(-Math.PI / 2);
+      return g;
+    };
+    return {
+      near: flat(settings.patchSize, settings.patchSegments),
+      far: flat(SEA_SKY_DOME.radius * 2, 1),
+    };
+  }, [settings]);
+  useEffect(
+    () => () => {
+      planes.near.dispose();
+      planes.far.dispose();
+    },
+    [planes],
+  );
+
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera, clock }) => {
     uniforms.uTime.value = clock.elapsedTime;
@@ -360,23 +391,20 @@ export function Ocean({
 
   return (
     <group>
-      <mesh ref={near} material={nearMaterial} frustumCulled={false} renderOrder={1}>
-        <planeGeometry
-          args={[
-            settings.patchSize,
-            settings.patchSize,
-            settings.patchSegments,
-            settings.patchSegments,
-          ]}
-          onUpdate={(geometry) => geometry.rotateX(-Math.PI / 2)}
-        />
-      </mesh>
-      <mesh ref={farMesh} material={farMaterial} frustumCulled={false} renderOrder={0}>
-        <planeGeometry
-          args={[SEA_SKY_DOME.radius * 2, SEA_SKY_DOME.radius * 2, 1, 1]}
-          onUpdate={(geometry) => geometry.rotateX(-Math.PI / 2)}
-        />
-      </mesh>
+      <mesh
+        ref={near}
+        geometry={planes.near}
+        material={nearMaterial}
+        frustumCulled={false}
+        renderOrder={1}
+      />
+      <mesh
+        ref={farMesh}
+        geometry={planes.far}
+        material={farMaterial}
+        frustumCulled={false}
+        renderOrder={0}
+      />
     </group>
   );
 }

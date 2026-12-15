@@ -7,7 +7,7 @@
  * server put it; one that leaves is removed on the next frame.
  */
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { NET } from '@roomate/shared';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
@@ -17,6 +17,7 @@ import { Nameplate } from './Nameplate.tsx';
 import { useChatStore } from '../hud/chat/chatStore.ts';
 import { useLiveVoiceOn } from '../hud/chat/livePrefs.ts';
 import { getCharacter } from '@roomate/content';
+import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 
 function RemoteRaccoonView({
   raccoon,
@@ -37,6 +38,9 @@ function RemoteRaccoonView({
     // stands and walks. Added with the networked interaction state.
     action: null,
   });
+  /* Where this raccoon is drawn, so no vehicle drives through them either. */
+  const presence = useCharacterSource('remote');
+  const standing = useMemo(() => [motion.current], []);
 
   useFrame(() => {
     const sample = raccoon.buffer.sampleAt(performance.now() - NET.interpolationDelayMs);
@@ -45,6 +49,7 @@ function RemoteRaccoonView({
     motion.current.z = sample.z;
     motion.current.facing = sample.facing;
     motion.current.speed = sample.speed;
+    reportCharacters(presence, standing);
   });
 
   return (

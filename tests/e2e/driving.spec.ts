@@ -77,7 +77,7 @@ const WHERE = {
   stairThird: { x: 5.1, z: 3.3 },
   streetDoor: { x: 13.4, z: 1.2 },
   /** The driver's door of the seeded car, on the pavement. */
-  carDoor: { x: -22.9, z: 22.6 },
+  carDoor: { x: -23.0, z: 22.7 },
 } as const;
 
 /** The car's own parked spot, so "it moved" is measured from somewhere. */

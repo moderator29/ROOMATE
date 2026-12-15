@@ -72,8 +72,11 @@ export const STREET_SCENE: StreetSceneDef = {
   cast: [
     { character: 'nightowl', start: { x: -10.4, z: Z + 0.1, facingDeg: 270 } },
     { character: 'billpayer', start: { x: -11.5, z: Z - 0.05, facingDeg: 90 } },
-    { character: 'boss', start: { x: 4, z: Z - 0.2, facingDeg: 270 } },
-    { character: 'freeloader', start: { x: 4.6, z: Z + 0.55, facingDeg: 270 } },
+    /* On the far corner's pavement, not in the cross street's mouth: a
+       raccoon cast in a lane is one the traffic must stop for (DECISIONS
+       92611891). They cross at the corner on their way up. */
+    { character: 'boss', start: { x: 6.6, z: Z - 0.2, facingDeg: 270 } },
+    { character: 'freeloader', start: { x: 7.2, z: Z + 0.55, facingDeg: 270 } },
     { character: 'gymbro', start: { x: -27, z: Z + 0.2, facingDeg: 90 } },
   ],
   marks: {
@@ -82,7 +85,8 @@ export const STREET_SCENE: StreetSceneDef = {
     'room:door#gymbro': { x: -27, z: Z + 0.2, facingDeg: 90 },
     /* He spins on the ice and goes over backwards, into the pile. */
     'room:pile#gymbro': { x: -15.2, z: Z + 0.6, facingDeg: 265 },
-    'room:onward#gymbro': { x: -2, z: Z + 0.2, facingDeg: 90 },
+    /* He stops at the kerb, on the pavement, not out in the cross street. */
+    'room:onward#gymbro': { x: -6.2, z: Z + 0.2, facingDeg: 90 },
   },
   entrances: { gymbro: { x: -17.6, z: Z + 0.25, facingDeg: 90 } },
   ice: { x: -17, z: Z + 0.25, slideM: 1.6 },

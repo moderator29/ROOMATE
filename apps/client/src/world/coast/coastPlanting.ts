@@ -6,9 +6,10 @@
  * the same street.
  */
 
-import { COAST_LAYOUT, COAST_TOWN_BLOCKS, type SpeciesId } from '@roomate/content';
+import { COAST_BEACH, COAST_LAYOUT, COAST_TOWN_BLOCKS, type SpeciesId } from '@roomate/content';
 import type { PlantRecord } from '@roomate/world';
 import { hash2 } from '../districts/noise.ts';
+import { sandY } from './beach/beachLayout.ts';
 
 const L = COAST_LAYOUT;
 const B = COAST_TOWN_BLOCKS;
@@ -28,6 +29,7 @@ function plant(
   z: number,
   height: number,
   spread: number,
+  y = 0,
 ): void {
   const i = out.length;
   out.push({
@@ -35,7 +37,7 @@ function plant(
     species,
     x,
     z,
-    y: 0,
+    y,
     rotationY: hash2(i, 0.3) * Math.PI * 2,
     height,
     spread,
@@ -113,6 +115,21 @@ export function coastPlanting(): PlantRecord[] {
       const species: SpeciesId = r < 0.5 ? 'field-maple' : r < 0.8 ? 'street-plane' : 'young-birch';
       plant(out, species, x + (r - 0.5) * 3, z, 8 + r * 5, 6 + r * 3);
     }
+  }
+  /* Palms along the promenade over the beach, clear of the steps, and
+     tufts of dune grass at the foot of the wall. */
+  const promenadeZ = L.seawall.topZ - 0.6;
+  const foot = sandY(0, L.seawall.edgeZ - 0.9);
+  for (let x = COAST_BEACH.busy.fromX - 9; x <= COAST_BEACH.busy.toX + 30; x += 13) {
+    if (COAST_BEACH.stepsX.some((s) => Math.abs(x - s) < 3.5)) continue;
+    if (!clearOfRoads(x, promenadeZ)) continue;
+    const r = hash2(x, 12.7);
+    plant(out, 'date-palm', x, promenadeZ, 7.5 + r * 2.5, 4 + r, 0.15);
+  }
+  for (let x = COAST_BEACH.busy.fromX; x < COAST_BEACH.busy.toX; x += 5 + hash2(x, 13.3) * 6) {
+    if (COAST_BEACH.stepsX.some((s) => Math.abs(x - s) < 2)) continue;
+    if (Math.abs(x - COAST_BEACH.bar.x) < COAST_BEACH.bar.width / 2 + 1) continue;
+    plant(out, 'fountain-grass', x, L.seawall.edgeZ - 0.9 - hash2(x, 14.1) * 0.6, 0.7, 0.9, foot);
   }
   return out;
 }

@@ -1216,6 +1216,92 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
       }),
     ],
   },
+
+  /* ---- Travel and the airfield (Lane D). */
+  /* Squeezed in the back: knees up, elbows in, shoulders hunched, a look at whoever is spreading out. */
+  squeeze: {
+    free: true,
+    seconds: 3.2,
+    loop: true,
+    keys: [0, 1.4, 2.2, 3.2].map((t, i) =>
+      k(t, STAND, SIT_LEGS, {
+        at: [0, -0.18, -0.02],
+        lThigh: { x: -98, z: -4 },
+        rThigh: { x: -98, z: 4 },
+        lShin: { x: 104 },
+        rShin: { x: 104 },
+        spine: { x: 6 },
+        chest: { x: 4 },
+        lShoulder: { z: 14 },
+        rShoulder: { z: -14 },
+        head: { x: 4, y: i === 1 ? -26 : i === 2 ? 22 : 0 },
+        lArm: { dir: [0.08, -0.7, 0.7] },
+        lFore: { dir: [-0.6, 0.1, 0.79] },
+        rArm: { dir: [-0.08, -0.7, 0.7] },
+        rFore: { dir: [0.6, 0.12, 0.79] },
+      }),
+    ),
+  },
+  /* Ground crew: the marshaller's come-ahead, both wands up and beckoning back over the head. */
+  marshal: {
+    seconds: 1.4,
+    loop: true,
+    keys: [0, 0.7, 1.4].map((t, i) =>
+      k(t, STAND, {
+        spine: { x: -2 },
+        lArm: { dir: i === 1 ? [0.35, 0.92, -0.18] : [0.5, 0.78, 0.38] },
+        lFore: { dir: i === 1 ? [-0.25, 0.75, -0.6] : [-0.1, 0.98, 0.15] },
+        rArm: { dir: i === 1 ? [-0.35, 0.92, -0.18] : [-0.5, 0.78, 0.38] },
+        rFore: { dir: i === 1 ? [0.25, 0.75, -0.6] : [0.1, 0.98, 0.15] },
+        head: { x: -6 },
+      }),
+    ),
+  },
+  /* Ground crew: a bag swung from the cart onto the belt, and back for the next. */
+  'load-bag': {
+    seconds: 2.4,
+    loop: true,
+    keys: [
+      k(0, STAND, {
+        spine: { x: 34, y: -24 },
+        at: [0, -0.06, 0],
+        lThigh: { x: -30 },
+        rThigh: { x: -30 },
+        lShin: { x: 40 },
+        rShin: { x: 40 },
+        lArm: { dir: [0.2, -0.9, 0.4] },
+        rArm: { dir: [-0.1, -0.9, 0.4] },
+        lFore: { dir: [-0.2, -0.85, 0.5] },
+        rFore: { dir: [0.2, -0.85, 0.5] },
+      }),
+      k(0.9, STAND, {
+        spine: { x: 6, y: 10 },
+        lArm: { dir: [0.25, -0.3, 0.92] },
+        rArm: { dir: [-0.25, -0.3, 0.92] },
+        lFore: { dir: [-0.3, 0.1, 0.95] },
+        rFore: { dir: [0.3, 0.1, 0.95] },
+      }),
+      k(1.3, STAND, {
+        spine: { x: 10, y: 40 },
+        lArm: { dir: [0.6, -0.1, 0.78] },
+        rArm: { dir: [0.1, -0.1, 0.99] },
+        lFore: { dir: [0.3, 0.1, 0.95] },
+        rFore: { dir: [0.6, 0.1, 0.78] },
+      }),
+      k(2.4, STAND, {
+        spine: { x: 34, y: -24 },
+        at: [0, -0.06, 0],
+        lThigh: { x: -30 },
+        rThigh: { x: -30 },
+        lShin: { x: 40 },
+        rShin: { x: 40 },
+        lArm: { dir: [0.2, -0.9, 0.4] },
+        rArm: { dir: [-0.1, -0.9, 0.4] },
+        lFore: { dir: [-0.2, -0.85, 0.5] },
+        rFore: { dir: [0.2, -0.85, 0.5] },
+      }),
+    ],
+  },
   ...ACTING_CLIP_DEFS,
 };
 
@@ -1266,6 +1352,11 @@ export const CLIP_FACES: Partial<
   ],
   'eye-roll': [{ at: 0, expression: 'frustrated' }],
   shiver: [{ at: 0, expression: 'sad' }],
+  squeeze: [
+    { at: 0, expression: 'frustrated' },
+    { at: 2.2, expression: 'embarrassed' },
+  ],
+  marshal: [{ at: 0, expression: 'happy' }],
   ...ACTING_CLIP_FACES,
 };
 

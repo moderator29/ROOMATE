@@ -2962,6 +2962,17 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 
 ### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
 
+**Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
+
+- [x] Forward corridor for every vehicle, traffic and driven, stopping distance by speed (`yield.ts`)
+- [x] Every character reported: player, remote players, crowd, staged cast (`characterSpots.ts`)
+- [x] Horn after 1.5 s as a world sound, headlamp flash as the gesture, creep on when clear
+- [x] Player collides with moving, parked and owned vehicle footprints
+- [x] Unit tests, overlap invariant (CI-06), harness clearance read-out and e2e
+- [x] Street scene staging moved out of the cross street's mouth
+- [ ] Crowd NPCs blocked by a stopped vehicle's side (they keep to their paths; traffic stops for them)
+- [ ] A visible driver who gestures, once the fleet has drivers
+
 Surveyed on 14 December. What was old-look or missing when Lane 12 started:
 
 - [x] The fleet was boxes: a hull, a cabin box and a glass box per car, matte

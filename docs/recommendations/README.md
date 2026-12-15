@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1289 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1043 film, 246 later. Done 48, in progress 7, assigned 98, open 1133, parked 3.
+**1309 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1044 film, 265 later. Done 48, in progress 7, assigned 98, open 1153, parked 3.
 
 ## How to read an item
 
@@ -102,6 +102,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 8     | 0    | 8     | 0    | 0           | 0        | 8    | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 28    | 13   | 15    | 1    | 0           | 0        | 27   | 0      |
+| [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
 
 ## Waves after the clean-up
 
@@ -116,3 +117,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 11, 15 December:** the phone apps, app by app: 25 items in [ui-flows.md](ui-flows.md).
 - **Wave 12, 15 December:** onboarding and the first five minutes: 20 items in [ui-flows.md](ui-flows.md).
 - **Wave 13, 15 December:** the multiplayer flat: 18 items in [multiplayer.md](multiplayer.md).
+- **Wave 14, 15 December:** seasons and weather: 20 items in [seasons-weather.md](seasons-weather.md) (new file).

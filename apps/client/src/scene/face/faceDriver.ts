@@ -50,6 +50,9 @@ export class FaceDriver {
   private gazeTo = { x: 0, y: 0 };
   private expression: Expression = 'neutral';
   private since = 0;
+  private lastBlink = 0;
+  /** The dials when the take started, so the pop can travel past the new pose. */
+  private takeFrom: Record<FaceDialKey, number> | null = null;
 
   constructor(rig: FaceRig, seed: number) {
     this.neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
@@ -74,6 +77,16 @@ export class FaceDriver {
     return { expression: this.expression, seconds: this.since };
   }
 
+  /** The eased dials, pushed past the new pose for the moment of a take. */
+  private popped(target: FaceDials): Readonly<Record<FaceDialKey, number>> {
+    const from = this.takeFrom;
+    const amount = from === null ? 0 : pop(this.since) * FACE_FEEL.take.overshoot;
+    if (from === null || amount <= 0) return this.now;
+    const out = { ...this.now };
+    for (const key of KEYS) out[key] = this.now[key] + (target[key] - from[key]) * amount;
+    return out;
+  }
+
   /** Seconds until a blink is how sleepy eyes are: they blink slower, not faster. */
   private blink(): number {
     const { closeSeconds, holdSeconds, openSeconds, doubleEvery } = FACE_FEEL.blink;
@@ -83,6 +96,7 @@ export class FaceDriver {
     const open = openSeconds * slow;
     if (this.blinkStart < 0 && this.seconds >= this.blinkAt) {
       this.blinkStart = this.seconds;
+      this.lastBlink = this.seconds;
       this.blinkTwice = this.roll(0, doubleEvery) < 1;
     }
     if (this.blinkStart < 0) return 0;
@@ -126,6 +140,16 @@ export class FaceDriver {
     if (wanted !== this.expression) {
       this.expression = wanted;
       this.since = 0;
+      const take = FACE_FEEL.take.expressions.includes(wanted);
+      this.takeFrom = take ? { ...this.now } : null;
+      /* A change of thought blinks as the new face arrives; a take stares. */
+      if (
+        !take &&
+        this.blinkStart < 0 &&
+        this.seconds - this.lastBlink > FACE_FEEL.blinkOnChangeAfterSeconds
+      ) {
+        this.blinkAt = this.seconds;
+      }
     }
     this.since += dt;
     const target = dialsFor(wanted, this.neutral);
@@ -149,9 +173,10 @@ export class FaceDriver {
     const shut = this.blink();
     const micro = FACE_FEEL.micro;
     const phase = (this.seconds / micro.seconds) * Math.PI * 2;
-    const n = this.now;
+    const n = this.popped(target);
     const lid = n.lid * (1 - shut);
-    slots.a.set(lid, lid, n.lidTilt, n.squint + shut * 0.2);
+    const uneven = (FACE_FEEL.asymmetry[wanted] ?? 0) * n.lid;
+    slots.a.set(lid, Math.max(0, lid - uneven * (1 - shut)), n.lidTilt, n.squint + shut * 0.2);
     slots.b.set(
       n.pupil,
       this.gaze.x,
@@ -167,6 +192,14 @@ export class FaceDriver {
     slots.d.set(n.mouthSkew, n.mouthWobble, n.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
   }
+}
+
+/** The pop of a take: up fast to its peak, then an eased fall back. */
+function pop(seconds: number): number {
+  const { peakSeconds, settleSeconds } = FACE_FEEL.take;
+  if (seconds <= 0 || seconds >= settleSeconds) return 0;
+  if (seconds < peakSeconds) return easeInOut(seconds / peakSeconds);
+  return 1 - easeInOut((seconds - peakSeconds) / (settleSeconds - peakSeconds));
 }
 
 function easeInOut(t: number): number {

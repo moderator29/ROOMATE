@@ -26,6 +26,8 @@ export const EXPRESSIONS = [
   /* For the comedy library: caught with the food, and the excuse that follows. */
   'guilty',
   'smug',
+  /* Eyes shut, jaw slack: for a raccoon asleep in bed or on the sofa. */
+  'asleep',
 ] as const;
 
 export type Expression = (typeof EXPRESSIONS)[number];
@@ -212,6 +214,16 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     sweat: 0.8,
     blush: 0.35,
   },
+  asleep: {
+    lid: 0,
+    lidTilt: -0.2,
+    squint: 0.15,
+    browRaise: -0.1,
+    browTilt: 0.2,
+    mouthCurve: 0.1,
+    mouthOpen: 0.22,
+    mouthWidth: 0.6,
+  },
   smug: {
     lid: 0.6,
     lidTilt: 0.15,
@@ -258,6 +270,27 @@ export const FACE_FEEL = {
     mouth: 0.05,
     seconds: 3.7,
   },
+  /**
+   * A take: a surprised face pops past its pose and settles back. The pop
+   * peaks `peakSeconds` after the change and is gone by `settleSeconds`;
+   * `overshoot` is the fraction of the change it travels beyond.
+   */
+  take: {
+    expressions: ['surprised'] as readonly Expression[],
+    overshoot: 0.35,
+    peakSeconds: 0.09,
+    settleSeconds: 0.45,
+  },
+  /** One lid lower than the other, as a fraction of the lid: a mirrored face reads as a mask. */
+  asymmetry: {
+    smug: 0.3,
+    frustrated: 0.18,
+    angry: 0.1,
+    guilty: 0.12,
+    hungry: 0.08,
+  } as Readonly<Partial<Record<Expression, number>>>,
+  /** A change of thought blinks, unless the face stares (surprise). Seconds since the last blink to allow it. */
+  blinkOnChangeAfterSeconds: 0.5,
   /** Below this distance in metres from the camera a face is drawn at all. */
   drawWithinM: 22,
 } as const;

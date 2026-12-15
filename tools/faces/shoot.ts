@@ -13,7 +13,7 @@ if (url === undefined || out === undefined) {
 }
 const bundled = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({
-  executablePath: existsSync(bundled) ? bundled : undefined,
+  ...(existsSync(bundled) ? { executablePath: bundled } : {}),
   args: [
     '--no-sandbox',
     '--use-gl=angle',

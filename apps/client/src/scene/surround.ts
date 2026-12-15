@@ -25,8 +25,11 @@ import {
   SURROUND,
   settingColours,
   type InteriorSetting,
+  type ViewPhase,
+  type WindowViewDef,
 } from '@roomate/content';
 import { box, cylinder, ball, type Part } from './props/shapes.tsx';
+import { viewParts } from './outside/windowView.ts';
 
 export interface PlanBounds {
   readonly minX: number;
@@ -204,7 +207,11 @@ function tree(x: number, z: number, ground: number, index: number): Part[] {
  * pavement and road on the street side, the back lane on the other, the
  * terrace continuing west, and a row of blocks behind.
  */
-export function surroundParts(bounds: PlanBounds, setting: InteriorSetting): Part[] {
+export function surroundParts(
+  bounds: PlanBounds,
+  setting: InteriorSetting,
+  view: { readonly def: WindowViewDef; readonly phase: ViewPhase } | null = null,
+): Part[] {
   const ground = groundLevel(setting);
   const colours = settingColours(setting);
   const parts: Part[] = [];
@@ -244,6 +251,15 @@ export function surroundParts(bounds: PlanBounds, setting: InteriorSetting): Par
   /* The street: on the side the door is, a pavement's width out. */
   const streetNorth = setting.street === 'north';
   const kerbZ = streetNorth ? north - S.pavement - S.road : south + S.pavement;
+  if (view !== null && streetNorth) {
+    /* A home with a window view looks out on it instead of the generic row. */
+    parts.push(
+      ...viewParts(view.def, view.phase, bounds, ground, left, right, kerbZ + S.road, S.road),
+      ...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5),
+      ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9),
+    );
+    return parts;
+  }
   parts.push(...roadAlongX(left, right, kerbZ, ground));
 
   /* Behind the room: across the road, or across the back lane. */

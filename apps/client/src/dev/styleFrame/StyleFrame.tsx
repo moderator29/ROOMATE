@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { DAY_HOME, FLAT_3B, KITCHEN_3AM, NIGHT_HOME } from '@roomate/content';
+import { DAY_HOME, DEAD_OF_NIGHT_HOME, FLAT_3B, KITCHEN_3AM, NIGHT_HOME } from '@roomate/content';
 import { HouseScene } from '../../scene/HouseScene.tsx';
 import { ContainerContents } from '../../scene/things/ContainerContents.tsx';
 import {
@@ -62,7 +62,9 @@ export function StyleFrame(): React.JSX.Element {
         focus={[8.6, 0, 2.6]}
         interior={set}
         extras={scene.dressing}
-        homeLight={isNight(hour) ? NIGHT_HOME : DAY_HOME}
+        homeLight={
+          hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : isNight(hour) ? NIGHT_HOME : DAY_HOME
+        }
         outside="winter"
       >
         <DirectedStage scene={scene} objects={objects} />

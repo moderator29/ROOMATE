@@ -8,10 +8,11 @@
 
 import { useMemo } from 'react';
 import { Matrix4 } from 'three';
-import { interiorSetting, type InteriorDef } from '@roomate/content';
+import { interiorSetting, viewPhase, windowViewFor, type InteriorDef } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { placeParts } from './props/shapes.tsx';
 import { surroundParts, type PlanBounds } from './surround.ts';
+import { ViewHorizon } from './outside/ViewHorizon.tsx';
 
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
@@ -25,17 +26,30 @@ export function planBounds(interior: InteriorDef): PlanBounds {
 
 export function Surround({
   interior,
+  hour,
 }: {
   readonly interior: InteriorDef;
+  /** The hour the view is lit for: its windows and lamps burn once it is dark. */
+  readonly hour: number;
 }): React.JSX.Element | null {
   const setting = interiorSetting(interior.id);
+  const def = windowViewFor(interior.id);
+  const phase = viewPhase(hour);
   const structure = useMemo(
     () =>
       setting.ownGrounds === true
         ? []
-        : placeParts(surroundParts(planBounds(interior), setting), new Matrix4()),
-    [interior, setting],
+        : placeParts(
+            surroundParts(planBounds(interior), setting, def === null ? null : { def, phase }),
+            new Matrix4(),
+          ),
+    [interior, setting, def, phase],
   );
   if (setting.ownGrounds === true) return null;
-  return <Scenery objects={[]} structure={structure} />;
+  return (
+    <>
+      <Scenery objects={[]} structure={structure} />
+      {def === null ? null : <ViewHorizon view={def} phase={phase} bounds={planBounds(interior)} />}
+    </>
+  );
 }

@@ -299,7 +299,7 @@ export function HouseScene({
             cityWindows={homeLight?.cityWindows ?? 1}
           />
         ) : (
-          <Surround interior={interior} />
+          <Surround interior={interior} hour={hour} />
         )}
         <Apartment
           apartment={interior}

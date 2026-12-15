@@ -95,10 +95,43 @@ export const NIGHT_HOME: HomeLightLook = {
 
 /** A winter afternoon: the clock's own light, with the lamps off. */
 export const DAY_HOME: HomeLightLook = {
-  fillScale: 1,
+  fillScale: 0.85,
   sunScale: 1,
-  key: { colour: '#fff1dc', intensity: 0.55, from: [2, 8, -6] },
-  lamps: [],
+  /*
+   * Morning sun, low and warm, through the street-side windows: long soft
+   * patches across the boards (the showcase, 15 December).
+   */
+  key: { colour: '#ffe4c0', intensity: 1.2, from: [3.5, 6.5, -7] },
+  lamps: [
+    /* The strip under the wall shelf over the hob: a warm pool on the worktop. */
+    {
+      objectId: 'shelf-kitchen',
+      height: 1.6,
+      colour: '#ffd9a8',
+      intensity: 0.9,
+      reach: 2.6,
+      shadows: false,
+    },
+  ],
   fridge: { colour: '#f3f8ff', intensity: 5, reach: 3.5, cone: 62, penumbra: 1 },
   cityWindows: 0.15,
+};
+
+/**
+ * The dead of night, 1am to 5am (the 3am kitchen thief, COM-095). Every lamp
+ * is off: the moon is at the window, the strip over the hob is the one warm
+ * thing left on, and an open fridge is the key light.
+ */
+export const DEAD_OF_NIGHT_HOME: HomeLightLook = {
+  ...NIGHT_HOME,
+  lamps: [
+    {
+      objectId: 'shelf-kitchen',
+      height: 1.6,
+      colour: '#ffcf96',
+      intensity: 0.55,
+      reach: 2.2,
+      shadows: false,
+    },
+  ],
 };

@@ -8,7 +8,14 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { DAY_HOME, FLAT_3B, NIGHT_HOME, type DirectedScene, type ShotKey } from '@roomate/content';
+import {
+  DAY_HOME,
+  DEAD_OF_NIGHT_HOME,
+  FLAT_3B,
+  NIGHT_HOME,
+  type DirectedScene,
+  type ShotKey,
+} from '@roomate/content';
 import { HouseScene } from '../../scene/HouseScene.tsx';
 import { ContainerContents } from '../../scene/things/ContainerContents.tsx';
 import { DirectedStage, sceneClock } from '../../comedy/directed/DirectedStage.tsx';
@@ -77,7 +84,7 @@ export function RoomStill(): React.JSX.Element {
         hours={hour}
         interior={FLAT_3B}
         extras={[]}
-        homeLight={night ? NIGHT_HOME : DAY_HOME}
+        homeLight={hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME}
         outside="street"
       >
         <DirectedStage scene={scene} objects={FLAT_3B.objects} />

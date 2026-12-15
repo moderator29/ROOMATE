@@ -81,7 +81,8 @@ export const HOME_TIERS: readonly HomeTier[] = [
     bedrooms: [2, 4],
     tenure: 'rent',
     weeklyMinor: coins(1400),
-    priceMinor: coins(180_000),
+    /* A rental has no sale price: only an owned tier carries one (wave 30). */
+    priceMinor: null,
   },
   {
     id: 'duplex',

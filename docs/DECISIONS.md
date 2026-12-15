@@ -3541,3 +3541,7 @@ These names are fixed from now on; anything added later is added, not renamed.
 ## 15 December 2026: real voice-over for the pitch films
 
 The user proposed recording real voice-over for the pitch films. Decided yes. Spoken lines carry the comedy far better than babble in a pitch. The script, with timings and slots, is in `docs/pitch/VOICE-OVER-SCRIPT.md`. The recordings replace the synthesized babble in the films only. The game keeps the babble voices for now, because they cost no download and suit a global game. Whether real voices go into the game is a later decision. Recordings are used only with the speaker's consent for commercial use.
+
+## 15 December 2026: the ElevenLabs voices are the raccoons' permanent voices
+
+The user said the voice-over voices will be reused in story mode and future work. The five voices designed for the pitch (Freeloader, Gym Bro, Bill-Payer, Boss and Night Owl) are therefore the raccoons' permanent voices. Each voice's ID, model, settings and design description are stored in `packages/content` (`VOICEOVER_VOICES`). How to make new lines in the same voice is in `docs/pitch/VOICES.md`. The key lives only in the environment's network secrets, and the proxy adds it to each request. It is never in code. The account is on the Starter plan, which allows commercial use.

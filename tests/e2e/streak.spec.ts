@@ -7,6 +7,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -47,7 +48,7 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
   await expect(chip).toHaveAccessibleName(/Not synced yet/);
   const box = await chip.boundingBox();
   expect(box?.height).toBeLessThanOrEqual(29);
-  await page.screenshot({ path: `${OUT}/hud-${size}.jpg`, quality: 82 });
+  await jpegShot(page, `${OUT}/hud-${size}.jpg`);
   const corner = await page.getByTestId('hud-corner').boundingBox();
   if (corner !== null) {
     await page.screenshot({

@@ -17,14 +17,14 @@ export interface Dip {
 export const DIPS: readonly Dip[] = [
   { at: 6, half: 0.6, colour: '#0f1012' },
   { at: 26, half: 0.35, colour: '#0f1012' },
-  { at: 58, half: 0.4, colour: '#fbfaf7' },
-  { at: 65, half: 0.35, colour: '#0f1012' },
-  { at: 100, half: 0.35, colour: '#0f1012' },
+  { at: 59.2, half: 0.4, colour: '#fbfaf7' },
+  { at: 66.2, half: 0.35, colour: '#0f1012' },
+  { at: 101.2, half: 0.35, colour: '#0f1012' },
   /* The match cut: the window's cloud whites the frame out and opens on the coast. */
-  { at: 122, half: 0.7, colour: '#fbfaf7' },
-  { at: 160, half: 0.45, colour: '#0f1012' },
-  { at: 165, half: 0.35, colour: '#fbfaf7' },
-  { at: 176, half: 0.6, colour: '#0f1012' },
+  { at: 123.2, half: 0.7, colour: '#fbfaf7' },
+  { at: 161.2, half: 0.45, colour: '#0f1012' },
+  { at: 166.2, half: 0.35, colour: '#fbfaf7' },
+  { at: 177.2, half: 0.6, colour: '#0f1012' },
 ];
 
 /** A route drawn on a map card, from one place to the next. */
@@ -39,24 +39,24 @@ export interface RouteMap {
 
 export const ROUTE_MAPS: readonly RouteMap[] = [
   {
-    from: 54.6,
-    to: 58,
+    from: 55.8,
+    to: 59.2,
     kind: 'road',
     start: 'Number 14',
     end: 'Riverside International',
     detail: '24 min · the long way',
   },
   {
-    from: 118.6,
-    to: 122,
+    from: 119.8,
+    to: 123.2,
     kind: 'air',
     start: 'Riverside',
     end: 'Gull Point',
     detail: 'Flight 3B · 2 h 10',
   },
   {
-    from: 156.8,
-    to: 160,
+    from: 158.0,
+    to: 161.2,
     kind: 'air',
     start: 'Gull Point',
     end: 'Riverside',
@@ -72,8 +72,8 @@ export interface Insert {
 }
 
 export const INSERTS: readonly Insert[] = [
-  { from: 50.4, to: 52.0, kind: 'satnav' },
-  { from: 78.4, to: 80.6, kind: 'xray' },
+  { from: 51.6, to: 53.2, kind: 'satnav' },
+  { from: 79.6, to: 81.8, kind: 'xray' },
 ];
 
 /** A stretch of play shown with the game's HUD and the player's thumb. */
@@ -99,31 +99,31 @@ export interface PlayMoment {
 
 export const PLAY_MOMENTS: readonly PlayMoment[] = [
   {
-    from: 71.0,
-    to: 77.6,
+    from: 72.2,
+    to: 78.8,
     action: 'Check in bag',
     icon: 'luggage',
-    presses: [72.2],
-    stick: { from: 71.0, to: 71.9, angle: 0.2 },
+    presses: [73.4],
+    stick: { from: 72.2, to: 73.1, angle: 0.2 },
     clock: '09:40',
     place: 'Check-in · Desk 4',
   },
   {
-    from: 92.4,
-    to: 95.4,
+    from: 93.6,
+    to: 96.6,
     action: 'Board',
     icon: 'plane',
-    presses: [93.6],
-    stick: { from: 92.4, to: 93.3, angle: -0.1 },
+    presses: [94.8],
+    stick: { from: 93.6, to: 94.5, angle: -0.1 },
     clock: '10:55',
     place: 'Gate 2 · Boarding',
   },
   {
-    from: 136.4,
-    to: 142.0,
+    from: 137.6,
+    to: 143.2,
     action: 'Photo',
     icon: 'camera',
-    presses: [137.2, 138.1, 138.9, 139.7, 140.5, 141.2],
+    presses: [138.4, 139.3, 140.1, 140.9, 141.7, 142.4],
     clock: '13:20',
     place: 'Gull Point · Beach',
     counter: { label: 'Photos', from: 411, perPress: 1 },

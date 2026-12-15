@@ -7,6 +7,8 @@
 
 import type { CharacterClip } from '../clips/authored.js';
 import type { Expression } from '../face/expressions.js';
+import type { PairApproachId } from '../interactions.js';
+import type { ResponseTone } from '../temperament.js';
 
 export const DUET_KINDS = ['chat', 'argue', 'high-five', 'hug', 'hand-over', 'caught'] as const;
 export type DuetKind = (typeof DUET_KINDS)[number];
@@ -14,7 +16,8 @@ export type DuetKind = (typeof DUET_KINDS)[number];
 /** One side's part in one beat of a duet. */
 export interface DuetPart {
   readonly clip: CharacterClip | null;
-  readonly expression: Expression;
+  /** Null lets the clip wear its own face (`CLIP_FACES`), beat by beat. */
+  readonly expression: Expression | null;
 }
 
 /** One beat: from `at` seconds into the duet, until the next beat. */
@@ -34,7 +37,7 @@ export interface DuetDef {
   readonly beats: readonly DuetBeat[];
 }
 
-const part = (clip: CharacterClip | null, expression: Expression): DuetPart => ({
+const part = (clip: CharacterClip | null, expression: Expression | null): DuetPart => ({
   clip,
   expression,
 });
@@ -79,13 +82,67 @@ export const DUETS: Readonly<Record<DuetKind, DuetDef>> = {
       { at: 2.2, lead: part(null, 'happy'), other: part('cheer', 'happy') },
     ],
   },
+  /*
+   * The kitchen thief. The one who walks in does a double take; the thief
+   * freezes on his snap, hides it behind his back, takes a very important
+   * phone call, and shrugs. The holds are the joke: each beat lasts long
+   * enough to read before the next one lands.
+   */
   caught: {
     spacingM: 1.4,
-    seconds: 7,
+    seconds: 9.4,
     beats: [
-      { at: 0, lead: part('caught-freeze', 'surprised'), other: part('hands-hips', 'angry') },
-      { at: 1.6, lead: part('hide-behind-back', 'guilty'), other: part('argue-point', 'angry') },
-      { at: 4.2, lead: part('shrug', 'smug'), other: part('facepalm', 'frustrated') },
+      { at: 0, lead: part(null, 'guilty'), other: part('double-take', null) },
+      { at: 1.05, lead: part('caught-freeze', 'surprised'), other: part('double-take', null) },
+      { at: 2.7, lead: part('hide-behind-back', 'guilty'), other: part('hands-hips', 'angry') },
+      { at: 4.6, lead: part('fake-call', 'smug'), other: part('argue-point', 'angry') },
+      { at: 7.0, lead: part('shrug', 'smug'), other: part('facepalm', null) },
     ],
   },
 };
+
+/**
+ * Which duet a pair interaction plays, by what was tried and how it landed
+ * (`PairApproachId` and `ResponseTone`). Where there are two, the seeded
+ * dice in `chooseDuet` pick; a list of one is a sure thing.
+ */
+export const DUET_FOR_TONE: Readonly<
+  Record<PairApproachId, Readonly<Record<ResponseTone, readonly DuetKind[]>>>
+> = {
+  greet: {
+    sharp: ['argue'],
+    flat: ['chat'],
+    wry: ['chat'],
+    warm: ['chat', 'high-five'],
+    delighted: ['hug', 'high-five'],
+  },
+  favour: {
+    sharp: ['argue'],
+    flat: ['chat'],
+    wry: ['hand-over'],
+    warm: ['hand-over'],
+    delighted: ['hand-over', 'hug'],
+  },
+  gift: {
+    sharp: ['chat'],
+    flat: ['hand-over'],
+    wry: ['hand-over'],
+    warm: ['hand-over'],
+    delighted: ['hand-over'],
+  },
+  prank: {
+    sharp: ['argue', 'caught'],
+    flat: ['argue'],
+    wry: ['chat'],
+    warm: ['high-five'],
+    delighted: ['high-five', 'hug'],
+  },
+};
+
+/** How the two walk into place before a duet starts. */
+export const DUET_FEEL = {
+  /** Seconds to close half the distance to their marks. */
+  settleSeconds: 0.35,
+  /** Seconds to turn half way to face each other. */
+  turnSeconds: 0.12,
+} as const;

@@ -9,13 +9,13 @@
  *
  * Lane C's faces and authored clips plug in by name. A clip a model does not
  * have falls back to the blocking's `fallback`, then to the action. Sauce on
- * a face is drawn here until the face rig has its own sauce dial.
+ * a face is the face rig's own dial (`Motion.sauce`).
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
-import { type Object3D, Vector3, type Group } from 'three';
+import type { Group } from 'three';
 import {
   CONTAINER_TIMING,
   containerFor,
@@ -31,23 +31,12 @@ import {
 import { restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
-import { setFaceDriver } from '../../scene/face/faceDriver.ts';
-import { findJoint, socketDef } from '../../scene/wearSockets.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import { doorAt, glide, linesAt, positionAt, stateAt, type Locate } from './stager.ts';
 import styles from './DirectedStage.module.css';
 
 const DEG = Math.PI / 180;
-
-/** The node at the front of the muzzle, in the raccoon models that have one. */
-const MUZZLE = 'headfront';
-
-/**
- * Where the sauce sits: from the muzzle marker, a touch forward and down to
- * the mouth; from a bare head joint, forward to the muzzle first.
- */
-const SAUCE = { forward: 0.17, drop: 0.02, muzzleForward: 0.02, muzzleDrop: 0.07 } as const;
 
 /** The scene clock, and whether every raccoon is in: the capture script reads both. */
 export interface SceneClock {
@@ -104,24 +93,6 @@ function Ready({ urls }: { readonly urls: readonly string[] }): null {
   return null;
 }
 
-/** Each raccoon's head joint, found by the face driver as the rigs draw. */
-const heads = new Map<string, Object3D>();
-
-function useHeadFinder(): void {
-  useEffect(
-    () =>
-      setFaceDriver(({ scene, characterId }) => {
-        const known = heads.get(characterId);
-        if (known !== undefined && known.parent !== null) return;
-        // The models carry a marker at the front of the muzzle; older ones
-        // fall back to the head joint and the offsets below.
-        const joint = findJoint(scene, [MUZZLE, ...socketDef('eyes').joints]);
-        if (joint !== null) heads.set(characterId, joint);
-      }),
-    [],
-  );
-}
-
 function Actor({
   id,
   blocking,
@@ -136,8 +107,6 @@ function Actor({
   const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
   const [carrying, setCarrying] = useState<readonly string[]>([]);
   const carried = useRef('');
-  const sauce = useRef<Group>(null);
-  const ahead = useMemo(() => new Vector3(), []);
 
   useFrame(() => {
     const state = stateAt(blocking, sceneClock.time, locate);
@@ -150,6 +119,7 @@ function Actor({
     m.clip = state.clip;
     m.clipFallback = state.fallback;
     m.expression = state.expression;
+    m.sauce = state.sauce;
     m.gesture =
       state.gesture === null
         ? null
@@ -161,49 +131,11 @@ function Actor({
       carried.current = key;
       setCarrying(state.carry);
     }
-
-    const smear = sauce.current;
-    const head = heads.get(id);
-    if (smear !== null) {
-      smear.visible = state.sauce > 0.01 && head !== undefined;
-      if (head !== undefined && smear.visible) {
-        head.getWorldPosition(smear.position);
-        ahead.set(Math.sin(state.facing), 0, Math.cos(state.facing));
-        const muzzle = head.name === MUZZLE;
-        smear.position.addScaledVector(ahead, muzzle ? SAUCE.muzzleForward : SAUCE.forward);
-        smear.position.y += muzzle ? SAUCE.muzzleDrop : SAUCE.drop;
-        smear.rotation.set(0, state.facing, 0);
-        smear.scale.setScalar(0.4 + state.sauce * 0.6);
-      }
-    }
   });
 
   return (
     <>
       <CharacterRig characterId={id} motion={motion} carrying={carrying} />
-      <group ref={sauce} visible={false}>
-        <SauceSmear />
-      </group>
-    </>
-  );
-}
-
-/** Sauce round a mouth: a few flattened dabs, glossy red-brown. */
-function SauceSmear(): React.JSX.Element {
-  const dabs: readonly (readonly [number, number, number, number])[] = [
-    [0, 0, 0, 0.035],
-    [0.035, 0.012, -0.01, 0.026],
-    [-0.032, -0.006, -0.008, 0.024],
-    [0.012, -0.03, -0.004, 0.02],
-  ];
-  return (
-    <>
-      {dabs.map(([x, y, z, r]) => (
-        <mesh key={`${x}${y}`} position={[x, y, z]} scale={[1, 0.75, 0.42]}>
-          <sphereGeometry args={[r, 12, 8]} />
-          <meshStandardMaterial color="#a5301c" roughness={0.32} metalness={0} />
-        </mesh>
-      ))}
     </>
   );
 }
@@ -429,7 +361,6 @@ export interface DirectedStageProps {
 
 /** Everything a directed scene puts in the home, to be mounted inside `HouseScene`. */
 export function DirectedStage({ scene, objects }: DirectedStageProps): React.JSX.Element {
-  useHeadFinder();
   useEffect(() => {
     sceneClock.time = 0;
   }, [scene]);

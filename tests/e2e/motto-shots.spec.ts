@@ -91,6 +91,52 @@ test.describe('the motto', () => {
     await jpegShot(page, `${OUT}/loading-${at}.jpg`);
   });
 
+  test('first run: the motto beat, then Start your life in gold', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+    const fresh = JSON.stringify({
+      settings: { stickSide: 'left', muted: true },
+      welcome: { done: [], skipped: true },
+      coached: true,
+    });
+    await page.addInitScript(
+      `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(fresh)});
+       window.localStorage.removeItem('roomate.front.intro.v1');`,
+    );
+    const at = size(page);
+    await page.goto('/');
+    const beat = page.getByTestId('motto-intro');
+    await expect(beat).toBeVisible({ timeout: 120_000 });
+    /* The calm, the twist landing, and the raccoon up from under it. */
+    await expect(page.getByTestId('motto-intro-raccoon')).toHaveCSS('opacity', '1', {
+      timeout: 10_000,
+    });
+    await jpegShot(page, `${OUT}/intro-motto-${at}.jpg`);
+
+    await expect(page.getByTestId('front-press')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('front-press').click();
+    const start = page.getByTestId('play-button');
+    await expect(start).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(1200);
+    await jpegShot(page, `${OUT}/menu-new-${at}.jpg`);
+    /* The one important action is gold, not cream: red well above blue. */
+    const colour = await start.evaluate((node) => getComputedStyle(node).backgroundImage);
+    const rgb = /rgb\((\d+), (\d+), (\d+)\)/.exec(colour);
+    const r = Number(rgb?.[1] ?? 0);
+    const b = Number(rgb?.[3] ?? 0);
+    expect(r - b, colour).toBeGreaterThan(60);
+    /* And the household cards say their whole line, never an ellipsis. */
+    const cut = await page
+      .getByTestId('front-glance')
+      .evaluate((node) =>
+        [...node.querySelectorAll('p')].some(
+          (line) =>
+            getComputedStyle(line).textOverflow === 'ellipsis' &&
+            line.scrollWidth > line.clientWidth + 1,
+        ),
+      );
+    expect(cut).toBe(false);
+  });
+
   test('settings foot and the end-of-day sign-off', async ({ page }, info) => {
     test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
     await seed(page);

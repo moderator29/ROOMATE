@@ -48,12 +48,16 @@ export const CALM_LINES: readonly string[] = [
   'One chore at a time. The sink can wait.',
   'Check the fridge before you blame anyone.',
   'Kettle on. Shoes off. Breathe.',
+  /* The one line that is not calm: the twist, so a long wait gets the joke. */
+  MOTTO.chaos,
 ];
 
 /** The motto's clock. Milliseconds. */
 export const MOTTO_TIMING = {
   /** On the title: from the calm half landing to the chaos half. */
   titleChaosBeatMs: 1100,
+  /** The first-run beat: the calm, the twist, the raccoon, then the title. */
+  introMottoMs: 4600,
   /** How long a calm line stays on a loading card before the next. */
   calmLineMs: 3200,
   /** How long the stamp holds before it eases away. */

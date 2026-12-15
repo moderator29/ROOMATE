@@ -18,6 +18,7 @@ import {
   DEFAULT_CHARACTER_ID,
   FRONT_DOOR,
   MOTTO,
+  MOTTO_TIMING,
   frontLine,
   type CharacterId,
   type WelcomeCopyId,
@@ -36,6 +37,7 @@ import { readFlatSave } from '../state/flatSave.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { useProfile } from '../state/profile.ts';
 import { CalmLine } from '../motto/CalmLine.tsx';
+import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
@@ -69,25 +71,36 @@ function useOnline(): boolean {
   return online;
 }
 
+/** The intro's beats: three captions, then the motto with its twist. */
+const BEATS: readonly (WelcomeCopyId | 'motto')[] = [...INTRO, 'motto'];
+
 /** Steps through the intro's captions, then hands on to the reveal. */
 function Intro(): React.JSX.Element {
   const endIntro = useFrontDoor((s) => s.endIntro);
+  const characterId = useProfile((s) => s.characterId);
   const [index, setIndex] = useState(0);
+  const beat = BEATS[index] ?? 'motto';
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (index + 1 < INTRO.length) setIndex(index + 1);
-      else endIntro();
-    }, FRONT_DOOR.introBeatMs);
+    const timer = window.setTimeout(
+      () => {
+        if (index + 1 < BEATS.length) setIndex(index + 1);
+        else endIntro();
+      },
+      beat === 'motto' ? MOTTO_TIMING.introMottoMs : FRONT_DOOR.introBeatMs,
+    );
     return () => {
       window.clearTimeout(timer);
     };
-  }, [index, endIntro]);
-  const id = INTRO[index] ?? 'front.intro.1';
+  }, [index, beat, endIntro]);
   return (
     <div className={styles.intro} data-testid="front-intro">
-      <p key={id} className={styles.caption} aria-live="polite">
-        {frontLine(id)}
-      </p>
+      {beat === 'motto' ? (
+        <MottoIntro characterId={characterId} />
+      ) : (
+        <p key={beat} className={styles.caption} aria-live="polite">
+          {frontLine(beat)}
+        </p>
+      )}
       <button
         type="button"
         className={styles.skip}

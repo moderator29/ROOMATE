@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-255 items: 203 film, 52 later. Done 1, in progress 1, assigned 35, open 217, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+259 items: 206 film, 53 later. Done 1, in progress 1, assigned 35, open 221, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -414,3 +414,14 @@ Badges and earned gold moments as played, read in `apps/client/src/screens/Profi
 | UI-253 | Winning a badge is silent.      | S    | H      | UI      | film  | open   | Check the rules where the numbers change (day end, rent paid, purchase), and show a short gold card at the top edge in the flat: the badge, its name, one line, and the earned sound. One at a time, never over a comedy beat. | new      |
 | UI-254 | The badges live in a screen.    | S    | M      | Systems | film  | open   | Move the five definitions to `packages/content` as data (id, name, line, rule kind and target), and judge them in the sim, so Profile, the HUD and the server all agree.                                                       | new      |
 | UI-255 | Five badges, and none is funny. | M    | M      | UI, B   | later | open   | Add badges from the comedy library, each tied to a real sim event: caught at the fridge at 3am, survived the landlord's knock, cooked for the whole flat, slept through the alarm. Twelve words or fewer each.                 | new      |
+
+## Wave 102 (16 December): phone messages as played
+
+Phone messages as played, read in `apps/client/src/hud/phone/` (`flatThread.ts`, `useFlatThread.ts`, `useCastReplies.ts`) and `packages/content/src/copy.ts` on integration. COM-006 and UI-083 still stand; these are new. The three most player-visible items come first, each with file and line. (1) The flat chat forgets. Each line exists only while its fact is true today (`flatThread.ts:4-11`), rebuilt from today's numbers (`useFlatThread.ts:27-35`), so "This place is a state" vanishes once the flat is tidy and last week's rent nagging is gone (UI-256). (2) A roommate texts the job's rule word for word: "Still waiting on this: 1,200 by Day 7." (`copy.ts:748`) (UI-257). (3) Whoever is first in the list chases the rent (`flatThread.ts:91-93`), so the Freeloader can end up nagging about money (UI-258).
+
+| Id     | Item                                 | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                                                                | Replaces |
+| ------ | ------------------------------------ | ---- | ------ | ------- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-256 | The flat chat forgets.               | S    | H      | UI      | film  | open   | When a message is first sent, write it into the phone book with its day and minute and keep it. The rule decides only when a new line is sent. Add a test: a mess line sent on day 2 is still there on day 4 after a clean. | new      |
+| UI-257 | A text quotes the job's rule.        | S    | M      | UI, B   | film  | open   | Give each quest a nudge line per roommate, in their voice, twelve words or fewer ("Rent jar looks thin. Just saying."), instead of `phone.msg.quest` with the condition pasted in.                                          | new      |
+| UI-258 | The wrong roommate chases the rent.  | S    | M      | B       | film  | open   | Pick the sender by who cares: the Bill-Payer for rent, the Boss Lady for mess, the Boss for jobs, read from their weights. Give each a line per subject, so the same news sounds different from each.                       | new      |
+| UI-259 | Texting changes nothing between you. | S    | M      | Systems | later | open   | A reply is stored on the phone only (`phoneBook.ts:466`). Let a kind or a rude message add a small good moment or grudge in the sim, and let a roommate who holds a grudge leave you on "Read".                             | new      |

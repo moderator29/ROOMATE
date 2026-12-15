@@ -29,8 +29,8 @@ import { CREDIT_BUDGET } from './plan.ts';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 
-/** What this set may cost, on top of whatever the repo has already spent. */
-const SET_CAP = 80;
+/** What each set may cost, on top of whatever the repo has already spent. */
+const SET_CAP: Readonly<Record<PieceSet, number>> = { living: 80, home: 80, ref16: 150 };
 /** meshy-t2.5 with 2K textures, from the pricing page (read 15 December). */
 const COST = 15;
 
@@ -38,7 +38,7 @@ const STYLE =
   'clean modern Scandinavian design, realistic proportions, single object centred, ' +
   'front facing, no background, no text, no logo';
 
-type PieceSet = 'living' | 'home';
+type PieceSet = 'living' | 'home' | 'ref16';
 
 interface Piece {
   readonly set: PieceSet;
@@ -114,6 +114,71 @@ const PIECES: readonly Piece[] = [
     texture: 'brushed stainless steel body, black glass hob and oven window, black knobs',
     polycount: 2000,
   },
+  /*
+   * The ref-16 set (`docs/refs/benchmark/2026-12-15-times-square-level/
+   * 16-apartment-interiors-four-TARGET.jpg`): cream boucle, oak slats, dark
+   * cabinetry, rattan, a ring pendant. Ordered by the coordinator on
+   * 15 December after the founder rejected the flat's living room.
+   */
+  {
+    set: 'ref16',
+    id: 'rm-sofa-boucle-cream',
+    prompt: `a long modern low sofa with deep seat, rounded soft cushions and plump back cushions, low rounded arms, plinth base hidden, three loose scatter cushions, ${STYLE}`,
+    texture:
+      'cream ivory boucle fabric with a soft looped texture, two sage green and one oatmeal scatter cushions',
+    polycount: 5000,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-armchair-boucle',
+    prompt: `a modern curved lounge armchair, rounded wraparound back, deep cushioned seat, four slim tapered dark wooden legs, ${STYLE}`,
+    texture: 'warm grey beige boucle fabric with a soft looped texture, dark walnut legs',
+    polycount: 3000,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-coffee-table-round',
+    prompt: `a modern round coffee table, thick round black top on a solid round pedestal base, low, ${STYLE}`,
+    texture: 'matte black stone top, black powder-coated base',
+    polycount: 1200,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-kitchen-unit-dark',
+    prompt: `one modern kitchen base cabinet sixty centimetres wide, a single flat handleless door, a stone worktop on top with a thin edge, recessed kick plinth, ${STYLE}`,
+    texture:
+      'matte charcoal black flat cabinet door with fine wood grain, warm beige stone worktop, black plinth',
+    polycount: 1500,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-pendant-ring',
+    prompt: `a modern ceiling pendant light, two thin glowing horizontal rings of different sizes hanging on thin wires, ${STYLE}`,
+    texture: 'matte black metal rings with a warm white glowing inner strip',
+    polycount: 1200,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-chair-rattan',
+    prompt: `a modern woven rope lounge chair, round open woven backrest, thick cream seat cushion, slim black metal frame, ${STYLE}`,
+    texture: 'black metal frame, cream rope weave, off-white linen seat cushion',
+    polycount: 3000,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-dining-chair-leather',
+    prompt: `a modern armless dining side chair, narrow upholstered seat, curved low backrest, four slim black metal legs, ${STYLE}`,
+    texture: 'caramel tan leather seat and back, matte black metal legs',
+    polycount: 2000,
+  },
+  {
+    set: 'ref16',
+    id: 'rm-bed-upholstered-grey',
+    prompt: `a modern low double bed, wide upholstered headboard with soft horizontal padded panels, low upholstered base, made with a white duvet, a pale grey cushion and a sage green runner across the foot, ${STYLE}`,
+    texture:
+      'warm grey linen upholstery, crisp white cotton duvet and pillows, sage green knit runner',
+    polycount: 4000,
+  },
 ];
 
 interface TextTo3dOutput {
@@ -139,8 +204,8 @@ function inGame(id: string): boolean {
 function chosenSet(): PieceSet {
   const at = process.argv.indexOf('--set');
   const name = at === -1 ? undefined : process.argv[at + 1];
-  if (name === 'living' || name === 'home') return name;
-  console.error('Name the set: --set living or --set home.');
+  if (name === 'living' || name === 'home' || name === 'ref16') return name;
+  console.error('Name the set: --set living, home or ref16.');
   process.exit(1);
 }
 
@@ -169,7 +234,7 @@ async function main(): Promise<void> {
   console.log(
     `${String(todo.length)} to make, ${String(toSpend)} credits; spent ${String(spent)} of ${String(CREDIT_BUDGET)}`,
   );
-  if (toSpend > SET_CAP || spent + toSpend > CREDIT_BUDGET) {
+  if (toSpend > SET_CAP[set] || spent + toSpend > CREDIT_BUDGET) {
     console.error('STOP: over the set cap or the repo budget.');
     process.exit(1);
   }

@@ -1,0 +1,111 @@
+/**
+ * The coastal tram town as a district module: its sky and light, its
+ * clock, the place, and its people on the ground, on the platform and
+ * riding the tram. Loaded only when the district is visited.
+ *
+ * The sky, the environment map and the key light are Lane 38's coastal
+ * set (`../sea/`), with the fog pushed out so the islands and the far cape
+ * fade into the horizon colour instead of the near water washing out. The
+ * water is the district's own (`../districts/DistrictSea.tsx`).
+ */
+
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { COAST_LAYOUT, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
+import {
+  coastCrossingState,
+  type CoastTramPose,
+  type CrossingState,
+  type CrowdPerson,
+} from '@roomate/sim';
+import { Crowd } from '../life/Crowd.tsx';
+import { CoastLight } from '../sea/CoastLight.tsx';
+import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
+import { SkyDome } from '../sea/SkyDome.tsx';
+import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
+import { StageRaccoon } from '../recs/StageRaccoon.tsx';
+import { CoastPlace } from './CoastPlace.tsx';
+import { coastPeople } from './coastPeople.ts';
+
+const DAY = 1440;
+const L = COAST_LAYOUT;
+const FAR = 1e5;
+
+function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
+  const hours = minuteOfDay / 60;
+  const night = hours < 5.5 || hours > 19.6;
+  const minuteRef = useRef(DAY + minuteOfDay);
+  const crossingRef = useRef<CrossingState>(coastCrossingState(DAY + minuteOfDay));
+  const posesRef = useRef<CoastTramPose[]>([]);
+  const people = useMemo(() => coastPeople(), []);
+  const deckRef = useRef(people.deck);
+  const groundRef = useRef(people.ground);
+  const ridersRef = useRef<readonly CrowdPerson[]>(people.riders.map((r) => r.person));
+  const viewerRef = useRef(viewer);
+  const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
+
+  useFrame((_, delta) => {
+    if (!frozen) minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+    crossingRef.current = coastCrossingState(minuteRef.current);
+    /* The riders move with whichever tram is on the visible track. */
+    const pose = posesRef.current.find((p) => p.phase !== 'away');
+    ridersRef.current = people.riders.map((r) => {
+      if (pose === undefined) return { ...r.person, x: FAR, z: FAR };
+      const h = pose.heading;
+      return {
+        ...r.person,
+        x: pose.frontX - h * r.back,
+        z: L.trackZ + h * r.across,
+        facing: r.person.activity === 'sitting' ? (h === 1 ? r.facing : r.facing + Math.PI) : r.facing * h,
+      };
+    });
+  });
+
+  return (
+    <>
+      <SkyDome hours={hours} tier="mid" />
+      <SeaEnvironment hours={hours} />
+      <CoastLight hours={hours} tier="high" followCamera reach={60} fog={{ near: 260, far: 4200 }} />
+      <CoastPlace night={night} minuteRef={minuteRef} crossingRef={crossingRef} posesRef={posesRef} />
+      <Crowd peopleRef={groundRef} capacity={16} viewerRef={viewerRef} rolesRef={rolesRef} />
+      <group position-y={L.platform.height}>
+        <Crowd peopleRef={deckRef} capacity={32} viewerRef={viewerRef} rolesRef={rolesRef} />
+      </group>
+      <group position-y={L.railTop + 1.0}>
+        <Crowd peopleRef={ridersRef} capacity={12} viewerRef={viewerRef} rolesRef={rolesRef} />
+      </group>
+      {raccoon === null ? null : (
+        <StageRaccoon
+          characterId="boss"
+          x={raccoon.x}
+          y={raccoon.y}
+          z={raccoon.z}
+          facing={(raccoon.facing * 180) / Math.PI}
+        />
+      )}
+    </>
+  );
+}
+
+const ROAD_Z = (L.coastRoad.seaKerbZ + L.coastRoad.landKerbZ) / 2;
+
+export const coastTown: DistrictModule = {
+  id: 'coast',
+  title: 'Gull Point',
+  /* Late afternoon: a blue sky, a low warm sun across the water (ref 02). */
+  bestMinute: 17 * 60 + 20,
+  raccoon: { x: -52, y: 0.15, z: L.seawall.topZ - 1.2, facing: -Math.PI / 2 },
+  shots: {
+    /* Ref 02: by the fence between the line and the road, looking along both to the headland. */
+    street: { eye: [-6, 1.75, -3.3], at: [-120, 3.5, -7.5], fov: 55 },
+    /* Ref 16, 7 s: at the crossing, looking over the plates to the sea. */
+    crossing: { eye: [L.crossing.centreX - 1.8, 1.6, 12.5], at: [L.crossing.centreX + 4, 1.2, -60], fov: 54 },
+    /* Ref 16, 11 s: on the platform, the tram in, the sea beyond. */
+    platform: { eye: [-34, 2.6, 3.8], at: [8, 1.8, -2.4], fov: 58 },
+    /* Along the promenade on the seawall, back toward the town. */
+    promenade: { eye: [60, 1.75, -16.4], at: [-40, 3, -6], fov: 54 },
+    road: { eye: [40, 1.4, ROAD_Z + 2.3], at: [-80, 2.5, ROAD_Z - 1], fov: 56 },
+    above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
+  },
+  Scene,
+};

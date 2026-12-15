@@ -86,7 +86,30 @@ export interface CoastPeople {
   /** On the platform, in the deck's frame (the deck top is their ground). */
   readonly deck: CrowdPerson[];
   readonly ground: CrowdPerson[];
+  /** Riding the tram, in the tram's own frame: x back from the nose, z across, facing. */
+  readonly riders: readonly Rider[];
 }
+
+/** A seat or a strap in the tram, in its frame (nose at x = 0, running toward +x). */
+export interface Rider {
+  readonly person: CrowdPerson;
+  readonly back: number;
+  readonly across: number;
+  readonly facing: number;
+}
+
+/** Where the riders sit and stand: both cars, both benches, a few in the aisle. */
+const RIDES: readonly { back: number; across: number; seated: boolean }[] = [
+  { back: 3.2, across: -0.82, seated: true },
+  { back: 5.1, across: 0.82, seated: true },
+  { back: 6.0, across: -0.82, seated: true },
+  { back: 8.6, across: 0.82, seated: true },
+  { back: 7.2, across: 0.1, seated: false },
+  { back: 16.4, across: -0.82, seated: true },
+  { back: 18.9, across: 0.82, seated: true },
+  { back: 21.5, across: -0.82, seated: true },
+  { back: 20.2, across: -0.1, seated: false },
+];
 
 /** The crowd draws people on the ground or at `seatY`, so those on the platform are kept apart and lifted. */
 export function coastPeople(): CoastPeople {
@@ -94,9 +117,34 @@ export function coastPeople(): CoastPeople {
   const looks = makeCitizens(
     'gull-point',
     { ways: [], stations: [{ id: 'home', kind: 'home', x: 0, z: 0, facing: 0, way: 0, at: 0 }] },
-    placed.length,
+    placed.length + RIDES.length,
   );
-  const out: CoastPeople = { deck: [], ground: [] };
+  const riders: Rider[] = [];
+  RIDES.forEach((ride, k) => {
+    const index = placed.length + k;
+    const look = looks[index]?.look;
+    if (look === undefined) return;
+    riders.push({
+      back: ride.back,
+      across: ride.across,
+      facing: ride.seated ? (ride.across < 0 ? 0 : Math.PI) : Math.PI / 2,
+      person: {
+        id: `gull-rider-${k}`,
+        index,
+        tier: 'middle',
+        x: 0,
+        z: 0,
+        facing: 0,
+        speed: 0,
+        activity: ride.seated ? 'sitting' : 'standing',
+        look,
+        workwear: null,
+        seatY: ride.seated ? 0.44 : null,
+        reason: null,
+      },
+    });
+  });
+  const out: CoastPeople = { deck: [], ground: [], riders };
   placed.forEach((spot, index) => {
     const look = looks[index]?.look;
     if (look === undefined) return;

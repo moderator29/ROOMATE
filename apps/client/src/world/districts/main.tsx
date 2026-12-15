@@ -1,8 +1,8 @@
-/** Entry point for the Gull Point review page at `/coast.html`. Developer tool. */
+/** Entry point for the districts review page at `/districts.html`. Developer tool. */
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CoastHarness } from './CoastHarness.tsx';
+import { DistrictsHarness } from './DistrictsHarness.tsx';
 import '../../styles/fonts.css';
 
 /* The signs are drawn in the game's own type, so it must be loaded before they are. */
@@ -19,7 +19,7 @@ async function start(): Promise<void> {
   if (host === null) return;
   createRoot(host).render(
     <StrictMode>
-      <CoastHarness />
+      <DistrictsHarness />
     </StrictMode>,
   );
 }

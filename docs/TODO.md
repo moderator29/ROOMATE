@@ -36,6 +36,12 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
   - `shop.empty.line` still says "arrive with Season 1";
   - a test that fails any line over twelve words (16 lines break the rule);
   - settings: one name for Picture, Display and View; the mute switch shows its state; Reset is press-and-hold; re-shoot the settings still (the "Test sound" button is gone).
+- [ ] **Lane H (clips, wave 59):**
+  - clips are silent: mix the game audio into the recorder stream;
+  - other real players' names are burned into the shared file: show "Roommate" unless they opt in;
+  - the greyed Clip chip hides its reason on touch;
+  - the clip should end on "Never smooth.", not the tag line.
+- [ ] **Lane A:** the Deep End bar needs a drip tray, and the coat check needs numbered tickets.
 - [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
 
 ## Lane A: THE CITY (`real-world`)

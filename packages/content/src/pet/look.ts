@@ -7,7 +7,7 @@
  * A real cat beside the raccoons, who are people-sized: small.
  */
 
-import type { CatBehaviourId } from './types.js';
+import type { CatBehaviourId, CatSpotId } from './types.js';
 
 /** The clip names in the model, as `make-cat.ts` renames them. */
 export type CatClip =
@@ -37,7 +37,29 @@ export const CAT_LOOK = {
   runSpeed: 2.2,
   /** Seconds a clip takes to blend into the next. */
   blendSeconds: 0.35,
-  /** What each behaviour looks like once it is there. */
+  /** How fast she turns her whole body to keep someone in view, degrees a second. */
+  turnDegPerSecond: 200,
+  /** Seconds she takes to fade in at a new spot (she is never seen arriving). */
+  appearSeconds: 0.5,
+  /**
+   * Where on a spot's object she settles: on top of it, or on the floor in
+   * front of it (under the bed, below the bowl, in the sun at the long
+   * window, whose glass runs down to the floor).
+   */
+  perch: {
+    'sofa-back': 'top',
+    windowsill: 'floor',
+    rug: 'top',
+    'wardrobe-top': 'top',
+    counter: 'top',
+    shelf: 'top',
+    'under-bed': 'floor',
+    bowl: 'floor',
+  } satisfies Record<CatSpotId, 'top' | 'floor'>,
+  /**
+   * What each behaviour looks like once it is there. Every clip named here
+   * is in the shipped model (`glb-contract.test.ts` holds it).
+   */
   clip: {
     sleeping: 'sleep',
     loafing: 'loaf',

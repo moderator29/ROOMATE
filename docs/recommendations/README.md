@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1718 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1326 film, 392 later. Done 51, in progress 8, assigned 135, open 1517, parked 7.
+**1730 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1334 film, 396 later. Done 51, in progress 9, assigned 135, open 1528, parked 7.
 
 ## How to read an item
 
@@ -108,7 +108,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 1        | 19   | 1      |
 | [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 3        | 12   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 15    | 7    | 8     | 0    | 0           | 0        | 15   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 12    | 7    | 5     | 0    | 0           | 0        | 12   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 0        | 23   | 0      |
 
 ## Waves after the clean-up
 
@@ -149,3 +149,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 37, 15 December:** bathroom comedy: 11 items in [comedy.md](comedy.md).
 - **Wave 38, 15 December:** night in the flat: 12 items in [flat-3b.md](flat-3b.md).
 - **Wave 39, 15 December:** the gym: 12 items in [activities.md](activities.md) (new file).
+- **Wave 40, 15 December:** the park: 12 items in [activities.md](activities.md).

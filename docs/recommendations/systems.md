@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-92 items: 64 film, 28 later. Done 2, in progress 1, assigned 5, open 83, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+96 items: 67 film, 29 later. Done 2, in progress 1, assigned 5, open 87, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -143,3 +143,14 @@ The three most player-visible items come first, each with file and line. A save 
 | SYS-090 | A failed save is silent.                          | S    | H      | Systems, UI | film  | open   | Route every store's write through one helper that records a failure. Show one friendly banner, "This browser is not keeping your game", with a link to cloud save.                                  | new      |
 | SYS-091 | Ask the browser to keep the save.                 | S    | M      | Systems     | film  | open   | Nothing calls `navigator.storage.persist()`. Phone browsers can clear site data for pages not added to the home screen. Ask after the first save and again after install.                           | new      |
 | SYS-092 | A changed save format starts the store fresh.     | S    | M      | Systems     | later | open   | A store whose parse fails falls back to empty, as `parseFlight` does (`state/flight.ts:71`). Add a step-up per key when a schema changes, and a test that loads a save written by the last release. | new      |
+
+## Wave 80 (16 December): the economy balance
+
+The three most player-visible items come first, each with file and line. The numbers come from `packages/content/src/economy.ts` and `packages/content/src/work/jobs.ts`. (1) The flat's jar may not reach the first rent even in a perfect week: it starts at 250 (`economy.ts:16`), rent is 1,200 on day 7 (`economy.ts:18`), and the four chores add at most 90 a day to it (`CHORES`). That makes 880 by rent day unless other money flows in. No test plays that week (SYS-091). (2) The player's own coins have no pressure: two shifts (`jobs.ts:63`), four odd jobs (`jobs.ts:61`), the chore wage of 45 each (`economy.ts:106`) and the day bonus (`economy.ts:108`) make about 870 a day, before the 120 % quality share (SYS-092). (3) There is little to spend it on: outside the one flight, the jumps and the night-out tickets, a full purse has no daily sink (SYS-093).
+
+| Id      | Item                                       | Size | Impact | Lane       | Round | Status | How to build                                                                                                                                                                                                                               | Replaces |
+| ------- | ------------------------------------------ | ---- | ------ | ---------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| SYS-093 | Play a perfect first week in a test.       | S    | H      | Systems    | film  | open   | A sim test that does every chore and every shift for seven days and checks that rent is paid on day 7, and one that does nothing and checks that it is missed. If the perfect week fails, say how the player's coins reach the flat's jar. | new      |
+| SYS-094 | A day's work covers most of a week's rent. | S    | H      | Systems    | film  | open   | At about 870 a day against 1,200 a week, money stops mattering by day 3. Write the target in content (rent is three to four good days of work), and tune the pay or the rent to it, with a test that holds the ratio.                      | new      |
+| SYS-095 | A full purse has nothing to buy.           | M    | H      | Systems, B | film  | open   | Give coins a daily use: food for the larder, a takeaway, a taxi home, a haircut, a new lamp for the flat. Each is a real wallet spend with a visible result in the world.                                                                  | new      |
+| SYS-096 | One sheet that shows the money of a week.  | S    | M      | Systems    | later | open   | A dev page or test print that runs a typical week and lists every coin in and out, for the player and for the flat. Every tuning change is checked against it before it lands.                                                             | new      |

@@ -72,13 +72,13 @@ The bit is `midnight-thief` in `packages/content/src/comedy/wave1.ts`. It runs o
 
 These are context buttons on the right edge. They are silent: the feedback is visual only (hover, pressed, a small press animation, disabled). The world's own sounds play when the thing happens.
 
-| Answer                  | Button                             | What happens                                                                                                     | What it changes, through the sim                                                                                                              |
-| ----------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apologise and return it | Say sorry and hand it back         | "Sorry. I will replace it tomorrow." The sauce is wiped off.                                                     | Needs: sheepish. Bonds mended by 2.                                                                                                           |
-| Invent an excuse        | Make up an excuse                  | "I am only testing your food. Safety first." / "At this hour?" / "Food poisoning does not respect office hours." | Rolled against the room. Landed: warmth +1, trust −2. Flopped: "You have sauce all over your face.", bonds soured, nickname "The Night Chef". |
-| Blame a roommate        | Blame a flatmate                   | He points at the third roommate: "I caught them. I was confiscating it."                                         | Landed: the owner's trust in the third roommate falls. Flopped: "I have been asleep for hours.", a facepalm, a grudge.                        |
-| Run with the food       | Run for it with the sandwich       | He bolts for his room. Gym Bro gives chase, slips on the boards and gets up.                                     | Culprit hunger +12, owner sanity −6, a grudge.                                                                                                |
-| Offer to cook breakfast | Cook everyone breakfast to make up | "Breakfast. For everyone. On me." He cooks at the hob.                                                           | A real recipe (`morning-mash`) is cooked from the fridge's real stock. Bonds mended by 8; the owner is fond of him.                           |
+| Answer                  | Button                             | What happens                                                                                                    | What it changes, through the sim                                                                                                              |
+| ----------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apologise and return it | Say sorry and hand it back         | "Sorry. I will replace it tomorrow." The sauce is wiped off.                                                    | Needs: sheepish. Bonds mended by 2.                                                                                                           |
+| Invent an excuse        | Make up an excuse                  | "I am only testing your food. Safety first." / "At this hour?" / "Food poisoning doesn't respect office hours." | Rolled against the room. Landed: warmth +1, trust −2. Flopped: "You have sauce all over your face.", bonds soured, nickname "The Night Chef". |
+| Blame a roommate        | Blame a flatmate                   | He points at the third roommate: "I caught them. I was confiscating it."                                        | Landed: the owner's trust in the third roommate falls. Flopped: "I have been asleep for hours.", a facepalm, a grudge.                        |
+| Run with the food       | Run for it with the sandwich       | He bolts for his room. Gym Bro gives chase, slips on the boards and gets up.                                    | Culprit hunger +12, owner sanity −6, a grudge.                                                                                                |
+| Offer to cook breakfast | Cook everyone breakfast to make up | "Breakfast. For everyone. On me." He cooks at the hob.                                                          | A real recipe (`morning-mash`) is cooked from the fridge's real stock. Bonds mended by 8; the owner is fond of him.                           |
 
 The line "At 3am?" is written "At this hour?" because the line rules (`comedy.test.ts`) allow no figures on screen.
 
@@ -114,23 +114,23 @@ The idle, walk, run, sit and lie clips exist. The showcase also needs these:
 
 ## Voices Lane C records (ElevenLabs)
 
-| ID    | Raccoon            | Line                                          | Delivery              | Max length |
-| ----- | ------------------ | --------------------------------------------- | --------------------- | ---------- |
-| SH-01 | Gym Bro            | That was mine. It had my name on it.          | Wounded, loud         | 2.4 s      |
-| SH-02 | Player (Night Owl) | Sorry. I will replace it tomorrow.            | Small, sheepish       | 2.2 s      |
-| SH-03 | Player (Night Owl) | I am only testing your food. Safety first.    | Too calm              | 2.5 s      |
-| SH-04 | Gym Bro            | At this hour?                                 | Flat disbelief        | 1.0 s      |
-| SH-05 | Player (Night Owl) | Food poisoning does not respect office hours. | Deadpan, certain      | 2.6 s      |
-| SH-06 | Gym Bro            | You have sauce all over your face.            | Pointing, triumphant  | 2.0 s      |
-| SH-07 | Player (Night Owl) | I caught them. I was confiscating it.         | Quick, too quick      | 2.2 s      |
-| SH-08 | Freeloader         | I have been asleep for hours.                 | Offended yawn         | 1.8 s      |
-| SH-09 | Player (Night Owl) | Breakfast. For everyone. On me.               | Grand                 | 2.0 s      |
-| SH-10 | Boss Lady          | Emergency house meeting. Living room. Now.    | Whistle, then command | 2.6 s      |
-| SH-11 | Boss Lady          | Honesty. Noted. Still on the rota.            | Clipboard dry         | 2.2 s      |
-| SH-12 | Boss Lady          | Breakfast is not a bribe. Pass the toast.     | Softening             | 2.4 s      |
-| SH-13 | Freeloader         | Mmf. Was not me. Mmf.                         | Mouth full            | 1.8 s      |
-| SH-14 | Gym Bro            | Compensation. In protein. Today.              | Arms crossed, slow    | 2.2 s      |
-| SH-15 | Gym Bro            | Morning. Hungry, are we?                      | Next day, knowing     | 1.8 s      |
+| ID    | Raccoon            | Line                                         | Delivery              | Max length |
+| ----- | ------------------ | -------------------------------------------- | --------------------- | ---------- |
+| SH-01 | Gym Bro            | That was mine. It had my name on it.         | Wounded, loud         | 2.4 s      |
+| SH-02 | Player (Night Owl) | Sorry. I will replace it tomorrow.           | Small, sheepish       | 2.2 s      |
+| SH-03 | Player (Night Owl) | I am only testing your food. Safety first.   | Too calm              | 2.5 s      |
+| SH-04 | Gym Bro            | At this hour?                                | Flat disbelief        | 1.0 s      |
+| SH-05 | Player (Night Owl) | Food poisoning doesn't respect office hours. | Deadpan, certain      | 2.6 s      |
+| SH-06 | Gym Bro            | You have sauce all over your face.           | Pointing, triumphant  | 2.0 s      |
+| SH-07 | Player (Night Owl) | I caught them. I was confiscating it.        | Quick, too quick      | 2.2 s      |
+| SH-08 | Freeloader         | I have been asleep for hours.                | Offended yawn         | 1.8 s      |
+| SH-09 | Player (Night Owl) | Breakfast. For everyone. On me.              | Grand                 | 2.0 s      |
+| SH-10 | Boss Lady          | Emergency house meeting. Living room. Now.   | Whistle, then command | 2.6 s      |
+| SH-11 | Boss Lady          | Honesty. Noted. Still on the rota.           | Clipboard dry         | 2.2 s      |
+| SH-12 | Boss Lady          | Breakfast is not a bribe. Pass the toast.    | Softening             | 2.4 s      |
+| SH-13 | Freeloader         | Mmf. Was not me. Mmf.                        | Mouth full            | 1.8 s      |
+| SH-14 | Gym Bro            | Compensation. In protein. Today.             | Arms crossed, slow    | 2.2 s      |
+| SH-15 | Gym Bro            | Morning. Hungry, are we?                     | Next day, knowing     | 1.8 s      |
 
 The player's lines are recorded for each playable raccoon. Night Owl's are the film takes.
 

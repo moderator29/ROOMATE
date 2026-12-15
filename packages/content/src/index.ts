@@ -139,6 +139,7 @@ export * from './furniture/models.js';
 export * from './recs/index.js';
 export * from './sea/seaSky.js';
 export * from './homes/index.js';
+export * from './homes/windowViews.js';
 export * from './welcome.js';
 export * from './landlord/index.js';
 export * from './face/index.js';

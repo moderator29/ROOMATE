@@ -26,7 +26,7 @@ const BEHIND_CHAIR: PlanPoint = [6.4, 1.9];
 const COUNTER: PlanPoint = [10.85, 2.35];
 const SINK: PlanPoint = [10.95, 1.1];
 const FACING_THIEF: PlanPoint = [9.1, 2.55];
-const BILL_STOP: PlanPoint = [10.05, 3.55];
+const BILL_STOP: PlanPoint = [10.0, 2.85];
 const BILL_ROOM: PlanPoint = [2.3, 7.3];
 
 const NIGHT_OWL: readonly Blocking[] = [
@@ -165,7 +165,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 46.0,
     to: 54.0,
-    path: [BILL_ROOM, [2.3, 5.5], [9.0, 5.5], [9.0, 4.4], BILL_STOP],
+    path: [BILL_ROOM, [2.3, 5.5], [9.0, 5.5], [9.0, 4.4], [9.1, 3.0], BILL_STOP],
     expression: 'neutral',
   },
   {

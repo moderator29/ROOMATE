@@ -143,7 +143,7 @@ const MIDNIGHT_THIEF: BitDef = {
         [
           say('culprit', 'I am only testing your food. Safety first.'),
           say('owner', 'At this hour?'),
-          say('culprit', 'Food poisoning does not respect office hours.'),
+          say('culprit', "Food poisoning doesn't respect office hours."),
           mark('owner', 'question'),
         ],
         { bonds: [{ who: 'owner', toward: 'culprit', warmth: 1, trust: -2 }] },
@@ -163,6 +163,8 @@ const MIDNIGHT_THIEF: BitDef = {
       'Blame a flatmate',
       out(
         [
+          /* The blamed one is in the room before he is blamed (COM-078). */
+          enter('witness', at.room('corridor')),
           does('culprit', 'point', 'witness'),
           say('culprit', 'I caught them. I was confiscating it.'),
         ],
@@ -170,6 +172,7 @@ const MIDNIGHT_THIEF: BitDef = {
       ),
       out(
         [
+          enter('witness', at.room('corridor')),
           does('culprit', 'point', 'witness'),
           say('witness', 'I have been asleep for hours.'),
           does('owner', 'facepalm'),

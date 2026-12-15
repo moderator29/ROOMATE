@@ -3702,9 +3702,21 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **2026-12-15: A loading raccoon is a soft shadow, never a capsule; the curtain waits for the cast (FL-01).** The capsule was `CharacterRig`'s Suspense fallback, shown while a raccoon's GLB loaded. In the flat those GLBs queue behind about fifteen prop models and arrive 26 to 43 seconds in. The Boss Lady, with no model at all, would always have been one. Now:
   - the capsule is gone, and a raccoon still loading is only his contact shadow (`ArrivingShadow`);
   - a raccoon with no model wears `STAND_IN_MODEL`;
-  - the flat's curtain holds until the player and every roommate are in, for at most 15 seconds;
+  - the flat's curtain holds until the player and every roommate are in, for at most 25 seconds;
   - the four extra KTX2 loaders are folded into the one shared loader.
     `tools/guards/noCapsule.test.ts` and `tests/e2e/no-capsule.spec.ts` guard it. Why: the capsule was the first raccoon an investor saw on a slow phone.
+- **2026-12-15: Window views are content, in two layers; Flat 3B gets the duplex lane and an island.** `homes/windowViews.ts` holds the founder's three views:
+  - `duplex-lane`, which Flat 3B and the third floor look out on;
+  - `golden-boulevard`, which the ground floor looks out on;
+  - `dusk-villas`, which the fifth floor looks out on.
+
+  Each view is lit in four phases by the hour. The near layer is real geometry across the street:
+  - two-storey houses with framed glass;
+  - lawns, clipped hedges and beds;
+  - street trees and lamps;
+  - at night, the same windows, soffits and porches glow every time.
+
+  The far layer is one painted horizon at eye height, in one draw call. No sign or brand is copied from the references. Flat 3B also gains a kitchen island with two stools, which the showcase needs for its "eating at the island" beat, plus the lived-in pieces the founder listed: a coat stand, books and a pouf. It also gets a warm, low morning sun and the light strip over the hob. The directed scenes' paths are re-routed round the island. Why: the review asked for one complete apartment at the agreed quality, and the founder's first image is the street outside it.
 
 ## 15 December 2026: the prop kit (Lane G, `prop-kit`)
 

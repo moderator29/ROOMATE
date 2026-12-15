@@ -1,6 +1,8 @@
 /**
  * Dev only: `?film=1&reel=room&room=<id>&corner=<0-3>&hour=<h>` frames one
  * room of Flat 3B from one of its corners, at eye height, empty of raccoons.
+ * `&view=<town|boulevard|duplex-row|villas>&storey=<n>` changes what its
+ * windows look out on, for the window-view stills.
  *
  * It is how the showcase's before-and-after stills are taken: the same
  * room, the same lens, the same hour, so the only thing that changes
@@ -8,7 +10,15 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { DAY_HOME, FLAT_3B, NIGHT_HOME, type DirectedScene, type ShotKey } from '@roomate/content';
+import {
+  DAY_HOME,
+  DEAD_OF_NIGHT_HOME,
+  FLAT_3B,
+  NIGHT_HOME,
+  type DirectedScene,
+  type SettingView,
+  type ShotKey,
+} from '@roomate/content';
 import { HouseScene } from '../../scene/HouseScene.tsx';
 import { ContainerContents } from '../../scene/things/ContainerContents.tsx';
 import { DirectedStage, sceneClock } from '../../comedy/directed/DirectedStage.tsx';
@@ -44,6 +54,15 @@ export function RoomStill(): React.JSX.Element {
   const roomId = query.get('room') ?? 'living';
   const corner = Number(query.get('corner') ?? '0') % 4;
   const hour = Number(query.get('hour') ?? '8.5');
+  const view = query.get('view') as SettingView | null;
+  const storey = query.get('storey');
+  const outsideSetting = useMemo(
+    () => ({
+      ...(view === null ? {} : { view }),
+      ...(storey === null ? {} : { storey: Number(storey) }),
+    }),
+    [view, storey],
+  );
   const room = FLAT_3B.rooms.find((one) => one.id === roomId) ?? FLAT_3B.rooms[0];
   const scene = useMemo<DirectedScene>(
     () => ({
@@ -77,8 +96,9 @@ export function RoomStill(): React.JSX.Element {
         hours={hour}
         interior={FLAT_3B}
         extras={[]}
-        homeLight={night ? NIGHT_HOME : DAY_HOME}
+        homeLight={hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME}
         outside="street"
+        outsideSetting={outsideSetting}
       >
         <DirectedStage scene={scene} objects={FLAT_3B.objects} />
         <ContainerContents objects={FLAT_3B.objects} chillerStock={[]} />

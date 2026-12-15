@@ -304,13 +304,13 @@ export const HOME_PORTALS: readonly PortalDef[] = [
  * facade arrives with Lane 10's tower.
  */
 export const HOME_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
-  [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north' },
-  [TERN_LOBBY.id]: { storey: 0, landmark: 'number-14', street: 'south' },
-  [TERN_LANDING_12.id]: { storey: 12, landmark: 'number-14', street: 'north' },
+  [TERN_HOUSE_12A.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },
+  [TERN_LOBBY.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'boulevard' },
+  [TERN_LANDING_12.id]: { storey: 12, landmark: 'number-14', street: 'north', view: 'boulevard' },
   /* On the ground, street to the front. Lane 10's bungalow shell replaces the Row's terrace. */
-  [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south' },
-  [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south' },
-  [DUPLEX_UPPER.id]: { storey: 1, landmark: 'number-14', street: 'south' },
+  [GLASSHOUSE.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'duplex-row' },
+  [DUPLEX_GROUND.id]: { storey: 0, landmark: 'number-14', street: 'south', view: 'duplex-row' },
+  [DUPLEX_UPPER.id]: { storey: 1, landmark: 'number-14', street: 'south', view: 'duplex-row' },
 };
 
 /**

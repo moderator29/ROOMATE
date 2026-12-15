@@ -8,7 +8,29 @@ Its first sentence is the one that governs every line below it.
 
 ---
 
-## 0. Preserve ROOMATE's art direction
+## 0. The art direction: a real city, real places (ruled 15 December 2026)
+
+**Superseded on 15 December 2026, by the main chat.** The old §0 said this
+was "a quality upgrade, never an art-style replacement" and told every lane
+to keep the existing environment style. That rule is what kept the world
+cartoon. It is replaced by this:
+
+- **The world is realistic.** Towers, skyscrapers, streets, houses,
+  interiors, the mall, the airport, cars and crowds aim at the founder's
+  photographic references: real materials, real proportions, real light.
+  The bar is a busy real city ("Times Square quality"), not a toy town.
+- **Only the raccoon characters keep their style.** The approved T-poses
+  are preserved. Everything around them goes real.
+- **The interface goes with it.** No cartoon panels, no chunky toy type.
+  Clean, modern, premium game interface (see `CLAUDE.md` §6).
+- **The test:** put a screenshot beside the reference. If a stranger would
+  call ours "cartoon" or "a dollhouse", it fails.
+- **Honest limit, written down so nobody over-promises:** this runs in a
+  phone browser. We aim at the references' direction, materials, light and
+  density; a still architect render or a console game's exact finish is not
+  reachable in that budget.
+
+### The old §0, kept as history
 
 **This is a graphics-quality improvement task, not an art-style
 replacement.** ROOMATE stays a conventional, recognisable 3D life

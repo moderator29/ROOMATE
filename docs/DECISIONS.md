@@ -3347,3 +3347,34 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **The breach:** CI's performance budget failed at 8.75 MB first load (budget 8 MB, CLAUDE.md §9). Two causes landed today: the flat's interior sky light (`urban_courtyard_02_1k.hdr`, 1.39 MB as served) and Systems' life clips, which grew each raccoon model by about 200 KB (three load on the title).
 - **The fix:** every served HDRI now also has a 512 version, made by `tools/render/downsize-hdri.py` (2x2 linear mean, RLE RGBE; mean light within 0.3% of the 1k). `HdriEnvironment` loads the 512 file when the sky only lights the scene (PMREM blurs it to 256 px cube faces anyway) and keeps the 1k file when the sky is the visible backdrop. `hdriUrl(id, size)` in `packages/content/src/render/look.ts`.
 - **Measured locally after the fix:** 7.73 MB as served (8.04 MB uncompressed), PASS. **The margin is only 0.27 MB.** Any new first-load asset (more life clips, title-scene models) must be paid for first: candidates are meshopt/KTX2 compression on the raccoon GLBs and deferring the title cast's clips.
+
+## 15 December 2026 — the world goes realistic; only the raccoons stay stylised
+
+**The founder's chat, 15 December:** "all your in platform screenshots are
+cartoons we need real looks towers skyscrapers etc real life looks like time
+square quality … change the entire looks in the game from cartoon to
+something real only the characters that would still be … also the buttons
+icons etc not looking sims vibes cartoon stuffs".
+
+**Decision.** The art direction changes. Every environment (city, homes,
+districts, interiors, mall, airport, vehicles, crowds) and the whole interface
+are rebuilt towards the realistic references. The approved raccoon characters
+are kept as they are. `docs/GRAPHICS.md` §0 and `CLAUDE.md` §6 are corrected
+the same day.
+
+**Why the game still looked cartoon (the honest causes).**
+
+1. Our own rule, `GRAPHICS.md` §0, told every lane to preserve the existing
+   environment style. The lanes obeyed it.
+2. Most buildings and props are made in code from simple shapes, and many
+   models were generated stylised. Real places need real modelled or scanned
+   assets.
+3. Too few real surface textures. Most surfaces were flat colours; only ten
+   real material sets landed this week.
+4. Light was simple: no baked bounce light, no reflections on glass and
+   wet ground, which is most of what makes a render look real.
+5. `CLAUDE.md` §6 asked for "chunky rounded type … cartoon panels" in the
+   interface.
+
+**What it costs.** Realistic assets are heavier. The 8 MB first load stays,
+so the city streams in after the first screen.

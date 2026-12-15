@@ -3545,9 +3545,10 @@ The user proposed recording real voice-over for the pitch films. Decided yes. Sp
 ## 15 December 2026: the ElevenLabs voices are the raccoons' permanent voices
 
 The user said the voice-over voices will be reused in story mode and future work. The five voices designed for the pitch (Freeloader, Gym Bro, Bill-Payer, Boss and Night Owl) are therefore the raccoons' permanent voices. Each voice's ID, model, settings and design description are stored in `packages/content` (`VOICEOVER_VOICES`). How to make new lines in the same voice is in `docs/pitch/VOICES.md`. The key lives only in the environment's network secrets, and the proxy adds it to each request. It is never in code. The account is on the Starter plan, which allows commercial use.
+
 - **2026-12-15: A loading raccoon is a soft shadow, never a capsule; the curtain waits for the cast (FL-01).** The capsule was `CharacterRig`'s Suspense fallback, shown while a raccoon's GLB loaded. In the flat those GLBs queue behind about fifteen prop models and arrive 26 to 43 seconds in. The Boss Lady, with no model at all, would always have been one. Now:
   - the capsule is gone, and a raccoon still loading is only his contact shadow (`ArrivingShadow`);
   - a raccoon with no model wears `STAND_IN_MODEL`;
   - the flat's curtain holds until the player and every roommate are in, for at most 15 seconds;
   - the four extra KTX2 loaders are folded into the one shared loader.
-  `tools/guards/noCapsule.test.ts` and `tests/e2e/no-capsule.spec.ts` guard it. Why: the capsule was the first raccoon an investor saw on a slow phone.
+    `tools/guards/noCapsule.test.ts` and `tests/e2e/no-capsule.spec.ts` guard it. Why: the capsule was the first raccoon an investor saw on a slow phone.

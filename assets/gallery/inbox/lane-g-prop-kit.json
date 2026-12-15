@@ -605,7 +605,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, prop-small, surface); 804 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, prop-small, surface); 1840 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-toothpaste-squeezed/LICENCE.md",
@@ -624,17 +624,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 804,
+        "triangles": 1840,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.189, 0.049, 0.033],
+        "sizeMetres": [0.186, 0.053, 0.033],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 25508
+        "downloadBytes": 54644
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
@@ -5049,55 +5049,6 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
     {
-      "id": "kit-luxe-armchair-velvet",
-      "name": "Armchair, soft velvet",
-      "category": "Furniture and household objects",
-      "subcategory": "Bedroom",
-      "intendedUse": "At the vanity desk or a reading corner",
-      "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-armchair-velvet/preview/close.webp"
-      ],
-      "candidateFile": "assets/gallery/candidates/kit-luxe-armchair-velvet/kit-luxe-armchair-velvet.glb",
-      "status": "shortlisted",
-      "note": "Lane G prop kit (flat, furniture, floor); 5625 triangles before the intake's LODs.",
-      "source": {
-        "site": "Sketchfab",
-        "url": "https://sketchfab.com/3d-models/8bad07e70f9743c1b1ef5b652da6cafb",
-        "creator": "mohamedhussien",
-        "needsAccount": false,
-        "paid": false,
-        "price": null
-      },
-      "licence": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "commercialUse": true,
-        "modification": true,
-        "redistribution": true,
-        "attribution": "\"Arm Chair 4k\" (https://sketchfab.com/3d-models/8bad07e70f9743c1b1ef5b652da6cafb) by mohamedhussien (https://sketchfab.com/mohamedhussien), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
-      },
-      "technical": {
-        "formats": ["glb"],
-        "triangles": 5625,
-        "vertices": null,
-        "materials": 1,
-        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
-        "textureFiles": [],
-        "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.653, 0.82, 0.59],
-        "rigged": false,
-        "animated": false,
-        "animations": [],
-        "downloadBytes": 660548
-      },
-      "qualityNotes": "Sourced: \"Arm Chair 4k\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
-    },
-    {
       "id": "kit-luxe-bag-shelf",
       "name": "Bag shelf, lit, with handbags",
       "category": "Furniture and household objects",
@@ -5554,7 +5505,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-dressing-island/kit-luxe-dressing-island.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, furniture, floor); 4440 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, furniture, floor); 6828 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-dressing-island/LICENCE.md",
@@ -5573,17 +5524,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 4440,
+        "triangles": 6828,
         "vertices": null,
         "materials": 3,
         "textures": "a 128 px palette atlas and 512 px WebP sets: velvet",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.416, 0.91, 0.66],
+        "sizeMetres": [1.4, 0.9, 0.66],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 294300
+        "downloadBytes": 360340
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
     },
@@ -5652,7 +5603,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, furniture, floor); 1080 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, furniture, floor); 1098 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-floor-marble-tiles/LICENCE.md",
@@ -5671,17 +5622,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1080,
+        "triangles": 1098,
         "vertices": null,
         "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: marble",
+        "textures": "a 128 px palette atlas and 512 px WebP sets: marble-veined",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
         "sizeMetres": [2.4, 0.014, 2.4],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 67724
+        "downloadBytes": 131940
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
@@ -5799,7 +5750,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-fluted-panel-white/kit-luxe-fluted-panel-white.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, furniture, wall); 1728 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, furniture, wall); 3240 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-fluted-panel-white/LICENCE.md",
@@ -5818,7 +5769,7 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1728,
+        "triangles": 3240,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
@@ -5828,7 +5779,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 62540
+        "downloadBytes": 114624
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
@@ -5931,6 +5882,55 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
     {
+      "id": "kit-luxe-lounge-chair-velvet",
+      "name": "Lounge chair, sage velvet, slim oak-tone legs",
+      "category": "Furniture and household objects",
+      "subcategory": "Bedroom",
+      "intendedUse": "At the vanity desk or a reading corner",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (flat, furniture, floor); 13412 triangles before the intake's LODs.",
+      "source": {
+        "site": "Sketchfab",
+        "url": "https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d",
+        "creator": "Sempay_3D",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": "\"Minimalist Upholstered Chair\" (https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d) by Sempay_3D (https://sketchfab.com/sempay_3D), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 13412,
+        "vertices": null,
+        "materials": 2,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.788, 0.72, 0.548],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 518764
+      },
+      "qualityNotes": "Sourced: \"Minimalist Upholstered Chair\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
+    },
+    {
       "id": "kit-luxe-palm-bamboo-planter",
       "name": "Bamboo palm in a tall stone planter",
       "category": "Furniture and household objects",
@@ -5946,7 +5946,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, tree, floor); 11621 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, building, floor); 11621 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-palm-bamboo-planter/LICENCE.md",
@@ -5975,7 +5975,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1293568
+        "downloadBytes": 860952
       },
       "qualityNotes": "Sourced: \"Realistic HD Bamboo palm (26/30)\" (Sketchfab, CC BY 4.0), with parts built in code. Recoloured and rescaled."
     },
@@ -6024,7 +6024,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 2858488
+        "downloadBytes": 2646720
       },
       "qualityNotes": "Sourced: \"[FREE] Dyspis Lutescens - Potted Palm\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
     },
@@ -6318,13 +6318,13 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1010852
+        "downloadBytes": 662064
       },
       "qualityNotes": "Sourced: \"bird of paradise plant ( Potted Indoor Plant )\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
     },
     {
       "id": "kit-luxe-planter-tall",
-      "name": "Tall planter, ribbed concrete",
+      "name": "Tall planter, ribbed stone",
       "category": "Furniture and household objects",
       "subcategory": "Hall and balcony",
       "intendedUse": "Pairs by the terrace doors; plant it with a palm",
@@ -6338,7 +6338,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-luxe-planter-tall/kit-luxe-planter-tall.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, prop, floor); 1312 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, prop, floor); 3432 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall/LICENCE.md",
@@ -6357,19 +6357,68 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1312,
+        "triangles": 3432,
         "vertices": null,
         "materials": 1,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete",
+        "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.56, 0.74, 0.56],
+        "sizeMetres": [0.543, 0.74, 0.544],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 230196
+        "downloadBytes": 92808
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-luxe-planter-tall-fern",
+      "name": "Tall ribbed planter with a fern",
+      "category": "Furniture and household objects",
+      "subcategory": "Living room",
+      "intendedUse": "The planted option: by a sofa, a bath or the terrace doors",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-planter-tall-fern/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-luxe-planter-tall-fern/kit-luxe-planter-tall-fern.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (flat, prop, floor); 4216 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Rob Tuytel, Rico Cilliers",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-planter-tall-fern/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4216,
+        "vertices": null,
+        "materials": 2,
+        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.808, 1.12, 0.898],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 277892
+      },
+      "qualityNotes": "Sourced: \"Fern 02\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
     {
       "id": "kit-luxe-rattan-armchair",
@@ -6416,7 +6465,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1301176
+        "downloadBytes": 800540
       },
       "qualityNotes": "Sourced: \"Outdoor Chair Scan MEDPOLY\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
     },
@@ -6465,7 +6514,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1315648
+        "downloadBytes": 904232
       },
       "qualityNotes": "Sourced: \"Outdoor Couch Scan MEDPOLY\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
     },
@@ -6617,53 +6666,53 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
-      "id": "kit-luxe-sofa-curved",
-      "name": "Curved sofa, oatmeal boucle",
+      "id": "kit-luxe-sofa-curved-boucle",
+      "name": "Curved modular sofa, oatmeal boucle",
       "category": "Furniture and household objects",
       "subcategory": "Living room",
-      "intendedUse": "The lounge centrepiece, facing the media wall",
+      "intendedUse": "The lounge centrepiece, round the coffee table and facing the media wall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-luxe-sofa-curved/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved/preview/front.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved/preview/side.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved/preview/top.webp",
-        "assets/gallery/candidates/kit-luxe-sofa-curved/preview/close.webp"
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/front.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/side.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/top.webp",
+        "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/preview/close.webp"
       ],
-      "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved/kit-luxe-sofa-curved.glb",
+      "candidateFile": "assets/gallery/candidates/kit-luxe-sofa-curved-boucle/kit-luxe-sofa-curved-boucle.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (flat, furniture, floor); 49280 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (flat, furniture, floor); 6048 triangles before the intake's LODs.",
       "source": {
-        "site": "Sketchfab",
-        "url": "https://sketchfab.com/3d-models/5c123f31ae894d5db5b82a546998b92a",
-        "creator": "sdsketch",
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-sofa-curved-boucle/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
         "needsAccount": false,
         "paid": false,
         "price": null
       },
       "licence": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-sofa-curved-boucle/LICENCE.md",
         "commercialUse": true,
         "modification": true,
         "redistribution": true,
-        "attribution": "\"Sofa from MRS Collection by Roman Plyus\" (https://sketchfab.com/3d-models/5c123f31ae894d5db5b82a546998b92a) by sdsketch (https://sketchfab.com/sdsketch), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+        "attribution": null
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 49280,
+        "triangles": 6048,
         "vertices": null,
-        "materials": 1,
-        "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: nubby",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [2.928, 0.74, 1.327],
+        "sizeMetres": [2.949, 0.835, 1.221],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 2083632
+        "downloadBytes": 368200
       },
-      "qualityNotes": "Sourced: \"Sofa from MRS Collection by Roman Plyus\" (Sketchfab, CC BY 4.0). Recoloured and rescaled."
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
     {
       "id": "kit-luxe-trim-brass",
@@ -7073,7 +7122,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-scale-hanging/kit-market-scale-hanging.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, prop-small, ceiling); 852 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, prop-small, ceiling); 884 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-scale-hanging/LICENCE.md",
@@ -7092,17 +7141,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 852,
+        "triangles": 884,
         "vertices": null,
         "materials": 2,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.34, 0.96, 0.34],
+        "sizeMetres": [0.34, 0.986, 0.34],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 49168
+        "downloadBytes": 50448
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },
@@ -7686,7 +7735,7 @@
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.6, 0.564, 0.643],
+        "sizeMetres": [0.6, 0.572, 0.614],
         "rigged": false,
         "animated": false,
         "animations": [],

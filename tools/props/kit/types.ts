@@ -55,6 +55,8 @@ export type SourcePiece = (
    * its own weave, grain and UVs. `*` matches every material.
    */
   readonly tint?: Readonly<Record<string, SwatchId>>;
+  /** Shortens the bottom `fraction` of the model's height (its legs) to `scale` of what it was. */
+  readonly legs?: { readonly fraction: number; readonly scale: number };
 };
 
 /**

@@ -3545,3 +3545,11 @@ The user proposed recording real voice-over for the pitch films. Decided yes. Sp
 ## 15 December 2026: the ElevenLabs voices are the raccoons' permanent voices
 
 The user said the voice-over voices will be reused in story mode and future work. The five voices designed for the pitch (Freeloader, Gym Bro, Bill-Payer, Boss and Night Owl) are therefore the raccoons' permanent voices. Each voice's ID, model, settings and design description are stored in `packages/content` (`VOICEOVER_VOICES`). How to make new lines in the same voice is in `docs/pitch/VOICES.md`. The key lives only in the environment's network secrets, and the proxy adds it to each request. It is never in code. The account is on the Starter plan, which allows commercial use.
+
+## 15 December 2026: two long pitch films, at least 2:20 each, no overlap
+
+- **Film 1, "A Day in Flat 3B" (Lane B).** Gameplay on a phone held sideways, with the HUD, the touch controls and a visible thumb input. It covers waking up, texting friends on the phone, a kitchen gag, a bike ride, spending real coins at the shops or the mall, and evening at home.
+- **Film 2, "Out in the World" (Lane A).** Cinematic with gameplay moments. It covers the city at dusk, a car or taxi ride, the airport (check-in, security, gate, boarding), a night out, and the return to Number 14.
+- **Shared rules.** Both open and close on the founder's motto. Both use face close-ups, at least 20 voiced lines each with the ElevenLabs voices (Lane C), and 4 to 6 scenarios each from the comedy library.
+- **Rendering.** Both films are rendered frame-stepped by frame range, so a render can be split across cloud sessions; there are only 4 CPUs here.
+- **Spending.** Money is spent only through the sim's real economy.

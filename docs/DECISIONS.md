@@ -3589,6 +3589,26 @@ The car, airport and plane leave film 2 for film 3. Lane A still upgrades the ai
 - **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
 - **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.
 
+## 15 December 2026: the game first, then the films
+
+The user's words: "The game itself first then when the part is up to date then the video take in part." Every lane upgrades its areas and systems in the game itself first. Comedy, staff, sound and voices must work in normal play, not only in a directed film. A film is shot from an area only after that area is up to date in the game and the coordinator has approved its stills. A film-only fake (a set dressed just for the camera) is not allowed.
+
+## 15 December 2026: scope is the areas the three films need
+
+The user narrowed the scope: "not the entire game just the parts and enriching of all the areas the videos would need for the new quality". Lanes upgrade, in the game itself, only the areas, characters and systems the three films show (see `docs/pitch/THREE-FILMS.md`). Everything else waits in `docs/RECOMMENDATIONS.md` for a later round, unless it is a bug that would show in a film (such as the capsule bug).
+
+- **2026-12-15: The Deep End club is reachable from Fairlight Square.** The Deep End, the old baths with the drained pool as the dance floor, gets a door on a Fairlight Square building and becomes its own place in normal play. It has walkable decks and a solid pool edge, so the player dances on the deck or in the shallow end while the crowd fills the pool. Film 2's club street is that frontage, with the queue, the rope and the bouncer. The Long Night pub is not in any film, so it waits for a later round. Why: game first. The film's club has to be a place the player can actually walk into, and the Deep End is the strongest, most original club set we have.
+
+- **2026-12-15: The coast is reachable by plane in the game.** Gull Point (world/coast) is upgraded in its district module first: the beach, the beach bar with staff, the lifeguard, tourists, swimmers and the tram with a driver. After that comes a minimal arrival: a flight to saltmere-coast lands and puts the player at the Gull Point tram stop, and the flight home returns the player to the snowy city. It is a destination hook in the existing flight state, not a new travel system, and the rail line to Saltmere stays "listed". Why: game first. Film 3 shows the trip to the coast, so the game must let a player make it.
+
+- **2026-12-15: The detail pass, with one shared prop kit and window views that differ between flats.** The founder wants many more small things, all clean and modern, with a city glow, never blocky or cartoon, and a new modern furnishing of the flats, whose look and flow he still does not like. How we organise it:
+  - **Lane G, the prop kit (new).** One shared library of modern props and furniture, sourced only from CC0 or CC-BY (Poly Haven first, then Sketchfab CC0 and CC-BY), then refined to the locked art direction: one material language, one scale, one finish. Each prop is compressed, has a near and a far level of detail, is logged in ASSETS.csv, CREDITS.md and the gallery register, and is lazy-loaded so the first load stays under 8 MB. Lanes A and B dress their sets from this kit, so a chair in the flat and a bench on the street look like they belong in the same world.
+  - **Lane B refurnishes Flat 3B** with the modern kit. It also builds what is just outside the flat's door: the landing, the stairs and the lift lobby.
+  - **Lane A densifies the street:** street furniture, glowing shop interiors, wet reflections and lit windows, all unbranded.
+  - **Lane F writes the small-details list** for each film area: hundreds of items, each with a source and an owner.
+  - **The view outside differs from flat to flat.** Each home gets one of three view styles, set in content data and shown through its windows and from its balcony. The three styles follow the founder's images 1, 2 and 3, which he has been asked to send again.
+    Why: consistency is the first test. One kit refined one way is how hundreds of new things stay at the same finish.
+
 ## 15 December 2026: the acting API (Lane C, `acting`)
 
 The films and the game share these. Lanes A, B, D and E write against them.
@@ -3625,3 +3645,32 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 ### Not possible yet
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+- **2026-12-15: The apartment showcase comes first: one complete Flat 3B scene with three raccoons interacting.** ROOMATE's own review, which the founder forwarded, asks to see one complete apartment scene at the agreed quality with three raccoons interacting before the full development budget is committed. Its five tests are richer textures and detail, natural lighting and shadow, distinctive and expressive characters, convincing animation (walking, running, sitting, arguing, eating, interacting), and consistency. That review is the gate, so:
+  - **The Flat 3B showcase is the top priority for Lanes B and C.** It is a playable scene that also films well: one morning in a complete, refurnished, finely lit Flat 3B. Three roommates move through it with real business together: an argument at the fridge, eating at the island, sitting on the sofa, the bathroom queue, a reaction ripple and a punchline. Film 1's morning act is this scene filmed.
+  - **The city keeps moving in parallel** (Lanes A and D), because the founder also asked in the same message for the city's buildings and roads to be clean and modern. But no lane takes a CPU or a review slot from the showcase.
+  - **The three window views follow his images 1 to 3** (`docs/refs/benchmark/2026-12-15-flat-views/`): the modern duplex lane, the golden-hour boulevard, and the dusk villas with lit soffits. Each home picks one in content data. Flat 3B gets one, and the other homes share the three out.
+    Why: the review names the apartment as "where the main gameplay happens" and says memorable characters are what make ROOMATE special. Proving that first protects the budget decision.
+- **2026-12-15: No vehicle ever passes through a character.** The founder's recording (`docs/refs/founder-bugs/2026-12-15/van-through-raccoon.mp4`) shows a van driving straight through a raccoon. Every vehicle, in traffic or driven, checks the corridor in front of it each frame. When a character is in it, the vehicle brakes smoothly to a stop and waits. After a short pause it sounds its horn and the driver gestures; that is the world's sound, not a control sound, and a comedy beat. Characters cannot walk through a vehicle either. A unit test on the yield rule and an e2e check of a stopped van guard it. Why: small physical wrongs break belief faster than any texture does.
+- **2026-12-15: City buildings and roads get a full detail pass.** Image 4 shows the hero corner from above: flat boxes with painted window squares, bare skyscrapers and plain asphalt. The standard from now on is:
+  - windows with real depth, frames, sills and lintels;
+  - cornices and parapets, balconies, rooftop plant and water tanks;
+  - brick, stone and render at the right scale, with normal maps;
+  - skyscrapers with curtain-wall mullions, spandrel panels and sky reflections;
+  - lit interiors seen through the glass;
+  - roads with worn asphalt, crisp markings, kerbs with gutters, drains and manholes, and patched joints;
+  - natural light, with soft shadows and contact shadows.
+    It is clean and modern, never gritty.
+
+- **2026-12-15: The motto lives in the frontend and in the flow.** Until now "Slow is smooth. Smooth is fast. But living with these raccoons is never smooth!" appeared only in the film-3 overlay. A new Lane H, frontend identity, carries it through the game. The plan:
+  - It is the title screen's line.
+  - It sets the easing language: one named calm curve, "smooth", used by every transition, and a sharp, bouncy "chaos" curve kept for comedy beats.
+  - It frames loading as calm.
+  - It is the sign-off on the end card and the share card.
+  - A comedy beat that breaks the calm earns a small stamp in the brand's type: "Never smooth."
+    Each line appears in one or two places on purpose, in the type scale and tokens, never as wallpaper. Why: the founder asked for it to be felt across the frontend, and the contrast between calm and chaos is the game's comic engine.
+- **2026-12-15: The showcase's centrepiece is the 3am kitchen thief, with five outcomes.** The comedy library's own example (scenario A1 and §4) becomes the heart of the Flat 3B showcase:
+  - **The scene:** a raccoon caught at the fridge at 3am, with the line "Food poisoning doesn't respect office hours."
+  - **The player picks one of five responses:** apologise, invent an excuse, blame a roommate, run with the food, or offer to cook breakfast.
+  - **The other two roommates react according to their personality** (§3): the Boss Lady calls an emergency meeting, the Freeloader denies it with his mouth full, the Gym Bro demands protein.
+    The reactive tuning that already exists in `packages/content/src/comedy/tuning.ts` drives it, and the consequences go through the sim's real needs and relationships. The Boss Lady is a Flat 3B roommate and is female, so she gets her own ElevenLabs voice, separate from the male "Boss".

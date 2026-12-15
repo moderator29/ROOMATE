@@ -21,7 +21,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     rz: 120,
     turn: 0.35,
     height: 78,
-    level: -1.2,
+    level: -1.8,
     cliff: 0.8,
     forest: 0.85,
     crown: 5,
@@ -39,7 +39,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     rz: 55,
     turn: 0.08,
     height: 34,
-    level: -1.2,
+    level: -1.8,
     cliff: 0.9,
     forest: 0.55,
     crown: 6,
@@ -57,7 +57,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     rz: 160,
     turn: 0.5,
     height: 150,
-    level: -1.2,
+    level: -1.8,
     cliff: 0.5,
     forest: 0.4,
     crown: 12,
@@ -86,9 +86,9 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
   },
 ];
 
-/** The sea off the wall. */
+/** The sea off the beach: low enough that the seawall stands a metre over the sand. */
 export const COAST_TOWN_SEA = {
-  level: -1.2,
+  level: -1.8,
   shallow: '#2e8c98',
   deep: '#174a70',
 } as const;

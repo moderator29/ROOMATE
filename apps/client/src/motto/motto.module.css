@@ -163,17 +163,24 @@
 /* --- the "Never smooth." stamp --------------------------------------------- */
 
 /*
- * At the top edge, in the comedy chips' column: right of the HUD's key
- * column, above the chips, under the choice sheet. Never the middle.
+ * On the top edge, centred: the band between the HUD's left cluster and
+ * its right one, which is free at every playing size, and the letterbox
+ * bar while the catch cam holds. Never the middle of the screen. The
+ * rotation lives on the ink, so the landing can scale it without moving
+ * it off its centre.
  */
 .stamp {
   position: fixed;
   z-index: 28;
   top: calc(var(--safe-top) + var(--s-3));
-  left: calc(var(--safe-left) + var(--s-3) + var(--key) + var(--s-3));
+  left: 50%;
   pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.stampLand {
+  display: inline-block;
   transform: rotate(-6deg);
-  transform-origin: 30% 50%;
   animation: stampIn var(--motion-chaos) var(--ease-chaos) both;
 }
 
@@ -199,7 +206,7 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
-.stampOut {
+.stampOut .stampLand {
   animation: stampOut var(--motion-smooth) var(--ease-smooth) both;
 }
 

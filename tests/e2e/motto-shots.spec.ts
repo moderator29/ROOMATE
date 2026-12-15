@@ -174,11 +174,10 @@ test.describe('the motto', () => {
       module.useMottoStamp.setState({ stamp: { id: 999, phase: 'in' } });
     }, MODULES.stamp);
     await expect(stamp).toBeVisible();
-    /* Never over the middle: top quarter, left of centre. */
+    /* Never over the middle: it stays in the top band of the screen. */
     const box = await stamp.boundingBox();
     const view = page.viewportSize();
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan((view?.height ?? 0) * 0.3);
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan((view?.width ?? 0) * 0.5);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan((view?.height ?? 0) * 0.25);
     if (!phone) await jpegShot(page, `${OUT}/stamp-${at}.jpg`);
     await page.evaluate(async (url) => {
       interface StampModule {

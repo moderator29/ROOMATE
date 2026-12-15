@@ -1,0 +1,216 @@
+/*
+ * The motto's pieces (DECISIONS, 15 December). Calm reads in the crisp
+ * reading face and moves on the smooth curve; the raccoons' answer is in
+ * the brand's display face and lands on the chaos curve. Tokens only.
+ */
+
+/* --- the title line, in two beats ------------------------------------------ */
+
+.line {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 60%);
+}
+
+.calm {
+  font-family: var(--v2-font-body);
+  font-size: var(--t-body);
+  font-weight: var(--v2-weight-body);
+  letter-spacing: 0.04em;
+  color: var(--v2-text-soft);
+  animation: calmIn calc(var(--motion-smooth) * 2.4) var(--ease-smooth) both;
+}
+
+.chaos {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--v2-text);
+  transform-origin: 50% 60%;
+  animation:
+    chaosIn var(--motion-chaos) var(--ease-chaos) var(--motto-beat, 1100ms) both,
+    wobble calc(var(--motion-chaos) * 1.5) var(--ease-smooth)
+      calc(var(--motto-beat, 1100ms) + var(--motion-chaos)) forwards;
+}
+
+@keyframes calmIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Past the mark and back: the curve does the bounce, the keyframes the size. */
+@keyframes chaosIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-7deg);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* A tiny wobble once it has landed, as if the line were still settling. */
+@keyframes wobble {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  30% {
+    transform: rotate(1.6deg);
+  }
+
+  62% {
+    transform: rotate(-1.1deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* --- a calm line on a loading card ---------------------------------------- */
+
+.calmLine {
+  display: block;
+  animation: calmSwap calc(var(--motion-smooth) * 1.6) var(--ease-smooth) both;
+}
+
+@keyframes calmSwap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- the sign-off ----------------------------------------------------------- */
+
+.signOff {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+}
+
+.signCalm {
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-body);
+  letter-spacing: 0.04em;
+  color: var(--c-cream-soft);
+}
+
+.signChaos {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--c-cream);
+}
+
+/* At the foot of a sheet: quieter, under a hairline, after everything else. */
+.foot {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--v2-line);
+}
+
+.foot .signChaos {
+  color: var(--c-cream-soft);
+}
+
+/* --- the "Never smooth." stamp --------------------------------------------- */
+
+/*
+ * At the top edge, in the comedy chips' column: right of the HUD's key
+ * column, above the chips, under the choice sheet. Never the middle.
+ */
+.stamp {
+  position: fixed;
+  z-index: 28;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: calc(var(--safe-left) + var(--s-3) + var(--key) + var(--s-3));
+  pointer-events: none;
+  transform: rotate(-6deg);
+  transform-origin: 30% 50%;
+  animation: stampIn var(--motion-chaos) var(--ease-chaos) both;
+}
+
+.stampInk {
+  display: inline-block;
+  padding: 3px 12px 1px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--v2-ink-base) 58%, transparent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--v2-ink-base) 58%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, currentColor 45%, transparent),
+    var(--v2-shadow);
+  color: var(--c-coral-text);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.stampOut {
+  animation: stampOut var(--motion-smooth) var(--ease-smooth) both;
+}
+
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.8);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes stampOut {
+  from {
+    opacity: 1;
+    transform: rotate(-6deg) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: rotate(-6deg) translateY(-8px);
+  }
+}

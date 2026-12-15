@@ -45,6 +45,7 @@ import { useProfile } from '../../state/profile.ts';
 import { Pockets } from '../parts/Pockets.tsx';
 import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
 import { WayMap } from './WayMap.tsx';
+import { MottoSignOff } from '../../motto/MottoSignOff.tsx';
 import styles from './pause.module.css';
 
 /** The four things a new player has to be told, in the order they need them. */
@@ -214,6 +215,8 @@ export function PauseSheet({
           </Button>
 
           <p className={styles.note}>{tp('pause.note')}</p>
+          {/* Pause is the calm; the motto signs it off in small type. */}
+          <MottoSignOff size="foot" />
         </div>
       )}
     </Sheet>

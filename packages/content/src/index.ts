@@ -138,6 +138,7 @@ export * from './recs/index.js';
 export * from './sea/seaSky.js';
 export * from './homes/index.js';
 export * from './welcome.js';
+export * from './motto.js';
 export * from './landlord/index.js';
 export * from './face/index.js';
 export * from './clips/authored.js';

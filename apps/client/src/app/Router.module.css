@@ -25,21 +25,21 @@
 .inForward {
   position: relative;
   z-index: 1;
-  animation: inForward var(--motion-enter) var(--ease-enter) both;
+  animation: inForward var(--motion-smooth) var(--ease-smooth) both;
 }
 
 .inBack {
   position: relative;
   z-index: 1;
-  animation: inBack var(--motion-enter) var(--ease-enter) both;
+  animation: inBack var(--motion-smooth) var(--ease-smooth) both;
 }
 
 .outForward {
-  animation: outForward var(--motion-exit) var(--ease-exit) both;
+  animation: outForward var(--motion-exit) var(--ease-smooth) both;
 }
 
 .outBack {
-  animation: outBack var(--motion-exit) var(--ease-exit) both;
+  animation: outBack var(--motion-exit) var(--ease-smooth) both;
 }
 
 /*
@@ -106,11 +106,11 @@
 .flowIn {
   position: relative;
   z-index: 1;
-  animation: flowIn var(--motion-flow) var(--ease-standard) both;
+  animation: flowIn var(--motion-flow) var(--ease-smooth) both;
 }
 
 .flowOut {
-  animation: flowOut var(--motion-flow) var(--ease-exit) both;
+  animation: flowOut var(--motion-flow) var(--ease-smooth) both;
 }
 
 .veil {
@@ -152,13 +152,13 @@
 @keyframes veil {
   0% {
     opacity: 0;
-    animation-timing-function: var(--ease-standard);
+    animation-timing-function: var(--ease-smooth);
   }
 
   42%,
   52% {
     opacity: 1;
-    animation-timing-function: var(--ease-standard);
+    animation-timing-function: var(--ease-smooth);
   }
 
   100% {

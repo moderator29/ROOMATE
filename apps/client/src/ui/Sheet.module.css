@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 40;
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
 .panel {
@@ -25,7 +25,7 @@
   max-height: 78vh;
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   padding-bottom: var(--safe-bottom);
-  animation: riseIn var(--dur-base) var(--ease);
+  animation: riseIn var(--motion-smooth) var(--ease-smooth);
 }
 
 /* iPad and desktop: a side panel, because the room is there to use. */
@@ -38,7 +38,7 @@
     max-height: none;
     border-radius: var(--radius-l) 0 0 var(--radius-l);
     padding-top: var(--safe-top);
-    animation: slideIn var(--dur-base) var(--ease);
+    animation: slideIn var(--motion-smooth) var(--ease-smooth);
   }
 }
 
@@ -135,16 +135,16 @@
 }
 
 .scrimOut {
-  animation: fade var(--dur-base) var(--ease-in) reverse forwards;
+  animation: fade var(--dur-base) var(--ease-smooth) reverse forwards;
 }
 
 .panelOut {
-  animation: fallOut var(--dur-base) var(--ease-in) forwards;
+  animation: fallOut var(--dur-base) var(--ease-smooth) forwards;
 }
 
 @media (min-width: 768px) {
   .panelOut {
-    animation: slideOut var(--dur-base) var(--ease-in) forwards;
+    animation: slideOut var(--dur-base) var(--ease-smooth) forwards;
   }
 }
 
@@ -190,7 +190,7 @@
     max-height: none;
     border-radius: var(--radius-l) 0 0 var(--radius-l);
     padding-top: var(--safe-top);
-    animation: slideIn var(--dur-base) var(--ease);
+    animation: slideIn var(--motion-smooth) var(--ease-smooth);
   }
 
   .grabber {
@@ -206,6 +206,6 @@
   }
 
   .panelOut {
-    animation: slideOut var(--dur-base) var(--ease-in) forwards;
+    animation: slideOut var(--dur-base) var(--ease-smooth) forwards;
   }
 }

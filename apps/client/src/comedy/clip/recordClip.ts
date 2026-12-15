@@ -9,7 +9,7 @@
  * (`docs/design/COMEDY.md` §4).
  */
 
-import { t } from '@roomate/content';
+import { MOTTO, t } from '@roomate/content';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { sceneCanvas } from '../CatchCam.tsx';
@@ -167,7 +167,8 @@ function drawCaption(ctx: CanvasRenderingContext2D, out: HTMLCanvasElement, look
   const text = who === '' ? line.text : `${who}: ${line.text}`;
   const width = Math.min(out.width * 0.86, ctx.measureText(text).width + size * 1.4);
   const x = (out.width - width) / 2;
-  const y = out.height * 0.8;
+  /* High enough to clear the sign-off in the bottom corner. */
+  const y = out.height * 0.76;
   ctx.fillStyle = look.night;
   ctx.globalAlpha = 0.86;
   ctx.beginPath();
@@ -181,7 +182,10 @@ function drawCaption(ctx: CanvasRenderingContext2D, out: HTMLCanvasElement, look
   ctx.restore();
 }
 
-/** The ROOMATE frame: the wordmark, the episode and the tag line. */
+/**
+ * The ROOMATE frame: the wordmark and the tag line, the episode, and the
+ * motto signing the clip off in the bottom corner, in its two halves.
+ */
 function drawFrame(
   ctx: CanvasRenderingContext2D,
   out: HTMLCanvasElement,
@@ -207,8 +211,23 @@ function drawFrame(
   ctx.fillStyle = look.cream;
   const day = useGameStore.getState().clock.day;
   ctx.fillText(t('recap.episode', { day, title }), out.width - pad - border, pad + border);
-  ctx.textBaseline = 'bottom';
+
+  const tag = Math.round(out.height * 0.03);
+  ctx.textAlign = 'left';
+  ctx.font = `700 ${String(tag)}px ${look.display}`;
   ctx.fillStyle = look.soft;
-  ctx.fillText(t('comedy.frame.tag'), out.width - pad - border, out.height - pad - border);
+  ctx.fillText(t('comedy.frame.tag'), pad + border, pad + border + mark * 1.1);
+
+  /* The sign-off: the calm half small and soft, the raccoons' answer under it. */
+  const right = out.width - pad - border;
+  const foot = out.height - pad - border;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.font = `800 ${String(small)}px ${look.display}`;
+  ctx.fillStyle = look.cream;
+  ctx.fillText(MOTTO.chaos, right, foot);
+  ctx.font = `600 ${String(tag)}px ${look.text}`;
+  ctx.fillStyle = look.soft;
+  ctx.fillText(MOTTO.calm, right, foot - small * 1.25);
   ctx.restore();
 }

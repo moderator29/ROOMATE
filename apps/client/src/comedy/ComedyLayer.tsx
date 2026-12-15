@@ -18,6 +18,7 @@ import { CatchCam } from './CatchCam.tsx';
 import { ChoiceSheet } from './ChoiceSheet.tsx';
 import { ClipIt } from './ClipIt.tsx';
 import { ConsequenceChips } from './ConsequenceChips.tsx';
+import { NeverSmooth } from '../motto/NeverSmooth.tsx';
 import { followComedy } from './feed.ts';
 import { stopComedy } from './stage.ts';
 import { useComedyView } from './useComedyView.ts';
@@ -42,6 +43,7 @@ export function ComedyLayer(): React.JSX.Element {
       <ConsequenceChips />
       <ChoiceSheet />
       <ClipIt />
+      <NeverSmooth />
     </>
   );
 }

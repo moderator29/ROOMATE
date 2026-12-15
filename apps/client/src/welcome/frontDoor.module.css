@@ -124,15 +124,19 @@
   animation: sweep 1300ms 500ms var(--ease-out) both;
 }
 
+/* The motto's two beats (`motto/MottoLine.tsx`) run inside; this only
+   lets the whole line go with the mark when the menu takes over. It hangs
+   under the mark out of the flow, so the mark's own box (and its journey to
+   the top left) is the wordmark's alone. */
 .slogan {
-  margin: 0;
-  font-size: var(--t-body);
-  font-weight: var(--v2-weight-body);
-  letter-spacing: 0.04em;
-  color: var(--v2-text-soft);
-  text-shadow: 0 1px 10px rgb(0 0 0 / 55%);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(560px, 86vw);
+  margin-top: var(--s-3);
+  transform: translateX(-50%);
   opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
 }
 
 .door[data-beat='press'] .slogan {

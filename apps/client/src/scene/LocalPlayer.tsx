@@ -9,10 +9,13 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { stepMovement, type MoverState, type Obstacles } from '@roomate/sim';
+import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
+import { MOVEMENT } from '@roomate/content';
 import type { CharacterClip, CharacterId } from '@roomate/content';
 import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
+import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
+import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
 import { perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
@@ -97,6 +100,12 @@ export interface LocalPlayerProps {
   readonly rideRef?: { readonly current: Ride | null } | undefined;
 }
 
+/** Vehicles further than this, metres, cannot be walked into this frame. */
+const VEHICLE_NEAR_M = 3;
+
+/** A player in a seat is not standing anywhere a vehicle could hit. */
+const NOBODY: readonly never[] = [];
+
 export function LocalPlayer({
   characterId,
   start,
@@ -132,6 +141,9 @@ export function LocalPlayer({
   /** Whether the clip on the body is a seat's, so getting out takes it off. */
   const rideClip = useRef(false);
   const placed = useRef(arrivals);
+  /* Where he stands, for the traffic to stop short of; nowhere while riding. */
+  const presence = useCharacterSource('player');
+  const standing = useMemo(() => [motion.current], []);
   const latest = useRef(start);
   latest.current = start;
 
@@ -162,7 +174,20 @@ export function LocalPlayer({
      */
     const next = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
-      : stepMovement(state.current, input.read(), dt, obstacles);
+      : stepMovement(
+          state.current,
+          input.read(),
+          dt,
+          /* Vehicles are solid too: nobody walks through a car or a van. */
+          withVehicles(
+            obstacles,
+            vehicleFootprints(),
+            state.current.x,
+            state.current.z,
+            MOVEMENT.radius,
+            VEHICLE_NEAR_M,
+          ),
+        );
     state.current = next;
     motion.current.x = next.x;
     motion.current.z = next.z;
@@ -191,6 +216,7 @@ export function LocalPlayer({
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
+    reportCharacters(presence, ride ? NOBODY : standing);
     onMove?.(next);
   });
 

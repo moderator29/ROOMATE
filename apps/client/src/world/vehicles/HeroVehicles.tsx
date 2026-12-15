@@ -22,12 +22,13 @@ import {
   type CollectionModel,
   type VehicleKindId,
 } from '@roomate/content';
-import { topSpeedOf } from '@roomate/sim';
+import { footprintBounds, topSpeedOf } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
 import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
+import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 
 /**
  * Whether an owned vehicle is drawn here. A kind the street fleet draws as a
@@ -113,6 +114,18 @@ export function HeroVehicles({
     });
     setVehicleEnvironment(sky, 1);
   }, [gl]);
+
+  /* The player's own cars at the kerb are solid to walk into, like the road's. */
+  const footprintSource = useVehicleSource('owned');
+  useEffect(() => {
+    reportVehicles(
+      footprintSource,
+      parked.map((vehicle) => {
+        const kind = vehicleKind(vehicle.kindId);
+        return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
+      }),
+    );
+  }, [parked, footprintSource]);
 
   const standing = useMemo(
     () =>

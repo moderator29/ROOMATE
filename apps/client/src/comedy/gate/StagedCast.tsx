@@ -26,6 +26,11 @@ import type { EmoteMark } from '@roomate/shared';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { ReactionMark, SpeechBubble } from '../../ui/index.ts';
 import { poseAt, stingsBetween, type Blocking, type StagePose } from './blocking.ts';
+import {
+  reportCharacters,
+  useCharacterSource,
+  type CharacterSpot,
+} from '../../world/presence/characterSpots.ts';
 
 /** How far over the feet a bubble floats, metres. */
 const BUBBLE_Y = 2.2;
@@ -100,6 +105,9 @@ export function StagedCast({
     [blocking],
   );
   const [shown, setShown] = useState<readonly Shown[]>([]);
+  /* The actors on stage, so a vehicle stops short of a scene as of anyone. */
+  const presence = useCharacterSource('staged');
+  const onStage = useRef<CharacterSpot[]>([]);
 
   useFrame((_, delta) => {
     const span = blocking.endMs + restMs;
@@ -114,6 +122,8 @@ export function StagedCast({
     }
     const pose = poseAt(blocking, t);
     last.current = pose;
+    onStage.current = pose.actors.filter((actor) => actor.onStage);
+    reportCharacters(presence, onStage.current);
     for (const actor of pose.actors) {
       const motion = motions.get(actor.id)?.current;
       const group = groups.current.get(actor.id);

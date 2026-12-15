@@ -35,7 +35,9 @@ import {
   seatHeight,
   seatSpot,
   exitSpot,
+  corridorGap,
   stepDriveClear,
+  stopShort,
   topSpeedOf,
   type DriveInput,
   type DriveState,
@@ -50,6 +52,7 @@ import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
+import { characterSpots } from '../presence/characterSpots.ts';
 
 /** How long the climb into the hero car takes (`car-enter`), seconds. */
 const CAR_ENTER_SECONDS = AUTHORED_CLIP_DEFS['car-enter'].seconds;
@@ -172,7 +175,22 @@ export function DriveSeat({
     seated.current += delta;
     const stick = input.read();
     const asked = driveInputFrom(stick, state.current.facing, brakeRef.current);
-    const next = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    /* However hard the stick is pushed, the car stops short of anybody in
+       its path (DECISIONS 92611891): the driver is not in the list, he is
+       in the seat. */
+    const gap = corridorGap(
+      {
+        x: state.current.x,
+        z: state.current.z,
+        facing: state.current.facing,
+        length: kind.length,
+        width: kind.width,
+        speedMps: free.speedMps,
+      },
+      characterSpots(),
+    );
+    const next = stopShort(state.current, free, gap);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);

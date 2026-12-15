@@ -3645,3 +3645,15 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 ### Not possible yet
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+## 2026-12-15: No vehicle passes through anybody, and nobody walks through a vehicle (Lane D, founder bug)
+
+The founder's clip of a white van driving through a raccoon on the hero corner. Causes: the traffic only ever knew where the local player stood (roommates, remote players, the crowd and staged actors were never in its list); a raccoon beside the nose (behind the nose line) was skipped; the look-ahead was a fixed 13 m; and the winter street scene cast three raccoons in the cross street's mouth.
+
+- **One forward corridor for every vehicle, traffic or driven** (`packages/sim/src/transit/yield.ts`): the body's width plus 0.6 m a side, reaching the stopping distance at the current speed plus 1.8 s of reaction plus 5 m. Anyone inside the body's own footprint is gap 0. Someone beside the doors (not touching, not ahead) is not in the way, or a car would never leave a kerb with a pedestrian on it.
+- **Braking on a curve that always stops short** (`speedForGap`), and never moving further than the gap allows. The driven car runs the same rule through `stopShort`: a driver leaning on the throttle still stops short.
+- **The horn after 1.5 s, once a wait,** as a world sound at the vehicle, with the headlamps flashed as the driver's gesture (the fleet has no visible drivers). It creeps on only once the corridor is clear. Tuning in `TRAFFIC.yieldCorridor`.
+- **Every character reports itself** to one client registry (`world/presence/characterSpots.ts`): the player (nowhere while riding), each remote player, the crowd, each staged cast. So the preview and recommendation scenes, which mount traffic with no walkers, are covered too.
+- **Vehicles are solid to walk into** (`withVehicles`): the moving fleet, the kerb and the player's own parked cars report their footprints, and the player's mover steps against those within 3 m. A vehicle the walker is already inside is left out, so nobody is trapped. The crowd keeps its own paths: traffic stops for it, and it is not yet blocked by a stopped car's side (noted in TODO).
+- **Staging:** the street scene's boss and freeloader now start on the far corner's pavement, and the Gym Bro's walk-off stops at the kerb, not in the cross street.
+- **Proof:** unit tests for the corridor, the horn, the van at full speed, the driven car, walking into a van, and the overlap invariant on a busy grid (no moving vehicle ever closes on anyone; fails when the walkers are removed). The traffic harness reads out the closest any body has come to the raccoon, and an e2e asserts it never falls below 30 cm.

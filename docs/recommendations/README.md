@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2236 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1637 film, 599 later. Done 141, in progress 73, assigned 153, open 1863, parked 6.
+**2242 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1643 film, 599 later. Done 141, in progress 73, assigned 153, open 1869, parked 6.
 
 ## How to read an item
 
@@ -96,7 +96,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
-| [districts.md](districts.md)             | The hospital and the other districts                     | 37    | 0    | 37    | 4    | 4           | 0        | 29   | 0      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 0        | 35   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 213   | 168  | 45    | 0    | 0           | 9        | 203  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 3           | 1        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
@@ -188,3 +188,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 73, 16 December:** activities as played: 7 items in [activities.md](activities.md), top three with file and line.
 - **Wave 74, 16 December:** the airfield and the cabin as played: 11 items in [airport.md](airport.md) and [cabin-airfield.md](cabin-airfield.md), top three with file and line.
 - **Wave 75, 16 December:** the home streets as played: 7 items in [home-streets.md](home-streets.md), top three with file and line; HOME-005 done, HOME-006 in progress.
+- **Wave 76, 16 December:** the districts as played: 6 items in [districts.md](districts.md), top three with file and line.

@@ -996,6 +996,26 @@
           "creditsSpent": 15
         }
       }
+    },
+    "rm-sink-unit-dark": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277b0-424e-73cd-bd99-72934022a257",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T03:12:54.615Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-washer-graphite": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a277b1-15a8-716b-a6ef-f65f174ed888",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T03:13:53.329Z",
+          "creditsSpent": 15
+        }
+      }
     }
   },
   "spendLog": [
@@ -1922,6 +1942,20 @@
       "credits": 15,
       "committedAt": "2026-12-15T02:18:00.785Z",
       "taskId": "01a2777e-1326-7163-98d0-3fcfe48145f6"
+    },
+    {
+      "characterId": "rm-sink-unit-dark",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T03:12:49.250Z",
+      "taskId": "01a277b0-424e-73cd-bd99-72934022a257"
+    },
+    {
+      "characterId": "rm-washer-graphite",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T03:13:43.769Z",
+      "taskId": "01a277b1-15a8-716b-a6ef-f65f174ed888"
     }
   ]
 }

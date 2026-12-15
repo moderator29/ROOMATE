@@ -95,6 +95,10 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   wardrobe: model('rm-wardrobe-oak'),
   fridge: model('rm-fridge-steel'),
   cooker: model('rm-cooker-steel'),
+  /* The ref-16 sink unit and graphite washer. A washer a player can open
+     keeps its built door until the model carries a named one. */
+  sink: model('rm-sink-unit-dark'),
+  washer: model('rm-washer-graphite'),
   counter: { ...model('rm-kitchen-unit-dark'), unit: 0.6 },
 };
 

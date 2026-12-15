@@ -123,20 +123,24 @@ export function shelf(o: InteriorObjectDef): Part[] {
   const top = 0.035;
   return [
     box(PROPS.woodPale, [0, top / 2, 0], [w, top, d]),
+    // Black steel brackets, and a warm LED strip under the front edge: the
+    // shelf niches of reference 16 are lit from below, not painted.
     ...[-w / 2 + 0.1, w / 2 - 0.1].map((x) =>
-      box(PALETTE.woodWarm, [x, -0.05, -d / 2 + 0.04], [0.03, 0.1, d * 0.6]),
+      box(PROPS.charcoal, [x, -0.05, -d / 2 + 0.04], [0.03, 0.1, d * 0.6]),
     ),
-    // What sits on it: a row of books, a jar and a small pot.
+    box(PROPS.glowWarm, [0, -0.007, d / 2 - 0.03], [w * 0.9, 0.012, 0.02], { surface: 'glow' }),
+    // What sits on it, tone on tone (VISUAL-REBOOT §2.4): a few books in
+    // linen and charcoal, a pale jar and a plant in a stone pot.
     ...[0, 1, 2, 3].map((i) =>
       box(
-        [PROPS.bookA, PROPS.bookB, PROPS.bookC, PROPS.leafDeep][i] ?? PROPS.bookA,
+        [PROPS.linen, PROPS.applianceShade, PROPS.charcoal, PROPS.paper][i] ?? PROPS.linen,
         [-w / 2 + 0.1 + i * 0.045, top + h * 0.3, 0],
         [0.035, h * 0.6, d * 0.6],
         { turn: [0, 0, i === 3 ? 0.18 : 0] },
       ),
     ),
     cylinder(PROPS.applianceWhite, [w * 0.1, top + h * 0.22, 0], [0.055, 0.06, h * 0.44]),
-    cylinder(PROPS.pot, [w * 0.3, top + h * 0.17, 0], [0.06, 0.05, h * 0.34]),
+    cylinder(PROPS.applianceShade, [w * 0.3, top + h * 0.17, 0], [0.06, 0.05, h * 0.34]),
     cylinder(PROPS.leaf, [w * 0.3, top + h * 0.45, 0], [0.02, 0.09, h * 0.26], { surface: 'leaf' }),
   ];
 }

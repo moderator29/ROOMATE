@@ -1,0 +1,79 @@
+{
+  "name": "rm-washer-graphite",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-washer-graphite/rm-washer-graphite.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-washer-graphite",
+    "credit": null
+  },
+  "sourceTriangles": 1925,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1925,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 78304,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-washer-graphite/rm-washer-graphite.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1925,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 45400,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-washer-graphite/rm-washer-graphite.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 483,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 18188,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-washer-graphite/rm-washer-graphite.lod2.glb"
+    }
+  ],
+  "totalBytes": 141892,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

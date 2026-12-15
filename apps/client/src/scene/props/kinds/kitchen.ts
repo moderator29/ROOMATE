@@ -51,8 +51,15 @@ import { ball, box, cone, cylinder, round, type Part, type PartExtra } from '../
  * handle, it is a smudge. This is the upright one, for a door facing the
  * camera; `doorFronts` lays the same bar on its side for a run of cupboards.
  */
-function handle(x: number, y: number, front: number, length: number, extra: PartExtra = {}): Part {
-  return cylinder(PROPS.steel, [x, y, front + 0.055], [0.027, 0.027, length], extra);
+function handle(
+  x: number,
+  y: number,
+  front: number,
+  length: number,
+  extra: PartExtra = {},
+  colour: string = PROPS.steel,
+): Part {
+  return cylinder(colour, [x, y, front + 0.055], [0.027, 0.027, length], extra);
 }
 
 /**
@@ -110,12 +117,12 @@ export function fridge(o: InteriorObjectDef): Part[] {
   const front = d / 2;
   const doorTop = h * 0.64;
   const cavity = containerFor(o.id)?.cavity;
+  /* Brushed steel with black reveals, as the ref-16 kitchens are. */
+  const BODY = PROPS.steel;
   return [
     // Hollow where the table says there is one; a plain block otherwise, so
     // a second fridge that nothing can open is still a fridge.
-    ...(cavity === undefined
-      ? [round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d])]
-      : carcass(o, PROPS.applianceWhite, cavity)),
+    ...(cavity === undefined ? [round(BODY, [0, h / 2, 0], [w, h, d])] : carcass(o, BODY, cavity)),
     /* A dark base the fridge stands on, a shade wider than the body.
        Every appliance on the founder's prop sheet has this foot, and the
        kettle's and the toaster's both sit *proud* of the body rather than
@@ -132,7 +139,7 @@ export function fridge(o: InteriorObjectDef): Part[] {
     /* The seam between the two doors, a shade narrower than they are: at
        the same width its ends stood in the same two planes as theirs and
        the edge of the fridge flickered. */
-    box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.94, 0.035, 0.012]),
+    box(PROPS.charcoal, [0, doorTop + 0.04, front + 0.002], [w * 0.94, 0.035, 0.012]),
     /* A reveal down each side of the door stack.
        The fridge is white, it stands against a white wall unit and a pale
        wall, and its doors were within three per cent of the body's width —
@@ -149,35 +156,37 @@ export function fridge(o: InteriorObjectDef): Part[] {
        carcass's, which is the same z-fight the counter's worktop had. */
     ...[-1, 1].map((side) =>
       box(
-        PROPS.applianceShade,
+        PROPS.charcoal,
         [side * w * 0.455, (h + 0.12) / 2, front + 0.004],
         [w * 0.06, h - 0.14, 0.014],
       ),
     ),
     // Freezer door above the seam: static, the fresh-food door below opens.
     round(
-      PROPS.applianceWhite,
+      BODY,
       [0, h - (h - doorTop) / 2 - 0.04, front + 0.015],
       [w * 0.86, h - doorTop - 0.12, 0.05],
     ),
-    handle(w * 0.3, h - 0.17, front, 0.21),
+    handle(w * 0.3, h - 0.17, front, 0.21, {}, PROPS.charcoal),
     // The fresh-food door, hinged at its left edge.
-    round(
-      PROPS.applianceWhite,
-      [0, (doorTop + 0.12) / 2 + 0.06, front + 0.015],
-      [w * 0.86, doorTop - 0.15, 0.05],
-      { node: NODE.fridgeDoor, pivot: [-w / 2, 0, front] },
-    ),
-    handle(w * 0.3, doorTop * 0.72, front, 0.32, {
+    round(BODY, [0, (doorTop + 0.12) / 2 + 0.06, front + 0.015], [w * 0.86, doorTop - 0.15, 0.05], {
       node: NODE.fridgeDoor,
       pivot: [-w / 2, 0, front],
     }),
+    handle(
+      w * 0.3,
+      doorTop * 0.72,
+      front,
+      0.32,
+      { node: NODE.fridgeDoor, pivot: [-w / 2, 0, front] },
+      PROPS.charcoal,
+    ),
     /* Hinges on the leading edge, which every hinged thing on the sheet —
        the toolbox, the press, the microwave door — is drawn with. Two
        blocks is enough at this size; they also stop the door's left edge
        dying into the reveal with nothing to explain why it turns there. */
     ...[doorTop * 0.22, doorTop * 0.86].map((y) =>
-      box(PROPS.steel, [-w * 0.44, y, front - 0.01], [0.035, 0.05, 0.05], {
+      box(PROPS.charcoal, [-w * 0.44, y, front - 0.01], [0.035, 0.05, 0.05], {
         node: NODE.fridgeDoor,
         pivot: [-w / 2, 0, front],
       }),
@@ -247,7 +256,13 @@ export function cooker(o: InteriorObjectDef): Part[] {
  * Cupboard doors along a run, with a handle on each. `faceX` is the signed
  * X of the face they sit on, so a run against the east wall opens westwards.
  */
-function doorFronts(depth: number, height: number, faceX: number, base: number): Part[] {
+function doorFronts(
+  depth: number,
+  height: number,
+  faceX: number,
+  base: number,
+  face: string = PROPS.applianceShade,
+): Part[] {
   const count = Math.max(1, Math.round(depth / 0.62));
   const pitch = depth / count;
   const out = Math.sign(faceX) * 0.04;
@@ -259,7 +274,7 @@ function doorFronts(depth: number, height: number, faceX: number, base: number):
     parts.push(
       // A rounded front, proud of the carcass, rather than a flat plate:
       // the sheet's cupboard fronts all have a soft edge catching the light.
-      round(PROPS.applianceShade, [faceX, base + height / 2, z], [0.028, tall, wide]),
+      round(face, [faceX, base + height / 2, z], [0.028, tall, wide]),
       // The upright bar of `handle`, laid on its side along the run.
       cylinder(PROPS.steel, [faceX + out, base + height - 0.13, z], [0.024, 0.024, wide * 0.5], {
         turn: [Math.PI / 2, 0, 0],
@@ -348,11 +363,20 @@ export function sink(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/**
+ * A wall unit in the dark cabinetry of reference 16, with the warm LED strip
+ * that reference lights the worktop with. The strip is a glowing bar tucked
+ * under the front edge, so the light reads as coming from the cabinet rather
+ * than from the ceiling. Every colour here is one the flat already draws.
+ */
 export function cupboard(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
-    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
-    ...doorFronts(d, h, -(w / 2) - 0.005, 0),
+    round(PROPS.charcoal, [0, h / 2, 0], [w, h, d]),
+    ...doorFronts(d, h, -(w / 2) - 0.005, 0, PROPS.screen),
+    box(PROPS.glowWarm, [-w / 2 + 0.05, -0.008, 0], [0.025, 0.012, d * 0.92], {
+      surface: 'glow',
+    }),
     // The shadow a wall unit throws on the splashback behind the worktop.
     box(PALETTE.shadow, [0, -0.005, 0], [w * 0.98, 0.01, d * 0.98], {
       surface: 'soft',
@@ -442,13 +466,14 @@ export function kettle(o: InteriorObjectDef): Part[] {
 export function washer(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
+  // Graphite, as the ref-16 set's washer is: the flat has no white boxes.
   return [
-    round(PROPS.applianceWhite, [0, h / 2 + 0.03, 0], [w, h - 0.06, d]),
+    round(PROPS.charcoal, [0, h / 2 + 0.03, 0], [w, h - 0.06, d]),
     // The dark foot, as on the fridge and the cooker.
-    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.88, 0.06, d * 0.88]),
-    box(PROPS.applianceShade, [0, h - 0.07, front + 0.006], [w * 0.94, 0.12, 0.012]),
+    box(PROPS.screen, [0, 0.03, 0], [w * 0.88, 0.06, d * 0.88]),
+    box(PROPS.screen, [0, h - 0.07, front + 0.006], [w * 0.94, 0.12, 0.012]),
     // The detergent drawer: the one thing that says washer and not oven.
-    box(PROPS.charcoal, [-w * 0.22, h - 0.07, front + 0.018], [w * 0.4, 0.07, 0.012]),
+    box(PROPS.steel, [-w * 0.22, h - 0.07, front + 0.018], [w * 0.4, 0.07, 0.012]),
     ...[w * 0.22, w * 0.34].map((x) =>
       cylinder(PROPS.steel, [x, h - 0.07, front + 0.022], [0.022, 0.022, 0.024], {
         turn: [Math.PI / 2, 0, 0],
@@ -458,12 +483,12 @@ export function washer(o: InteriorObjectDef): Part[] {
       surface: 'glow',
     }),
     // The door, hinged on its left edge, with a drum window in it.
-    cylinder(PROPS.applianceShade, [0, h * 0.42, front + 0.02], [w * 0.33, w * 0.33, 0.04], {
+    cylinder(PROPS.steel, [0, h * 0.42, front + 0.02], [w * 0.33, w * 0.33, 0.04], {
       turn: [Math.PI / 2, 0, 0],
       node: NODE.washerDoor,
       pivot: [-w / 2, 0, front],
     }),
-    cylinder(PROPS.charcoal, [0, h * 0.42, front + 0.042], [w * 0.24, w * 0.24, 0.01], {
+    cylinder(PROPS.screen, [0, h * 0.42, front + 0.042], [w * 0.24, w * 0.24, 0.01], {
       turn: [Math.PI / 2, 0, 0],
       node: NODE.washerDoor,
       pivot: [-w / 2, 0, front],

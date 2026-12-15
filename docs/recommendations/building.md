@@ -1,6 +1,6 @@
 # Number 14: landing, stairs, lift and lobby
 
-50 items: 39 film, 11 later. Done 0, in progress 0, assigned 0, open 50, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+62 items: 39 film, 23 later. Done 0, in progress 0, assigned 0, open 62, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Number 14: the landing, the stairs and the lobby
 
@@ -63,3 +63,22 @@ Number 14's shared spaces. Today the landings are real interiors with their own 
 | LOBBY-048 | Landing lights on a timer that click off mid-conversation.                                               | S    | M      | B    | film  | open   | A 60-second timer on the landing lights; the dark beat is a small gag and the switch is a world sound.                                            | new      |
 | LOBBY-049 | A smooth door transition from the flat to the landing to the lobby with no load.                         | M    | H      | B    | film  | open   | Preload the landing while in the flat and cross-fade; it is "smooth is fast" (FLOW).                                                              | new      |
 | LOBBY-050 | The dollshouse view shows what is happening in each flat right now.                                      | S    | M      | B    | later | open   | Small activity icons per lit window in `BlockView.tsx` (cooking, party, asleep) from the neighbour routines.                                      | new      |
+
+## Wave 8 (15 December): the roof terrace
+
+The roof terrace the founder's interior 02 shows (`docs/refs/benchmark/2026-12-15-flat-interiors/interior-02-roof-terrace.png`) and DECISIONS 974a6992 lists for Flat 3B: a pergola, rattan seating, planting and the city behind it. Number 14 gets a shared roof terrace reached by the stairs, and Flat 3B keeps its own wide balcony (FLAT wave 5). We take the level of the ref, never its layout.
+
+| Id        | Item                                                         | Size | Impact | Lane | Round | Status | How to build                                                                                        | Replaces |
+| --------- | ------------------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------- | -------- |
+| LOBBY-051 | A shared roof terrace on Number 14 reached by the top stair. | L    | H      | B    | later | open   | A new place with its own portal from the top landing; built from the kit, lit by the city at night. | new      |
+| LOBBY-052 | A timber pergola with climbing plants and string lights.     | M    | H      | G    | later | open   | Kit pergola, vine cards on the beams with wind sway, string lights that switch on at dusk.          | new      |
+| LOBBY-053 | Rattan seating round a low table, and loungers.              | S    | H      | G    | later | open   | Kit rattan sofa, chairs and loungers with cushions; each is a sit anchor.                           | new      |
+| LOBBY-054 | Planters with grasses, herbs and a small tree.               | S    | M      | G    | later | open   | Planters along the parapet with wind-moving grasses and a herb box the Bill-Payer tends.            | new      |
+| LOBBY-055 | A glass balustrade so the city reads from the seats.         | S    | H      | B    | later | open   | Glass panels with a steel cap; the city skyline layer behind (BLD) is the backdrop.                 | new      |
+| LOBBY-056 | A barbecue and a drinks trolley for evening gatherings.      | S    | M      | G    | later | open   | A grill with smoke and a sizzle sound; the trolley holds glasses and jugs.                          | new      |
+| LOBBY-057 | A rooftop party event with the neighbours.                   | M    | H      | B    | later | open   | A weekly event: neighbours arrive, music on, the landlord appears at the worst moment.              | new      |
+| LOBBY-058 | The roof at night: the city lights and the stars.            | S    | H      | A, B | later | open   | Night sky preset with a few stars and the lit skyline; the best place for the balcony-chat bond.    | new      |
+| LOBBY-059 | Laundry lines on the roof that the wind plays with.          | S    | M      | B    | later | open   | Cloth with a simple vertex wave; a gust can take a sock over the edge (a small beat).               | new      |
+| LOBBY-060 | A rooftop vantage shot for the films.                        | S    | M      | B    | later | open   | A camera spline over the parapet to the skyline, for film openings and the end card.                | new      |
+| LOBBY-061 | Water tanks, vents and the lift overrun dressed, not hidden. | S    | M      | A    | later | open   | The city roof plant from 4d9bd871 reused on Number 14 so the terrace sits on a real roof.           | new      |
+| LOBBY-062 | Snow on the terrace in winter, a snowman the next morning.   | S    | M      | B    | later | open   | Snow cover on up-facing surfaces; a snowman prop appears after a night of snow.                     | new      |

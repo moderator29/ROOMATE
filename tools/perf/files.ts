@@ -4,7 +4,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderBudgets, type FirstLoadFile, type ScenesFile } from './report.ts';
 
@@ -12,12 +12,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const DIST = join(ROOT, 'apps/client/dist');
 
-/** `--out <dir>` sends everything somewhere else, which is what CI does. */
-function outDir(): string {
-  const at = process.argv.indexOf('--out');
-  const named = at === -1 ? undefined : process.argv[at + 1];
-  return named === undefined ? join(ROOT, 'docs/perf') : join(process.cwd(), named);
+/**
+ * `--out <dir>` sends everything somewhere else, which is what CI does. A
+ * relative dir is taken from where the command ran; an absolute one is used
+ * as it is (joining it on would write it inside the repo).
+ */
+export function outDirFrom(argv: readonly string[], cwd: string): string {
+  const at = argv.indexOf('--out');
+  const named = at === -1 ? undefined : argv[at + 1];
+  return named === undefined || named.startsWith('--')
+    ? join(ROOT, 'docs/perf')
+    : resolve(cwd, named);
 }
+
+const outDir = (): string => outDirFrom(process.argv, process.cwd());
 
 function readJson<T>(path: string): T | null {
   if (!existsSync(path)) return null;

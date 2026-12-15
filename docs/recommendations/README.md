@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1459 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1150 film, 309 later. Done 50, in progress 8, assigned 124, open 1271, parked 6.
+**1479 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1167 film, 312 later. Done 50, in progress 8, assigned 125, open 1290, parked 6.
 
 ## How to read an item
 
@@ -91,7 +91,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 30    | 29   | 1     | 0    | 0           | 0        | 29   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 82    | 65   | 17    | 0    | 1           | 0        | 81   | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 46    | 40   | 6     | 0    | 0           | 0        | 46   | 0      |
-| [airport.md](airport.md)                 | The airport hall                                         | 51    | 40   | 11    | 5    | 0           | 0        | 46   | 0      |
+| [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 1    | 0           | 0        | 56   | 0      |
@@ -128,3 +128,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 19, 15 December:** story mode hooks: 21 items in [story.md](story.md) (new file).
 - **Wave 20, 15 December:** accessibility: 18 items in [ui-flows.md](ui-flows.md).
 - **Wave 21, 15 December:** performance on phones: 21 items in [systems.md](systems.md).
+- **Wave 22, 15 December:** the airport end to end: 20 items in [airport.md](airport.md).

@@ -135,6 +135,26 @@ export const CHARACTER_ARRIVING = {
   opacity: 0.3,
 } as const;
 
+/**
+ * Roommates who come home a little after the player does.
+ *
+ * The Boss Lady is out organising when a new player first walks in. Her
+ * model is not asked for until the flat is up, the player's own raccoon has
+ * loaded and the page has gone quiet; then her soft shadow is on the floor
+ * where her day has put her and she fades up onto it, the same arrival every
+ * raccoon on a slow phone gets (`ArrivingShadow`). It keeps her file off the
+ * first screen (the 8 MB first-load budget, CLAUDE.md section 9) without a
+ * capsule or a lower-detail body ever standing in for her.
+ */
+export const LATE_HOME: {
+  readonly ids: readonly CharacterId[];
+  /** Seconds after the flat is up and idle before her model is asked for. */
+  readonly afterSeconds: number;
+} = {
+  ids: ['bosslady'],
+  afterSeconds: 12,
+};
+
 export const CHARACTERS: readonly CharacterDef[] = [
   {
     id: 'boss',

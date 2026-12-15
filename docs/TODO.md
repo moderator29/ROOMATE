@@ -43,6 +43,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
   - the clip should end on "Never smooth.", not the tag line.
 - [ ] **Lane A:** the Deep End bar needs a drip tray, and the coat check needs numbered tickets.
 - [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
+- [ ] **Money (sim owner, top priority):** `runner.ts` settleOwed can pay out twice when a player reloads. Give each earning an idempotency key and add a test that reloads twice. StoryEvent also needs `did` and `paid` (`packages/sim/src/story/missions.ts`).
+- [ ] **Lane H:** the Mend screen has a cut-off gold button and a HUD purse that disagrees with the sheet (250 against 1.3K), and patients lie face down. `ActivityDesk.tsx` always passes `storm:false`, so the weather refusal never fires.
+- [ ] **Safety (server):** `sendReach` is never called; reports live only in memory; mutes last only one session.
+- [ ] **Lane A / systems:** snow sits behind a dev URL flag; add `snow` to WEATHERS and drive it from the `season` value.
+- [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
+- [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
+- [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
 
 ## Lane A: THE CITY (`real-world`)
 

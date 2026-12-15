@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2317 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1707 film, 610 later. Done 142, in progress 73, assigned 257, open 1839, parked 6.
+**2317 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1707 film, 610 later. Done 147, in progress 73, assigned 264, open 1827, parked 6.
 
 ## How to read an item
 
@@ -89,7 +89,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
-| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 113   | 85   | 28    | 0    | 1           | 5        | 107  | 0      |
+| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 113   | 85   | 28    | 0    | 1           | 8        | 104  | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 4        | 63   | 0      |
 | [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 6        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 43    | 39   | 4     | 7    | 4           | 6        | 26   | 0      |
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 0        | 46   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 237   | 189  | 48    | 1    | 0           | 25       | 210  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 237   | 189  | 48    | 1    | 1           | 29       | 205  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
@@ -110,7 +110,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
-| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 1    | 5           | 3        | 10   | 0      |
+| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 6    | 4           | 3        | 6    | 0      |
 | [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 6        | 0    | 0      |
 
 ## Waves after the clean-up

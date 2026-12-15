@@ -33,7 +33,7 @@ const SAND = new Color('#cdb894');
 const ROCK = new Color('#7d7466');
 const ROCK_DARK = new Color('#5a5249');
 const GRASS = new Color('#6f8a4a');
-const WOOD = new Color('#3f5a32');
+const WOOD = new Color('#334a2b');
 
 function smooth(edge0: number, edge1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
@@ -86,7 +86,7 @@ function build(specs: readonly LandformSpec[]): Built {
       const hx = heights[i + (col < segX ? 1 : -1)] ?? h;
       const slope = Math.abs(hx - h) / step;
       const n = fbm2(lx * 0.05, lz * 0.05 + spec.seed, 2);
-      if (h < 2.2) c.copy(SAND).lerp(ROCK_DARK, smooth(1.2, 2.2, h) * 0.6);
+      if (spec.beach && h < 1.1) c.copy(SAND).lerp(ROCK_DARK, smooth(0.3, 1.1, h) * 0.6);
       else if (slope > 0.85) c.copy(ROCK).lerp(ROCK_DARK, n);
       else c.copy(GRASS).lerp(WOOD, Math.min(1, spec.forest * 0.8 + n * 0.5));
       colours.set([c.r, c.g, c.b], i * 3);
@@ -99,10 +99,10 @@ function build(specs: readonly LandformSpec[]): Built {
 
     /* Crowns where it is green, gentle and above the spray. */
     const rand = seeded(Math.round(spec.seed * 1000) + 7);
-    const wanted = Math.round(((spec.rx * spec.rz) / 90) * spec.forest);
+    const wanted = Math.round(((spec.rx * spec.rz) / 28) * spec.forest);
     let tries = wanted * 3;
     let placed = 0;
-    while (placed < Math.min(wanted, 2200) && tries-- > 0) {
+    while (placed < Math.min(wanted, 5000) && tries-- > 0) {
       const lx = (rand() * 2 - 1) * spec.rx;
       const lz = (rand() * 2 - 1) * spec.rz;
       const h = landformHeight(spec, lx, lz);
@@ -113,13 +113,17 @@ function build(specs: readonly LandformSpec[]): Built {
       const m = new Matrix4();
       q.setFromAxisAngle(up, rand() * Math.PI * 2);
       m.compose(
-        new Vector3(spec.x + lx * cos + lz * sin, spec.level + h + size * 0.55, spec.z - lx * sin + lz * cos),
+        new Vector3(
+          spec.x + lx * cos + lz * sin,
+          spec.level + h + size * 0.55,
+          spec.z - lx * sin + lz * cos,
+        ),
         q,
         new Vector3(size, size * (spec.conifer ? 2.4 : 0.85), size),
       );
       crowns.push(m);
       crownColours.push(
-        new Color(spec.conifer ? '#2f4a2c' : '#3d5a30').offsetHSL(
+        new Color(spec.conifer ? '#27402a' : '#31492a').offsetHSL(
           (rand() - 0.5) * 0.03,
           0,
           (rand() - 0.5) * 0.08,

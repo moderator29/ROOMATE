@@ -287,12 +287,12 @@ function materials(night: boolean): TramMaterials {
   return {
     livery: liveryMaterial(),
     glass: new MeshStandardMaterial({
-      color: '#22323a',
-      roughness: 0.04,
-      metalness: 0.1,
+      color: '#0e1519',
+      roughness: 0.05,
+      metalness: 0,
       transparent: true,
-      opacity: night ? 0.35 : 0.72,
-      envMapIntensity: 1.3,
+      opacity: night ? 0.3 : 0.62,
+      envMapIntensity: 0.9,
     }),
     dark: new MeshStandardMaterial({ color: '#1f2224', roughness: 0.7, metalness: 0.4 }),
     metal: new MeshStandardMaterial({ color: '#9da3a8', roughness: 0.35, metalness: 0.85 }),
@@ -379,7 +379,11 @@ function Car({
         </group>
       ))}
       {[-1, 1].map((e) => (
-        <group key={e} position={[e * (T.carLength / 2 + 0.035), 0, 0]} rotation-y={e * (Math.PI / 2)}>
+        <group
+          key={e}
+          position={[e * (T.carLength / 2 + 0.035), 0, 0]}
+          rotation-y={e * (Math.PI / 2)}
+        >
           <mesh position={[0, 2.93, 0]} material={m.blind}>
             <planeGeometry args={[1.0, 0.22]} />
           </mesh>

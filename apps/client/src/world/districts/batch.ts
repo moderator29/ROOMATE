@@ -80,11 +80,7 @@ export class Batch {
     const g = new PlaneGeometry(width, height);
     const uvs = g.getAttribute('uv');
     for (let i = 0; i < uvs.count; i++) {
-      uvs.setXY(
-        i,
-        uv[0] + (uv[2] - uv[0]) * uvs.getX(i),
-        uv[1] + (uv[3] - uv[1]) * uvs.getY(i),
-      );
+      uvs.setXY(i, uv[0] + (uv[2] - uv[0]) * uvs.getX(i), uv[1] + (uv[3] - uv[1]) * uvs.getY(i));
     }
     g.applyMatrix4(new Matrix4().makeRotationY(turn));
     g.translate(at[0], at[1], at[2]);

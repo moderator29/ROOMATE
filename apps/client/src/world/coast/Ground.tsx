@@ -15,9 +15,13 @@ import { surfaceMaterial } from '../districts/surfaceMaterial.ts';
 const L = COAST_LAYOUT;
 const B = COAST_TOWN_BLOCKS;
 const FAR = 140;
+/** The coast runs on past the town's ends, under the hills, to the haze. */
+const COAST_REACH = 3200;
+const INLAND = 700;
 
 interface Batches {
   readonly grass: Batch;
+  readonly sand: Batch;
   readonly paving: Batch;
   readonly asphalt: Batch;
   readonly wall: Batch;
@@ -27,6 +31,7 @@ interface Batches {
 function build(): Record<keyof Batches, BufferGeometry | null> {
   const b: Batches = {
     grass: new Batch(),
+    sand: new Batch(),
     paving: new Batch(),
     asphalt: new Batch(),
     wall: new Batch(),
@@ -41,6 +46,11 @@ function build(): Record<keyof Batches, BufferGeometry | null> {
   b.asphalt.box([0, 0.01, laneZ], [length - 80, 0.04, 6.5]);
   b.paving.box([0, 0.03, laneZ - 4.2], [length - 80, 0.08, 1.9]);
   b.paving.box([0, 0.03, laneZ + 4.2], [length - 80, 0.08, 1.9]);
+  /* Beyond the town the land goes on: fields under the hills, and a sand
+     shore shelving into the water where the seawall stops. */
+  const face0 = L.seawall.edgeZ;
+  b.grass.box([0, -0.4, (face0 + INLAND) / 2], [COAST_REACH, 0.6, INLAND - face0]);
+  b.sand.box([0, -0.95, face0 - 3], [COAST_REACH, 0.6, 9], undefined, 0, -0.12);
   /* The seawall's face, down to the water, with rock armour at its foot. */
   const face = L.seawall.edgeZ;
   const drop = L.seawall.height + 1.8 - COAST_TOWN_SEA.level;
@@ -62,7 +72,8 @@ function build(): Record<keyof Batches, BufferGeometry | null> {
 
 function materials(): Record<keyof Batches, Material> {
   return {
-    grass: surfaceMaterial('grass', { tint: '#b9c7a0', macro: 0.9 }),
+    sand: surfaceMaterial('concrete', { tint: '#d6c3a0', scale: 0.7, macro: 0.4 }),
+    grass: surfaceMaterial('grass', { tint: '#a8bd86', macro: 0.35, scale: 1.6 }),
     paving: surfaceMaterial('pavement', { tint: '#ded6c8' }),
     asphalt: surfaceMaterial('asphalt', { tint: '#b8babd' }),
     wall: surfaceMaterial('concrete', { tint: '#c9c0b0', macro: 0.9 }),
@@ -85,7 +96,13 @@ export function Ground(): React.JSX.Element {
       {(Object.keys(geometries) as (keyof Batches)[]).map((key) => {
         const g = geometries[key];
         return g === null ? null : (
-          <mesh key={key} geometry={g} material={m[key]} receiveShadow castShadow={key === 'rocks'} />
+          <mesh
+            key={key}
+            geometry={g}
+            material={m[key]}
+            receiveShadow
+            castShadow={key === 'rocks'}
+          />
         );
       })}
     </group>

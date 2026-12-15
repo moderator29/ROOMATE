@@ -27,6 +27,8 @@ export interface LandformSpec {
   readonly crown: number;
   /** Pines instead of broadleaf crowns. */
   readonly conifer: boolean;
+  /** A sand rim where it meets the water; off for hills that rise from land. */
+  readonly beach: boolean;
   /** A table-topped island rather than a dome. */
   readonly flatTop: boolean;
   /** Varies the noise, so two specs of one size differ. */

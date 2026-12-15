@@ -53,10 +53,6 @@ function DistrictView({ district }: { readonly district: DistrictModule }): Reac
   const view = query('view') ?? 'street';
   const hour = Number(query('hour'));
   const minute = Number(query('minute') ?? '0');
-  const minuteOfDay =
-    query('hour') !== null && Number.isFinite(hour)
-      ? hour * 60 + (Number.isFinite(minute) ? minute : 0)
-      : district.bestMinute;
   const frozen = query('freeze') === '1';
   const showPanel = query('panel') !== 'off';
   const asked = query('tier');
@@ -66,6 +62,10 @@ function DistrictView({ district }: { readonly district: DistrictModule }): Reac
   const shot: DistrictShot = isGame
     ? gameShot(district.raccoon)
     : (district.shots[view] ?? district.shots['street'] ?? gameShot(district.raccoon));
+  const minuteOfDay =
+    query('hour') !== null && Number.isFinite(hour)
+      ? hour * 60 + (Number.isFinite(minute) ? minute : 0)
+      : (shot.minute ?? district.bestMinute);
   const viewer = useMemo(() => ({ x: shot.eye[0], z: shot.eye[2] }), [shot]);
   const [cost, setCost] = useState<RenderCost | null>(null);
   const { Scene } = district;

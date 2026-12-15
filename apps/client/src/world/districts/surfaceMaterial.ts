@@ -159,15 +159,16 @@ function patch(
     body.replace(uvNames, 'dUv').replace('#include <map_fragment>', MACRO);
 }
 
+/** True for a material whose maps belong to the shared cache. */
+export function hasSharedMaps(material: MeshStandardMaterial): boolean {
+  return material.userData['sharedMaps'] === true;
+}
+
 /**
  * A material wearing one of the district sets. The maps attach themselves
  * when they arrive; dispose the material as usual (the maps are shared and
  * stay cached for the next visit).
  */
-/** True for a material whose maps belong to the shared cache. */
-export function hasSharedMaps(material: MeshStandardMaterial): boolean {
-  return material.userData['sharedMaps'] === true;
-}
 
 export function surfaceMaterial(
   id: DistrictSurfaceId,

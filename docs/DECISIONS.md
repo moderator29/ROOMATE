@@ -3272,3 +3272,12 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
   - `realism-effects` (SSR and temporal reprojection);
   - `three-custom-shader-material` (wetness, dirt and decals on PBR).
     Pin exact versions and check three 0.187 compatibility before adding.
+
+## 15 December 2026, 03:30 UTC: the districts kit and the coastal tram town (DISTRICTS agent)
+
+- **One districts harness replaces the coast harness.** `/districts.html?district=…&view=street|game|above|…` loads one `DistrictModule` lazily (`apps/client/src/world/districts/`). `coast.html` now points at it. The old `coast/CoastHarness.tsx`, `CoastStandIn.tsx`, `Backdrop.tsx` and `coast/main.tsx` are removed. Why: every district needs the same shots, tiers and light, and a district must load only when it is visited.
+- **District surfaces are nine CC0 Poly Haven sets** (`DISTRICT_SURFACES`, all approved gallery items), baked to 1024 WebP colour, normal and ORM by `pnpm textures:districts`, 3.8 MB in total, fetched only when a district is visited. They are box-projected in world space with macro noise, so a wall or road never shows a repeating tile and no surface is flat colour (HIGH-GEN-UPGRADE).
+- **The districts use their own sea (`DistrictSea`) and light (`DistrictLight`)** instead of Lane 38's ocean and coast light. Lane 38's ocean drew as a beige wash under the phone renderer, and its 90–900 m fog flattened the frame. The district light is a harder sun with a weaker fill and far fog (VISUAL-REBOOT §1 cause 4). Its shadow box follows the point where the view meets the ground.
+- **`render/PostStack.tsx`: the composer multisamples (4).** Without it, alpha-to-coverage foliage and fences sparkle white and crowd models drop out behind the post pass. This is a shared file, so the change is flagged to the coordinator.
+- **The tram livery is an invented sea-green and cream with a gold line**, generic to any seaside line and copied from no operator. The fleet numbers and the destination blind are wordless shapes.
+- **Landforms carry a `beach` flag.** Hills that rise from the land get no sand rim.

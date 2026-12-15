@@ -89,5 +89,30 @@ export function coastPlanting(): PlantRecord[] {
     if (!clearOfRoads(x, z)) continue;
     plant(out, hash2(x, 9.9) > 0.5 ? 'field-maple' : 'street-plane', x, z, 7 + hash2(x, 1) * 3, 5);
   }
+  /* The fields behind the town, split by hedgerows with trees along them,
+     so the land reads as farmed up to the foot of the hills. */
+  const fieldsFrom = B.backRowZ + B.depth + 8;
+  for (let x = L.trackFrom + 30; x < L.trackTo - 20; x += 48 + hash2(x, 2.2) * 24) {
+    if (!clearOfRoads(x, fieldsFrom)) continue;
+    out.push({
+      id: `coast-hedgerow-${out.length}`,
+      species: 'laurel-hedge',
+      x,
+      z: fieldsFrom + 30,
+      y: 0,
+      rotationY: Math.PI / 2,
+      height: 1.6,
+      spread: 1.4,
+      length: 60,
+      lean: 0,
+      leanToward: 0,
+      tint: hash2(x, 3.1) * 2 - 1,
+    });
+    for (let z = fieldsFrom + 4; z < fieldsFrom + 60; z += 11 + hash2(x, z) * 8) {
+      const r = hash2(x + z, 4.8);
+      const species: SpeciesId = r < 0.5 ? 'field-maple' : r < 0.8 ? 'street-plane' : 'young-birch';
+      plant(out, species, x + (r - 0.5) * 3, z, 8 + r * 5, 6 + r * 3);
+    }
+  }
   return out;
 }

@@ -6,7 +6,7 @@
  */
 
 import type { ComponentType } from 'react';
-import { CAMERA_STREET } from '@roomate/content';
+import { DISTRICT_CHASE_CAMERA } from '@roomate/content';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -14,6 +14,8 @@ export interface DistrictShot {
   readonly eye: Vec3;
   readonly at: Vec3;
   readonly fov: number;
+  /** The minute this view is best at (a tram in frame), when it differs from the district's. */
+  readonly minute?: number;
 }
 
 /** Where the raccoon stands for the game-camera shot. */
@@ -46,18 +48,16 @@ export interface DistrictModule {
 }
 
 /**
- * The game's own street camera behind a raccoon (`CAMERA_STREET`): the same
- * distance, pitch, field of view and aim lift the player sees in play.
+ * The outdoor chase camera behind a raccoon (`DISTRICT_CHASE_CAMERA`,
+ * `docs/design/VISUAL-REBOOT.md` §2.1): eye level, the horizon in frame.
  */
 export function gameShot(mark: RaccoonMark): DistrictShot {
-  const pitch = (CAMERA_STREET.pitch * Math.PI) / 180;
-  const aimY = mark.y + 0.5 + CAMERA_STREET.aimLift;
+  const c = DISTRICT_CHASE_CAMERA;
   const fx = Math.sin(mark.facing);
   const fz = Math.cos(mark.facing);
-  const back = CAMERA_STREET.distance * Math.cos(pitch);
   return {
-    eye: [mark.x - fx * back, aimY + CAMERA_STREET.distance * Math.sin(pitch), mark.z - fz * back],
-    at: [mark.x, aimY, mark.z],
-    fov: CAMERA_STREET.fov,
+    eye: [mark.x - fx * c.back, mark.y + c.height, mark.z - fz * c.back],
+    at: [mark.x + fx * 6, mark.y + c.aim, mark.z + fz * 6],
+    fov: c.fov,
   };
 }

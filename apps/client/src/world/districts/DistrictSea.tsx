@@ -72,7 +72,7 @@ export function DistrictSea({
     const normals = makeDetailNormals(256);
     const m = new MeshStandardMaterial({
       color: '#ffffff',
-      roughness: 0.06,
+      roughness: 0.11,
       metalness: 0,
       normalMap: normals,
       normalScale: new Vector2(0.55 * (1 - calm * 0.8), 0.55 * (1 - calm * 0.8)),
@@ -113,9 +113,10 @@ export function DistrictSea({
             vec3 a = texture2D(normalMap, p * 0.055 + uSeaDrift).xyz * 2.0 - 1.0;
             vec3 b = texture2D(normalMap, p * 0.013 - uSeaDrift * 0.6 + 0.37).xyz * 2.0 - 1.0;
             vec3 c = texture2D(normalMap, p * 0.21 + uSeaDrift * 1.7).xyz * 2.0 - 1.0;
-            vec3 n = normalize(vec3((a.xy + b.xy * 1.3 + c.xy * 0.45) * normalScale, 1.0));
+            vec3 d = texture2D(normalMap, p * 0.0031 + uSeaDrift * 0.2 + 0.71).xyz * 2.0 - 1.0;
+            vec3 n = normalize(vec3((a.xy * 0.8 + b.xy * 1.2 + c.xy * 0.3 + d.xy * 0.35) * normalScale, 1.0));
             float far_ = length(vSeaWorld.xz - cameraPosition.xz);
-            n.xy *= 1.0 / (1.0 + far_ / 900.0);
+            n.xy *= 1.0 / (1.0 + far_ / 500.0);
             normal = normalize(tbn * n);
           }`,
         );

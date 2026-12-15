@@ -38,7 +38,9 @@ export function PostStack({ settings }: { readonly settings: TierSettings }): nu
   const size = useThree((state) => state.size);
 
   const composer = useMemo(() => {
-    const made = new EffectComposer(gl, { frameBufferType: HalfFloatType });
+    /* Multisampled: plants and fences cut out with alpha-to-coverage only
+       resolve on a multisampled target; without it their edges sparkle. */
+    const made = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: 4 });
     made.addPass(new RenderPass(scene, camera));
     if (settings.ambientOcclusion) {
       const ao = new N8AOPostPass(scene, camera);

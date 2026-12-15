@@ -19,7 +19,6 @@ import {
   MeshStandardMaterial,
   Shape,
   ShapeGeometry,
-  Vector3,
   type BufferGeometry,
   type Material,
 } from 'three';
@@ -27,6 +26,7 @@ import { COAST_LAYOUT, COAST_TOWN_STREET } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { surfaceMaterial } from '../districts/surfaceMaterial.ts';
+import { pole, wire, type PoleTop } from '../districts/utility.ts';
 import { mastXs } from './Overhead.tsx';
 
 const L = COAST_LAYOUT;
@@ -50,43 +50,6 @@ interface Batches {
   readonly vending: Batch;
   readonly vendingLit: Batch;
   readonly hazard: Batch;
-}
-
-/** A wire hanging between two points as a catenary-like parabola of short rods. */
-function wire(
-  b: Batch,
-  a: readonly [number, number, number],
-  z: readonly [number, number, number],
-  sag: number,
-  thickness = 0.022,
-): void {
-  const steps = 10;
-  const p = new Vector3();
-  const q = new Vector3();
-  const dir = new Vector3();
-  for (let i = 0; i < steps; i++) {
-    const t0 = i / steps;
-    const t1 = (i + 1) / steps;
-    p.set(
-      a[0] + (z[0] - a[0]) * t0,
-      a[1] + (z[1] - a[1]) * t0 - sag * 4 * t0 * (1 - t0),
-      a[2] + (z[2] - a[2]) * t0,
-    );
-    q.set(
-      a[0] + (z[0] - a[0]) * t1,
-      a[1] + (z[1] - a[1]) * t1 - sag * 4 * t1 * (1 - t1),
-      a[2] + (z[2] - a[2]) * t1,
-    );
-    dir.subVectors(q, p);
-    const length = dir.length();
-    const mid = p.clone().add(q).multiplyScalar(0.5);
-    /* A rod along y, laid along z, then pointed along the span. */
-    const rod = new CylinderGeometry(thickness, thickness, length, 4, 1, true);
-    rod.rotateX(Math.PI / 2);
-    rod.lookAt(dir);
-    rod.translate(mid.x, mid.y, mid.z);
-    b.add(rod);
-  }
 }
 
 function inRun(x: number, platform: boolean): boolean {
@@ -118,43 +81,6 @@ function fence(b: Batches, z: number, landward: boolean): void {
       b.timber.box([(a + e) / 2, y, z + (landward ? -0.08 : 0.08)], [e - a, 0.1, 0.06]);
     }
   }
-}
-
-interface PoleTop {
-  readonly arms: [number, number, number][];
-  readonly low: [number, number, number][];
-}
-
-/** A tapered concrete pole with two crossarms, insulators, and sometimes a transformer. */
-function pole(b: Batches, x: number, z: number, height: number, key: number): PoleTop {
-  b.poles.add(new CylinderGeometry(0.13, 0.2, height, 12).translate(x, height / 2, z));
-  b.steel.add(new CylinderGeometry(0.2, 0.2, 0.25, 12).translate(x, 2.2, z));
-  const arms: [number, number, number][] = [];
-  for (const [y, w] of [
-    [height - 0.35, 2.2],
-    [height - 1.1, 1.8],
-  ] as const) {
-    b.steel.box([x, y, z], [0.09, 0.09, w]);
-    for (const dz of [-w / 2 + 0.12, 0, w / 2 - 0.12]) {
-      b.insulators.add(new CylinderGeometry(0.05, 0.07, 0.18, 8).translate(x, y + 0.13, z + dz));
-      arms.push([x, y + 0.22, z + dz]);
-    }
-  }
-  if (hash2(key, 2.2) > 0.55) {
-    b.steel.add(new CylinderGeometry(0.32, 0.32, 0.95, 14).translate(x + 0.42, height - 2.6, z));
-    b.steel.box([x + 0.22, height - 2.6, z], [0.28, 0.1, 0.1]);
-  }
-  /* The telecom cable lower down, and the steps. */
-  const low: [number, number, number][] = [[x, height - 3.6, z + 0.16]];
-  b.steel.box([x, height - 3.6, z + 0.12], [0.08, 0.14, 0.14]);
-  for (let y = 2.6; y < height - 2; y += 0.45) {
-    b.steel.box([x, y, z], [0.03, 0.03, 0.42]);
-  }
-  if (hash2(key, 5.5) > 0.7) {
-    /* A yellow and black guard sleeve at the foot, as by a crossing. */
-    b.hazard.add(new CylinderGeometry(0.23, 0.23, 1.6, 14, 1, true).translate(x, 0.85, z));
-  }
-  return { arms, low };
 }
 
 function arrow(b: Batch, x: number, z: number, dir: 1 | -1): void {
@@ -256,7 +182,8 @@ function build(): Record<keyof Batches, BufferGeometry | null> {
     /* Across the line to the road-side poles: the wires that make the web. */
     if (hash2(k, 8) > 0.4) {
       const far = top.arms[3];
-      if (far !== undefined) wire(b.wires, far, [x + 9, S.poles.height - 1.0, S.poles.z], 0.4, 0.015);
+      if (far !== undefined)
+        wire(b.wires, far, [x + 9, S.poles.height - 1.0, S.poles.z], 0.4, 0.015);
     }
     prev = top;
     k++;
@@ -287,7 +214,10 @@ function build(): Record<keyof Batches, BufferGeometry | null> {
   const mz = 6.8;
   b.orange.add(new CylinderGeometry(0.05, 0.05, 2.9, 10).translate(mx, 1.45, mz));
   b.orange.add(
-    new CylinderGeometry(0.42, 0.42, 0.08, 24).rotateZ(Math.PI / 2).rotateY(0.5).translate(mx, 2.75, mz - 0.1),
+    new CylinderGeometry(0.42, 0.42, 0.08, 24)
+      .rotateZ(Math.PI / 2)
+      .rotateY(0.5)
+      .translate(mx, 2.75, mz - 0.1),
   );
   b.mirror.add(
     new CircleGeometry(0.37, 24).rotateY(-Math.PI / 2 + 0.5).translate(mx - 0.05, 2.75, mz - 0.13),
@@ -305,15 +235,14 @@ function build(): Record<keyof Batches, BufferGeometry | null> {
     b.steel.add(new CylinderGeometry(0.24, 0.22, 0.9, 14).translate(vx + dx, 0.45, vz));
   }
 
-  return Object.fromEntries(Object.entries(b).map(([k2, v]) => [k2, (v as Batch).build()])) as Record<
-    keyof Batches,
-    BufferGeometry | null
-  >;
+  return Object.fromEntries(
+    Object.entries(b).map(([k2, v]) => [k2, (v as Batch).build()]),
+  ) as Record<keyof Batches, BufferGeometry | null>;
 }
 
 function materials(night: boolean): Record<keyof Batches, Material> {
   return {
-    timber: surfaceMaterial('deck', { tint: '#e8decb', scale: 0.5, macro: 0.8 }),
+    timber: surfaceMaterial('concrete', { tint: '#e9e2d2', scale: 0.35, macro: 0.8 }),
     poles: surfaceMaterial('concrete', { tint: '#c8b396', scale: 0.4 }),
     steel: new MeshStandardMaterial({ color: '#6b6e70', roughness: 0.5, metalness: 0.6 }),
     wires: new MeshStandardMaterial({ color: '#1d1c1b', roughness: 0.6, metalness: 0.3 }),

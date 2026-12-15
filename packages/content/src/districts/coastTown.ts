@@ -24,8 +24,9 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     level: -1.2,
     cliff: 0.8,
     forest: 0.85,
-    crown: 7,
+    crown: 5,
     conifer: false,
+    beach: true,
     flatTop: false,
     seed: 1.7,
   },
@@ -43,6 +44,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     forest: 0.55,
     crown: 6,
     conifer: false,
+    beach: true,
     flatTop: true,
     seed: 4.2,
   },
@@ -60,6 +62,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     forest: 0.4,
     crown: 12,
     conifer: false,
+    beach: true,
     flatTop: false,
     seed: 8.9,
   },
@@ -75,8 +78,9 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     level: -2,
     cliff: 0.1,
     forest: 0.9,
-    crown: 8,
+    crown: 6,
     conifer: false,
+    beach: false,
     flatTop: false,
     seed: 2.6,
   },
@@ -130,4 +134,35 @@ export const COAST_TRAM_LIVERY = {
   /** Metres above the rail head where each colour starts. */
   bandFrom: 1.56,
   roofFrom: 3.0,
+} as const;
+
+/**
+ * The outdoor chase camera the districts are judged from
+ * (`docs/design/VISUAL-REBOOT.md` §2.1): behind and a little above the
+ * raccoon, the horizon in frame. SYSTEMS owns the live camera; these are
+ * the numbers the review page's `game` shot uses until it lands.
+ */
+export const DISTRICT_CHASE_CAMERA = {
+  /** Metres above the raccoon's feet. */
+  height: 2.0,
+  /** Metres behind him. */
+  back: 4.4,
+  /** Vertical field of view, degrees. */
+  fov: 55,
+  /** Metres above his feet the camera aims at. */
+  aim: 1.15,
+} as const;
+
+/**
+ * How a district is lit against the coastal sky's own numbers
+ * (`DistrictLight.tsx`): a harder sun, a lighter fill and lighter sky
+ * reflections than the seafront's even light, for long shadows and cool
+ * shade; and fog from far out, metres.
+ */
+export const DISTRICT_LIGHT = {
+  sun: 1.45,
+  fill: 0.42,
+  environment: 0.62,
+  fogNear: 320,
+  fogFar: 4600,
 } as const;

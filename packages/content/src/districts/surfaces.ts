@@ -20,7 +20,11 @@ export interface DistrictSurface {
 
 export const DISTRICT_SURFACES = {
   asphalt: { slug: 'asphalt_02', galleryId: 'ph-mat-asphalt-02', metresPerTile: 3 },
-  pavement: { slug: 'concrete_pavement', galleryId: 'ph-mat-concrete-pavement', metresPerTile: 1.8 },
+  pavement: {
+    slug: 'concrete_pavement',
+    galleryId: 'ph-mat-concrete-pavement',
+    metresPerTile: 1.8,
+  },
   concrete: {
     slug: 'concrete_floor_worn_001',
     galleryId: 'ph-mat-concrete-floor-worn-001',

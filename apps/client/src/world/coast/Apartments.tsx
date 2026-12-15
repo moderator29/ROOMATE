@@ -13,7 +13,14 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Color, CylinderGeometry, DoubleSide, MeshStandardMaterial, type BufferGeometry, type Material } from 'three';
+import {
+  Color,
+  CylinderGeometry,
+  DoubleSide,
+  MeshStandardMaterial,
+  type BufferGeometry,
+  type Material,
+} from 'three';
 import { COAST_LAYOUT, COAST_TOWN_BLOCKS } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
@@ -24,9 +31,9 @@ const B = COAST_TOWN_BLOCKS;
 const L = COAST_LAYOUT;
 const SEA_FACE = Math.PI;
 
-const RENDERS = ['#f3ead9', '#ead8bd', '#f2e3c6', '#e4e1da', '#efd9b9'].map((c) => new Color(c));
-const ACCENTS = ['#d88d56', '#c9a27a', '#9fb0a6', '#d6b06a'].map((c) => new Color(c));
-const WHITE = new Color('#f4f3ee');
+const RENDERS = ['#e6dccb', '#dccab0', '#e3d3b8', '#d8d4cc', '#e0cbad'].map((c) => new Color(c));
+const ACCENTS = ['#b98a66', '#a99278', '#8f9a92', '#b59b72'].map((c) => new Color(c));
+const WHITE = new Color('#e4e0d6');
 
 interface Batches {
   readonly walls: Batch;
@@ -40,6 +47,7 @@ interface Batches {
   readonly aircon: Batch;
   readonly metal: Batch;
   readonly doors: Batch;
+  readonly roof: Batch;
 }
 
 function batches(): Batches {
@@ -55,6 +63,7 @@ function batches(): Batches {
     aircon: new Batch(),
     metal: new Batch(),
     doors: new Batch(),
+    roof: new Batch(),
   };
 }
 
@@ -104,12 +113,23 @@ function opening(
 
 function airCon(b: Batches, at: readonly [number, number, number], facing: number): void {
   b.metal.box([at[0], at[1], at[2]], [0.82, 0.58, 0.28]);
-  b.aircon.quad([at[0], at[1], at[2] + facing * 0.145], 0.8, 0.56, facing < 0 ? SEA_FACE : 0, [
-    0, 0, 1, 1,
-  ]);
+  b.aircon.quad(
+    [at[0], at[1], at[2] + facing * 0.145],
+    0.8,
+    0.56,
+    facing < 0 ? SEA_FACE : 0,
+    [0, 0, 1, 1],
+  );
 }
 
-function block(b: Batches, x0: number, x1: number, front: number, storeys: number, i: number): void {
+function block(
+  b: Batches,
+  x0: number,
+  x1: number,
+  front: number,
+  storeys: number,
+  i: number,
+): void {
   const width = x1 - x0;
   const cx = (x0 + x1) / 2;
   const height = B.ground + storeys * B.storey;
@@ -153,16 +173,33 @@ function block(b: Batches, x0: number, x1: number, front: number, storeys: numbe
       b.frames.box([bx, floor - 0.08, front - depth - 0.01], [bayW - 0.02, 0.18, 0.04], WHITE);
       const fin = (x: number): void => {
         const finColour = accentEnd && (k === 0 || k === bays - 1) ? accent : render;
-        b.walls.box([x, floor + B.storey / 2 - 0.08, front - depth / 2], [0.18, B.storey, depth], finColour);
+        b.walls.box(
+          [x, floor + B.storey / 2 - 0.08, front - depth / 2],
+          [0.18, B.storey, depth],
+          finColour,
+        );
       };
       fin(bx - bayW / 2 + 0.09);
       if (k === bays - 1) fin(bx + bayW / 2 - 0.09);
       /* The railing along the front, bars every 11 cm. */
       const span = bayW - 0.22;
-      b.railings.quad([bx, floor + 0.55, front - depth + 0.02], span, 1.0, SEA_FACE, [0, 0, span, 1]);
+      b.railings.quad([bx, floor + 0.55, front - depth + 0.02], span, 1.0, SEA_FACE, [
+        0,
+        0,
+        span,
+        1,
+      ]);
       b.frames.box([bx, floor + 1.06, front - depth + 0.02], [span, 0.05, 0.07], WHITE);
       /* The sliding door, sometimes a window beside it. */
-      opening(b, key, [bx - 0.25, floor + 1.15, front], Math.min(2.3, bayW - 1.1), 2.1, SEA_FACE, true);
+      opening(
+        b,
+        key,
+        [bx - 0.25, floor + 1.15, front],
+        Math.min(2.3, bayW - 1.1),
+        2.1,
+        SEA_FACE,
+        true,
+      );
       if (hash2(key, 1.3) > 0.45) {
         airCon(b, [bx + bayW / 2 - 0.65, floor + 0.32, front - depth + 0.4], -1);
       }
@@ -189,9 +226,43 @@ function block(b: Batches, x0: number, x1: number, front: number, storeys: numbe
       opening(b, i * 777 + s * 31 + k, [bx, y, back], 1.3, 1.2, 0, false);
     }
   }
-  b.walls.box([cx + width * 0.18, (height + 1.6) / 2, back + 1.2], [3.2, height + 1.6, 2.4], render);
+  b.walls.box(
+    [cx + width * 0.18, (height + 1.6) / 2, back + 1.2],
+    [3.2, height + 1.6, 2.4],
+    render,
+  );
 
-  /* The roof: a water tank on legs, plant boxes, aerials. */
+  /* The roof: a membrane inside the parapets with its drainage strips,
+     solar panels on most blocks, vents, a water tank on legs, aerials. */
+  b.roof.box([cx, height + 0.03, (front + back) / 2], [width - 0.4, 0.06, B.depth - 0.4]);
+  for (let r = 1; r < 4; r++) {
+    b.roof.box(
+      [x0 + (width * r) / 4, height + 0.07, (front + back) / 2],
+      [0.25, 0.04, B.depth - 0.5],
+      new Color('#9b968c'),
+    );
+  }
+  if (hash2(i, 7.7) > 0.3) {
+    const rows = Math.max(2, Math.floor((width - 8) / 2.2));
+    for (let r = 0; r < rows; r++) {
+      b.frames.box(
+        [x0 + 1.6 + r * 2.2, height + 0.55, front + 2.6],
+        [2.0, 0.05, 2.6],
+        new Color('#1f2a36'),
+        0,
+        -0.42,
+      );
+      b.metal.box(
+        [x0 + 1.6 + r * 2.2, height + 0.3, front + 3.5],
+        [0.06, 0.6, 0.06],
+        new Color('#7d807e'),
+      );
+    }
+  }
+  for (let v = 0; v < 3; v++) {
+    const vx = x0 + width * (0.2 + v * 0.27 + hash2(i, v) * 0.08);
+    b.metal.box([vx, height + 0.35, back - 1.4], [0.5, 0.7, 0.5], new Color('#a4a6a2'));
+  }
   const tankX = x0 + width * (0.25 + hash2(i, 5) * 0.2);
   b.metal.add(
     new CylinderGeometry(0.9, 0.9, 1.6, 14).translate(tankX, height + 1.9, back - 3),
@@ -257,9 +328,10 @@ function materials(night: boolean): Record<keyof Batches, Material> {
       emissiveIntensity: lit && night ? 1.4 : 0,
     });
   return {
-    walls: surfaceMaterial('render', { vertexColors: true, scale: 1.4, macro: 0.5 }),
+    walls: surfaceMaterial('plaster', { vertexColors: true, scale: 1.2, macro: 0.25, ao: 0.4 }),
     accents: surfaceMaterial('plaster', { vertexColors: true }),
     concrete: surfaceMaterial('concrete', { tint: '#dcd8d0', scale: 0.6 }),
+    roof: surfaceMaterial('concrete', { vertexColors: true, tint: '#7f7c76', scale: 0.8 }),
     frames: new MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3 }),
     glass: new MeshStandardMaterial({
       color: '#4f6670',
@@ -299,7 +371,7 @@ export function Apartments({ night }: { readonly night: boolean }): React.JSX.El
     },
     [m],
   );
-  const solid = new Set<keyof Batches>(['walls', 'accents', 'concrete', 'metal']);
+  const solid = new Set<keyof Batches>(['walls', 'accents', 'concrete', 'metal', 'frames']);
   return (
     <group name="coast-apartments">
       {(Object.keys(built.geometries) as (keyof Batches)[]).map((key) => {

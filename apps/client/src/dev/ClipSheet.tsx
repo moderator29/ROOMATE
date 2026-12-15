@@ -10,6 +10,7 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
+import { MeshBasicMaterial } from 'three';
 import {
   AUTHORED_CLIPS,
   EXPRESSIONS,
@@ -87,9 +88,25 @@ function Framing({
   return null;
 }
 
+/** Draws the whole scene in one flat black, for judging a pose as a shape. */
+function Silhouette(): null {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    const ink = new MeshBasicMaterial({ color: '#000000' });
+    scene.overrideMaterial = ink;
+    return () => {
+      scene.overrideMaterial = null;
+      ink.dispose();
+    };
+  }, [scene]);
+  return null;
+}
+
 export function ClipSheet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const who = query.get('clips') ?? 'billpayer';
   const stepped = query.has('step');
+  /* `&silhouette` draws every body flat black on white: posture has to read as a shape. */
+  const silhouette = query.has('silhouette');
   const turn = (Number(query.get('turn') ?? '0') * Math.PI) / 180;
   const cells = useMemo<Cell[]>(() => {
     const ids = Object.keys(FACE_RIGS) as CharacterId[];
@@ -126,14 +143,18 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
         shadows="percentage"
         frameloop={stepped ? 'never' : 'always'}
       >
-        <color attach="background" args={['#efe6da']} />
+        <color attach="background" args={[silhouette ? '#ffffff' : '#efe6da']} />
         <StudioLights />
         <Framing cols={cols} rows={rows} turn={turn} />
         {stepped ? <Stepper /> : null}
-        <mesh rotation-x={-Math.PI / 2} receiveShadow>
-          <planeGeometry args={[40, 40]} />
-          <meshStandardMaterial color="#e4d6c4" roughness={0.9} />
-        </mesh>
+        {silhouette ? (
+          <Silhouette />
+        ) : (
+          <mesh rotation-x={-Math.PI / 2} receiveShadow>
+            <planeGeometry args={[40, 40]} />
+            <meshStandardMaterial color="#e4d6c4" roughness={0.9} />
+          </mesh>
+        )}
         <Suspense fallback={null}>
           {cells.map((cell, i) => (
             <Body

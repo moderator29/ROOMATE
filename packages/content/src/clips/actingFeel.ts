@@ -54,29 +54,59 @@ export interface MoodPosture {
   readonly head: number;
   /** Head tipped to his right (positive) or left. */
   readonly tilt: number;
+  /** Shoulders rolled forward, the paws swinging ahead (positive), or pulled back. */
+  readonly shoulders: number;
+  /** Arms drawn in to hang against the body (positive), or elbows out. */
+  readonly armsIn: number;
+  /** Elbows bent, bringing the paws up towards the hips. */
+  readonly elbows: number;
+  /** Knees softened. */
+  readonly knees: number;
 }
 
+const POSE = (
+  spine: number,
+  chest: number,
+  head: number,
+  tilt: number,
+  shoulders: number,
+  armsIn: number,
+  elbows: number,
+  knees: number,
+): MoodPosture => ({ spine, chest, head, tilt, shoulders, armsIn, elbows, knees });
+
 /**
- * Expression drives posture: a sad raccoon slumps, a smug one puffs his
- * chest and tips his head, a guilty one shrinks. Eased in over
- * `POSTURE_SECONDS`, so a change of mood moves the whole body.
+ * Expression drives posture, in degrees: a sad raccoon slumps, a smug one
+ * puffs his chest and lifts his nose, a guilty one shrinks. Sized to read
+ * as a silhouette at phone size, eased in over `POSTURE_SECONDS`, and laid
+ * over idle, walk and clips alike.
  */
 export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
-  neutral: { spine: 0, chest: 0, head: 0, tilt: 0 },
-  happy: { spine: -2, chest: -4, head: -4, tilt: 3 },
-  angry: { spine: 6, chest: 2, head: 4, tilt: 0 },
-  embarrassed: { spine: 5, chest: 4, head: 9, tilt: -6 },
-  hungry: { spine: 4, chest: 0, head: -2, tilt: 5 },
-  frustrated: { spine: 5, chest: 3, head: 6, tilt: 0 },
-  surprised: { spine: -5, chest: -5, head: -6, tilt: 0 },
-  sleepy: { spine: 8, chest: 5, head: 12, tilt: 7 },
-  sad: { spine: 9, chest: 6, head: 13, tilt: -3 },
-  guilty: { spine: 6, chest: 5, head: 10, tilt: -5 },
-  smug: { spine: -3, chest: -5, head: -5, tilt: 8 },
-  asleep: { spine: 0, chest: 0, head: 0, tilt: 0 },
-  wink: { spine: -2, chest: -3, head: -2, tilt: 9 },
-  'side-eye': { spine: 2, chest: 0, head: 4, tilt: -4 },
+  /*                     spine chest head tilt shoulders armsIn elbows knees */
+  neutral: POSE(0, 0, 0, 0, 0, 0, 0, 0),
+  happy: POSE(-5, -8, -8, 6, -4, -2, 10, 0),
+  angry: POSE(12, 4, 8, 0, 10, -14, 20, 4),
+  embarrassed: POSE(10, 10, 18, -10, 12, 12, 25, 5),
+  hungry: POSE(8, 0, -4, 10, 8, 4, 30, 2),
+  frustrated: POSE(10, 6, 12, 0, 8, -6, 15, 3),
+  surprised: POSE(-8, -8, 5, 0, -10, -12, 30, 0),
+  sleepy: POSE(14, 10, 22, 10, 12, 8, 0, 6),
+  sad: POSE(16, 12, 20, -5, 14, 10, 0, 7),
+  guilty: POSE(12, 10, 18, -8, 12, 12, 20, 6),
+  smug: POSE(-5, -9, 5, 10, -12, -10, 35, 0),
+  asleep: POSE(0, 0, 0, 0, 0, 0, 0, 0),
+  wink: POSE(-4, -6, -4, 14, -4, 0, 10, 0),
+  'side-eye': POSE(4, 0, 8, -8, 2, 4, 0, 0),
 };
 
 /** Seconds for the body to settle into a new feeling. */
 export const POSTURE_SECONDS = 0.45;
+
+/**
+ * The generated idle holds the left forearm out, palm up, as if offering
+ * something, in every frame: the founder's review read it as a stiff arm
+ * left over from a blend. Standing in the idle, the life layer lets it
+ * down by this much (degrees), so both arms hang and the posture can move
+ * them.
+ */
+export const IDLE_ARM_RELAX = { leftElbow: 55, rightElbow: 0 } as const;

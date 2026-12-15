@@ -209,12 +209,7 @@ function GlbRig({
   /** The nod count last seen and seconds into the nod playing (-1 for none). */
   const nod = useRef<NodState>({ seen: null, since: -1 });
   /** The posture his feeling puts in his body, eased (`EXPRESSION_POSTURE`). */
-  const posture = useRef<{ spine: number; chest: number; head: number; tilt: number }>({
-    spine: 0,
-    chest: 0,
-    head: 0,
-    tilt: 0,
-  });
+  const posture = useRef<Record<keyof MoodPosture, number>>({ ...STILL_POSTURE });
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -466,6 +461,7 @@ function GlbRig({
         talking: (motion.current.talk ?? 0) > 0.05 && !authoredNow,
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
+        idle: stance.current,
         posture: easePosture(
           posture.current,
           faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
@@ -658,19 +654,28 @@ function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number
 
 /** Eases the body's posture towards the one his feeling wants, and returns it. */
 function easePosture(
-  now: { spine: number; chest: number; head: number; tilt: number },
+  now: Record<keyof MoodPosture, number>,
   expression: string,
   delta: number,
 ): MoodPosture {
-  const wanted = EXPRESSION_POSTURE[expression] ?? EXPRESSION_POSTURE['neutral'];
-  if (wanted === undefined) return now;
+  const wanted = EXPRESSION_POSTURE[expression] ?? STILL_POSTURE;
   const k = 1 - Math.exp(-delta / (POSTURE_SECONDS / 3));
-  now.spine += (wanted.spine - now.spine) * k;
-  now.chest += (wanted.chest - now.chest) * k;
-  now.head += (wanted.head - now.head) * k;
-  now.tilt += (wanted.tilt - now.tilt) * k;
+  for (const key of POSTURE_KEYS) now[key] += (wanted[key] - now[key]) * k;
   return now;
 }
+
+/** A body with no feeling in it. */
+const STILL_POSTURE: MoodPosture = {
+  spine: 0,
+  chest: 0,
+  head: 0,
+  tilt: 0,
+  shoulders: 0,
+  armsIn: 0,
+  elbows: 0,
+  knees: 0,
+};
+const POSTURE_KEYS = Object.keys(STILL_POSTURE) as readonly (keyof MoodPosture)[];
 
 interface NodState {
   seen: number | null;

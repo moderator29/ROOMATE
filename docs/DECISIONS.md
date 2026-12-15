@@ -3661,3 +3661,16 @@ The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot
   - roads with worn asphalt, crisp markings, kerbs with gutters, drains and manholes, and patched joints;
   - natural light, with soft shadows and contact shadows.
     It is clean and modern, never gritty.
+
+- **2026-12-15: The motto lives in the frontend and in the flow.** Until now "Slow is smooth. Smooth is fast. But living with these raccoons is never smooth!" appeared only in the film-3 overlay. A new Lane H, frontend identity, carries it through the game. The plan:
+  - It is the title screen's line.
+  - It sets the easing language: one named calm curve, "smooth", used by every transition, and a sharp, bouncy "chaos" curve kept for comedy beats.
+  - It frames loading as calm.
+  - It is the sign-off on the end card and the share card.
+  - A comedy beat that breaks the calm earns a small stamp in the brand's type: "Never smooth."
+    Each line appears in one or two places on purpose, in the type scale and tokens, never as wallpaper. Why: the founder asked for it to be felt across the frontend, and the contrast between calm and chaos is the game's comic engine.
+- **2026-12-15: The showcase's centrepiece is the 3am kitchen thief, with five outcomes.** The comedy library's own example (scenario A1 and §4) becomes the heart of the Flat 3B showcase:
+  - **The scene:** a raccoon caught at the fridge at 3am, with the line "Food poisoning doesn't respect office hours."
+  - **The player picks one of five responses:** apologise, invent an excuse, blame a roommate, run with the food, or offer to cook breakfast.
+  - **The other two roommates react according to their personality** (§3): the Boss Lady calls an emergency meeting, the Freeloader denies it with his mouth full, the Gym Bro demands protein.
+    The reactive tuning that already exists in `packages/content/src/comedy/tuning.ts` drives it, and the consequences go through the sim's real needs and relationships. The Boss Lady is a Flat 3B roommate and is female, so she gets her own ElevenLabs voice, separate from the male "Boss".

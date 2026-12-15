@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2056 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1548 film, 508 later. Done 84, in progress 30, assigned 160, open 1774, parked 8.
+**2056 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1548 film, 508 later. Done 89, in progress 33, assigned 159, open 1769, parked 6.
 
 ## How to read an item
 
@@ -79,11 +79,11 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 2    | 14          | 61       | 189  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 3    | 15          | 60       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 98    | 87   | 11    | 6    | 4           | 20       | 68   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 25       | 106  | 1      |
-| [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 0    | 0           | 0        | 30   | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 1    | 1           | 25       | 107  | 0      |
+| [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 1           | 0        | 26   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 127   | 114  | 13    | 19   | 4           | 0        | 104  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
@@ -94,7 +94,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [airport.md](airport.md)                 | The airport hall                                         | 71    | 57   | 14    | 5    | 0           | 1        | 65   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 4    | 0           | 0        | 47   | 0      |
-| [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 7    | 1           | 0        | 49   | 0      |
+| [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 8    | 2           | 0        | 47   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 190   | 153  | 37    | 0    | 0           | 9        | 180  | 1      |
@@ -105,7 +105,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 31    | 11   | 20    | 0    | 0           | 0        | 31   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 16    | 12   | 4     | 0    | 0           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 14    | 6    | 8     | 0    | 0           | 0        | 14   | 0      |
-| [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 2        | 18   | 1      |
+| [story.md](story.md)                     | Story mode hooks                                         | 21    | 12   | 9     | 0    | 0           | 2        | 19   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 15    | 9    | 6     | 0    | 0           | 4        | 11   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 0    | 0           | 1        | 26   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |

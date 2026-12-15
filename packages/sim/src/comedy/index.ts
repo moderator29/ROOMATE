@@ -8,3 +8,4 @@ export * from './apply.js';
 export * from './flatScene.js';
 export * from './desk.js';
 export * from './hold.js';
+export * from './script.js';

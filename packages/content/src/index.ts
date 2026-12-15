@@ -125,3 +125,4 @@ export * from './furniture/models.js';
 export * from './recs/index.js';
 export * from './sea/seaSky.js';
 export * from './homes/index.js';
+export * from './landlord/index.js';

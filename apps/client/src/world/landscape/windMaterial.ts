@@ -84,10 +84,10 @@ export function plantMaterial(
     map,
     vertexColors: options.vertexColors ?? true,
     alphaTest: 0.42,
-    /* No alpha-to-coverage: the post stack draws into a target without
-       multisampling, where it left lone leaf texels as white specks over
-       every crown. The stack's SMAA softens the cut edges instead. */
-    alphaToCoverage: false,
+    /* Alpha-to-coverage softens the cut leaf edges. It needs samples: the
+       post stack multisamples its scene target (TierSettings.postSamples),
+       which is what cured the white leaf specks. */
+    alphaToCoverage: true,
     side: DoubleSide,
   });
   material.onBeforeCompile = addWind;

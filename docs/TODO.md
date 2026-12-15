@@ -37,6 +37,35 @@ complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Bran
 
 ---
 
+## AIRPORT — Riverside International alive (agent 8, 15 December 2026; branch `airport`)
+
+Plan and references: `docs/design/AIRPORT-LEVEL.md`.
+
+- [x] Aircraft on the sim clock:
+  - four airframes, three LODs, our own liveries;
+  - gates, piers and remote stands;
+  - taxi, take-off and landing on a lit runway;
+  - cargo and maintenance stands.
+- [x] Jet bridges that drive to the door.
+- [x] Live split-flap departures and arrivals boards, gate screens, and the player's flight in gold.
+- [x] Turnaround crews:
+  - belt loaders, tug trains, fuel, catering on scissor lifts;
+  - stairs, pushback and follow-me.
+- [x] Apron paint, stand numbers, lead-ins, stop bars and lights.
+- [x] Landside:
+  - curved-roof wings, kerb canopy, road with drop-off and traffic;
+  - monorail and station, car parks, rail link and train;
+  - tower and palms.
+- [x] Hall ceiling with lines of light. The shell reflects the sky.
+- [ ] Polished stone floor in the hall (with Lane 7's floors).
+- [ ] Travelators; lifts and escalators from `building/vertical.ts`.
+- [ ] More queue belts at check-in and security; trays at the scanner.
+- [ ] Charging points at gate seats; lounge.
+- [ ] Ground crew walking with the vehicles, and wands in their hands.
+- [ ] Blast fences at the runway ends.
+- [ ] Rounder car and van bodies (Lane 19's vehicle collection, when it lands).
+- [ ] Night: apron floodlights and lit windows on the piers.
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**
@@ -90,6 +119,11 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [x] Sky panoramas cleaned below a sky line (no photographed street through the gaps); towers mirror the sky; aerial haze to the sky colour.
 - [x] Shop interiors in one-point perspective: lit back wall, counter, stocked side walls, pendant lamps, raccoon shoppers.
 - [x] **Tower rebuild, step 1** (15 Dec, founder: "that stupid skyscraper"): curtain-wall skins (mullions, spandrels, tilted panels), stone-and-glass with real piers and floor ledges, bronze fins, chamfered plans, a diagrid hero tower, spire, lantern and art-deco crowns with lit tops, lit lobbies, podium and street-wall roof gardens, the city baked into a reflection cube, baked occlusion. Street wall moved to the same skins.
+- [x] Render foundation on the street: physical sky and far ground, panorama kept until the sky is built and as the reflection backdrop; haze and downtown grade pulled back (15 Dec).
+- [x] Long tower shadows at golden hour: painted shadow sheet past the shadow map's reach (`city/TowerShadows.tsx`).
+- [x] PavingStones150 on the Row's pavements; Travertine009 on the towers' proud stone.
+- [x] City shots: warm cache plus a longer wait, so the raccoon is the real model.
+- [ ] Shoot and check (not yet seen): the downtown golden sky light on `wide-street`, the offset and tapered massing, and the `hero-east` vantage.
 - [ ] **Tower rebuild, step 2:** PBR stone and glass detail textures (ambientCG) on the facades; varied tower massing (twisted/tapered, L-plans); Meshy hero crown + diagrid (<=150 credits, logged first); hide any ring tower still reading as a slab; a vantage on the hero tower.
 - [ ] Night set at the new vantages; wet road; neon wash.
 - [ ] Times Square level (refs 01-05, 11, 12): signage stacks and screens up tower bases, skyways and a monorail, paved plazas with bollards, planters and palms, the glass-tower plaza with crowd and bus, stone office street with traffic, park boulevard with footbridge.
@@ -131,13 +165,13 @@ Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-pro
 - [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
 - [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
 - [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
-- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [x] **Screens: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet (`apps/client/src/comedy/`, `feed.ts` + `stage.ts`). World still plays the bodies from the same list.
 - [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).
-- [ ] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips.
-- [ ] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card.
+- [x] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips, in interface v2. Shots `docs/screens/comedy/`.
+- [~] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card. Built and wired; still to prove with shots and tests: a recorded clip, the episode title on the recap, the profile nicknames, the Flat Chat post, `feed.ts` and `withBits` unit tests.
 - [ ] **Wave 2:** the dog bits, the street and shops, winter. **Wave 3:** social, work, nightlife, sport, the Mend, travel. **Wave 4:** the rest, and player-made bits.
 
 ---

@@ -19,7 +19,7 @@
  * them land on each other.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -27,6 +27,8 @@ import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
 import { rightControlRail } from '../overlay/controlRail.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
+import { useComedyView } from '../comedy/useComedyView.ts';
+import { isSelf } from '../comedy/names.ts';
 import styles from './hud.module.css';
 
 /** How long before the end of a bubble's life the fade starts. */
@@ -47,8 +49,14 @@ const LOCAL = 'local';
  */
 const FIT_MS = 180;
 
+/** A line on screen: the flat's own, or a comedy bit's with its own hold. */
+type Line = Bubble & { readonly holdMs?: number };
+
 export function SpeechLayer(): React.JSX.Element | null {
-  const bubbles = useGameStore((s) => s.bubbles);
+  const flat = useGameStore((s) => s.bubbles);
+  /* A bit's lines land in the same bubbles as the flat's, with their own hold. */
+  const joke = useComedyView((s) => s.bubbles);
+  const bubbles: readonly Line[] = useMemo(() => [...flat, ...joke], [flat, joke]);
   const [leaving, setLeaving] = useState<readonly number[]>([]);
 
   useEffect(() => {
@@ -57,7 +65,9 @@ export function SpeechLayer(): React.JSX.Element | null {
         () => {
           setLeaving((current) => [...current, bubble.id]);
         },
-        Math.max(0, SPEECH_TIMING.holdSeconds * 1000 - FADE_MS),
+        bubble.holdMs === undefined
+          ? Math.max(0, SPEECH_TIMING.holdSeconds * 1000 - FADE_MS)
+          : Math.max(0, bubble.bornAt + bubble.holdMs - FADE_MS - performance.now()),
       ),
     );
     return () => {
@@ -98,11 +108,22 @@ export function SpeechLayer(): React.JSX.Element | null {
        * parked up there — the quest card is a reading surface, and the
        * stick is far below a bubble at head height.
        */
-      const inset: AnchorInset = { left: MARGIN, right: rightControlRail() };
+      /* An open choice sheet is the right edge while it is up. */
+      const sheet = document.querySelector('[data-testid="comedy-choice"]');
+      const sheetRight = sheet === null ? 0 : width - sheet.getBoundingClientRect().left + MARGIN;
+      const inset: AnchorInset = { left: MARGIN, right: Math.max(rightControlRail(), sheetRight) };
       const out: number[] = [];
       for (const [id, element] of anchors.current) {
         const seen = fitAnchor(element, width, height, inset);
-        if (!seen) continue;
+        if (!seen) {
+          /*
+           * Hidden by the projector with no point at all: the speaker is
+           * behind the camera or out of the room. His line still has to be
+           * read, so it goes to the middle with his name on it.
+           */
+          if (element.style.visibility === 'hidden') out.push(id);
+          continue;
+        }
         const fit = applyAnchorFit(element, seen.x, seen.y, width, height, inset);
         if (fit.off) out.push(id);
       }
@@ -142,8 +163,8 @@ export function SpeechLayer(): React.JSX.Element | null {
 
   if (bubbles.length === 0) return null;
 
-  const mine = bubbles.filter((bubble) => bubble.actorId === LOCAL);
-  const theirs = bubbles.filter((bubble) => bubble.actorId !== LOCAL);
+  const mine = bubbles.filter((bubble) => bubble.actorId === LOCAL || isSelf(bubble.actorId));
+  const theirs = bubbles.filter((bubble) => !mine.includes(bubble));
   const stacked = [...mine, ...theirs.filter((bubble) => adrift.includes(bubble.id))];
 
   return (

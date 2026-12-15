@@ -1,0 +1,132 @@
+/**
+ * The towers' long shadows across the street at a low sun.
+ *
+ * The sun's shadow map (`render/foundation`) covers the few dozen metres
+ * round the player, so by itself a tower two blocks away throws no shadow,
+ * and golden hour loses the long dark stripes across the boulevard that
+ * make ref 12 of 15 December. So the towers' ground shadows
+ * (`towerShadows` in `@roomate/world`) are painted into one picture, laid
+ * on the ground as a single soft dark sheet, and faded out near the player
+ * where the real shadow map takes over. Repainted only when the sun moves
+ * a step; one draw call.
+ */
+
+import { useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { CanvasTexture, Color, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
+import { TOWER_SHADOW } from '@roomate/content';
+import { towerShadows, type TowerBox } from '@roomate/world';
+import { skyAt } from '../../scene/lighting/timeOfDay.ts';
+
+/** The sun is re-aimed every five minutes of game time, not every frame. */
+const HOUR_STEP = 1 / 12;
+
+type Vec3 = readonly [number, number, number];
+
+interface TowerShadowsProps {
+  readonly boxes: readonly TowerBox[];
+  readonly hour: number;
+  readonly focusRef: { readonly current: Vec3 };
+}
+
+function smoothstep(from: number, to: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+export function TowerShadows({ boxes, hour, focusRef }: TowerShadowsProps): React.JSX.Element {
+  const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
+  const toSun = useMemo(() => skyAt(step, [0, 0]).sunPosition, [step]);
+
+  const canvas = useMemo(() => {
+    const made = document.createElement('canvas');
+    made.width = TOWER_SHADOW.texels;
+    made.height = TOWER_SHADOW.texels;
+    return made;
+  }, []);
+  const texture = useMemo(() => new CanvasTexture(canvas), [canvas]);
+  const geometry = useMemo(() => new PlaneGeometry(TOWER_SHADOW.span, TOWER_SHADOW.span), []);
+  const focus = useMemo(() => ({ value: new Vector3() }), []);
+  const material = useMemo(() => {
+    const made = new MeshBasicMaterial({
+      color: new Color('#0b1020'),
+      alphaMap: texture,
+      transparent: true,
+      depthWrite: false,
+    });
+    /* Faded out round the player, where the sun's shadow map draws the real thing. */
+    made.onBeforeCompile = (shader) => {
+      shader.uniforms.uFocus = focus;
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', 'varying vec3 vGround;\nvoid main() {')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', 'uniform vec3 uFocus;\nvarying vec3 vGround;\nvoid main() {')
+        .replace(
+          '#include <alphamap_fragment>',
+          `#include <alphamap_fragment>\ndiffuseColor.a *= smoothstep(${TOWER_SHADOW.fadeFrom.toFixed(1)}, ${TOWER_SHADOW.fadeTo.toFixed(1)}, distance(vGround.xz, uFocus.xz));`,
+        );
+    };
+    return made;
+  }, [texture, focus]);
+
+  useEffect(() => {
+    const context = canvas.getContext('2d');
+    if (context === null) return;
+    const size = TOWER_SHADOW.texels;
+    const scale = size / TOWER_SHADOW.span;
+    const half = TOWER_SHADOW.span / 2;
+    context.clearRect(0, 0, size, size);
+    context.fillStyle = '#ffffff';
+    /* A texel and a half of blur: the shadow of a tower is soft at this distance. */
+    context.filter = 'blur(1.5px)';
+    context.beginPath();
+    for (const shadow of towerShadows(boxes, toSun, TOWER_SHADOW.reach)) {
+      shadow.forEach(([x, z], i) => {
+        const px = (x + half) * scale;
+        const py = (z + half) * scale;
+        if (i === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      });
+      context.closePath();
+    }
+    /* One fill for every shadow: where two overlap they are as dark as one. */
+    context.fill('nonzero');
+    texture.needsUpdate = true;
+  }, [canvas, texture, boxes, toSun]);
+
+  useEffect(
+    () => () => {
+      texture.dispose();
+      geometry.dispose();
+      material.dispose();
+    },
+    [texture, geometry, material],
+  );
+
+  const height = toSun[1] / Math.hypot(toSun[0], toSun[1], toSun[2]);
+  const opacity =
+    TOWER_SHADOW.strength * smoothstep(TOWER_SHADOW.lowSun, TOWER_SHADOW.fullSun, height);
+  useEffect(() => {
+    material.opacity = opacity;
+  }, [material, opacity]);
+
+  useFrame(() => {
+    const [x, y, z] = focusRef.current;
+    focus.value.set(x, y, z);
+  });
+
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, TOWER_SHADOW.lift, 0]}
+      visible={opacity > 0.01}
+      renderOrder={1}
+    />
+  );
+}

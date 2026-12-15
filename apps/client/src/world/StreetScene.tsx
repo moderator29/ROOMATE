@@ -47,7 +47,6 @@ import {
 } from './marketRow.ts';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
-import { CitySky } from './city/CitySky.tsx';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
 import { Planting } from './landscape/Planting.tsx';
@@ -60,6 +59,8 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
 import { CityPost } from './city/CityPost.tsx';
+import { TowerShadows } from './city/TowerShadows.tsx';
+import { RowPaving } from './city/RowPaving.tsx';
 import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
 import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
@@ -429,14 +430,15 @@ export function StreetScene({
         <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
+        <RowPaving />
         <CityTowers
           boxes={MARKET_ROW_CITY_BOXES}
           night={sky.night}
           shadows={settings.shadows}
           hour={sky.hour}
         />
+        <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
         <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
-        <CitySky hour={sky.hour} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
         ) : (
@@ -535,7 +537,7 @@ export function StreetScene({
         {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
-        {settings.post ? <CityPost settings={settings} hour={sky.hour} /> : null}
+        <CityPost settings={settings} hour={sky.hour} night={sky.night} />
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

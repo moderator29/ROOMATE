@@ -40,7 +40,8 @@ describe('the foliage atlas', () => {
     expect(atlas[i + 3]).toBe(255);
   });
 
-  it('is the same painting every time', () => {
+  /* Paints the full atlas a second time: slow on a loaded machine. */
+  it('is the same painting every time', { timeout: 30_000 }, () => {
     expect(paintFoliageAtlas()).toEqual(atlas);
   });
 

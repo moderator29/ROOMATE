@@ -1,24 +1,77 @@
 import { describe, expect, it } from 'vitest';
-import { FLIGHTS } from '@roomate/content';
-import { boardRows } from './boardRows.ts';
+import { AIRPORT_COPY, FLIGHTS } from '@roomate/content';
+import { flightsFrom } from '@roomate/sim';
+import {
+  ARRIVAL_COLUMNS,
+  BOARD_ROWS,
+  DEPARTURE_COLUMNS,
+  arrivalRows,
+  departureRows,
+  gateScreen,
+} from './boardRows.ts';
+
+const noon = 1440 + 12 * 60;
 
 describe('the departures board', () => {
-  const noon = 2 * 1440 + 12 * 60;
-
-  it('shows the next flights, soonest first, never more rows than it has', () => {
-    const rows = boardRows(noon);
+  it('shows the next flights, soonest first, never more rows than it holds', () => {
+    const rows = departureRows(noon);
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.length).toBeLessThanOrEqual(FLIGHTS.boardRows);
-    const times = rows.map((row) => row.time);
-    expect(times.every((time) => /^\d\d:\d\d$/.test(time))).toBe(true);
+    expect(rows.length).toBeLessThanOrEqual(BOARD_ROWS);
+    expect(rows.every((row) => /^\d\d:\d\d$/.test(row.cells[0] ?? ''))).toBe(true);
   });
 
   it('reads the same at the same minute, on every client', () => {
-    expect(boardRows(noon)).toEqual(boardRows(noon));
+    expect(departureRows(noon)).toEqual(departureRows(noon));
   });
 
-  it('names a flight by carrier and number, never a code', () => {
-    for (const row of boardRows(noon))
-      expect(row.flight).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)* \d{3}$/);
+  it('fits every cell in its column', () => {
+    for (let minute = 1440; minute < 2880; minute += 60) {
+      for (const row of departureRows(minute)) {
+        row.cells.forEach((cell, i) => {
+          expect(cell.length, cell).toBeLessThanOrEqual(DEPARTURE_COLUMNS[i]?.chars ?? 0);
+        });
+      }
+      for (const row of arrivalRows(minute)) {
+        row.cells.forEach((cell, i) => {
+          expect(cell.length, cell).toBeLessThanOrEqual(ARRIVAL_COLUMNS[i]?.chars ?? 0);
+        });
+      }
+    }
+  });
+
+  it("marks the player's booked flight, and only it", () => {
+    const first = departureRows(noon)[1];
+    expect(first).toBeDefined();
+    const rows = departureRows(noon, first?.key ?? null);
+    expect(rows.filter((row) => row.mine).map((row) => row.key)).toEqual([first?.key]);
+  });
+
+  it('moves a flight from boarding to departed as the minutes pass', () => {
+    const flight = flightsFrom('riverside-intl', 2, FLIGHTS.scheduleSeed)[2];
+    expect(flight).toBeDefined();
+    if (flight === undefined) return;
+    const status = (minute: number): string | undefined =>
+      departureRows(minute).find((row) => row.key === flight.flightId)?.cells[4];
+    expect(status(flight.departsAt - FLIGHTS.boardingOpensSimMinutes + 1)).toBe(
+      AIRPORT_COPY.board.boarding,
+    );
+    expect(status(flight.departsAt + 1)).toBe(AIRPORT_COPY.board.departed);
+  });
+});
+
+describe('the arrivals board', () => {
+  it('lists landings with the belt their bags come out on', () => {
+    const rows = arrivalRows(noon);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(['1', '2', '3']).toContain(row.cells[3]);
+  });
+});
+
+describe('the gate screen', () => {
+  it("names the gate's next flight, gold for the player's own", () => {
+    const screen = gateScreen('1', noon);
+    expect(screen.flight).not.toBe('');
+    const row = departureRows(noon).find((r) => r.cells[3] === '1');
+    expect(gateScreen('1', noon, row?.key ?? null).mine).toBe(true);
   });
 });

@@ -1,10 +1,10 @@
-# The visual reboot: why it still looks like the Sims, and what changes (15 December 2026)
+# The visual reboot: why it still looks like a dollhouse sim, and what changes (15 December 2026)
 
 The founder, word for word (`docs/refs/chat-prompts/2026-12-15-visual-reboot.md`): "still giving sims vibes … follow the refs I give you 90% to that and beyond … pull from many 3d library or any sources or any areas games GitHub … I'm not impressed".
 
 This document is binding for every agent. It sits on top of `docs/HIGH-GEN-UPGRADE.md`, which still applies. The founder's chat outranks GRAPHICS.md and the identity boards wherever they disagree with this file.
 
-## 1. Why it reads as the Sims: the honest diagnosis
+## 1. Why it reads as a dollhouse sim: the honest diagnosis
 
 Looking at every recent shot beside his references, eight things make the game read as a dollhouse sim rather than a modern city:
 

@@ -165,7 +165,7 @@ const CITY_AERIAL: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 7,
-  query: 'debug=1&hour=17.4&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.4&season=winter',
   camera: [
     { t: 0, pos: [-70, 95, 125], look: [-22, 0, 10] },
     { t: 3.5, pos: [-44, 38, 66], look: [-20, 4, 16] },
@@ -179,7 +179,7 @@ const HERO_CORNER: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 14,
-  query: 'debug=1&hour=17.5&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.5&season=winter',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-8, 1.3, 27.5], look: [-18, 1.4, 18] },
@@ -237,7 +237,7 @@ const MARKET: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 16,
-  query: 'debug=1&hour=17.8&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.8&season=winter',
   keepOut: { minX: CART_X - 10, maxX: CART_X + 12, minZ: CART_Z - 1, maxZ: CART_Z + 4 },
   camera: [
     { t: 0, pos: [CART_X + 9, 2.6, SHOP_Z + 5.5], look: [CART_X, 1.2, CART_Z] },
@@ -290,7 +290,7 @@ const SQUARE: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 12,
-  query: 'debug=1&hour=18.4&season=winter',
+  query: 'at=square&debug=1&hour=18.4&season=winter',
   keepOut: { minX: SQ.x - 8, maxX: SQ.x + 8, minZ: SQ.z - 4, maxZ: SQ.z + 5 },
   camera: [
     { t: 0, pos: [SQ.x - 14, 7, SQ.z + 16], look: [SQ.x, 1.5, SQ.z] },
@@ -543,7 +543,7 @@ const CLUB_STREET: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 13,
-  query: 'debug=1&hour=21.5&season=winter',
+  query: 'at=deep-end-front&debug=1&hour=21.5&season=winter',
   keepOut: {
     minX: CLUB_DOOR.x - 6,
     maxX: CLUB_DOOR.x + 10,
@@ -677,7 +677,7 @@ const WALK_HOME: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 15,
-  query: 'debug=1&hour=0.9&season=winter',
+  query: 'at=home-kerb&debug=1&hour=0.9&season=winter',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-12.5, 1.5, 22.6], look: [-17.2, 1.0, 18.6] },
@@ -765,7 +765,7 @@ const PLAY_STREET: Pitch2Shot = {
   stage: 'play',
   page: 'index.html',
   seconds: 8,
-  query: 'debug=1&hour=23&season=winter',
+  query: 'at=home-kerb&debug=1&hour=23&season=winter',
   touches: [
     { fromS: 0.6, toS: 5.0, stick: [-0.95, -0.1] },
     { fromS: 5.0, toS: 7.4, stick: [-0.6, -0.75] },

@@ -28,6 +28,9 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane A:** Terrace Gardens: towers render a blue-white checker (a missing texture), hedges are hard pixelated cubes, the seat stair is packed like a stadium, the ground is blotchy.
 - [ ] **Lane C:** the dignity rule: no camera shot on the toilet or in the shower, with a test. Library #43 (the toilet roll) needs an item and a bit.
 - [ ] **Lane C:** the Boss Lady shares `bed-b` with the Bill-Payer; give her her own bed, and test that no two roommates share one.
+- [ ] **Lane H (top):** a per-model ErrorBoundary around each of the 26 null-fallback Suspense in 3D scenes. One failed GLB must not take down the canvas. Add an e2e that blocks one asset. Then a 250 ms fade-in.
+- [ ] **Server:** purchases carry an idempotency key, so a retried purchase after a timeout can't charge twice.
+- [ ] **Lane E:** the lake still: the camera is under a parasol, and the deck planks smear (anisotropy).
 - [ ] **Lane E:** coast perf scenes in CI; the beach within the phone budget; the season value.
 
 ## Lane A: THE CITY (`real-world`)

@@ -89,6 +89,10 @@ const CAST_AT_WORK: readonly WorkerDef[] = [
     shift('ledger-house', 'desk', MON_TO_FRI, 8.5, 17, null, { breaks: OFFICE_LUNCH }),
     shift('venue-corner-shop', 'back-office', [5], 9, 11, null, { side: true }),
   ]),
+  /* She runs an office the way she runs the flat: with a clipboard. */
+  cast('bosslady', 'The Boss Lady', 'Office manager', [
+    shift('ledger-house', 'desk', MON_TO_FRI, 8, 16.5, null, { breaks: OFFICE_LUNCH }),
+  ]),
   cast('freeloader', 'The Freeloader', 'Odd jobs', [
     shift('market-hall', 'odd-jobs-board', [1, 3, 5], 14, 17, 'porter-tabard'),
     shift('lantern-parade', 'flyers', [4], 20, 22, null, { side: true }),

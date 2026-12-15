@@ -10,7 +10,7 @@
  * `personalities.ts`; this is the behaviour layer on top of them.
  */
 
-import type { CharacterId } from './characters.js';
+import { CHARACTERS, type CharacterId } from './characters.js';
 import type { PersonalityId } from './personalities.js';
 
 /** What a raccoon can decide to go and do. */
@@ -56,10 +56,11 @@ export interface RoommateDef {
 
 /**
  * The Boss is up early and loud, the Bill-Payer is regimented, the Freeloader
- * is nocturnal. Three schedules that never line up is what makes a flat feel
- * shared rather than choreographed.
+ * is nocturnal, and the Boss Lady is up before all of them with a clipboard.
+ * Schedules that never line up are what make a flat feel shared rather than
+ * choreographed.
  */
-export const ROOMMATES: readonly RoommateDef[] = [
+export const FLATMATES: readonly RoommateDef[] = [
   {
     id: 'boss',
     personality: 'hustler',
@@ -115,7 +116,39 @@ export const ROOMMATES: readonly RoommateDef[] = [
       { fromHour: 21, toHour: 2, bias: { fun: 1.7, social: 1.3, sleep: 0.5 } },
     ],
   },
+  {
+    /*
+     * The Boss Lady (`docs/design/COMEDY.md` §2). Flat 3B has two bedrooms
+     * and a sofa, so she names bedroom B's bed as hers, which is a bit in
+     * itself; the sleep goal only prefers it, whoever gets there first.
+     */
+    id: 'bosslady',
+    personality: 'bossy',
+    bedObjectId: 'bed-b',
+    weights: { sleep: 0.9, eat: 1, wash: 1.2, tidy: 1.6, work: 1.2, fun: 0.7, social: 1.3 },
+    baselineMood: 5,
+    tidiness: 0.95,
+    temper: 0.8,
+    schedule: [
+      { fromHour: 6, toHour: 7, bias: { wash: 1.8, tidy: 1.4, sleep: 0.3 } },
+      { fromHour: 7, toHour: 12, bias: { tidy: 1.6, work: 1.4, sleep: 0.2 } },
+      { fromHour: 12, toHour: 13, bias: { eat: 1.8, social: 1.4 } },
+      { fromHour: 13, toHour: 18, bias: { work: 1.4, tidy: 1.5, sleep: 0.3 } },
+      { fromHour: 18, toHour: 22, bias: { social: 1.6, eat: 1.3, tidy: 1.2 } },
+      { fromHour: 22, toHour: 6, bias: { sleep: 1.8, work: 0.3, fun: 0.5, social: 0.5 } },
+    ],
+  },
 ] as const;
+
+/**
+ * The flatmates who live in the flat today: those who can be drawn. The Boss
+ * Lady moves in the moment World gives her a model (`characters.ts`), with no
+ * code to change; until then she is cast in bits only by the comedy engine's
+ * own tests and never stands in the flat as an undrawn shape.
+ */
+export const ROOMMATES: readonly RoommateDef[] = FLATMATES.filter(
+  (mate) => CHARACTERS.find((character) => character.id === mate.id)?.model !== null,
+);
 
 /** Which verbs satisfy a goal. The AI asks the player's own catalogue. */
 export const GOAL_VERBS: Readonly<Record<GoalId, readonly string[]>> = {

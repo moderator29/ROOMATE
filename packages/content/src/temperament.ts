@@ -287,6 +287,52 @@ export const RESPONSES: Readonly<
       ],
     },
   },
+  bossy: {
+    greet: {
+      baseTone: 'flat',
+      warmth: 2,
+      trust: 1,
+      mood: 1,
+      lines: [
+        'Good. You are on the rota today.',
+        'Hello. Shoes off. That is a rule.',
+        'You are late. For what, I will decide.',
+      ],
+    },
+    gift: {
+      baseTone: 'warm',
+      warmth: 9,
+      trust: 3,
+      mood: 5,
+      lines: [
+        'Thoughtful. I will note it in the minutes.',
+        'For me? Well. Respect, finally.',
+        'This is how a flat should run.',
+      ],
+    },
+    favour: {
+      baseTone: 'warm',
+      warmth: 12,
+      trust: 7,
+      mood: 6,
+      lines: [
+        'You did a chore unasked. Remarkable.',
+        'Gold star. On the rota. In ink.',
+        'That is leadership. Not mine, but close.',
+      ],
+    },
+    prank: {
+      baseTone: 'sharp',
+      warmth: -10,
+      trust: -6,
+      mood: -8,
+      lines: [
+        'Excuse me. Who appointed you comedian?',
+        'Emergency meeting. About you.',
+        'That is going in the minutes.',
+      ],
+    },
+  },
 };
 
 /** How far memory and tiredness move one personality off its own tone. */
@@ -305,6 +351,7 @@ export const TEMPERAMENT: Readonly<Record<PersonalityId, TemperamentDef>> = {
   messy: { prickliness: 0.5, warmUp: 0.9 },
   hustler: { prickliness: 1.2, warmUp: 0.6 },
   nightowl: { prickliness: 0.8, warmUp: 1 },
+  bossy: { prickliness: 1.1, warmUp: 0.7 },
 };
 
 /**

@@ -46,6 +46,7 @@ import {
   seeded,
   type Rand,
 } from './loops.ts';
+import { openAt } from '../ShopFronts.tsx';
 import { routePlan, type RoutePlan } from './route.ts';
 import { shopPeople, type StillPerson } from './shopPeople.ts';
 
@@ -196,10 +197,12 @@ function talkers(busy: number, rand: Rand): StillPerson[] {
 }
 
 /** Each kiosk's seller inside the hatch, and whoever is waiting at it. */
-function kioskPeople(busy: number, rand: Rand): StillPerson[] {
+function kioskPeople(hour: number, busy: number, rand: Rand): StillPerson[] {
   const out: StillPerson[] = [];
   for (const kiosk of MALL_KIOSKS) {
     const brand = mallTenantById(kiosk.brandId);
+    /* A kiosk outside its hours is shut: nobody at the hatch. */
+    if (brand === undefined || !openAt(brand, hour * 60)) continue;
     const facing = kiosk.faces > 0 ? 0 : Math.PI;
     out.push({
       id: `${kiosk.id}-seller`,
@@ -210,7 +213,7 @@ function kioskPeople(busy: number, rand: Rand): StillPerson[] {
       facing,
       activity: 'standing',
       seatY: null,
-      ...(brand === undefined ? {} : { coat: brand.palette.primary }),
+      coat: brand.palette.primary,
     });
     const waiting = Math.round(rand() * (MALL_CROWD.queueMax + 1) * busy);
     for (let i = 0; i < waiting; i += 1) {
@@ -304,7 +307,7 @@ export function mallCast(hour: number): MallCast {
       ...shopPeople(hour, busy),
       ...sitters(busy, rand),
       ...talkers(busy, rand),
-      ...kioskPeople(busy, rand),
+      ...kioskPeople(hour, busy, rand),
     ],
     moving: [...staff.moving, ...shoppers(busy, rand)],
   };

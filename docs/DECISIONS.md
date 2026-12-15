@@ -3159,6 +3159,7 @@ The founder's words: "stop all other session … push all works to working branc
 - **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
 - **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
 - **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).
+
 ## 15 December 2026: Systems, the comedy engine
 
 - **The Boss Lady sleeps on `bed-b`'s side until World adds her room.** Flat 3B has two bedrooms; her bed is a bias, not a claim. She is in `FLATMATES` (the household's four) but not in `ROOMMATES` (the ones drawn) until she has a model, so no bit stages an actor the client cannot draw. Personality `bossy` ("In charge"). Barefoot by default, glasses on a chain.
@@ -3173,3 +3174,10 @@ The founder's words: "stop all other session … push all works to working branc
 - The founder asked for the mall to be modern inside, with staff, people everywhere and many, many shops (`docs/refs/chat-prompts/2026-12-15-mall-full-of-life.md`). The mall shell exists (`apps/client/src/world/mall/`, `packages/content/src/mall/`), but it is empty: no people, no staff, and bare units.
 - Both World (interior furniture and doors) and City (the downtown skyline) are mid-job. So a fifth agent, **MALL**, owns the mall inside and out until it is full: staff on the rota, shopper crowds, fitted shops, a food court, kiosks, signage and sound.
 - Free sources only (approved Poly Haven, CC0 packs through the gallery). Meshy only for hero pieces, at most 150 credits, logged first. People use the existing raccoon cast and crowd system, scaled to the 0.82 size.
+
+## 15 December 2026, 03:30 UTC: MALL's choices while filling the mall (MALL)
+
+- **The mall's own tenants live outside the brand bible.** Toys, phones, jewellery, sports, sweets and phone cases are `MALL_TENANTS` in `packages/content/src/mall/tenants.ts`, read through `mallTenantById`. Adding them to `BRANDS` would break the bible's two-per-category rule for categories only the mall uses.
+- **`CrowdPerson.floorY` (optional).** The shared crowd renderer draws a person on their own floor, so one crowd covers all four mall levels and the escalators. Places that leave it out are unchanged.
+- **Real models are drawn instanced from the gallery.** `MallDressing.tsx` lifts a named part out of an approved file and draws one instanced mesh per material, so ninety-six chairs cost two draw calls. Shop fits stand models through `Fitter.model`, so a fit and its furniture stay in one place.
+- **Mall surfaces are streamed on entry.** The terrazzo (ambientCG Terrazzo013, approved) and the street's plaster set replace the drawn textures once they arrive, so the first load is untouched.

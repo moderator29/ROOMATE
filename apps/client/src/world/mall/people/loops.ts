@@ -19,10 +19,12 @@
 import {
   ESCALATOR,
   ESCALATOR_RUN,
+  MALL_CLEAN_SPOTS,
   MALL_COLUMN_XS,
   MALL_CROWD,
   MALL_ESCALATORS,
   MALL_FOOD_COURT,
+  MALL_INFO_DESK,
   MALL_WALKWAYS,
   mallLevelY,
   type EscalatorDef,
@@ -130,8 +132,10 @@ export function galleryLoop(level: WalkLevel, rand: Rand): RoutePoint[] {
     const side = rand() < 0.5 ? south : north;
     const span = w.x1 - w.x0;
     const length = between(rand, 0.3, 0.75) * span;
-    const xa = clearOfColumns(w.x0 + rand() * (span - length));
-    const xb = clearOfColumns(xa + length);
+    /* On the ground floor the lane change stays east of the info desk and the talkers by the doors. */
+    const west = level === 'g' ? MALL_INFO_DESK.x + MALL_INFO_DESK.radius + 0.8 : w.x0;
+    const xa = clearOfColumns(Math.max(west, w.x0 + rand() * (span - length)));
+    const xb = clearOfColumns(Math.min(w.x1, xa + length));
     const [za, zb] = side.map((z) => z + jitter());
     points = [
       ...run(level, za ?? -9, xa, xb, stops(), rand),
@@ -258,36 +262,41 @@ export function guardRound(level: WalkLevel): RoutePoint[] {
   const inner = [...w.lanes].sort((a, b) => Math.abs(a) - Math.abs(b));
   const zs = inner[0] ?? -5.7;
   const zn = -zs;
+  const pauses = MALL_CROWD.guardPause;
   return [
     { x: west, y, z: zs },
-    { x: (west + east) / 2, y, z: zs, pause: 6, facing: SOUTH_FACE },
+    { x: (west + east) / 2, y, z: zs, pause: pauses.middle, facing: SOUTH_FACE },
     { x: east, y, z: zs },
-    { x: east, y, z: zn, pause: 4, facing: -Math.PI / 2 },
-    { x: (west + east) / 2, y, z: zn, pause: 6, facing: NORTH_FACE },
+    { x: east, y, z: zn, pause: pauses.end, facing: -Math.PI / 2 },
+    { x: (west + east) / 2, y, z: zn, pause: pauses.middle, facing: NORTH_FACE },
     { x: west, y, z: zn },
   ];
 }
 
 /** A cleaner's circuit: round the food hall's tables, or down the ground-floor spine. */
 export function cleanerRound(where: 'hall' | 'spine'): RoutePoint[] {
+  const pause = MALL_CROWD.cleanerPause;
   if (where === 'hall') {
     const f = MALL_FOOD_COURT;
     const y = mallLevelY(f.level);
+    const spot = MALL_CLEAN_SPOTS.hall;
     return [
-      { x: 28, y, z: -5.5 },
-      { x: 28, y, z: 5.5, pause: 5 },
-      { x: 28, y, z: 0.3 },
-      { x: f.hall.x1 - 0.6, y, z: 0.3, pause: 4 },
-      { x: 28, y, z: -0.3 },
+      { x: spot.x, y, z: -spot.z },
+      { x: spot.x, y, z: spot.z, pause: pause.spot },
+      { x: spot.x, y, z: 0.3 },
+      { x: f.hall.x1 - 0.6, y, z: 0.3, pause: pause.trays },
+      { x: spot.x, y, z: -0.3 },
     ];
   }
   const w = MALL_WALKWAYS.g;
+  const north = MALL_CLEAN_SPOTS.spineNorth;
+  const south = MALL_CLEAN_SPOTS.spineSouth;
   return [
-    { x: w.crossings[1] ?? -4, y: 0, z: 5.7 },
-    { x: 18, y: 0, z: 5.7, pause: 5 },
-    { x: w.crossings[3] ?? 28, y: 0, z: 5.7 },
-    { x: w.crossings[3] ?? 28, y: 0, z: -5.7 },
-    { x: -12, y: 0, z: -5.7, pause: 5 },
-    { x: w.crossings[1] ?? -4, y: 0, z: -5.7 },
+    { x: w.crossings[1] ?? -4, y: 0, z: north.z },
+    { x: north.x, y: 0, z: north.z, pause: pause.spot },
+    { x: w.crossings[3] ?? 28, y: 0, z: north.z },
+    { x: w.crossings[3] ?? 28, y: 0, z: south.z },
+    { x: south.x, y: 0, z: south.z, pause: pause.spot },
+    { x: w.crossings[1] ?? -4, y: 0, z: south.z },
   ];
 }

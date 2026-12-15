@@ -6,7 +6,12 @@
  * atrium spine, shrubs round their rims, grasses in troughs on the galleries.
  */
 
-import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from '@roomate/content';
+import {
+  ATRIUM_PLANTERS,
+  MALL_GALLERY_PLANTER,
+  MALL_GALLERY_PLANTERS,
+  mallLevelY,
+} from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -100,12 +105,17 @@ export function buildMallPlanting(b: Builder): void {
     clump(b, r.x1 - 0.8, rim - 0.1, cz, 0.9, r.x1);
   }
   /* Planters along the galleries' glass, every other bay; their plants are real models. */
-  for (const level of ['l1', 'l2'] as const) {
-    const y = mallLevelY(level);
-    for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
-      for (const x of [-18.75, 11.25]) {
-        b.span('darkMetal', x - 1.2, y, z - 0.4, x + 1.2, y + 0.5, z + 0.4);
-      }
-    }
+  const p = MALL_GALLERY_PLANTER;
+  for (const planter of MALL_GALLERY_PLANTERS) {
+    const y = mallLevelY(planter.level);
+    b.span(
+      'darkMetal',
+      planter.x - p.length / 2,
+      y,
+      planter.z - p.depth / 2,
+      planter.x + p.length / 2,
+      y + p.height,
+      planter.z + p.depth / 2,
+    );
   }
 }

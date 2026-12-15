@@ -12,13 +12,28 @@ Founder: "Shopping mall with Moderna's looks inside staffs inside people around 
 complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Branch `mall`.
 
 - [x] (a) Study the references, write MALL-LEVEL.md.
-- [ ] (b) People: shoppers on gallery loops, escalator riders, bench sitters, talkers,
-      browsers, queuers, bags; staff from the rota (security, cleaners with carts, the
-      info desk) and from every fit (assistants, cashiers, cooks). Shots at four sizes.
-- [ ] (c) Shops fitted one by one: supermarket and food court (8 counters, seating sea)
-      first, then toys, phones, jewellery, books, sports, fashion fitting rooms.
-- [ ] (d) Kiosks on the concourse, ad screens with our own art, ambient sound, polish.
-- [ ] (e) Night version.
+- [x] (b) People: about 380 a day at peak: shoppers on gallery loops, escalator riders,
+      bench sitters, talkers, browsers, queuers, shopping bags; staff from the rota
+      (guards, cleaners with carts, the info desk) and from every fit (assistants,
+      cashiers, cooks). The shared crowd renderer, raccoons at the 0.82 ruling.
+- [x] (c) Shops fitted one by one: the supermarket (checkouts, gondolas, trolleys), the
+      food court (counters with cooks, 24 tables), toys, phones, jewellery, books,
+      pharmacy, sports, fashion with fitting rooms; staff and tills in every other fit.
+- [x] (d) Kiosks on the concourse (coffee, sweets, phone cases) with sellers and queues;
+      digital ad screens over the void cycling the tenants' own ads; the atrium walla
+      follows the head count (`CrowdEar`).
+- [x] HIGH-GEN, first pass: the food court's and cafes' tables and chairs, ferns, gallery
+      plants, menu boards, wet-floor signs and showroom sofas, armchairs, coffee tables
+      and lamps are approved gallery models (instanced); the public floor is poured
+      terrazzo (ambientCG Terrazzo013, KTX2) and the walls take the CC0 plaster set,
+      both streamed only on entry.
+- [~] (e) Night version: the skylight darkens and the light lines carry the space; most
+  tenants shutter at their own hours. Still to do: a night LUT and warmer pools.
+- [ ] HIGH-GEN, next: real models for shop shelving and counters (needs a shortlist of
+      CC0 retail fixtures), real stone for counters and columns, Systems' HDRI and LUT
+      foundation once it lands, N8AO in the mall.
+- [ ] VISUAL-REBOOT §3 on every mall shot: eye-level views are in; the shop interiors'
+      code-built shelving still fails check 7.
 
 ---
 

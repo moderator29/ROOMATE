@@ -16,6 +16,7 @@ import {
   MALL_LIFTS,
   MALL_NAME,
   MALL_UNITS,
+  mallFloorUnder,
   mallTenantById,
 } from '@roomate/content';
 import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
@@ -46,12 +47,14 @@ function CameraSensor({
   viewer,
 }: {
   readonly into: React.RefObject<Sensed[]>;
-  readonly viewer: React.RefObject<{ x: number; z: number }>;
+  readonly viewer: React.RefObject<{ x: number; z: number; floorY: number }>;
 }): null {
   useFrame(({ camera }) => {
     into.current[0] = { x: camera.position.x, z: camera.position.z };
     viewer.current.x = camera.position.x;
     viewer.current.z = camera.position.z;
+    /* The floor the camera's eye stands over: the highest level at or below it. */
+    viewer.current.floorY = mallFloorUnder(camera.position.y);
   });
   return null;
 }
@@ -71,7 +74,11 @@ export function MallHarness(): React.JSX.Element {
     return startAt + (now - clockStart.current);
   }, [startAt]);
   const sensed = useRef<Sensed[]>([]);
-  const viewer = useRef({ x: framing.position[0], z: framing.position[2] });
+  const viewer = useRef({
+    x: framing.position[0],
+    z: framing.position[2],
+    floorY: mallFloorUnder(framing.position[1]),
+  });
   const readSensed = useCallback((): readonly Sensed[] => sensed.current, []);
   const [cost, setCost] = useState<RenderCost | null>(null);
   const [floors, setFloors] = useState<string>('');

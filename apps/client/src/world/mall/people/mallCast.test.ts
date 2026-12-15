@@ -3,6 +3,9 @@ import {
   ATRIUM_PLANTERS,
   MALL_BENCHES,
   MALL_KIOSKS,
+  MALL_GALLERY_PLANTER,
+  MALL_GALLERY_PLANTERS,
+  MALL_INFO_DESK,
   MALL_COLUMN_XS,
   MALL_LEVELS,
   MALL_UNITS,
@@ -48,7 +51,19 @@ function walkable(level: MallLevelId, x: number, z: number): boolean {
   )
     return false;
   if (nearColumn(x, z)) return false;
+  const gp = MALL_GALLERY_PLANTER;
+  if (
+    MALL_GALLERY_PLANTERS.some(
+      (p) =>
+        p.level === level &&
+        Math.abs(x - p.x) < gp.length / 2 + 0.15 &&
+        Math.abs(z - p.z) < gp.depth / 2 + 0.15,
+    )
+  )
+    return false;
   if (level === 'g') {
+    const desk = MALL_INFO_DESK;
+    if (Math.hypot(x - desk.x, z - desk.z) < desk.radius + 0.15) return false;
     if (ATRIUM_PLANTERS.some((p) => inside(p, x, z, 0.15))) return false;
     if (
       MALL_BENCHES.some((b) => Math.abs(x - b.x) < b.length / 2 + 0.2 && Math.abs(z - b.z) < 0.45)
@@ -116,11 +131,10 @@ describe('the mall at one in the afternoon', () => {
 });
 
 describe('the mall at night', () => {
-  it('has no shoppers at three in the morning', () => {
+  it('has no shoppers and no shop or kiosk staff at three in the morning', () => {
     const cast = mallCast(3);
-    expect([...cast.moving, ...cast.still].filter((who) => who.role === 'mall-shopper')).toEqual(
-      [],
-    );
+    const trading = new Set(['mall-shopper', 'mall-cashier', 'mall-assistant', 'mall-cook']);
+    expect([...cast.moving, ...cast.still].filter((who) => trading.has(who.role))).toEqual([]);
   });
 });
 

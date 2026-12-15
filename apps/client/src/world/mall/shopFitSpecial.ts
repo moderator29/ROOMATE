@@ -101,7 +101,7 @@ const supermarket: Fit = (f, brand, seed) => {
   const half = f.w / 2;
   for (const u of [-half + 1.6, -half + 3.6, half - 3.6, half - 1.6]) checkout(f, u, brand);
   for (let i = 0; i < 5; i += 1) trolley(f, -4.4, 0.9 + i * 0.28, rgb(brand.palette.primary));
-  trolley(f, 4.2, 5.2, rgb(brand.palette.primary));
+  trolley(f, 3.4, 4.6, rgb(brand.palette.primary));
   /* Fresh produce on angled crates. */
   for (const u of [-1.6, 1.6]) {
     f.put('timber', u, 0.4, 3.6, 2.2, 0.8, 1.2);
@@ -133,7 +133,8 @@ const supermarket: Fit = (f, brand, seed) => {
       2.0,
       0.03,
     );
-  counter(f, half - 6, f.depth - 2.2, 2.4, brand);
+  /* The customer-service desk by the doors, clear of the checkouts, the trolleys and the aisles. */
+  counter(f, 5.6, 2.2, 2.0, brand);
 };
 
 const toys: Fit = (f, brand, seed) => {
@@ -171,7 +172,8 @@ const toys: Fit = (f, brand, seed) => {
     f.put('goods', f.w / 4 - 0.4 + i * 0.4, 0.2, 0.9, 0.32, 0.4, 0.32, tones[i] ?? WHITE);
   f.mark({ kind: 'browse', u: 0.6, d: 3.6, du: 0, dd: 1 });
   f.mark({ kind: 'browse', u: -0.8, d: 6.9, du: 0, dd: -1 });
-  f.mark({ kind: 'staff', u: 1.4, d: 6.6, du: -1, dd: 0 });
+  /* The toy guide stands off the till's line, by the play table. */
+  f.mark({ kind: 'staff', u: -2.1, d: 6.8, du: 1, dd: 0 });
   counter(f, 0.8, f.depth - 1.4, 2.0, brand);
 };
 

@@ -35,7 +35,9 @@ interface MallPeopleProps {
   /** Seconds on the mall's clock: the walkers are a function of it. */
   readonly seconds: () => number;
   /** Where the eye is: the near tier is measured from here. */
-  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+  readonly viewerRef: {
+    readonly current: { readonly x: number; readonly z: number; readonly floorY?: number };
+  };
 }
 
 const GROUND = {

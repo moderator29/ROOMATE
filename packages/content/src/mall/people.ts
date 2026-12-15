@@ -38,6 +38,10 @@ export const MALL_CROWD = {
   pace: { min: 0.8, max: 1.3 },
   /** The cleaners' pace behind their carts, and the guards'. */
   staffPace: { cleaner: 0.55, guard: 0.85 },
+  /** Seconds a guard stands at the middle of a gallery, and at its far end. */
+  guardPause: { middle: 6, end: 4 },
+  /** Seconds a cleaner works at each stop of a round (`MALL_CLEAN_SPOTS`) and at the tray return. */
+  cleanerPause: { spot: 5, trays: 4 },
   /** Seconds a window-shopper stands at the glass. */
   windowPause: { min: 3, max: 9 },
   /** Window stops on one walker's loop. */

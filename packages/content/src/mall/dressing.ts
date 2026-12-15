@@ -12,7 +12,13 @@
  */
 
 import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from './layout.js';
-import { MALL_FOOD_COURT, foodCourtTables } from './floor.js';
+import {
+  MALL_CLEAN_SPOTS,
+  MALL_FOOD_COURT,
+  MALL_GALLERY_PLANTER,
+  MALL_GALLERY_PLANTERS,
+  foodCourtTables,
+} from './floor.js';
 
 export interface MallPlacement {
   readonly x: number;
@@ -77,17 +83,10 @@ function ferns(): MallPlacement[] {
 
 /** A leafy plant in each low planter on the galleries' glass. */
 function galleryPlants(): MallPlacement[] {
-  const out: MallPlacement[] = [];
-  for (const level of ['l1', 'l2'] as const) {
-    const y = mallLevelY(level) + 0.45;
-    for (const z of [MALL_VOID.z0 - 2.4, MALL_VOID.z1 + 2.4]) {
-      for (const x of [-18.75, 11.25]) {
-        out.push(at(x - 0.55, y, z, x, 1.3));
-        out.push(at(x + 0.55, y, z, z, 1.3));
-      }
-    }
-  }
-  return out;
+  return MALL_GALLERY_PLANTERS.flatMap((p) => {
+    const y = mallLevelY(p.level) + MALL_GALLERY_PLANTER.height - 0.05;
+    return [at(p.x - 0.55, y, p.z, p.x, 1.3), at(p.x + 0.55, y, p.z, p.z, 1.3)];
+  });
 }
 
 /** The menu boards at the food court's mouth, turned to the gallery. */
@@ -98,8 +97,9 @@ function menuBoards(): MallPlacement[] {
 
 /** Where the cleaners have just been: one sign by each pause on their rounds. */
 function wetFloorSigns(): MallPlacement[] {
-  const y = mallLevelY(MALL_FOOD_COURT.level);
-  return [at(28.7, y, 5.9, 0.4), at(18, 0, 6.5, -0.3), at(-12, 0, -6.5, 2.8)];
+  return Object.values(MALL_CLEAN_SPOTS).map((spot, i) =>
+    at(spot.x + 0.7, mallLevelY(spot.level), spot.z + Math.sign(spot.z) * 0.8, 0.4 + i * 1.2),
+  );
 }
 
 export const MALL_DRESSING: readonly MallDressingPiece[] = [
@@ -186,6 +186,11 @@ export const MALL_AD = {
   /** Seconds each ad holds, and the slide between two. */
   hold: 7,
   slide: 0.6,
+  /**
+   * How many tenants the screens carry. One strip of twelve 512 px cells is
+   * about 2,600 px tall: inside every phone's 4096 px texture limit.
+   */
+  ads: 12,
 } as const;
 
 export const MALL_AD_SCREENS: readonly MallAdScreen[] = (['l1', 'l2'] as const).flatMap((level) =>

@@ -34,7 +34,9 @@ interface MallProps {
   /** Pressing a shop's doorway. */
   readonly onEnterUnit?: (unitId: string) => void;
   /** Where the eye is, for which of the people are drawn in full. */
-  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+  readonly viewerRef: {
+    readonly current: { readonly x: number; readonly z: number; readonly floorY?: number };
+  };
 }
 
 /** The atrium's sound zone, while the mall is the place the ear is in. */

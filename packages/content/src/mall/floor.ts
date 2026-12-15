@@ -10,6 +10,7 @@
  */
 
 import type { MallLevelId, PlanRect } from './types.js';
+import { mallLevelY } from './layout.js';
 
 /** Where the atrium's columns stand along x, a metre back from the void on both sides. */
 export const MALL_COLUMN_XS: readonly number[] = [-22.5, -15, -7.5, 0, 7.5, 15, 22.5];
@@ -150,3 +151,38 @@ export const MALL_TALK_SPOTS: readonly {
   { level: 'l2', x: 28.4, z: -5 },
   { level: 'l2', x: -33, z: 3 },
 ];
+
+/** The floor a point stands over: the highest level at or below it (an eye 1.9 m up reads its own floor). */
+export function mallFloorUnder(y: number): number {
+  const floors = (['p1', 'g', 'l1', 'l2'] as const).map(mallLevelY);
+  return floors
+    .filter((floor) => floor <= y + 0.1)
+    .reduce((a, b) => Math.max(a, b), floors[0] ?? 0);
+}
+
+/**
+ * The low planters on the upper galleries, set against the glass every other
+ * bay, clear of the walking lanes: `x`, `z` the middle, `length` along x,
+ * `depth` across.
+ */
+export const MALL_GALLERY_PLANTER = { length: 2.4, depth: 0.8, height: 0.5 } as const;
+
+export const MALL_GALLERY_PLANTERS: readonly {
+  readonly level: MallLevelId;
+  readonly x: number;
+  readonly z: number;
+}[] = (['l1', 'l2'] as const).flatMap((level) =>
+  [-7.75, 7.75].flatMap((z) => [-18.75, 11.25].map((x) => ({ level, x, z }))),
+);
+
+/**
+ * Where the cleaners stop to mop on their rounds, one per round: the food
+ * hall's floor by the gallery, and the two long sides of the ground-floor
+ * spine. A wet-floor sign stands beside each (`MALL_DRESSING`), so the sign
+ * is always where the work is.
+ */
+export const MALL_CLEAN_SPOTS = {
+  hall: { level: 'l2' as MallLevelId, x: 28, z: 5.5 },
+  spineNorth: { level: 'g' as MallLevelId, x: 18, z: 5.7 },
+  spineSouth: { level: 'g' as MallLevelId, x: -12, z: -5.7 },
+} as const;

@@ -3498,4 +3498,3 @@ These names are fixed from now on; anything added later is added, not renamed.
 - **Bolder mouths, wider behind glasses.** Line weight 0.2 and bend 0.66; a hidden-eye raccoon's mouth is 18 percent wider. Why: the mouth carries the expression when the eyes cannot.
 - **A high five is answered with the other paw.** The partner plays `high-five-left`, the mirrored clip, so the two paws meet straight ahead on the same side. Why: raccoon arms are short and heads big; right to right put each arm across a face and the paws never met.
 - **The hug opens wide before it wraps, at 0.58 m.** Forearms swing round the partner's back instead of pushing through him, and both lean their heads to the same side of themselves so the two heads pass. Why: at 0.52 m with forearms pointing ahead, the big builds went through each other.
-

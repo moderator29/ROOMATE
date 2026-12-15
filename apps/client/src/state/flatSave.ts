@@ -9,6 +9,10 @@
  * up to date.
  *
  * The rules stay in `packages/sim`; this only holds what they return.
+ *
+ * The flat's comedy memory rides along (`soloComedySave.ts`). It is read on
+ * its own: a save from before it existed, or one whose comedy no longer
+ * reads, still gives back the day, and the flat's comedy starts fresh.
  */
 
 import { create } from 'zustand';
@@ -16,7 +20,10 @@ import { z } from 'zod';
 import { NEED_KEYS, type NeedKey } from '@roomate/content';
 import type { HouseholdState, Needs, SimClock } from '@roomate/sim';
 import { reportSaveIssue } from './saveHealth.ts';
+import { parseComedySave, toComedySave } from './soloComedySave.ts';
+import type { SoloComedy } from '../game/soloComedy.ts';
 import { useGameStore } from '../game/store.ts';
+import { useComedy } from './comedy.ts';
 
 const STORAGE_KEY = 'roomate.flat.v1';
 
@@ -24,6 +31,8 @@ export interface FlatSave {
   readonly clock: SimClock;
   readonly household: HouseholdState;
   readonly needs: Needs;
+  /** The solo flat's comedy memory, once it has any. */
+  readonly comedy?: SoloComedy;
 }
 
 const needValue = z.number().finite().min(0).max(100);
@@ -50,12 +59,16 @@ const saveSchema = z.object({
       typeof needValue
     >,
   ),
+  comedy: z.unknown().optional(),
 });
 
 /** A save read back, or null for anything that is not one. */
 export function parseFlatSave(stored: unknown): FlatSave | null {
   const result = saveSchema.safeParse(stored);
-  return result.success ? result.data : null;
+  if (!result.success) return null;
+  const { comedy, ...day } = result.data;
+  const solo = comedy === undefined ? null : parseComedySave(comedy);
+  return solo === null ? day : { ...day, comedy: solo };
 }
 
 export function readFlatSave(): FlatSave | null {
@@ -79,7 +92,9 @@ export function readFlatSave(): FlatSave | null {
 
 export function writeFlatSave(save: FlatSave): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    const { comedy, ...day } = save;
+    const stored = comedy === undefined ? day : { ...day, comedy: toComedySave(comedy) };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
     reportSaveIssue('blocked');
   }
@@ -102,6 +117,7 @@ export const useFlatSave = create<FlatSaveStore>(() => ({
     } catch {
       reportSaveIssue('blocked');
     }
+    useComedy.getState().forgetSolo();
     useGameStore.getState().patch({
       clock: { day: 1, minuteOfDay: 0 },
       household: {

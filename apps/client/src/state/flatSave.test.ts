@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createClock, createHousehold, createNeeds } from '@roomate/sim';
+import { openSoloComedy } from '../game/soloComedy.ts';
 import { useGameStore } from '../game/store.ts';
+import { useComedy } from './comedy.ts';
 import { parseFlatSave, useFlatSave } from './flatSave.ts';
 
 const DAY = { clock: createClock(), household: createHousehold(), needs: createNeeds() };
@@ -27,5 +29,11 @@ describe('starting again', () => {
     useGameStore.getState().patch({ clock: { day: 9, minuteOfDay: 600 } });
     useFlatSave.getState().reset();
     expect(useGameStore.getState().clock).toEqual({ day: 1, minuteOfDay: 0 });
+  });
+
+  it("forgets the flat's comedy memory too", () => {
+    useComedy.getState().keepSolo(openSoloComedy('old raccoon'));
+    useFlatSave.getState().reset();
+    expect(useComedy.getState().soloFlat).toBeNull();
   });
 });

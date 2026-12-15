@@ -495,7 +495,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   /** The day as it stands, to the save a reload starts from. */
   function save(): void {
-    writeFlatSave({ clock: state.clock, household: state.household, needs: state.needs });
+    const comedy = useComedy.getState().soloFlat;
+    const day = { clock: state.clock, household: state.household, needs: state.needs };
+    writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
 
@@ -1174,6 +1176,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * and it only plays in the flat itself.
    */
   const comedySeed = options.seed ?? home.id;
+  /* After a reload the flat's comedy memory comes back from the save; in the tab, from the store. */
+  const savedComedy =
+    useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1205,7 +1210,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
-    const ran = tickSolo(store.soloFlat ?? openSoloComedy(comedySeed), soloFlat());
+    const ran = tickSolo(store.soloFlat ?? savedComedy ?? openSoloComedy(comedySeed), soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
       const answered = ran.turn.answered.find((a) => a.stage === stage);

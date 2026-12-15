@@ -138,7 +138,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.42,
+    lit: 0.3,
     interior: false,
   },
   stone: {
@@ -156,7 +156,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.35,
     balcony: false,
     fin: false,
-    lit: 0.5,
+    lit: 0.34,
     interior: false,
   },
   residential: {
@@ -174,7 +174,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.4,
     balcony: true,
     fin: false,
-    lit: 0.55,
+    lit: 0.38,
     interior: false,
   },
   fins: {
@@ -192,7 +192,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: true,
-    lit: 0.36,
+    lit: 0.26,
     interior: false,
   },
   /*
@@ -222,7 +222,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
 
 /** Night: how bright a lit room burns, and the crown's light band. */
 export const TOWER_NIGHT = {
-  rooms: 1.35,
+  rooms: 1.15,
   crown: 2.4,
   /** The rooms are not dark by day: a hint of interior behind the glass. */
   roomsByDay: 0.0,

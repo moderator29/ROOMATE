@@ -134,7 +134,21 @@ export function shopInterior(
   const item = Math.floor(fx * 9);
   const good = GOODS[Math.floor(hash(bay * 9 + item, row, 23) * GOODS.length)] ?? WARM_SHOP;
   const shade = 0.75 + hash(bay * 9 + item, row, 29) * 0.25;
-  return [good[0] * shade, good[1] * shade, good[2] * shade];
+  /* Goods read as colour, never as a test card: halfway back to the shop's own light. */
+  return [
+    (good[0] * shade + tone[0] * 0.7) / 2,
+    (good[1] * shade + tone[1] * 0.7) / 2,
+    (good[2] * shade + tone[2] * 0.7) / 2,
+  ];
+}
+
+/**
+ * Some floors are out for the night and some are working late: a floor's
+ * own share of lit rooms, from none to nearly double the family's.
+ */
+function floorLit(floor: number): number {
+  const mood = hash(floor, 0, 31);
+  return mood < 0.3 ? 0.15 : mood > 0.85 ? 1.9 : 1;
 }
 
 export function paintFacade(
@@ -235,12 +249,12 @@ export function paintFacade(
         glow[at] = clamp(shop[0]);
         glow[at + 1] = clamp(shop[1]);
         glow[at + 2] = clamp(shop[2]);
-      } else if (what === 'glass' && hash(cx, cy, 3) < def.lit) {
+      } else if (what === 'glass' && hash(cx, cy, 3) < def.lit * floorLit(cy)) {
         const pick =
           ROOM_LIGHTS[Math.floor(hash(cx, cy, 5) * ROOM_LIGHTS.length)] ?? ROOM_LIGHTS[0];
         /* Brighter at the ceiling, where the room's own light is. */
         const fall = 0.55 + 0.45 * fy;
-        const level = 0.55 + hash(cx, cy, 9) * 0.45;
+        const level = 0.3 + hash(cx, cy, 9) ** 2 * 0.7;
         glow[at] = clamp((pick?.[0] ?? 255) * fall * level);
         glow[at + 1] = clamp((pick?.[1] ?? 214) * fall * level);
         glow[at + 2] = clamp((pick?.[2] ?? 150) * fall * level);

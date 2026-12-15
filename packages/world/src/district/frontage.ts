@@ -153,6 +153,25 @@ export function streetWall(layout: DistrictLayout): StreetWall {
       ),
     );
 
+    /* After dark: a light line under the coping and a warm strip under the canopy. */
+    boxes.push(box('glow', facade, lip(top - 0.75, 0.16, 0.06), STREET_WALL.storey, 0));
+    boxes.push(
+      box(
+        'glow',
+        facade,
+        {
+          minX: cx - halfAcrossX * 0.96,
+          maxX: cx + halfAcrossX * 0.96,
+          minZ: cz - halfAcrossZ * 0.96,
+          maxZ: cz + halfAcrossZ * 0.96,
+          base: canopyY - 0.04,
+          top: canopyY,
+        },
+        STREET_WALL.storey,
+        0,
+      ),
+    );
+
     const fasciaY = podium * 0.9;
     fascias.push({
       buildingId: building.id,

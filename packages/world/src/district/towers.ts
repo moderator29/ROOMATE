@@ -150,7 +150,8 @@ function tiersOf(
     const tiers = [box(width, depth, 0, podium)];
     for (let i = 0; i < steps; i += 1) {
       const from = i === 0 ? podium : onStorey(podium + ((height - podium) * i) / steps, storey);
-      const to = i === steps - 1 ? height : onStorey(podium + ((height - podium) * (i + 1)) / steps, storey);
+      const to =
+        i === steps - 1 ? height : onStorey(podium + ((height - podium) * (i + 1)) / steps, storey);
       const k = 1 - narrow * (i + 1);
       if (to > from) tiers.push(box(width * k, depth * k, from, to));
     }

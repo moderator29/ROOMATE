@@ -1,12 +1,14 @@
 /**
  * The Deep End's room as geometry (`DEEP_END_HALL`): the deck and the
  * drained pool, the tiled walls and the vault, the dive tower with the DJ's
- * desk, the bar and its back bar, the booths in the old cubicles. Merged by
+ * desk and laptop, the bar with its taps and the back bar's bottles, the
+ * booths in the old cubicles, the lifebuoys, the exit sign, the coat check
+ * and the neon wave. Merged by
  * material, so the whole room is a handful of draw calls; UVs in metres so
  * the tile pictures lay at their real size.
  */
 
-import type { BufferGeometry } from 'three';
+import { TorusGeometry, type BufferGeometry } from 'three';
 import { DEEP_END_HALL } from '@roomate/content';
 import { Structure } from '../../airport/buildings/structure.ts';
 
@@ -28,7 +30,15 @@ export type HallSlot =
   | 'rail'
   | 'black'
   | 'window'
-  | 'candle';
+  | 'candle'
+  | 'bottleGreen'
+  | 'bottleAmber'
+  | 'bottleClear'
+  | 'bottleDark'
+  | 'buoyRed'
+  | 'buoyWhite'
+  | 'exit'
+  | 'screen';
 
 const H = DEEP_END_HALL;
 const L = H.halfLength;
@@ -208,6 +218,10 @@ function tower(s: Structure<HallSlot>): void {
   s.box('accent', [x0 + 0.24, y + 0.5, 0], [0.02, 0.08, 1.8]);
   for (const z of [-0.55, 0.55]) s.cylinder('rail', [x0 + 0.6, y + 1.0, z], 0.17, 0.17, 0.03, 20);
   s.box('rail', [x0 + 0.6, y + 1.02, 0], [0.3, 0.04, 0.34]);
+  /* The laptop on the desk, its lid up towards the DJ and its screen lit. */
+  s.box('black', [x0 + 0.68, y + 1.015, -0.95], [0.26, 0.02, 0.34]);
+  s.box('black', [x0 + 0.82, y + 1.13, -0.95], [0.02, 0.22, 0.34]);
+  s.box('screen', [x0 + 0.835, y + 1.13, -0.95], [0.005, 0.19, 0.3]);
   /* Speaker stacks either side of the tower, on the deck. */
   for (const z of [-2.6, 2.6]) {
     for (let k = 0; k < 2; k += 1) {
@@ -263,6 +277,90 @@ function booths(s: Structure<HallSlot>): void {
   s.box('velvet', [3.6, 0.82, 5.4], [2.0, 0.06, 0.06]);
 }
 
+const BOTTLES: readonly HallSlot[] = ['bottleGreen', 'bottleAmber', 'bottleClear', 'bottleDark'];
+
+/** A stable pick for the nth bottle, so the shelves are mixed but never shuffle. */
+function bottleSlot(n: number): HallSlot {
+  const pick = BOTTLES[(n * 7 + (n >> 2)) % BOTTLES.length];
+  return pick ?? 'bottleClear';
+}
+
+/** Rows of bottles on the back bar's shelves and its top, and the beer taps on the bar. */
+function bottles(s: Structure<HallSlot>): void {
+  const b = H.bar;
+  let n = 0;
+  for (const shelf of [1.06, 1.47, 1.97, 2.47]) {
+    for (let x = b.x0 + 0.25; x < b.x1 - 0.2; x += 0.16) {
+      n += 1;
+      if (n % 9 === 4) continue;
+      const tall = 0.24 + ((n * 13) % 5) * 0.025;
+      const slot = bottleSlot(n);
+      s.cylinder(slot, [x, shelf, b.backZ - 0.05], 0.04, 0.045, tall * 0.7, 10);
+      s.cylinder(slot, [x, shelf + tall * 0.7, b.backZ - 0.05], 0.015, 0.04, tall * 0.3, 8);
+    }
+  }
+  /* The taps: a brass column on the bar with a row of black handles. */
+  const tx = b.x0 + 3.2;
+  s.box('brass', [tx, b.height + 0.04, b.z - 0.1], [1.1, 0.06, 0.12]);
+  for (let i = 0; i < 4; i += 1) {
+    const x = tx - 0.42 + i * 0.28;
+    s.cylinder('brass', [x, b.height, b.z - 0.1], 0.03, 0.03, 0.38, 10);
+    s.box('brass', [x, b.height + 0.34, b.z - 0.02], [0.04, 0.04, 0.14]);
+    s.cylinder('black', [x, b.height + 0.38, b.z - 0.1], 0.02, 0.025, 0.2, 8);
+  }
+}
+
+/** The old pool's lifebuoys hung on the long walls, red and white quarters. */
+function lifebuoys(s: Structure<HallSlot>): void {
+  for (const [x, z, turn] of [
+    [-5, W - 0.06, 0],
+    [5, W - 0.06, 0],
+    [L - 0.06, 4.2, Math.PI / 2],
+  ] as const) {
+    for (let q = 0; q < 4; q += 1) {
+      const ring = new TorusGeometry(0.34, 0.08, 8, 8, Math.PI / 2);
+      ring.rotateZ((q * Math.PI) / 2);
+      ring.rotateY(turn);
+      ring.translate(x, 2.6, z);
+      s.add(q % 2 === 0 ? 'buoyRed' : 'buoyWhite', ring);
+    }
+  }
+}
+
+/** By the door: the lit exit sign over it and the coat check beside it. */
+function doorway(s: Structure<HallSlot>): void {
+  const d = H.door;
+  const x = -L + 0.08;
+  s.box('exit', [x + 0.04, 2.75, d.z], [0.04, 0.24, 0.62]);
+  s.box('black', [x + 0.02, 2.75, d.z], [0.04, 0.3, 0.7]);
+  /* The coat check: a counter, a rail of coats behind it and a lit band over the hatch. */
+  const cz = d.z + d.width / 2 + 1.9;
+  s.box('barFront', [x + 1.2, 0.55, cz], [0.6, 1.1, 2.2]);
+  s.box('barTop', [x + 1.2, 1.12, cz], [0.7, 0.04, 2.3]);
+  s.box('rail', [x + 0.4, 1.75, cz], [0.04, 0.04, 2.2]);
+  for (let i = 0; i < 9; i += 1) {
+    const slot: HallSlot = i % 3 === 0 ? 'velvet' : i % 3 === 1 ? 'black' : 'concrete';
+    s.box(slot, [x + 0.4, 1.25, cz - 0.95 + i * 0.24], [0.42, 0.9, 0.16]);
+  }
+  s.box('stripe', [x + 1.5, 2.2, cz], [0.03, 0.05, 2.0]);
+}
+
+/** A neon wave on the east wall over the tower: the venue's own piece. */
+function neon(s: Structure<HallSlot>): void {
+  const x = L - 0.08;
+  for (let i = 0; i < 12; i += 1) {
+    const z = -3 + i * 0.5;
+    const y = 4.6 + Math.sin(i * 0.9) * 0.35;
+    const next = 4.6 + Math.sin((i + 1) * 0.9) * 0.35;
+    if (i < 11)
+      s.box(
+        i % 2 === 0 ? 'stripe' : 'accent',
+        [x, (y + next) / 2, z + 0.25],
+        [0.04, Math.abs(next - y) + 0.05, 0.5],
+      );
+  }
+}
+
 /** The venue's mark over the back bar: three steps down into lit water. */
 function mark(s: Structure<HallSlot>): void {
   const z = H.bar.backZ - 0.18;
@@ -288,6 +386,10 @@ export function buildHall(open = false): Map<HallSlot, BufferGeometry> {
   tower(s);
   bar(s);
   booths(s);
+  bottles(s);
+  lifebuoys(s);
+  doorway(s);
+  neon(s);
   mark(s);
   return s.build();
 }

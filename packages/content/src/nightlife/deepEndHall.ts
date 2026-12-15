@@ -62,6 +62,17 @@ export const DEEP_END_HALL = {
     rail: '#c9ced3',
     black: '#141518',
     window: '#0c1830',
+    /** Back-bar bottles, lit from behind: green, amber, clear and a dark liqueur. */
+    bottleGreen: '#2f7a46',
+    bottleAmber: '#a8641f',
+    bottleClear: '#cfe0e4',
+    bottleDark: '#3b2357',
+    /** The old pool's lifebuoys on the walls, and the lit exit sign over the door. */
+    buoyRed: '#d8402e',
+    buoyWhite: '#f1eee6',
+    exit: '#27d46c',
+    /** The DJ's laptop screen. */
+    screen: '#9fd6ff',
   },
   /** The light: dark room, coloured pools, warm bar. */
   light: {

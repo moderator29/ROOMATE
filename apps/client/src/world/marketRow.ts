@@ -38,9 +38,24 @@ const GENERATED = generateDistrict(MARKET_ROW);
  * (`world/road/furnish.ts`, ROADS.md §5b), so the generator's scattered
  * pieces are left out; its parked cars and market stalls stay.
  */
+/*
+ * The kerb at the Deep End's door is kept clear: no car is parked across
+ * its rope, so a taxi can pull in (for the film, and for a night out).
+ * Until the road kit's stop zone lands this is the parked cars left out
+ * within `CLUB_KERB` metres of the club's entrance.
+ */
+const CLUB_LOT = GENERATED.buildings.find((building) => building.id === DEEP_END_LOT) ?? null;
+const CLUB_KERB = { along: 8, across: 7 } as const;
+const atClubKerb = (x: number, z: number): boolean =>
+  CLUB_LOT !== null &&
+  Math.abs(x - CLUB_LOT.entrance.x) < CLUB_KERB.along &&
+  Math.abs(z - CLUB_LOT.entrance.z) < CLUB_KERB.across;
+
 export const MARKET_ROW_LAYOUT = {
   ...GENERATED,
-  dressing: GENERATED.dressing.filter((item) => item.kind === 'car' || item.kind === 'stall'),
+  dressing: GENERATED.dressing.filter(
+    (item) => item.kind === 'stall' || (item.kind === 'car' && !atClubKerb(item.x, item.z)),
+  ),
 };
 
 /**

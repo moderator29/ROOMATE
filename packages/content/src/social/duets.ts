@@ -65,12 +65,12 @@ export const DUETS: Readonly<Record<DuetKind, DuetDef>> = {
     spacingM: 0.78,
     seconds: 3.2,
     beats: [
-      { at: 0, lead: part('high-five', 'happy'), other: part('high-five', 'happy') },
+      { at: 0, lead: part('high-five', 'happy'), other: part('high-five-left', 'happy') },
       { at: 2.2, lead: part('cheer', 'happy'), other: part('laugh', 'happy') },
     ],
   },
   hug: {
-    spacingM: 0.52,
+    spacingM: 0.58,
     seconds: 4,
     beats: [{ at: 0, lead: part('hug', 'happy'), other: part('hug', 'happy') }],
   },

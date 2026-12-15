@@ -155,8 +155,8 @@ export const STAND: KeyPose = {
 
 /* Paws people put places, aimed rather than bent. */
 const L_HAND_ON_HIP: KeyPose = {
-  lArm: { dir: [0.62, -0.62, -0.3] },
-  lFore: { dir: [-0.5, -0.72, 0.42] },
+  lArm: { dir: [0.9, -0.4, -0.2] },
+  lFore: { dir: [-0.5, -0.82, 0.24] },
   lHand: { z: 10 },
 };
 const R_HAND_ON_HIP = mirrorPose(L_HAND_ON_HIP);
@@ -193,6 +193,49 @@ const SIT_LEGS: KeyPose = {
 };
 
 const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({ t, pose: withPose(...poses) });
+
+/** The same clip with left and right swapped. */
+function mirrorClip(def: AuthoredClipDef): AuthoredClipDef {
+  return { ...def, keys: def.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
+}
+
+/*
+ * A high five with the right paw. Paws meet straight ahead at the height of
+ * his chin, so a partner high-fiving back with the left (`high-five-left`)
+ * meets it on the same side, with no arm across either face.
+ */
+const HIGH_FIVE: AuthoredClipDef = {
+  seconds: 2.2,
+  loop: false,
+  keys: [
+    k(0, STAND),
+    k(0.35, STAND, {
+      spine: { x: -6, y: 10 },
+      rArm: { dir: [-0.35, 0.8, 0.48] },
+      rFore: { dir: [-0.1, 0.95, 0.3] },
+      rHand: { x: -25 },
+      head: { x: -10 },
+      at: [0, -0.015, 0],
+    }),
+    k(0.58, STAND, {
+      spine: { x: 8, y: -10 },
+      rArm: { dir: [-0.06, 0.5, 0.86] },
+      rFore: { dir: [-0.02, 0.55, 0.83] },
+      rHand: { x: -10 },
+      head: { x: -6 },
+      at: [0, 0.01, 0.015],
+    }),
+    k(0.75, STAND, {
+      spine: { x: 10, y: -14 },
+      rArm: { dir: [0.0, 0.36, 0.93] },
+      rFore: { dir: [0.03, 0.44, 0.9] },
+      head: { x: -2 },
+      at: [0, 0, 0.02],
+    }),
+    k(1.3, STAND, { rArm: { z: 60, x: -20 }, rFore: { y: 60 }, lArm: { z: -64, x: -10 } }),
+    k(2.2, STAND),
+  ],
+};
 
 export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>> = {
   /* ---- Rest. Built to lie back in the bed staging: on his back, one arm flung up. */
@@ -645,76 +688,46 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
     loop: false,
     keys: [
       k(0, STAND),
-      k(0.45, STAND, {
-        spine: { x: 10 },
-        lArm: { dir: [0.35, 0.05, 0.94] },
-        rArm: { dir: [-0.35, 0.05, 0.94] },
-        lFore: { dir: [-0.2, 0.05, 0.98] },
-        rFore: { dir: [0.2, 0.05, 0.98] },
-        head: { x: -4 },
+      k(0.4, STAND, {
+        spine: { x: 6 },
+        lArm: { dir: [0.8, 0.14, 0.58] },
+        rArm: { dir: [-0.8, 0.14, 0.58] },
+        lFore: { dir: [0.55, 0.1, 0.83] },
+        rFore: { dir: [-0.55, 0.1, 0.83] },
+        head: { x: -6 },
       }),
-      k(0.9, STAND, {
-        spine: { x: 12 },
+      k(0.8, STAND, {
+        spine: { x: 7, z: 5 },
         lArm: { dir: [0.28, 0.0, 0.96] },
         rArm: { dir: [-0.28, 0.0, 0.96] },
         lFore: { dir: [-0.94, 0.05, 0.33] },
         rFore: { dir: [0.94, 0.05, 0.33] },
         head: { z: 14, y: -10 },
-        at: [0, 0, 0.02],
+        at: [-0.04, 0, 0.02],
       }),
       k(1.7, STAND, {
-        spine: { x: 12, y: 6 },
+        spine: { x: 7, y: 6, z: 5 },
         lArm: { dir: [0.28, 0.0, 0.96] },
         rArm: { dir: [-0.28, 0.0, 0.96] },
         lFore: { dir: [-0.94, 0.05, 0.33] },
         rFore: { dir: [0.94, 0.05, 0.33] },
         head: { z: 16, y: -10 },
-        at: [0.006, 0, 0.02],
+        at: [-0.034, 0, 0.02],
       }),
       k(2.5, STAND, {
-        spine: { x: 12, y: -6 },
+        spine: { x: 7, y: -6, z: 5 },
         lArm: { dir: [0.28, 0.0, 0.96] },
         rArm: { dir: [-0.28, 0.0, 0.96] },
         lFore: { dir: [-0.94, 0.05, 0.33] },
         rFore: { dir: [0.94, 0.05, 0.33] },
         head: { z: 16, y: -10 },
-        at: [-0.006, 0, 0.02],
+        at: [-0.046, 0, 0.02],
       }),
       k(3.4, STAND),
     ],
   },
-  'high-five': {
-    seconds: 2.2,
-    loop: false,
-    keys: [
-      k(0, STAND),
-      k(0.35, STAND, {
-        spine: { x: -6, y: 10 },
-        rArm: { dir: [-0.35, 0.8, 0.48] },
-        rFore: { dir: [-0.1, 0.95, 0.3] },
-        rHand: { x: -25 },
-        head: { x: -10 },
-        at: [0, -0.015, 0],
-      }),
-      k(0.58, STAND, {
-        spine: { x: 8, y: -10 },
-        rArm: { dir: [0.18, 0.62, 0.76] },
-        rFore: { dir: [0.15, 0.6, 0.79] },
-        rHand: { x: -10 },
-        head: { x: -6 },
-        at: [0, 0.01, 0.015],
-      }),
-      k(0.75, STAND, {
-        spine: { x: 10, y: -14 },
-        rArm: { dir: [0.3, 0.45, 0.84] },
-        rFore: { dir: [0.35, 0.4, 0.85] },
-        head: { x: -2 },
-        at: [0, 0, 0.02],
-      }),
-      k(1.3, STAND, { rArm: { z: 60, x: -20 }, rFore: { y: 60 }, lArm: { z: -64, x: -10 } }),
-      k(2.2, STAND),
-    ],
-  },
+  'high-five': HIGH_FIVE,
+  'high-five-left': mirrorClip(HIGH_FIVE),
   'hand-over': {
     seconds: 2.4,
     loop: false,
@@ -1296,6 +1309,7 @@ export const CLIP_FACES: Partial<
   talk: [{ at: 0, expression: 'happy' }],
   hug: [{ at: 0, expression: 'happy' }],
   'high-five': [{ at: 0, expression: 'happy' }],
+  'high-five-left': [{ at: 0, expression: 'happy' }],
   'hand-over': [{ at: 0, expression: 'smug' }],
   receive: [
     { at: 0, expression: 'surprised' },

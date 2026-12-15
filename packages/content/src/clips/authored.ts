@@ -43,6 +43,7 @@ export const AUTHORED_CLIPS = [
   /* With somebody else. */
   'hug',
   'high-five',
+  'high-five-left',
   'hand-over',
   'receive',
   /* The comedy library. */

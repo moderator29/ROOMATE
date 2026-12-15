@@ -150,11 +150,15 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
   const holders = useMemo(() => cells.map(() => ({ current: null })), [cells]);
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#efe6da' }}>
-      {/* The default camera only decides each raccoon's level of detail: mid-grid keeps every one at full detail. */}
+      {/*
+       * The default camera only decides each raccoon's level of detail and his
+       * near fade: mid-grid keeps every one at full detail, and over their heads
+       * it is never close enough to one to ghost him.
+       */}
       <Canvas
         dpr={[1, 2]}
         frameloop={stepped ? 'never' : 'always'}
-        camera={{ position: [((cols - 0.5) * APART) / 2, 1, -((rows - 1) * APART) / 2] }}
+        camera={{ position: [((cols - 0.5) * APART) / 2, 2.2, -((rows - 1) * APART) / 2] }}
       >
         <StudioLights />
         {stepped ? <Stepper /> : null}

@@ -6097,13 +6097,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "At the end of Market Row",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/front.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/side.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/top.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-bin-overflow/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-bin-overflow/kit-market-bin-overflow.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 2080 triangles before the intake's LODs.",
@@ -6141,10 +6135,10 @@
     },
     {
       "id": "kit-market-bread-stall",
-      "name": "Loaves and croissants in baskets, a bread knife",
+      "name": "Bread stall: loaves and croissants on a trestle, under an awning",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
-      "intendedUse": "On the bread stall counter",
+      "intendedUse": "The bread stall on Market Row",
       "replaces": null,
       "previews": [
         "assets/gallery/candidates/kit-market-bread-stall/preview/three-quarter.webp",
@@ -6155,7 +6149,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-bread-stall/kit-market-bread-stall.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, prop, surface); 15326 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, furniture, floor); 20394 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-bread-stall/LICENCE.md",
@@ -6174,17 +6168,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 15326,
+        "triangles": 20394,
         "vertices": null,
-        "materials": 6,
+        "materials": 8,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.871, 0.11, 0.425],
+        "sizeMetres": [1.5, 1.985, 1.021],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 496040
+        "downloadBytes": 643044
       },
       "qualityNotes": "Sourced: \"Hamburger Buns\" (Poly Haven, CC0 1.0), \"Croissant\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
@@ -6195,13 +6189,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the stall counter",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-cash-tin/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/front.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/side.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/top.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-cash-tin/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-cash-tin/kit-market-cash-tin.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop-small, surface); 1500 triangles before the intake's LODs.",
@@ -6239,7 +6227,7 @@
     },
     {
       "id": "kit-market-cctv-dome",
-      "name": "Camera dome on a corner",
+      "name": "Small camera dome on a wall arm",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "intendedUse": "High on a building corner (no logo)",
@@ -6253,7 +6241,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-cctv-dome/kit-market-cctv-dome.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, prop-small, wall); 972 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, prop-small, wall); 824 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-cctv-dome/LICENCE.md",
@@ -6272,19 +6260,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 972,
+        "triangles": 824,
         "vertices": null,
-        "materials": 2,
+        "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.144, 0.143, 0.252],
+        "sizeMetres": [0.084, 0.116, 0.142],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 30776
+        "downloadBytes": 25172
       },
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
       "id": "kit-market-cheese-wheels",
@@ -6293,13 +6281,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the cheese stall counter",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/front.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/side.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/top.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-cheese-wheels/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-cheese-wheels/kit-market-cheese-wheels.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, surface); 1828 triangles before the intake's LODs.",
@@ -6337,7 +6319,7 @@
     },
     {
       "id": "kit-market-crates-produce",
-      "name": "Crates of apples, pears and limes",
+      "name": "Crates of apples, lemons and limes",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "intendedUse": "On the greengrocer's tilted display",
@@ -6351,11 +6333,11 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-crates-produce/kit-market-crates-produce.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, furniture, floor); 27180 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, furniture, floor); 20944 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-crates-produce/LICENCE.md",
-        "creator": "EBEN STUDIO for ROOMATE, from models by Oliver Harries, Amal Kumar",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Oliver Harries",
         "needsAccount": false,
         "paid": false,
         "price": null
@@ -6370,19 +6352,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 27180,
+        "triangles": 20944,
         "vertices": null,
-        "materials": 4,
+        "materials": 3,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.612, 0.39, 0.362],
+        "sizeMetres": [1.612, 0.375, 0.362],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 773092
+        "downloadBytes": 582164
       },
-      "qualityNotes": "Sourced: \"Food Apple 01\" (Poly Haven, CC0 1.0), \"Pears Asian 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
+      "qualityNotes": "Sourced: \"Food Apple 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
     {
       "id": "kit-market-doorstep-crates",
@@ -6392,11 +6374,7 @@
       "intendedUse": "On a shop doorstep",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/front.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/side.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/top.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/close.webp"
+        "assets/gallery/candidates/kit-market-doorstep-crates/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-doorstep-crates/kit-market-doorstep-crates.glb",
       "status": "shortlisted",
@@ -6441,11 +6419,7 @@
       "intendedUse": "In front of the flower stall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/front.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/side.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/top.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/close.webp"
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-flower-buckets/kit-market-flower-buckets.glb",
       "status": "shortlisted",
@@ -6484,10 +6458,10 @@
     },
     {
       "id": "kit-market-junk-stall",
-      "name": "Junk stall: an old radio, a lamp, a pot and records",
+      "name": "Junk stall: an old radio, a lamp, a pot and records on a trestle",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
-      "intendedUse": "On the junk dealer's trestle table",
+      "intendedUse": "The junk dealer's pitch on Market Row",
       "replaces": null,
       "previews": [
         "assets/gallery/candidates/kit-market-junk-stall/preview/three-quarter.webp",
@@ -6498,7 +6472,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-junk-stall/kit-market-junk-stall.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, furniture, surface); 24714 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, furniture, floor); 28154 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-junk-stall/LICENCE.md",
@@ -6517,17 +6491,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 24714,
+        "triangles": 28154,
         "vertices": null,
-        "materials": 6,
+        "materials": 8,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.2, 0.42, 0.568],
+        "sizeMetres": [1.561, 1.185, 0.721],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1144200
+        "downloadBytes": 1026584
       },
       "qualityNotes": "Sourced: \"Boombox\" (Poly Haven, CC0 1.0), \"Brass Pot 01\" (Poly Haven, CC0 1.0), \"Industrial Pipe Lamp\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled."
     },
@@ -6539,11 +6513,7 @@
       "intendedUse": "Behind the stall: the keeper's tea",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/front.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/side.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/top.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/close.webp"
+        "assets/gallery/candidates/kit-market-keeper-thermos/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-keeper-thermos/kit-market-keeper-thermos.glb",
       "status": "shortlisted",
@@ -6587,13 +6557,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Behind the stalls",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/front.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/side.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/top.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-pallet-stack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-pallet-stack/kit-market-pallet-stack.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 8208 triangles before the intake's LODs.",
@@ -6637,11 +6601,7 @@
       "intendedUse": "Beside the hot-drinks stall, where people stand and warm their hands",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/front.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/side.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/top.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/close.webp"
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-patio-heater-stall/kit-market-patio-heater-stall.glb",
       "status": "shortlisted",
@@ -6685,13 +6645,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Hooked over the greengrocer's stall bar",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/front.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/side.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/top.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-scale-hanging/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-scale-hanging/kit-market-scale-hanging.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop-small, ceiling); 884 triangles before the intake's LODs.",
@@ -6735,11 +6689,7 @@
       "intendedUse": "Pulled by an elder along the stalls; parked by the bread stall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/front.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/side.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/top.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/close.webp"
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-trolley-shopping/kit-market-trolley-shopping.glb",
       "status": "shortlisted",
@@ -6783,13 +6733,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "A ring round the fountain; people sit facing out",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-square-benches-ring/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/front.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/side.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/top.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-benches-ring/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-benches-ring/kit-square-benches-ring.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 4688 triangles before the intake's LODs.",
@@ -6833,11 +6777,7 @@
       "intendedUse": "On the edge of the square (unbranded)",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/front.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/side.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/top.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/close.webp"
+        "assets/gallery/candidates/kit-square-bike-share-dock/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-bike-share-dock/kit-square-bike-share-dock.glb",
       "status": "shortlisted",
@@ -6881,13 +6821,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Around the square",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-square-bin-square/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/front.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/side.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/top.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-bin-square/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-bin-square/kit-square-bin-square.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 2016 triangles before the intake's LODs.",
@@ -6931,11 +6865,7 @@
       "intendedUse": "Outside the café on the square",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/front.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/side.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/top.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/close.webp"
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb",
       "status": "shortlisted",
@@ -6974,7 +6904,7 @@
     },
     {
       "id": "kit-square-food-truck",
-      "name": "Food truck, hatch open, steam from the counter",
+      "name": "Food truck, hatch open under its awning, steam from the counter",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "intendedUse": "Parked on the square for the market and the festival",
@@ -6988,7 +6918,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-food-truck/kit-square-food-truck.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, furniture, floor); 5116 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, building, floor); 15464 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-food-truck/LICENCE.md",
@@ -7007,19 +6937,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 5116,
+        "triangles": 15464,
         "vertices": null,
-        "materials": 2,
-        "textures": "one 128 px palette atlas",
+        "materials": 4,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: linen, oak",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [4.63, 2.5, 2.862],
+        "sizeMetres": [5.49, 3.03, 3.359],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 143252
+        "downloadBytes": 721320
       },
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 4 materials."
     },
     {
       "id": "kit-square-public-clock",
@@ -7028,13 +6958,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "In the square, set to the sim time",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-square-public-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/front.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/side.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/top.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-public-clock/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-public-clock/kit-square-public-clock.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 1708 triangles before the intake's LODs.",
@@ -7086,7 +7010,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-square-planters/kit-square-square-planters.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, furniture, floor); 2028 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, furniture, floor); 3668 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-square-planters/LICENCE.md",
@@ -7105,19 +7029,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 2028,
+        "triangles": 3668,
         "vertices": null,
-        "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete",
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete, leaves",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.98, 2.1, 0.96],
+        "sizeMetres": [0.99, 2.08, 0.98],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 244124
+        "downloadBytes": 590168
       },
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
     },
     {
       "id": "kit-square-stage-small",
@@ -7126,13 +7050,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the square for the festival, facing the benches",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-square-stage-small/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/front.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/side.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/top.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-stage-small/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-stage-small/kit-square-stage-small.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 3920 triangles before the intake's LODs.",
@@ -7175,13 +7093,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the pavement by the square",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-bench-iron/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bench-iron/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bench-iron/kit-street-bench-iron.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 2688 triangles before the intake's LODs.",
@@ -7224,13 +7136,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Against the front railing of Number 14",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-bike-railing/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bike-railing/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bike-railing/kit-street-bike-railing.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 7720 triangles before the intake's LODs.",
@@ -7273,13 +7179,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On a wide pavement by the shops",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-bike-stands/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bike-stands/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bike-stands/kit-street-bike-stands.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 1656 triangles before the intake's LODs.",
@@ -7322,13 +7222,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "At the kerb by the building door, lids not quite shut",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-bins-out/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bins-out/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bins-out/kit-street-bins-out.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 2684 triangles before the intake's LODs.",
@@ -7371,13 +7265,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Along the kerb at the corner",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-bollards/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bollards/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bollards/kit-street-bollards.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 2484 triangles before the intake's LODs.",
@@ -7420,13 +7308,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "By a front garden wall: take one, leave one",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/front.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/side.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/top.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-book-swap-box/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-book-swap-box/kit-street-book-swap-box.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 4912 triangles before the intake's LODs.",
@@ -7469,13 +7351,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Outside the corner café",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/front.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/side.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/top.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-cafe-terrace/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-cafe-terrace/kit-street-cafe-terrace.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 4104 triangles before the intake's LODs.",
@@ -7518,13 +7394,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Hung on a front door at eye height",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-door-wreath/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/front.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/side.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/top.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-door-wreath/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-door-wreath/kit-street-door-wreath.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop-small, wall); 5052 triangles before the intake's LODs.",
@@ -7567,13 +7437,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "By a neighbour's door",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/front.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/side.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/top.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-doorbell-cam/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-doorbell-cam/kit-street-doorbell-cam.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop-small, wall); 1308 triangles before the intake's LODs.",
@@ -7611,7 +7475,7 @@
     },
     {
       "id": "kit-street-grit-bin",
-      "name": "Grit bin, lid open",
+      "name": "Grit bin, lid propped open",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "intendedUse": "On the corner, by the crossing",
@@ -7625,7 +7489,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-street-grit-bin/kit-street-grit-bin.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, furniture, floor); 1558 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, furniture, floor); 5568 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-grit-bin/LICENCE.md",
@@ -7644,17 +7508,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1558,
+        "triangles": 5568,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.882, 1.211, 0.741],
+        "sizeMetres": [0.87, 1.045, 0.632],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 48440
+        "downloadBytes": 160036
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
@@ -7665,13 +7529,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the pavement by the corner shop",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-post-box/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/front.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/side.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/top.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-post-box/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-post-box/kit-street-post-box.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 1628 triangles before the intake's LODs.",
@@ -7714,13 +7572,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Along a front area or the basement light well, end to end",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-railing-iron/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/front.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/side.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/top.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-railing-iron/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-railing-iron/kit-street-railing-iron.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 2172 triangles before the intake's LODs.",
@@ -7758,7 +7610,7 @@
     },
     {
       "id": "kit-street-satellite-dish",
-      "name": "Satellite dish on a wall bracket",
+      "name": "Offset satellite dish on a wall bracket",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "intendedUse": "On a neighbour's wall",
@@ -7772,7 +7624,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-street-satellite-dish/kit-street-satellite-dish.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (street, prop-small, wall); 928 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (street, prop-small, wall); 2280 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-satellite-dish/LICENCE.md",
@@ -7791,17 +7643,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 928,
+        "triangles": 2280,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.6, 0.572, 0.614],
+        "sizeMetres": [0.6, 0.8, 0.767],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 29440
+        "downloadBytes": 66180
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
@@ -7813,11 +7665,7 @@
       "intendedUse": "Across the pavement, of course",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/front.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/side.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/top.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/close.webp"
+        "assets/gallery/candidates/kit-street-scooter-parked/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-street-scooter-parked/kit-street-scooter-parked.glb",
       "status": "shortlisted",
@@ -7861,13 +7709,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Round each street tree on the pavement; the tree stands in the middle",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-tree-pit/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/front.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/side.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/top.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-tree-pit/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-tree-pit/kit-street-tree-pit.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop, floor); 5364 triangles before the intake's LODs.",

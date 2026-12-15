@@ -1,12 +1,12 @@
 {
   "id": "kit-market-junk-stall",
   "file": "assets/gallery/candidates/kit-market-junk-stall/kit-market-junk-stall.glb",
-  "bytes": 1144200,
-  "triangles": 24714,
-  "materials": 6,
+  "bytes": 1026584,
+  "triangles": 28154,
+  "materials": 8,
   "size": [
-    1.2,
-    0.42,
-    0.568
+    1.561,
+    1.185,
+    0.721
   ]
 }

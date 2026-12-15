@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-bin-overflow",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-market-bin-overflow/kit-market-bin-overflow.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-bin-overflow/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Street bin overflowing with cardboard",
+    "credit": null
+  },
+  "sourceTriangles": 2080,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1884,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 16272,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 9664,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 199,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5760,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.lod2.glb"
+    }
+  ],
+  "totalBytes": 31696,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

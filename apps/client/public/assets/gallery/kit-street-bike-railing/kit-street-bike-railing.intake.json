@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-bike-railing",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-street-bike-railing/kit-street-bike-railing.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-bike-railing/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bike locked to the railing, snow on the saddle",
+    "credit": null
+  },
+  "sourceTriangles": 7720,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4960,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 182712,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1992,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 162700,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 487,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 39076,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.lod2.glb"
+    }
+  ],
+  "totalBytes": 384488,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

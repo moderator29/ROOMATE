@@ -1,30 +1,30 @@
 {
-  "bytes": 30776,
-  "triangles": 972,
-  "vertices": 661,
+  "bytes": 25172,
+  "triangles": 824,
+  "vertices": 538,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette", "glass"],
+  "materials": ["kit-palette"],
   "textures": [
     {
       "name": "kit-palette-orm",
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 654
+      "bytes": 657
     },
     {
       "name": "kit-palette-colour",
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 854
+      "bytes": 859
     }
   ],
-  "textureBytes": 1508,
-  "sizeMetres": [0.144, 0.143, 0.252],
-  "min": [-0.072, 0, -0.126],
-  "max": [0.072, 0.143, 0.126],
+  "textureBytes": 1516,
+  "sizeMetres": [0.084, 0.116, 0.142],
+  "min": [-0.042, 0, -0.071],
+  "max": [0.042, 0.116, 0.071],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

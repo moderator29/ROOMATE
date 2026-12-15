@@ -7,6 +7,7 @@
  */
 
 import {
+  filleted,
   lathe,
   place,
   puck,
@@ -17,7 +18,8 @@ import {
   type Vec3,
 } from '../mesh.ts';
 import { REG } from './recipe.ts';
-import { sheet } from './shapes.ts';
+import { cable } from './flat-living-small.ts';
+import { bend, sheet } from './shapes.ts';
 import { bistroTable, crate, foldedChair, patioHeater, snowCap, street } from './street.ts';
 import type { KitRecipe, KitSourced, SourcePiece } from './types.ts';
 
@@ -702,51 +704,222 @@ const cafeTerraceSquare = square(
 const foodTruck = square(
   'food-truck',
   'square',
-  'Food truck, hatch open, steam from the counter',
-  'furniture',
+  'Food truck, hatch open under its awning, steam from the counter',
+  'building',
   'floor',
   ['film'],
   'Parked on the square for the market and the festival',
   () => {
-    const [l, h, w] = [4.6, 2.5, 2.0];
-    const body = 'p:sage';
+    const w = 2.1;
+    const side = w / 2;
+    const [cream, sage] = ['p:cream', 'p:sage'];
+    const sill = 0.62;
     const out: Part[] = [
-      place(slab([l, h - 0.5, w], 0.12, body, 3), [0, 0.5 + (h - 0.5) / 2, 0]),
-      place(slab([l - 0.2, 0.12, w - 0.1], 0.02, 'p:dark-steel', 1), [0, 0.42, 0]),
-      // The cab's windscreen and side windows.
-      place(slab([0.05, 0.6, w - 0.3], 0.02, 'glass', 1), [l / 2 + 0.005, 1.7, 0]),
-      place(slab([0.5, 0.5, 0.04], 0.02, 'glass', 1), [l / 2 - 0.4, 1.72, w / 2 + 0.005]),
-      // The serving hatch: an opening, the flap propped up as an awning, the counter.
-      place(slab([2.0, 0.9, 0.05], 0.01, 'p:gloss-black', 1), [-0.5, 1.55, w / 2 - 0.02]),
-      place(slab([2.1, 0.04, 0.9], 0.01, body, 2), [-0.5, 2.15, w / 2 + 0.42], [-12, 0, 0]),
-      place(slab([2.0, 0.05, 0.32], 0.01, 'p:brushed-steel', 1), [-0.5, 1.12, w / 2 + 0.14]),
-      place(slab([0.7, 0.5, 0.03], 0.01, 'p:charcoal', 1), [1.0, 1.55, w / 2 + 0.02]),
-      place(slab([4.0, 0.08, 0.02], 0.01, 'p:cream', 1), [0, 0.95, w / 2 + 0.005]),
+      // Chassis, the box body and a sage band along its foot.
+      place(slab([4.6, 0.16, 1.7], 0.03, 'p:dark-steel', 1), [0.05, 0.5, 0]),
+      place(slab([3.4, 2.2, w], 0.1, cream, 3), [-0.7, sill + 1.1, 0]),
+      place(slab([3.42, 0.3, w + 0.02], 0.05, sage, 2), [-0.7, sill + 0.15, 0]),
+      place(slab([3.3, 0.06, w - 0.1], 0.03, 'p:powder-grey', 1), [-0.7, sill + 2.22, 0]),
+      place(slab([0.6, 0.18, 0.5], 0.04, 'p:powder-grey', 1), [-1.4, sill + 2.32, 0]),
+      // Bumpers and tail lights.
+      place(slab([0.12, 0.16, w - 0.1], 0.04, 'p:matte-black', 1), [-2.45, 0.5, 0]),
+      place(slab([0.14, 0.18, w - 0.2], 0.05, 'p:matte-black', 1), [2.62, 0.52, 0]),
     ];
-    // Props over the posts holding the flap.
-    for (const x of [-1.45, 0.45])
+    for (const z of [-1, 1])
+      out.push(
+        place(slab([0.03, 0.18, 0.1], 0.01, 'p:signal-red', 1), [-2.41, sill + 0.5, z * 0.85]),
+      );
+    // The cab: a raked windscreen above a short bonnet.
+    const cabH = 1.75;
+    out.push(
+      place(
+        bend(slab([1.2, cabH, w - 0.04], 0.1, cream, 3), (x, y, z) => {
+          const rise = (y + cabH / 2) / cabH;
+          return [x - Math.max(0, x / 0.6) * 0.42 * rise ** 1.4, y, z];
+        }),
+        [1.6, sill + cabH / 2, 0],
+      ),
+      place(slab([0.45, 0.62, w - 0.14], 0.12, cream, 3), [2.35, sill + 0.31, 0]),
+      place(slab([0.47, 0.3, w - 0.12], 0.06, sage, 2), [2.36, sill + 0.15, 0]),
+      place(slab([0.03, 0.66, w - 0.36], 0.04, 'glass', 1), [1.94, sill + 1.32, 0], [0, 0, 16]),
+      place(slab([0.02, 0.12, 1.0], 0.01, 'p:charcoal', 1), [2.58, sill + 0.42, 0]),
+    );
+    for (const z of [-1, 1]) {
+      // Headlights, a door with its window, handle and mirror on each side.
+      out.push(
+        place(puck(0.09, 0.04, 0.01, 'p:chrome', 20), [2.58, sill + 0.42, z * 0.72], [0, 0, -90]),
+        place(
+          puck(0.07, 0.02, 0.01, 'p:warm-white', 20),
+          [2.62, sill + 0.42, z * 0.72],
+          [0, 0, -90],
+        ),
+        place(slab([0.66, 0.5, 0.02], 0.04, 'glass', 1), [1.52, sill + 1.32, z * (side - 0.012)]),
+        place(slab([0.9, 0.012, 0.012], 0.004, 'p:charcoal', 1), [
+          1.5,
+          sill + 0.98,
+          z * (side - 0.008),
+        ]),
+        place(slab([0.012, 1.0, 0.012], 0.004, 'p:charcoal', 1), [
+          1.05,
+          sill + 0.55,
+          z * (side - 0.008),
+        ]),
+        place(slab([0.012, 1.4, 0.012], 0.004, 'p:charcoal', 1), [
+          1.95,
+          sill + 0.75,
+          z * (side - 0.03),
+        ]),
+        place(slab([0.14, 0.03, 0.03], 0.01, 'p:brushed-steel', 1), [
+          1.25,
+          sill + 0.88,
+          z * (side + 0.01),
+        ]),
+        sweep(
+          [
+            [1.95, sill + 1.2, z * side],
+            [2.0, sill + 1.25, z * (side + 0.2)],
+          ],
+          0.012,
+          'p:matte-black',
+          6,
+        ),
+        place(slab([0.04, 0.22, 0.14], 0.02, 'p:matte-black', 1), [
+          2.0,
+          sill + 1.2,
+          z * (side + 0.26),
+        ]),
+      );
+      // Wheels at a real size under dark arch trims, with hub caps.
+      for (const x of [-1.6, 1.75]) {
+        out.push(
+          sweep(
+            Array.from({ length: 15 }, (_, i): Vec3 => {
+              const a = 0.4 + (i / 14) * (Math.PI - 0.8);
+              return [x + Math.cos(a) * 0.52, 0.42 + Math.sin(a) * 0.52, z * (side + 0.006)];
+            }),
+            0.03,
+            'p:matte-black',
+            8,
+          ),
+          place(
+            puck(0.42, 0.28, 0.07, 'p:rubber', 32),
+            [x, 0.42, z * (side + 0.02)],
+            [z * -90, 0, 0],
+          ),
+          place(
+            puck(0.2, 0.03, 0.01, 'p:brushed-steel', 20),
+            [x, 0.42, z * (side + 0.045)],
+            [z * -90, 0, 0],
+          ),
+        );
+      }
+    }
+    // The serving hatch: a lit opening with a shelf, the counter, and the flap propped out as an awning.
+    const hatch = { x: -0.8, w: 2.0, low: sill + 0.82, high: sill + 1.78 };
+    const face = side + 0.004;
+    out.push(
+      place(slab([hatch.w, hatch.high - hatch.low, 0.02], 0.01, 'p:charcoal', 1), [
+        hatch.x,
+        (hatch.low + hatch.high) / 2,
+        face - 0.012,
+      ]),
+      place(slab([hatch.w - 0.2, 0.04, 0.02], 0.01, 'p:warm-light', 1), [
+        hatch.x,
+        hatch.high - 0.06,
+        face,
+      ]),
+      place(slab([hatch.w - 0.3, 0.025, 0.1], 0.005, 'p:brushed-steel', 1), [
+        hatch.x,
+        hatch.low + 0.5,
+        face,
+      ]),
+      place(slab([hatch.w + 0.1, 0.05, 0.36], 0.012, 'p:brushed-steel', 1), [
+        hatch.x,
+        hatch.low,
+        face + 0.16,
+      ]),
+    );
+    for (let i = 0; i < 5; i += 1)
+      out.push(
+        place(
+          lathe(
+            [
+              [0, 0],
+              [0.05, 0],
+              [0.055, 0.16],
+              [0, 0.16],
+            ],
+            12,
+            i % 2 ? 'p:terracotta' : 'p:sage',
+          ),
+          [hatch.x - 0.6 + i * 0.3, hatch.low + 0.515, face + 0.03],
+        ),
+      );
+    // The flap, hinged above the hatch, held out by two stays, with a scalloped valance.
+    const flapDepth = 0.95;
+    out.push(
+      place(
+        place(slab([hatch.w + 0.2, 0.04, flapDepth], 0.015, cream, 2), [0, 0, flapDepth / 2]),
+        [hatch.x, hatch.high + 0.04, face],
+        [-14, 0, 0],
+      ),
+      sheet(
+        (u, v) => {
+          const drop = 0.07 + 0.05 * Math.abs(Math.sin(u * Math.PI * 9));
+          return [
+            hatch.x + (u - 0.5) * (hatch.w + 0.2),
+            hatch.high + 0.27 - v * drop,
+            face + flapDepth * 0.97,
+          ];
+        },
+        90,
+        2,
+        0.004,
+        's:linen:deep-sage',
+        [hatch.w + 0.2, 0.12],
+      ),
+    );
+    for (const dx of [-1, 1])
       out.push(
         sweep(
           [
-            [x, 1.12, w / 2 + 0.28],
-            [x, 2.08, w / 2 + 0.82],
+            [hatch.x + dx * (hatch.w / 2 - 0.05), hatch.low + 0.03, face + 0.05],
+            [hatch.x + dx * (hatch.w / 2 - 0.05), hatch.high + 0.24, face + flapDepth * 0.94],
           ],
-          0.012,
+          0.01,
           'p:brushed-steel',
           8,
         ),
       );
-    // Wheels with arches.
-    for (const x of [-1.4, 1.4])
-      for (const z of [-1, 1])
-        out.push(
-          place(puck(0.38, 0.26, 0.06, 'p:rubber', 28), [x, 0.38, z * (w / 2 - 0.12)], [90, 0, 0]),
-        );
-    for (const x of [-1.4, 1.4])
+    // A menu board beside the hatch: oak frame, dark board, pale lines of chalk (no lettering).
+    out.push(
+      place(slab([0.62, 0.82, 0.04], 0.01, 's:oak', 1, 'y'), [0.75, sill + 1.25, face + 0.02]),
+      place(slab([0.54, 0.74, 0.01], 0.004, 'p:charcoal', 1), [0.75, sill + 1.25, face + 0.042]),
+    );
+    for (let i = 0; i < 6; i += 1)
       out.push(
-        place(puck(0.18, 0.27, 0.02, 'p:brushed-steel', 20), [x, 0.38, w / 2 - 0.115], [90, 0, 0]),
+        place(slab([0.2 + ((i * 7) % 5) * 0.05, 0.016, 0.004], 0.002, 'p:warm-white', 1), [
+          0.65,
+          sill + 1.5 - i * 0.1,
+          face + 0.05,
+        ]),
       );
-    // Cups and a steaming pot on the counter.
+    // Cups, a steaming pot on the counter.
+    out.push(
+      place(
+        lathe(
+          [
+            [0, 0],
+            [0.13, 0],
+            [0.14, 0.22],
+            [0, 0.22],
+          ],
+          20,
+          'p:brushed-steel',
+        ),
+        [hatch.x + 0.5, hatch.low + 0.025, face + 0.18],
+      ),
+    );
     for (let i = 0; i < 4; i += 1)
       out.push(
         place(
@@ -760,24 +933,9 @@ const foodTruck = square(
             14,
             'p:paper',
           ),
-          [-1.2 + i * 0.1, 1.145, w / 2 + 0.16],
+          [hatch.x - 0.7 + i * 0.1, hatch.low + 0.025, face + 0.2],
         ),
       );
-    out.push(
-      place(
-        lathe(
-          [
-            [0, 0],
-            [0.13, 0],
-            [0.14, 0.22],
-            [0, 0.22],
-          ],
-          20,
-          'p:brushed-steel',
-        ),
-        [-0.2, 1.145, w / 2 + 0.18],
-      ),
-    );
     for (let i = 0; i < 3; i += 1)
       out.push(
         place(
@@ -791,9 +949,52 @@ const foodTruck = square(
             12,
             'p:snow',
           ),
-          [-0.2 + i * 0.03, 1.42 + i * 0.2, w / 2 + 0.2],
+          [hatch.x + 0.5 + i * 0.03, hatch.low + 0.3 + i * 0.2, face + 0.2],
         ),
       );
+    // A gas bottle strapped in a cage on the back.
+    const bottle = lathe(
+      [
+        [0, 0],
+        [0.15, 0],
+        [0.16, 0.02],
+        [0.16, 0.5],
+        [0.13, 0.58],
+        [0.06, 0.62],
+        [0.035, 0.64],
+        [0, 0.64],
+      ],
+      24,
+      'p:powder-grey',
+    );
+    out.push(
+      place(bottle, [-2.62, 0.62, 0.55]),
+      place(puck(0.03, 0.08, 0.01, 'p:brass', 12), [-2.62, 1.25, 0.55]),
+      place(puck(0.1, 0.1, 0.01, 'p:matte-black', 16), [-2.62, 1.21, 0.55], [0, 0, 0], [1, 0.5, 1]),
+      place(slab([0.4, 0.03, 0.4], 0.008, 'p:dark-steel', 1), [-2.6, 0.6, 0.55]),
+      sweep(ring(0.17, [-2.62, 0.9, 0.55], 'y', 20), 0.008, 'p:dark-steel', 6, false),
+      sweep(
+        filleted(
+          [
+            [-2.42, 0.6, 0.36],
+            [-2.42, 1.0, 0.36],
+          ],
+          0.02,
+        ),
+        0.012,
+        'p:dark-steel',
+        6,
+      ),
+      cable(
+        [
+          [-2.62, 1.29, 0.55],
+          [-2.58, 1.4, 0.55],
+          [-2.45, 1.4, 0.3],
+        ],
+        'p:matte-black',
+        0.008,
+      ),
+    );
     return out;
   },
 );
@@ -882,23 +1083,29 @@ const stageSmall = square(
 );
 
 /**
- * A clipped evergreen: a cone of small leaf facets, each nudged a little in
- * and out so the clipped surface reads dense and leafy, never smooth.
+ * A clipped evergreen: a cone of dense leaves, its clipped surface pushed in
+ * and out in soft clumps the way a real trimmed yew or box is, wearing the
+ * drawn leaf surface so the foliage reads leaf by leaf up close.
  */
 function topiary(height: number, radius: number, at: Vec3): Part {
-  const rows = 14;
+  const rows = 20;
   const profile: [number, number][] = [[0, 0]];
   for (let i = 0; i <= rows; i += 1) {
     const t = i / rows;
-    profile.push([radius * (1 - t) ** 0.9 * (0.94 + 0.06 * Math.sin(i * 2.3)), t * height]);
+    // Full at the base, rounded at the shoulder, a soft blunt tip.
+    const r = radius * Math.min(1, (1 - t) ** 0.85 * 1.08) * Math.sqrt(Math.min(1, t * 6 + 0.25));
+    profile.push([Math.max(0.004, r), t * height]);
   }
-  const cone = lathe(profile, 28, 'p:leaf-dark');
+  profile.push([0, height + 0.02]);
+  const cone = lathe(profile, 40, 's:leaves:leaf-dark');
   const p = cone.position;
   for (let i = 0; i < p.length; i += 3) {
-    const jitter =
-      1 + 0.07 * Math.sin((p[i] ?? 0) * 61 + (p[i + 1] ?? 0) * 47) * Math.cos((p[i + 2] ?? 0) * 53);
-    p[i] = (p[i] ?? 0) * jitter;
-    p[i + 2] = (p[i + 2] ?? 0) * jitter;
+    const [x, y, z] = [p[i] ?? 0, p[i + 1] ?? 0, p[i + 2] ?? 0];
+    const a = Math.atan2(x, z);
+    const clump =
+      0.08 * Math.sin(a * 7 + y * 9) * Math.cos(y * 13 - a * 3) + 0.035 * Math.sin(a * 17 + y * 31);
+    p[i] = x * (1 + clump);
+    p[i + 2] = z * (1 + clump);
   }
   recomputeNormals(cone);
   return place(cone, at);
@@ -914,51 +1121,129 @@ const squarePlanters = square(
   'In pairs round the square and by the café',
   () => [
     place(slab([0.9, 0.7, 0.9], 0.03, 's:concrete:stone', 2), [0, 0.35, 0]),
-    place(slab([0.96, 0.05, 0.96], 0.02, 's:concrete:stone', 2), [0, 0.72, 0]),
-    place(slab([0.82, 0.02, 0.82], 0.005, 'p:soil', 1), [0, 0.7, 0]),
-    place(puck(0.05, 0.12, 0.01, 'p:wood-dark', 10), [0, 0.7, 0]),
-    topiary(1.3, 0.36, [0, 0.8, 0]),
+    // A coping frame round the top, the soil sitting just below it.
+    ...[-1, 1].flatMap((side) => [
+      place(slab([0.98, 0.05, 0.09], 0.02, 's:concrete:stone', 2), [0, 0.72, side * 0.445]),
+      place(slab([0.09, 0.05, 0.8], 0.02, 's:concrete:stone', 2), [side * 0.445, 0.72, 0]),
+    ]),
+    place(slab([0.82, 0.03, 0.82], 0.01, 'p:soil', 1), [0, 0.69, 0]),
+    topiary(1.35, 0.4, [0, 0.71, 0]),
     snowCap([0.3, 0.12], 0.02, [0.35, 0.745, 0]),
   ],
 );
 
 /* Sourced: produce, bread, flowers, a junk stall, evergreens */
 
+/** Height of a market trestle table's top, cloth included. */
+const TABLE = 0.78;
+
+/**
+ * A folding trestle table: an oak top on two splayed A-frames, under a cloth
+ * that covers the top and falls in soft folds down the front.
+ */
+function trestle(width: number, depth: number, cloth: string): Part[] {
+  const top = TABLE - 0.012;
+  const out: Part[] = [
+    place(slab([width, 0.028, depth], 0.008, 's:oak', 2, 'x'), [0, top - 0.014, 0]),
+  ];
+  for (const side of [-1, 1]) {
+    const x = side * (width / 2 - 0.14);
+    for (const z of [-1, 1])
+      out.push(
+        sweep(
+          [
+            [x, top - 0.03, z * 0.06],
+            [x, 0, z * (depth / 2 - 0.04)],
+          ],
+          0.016,
+          'p:wood-light',
+          8,
+        ),
+      );
+    out.push(
+      place(slab([0.03, 0.03, depth - 0.2], 0.008, 'p:wood-light', 1), [x, 0.32, 0]),
+      place(slab([0.05, 0.035, depth * 0.3], 0.01, 'p:dark-steel', 1), [x, top - 0.045, 0]),
+    );
+  }
+  // The cloth: flat over the top, rounding the front edge, then falling in folds.
+  const drop = 0.34;
+  const over = 0.03;
+  out.push(
+    sheet(
+      (u, v) => {
+        const x = (u - 0.5) * (width + 2 * over);
+        // The first half of v runs over the top, ending exactly on the front edge; the second half falls.
+        if (v <= 0.5) return [x, top + 0.003, -depth / 2 + (v / 0.5) * (depth + 0.006)];
+        const fall = ((v - 0.5) / 0.5) * drop;
+        const fold = Math.sin(u * Math.PI * 14) * 0.012 * Math.min(1, fall / 0.12);
+        return [x, top + 0.003 - fall, depth / 2 + 0.006 + fold];
+      },
+      56,
+      12,
+      0.003,
+      cloth,
+      [width + 2 * over, depth + drop],
+    ),
+  );
+  return out;
+}
+
+/** Lifts parts laid out at floor level onto the table top. */
+const onTable = (parts: readonly Part[]): Part[] => parts.map((part) => place(part, [0, TABLE, 0]));
+
+/** Lifts a scan's position onto the table top. */
+const tablePiece = (piece: SourcePiece): SourcePiece => ({
+  ...piece,
+  at: [piece.at?.[0] ?? 0, (piece.at?.[1] ?? 0) + TABLE, piece.at?.[2] ?? 0],
+});
+
 const cratesProduce = sourced(
   'market',
   'crates-produce',
-  'Crates of apples, pears and limes',
+  'Crates of apples, lemons and limes',
   'furniture',
   'floor',
   ['film'],
   "On the greengrocer's tilted display",
-  [
-    { from: 'polyhaven', slug: 'food_apple_01', height: 0.075, at: [-0.4, 0.3, 0.02] },
-    { from: 'polyhaven', slug: 'food_pears_asian_01', height: 0.09, at: [0.12, 0.3, 0.0] },
-  ],
+  [{ from: 'polyhaven', slug: 'food_apple_01', height: 0.075, at: [-0.4, 0.3, 0.02] }],
   () => {
     const out: Part[] = [
       ...crate([-0.3, 0, 0], 0),
       ...crate([0.25, 0, 0], 0),
       ...crate([0.8, 0, 0], 0),
     ];
-    // Each crate heaped with fruit of its kind; the scans above sit on the heap as the close ones.
+    // Each crate heaped with fruit of its kind: one surface of packed round tops, which reads as
+    // a heap at street distance and stays one seamless mesh the game's simplifier can thin.
     const fruit: [number, string, number][] = [
       [-0.3, 'p:apple', 0.037],
       [0.25, 'p:lemon', 0.04],
       [0.8, 'p:leaf', 0.03],
     ];
-    for (const [x, colour, r] of fruit)
-      for (let i = 0; i < 14; i += 1) {
-        const [fx, fz] = [((i % 5) - 2) * 0.09, (Math.floor(i / 5) - 1) * 0.1];
-        const body: [number, number][] = Array.from({ length: 7 }, (_, k) => {
-          const a = -Math.PI / 2 + (k / 6) * Math.PI;
-          return [Math.cos(a) * r, r + Math.sin(a) * r];
-        });
-        out.push(
-          place(lathe(body, 8, colour), [x + fx + (i % 2) * 0.01, 0.24 + (i % 3) * 0.012, fz]),
-        );
-      }
+    for (const [x, colour, r] of fruit) {
+      const centres: [number, number][] = [];
+      for (let row = 0; row < 4; row += 1)
+        for (let col = 0; col < 6; col += 1)
+          centres.push([(col - 2.5) * r * 2.05 + (row % 2) * r, (row - 1.5) * r * 1.85]);
+      const [sx, sz] = [0.46, 0.3];
+      out.push(
+        sheet(
+          (u, v) => {
+            const [px, pz] = [(u - 0.5) * sx, (v - 0.5) * sz];
+            let top = 0;
+            for (const [cx, cz] of centres) {
+              const d = Math.hypot(px - cx, pz - cz);
+              if (d < r) top = Math.max(top, Math.sqrt(r * r - d * d));
+            }
+            return [x + px, 0.265 + top, pz];
+          },
+          36,
+          24,
+          0.002,
+          colour,
+          [sx, sz],
+        ),
+      );
+    }
     return out;
   },
 );
@@ -966,16 +1251,19 @@ const cratesProduce = sourced(
 const breadStall = sourced(
   'market',
   'bread-stall',
-  'Loaves and croissants in baskets, a bread knife',
-  'prop',
-  'surface',
+  'Bread stall: loaves and croissants on a trestle, under an awning',
+  'furniture',
+  'floor',
   ['film'],
-  'On the bread stall counter',
-  [
-    { from: 'polyhaven', slug: 'hamburger_buns', height: 0.08, at: [-0.22, 0.03, 0] },
-    { from: 'polyhaven', slug: 'croissant', height: 0.05, at: [0.2, 0.03, 0.02] },
-  ],
+  'The bread stall on Market Row',
+  (
+    [
+      { from: 'polyhaven', slug: 'hamburger_buns', height: 0.08, at: [-0.3, 0.03, 0] },
+      { from: 'polyhaven', slug: 'croissant', height: 0.05, at: [0.25, 0.03, 0.02] },
+    ] satisfies SourcePiece[]
+  ).map(tablePiece),
   () => {
+    const [width, depth] = [1.4, 0.7];
     const basket = (at: Vec3, r: number): Part[] => [
       place(
         lathe(
@@ -994,17 +1282,57 @@ const breadStall = sourced(
       ),
       place(sweep(ring(r, [0, 0.072, 0], 'y', 28), 0.006, 'p:wood-light', 6, false), at),
     ];
-    return [
-      place(slab([0.8, 0.02, 0.4], 0.006, 's:oak', 2, 'x'), [0, 0.01, 0]),
-      ...basket([-0.22, 0.02, 0], 0.15),
-      ...basket([0.2, 0.02, 0], 0.13),
-      place(
-        slab([0.22, 0.004, 0.03], 0.0015, 'p:brushed-steel', 1),
-        [0.0, 0.024, 0.16],
-        [0, 15, 0],
-      ),
-      place(slab([0.11, 0.018, 0.026], 0.006, 's:walnut', 1), [-0.16, 0.03, 0.2], [0, 15, 0]),
+    const out: Part[] = [
+      ...trestle(width, depth, 's:linen:cream'),
+      ...onTable([
+        place(slab([0.5, 0.02, 0.3], 0.006, 's:oak', 2, 'x'), [-0.05, 0.01, 0.15]),
+        ...basket([-0.3, 0.02, 0], 0.15),
+        ...basket([0.25, 0.02, 0], 0.13),
+        place(
+          slab([0.22, 0.004, 0.03], 0.0015, 'p:brushed-steel', 1),
+          [0.0, 0.024, 0.2],
+          [0, 15, 0],
+        ),
+        place(slab([0.11, 0.018, 0.026], 0.006, 's:walnut', 1), [-0.16, 0.03, 0.24], [0, 15, 0]),
+      ]),
     ];
+    // A small awning on two posts at the back, sloping down over the front, with a scalloped edge.
+    const back = -depth / 2 - 0.05;
+    for (const x of [-width / 2 + 0.05, width / 2 - 0.05])
+      out.push(
+        sweep(
+          [
+            [x, 0, back],
+            [x, 1.98, back],
+          ],
+          0.018,
+          'p:matte-black',
+          10,
+        ),
+      );
+    const front = depth / 2 + 0.25;
+    out.push(
+      sheet(
+        (u, v) => [(u - 0.5) * (width + 0.1), 1.96 - v * 0.28, back + v * (front - back)],
+        24,
+        8,
+        0.004,
+        's:linen:deep-sage',
+        [width + 0.1, front - back],
+      ),
+      sheet(
+        (u, v) => {
+          const scallop = 0.05 + 0.05 * Math.abs(Math.sin(u * Math.PI * 7));
+          return [(u - 0.5) * (width + 0.1), 1.68 - v * scallop, front];
+        },
+        84,
+        2,
+        0.004,
+        's:linen:deep-sage',
+        [width + 0.1, 0.1],
+      ),
+    );
+    return out;
   },
 );
 
@@ -1070,29 +1398,34 @@ const flowerBuckets = sourced(
 const junkStall = sourced(
   'market',
   'junk-stall',
-  'Junk stall: an old radio, a lamp, a pot and records',
+  'Junk stall: an old radio, a lamp, a pot and records on a trestle',
   'furniture',
-  'surface',
+  'floor',
   [],
-  "On the junk dealer's trestle table",
-  [
-    { from: 'polyhaven', slug: 'boombox', height: 0.22, at: [-0.4, 0.02, 0] },
-    { from: 'polyhaven', slug: 'brass_pot_01', height: 0.16, at: [0.05, 0.02, 0.05] },
-    { from: 'polyhaven', slug: 'industrial_pipe_lamp', height: 0.4, at: [0.45, 0.02, -0.05] },
-  ],
+  "The junk dealer's pitch on Market Row",
+  (
+    [
+      { from: 'polyhaven', slug: 'boombox', height: 0.22, at: [-0.45, 0.0, 0] },
+      { from: 'polyhaven', slug: 'brass_pot_01', height: 0.16, at: [0.05, 0.0, 0.12] },
+      { from: 'polyhaven', slug: 'industrial_pipe_lamp', height: 0.4, at: [0.5, 0.0, -0.08] },
+    ] satisfies SourcePiece[]
+  ).map(tablePiece),
   () => {
-    const out: Part[] = [place(slab([1.2, 0.02, 0.55], 0.004, 'p:cardboard', 1), [0, 0.01, 0])];
+    const out: Part[] = [...trestle(1.5, 0.7, 's:linen:terracotta')];
     // A box of records, sleeves on end.
-    out.push(place(slab([0.34, 0.2, 0.34], 0.006, 'p:cardboard', 1), [0.1, 0.12, -0.12]));
+    const records: Part[] = [
+      place(slab([0.34, 0.2, 0.34], 0.006, 'p:cardboard', 1), [0.1, 0.1, -0.12]),
+    ];
     const sleeves = ['p:ink-blue', 'p:terracotta', 'p:cream', 'p:charcoal', 'p:ochre', 'p:sage'];
     for (let i = 0; i < 18; i += 1)
-      out.push(
+      records.push(
         place(
           slab([0.31, 0.31, 0.004], 0.001, sleeves[i % sleeves.length] ?? 'p:cream', 1),
-          [0.1, 0.17, -0.27 + i * 0.016],
+          [0.1, 0.15, -0.27 + i * 0.016],
           [-8, 0, 0],
         ),
       );
+    out.push(...onTable(records));
     return out;
   },
 );
@@ -1120,5 +1453,5 @@ export const STREET_MORE_SOURCED: readonly KitSourced[] = [
   small(cratesProduce, 256),
   small(breadStall, 256),
   small(flowerBuckets, 256),
-  small(junkStall, 512),
+  small(junkStall, 256),
 ];

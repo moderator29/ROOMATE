@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-pallet-stack",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-market-pallet-stack/kit-market-pallet-stack.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-pallet-stack/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Stack of pallets",
+    "credit": null
+  },
+  "sourceTriangles": 8208,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4850,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 111704,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 84900,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27280,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.lod2.glb"
+    }
+  ],
+  "totalBytes": 223884,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

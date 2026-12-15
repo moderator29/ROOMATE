@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-doorstep-crates",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-market-doorstep-crates/kit-market-doorstep-crates.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-doorstep-crates/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Stacked plastic crates on a doorstep",
+    "credit": null
+  },
+  "sourceTriangles": 5724,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 16800,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 9472,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5800,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.lod2.glb"
+    }
+  ],
+  "totalBytes": 32072,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

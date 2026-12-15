@@ -1,12 +1,12 @@
 {
   "id": "kit-square-food-truck",
   "file": "assets/gallery/candidates/kit-square-food-truck/kit-square-food-truck.glb",
-  "bytes": 143252,
-  "triangles": 5116,
-  "materials": 2,
+  "bytes": 721320,
+  "triangles": 15464,
+  "materials": 4,
   "size": [
-    4.63,
-    2.5,
-    2.862
+    5.49,
+    3.03,
+    3.359
   ]
 }

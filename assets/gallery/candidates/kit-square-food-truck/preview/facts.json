@@ -1,30 +1,55 @@
 {
-  "bytes": 143252,
-  "triangles": 5116,
-  "vertices": 3400,
+  "bytes": 721320,
+  "triangles": 15464,
+  "vertices": 10736,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette", "glass"],
+  "materials": ["kit-palette", "glass", "linen-deep-sage", "oak"],
   "textures": [
     {
       "name": "kit-palette-orm",
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 654
+      "bytes": 657
     },
     {
       "name": "kit-palette-colour",
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 854
-    }
+      "bytes": 859
+    },
+    {
+      "name": "kit-palette-glow",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 240
+    },
+    { "name": "linen-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 98968 },
+    {
+      "name": "linen-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17496
+    },
+    {
+      "name": "linen-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48504
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 }
   ],
-  "textureBytes": 1508,
-  "sizeMetres": [4.63, 2.5, 2.862],
-  "min": [-2.315, 0, -1.431],
-  "max": [2.315, 2.5, 1.431],
+  "textureBytes": 279996,
+  "sizeMetres": [5.49, 3.03, 3.36],
+  "min": [-2.745, 0, -1.68],
+  "max": [2.745, 3.03, 1.68],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

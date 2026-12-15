@@ -14115,22 +14115,16 @@
       "intendedUse": "At the end of Market Row",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/front.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/side.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/top.webp",
-        "assets/gallery/candidates/kit-market-bin-overflow/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-bin-overflow/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-bin-overflow/kit-market-bin-overflow.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 2080 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14142,16 +14136,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 2080 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.glb",
+        "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.intake.json",
+        "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-bin-overflow/kit-market-bin-overflow.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-market-bread-stall",
-      "name": "Loaves and croissants in baskets, a bread knife",
+      "name": "Bread stall: loaves and croissants on a trestle, under an awning",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -14172,19 +14177,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 15326,
+        "triangles": 20394,
         "vertices": null,
-        "materials": 6,
+        "materials": 8,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.871, 0.11, 0.425],
+        "sizeMetres": [1.5, 1.985, 1.021],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 496040
+        "downloadBytes": 643044
       },
-      "intendedUse": "On the bread stall counter",
+      "intendedUse": "The bread stall on Market Row",
       "replaces": null,
       "qualityNotes": "Sourced: \"Hamburger Buns\" (Poly Haven, CC0 1.0), \"Croissant\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
       "previews": [
@@ -14259,22 +14264,16 @@
       "intendedUse": "On the stall counter",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-market-cash-tin/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/front.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/side.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/top.webp",
-        "assets/gallery/candidates/kit-market-cash-tin/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-cash-tin/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-cash-tin/kit-market-cash-tin.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop-small, surface); 1500 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14286,16 +14285,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop-small, surface); 1500 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.glb",
+        "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.intake.json",
+        "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-market-cctv-dome",
-      "name": "Camera dome on a corner",
+      "name": "Small camera dome on a wall arm",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -14316,21 +14326,21 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 972,
+        "triangles": 824,
         "vertices": null,
-        "materials": 2,
+        "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.144, 0.143, 0.252],
+        "sizeMetres": [0.084, 0.116, 0.142],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 30776
+        "downloadBytes": 25172
       },
       "intendedUse": "High on a building corner (no logo)",
       "replaces": null,
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
       "previews": [
         "assets/gallery/candidates/kit-market-cctv-dome/preview/three-quarter.webp",
         "assets/gallery/candidates/kit-market-cctv-dome/preview/front.webp",
@@ -14403,22 +14413,16 @@
       "intendedUse": "On the cheese stall counter",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/front.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/side.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/top.webp",
-        "assets/gallery/candidates/kit-market-cheese-wheels/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-cheese-wheels/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-cheese-wheels/kit-market-cheese-wheels.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, surface); 1828 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14430,22 +14434,33 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, surface); 1828 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-cheese-wheels/kit-market-cheese-wheels.glb",
+        "apps/client/public/assets/gallery/kit-market-cheese-wheels/kit-market-cheese-wheels.intake.json",
+        "apps/client/public/assets/gallery/kit-market-cheese-wheels/kit-market-cheese-wheels.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-cheese-wheels/kit-market-cheese-wheels.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-market-crates-produce",
-      "name": "Crates of apples, pears and limes",
+      "name": "Crates of apples, lemons and limes",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-crates-produce/LICENCE.md",
-        "creator": "EBEN STUDIO for ROOMATE, from models by Oliver Harries, Amal Kumar",
+        "creator": "EBEN STUDIO for ROOMATE, from models by Oliver Harries",
         "needsAccount": false,
         "paid": false,
         "price": null
@@ -14460,21 +14475,21 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 27180,
+        "triangles": 20944,
         "vertices": null,
-        "materials": 4,
+        "materials": 3,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.612, 0.39, 0.362],
+        "sizeMetres": [1.612, 0.375, 0.362],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 773092
+        "downloadBytes": 582164
       },
       "intendedUse": "On the greengrocer's tilted display",
       "replaces": null,
-      "qualityNotes": "Sourced: \"Food Apple 01\" (Poly Haven, CC0 1.0), \"Pears Asian 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
+      "qualityNotes": "Sourced: \"Food Apple 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
       "previews": [
         "assets/gallery/candidates/kit-market-crates-produce/preview/three-quarter.webp",
         "assets/gallery/candidates/kit-market-crates-produce/preview/front.webp",
@@ -14483,14 +14498,14 @@
         "assets/gallery/candidates/kit-market-crates-produce/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-crates-produce/kit-market-crates-produce.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 27180 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14502,10 +14517,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 27180 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.glb",
+        "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.intake.json",
+        "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -14548,21 +14574,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/front.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/side.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/top.webp",
-        "assets/gallery/candidates/kit-market-doorstep-crates/preview/close.webp"
+        "assets/gallery/candidates/kit-market-doorstep-crates/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-doorstep-crates/kit-market-doorstep-crates.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 5724 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14574,10 +14596,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 5724 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.glb",
+        "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.intake.json",
+        "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-doorstep-crates/kit-market-doorstep-crates.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -14620,21 +14653,17 @@
       "replaces": null,
       "qualityNotes": "Sourced: \"Flower Gazania\" (Poly Haven, CC0 1.0), \"Flower Ursinia\" (Poly Haven, CC0 1.0), \"Celandine 01\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
       "previews": [
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/front.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/side.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/top.webp",
-        "assets/gallery/candidates/kit-market-flower-buckets/preview/close.webp"
+        "assets/gallery/candidates/kit-market-flower-buckets/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-flower-buckets/kit-market-flower-buckets.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 8534 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14646,16 +14675,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 8534 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.glb",
+        "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.intake.json",
+        "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-market-junk-stall",
-      "name": "Junk stall: an old radio, a lamp, a pot and records",
+      "name": "Junk stall: an old radio, a lamp, a pot and records on a trestle",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -14676,19 +14716,19 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 24714,
+        "triangles": 28154,
         "vertices": null,
-        "materials": 6,
+        "materials": 8,
         "textures": "the source PBR textures as 1024 px WebP, recoloured into the kit palette",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.2, 0.42, 0.568],
+        "sizeMetres": [1.561, 1.185, 0.721],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 1144200
+        "downloadBytes": 1026584
       },
-      "intendedUse": "On the junk dealer's trestle table",
+      "intendedUse": "The junk dealer's pitch on Market Row",
       "replaces": null,
       "qualityNotes": "Sourced: \"Boombox\" (Poly Haven, CC0 1.0), \"Brass Pot 01\" (Poly Haven, CC0 1.0), \"Industrial Pipe Lamp\" (Poly Haven, CC0 1.0), with parts built in code. Recoloured and rescaled.",
       "previews": [
@@ -14764,21 +14804,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/front.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/side.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/top.webp",
-        "assets/gallery/candidates/kit-market-keeper-thermos/preview/close.webp"
+        "assets/gallery/candidates/kit-market-keeper-thermos/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-keeper-thermos/kit-market-keeper-thermos.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 2020 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14790,10 +14826,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 2020 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.glb",
+        "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.intake.json",
+        "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -14835,22 +14882,16 @@
       "intendedUse": "Behind the stalls",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/front.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/side.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/top.webp",
-        "assets/gallery/candidates/kit-market-pallet-stack/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-pallet-stack/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-pallet-stack/kit-market-pallet-stack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 8208 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14862,10 +14903,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 8208 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.glb",
+        "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.intake.json",
+        "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-pallet-stack/kit-market-pallet-stack.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -14908,21 +14960,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/front.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/side.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/top.webp",
-        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/close.webp"
+        "assets/gallery/candidates/kit-market-patio-heater-stall/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-patio-heater-stall/kit-market-patio-heater-stall.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 1196 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -14934,10 +14982,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 1196 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-patio-heater-stall/kit-market-patio-heater-stall.glb",
+        "apps/client/public/assets/gallery/kit-market-patio-heater-stall/kit-market-patio-heater-stall.intake.json",
+        "apps/client/public/assets/gallery/kit-market-patio-heater-stall/kit-market-patio-heater-stall.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-patio-heater-stall/kit-market-patio-heater-stall.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -14979,22 +15038,16 @@
       "intendedUse": "Hooked over the greengrocer's stall bar",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/front.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/side.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/top.webp",
-        "assets/gallery/candidates/kit-market-scale-hanging/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-scale-hanging/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-scale-hanging/kit-market-scale-hanging.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop-small, ceiling); 852 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15006,10 +15059,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop-small, ceiling); 852 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.glb",
+        "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.intake.json",
+        "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15052,21 +15116,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/front.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/side.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/top.webp",
-        "assets/gallery/candidates/kit-market-trolley-shopping/preview/close.webp"
+        "assets/gallery/candidates/kit-market-trolley-shopping/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-trolley-shopping/kit-market-trolley-shopping.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 1788 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15078,10 +15138,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 1788 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.glb",
+        "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.intake.json",
+        "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.lod1.glb",
+        "apps/client/public/assets/gallery/kit-market-trolley-shopping/kit-market-trolley-shopping.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15123,22 +15194,16 @@
       "intendedUse": "A ring round the fountain; people sit facing out",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-square-benches-ring/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/front.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/side.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/top.webp",
-        "assets/gallery/candidates/kit-square-benches-ring/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-benches-ring/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-benches-ring/kit-square-benches-ring.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 4688 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15150,10 +15215,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 4688 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.glb",
+        "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.intake.json",
+        "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15196,21 +15272,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/front.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/side.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/top.webp",
-        "assets/gallery/candidates/kit-square-bike-share-dock/preview/close.webp"
+        "assets/gallery/candidates/kit-square-bike-share-dock/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-bike-share-dock/kit-square-bike-share-dock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 3288 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15222,10 +15294,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 3288 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.glb",
+        "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.intake.json",
+        "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15267,22 +15350,16 @@
       "intendedUse": "Around the square",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-square-bin-square/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/front.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/side.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/top.webp",
-        "assets/gallery/candidates/kit-square-bin-square/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-bin-square/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-bin-square/kit-square-bin-square.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 2016 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15294,10 +15371,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 2016 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.glb",
+        "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.intake.json",
+        "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15340,21 +15428,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 5 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/front.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/side.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/top.webp",
-        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/close.webp"
+        "assets/gallery/candidates/kit-square-cafe-terrace-square/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 5848 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15366,16 +15450,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 5848 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb",
+        "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.intake.json",
+        "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-square-food-truck",
-      "name": "Food truck, hatch open, steam from the counter",
+      "name": "Food truck, hatch open under its awning, steam from the counter",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -15396,21 +15491,21 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 5116,
+        "triangles": 15464,
         "vertices": null,
-        "materials": 2,
-        "textures": "one 128 px palette atlas",
+        "materials": 4,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: linen, oak",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [4.63, 2.5, 2.862],
+        "sizeMetres": [5.49, 3.03, 3.359],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 143252
+        "downloadBytes": 721320
       },
       "intendedUse": "Parked on the square for the market and the festival",
       "replaces": null,
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 4 materials.",
       "previews": [
         "assets/gallery/candidates/kit-square-food-truck/preview/three-quarter.webp",
         "assets/gallery/candidates/kit-square-food-truck/preview/front.webp",
@@ -15483,22 +15578,16 @@
       "intendedUse": "In the square, set to the sim time",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-square-public-clock/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/front.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/side.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/top.webp",
-        "assets/gallery/candidates/kit-square-public-clock/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-public-clock/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-public-clock/kit-square-public-clock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 1708 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15510,10 +15599,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 1708 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.glb",
+        "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.intake.json",
+        "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-public-clock/kit-square-public-clock.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15540,21 +15640,21 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 2028,
+        "triangles": 3668,
         "vertices": null,
-        "materials": 2,
-        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete",
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: concrete, leaves",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.98, 2.1, 0.96],
+        "sizeMetres": [0.99, 2.08, 0.98],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 244124
+        "downloadBytes": 590168
       },
       "intendedUse": "In pairs round the square and by the café",
       "replaces": null,
-      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials.",
       "previews": [
         "assets/gallery/candidates/kit-square-square-planters/preview/three-quarter.webp",
         "assets/gallery/candidates/kit-square-square-planters/preview/front.webp",
@@ -15627,22 +15727,16 @@
       "intendedUse": "On the square for the festival, facing the benches",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-square-stage-small/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/front.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/side.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/top.webp",
-        "assets/gallery/candidates/kit-square-stage-small/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-stage-small/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-stage-small/kit-square-stage-small.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 3920 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15654,10 +15748,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 3920 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.glb",
+        "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.intake.json",
+        "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.lod1.glb",
+        "apps/client/public/assets/gallery/kit-square-stage-small/kit-square-stage-small.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15699,22 +15804,16 @@
       "intendedUse": "On the pavement by the square",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-bench-iron/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bench-iron/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bench-iron/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bench-iron/kit-street-bench-iron.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 2688 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15726,10 +15825,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 2688 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-bench-iron/kit-street-bench-iron.glb",
+        "apps/client/public/assets/gallery/kit-street-bench-iron/kit-street-bench-iron.intake.json",
+        "apps/client/public/assets/gallery/kit-street-bench-iron/kit-street-bench-iron.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-bench-iron/kit-street-bench-iron.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15771,22 +15881,16 @@
       "intendedUse": "Against the front railing of Number 14",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-bike-railing/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bike-railing/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bike-railing/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bike-railing/kit-street-bike-railing.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 7720 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15798,10 +15902,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 7720 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.glb",
+        "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.intake.json",
+        "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-bike-railing/kit-street-bike-railing.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15843,22 +15958,16 @@
       "intendedUse": "On a wide pavement by the shops",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-bike-stands/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bike-stands/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bike-stands/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bike-stands/kit-street-bike-stands.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 1656 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15870,10 +15979,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 1656 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-bike-stands/kit-street-bike-stands.glb",
+        "apps/client/public/assets/gallery/kit-street-bike-stands/kit-street-bike-stands.intake.json",
+        "apps/client/public/assets/gallery/kit-street-bike-stands/kit-street-bike-stands.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-bike-stands/kit-street-bike-stands.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15915,22 +16035,16 @@
       "intendedUse": "At the kerb by the building door, lids not quite shut",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-bins-out/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bins-out/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bins-out/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bins-out/kit-street-bins-out.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 2684 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -15942,10 +16056,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 2684 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-bins-out/kit-street-bins-out.glb",
+        "apps/client/public/assets/gallery/kit-street-bins-out/kit-street-bins-out.intake.json",
+        "apps/client/public/assets/gallery/kit-street-bins-out/kit-street-bins-out.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-bins-out/kit-street-bins-out.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -15987,22 +16112,16 @@
       "intendedUse": "Along the kerb at the corner",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-bollards/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/front.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/side.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/top.webp",
-        "assets/gallery/candidates/kit-street-bollards/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-bollards/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-bollards/kit-street-bollards.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 2484 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16014,10 +16133,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 2484 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-bollards/kit-street-bollards.glb",
+        "apps/client/public/assets/gallery/kit-street-bollards/kit-street-bollards.intake.json",
+        "apps/client/public/assets/gallery/kit-street-bollards/kit-street-bollards.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-bollards/kit-street-bollards.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16059,22 +16189,16 @@
       "intendedUse": "By a front garden wall: take one, leave one",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/front.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/side.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/top.webp",
-        "assets/gallery/candidates/kit-street-book-swap-box/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-book-swap-box/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-book-swap-box/kit-street-book-swap-box.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 4912 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16086,10 +16210,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 4912 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.glb",
+        "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.intake.json",
+        "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16131,22 +16266,16 @@
       "intendedUse": "Outside the corner café",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/front.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/side.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/top.webp",
-        "assets/gallery/candidates/kit-street-cafe-terrace/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-cafe-terrace/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-cafe-terrace/kit-street-cafe-terrace.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 4104 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16158,10 +16287,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 4104 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.glb",
+        "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.intake.json",
+        "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-cafe-terrace/kit-street-cafe-terrace.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16203,22 +16343,16 @@
       "intendedUse": "Hung on a front door at eye height",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-door-wreath/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/front.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/side.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/top.webp",
-        "assets/gallery/candidates/kit-street-door-wreath/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-door-wreath/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-door-wreath/kit-street-door-wreath.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop-small, wall); 5052 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16230,10 +16364,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop-small, wall); 5052 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-door-wreath/kit-street-door-wreath.glb",
+        "apps/client/public/assets/gallery/kit-street-door-wreath/kit-street-door-wreath.intake.json",
+        "apps/client/public/assets/gallery/kit-street-door-wreath/kit-street-door-wreath.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-door-wreath/kit-street-door-wreath.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16275,22 +16420,16 @@
       "intendedUse": "By a neighbour's door",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/front.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/side.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/top.webp",
-        "assets/gallery/candidates/kit-street-doorbell-cam/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-doorbell-cam/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-doorbell-cam/kit-street-doorbell-cam.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop-small, wall); 1308 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16302,16 +16441,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop-small, wall); 1308 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-doorbell-cam/kit-street-doorbell-cam.glb",
+        "apps/client/public/assets/gallery/kit-street-doorbell-cam/kit-street-doorbell-cam.intake.json",
+        "apps/client/public/assets/gallery/kit-street-doorbell-cam/kit-street-doorbell-cam.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-doorbell-cam/kit-street-doorbell-cam.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-street-grit-bin",
-      "name": "Grit bin, lid open",
+      "name": "Grit bin, lid propped open",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -16332,17 +16482,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1558,
+        "triangles": 5568,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.882, 1.211, 0.741],
+        "sizeMetres": [0.87, 1.045, 0.632],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 48440
+        "downloadBytes": 160036
       },
       "intendedUse": "On the corner, by the crossing",
       "replaces": null,
@@ -16419,22 +16569,16 @@
       "intendedUse": "On the pavement by the corner shop",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-post-box/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/front.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/side.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/top.webp",
-        "assets/gallery/candidates/kit-street-post-box/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-post-box/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-post-box/kit-street-post-box.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, furniture, floor); 1628 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16446,10 +16590,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, furniture, floor); 1628 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.glb",
+        "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.intake.json",
+        "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16491,22 +16646,16 @@
       "intendedUse": "Along a front area or the basement light well, end to end",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-railing-iron/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/front.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/side.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/top.webp",
-        "assets/gallery/candidates/kit-street-railing-iron/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-railing-iron/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-railing-iron/kit-street-railing-iron.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 2172 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16518,16 +16667,27 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 2172 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-railing-iron/kit-street-railing-iron.glb",
+        "apps/client/public/assets/gallery/kit-street-railing-iron/kit-street-railing-iron.intake.json",
+        "apps/client/public/assets/gallery/kit-street-railing-iron/kit-street-railing-iron.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-railing-iron/kit-street-railing-iron.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
     {
       "id": "kit-street-satellite-dish",
-      "name": "Satellite dish on a wall bracket",
+      "name": "Offset satellite dish on a wall bracket",
       "category": "Streets and infrastructure",
       "subcategory": "Street furniture",
       "source": {
@@ -16548,17 +16708,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 928,
+        "triangles": 2280,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.6, 0.564, 0.643],
+        "sizeMetres": [0.6, 0.8, 0.767],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 29440
+        "downloadBytes": 66180
       },
       "intendedUse": "On a neighbour's wall",
       "replaces": null,
@@ -16636,21 +16796,17 @@
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
       "previews": [
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/front.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/side.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/top.webp",
-        "assets/gallery/candidates/kit-street-scooter-parked/preview/close.webp"
+        "assets/gallery/candidates/kit-street-scooter-parked/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-street-scooter-parked/kit-street-scooter-parked.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 1828 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16662,10 +16818,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 1828 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.glb",
+        "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.intake.json",
+        "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-scooter-parked/kit-street-scooter-parked.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },
@@ -16707,22 +16874,16 @@
       "intendedUse": "Round each street tree on the pavement; the tree stands in the middle",
       "replaces": null,
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials.",
-      "previews": [
-        "assets/gallery/candidates/kit-street-tree-pit/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/front.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/side.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/top.webp",
-        "assets/gallery/candidates/kit-street-tree-pit/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-tree-pit/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-tree-pit/kit-street-tree-pit.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (street, prop, floor); 5364 triangles before the intake's LODs.",
+        "why": "Street set review, 15 December: approved by main",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16734,10 +16895,21 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (street, prop, floor); 5364 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Street set review, 15 December: approved by main"
         }
       ],
       "notes": [],
-      "productionFiles": [],
+      "productionFiles": [
+        "apps/client/public/assets/gallery/kit-street-tree-pit/kit-street-tree-pit.glb",
+        "apps/client/public/assets/gallery/kit-street-tree-pit/kit-street-tree-pit.intake.json",
+        "apps/client/public/assets/gallery/kit-street-tree-pit/kit-street-tree-pit.lod1.glb",
+        "apps/client/public/assets/gallery/kit-street-tree-pit/kit-street-tree-pit.lod2.glb"
+      ],
       "addedBy": "lane-g",
       "addedOn": "2026-12-15"
     },

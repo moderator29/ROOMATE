@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-benches-ring",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-benches-ring/kit-square-benches-ring.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-benches-ring/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Four curved benches round the fountain",
+    "credit": null
+  },
+  "sourceTriangles": 4688,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4688,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 102744,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 85196,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 28096,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-benches-ring/kit-square-benches-ring.lod2.glb"
+    }
+  ],
+  "totalBytes": 216036,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

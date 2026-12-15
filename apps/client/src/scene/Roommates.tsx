@@ -12,12 +12,14 @@
  * being moved there outright: the same rule the networked players follow.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
+import { FLAT_CAST } from './acting/castActing.ts';
+import { nowSeconds } from './face/lipFlap.ts';
 
 function Roommate({
   characterId,
@@ -61,7 +63,10 @@ function Roommate({
     // front of it. The rig eases him onto it; nothing here moves him there.
     here.rest = agent.rest;
     here.gesture = agent.gesture;
+    /* He listens: looks at whoever talks, jumps at a shout, nods; his mouth moves with his voice. */
+    FLAT_CAST.act(characterId, here, nowSeconds());
   });
+  useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
   if (!seed) return null;
   return <CharacterRig characterId={characterId} motion={motion} />;

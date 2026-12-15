@@ -18,9 +18,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   VOICEOVER_VOICES,
-  type VoiceoverCast,
+  type VoiceoverVoiceName,
   type VoiceoverSettings,
 } from '../../packages/content/src/index.ts';
+import { AIRPORT_JOBS } from './airport.ts';
+import { FILM3_EXTRAS, FILM3_LINES } from './film3.ts';
 import { EXTRAS, LINES, takeOf } from './script.ts';
 
 const API = 'https://api.elevenlabs.io';
@@ -28,8 +30,8 @@ const API = 'https://api.elevenlabs.io';
 const PLACEHOLDER = 'proxy-injected';
 const RUNS = join(dirname(fileURLToPath(import.meta.url)), 'runs.json');
 
-/** The whole job stays under this, by the account's own count. */
-const JOB_BUDGET = 15_000;
+/** All voice work stays under this, by the account's own count: the plan's 40,000 a month, less a margin. */
+const JOB_BUDGET = 38_000;
 
 interface Run {
   readonly at: string;
@@ -126,12 +128,12 @@ async function spending<T>(what: string, run: () => Promise<T>, note?: string): 
   return result;
 }
 
-function cast(name: string | undefined): VoiceoverCast {
-  if (name !== undefined && name in VOICEOVER_VOICES) return name as VoiceoverCast;
-  throw new Error(`which raccoon? one of ${Object.keys(VOICEOVER_VOICES).join(', ')}`);
+function cast(name: string | undefined): VoiceoverVoiceName {
+  if (name !== undefined && name in VOICEOVER_VOICES) return name as VoiceoverVoiceName;
+  throw new Error(`which voice? one of ${Object.keys(VOICEOVER_VOICES).join(', ')}`);
 }
 
-async function design(who: VoiceoverCast, out: string, seed: number): Promise<void> {
+async function design(who: VoiceoverVoiceName, out: string, seed: number): Promise<void> {
   const { design: brief } = VOICEOVER_VOICES[who];
   mkdirSync(out, { recursive: true });
   const body = await spending(`design ${who} seed ${String(seed)}`, async () => {
@@ -169,7 +171,7 @@ async function design(who: VoiceoverCast, out: string, seed: number): Promise<vo
   );
 }
 
-async function create(who: VoiceoverCast, generated: string): Promise<void> {
+async function create(who: VoiceoverVoiceName, generated: string): Promise<void> {
   const voice = VOICEOVER_VOICES[who];
   const response = await call('/v1/text-to-voice', {
     method: 'POST',
@@ -177,7 +179,7 @@ async function create(who: VoiceoverCast, generated: string): Promise<void> {
       voice_name: voice.name,
       voice_description: voice.design.description,
       generated_voice_id: generated,
-      labels: { project: 'ROOMATE', raccoon: who },
+      labels: { project: 'ROOMATE', voice: who },
     },
   });
   const body = (await response.json()) as { voice_id: string };
@@ -189,7 +191,7 @@ const TAKE_STABILITY = [0.45, 0.4, 0.35] as const;
 const TAKE_STYLE = [0.3, 0.4, 0.5] as const;
 
 /** The voice's own settings, with this take's place in the ranges, and its own speed if it has one. */
-function settings(who: VoiceoverCast, take: number, speed?: number): VoiceoverSettings {
+function settings(who: VoiceoverVoiceName, take: number, speed?: number): VoiceoverSettings {
   const base = VOICEOVER_VOICES[who].settings;
   return {
     ...base,
@@ -202,7 +204,9 @@ function settings(who: VoiceoverCast, take: number, speed?: number): VoiceoverSe
 /** Makes every take not already in `out`, so a line can gain takes without paying for its old ones. */
 async function takes(out: string, only: readonly string[]): Promise<void> {
   mkdirSync(out, { recursive: true });
-  const jobs = [...LINES, ...EXTRAS].filter((job) => only.length === 0 || only.includes(job.id));
+  const jobs = [...LINES, ...EXTRAS, ...FILM3_LINES, ...FILM3_EXTRAS, ...AIRPORT_JOBS].filter(
+    (job) => only.length === 0 || only.includes(job.id),
+  );
   for (const job of jobs) {
     const voice = VOICEOVER_VOICES[job.who];
     const fileOf = (take: number): string => join(out, `${job.id}-take${String(take + 1)}.mp3`);

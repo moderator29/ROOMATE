@@ -3588,3 +3588,40 @@ The car, airport and plane leave film 2 for film 3. Lane A still upgrades the ai
   - Some lines still run past their bubble, by up to 1.4 s (A07). The bubble windows in the scene are shorter than the script's maximum lengths. Re-rendering with longer bubbles would fix it; the founder decides.
 - **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
 - **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.
+
+## 15 December 2026: the acting API (Lane C, `acting`)
+
+The films and the game share these. Lanes A, B, D and E write against them.
+
+### New clips
+
+Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_CLIPS` in `packages/content/src/clips/authored.ts`, with the keys in `clips/acting.ts`. A scene plays one by setting `Motion.clip`.
+
+| Group      | Clips                                                                        | Notes                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Travel     | `car-enter`, `drive`, `seated`, `aisle-walk`, `seat-slide`                   | `drive`, `seated`, the end of `car-enter` and the end of `seat-slide` sit a seat's height down, so put the seat under him. `aisle-walk` plays while walking. |
+| TV line-up | `pose-arms-folded`, `pose-nod`, `pose-flex`, `pose-wink`                     | Each plays once and holds its last pose. `pose-wink` winks at 0.55 s.                                                                                        |
+| Life       | `phone-type`, `trolley-push`, `dance-groove`, `dance-party`                  | `trolley-push` plays while walking. `dance-groove` is keyed to 120 beats a minute.                                                                           |
+| Staff      | `desk-type` (check-in), `wand-scan` (security), `sweep`, `bar-serve`, `cook` | The clip poses the paws; the scene supplies the prop (phone, wand, broom, pan).                                                                              |
+
+- A clip that plays while walking can set `paceShareOfWalk`, the walking speed its steps are keyed for, so the feet do not skate.
+
+### Faces
+
+- **Two new expressions:** `wink` (one eye shut) and `side-eye` (the eyes held hard over to one side).
+- **Look at somebody:** set `Motion.lookAt = { x, y, z }`, a point in the world. Aim `y` at `LOOK_HEIGHT_M` to meet another raccoon's eyes. The eyes lead; then the neck and head take 30% and 50% of the turn and the eyes keep 20% (`LOOK_AT`). Set it to null to let him look round on his own.
+- **Reaction burst on a punchline:** add 1 to `Motion.burst`. The eyes go wide, the brows shoot up and the jaw drops, then the face settles back over about 0.75 s (`FACE_FEEL.burst`). It is laid over the current expression, so a guilty face bursts guilty.
+- **Nod:** add 1 to `Motion.nod` (`NOD`).
+- **Eye darts:** small, quick flicks of the eyes. They happen on their own; nothing to set.
+
+### Lip flap
+
+- Set `Motion.talk` to the voice's loudness this frame, from 0 to 1.
+- **In the game,** every babble line moves the speaker's mouth, with or without sound: `speak()` registers it in `scene/face/lipFlap.ts`. `CastActing` (`scene/acting/castActing.ts`) does the rest for a cast, every frame: each member's `talk`, and the listeners turning to the speaker in a ripple (the nearest first, 0.2 to 0.9 s, `RIPPLE`), bursting at a shout, and nodding as a line lands.
+  - The flat's roommates and the player use it already. A comedy stage or a film adds `FLAT_CAST.act(id, motion, nowSeconds())`, or its own `new CastActing()`, to each actor's frame.
+- **In a film,** `levelAt(envelope, secondsIntoLine)` returns the level from a voice take's envelope. The envelopes are in `/assets/voiceover/lips.json`, written by the voice-over tool.
+- **In a frame-stepped film,** call `startTalking(actorId, envelope, startSeconds)` with the film's own clock, then pass the same clock to `act`.
+
+### Not possible yet
+
+The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).

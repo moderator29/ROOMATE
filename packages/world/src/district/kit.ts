@@ -12,7 +12,13 @@
  * Still pure data: no three.js in this file.
  */
 
-import { BUILD_SCALE, MARKET_STALL, STREET_LAMP, STREET_PLANTER } from '@roomate/content';
+import {
+  BUILD_SCALE,
+  DEEP_END_LOT,
+  MARKET_STALL,
+  STREET_LAMP,
+  STREET_PLANTER,
+} from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -517,19 +523,21 @@ export function buildingParts(
      * A shop with the lights on. This is the single thing that makes a dark
      * street read as a place people are in rather than a street at 4 a.m.:
      * reference 06's whole lower half is light spilling out of frontages.
+     * Not the club: its glass stays dark behind the neon (`DEEP_END_FRONT`).
      */
-    out.push(
-      lit(
-        place(
-          'glow',
-          building,
-          { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
-          { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
-          glowOf(nightGlow, `${building.id}:front`),
+    if (building.id !== DEEP_END_LOT)
+      out.push(
+        lit(
+          place(
+            'glow',
+            building,
+            { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
+            { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
+            glowOf(nightGlow, `${building.id}:front`),
+          ),
+          `${building.id}:front`,
         ),
-        `${building.id}:front`,
-      ),
-    );
+      );
     /*
      * Mullions and a transom over the lit glass, in the building's trim:
      * a shop window is panes in a frame, not one flat lit panel (15

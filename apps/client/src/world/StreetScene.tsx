@@ -55,6 +55,7 @@ import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
+import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
 import {
   HOME_LANDMARK,
@@ -463,6 +464,7 @@ export function StreetScene({
         {winter ? <Winter /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
+        <DeepEndFront winter={winter} />
         {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}

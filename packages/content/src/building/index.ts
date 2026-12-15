@@ -18,6 +18,8 @@ import {
   SHORT_LEASE_SHOWROOM_PLACE,
   HOSPITAL,
   SOCIAL_VENUE,
+  DEEP_END_LOT,
+  DEEP_END_PLACE,
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
@@ -33,6 +35,7 @@ import {
 } from '../city/places.js';
 import { GREEN_CRATE } from '../city/grocer.js';
 import { THE_LONG_NIGHT } from '../city/social-venue.js';
+import { DEEP_END_DOOR_ID, DEEP_END_INTERIOR } from '../nightlife/deepEndHall.js';
 import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 /*
  * No portal out: an airport is left the way it is reached, by cab from the
@@ -75,6 +78,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [GROCER]: GREEN_CRATE,
   /* The first place that exists to be in rather than to buy from. */
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
+  /* The club in the old baths, on the square's north side. */
+  [DEEP_END_PLACE]: DEEP_END_INTERIOR,
   /* The hospital on the Row. */
   [HOSPITAL]: THE_MEND,
   /* The Overnight, the city hotel: `docs/design/LEISURE.md`. Lane 27. */
@@ -332,6 +337,18 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
+  // ---- The Deep End, across Fairlight Square ----
+  {
+    id: 'deep-end-out',
+    from: DEEP_END_PLACE,
+    objectId: DEEP_END_DOOR_ID,
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the square',
+    note: 'Fairlight Square',
+    seconds: PORTAL_TIMING.street,
+  },
+
   // ---- The Mend, the hospital on the Row ----
   {
     id: 'mend-out',
@@ -365,6 +382,16 @@ export const PORTALS: readonly PortalDef[] = [
     to: SOCIAL_VENUE,
     label: 'Into The Long Night',
     note: 'Bar, stage and a games room',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'street-deep-end',
+    from: SEED_DISTRICT,
+    objectId: DEEP_END_LOT,
+    kind: 'street',
+    to: DEEP_END_PLACE,
+    label: 'Into The Deep End',
+    note: 'Dance in the drained pool',
     seconds: PORTAL_TIMING.street,
   },
   {

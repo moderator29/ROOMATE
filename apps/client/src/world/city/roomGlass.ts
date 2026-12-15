@@ -26,6 +26,7 @@ export interface RoomUniforms {
   readonly uRoomCells: { value: [number, number] };
   readonly uRoomSize: { value: [number, number, number] };
   readonly uRoomDay: { value: number };
+  readonly uReveal: { value: [number, number] };
 }
 
 /** The uniforms for one facade family; `day` is set each frame. */
@@ -35,6 +36,7 @@ export function roomUniforms(def: TowerFacadeDef, storey: number): RoomUniforms 
     uRoomCells: { value: [def.bays / roomBays, def.storeys] },
     uRoomSize: { value: [def.bay * roomBays, storey, TOWER_ROOMS.depthM] },
     uRoomDay: { value: TOWER_ROOMS.day },
+    uReveal: { value: [TOWER_ROOMS.revealM, TOWER_ROOMS.revealShade] },
   };
 }
 
@@ -42,6 +44,7 @@ const DECLARE = /* glsl */ `
 uniform vec2 uRoomCells;
 uniform vec3 uRoomSize;
 uniform float uRoomDay;
+uniform vec2 uReveal;
 float roomHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -68,6 +71,24 @@ const ROOM = /* glsl */ `
       vec3 b = cross( n, t );
       vec3 rd = normalize( -vViewPosition );
       vec3 r = vec3( dot( rd, t ), dot( rd, b ), -dot( rd, n ) ) / uRoomSize;
+      /*
+       * The reveal: the glass is set uReveal.x metres back in the wall. Walk
+       * the view ray back out to the wall's face; where it comes out on the
+       * wall rather than the opening, this pixel shows the side of the
+       * hole (stone in shade, not glass, not a room).
+       */
+      vec2 back = -r.xy / max( r.z * uRoomSize.z, 0.05 ) * uReveal.x / uRoomCells;
+      bool reveal = texture2D( metalnessMap, vMetalnessMapUv + back ).a < 0.5;
+      if ( reveal ) {
+        vec3 side = texture2D( map, vMapUv + back ).rgb;
+        #ifdef USE_COLOR
+        side *= vColor.rgb;
+        #endif
+        diffuseColor.rgb = side * uReveal.y;
+        metalnessFactor = 0.0;
+        roughnessFactor = 0.85;
+        totalEmissiveRadiance = vec3( 0.0 );
+      } else {
       vec2 cell = vMapUv * uRoomCells;
       vec2 id = floor( cell );
       vec2 p = fract( cell );
@@ -110,6 +131,7 @@ const ROOM = /* glsl */ `
       float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );
       float through = smoothstep( 0.05, 0.6, facing );
       totalEmissiveRadiance = mix( inside, blindLight, behindBlind ) * through;
+      }
     }
   }
 }

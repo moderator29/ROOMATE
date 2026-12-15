@@ -21,9 +21,11 @@
  * HUD; that still holds.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
+  DEEP_END_OFFSET,
+  DEEP_END_PLACE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
@@ -129,6 +131,8 @@ import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { PlayNet } from '../net/play/PlayNet.tsx';
 import { PlayPresence } from '../net/play/PlayPresence.tsx';
+import { FilmSlot } from '../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../film/asked.ts';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
@@ -142,6 +146,11 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
+
+/* The Deep End's hall is fetched when somebody walks in, not on first load. */
+const DeepEndHall = lazy(async () => ({
+  default: (await import('../world/nightlife/deepEnd/DeepEndHall.tsx')).DeepEndHall,
+}));
 
 /**
  * Where the player lies in room 904: the bed as a rest object, through the
@@ -202,6 +211,9 @@ export function FlatGame({
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
+  const inDeepEnd = place === DEEP_END_PLACE;
+  /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
+  const filmShot = useMemo(() => pitch2ShotAsked(), []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -609,21 +621,24 @@ export function FlatGame({
             focusRef={focus}
             interior={interior}
             extras={scenery}
+            {...(inDeepEnd ? { outside: 'own' as const } : {})}
             {...(commerceLight === undefined ? {} : { hours: commerceLight })}
           >
-            <LocalPlayer
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              obstacles={walkable}
-              input={driver}
-              onMove={onMove}
-              action={playerAction}
-              rest={playerRest}
-              gesture={playerGesture}
-              worn={outfit}
-              carrying={carrying}
-            />
+            {filmShot === null ? (
+              <LocalPlayer
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                obstacles={walkable}
+                input={driver}
+                onMove={onMove}
+                action={playerAction}
+                rest={playerRest}
+                gesture={playerGesture}
+                worn={outfit}
+                carrying={carrying}
+              />
+            ) : null}
             {inFlat ? (
               <>
                 <Roommates />
@@ -676,6 +691,14 @@ export function FlatGame({
                 {commerceLight === undefined ? null : (
                   <CommercePlace place={place} hour={commerceLight} />
                 )}
+                {inDeepEnd ? (
+                  /* The club draws its own hall, light and crowd, centred on its plan. */
+                  <Suspense fallback={null}>
+                    <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
+                      <DeepEndHall open />
+                    </group>
+                  </Suspense>
+                ) : null}
                 {inAirport ? (
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />
@@ -690,6 +713,7 @@ export function FlatGame({
               </>
             )}
             <PlayPresence motion={motion} projector={!inFlat} />
+            <FilmSlot stage="airport" />
           </HouseScene>
         )}
         {inFlat ? (

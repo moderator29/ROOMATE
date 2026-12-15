@@ -301,8 +301,8 @@ function relief(matte: Arrays, metal: Arrays, box: TowerBox, stone: Color, frame
 const LEAVES = ['#4f7a3e', '#3f6b35', '#5d8a44', '#2f5a2c', '#7b8f3e'] as const;
 
 /**
- * A planted roof: a lawn in a stone kerb, and shrubs and small trees on it
- * as little stacked crowns, placed by a hash of the garden's corner so
+ * A planted roof: a lawn in a stone kerb, and low clipped shrubs on it,
+ * placed by a hash of the garden's corner so
  * every roof is planted differently and every device plants it the same.
  */
 function garden(out: Arrays, box: TowerBox): void {
@@ -321,18 +321,24 @@ function garden(out: Arrays, box: TowerBox): void {
     const tall = 0.8 + paintHash(seed, k, 7) * 2.6;
     const r = 0.5 + paintHash(seed, k, 11) * 0.9;
     leaf.set(LEAVES[1 + (k % (LEAVES.length - 1))] ?? LEAVES[1]);
-    const bush: TowerBox = {
+    /*
+     * Low clipped shrubs, knee to waist high, so a roof garden reads as
+     * planting behind a parapet and not as a row of cans (15 December).
+     */
+    const low = 0.5 + tall * 0.18;
+    const rr = r * 0.7;
+    const shrub: TowerBox = {
       ...box,
-      minX: x - r,
-      maxX: x + r,
-      minZ: z - r,
-      maxZ: z + r,
+      minX: x - rr,
+      maxX: x + rr,
+      minZ: z - rr,
+      maxZ: z + rr,
       base: box.top,
-      top: box.top + tall,
-      chamfer: r * 0.6,
+      top: box.top + low,
+      chamfer: rr * 0.6,
     };
-    sides(out, bush, 0, 0, 0, 0, leaf);
-    lid(out, bush, leaf);
+    sides(out, shrub, 0, 0, 0, 0, leaf);
+    lid(out, shrub, leaf);
   }
 }
 

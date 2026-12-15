@@ -31,6 +31,7 @@ import {
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
+import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
 
@@ -65,6 +66,8 @@ interface CityLifeProps {
    * a frame; and because the scene never feeds this hour back in as
    * `hours`, the crowd is never restarted by its own clock.
    */
+  /** Breath clouds in the cold, for everybody near the lens (`WINTER.breath`). */
+  readonly breathe?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
   /**
@@ -99,6 +102,7 @@ export function CityLife({
   frozen = false,
   weather,
   onSky,
+  breathe = false,
   onSample,
   keepOut,
 }: CityLifeProps): React.JSX.Element {
@@ -181,6 +185,12 @@ export function CityLife({
         rolesRef={roles}
       />
       <Lamps layout={layout} strength={glow} />
+      {breathe ? (
+        <Breath
+          heads={() => people.current.map((p) => ({ id: p.id, x: p.x, z: p.z, facing: p.facing }))}
+          viewerRef={viewerRef}
+        />
+      ) : null}
     </group>
   );
 }

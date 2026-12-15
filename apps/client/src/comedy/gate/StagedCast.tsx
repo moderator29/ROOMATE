@@ -60,6 +60,22 @@ export interface StagedCastProps {
    * film's camera). Unset, the cast keeps its own and loops.
    */
   readonly time?: () => number;
+  /**
+   * Told about each actor once the beats have posed them, to add what no
+   * beat says (a film's lift onto a seat, a clip, getting into a car): the
+   * motion the rig reads, the body group and the group inside it the rig
+   * hangs from.
+   */
+  readonly onActor?: (actor: StagedActor) => void;
+}
+
+/** One actor as `onActor` is handed it, after the beats have posed it. */
+export interface StagedActor {
+  readonly character: string;
+  readonly t: number;
+  readonly motion: Motion;
+  readonly body: Group;
+  readonly rig: Group;
 }
 
 interface Shown {
@@ -89,6 +105,7 @@ export function StagedCast({
   onPose,
   onSting,
   time,
+  onActor,
 }: StagedCastProps): React.JSX.Element {
   const clock = useRef(0);
   const last = useRef<StagePose>(poseAt(blocking, 0));
@@ -143,6 +160,7 @@ export function StagedCast({
       )
         ? 1
         : 0;
+      onActor?.({ character: actor.character, t, motion, body: group, rig: tip });
     }
     onPose?.(pose, t);
     const next: Shown[] = [

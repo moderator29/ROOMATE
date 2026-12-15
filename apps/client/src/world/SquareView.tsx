@@ -18,7 +18,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
-import { PALETTE, PROPS, SQUARE_GROUND, SQUARE_SURFACE_Y, squareObjects } from '@roomate/content';
+import {
+  PALETTE,
+  PROPS,
+  SQUARE_GROUND,
+  SQUARE_PAVING,
+  SQUARE_SURFACE_Y,
+  squareObjects,
+} from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { Scenery } from '../scene/props/Prop.tsx';
 import { decal, disc, placeParts, type Part, type PlacedPart } from '../scene/props/shapes.tsx';
@@ -82,6 +89,59 @@ function groundParts(centre: { x: number; z: number }): Part[] {
       { surface: 'floor' },
     ),
   );
+  /*
+   * The paving's pattern (15 December, "the plaza paving is flat grey"):
+   * granite sett edging both sides of each path, banded across them every
+   * few metres, and two rings of setts round the fountain's apron. Dark
+   * stone, flush with the slabs, so the square reads as laid paving.
+   */
+  const sett = PROPS.charcoal;
+  const band = SQUARE_PAVING.edge;
+  for (const path of SQUARE_GROUND.paths) {
+    const alongZ = path.depth > path.width;
+    const length = alongZ ? path.depth : path.width;
+    const across = alongZ ? path.width : path.depth;
+    for (const side of [-1, 1]) {
+      const off = side * (across / 2 + band / 2);
+      parts.push(
+        decal(
+          sett,
+          [centre.x + path.x + (alongZ ? off : 0), 0.016, centre.z + path.z + (alongZ ? 0 : off)],
+          alongZ ? [band, length] : [length, band],
+          { surface: 'floor' },
+        ),
+      );
+    }
+    for (let at = -length / 2 + SQUARE_PAVING.every; at < length / 2; at += SQUARE_PAVING.every) {
+      parts.push(
+        decal(
+          sett,
+          [centre.x + path.x + (alongZ ? 0 : at), 0.016, centre.z + path.z + (alongZ ? at : 0)],
+          alongZ ? [across, band * 0.6] : [band * 0.6, across],
+          { surface: 'floor' },
+        ),
+      );
+    }
+  }
+  for (const radius of SQUARE_PAVING.rings) {
+    const r = SQUARE_GROUND.apron.radius * radius;
+    const steps = Math.ceil((Math.PI * 2 * r) / (band * 0.9));
+    for (let i = 0; i < steps; i += 1) {
+      const a = (i / steps) * Math.PI * 2;
+      parts.push(
+        decal(
+          sett,
+          [
+            centre.x + SQUARE_GROUND.apron.x + Math.cos(a) * r,
+            0.017,
+            centre.z + SQUARE_GROUND.apron.z + Math.sin(a) * r,
+          ],
+          [band * 0.8, band * 0.8],
+          { surface: 'floor' },
+        ),
+      );
+    }
+  }
   return parts;
 }
 

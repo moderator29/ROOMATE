@@ -21,7 +21,12 @@
 import { Winter } from './winter/Winter.tsx';
 import { winterAsked } from './winter/season.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
+import { Breath } from './winter/Breath.tsx';
+import { ColdIdle } from './winter/ColdIdle.tsx';
+import type { StagePose } from '../comedy/gate/blocking.ts';
 import { FILM_CLOCK, FilmCamera, filmAsked } from './winter/FilmCamera.tsx';
+import { FilmSlot } from '../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../film/asked.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap } from 'three';
@@ -48,10 +53,13 @@ import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HeroCorner } from './heroCorner/HeroCorner.tsx';
+import { Frontage } from './frontage/Frontage.tsx';
+import { KerbSnow } from './winter/KerbSnow.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
   MARKET_ROW_OBSTACLES,
+  MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
@@ -237,6 +245,10 @@ export function StreetScene({
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
   const filming = useMemo(() => filmAsked(), []);
+  /* Pitch film 2's street shots: its own cast, no player and no street story of the day. */
+  const filmShot = useMemo(() => pitch2ShotAsked(), []);
+  /* The street story's cast where the beats have them, for their breath in the cold. */
+  const staged = useRef<StagePose['actors']>([]);
   useEffect(() => {
     perfStats.tier = tier;
     return () => {
@@ -446,9 +458,33 @@ export function StreetScene({
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
         {winter ? <Winter /> : null}
-        {winter ? (
+        {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
+        <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
+        {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
+            onPose={(pose) => {
+              staged.current = pose.actors.filter((a) => a.onStage);
+            }}
+          />
+        ) : null}
+        {winter && filmShot === null && !filming ? <ColdIdle motionRef={motionRef} /> : null}
+        {winter ? (
+          <Breath
+            heads={() => [
+              ...(filming || filmShot !== null
+                ? []
+                : [
+                    {
+                      id: 'player',
+                      x: motionRef.current.x,
+                      z: motionRef.current.z,
+                      facing: motionRef.current.facing,
+                    },
+                  ]),
+              ...staged.current.map((a) => ({ id: a.id, x: a.x, z: a.z, facing: a.facing })),
+            ]}
+            viewerRef={viewer}
           />
         ) : null}
         <CityTowers
@@ -479,7 +515,7 @@ export function StreetScene({
           extra={kit}
           wetness={wetness}
         />
-        <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />
+        <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
         <Traffic
           drivenRef={fleetDriven}
           lanes={lanes}
@@ -508,6 +544,7 @@ export function StreetScene({
           weather={weather.id}
           onSky={setSky}
           {...(winter ? { keepOut: STREET_SCENE.stage } : {})}
+          breathe={winter}
         />
         {/*
         The street draws without a shadow map, so without this the raccoon
@@ -528,7 +565,7 @@ export function StreetScene({
         <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
-        {filming ? null : (
+        {filming || filmShot !== null ? null : (
           <LocalPlayer
             characterId={characterId}
             start={start}
@@ -564,6 +601,7 @@ export function StreetScene({
         <StreetCostProbe />
         <CityPost settings={settings} hour={sky.hour} night={sky.night} winter={winter} />
         {filming ? <FilmCamera /> : null}
+        <FilmSlot stage="street" />
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

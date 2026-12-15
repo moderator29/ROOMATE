@@ -90,6 +90,12 @@
 }
 
 .key {
+  composes: iconKey from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  flex: 0 1 auto;
+  padding: 1px 6px;
   display: grid;
   place-items: center;
   width: var(--touch-min);

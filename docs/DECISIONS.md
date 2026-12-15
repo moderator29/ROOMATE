@@ -3674,3 +3674,10 @@ The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot
   - **The player picks one of five responses:** apologise, invent an excuse, blame a roommate, run with the food, or offer to cook breakfast.
   - **The other two roommates react according to their personality** (§3): the Boss Lady calls an emergency meeting, the Freeloader denies it with his mouth full, the Gym Bro demands protein.
     The reactive tuning that already exists in `packages/content/src/comedy/tuning.ts` drives it, and the consequences go through the sim's real needs and relationships. The Boss Lady is a Flat 3B roommate and is female, so she gets her own ElevenLabs voice, separate from the male "Boss".
+- **2026-12-15: The motto's two curves, and where it is said (Lane H).** Built on the plan above:
+  - **Smooth** is `cubic-bezier(0.45, 0, 0.2, 1)` over 380 ms for arrivals: calm and long, never a snap. Screen changes, side sheets, modals, the screen sheet and end-of-day cards move on it. Exits stay shorter than entrances.
+  - **Chaos** is a quick overshoot with a small bounce back, 420 ms, and only comedy (`comedy/`, `motto/`) may use it; the guard fails the build otherwise. A menu that bounces stops being calm, and the joke only works against calm.
+  - **The full motto is fourteen words**, past the twelve a line may carry, so it is always set as its two halves on two lines.
+  - **The stamp is rare:** the first comedy sting of a visit, then at most one in four minutes, three a visit. Silent; the sting that set it off is the scene's sound.
+  - **Signed off once a night, not twice:** Lights Out carries the sign-off, the day recap and the week card before it do not. The shared clip carries it in its frame.
+  - **Loading keeps the founder's own brand lines** (10 December) as the first seven calm lines; the boot card's old joke lines gave way to them, because loading is the calm half.

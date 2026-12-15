@@ -131,7 +131,6 @@
   }
 }
 
-
 /* A phone held sideways: 390 pixels of height. The stack tightens. */
 @media (max-height: 560px) {
   .mark {

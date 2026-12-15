@@ -9512,3 +9512,18 @@ Waiting on a person (no account needed, but not fetchable from this machine): th
 - [ ] Hand-over prop: the thing passed between the two paws (`CarriedThing` socket on both).
 - [ ] Body language overlay per expression (shoulders and head carriage) over gait clips.
 - [ ] Materials finish pass (fur sheen and darker-than-reference builds).
+
+## Lane H (frontend identity): the motto in the frontend and the flow (15 December)
+
+Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again.md`. Branch `motto`. Shots in `docs/screens/motto/`.
+
+- [x] One easing language: `--ease-smooth` / `--motion-smooth` (calm, long ease-in-out) and `--ease-chaos` / `--motion-chaos` (quick overshoot, small bounce; a true `linear()` bounce where the browser has it) in `styles/identity.css`, collapsing for reduced motion.
+- [x] Screen crossings, flow hand-overs, side sheets, modals, the screen sheet, the game reveal's lift and Lights Out move on smooth; the catch cam snaps on chaos and returns on smooth.
+- [x] Hand-written curves taken out of components (joystick knob, net pulse, kerb, airport desk, themes); `tools/guards/motion.test.ts` keeps them out and keeps chaos inside `comedy/` and `motto/`.
+- [x] Title: the motto under the wordmark in two beats (`motto/MottoLine.tsx`): calm half on smooth, the chaos half a beat later on chaos with a wobble.
+- [x] Loading: boot card, scene loading and the front door's loading card show the calm half and turn calm lines (`CALM_LINES`, the founder's seven brand lines kept).
+- [x] "Never smooth." stamp (`motto/stamp.ts`, `NeverSmooth.tsx`): on a live comedy sting, first of a visit, then at most one in four minutes and three a visit; top edge, never the middle; silent.
+- [x] Sign-off: Lights Out, the clip sheet, and the recorded clip's frame. Small foot: the pause sheet and Settings.
+- [x] Dev fix: React's double effect no longer skips the title's reveal (`startFrontDoor`).
+- [ ] The week report card and the day recap stay unsigned on purpose (Lights Out follows them the same night); revisit if the founder wants the week to sign off too.
+- [ ] A real recorded clip shot of the frame's sign-off on a GPU device (the software renderer cannot record in reasonable time).

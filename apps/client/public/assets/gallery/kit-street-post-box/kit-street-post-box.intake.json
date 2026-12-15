@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-post-box",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-street-post-box/kit-street-post-box.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-post-box/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Post box, invented blue, snow cap",
+    "credit": null
+  },
+  "sourceTriangles": 1628,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1628,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 14160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1628,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 14160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7436,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-post-box/kit-street-post-box.lod2.glb"
+    }
+  ],
+  "totalBytes": 35756,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

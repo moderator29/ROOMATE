@@ -1,7 +1,7 @@
 {
-  "bytes": 48440,
-  "triangles": 1558,
-  "vertices": 1128,
+  "bytes": 160036,
+  "triangles": 5568,
+  "vertices": 3863,
   "meshes": 1,
   "nodes": 1,
   "materials": ["kit-palette"],
@@ -11,20 +11,20 @@
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 654
+      "bytes": 657
     },
     {
       "name": "kit-palette-colour",
       "mimeType": "image/png",
       "width": 128,
       "height": 128,
-      "bytes": 854
+      "bytes": 859
     }
   ],
-  "textureBytes": 1508,
-  "sizeMetres": [0.882, 1.211, 0.742],
-  "min": [-0.441, 0, -0.371],
-  "max": [0.441, 1.211, 0.371],
+  "textureBytes": 1516,
+  "sizeMetres": [0.87, 1.045, 0.632],
+  "min": [-0.435, 0, -0.316],
+  "max": [0.435, 1.045, 0.316],
   "rigged": false,
   "animations": [],
   "extensionsUsed": [],

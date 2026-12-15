@@ -1,4 +1,4 @@
-# Junk stall: an old radio, a lamp, a pot and records
+# Junk stall: an old radio, a lamp, a pot and records on a trestle
 
 Kit id `kit/market/junk-stall`, refined by Lane G (the prop kit) on 2026-12-15: real scale, floor-centre pivot, recoloured into the kit palette.
 

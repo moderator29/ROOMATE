@@ -15,7 +15,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { InboxBatch, InboxEntry } from '../../packages/shared/src/assetRegister.ts';
 import { CANDIDATES_DIR, INBOX_DIR, repoFile, today, writeJson } from '../assets/register-file.ts';
-import { isSurfaceId, SURFACES, surfaceLicence, surfacePage, type SurfaceId } from './surfaces.ts';
+import {
+  DRAWN,
+  isSurfaceId,
+  SURFACES,
+  surfaceLicence,
+  surfacePage,
+  type SurfaceId,
+} from './surfaces.ts';
 import type { PieceSource, SourcedRecord } from './sourced.ts';
 import { KIT } from './kit/index.ts';
 import { galleryId, type KitProp, type KitRecipe } from './kit/types.ts';
@@ -62,8 +69,8 @@ function surfacesOf(prop: KitRecipe): SurfaceId[] {
 
 function surfaceLines(surfaces: readonly SurfaceId[]): string[] {
   return surfaces.map((id) =>
-    id === 'brushed' || id === 'nubby'
-      ? `- ${id === 'brushed' ? 'Brushed metal' : 'Nubby boucle'}: drawn in code by EBEN STUDIO for ROOMATE (\`tools/props/surfaces.ts\`).`
+    DRAWN[id] !== undefined
+      ? `- ${DRAWN[id]}: drawn in code by EBEN STUDIO for ROOMATE (\`tools/props/surfaces.ts\`).`
       : `- "${SURFACES[id].slug}" by ${SURFACES[id].author}: ${surfacePage(id)}, CC0 1.0 (${surfaceLicence(id)}), read on the texture's own page on ${today()} by ${LANE}.`,
   );
 }

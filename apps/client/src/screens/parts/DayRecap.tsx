@@ -4,6 +4,7 @@ import {
   DAY_CHORE_TARGET,
   ECONOMY,
   formatCoinsFull,
+  formatList,
   formatNumber,
   formatPercent,
   NEED_DISPLAY,
@@ -20,6 +21,8 @@ import {
   type DaySummary,
 } from '../../state/dayRecap.ts';
 import { WeekRecap } from './WeekRecap.tsx';
+import { useComedyView } from '../../comedy/useComedyView.ts';
+import { actorName } from '../../comedy/names.ts';
 import styles from './DayRecap.module.css';
 
 export interface DayRecapProps {
@@ -112,6 +115,12 @@ function Recap({
     };
   }, [reduced]);
 
+  /* The day's biggest bit names the day, with the nicknames it handed out. */
+  const episode = useComedyView((s) => s.episodes[summary.day]);
+  const nicknames = useComedyView((s) => s.nicknames);
+  const named = nicknames
+    .filter((one) => one.day === summary.day)
+    .map((one) => `${actorName(one.who)}: ${one.name}`);
   const jarDelta = summary.balanceEnd - summary.balanceStart;
   const needLabel = NEED_DISPLAY[summary.lowestNeed].label;
 
@@ -121,12 +130,24 @@ function Recap({
         className={styles.card}
         role="dialog"
         aria-modal="true"
-        aria-label={t('recap.title.n', { day: summary.day })}
+        aria-label={
+          episode === undefined
+            ? t('recap.title.n', { day: summary.day })
+            : t('recap.episode', { day: summary.day, title: episode.title })
+        }
       >
         <header className={styles.head}>
           <div className={styles.headText}>
-            <span className={styles.day}>{t('recap.title.n', { day: summary.day })}</span>
-            <span className={styles.sub}>{t('recap.subtitle')}</span>
+            <span className={styles.day} data-testid="recap-title">
+              {episode === undefined
+                ? t('recap.title.n', { day: summary.day })
+                : t('recap.episode', { day: summary.day, title: episode.title })}
+            </span>
+            <span className={styles.sub}>
+              {named.length === 0
+                ? t('recap.subtitle')
+                : t('recap.nicknames', { names: formatList(named) })}
+            </span>
           </div>
           <div
             className={cx(styles.grade, stage > 0 && styles.gradeIn)}

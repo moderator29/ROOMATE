@@ -11,6 +11,8 @@ import { APARTMENT_TOWER } from './apartments.js';
 import { NIGHT_GLASS, NIGHT_PALE, NIGHT_STONE } from './nightlife.js';
 import { BOSS_DUPLEX, BUNGALOW_COURT, BUNGALOW_PAVILION, BUNGALOW_SLAB } from './homes.js';
 import { TERN_HOUSE, TERN_HOUSE_STUDIO_FLOOR } from './tern-house.js';
+import { LEAFY_BLOCK, LEAFY_EAVES, LEAFY_GABLE } from './leafy.js';
+import { GLASSHOUSE_HOUSE, NUMBER_14_EXTERIOR, NUMBER_4_HOUSE } from './roommates.js';
 import { ESTATE_GATEHOUSE, VILLA_BRONZE, VILLA_GLASS, VILLA_TIMBER } from './estate.js';
 
 export const BUILDING_DESIGNS: Readonly<Record<string, BuildingDesign>> = Object.fromEntries(
@@ -36,6 +38,12 @@ export const BUILDING_DESIGNS: Readonly<Record<string, BuildingDesign>> = Object
     NIGHT_GLASS,
     NIGHT_PALE,
     TERN_HOUSE,
+    LEAFY_GABLE,
+    LEAFY_EAVES,
+    LEAFY_BLOCK,
+    NUMBER_4_HOUSE,
+    GLASSHOUSE_HOUSE,
+    NUMBER_14_EXTERIOR,
   ].map((design) => [design.id, design]),
 );
 
@@ -62,4 +70,10 @@ export {
   VILLA_TIMBER,
   TERN_HOUSE,
   TERN_HOUSE_STUDIO_FLOOR,
+  LEAFY_GABLE,
+  LEAFY_EAVES,
+  LEAFY_BLOCK,
+  NUMBER_4_HOUSE,
+  GLASSHOUSE_HOUSE,
+  NUMBER_14_EXTERIOR,
 };

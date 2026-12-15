@@ -20,3 +20,5 @@ export * from './portal.js';
 export * from './landscape/index.js';
 export * from './building/index.js';
 export * from './navigation.js';
+export * from './homes/leafyLane.js';
+export * from './homes/lanePlanting.js';

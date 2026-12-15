@@ -17,6 +17,7 @@
 
 import { MARKET_ROW } from '../city/market-row.js';
 import { HOME_SETTINGS } from '../homes/places.js';
+import { LANDLORD_SETTINGS } from '../landlord/places.js';
 
 export interface InteriorSetting {
   /** 0 is the ground floor. Flat 3B is on the third. */
@@ -29,6 +30,11 @@ export interface InteriorSetting {
    * street to the north is behind it, seen through the windows.
    */
   readonly street: 'north' | 'south';
+  /**
+   * The place draws its own grounds and neighbours (the airport's airfield,
+   * piers and landside), so no borrowed street or block is built round it.
+   */
+  readonly ownGrounds?: boolean;
 }
 
 /** Every interior the world has, placed. Keyed by `InteriorDef.id`. */
@@ -46,12 +52,11 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'overnight-room-904': { storey: 9, landmark: 'the-overnight', street: 'south' },
   'overnight-roof': { storey: 12, landmark: 'the-overnight', street: 'south' },
   /*
-   * Riverside International (Lane 1): the departures kerb is its street, to
-   * the south; the apron inside its own plan fills the north. The Row has no
-   * terminal, so the market hall's colours stand in until the airport
-   * district has its own buildings (Lane 2 and Lane 10).
+   * Riverside International: the airport draws its own grounds (the
+   * airfield, the piers, the landside road and station, in
+   * `apps/client/src/world/airport/`), so it borrows no street.
    */
-  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south' },
+  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
   /*
    * Glasswharf (Lane 11): the plaza and the showrooms at street level, the
    * food court on the podium's top floor. The Row has no podium, so the
@@ -64,6 +69,7 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_SETTINGS,
+  ...LANDLORD_SETTINGS,
 };
 
 /** A room nobody has placed yet still stands on a street, never in void. */

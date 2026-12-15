@@ -14,38 +14,45 @@ same raccoons and townsfolk, same materials kit, same camera.
 ## 1. What each reference gives us
 
 **`benchmark/2026-12-14-architecture-interiors/ref-mall-atrium-skylight.jpg`**
-- Match: the floor is *full*: a hundred or more small figures spread evenly across every
+
+- Match: the floor is _full_: a hundred or more small figures spread evenly across every
   level, walking in all directions, plus a café island with every table taken.
 - Match: shopfronts glow warm from inside, each a different colour of light, with lit
   goods visible through the glass, and a polished pale floor that reflects them.
 
 **`benchmark/2026-12-14-vehicles-residential/ref-mall-gallery-boutiques.jpg`**
+
 - Match: the gallery is a corridor of lit boutiques with mannequins in the windows,
   shelving lit inside, dark polished stone floor, planters and a lounge chair island.
 - Match: people walk with bags and luggage at eye level, close to the camera; the
   near ones read as individuals, the far ones as a dense stream.
 
 **`city/17-transit-hub-buses-crowd.jpg`**
+
 - Match: the crowd clusters where there is a reason (doors, a kiosk, benches) and thins
   between: density with structure, not a uniform spray.
 - Match: every shop unit along the concourse is lit and has a sign; no blank bays.
 
 **`city/18-lowpoly-plaza-neon-crowd.jpg`**
+
 - Match: our own stylised level: chunky readable figures, each with a different
   colour, and lots of small props (umbrellas, carts, signs) giving the space jobs.
 - Match: staff are where the work is: a cook at a hatch, a vendor at a cart.
 
 **`city/19-village-park-characters-busy.jpg`**
-- Match: characters *do* things (fish, garden, sit and read) rather than stand: our
+
+- Match: characters _do_ things (fish, garden, sit and read) rather than stand: our
   sitters, browsers, queuers and talkers.
 - Match: warm saturated light and soft shadows that give each figure weight.
 
 **`city/20-cutaway-rooms-crowd-hud.jpg`**
+
 - Match: every room is full of people at stations and visitors between them;
   each room's fit-out is distinct (labs, wards, lecture hall) and dense with kit.
 - Match: staff at their stations read by position and uniform colour, not by labels.
 
 **`benchmark/2026-12-14-quality-bar/`** (the bar)
+
 - Match: lit signage with real depth, strong contrast between lit fronts and the
   floor, and clean, crisp edges at phone size.
 - We do not copy its realistic style: GRAPHICS.md §0 keeps ours.

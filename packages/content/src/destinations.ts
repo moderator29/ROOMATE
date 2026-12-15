@@ -24,6 +24,7 @@
 
 import type { PlacePurposeId } from './city/purpose.js';
 import { HOME_DESTINATIONS } from './homes/places.js';
+import { LANDLORD_DESTINATIONS } from './landlord/places.js';
 import {
   AIRPORT,
   AIRPORT_DISTRICT,
@@ -344,6 +345,7 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
   },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_DESTINATIONS,
+  ...LANDLORD_DESTINATIONS,
 ];
 
 const BY_PLACE: ReadonlyMap<string, DestinationEntry> = new Map(

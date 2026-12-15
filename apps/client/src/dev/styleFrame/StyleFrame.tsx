@@ -45,19 +45,28 @@ export function StyleFrame(): React.JSX.Element {
       delete window.__styleFrame;
     };
   }, []);
-  const objects = useMemo(() => [...FLAT_3B.objects, ...scene.dressing], [scene.dressing]);
+  // The flat as this scene dresses it: what stands in the blocking is struck.
+  const set = useMemo(
+    () => ({
+      ...FLAT_3B,
+      objects: FLAT_3B.objects.filter((object) => !scene.struck.includes(object.id)),
+    }),
+    [scene.struck],
+  );
+  const objects = useMemo(() => [...set.objects, ...scene.dressing], [set, scene.dressing]);
   return (
     <div style={{ height: '100%' }} data-testid="style-frame">
       <HouseScene
         director
         hours={hour}
         focus={[8.6, 0, 2.6]}
+        interior={set}
         extras={scene.dressing}
         homeLight={isNight(hour) ? NIGHT_HOME : DAY_HOME}
         outside="winter"
       >
         <DirectedStage scene={scene} objects={objects} />
-        <ContainerContents objects={FLAT_3B.objects} chillerStock={scene.fridge} />
+        <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
       </HouseScene>
     </div>
   );

@@ -107,5 +107,11 @@ export interface DirectedScene {
   readonly fridge: readonly string[];
   /** What the room has in it tonight, beyond the flat's own furniture. */
   readonly dressing: readonly InteriorObjectDef[];
+  /**
+   * The flat's own objects taken off the set for this scene, by id: the ones
+   * that would stand in the middle of the blocking. A dressing piece can put
+   * the same thing back somewhere out of the way.
+   */
+  readonly struck: readonly string[];
   readonly camera: readonly ShotKey[];
 }

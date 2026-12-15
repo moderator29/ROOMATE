@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KITCHEN_3AM, type Blocking, type PlanPoint } from '@roomate/content';
+import { FLAT_3B, KITCHEN_3AM, type Blocking, type PlanPoint } from '@roomate/content';
 import {
   alongPath,
   doorAt,
@@ -194,5 +194,22 @@ describe('the 3am gate scene', () => {
     expect(KITCHEN_3AM.lines.map((line) => line.text)).toContain(
       "Food poisoning doesn't respect office hours.",
     );
+  });
+
+  it('strikes only objects the flat has, and leaves no bin bag on a mark', () => {
+    const ids = new Set(FLAT_3B.objects.map((object) => object.id));
+    for (const id of KITCHEN_3AM.struck) expect(ids.has(id), id).toBe(true);
+    const marks = KITCHEN_3AM.cast.flatMap(({ blocking }) =>
+      blocking.flatMap((beat) => (beat.at === undefined ? [] : [beat.at])),
+    );
+    const floor = [
+      ...FLAT_3B.objects.filter((object) => !KITCHEN_3AM.struck.includes(object.id)),
+      ...KITCHEN_3AM.dressing,
+    ].filter((object) => (object.elevation ?? 0) === 0 && object.kind === 'bin-bag');
+    for (const object of floor) {
+      for (const [x, z] of marks) {
+        expect(Math.hypot(object.x - x, object.z - z), object.id).toBeGreaterThan(1);
+      }
+    }
   });
 });

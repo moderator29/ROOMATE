@@ -2618,3 +2618,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 3. **Arrivals meet-and-greet.** Roommates waiting at the arrivals hall when a friend's flight shows "Landed", with the board as the cue. Medium.
 4. **Lost bag comedy.** Your bag fails to come out on the belt the board names, and you have to go to the desk. Medium.
 5. **A night airfield.** Apron floodlights, runway edge lights, beacon on the tower and aircraft strobes, all on the same clock. Small to medium.
+
+### From LOOK (Lane B), 15 December 2026
+
+1. **Photo mode on the directed stager.** The same clock and glide that film the pitch let a player scrub a recorded bit and frame a still. Small.
+2. **Bake an AO lightmap for each flat's shell** (walls, floor, fixed fittings) in the asset pipeline, swapped onto `.lightMap` at load: contact darkness in corners at no run-time cost on phones. Medium.
+3. **Fridge door shelves and a door-mounted light** so the open fridge reads as full from the cutaway camera, not only its back shelves. Small.
+4. **Directed scenes as unlockable "flat memories".** Each comedy bit the flat has lived through replays as a short directed scene from its memory log. Medium.
+5. **Weather through the window follows the world clock** (snow, rain, clear), using `WinterView` as the first case. Small to medium.

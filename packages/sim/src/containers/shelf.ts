@@ -155,9 +155,11 @@ export function shelve(things: readonly ShelvableThing[], cavity: Cavity): Shelf
         itemId: thing.itemId,
         x: cursor + w / 2,
         y: standsOn,
-        // Back of the shelf, with a little depth to the row so the front
+        // Towards the front of the shelf, the way a fridge is stocked: the
+        // camera looks down into the bay, so a row stood at the back is hidden
+        // under the board above it. A little depth to the row, so the front
         // edge is not a straight line of identical faces.
-        z: (cavity.depth - d) / 2 - d * 0.35 + spread(`${key}z`) * d * 0.18,
+        z: -(cavity.depth - d) / 2 + d * 0.6 + spread(`${key}z`) * d * 0.18,
         turn: spread(key) * 0.3,
       });
       cursor += w + GAP;

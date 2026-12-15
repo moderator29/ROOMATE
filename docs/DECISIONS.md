@@ -3427,3 +3427,40 @@ These names are fixed from now on; anything added later is added, not renamed.
 **Why the face is drawn in the fur's own shader.** The 19 raccoon models carry painted faces and no blend shapes, and the first-load budget has about a quarter of a megabyte to spare. Morph targets would need authored targets per model and grow every download; a bone face would need every model re-rigged and still could not move painted features; face texture swaps cost a texture per character and cannot blend. So the features are drawn procedurally inside each raccoon's own material (`apps/client/src/scene/face/`): signed-distance eyes, lids, brows and mouth placed in the model's bind space on a per-vertex head mask, the painted features covered with colours sampled from his own fur, lit, shadowed and faded with the fur. No extra mesh, texture or draw call; LOD and crowd models simply have no face. Each raccoon's layout and his own neutral face are `FACE_RIGS` (`packages/content/src/face/rigs.ts`); eyes behind dark lenses show through as a tint, and mirrored shades hide them (brows and mouth carry those faces). Research behind the rules: `docs/research/2026-12-15-character-quality.md`.
 
 **Why the clips are keyframed in code.** Meshy was off and no CC0 library had the comedy beats. Each clip is key poses in `packages/content/src/clips/keys.ts`, turns per body part in the raccoon's own T-pose frame, built at load onto each model's skeleton (`apps/client/src/scene/clips/authorClips.ts`) using its inverse bind matrices, so one set of numbers bends all 19 rigs alike. Keys are joined by a Catmull-Rom curve sampled at 30 fps, each part trails the hips a little (overlap), and every clip but the jumps, the fall and the sleeps is grounded as it is built so the lowest foot stays on the floor. Built once per model file, shared by every raccoon wearing it; zero download. Dev pages: `?faces=<id>` and `?clips=<id>&step` (frame-exact stills via `tools/faces/steps.ts`).
+
+## 15 December 2026, LOOK (Lane B): the gate scene is directed by hand, lit by real lights
+
+- **A directed scene, beside the engine's bits.** The pitch video is
+  `KITCHEN_3AM` (`packages/content/src/comedy/kitchen3am.ts`), a
+  `DirectedScene`: who stands where, when, and every line's timing, written
+  by hand. It is staged by `apps/client/src/comedy/directed/` as a pure
+  function of the scene clock, so the capture is frame-exact. The engine's
+  bits (`wave1.ts`, and Lane A's `GATE_SCENE` through `comedy/gate/`) stay
+  the in-game path. Why: comic timing (a held beat before the punchline, a
+  slow walk against a fast grab) is the headline of the video, and a
+  director's hand times it better than a cast-at-run-time bit. The lines
+  are the bits' own, plus the founder's excuse word for word.
+- **Staged scenes light themselves with real lights** (`HomeLightLook`,
+  `packages/content/src/render/homeLight.ts`; `HomeLights.tsx`): a moon key
+  through the windows, real lamp point lights, and the fridge's spot cone
+  on `doorOpen`. The painted floor pools are switched off while they are up
+  (`setPoolsPainted`), because seen for a minute from above they read as pale
+  discs. The play camera keeps the painted pools: they cost nothing on a
+  phone.
+- **The kit's window glass is lit glass**, not an unlit painted veil
+  (`props/kinds/kit.ts`): the veil stayed pale at 3am whatever was outside.
+  This changes every interior built with the kit, for the better at night.
+- **The faces and sauce are Lane C's.** My own face hook (`setFaceDriver`)
+  and `MOVING_CLIPS` were removed when `characters` merged; the rig's
+  `FaceDriver`, `motion.sauce` and the authored clips took their place.
+  `Motion.clipFallback` stays: a blocking can name a clip and a stand-in.
+- **A fridge is stocked from the front** (`packages/sim/src/containers/shelf.ts`).
+  Rows used to stand at the back of each shelf, where the board above hides
+  them from any camera looking down into the bay: the open fridge read as
+  empty. A real fridge is filled from the front, so the row now stands there.
+  This changes the in-game fridge too, for the better.
+- **A directed scene can strike flat objects from its set** (`struck` on
+  `DirectedScene`). The flat's bin bag stood on the fridge mark at 8.45, 2.3,
+  so every shot of the thief had a black sack at his feet; the 3am scene
+  strikes it and puts it down beside the pedal bin instead. The flat itself
+  is unchanged.

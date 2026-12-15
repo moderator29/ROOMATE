@@ -404,6 +404,8 @@ const DRESSING: readonly InteriorObjectDef[] = [
   dressed('mug-counter-2', 'mug', 'kitchen', 11.72, 3.12, 0.12, 0.12, 0.1, 0.94),
   dressed('herbs-counter', 'plant', 'kitchen', 11.66, 3.82, 0.24, 0.24, 0.32, 0.94),
   dressed('bin-kitchen', 'pedal-bin', 'kitchen', 11.6, 4.45, 0.32, 0.32, 0.48, 0),
+  // The flat's bin bag, moved off the fridge mark to wait beside the bin.
+  dressed('bin-bag-waiting', 'bin-bag', 'kitchen', 11.1, 4.55, 0.45, 0.45, 0.6, 0),
   dressed('bottle-table', 'bottle', 'living', 6.62, 2.98, 0.09, 0.09, 0.26, 0.75),
   dressed('books-coffee', 'books', 'living', 3.95, 2.45, 0.3, 0.22, 0.09, 0.4),
   dressed('laundry-basket', 'basket', 'living', 2.95, 4.35, 0.55, 0.4, 0.42, 0),
@@ -489,6 +491,7 @@ export const KITCHEN_3AM: DirectedScene = {
     'fresh-juice',
   ],
   dressing: DRESSING,
+  struck: ['bin-bag'],
   camera: [
     { t: 0, target: [8.8, 0.7, 2.9], azimuth: 24, pitch: 44, distance: 8.6 },
     { t: 5.5, target: [8.9, 0.85, 2.0], azimuth: 14, pitch: 34, distance: 5.2 },

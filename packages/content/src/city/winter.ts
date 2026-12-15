@@ -100,6 +100,15 @@ export const WINTER = {
    */
   coldIdle: { afterS: 3.5, everyS: 7, shiverS: 2.4 },
 
+  /**
+   * A winter afternoon is short: the street's light runs ahead of the clock
+   * from midday, by `shiftH` hours from `fullFrom` to `holdTo`, and falls
+   * back to the clock by `endAt`, so half past five is blue dusk with the
+   * windows and lamps lit, not grey daylight (15 December, the founder's
+   * note on the 17.6 still). Hours.
+   */
+  light: { shiftH: 2.6, rampFrom: 12, fullFrom: 16.5, holdTo: 20, endAt: 24 },
+
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
     dusk: { zenith: '#16223f', mid: '#3a4b78', glow: '#c39a93' },

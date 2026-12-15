@@ -74,7 +74,7 @@ export function waitSpot(seat: HeroSeat): { x: number; z: number; facing: number
 function seatedClip(seat: HeroSeat, crowdedBack: boolean): CharacterClip {
   if (seat === 'driver') return 'drive';
   if (crowdedBack && seat !== 'front') return 'squeeze';
-  return 'ride';
+  return 'seated';
 }
 
 function clamp01(v: number): number {
@@ -134,7 +134,11 @@ export function rideAt(seconds: number, crew: readonly Passenger[]): RideFrame {
       z: wait.z,
       facing: wait.facing,
       rest: inside ? seatRest(p.seat) : null,
-      clip: seated ? seatedClip(p.seat, crowdedBack) : null,
+      clip: seated
+        ? seatedClip(p.seat, crowdedBack)
+        : inside && p.seat === 'driver'
+          ? 'car-enter'
+          : null,
       expression: seated && driving > 0 && p.seat === 'driver' ? 'happy' : null,
     };
   });

@@ -1,0 +1,1055 @@
+{
+  "plan": "Starter, 40,000 characters a month",
+  "budget": 38000,
+  "accountAtStart": 0,
+  "runs": [
+    {
+      "at": "2026-12-15T18:29:26.464Z",
+      "what": "design freeloader seed 101",
+      "charactersBefore": 0,
+      "charactersAfter": 0
+    },
+    {
+      "at": "2026-12-15T18:30:19.391Z",
+      "what": "design freeloader seed 202",
+      "charactersBefore": 0,
+      "charactersAfter": 0
+    },
+    {
+      "at": "2026-12-15T18:30:29.188Z",
+      "what": "design freeloader seed 303",
+      "charactersBefore": 0,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:39.523Z",
+      "what": "design gymbro seed 101",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:48.710Z",
+      "what": "design gymbro seed 202",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:58.494Z",
+      "what": "design gymbro seed 303",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:09.284Z",
+      "what": "design billpayer seed 101",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:20.259Z",
+      "what": "design billpayer seed 202",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:31.007Z",
+      "what": "design billpayer seed 303",
+      "charactersBefore": 384,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:31:41.180Z",
+      "what": "design boss seed 101",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:31:52.166Z",
+      "what": "design boss seed 202",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:02.477Z",
+      "what": "design boss seed 303",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:11.595Z",
+      "what": "design nightowl seed 101",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:22.355Z",
+      "what": "design nightowl seed 202",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:33.089Z",
+      "what": "design nightowl seed 303",
+      "charactersBefore": 1077,
+      "charactersAfter": 1714
+    },
+    {
+      "at": "2026-12-15T18:35:25.100Z",
+      "what": "design gymbro seed 404",
+      "charactersBefore": 1845,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:35:35.985Z",
+      "what": "design gymbro seed 505",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:35:48.298Z",
+      "what": "design gymbro seed 606",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:00.183Z",
+      "what": "design boss seed 404",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:10.337Z",
+      "what": "design boss seed 505",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:22.910Z",
+      "what": "design boss seed 606",
+      "charactersBefore": 2134,
+      "charactersAfter": 2732
+    },
+    {
+      "at": "2026-12-15T18:37:24.608Z",
+      "what": "design gymbro seed 707",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:37:38.764Z",
+      "what": "design gymbro seed 808",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:37:53.298Z",
+      "what": "design gymbro seed 909",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:38:04.494Z",
+      "what": "design boss seed 707",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:38:16.715Z",
+      "what": "design boss seed 808",
+      "charactersBefore": 2874,
+      "charactersAfter": 3487
+    },
+    {
+      "at": "2026-12-15T18:38:29.774Z",
+      "what": "design boss seed 909",
+      "charactersBefore": 3487,
+      "charactersAfter": 3487
+    },
+    {
+      "at": "2026-12-15T18:40:03.566Z",
+      "what": "design freeloader seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:15.407Z",
+      "what": "design billpayer seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:24.911Z",
+      "what": "design nightowl seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:37.631Z",
+      "what": "design gymbro seed 909",
+      "charactersBefore": 3800,
+      "charactersAfter": 4330
+    },
+    {
+      "at": "2026-12-15T18:40:48.154Z",
+      "what": "design boss seed 909",
+      "charactersBefore": 4330,
+      "charactersAfter": 4330
+    },
+    {
+      "at": "2026-12-15T18:42:00.000Z",
+      "what": "two test lines (Night Owl, \"Okay.\") to check eleven_v3 takes stability 0.4",
+      "charactersBefore": 4504,
+      "charactersAfter": 4534,
+      "note": "Run by hand with curl; the 760 characters between the logged design runs and the account were designs the account counted late."
+    },
+    {
+      "at": "2026-12-15T18:43:55.946Z",
+      "what": "takes A01",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 190 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:02.600Z",
+      "what": "takes A02",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 138 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:09.173Z",
+      "what": "takes A03",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 167 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:14.160Z",
+      "what": "takes A04",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 73 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:20.302Z",
+      "what": "takes A05",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 181 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:25.969Z",
+      "what": "takes A06",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 131 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:31.665Z",
+      "what": "takes A07",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 139 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:37.597Z",
+      "what": "takes A08",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 122 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:43.792Z",
+      "what": "takes A09",
+      "charactersBefore": 4991,
+      "charactersAfter": 4991,
+      "note": "3 takes, 119 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:38.601Z",
+      "what": "takes A11",
+      "charactersBefore": 4991,
+      "charactersAfter": 5147,
+      "note": "3 takes, 117 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:42.821Z",
+      "what": "takes A12",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 62 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:49.677Z",
+      "what": "takes C01",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 137 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:55.189Z",
+      "what": "takes C02",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 85 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:00.232Z",
+      "what": "takes C03",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 83 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:06.737Z",
+      "what": "takes C04",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 141 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:14.005Z",
+      "what": "takes C05",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 156 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:25.063Z",
+      "what": "takes C06",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 134 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:36.934Z",
+      "what": "takes C07",
+      "charactersBefore": 5147,
+      "charactersAfter": 5546,
+      "note": "3 takes, 183 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:47.921Z",
+      "what": "takes C08",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 155 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:47:00.055Z",
+      "what": "takes C09",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 149 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:47:11.292Z",
+      "what": "takes gymbro-oof",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 40 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:06.356Z",
+      "what": "takes A02",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 101 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:11.177Z",
+      "what": "takes A03",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 117 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:15.688Z",
+      "what": "takes A05",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 118 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:21.345Z",
+      "what": "takes A06",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 97 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:26.176Z",
+      "what": "takes C01",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 4, 5: 94 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:33.235Z",
+      "what": "takes C05",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 4, 5, 6: 166 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:39.134Z",
+      "what": "takes freeloader-gasp",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 39 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:44.325Z",
+      "what": "takes freeloader-munch",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 79 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:50.034Z",
+      "what": "takes boss-laugh",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 68 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:53:23.421Z",
+      "what": "takes freeloader-munch",
+      "charactersBefore": 6092,
+      "charactersAfter": 6092,
+      "note": "takes 4, 5: 40 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:10:52.688Z",
+      "what": "design tower seed 303",
+      "charactersBefore": 6142,
+      "charactersAfter": 6142
+    },
+    {
+      "at": "2026-12-15T19:11:03.524Z",
+      "what": "design tower seed 909",
+      "charactersBefore": 6142,
+      "charactersAfter": 6142
+    },
+    {
+      "at": "2026-12-15T19:11:14.746Z",
+      "what": "design pilot seed 303",
+      "charactersBefore": 6142,
+      "charactersAfter": 6661
+    },
+    {
+      "at": "2026-12-15T19:11:25.105Z",
+      "what": "design pilot seed 909",
+      "charactersBefore": 6661,
+      "charactersAfter": 6661
+    },
+    {
+      "at": "2026-12-15T19:11:37.376Z",
+      "what": "design announcer seed 303",
+      "charactersBefore": 6661,
+      "charactersAfter": 6661
+    },
+    {
+      "at": "2026-12-15T19:11:48.386Z",
+      "what": "design announcer seed 909",
+      "charactersBefore": 6661,
+      "charactersAfter": 6661
+    },
+    {
+      "at": "2026-12-15T19:12:17.008Z",
+      "what": "takes F3-01",
+      "charactersBefore": 7202,
+      "charactersAfter": 7202,
+      "note": "takes 1, 2, 3: 138 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:24.082Z",
+      "what": "takes F3-02",
+      "charactersBefore": 7202,
+      "charactersAfter": 7202,
+      "note": "takes 1, 2, 3: 151 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:31.039Z",
+      "what": "takes F3-03",
+      "charactersBefore": 7202,
+      "charactersAfter": 7202,
+      "note": "takes 1, 2, 3: 143 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:37.718Z",
+      "what": "takes F3-04",
+      "charactersBefore": 7202,
+      "charactersAfter": 7202,
+      "note": "takes 1, 2, 3: 137 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:42.743Z",
+      "what": "takes F3-05",
+      "charactersBefore": 7202,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 108 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:47.879Z",
+      "what": "takes F3-06",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 134 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:12:53.879Z",
+      "what": "takes F3-07",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 147 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:00.385Z",
+      "what": "takes F3-08",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 153 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:05.941Z",
+      "what": "takes F3-09",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 143 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:16.625Z",
+      "what": "takes F3-10",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 136 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:27.030Z",
+      "what": "takes F3-11",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 72 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:38.727Z",
+      "what": "takes F3-12",
+      "charactersBefore": 7461,
+      "charactersAfter": 7461,
+      "note": "takes 1, 2, 3: 127 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:13:50.901Z",
+      "what": "takes F3-13",
+      "charactersBefore": 7904,
+      "charactersAfter": 7904,
+      "note": "takes 1, 2, 3: 138 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:14:01.456Z",
+      "what": "takes F3-14",
+      "charactersBefore": 7904,
+      "charactersAfter": 7904,
+      "note": "takes 1, 2, 3: 143 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:14:13.287Z",
+      "what": "takes F3-15",
+      "charactersBefore": 7904,
+      "charactersAfter": 7904,
+      "note": "takes 1, 2, 3: 156 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:14:26.134Z",
+      "what": "takes F3-16",
+      "charactersBefore": 7904,
+      "charactersAfter": 7904,
+      "note": "takes 1, 2, 3: 150 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:14:37.121Z",
+      "what": "takes F3-17",
+      "charactersBefore": 7904,
+      "charactersAfter": 7904,
+      "note": "takes 1, 2, 3: 78 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:14:49.044Z",
+      "what": "takes F3-18",
+      "charactersBefore": 8170,
+      "charactersAfter": 8170,
+      "note": "takes 1, 2, 3: 140 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:15:00.168Z",
+      "what": "takes F3-19",
+      "charactersBefore": 8170,
+      "charactersAfter": 8170,
+      "note": "takes 1, 2, 3: 126 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:15:15.506Z",
+      "what": "takes F3-20",
+      "charactersBefore": 8170,
+      "charactersAfter": 8170,
+      "note": "takes 1, 2, 3: 97 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:15:26.959Z",
+      "what": "takes F3-21",
+      "charactersBefore": 8170,
+      "charactersAfter": 8170,
+      "note": "takes 1, 2, 3: 180 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:15:39.829Z",
+      "what": "takes F3-22",
+      "charactersBefore": 8170,
+      "charactersAfter": 8170,
+      "note": "takes 1, 2, 3: 201 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:15:50.894Z",
+      "what": "takes F3-23",
+      "charactersBefore": 8170,
+      "charactersAfter": 8467,
+      "note": "takes 1, 2, 3: 153 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:02.603Z",
+      "what": "takes F3-24",
+      "charactersBefore": 8467,
+      "charactersAfter": 8467,
+      "note": "takes 1, 2, 3: 140 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:14.015Z",
+      "what": "takes F3-25",
+      "charactersBefore": 8467,
+      "charactersAfter": 8467,
+      "note": "takes 1, 2, 3: 156 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:26.667Z",
+      "what": "takes F3-26",
+      "charactersBefore": 8467,
+      "charactersAfter": 8467,
+      "note": "takes 1, 2, 3: 162 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:37.235Z",
+      "what": "takes F3-27",
+      "charactersBefore": 8467,
+      "charactersAfter": 8467,
+      "note": "takes 1, 2, 3: 104 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:47.651Z",
+      "what": "takes F3-28",
+      "charactersBefore": 8752,
+      "charactersAfter": 8752,
+      "note": "takes 1, 2, 3: 109 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:16:59.984Z",
+      "what": "takes F3-29",
+      "charactersBefore": 8752,
+      "charactersAfter": 8752,
+      "note": "takes 1, 2, 3: 181 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:17:16.316Z",
+      "what": "takes F3-30",
+      "charactersBefore": 8752,
+      "charactersAfter": 8752,
+      "note": "takes 1, 2, 3: 150 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:17:27.563Z",
+      "what": "takes F3-31",
+      "charactersBefore": 8752,
+      "charactersAfter": 8752,
+      "note": "takes 1, 2, 3: 136 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:17:40.398Z",
+      "what": "takes F3-32",
+      "charactersBefore": 8752,
+      "charactersAfter": 8752,
+      "note": "takes 1, 2, 3: 212 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:17:52.779Z",
+      "what": "takes F3-33",
+      "charactersBefore": 9067,
+      "charactersAfter": 9067,
+      "note": "takes 1, 2, 3: 155 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:18:04.821Z",
+      "what": "takes F3-34",
+      "charactersBefore": 9067,
+      "charactersAfter": 9067,
+      "note": "takes 1, 2, 3: 117 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:18:12.411Z",
+      "what": "takes F3-35",
+      "charactersBefore": 9067,
+      "charactersAfter": 9067,
+      "note": "takes 1, 2, 3: 129 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:18:24.407Z",
+      "what": "takes F3-36",
+      "charactersBefore": 9067,
+      "charactersAfter": 9067,
+      "note": "takes 1, 2, 3: 175 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:18:35.632Z",
+      "what": "takes F3-37",
+      "charactersBefore": 9067,
+      "charactersAfter": 9067,
+      "note": "takes 1, 2, 3: 112 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:18:51.267Z",
+      "what": "takes F3-38",
+      "charactersBefore": 9342,
+      "charactersAfter": 9342,
+      "note": "takes 1, 2, 3: 95 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:19:03.108Z",
+      "what": "takes F3-39",
+      "charactersBefore": 9342,
+      "charactersAfter": 9342,
+      "note": "takes 1, 2, 3: 144 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:19:12.941Z",
+      "what": "takes freeloader-ow",
+      "charactersBefore": 9342,
+      "charactersAfter": 9342,
+      "note": "takes 1, 2, 3: 40 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:19:23.972Z",
+      "what": "takes gymbro-strain",
+      "charactersBefore": 9342,
+      "charactersAfter": 9342,
+      "note": "takes 1, 2, 3: 59 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:19:36.028Z",
+      "what": "takes nightowl-snore",
+      "charactersBefore": 9478,
+      "charactersAfter": 9478,
+      "note": "takes 1, 2, 3: 72 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:19:51.731Z",
+      "what": "takes billpayer-sigh",
+      "charactersBefore": 9478,
+      "charactersAfter": 9478,
+      "note": "takes 1, 2, 3: 47 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:20:02.398Z",
+      "what": "takes boss-whoo",
+      "charactersBefore": 9478,
+      "charactersAfter": 9478,
+      "note": "takes 1, 2, 3: 52 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:20:12.818Z",
+      "what": "takes freeloader-hiss",
+      "charactersBefore": 9478,
+      "charactersAfter": 9478,
+      "note": "takes 1, 2, 3: 70 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:10.393Z",
+      "what": "takes ATC-01",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 174 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:18.388Z",
+      "what": "takes ATC-02",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 225 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:23.796Z",
+      "what": "takes ATC-03",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 150 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:31.572Z",
+      "what": "takes ATC-04",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 169 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:38.307Z",
+      "what": "takes ATC-05",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 146 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:45.423Z",
+      "what": "takes ATC-06",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 225 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:50.654Z",
+      "what": "takes ATC-07",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 146 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:21:57.039Z",
+      "what": "takes ATC-08",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 183 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:22:02.291Z",
+      "what": "takes ATC-09",
+      "charactersBefore": 9575,
+      "charactersAfter": 9575,
+      "note": "takes 1, 2: 156 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:22:13.879Z",
+      "what": "takes ATC-10",
+      "charactersBefore": 10205,
+      "charactersAfter": 10205,
+      "note": "takes 1, 2: 181 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:22:25.709Z",
+      "what": "takes ATC-11",
+      "charactersBefore": 10205,
+      "charactersAfter": 10205,
+      "note": "takes 1, 2: 164 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:22:38.864Z",
+      "what": "takes ATC-12",
+      "charactersBefore": 10205,
+      "charactersAfter": 10205,
+      "note": "takes 1, 2: 205 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:22:50.930Z",
+      "what": "takes ATC-13",
+      "charactersBefore": 10205,
+      "charactersAfter": 10470,
+      "note": "takes 1, 2: 173 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:23:02.944Z",
+      "what": "takes ATC-14",
+      "charactersBefore": 10470,
+      "charactersAfter": 10470,
+      "note": "takes 1, 2, 3: 274 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:23:13.987Z",
+      "what": "takes ATC-15",
+      "charactersBefore": 10470,
+      "charactersAfter": 10470,
+      "note": "takes 1, 2, 3: 137 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:23:25.752Z",
+      "what": "takes ATC-16",
+      "charactersBefore": 10470,
+      "charactersAfter": 10470,
+      "note": "takes 1, 2, 3: 151 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:23:39.283Z",
+      "what": "takes ATC-17",
+      "charactersBefore": 10470,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2, 3: 239 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:23:50.980Z",
+      "what": "takes ATC-18",
+      "charactersBefore": 10824,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2, 3: 168 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:24:02.641Z",
+      "what": "takes ATC-19",
+      "charactersBefore": 10824,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2, 3: 237 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:24:15.246Z",
+      "what": "takes ANN-01",
+      "charactersBefore": 10824,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2: 191 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:24:26.753Z",
+      "what": "takes ANN-02",
+      "charactersBefore": 10824,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2: 183 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:24:38.055Z",
+      "what": "takes ANN-03",
+      "charactersBefore": 10824,
+      "charactersAfter": 10824,
+      "note": "takes 1, 2: 179 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:24:55.436Z",
+      "what": "takes ANN-04",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2: 209 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:25:01.483Z",
+      "what": "takes ANN-05",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2: 171 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:25:14.795Z",
+      "what": "takes ANN-06",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2, 3: 238 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:25:28.085Z",
+      "what": "takes ANN-07",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2, 3: 265 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:25:40.910Z",
+      "what": "takes ANN-08",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2, 3: 208 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:25:48.860Z",
+      "what": "takes ANN-09",
+      "charactersBefore": 11335,
+      "charactersAfter": 11335,
+      "note": "takes 1, 2, 3: 256 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:26:08.494Z",
+      "what": "takes F3-04",
+      "charactersBefore": 11874,
+      "charactersAfter": 11874,
+      "note": "takes 4, 5: 89 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:26:13.632Z",
+      "what": "takes F3-13",
+      "charactersBefore": 11874,
+      "charactersAfter": 11874,
+      "note": "takes 4, 5: 109 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:26:23.969Z",
+      "what": "takes F3-29",
+      "charactersBefore": 11874,
+      "charactersAfter": 11874,
+      "note": "takes 4, 5: 128 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:26:39.743Z",
+      "what": "takes F3-32",
+      "charactersBefore": 11874,
+      "charactersAfter": 12058,
+      "note": "takes 4, 5: 135 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:26:51.085Z",
+      "what": "takes F3-33",
+      "charactersBefore": 12058,
+      "charactersAfter": 12058,
+      "note": "takes 4, 5: 110 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:27:00.895Z",
+      "what": "takes F3-35",
+      "charactersBefore": 12058,
+      "charactersAfter": 12058,
+      "note": "takes 4, 5: 97 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:10.578Z",
+      "what": "takes STN-01",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 175 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:15.997Z",
+      "what": "takes STN-02",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 119 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:21.376Z",
+      "what": "takes STN-03",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 143 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:32.022Z",
+      "what": "takes STN-04",
+      "charactersBefore": 12225,
+      "charactersAfter": 12225,
+      "note": "takes 1, 2: 107 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:39.743Z",
+      "what": "takes STN-05",
+      "charactersBefore": 12225,
+      "charactersAfter": 12525,
+      "note": "takes 1, 2, 3: 205 characters of text"
+    },
+    {
+      "at": "2026-12-15T19:34:46.698Z",
+      "what": "takes STN-06",
+      "charactersBefore": 12525,
+      "charactersAfter": 12525,
+      "note": "takes 1, 2, 3: 214 characters of text"
+    }
+  ],
+  "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."
+}

@@ -3566,3 +3566,82 @@ This replaces the earlier "cut what is in the old look" rule for the films. The 
 - **Film 1's opening.** Film 1 opens longer, with a TV-style line-up that introduces the raccoons one by one, like players walking out before a football match.
 - **Expressions and animation.** These get another pass.
 - **The team.** A fourth lane (vehicles and aircraft) joins.
+
+## 15 December 2026: three pitch films, five lanes
+
+The user asked for three films. Plan: `docs/pitch/THREE-FILMS.md`.
+
+- Film 1, "Meet the Roommates" (Lane B): the characters and home life.
+- Film 2, "The City Never Sleeps" (Lane A): the city, the train and the night out.
+- Film 3, "Take Off" (new Lane E): car, airport, airliner and the coast or lake resort.
+
+The car, airport and plane leave film 2 for film 3. Lane A still upgrades the airport hall, and Lane D the vehicles, airliner, airfield and train. Each film runs 2:20 to 3:20, and no gag or area appears in two films.
+
+## 15 December 2026: the raccoons' real voices and the films' voice-over (Lane C, `voiceover`)
+
+- **Five permanent voices, made with ElevenLabs Voice Design (`eleven_ttv_v3`) and saved in the account as "ROOMATE <raccoon>".** `VOICEOVER_VOICES` in `packages/content` holds each voice ID, the design prompt, the preview text, the seed, the chosen preview with the reason, the model (`eleven_v3`) and the settings. `docs/pitch/VOICES.md` explains how to make new lines in the same voices. Why: the founder wants these voices reused in story mode and later work.
+- **The voices were picked by measurement, not by ear.** No session can listen, so each preview was measured: pitch (YIN), pitch range, pace, brightness, noise between words, a spectrogram, and a transcript from speech to text. About 75 previews were generated in all.
+  - Asking for "loud" or "energetic" made every Gym Bro and Boss design shout at 250-350 Hz. Their final designs ask for a "deep bass voice, low pitch" and leave the loudness to the line tags. Both now sit around 120-140 Hz.
+- **Takes use Eleven v3 audio tags for delivery.** Stability steps 0.45, 0.40, 0.35 and style 0.3, 0.4, 0.5 across the three takes. Similarity is 0.75 and speaker boost is on. Speed is 0.9 for the Freeloader, 1.05 for the Gym Bro and 1.0 for the rest.
+  - v3 does not get shorter at a higher speed setting, so tight slots were met with faster deliveries ("[fast]", "[quickly]") and extra takes.
+- **The picture is never touched to fit a voice.** `pnpm audio:film <film> --voiceover` starts each line as its bubble appears. When the line before is still talking, the next one waits up to 0.4 s; beyond that, the earlier line starts up to 0.25 s before its own bubble. The video stream is copied unchanged, and its md5 is checked before and after.
+  - Some lines still run past their bubble, by up to 1.4 s (A07). The bubble windows in the scene are shorter than the script's maximum lengths. Re-rendering with longer bubbles would fix it; the founder decides.
+- **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
+- **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.
+
+## 15 December 2026: the game first, then the films
+
+The user's words: "The game itself first then when the part is up to date then the video take in part." Every lane upgrades its areas and systems in the game itself first. Comedy, staff, sound and voices must work in normal play, not only in a directed film. A film is shot from an area only after that area is up to date in the game and the coordinator has approved its stills. A film-only fake (a set dressed just for the camera) is not allowed.
+
+## 15 December 2026: scope is the areas the three films need
+
+The user narrowed the scope: "not the entire game just the parts and enriching of all the areas the videos would need for the new quality". Lanes upgrade, in the game itself, only the areas, characters and systems the three films show (see `docs/pitch/THREE-FILMS.md`). Everything else waits in `docs/RECOMMENDATIONS.md` for a later round, unless it is a bug that would show in a film (such as the capsule bug).
+
+- **2026-12-15: The Deep End club is reachable from Fairlight Square.** The Deep End, the old baths with the drained pool as the dance floor, gets a door on a Fairlight Square building and becomes its own place in normal play. It has walkable decks and a solid pool edge, so the player dances on the deck or in the shallow end while the crowd fills the pool. Film 2's club street is that frontage, with the queue, the rope and the bouncer. The Long Night pub is not in any film, so it waits for a later round. Why: game first. The film's club has to be a place the player can actually walk into, and the Deep End is the strongest, most original club set we have.
+
+- **2026-12-15: The coast is reachable by plane in the game.** Gull Point (world/coast) is upgraded in its district module first: the beach, the beach bar with staff, the lifeguard, tourists, swimmers and the tram with a driver. After that comes a minimal arrival: a flight to saltmere-coast lands and puts the player at the Gull Point tram stop, and the flight home returns the player to the snowy city. It is a destination hook in the existing flight state, not a new travel system, and the rail line to Saltmere stays "listed". Why: game first. Film 3 shows the trip to the coast, so the game must let a player make it.
+
+- **2026-12-15: The detail pass, with one shared prop kit and window views that differ between flats.** The founder wants many more small things, all clean and modern, with a city glow, never blocky or cartoon, and a new modern furnishing of the flats, whose look and flow he still does not like. How we organise it:
+  - **Lane G, the prop kit (new).** One shared library of modern props and furniture, sourced only from CC0 or CC-BY (Poly Haven first, then Sketchfab CC0 and CC-BY), then refined to the locked art direction: one material language, one scale, one finish. Each prop is compressed, has a near and a far level of detail, is logged in ASSETS.csv, CREDITS.md and the gallery register, and is lazy-loaded so the first load stays under 8 MB. Lanes A and B dress their sets from this kit, so a chair in the flat and a bench on the street look like they belong in the same world.
+  - **Lane B refurnishes Flat 3B** with the modern kit. It also builds what is just outside the flat's door: the landing, the stairs and the lift lobby.
+  - **Lane A densifies the street:** street furniture, glowing shop interiors, wet reflections and lit windows, all unbranded.
+  - **Lane F writes the small-details list** for each film area: hundreds of items, each with a source and an owner.
+  - **The view outside differs from flat to flat.** Each home gets one of three view styles, set in content data and shown through its windows and from its balcony. The three styles follow the founder's images 1, 2 and 3, which he has been asked to send again.
+    Why: consistency is the first test. One kit refined one way is how hundreds of new things stay at the same finish.
+
+## 15 December 2026: the acting API (Lane C, `acting`)
+
+The films and the game share these. Lanes A, B, D and E write against them.
+
+### New clips
+
+Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_CLIPS` in `packages/content/src/clips/authored.ts`, with the keys in `clips/acting.ts`. A scene plays one by setting `Motion.clip`.
+
+| Group      | Clips                                                                        | Notes                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Travel     | `car-enter`, `drive`, `seated`, `aisle-walk`, `seat-slide`                   | `drive`, `seated`, the end of `car-enter` and the end of `seat-slide` sit a seat's height down, so put the seat under him. `aisle-walk` plays while walking. |
+| TV line-up | `pose-arms-folded`, `pose-nod`, `pose-flex`, `pose-wink`                     | Each plays once and holds its last pose. `pose-wink` winks at 0.55 s.                                                                                        |
+| Life       | `phone-type`, `trolley-push`, `dance-groove`, `dance-party`                  | `trolley-push` plays while walking. `dance-groove` is keyed to 120 beats a minute.                                                                           |
+| Staff      | `desk-type` (check-in), `wand-scan` (security), `sweep`, `bar-serve`, `cook` | The clip poses the paws; the scene supplies the prop (phone, wand, broom, pan).                                                                              |
+
+- A clip that plays while walking can set `paceShareOfWalk`, the walking speed its steps are keyed for, so the feet do not skate.
+
+### Faces
+
+- **Two new expressions:** `wink` (one eye shut) and `side-eye` (the eyes held hard over to one side).
+- **Look at somebody:** set `Motion.lookAt = { x, y, z }`, a point in the world. Aim `y` at `LOOK_HEIGHT_M` to meet another raccoon's eyes. The eyes lead; then the neck and head take 30% and 50% of the turn and the eyes keep 20% (`LOOK_AT`). Set it to null to let him look round on his own.
+- **Reaction burst on a punchline:** add 1 to `Motion.burst`. The eyes go wide, the brows shoot up and the jaw drops, then the face settles back over about 0.75 s (`FACE_FEEL.burst`). It is laid over the current expression, so a guilty face bursts guilty.
+- **Nod:** add 1 to `Motion.nod` (`NOD`).
+- **Eye darts:** small, quick flicks of the eyes. They happen on their own; nothing to set.
+
+### Lip flap
+
+- Set `Motion.talk` to the voice's loudness this frame, from 0 to 1.
+- **In the game,** every babble line moves the speaker's mouth, with or without sound: `speak()` registers it in `scene/face/lipFlap.ts`. `CastActing` (`scene/acting/castActing.ts`) does the rest for a cast, every frame: each member's `talk`, and the listeners turning to the speaker in a ripple (the nearest first, 0.2 to 0.9 s, `RIPPLE`), bursting at a shout, and nodding as a line lands.
+  - The flat's roommates and the player use it already. A comedy stage or a film adds `FLAT_CAST.act(id, motion, nowSeconds())`, or its own `new CastActing()`, to each actor's frame.
+- **In a film,** `levelAt(envelope, secondsIntoLine)` returns the level from a voice take's envelope. The envelopes are in `/assets/voiceover/lips.json`, written by the voice-over tool.
+- **In a frame-stepped film,** call `startTalking(actorId, envelope, startSeconds)` with the film's own clock, then pass the same clock to `act`.
+
+### Not possible yet
+
+The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).

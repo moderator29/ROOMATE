@@ -30,6 +30,24 @@
 
 import type { AuthoredClip } from './authored.js';
 import type { Expression } from '../face/expressions.js';
+import {
+  ARMS_UP_V,
+  L_BEHIND_BACK,
+  L_HAND_ON_BELLY,
+  L_HAND_ON_HIP,
+  L_HUG_SELF,
+  R_FACEPALM,
+  R_HAND_ON_HIP,
+  R_PHONE_AT_EAR,
+  SIT_LEGS,
+  STAND,
+  k,
+  mirrorClip,
+  mirrorPose,
+} from './kit.js';
+import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
+
+export { STAND, mirrorPose, withPose } from './kit.js';
 
 export const BODY_PARTS = [
   'hips',
@@ -81,17 +99,14 @@ export interface AuthoredClipDef {
   readonly breath?: { readonly degrees: number; readonly seconds: number };
   /** Plays while walking too, paced by speed, instead of giving way to the walk. */
   readonly moving?: boolean;
+  /** The walking pace a moving clip is keyed for, as a share of the walk (`CLIP_PACE`). */
+  readonly paceShareOfWalk?: number;
   /**
    * Leaves the hips where the keys put them. Every other clip is grounded as
    * it is built: the hips are carried down or up so the lowest foot stays on
    * the floor, whatever the knees are doing.
    */
   readonly free?: boolean;
-  /**
-   * A seated clip: the rig measures the hips through it and sets the body on
-   * the cushion by them, as it does for the generated `sit`.
-   */
-  readonly seated?: boolean;
 }
 
 /** Seconds each part trails the hips by: the overlap that gives a pose weight. */
@@ -117,92 +132,6 @@ export const CLIP_FOLLOW: Readonly<Record<BodyPart, number>> = {
   rShin: 0.02,
   rFoot: 0.04,
 };
-
-/** The other side of a pose: left for right, turns mirrored across his middle. */
-export function mirrorPose(pose: KeyPose): KeyPose {
-  const out: Record<string, unknown> = {};
-  for (const [name, turn] of Object.entries(pose) as [string, unknown][]) {
-    if (name === 'at') {
-      const at = turn as readonly [number, number, number];
-      out['at'] = [-at[0], at[1], at[2]];
-      continue;
-    }
-    const other = name.startsWith('l')
-      ? `r${name.slice(1)}`
-      : name.startsWith('r')
-        ? `l${name.slice(1)}`
-        : name;
-    const t = turn as PartTurn;
-    out[other] =
-      'dir' in t
-        ? { dir: [-t.dir[0], t.dir[1], t.dir[2]] }
-        : { x: t.x ?? 0, y: -(t.y ?? 0), z: -(t.z ?? 0) };
-  }
-  return out;
-}
-
-/** Later poses win, part by part. */
-export function withPose(...poses: readonly KeyPose[]): KeyPose {
-  return Object.assign({}, ...poses) as KeyPose;
-}
-
-/** Standing easy: arms down, elbows soft, the base every clip starts from. */
-export const STAND: KeyPose = {
-  spine: { x: 2 },
-  head: { x: -2 },
-  lArm: { z: -74, x: -6 },
-  rArm: { z: 74, x: -6 },
-  lFore: { y: -16 },
-  rFore: { y: 16 },
-  lHand: { z: -6 },
-  rHand: { z: 6 },
-};
-
-/* Paws people put places, aimed rather than bent. */
-const L_HAND_ON_HIP: KeyPose = {
-  lArm: { dir: [0.9, -0.4, -0.2] },
-  lFore: { dir: [-0.5, -0.82, 0.24] },
-  lHand: { z: 10 },
-};
-const R_HAND_ON_HIP = mirrorPose(L_HAND_ON_HIP);
-const L_HAND_ON_BELLY: KeyPose = {
-  lArm: { dir: [0.3, -0.8, 0.5] },
-  lFore: { dir: [-0.88, 0.08, 0.46] },
-};
-const R_FACEPALM: KeyPose = {
-  rArm: { dir: [0.18, -0.42, 0.89] },
-  rFore: { dir: [0.24, 0.86, 0.45] },
-  rHand: { x: -20 },
-};
-const L_HUG_SELF: KeyPose = {
-  lArm: { dir: [0.22, -0.55, 0.8] },
-  lFore: { dir: [-0.86, 0.3, 0.42] },
-};
-const L_BEHIND_BACK: KeyPose = {
-  lArm: { dir: [0.32, -0.8, -0.5] },
-  lFore: { dir: [-0.8, -0.25, -0.55] },
-};
-const R_PHONE_AT_EAR: KeyPose = {
-  rArm: { dir: [-0.78, -0.2, 0.36] },
-  rFore: { dir: [0.38, 0.9, -0.12] },
-  rHand: { x: -15 },
-};
-const ARMS_UP_V: KeyPose = { lArm: { z: 58, x: -10 }, rArm: { z: -58, x: -10 } };
-const SIT_LEGS: KeyPose = {
-  lThigh: { x: -86, z: 6 },
-  rThigh: { x: -86, z: -6 },
-  lShin: { x: 84 },
-  rShin: { x: 84 },
-  lFoot: { x: -6 },
-  rFoot: { x: -6 },
-};
-
-const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({ t, pose: withPose(...poses) });
-
-/** The same clip with left and right swapped. */
-function mirrorClip(def: AuthoredClipDef): AuthoredClipDef {
-  return { ...def, keys: def.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
-}
 
 /*
  * A high five with the right paw. Paws meet straight ahead at the height of
@@ -285,7 +214,6 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   /* Slumped on the cushions, head lolled, one paw off the edge. */
   'sleep-sofa': {
     free: true,
-    seated: true,
     seconds: 4.4,
     loop: true,
     breath: { degrees: 3.5, seconds: 4.4 },
@@ -1289,53 +1217,10 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
     ],
   },
 
-  /* ---- Travel (Lane D). Seated in a car or a cabin seat: the legs folded as on a sofa. */
-  /* Both paws on the wheel at ten to two, eyes on the road, the wheel worked a little. */
-  drive: {
-    free: true,
-    seated: true,
-    seconds: 4,
-    loop: true,
-    breath: { degrees: 1.5, seconds: 4 },
-    keys: [0, 1.3, 2.6, 4].map((t, i) =>
-      k(t, STAND, SIT_LEGS, {
-        at: [0, -0.2, -0.02],
-        spine: { x: -4 },
-        chest: { x: 2, y: i === 1 ? 3 : i === 2 ? -3 : 0 },
-        head: { x: -4, y: i === 1 ? 6 : i === 2 ? -4 : 0 },
-        lArm: { dir: [0.3, -0.18, 0.94] },
-        lFore: { dir: [-0.42, i === 1 ? 0.3 : 0.22, 0.88] },
-        rArm: { dir: [-0.3, -0.18, 0.94] },
-        rFore: { dir: [0.42, i === 2 ? 0.3 : 0.22, 0.88] },
-        lHand: { z: -10 },
-        rHand: { z: 10 },
-      }),
-    ),
-  },
-  /* A passenger: paws on the knees, looking out of the window and back. */
-  ride: {
-    free: true,
-    seated: true,
-    seconds: 6,
-    loop: true,
-    breath: { degrees: 2, seconds: 3 },
-    keys: [0, 2, 3.4, 6].map((t, i) =>
-      k(t, STAND, SIT_LEGS, {
-        at: [0, -0.2, -0.03],
-        spine: { x: -8 },
-        head: { x: -2, y: i === 1 || i === 2 ? 28 : 0 },
-        neck: { y: i === 1 || i === 2 ? 10 : 0 },
-        lArm: { dir: [0.28, -0.82, 0.5] },
-        lFore: { dir: [-0.05, -0.35, 0.94] },
-        rArm: { dir: [-0.28, -0.82, 0.5] },
-        rFore: { dir: [0.05, -0.35, 0.94] },
-      }),
-    ),
-  },
+  /* ---- Travel and the airfield (Lane D). */
   /* Squeezed in the back: knees up, elbows in, shoulders hunched, a look at whoever is spreading out. */
   squeeze: {
     free: true,
-    seated: true,
     seconds: 3.2,
     loop: true,
     keys: [0, 1.4, 2.2, 3.2].map((t, i) =>
@@ -1417,6 +1302,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
       }),
     ],
   },
+  ...ACTING_CLIP_DEFS,
 };
 
 /**
@@ -1471,6 +1357,7 @@ export const CLIP_FACES: Partial<
     { at: 2.2, expression: 'embarrassed' },
   ],
   marshal: [{ at: 0, expression: 'happy' }],
+  ...ACTING_CLIP_FACES,
 };
 
 /** The face a clip wears `seconds` into it, or null for none. */

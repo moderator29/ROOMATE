@@ -22,7 +22,13 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, HERO_CAR, collectionModelForKind, vehicleKind } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  DRIVE_VIEW,
+  HERO_CAR,
+  collectionModelForKind,
+  vehicleKind,
+} from '@roomate/content';
 import {
   isParked,
   parkedAt,
@@ -44,6 +50,9 @@ import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
+
+/** How long the climb into the hero car takes (`car-enter`), seconds. */
+const CAR_ENTER_SECONDS = AUTHORED_CLIP_DEFS['car-enter'].seconds;
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -124,6 +133,8 @@ export function DriveSeat({
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
   const spin = useRef(0);
+  /* Seconds since he got in: the climb in plays before the hands go to the wheel. */
+  const seated = useRef(0);
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
@@ -137,6 +148,7 @@ export function DriveSeat({
     state.current = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
     spin.current = 0;
     lead.current = 0;
+    seated.current = 0;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
 
   /*
@@ -157,6 +169,7 @@ export function DriveSeat({
 
   useFrame((_, delta) => {
     const seconds = Math.min(delta, MAX_STEP_SECONDS);
+    seated.current += delta;
     const stick = input.read();
     const asked = driveInputFrom(stick, state.current.facing, brakeRef.current);
     const next = stepDriveClear(state.current, asked, kind, seconds, obstacles);
@@ -199,7 +212,13 @@ export function DriveSeat({
           }
         : seatFrameOf(model, next);
     rideRef.current = hero
-      ? { x: door.x, z: door.z, facing: next.facing, rest, clip: 'drive' }
+      ? {
+          x: door.x,
+          z: door.z,
+          facing: next.facing,
+          rest,
+          clip: seated.current < CAR_ENTER_SECONDS ? 'car-enter' : 'drive',
+        }
       : { x: door.x, z: door.z, facing: next.facing, rest };
 
     /*

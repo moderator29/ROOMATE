@@ -18,6 +18,8 @@ import { perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
+import { nowSeconds } from './face/lipFlap.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -184,6 +186,8 @@ export function LocalPlayer({
       rideClip.current = false;
     }
     motion.current.gesture = gesture;
+    /* His mouth moves with his voice, and he looks at whoever talks to him. */
+    FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;

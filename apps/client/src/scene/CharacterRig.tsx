@@ -58,11 +58,11 @@ import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesture
 import { gaitForSpeed, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
 import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
-import { AUTHORED_CLIP_DEFS, CLIP_PACE, clipFace, isAuthoredClip } from '@roomate/content';
+import { AUTHORED_CLIP_DEFS, CLIP_PACE, NOD, clipFace, isAuthoredClip } from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
-import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
+import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
@@ -82,11 +82,6 @@ import {
   type DrapeGrid,
 } from './duvet.ts';
 import { fitRestFrame, lieStage } from './restFit.ts';
-
-/** An authored clip played sitting down: the body is seated by its hips, as on `sit`. */
-function seatedClip(name: string): boolean {
-  return isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seated === true;
-}
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
@@ -108,7 +103,7 @@ interface LieDrawing {
   pose: 'sit' | 'idle' | null;
 }
 
-import type { Motion, MotionRef } from './motion.ts';
+import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
 
 export type { Motion, MotionRef };
 
@@ -202,6 +197,8 @@ function GlbRig({
   /** His face's uniforms and what drives them; null for a model with no face rig. */
   const face = useRef<FaceSlots | null>(null);
   const faceDriver = useRef<FaceDriver | null>(null);
+  /** The nod count last seen and seconds into the nod playing (-1 for none). */
+  const nod = useRef<NodState>({ seen: null, since: -1 });
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -392,12 +389,18 @@ function GlbRig({
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
+      const looking = lookFor(motion.current);
       faceDriver.current.update(
         delta,
         motion.current.expression ?? clipFace(playingClip, clipSeconds.current),
         face.current,
-        eyeRoll ? { x: Math.sin(clipSeconds.current * 2.6) * 0.5, y: 1 } : null,
+        eyeRoll
+          ? { x: Math.sin(clipSeconds.current * 2.6) * 0.5, y: 1 }
+          : looking === null
+            ? null
+            : eyesFor(life.current, looking),
         motion.current.sauce ?? 0,
+        { talk: motion.current.talk ?? 0, burst: motion.current.burst ?? 0 },
       );
     }
 
@@ -444,6 +447,9 @@ function GlbRig({
         delta,
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+        talking: (motion.current.talk ?? 0) > 0.05 && !authoredNow,
+        lookAt: lookFor(motion.current),
+        nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
       });
       seatedBend.current = MathUtils.damp(
         seatedBend.current,
@@ -518,10 +524,10 @@ function GlbRig({
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
     if (playing) {
-      const pacedClip =
-        isAuthoredClip(current.current) && AUTHORED_CLIP_DEFS[current.current].moving === true;
+      const pacedDef = isAuthoredClip(current.current) ? AUTHORED_CLIP_DEFS[current.current] : null;
+      const pacedClip = pacedDef?.moving === true;
       const authored = pacedClip
-        ? MOVEMENT.walkSpeed * CLIP_PACE.sneakShareOfWalk
+        ? MOVEMENT.walkSpeed * (pacedDef?.paceShareOfWalk ?? CLIP_PACE.sneakShareOfWalk)
         : current.current === 'run'
           ? MOVEMENT.runClipSpeed
           : current.current === 'walk'
@@ -582,7 +588,7 @@ function GlbRig({
 
     const root = lean.current?.parent ?? null;
     if (sitHip && hipBone && root) {
-      if (current.current === 'sit' || seatedClip(current.current)) {
+      if (current.current === 'sit' || current.current === 'sleep-sofa') {
         /* Off the drawn bones, in the world: scale, build and clip included.
            Eased, because the held span of the clip shifts about a little. */
         root.getWorldPosition(atRoot);
@@ -621,6 +627,32 @@ const atBone = new Vector3();
 /** How high off the floor a bone ended up, in metres, after everything. */
 const atRoot = new Vector3();
 const facingAhead = new Vector3();
+
+/** Where he is looking, as a turn from where he faces, or null for nowhere in particular. */
+function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number } | null {
+  const at = motion.lookAt ?? null;
+  if (at === null) return null;
+  return lookToward({ x: motion.x, y: LOOK_HEIGHT_M, z: motion.z }, motion.facing, at);
+}
+
+interface NodState {
+  seen: number | null;
+  since: number;
+}
+
+/** The head's drop for a nod this frame: a new count starts one; one sine down and back. */
+function nodNow(state: NodState, count: number, delta: number): number {
+  if (state.seen === null) state.seen = count;
+  else if (count !== state.seen) {
+    state.seen = count;
+    state.since = 0;
+  } else if (state.since >= 0) state.since += delta;
+  if (state.since < 0 || state.since > NOD.seconds) {
+    state.since = -1;
+    return 0;
+  }
+  return Math.sin((state.since / NOD.seconds) * Math.PI) * NOD.depth;
+}
 const facingTurn = new Quaternion();
 
 function worldY(bone: Object3D): number {

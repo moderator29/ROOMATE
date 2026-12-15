@@ -24,6 +24,7 @@ import {
 import { bufferAt, duckForVoice, playBuffer, soundContext } from '../../audio/engine/engine.ts';
 import { SYNTH_TAKES, renderSynth } from '../../audio/synth/fx.ts';
 import { renderVoice } from '../../audio/synth/voice.ts';
+import { babbleEnvelope, nowSeconds, startTalking } from '../../scene/face/lipFlap.ts';
 import type { CueMoment, SoundMoment, VoiceMoment } from './timeline.ts';
 
 const AUDIO_BASE = '/assets/audio';
@@ -131,10 +132,21 @@ export interface SpokenLine {
   readonly gain?: number;
   readonly pan?: number;
   readonly delaySeconds?: number;
+  /** Whose mouth moves to it: the speaker's actor id, when it is not his character id. */
+  readonly actorId?: string;
 }
 
-/** A raccoon's babble for one bubble, in his own voice. False when sound is off. */
+/**
+ * A raccoon's babble for one bubble, in his own voice. False when sound is
+ * off. His mouth moves to it either way (`lipFlap.ts`).
+ */
 export function speak(line: SpokenLine): boolean {
+  startTalking(
+    line.actorId ?? line.who,
+    babbleEnvelope(line),
+    nowSeconds() + (line.delaySeconds ?? 0),
+    line.tone === 'shout',
+  );
   const context = soundContext();
   if (context === null) return false;
   const key = `${line.who}|${line.tone}|${line.mood}|${line.maxSeconds.toFixed(2)}|${line.text}`;

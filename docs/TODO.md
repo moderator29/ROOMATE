@@ -8,6 +8,14 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
+**15 December, VISUAL-REBOOT and ref 16 (current):**
+
+- [x] Sitting: hips measured off the rig and seated on the cushion; thighs forward, shins down (`scene/seatedLegs.ts`). Shots `docs/screens/sitting/seat-*.jpg`.
+- [x] Flat 3B first pass to ref 16: CC0 oak and stone floors, plaster walls, oak slat feature wall, Meshy ref-16 set (boucle sofa and armchair, round black table, upholstered chairs, dark kitchen run, ring pendant, upholstered bed), Meshy oak bed, wardrobe, fridge, cooker. Shots `docs/screens/flat-3b/ref16-*.jpg`.
+- [ ] Flat 3B still to ref 16: real ceiling with downlights and pendants for the lower camera; a big black-framed window with a city view (the pink facade goes); under-cabinet LED strips; linen curtains; replace the code-built table lamp, book stacks, washing machine, sink, clothes horse; warm light design; wait for Systems' HDRI and LUT.
+- [ ] The rattan chair (`rm-chair-rattan`) is intaken but has no kind yet: balconies.
+- [ ] Then every other interior the same way (showcase homes, The Overnight, the Mend, cafés and shops inside buildings).
+
 Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, Quaternius, ambientCG), each in ASSETS.csv.
 
 - [~] **Intake and replace.** The 74 approved Poly Haven assets go through `pnpm assets:intake`

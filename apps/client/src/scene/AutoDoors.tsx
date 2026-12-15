@@ -15,7 +15,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { Group, Object3D } from 'three';
-import { AUTO_DOOR, type InteriorObjectDef, type WallDef } from '@roomate/content';
+import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { doorOpen } from '../game/doorSwing.ts';
@@ -148,7 +148,7 @@ export function AutoDoors({
         <DoorLeaves
           key={`${door.id}${door.cut ? ':cut' : ''}`}
           door={door}
-          height={door.cut ? AUTO_DOOR.cutLeafHeight : doorHead}
+          height={door.cut ? CUT_SECTION.height : doorHead}
           onHinges={(groups) => {
             if (groups.length === 0) hinges.current.delete(door.id);
             else hinges.current.set(door.id, groups);
@@ -200,11 +200,13 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
               <boxGeometry args={[span, tall, thickness]} />
               <meshStandardMaterial color={colours.leaf} roughness={0.55} />
             </mesh>
-            {/* A slim black pull on both faces, at hand height by the free edge. */}
-            <mesh position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]} castShadow>
-              <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
-              <meshStandardMaterial color={colours.pull} roughness={0.35} metalness={0.6} />
-            </mesh>
+            {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none. */}
+            {!door.cut && (
+              <mesh position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]} castShadow>
+                <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
+                <meshStandardMaterial color={colours.pull} roughness={0.35} metalness={0.6} />
+              </mesh>
+            )}
             {/* The edge band the eye reads as a solid door rather than a board. */}
             <mesh position={[reach * (span - 0.004), tall / 2, 0]}>
               <boxGeometry args={[0.008, tall, thickness + 0.002]} />

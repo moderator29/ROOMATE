@@ -17,6 +17,7 @@ import {
   LoopOnce,
   MathUtils,
   Mesh,
+  Quaternion,
   Vector3,
   type AnimationAction,
   type MeshStandardMaterial,
@@ -60,6 +61,7 @@ import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
 import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { bendLegs, findLegs } from './seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
@@ -156,9 +158,17 @@ function GlbRig({
   young = false,
   lie,
   player = false,
+  sitHip,
 }: {
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
+  /**
+   * Written each frame he is in the `sit` clip: how far his hip bone is
+   * held above his own origin, in metres, as this body and this clip draw
+   * it. The seat is fitted to that, so his backside is on the cushion
+   * whatever the character, the build or the clip.
+   */
+  readonly sitHip?: { current: number | null };
   /** Set while getting into bed: the clip the staging wants under him. */
   readonly lie?: { readonly current: LieDrawing };
   readonly url: string;
@@ -225,6 +235,11 @@ function GlbRig({
    * off. Looked up once: a per-frame search of the skeleton for a number
    * nothing in the game reads would be a cost paid by every player.
    */
+  /** The hip bone, always: the seat is fitted to where it really is. */
+  const hipBone = useMemo(() => findBone(scene, 'mixamorig:Hips') ?? null, [scene]);
+  /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
+  const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
+  const seatedBend = useRef(0);
   const spine = useMemo(() => {
     if (!measured || !debugEnabled()) return null;
     const hips = findBone(scene, 'mixamorig:Hips');
@@ -416,6 +431,17 @@ function GlbRig({
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
       });
+      seatedBend.current = MathUtils.damp(
+        seatedBend.current,
+        current.current === 'sit' ? 1 : 0,
+        6,
+        delta,
+      );
+      const facingRoot = lean.current?.parent;
+      if (facingRoot && legs.length > 0 && seatedBend.current > 0.001) {
+        facingRoot.getWorldQuaternion(facingTurn);
+        bendLegs(legs, facingAhead.set(0, 0, 1).applyQuaternion(facingTurn), seatedBend.current);
+      }
       clipPose.keep();
       if (lean.current) lean.current.position.y = lift;
     }
@@ -506,6 +532,20 @@ function GlbRig({
       );
     }
 
+    const root = lean.current?.parent ?? null;
+    if (sitHip && hipBone && root) {
+      if (current.current === 'sit') {
+        /* Off the drawn bones, in the world: scale, build and clip included.
+           Eased, because the held span of the clip shifts about a little. */
+        root.getWorldPosition(atRoot);
+        const over = worldY(hipBone) - atRoot.y;
+        sitHip.current =
+          sitHip.current === null ? over : MathUtils.damp(sitHip.current, over, 6, delta);
+      } else {
+        sitHip.current = null;
+      }
+    }
+
     if (spine) {
       perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
       perfStats.bodyPose = current.current;
@@ -531,6 +571,10 @@ const toBone = new Vector3();
 const atBone = new Vector3();
 
 /** How high off the floor a bone ended up, in metres, after everything. */
+const atRoot = new Vector3();
+const facingAhead = new Vector3();
+const facingTurn = new Quaternion();
+
 function worldY(bone: Object3D): number {
   bone.getWorldPosition(atBone);
   return atBone.y;
@@ -675,6 +719,10 @@ export function CharacterRig({
   useEffect(() => {
     setMounted(true);
   }, []);
+  /** Where this body's hips are held in the `sit` clip, read off the rig. */
+  const sitHip = useRef<number | null>(null);
+  /** The origin height that put him on this seat, kept while he gets up. */
+  const seatedY = useRef<number | null>(null);
 
   useFrame((_, delta) => {
     const g = group.current;
@@ -712,6 +760,7 @@ export function CharacterRig({
 
     if (seat === null || k <= 0.001) {
       anchor.current = null;
+      seatedY.current = null;
       settled.current = 0;
       lie.current.tip = 0;
       lie.current.pose = null;
@@ -816,9 +865,24 @@ export function CharacterRig({
         }
       }
     } else {
+      /*
+       * Seated by the hips, not by a share of the height: the founder saw
+       * raccoons standing on chairs, because the generated `sit` clips hold
+       * the hips higher over the feet than the one the share was read from.
+       * The cushion's surface is the sim's origin plus its sink; the origin
+       * goes under it by the hip height this body really has in the clip.
+       */
+      const over = sitHip.current;
+      if (wanted !== null && over !== null) {
+        seatedY.current = Math.max(
+          0,
+          wanted.origin.y + REST.sitSink - (over - REST.sitHipOverSeatM),
+        );
+      }
+      const seatY = seatedY.current ?? seat.origin.y;
       g.position.set(
         MathUtils.lerp(here.x, seat.origin.x, k),
-        MathUtils.lerp(0, seat.origin.y, k),
+        MathUtils.lerp(0, seatY, k),
         MathUtils.lerp(here.z, seat.origin.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
@@ -850,6 +914,7 @@ export function CharacterRig({
               young={(build ?? character?.build)?.young === true}
               lie={lie}
               player={player}
+              sitHip={sitHip}
             />
           ) : (
             <CapsuleRig characterId={characterId} />

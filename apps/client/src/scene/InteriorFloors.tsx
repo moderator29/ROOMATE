@@ -13,12 +13,14 @@ import { useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
 import {
   FLOOR_SURFACES,
+  INTERIOR_TEXTURES,
   floorSurfaceOf,
   type FloorSurface,
   type InteriorRoomDef,
   type InteriorStyle,
 } from '@roomate/content';
 import { floorMap, floorSpan } from './floorTextures.ts';
+import { dressInterior } from './interiorTextures.ts';
 import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
 
 /** How much of the room a polished floor gives back. A sheen, not a mirror. */
@@ -27,7 +29,11 @@ const REFLECTION = 0.45;
 const FLOOR_Y = 0.001;
 
 /** One flat quad per room, with UVs in the material's own span of metres. */
-function floorGeometry(rooms: readonly InteriorRoomDef[], span: number): BufferGeometry {
+function floorGeometry(
+  rooms: readonly InteriorRoomDef[],
+  span: number,
+  alongX: boolean,
+): BufferGeometry {
   const positions = new Float32Array(rooms.length * 12);
   const uvs = new Float32Array(rooms.length * 8);
   const normals = new Float32Array(rooms.length * 12);
@@ -42,8 +48,9 @@ function floorGeometry(rooms: readonly InteriorRoomDef[], span: number): BufferG
     corners.forEach(([x, z], c) => {
       positions.set([x, FLOOR_Y, z], r * 12 + c * 3);
       normals.set([0, 1, 0], r * 12 + c * 3);
-      // Boards run east to west, as the flat's always have: along x.
-      uvs.set([z / span, x / span], r * 8 + c * 2);
+      // Boards run east to west, as the flat's always have: along x. The
+      // generated map draws its boards up the image, a real set across it.
+      uvs.set(alongX ? [x / span, z / span] : [z / span, x / span], r * 8 + c * 2);
     });
     const o = r * 4;
     index.push(o, o + 2, o + 1, o, o + 3, o + 2);
@@ -74,16 +81,19 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
     }
     return [...bySurface].map(([surface, laid]) => {
       const def = FLOOR_SURFACES[surface];
+      const material = new MeshStandardMaterial({
+        map: floorMap(surface),
+        roughness: def.roughness,
+        metalness: 0,
+        envMap: environment,
+        envMapIntensity: REFLECTION * (1 - def.roughness),
+      });
+      if (def.pbr !== undefined) dressInterior(material, def.pbr);
+      const span = def.pbr === undefined ? floorSpan(def) : INTERIOR_TEXTURES[def.pbr].metres;
       return {
         surface,
-        geometry: floorGeometry(laid, floorSpan(def)),
-        material: new MeshStandardMaterial({
-          map: floorMap(surface),
-          roughness: def.roughness,
-          metalness: 0,
-          envMap: environment,
-          envMapIntensity: REFLECTION * (1 - def.roughness),
-        }),
+        geometry: floorGeometry(laid, span, def.pbr !== undefined),
+        material,
       };
     });
   }, [rooms, style, environment]);

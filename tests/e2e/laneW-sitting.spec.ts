@@ -61,7 +61,7 @@ const SEATS = [
       { x: 3.72, z: 3.84 },
       { x: 4.68, z: 3.84 },
     ],
-    surfaceY: 0.66,
+    surfaceY: 0.52,
   },
 ] as const;
 

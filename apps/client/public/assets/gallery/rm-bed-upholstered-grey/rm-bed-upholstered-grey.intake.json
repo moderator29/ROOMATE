@@ -1,0 +1,79 @@
+{
+  "name": "rm-bed-upholstered-grey",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-bed-upholstered-grey/rm-bed-upholstered-grey.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-bed-upholstered-grey",
+    "credit": null
+  },
+  "sourceTriangles": 4030,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4030,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 90748,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-upholstered-grey/rm-bed-upholstered-grey.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1948,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 44460,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-upholstered-grey/rm-bed-upholstered-grey.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 19172,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-upholstered-grey/rm-bed-upholstered-grey.lod2.glb"
+    }
+  ],
+  "totalBytes": 154380,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

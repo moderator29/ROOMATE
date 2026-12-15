@@ -1,0 +1,79 @@
+{
+  "name": "rm-bed-double-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/rm-bed-double-oak/rm-bed-double-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "tools/meshy/make-furniture.ts",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "rm-bed-double-oak",
+    "credit": null
+  },
+  "sourceTriangles": 4084,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4084,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 98468,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-double-oak/rm-bed-double-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 42344,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-double-oak/rm-bed-double-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 16796,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/rm-bed-double-oak/rm-bed-double-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 157608,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2295 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1687 film, 608 later. Done 142, in progress 73, assigned 229, open 1845, parked 6.
+**2299 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1690 film, 609 later. Done 142, in progress 73, assigned 229, open 1849, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 57    | 46   | 11    | 12   | 3           | 0        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 6        | 29   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 226   | 180  | 46    | 1    | 0           | 22       | 202  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 230   | 183  | 47    | 1    | 0           | 22       | 206  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 2        | 36   | 0      |
@@ -202,3 +202,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 86, 16 December:** installing the game: 2 items in [ui-flows.md](ui-flows.md).
 - **Wave 87, 16 December:** the Overnight as played: 6 items in the new [hotel.md](hotel.md), top three with file and line.
 - **Wave 88, 16 December:** Glasswharf and Forkyard as played: 4 items in [mall.md](mall.md), top three with file and line; MALL-098 to MALL-100 marked assigned (TODO 20d31ccf), MALL-093 still open.
+- **Wave 89, 16 December:** the map and the Go panel as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.

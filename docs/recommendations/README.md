@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1204 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 998 film, 206 later. Done 48, in progress 7, assigned 98, open 1048, parked 3.
+**1226 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 998 film, 228 later. Done 48, in progress 7, assigned 98, open 1070, parked 3.
 
 ## How to read an item
 
@@ -112,3 +112,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 7, 15 December:** the lobby, the lift and the stairs: 20 items in [building.md](building.md).
 - **Wave 8, 15 December:** the roof terrace: 12 items in [building.md](building.md).
 - **Wave 9, 15 December:** Market Row as a place to live in: 24 items in [market.md](market.md).
+- **Wave 10, 15 December:** the hospital and the other districts (later): 22 items in [districts.md](districts.md).

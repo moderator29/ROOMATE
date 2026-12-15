@@ -3423,6 +3423,7 @@ don't waste".
   décor. Its key goes through the secure credential form, never chat.
   Blender may be installed in the container to convert `.blend` files (a
   tool, not a dependency of the game).
+
 ## 15 December 2026, CHARACTERS (Lane C): the face, clip and duet API (published early for Lanes A and B)
 
 **Call these by name.** Everything is data in `@roomate/content`; the rig reads it per frame from the `Motion` ref it already takes (`apps/client/src/scene/CharacterRig.tsx`).

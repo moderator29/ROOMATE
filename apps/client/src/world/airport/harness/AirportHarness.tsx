@@ -27,6 +27,10 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   aerial: { position: [140, 120, 140], target: [10, 0, -60] },
   /* The terminal from above the landside road. */
   terminal: { position: [-60, 70, 150], target: [20, 4, 10] },
+  /* Eye level on the forecourt: the kerb, the canopy, the wing's glass and the monorail. */
+  kerb: { position: [-30, 1.7, 70], target: [30, 6, 40], fov: 60 },
+  /* A drone over the whole airport, the landside in front. */
+  overview: { position: [-260, 150, 330], target: [60, 0, 40], fov: 50 },
   /* Eye level on the apron beside gate 2's aircraft. */
   apron: { position: [66, 2.2, -14], target: [30, 4, -6], fov: 50 },
   /* Eye level on the service side of gate 2's aircraft. */

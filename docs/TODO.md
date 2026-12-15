@@ -54,16 +54,19 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [x] Facades painted in code: curtain glass, stone, residential with balconies, dark glass with fins; colour, roughness and metal, relief normal, lit rooms (`apps/client/src/world/city/facadeMaps.ts`).
 - [x] Crowns: plant rooms, masts, lit bands, fin parapets.
 - [x] Signage from the brand bible: shop fascias and tower-crown names, one draw (`city/CitySigns.tsx`).
-- [ ] Screenshots of Market Row by day at 844x390 beside the refs; fix what does not match.
-- [ ] Car bonnet streaks: find the cause in a close shot and fix it.
-- [ ] Real paving and asphalt on the Row from the approved Poly Haven and ambientCG sets.
-- [ ] Palms in planters on the kerb.
-- [ ] HDRI sky by day and a golden hour as the backdrop.
-- [ ] Night: lit rooms, crown bands, facade wash lights, wet road reflections.
-- [ ] Podium shopfronts: double-height glass, lit interiors, dark frames.
+- [x] HUD clock follows the proof pack's held hour (`debugHour`, read by the street and the game clock).
+- [x] Proof vantages held 2 m clear of street furniture (`city/vantages.ts` + test); boulevard stands `street:<id>:<t>:<deg>`.
+- [x] Sky panoramas cleaned below a sky line (no photographed street through the gaps); towers mirror the sky; aerial haze to the sky colour.
+- [x] Shop interiors in one-point perspective: lit back wall, counter, stocked side walls, pendant lamps, raccoon shoppers.
+- [x] **Tower rebuild, step 1** (15 Dec, founder: "that stupid skyscraper"): curtain-wall skins (mullions, spandrels, tilted panels), stone-and-glass with real piers and floor ledges, bronze fins, chamfered plans, a diagrid hero tower, spire, lantern and art-deco crowns with lit tops, lit lobbies, podium and street-wall roof gardens, the city baked into a reflection cube, baked occlusion. Street wall moved to the same skins.
+- [ ] **Tower rebuild, step 2:** PBR stone and glass detail textures (ambientCG) on the facades; varied tower massing (twisted/tapered, L-plans); Meshy hero crown + diagrid (<=150 credits, logged first); hide any ring tower still reading as a slab; a vantage on the hero tower.
+- [ ] Night set at the new vantages; wet road; neon wash.
+- [ ] Times Square level (refs 01-05, 11, 12): signage stacks and screens up tower bases, skyways and a monorail, paved plazas with bollards, planters and palms, the glass-tower plaza with crowd and bus, stone office street with traffic, park boulevard with footbridge.
+- [ ] District atlas downtown: boulevard with planted median (12), rain-and-neon market street with string lights and gate (01), bright crossing street with vertical signage, yellow box junction, railings, palms, bus (10), tower amenity deck with infinity pool and marble lobby (08).
+- [ ] Road and traffic kit (VISUAL-REBOOT 4.7): engineered junctions, markings, signals, crossings, kerbs, drains.
+- [ ] Car bonnet streaks: headlamp lens faces on the sloped nose (all-corners rule tried, not enough; next: keep lenses off faces tilted up past the nose line).
 - [ ] Better cars: real CC0 models or Meshy, within budget.
-- [ ] The mall exterior and its atrium entrance.
-- [ ] The other districts on the same generator.
+- [ ] Every street surface PBR (VISUAL-REBOOT 2.3), on Systems' texture foundation when it lands.
 
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 

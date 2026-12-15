@@ -196,3 +196,15 @@ export function exposeStatsForDebug(): void {
 export function debugEnabled(search: string = window.location.search): boolean {
   return new URLSearchParams(search).get('debug') === '1';
 }
+
+/**
+ * `?debug=1&hour=21.5`: the hour the proof pack holds the game at, or null.
+ * Read by the street's sky and by the game clock alike, so a screenshot's
+ * HUD shows the hour its sky is lit for.
+ */
+export function debugHour(search: string = window.location.search): number | null {
+  if (!debugEnabled(search)) return null;
+  const raw = new URLSearchParams(search).get('hour');
+  const value = raw === null ? Number.NaN : Number(raw);
+  return Number.isFinite(value) && value >= 0 && value < 24 ? value : null;
+}

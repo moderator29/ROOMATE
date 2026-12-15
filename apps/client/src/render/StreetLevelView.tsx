@@ -12,9 +12,10 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { debugEnabled } from '../perf/stats.ts';
+import { VANTAGE_BEHIND } from '../world/city/vantages.ts';
 
 /** Metres behind him, metres up, and how far ahead the camera looks. */
-const BEHIND = 5.6;
+const BEHIND = VANTAGE_BEHIND;
 const HEIGHT = 1.9;
 const AHEAD = 10;
 /*

@@ -208,7 +208,10 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
   downtown: {
     skies: {
       day: 'wide-street',
-      golden: 'sky-on-fire',
+      /* CITY, 15 December: at golden hour downtown's shade is lit by a blue
+         sky, so the warmth comes from the sun alone (ref 12: warm sun on
+         cool shade). The burning sky stays the backdrop (`CitySky`). */
+      golden: 'wide-street',
       dusk: 'rooftop-night',
       night: 'rooftop-night',
     },

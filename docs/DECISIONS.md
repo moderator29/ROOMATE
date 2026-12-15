@@ -3323,16 +3323,6 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
 - **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
 
-## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
-
-- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
-- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
-- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
-- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
-- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
-- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
-- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
-
 ## 15 December 2026, 03:30 UTC: MALL's choices while filling the mall (MALL)
 
 - **The mall's own tenants live outside the brand bible.** Toys, phones, jewellery, sports, sweets and phone cases are `MALL_TENANTS` in `packages/content/src/mall/tenants.ts`, read through `mallTenantById`. Adding them to `BRANDS` would break the bible's two-per-category rule for categories only the mall uses.
@@ -3347,3 +3337,14 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **The kit gains gable roofs** (`RoofType 'gable'`, with pitch, ridge direction and cover) and accent door leaves (`BayDef.finish` on a door). Why: the leafy suburb reference needs pitched cousins and accent doors for variety along a row.
 - **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
 - **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.
+
+## CITY (Agent 4), 15 December 2026: physical sky, long shadows, real stone
+
+- **The street takes the foundation's physical sky and `FarGround`** where the post stack runs (`city/CityPost.tsx`). The panorama stays the backdrop until the sky's tables are built (`PhysicalSky.ready`; `usePhysicalSky` now hands the sky over only then, so no scene shows a black sky in the meantime). It is always the reflection bake's backdrop, because glass that mirrors a black sky reads as a hole.
+- **The downtown look moves, and only the downtown entry** (`packages/content/src/render/look.ts`, for Systems): fogScale 1 to 0.6, lean temperature -0.08 to -0.16, contrast 0.03 to 0.05. The coordinator read golden hour as sepia and hazy; ref 12 is warm sun on cool shade. The city's own haze is down to 20–26%, from 160 m out to 760 m.
+- **Long tower shadows are a painted sheet, not a second cascade** (`city/TowerShadows.tsx`, `towerShadows` in `@roomate/world`). Each box's shadow is the convex hull of its base and top projected along the sun, up to 420 m. All of them are filled in one path, so overlaps are no darker, then drawn as one soft dark sheet just over the kerb. It fades out within 20–36 m of the player, where the sun's shadow map draws the real thing. It costs one draw call and a repaint every five game minutes. A second cascade would re-render every tower into a depth map each frame.
+- **Real stone on the towers:** the proud piers and ledges wear baked Travertine009 (`travertine`), box-projected in world metres (`city/worldTiled.ts`), with the family's wall colour riding on it. Gardens are split out into their own batch so lawns do not take the stone.
+- **PavingStones150 (`paving-slabs`) on the Row's pavements** (`city/RowPaving.tsx`). The streamer skips a material marked `userData.roomatePbr` (`surfaceMaps.ts`).
+
+- **Downtown's golden-hour sky light is the blue day HDRI (`wide-street`), and only the downtown entry moves.** The burning sky stays as the backdrop. Shade is lit blue and the warmth comes from the sun, as in ref 12. Not yet shot: check it first tomorrow.
+- **Varied massing:** an offset upper shaft on two-stage towers, so each face has a different ledge, and a tapered shape (a podium, then four shafts each 5–8% narrower). Not yet shot.

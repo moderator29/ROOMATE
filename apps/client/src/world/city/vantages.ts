@@ -29,6 +29,8 @@ export const CITY_VANTAGES: readonly CityVantage[] = [
   { name: 'row-west', at: 'street:street-e2:0.62:270', face: 270, view: 'street' },
   /* North up the middle avenue, the skyline at its end. */
   { name: 'avenue-north', at: 'street:street-n2:0.62:0', face: 0, view: 'street' },
+  /* East along the south street toward the diagrid hero, two blocks ahead on the left. */
+  { name: 'hero-east', at: 'street:street-e0:0.15:98', face: 98, view: 'street' },
   /* The Row as the player sees it, from the game's own camera. */
   { name: 'game-row', at: 'street:street-e2:0.62:270', face: 270, view: 'game' },
 ];

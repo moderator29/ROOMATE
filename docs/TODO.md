@@ -90,6 +90,11 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [x] Sky panoramas cleaned below a sky line (no photographed street through the gaps); towers mirror the sky; aerial haze to the sky colour.
 - [x] Shop interiors in one-point perspective: lit back wall, counter, stocked side walls, pendant lamps, raccoon shoppers.
 - [x] **Tower rebuild, step 1** (15 Dec, founder: "that stupid skyscraper"): curtain-wall skins (mullions, spandrels, tilted panels), stone-and-glass with real piers and floor ledges, bronze fins, chamfered plans, a diagrid hero tower, spire, lantern and art-deco crowns with lit tops, lit lobbies, podium and street-wall roof gardens, the city baked into a reflection cube, baked occlusion. Street wall moved to the same skins.
+- [x] Render foundation on the street: physical sky and far ground, panorama kept until the sky is built and as the reflection backdrop; haze and downtown grade pulled back (15 Dec).
+- [x] Long tower shadows at golden hour: painted shadow sheet past the shadow map's reach (`city/TowerShadows.tsx`).
+- [x] PavingStones150 on the Row's pavements; Travertine009 on the towers' proud stone.
+- [x] City shots: warm cache plus a longer wait, so the raccoon is the real model.
+- [ ] Shoot and check (not yet seen): the downtown golden sky light on `wide-street`, the offset and tapered massing, and the `hero-east` vantage.
 - [ ] **Tower rebuild, step 2:** PBR stone and glass detail textures (ambientCG) on the facades; varied tower massing (twisted/tapered, L-plans); Meshy hero crown + diagrid (<=150 credits, logged first); hide any ring tower still reading as a slab; a vantage on the hero tower.
 - [ ] Night set at the new vantages; wet road; neon wash.
 - [ ] Times Square level (refs 01-05, 11, 12): signage stacks and screens up tower bases, skyways and a monorail, paved plazas with bollards, planters and palms, the glass-tower plaza with crowd and bus, stone office street with traffic, park boulevard with footbridge.

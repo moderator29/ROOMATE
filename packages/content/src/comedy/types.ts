@@ -28,7 +28,8 @@ export type BitFamily =
   | 'random';
 
 /** The parts a bit is cast into. Never hard-wired to a character. */
-export type BitRole = 'culprit' | 'owner' | 'witness' | 'authority' | 'bystander';
+export const BIT_ROLES = ['culprit', 'owner', 'witness', 'authority', 'bystander'] as const;
+export type BitRole = (typeof BIT_ROLES)[number];
 
 /** Who a beat is about: a cast role, or, in a reaction, the one reacting. */
 export type ActorRef = BitRole | 'self';
@@ -255,14 +256,16 @@ export type StageDirection = At &
   );
 
 /** The marks a bit can leave on the flat itself. They stay for days. */
-export type FlatScar =
-  | 'fridge-lock'
-  | 'fridge-camera'
-  | 'rota-on-wall'
-  | 'thermostat-sign'
-  | 'smoke-stain'
-  | 'bathroom-timer'
-  | 'remote-on-a-string';
+export const FLAT_SCARS = [
+  'fridge-lock',
+  'fridge-camera',
+  'rota-on-wall',
+  'thermostat-sign',
+  'smoke-stain',
+  'bathroom-timer',
+  'remote-on-a-string',
+] as const;
+export type FlatScar = (typeof FLAT_SCARS)[number];
 
 export interface NeedRipple {
   readonly who: ActorRef;
@@ -343,7 +346,8 @@ export type FlatFact =
   | 'fridge-locked';
 
 /** Something a bit bought that stays fitted to the flat until it is taken off. */
-export type FlatFitting = 'fridge-lock';
+export const FLAT_FITTINGS = ['fridge-lock'] as const;
+export type FlatFitting = (typeof FLAT_FITTINGS)[number];
 
 export interface BitWhen {
   /** Hours of the day, wrapping past midnight when `to` is smaller. */

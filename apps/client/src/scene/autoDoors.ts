@@ -75,6 +75,26 @@ export function sideOf(doorway: Doorway, x: number, z: number): 1 | -1 {
   return across >= 0 ? 1 : -1;
 }
 
+/**
+ * Which way a hinged door object swings: +1 or -1 about its hinge, so that
+ * it opens into the room it is opened from.
+ *
+ * The founder's ruling, 15 December: doors open inward, into the room,
+ * everywhere. A door object's `interactAt` is where somebody stands to open
+ * it, which is the room side; the leaf hangs along the object's local z, so
+ * the sign is which side of local x that spot is on. Prop groups turn by
+ * `rotation` degrees about Y (`Prop.tsx`), and this undoes that turn.
+ * A door with no spot to open it from keeps the swing it always had.
+ */
+export function inwardSide(door: InteriorObjectDef): 1 | -1 {
+  if (door.interactAt === undefined) return -1;
+  const turn = (door.rotation * Math.PI) / 180;
+  const dx = door.interactAt.x - door.x;
+  const dz = door.interactAt.z - door.z;
+  const across = dx * Math.cos(turn) - dz * Math.sin(turn);
+  return across >= 0 ? 1 : -1;
+}
+
 /** Eased swing: soft at both ends, so it never pops. */
 export function easeSwing(t: number): number {
   const c = Math.min(1, Math.max(0, t));

@@ -91,6 +91,18 @@ first. After the videos, a brief round-up.
 - [ ] Voices on online chat bubbles (`NetSpeechLayer`), if the founder wants typed chat heard.
 - [ ] A founder listen: the voices' character, and the music beds' level under the voices.
 
+## VOICE-OVER — the raccoons' real voices (Lane C, 15 December 2026; branch `voiceover`)
+
+- [x] Five voices designed and saved (ROOMATE Freeloader, Gym Bro, Bill-Payer, Boss, Night Owl), recorded in
+      `VOICEOVER_VOICES` with `docs/pitch/VOICES.md`.
+- [x] 21 lines and 4 extras, three to six takes each, picked by fit, transcript, delivery and spectrogram
+      (`tools/voiceover/picks.json`).
+- [x] `pnpm audio:film apartment|city --voiceover`, muxed into both films. The video md5 is unchanged.
+- [ ] A founder listen to the five voices.
+- [ ] Optional: re-render the two films with bubbles as long as the voices (A01, A03, A04, A06, A07 and C05 run past
+      their bubbles by 0.4 to 1.4 s).
+- [ ] Voice `docs/pitch/VO-film1.md` and `VO-film2.md` as they land.
+
 ## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
 
 ### Lane A: THE CITY for the pitch (15 December, `real-world`)

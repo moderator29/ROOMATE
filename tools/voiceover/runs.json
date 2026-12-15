@@ -1,0 +1,423 @@
+{
+  "plan": "Starter, 40,000 characters a month",
+  "budget": 15000,
+  "accountAtStart": 0,
+  "runs": [
+    {
+      "at": "2026-12-15T18:29:26.464Z",
+      "what": "design freeloader seed 101",
+      "charactersBefore": 0,
+      "charactersAfter": 0
+    },
+    {
+      "at": "2026-12-15T18:30:19.391Z",
+      "what": "design freeloader seed 202",
+      "charactersBefore": 0,
+      "charactersAfter": 0
+    },
+    {
+      "at": "2026-12-15T18:30:29.188Z",
+      "what": "design freeloader seed 303",
+      "charactersBefore": 0,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:39.523Z",
+      "what": "design gymbro seed 101",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:48.710Z",
+      "what": "design gymbro seed 202",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:30:58.494Z",
+      "what": "design gymbro seed 303",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:09.284Z",
+      "what": "design billpayer seed 101",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:20.259Z",
+      "what": "design billpayer seed 202",
+      "charactersBefore": 384,
+      "charactersAfter": 384
+    },
+    {
+      "at": "2026-12-15T18:31:31.007Z",
+      "what": "design billpayer seed 303",
+      "charactersBefore": 384,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:31:41.180Z",
+      "what": "design boss seed 101",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:31:52.166Z",
+      "what": "design boss seed 202",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:02.477Z",
+      "what": "design boss seed 303",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:11.595Z",
+      "what": "design nightowl seed 101",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:22.355Z",
+      "what": "design nightowl seed 202",
+      "charactersBefore": 1077,
+      "charactersAfter": 1077
+    },
+    {
+      "at": "2026-12-15T18:32:33.089Z",
+      "what": "design nightowl seed 303",
+      "charactersBefore": 1077,
+      "charactersAfter": 1714
+    },
+    {
+      "at": "2026-12-15T18:35:25.100Z",
+      "what": "design gymbro seed 404",
+      "charactersBefore": 1845,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:35:35.985Z",
+      "what": "design gymbro seed 505",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:35:48.298Z",
+      "what": "design gymbro seed 606",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:00.183Z",
+      "what": "design boss seed 404",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:10.337Z",
+      "what": "design boss seed 505",
+      "charactersBefore": 2134,
+      "charactersAfter": 2134
+    },
+    {
+      "at": "2026-12-15T18:36:22.910Z",
+      "what": "design boss seed 606",
+      "charactersBefore": 2134,
+      "charactersAfter": 2732
+    },
+    {
+      "at": "2026-12-15T18:37:24.608Z",
+      "what": "design gymbro seed 707",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:37:38.764Z",
+      "what": "design gymbro seed 808",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:37:53.298Z",
+      "what": "design gymbro seed 909",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:38:04.494Z",
+      "what": "design boss seed 707",
+      "charactersBefore": 2874,
+      "charactersAfter": 2874
+    },
+    {
+      "at": "2026-12-15T18:38:16.715Z",
+      "what": "design boss seed 808",
+      "charactersBefore": 2874,
+      "charactersAfter": 3487
+    },
+    {
+      "at": "2026-12-15T18:38:29.774Z",
+      "what": "design boss seed 909",
+      "charactersBefore": 3487,
+      "charactersAfter": 3487
+    },
+    {
+      "at": "2026-12-15T18:40:03.566Z",
+      "what": "design freeloader seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:15.407Z",
+      "what": "design billpayer seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:24.911Z",
+      "what": "design nightowl seed 303",
+      "charactersBefore": 3800,
+      "charactersAfter": 3800
+    },
+    {
+      "at": "2026-12-15T18:40:37.631Z",
+      "what": "design gymbro seed 909",
+      "charactersBefore": 3800,
+      "charactersAfter": 4330
+    },
+    {
+      "at": "2026-12-15T18:40:48.154Z",
+      "what": "design boss seed 909",
+      "charactersBefore": 4330,
+      "charactersAfter": 4330
+    },
+    {
+      "at": "2026-12-15T18:42:00.000Z",
+      "what": "two test lines (Night Owl, \"Okay.\") to check eleven_v3 takes stability 0.4",
+      "charactersBefore": 4504,
+      "charactersAfter": 4534,
+      "note": "Run by hand with curl; the 760 characters between the logged design runs and the account were designs the account counted late."
+    },
+    {
+      "at": "2026-12-15T18:43:55.946Z",
+      "what": "takes A01",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 190 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:02.600Z",
+      "what": "takes A02",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 138 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:09.173Z",
+      "what": "takes A03",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 167 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:14.160Z",
+      "what": "takes A04",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 73 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:20.302Z",
+      "what": "takes A05",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 181 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:25.969Z",
+      "what": "takes A06",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 131 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:31.665Z",
+      "what": "takes A07",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 139 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:37.597Z",
+      "what": "takes A08",
+      "charactersBefore": 4534,
+      "charactersAfter": 4534,
+      "note": "3 takes, 122 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:44:43.792Z",
+      "what": "takes A09",
+      "charactersBefore": 4991,
+      "charactersAfter": 4991,
+      "note": "3 takes, 119 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:38.601Z",
+      "what": "takes A11",
+      "charactersBefore": 4991,
+      "charactersAfter": 5147,
+      "note": "3 takes, 117 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:42.821Z",
+      "what": "takes A12",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 62 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:49.677Z",
+      "what": "takes C01",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 137 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:45:55.189Z",
+      "what": "takes C02",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 85 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:00.232Z",
+      "what": "takes C03",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 83 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:06.737Z",
+      "what": "takes C04",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 141 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:14.005Z",
+      "what": "takes C05",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 156 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:25.063Z",
+      "what": "takes C06",
+      "charactersBefore": 5147,
+      "charactersAfter": 5147,
+      "note": "3 takes, 134 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:36.934Z",
+      "what": "takes C07",
+      "charactersBefore": 5147,
+      "charactersAfter": 5546,
+      "note": "3 takes, 183 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:46:47.921Z",
+      "what": "takes C08",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 155 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:47:00.055Z",
+      "what": "takes C09",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 149 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:47:11.292Z",
+      "what": "takes gymbro-oof",
+      "charactersBefore": 5546,
+      "charactersAfter": 5546,
+      "note": "3 takes, 40 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:06.356Z",
+      "what": "takes A02",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 101 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:11.177Z",
+      "what": "takes A03",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 117 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:15.688Z",
+      "what": "takes A05",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 118 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:21.345Z",
+      "what": "takes A06",
+      "charactersBefore": 5713,
+      "charactersAfter": 5713,
+      "note": "takes 4, 5: 97 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:26.176Z",
+      "what": "takes C01",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 4, 5: 94 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:33.235Z",
+      "what": "takes C05",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 4, 5, 6: 166 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:39.134Z",
+      "what": "takes freeloader-gasp",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 39 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:44.325Z",
+      "what": "takes freeloader-munch",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 79 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:49:50.034Z",
+      "what": "takes boss-laugh",
+      "charactersBefore": 5888,
+      "charactersAfter": 5888,
+      "note": "takes 1, 2, 3: 68 characters of text"
+    },
+    {
+      "at": "2026-12-15T18:53:23.421Z",
+      "what": "takes freeloader-munch",
+      "charactersBefore": 6092,
+      "charactersAfter": 6092,
+      "note": "takes 4, 5: 40 characters of text"
+    }
+  ]
+}

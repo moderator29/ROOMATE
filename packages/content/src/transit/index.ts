@@ -5,3 +5,4 @@ export * from './fares.js';
 export * from './routes.js';
 export * from './traffic.js';
 export * from './copy.js';
+export * from './vehicleModels.js';

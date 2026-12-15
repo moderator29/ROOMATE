@@ -6,7 +6,7 @@
  * accumulated: frame 412 looks the same however it was reached.
  */
 
-import type { AnimHint, Expression, LifeClip } from '@roomate/content';
+import type { AnimHint, CharacterClip, Expression } from '@roomate/content';
 
 export type Point = readonly [number, number];
 
@@ -21,7 +21,7 @@ export interface Beat {
   /** Degrees, 0 is +Z, while standing. A walk faces its own direction. */
   readonly facing?: number;
   readonly action?: AnimHint;
-  readonly clip?: LifeClip;
+  readonly clip?: CharacterClip;
   readonly expression?: Expression;
   /** The id of the flat object he is sitting on. */
   readonly rest?: string;
@@ -37,7 +37,7 @@ export interface ActorState {
   /** Metres a second. */
   readonly speed: number;
   readonly action: AnimHint | null;
-  readonly clip: LifeClip | null;
+  readonly clip: CharacterClip | null;
   readonly expression: Expression | null;
   readonly rest: string | null;
   readonly carry: readonly string[];

@@ -1,0 +1,134 @@
+/**
+ * Rooms behind the glass: interior mapping on the tower facades.
+ *
+ * A real glass tower is not a mirror with a picture of windows on it. Up
+ * close, through every pane, there is a room: a ceiling with its light
+ * panels, a floor, side walls, blinds half down, some rooms lit by day and
+ * most of them lit at night. That depth, shifting as the camera moves, is
+ * most of what makes a facade read as a building rather than a texture
+ * (`docs/REAL-CITY.md`, "lit rooms behind the windows").
+ *
+ * Each pane's room is a box behind the wall, a bay (or a few bays) wide and
+ * a storey tall. The fragment casts the view ray into it and shades
+ * whichever face it hits. No geometry, no extra texture, no extra draw:
+ * a few dozen instructions on the fragments the surface map marks as glass
+ * (its alpha channel, written by `facadeMaps.ts`).
+ *
+ * The room's light comes from two places: a dim daylight share that keeps
+ * the glass from being a flat mirror, and the facade's own lit-room map,
+ * which by day picks out a few lit offices and at night lights most floors.
+ */
+
+import type { Material, WebGLProgramParametersWithUniforms } from 'three';
+import { TOWER_ROOMS, type TowerFacadeDef } from '@roomate/content';
+
+export interface RoomUniforms {
+  readonly uRoomCells: { value: [number, number] };
+  readonly uRoomSize: { value: [number, number, number] };
+  readonly uRoomDay: { value: number };
+}
+
+/** The uniforms for one facade family; `day` is set each frame. */
+export function roomUniforms(def: TowerFacadeDef, storey: number): RoomUniforms {
+  const roomBays = def.bay < 2 ? TOWER_ROOMS.curtainBays : 1;
+  return {
+    uRoomCells: { value: [def.bays / roomBays, def.storeys] },
+    uRoomSize: { value: [def.bay * roomBays, storey, TOWER_ROOMS.depthM] },
+    uRoomDay: { value: TOWER_ROOMS.day },
+  };
+}
+
+const DECLARE = /* glsl */ `
+uniform vec2 uRoomCells;
+uniform vec3 uRoomSize;
+uniform float uRoomDay;
+float roomHash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+`;
+
+/*
+ * After the emissive map: \`totalEmissiveRadiance\` already holds the lit-room
+ * map's light for this pixel. On glass it becomes the room's light, shaded
+ * by where the view ray lands, plus the dim daylight share.
+ */
+const ROOM = /* glsl */ `
+#if defined( USE_METALNESSMAP ) && defined( USE_MAP )
+{
+  float roomGlass = texture2D( metalnessMap, vMetalnessMapUv ).a;
+  if ( roomGlass > 0.5 ) {
+    vec3 n = normalize( vNormal );
+    vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+    vec3 t = cross( upV, n );
+    float tl = length( t );
+    if ( tl > 0.2 ) {
+      t /= tl;
+      vec3 b = cross( n, t );
+      vec3 rd = normalize( -vViewPosition );
+      vec3 r = vec3( dot( rd, t ), dot( rd, b ), -dot( rd, n ) ) / uRoomSize;
+      vec2 cell = vMapUv * uRoomCells;
+      vec2 id = floor( cell );
+      vec2 p = fract( cell );
+      float seed = roomHash( id );
+      vec3 safe = sign( r ) * max( abs( r ), vec3( 1e-4 ) );
+      float tx = ( r.x > 0.0 ? 1.0 - p.x : -p.x ) / safe.x;
+      float ty = ( r.y > 0.0 ? 1.0 - p.y : -p.y ) / safe.y;
+      float tz = 1.0 / max( r.z, 1e-4 );
+      float th = min( tx, min( ty, tz ) );
+      vec3 h = vec3( p, 0.0 ) + r * th;
+      vec3 wall = mix( vec3( 0.62, 0.6, 0.57 ), vec3( 0.48, 0.52, 0.56 ), roomHash( id + 7.1 ) );
+      vec3 room;
+      if ( th == tz ) {
+        /* The back wall: a door or a partition in some rooms. */
+        float part = step( 0.55, roomHash( id + 3.3 ) ) * step( abs( h.x - 0.5 ), 0.18 ) * step( h.y, 0.75 );
+        room = wall * mix( 0.8, 0.45, part );
+      } else if ( th == ty && r.y > 0.0 ) {
+        /* The ceiling, with a row of light panels down the room. */
+        vec2 grid = fract( vec2( h.x * 2.0, h.z * 3.0 ) );
+        float panel = step( 0.2, grid.x ) * step( grid.x, 0.8 ) * step( 0.3, grid.y ) * step( grid.y, 0.7 );
+        room = vec3( 0.82 ) + panel * vec3( 1.6, 1.55, 1.45 );
+      } else if ( th == ty ) {
+        /* The floor: dark, a desk-height band of clutter near the glass. */
+        room = mix( vec3( 0.22, 0.2, 0.18 ), vec3( 0.32, 0.3, 0.28 ), roomHash( id + 1.7 ) );
+      } else {
+        room = wall * 0.75;
+      }
+      /* Deeper is darker; a little contact shade into the corners. */
+      room *= mix( 1.0, 0.45, clamp( h.z, 0.0, 1.0 ) );
+      /* Blinds, drawn down by a share that differs room to room. */
+      float blind = roomHash( id + 9.9 );
+      float drawn = blind > 0.55 ? ( blind - 0.55 ) * 1.6 : 0.0;
+      float slats = 0.85 + 0.15 * step( 0.5, fract( p.y * 40.0 ) );
+      float behindBlind = step( 1.0 - drawn, p.y );
+      vec3 lit = totalEmissiveRadiance;
+      float day = uRoomDay * ( 0.55 + 0.9 * seed );
+      vec3 inside = room * ( lit * 1.4 + vec3( day ) );
+      vec3 blindLight = vec3( 0.7, 0.68, 0.64 ) * slats * ( dot( lit, vec3( 0.33 ) ) * 1.2 + uRoomDay * 1.3 );
+      /* Grazing views see the sky in the glass, not the room. */
+      float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );
+      float through = smoothstep( 0.05, 0.6, facing );
+      totalEmissiveRadiance = mix( inside, blindLight, behindBlind ) * through;
+    }
+  }
+}
+#endif
+`;
+
+/**
+ * Patch a facade material's shader. Chains any patch already on it (the
+ * haze), and keys the program by facade so each keeps its own uniforms.
+ */
+export function withRooms<M extends Material>(material: M, uniforms: RoomUniforms, key: string): M {
+  const before = material.onBeforeCompile.bind(material);
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, renderer) => {
+    before(shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', `${DECLARE}\nvoid main() {`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${ROOM}`);
+  };
+  material.customProgramCacheKey = () => `rooms-${key}`;
+  return material;
+}

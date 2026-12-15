@@ -8,7 +8,11 @@ Its first sentence is the one that governs every line below it.
 
 ---
 
-## 0. The art direction: a real city, real places (ruled 15 December 2026)
+## 0. The art direction
+
+**Locked 15 December 2026 by the founder: `docs/ART-DIRECTION.md` governs.** The photoreal ruling below was made the same morning and is superseded by it; kept as history.
+
+### Superseded the same day: a real city, real places
 
 **Superseded on 15 December 2026, by the main chat.** The old §0 said this
 was "a quality upgrade, never an art-style replacement" and told every lane

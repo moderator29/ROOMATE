@@ -32,6 +32,7 @@ import {
   TOWER_FACADES,
   CITY_SKY,
   TOWER_NIGHT,
+  TOWER_ROOMS,
   PBR_SETS,
   type TowerFacade,
 } from '@roomate/content';
@@ -41,6 +42,7 @@ import { towerGeometries } from './towerGeometry.ts';
 import { skyFor, useSkyTexture } from './skyTexture.ts';
 import { useCityReflection } from './cityReflection.ts';
 import { worldTiled } from './worldTiled.ts';
+import { roomUniforms, withRooms, type RoomUniforms } from './roomGlass.ts';
 import { useAnisotropy, usePbrSet } from '../../render/foundation/hooks.ts';
 
 /*
@@ -87,6 +89,8 @@ function texture(data: Uint8Array, size: number, space: ColorSpace): DataTexture
 
 /** Painted once per tab: the city's facades do not change. */
 const painted = new Map<TowerFacade, MeshStandardMaterial>();
+/** Each family's rooms behind the glass. */
+const rooms = new Map<TowerFacade, RoomUniforms>();
 
 /** The storey the families are painted at: the shops' own podium storey for the shopfront. */
 function paintedStorey(facade: TowerFacade): number {
@@ -113,6 +117,9 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
     vertexColors: true,
   });
   withHaze(made);
+  const behind = roomUniforms(TOWER_FACADES[facade], paintedStorey(facade));
+  withRooms(made, behind, facade);
+  rooms.set(facade, behind);
   painted.set(facade, made);
   return made;
 }
@@ -212,6 +219,9 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
     facadeMaterial(facade).emissiveIntensity = shop
       ? TOWER_NIGHT.shopsByDay + (TOWER_NIGHT.shops - TOWER_NIGHT.shopsByDay) * lit
       : TOWER_NIGHT.roomsByDay + (TOWER_NIGHT.rooms - TOWER_NIGHT.roomsByDay) * lit;
+  }
+  for (const behind of rooms.values()) {
+    behind.uRoomDay.value = TOWER_ROOMS.day + (TOWER_ROOMS.night - TOWER_ROOMS.day) * lit;
   }
   /* A crown band by day is a pale strip; by night it is a light. */
   glow.color.setScalar(0.35 + (TOWER_NIGHT.crown - 0.35) * lit);

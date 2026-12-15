@@ -3,7 +3,7 @@
 Everything written about ROOMATE: Life in the Trenches lives here. This page is
 the map. Thirty seconds should be enough to find anything.
 
-**New here? Read three files, in this order:** `GAME_VISION.md`, then
+**New here? The live direction is four files:** `founder/FOUNDER-DIRECTION.md`, `ART-DIRECTION.md`, `founder/COMEDY-LIBRARY.md` and `TODO.md`. They outrank everything else in this folder. The rest is background and history: the design, contracts and research are still useful for facts and ideas, and any look they describe is translated into the locked art direction.
 `MASTER_GAME_DESIGN.md`, then `TODO.md` to see where the build actually stands.
 
 ---

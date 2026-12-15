@@ -1,0 +1,268 @@
+/**
+ * What a raccoon's face can say, as numbers.
+ *
+ * The founder's benchmark asks for characters who are visibly happy, angry,
+ * embarrassed, hungry, frustrated and surprised (`docs/ART-DIRECTION.md`).
+ * A face here is a handful of dials — how open the lids are, where the brows
+ * sit, how the mouth bends — and an expression is one setting of them. The
+ * client eases from one setting to the next, so changing mood is a movement
+ * and never a cut (`apps/client/src/scene/face/`).
+ *
+ * Each raccoon keeps his own design: the dials an expression does not name
+ * fall back to that raccoon's neutral face in `FACE_RIGS`, so the Bill-Payer
+ * is still heavy-lidded when he laughs.
+ */
+
+export const EXPRESSIONS = [
+  'neutral',
+  'happy',
+  'angry',
+  'embarrassed',
+  'hungry',
+  'frustrated',
+  'surprised',
+  'sleepy',
+  'sad',
+  /* For the comedy library: caught with the food, and the excuse that follows. */
+  'guilty',
+  'smug',
+] as const;
+
+export type Expression = (typeof EXPRESSIONS)[number];
+
+/**
+ * One setting of every dial on a face.
+ *
+ * Lids and mouth are fractions of the raccoon's own painted features, so one
+ * expression fits a round-eyed rider and a squinting landlord alike.
+ */
+export interface FaceDials {
+  /** Upper lid: 0 shut, 1 the design's own opening, up to 1.35 wide. */
+  readonly lid: number;
+  /** Lid slant: positive drops the inner corner (cross), negative the outer (sad). */
+  readonly lidTilt: number;
+  /** Lower lid rising, 0 to 1: a smile pushes the cheeks up into the eyes. */
+  readonly squint: number;
+  /** Pupil size: 1 the design's own, 0.7 a startled pinprick. */
+  readonly pupil: number;
+  /** Brows up (positive) or down, in brow heights. */
+  readonly browRaise: number;
+  /** Inner ends up (positive: worried, pleading) or down (negative: cross). */
+  readonly browTilt: number;
+  /** Mouth bend: 1 a full smile, -1 a full frown. */
+  readonly mouthCurve: number;
+  /** Jaw: 0 closed, 1 wide open. */
+  readonly mouthOpen: number;
+  /** Mouth width against the design's own: 0.5 an "o", 1.2 a grin. */
+  readonly mouthWidth: number;
+  /** One corner higher than the other: a smirk, a wince. -1 to 1. */
+  readonly mouthSkew: number;
+  /** A wavering line: the mouth of somebody holding something in. */
+  readonly mouthWobble: number;
+  /** Teeth showing, 0 to 1: a grin, or gritted. */
+  readonly teeth: number;
+  /** Tongue out at the corner, 0 to 1: licking the lips. */
+  readonly tongue: number;
+  /** Colour in the cheeks, 0 to 1. */
+  readonly blush: number;
+  /** A bead of sweat at the temple, 0 to 1. */
+  readonly sweat: number;
+  /** Sauce round the mouth, 0 to 1: the evidence in comedy beat #4. */
+  readonly sauce: number;
+}
+
+export type FaceDialKey = keyof FaceDials;
+
+/** The neutral face of a raccoon with no design of his own. */
+export const NEUTRAL_DIALS: FaceDials = {
+  lid: 1,
+  lidTilt: 0,
+  squint: 0,
+  pupil: 1,
+  browRaise: 0,
+  browTilt: 0,
+  mouthCurve: 0.15,
+  mouthOpen: 0,
+  mouthWidth: 1,
+  mouthSkew: 0,
+  mouthWobble: 0,
+  teeth: 0,
+  tongue: 0,
+  blush: 0,
+  sweat: 0,
+  sauce: 0,
+};
+
+/**
+ * What each expression sets. A dial left out keeps the raccoon's own
+ * neutral value, which is how every face stays its own design.
+ */
+export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> = {
+  neutral: {},
+  happy: {
+    lid: 0.85,
+    squint: 0.55,
+    browRaise: 0.35,
+    browTilt: 0.15,
+    mouthCurve: 1,
+    mouthOpen: 0.45,
+    mouthWidth: 1.18,
+    teeth: 0.7,
+    lidTilt: -0.1,
+    blush: 0.25,
+  },
+  angry: {
+    lid: 0.8,
+    lidTilt: 0.75,
+    squint: 0.25,
+    pupil: 0.85,
+    browRaise: -0.55,
+    browTilt: -1,
+    mouthCurve: -0.75,
+    mouthOpen: 0.22,
+    mouthWidth: 1.05,
+    teeth: 1,
+  },
+  embarrassed: {
+    lid: 0.7,
+    lidTilt: -0.35,
+    squint: 0.3,
+    browRaise: 0.25,
+    browTilt: 0.7,
+    mouthCurve: 0.25,
+    mouthWidth: 0.85,
+    mouthSkew: 0.45,
+    mouthWobble: 0.6,
+    blush: 1,
+    sweat: 0.7,
+  },
+  hungry: {
+    lid: 1.12,
+    pupil: 1.2,
+    browRaise: 0.45,
+    browTilt: 0.85,
+    mouthCurve: 0.35,
+    mouthOpen: 0.3,
+    mouthWidth: 0.9,
+    mouthSkew: -0.3,
+    tongue: 1,
+  },
+  frustrated: {
+    lid: 0.62,
+    lidTilt: 0.45,
+    squint: 0.35,
+    browRaise: -0.3,
+    browTilt: -0.55,
+    mouthCurve: -0.55,
+    mouthOpen: 0.08,
+    mouthWidth: 1.12,
+    mouthSkew: 0.35,
+    mouthWobble: 1,
+    teeth: 0.6,
+    sweat: 1,
+  },
+  surprised: {
+    lid: 1.35,
+    lidTilt: 0,
+    squint: 0,
+    pupil: 0.68,
+    browRaise: 1,
+    browTilt: 0.35,
+    mouthCurve: 0,
+    mouthOpen: 0.85,
+    mouthWidth: 0.52,
+    mouthSkew: 0,
+    teeth: 0,
+  },
+  sleepy: {
+    lid: 0.28,
+    lidTilt: -0.25,
+    squint: 0.1,
+    pupil: 1.05,
+    browRaise: -0.15,
+    browTilt: 0.35,
+    mouthCurve: 0.05,
+    mouthOpen: 0.12,
+    mouthWidth: 0.8,
+    mouthWobble: 0,
+  },
+  sad: {
+    lid: 0.78,
+    lidTilt: -0.7,
+    squint: 0.12,
+    pupil: 1.15,
+    browRaise: 0.2,
+    browTilt: 1,
+    mouthCurve: -0.9,
+    mouthOpen: 0.04,
+    mouthWidth: 0.9,
+    mouthWobble: 0.45,
+  },
+  guilty: {
+    lid: 1.05,
+    lidTilt: -0.3,
+    pupil: 0.8,
+    browRaise: 0.4,
+    browTilt: 0.9,
+    mouthCurve: -0.2,
+    mouthWidth: 1.15,
+    mouthSkew: -0.5,
+    teeth: 0.85,
+    mouthOpen: 0.12,
+    sweat: 0.8,
+    blush: 0.35,
+  },
+  smug: {
+    lid: 0.6,
+    lidTilt: 0.15,
+    squint: 0.2,
+    browRaise: 0.15,
+    browTilt: -0.35,
+    mouthCurve: 0.7,
+    mouthWidth: 1.05,
+    mouthSkew: 0.8,
+  },
+};
+
+/**
+ * How a face moves between settings and while it is held.
+ *
+ * Seconds and fractions. The blink is the one thing a face does that the
+ * brain notices missing, so it is timed like a person's: every three to six
+ * seconds, a tenth of a second shut, now and then twice.
+ */
+export const FACE_FEEL = {
+  /** Time constant of the ease between expressions, seconds (about 0.35 s there). */
+  blendSeconds: 0.12,
+  /** Brows and mouth lead the eyes a touch, which reads as a reaction rather than a morph. */
+  mouthLeadSeconds: 0.08,
+  blink: {
+    minGapSeconds: 2.6,
+    maxGapSeconds: 5.8,
+    closeSeconds: 0.07,
+    holdSeconds: 0.04,
+    openSeconds: 0.12,
+    /** One blink in this many comes as a pair. */
+    doubleEvery: 5,
+  },
+  glance: {
+    minGapSeconds: 1.4,
+    maxGapSeconds: 4.2,
+    /** Fraction of the iris travel a glance reaches. */
+    reach: 0.55,
+    seconds: 0.09,
+  },
+  /** Small living motion on the brows and mouth, as fractions of a dial. */
+  micro: {
+    brow: 0.06,
+    mouth: 0.05,
+    seconds: 3.7,
+  },
+  /** Below this distance in metres from the camera a face is drawn at all. */
+  drawWithinM: 22,
+} as const;
+
+/** The dials an expression leaves for the raccoon's own design. */
+export function dialsFor(expression: Expression, neutral: FaceDials): FaceDials {
+  return { ...neutral, ...EXPRESSION_DIALS[expression] };
+}

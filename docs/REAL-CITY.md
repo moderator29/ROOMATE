@@ -1,5 +1,7 @@
 # REAL CITY: the realism standard (15 December 2026)
 
+> **Superseded on 15 December 2026, 11:55, by the founder: `docs/ART-DIRECTION.md`.** The target is polished stylised realism at his life-sim benchmark, not photoreal or gritty. The asset rules here (licences, refining, logging, budgets) still apply.
+
 The founder's ruling, in the main chat on 15 December: every area and every
 screen goes from cartoon to a real, modern, clean, next-generation 3D city.
 Only the raccoon characters keep their style. This file is the standard

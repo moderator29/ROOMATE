@@ -55,7 +55,7 @@ import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
-import type { AnimHint, Expression, GestureKind, LifeClip, Outfit } from '@roomate/content';
+import type { AnimHint, CharacterClip, Expression, GestureKind, Outfit } from '@roomate/content';
 import { MOVING_CLIPS } from '@roomate/content';
 import { driveFace } from './face/faceDriver.ts';
 import { WornItems } from './WornItems.tsx';
@@ -132,16 +132,20 @@ export interface Motion {
    */
   gesture?: Gesture | null;
   /**
-   * A named life clip to play (`LIFE_CLIPS`): a phone call, a wave, a dance.
-   * It wins over `action` while standing; a moving clip (`MOVING_CLIPS`,
-   * carrying) also plays over the walk. A model without the clip ignores it.
-   */
-  clip?: LifeClip | null;
-  /**
-   * The face to show, handed each frame to the registered face driver
-   * (`scene/face/faceDriver.ts`). Null is the resting face.
+   * What the face says (`EXPRESSIONS` in `packages/content/src/face`). The
+   * rig eases to it, keeps blinking and glancing underneath, and lays the
+   * matching body language over the clip. Unset or null is the raccoon's
+   * own neutral face. Each frame it is also handed to the registered face
+   * driver (`scene/face/faceDriver.ts`).
    */
   expression?: Expression | null;
+  /**
+   * A performance clip by name (`AUTHORED_CLIPS` or `LIFE_CLIPS`), played
+   * while standing still in place of the idle or the action. Moving always
+   * wins, as it does for `action`, except for a moving clip (`MOVING_CLIPS`,
+   * carrying). A model without the clip ignores it. Null for none.
+   */
+  clip?: CharacterClip | null;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -205,7 +209,7 @@ function GlbRig({
     // Past the suspend: the model is in. Lets the crowd start loading.
     if (player) markPlayerModelReady();
   }, [player]);
-  const current = useRef<Pose | LifeClip>('idle');
+  const current = useRef<Pose | CharacterClip>('idle');
   const lastFacing = useRef(motion.current.facing);
   /**
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
@@ -474,7 +478,7 @@ function GlbRig({
     const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
     const asked = motion.current.clip ?? null;
     const clip = asked !== null && actions[asked] ? asked : null;
-    const want: Pose | LifeClip =
+    const want: Pose | CharacterClip =
       clip !== null && (gait === 'idle' || MOVING_CLIPS.includes(clip))
         ? clip
         : gait === 'idle' && acting !== null

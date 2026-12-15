@@ -1,52 +1,90 @@
-# THE WIDE SWEEP — from 15 December 2026, 10:40 (read this first)
+# THE GATE: one complete apartment scene (from 15 December 2026, 12:30)
 
-The founder ruled that every area and every screen goes realistic, modern,
-clean and next-gen. Only the raccoons keep their style. The standard is
-`docs/REAL-CITY.md`.
+The founder's plan, in `docs/founder/FOUNDER-DIRECTION.md`:
 
-Constraints:
+- One complete Flat 3B scene at the agreed quality.
+- **Three raccoons interacting** in a comedy beat from
+  `docs/founder/COMEDY-LIBRARY.md`.
+- A video of it goes to him.
+- Nothing expands into other environments until he approves.
 
-- **Exactly three agents.**
-- **Story mode is frozen** until this sweep is approved.
-- Every Sketchfab asset is refined before use: cleaned, optimised,
-  re-materialled to our PBR set and checked by eye.
+The look is `docs/ART-DIRECTION.md`. There are three agents; story mode, the
+city, the mall, the airport and the districts are frozen until the gate.
 
-## Agent A: WORLD (`real-world`)
+## Lane B: LOOK, the apartment (`real-look`)
 
-1. [ ] The proof avenue with a Times Square corner: real glass skyscrapers,
-       LED screens, wet street, crowds and traffic. Shots go to the founder.
-2. [ ] Realistic vehicles everywhere: cars, buses, taxis, vans. No rubbish
-       cars.
-3. [ ] The park's checkerboard blocks become real towers; the tower
-       boulevard.
-4. [ ] Homes: the modern house lane, the villa row with pools, lived-in
-       detail.
-5. [ ] Station, lake, coast and corner.
-6. [ ] The mall, then the airport (including the collision and night board
-       bugs).
+1. [ ] Flat 3B as a fully dressed, attractive, detailed apartment: - rich textures and objects; - natural light, real shadows, warm atmosphere; - a window view.
+2. [ ] The life-sim cutaway camera: three-quarter view, walls cut down,
+       orbit and zoom.
+3. [ ] Flat 3B night lighting, for the 3am beats.
+4. [ ] The capsule late-load fix (player GLB loads ahead of the crowd).
+5. [ ] The video: frame 1, flat.
 
-## Agent B: LOOK AND LIBRARY (`real-look`)
+## Lane C: CHARACTERS (`characters`)
 
-1. [ ] The Sketchfab pipeline: `tools/sketchfab/` with a licence gate,
-       optimising and logging, and `docs/LIBRARY.md`.
-2. [ ] Stock the library: towers, buildings, houses, street furniture,
-       trees, vehicles, apartment furniture, mall and airport fittings.
-3. [ ] The realistic render pipeline: - a neutral filmic grade; - glass and wet reflections; - lit rooms behind windows; - AO and contact shadows; - LED material.
-4. [ ] Fix the player capsule bug on the street.
-5. [ ] Interiors: Flat 3B to the apartment reference, with a real window
-       view; then the landlord office and every other interior.
+1. [ ] A facial expression system on every raccoon: - happy, angry, embarrassed, hungry, frustrated, surprised, sleepy,
+       sad; - blinking.
+2. [ ] New clips: sleep, argue, react set, talk, sneak, slip and fall,
+       hug, high-five, hand-over.
+3. [ ] Pair and group interactions: facing, spacing, matched clips and
+       expressions.
+4. [ ] Character finish: distinctive, beautifully modelled and shaded;
+       the approved T-poses kept.
+5. [ ] The showcase video.
 
-## Agent C: INTERFACE (`real-interface`)
+## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
 
-1. [ ] The front door, welcome and choose-character flow, rebuilt from 0/10: - modern and clean; - a cinematic 3D backdrop of the real city; - interesting animations (staggered reveals, smooth transitions,
-       character turntable, parallax, light sweeps).
-2. [ ] New tokens and components: buttons, icons, panels, containers,
-       toggles, toasts, modals.
-3. [ ] The HUD, the phone, menus, the map, booking and shop, settings,
-       loading and error states, and the rotate card.
-4. [ ] A sweep of every remaining screen; nothing cartoon left.
+1. [ ] Make the WIP cars green and do their paperwork. The street frame is
+       dropped (no city yet).
+2. [ ] A comedy beat runtime: - staged beats with blocking, look-at, timing, dialogue bubbles and
+       sound cues; - personality-driven reactions; - player choices with outcomes.
+       Rules go in `packages/sim`, data in `packages/content`.
+3. [ ] Author the gate scene in Flat 3B with three raccoons. It chains
+       library beats: #1 the midnight kitchen thief (3am), #3 the last slice
+       of pizza and #4 sauce on the face, with each personality reacting
+       its own way (section 3 of the library).
+4. [ ] Record the gate video: - 45–60 s, cutaway camera; - uses Lane B's flat and Lane C's faces and clips as they land.
+       The coordinator integrates the three branches for the final cut.
 
 ---
+
+<details><summary>Paused state, 12:10 (history)</summary>
+
+## PAUSED — 15 December 2026, about 12:10 (read this first)
+
+All three agents are paused while the founder decides the art direction.
+The question to him: a polished, stylised life sim (his life-sim reference,
+not photoreal), with our own raccoon and multiplayer identity and a cutaway
+home camera.
+
+Nothing below is merged. Each branch is local and must pass the full checks
+before it is merged.
+
+## `real-world` @ fda05979 (WIP)
+
+- Seven CC-BY cars, refined; traffic now draws real cars.
+- The credits for them (ASSETS.csv, CREDITS.md, register) are still to do.
+- Rooms behind the tower glass: built, never seen rendered.
+- Not green.
+
+## `real-look` @ 8530d32c
+
+- `tools/sketchfab/` (licence gate, refine, log): green at bc034720.
+- The first library batch is WIP: 22 MB, not checked by eye, some scales
+  wrong.
+- The capsule bug is a late load (the player GLB queues behind 13 crowd
+  models). It is not yet fixed.
+
+## `real-interface` @ 2a321efd (WIP)
+
+- Inter font, glass tokens, gold primary, new wordmark.
+- The front door is half-rebuilt; its city backdrop renders the towers black.
+- Bug found in `world/landscape/Planting.tsx`: it disposes a memoised mesh on
+  unmount, so a remount renders a dead mesh and `cityReflection.ts` throws.
+
+---
+
+</details>
 
 # TODO
 

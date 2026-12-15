@@ -19,7 +19,8 @@
  * shower arriving makes the trees pick up rather than snap.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useReleased } from './useReleased.ts';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   BatchedMesh,
@@ -267,28 +268,19 @@ export function Planting({
     return { disc, boxes };
   }, [plants]);
 
-  useEffect(
-    () => () => {
-      batch.mesh.dispose();
-      batch.mesh.customDepthMaterial?.dispose();
-    },
-    [batch],
-  );
-  useEffect(
-    () => () => {
-      far.mesh.geometry.dispose();
-    },
-    [far],
-  );
-  useEffect(
-    () => () => {
-      ground.disc.geometry.dispose();
-      ground.disc.material.dispose();
-      ground.boxes.geometry.dispose();
-      ground.boxes.material.dispose();
-    },
-    [ground],
-  );
+  useReleased(batch, (gone) => {
+    gone.mesh.dispose();
+    gone.mesh.customDepthMaterial?.dispose();
+  });
+  useReleased(far, (gone) => {
+    gone.mesh.geometry.dispose();
+  });
+  useReleased(ground, (gone) => {
+    gone.disc.geometry.dispose();
+    gone.disc.material.dispose();
+    gone.boxes.geometry.dispose();
+    gone.boxes.material.dispose();
+  });
 
   const lastAt = useRef<{ x: number; z: number } | null>(null);
   const scratch = useMemo(

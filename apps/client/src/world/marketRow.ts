@@ -11,11 +11,19 @@
 import { MARKET_ROW, REGION_CLIMATE, squareObjects } from '@roomate/content';
 import {
   districtPlanting,
+  districtTowers,
   facingRadians,
   generateDistrict,
   plantObstacles,
+  skylineRing,
+  streetWall,
+  towerBoxes,
+  towerObstacles,
   type Bounds,
+  type CityTower,
+  type TowerBox,
 } from '@roomate/world';
+import { crownSigns, fasciaSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
 
 const GENERATED = generateDistrict(MARKET_ROW);
 
@@ -70,12 +78,50 @@ export const MARKET_ROW_PLANTING = districtPlanting(
   REGION_CLIMATE['riverside'] ?? 'temperate',
 );
 
+/**
+ * Downtown's towers, out of the cores of the blocks behind the shops, and
+ * the ring of skyscrapers past the district's edge
+ * (`docs/design/CITY-LEVEL.md`). Generated once, like the layout.
+ */
+export const MARKET_ROW_TOWERS: readonly CityTower[] = [
+  ...districtTowers(MARKET_ROW_LAYOUT),
+  ...skylineRing(MARKET_ROW_LAYOUT.bounds),
+];
+
+/**
+ * The street wall: the Row's ordinary buildings redrawn as lit shopfront
+ * podiums with painted facades above (`world/district/frontage.ts`).
+ */
+export const MARKET_ROW_WALL = streetWall(MARKET_ROW_LAYOUT);
+
+/** The layout the district's kit draws: everything the street wall did not redraw. */
+export const MARKET_ROW_KIT_LAYOUT = {
+  ...MARKET_ROW_LAYOUT,
+  buildings: MARKET_ROW_LAYOUT.buildings.filter(
+    (building) => !MARKET_ROW_WALL.redrawn.has(building.id),
+  ),
+};
+
+/** Every box the city renderer draws: the street wall, the towers and the skyline. */
+export const MARKET_ROW_CITY_BOXES: readonly TowerBox[] = [
+  ...MARKET_ROW_WALL.boxes,
+  ...MARKET_ROW_TOWERS.flatMap(towerBoxes),
+];
+
+/** Every name on the Row: the shop fascias and the towers' crowns. */
+export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
+  ...fasciaSigns(MARKET_ROW_WALL.fascias),
+  ...shopSigns(MARKET_ROW_LAYOUT.buildings, MARKET_ROW_WALL.redrawn),
+  ...crownSigns(MARKET_ROW_TOWERS),
+];
+
 /** The district's obstacles, with the square's furniture and the trunks, hedges and planters in them. */
 export const MARKET_ROW_OBSTACLES = {
   boxes: [
     ...MARKET_ROW_LAYOUT.obstacles.boxes,
     ...SQUARE_BOXES,
     ...plantObstacles(MARKET_ROW_PLANTING.plants),
+    ...towerObstacles(MARKET_ROW_TOWERS),
   ],
   arena: MARKET_ROW_LAYOUT.obstacles.arena,
 };

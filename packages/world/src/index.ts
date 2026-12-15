@@ -2,6 +2,8 @@ export * from './address.js';
 export * from './graph.js';
 export * from './district/types.js';
 export * from './district/generate.js';
+export * from './district/towers.js';
+export * from './district/frontage.js';
 export * from './district/kit.js';
 export * from './district/street.js';
 export * from './district/camera.js';

@@ -136,9 +136,9 @@ export interface Motion {
   gesture?: Gesture | null;
   /**
    * What the face says (`EXPRESSIONS` in `packages/content/src/face`). The
-   * rig eases to it, keeps blinking and glancing underneath, and lays the
-   * matching body language over the clip. Unset or null is the raccoon's
-   * own neutral face.
+   * rig eases to it and keeps blinking and glancing underneath. Unset or
+   * null is the raccoon's own neutral face, or the face the playing clip
+   * wears (`CLIP_FACES`).
    */
   expression?: Expression | null;
   /**

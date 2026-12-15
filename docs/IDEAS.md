@@ -2618,3 +2618,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 3. **Arrivals meet-and-greet.** Roommates waiting at the arrivals hall when a friend's flight shows "Landed", with the board as the cue. Medium.
 4. **Lost bag comedy.** Your bag fails to come out on the belt the board names, and you have to go to the desk. Medium.
 5. **A night airfield.** Apron floodlights, runway edge lights, beacon on the tower and aircraft strobes, all on the same clock. Small to medium.
+
+## 15 December 2026, CHARACTERS (Lane C)
+
+1. **Reaction chains from the director.** When something funny happens near raccoons (a slip, a burnt pan), each one in sight picks a reaction from his temperament (laugh, facepalm, double take) on a short random delay, so a room reacts as people do, one after another. Small, all in place: `duetAt` plus a reaction table.
+2. **Speech-mark faces in chat.** A typed emote in multiplayer chat (`:angry`) sets the sender's expression for three seconds, so players can pull faces at each other. Small.
+3. **Face close-up on a punchline.** For a comedy beat the camera eases in a step and back out, so the expression reads on a phone. Small, camera-side.
+4. **Sauce, crumbs and toothpaste.** The face shader already smears sauce; add crumbs and a toothpaste ring for breakfast and bathroom gags. Small.
+5. **Duets for three.** The thief, the one who catches him and the one who walks in late: a third part per beat in the duet table. Medium.

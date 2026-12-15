@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-food-truck",
+  "kind": "building",
+  "source": "assets/gallery/candidates/kit-square-food-truck/kit-square-food-truck.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-food-truck/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Food truck, hatch open under its awning, steam from the counter",
+    "credit": null
+  },
+  "sourceTriangles": 15464,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 15464,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 20000,
+        "textureSize": 2048
+      },
+      "bytes": 226608,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-food-truck/kit-square-food-truck.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 5930,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 6000,
+        "textureSize": 1024
+      },
+      "bytes": 175556,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-food-truck/kit-square-food-truck.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 1198,
+        "materials": 4,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 142928,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-food-truck/kit-square-food-truck.lod2.glb"
+    }
+  ],
+  "totalBytes": 545092,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-15"
+}

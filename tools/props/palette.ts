@@ -89,7 +89,7 @@ export const SWATCHES = {
   water: { colour: '#7fa6b8', roughness: 0.05, metal: 0 },
   gold: { colour: '#d4ac52', roughness: 0.28, metal: 1 },
   // Weathered municipal yellow: a grit bin after a few winters, dull and chalky.
-  'weathered-yellow': { colour: '#b09a5e', roughness: 0.88, metal: 0 },
+  'weathered-yellow': { colour: '#9a8a5e', roughness: 0.88, metal: 0 },
 } as const satisfies Record<string, Swatch>;
 
 export type SwatchId = keyof typeof SWATCHES;

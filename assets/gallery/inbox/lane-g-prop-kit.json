@@ -6140,13 +6140,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "The bread stall on Market Row",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-bread-stall/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-bread-stall/preview/front.webp",
-        "assets/gallery/candidates/kit-market-bread-stall/preview/side.webp",
-        "assets/gallery/candidates/kit-market-bread-stall/preview/top.webp",
-        "assets/gallery/candidates/kit-market-bread-stall/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-bread-stall/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-bread-stall/kit-market-bread-stall.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 20394 triangles before the intake's LODs.",
@@ -6232,13 +6226,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "High on a building corner (no logo)",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-cctv-dome/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-cctv-dome/preview/front.webp",
-        "assets/gallery/candidates/kit-market-cctv-dome/preview/side.webp",
-        "assets/gallery/candidates/kit-market-cctv-dome/preview/top.webp",
-        "assets/gallery/candidates/kit-market-cctv-dome/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-cctv-dome/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-cctv-dome/kit-market-cctv-dome.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, prop-small, wall); 824 triangles before the intake's LODs.",
@@ -6325,11 +6313,7 @@
       "intendedUse": "On the greengrocer's tilted display",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-market-crates-produce/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-crates-produce/preview/front.webp",
-        "assets/gallery/candidates/kit-market-crates-produce/preview/side.webp",
-        "assets/gallery/candidates/kit-market-crates-produce/preview/top.webp",
-        "assets/gallery/candidates/kit-market-crates-produce/preview/close.webp"
+        "assets/gallery/candidates/kit-market-crates-produce/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-market-crates-produce/kit-market-crates-produce.glb",
       "status": "shortlisted",
@@ -6463,13 +6447,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "The junk dealer's pitch on Market Row",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-market-junk-stall/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-market-junk-stall/preview/front.webp",
-        "assets/gallery/candidates/kit-market-junk-stall/preview/side.webp",
-        "assets/gallery/candidates/kit-market-junk-stall/preview/top.webp",
-        "assets/gallery/candidates/kit-market-junk-stall/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-market-junk-stall/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-market-junk-stall/kit-market-junk-stall.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 28154 triangles before the intake's LODs.",
@@ -6909,13 +6887,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "Parked on the square for the market and the festival",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-square-food-truck/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-food-truck/preview/front.webp",
-        "assets/gallery/candidates/kit-square-food-truck/preview/side.webp",
-        "assets/gallery/candidates/kit-square-food-truck/preview/top.webp",
-        "assets/gallery/candidates/kit-square-food-truck/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-square-food-truck/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-square-food-truck/kit-square-food-truck.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, building, floor); 15464 triangles before the intake's LODs.",
@@ -7002,11 +6974,7 @@
       "intendedUse": "In pairs round the square and by the café",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-square-square-planters/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-square-square-planters/preview/front.webp",
-        "assets/gallery/candidates/kit-square-square-planters/preview/side.webp",
-        "assets/gallery/candidates/kit-square-square-planters/preview/top.webp",
-        "assets/gallery/candidates/kit-square-square-planters/preview/close.webp"
+        "assets/gallery/candidates/kit-square-square-planters/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-square-square-planters/kit-square-square-planters.glb",
       "status": "shortlisted",
@@ -7480,13 +7448,7 @@
       "subcategory": "Street furniture",
       "intendedUse": "On the corner, by the crossing",
       "replaces": null,
-      "previews": [
-        "assets/gallery/candidates/kit-street-grit-bin/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-grit-bin/preview/front.webp",
-        "assets/gallery/candidates/kit-street-grit-bin/preview/side.webp",
-        "assets/gallery/candidates/kit-street-grit-bin/preview/top.webp",
-        "assets/gallery/candidates/kit-street-grit-bin/preview/close.webp"
-      ],
+      "previews": ["assets/gallery/candidates/kit-street-grit-bin/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/kit-street-grit-bin/kit-street-grit-bin.glb",
       "status": "shortlisted",
       "note": "Lane G prop kit (street, furniture, floor); 5568 triangles before the intake's LODs.",
@@ -7616,11 +7578,7 @@
       "intendedUse": "On a neighbour's wall",
       "replaces": null,
       "previews": [
-        "assets/gallery/candidates/kit-street-satellite-dish/preview/three-quarter.webp",
-        "assets/gallery/candidates/kit-street-satellite-dish/preview/front.webp",
-        "assets/gallery/candidates/kit-street-satellite-dish/preview/side.webp",
-        "assets/gallery/candidates/kit-street-satellite-dish/preview/top.webp",
-        "assets/gallery/candidates/kit-street-satellite-dish/preview/close.webp"
+        "assets/gallery/candidates/kit-street-satellite-dish/preview/three-quarter.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-street-satellite-dish/kit-street-satellite-dish.glb",
       "status": "shortlisted",

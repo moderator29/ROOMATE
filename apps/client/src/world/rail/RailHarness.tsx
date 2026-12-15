@@ -16,6 +16,8 @@ import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
 import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_CENTRAL } from '@roomate/content';
 import { clockAt } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../../film/asked.ts';
+import { SHOT_CLOCK } from '../../film/shotClock.ts';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
@@ -81,15 +83,26 @@ function Camera({ view }: { readonly view: View }): null {
   return null;
 }
 
-/** Advances the sim minute in real time unless frozen. */
+/**
+ * Advances the sim minute in real time unless frozen. Filming, it runs with
+ * the shot's own clock from the asked minute instead, so the timetable is in
+ * step with the shot however long the page took to load.
+ */
 function Clock({
   minuteRef,
   frozen,
+  from,
 }: {
   readonly minuteRef: { current: number };
   readonly frozen: boolean;
+  readonly from: number;
 }): null {
+  const filming = useMemo(() => pitch2ShotAsked() !== null, []);
   useFrame((_, delta) => {
+    if (filming) {
+      minuteRef.current = from + SHOT_CLOCK.current / 1000 / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+      return;
+    }
     if (frozen) return;
     minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
   });
@@ -217,7 +230,7 @@ export function RailHarness(): React.JSX.Element {
           />
         )}
         <Camera view={view} />
-        <Clock minuteRef={minuteRef} frozen={frozen} />
+        <Clock minuteRef={minuteRef} frozen={frozen} from={DAY + hour * 60 + minute} />
         <Light night={night} />
         <Station
           night={night}

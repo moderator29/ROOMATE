@@ -343,6 +343,13 @@ function railKeys(move: RailShot, t0 = 0, seconds = move.seconds): readonly Film
 
 /** Riverside Central in the evening, a Moss Line train calling at platform 3. */
 const STATION_QUERY = 'view=platform&panel=off&hour=19&minute=12';
+/**
+ * The door gag's minute. The station's clock runs with the shot's (1.5 s a
+ * sim minute), and the 19:xx Moss Line runs in from :01, opens its doors at
+ * :05 and boards until :12.7: from 19:02.2 it is rolling in through the
+ * arrival and its doors open as the scene starts at 4.2 s.
+ */
+const DOOR_QUERY = 'view=platform&panel=off&hour=19&minute=2.2';
 
 /** Car 1, door 1: where the door gag plays; and car 1's first bench, for the seat-hog. */
 const HERO_DOOR = HERO_TRAIN_DOORS.find((d) => d.car === 1 && d.door === 1);
@@ -420,7 +427,7 @@ const TRAIN_DOOR: Pitch2Shot = {
   stage: 'station',
   page: 'rail.html',
   seconds: 10,
-  query: STATION_QUERY,
+  query: DOOR_QUERY,
   camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 6)],
   scene: {
     fromS: 4.2,

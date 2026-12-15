@@ -76,6 +76,9 @@ import {
   type OrderAtCounterIntent,
   type Pose,
   type PoseIntent,
+  comedyStageSchema,
+  type ComedyChoiceIntent,
+  type ComedyStageMessage,
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
 
@@ -168,6 +171,8 @@ export interface ConnectionHandlers {
       | { readonly ok: true; readonly served: CounterServedMessage }
       | { readonly ok: false; readonly refused: CounterRefusedMessage },
   ) => void;
+  /** A part of a comedy bit: its setup and choice, its outcome, or a callback. */
+  readonly onComedyStage?: (stage: ComedyStageMessage) => void;
   /** The box office sold this player a ticket (Lane 13). */
   readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
   /** The box office would not sell it, with the line to show (Lane 13). */
@@ -657,6 +662,12 @@ export class HouseConnection {
       if (parsed.success) this.#handlers.onIceServers(parsed.data);
     });
 
+    room.onMessage(SERVER_MESSAGE.comedyStage, (payload: unknown) => {
+      // A part from a newer server is dropped rather than breaking this build.
+      const parsed = comedyStageSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onComedyStage?.(parsed.data);
+    });
+
     room.onMessage(SERVER_MESSAGE.ticketBought, (payload: unknown) => {
       const parsed = ticketBoughtSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onTicketBought?.(parsed.data);
@@ -823,6 +834,11 @@ export class HouseConnection {
 
   sendInteract(objectId: string, verb: InteractVerb): void {
     this.#room?.send(CLIENT_MESSAGE.interact, { objectId, verb });
+  }
+
+  /** The answer to a bit waiting on this player: a run id and an answer, never a result. */
+  sendComedyChoice(intent: ComedyChoiceIntent): void {
+    this.#room?.send(CLIENT_MESSAGE.comedyChoice, intent);
   }
 
   sendEmote(mark: EmoteMark): void {

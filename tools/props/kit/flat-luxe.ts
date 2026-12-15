@@ -10,7 +10,19 @@
 
 import { bottle } from './forms.ts';
 import { hungCloth } from './flat-closeups.ts';
-import { filleted, lathe, panel, place, puck, slab, sweep, type Part, type Vec3 } from '../mesh.ts';
+import {
+  cushion,
+  filleted,
+  lathe,
+  panel,
+  place,
+  puck,
+  recomputeNormals,
+  slab,
+  sweep,
+  type Part,
+  type Vec3,
+} from '../mesh.ts';
 import { fronts, recipe, REG } from './recipe.ts';
 import { prism, sheet } from './shapes.ts';
 import type { KitRecipe } from './types.ts';
@@ -498,7 +510,22 @@ const bankersLamp = light(
 /* Surfaces */
 
 /** A floor module of large-format tiles: `count` x `count` tiles of `size` metres on a grout bed. */
-function tiledFloor(material: string, size: number, count: number): Part[] {
+/**
+ * A tile's polished top with its own patch of the stone: each tile takes a
+ * different offset and quarter turn of the texture, as laid stone does.
+ */
+function stoneTop(size: number, material: string, seed: number): Part {
+  const top = panel(size, size, material, [0, 0, size, size], 'y');
+  const [ou, ov] = [(seed * 0.37) % 1.5, (seed * 0.61) % 1.5];
+  const uv = top.uv ?? [];
+  const turned = Array.from({ length: 4 }, (_, k) => {
+    const from = (k + seed) % 4;
+    return [(uv[from * 2] ?? 0) + ou, (uv[from * 2 + 1] ?? 0) + ov];
+  }).flat();
+  return { ...top, uv: turned };
+}
+
+function tiledFloor(material: string, size: number, count: number, veined = false): Part[] {
   const out: Part[] = [
     place(slab([size * count, 0.006, size * count], 0.001, 'p:stone', 1), [0, 0.003, 0]),
   ];
@@ -512,6 +539,14 @@ function tiledFloor(material: string, size: number, count: number): Part[] {
           (j - (count - 1) / 2) * size,
         ]),
       );
+      if (veined)
+        out.push(
+          place(stoneTop(size - gap - 0.003, material, i * count + j + 1), [
+            (i - (count - 1) / 2) * size,
+            0.0141,
+            (j - (count - 1) / 2) * size,
+          ]),
+        );
     }
   }
   return out;
@@ -523,7 +558,7 @@ const floorMarble = surface(
   'furniture',
   'floor',
   'Shared areas: lay modules side by side',
-  () => tiledFloor('s:marble', 0.8, 3),
+  () => tiledFloor('s:marble-veined', 0.8, 3, true),
 );
 const floorTerrazzo = surface(
   'floor-terrazzo-tiles',
@@ -534,17 +569,37 @@ const floorTerrazzo = surface(
   () => tiledFloor('s:terrazzo', 0.6, 4),
 );
 
-function fluted(width: number, height: number, material: string, flute = 0.04): Part[] {
+/**
+ * A fluted panel: reeds on a backing board. With `groove`, the reeds stand a
+ * little apart over a darker strip, the occlusion a pale panel needs to read
+ * under flat light.
+ */
+function fluted(
+  width: number,
+  height: number,
+  material: string,
+  flute = 0.04,
+  groove?: string,
+): Part[] {
   const out: Part[] = [
     place(slab([width, height, 0.012], 0.002, material, 1, 'y'), [0, height / 2, 0.006]),
   ];
   const count = Math.round(width / flute);
   const pitch = width / count;
+  const reed = groove === undefined ? 0.9 : 0.8;
   // Each reed a rounded bar: the half-round rib that catches the cove light.
   for (let i = 0; i < count; i += 1) {
     const x = -width / 2 + pitch / 2 + i * pitch;
+    if (groove !== undefined && i > 0)
+      out.push(
+        place(slab([pitch * 0.24, height - 0.004, 0.002], 0.0005, groove, 1), [
+          x - pitch / 2,
+          height / 2,
+          0.0125,
+        ]),
+      );
     out.push(
-      place(slab([pitch * 0.9, height - 0.004, pitch * 0.5], pitch * 0.22, material, 1, 'y'), [
+      place(slab([pitch * reed, height - 0.004, pitch * 0.5], pitch * 0.22, material, 1, 'y'), [
         x,
         height / 2,
         0.012,
@@ -568,7 +623,7 @@ const flutedWhite = surface(
   'furniture',
   'wall',
   'Feature walls and the buffet front, side by side',
-  () => fluted(0.6, 2.4, 'p:warm-white'),
+  () => fluted(0.6, 2.4, 'p:warm-white', 0.04, 'p:greige'),
 );
 
 const brassTrim = surface(
@@ -737,15 +792,36 @@ const dressingIsland = dressing(
   'In the middle of a dressing nook',
   () => {
     const [w, h, d] = [1.4, 0.9, 0.6];
+    const tray = 0.07;
+    const wall = 0.03;
     const out: Part[] = [
-      place(slab([w, h - 0.08, d], 0.006, 'p:warm-white', 2), [0, 0.06 + (h - 0.08) / 2, 0]),
+      // The carcass stops short of the top: a shallow display tray sits in the frame above it.
+      place(slab([w, h - 0.06 - tray, d], 0.006, 'p:warm-white', 2), [
+        0,
+        0.06 + (h - 0.06 - tray) / 2,
+        0,
+      ]),
       place(slab([w - 0.04, 0.06, d - 0.04], 0.004, 'p:brass', 1), [0, 0.03, 0]),
+      ...[-1, 1].map((s) =>
+        place(slab([w, tray, wall], 0.004, 'p:warm-white', 2), [
+          0,
+          h - tray / 2,
+          s * (d / 2 - wall / 2),
+        ]),
+      ),
+      ...[-1, 1].map((s) =>
+        place(slab([wall, tray, d - 2 * wall], 0.004, 'p:warm-white', 2), [
+          s * (w / 2 - wall / 2),
+          h - tray / 2,
+          0,
+        ]),
+      ),
     ];
     for (const z of [1, -1]) {
       for (let row = 0; row < 2; row += 1) {
-        const y = 0.06 + 0.17 + row * 0.34;
+        const y = 0.06 + 0.15 + row * 0.3;
         out.push(
-          ...fronts(w - 0.02, 0.32, 2, y, d / 2, 'p:warm-white', 'x').map((part) =>
+          ...fronts(w - 0.02, 0.28, 2, y, d / 2, 'p:warm-white', 'x').map((part) =>
             z < 0 ? place(part, [0, 0, 0], [0, 180, 0]) : part,
           ),
         );
@@ -753,41 +829,65 @@ const dressingIsland = dressing(
           out.push(
             place(slab([0.16, 0.012, 0.012], 0.004, 'p:brass', 1), [
               x,
-              y + 0.1,
+              y + 0.09,
               z * (d / 2 + 0.024),
             ]),
           );
       }
     }
-    // The glass top over a velvet jewellery tray.
+    // Under one clean pane: velvet trays in six compartments, with rings and a watch laid out.
+    const floor = h - tray + 0.012;
     out.push(
-      place(slab([w - 0.06, 0.02, d - 0.06], 0.002, 's:velvet:ink-blue', 1), [0, h - 0.03, 0]),
+      place(slab([w - 2 * wall, 0.012, d - 2 * wall], 0.002, 's:velvet:ink-blue', 1), [
+        0,
+        floor - 0.006,
+        0,
+      ]),
     );
-    for (let i = 0; i < 6; i += 1)
+    for (const x of [-(w - 2 * wall) / 6, (w - 2 * wall) / 6])
+      out.push(
+        place(slab([0.008, 0.04, d - 2 * wall], 0.002, 'p:warm-white', 1), [
+          x * 2,
+          floor + 0.02,
+          0,
+        ]),
+      );
+    out.push(
+      place(slab([w - 2 * wall, 0.04, 0.008], 0.002, 'p:warm-white', 1), [0, floor + 0.02, 0]),
+    );
+    for (let i = 0; i < 5; i += 1)
       out.push(
         place(
           lathe(
             [
               [0.008, 0],
-              [0.012, 0.002],
+              [0.011, 0.002],
               [0.008, 0.004],
+              [0.006, 0.002],
+              [0.008, 0],
             ],
-            14,
+            16,
             'p:gold',
           ),
-          [-0.4 + i * 0.16, h - 0.018, (i % 2) * 0.08 - 0.04],
-          [90, i * 30, 0],
+          [-0.46 + (i % 3) * 0.06, floor + 0.009, i < 3 ? 0.12 : -0.12],
+          [90, i * 25, 0],
         ),
       );
-    out.push(place(slab([w + 0.01, 0.012, d + 0.01], 0.002, 'glass', 1), [0, h + 0.004, 0]));
+    out.push(place(puck(0.02, 0.008, 0.002, 'p:brass', 20), [0.02, floor, 0.12]));
     out.push(
-      ...[-1, 1].map((s) =>
-        place(slab([w + 0.016, 0.006, 0.006], 0.002, 'p:brass', 1), [
-          0,
-          h - 0.003,
-          (s * (d + 0.016)) / 2,
-        ]),
+      place(slab([0.016, 0.003, 0.15], 0.001, 'p:charcoal', 1), [0.02, floor + 0.0015, 0.12]),
+    );
+    out.push(
+      ...bottle(0.02, 0.05, 'glass', 'p:gold', { neck: 0.008, sides: 14 }).map((part) =>
+        place(part, [0.44, floor, -0.1]),
       ),
+    );
+    out.push(
+      place(slab([w - 2 * wall + 0.01, 0.008, d - 2 * wall + 0.01], 0.001, 'glass', 1), [
+        0,
+        h - 0.004,
+        0,
+      ]),
     );
     return out;
   },
@@ -1353,6 +1453,53 @@ const accentStool = living(
   ],
 );
 
+/**
+ * The curved lounge sofa: four modules round an arc that hugs a coffee table.
+ * Each module has its own seat and back cushion (the seams between them read
+ * as a real modular sofa), on an upholstered base over a recessed dark plinth
+ * that leaves a shadow gap at the floor. Boucle at its true scale.
+ */
+const sofaCurved = living(
+  'sofa-curved-boucle',
+  'Curved modular sofa, oatmeal boucle',
+  'furniture',
+  'floor',
+  'The lounge centrepiece, round the coffee table and facing the media wall',
+  () => {
+    const fabric = 's:boucle:oatmeal';
+    const [w, radius, modules] = [0.6, 2.0, 4];
+    const step = w / radius;
+    const module = (): Part[] => [
+      place(slab([w - 0.02, 0.07, 0.7], 0.006, 'p:wood-dark', 1), [0, 0.035, -0.04]),
+      place(slab([w + 0.01, 0.2, 0.86], 0.04, fabric, 2), [0, 0.17, -0.02]),
+      place(cushion([w - 0.012, 0.15, 0.62], 0.05, 0.025, fabric, 2), [0, 0.345, 0.07]),
+      place(slab([w * 1.2, 0.48, 0.18], 0.06, fabric, 2), [0, 0.51, -0.36]),
+      place(cushion([w - 0.02, 0.4, 0.16], 0.06, 0.03, fabric, 2), [0, 0.63, -0.2], [-10, 0, 0]),
+    ];
+    const arm = (side: 1 | -1): Part[] => [
+      place(slab([0.18, 0.5, 0.86], 0.07, fabric, 2), [side * (w / 2 + 0.09), 0.32, -0.02]),
+      place(slab([0.14, 0.07, 0.7], 0.006, 'p:wood-dark', 1), [
+        side * (w / 2 + 0.09),
+        0.035,
+        -0.04,
+      ]),
+    ];
+    const at = (theta: number, parts: Part[]): Part[] =>
+      parts.map((part) =>
+        place(
+          part,
+          [radius * Math.sin(theta), 0, radius - radius * Math.cos(theta)],
+          [0, (-theta * 180) / Math.PI, 0],
+        ),
+      );
+    const out: Part[] = [];
+    for (let i = 0; i < modules; i += 1) out.push(...at((i - (modules - 1) / 2) * step, module()));
+    const end = ((modules - 1) / 2) * step;
+    out.push(...at(-end, arm(-1)), ...at(end, arm(1)));
+    return out;
+  },
+);
+
 /* Terrace */
 
 const pergola = terrace(
@@ -1408,35 +1555,35 @@ const planter = terrace(
   'floor',
   'Pairs by the terrace doors; plant it with a palm',
   () => {
-    const ribs = 28;
+    // Clean vertical ribs: a scalloped outline pushed straight up, in matte cast stone.
+    const ribs = 22;
+    const outline: [number, number][] = Array.from({ length: ribs * 6 }, (_, i) => {
+      const a = (i / (ribs * 6)) * Math.PI * 2;
+      const r = 0.245 + 0.013 * (1 + Math.cos(a * ribs));
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    });
+    const body = prism(outline, 0.72, 'p:stone', 0.003);
+    // Smooth across each rib so the scallops shade round under any light.
+    recomputeNormals(body);
     return [
-      lathe(
-        [
-          [0, 0],
-          [0.2, 0],
-          [0.24, 0.02],
-          [0.27, 0.7],
-          [0.28, 0.72],
-          [0.28, 0.74],
-          [0.25, 0.74],
-          [0.24, 0.7],
-          [0, 0.7],
-        ],
-        40,
-        's:concrete:stone',
-      ),
-      ...Array.from({ length: ribs }, (_, i) => {
-        const a = (i / ribs) * Math.PI * 2;
-        return sweep(
+      body,
+      place(
+        lathe(
           [
-            [Math.cos(a) * 0.215, 0.04, Math.sin(a) * 0.215],
-            [Math.cos(a) * 0.265, 0.7, Math.sin(a) * 0.265],
+            [0.262, 0],
+            [0.262, 0.012],
+            [0.256, 0.02],
+            [0.236, 0.02],
+            [0.232, 0.012],
+            [0.232, -0.03],
+            [0, -0.03],
           ],
-          0.012,
-          's:concrete:stone',
-          6,
-        );
-      }),
+          48,
+          'p:stone',
+        ),
+        [0, 0.72, 0],
+      ),
+      place(puck(0.232, 0.01, 0.002, 'p:soil', 32), [0, 0.68, 0]),
     ];
   },
 );
@@ -1466,6 +1613,7 @@ export const FLAT_LUXE: readonly KitRecipe[] = [
   glazedCabinet,
   execDesk,
   buffet,
+  sofaCurved,
   accentStool,
   pergola,
   planter,

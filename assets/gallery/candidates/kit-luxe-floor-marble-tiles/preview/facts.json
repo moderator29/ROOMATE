@@ -1,10 +1,10 @@
 {
-  "bytes": 67724,
-  "triangles": 1080,
-  "vertices": 960,
+  "bytes": 131940,
+  "triangles": 1098,
+  "vertices": 996,
   "meshes": 1,
   "nodes": 1,
-  "materials": ["kit-palette", "marble"],
+  "materials": ["kit-palette", "marble-veined"],
   "textures": [
     {
       "name": "kit-palette-orm",
@@ -20,23 +20,29 @@
       "height": 128,
       "bytes": 854
     },
-    { "name": "marble-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 5712 },
     {
-      "name": "marble-colour",
+      "name": "marble-veined-orm",
       "mimeType": "image/webp",
       "width": 512,
       "height": 512,
-      "bytes": 17694
+      "bytes": 6662
     },
     {
-      "name": "marble-normal",
+      "name": "marble-veined-colour",
       "mimeType": "image/webp",
       "width": 512,
       "height": 512,
-      "bytes": 2900
+      "bytes": 82012
+    },
+    {
+      "name": "marble-veined-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 548
     }
   ],
-  "textureBytes": 27814,
+  "textureBytes": 90730,
   "sizeMetres": [2.4, 0.014, 2.4],
   "min": [-1.2, 0, -1.2],
   "max": [1.2, 0.014, 1.2],

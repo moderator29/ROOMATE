@@ -1,7 +1,7 @@
 {
-  "bytes": 62540,
-  "triangles": 1728,
-  "vertices": 1536,
+  "bytes": 114624,
+  "triangles": 3240,
+  "vertices": 2880,
   "meshes": 1,
   "nodes": 1,
   "materials": ["kit-palette"],

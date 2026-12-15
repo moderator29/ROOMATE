@@ -1,0 +1,21 @@
+{
+  "bytes": 599668,
+  "triangles": 13412,
+  "vertices": 8161,
+  "meshes": 3,
+  "nodes": 14,
+  "materials": ["Plain_Green_Velvet", "Material.008"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 8856 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 2206 },
+    { "name": "-neutral", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 36612 }
+  ],
+  "textureBytes": 47674,
+  "sizeMetres": [0.782, 0.8, 0.542],
+  "min": [-0.391, 0, -0.271],
+  "max": [0.391, 0.8, 0.271],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

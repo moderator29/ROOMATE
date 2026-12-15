@@ -15,7 +15,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -25,8 +26,10 @@ export const CACHE = fileURLToPath(new URL('./.cache/', import.meta.url));
 const SIZE = 512;
 
 export interface SurfaceDef {
-  /** The Poly Haven texture slug; its page is https://polyhaven.com/a/<slug>. `brushed` is drawn by us. */
+  /** The texture's id: a Poly Haven slug (https://polyhaven.com/a/<slug>), or an ambientCG id with `site`. `brushed` is drawn by us. */
   readonly slug: string;
+  /** Where it comes from: Poly Haven unless set. Both are CC0. */
+  readonly site?: 'ambientcg';
   readonly author: string;
   /** 1 for metals: the ORM map's blue channel. */
   readonly metal?: number;
@@ -112,6 +115,15 @@ export const SURFACES = {
     contrast: 0.9,
     roughnessScale: 0.5,
   },
+  'marble-veined': {
+    slug: 'Marble012',
+    site: 'ambientcg',
+    author: 'ambientCG (Lennart Demes)',
+    mode: 'neutral',
+    tileMetres: 1.2,
+    contrast: 1.3,
+    roughnessScale: 0.35,
+  },
   brushed: {
     slug: 'brushed',
     author: 'EBEN STUDIO for ROOMATE',
@@ -165,6 +177,11 @@ export async function fetchSurface(id: SurfaceId): Promise<void> {
   const dir = join(CACHE, 'surfaces', def.slug);
   if (existsSync(join(dir, 'rough.jpg'))) return;
   mkdirSync(dir, { recursive: true });
+  if (def.site === 'ambientcg') {
+    fetchAmbientCg(def.slug, dir);
+    console.log(`surface ${id}: ${def.slug} fetched`);
+    return;
+  }
   const response = await fetch(`https://api.polyhaven.com/files/${def.slug}`, {
     headers: { 'User-Agent': USER_AGENT },
   });
@@ -242,8 +259,49 @@ export async function surfaceImages(id: SurfaceId): Promise<SurfaceImages> {
   return images;
 }
 
-export const surfacePage = (id: SurfaceId): string =>
-  `https://polyhaven.com/a/${SURFACES[id].slug}`;
+export const surfacePage = (id: SurfaceId): string => {
+  const def: SurfaceDef = SURFACES[id];
+  return def.site === 'ambientcg'
+    ? `https://ambientcg.com/a/${def.slug}`
+    : `https://polyhaven.com/a/${def.slug}`;
+};
+
+/** The licence page that covers a surface's site. */
+export const surfaceLicence = (id: SurfaceId): string => {
+  const def: SurfaceDef = SURFACES[id];
+  return def.site === 'ambientcg'
+    ? 'https://docs.ambientcg.com/license/'
+    : 'https://polyhaven.com/license';
+};
+
+/**
+ * ambientCG ships a material as a zip: fetched with curl, unpacked with unzip
+ * into its own folder, and only the three maps kept under our names.
+ */
+function fetchAmbientCg(slug: string, dir: string): void {
+  const zip = join(dir, 'download.zip');
+  const run = (command: string, args: readonly string[]): void => {
+    const result = spawnSync(command, args, { stdio: 'inherit' });
+    if (result.status !== 0) throw new Error(`${command} failed for ${slug}`);
+  };
+  run('curl', [
+    '-sfL',
+    '--max-time',
+    '120',
+    '-o',
+    zip,
+    `https://ambientcg.com/get?file=${slug}_1K-JPG.zip`,
+  ]);
+  const maps = [
+    ['Color', 'diff.jpg'],
+    ['NormalGL', 'nor.jpg'],
+    ['Roughness', 'rough.jpg'],
+  ] as const;
+  run('unzip', ['-o', '-q', '-d', dir, zip, ...maps.map(([map]) => `${slug}_1K-JPG_${map}.jpg`)]);
+  for (const [map, name] of maps)
+    renameSync(join(dir, `${slug}_1K-JPG_${map}.jpg`), join(dir, name));
+  rmSync(zip);
+}
 
 /**
  * Brushed metal, drawn by us: fine streaks along v in colour, roughness and a

@@ -920,81 +920,60 @@ const toothpaste = flat(
   'surface',
   'On the basin edge',
   () => {
-    const length = 0.16;
+    const length = 0.15;
+    // Round at the shoulder, flattening to a wide crimp; squeezed and dented a third of the way up.
+    const shape = (x: number, y: number, z: number): Vec3 => {
+      const t = Math.max(0, Math.min(1, y / length));
+      const flatten = 1 - 0.9 * t ** 1.2;
+      const pinch = 1 - 0.55 * Math.exp(-(((t - 0.36) / 0.07) ** 2));
+      // The dent: one face pushed in, off centre, where a thumb pressed.
+      const dent =
+        z > 0 ? 1 - 0.5 * Math.exp(-(((t - 0.34) / 0.06) ** 2) - ((x - 0.004) / 0.01) ** 2) : 1;
+      const sag = 0.004 * Math.sin(t * Math.PI);
+      return [
+        x * (1 + 0.6 * t ** 0.8) * (1 + 0.15 * (1 - pinch)),
+        y,
+        z * flatten * pinch * dent + sag,
+      ];
+    };
     const tube = bend(
       lathe(
-        [
-          [0, 0],
-          [0.016, 0],
-          [0.017, 0.01],
-          [0.017, length],
+        Array.from({ length: 15 }, (_, i): [number, number] => [0.0165, (i / 14) * length]).concat([
           [0, length],
-        ],
-        24,
-        'p:warm-white',
-      ),
-      (x, y, z) => {
-        const t = Math.max(0, Math.min(1, y / length));
-        // Round at the cap, flat and wide at the crimp, pinched where somebody squeezed it.
-        const flatten = 1 - 0.88 * t ** 1.4;
-        const pinch = 1 - 0.45 * Math.exp(-(((t - 0.5) / 0.09) ** 2));
-        return [x * (1 + 0.45 * t), y, z * flatten * pinch];
-      },
-    );
-    const stripe = bend(
-      lathe(
-        [
-          [0.0172, 0.04],
-          [0.0174, 0.04],
-          [0.0174, 0.075],
-          [0.0172, 0.075],
-        ],
-        24,
-        'p:terracotta',
-      ),
-      (x, y, z) => {
-        const t = y / length;
-        const pinch = 1 - 0.45 * Math.exp(-(((t - 0.5) / 0.09) ** 2));
-        return [x * (1 + 0.45 * t), y, z * (1 - 0.88 * t ** 1.4) * pinch];
-      },
-    );
-    const crimp = place(slab([0.042, 0.012, 0.004], 0.0015, 'p:warm-white', 1), [
-      0,
-      length + 0.005,
-      0,
-    ]);
-    const cap = place(
-      lathe(
-        [
-          [0, 0],
-          [0.011, 0],
-          [0.012, 0.002],
-          [0.012, 0.016],
-          [0.006, 0.02],
-          [0, 0.02],
-        ],
-        20,
-        'p:terracotta',
-      ),
-      [0, -0.018, 0],
-    );
-    const shoulder = place(
-      lathe(
-        [
-          [0.016, 0],
-          [0.012, 0.0],
-          [0.007, -0.004],
-          [0.007, -0.006],
-          [0, -0.006],
-        ],
+        ]),
         20,
         'p:warm-white',
       ),
-      [0, 0, 0],
+      shape,
     );
-    return [tube, stripe, crimp, cap, shoulder].map((part) =>
-      place(part, [0, 0.012, 0], [0, 0, -90]),
+    // The crimp: a flat sealed strip with fine ridges across it.
+    const crimp: Part[] = [
+      place(slab([0.046, 0.012, 0.0035], 0.0012, 'p:warm-white', 1), [0, length + 0.005, 0.0012]),
+      ...Array.from({ length: 5 }, (_, i) =>
+        place(slab([0.044, 0.0008, 0.0042], 0.0003, 'p:terracotta', 1), [
+          0,
+          length + 0.001 + i * 0.002,
+          0.0012,
+        ]),
+      ),
+    ];
+    // A ribbed screw cap on a short shoulder.
+    const ribs: [number, number][] = [[0, 0]];
+    for (let i = 0; i <= 6; i += 1) ribs.push([i % 2 === 0 ? 0.0115 : 0.0122, 0.002 + i * 0.0024]);
+    ribs.push([0.0105, 0.018], [0.004, 0.019], [0, 0.019]);
+    const cap = place(lathe(ribs, 20, 'p:terracotta'), [0, -0.025, 0]);
+    const shoulder = lathe(
+      [
+        [0.0165, 0],
+        [0.012, -0.004],
+        [0.0068, -0.006],
+        [0.0068, -0.008],
+        [0, -0.008],
+      ],
+      24,
+      'p:warm-white',
     );
+    return [tube, ...crimp, cap, shoulder].map((part) => place(part, [0, 0.012, 0], [0, 0, -90]));
   },
 );
 

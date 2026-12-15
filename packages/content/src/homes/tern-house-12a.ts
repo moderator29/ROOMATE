@@ -467,10 +467,10 @@ export const TERN_HOUSE_12A: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 3.3, z: 3.3, facing: 135 },
       restAt: [
-        { x: 3.99, z: 4.15, surfaceY: 0.66, facing: 270, pose: 'sit' },
-        { x: 3.99, z: 5.05, surfaceY: 0.66, facing: 270, pose: 'sit' },
+        { x: 3.99, z: 4.15, surfaceY: 0.52, facing: 270, pose: 'sit' },
+        { x: 3.99, z: 5.05, surfaceY: 0.52, facing: 270, pose: 'sit' },
         // The nap, head on the far arm, as `KIND_POINTS.sofa` lays it.
-        { x: 3.99, z: 5.4, surfaceY: 0.66, facing: 180, pose: 'lie' },
+        { x: 3.99, z: 5.4, surfaceY: 0.52, facing: 180, pose: 'lie' },
       ],
     },
     {

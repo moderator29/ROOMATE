@@ -174,8 +174,8 @@ export const TERN_LOBBY: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 2.1, z: 5.6, facing: 270 },
       restAt: [
-        { x: 1.06, z: 6.7, surfaceY: 0.64, facing: 90, pose: 'sit' },
-        { x: 1.06, z: 7.7, surfaceY: 0.64, facing: 90, pose: 'sit' },
+        { x: 1.06, z: 6.7, surfaceY: 0.51, facing: 90, pose: 'sit' },
+        { x: 1.06, z: 7.7, surfaceY: 0.51, facing: 90, pose: 'sit' },
       ],
     }),
     piece('armchair-lobby', 'armchair', 'lobby', [4.4, 7.2], [0.75, 0.75, 0.8], 270),

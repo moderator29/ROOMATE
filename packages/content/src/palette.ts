@@ -1199,6 +1199,19 @@ export const NEAR_FADE = {
   easeMs: 180,
 } as const;
 
+/**
+ * A wall cut down for the camera, drawn as an architect's section: a dark cap
+ * where the cut runs and a body a step darker than the plaster, so it reads
+ * as the wall cut through, never as a loose pale beam on the floor
+ * (coordinator's ruling, 15 December).
+ */
+export const CUT_SECTION = {
+  body: '#a79d90',
+  cap: '#2c2e31',
+  /** The cap's thickness, standing on the lip. */
+  capHeight: 0.014,
+} as const;
+
 export const CUTAWAY = {
   /** Radius of the cleared tube around the line from camera to player, in metres. */
   radius: 0.75,

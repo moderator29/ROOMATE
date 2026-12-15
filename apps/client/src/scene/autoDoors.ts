@@ -20,11 +20,14 @@ export interface Doorway {
   readonly width: number;
   /** One leaf or a pair. */
   readonly leaves: 1 | 2;
+  /** In a wall the cutaway has lowered: the leaf is drawn lowered with it. */
+  readonly cut: boolean;
 }
 
 export function doorways(
   walls: readonly WallDef[],
   objects: readonly InteriorObjectDef[],
+  cut: ReadonlySet<string> = new Set(),
 ): Doorway[] {
   const doors = objects.filter((o) => o.kind === 'door');
   const found: Doorway[] = [];
@@ -55,6 +58,7 @@ export function doorways(
         angle: Math.atan2(-(z2 - z1), x2 - x1),
         width: opening.width,
         leaves: opening.width > AUTO_DOOR.singleUpTo ? 2 : 1,
+        cut: cut.has(wall.id),
       });
     }
   }
@@ -89,23 +93,6 @@ export function inwardSide(door: InteriorObjectDef): 1 | -1 {
   const dz = door.interactAt.z - door.z;
   const across = dx * Math.cos(turn) - dz * Math.sin(turn);
   return across >= 0 ? 1 : -1;
-}
-
-/**
- * The door objects that stand within reach of a doorway.
- *
- * While one of them is open, the doorway's own leaf stands aside: two leaves
- * swinging through one corner is the tell that two systems own one door.
- */
-export function scriptedDoorsBy(
-  doorway: Doorway,
-  objects: readonly InteriorObjectDef[],
-): readonly string[] {
-  return objects
-    .filter(
-      (o) => o.kind === 'door' && Math.hypot(o.x - doorway.x, o.z - doorway.z) < AUTO_DOOR.reach,
-    )
-    .map((o) => o.id);
 }
 
 /** Eased swing: soft at both ends, so it never pops. */

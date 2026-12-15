@@ -12,7 +12,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color } from 'three';
 import {
-  CITY_SKYLINE,
+  SKYLINE_TOWERS,
   CLOCK,
   DISTRICT_ROAD_LIGHT,
   DISTRICT_SURROUND,
@@ -178,7 +178,7 @@ export function DistrictView({
    */
   const ground = useMemo(() => {
     /* Out past the skyline's last tower, so the far city stands on ground. */
-    const margin = CITY_SKYLINE.outer * 2 + CITY_SKYLINE.maxWidth * 2;
+    const margin = SKYLINE_TOWERS.outer * 2 + SKYLINE_TOWERS.maxWidth * 2;
     const width = layout.bounds.maxX - layout.bounds.minX + margin;
     const depth = layout.bounds.maxZ - layout.bounds.minZ + margin;
     const across = Math.max(width, depth);

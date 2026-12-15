@@ -119,8 +119,12 @@ export const CITY_LIGHT = {
  * end of a street goes into haze while the tower tops stay clear of it.
  */
 export const HEIGHT_FOG = {
-  /** Fog density at street level, per metre. */
-  density: 0.0035,
+  /**
+   * Fog density at street level, per metre. Halved on 15 December (CITY):
+   * at 0.0035 a tower two blocks away was a grey ghost, and the founder's
+   * frames have clear air with haze only on the far skyline.
+   */
+  density: 0.0017,
   /** How quickly the fog thins going up, per metre. */
   falloff: 0.045,
   /** The most fog a pixel may carry, so the far skyline is haze, not a wall. */

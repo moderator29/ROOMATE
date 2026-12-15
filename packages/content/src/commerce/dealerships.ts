@@ -59,7 +59,7 @@ export interface Showroom {
 
 const SEAT_Y = 0.44;
 /** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
-const SOFA_SEAT_Y = 0.66;
+const SOFA_SEAT_Y = 0.52;
 
 function piece(
   room: string,

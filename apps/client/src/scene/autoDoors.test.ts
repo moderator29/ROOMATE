@@ -7,7 +7,7 @@ import {
   type InteriorObjectDef,
   type WallDef,
 } from '@roomate/content';
-import { doorways, easeSwing, inwardSide, scriptedDoorsBy, sideOf } from './autoDoors.ts';
+import { doorways, easeSwing, inwardSide, sideOf } from './autoDoors.ts';
 
 const wall = (openings: WallDef['openings'], kind: WallDef['kind'] = 'partition'): WallDef => ({
   id: 'w',
@@ -111,15 +111,5 @@ describe('a door object opens into the room', () => {
 
   it("swings Flat 3B's front door into the hall, east of the wall", () => {
     expect(freeEdge(door(FLAT_3B, 'door-front'))[0]).toBeGreaterThan(0.5);
-  });
-
-  it('names the door objects a doorway must stand aside for', () => {
-    const [near] = doorways([wall([{ at: 1, width: 0.9 }])], []);
-    if (near === undefined) throw new Error('no doorway');
-    const objects = [
-      { ...door(FLAT_3B, 'door-front'), id: 'close-by', x: 1.5, z: 2.4 },
-      { ...door(FLAT_3B, 'door-front'), id: 'far-off', x: 5, z: 2 },
-    ];
-    expect(scriptedDoorsBy(near, objects)).toEqual(['close-by']);
   });
 });

@@ -10,20 +10,17 @@
  * Who counts: the player (`focusRef`) and every roommate the household AI
  * moves (`agents`). The leaf never blocks the sim: the doorway stays open in
  * the obstacle grid, so a door is feel, never a gate.
- *
- * It stands aside for `PropAnimator`: while a scripted door object near a
- * doorway is open (`doorSwing.ts`), that doorway's leaf shuts and stays shut.
  */
 
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import type { Group } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { Group, Object3D } from 'three';
 import { AUTO_DOOR, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
-import { doorOpen } from '../game/doorSwing.ts';
 import { useGameStore } from '../game/store.ts';
+import { doorOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
-import { doorways, easeSwing, scriptedDoorsBy, sideOf, type Doorway } from './autoDoors.ts';
+import { doorways, easeSwing, inwardSide, sideOf, type Doorway } from './autoDoors.ts';
 
 const DEG = Math.PI / 180;
 
@@ -38,24 +35,65 @@ interface Swing {
 
 interface AutoDoorsProps {
   readonly walls: readonly WallDef[];
+  /** The walls the cutaway has lowered: their leaves are drawn lowered too. */
+  readonly cut: ReadonlySet<string>;
   readonly objects: readonly InteriorObjectDef[];
   readonly doorHead: number;
   readonly focusRef: { readonly current: readonly [number, number, number] };
 }
 
+/** The node a door object's leaf hangs on, as the prop registry names it. */
+const DOOR_NODE = 'door';
+/**
+ * How far a door object's leaf opens on approach. Which way is `inwardSide`,
+ * the same as `PropAnimator`: into the room it is opened from, where it is seen.
+ */
+const OBJECT_SWING = Math.PI / 2.2;
+
+/** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
+function advance(
+  swing: Swing,
+  x: number,
+  z: number,
+  people: readonly (readonly [number, number])[],
+  step: number,
+): readonly [number, number] | null {
+  let nearest: readonly [number, number] | null = null;
+  let best: number = AUTO_DOOR.reach;
+  for (const person of people) {
+    const d = Math.hypot(person[0] - x, person[1] - z);
+    if (d < best) {
+      best = d;
+      nearest = person;
+    }
+  }
+  if (nearest !== null) {
+    swing.hold = AUTO_DOOR.holdSeconds;
+    swing.open = Math.min(1, swing.open + step / AUTO_DOOR.openSeconds);
+  } else if (swing.hold > 0) {
+    swing.hold -= step;
+  } else if (swing.open > 0) {
+    swing.open = Math.max(0, swing.open - step / AUTO_DOOR.closeSeconds);
+  }
+  return nearest;
+}
+
 export function AutoDoors({
   walls,
+  cut,
   objects,
   doorHead,
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
-  const list = useMemo(() => doorways(walls, objects), [walls, objects]);
-  const scripted = useMemo(
-    () => new Map(list.map((door) => [door.id, scriptedDoorsBy(door, objects)])),
-    [list, objects],
+  const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
+  const front = useMemo(
+    () => objects.filter((o) => o.kind === 'door').map((o) => ({ ...o, side: inwardSide(o) })),
+    [objects],
   );
+  const scene = useThree((state) => state.scene);
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
+  const leafOf = useRef(new Map<string, Object3D>());
 
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.1);
@@ -65,33 +103,11 @@ export function AutoDoors({
 
     let open = 0;
     for (const door of list) {
-      let nearest: readonly [number, number] | null = null;
-      let best: number = AUTO_DOOR.reach;
-      for (const person of people) {
-        const d = Math.hypot(person[0] - door.x, person[1] - door.z);
-        if (d < best) {
-          best = d;
-          nearest = person;
-        }
-      }
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
-      const held = (scripted.get(door.id) ?? []).some((id) => doorOpen(id) > 0);
-      if (held) {
-        swing.hold = 0;
-        nearest = null;
-      }
-      if (nearest !== null) {
-        if (wasShut) swing.side = sideOf(door, nearest[0], nearest[1]);
-        swing.hold = AUTO_DOOR.holdSeconds;
-        swing.open = Math.min(1, swing.open + step / AUTO_DOOR.openSeconds);
-      } else if (swing.hold > 0) {
-        swing.hold -= step;
-      } else if (swing.open > 0) {
-        swing.open = Math.max(0, swing.open - step / AUTO_DOOR.closeSeconds);
-        if (swing.open === 0) sound('doorClose', door, px, pz);
-      }
-      if (wasShut && swing.open > 0) sound('doorOpen', door, px, pz);
+      const nearest = advance(swing, door.x, door.z, people, step);
+      if (wasShut && nearest !== null) swing.side = sideOf(door, nearest[0], nearest[1]);
+      cue(wasShut, swing, door.x, door.z, px, pz);
       swings.current.set(door.id, swing);
       if (swing.open > 0) open += 1;
 
@@ -102,7 +118,27 @@ export function AutoDoors({
         hinge.rotation.y = index === 0 ? angle : -angle;
       });
     }
-    perfStats.doorsHung = list.length;
+
+    /* The doors the data already has (a flat's front door) open on approach too. */
+    for (const object of front) {
+      /* Somebody using it by its verb: `PropAnimator` has the leaf. */
+      if (doorOpen(object.id) > 0) continue;
+      const swing = swings.current.get(object.id) ?? { open: 0, hold: 0, side: 1 };
+      const wasShut = swing.open <= 0;
+      advance(swing, object.x, object.z, people, step);
+      cue(wasShut, swing, object.x, object.z, px, pz);
+      swings.current.set(object.id, swing);
+      if (swing.open > 0) open += 1;
+      /* Looked up once and kept while it is still in the scene: a walk of the whole tree is not a per-frame cost. */
+      let leaf = leafOf.current.get(object.id);
+      if (leaf === undefined || leaf.parent === null) {
+        leaf = scene.getObjectByName(object.id)?.getObjectByName(DOOR_NODE);
+        if (leaf !== undefined) leafOf.current.set(object.id, leaf);
+      }
+      if (leaf !== undefined) leaf.rotation.y = easeSwing(swing.open) * OBJECT_SWING * object.side;
+    }
+
+    perfStats.doorsHung = list.length + front.length;
     perfStats.doorsOpen = open;
   });
 
@@ -110,9 +146,9 @@ export function AutoDoors({
     <group name="auto-doors">
       {list.map((door) => (
         <DoorLeaves
-          key={door.id}
+          key={`${door.id}${door.cut ? ':cut' : ''}`}
           door={door}
-          height={doorHead}
+          height={door.cut ? AUTO_DOOR.cutLeafHeight : doorHead}
           onHinges={(groups) => {
             if (groups.length === 0) hinges.current.delete(door.id);
             else hinges.current.set(door.id, groups);
@@ -123,8 +159,14 @@ export function AutoDoors({
   );
 }
 
-function sound(id: 'doorOpen' | 'doorClose', door: Doorway, px: number, pz: number): void {
-  const far = Math.hypot(px - door.x, pz - door.z);
+/** The soft sound as a door starts to open and as it settles shut. */
+function cue(wasShut: boolean, swing: Swing, x: number, z: number, px: number, pz: number): void {
+  if (wasShut && swing.open > 0) sound('doorOpen', x, z, px, pz);
+  else if (!wasShut && swing.open === 0) sound('doorClose', x, z, px, pz);
+}
+
+function sound(id: 'doorOpen' | 'doorClose', x: number, z: number, px: number, pz: number): void {
+  const far = Math.hypot(px - x, pz - z);
   if (far > AUTO_DOOR.hearWithin) return;
   playSound(id, { gain: AUTO_DOOR.gain * (1 - far / AUTO_DOOR.hearWithin) });
 }
@@ -159,8 +201,8 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
               <meshStandardMaterial color={colours.leaf} roughness={0.55} />
             </mesh>
             {/* A slim black pull on both faces, at hand height by the free edge. */}
-            <mesh position={[reach * (span - 0.09), 1.0, 0]} castShadow>
-              <boxGeometry args={[0.022, 0.34, thickness + 0.05]} />
+            <mesh position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]} castShadow>
+              <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
               <meshStandardMaterial color={colours.pull} roughness={0.35} metalness={0.6} />
             </mesh>
             {/* The edge band the eye reads as a solid door rather than a board. */}

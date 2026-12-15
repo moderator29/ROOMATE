@@ -5671,18 +5671,18 @@
         "assets/gallery/candidates/ph-calathea-orbifolia-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -5702,6 +5702,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -5899,18 +5905,18 @@
         "assets/gallery/candidates/ph-ceiling-fan/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-ceiling-fan/ph-ceiling-fan.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -5930,6 +5936,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -7265,18 +7277,18 @@
         "assets/gallery/candidates/ph-desk-lamp-arm-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -7296,6 +7308,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -7359,7 +7377,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.434, 0.973, 0.576],
+        "sizeMetres": [0.434, 0.974, 0.576],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -7370,11 +7388,11 @@
       "qualityNotes": "High-back buttoned brown leather dining chair. 22,013 triangles for one chair, and a heavy steakhouse look. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-dining-chair-02/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-dining-chair-02/ph-dining-chair-02.glb",
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "lane-33",
-        "on": "2026-12-14",
-        "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted.",
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Tufted period chair; flats are modern city homes",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
@@ -7389,6 +7407,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Tufted period chair; flats are modern city homes"
         }
       ],
       "notes": [],
@@ -12253,14 +12277,14 @@
       "qualityNotes": "Mid-century grey steel tanker desk. Believable for a back office, but drab. Not shortlisted for homes.",
       "previews": ["assets/gallery/candidates/ph-metal-office-desk/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-metal-office-desk/ph-metal-office-desk.glb",
-      "status": "discovered",
+      "status": "approved",
       "decision": {
-        "by": "lane-33",
-        "on": "2026-12-14",
-        "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted.",
-        "licenceVerifiedBy": "lane-33",
-        "approvedBy": null,
-        "approvedOn": null,
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "CC0 Poly Haven; modern steel office desk for office interiors; preview checked",
+        "licenceVerifiedBy": "main-coordinator",
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -12272,6 +12296,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "CC0 Poly Haven; modern steel office desk for office interiors; preview checked"
         }
       ],
       "notes": [],
@@ -12545,18 +12575,18 @@
         "assets/gallery/candidates/ph-mid-century-lounge-chair/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -12576,6 +12606,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -12790,18 +12826,18 @@
         "assets/gallery/candidates/ph-modern-ceiling-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-ceiling-lamp-01/ph-modern-ceiling-lamp-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -12821,6 +12857,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -12902,18 +12944,18 @@
         "assets/gallery/candidates/ph-modern-coffee-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-coffee-table-01/ph-modern-coffee-table-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -12939,6 +12981,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -13150,18 +13198,18 @@
         "assets/gallery/candidates/ph-modern-wooden-cabinet/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -13181,6 +13229,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -15369,18 +15423,18 @@
         "assets/gallery/candidates/ph-potted-plant-04/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -15400,6 +15454,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -15646,7 +15706,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [1.399, 1.005, 1.399],
+        "sizeMetres": [1.4, 1.005, 1.4],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -15657,11 +15717,11 @@
       "qualityNotes": "Dark mahogany pedestal table with a turned column. Traditional dining room, not food court. Not shortlisted.",
       "previews": ["assets/gallery/candidates/ph-round-wooden-table-01/preview/three-quarter.webp"],
       "candidateFile": "assets/gallery/candidates/ph-round-wooden-table-01/ph-round-wooden-table-01.glb",
-      "status": "discovered",
+      "status": "rejected",
       "decision": {
-        "by": "lane-33",
-        "on": "2026-12-14",
-        "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted.",
+        "by": "main-coordinator",
+        "on": "2026-12-15",
+        "why": "Turned pedestal period table; flats are modern city homes",
         "licenceVerifiedBy": "lane-33",
         "approvedBy": null,
         "approvedOn": null,
@@ -15676,6 +15736,12 @@
           "by": "lane-33",
           "on": "2026-12-14",
           "why": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+        },
+        {
+          "status": "rejected",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Turned pedestal period table; flats are modern city homes"
         }
       ],
       "notes": [],
@@ -16033,18 +16099,18 @@
         "assets/gallery/candidates/ph-side-table-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-side-table-01/ph-side-table-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -16064,6 +16130,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -16640,18 +16712,18 @@
         "assets/gallery/candidates/ph-standing-chalkboard-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -16671,6 +16743,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -16752,18 +16830,18 @@
         "assets/gallery/candidates/ph-steel-frame-shelves-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-steel-frame-shelves-01/ph-steel-frame-shelves-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -16783,6 +16861,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -16990,18 +17074,18 @@
         "assets/gallery/candidates/ph-street-lamp-01/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-street-lamp-01/ph-street-lamp-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": "lane-21",
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -17021,6 +17105,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -18684,18 +18774,18 @@
         "assets/gallery/candidates/ph-wooden-display-shelves-01/preview/top.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wooden-display-shelves-01/ph-wooden-display-shelves-01.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -18709,6 +18799,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],
@@ -18811,18 +18907,18 @@
         "assets/gallery/candidates/ph-wooden-picnic-table/preview/beside-raccoon.webp"
       ],
       "candidateFile": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
-      "status": "approved",
+      "status": "assigned",
       "decision": {
         "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval.",
+        "why": "Wired into the furniture catalogue by World",
         "licenceVerifiedBy": "main-coordinator",
         "approvedBy": "main-coordinator",
         "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
-        "assignedLane": null,
-        "integrationStatus": "not-started"
+        "assignedLane": "world",
+        "integrationStatus": "in-progress"
       },
       "history": [
         {
@@ -18842,6 +18938,12 @@
           "by": "main-coordinator",
           "on": "2026-12-15",
           "why": "Founder, 15 Dec: every home and street gets real high-end assets from public sources now. CC0 read on the source's licence page; previews checked. The ROOMATE material pass is done at intake, not before approval."
+        },
+        {
+          "status": "assigned",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Wired into the furniture catalogue by World"
         }
       ],
       "notes": [],

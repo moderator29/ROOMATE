@@ -422,9 +422,9 @@ function shell(parts: CabinParts): void {
       tint(
         pipe(
           [
-            [side * 0.7, 1.1, 0.95],
-            [side * 0.59, 1.26, 0.6],
-            [side * 0.47, 1.42, 0.3],
+            [side * 0.66, 1.08, 0.92],
+            [side * 0.56, 1.23, 0.6],
+            [side * 0.45, 1.37, 0.32],
           ],
           0.03,
           8,
@@ -456,10 +456,32 @@ function shell(parts: CabinParts): void {
       'jamb',
       tint(put(softBox(0.12, 0.56, 0.04, 6), { at: [side * 0.74, 0.7, 0.71] }), '#ffffff'),
     );
+    /* The rear opening's lock face follows the door's back edge up over
+       the wheel arch to the roof, so an open rear door shows paint there,
+       not the boot through the gap. */
     add(
       parts,
       'jamb',
-      tint(put(softBox(0.12, 0.52, 0.04, 6), { at: [side * 0.74, 0.7, -0.96] }), '#ffffff'),
+      tint(
+        pipe(
+          (
+            [
+              [-0.9, 0.36],
+              [-0.95, 0.55],
+              [-1.05, 0.65],
+              [-1.15, 0.73],
+              [-1.21, 0.85],
+              [-1.25, 1.0],
+              [-1.27, 1.15],
+              [-1.26, 1.3],
+            ] as const
+          ).map(([z, y]): [number, number, number] => [side * 0.74, y, z]),
+          0.07,
+          8,
+          16,
+        ),
+        '#ffffff',
+      ),
     );
     add(
       parts,
@@ -477,8 +499,8 @@ function shell(parts: CabinParts): void {
       parts,
       'plastic',
       tint(
-        put(softBox(0.06, 0.48, 0.3, 10), {
-          at: [side * 0.68, 1.22, -1.5],
+        put(softBox(0.06, 0.44, 0.28, 10), {
+          at: [side * 0.6, 1.17, -1.42],
           turn: [0.3, 0, side * 0.2],
         }),
         c.headliner,
@@ -496,7 +518,7 @@ function shell(parts: CabinParts): void {
       'vinyl',
       tint(
         put(softBox(0.36, 0.17, 0.022, 10), { at: [side * 0.34, 1.47, 0.3], turn: [-1.32, 0, 0] }),
-        c.headliner,
+        c.dashTop,
       ),
     );
   }
@@ -643,7 +665,8 @@ export function buildDoorCard(door: HeroDoor): CabinParts {
   const pieces: { slot: CabinSlot; g: BufferGeometry }[] = [
     {
       slot: 'plastic',
-      g: tint(put(softBox(0.06, 0.6, len, 10), { at: [x, 0.72, mid] }), c.dashLow),
+      /* Down to the sill, so an open door is a door's depth, not a skin. */
+      g: tint(put(softBox(0.06, 0.72, len, 10), { at: [x, 0.66, mid] }), c.dashLow),
     },
     {
       slot: 'vinyl',

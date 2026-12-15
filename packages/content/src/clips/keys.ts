@@ -1218,30 +1218,6 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   },
 
   /* ---- Travel and the airfield (Lane D). */
-  /* Squeezed in the back: knees up, elbows in, shoulders hunched, a look at whoever is spreading out. */
-  squeeze: {
-    free: true,
-    seconds: 3.2,
-    loop: true,
-    keys: [0, 1.4, 2.2, 3.2].map((t, i) =>
-      k(t, STAND, SIT_LEGS, {
-        at: [0, -0.18, -0.02],
-        lThigh: { x: -98, z: -4 },
-        rThigh: { x: -98, z: 4 },
-        lShin: { x: 104 },
-        rShin: { x: 104 },
-        spine: { x: 6 },
-        chest: { x: 4 },
-        lShoulder: { z: 14 },
-        rShoulder: { z: -14 },
-        head: { x: 4, y: i === 1 ? -26 : i === 2 ? 22 : 0 },
-        lArm: { dir: [0.08, -0.7, 0.7] },
-        lFore: { dir: [-0.6, 0.1, 0.79] },
-        rArm: { dir: [-0.08, -0.7, 0.7] },
-        rFore: { dir: [0.6, 0.12, 0.79] },
-      }),
-    ),
-  },
   /* Ground crew: the marshaller's come-ahead, both wands up and beckoning back over the head. */
   marshal: {
     seconds: 1.4,
@@ -1352,10 +1328,6 @@ export const CLIP_FACES: Partial<
   ],
   'eye-roll': [{ at: 0, expression: 'frustrated' }],
   shiver: [{ at: 0, expression: 'sad' }],
-  squeeze: [
-    { at: 0, expression: 'frustrated' },
-    { at: 2.2, expression: 'embarrassed' },
-  ],
   marshal: [{ at: 0, expression: 'happy' }],
   ...ACTING_CLIP_FACES,
 };

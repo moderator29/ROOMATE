@@ -71,10 +71,8 @@ export function waitSpot(seat: HeroSeat): { x: number; z: number; facing: number
 }
 
 /** The clip each seat plays once seated. */
-function seatedClip(seat: HeroSeat, crowdedBack: boolean): CharacterClip {
-  if (seat === 'driver') return 'drive';
-  if (crowdedBack && seat !== 'front') return 'squeeze';
-  return 'seated';
+function seatedClip(seat: HeroSeat): CharacterClip {
+  return seat === 'driver' ? 'drive' : 'seated';
 }
 
 function clamp01(v: number): number {
@@ -121,7 +119,6 @@ export function rideAt(seconds: number, crew: readonly Passenger[]): RideFrame {
   /* The nose lifts as it pulls away, and settles at cruise. */
   const pull = driving > 0 && driving < toCruise ? 1 - driving / toCruise : 0;
 
-  const crowdedBack = crew.filter((p) => p.seat.startsWith('rear')).length >= 3;
   const ordered = [...crew].sort((a, b) => a.order - b.order);
   const passengers = crew.map((p): PassengerPose => {
     const turn = ordered.indexOf(p);
@@ -135,7 +132,7 @@ export function rideAt(seconds: number, crew: readonly Passenger[]): RideFrame {
       facing: wait.facing,
       rest: inside ? seatRest(p.seat) : null,
       clip: seated
-        ? seatedClip(p.seat, crowdedBack)
+        ? seatedClip(p.seat)
         : inside && p.seat === 'driver'
           ? 'car-enter'
           : null,

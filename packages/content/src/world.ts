@@ -57,12 +57,16 @@ const FLAT_LINE: Readonly<Record<RoomId, string>> = {
   hall: 'The front door, the keys, the shoes.',
   living: 'Sofa, telly, and most of the arguments.',
   kitchen: 'Where the rent is cooked and the sink fills.',
-  corridor: 'Four doors and no space to pass.',
+  corridor: 'Five doors and no space to pass.',
   laundry: 'The washer, and the mountain beside it.',
   'bedroom-a': 'A bed somebody claimed first.',
   'bedroom-b': 'The second bed. Smaller, quieter.',
   balcony: 'Three plants and the only fresh air.',
   bathroom: 'One shower, four raccoons, no system.',
+  study: 'A library wall, a big desk, and nobody reading.',
+  terrace: 'Rattan, palms, and the lane below.',
+  'bedroom-c': 'Her room. Labelled, filed, except one chair.',
+  dressing: 'Rails, a mirror, and her bags on display.',
 };
 
 /** How each room reads on the map. Wet rooms and beds are tinted apart. */
@@ -76,6 +80,10 @@ const FLAT_KIND: Readonly<Record<RoomId, PlaceKind>> = {
   'bedroom-b': 'sleep',
   balcony: 'outside',
   bathroom: 'wet',
+  study: 'living',
+  terrace: 'outside',
+  'bedroom-c': 'sleep',
+  dressing: 'sleep',
 };
 
 /**

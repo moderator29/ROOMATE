@@ -16,6 +16,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
 import { LIFE_ACTIONS, LIFE_CAST } from './plan.ts';
+import { CAT_LOOK } from '../../packages/content/src/pet/look.ts';
 import { CHARACTERS } from '../../packages/content/src/characters.ts';
 import {
   CROWD_MODEL_DIR,
@@ -88,5 +89,32 @@ describe.each(MODELS)('$id honours the model contract', ({ id, path }) => {
     expect(r.facingYawDeg).not.toBeNull();
     expect(Math.abs(r.facingYawDeg ?? 999)).toBeLessThanOrEqual(CONTRACT.facingToleranceDeg);
     expect(Math.abs((r.shoulderYawDeg ?? 0) - 90)).toBeLessThanOrEqual(CONTRACT.facingToleranceDeg);
+  });
+});
+
+/**
+ * Tuesday the cat is no raccoon: four legs, a cat's clips, not the cast's
+ * ten. She is held to the same budgets, and to carrying every clip her
+ * behaviours name, so no behaviour falls back to a standing idle.
+ */
+describe('Tuesday honours the pet contract', () => {
+  const path = resolve(PUBLIC, 'assets/pets/tuesday.glb');
+  const report = async (): Promise<GlbReport> => inspectGlb(path);
+
+  it('exists, inside the triangle and file size budgets, in one material', async () => {
+    expect(existsSync(path), `missing model: ${path}`).toBe(true);
+    const r = await report();
+    expect(r.triangles).toBeLessThanOrEqual(CONTRACT.maxTriangles);
+    expect(r.fileSizeMb).toBeLessThanOrEqual(CONTRACT.maxFileSizeMb);
+    expect(r.materials).toBeLessThanOrEqual(CONTRACT.maxMaterials);
+    expect(r.textures.length).toBeLessThanOrEqual(CONTRACT.maxTextures);
+  });
+
+  it('keeps a skin and every clip her behaviours play, none empty', async () => {
+    const r = await report();
+    expect(r.skins).toBeGreaterThanOrEqual(1);
+    const named = new Set<string>(['idle', 'walk', 'run', ...Object.values(CAT_LOOK.clip)]);
+    for (const clip of named) expect(r.clips, clip).toContain(clip);
+    expect(r.emptyClips).toEqual([]);
   });
 });

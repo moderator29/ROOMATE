@@ -27,7 +27,7 @@ import { dressInterior } from './interiorTextures.ts';
 import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
 
 /** How much of the room a polished floor gives back. A sheen, not a mirror. */
-const REFLECTION = 0.45;
+const REFLECTION = 0.3;
 /** Just over the slab, under every decal that lies on the floor. */
 const FLOOR_Y = 0.001;
 

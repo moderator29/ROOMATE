@@ -67,6 +67,8 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
+import { FlatCat } from '../scene/pets/FlatCat.tsx';
+import { DressLate } from '../perf/arriveLate.ts';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
@@ -617,104 +619,111 @@ export function FlatGame({
             <StoryArc from={motion} />
           </StreetScene>
         ) : (
-          <HouseScene
-            focusRef={focus}
-            interior={interior}
-            extras={scenery}
-            {...(inDeepEnd ? { outside: 'own' as const } : {})}
-            {...(commerceLight === undefined ? {} : { hours: commerceLight })}
-          >
-            {filmShot === null ? (
-              <LocalPlayer
-                characterId={characterId}
-                start={start}
-                arrivals={arrivals}
-                obstacles={walkable}
-                input={driver}
-                onMove={onMove}
-                action={playerAction}
-                rest={playerRest}
-                gesture={playerGesture}
-                worn={outfit}
-                carrying={carrying}
-              />
-            ) : null}
-            {inFlat ? (
-              <>
-                <Roommates />
-                <DeviceAnimator objects={interior.objects} motion={motion} />
-                <TagProjector />
-                <PropAnimator objects={interior.objects} />
-                <FocusRing />
-                <StandSpot />
-                {/*
-                Lesson 9 of the experience references: at a raised camera the
-                floor is most of what you can see, so a raccoon who is busy
-                stands in a mark. `scene/feel/FloorMarks.tsx` says what each
-                one costs.
-              */}
-                <FloorMarks focusRef={focus} />
-                {/* The warm patch an open fridge throws across the tiles:
-                  `docs/TODO.md` §02.7, the half that was never built. */}
-                <DoorSpill objects={interior.objects} />
-              </>
-            ) : null}
-            {/*
-            The pixel-ratio ladder and the hidden-tab pause. It only ran inside
-            the multiplayer harness before, so in the flat — which is the game
-            — nothing stepped the quality down on a struggling phone, nothing
-            stopped rendering when the tab went away, and the graphics choice in
-            Settings moved nothing. The ratio was capped at 2 by the canvas's
-            own static `dpr`, which is the one part of §3 that was holding.
-          */}
-            <AdaptiveQuality />
-            {/*
-            The ear. Both of these only ever ran in the multiplayer harness, so
-            the flat — which is the game the founder tests — had silent floors
-            and no change in the air between the kitchen and the bathroom.
-          */}
-            <Footsteps motion={motion} />
-            {/* The ear, at the raccoon's head, facing the way the camera faces. */}
-            <SoundListener motion={motion} />
-            {inMend ? (
-              /* The Mend has its own people; its sound is its zone's, in the engine. */
-              <PlacePeople crowd={mendCrowd} lead={mendLead} />
-            ) : inOvernight ? (
-              <>
-                {/* The Overnight's staff and the guests the hour puts there. */}
-                <OvernightPeople place={place} />
-                <OvernightPlanting place={place} />
-                <RoomTone motion={motion} />
-              </>
-            ) : (
-              <>
-                {commerceLight === undefined ? null : (
-                  <CommercePlace place={place} hour={commerceLight} />
-                )}
-                {inDeepEnd ? (
-                  /* The club draws its own hall, light and crowd, centred on its plan. */
-                  <Suspense fallback={null}>
-                    <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
-                      <DeepEndHall open />
-                    </group>
-                  </Suspense>
-                ) : null}
-                {inAirport ? (
-                  <>
-                    <PlacePeople crowd={AIRPORT_CROWD} />
-                    <FlightBoards minute={airportMinute} />
-                    <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
-                    <AirportShell hour={clock.minuteOfDay / 60} />
-                  </>
-                ) : null}
-                <DeskKiosks place={place} />
-                <LandlordPeople place={place} />
-                <RoomTone motion={motion} />
-              </>
-            )}
-            <PlayPresence motion={motion} projector={!inFlat} />
-            <FilmSlot stage="airport" />
-          </HouseScene>
+          /* The game holds the home's dressing back until the player is in. */
+          <DressLate.Provider value>
+            <HouseScene
+              focusRef={focus}
+              interior={interior}
+              extras={scenery}
+              {...(inDeepEnd ? { outside: 'own' as const } : {})}
+              {...(commerceLight === undefined ? {} : { hours: commerceLight })}
+            >
+              {filmShot === null ? (
+                <LocalPlayer
+                  characterId={characterId}
+                  start={start}
+                  arrivals={arrivals}
+                  obstacles={walkable}
+                  input={driver}
+                  onMove={onMove}
+                  action={playerAction}
+                  rest={playerRest}
+                  gesture={playerGesture}
+                  worn={outfit}
+                  carrying={carrying}
+                />
+              ) : null}
+              {inFlat ? (
+                <>
+                  <Roommates />
+                  {/* Tuesday's spots are Flat 3B's own furniture, so she lives there only. */}
+                  {interior.id === FLAT_3B.id ? (
+                    <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />
+                  ) : null}
+                  <DeviceAnimator objects={interior.objects} motion={motion} />
+                  <TagProjector />
+                  <PropAnimator objects={interior.objects} />
+                  <FocusRing />
+                  <StandSpot />
+                  {/*
+                  Lesson 9 of the experience references: at a raised camera the
+                  floor is most of what you can see, so a raccoon who is busy
+                  stands in a mark. `scene/feel/FloorMarks.tsx` says what each
+                  one costs.
+                */}
+                  <FloorMarks focusRef={focus} />
+                  {/* The warm patch an open fridge throws across the tiles:
+                    `docs/TODO.md` §02.7, the half that was never built. */}
+                  <DoorSpill objects={interior.objects} />
+                </>
+              ) : null}
+              {/*
+              The pixel-ratio ladder and the hidden-tab pause. It only ran inside
+              the multiplayer harness before, so in the flat — which is the game
+              — nothing stepped the quality down on a struggling phone, nothing
+              stopped rendering when the tab went away, and the graphics choice in
+              Settings moved nothing. The ratio was capped at 2 by the canvas's
+              own static `dpr`, which is the one part of §3 that was holding.
+            */}
+              <AdaptiveQuality />
+              {/*
+              The ear. Both of these only ever ran in the multiplayer harness, so
+              the flat — which is the game the founder tests — had silent floors
+              and no change in the air between the kitchen and the bathroom.
+            */}
+              <Footsteps motion={motion} />
+              {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+              <SoundListener motion={motion} />
+              {inMend ? (
+                /* The Mend has its own people; its sound is its zone's, in the engine. */
+                <PlacePeople crowd={mendCrowd} lead={mendLead} />
+              ) : inOvernight ? (
+                <>
+                  {/* The Overnight's staff and the guests the hour puts there. */}
+                  <OvernightPeople place={place} />
+                  <OvernightPlanting place={place} />
+                  <RoomTone motion={motion} />
+                </>
+              ) : (
+                <>
+                  {commerceLight === undefined ? null : (
+                    <CommercePlace place={place} hour={commerceLight} />
+                  )}
+                  {inDeepEnd ? (
+                    /* The club draws its own hall, light and crowd, centred on its plan. */
+                    <Suspense fallback={null}>
+                      <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
+                        <DeepEndHall open />
+                      </group>
+                    </Suspense>
+                  ) : null}
+                  {inAirport ? (
+                    <>
+                      <PlacePeople crowd={AIRPORT_CROWD} />
+                      <FlightBoards minute={airportMinute} />
+                      <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
+                      <AirportShell hour={clock.minuteOfDay / 60} />
+                    </>
+                  ) : null}
+                  <DeskKiosks place={place} />
+                  <LandlordPeople place={place} />
+                  <RoomTone motion={motion} />
+                </>
+              )}
+              <PlayPresence motion={motion} projector={!inFlat} />
+              <FilmSlot stage="airport" />
+            </HouseScene>
+          </DressLate.Provider>
         )}
         {inFlat ? (
           <>

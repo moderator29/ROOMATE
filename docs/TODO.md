@@ -75,6 +75,11 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (dark sheets):** the map and Go cards use the dark console look (`tokens.css:17`), and "Confirm and go" is not gold (`GoPanel.tsx:272`). The order sheet is dark, its pay button is not gold, and its head row scrolls away at 844x390 (`OrderPanel.tsx:155`).
 - [ ] **Travel:** a taxi is offered for an 80 m walk; raise the hail minimum from 50 m (`transit/fares.ts:71`) to about 400 m.
 - [ ] **Lane A (commerce):** the map still leads to the old plaza (`FlatGame.tsx:692`). Forkyard staff show as heads behind a 1.07 m counter (`FoodCounter.tsx:85-88`). **Lane D:** the showrooms sell nothing and show the old boxy car (`ShowroomParts.tsx:123`); wire buyVehicle.
+- [ ] **Deep End in play (C audio, A + UI):** the club plays no music (`registerClubRig`, `engine.ts:1118`, never called; no club case in `rules.ts:96`). There is nothing to do inside: the only usable object is the door out (`deepEndHall.ts:309-319`). Add the bar, the dance floor, the coat check and a bit.
+- [ ] **Landlord (B + C):** he never comes to the door (`landlordCrowd.ts:33`). The knock fires before the flat has a frame (`localGame.ts:1434`). The first notice says "again" (`confrontations.ts:102`). The choices show "Odds: 55%" (`Confrontation.tsx:34`).
+- [ ] **Weather in the flat (B):** sun and hard shadows come through the windows on rain and overcast days (`HouseScene.tsx:272`). The street outside stays dry and the sky stays clear (`StreetScene.tsx:267`).
+- [ ] **Lane H (day recap):** Continue is below the fold at 844x390 (`DayRecap.tsx:281`); pin it and make it gold. The recap is a dark card over a black scrim, and the sim runs on under it.
+- [ ] **Lane H (Ranks):** the Ranks screen says "Season 1" with no season system behind it (`copy.ts:195`). Drop the heading until seasons exist.
 
 ## Lane A: THE CITY (`real-world`)
 

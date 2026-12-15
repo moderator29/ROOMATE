@@ -2682,3 +2682,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 18. **CO-18 Clip it:** re-render the last 8 seconds of a comedy beat as a shareable MP4. Medium.
 19. **LU-10 A flat creator and a scene director** for player-made comedy. Large.
 20. **PT-01 A dated contact sheet of every area at four sizes** on every run, so regressions and progress show in one image. Medium.
+
+## 15 December 2026, Lane B
+
+- **Dressing that arrives room by room.** `LATE_DRESSING` brings the whole flat's dressing in at once, six seconds after the player is in. It could instead dress the room the player is in first, then the rooms next to it. Phones would never fetch the far rooms' plants until someone walks there. Small: one ordering by room distance inside `LateDressing`.
+- **Tuesday walks between her spots.** She fades between spots today. With the 16 clips and the flat's nav grid she could walk the floor path, with a jump clip onto the sofa or the worktop. Medium.
+- **Charge the cat's costs in the game loop.** The pet sim already returns drain, mess, money and larder deltas. Wire them into `localGame` beside the household step, and add a phone line for a raid. Medium; needs a DECISIONS line because it changes the economy.
+- **A splashback and shaker fronts as kit pieces.** The kitchen unit model's diamond-pattern fronts read as a placeholder. A kit run with shaker fronts and slim pulls (plus a tiled splashback panel) would let every home's kitchen use it. Medium (Lane G intake).
+- **Window views with real duplex fronts.** The duplex-row view is still boxes. Pull two or three kit house fronts (roof, windows, a tree) into the view ring, within the 20k-triangle phone budget. Medium to large.

@@ -1,0 +1,134 @@
+/*
+ * The holiday's two cards and its prompt (`TripBeat.tsx`, `CoastTripHud.tsx`).
+ *
+ * The landing and the flight home each hold a full-screen card for a beat,
+ * in the game's own night surface with the place in display type: the cut
+ * a player sees instead of a loading screen. Nothing here is a raw colour.
+ */
+
+.beat {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top) + var(--s-4)) calc(var(--safe-right) + var(--s-6))
+    calc(var(--safe-bottom) + var(--s-4)) calc(var(--safe-left) + var(--s-6));
+  background: radial-gradient(ellipse at 50% 45%, var(--c-night-lift) 0%, var(--c-night-deep) 78%);
+  color: var(--c-cream);
+  text-align: center;
+  animation: beatIn var(--dur-slower) var(--ease);
+}
+
+.beatStack {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+}
+
+.beatIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-cream) 10%, transparent);
+  animation: glide 3.2s var(--ease) both;
+}
+
+.beatIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.beatPlace {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.beatLine {
+  color: var(--c-cream-soft);
+  font-size: var(--t-body);
+}
+
+.title {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-5));
+  right: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  animation: titleInOut 3.4s var(--ease) both;
+}
+
+.titlePanel {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--c-night-deep) 86%, transparent);
+  box-shadow: 0 var(--lip-h) 0 var(--c-ink);
+}
+
+.titleName {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+.titleLine {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+@keyframes beatIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes glide {
+  from {
+    transform: translateX(-24px);
+  }
+
+  to {
+    transform: translateX(24px);
+  }
+}
+
+@keyframes titleInOut {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+
+  12%,
+  80% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat,
+  .beatIcon,
+  .title {
+    animation: none;
+  }
+}

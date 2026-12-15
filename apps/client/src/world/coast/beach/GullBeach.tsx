@@ -4,7 +4,8 @@
  * sand going to deep blue: `../../sea/Ocean.tsx`), the sand with its wet
  * band, the steps down from the promenade, the hired umbrellas and
  * loungers, towels, the bar, the lifeguard's tower, the people on the sand
- * and in the water, and the staff working the front.
+ * and in the water, the small things on the sand (`BeachDetails.tsx`),
+ * and the staff working the front.
  */
 
 import { useMemo, useRef } from 'react';
@@ -14,6 +15,7 @@ import { Beach } from '../../sea/Beach.tsx';
 import { Ocean } from '../../sea/Ocean.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
 import { BeachBar } from './BeachBar.tsx';
+import { BeachDetails } from './BeachDetails.tsx';
 import { BeachFurniture } from './BeachFurniture.tsx';
 import { BeachStaff } from './BeachStaff.tsx';
 import { BeachSteps } from './BeachSteps.tsx';
@@ -50,6 +52,7 @@ export function GullBeach({
       <BeachSteps />
       <BeachFurniture layout={layout} />
       <BeachBar />
+      <BeachDetails layout={layout} />
       <LifeguardTower />
       <Crowd
         peopleRef={peopleRef}

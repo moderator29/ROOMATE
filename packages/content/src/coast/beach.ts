@@ -10,6 +10,8 @@
  * shallows. Every number is in metres and the sea is towards -z.
  */
 
+import { COAST_LAYOUT } from './rail.js';
+
 export const COAST_BEACH = {
   /** The still waterline, z. The sand runs from here up to the seawall's foot. */
   waterlineZ: -43.4,
@@ -63,4 +65,23 @@ export const COAST_BEACH_PEOPLE = {
   swimmers: 14,
   /** On the bar's stools and in its queue. */
   atBar: 7,
+} as const;
+
+/**
+ * Where a flight's passengers come out at Gull Point: on the halt, half way
+ * along and half way across, looking at the sea (`apps/client/src/state/trip.ts`).
+ */
+export const COAST_ARRIVAL = {
+  x: COAST_LAYOUT.haltCentreX,
+  z: (COAST_LAYOUT.platform.edgeZ + COAST_LAYOUT.platform.backZ) / 2,
+  facing: Math.PI,
+} as const;
+
+/** The words of the holiday: the landing, the arrival title and the way home. */
+export const COAST_TRIP_COPY = {
+  landing: { place: 'Gull Point', line: 'Wheels down. Sea air incoming.' },
+  title: { place: 'Gull Point', line: '31°, sunny. No chores.' },
+  flyHome: 'Fly home',
+  flyHomeNote: 'Tram to the airport',
+  home: { place: 'Number 14', line: 'Home. The sunburn stays.' },
 } as const;

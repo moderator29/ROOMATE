@@ -168,6 +168,7 @@ export const PersonStanding = familyIcon(Lucide.PersonStanding);
 export const PiggyBank = familyIcon(Lucide.PiggyBank);
 export const Pizza = familyIcon(Lucide.Pizza);
 export const Plane = familyIcon(Lucide.Plane);
+export const PlaneLanding = familyIcon(Lucide.PlaneLanding);
 export const PlaneTakeoff = familyIcon(Lucide.PlaneTakeoff);
 export const Play = familyIcon(Lucide.Play);
 export const PlugZap = familyIcon(Lucide.PlugZap);

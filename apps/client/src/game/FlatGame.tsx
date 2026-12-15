@@ -21,7 +21,7 @@
  * HUD; that still holds.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
   AIRPORT_CROWD,
@@ -114,6 +114,10 @@ import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
+import { useTrip } from '../state/trip.ts';
+import { useFlight } from '../state/flight.ts';
+import { TripBeat } from '../world/coast/play/TripBeat.tsx';
+import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
 import { ActionFeedback } from './ActionFeedback.tsx';
 import { DeviceAnimator } from './devices/DeviceAnimator.tsx';
 import { DevicePanel } from './devices/DevicePanel.tsx';
@@ -153,6 +157,11 @@ const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED,
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
+
+/* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
+const CoastPlay = lazy(() =>
+  import('../world/coast/play/CoastPlay.tsx').then((m) => ({ default: m.CoastPlay })),
+);
 
 /** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
 const PILLS_SHOWN = 3;
@@ -202,6 +211,14 @@ export function FlatGame({
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
+  /* On holiday: a boarded flight to the coast lands him at Gull Point. */
+  const away = useTrip((s) => s.away);
+  useEffect(() => {
+    useTrip.getState().onTicket(useFlight.getState().ticket);
+    return useFlight.subscribe((s) => {
+      useTrip.getState().onTicket(s.ticket);
+    });
+  }, []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -592,7 +609,19 @@ export function FlatGame({
          */
         data-place={place}
       >
-        {outside ? (
+        {away !== null ? (
+          <Suspense fallback={null}>
+            <CoastPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={clock.minuteOfDay / 60}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
+        ) : outside ? (
           <StreetScene
             characterId={characterId}
             start={start}
@@ -703,9 +732,12 @@ export function FlatGame({
               heads it happened to. `hud/ReactionLayer.tsx` says why. */}
             <ReactionLayer focusRef={focus} />
           </>
+        ) : away !== null ? (
+          <CoastTripHud at={motion} />
         ) : (
           <PlaceTitle place={place} />
         )}
+        <TripBeat />
         {/*
         Go: every way out of here and every place in town, behind one key
         at the end of the action bar. The building you are standing in, cut

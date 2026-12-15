@@ -3645,3 +3645,7 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 ### Not possible yet
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+- **2026-12-15 (Lane E): How the coast trip is built.** A boarded pass whose flight belongs to the riverside-saltmere route lands once (by pass code): a 3.2 s landing card, the pass is spent, and the place becomes Saltmere with the player on the Gull Point halt. The coast is played in its own lazily loaded canvas (`world/coast/play/CoastPlay.tsx`) that reuses the district module, the player, the camera and the collision code; the ground height comes from `coastGroundY` (platform, ramp, promenade, steps, sand). "Fly home" at the halt returns him to the pavement outside Number 14. The trip lasts for the session: a reload starts at home, as every session does. Why: the coordinator's "destination hook, not a travel system". Nothing of Lane A's or Lane D's flight code changed.
+- **2026-12-15 (Lane E): The film's timing comes from the voiced takes.** `pnpm film3:takes` writes `TAKE_OFF_TAKES` from `tools/voiceover/lengths.json`, and a test fails if the table and the file disagree. Shots were stretched so that every line ends 0.2 s before the next one, which makes the film 183.2 s. Why: never cut a line short, and never copy numbers by hand.
+

@@ -11,6 +11,7 @@ import { COAST_BEACH, COAST_BEACH_PEOPLE } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
 import { BAR_DECK_Y, BAR_STOOLS, BAR_TABLES } from './BeachBar.tsx';
+import { ICE_CREAM, beachDetails } from './beachDetails.ts';
 import { sandY, type BeachLayout } from './beachLayout.ts';
 
 const B = COAST_BEACH;
@@ -102,6 +103,28 @@ function spots(layout: BeachLayout): Spot[] {
         activity: i === 0 ? 'talking' : 'standing',
       });
     }
+  });
+  /* The queue at the ice-cream cart, and the two playing with the ball. */
+  [1.3, 2.2, 3.0].forEach((back, i) => {
+    const x = ICE_CREAM.x + (i === 1 ? 0.3 : -0.1);
+    const z = ICE_CREAM.z - back;
+    out.push({ x, z, floorY: sandY(x, z), facing: 0, activity: 'queuing' });
+  });
+  const { ball } = beachDetails(layout);
+  const across = Math.atan2(ball.to.x - ball.from.x, ball.to.z - ball.from.z);
+  out.push({
+    x: ball.from.x,
+    z: ball.from.z,
+    floorY: ball.from.y,
+    facing: across,
+    activity: 'standing',
+  });
+  out.push({
+    x: ball.to.x,
+    z: ball.to.z,
+    floorY: ball.to.y,
+    facing: across + Math.PI,
+    activity: 'standing',
   });
   return out;
 }

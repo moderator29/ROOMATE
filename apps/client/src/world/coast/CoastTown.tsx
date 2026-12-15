@@ -124,7 +124,7 @@ export const coastTown: DistrictModule = {
     /* From the promenade by the bar, down over the umbrellas to the surf. */
     beach: { eye: [-10, 2.2, -16.2], at: [-40, -1.2, -38], fov: 56, minute: 14 * 60 },
     /* At the waterline, back up the beach to the bar, the tower and the halt. */
-    shore: { eye: [-2, 0.2, -44.5], at: [-14, 0.4, -20], fov: 52, minute: 15 * 60 + 20 },
+    shore: { eye: [3, 0.1, -45.2], at: [-16, 0.6, -20], fov: 52, minute: 15 * 60 + 20 },
     above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
   },
   Scene,

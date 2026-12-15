@@ -67,6 +67,15 @@ function hallMaterials(): Readonly<Record<HallSlot, Material>> {
     black: new MeshStandardMaterial({ color: C.black, roughness: 0.5 }),
     window: new MeshStandardMaterial({ color: C.window, roughness: 0.08, metalness: 0.6 }),
     candle: lit('#ffb45a', 3.5),
+    /* The bottles glow a little, lit from behind by the back bar. */
+    bottleGreen: lit(C.bottleGreen, 0.9),
+    bottleAmber: lit(C.bottleAmber, 0.9),
+    bottleClear: lit(C.bottleClear, 0.7),
+    bottleDark: lit(C.bottleDark, 0.8),
+    buoyRed: new MeshStandardMaterial({ color: C.buoyRed, roughness: 0.6 }),
+    buoyWhite: new MeshStandardMaterial({ color: C.buoyWhite, roughness: 0.6 }),
+    exit: lit(C.exit, 3),
+    screen: lit(C.screen, 2.4),
   };
 }
 

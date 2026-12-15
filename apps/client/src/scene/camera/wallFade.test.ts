@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { CAMERA_INDOOR } from '@roomate/content';
+import { wallFadeAt } from './wallFade.ts';
+
+const EYE = [0, 2.2, 4] as const;
+const FOCUS = [0, 0.85, 0] as const;
+
+describe('near walls fade, never cut', () => {
+  it('fades a wall between the camera and the raccoon', () => {
+    expect(wallFadeAt([0, 1.2, 2.5], EYE, FOCUS)).toBeGreaterThan(0.5);
+  });
+
+  it('leaves the wall behind him whole', () => {
+    expect(wallFadeAt([0, 1.2, -1.5], EYE, FOCUS)).toBe(0);
+  });
+
+  it('leaves a wall right beside him whole, so he is never standing in a hole', () => {
+    expect(wallFadeAt([1, 1.2, 0.2], EYE, FOCUS)).toBe(0);
+  });
+
+  it('never screens a wall away entirely: it is still there to read', () => {
+    expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBeLessThanOrEqual(CAMERA_INDOOR.fadeMost);
+    expect(wallFadeAt([0, 1.2, 3.9], EYE, FOCUS)).toBeCloseTo(CAMERA_INDOOR.fadeMost, 6);
+  });
+
+  it('fades more the nearer the camera, with no step', () => {
+    let previous = 0;
+    for (let z = 0; z <= 4; z += 0.1) {
+      const here = wallFadeAt([0, 1.2, z], EYE, FOCUS);
+      expect(here).toBeGreaterThanOrEqual(previous - 1e-12);
+      expect(here - previous).toBeLessThan(0.1);
+      previous = here;
+    }
+  });
+
+  it('is off when the rig turns it off (the map stops)', () => {
+    expect(wallFadeAt([0, 1.2, 2.5], EYE, FOCUS, 0)).toBe(0);
+  });
+});

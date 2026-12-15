@@ -1,8 +1,17 @@
 /**
- * The three-quarter camera from BUILD_SPEC "Player controller, camera and
- * input", matching the references: well above head height, looking down at
- * the flat from one corner so the near walls fall away and the room reads at
- * a glance.
+ * The one camera rig every scene uses (VISUAL-REBOOT §2.1, 15 December).
+ *
+ * - Out of doors, a chase camera: behind and a little above the raccoon,
+ *   on a spring arm that pulls in before a building and eases back out,
+ *   with the horizon in frame (`CAMERA_STREET`).
+ * - Indoors, a low three-quarter camera inside the room, under the ceiling,
+ *   30 to 40 degrees down (`CAMERA_INDOOR`). Its arm stays inside the flat
+ *   (`camera/indoorArm.ts`), and the walls nearest it fade to a dither
+ *   (`camera/wallFade.ts`) rather than being cut to stubs.
+ * - The old high three-quarter view is kept for the map stops only (the
+ *   building stop and up). Climbing to it blends from the low camera.
+ * - Drag to orbit, anywhere on the world (`input/useOrbitDrag.ts`); pinch
+ *   or the wheel to zoom along the ladder.
  *
  * The camera never cuts. It sits somewhere on the zoom ladder in
  * `cameraLadder.ts` — close-up, room, and the building, neighbourhood and
@@ -24,6 +33,8 @@ import { Vector3 } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
+  CAMERA_INDOOR,
+  CAMERA_ORBIT,
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
@@ -37,6 +48,10 @@ import {
 } from '@roomate/content';
 import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
+import { useOrbitDrag } from '../input/useOrbitDrag.ts';
+import { orbitReturn } from '../input/orbitGesture.ts';
+import { indoorArm } from './camera/indoorArm.ts';
+import { wallFadeUniforms } from './camera/wallFade.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -79,6 +94,17 @@ function restFor(level: CameraLevel, outdoors: boolean, chosen = false): number 
   const index = restingIndex(level);
   if (!outdoors) return index;
   return chosen && index >= ladderIndexOf('building') ? index : STREET_REST;
+}
+
+/**
+ * How much of the indoor framing is the low camera: all of it up to the
+ * room stop, none of it from the building stop (the map) up, eased between.
+ */
+export function lowCameraShare(position: number): number {
+  const room = ladderIndexOf('room');
+  const building = ladderIndexOf('building');
+  const t = Math.min(1, Math.max(0, (building - position) / Math.max(building - room, 1e-6)));
+  return t * t * (3 - 2 * t);
 }
 
 /** The short way round from one bearing to another, in degrees, -180 to 180. */
@@ -180,6 +206,17 @@ export function CameraRig({
   const ceiling = useRef(topReachableIndex());
   const top = useCallback(() => (manual ? 0 : ceiling.current), [manual]);
   const gesture = useZoomGesture(gl.domElement, top, !manual);
+  /* Indoors the turn is held within the room's quarter; out of doors it goes all the way round. */
+  const orbitRange = useCallback(
+    () => (indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY),
+    [indoors],
+  );
+  const orbit = useOrbitDrag(gl.domElement, orbitRange, !manual);
+  /** How long he has been walking, in milliseconds, so a turn eases back behind him. */
+  const walkingMs = useRef(0);
+  const lastFocus = useRef<readonly [number, number] | null>(null);
+  /** The indoor arm, eased: in fast before a wall, out slow. */
+  const easedArm = useRef<number | null>(null);
   /*
    * Where the camera actually is on the ladder, easing towards the player's.
    *
@@ -260,6 +297,8 @@ export function CameraRig({
 
     let framed: number;
     let pitch: number;
+    /** How much of this frame is the low indoor camera (0 outdoors and on the map). */
+    let lowShare = 0;
     let fov: number = CAMERA.fov;
     let aimLift = 0;
     if (manual) {
@@ -299,9 +338,18 @@ export function CameraRig({
         held.position = wantedPosition;
       }
 
+      const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
+      lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
-        : { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
+        : lowShare <= 0
+          ? high
+          : {
+              ...high,
+              pitch: high.pitch + (CAMERA_INDOOR.pitch - high.pitch) * lowShare,
+              fov: high.fov + (CAMERA_INDOOR.fov - high.fov) * lowShare,
+              aimLift: (CAMERA_INDOOR.aimHeight - t[1]) * lowShare,
+            };
       fov = framing.fov;
       aimLift = framing.aimLift;
       setCameraLevel(framing.level);
@@ -322,7 +370,10 @@ export function CameraRig({
        * round it. Eased, so walking from the living room into a bedroom is a
        * glide, and clamped again below so it never ends up inside a wall.
        */
-      const here = rooms !== undefined && indoors ? roomBoundsAt(rooms, t[0], t[2]) : undefined;
+      const here =
+        rooms !== undefined && indoors && lowShare < 1
+          ? roomBoundsAt(rooms, t[0], t[2])
+          : undefined;
       const fitWanted =
         here === undefined
           ? 1
@@ -340,12 +391,39 @@ export function CameraRig({
       const fitted = framing.distance * easedPush.current * view.distanceScale * fit.current;
       framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
       /*
-       * Indoors the lens has to stay high enough to clear the walls, so in a
-       * small room it often cannot come in as far as the fit asks. What the
-       * distance could not give, the lens gives instead: it narrows by the
-       * same share, and the room fills the frame from where the camera is.
+       * The low indoor camera: an arm from his chest, as long as the stop
+       * asks, held under the ceiling and inside the flat. Blended into the
+       * high view on the way up to the map.
        */
-      if (!outdoors && framed > fitted) {
+      if (lowShare > 0) {
+        const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
+        const wantedArm =
+          (CAMERA_INDOOR.closeArm + (CAMERA_INDOOR.roomArm - CAMERA_INDOOR.closeArm) * share) *
+          easedPush.current;
+        // The bearing already carries the player's turn (it eases toward it below).
+        const yawNow = (easedYaw.current * Math.PI) / 180;
+        const arm = indoorArm(
+          rooms ?? [],
+          [t[0], 0, t[2]],
+          [Math.sin(yawNow), Math.cos(yawNow)],
+          wantedArm,
+          INTERIOR_KIT.ceiling,
+          pitch,
+        );
+        if (easedArm.current === null || reducedMotion) easedArm.current = arm;
+        const armMs = arm < easedArm.current ? CAMERA_INDOOR.armInMs : CAMERA_INDOOR.armOutMs;
+        easedArm.current += (arm - easedArm.current) * (1 - Math.exp((-delta * 1000) / armMs));
+        framed = framed + (easedArm.current - framed) * lowShare;
+      } else {
+        easedArm.current = null;
+      }
+      /*
+       * Indoors the high lens has to stay high enough to clear the walls, so
+       * in a small room it often cannot come in as far as the fit asks. What
+       * the distance could not give, the lens gives instead: it narrows by
+       * the same share, and the room fills the frame from where the camera is.
+       */
+      if (!outdoors && lowShare <= 0 && framed > fitted) {
         fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (fitted / framed)) * 180) / Math.PI;
       }
     }
@@ -379,7 +457,7 @@ export function CameraRig({
     if (shot?.at === undefined) wantedPoint.current.set(t[0], t[1] + aimLift, t[2]);
     else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     const room =
-      rooms !== undefined && indoors && !manual && shot?.at === undefined
+      rooms !== undefined && indoors && !manual && shot?.at === undefined && lowShare < 1
         ? roomBoundsAt(rooms, t[0], t[2])
         : undefined;
     if (room !== undefined) {
@@ -464,6 +542,26 @@ export function CameraRig({
          indoors it never changes. Out here it does. */
       yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
     }
+    /*
+     * The player's own turn, on top of whatever bearing the rig wants. It
+     * stays while he stands; once he has been walking a while it eases back,
+     * so the chase camera ends up behind him again. Indoors it stays put:
+     * a room is looked round, not run through.
+     */
+    if (!manual) {
+      const here: readonly [number, number] = [t[0], t[2]];
+      const last = lastFocus.current;
+      const stepped = last === null ? 0 : Math.hypot(here[0] - last[0], here[1] - last[1]);
+      lastFocus.current = here;
+      walkingMs.current = stepped > 0.002 ? walkingMs.current + delta * 1000 : 0;
+      if (outdoors) {
+        const keep = orbitReturn(walkingMs.current, delta);
+        orbit.current.yaw *= keep;
+        orbit.current.tilt *= keep;
+      }
+      wantedYaw += orbit.current.yaw;
+      pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
+    }
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
     if (yawEaseMs <= 0 || reducedMotion || cutNow) {
       easedYaw.current = wantedYaw;
@@ -499,6 +597,14 @@ export function CameraRig({
     if (cutNow) camera.position.copy(desired.current);
     else camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
+
+    /* The near-wall fade follows the low camera in and out (`camera/wallFade.ts`). */
+    const fadeWanted = indoors && !manual ? lowShare : 0;
+    const fadeEase = 1 - Math.exp((-delta * 1000) / CAMERA_INDOOR.fadeEaseMs);
+    wallFadeUniforms.uFadeStrength.value +=
+      (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
+    wallFadeUniforms.uFadeEye.value.copy(camera.position);
+    wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
 
     // What the world lane reads to decide what to stream, and what the debug
     // read-out and the camera spec check.

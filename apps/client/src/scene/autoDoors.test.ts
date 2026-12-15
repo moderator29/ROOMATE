@@ -7,7 +7,14 @@ import {
   type InteriorObjectDef,
   type WallDef,
 } from '@roomate/content';
-import { doorways, easeSwing, inwardSide, sideOf } from './autoDoors.ts';
+import {
+  DOOR_OBJECT_SWING,
+  doorObjectAngle,
+  doorways,
+  easeSwing,
+  inwardSide,
+  sideOf,
+} from './autoDoors.ts';
 
 const wall = (openings: WallDef['openings'], kind: WallDef['kind'] = 'partition'): WallDef => ({
   id: 'w',
@@ -82,7 +89,7 @@ describe('a door object opens into the room', () => {
 
   /** Where the free edge of the leaf ends up, fully open, in world x and z. */
   const freeEdge = (o: InteriorObjectDef): readonly [number, number] => {
-    const swing = (Math.PI / 2.2) * inwardSide(o);
+    const swing = doorObjectAngle(o, 1);
     // The leaf runs +z from a hinge at -depth/2, in the door's own frame.
     const lx = Math.sin(swing) * o.depth;
     const lz = -o.depth / 2 + Math.cos(swing) * o.depth;
@@ -107,6 +114,13 @@ describe('a door object opens into the room', () => {
     const across = (x: number, z: number) =>
       (x - o.x) * Math.cos(turn) - (z - o.z) * Math.sin(turn);
     expect(Math.sign(across(ex, ez))).toBe(Math.sign(across(at.x, at.z)));
+  });
+
+  it('walking up and using the verb turn the leaf the same way, along one curve', () => {
+    const o = door(FLAT_3B, 'door-front');
+    expect(doorObjectAngle(o, 1)).toBeCloseTo(DOOR_OBJECT_SWING * inwardSide(o));
+    expect(doorObjectAngle(o, 0)).toBe(0);
+    expect(Math.sign(doorObjectAngle(o, 0.3))).toBe(inwardSide(o));
   });
 
   it("swings Flat 3B's front door into the hall, east of the wall", () => {

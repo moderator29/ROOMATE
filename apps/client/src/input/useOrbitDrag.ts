@@ -1,0 +1,66 @@
+/**
+ * Listens for drag-to-orbit on the canvas (`orbitGesture.ts`). Pointer
+ * events, so a mouse and a finger work the same way. A second finger down
+ * hands the gesture to the pinch.
+ */
+
+import { useEffect, useRef } from 'react';
+import { isDrag, orbitBy, type Orbit } from './orbitGesture.ts';
+
+export function useOrbitDrag(
+  element: HTMLElement | null,
+  range: () => number,
+  enabled = true,
+): { readonly current: Orbit } {
+  const orbit = useRef<Orbit>({ yaw: 0, tilt: 0, movedAt: 0 });
+
+  useEffect(() => {
+    if (element === null || !enabled) return;
+    const state = orbit.current;
+    const down = new Map<number, { x: number; y: number }>();
+    let dragging = false;
+    let start = { x: 0, y: 0, yaw: 0, tilt: 0 };
+
+    const onDown = (event: PointerEvent): void => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      dragging = false;
+      start = { x: event.clientX, y: event.clientY, yaw: state.yaw, tilt: state.tilt };
+    };
+    const onMove = (event: PointerEvent): void => {
+      if (!down.has(event.pointerId)) return;
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (down.size !== 1) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (!dragging && !isDrag(dx, dy)) return;
+      dragging = true;
+      const next = orbitBy(start, dx, dy, range());
+      state.yaw = next.yaw;
+      state.tilt = next.tilt;
+      state.movedAt = performance.now();
+    };
+    const onUp = (event: PointerEvent): void => {
+      down.delete(event.pointerId);
+      dragging = false;
+      /* Out of a pinch with one finger still down: a fresh drag from where it is. */
+      const left = [...down.values()][0];
+      if (left !== undefined) start = { ...left, yaw: state.yaw, tilt: state.tilt };
+    };
+
+    element.addEventListener('pointerdown', onDown);
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('pointerup', onUp);
+    element.addEventListener('pointercancel', onUp);
+    element.addEventListener('pointerleave', onUp);
+    return () => {
+      element.removeEventListener('pointerdown', onDown);
+      element.removeEventListener('pointermove', onMove);
+      element.removeEventListener('pointerup', onUp);
+      element.removeEventListener('pointercancel', onUp);
+      element.removeEventListener('pointerleave', onUp);
+    };
+  }, [element, enabled, range]);
+
+  return orbit;
+}

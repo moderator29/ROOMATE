@@ -122,7 +122,7 @@ export function Snowfall({ amount = 1 }: { readonly amount?: number }): React.JS
     const u = material.uniforms;
     if (u.uTime !== undefined) u.uTime.value = time.current;
     if (u.uPixelRatio !== undefined) u.uPixelRatio.value = pixelRatio;
-    const centre = u.uCentre?.value;
+    const centre: unknown = u.uCentre?.value;
     if (centre instanceof Vector3) {
       centre.copy(camera.position);
       centre.y = camera.position.y + WINTER.boxHighM * 0.2;

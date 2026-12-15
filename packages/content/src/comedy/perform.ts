@@ -120,6 +120,7 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'hide-behind-back': ['carry', 'idle'],
   'fake-call': ['phone', 'stand-use'],
   'caught-freeze': ['idle'],
+  'double-take': ['look-around', 'idle'],
   'eye-roll': ['look-around', 'idle'],
   shiver: ['idle'],
   /* The generated clips only seven models carry. */

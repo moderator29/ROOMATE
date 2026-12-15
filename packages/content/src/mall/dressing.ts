@@ -166,3 +166,41 @@ export const MALL_WALL_SURFACE = {
   normalScale: 0.6,
   tint: '#e4d9c7',
 } as const;
+
+/**
+ * The digital ad screens hung from the slab edges over the void, facing in:
+ * each cycles the mall's own tenants' ads (name, tagline, colours), so the
+ * atrium moves and glows without a borrowed image. `y` is the screen's
+ * middle; `faces` is the way it looks across z.
+ */
+export interface MallAdScreen {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly faces: 1 | -1;
+}
+
+export const MALL_AD = {
+  width: 3.6,
+  height: 1.5,
+  /** Seconds each ad holds, and the slide between two. */
+  hold: 7,
+  slide: 0.6,
+} as const;
+
+export const MALL_AD_SCREENS: readonly MallAdScreen[] = (['l1', 'l2'] as const).flatMap((level) =>
+  [-15, 3.75, 18.75].flatMap((x, i) => [
+    {
+      x: x + (level === 'l2' ? 3.75 : 0),
+      y: mallLevelY(level) - 1.45,
+      z: MALL_VOID.z0 + 0.05,
+      faces: 1 as const,
+    },
+    {
+      x: x + (i === 1 ? 3.75 : 0),
+      y: mallLevelY(level) - 1.45,
+      z: MALL_VOID.z1 - 0.05,
+      faces: -1 as const,
+    },
+  ]),
+);

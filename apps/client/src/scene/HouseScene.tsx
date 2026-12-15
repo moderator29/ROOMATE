@@ -40,6 +40,7 @@ import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
 import { Surround, planBounds } from './Surround.tsx';
+import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 
 interface HouseSceneProps {
@@ -307,6 +308,7 @@ export function HouseScene({
           <InteriorRender hour={hour} focus={aim} />
         </Suspense>
       )}
+      <PropEnvironment />
       <Suspense fallback={null}>
         {outside === 'own' ? null : outside === 'winter' ? (
           <WinterView

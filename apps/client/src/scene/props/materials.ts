@@ -1,8 +1,10 @@
 /**
  * One material per colour, shared by the whole flat.
  *
- * The references have no gloss, no metal and no reflections, so every solid
- * surface is a Lambert material and every painted light is an unlit one.
+ * Every solid surface is a physical material that reflects the room it
+ * stands in (`setPropEnvironment`, wave 57), as the floors and the raccoons
+ * already do, so a mirror, a worktop and a glazed vase pick up the room
+ * rather than a black void. Every painted light is an unlit one.
  * Materials are cached for the life of the page: the palette is a fixed list,
  * so the cache has a ceiling of a few dozen entries and nothing leaks.
  *
@@ -19,13 +21,12 @@ import {
   type Material,
   MeshBasicMaterial,
   MeshDepthMaterial,
-  MeshLambertMaterial,
   MeshStandardMaterial,
-  MeshPhongMaterial,
   RGBADepthPacking,
+  type Texture,
   Vector3,
 } from 'three';
-import { CUTAWAY, IDLE, LIGHT_POOL } from '@roomate/content';
+import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 import { fadeNearCamera } from '../camera/wallFade.ts';
 
@@ -252,26 +253,48 @@ export function takeCutaway(material: Material): void {
   material.customProgramCacheKey = () => 'roomate-model';
 }
 
-/** How much of the scene shows through glass, and how tight its highlight is. */
-const GLASS = { opacity: 0.32, shininess: 110, specular: '#d8e4ec' } as const;
-/** A polished surface: a clear, tight highlight without going mirror-black. */
-const GLOSS = { shininess: 70, specular: '#5a5a5a' } as const;
+/** Every physical prop material, so the room can be handed to all of them. */
+const reflective: MeshStandardMaterial[] = [];
+let environment: Texture | null = null;
 
 /**
- * A surface with a highlight on it. Phong rather than a physical material:
- * it needs no environment map to read as polished, which the interiors do
- * not have yet, and it keeps the cutaway exactly as the matte surfaces do.
+ * The room every prop reflects: set once the renderer exists (the scene's
+ * `PropEnvironment`), and handed to every material made before or after.
  */
-function polished(colour: string, glass: boolean, vertexColors = false): MeshPhongMaterial {
-  const material = new MeshPhongMaterial({
+export function setPropEnvironment(texture: Texture | null): void {
+  if (texture === environment) return;
+  environment = texture;
+  for (const material of reflective) {
+    material.envMap = texture;
+    material.needsUpdate = true;
+  }
+}
+
+function physical(
+  colour: string,
+  kind: keyof typeof PROP_SURFACES,
+  vertexColors: boolean,
+): MeshStandardMaterial {
+  const look = PROP_SURFACES[kind];
+  const glass = kind === 'glass';
+  const material = new MeshStandardMaterial({
     color: new Color(colour),
     vertexColors,
-    shininess: glass ? GLASS.shininess : GLOSS.shininess,
-    specular: new Color(glass ? GLASS.specular : GLOSS.specular),
+    roughness: look.roughness,
+    metalness: 0,
+    envMap: environment,
+    envMapIntensity: look.env,
     transparent: glass,
-    opacity: glass ? GLASS.opacity : 1,
+    opacity: glass ? PROP_SURFACES.glass.opacity : 1,
     depthWrite: !glass,
   });
+  reflective.push(material);
+  return material;
+}
+
+/** A surface with a highlight on it: a worktop, a mirror, a pane of glass. */
+function polished(colour: string, glass: boolean, vertexColors = false): MeshStandardMaterial {
+  const material = physical(colour, glass ? 'glass' : 'gloss', vertexColors);
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     cut(shader, false);
@@ -280,8 +303,8 @@ function polished(colour: string, glass: boolean, vertexColors = false): MeshPho
   return material;
 }
 
-function light(colour: string, sway: boolean, vertexColors = false): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ color: new Color(colour), vertexColors });
+function light(colour: string, sway: boolean, vertexColors = false): MeshStandardMaterial {
+  const material = physical(colour, 'matte', vertexColors);
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     if (sway) shader.uniforms['uSwayTime'] = swayTime;
@@ -300,7 +323,13 @@ const UNPAINTED = '#ffffff';
  * and the slats' grooves catch the light. It takes part in the cutaway.
  */
 function textured(id: InteriorTextureId): MeshStandardMaterial {
-  const material = new MeshStandardMaterial({ vertexColors: true, metalness: 0 });
+  const material = new MeshStandardMaterial({
+    vertexColors: true,
+    metalness: 0,
+    envMap: environment,
+    envMapIntensity: PROP_SURFACES.matte.env,
+  });
+  reflective.push(material);
   dressInterior(material, id);
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;

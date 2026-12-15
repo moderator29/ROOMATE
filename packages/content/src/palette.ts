@@ -1239,6 +1239,17 @@ export const SKYLINE = {
 } as const;
 
 /**
+ * How the built props take light (wave 57): physically, like the floors and
+ * the raccoons, with the room's own environment in their sheen. Roughness
+ * 0 to 1; `env` is how strongly the room shows in a surface.
+ */
+export const PROP_SURFACES = {
+  matte: { roughness: 0.82, env: 0.35 },
+  gloss: { roughness: 0.3, env: 0.85 },
+  glass: { roughness: 0.06, env: 1.1, opacity: 0.32 },
+} as const;
+
+/**
  * The painted pools of warm light under the lamps, the window and the
  * television. They are geometry, not lights, so the hour has to be told to
  * them: at noon a lamp pool is almost invisible, at night it is the only

@@ -1,0 +1,79 @@
+{
+  "name": "ph-rubber-duck-toy",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-rubber-duck-toy/ph-rubber-duck-toy.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/rubber_duck_toy",
+    "author": "Plat251",
+    "title": "Rubber Duck Toy",
+    "credit": null
+  },
+  "sourceTriangles": 4288,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1164,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 39164,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 18880,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 9344,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.lod2.glb"
+    }
+  ],
+  "totalBytes": 67388,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

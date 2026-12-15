@@ -1,0 +1,79 @@
+{
+  "name": "ph-mid-century-lounge-chair",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+    "author": "Kuutti Siitonen",
+    "title": "Mid Century Lounge Chair",
+    "credit": null
+  },
+  "sourceTriangles": 6148,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4850,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 269984,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 100160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 37312,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-mid-century-lounge-chair/ph-mid-century-lounge-chair.lod2.glb"
+    }
+  ],
+  "totalBytes": 407456,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

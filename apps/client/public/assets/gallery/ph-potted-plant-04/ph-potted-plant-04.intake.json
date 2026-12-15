@@ -1,0 +1,79 @@
+{
+  "name": "ph-potted-plant-04",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-potted-plant-04/ph-potted-plant-04.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/potted_plant_04",
+    "author": "James Ray Cock",
+    "title": "Potted Plant 04",
+    "credit": null
+  },
+  "sourceTriangles": 8929,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4863,
+        "materials": 1,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 380032,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1935,
+        "materials": 1,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 142060,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 490,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 43684,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.lod2.glb"
+    }
+  ],
+  "totalBytes": 565776,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

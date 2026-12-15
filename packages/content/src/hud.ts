@@ -20,6 +20,11 @@ export const HUD_CURTAIN = {
   minMs: 260,
   /** The longest, however slow the scene is. */
   maxMs: 2600,
+  /**
+   * The longest it waits for the cast once the room is drawn: the player's
+   * raccoon and every roommate in the room.
+   */
+  playerMaxMs: 25000,
   /** How long the room takes to fade up once the curtain starts lifting. */
   liftMs: 420,
 } as const;

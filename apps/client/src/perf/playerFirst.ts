@@ -44,6 +44,11 @@ export function markPlayerModelReady(): void {
   notify();
 }
 
+/** A player rig is mounted and its model has not arrived yet. */
+export function playerLoading(): boolean {
+  return pending > 0 && !ready;
+}
+
 export function playerModelReady(): boolean {
   return ready;
 }

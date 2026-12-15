@@ -59,7 +59,7 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
   useEffect(
     () => () => {
       mesh.geometry.dispose();
-      (mesh.material).dispose();
+      mesh.material.dispose();
       mesh.dispose();
     },
     [mesh],

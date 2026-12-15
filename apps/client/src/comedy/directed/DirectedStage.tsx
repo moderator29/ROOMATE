@@ -12,7 +12,7 @@
  * a face is the face rig's own dial (`Motion.sauce`).
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import type { Group } from 'three';
@@ -33,7 +33,6 @@ import {
 } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
-import { CatRig } from '../../scene/CatRig.tsx';
 import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
@@ -52,6 +51,9 @@ import {
   type Locate,
 } from './stager.ts';
 import styles from './DirectedStage.module.css';
+
+/* Tuesday's rig and its skeleton tools are their own chunk, fetched when she turns up. */
+const CatRig = lazy(() => import('../../scene/CatRig.tsx').then((m) => ({ default: m.CatRig })));
 
 const DEG = Math.PI / 180;
 

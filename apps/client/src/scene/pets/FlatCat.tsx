@@ -11,13 +11,13 @@
  *
  * She is never seen walking between spots: she grows into the new one over
  * `CAT_LOOK.appearSeconds`, the way a cat is simply there when you look.
- * The model streams after the first frame, behind its own Suspense.
+ * Her model is asked for only after the player is in (`LATE_DRESSING`).
  */
 
-import { Suspense, useMemo, useRef } from 'react';
+import { lazy, Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import { CAT_LOOK, catSpot, type InteriorObjectDef } from '@roomate/content';
+import { CAT_LOOK, LATE_DRESSING, catSpot, type InteriorObjectDef } from '@roomate/content';
 import {
   createCat,
   createCatLedger,
@@ -29,8 +29,11 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
-import { CatRig } from '../CatRig.tsx';
 import { catPlace } from './catPlace.ts';
+import { useDressingHere } from '../../perf/arriveLate.ts';
+
+/* Tuesday's rig and its skeleton tools are their own chunk, fetched when she turns up. */
+const CatRig = lazy(() => import('../CatRig.tsx').then((m) => ({ default: m.CatRig })));
 
 /** The longest step taken at once: a resumed tab catches up without one giant leap. */
 const MAX_STEP_HOURS = 2;
@@ -73,7 +76,9 @@ export function FlatCat({ objects, seed }: FlatCatProps): React.JSX.Element | nu
     return object === undefined ? null : catPlace(object, CAT_LOOK.perch[spot]);
   }, [objects, spot]);
 
-  if (place === null) return null;
+  /* Her model is dressing, not first load: she turns up after the player is in. */
+  const home = useDressingHere(LATE_DRESSING.afterSeconds);
+  if (place === null || !home) return null;
   return (
     <Suspense fallback={null}>
       <group position={[place.x, place.y, place.z]}>

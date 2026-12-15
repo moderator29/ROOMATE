@@ -22,23 +22,23 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-15T22:39:31.692Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-15T23:39:10.236Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 7.8 MB as served, against 8.0 MB (8.1 MB uncompressed).
+**PASS**: 7.2 MB as served, against 8.0 MB (7.5 MB uncompressed).
 
-Script for the first screen: 966 KB as served, against 450 KB (over).
+Script for the first screen: 982 KB as served, against 450 KB (over).
 
 | Step | What happens | Files | As served | Uncompressed |
 | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | 52 | 3.6 MB | 3.8 MB |
+| Title | A new player opens the game: the title screen. | 54 | 3.6 MB | 3.8 MB |
 | Character studio | They go on to make their raccoon. | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B and the game draws. | 57 | 4.0 MB | 4.1 MB |
+| The flat | Made, they arrive in Flat 3B and the game draws. | 58 | 3.3 MB | 3.4 MB |
 
 | Kind | As served |
 | --- | ---: |
 | model | 4.5 MB |
-| image | 1.5 MB |
-| script | 1.5 MB |
+| script | 1.6 MB |
+| image | 0.9 MB |
 | font | 0.2 MB |
 | style | 0.1 MB |
 | document | 0.0 MB |
@@ -51,15 +51,15 @@ The twelve largest files:
 | `/assets/raccoon/freeloader.glb` | 830 KB |
 | `/assets/raccoon/billpayer.glb` | 808 KB |
 | `/assets/raccoon/boss.glb` | 775 KB |
-| `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 380 KB |
-| `/assets/sky/hdri/urban_courtyard_02_512.hdr` | 355 KB |
 | `/assets/gallery/rm-dining-chair-leather/rm-dining-chair-leather.glb` | 327 KB |
-| `/assets/content-BJFVVLk_.js` | 291 KB |
+| `/assets/content-BxhYj_qS.js` | 305 KB |
 | `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 264 KB |
-| `/assets/HouseScene-D34g93zX.js` | 245 KB |
-| `/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb` | 209 KB |
-| `/assets/three-DIFSLhqw.js` | 201 KB |
-| `/assets/textures/interior/plaster/normal.webp` | 172 KB |
+| `/assets/HouseScene-B6jYCJiD.js` | 248 KB |
+| `/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb` | 225 KB |
+| `/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb` | 219 KB |
+| `/assets/three-B7hM090M.js` | 201 KB |
+| `/assets/FlatGame-83Ty-bLZ.js` | 163 KB |
+| `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
 
 ## Scenes
 

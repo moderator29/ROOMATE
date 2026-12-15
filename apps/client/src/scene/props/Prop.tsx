@@ -15,7 +15,9 @@ import { Suspense, useEffect, useMemo } from 'react';
 
 import {
   DEVICE_OF_KIND,
+  arrivesLate,
   furnitureModelFor,
+  LATE_DRESSING,
   PALETTE,
   swapColour,
   type FurnitureModel,
@@ -35,6 +37,7 @@ import {
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
+import { useDressingHere } from '../../perf/arriveLate.ts';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
@@ -251,11 +254,14 @@ export function Scenery({
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
-      {modelled.map(({ object, model }) => (
-        <Suspense key={object.id} fallback={null}>
-          <FurnitureModelView object={object} model={model} />
-        </Suspense>
-      ))}
+      {modelled
+        .filter(({ object }) => !arrivesLate(object))
+        .map(({ object, model }) => (
+          <Suspense key={object.id} fallback={null}>
+            <FurnitureModelView object={object} model={model} />
+          </Suspense>
+        ))}
+      <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -309,5 +315,34 @@ function PartMesh({
       customDepthMaterial={cutDepthMaterial(surface === 'leaf')}
       receiveShadow={takesShadow(surface)}
     />
+  );
+}
+
+/**
+ * The home's dressing, asked for only after the player is in
+ * (`LATE_DRESSING`), each piece fading up as its file lands.
+ */
+function LateDressing({
+  modelled,
+}: {
+  readonly modelled: readonly {
+    readonly object: InteriorObjectDef;
+    readonly model: FurnitureModel;
+  }[];
+}): React.JSX.Element | null {
+  const here = useDressingHere(LATE_DRESSING.afterSeconds);
+  if (!here) return null;
+  return (
+    <>
+      {modelled.map(({ object, model }) => (
+        <Suspense key={object.id} fallback={null}>
+          <FurnitureModelView
+            object={object}
+            model={model}
+            fadeSeconds={LATE_DRESSING.fadeSeconds}
+          />
+        </Suspense>
+      ))}
+    </>
   );
 }

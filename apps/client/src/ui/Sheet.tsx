@@ -17,6 +17,8 @@ export interface SheetProps {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly testId?: string;
+  /** Night glass (the default) or the phone's paper (`ui/finish.module.css`). */
+  readonly finish?: 'night' | 'light';
 }
 
 /**
@@ -36,6 +38,7 @@ export function Sheet({
   onClose,
   children,
   testId,
+  finish = 'night',
 }: SheetProps): React.JSX.Element | null {
   const panel = useDismissable(open, onClose);
   const { mounted, state } = usePresence(open, EXIT_MS);
@@ -52,7 +55,7 @@ export function Sheet({
         aria-hidden="true"
       />
       <div
-        className={cx(styles.panel, leaving && styles.panelOut)}
+        className={cx(styles.panel, finish === 'light' && styles.light, leaving && styles.panelOut)}
         role="dialog"
         aria-modal="true"
         aria-label={title}

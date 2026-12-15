@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, Clock, LogOut, Plane, Sparkles, Users } from '../../ui/icons/index.ts';
+import { Activity, Clock, LogOut, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   ACTIVITY_COPY,
   activityById,
@@ -24,6 +24,7 @@ import {
   formatCoinsFull,
   type ActivityDeskDef,
   type ActivityGrade,
+  type ActivityId,
   type CharacterId,
 } from '@roomate/content';
 import {
@@ -49,6 +50,7 @@ import { useActivity } from '../../state/activity.ts';
 import { playSound } from '../../audio/bus.ts';
 import type { GameApi } from '../../game/types.ts';
 import promptStyles from '../venue/prompt.module.css';
+import { ACTIVITY_ICONS } from './activityIcons.ts';
 import { JumpExperience } from './JumpExperience.tsx';
 import { useJump } from './jumpStore.ts';
 import styles from './activity.module.css';
@@ -221,7 +223,7 @@ export function ActivityDesk({
           }}
         >
           <span className={promptStyles.icon}>
-            <Plane size={20} strokeWidth={2.6} aria-hidden />
+            <DeskIcon desk={near} />
           </span>
           <span className={promptStyles.text}>
             <span>{near.label}</span>
@@ -237,6 +239,7 @@ export function ActivityDesk({
             setOpen(false);
           }}
           testId="activity-card"
+          finish="light"
         >
           <div className={styles.card}>
             <div className={styles.head}>
@@ -288,7 +291,10 @@ export function ActivityDesk({
                   return (
                     <li key={id} className={styles.row} data-testid={`activity-row-${id}`}>
                       <div className={styles.rowHead}>
-                        <span className={styles.name}>{def.name}</span>
+                        <span className={styles.name}>
+                          <RowIcon id={id} />
+                          {def.name}
+                        </span>
                         <span className={styles.price}>
                           {def.priceMinor === 0 ? CARD.freePrice : formatCoinsFull(def.priceMinor)}
                         </span>
@@ -365,6 +371,18 @@ export function ActivityDesk({
 }
 
 /** Along the top while a session is booked or running: what, and how long. */
+/** The desk's own glyph: the icon of the first thing it sells. */
+function DeskIcon({ desk }: { readonly desk: ActivityDeskDef }): React.JSX.Element {
+  const first = desk.activities[0];
+  const Icon = first === undefined ? Activity : ACTIVITY_ICONS[first];
+  return <Icon size={20} strokeWidth={2.6} aria-hidden data-testid="activity-desk-icon" />;
+}
+
+function RowIcon({ id }: { readonly id: ActivityId }): React.JSX.Element {
+  const Icon = ACTIVITY_ICONS[id];
+  return <Icon size={16} strokeWidth={2.6} aria-hidden className={styles.nameIcon} />;
+}
+
 function SessionChip({
   session,
   stage,

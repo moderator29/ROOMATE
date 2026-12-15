@@ -188,6 +188,8 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(go).toContainText('Nothing is charged until you set off.');
   await settle(page);
   await shoot(page, `go-confirm-${size}`);
+  /* "Confirm and go" spends: it is the screen's one gold key (wave 90). */
+  await expect(page.getByTestId('go-confirm')).toHaveCSS('background-color', 'rgb(232, 181, 74)');
   expect(await purseOf(page)).toBe(54_000);
 
   /* The confirm step and the panel agree: one walk, measured once. */

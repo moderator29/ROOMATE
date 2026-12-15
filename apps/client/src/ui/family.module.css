@@ -142,6 +142,27 @@
   border-color: var(--c-jade);
 }
 
+/*
+ * Gold: the one key on a screen that spends coins or sets the player off —
+ * "Confirm and go", "Pay", "Start your life" (coordinator, waves 52 and 90).
+ * Real gold with graphite type; never a filter, never a second key.
+ */
+.gold {
+  background: var(--c-earned);
+  border-color: color-mix(in srgb, var(--c-device-ink) 12%, var(--c-earned));
+  color: var(--c-device-ink);
+}
+
+@media (hover: hover) {
+  .gold:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--c-device-raised) 18%, var(--c-earned));
+  }
+}
+
+.gold:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
 /* ---------- Icon key ---------- */
 
 .iconKey {

@@ -4,7 +4,7 @@ import { cx } from './cx.ts';
 import { feedback, type FeedbackKind } from './feedback.ts';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'calm';
+export type ButtonVariant = 'primary' | 'gold' | 'secondary' | 'ghost' | 'danger' | 'calm';
 export type ButtonSize = 's' | 'm' | 'l' | 'xl';
 
 export interface ButtonProps {

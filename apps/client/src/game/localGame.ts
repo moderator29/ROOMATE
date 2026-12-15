@@ -158,6 +158,7 @@ import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useNetStore } from '../net/store.ts';
+import { holdsSim, usePause } from '../state/pause.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -1382,6 +1383,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
+    // Paused alone, the flat stands still: no needs drain, no clock runs.
+    if (holdsSim(usePause.getState().paused, useNetStore.getState().status)) return;
 
     stepSim(dt, nowMs);
 

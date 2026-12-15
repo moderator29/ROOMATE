@@ -164,6 +164,33 @@ export function PauseSheet({
           >
             {tp('pause.resume')}
           </Button>
+          {/* The two ways out sit at the top, not under seven cards (wave 90). */}
+          <div className={styles.topRow}>
+            <Button
+              variant="secondary"
+              block
+              icon={<Settings size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                onResume();
+                onSettings();
+              }}
+              testId="pause-settings"
+            >
+              {tp('pause.settings')}
+            </Button>
+            <Button
+              variant="secondary"
+              block
+              icon={<House size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                onResume();
+                onLeave();
+              }}
+              testId="pause-leave"
+            >
+              {tp('pause.leave')}
+            </Button>
+          </div>
 
           <p className={styles.lead}>{tp('pause.lead')}</p>
 
@@ -182,18 +209,6 @@ export function PauseSheet({
             <WayMap onLeave={onResume} />
           </section>
 
-          <Button
-            variant="secondary"
-            block
-            icon={<Settings size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              onSettings();
-            }}
-            testId="pause-settings"
-          >
-            {tp('pause.settings')}
-          </Button>
           {/*
             On a phone held sideways the top edge keeps three things: the
             hour and the purse, the phone, and this menu (wave 53). The hide
@@ -233,18 +248,6 @@ export function PauseSheet({
             testId="pause-help-open"
           >
             {tp('pause.help')}
-          </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<House size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              onLeave();
-            }}
-            testId="pause-leave"
-          >
-            {tp('pause.leave')}
           </Button>
 
           <p className={styles.note}>{tp('pause.note')}</p>

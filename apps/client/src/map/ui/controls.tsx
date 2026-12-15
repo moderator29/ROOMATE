@@ -48,7 +48,7 @@ export function MapButton({
   testId,
 }: Common & {
   readonly children: ReactNode;
-  readonly tone?: 'primary' | 'secondary';
+  readonly tone?: 'primary' | 'gold' | 'secondary';
   readonly icon?: ReactNode;
 }): React.JSX.Element {
   return (

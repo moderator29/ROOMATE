@@ -17,6 +17,17 @@
   outline: none;
 }
 
+/* Paper: the night tokens renamed to the device's, so everything inside turns light. */
+.light {
+  composes: light from './finish.module.css';
+}
+
+.panel.light {
+  background: var(--c-device-screen);
+  border-color: var(--c-device-line);
+  color: var(--c-device-ink);
+}
+
 /* Phone: a bottom sheet that springs up. */
 .panel {
   left: var(--safe-left);

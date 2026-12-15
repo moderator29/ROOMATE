@@ -866,6 +866,42 @@
           "creditsSpent": 15
         }
       }
+    },
+    "rm-bed-double-oak": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27762-ad8b-70e5-a563-2e611d8e4326",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T01:48:10.830Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-wardrobe-oak": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27763-a391-7117-a537-bdbec27d5ab7",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T01:49:13.431Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-fridge-steel": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a27764-ab0c-7613-99c7-4826133eff7e",
+          "status": "PENDING",
+          "createdAt": "2026-12-15T01:50:19.932Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "rm-kitchen-unit-oak": {
+      "stages": {}
+    },
+    "rm-cooker-steel": {
+      "stages": {}
     }
   },
   "spendLog": [
@@ -1701,6 +1737,27 @@
       "credits": 15,
       "committedAt": "2026-12-15T00:57:07.523Z",
       "taskId": "01a27734-0510-7548-b3c6-e200bc3f5abf"
+    },
+    {
+      "characterId": "rm-bed-double-oak",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T01:48:05.161Z",
+      "taskId": "01a27762-ad8b-70e5-a563-2e611d8e4326"
+    },
+    {
+      "characterId": "rm-wardrobe-oak",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T01:49:08.301Z",
+      "taskId": "01a27763-a391-7117-a537-bdbec27d5ab7"
+    },
+    {
+      "characterId": "rm-fridge-steel",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-15T01:50:15.754Z",
+      "taskId": "01a27764-ab0c-7613-99c7-4826133eff7e"
     }
   ]
 }

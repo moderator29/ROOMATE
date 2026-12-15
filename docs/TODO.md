@@ -6,6 +6,124 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## START HERE — end of day, 15 December 2026 (main coordinator, 05:00 UTC)
+
+The founder called the round-up at about 04:30 UTC: every agent committed, reported and stopped. Everything is merged into the integration branch `claude/audit-2026-12-09` (PR #2). Nothing went to `main` and nothing was deployed. Agents' local branches are all fully merged, so tomorrow starts from integration.
+
+**Binding documents for tomorrow:** `docs/design/VISUAL-REBOOT.md` (the eight frame checks), `docs/HIGH-GEN-UPGRADE.md`, `docs/design/RENDER-FOUNDATION.md`, and the founder's prompts of 15 December in `docs/refs/chat-prompts/`. No shot goes to the founder until it passes VISUAL-REBOOT §3 beside its reference.
+
+### Integration state at close
+
+- [x] Type check (`tsc -b apps/client apps/server`) clean; prettier clean; repo-wide eslint clean (run at 04:35 UTC).
+- [x] Full vitest green at the last full run (5,499 of 5,499 before the final round-up merges; see the round-up line below for the closing run).
+- [x] The two slow landscape tests (`planting.test.ts` foliage atlas, `landscape.test.ts` Market Row keepouts) now have a 30 s budget; they had been timing out under machine load and passing alone.
+- [x] Bug fixed in the round-up: the World merge broke `tools/meshy/make-furniture.ts` (missing brace) and `tools/meshy/runs.json` (invalid JSON). Repaired; runs.json rebuilt as a structured union, 142 logged runs.
+- [x] DECISIONS.md: seven sections duplicated by keep-both merges were removed. Lesson: never resolve code or JSON conflicts with the keep-both script; it is for append-only Markdown and CSV only.
+- [x] Dog download retry (scheduled for 05:54 UTC) cancelled at the founder's stop. The dog still waits on the founder's hand download of the Quaternius animals pack, or a Meshy dog.
+
+### Money and accounts
+
+- Meshy: **1,815 of 2,100 credits spent** (cap raised from 1,600 to 2,100 today under the founder's standing +500). Today: World 225 (ref-16 furniture, sink, washer), Mall 120 (8 fixtures). 285 left before the next +500 is needed.
+- No account, key or purchase was needed today. The founder's Fab password from an earlier chat is never used.
+
+### Waiting on the coordinator or the founder (do these first tomorrow)
+
+- [ ] **Rule on the 8 Meshy mall fixtures** (`discovered` in the register, contact sheet `docs/screens/mall/fixture-candidates-meshy.jpg`). Mall's read: good = clothing rail, produce stand, stocked wall bay, jewellery case; caveats = gondola (one-sided), chiller (glass-door, not open), marble counter (top recess); weak = checkout counter. Intake must scale to real size and cut textures to 1K WebP.
+- [ ] **Smoke-test the new front door (title screen) in a browser** before anything else from Screens builds on it. It replaced `TitleScreen` and `FlatPulse` and has never been seen running; seven e2e specs were edited for it and none were run.
+- [ ] **Systems' end-of-day report** had not arrived at close. Check its worktree (`.claude/worktrees/agent-a8c95dade6cb17817`, branch `systems`) for unmerged commits, chiefly the street capsule fix.
+- [ ] Send the founder Flat 3B beside ref 16 (`docs/screens/flat-3b/ref16-low-living-beside-ref-phone.jpg`) once the light pass below is done. It is closer but not there.
+
+### Known bugs (open)
+
+- [ ] **Player raccoon is a brown capsule on the street** (StreetScene, Market Row). `boss.glb` loads (200) but GlbRig's `useGLTF` never resolves there; the flat renders it fine. Owner: Systems. Top priority: the founder would see this on every street.
+- [ ] Airport hall fittings (queue belts, travelator, lift) have no collision; the player walks through them. Owner: Airport.
+- [ ] Airport departures board can show 1–2 rows or none late at night (10-hour window). Decide: an "End of today's departures" line or a longer window.
+- [ ] Front door: the household cards may cover the cast's feet on phones; returning to the title replays the opening once per visit.
+- [ ] Districts: a thin light line at window height across the station views; cause unknown.
+- [ ] City: car bonnet streaks (headlamp lens faces climbing the sloped nose).
+- [ ] Flat 3B's window shows the pink facade next door, not a city view (Surround/CITY).
+- [ ] Homes: the day HDRI shows a blurred tall building in some street frames; the physical sky stays black in software shots (untested on a GPU, off by default on the lane).
+- [ ] The landlord's office and house are dressed old-style (clipping teal desk, flat green plank walls). Rebuild assigned to World.
+- [ ] The low interior camera sits very close to the raccoon in small rooms (Systems' rig).
+- [ ] Shot runs get OOM-killed on this machine when several agents shoot at once: one Playwright worker, one vantage per run.
+
+### Done today, by lane (all merged)
+
+- **Systems:** the render foundation (seven HDRIs, fitted soft sun shadow, height fog, a LUT grade per district and hour, PBR loader, texture ladder); physical sky (`@takram/three-atmosphere`), high-tier clouds, wet surfaces (`three-custom-shader-material`), all pinned and recorded (realism-effects rejected, does not load on three 0.187); the camera rig (street chase camera with spring arm and orbit; low indoor camera with ceiling-capped arm and near-wall fade; map view); the door swing made one function; the ten ref-16 PBR sets baked at 1K and 2K; the landlord's office (Keyhole Lettings) and house (Number 9, Fern Close) with his whereabouts by rent, notice, inspection and complaint; the rent round moved to Thursday (it was wrong); his model guarded so no one else borrows it; the leaf-speck root cause (no MSAA in the post stack) fixed.
+- **World:** the sitting fix (hips on the cushion, thighs and shins posed); cut walls read as walls; Flat 3B rebuilt toward ref 16: Meshy cream boucle sofa and armchair, round black coffee table, dark kitchen units, ring pendant, grey upholstered bed, sink and graphite washer; tone-on-tone rugs; on the low camera with full-height fading walls, ceilings, 14 downlights, the ring pendant glowing, floor-to-ceiling glazing with sheers, LED strips under the wall cupboards, oak-light, oak-warm and travertine floors; toy colours partly removed.
+- **City:** the tower rebuild step 1 (curtain walls, stone-and-glass, bronze fins, chamfered plans, a diagrid hero, seven crowns, lit lobbies, podium gardens); clean sky panoramas; one-point shop interiors; street vantages; the street on the render foundation and physical sky; long tower shadows (one canvas sheet); travertine on piers and ledges; paving on the Row; offset and tapered massing; a hero-east vantage (not yet shot).
+- **Mall:** about 380 people at peak with staff by rota; nine specialist fits, supermarket and food court; kiosks; terrazzo; ad screens; instanced gallery models; storey-aware crowds; the render foundation with N8AO; the food hall's marble, slat and menu-box wall with real counters; 8 Meshy fixtures awaiting ruling.
+- **Homes:** a way up in every home, with a guard test (stairs in every multi-storey home, lifts in every block over three storeys); Linden Rise, the Leafy Modern lane, with gable roofs; Fern Close (Number 4, Glasshouse, Number 14); canopy trees (lime and oak), varied grass, leafier hedges, lamp pools, the residential foundation.
+- **Districts:** Gull Point coastal tram town (refs 02, 16) at first-finished level; first passes of Kestrel Rise station quarter (13), Stillwater Lodge lake resort (06), Terrace Gardens podium park (03), Palm Corner dusk street (07); a districts harness at `/districts.html`.
+- **Airport:** aircraft at every stand that taxi, take off and land; jet bridges; turnaround crews and vehicles; live split-flap boards; landside road, monorail, rail platform, car parks, control tower; terrazzo hall with pendant rings, queue belts, trays, travelator, glass lift, shop fronts; exterior hangars, fuel farm, trees, hills; board fixes.
+- **Screens:** comedy on screen in interface v2 (lines, catch cam, five-way choice sheet, chips, Clip it, nicknames, episode title, Flat Chat posts; approved); the faint hide-HUD eye; WELCOME-V2 plan; the front door v2 (live seafront title scene, intro, wordmark reveal, gold Continue, glance cards, loading card), not yet seen running.
+- **Coordinator:** gallery rulings (10 ambientCG sets approved, 10 rejected); the mall dressing test now accepts any status past approval; LeafySky import fixed after City's sky refactor (later removed by Homes); leaf alpha-to-coverage restored; merge repairs above.
+
+### Tomorrow, lane by lane, in priority order
+
+**Systems**
+
+- [ ] Fix the street capsule (root cause, plus an e2e check that the player model mounts on the street, in the mall, at the airport and in the homes harness).
+- [ ] Send LandlordState to the client (he shows at home on the morning a notice is served).
+- [ ] Ask CITY for room in the 4 KB street-data budget for the Keyhole Lettings shopfront on Market Row.
+- [ ] Widen the sun shadow (second wide cascade) so far towers cast real shadows.
+- [ ] Physical sky in HouseScene's PostStack for the airport; confirm it builds on a real GPU.
+- [ ] Ease the low indoor camera arm in small rooms.
+- [ ] Meshy rigging and animation for the raccoons (≤200 credits, logged first).
+
+**World**
+
+- [ ] Retake Flat 3B kitchen and bedroom at tablet and desktop (one worker, fresh dev server).
+- [ ] Walls to plaster-smooth and slat-wall, counters to marble-dark, upholstery to cream-weave (`wearPbr`, tint the pale sets warm).
+- [ ] Warm, layered light: pools under the downlights and pendant, warmer grade; reshoot the founder shot beside ref 16.
+- [ ] Remove the last toy colours (kitchen clutter, hall print, lamp base); real models for the bedroom desk and wardrobe.
+- [ ] Rebuild Keyhole Lettings and Number 9 with the ref-16 kit; he stands behind the desk; keep Systems' staff spots.
+- [ ] Then the other interiors and cafés, the dog, comedy staging. Re-run `tests/e2e/laneW-sitting.spec.ts`.
+
+**City**
+
+- [ ] Shoot golden and day at row-west, avenue-north, hero-east and game-row, one at a time, beside refs 12 and 05.
+- [ ] Tune golden (warm sun on cool shade), shadow sheet strength, travertine lift, paving brightness.
+- [ ] Hero tower in frame; Meshy hero crown and diagrid (≤150 credits, logged first); marble or microcement lobby bases; facade PBR on glass families.
+- [ ] Night set with wet road and neon; the Times Square list (refs 01–05, 11, 12); atlas streets; the road kit; car bonnet streaks.
+
+**Mall**
+
+- [ ] Intake of the approved fixtures (scale, 1K textures, budget), swapped into `fitKit.ts` in place of code shelving.
+- [ ] Remake the checkout (and the gondola if ruled down), ~15 credits each, 30 left.
+- [ ] Kitchen strip behind the food counters with cooks; atrium night downlight pools.
+- [ ] Re-shoot dining, atrium, supermarket, café and night at all four sizes with the stats panel off.
+
+**Homes**
+
+- [ ] Close the canopy over the lane (wider crowns, lower clear trunk) and compare with the leafy-suburb reference.
+- [ ] A grass clump layer; close the horizon past the tree belt; physical sky on a GPU.
+- [ ] Fern Close into the game at Larkhill with the chase camera; doors joined to the interiors.
+- [ ] All four sizes at day, dusk and night; then the villa street (11), tropical estate (04), longhouse (09), clubhouse (05, 14), gated compound (08).
+
+**Districts**
+
+- [ ] Park: rounded planted mounds; glass-and-spandrel towers, not a checker.
+- [ ] Lake: greener grass, mirror lake, denser conifers. Corner: brighter dusk facades; shoot game, drone and corner views.
+- [ ] Station: colour variety; find the light line. Better tree crowns everywhere; coast traffic and a night pass.
+- [ ] Four sizes for every new district beside its ref; shortlist roof-tile, ballast and rock sets for approval; a fresh re-audit of the diff.
+
+**Airport**
+
+- [ ] Collision for the hall fittings (or make them terminal-plan pieces); end walls on the vault; smaller terrazzo chips.
+- [ ] Shoot hall, security, gate and apron in the game with the chase and low cameras at four sizes.
+- [ ] Physical sky and LUT outside (with Systems); retune haze against the hills.
+- [ ] Apron crew with wands; night floodlights, lit piers, runway lights, tower beacon; rounder vehicles via Meshy (≤200 credits, logged first); the night board decision; note the unused toy prop types in TODO.
+
+**Screens**
+
+- [ ] See the front door running at 844x390 and tune it against identity board 02 and the coastal refs.
+- [ ] `tests/e2e/welcome-v2.spec.ts` with the 13 after shots; run the eight edited specs.
+- [ ] Rest of WELCOME-V2 (creator on the same scene, boot still, arrive fade, rotate art) and its DECISIONS entry.
+- [ ] The `:where()` sweep; HUD v2 conversion (speech bubbles included, under 12% of a phone frame); comedy proof shots; the carry-over queue.
+
+---
+
 ## MALL queue (15 December 2026): the mall full of life
 
 Founder: "Shopping mall with Moderna's looks inside staffs inside people around inside too

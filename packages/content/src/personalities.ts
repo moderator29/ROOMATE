@@ -7,7 +7,7 @@
  * name and the blurb.
  */
 
-export type PersonalityId = 'chill' | 'messy' | 'hustler' | 'nightowl';
+export type PersonalityId = 'chill' | 'messy' | 'hustler' | 'nightowl' | 'bossy';
 
 export interface PersonalityDef {
   readonly id: PersonalityId;
@@ -57,6 +57,17 @@ export const PERSONALITIES: readonly PersonalityDef[] = [
     name: 'Night owl',
     blurb: 'Awake at three. Useless at nine.',
     drift: { energy: -1, hygiene: 0, fun: 2, social: 1 },
+  },
+  {
+    /*
+     * The Boss Lady's (`docs/design/COMEDY.md` §2): order, respect and the
+     * remote. Tidying is how she relaxes, and a flat that will not be run
+     * wears her down.
+     */
+    id: 'bossy',
+    name: 'In charge',
+    blurb: 'Writes the rota. Nobody asked.',
+    drift: { energy: 0, hygiene: 1, fun: -1, social: 1 },
   },
 ] as const;
 

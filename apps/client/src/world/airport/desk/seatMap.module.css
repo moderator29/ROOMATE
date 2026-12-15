@@ -64,7 +64,11 @@
 }
 
 .seat {
+  composes: row from '../../../ui/family.module.css';
   composes: row from '../../../ui/surface.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  min-height: auto;
+  text-align: center;
   width: 44px;
   height: 44px;
   border-color: var(--c-night-edge);

@@ -1,0 +1,79 @@
+{
+  "name": "ph-standing-chalkboard-01",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/standing_chalkboard_01",
+    "author": "ParzivalCG",
+    "title": "Standing Chalkboard 01",
+    "credit": null
+  },
+  "sourceTriangles": 2372,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2372,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 220636,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1736,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 90696,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 490,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 34988,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-standing-chalkboard-01/ph-standing-chalkboard-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 346320,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

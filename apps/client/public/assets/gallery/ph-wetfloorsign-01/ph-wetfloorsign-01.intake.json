@@ -1,0 +1,79 @@
+{
+  "name": "ph-wetfloorsign-01",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-wetfloorsign-01/ph-wetfloorsign-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/WetFloorSign_01",
+    "author": "Fran Calvente",
+    "title": "Wet Floor Sign 01",
+    "credit": null
+  },
+  "sourceTriangles": 228,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 228,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 46372,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 228,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 22584,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 11324,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wetfloorsign-01/ph-wetfloorsign-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 80280,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

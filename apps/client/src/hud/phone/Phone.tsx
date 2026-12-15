@@ -175,6 +175,9 @@ export function Phone(): React.JSX.Element | null {
   const inset = useKeyboardInset(open);
   useCastReplies();
   useArrivalNotice();
+  /* Above the early return below: a hook after it ran only once the phone
+     opened, and React threw on the first press of the phone key. */
+  const unseenNotices = useNotices((s) => s.unseen);
 
   /* Opening the flat's news is reading it. Done here rather than in the list so
      the mark happens once per visit, not once per render of a bubble. */
@@ -190,7 +193,6 @@ export function Phone(): React.JSX.Element | null {
     seen,
   );
   const unread = flatUnread + unreadTotal(book);
-  const unseenNotices = useNotices((s) => s.unseen);
   const inChat = app === 'messages' && chat.kind !== 'list';
   const openThread =
     app === 'messages' && chat.kind === 'thread' ? findThread(book, chat.id) : undefined;

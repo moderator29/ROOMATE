@@ -1,0 +1,79 @@
+{
+  "name": "ph-ukulele-01",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-ukulele-01/ph-ukulele-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/Ukulele_01",
+    "author": "Joseph Burgan",
+    "title": "Ukulele 01",
+    "credit": null
+  },
+  "sourceTriangles": 8912,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1164,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 102072,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 485,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 39624,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 14904,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ukulele-01/ph-ukulele-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 156600,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

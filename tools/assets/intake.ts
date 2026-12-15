@@ -6,6 +6,9 @@
  * The gallery's side of the intake is three steps, and none of them is
  * optimisation:
  *
+ * `--no-ktx2` keeps the source's WebP textures (Poly Haven ships them at 1k),
+ * which for a normal map is a fifth of its UASTC KTX2 size.
+ *
  * 1. **The gate.** Refuses unless the register says the candidate is Approved
  *    (or Assigned, the same approval one step on) by the main coordinator,
  *    the licence allows commercial use, modification and serving to a
@@ -61,6 +64,8 @@ export function intakeArguments(
     readonly out: string;
     readonly hero: boolean;
     readonly dryRun: boolean;
+    /** Keep the source's WebP textures: a 1k normal map in UASTC KTX2 is about a megabyte. */
+    readonly noKtx2?: boolean;
   },
 ): string[] | string {
   if (entry.candidateFile === null) return `${entry.id} has no candidate file.`;
@@ -90,6 +95,7 @@ export function intakeArguments(
     ...(entry.licence.attribution === null ? [] : ['--credit', entry.licence.attribution]),
     ...(options.hero ? ['--hero'] : []),
     ...(options.dryRun ? ['--dry-run'] : []),
+    ...(options.noKtx2 === true ? ['--no-ktx2'] : []),
   ];
 }
 
@@ -122,7 +128,10 @@ async function main(): Promise<void> {
   const id = args[0];
   const kind = flag(args, '--kind');
   if (id === undefined || id.startsWith('--') || kind === undefined) {
-    fail('Usage: pnpm assets:intake <id> --kind <kind> [--out <folder>] [--hero] [--dry-run]', 2);
+    fail(
+      'Usage: pnpm assets:intake <id> --kind <kind> [--out <folder>] [--hero] [--dry-run] [--no-ktx2]',
+      2,
+    );
   }
   const dryRun = args.includes('--dry-run');
   const register = readRegister();
@@ -140,7 +149,13 @@ async function main(): Promise<void> {
   if (!out.startsWith(`${PRODUCTION_ROOT}/`) || out.includes('..')) {
     fail(`--out must be a folder under ${PRODUCTION_ROOT}/.`);
   }
-  const intakeArgs = intakeArguments(entry, { kind, out, hero: args.includes('--hero'), dryRun });
+  const intakeArgs = intakeArguments(entry, {
+    kind,
+    out,
+    hero: args.includes('--hero'),
+    dryRun,
+    noKtx2: args.includes('--no-ktx2'),
+  });
   if (typeof intakeArgs === 'string') fail(`Refused: ${intakeArgs}`);
 
   console.log(

@@ -110,6 +110,12 @@
  * it opens the full card under itself rather than pushing the line about.
  */
 .statusChip {
+  composes: row from '../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  min-height: auto;
+  font-family: inherit;
+  font-weight: inherit;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -127,12 +133,12 @@
 }
 
 @media (hover: hover) {
-  .statusChip:hover {
+  .statusChip:hover:not(:disabled) {
     border-color: var(--c-gold);
   }
 }
 
-.statusChip:active {
+.statusChip:active:not(:disabled) {
   transform: translateY(2px);
 }
 
@@ -213,6 +219,11 @@
 
 /* The way to the journey card, as the last line of the status card. */
 .statusRow {
+  composes: row from '../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  background: none;
+  border: none;
+  border-radius: 0;
   display: flex;
   align-items: center;
   gap: var(--s-2);
@@ -233,7 +244,7 @@
 }
 
 @media (hover: hover) {
-  .statusRow:hover {
+  .statusRow:hover:not(:disabled) {
     color: var(--id-text);
   }
 }
@@ -1593,13 +1604,13 @@
 }
 
 @media (hover: hover) {
-  .statusChip:hover {
+  .statusChip:hover:not(:disabled) {
     background: var(--hud-glass-press);
     border-color: color-mix(in srgb, var(--c-cream) 34%, transparent);
   }
 }
 
-.statusChip:active {
+.statusChip:active:not(:disabled) {
   transform: scale(0.95);
   background: var(--hud-glass-press);
   box-shadow: none;

@@ -1,0 +1,79 @@
+{
+  "name": "ph-plastic-broom",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-plastic-broom/ph-plastic-broom.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/plastic_broom",
+    "author": "L",
+    "title": "Plastic Broom",
+    "credit": null
+  },
+  "sourceTriangles": 18736,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1161,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 62696,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 483,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 29348,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 115,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 12348,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-plastic-broom/ph-plastic-broom.lod2.glb"
+    }
+  ],
+  "totalBytes": 104392,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

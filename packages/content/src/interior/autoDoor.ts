@@ -1,0 +1,41 @@
+/**
+ * The doors that open by themselves.
+ *
+ * The founder, 14 December: "the houses when near any door should open by
+ * itself ... all rooms should have doors and be full house." Every doorway
+ * in a full-height wall gets a leaf (two, if it is wide) that swings away
+ * from whoever walks up, stands open while anyone is in it and closes
+ * softly behind them. The leaf never blocks: the doorway stays walkable in
+ * the sim, so the door is feel, not a gate.
+ */
+
+export const AUTO_DOOR = {
+  /** Metres from the doorway's centre at which somebody makes it open. */
+  reach: 1.35,
+  /** Narrower than this is a hatch, not a doorway: no leaf. */
+  minWidth: 0.6,
+  /** Up to this wide, one leaf; up to `doubleUpTo`, a pair; wider is an open arch. */
+  singleUpTo: 1.15,
+  doubleUpTo: 2.0,
+  /** A door object already standing within this of the doorway's centre keeps it. */
+  ownDoorWithin: 0.45,
+  /** The leaf: its thickness, and the gap left round it in the frame. */
+  thickness: 0.04,
+  gap: 0.008,
+  /** How far it swings, in degrees. */
+  swing: 95,
+  /** Seconds to open, to close, and to stand open after the last person has gone. */
+  openSeconds: 0.5,
+  closeSeconds: 0.85,
+  holdSeconds: 0.5,
+  /** The sound: how loud against a door somebody uses, and how far it carries. */
+  gain: 0.35,
+  hearWithin: 7,
+  /**
+   * How tall a leaf stands in a wall the cutaway has lowered: low enough
+   * that the room behind stays in view, tall enough to be seen swinging.
+   */
+  cutLeafHeight: 0.62,
+  /** Walnut leaf, black edge and pull: dark against the cream plaster. */
+  colours: { leaf: '#6b4630', edge: '#2c2e31', pull: '#1f2022' },
+} as const;

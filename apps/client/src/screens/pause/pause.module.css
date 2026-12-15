@@ -277,7 +277,11 @@
 }
 
 .wayRow {
+  composes: row from '../../ui/family.module.css';
   composes: card from '../../ui/surface.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  font-family: inherit;
+  font-weight: inherit;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -400,6 +404,12 @@
 
 /* The door at the foot of a plate. Full width, so the thumb cannot miss it. */
 .cardGo {
+  composes: control from '../../ui/family.module.css';
+  /* Its own look, not the family's glass: only the states come from the family. */
+  box-shadow: none;
+  backdrop-filter: none;
+  line-height: inherit;
+  white-space: normal;
   display: flex;
   align-items: center;
   justify-content: center;

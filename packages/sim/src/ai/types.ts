@@ -20,7 +20,7 @@ export interface Mood {
 }
 
 /** Why one raccoon is annoyed with another, or with the player. */
-export type GrievanceKind = 'left-dishes' | 'ate-my-food';
+export type GrievanceKind = 'left-dishes' | 'ate-my-food' | 'pulled-a-fast-one';
 
 export interface Grievance {
   readonly aboutId: string;

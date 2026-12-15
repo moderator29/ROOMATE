@@ -216,9 +216,9 @@ export const DUPLEX_GROUND: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 3.2, z: 2.6, facing: 90 },
       restAt: [
-        { x: 4.3, z: 3.44, surfaceY: 0.66, facing: 180, pose: 'sit' },
-        { x: 5.4, z: 3.44, surfaceY: 0.66, facing: 180, pose: 'sit' },
-        { x: 3.9, z: 3.44, surfaceY: 0.66, facing: 90, pose: 'lie' },
+        { x: 4.3, z: 3.44, surfaceY: 0.52, facing: 180, pose: 'sit' },
+        { x: 5.4, z: 3.44, surfaceY: 0.52, facing: 180, pose: 'sit' },
+        { x: 3.9, z: 3.44, surfaceY: 0.52, facing: 90, pose: 'lie' },
       ],
     }),
     piece('armchair', 'armchair', 'living', [6.45, 1.95], [0.75, 0.75, 0.8], 270, {
@@ -479,8 +479,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 4.6, z: 7.6, facing: 0 },
       restAt: [
-        { x: 4.15, z: 8.39, surfaceY: 0.64, facing: 180, pose: 'sit' },
-        { x: 5.05, z: 8.39, surfaceY: 0.64, facing: 180, pose: 'sit' },
+        { x: 4.15, z: 8.39, surfaceY: 0.51, facing: 180, pose: 'sit' },
+        { x: 5.05, z: 8.39, surfaceY: 0.51, facing: 180, pose: 'sit' },
       ],
     }),
     // Turned to the TV, so it is sat in from the open floor, not the corner by the side table.

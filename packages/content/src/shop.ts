@@ -383,6 +383,16 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
     consumable: false,
   },
   {
+    /* Bought by the sensible one after a fridge raid (`comedy/`): a real purchase. */
+    id: 'fridge-lock',
+    name: 'Fridge lock',
+    line: 'Trust, but with a combination.',
+    category: 'kit',
+    price: coins(90),
+    icon: 'toolbox',
+    consumable: false,
+  },
+  {
     id: 'mop-bucket',
     name: 'Mop and bucket',
     line: 'The floor finally has a future.',

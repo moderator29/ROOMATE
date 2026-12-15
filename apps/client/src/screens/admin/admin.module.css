@@ -143,6 +143,7 @@
 }
 
 .rowButton {
+  composes: row from '../../ui/family.module.css';
   composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
@@ -160,12 +161,12 @@
 }
 
 @media (hover: hover) {
-  .rowButton:hover {
+  .rowButton:hover:not(:disabled) {
     border-color: var(--c-night-edge);
   }
 }
 
-.rowButton:active {
+.rowButton:active:not(:disabled) {
   transform: scale(0.98);
   background: var(--c-night);
 }

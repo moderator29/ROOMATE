@@ -56,6 +56,12 @@ const m4 = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rotY = 0, r
 const BOX = new BoxGeometry(1, 1, 1);
 const CYL = new CylinderGeometry(1, 1, 1, 14);
 const BLOB = new IcosahedronGeometry(1, 1);
+/*
+ * A litter bin's body: a square that widens a little to the top, unit
+ * half-width at the top. Square on purpose: a round bin with snow on its lid
+ * read as a capsule raccoon on the pavement (15 December).
+ */
+const BIN = new CylinderGeometry(Math.SQRT2, Math.SQRT2 * 0.86, 1, 4, 1).rotateY(Math.PI / 4);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 6, 16, Math.PI);
 
 const steel = new MeshStandardMaterial({ color: '#2e3235', roughness: 0.45, metalness: 0.6 });
@@ -75,6 +81,7 @@ const tint = (material: Material, colour: string): { material: Material; colour:
 });
 const timber = tint(painted, '#8b6a48');
 const cabinetPaint = tint(painted, '#5b665f');
+const binPaint = tint(painted, '#2f4a3b');
 const band = tint(painted, '#e8e6dc');
 const bark = tint(painted, '#4d3d30');
 const leaves = tint(foliage, '#4f7a3a');
@@ -171,19 +178,23 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         },
       ];
     }
-    case 'bin':
+    case 'bin': {
+      const r = K.bin.radius;
+      const h = K.bin.height;
+      const slot = (z: number): Part => ({
+        geometry: BOX,
+        material: steel,
+        local: m4(0, h - 0.22, z, r * 1.1, 0.07, 0.03),
+      });
       return [
-        {
-          geometry: CYL,
-          material: steel,
-          local: m4(0, K.bin.height / 2, 0, K.bin.radius, K.bin.height, K.bin.radius),
-        },
-        {
-          geometry: CYL,
-          ...band,
-          local: m4(0, K.bin.height - 0.12, 0, K.bin.radius + 0.005, 0.04, K.bin.radius + 0.005),
-        },
+        { geometry: BOX, material: steel, local: m4(0, 0.03, 0, r * 1.8, 0.06, r * 1.8) },
+        { geometry: BIN, ...binPaint, local: m4(0, 0.06 + (h - 0.14) / 2, 0, r, h - 0.14, r) },
+        /* The lid, proud of the body all round: the lip that says bin. */
+        { geometry: BOX, material: steel, local: m4(0, h - 0.04, 0, r * 2.2, 0.08, r * 2.2) },
+        slot(r * 1.02),
+        slot(-r * 1.02),
       ];
+    }
     case 'bollard':
       return [
         {

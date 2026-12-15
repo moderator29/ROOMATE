@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2264 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1662 film, 602 later. Done 141, in progress 73, assigned 153, open 1891, parked 6.
+**2269 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1666 film, 603 later. Done 141, in progress 73, assigned 153, open 1896, parked 6.
 
 ## How to read an item
 
@@ -82,7 +82,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 3    | 17          | 60       | 186  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 93    | 73   | 20    | 1    | 0           | 4        | 86   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 98    | 87   | 11    | 6    | 4           | 20       | 68   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 134   | 109  | 25    | 5    | 1           | 22       | 106  | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 22       | 111  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 74    | 43   | 31    | 0    | 0           | 2        | 72   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 127   | 114  | 13    | 19   | 4           | 0        | 104  | 0      |
@@ -193,3 +193,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 78, 16 December:** activities as played, second pass: 7 items in [activities.md](activities.md), top three with file and line; only the two jumps can be booked in play.
 - **Wave 79, 16 December:** save and load as played: 5 items in [systems.md](systems.md), top three with file and line.
 - **Wave 80, 16 December:** the economy balance: 4 items in [systems.md](systems.md), top three with file and line.
+- **Wave 81, 16 December:** comedy moments as played: 5 items in [comedy.md](comedy.md), top three with file and line.

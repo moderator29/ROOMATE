@@ -1,6 +1,6 @@
 # Sound
 
-31 items: 26 film, 5 later. Done 2, in progress 0, assigned 0, open 28, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+31 items: 26 film, 5 later. Done 2, in progress 0, assigned 1, open 27, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Sound
 
@@ -31,7 +31,7 @@ One sound engine drives every bed (`apps/client/src/audio/useSoundscape.ts`, mou
 
 | Id      | Item                                                                        | Size | Impact | Lane  | Round | Status                           | How to build                                                                                                                                                                                                                          | Replaces |
 | ------- | --------------------------------------------------------------------------- | ---- | ------ | ----- | ----- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| SND-014 | Guard silence on every control, not only the phone.                         | S    | H      | UI    | film  | open                             | `silentControls.test.ts` checks only `hud/phone/`. Move it to `tools/guards` and scan `ui/`, `hud/`, `comedy/ChoiceSheet.tsx`, the story line box and the wardrobe, failing on any play call in a press handler.                      | new      |
+| SND-014 | Guard silence on every control, not only the phone.                         | S    | H      | UI    | film  | assigned (H, TODO 15 Dec night)  | `silentControls.test.ts` checks only `hud/phone/`. Move it to `tools/guards` and scan `ui/`, `hud/`, `comedy/ChoiceSheet.tsx`, the story line box and the wardrobe, failing on any play call in a press handler.                      | new      |
 | SND-015 | Beds for the places that have none yet.                                     | M    | H      | C     | film  | open                             | The bed files cover the flat, streets, square and nights, and there is one `gulls.mp3`. Add day beds for the coast (surf by distance), the airport hall, the station quarter and the mall, each with a night hand-over (`NIGHT_BED`). | new      |
 | SND-016 | A room tone for each room of the bigger flat.                               | S    | H      | C, B  | film  | open                             | The kitchen has the fridge hum, the bathroom a fan, the bedroom a clock tick, the study a laptop fan and the balcony the city. Crossfade at the doorway as the player moves.                                                          | new      |
 | SND-017 | Doors and windows change what you hear.                                     | S    | H      | C     | film  | open                             | Inside with the window shut, the street bed is low-passed and 12 dB down. With it open, the street comes in. The front door does the same for the stair. It reads the door state the doors already have.                              | new      |

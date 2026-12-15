@@ -14,7 +14,16 @@ export type MallView =
   | 'escalator'
   | 'parking'
   | 'gallery'
-  | 'shopfront';
+  | 'shopfront'
+  | 'supermarket'
+  | 'foodcounters'
+  | 'toys'
+  | 'books'
+  | 'jewellery'
+  | 'phones'
+  | 'pharmacy'
+  | 'fashion'
+  | 'sports';
 
 export interface MallFraming {
   readonly position: readonly [number, number, number];
@@ -33,6 +42,16 @@ export const MALL_VIEWS: Readonly<Record<MallView, MallFraming>> = {
   gallery: { position: [4.2, 7.3, -9.7], target: [-26, 7.4, -11.4], fov: 50 },
   shopfront: { position: [-11.2, 1.9, 4.2], target: [-15.5, 2.5, 12], fov: 50 },
   parking: { position: [4, -3.9, -15.2], target: [30, -4.6, -10], fov: 55 },
+  /* One framing per fitted shop, standing on the gallery outside its glass. */
+  supermarket: { position: [27.4, 2.1, -9.6], target: [36, 1.0, 1.5], fov: 55 },
+  foodcounters: { position: [14, 13.6, -2.5], target: [14, 12.2, -16], fov: 55 },
+  toys: { position: [18.75, 1.9, 7.0], target: [18.75, 1.1, 18], fov: 55 },
+  books: { position: [-11.25, 1.9, -7.0], target: [-11.25, 1.1, -18], fov: 55 },
+  jewellery: { position: [11.25, 7.3, -7.4], target: [11.25, 7.3, -18], fov: 55 },
+  phones: { position: [-11.25, 7.3, 7.4], target: [-11.25, 7.3, 18], fov: 55 },
+  pharmacy: { position: [-3.75, 7.3, -7.4], target: [-3.75, 7.3, -18], fov: 55 },
+  fashion: { position: [-21, 7.3, -7.4], target: [-22.5, 7.1, -18], fov: 55 },
+  sports: { position: [19.4, 12.9, 7.4], target: [21.6, 12.6, 18], fov: 55 },
 };
 
 export function isMallView(value: string | null): value is MallView {

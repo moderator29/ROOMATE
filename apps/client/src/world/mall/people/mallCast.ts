@@ -16,7 +16,7 @@
  */
 
 import {
-  BRANDS,
+  mallLetBrands,
   ESCALATOR,
   MALL_BENCHES,
   MALL_BENCH_SEAT_Y,
@@ -70,8 +70,7 @@ const ROTA_DAY = 1;
 
 /** Bag colours: the primaries of the brands that trade in the mall. */
 function bagColours(): readonly string[] {
-  const ids = new Set(MALL_UNITS.map((unit) => unit.brandId));
-  return BRANDS.filter((brand) => ids.has(brand.id)).map((brand) => brand.palette.primary);
+  return mallLetBrands(MALL_UNITS).map((brand) => brand.palette.primary);
 }
 
 function shoppers(busy: number, rand: Rand): MovingPerson[] {

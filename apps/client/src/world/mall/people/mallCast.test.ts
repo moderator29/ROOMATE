@@ -6,7 +6,7 @@ import {
   MALL_LEVELS,
   MALL_UNITS,
   MALL_VOID,
-  brandById,
+  mallTenantById,
   type MallLevelId,
 } from '@roomate/content';
 import { floorRects } from '../plan.ts';
@@ -92,7 +92,7 @@ describe('the mall at one in the afternoon', () => {
 
   it('puts a cashier in every shop that is open', () => {
     const open = MALL_UNITS.filter((unit) => {
-      const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
+      const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
       return brand !== undefined && openAt(brand, 13 * 60);
     });
     for (const unit of open) {

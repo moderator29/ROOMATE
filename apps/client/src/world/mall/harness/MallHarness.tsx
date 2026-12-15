@@ -16,7 +16,7 @@ import {
   MALL_LIFTS,
   MALL_NAME,
   MALL_UNITS,
-  brandById,
+  mallTenantById,
 } from '@roomate/content';
 import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
@@ -106,7 +106,7 @@ export function MallHarness(): React.JSX.Element {
     const unit = MALL_UNITS.find((entry) => entry.id === unitId);
     return unit?.brandId === undefined || unit.brandId === null
       ? null
-      : (brandById(unit.brandId) ?? null);
+      : (mallTenantById(unit.brandId) ?? null);
   }, [unitId]);
 
   return (

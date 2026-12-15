@@ -5,7 +5,7 @@
  * renderer's, counted apart.
  */
 
-import { BRANDS, MALL_UNITS, signAtlas } from '@roomate/content';
+import { MALL_UNITS, mallLetBrands, signAtlas } from '@roomate/content';
 import { mallMaterials } from './mallMaterials.ts';
 import { signBytes } from './signTextures.ts';
 
@@ -18,6 +18,5 @@ export function mallTextureBytes(): number {
     seen.add(image);
     bytes += (image.width ?? 0) * (image.height ?? 0) * 4 * (4 / 3);
   }
-  const tenants = new Set(MALL_UNITS.map((unit) => unit.brandId));
-  return bytes + signBytes(signAtlas(BRANDS.filter((brand) => tenants.has(brand.id))));
+  return bytes + signBytes(signAtlas(mallLetBrands(MALL_UNITS)));
 }

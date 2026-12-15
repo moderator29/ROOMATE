@@ -23,11 +23,11 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
-  BRANDS,
+  mallLetBrands,
   MALL_FRONT,
   MALL_UNITS,
   signAtlas,
-  brandById,
+  mallTenantById,
   unitContract,
   type Brand,
   type FrontFinish,
@@ -135,7 +135,7 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
 export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): void {
   MALL_UNITS.forEach((unit, index) => {
     const contract = unitContract(unit);
-    const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
+    const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
     if (brand === undefined) {
       shutter(b, contract);
       return;
@@ -180,10 +180,7 @@ interface ShopFrontsProps {
 
 export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Element {
   const tenants = useMemo(() => {
-    const ids = new Set(
-      MALL_UNITS.map((unit) => unit.brandId).filter((id): id is string => id !== null),
-    );
-    return BRANDS.filter((brand) => ids.has(brand.id));
+    return mallLetBrands(MALL_UNITS);
   }, []);
   const atlas = useMemo(() => signAtlas(tenants), [tenants]);
   const signTexture = useMemo(

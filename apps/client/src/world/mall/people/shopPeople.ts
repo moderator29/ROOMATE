@@ -10,7 +10,7 @@ import {
   MALL_CROWD,
   MALL_UNIFORMS,
   MALL_UNITS,
-  brandById,
+  mallTenantById,
   unitContract,
   type MallRole,
   type UnitContract,
@@ -147,7 +147,7 @@ function unitPeople(
 export function shopPeople(hour: number, busy: number): StillPerson[] {
   const out: StillPerson[] = [];
   MALL_UNITS.forEach((unit, index) => {
-    const brand = unit.brandId === null ? undefined : brandById(unit.brandId);
+    const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
     if (brand === undefined || !openAt(brand, hour * 60)) return;
     const contract = unitContract(unit);
     /* The same seed `buildShopFronts` fits the unit with, so the marks are on the fit that was built. */

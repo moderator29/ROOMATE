@@ -8,12 +8,15 @@
  * photographs each bearing by day, at golden hour and at night. Nothing is
  * staged: the towers, signs, crowd and traffic are the game's own.
  *
- * `CITY_SHOTS` narrows a run: `CITY_SHOTS=day` or `CITY_SHOTS=day:90`.
+ * Where it stands is `CITY_VANTAGES`, each held two metres clear of street
+ * furniture by its own test. `CITY_SHOTS` narrows a run: `CITY_SHOTS=day`
+ * or `CITY_SHOTS=day:row-west`.
  * No frame rate is claimed: this machine renders in software.
  */
 
 import { mkdir } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import { CITY_VANTAGES } from '../../apps/client/src/world/city/vantages.ts';
 
 const OUT = 'docs/screens/city';
 
@@ -37,14 +40,11 @@ const HOURS = [
   { name: 'night', hour: 21.5 },
 ] as const;
 
-/** Bearings along the Row from the corner shop, in degrees. */
-const FACES = [90, 270] as const;
-
-function wanted(hour: string, face: number): boolean {
+function wanted(hour: string, vantage: string): boolean {
   const ask = process.env['CITY_SHOTS'];
   if (ask === undefined || ask === '') return true;
-  const [h, f] = ask.split(':');
-  return h === hour && (f === undefined || Number(f) === face);
+  const [h, v] = ask.split(':');
+  return h === hour && (v === undefined || v === vantage);
 }
 
 test('Downtown from the pavement', async ({ page }, info) => {
@@ -64,9 +64,11 @@ test('Downtown from the pavement', async ({ page }, info) => {
   );
   let shots = 0;
   for (const when of HOURS) {
-    for (const face of FACES) {
-      if (!wanted(when.name, face)) continue;
-      await page.goto(`/?at=corner-shop&debug=1&view=street&face=${face}&hour=${when.hour}#play`);
+    for (const vantage of CITY_VANTAGES) {
+      if (!wanted(when.name, vantage.name)) continue;
+      await page.goto(
+        `/?at=${vantage.at}&debug=1&view=street&face=${vantage.face}&hour=${when.hour}#play`,
+      );
       await page.waitForSelector('canvas', { timeout: 120_000 });
       await expect
         .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'), {
@@ -76,7 +78,7 @@ test('Downtown from the pavement', async ({ page }, info) => {
       /* The sky, the signs and the crowd stream in. */
       await page.waitForTimeout(9000);
       await page.screenshot({
-        path: `${OUT}/${when.name}-${face}-${size}.jpg`,
+        path: `${OUT}/${when.name}-${vantage.name}-${size}.jpg`,
         type: 'jpeg',
         quality: 72,
         scale: 'css',

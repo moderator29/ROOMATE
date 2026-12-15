@@ -12,6 +12,8 @@
  */
 
 import type { TowerFacadeDef } from '@roomate/content';
+import { paintHash as hash } from './paintHash.ts';
+import { shopInterior } from './shopInterior.ts';
 
 /** Pixels on a side of one painted tile. */
 export const FACADE_SIZE = 512;
@@ -35,12 +37,23 @@ function hexToRgb(hex: string): readonly [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-function hash(a: number, b: number, salt: number): number {
-  const h = Math.imul((a * 73_856_093) ^ (b * 19_349_663) ^ (salt * 83_492_791), 2_654_435_761);
-  return ((h >>> 0) % 10_000) / 10_000;
-}
-
 const clamp = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
+
+/** Where the glass sits in a bay-by-storey cell, in 0..1 of the cell. */
+export function glassRect(
+  def: TowerFacadeDef,
+  storey: number,
+): {
+  readonly left: number;
+  readonly bottom: number;
+  readonly wide: number;
+  readonly tall: number;
+} {
+  const slab = def.slab / storey;
+  const wide = def.glassWide;
+  const tall = def.glassTall;
+  return { left: (1 - wide) / 2, bottom: slab + (1 - slab - tall) * 0.45, wide, tall };
+}
 
 /** What a point in one bay-by-storey cell is, from 0..1 across and up. */
 export function facadeMaterialAt(
@@ -53,10 +66,7 @@ export function facadeMaterialAt(
   if (def.fin && (fx < 0.06 || fx > 0.94)) return 'fin';
   if (fy < slab) return 'slab';
   if (def.balcony && fy < slab + 0.3 && fx > 0.04 && fx < 0.96) return 'rail';
-  const gw = def.glassWide;
-  const gh = def.glassTall;
-  const left = (1 - gw) / 2;
-  const bottom = slab + (1 - slab - gh) * 0.45;
+  const { left, bottom, tall: gh } = glassRect(def, storey);
   const inX = fx >= left && fx <= 1 - left;
   const inY = fy >= bottom && fy <= bottom + gh;
   if (!inX || !inY) return 'wall';
@@ -94,54 +104,6 @@ const ROOM_LIGHTS: readonly (readonly [number, number, number])[] = [
   [255, 206, 140],
 ];
 
-/** The fallback for an empty table, which the tables below never are. */
-const WARM_SHOP: readonly [number, number, number] = [242, 214, 168];
-
-/** Warm shop light, and the goods on the shelves, by bay. */
-const SHOP_TONES: readonly (readonly [number, number, number])[] = [
-  [242, 214, 168],
-  [236, 226, 206],
-  [250, 222, 180],
-  [226, 232, 236],
-];
-const GOODS: readonly (readonly [number, number, number])[] = [
-  [196, 88, 64],
-  [64, 118, 150],
-  [222, 178, 72],
-  [92, 140, 96],
-  [176, 92, 140],
-  [230, 230, 222],
-];
-
-/**
- * What is seen through a shop's glass: a lit back wall, shelves of goods in
- * rows, a ceiling strip light, and the darker shop floor. Read from 0..1
- * across and up the bay; the bay index varies the goods.
- */
-export function shopInterior(
-  bay: number,
-  fx: number,
-  fy: number,
-): readonly [number, number, number] {
-  const tone = SHOP_TONES[Math.floor(hash(bay, 0, 21) * SHOP_TONES.length)] ?? WARM_SHOP;
-  if (fy > 0.8)
-    return fy > 0.86 && fy < 0.89 ? [255, 250, 236] : [tone[0] * 0.9, tone[1] * 0.9, tone[2] * 0.9];
-  if (fy < 0.22) return [tone[0] * 0.45, tone[1] * 0.42, tone[2] * 0.4];
-  /* Three shelves of goods, a gap of wall between each. */
-  const row = Math.floor((fy - 0.22) / 0.19);
-  const inRow = ((fy - 0.22) / 0.19) % 1;
-  if (inRow > 0.62) return [tone[0] * 0.62, tone[1] * 0.58, tone[2] * 0.54];
-  const item = Math.floor(fx * 9);
-  const good = GOODS[Math.floor(hash(bay * 9 + item, row, 23) * GOODS.length)] ?? WARM_SHOP;
-  const shade = 0.75 + hash(bay * 9 + item, row, 29) * 0.25;
-  /* Goods read as colour, never as a test card: halfway back to the shop's own light. */
-  return [
-    (good[0] * shade + tone[0] * 0.7) / 2,
-    (good[1] * shade + tone[1] * 0.7) / 2,
-    (good[2] * shade + tone[2] * 0.7) / 2,
-  ];
-}
-
 /**
  * Some floors are out for the night and some are working late: a floor's
  * own share of lit rooms, from none to nearly double the family's.
@@ -165,6 +127,16 @@ export function paintFacade(
   const glass = hexToRgb(def.glass);
   const cellW = size / def.bays;
   const cellH = size / def.storeys;
+  const pane = glassRect(def, storey);
+  /* A shop pane's interior, by bay and pixel, read twice: colour and glow. */
+  const inside = (cx: number, fx: number, fy: number): readonly [number, number, number] =>
+    shopInterior(
+      cx,
+      (fx - pane.left) / pane.wide,
+      (fy - pane.bottom) / pane.tall,
+      def.bay * pane.wide,
+      storey * pane.tall,
+    );
   for (let py = 0; py < size; py += 1) {
     /* Row 0 is the bottom of the texture in three's convention (flipY off for data). */
     const cy = Math.floor(py / cellH);
@@ -183,7 +155,7 @@ export function paintFacade(
       switch (what) {
         case 'glass': {
           if (def.interior) {
-            const shop = shopInterior(cx, fx, fy);
+            const shop = inside(cx, fx, fy);
             /* The glass over it: a little of the street mirrored, mostly the shop. */
             r = shop[0] * 0.78 + glass[0] * 0.22;
             g = shop[1] * 0.78 + glass[1] * 0.22;
@@ -245,7 +217,7 @@ export function paintFacade(
       surface[at + 3] = 255;
       height[py * size + px] = RELIEF[what];
       if (what === 'glass' && def.interior) {
-        const shop = shopInterior(cx, fx, fy);
+        const shop = inside(cx, fx, fy);
         glow[at] = clamp(shop[0]);
         glow[at + 1] = clamp(shop[1]);
         glow[at + 2] = clamp(shop[2]);

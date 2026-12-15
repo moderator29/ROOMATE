@@ -244,6 +244,20 @@ export const CITY_SKY = {
   intensity: { day: 0.9, golden: 0.85, dusk: 0.7 },
   /** At full night the dusk panorama keeps this share, so stars of light stay. */
   nightShare: 0.25,
+  /**
+   * Aerial perspective: past `near` metres a tower fades toward its sky's
+   * horizon haze, up to `amount` of it at `far`, so the skyline steps back
+   * in paler layers instead of standing as flat slabs. The colours are the
+   * cleaned panoramas' own horizon band (`ASSETS.csv`).
+   */
+  haze: {
+    near: 60,
+    far: 420,
+    colour: { day: '#a3c2dc', golden: '#c9a9b8', dusk: '#6a5a86' },
+    amount: { day: 0.55, golden: 0.5, dusk: 0.35 },
+  },
+  /** How strongly tower glass and metal mirror the sky panorama. */
+  reflection: { day: 1, golden: 0.9, dusk: 0.45 },
 } as const;
 
 /**

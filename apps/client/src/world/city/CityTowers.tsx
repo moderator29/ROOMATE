@@ -12,6 +12,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   Color,
+  type Material,
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -28,12 +29,43 @@ import {
   DOWNTOWN_TOWERS,
   STREET_WALL,
   TOWER_FACADES,
+  CITY_SKY,
   TOWER_NIGHT,
   type TowerFacade,
 } from '@roomate/content';
 import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
+import { skyFor, useSkyTexture } from './skyTexture.ts';
+
+/*
+ * Aerial perspective, shared by every tower material: one set of uniforms,
+ * set once a render. Past `near` metres a facade leans toward the sky's
+ * horizon haze, so far towers step back in paler layers with their windows
+ * still showing, where the fog alone left them flat slabs.
+ */
+const HAZE = {
+  uHaze: { value: new Color() },
+  uHazeAmount: { value: 0 },
+  uHazeNear: { value: CITY_SKY.haze.near },
+  uHazeFar: { value: CITY_SKY.haze.far },
+};
+
+function withHaze<M extends Material>(material: M): M {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, HAZE);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        'void main() {',
+        'uniform vec3 uHaze;\nuniform float uHazeAmount;\nuniform float uHazeNear;\nuniform float uHazeFar;\nvoid main() {',
+      )
+      .replace(
+        '#include <fog_fragment>',
+        'gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, uHazeAmount * smoothstep(uHazeNear, uHazeFar, length(vViewPosition)));\n#include <fog_fragment>',
+      );
+  };
+  return material;
+}
 
 function texture(data: Uint8Array, size: number, space: ColorSpace): DataTexture {
   const made = new DataTexture(data, size, size, RGBAFormat);
@@ -75,6 +107,7 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
     metalness: 1,
     vertexColors: true,
   });
+  withHaze(made);
   painted.set(facade, made);
   return made;
 }
@@ -86,20 +119,26 @@ interface CityTowersProps {
   readonly night: number;
   /** Whether the district's towers throw shadows on the street. */
   readonly shadows: boolean;
+  /** The street's hour: which sky the glass mirrors and the haze is coloured by. */
+  readonly hour: number;
 }
 
-export function CityTowers({ boxes, night, shadows }: CityTowersProps): React.JSX.Element {
+export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): React.JSX.Element {
   const geometries = useMemo(() => towerGeometries(boxes), [boxes]);
   const metal = useMemo(
     () =>
-      new MeshStandardMaterial({
-        color: new Color('#ffffff'),
-        roughness: 0.45,
-        metalness: 0.55,
-        vertexColors: true,
-      }),
+      withHaze(
+        new MeshStandardMaterial({
+          color: new Color('#ffffff'),
+          roughness: 0.45,
+          metalness: 0.55,
+          vertexColors: true,
+        }),
+      ),
     [],
   );
+  const name = skyFor(hour);
+  const sky = useSkyTexture(name);
   const glow = useMemo(
     () => new MeshBasicMaterial({ color: new Color('#ffffff'), vertexColors: true }),
     [],
@@ -113,6 +152,21 @@ export function CityTowers({ boxes, night, shadows }: CityTowersProps): React.JS
   }
   /* A crown band by day is a pale strip; by night it is a light. */
   glow.color.setScalar(0.35 + (TOWER_NIGHT.crown - 0.35) * lit);
+  /*
+   * The glass mirrors the sky that hangs behind it, not the generic
+   * gradient the kit lends the scene: blue by day, burning at golden hour.
+   * Night dims both the mirror and the haze with the panorama itself.
+   */
+  const dim = name === 'dusk' ? 1 - lit * (1 - CITY_SKY.nightShare) : 1;
+  for (const material of [...[...geometries.facades.keys()].map(facadeMaterial), metal]) {
+    if (material.envMap !== sky) {
+      material.envMap = sky;
+      material.needsUpdate = true;
+    }
+    material.envMapIntensity = CITY_SKY.reflection[name] * dim;
+  }
+  HAZE.uHaze.value.set(CITY_SKY.haze.colour[name]).multiplyScalar(dim);
+  HAZE.uHazeAmount.value = CITY_SKY.haze.amount[name];
 
   useEffect(
     () => () => {

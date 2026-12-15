@@ -180,6 +180,7 @@ import {
   type PairView,
 } from './store.ts';
 import { tellStory } from '../story/missions/bus.ts';
+import { debugHour } from '../perf/stats.ts';
 
 /**
  * Where the washing up ends up. Cooking dirties the sink, not the cooker,
@@ -401,10 +402,17 @@ function objectNameOf(home: InteriorDef, objectId: string): string | null {
 function resumeFlat(): FlatSave {
   const held = useGameStore.getState();
   const running = !(held.clock.day === 1 && held.clock.minuteOfDay === 0);
-  if (running) return { clock: held.clock, household: held.household, needs: held.needs };
-  return (
-    readFlatSave() ?? { clock: createClock(), household: createHousehold(), needs: createNeeds() }
-  );
+  const resumed: FlatSave = running
+    ? { clock: held.clock, household: held.household, needs: held.needs }
+    : (readFlatSave() ?? {
+        clock: createClock(),
+        household: createHousehold(),
+        needs: createNeeds(),
+      });
+  /* The proof pack's held hour, so the HUD clock shows the hour the sky is lit for. */
+  const asked = typeof window === 'undefined' ? null : debugHour();
+  if (asked === null || running) return resumed;
+  return { ...resumed, clock: { ...resumed.clock, minuteOfDay: Math.round(asked * 60) } };
 }
 
 /**

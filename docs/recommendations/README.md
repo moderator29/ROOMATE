@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1512 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1195 film, 317 later. Done 50, in progress 8, assigned 127, open 1321, parked 6.
+**1530 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1209 film, 321 later. Done 50, in progress 8, assigned 128, open 1338, parked 6.
 
 ## How to read an item
 
@@ -81,7 +81,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 2    | 1           | 70       | 165  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 55    | 55   | 0     | 0    | 0           | 0        | 53   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 55    | 52   | 3     | 5    | 3           | 17       | 30   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 73    | 66   | 7     | 5    | 3           | 18       | 47   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 111   | 96   | 15    | 0    | 1           | 22       | 87   | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 62    | 39   | 23    | 0    | 0           | 0        | 62   | 0      |
@@ -131,3 +131,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 22, 15 December:** the airport end to end: 20 items in [airport.md](airport.md).
 - **Wave 23, 15 December:** the coast and Gull Point, with phone budgets: 18 items in [coast.md](coast.md).
 - **Wave 24, 15 December:** the station quarter's main street: 15 items in [station-train.md](station-train.md).
+- **Wave 25, 15 December:** character customisation and the wardrobe: 18 items in [characters.md](characters.md).

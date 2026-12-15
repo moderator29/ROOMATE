@@ -98,7 +98,10 @@ function coverable(material: Material): boolean {
 function patch(material: Material): void {
   const before = material.onBeforeCompile.bind(material);
   const key = material.customProgramCacheKey.bind(material);
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, renderer: WebGLRenderer) => {
+  material.onBeforeCompile = (
+    shader: WebGLProgramParametersWithUniforms,
+    renderer: WebGLRenderer,
+  ) => {
     before(shader, renderer);
     shader.uniforms.roomateCover = SNOW_COVER;
     shader.uniforms.roomateViewInverse = SNOW_VIEW_INVERSE;

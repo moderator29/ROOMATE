@@ -29,7 +29,10 @@ export function CityPost({
   winter = false,
 }: CityPostProps): React.JSX.Element {
   const look = useLook('downtown', hour);
-  const grade = useMemo(() => (winter ? winterGrade(look.grade) : look.grade), [winter, look.grade]);
+  const grade = useMemo(
+    () => (winter ? winterGrade(look.grade) : look.grade),
+    [winter, look.grade],
+  );
   const lut = useGradeLut(grade);
   const sky = usePhysicalSky(hour, look.band, settings.post);
   return (

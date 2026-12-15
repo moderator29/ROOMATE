@@ -20,10 +20,18 @@
 
 import { Winter } from './winter/Winter.tsx';
 import { winterAsked } from './winter/season.ts';
+import { StreetStory } from './winter/StreetStory.tsx';
+import { FILM_CLOCK, FilmCamera, filmAsked } from './winter/FilmCamera.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap } from 'three';
-import { CAMERA, CITY_LIGHT, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
+import {
+  CAMERA,
+  CITY_FILM,
+  CITY_LIGHT,
+  MARKET_ROW_MARKET,
+  type CharacterId,
+} from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
 import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
@@ -226,6 +234,7 @@ export function StreetScene({
   const { tier, settings } = useGraphicsTier();
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
+  const filming = useMemo(() => filmAsked(), []);
   useEffect(() => {
     perfStats.tier = tier;
     return () => {
@@ -435,6 +444,11 @@ export function StreetScene({
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
         {winter ? <Winter /> : null}
+        {winter ? (
+          <StreetStory
+            {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
+          />
+        ) : null}
         <CityTowers
           boxes={MARKET_ROW_CITY_BOXES}
           night={sky.night}
@@ -509,15 +523,17 @@ export function StreetScene({
         <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
-        <LocalPlayer
-          characterId={characterId}
-          start={start}
-          arrivals={arrivals}
-          obstacles={MARKET_ROW_OBSTACLES}
-          input={walking}
-          onMove={onMove}
-          rideRef={ride}
-        />
+        {filming ? null : (
+          <LocalPlayer
+            characterId={characterId}
+            start={start}
+            arrivals={arrivals}
+            obstacles={MARKET_ROW_OBSTACLES}
+            input={walking}
+            onMove={onMove}
+            rideRef={ride}
+          />
+        )}
         {/*
         The drive. Mounted only while the player is in something, so a
         street nobody is driving on pays nothing for it, and it draws no
@@ -542,6 +558,7 @@ export function StreetScene({
         <AdaptiveQuality />
         <StreetCostProbe />
         <CityPost settings={settings} hour={sky.hour} night={sky.night} winter={winter} />
+        {filming ? <FilmCamera /> : null}
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

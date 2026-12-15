@@ -9,6 +9,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Color, FogExp2 } from 'three';
 import { WINTER } from '@roomate/content';
 import { STREET_SNOW, STREET_WET } from '../detailMap.ts';
+import { roadUniforms } from '../road/roadMaterials.ts';
 import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
 import { Snowfall } from './Snowfall.tsx';
 
@@ -25,10 +26,13 @@ export function Winter({ falling = true }: { readonly falling?: boolean }): Reac
     SNOW_COVER.value = WINTER.cover;
     STREET_SNOW.value = 1;
     const wet = STREET_WET.value;
+    const roadWet = roadUniforms.uWetness.value;
     STREET_WET.value = Math.max(wet, WINTER.wet);
     return () => {
       SNOW_COVER.value = 0;
       STREET_SNOW.value = 0;
+      roadUniforms.uRoadSnow.value = 0;
+      roadUniforms.uWetness.value = roadWet;
       STREET_WET.value = wet;
     };
   }, []);
@@ -48,6 +52,8 @@ export function Winter({ falling = true }: { readonly falling?: boolean }): Reac
     SNOW_VIEW_INVERSE.value.copy(camera.matrixWorld);
     /* The street keeps writing its own wet with the hour; winter holds it up. */
     if (STREET_WET.value < WINTER.wet) STREET_WET.value = WINTER.wet;
+    roadUniforms.uRoadSnow.value = 1;
+    if (roadUniforms.uWetness.value < WINTER.wet) roadUniforms.uWetness.value = WINTER.wet;
     since.current += delta;
     if (since.current >= RECOVER_S) {
       since.current = 0;

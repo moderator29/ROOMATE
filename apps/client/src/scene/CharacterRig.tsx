@@ -30,6 +30,7 @@ import {
   CUTAWAY,
   DEFAULT_BUILD,
   FACE_RIGS,
+  clipChain,
   MOVEMENT,
   NEAR_FADE,
   PALETTE,
@@ -438,7 +439,12 @@ function GlbRig({
     if (seated.current) {
       // The standing stabiliser is authored for the idle pose. An action clip
       // poses the whole body itself, so the stance fades out of its way.
-      const wanted = speed < BODY_FEEL.gaitStart && motion.current.action === null ? 1 : 0;
+      const wanted =
+        speed < BODY_FEEL.gaitStart &&
+        motion.current.action === null &&
+        (motion.current.clip ?? null) === null
+          ? 1
+          : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       /*
        * The stabiliser stays on through an action, and only a walk takes it
@@ -488,7 +494,18 @@ function GlbRig({
     // they move it drops, so no clip plays over a walk.
     /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
     const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
-    const want: Pose = gait === 'idle' && acting !== null ? acting : gait;
+    /*
+     * A performance clip by name wins over the action while he stands. A
+     * model without it plays the nearest stand-in it does carry
+     * (`clipChain` in the comedy adapter), down to one every model has.
+     */
+    const asked = motion.current.clip ?? null;
+    const performing: Pose | null =
+      asked === null
+        ? null
+        : (clipChain(asked).find((name) => (actions[name] ?? null) !== null) ?? null);
+    const staged = performing ?? acting;
+    const want: Pose = gait === 'idle' && staged !== null ? staged : gait;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;

@@ -36,9 +36,9 @@ Each rule says what we do, then why, then the source.
    - Attenuate the size by depth.
    - Two rates of fall and a sideways sway keep it from looking like a
      screensaver.
-   Sources: [Soledad Penades, snow with shaders](https://soledadpenades.com/articles/three-js-tutorials/rendering-snow-with-shaders/),
-   [the GPU rain-box paper](https://classes.cs.uchicago.edu/archive/2022/fall/23700-1/papers/gpu-rain.pdf),
-   [three.js forum, points vanishing](https://discourse.threejs.org/t/three-points-disappear-before-exiting-frustum/44064).
+     Sources: [Soledad Penades, snow with shaders](https://soledadpenades.com/articles/three-js-tutorials/rendering-snow-with-shaders/),
+     [the GPU rain-box paper](https://classes.cs.uchicago.edu/archive/2022/fall/23700-1/papers/gpu-rain.pdf),
+     [three.js forum, points vanishing](https://discourse.threejs.org/t/three-points-disappear-before-exiting-frustum/44064).
 6. **Lying snow is a world-space mask, not new geometry.**
    - A world normal and a world position are passed from the vertex shader.
    - Cover = smoothstep on the up-facing normal × world-space noise
@@ -47,18 +47,18 @@ Each rule says what we do, then why, then the source.
    - This puts snow on roofs, ledges, kerbs and the tops of cars with no new
      meshes, through one shared `onBeforeCompile`, chained after any patch
      the material already has, with its own program-cache key.
-   Sources: [three.js forum, normals in onBeforeCompile](https://discourse.threejs.org/t/how-to-use-the-normal-in-fragment-shader-when-use-onbeforecompile/37167),
-   [three.js forum, chaining onBeforeCompile](https://discourse.threejs.org/t/three-js-how-to-modify-a-material-shader-multiple-times/47450/2),
-   [jME forum, world normal varying](https://hub.jmonkeyengine.org/t/getting-world-normal-in-fragment-shader/26403).
+     Sources: [three.js forum, normals in onBeforeCompile](https://discourse.threejs.org/t/how-to-use-the-normal-in-fragment-shader-when-use-onbeforecompile/37167),
+     [three.js forum, chaining onBeforeCompile](https://discourse.threejs.org/t/three-js-how-to-modify-a-material-shader-multiple-times/47450/2),
+     [jME forum, world normal varying](https://hub.jmonkeyengine.org/t/getting-world-normal-in-fragment-shader/26403).
 7. **The road is slush and wet, not white.**
    - Wet means a darker albedo and a much lower roughness: the ground takes
      the sky and the shop light.
    - Standing water goes to near-zero roughness, in noise-masked patches.
    - Slush is grey-white, in noise patches biased to the road's edges and the
      wheel tracks, never a clean white sheet.
-   Sources: [Nguyenova, wet roads in driving simulations](https://cescg.org/wp-content/uploads/2021/03/Nguyenova-Rendering-Wet-Roads-in-Driving-Simulations-1.pdf),
-   [Jensen, Legakis and Dorsey, wet materials](https://groups.csail.mit.edu/graphics/pubs/wet_materials_egwr99.pdf),
-   [Tatarchuk, rain in city environments](https://advances.realtimerendering.com/s2006/Chapter3-Artist-Directable_Real-Time_Rain_Rendering_in_City_Environments.pdf).
+     Sources: [Nguyenova, wet roads in driving simulations](https://cescg.org/wp-content/uploads/2021/03/Nguyenova-Rendering-Wet-Roads-in-Driving-Simulations-1.pdf),
+     [Jensen, Legakis and Dorsey, wet materials](https://groups.csail.mit.edu/graphics/pubs/wet_materials_egwr99.pdf),
+     [Tatarchuk, rain in city environments](https://advances.realtimerendering.com/s2006/Chapter3-Artist-Directable_Real-Time_Rain_Rendering_in_City_Environments.pdf).
 8. **Characters never get the cover.** Skinned meshes are skipped: a white
    cap on a raccoon's head reads as a bug, not as weather.
 
@@ -89,8 +89,8 @@ Each rule says what we do, then why, then the source.
     - Few sharp turns: a sharp corner on a spline reads as a bump.
     - "Slow is smooth": a speed a viewer could walk at, never faster than
       about 4 m/s at street level.
-    Sources: [Centripetal Catmull-Rom](https://en.wikipedia.com/wiki/Centripetal_Catmull%E2%80%93Rom_spline),
-    [three.js forum, camera along a curve](https://discourse.threejs.org/t/moving-camera-smoothly-along-a-geometry-made-out-of-curvepath/1172).
+      Sources: [Centripetal Catmull-Rom](https://en.wikipedia.com/wiki/Centripetal_Catmull%E2%80%93Rom_spline),
+      [three.js forum, camera along a curve](https://discourse.threejs.org/t/moving-camera-smoothly-along-a-geometry-made-out-of-curvepath/1172).
 
 ## 5. Keeping it fast on phones
 

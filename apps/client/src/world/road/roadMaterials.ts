@@ -35,7 +35,13 @@ import {
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { ASPHALT, GUTTER, KERB_STONE, PAVING, ROAD_LIGHTS, WET } from '@roomate/content';
+import { ASPHALT, GUTTER, KERB_STONE, PAVING, ROAD_LIGHTS, WET, WINTER } from '@roomate/content';
+
+/** A colour as a GLSL vec3, in the working (linear) space. */
+function glsl(hex: string): string {
+  const c = new Color(hex);
+  return `vec3(${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)})`;
+}
 import {
   asphaltPixels,
   coverPixels,
@@ -103,6 +109,8 @@ function generatedSet(): RoadMaterialSet {
 /** Shared by every road material: one write a frame moves them all. */
 export const roadUniforms = {
   uWetness: { value: 0 },
+  /** Winter on the road, 0 to 1 (`WINTER`): slush on the carriageway, trodden snow on the stone. */
+  uRoadSnow: { value: 0 },
   uRoadNoise: { value: null as Texture | null },
   uRoadLightCount: { value: 0 },
   uRoadLightPos: { value: Array.from({ length: ROAD_LIGHTS.maxLights }, () => new Vector3()) },
@@ -152,6 +160,8 @@ uniform float uRoadLightRange[ROAD_LIGHTS];
 function patch(material: MeshStandardMaterial, options: PatchOptions): void {
   noiseTexture();
   const { kind } = options;
+  /* The road takes its winter from this patch (`uRoadSnow`), not the lying-snow cover. */
+  material.userData.roomateGround = kind;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, roadUniforms, {
       uPorosity: { value: options.porosity },
@@ -188,7 +198,8 @@ vRoad = aRoad;`,
 ${COMMON_PARS}
 ${LIGHT_PARS}
 uniform float uPorosity;
-uniform float uMacro;`,
+uniform float uMacro;
+uniform float uRoadSnow;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -242,7 +253,19 @@ float roadPuddle = 0.0;
 }
 #endif
 diffuseColor.rgb *= mix(1.0, ${WET.darken.toFixed(3)}, roadWet * uPorosity);
-diffuseColor.rgb *= 1.0 - roadPuddle * 0.25;`,
+diffuseColor.rgb *= 1.0 - roadPuddle * 0.25;
+float roadSnow = 0.0;
+#if defined(ROAD_ASPHALT)
+roadSnow = smoothstep(0.5, 0.78, roadN.b * 0.3 + roadFine.r * 0.7) * (1.0 - roadTrack) * ${WINTER.slush.toFixed(3)};
+diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow * uRoadSnow);
+#elif defined(ROAD_PAINT)
+roadSnow = smoothstep(0.35, 0.7, roadFine.r) * ${WINTER.slush.toFixed(3)};
+diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow * uRoadSnow);
+#else
+roadSnow = smoothstep(0.22, 0.55, roadN.g * 0.5 + roadFine.b * 0.5) * ${WINTER.pavement.toFixed(3)};
+diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.coverColour)}, roadSnow * uRoadSnow);
+#endif
+roadSnow *= uRoadSnow * (1.0 - roadPuddle);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -251,12 +274,13 @@ diffuseColor.rgb *= 1.0 - roadPuddle * 0.25;`,
 roughnessFactor -= roadTrack * ${ASPHALT.trackPolish.toFixed(3)};
 #endif
 roughnessFactor = mix(roughnessFactor, min(roughnessFactor, ${WET.roughness.toFixed(3)}), roadWet);
-roughnessFactor = mix(roughnessFactor, ${WET.puddleRoughness.toFixed(3)}, roadPuddle);`,
+roughnessFactor = mix(roughnessFactor, ${WET.puddleRoughness.toFixed(3)}, roadPuddle);
+roughnessFactor = mix(roughnessFactor, 0.6, roadSnow);`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-normal = normalize(mix(normal, nonPerturbedNormal, max(roadPuddle, roadWet * 0.8)));`,
+normal = normalize(mix(normal, nonPerturbedNormal, max(max(roadPuddle, roadWet * 0.8), roadSnow)));`,
       )
       .replace(
         '#include <lights_fragment_maps>',

@@ -10,7 +10,7 @@
  */
 
 import { BODY_FEEL, MOVEMENT } from '@roomate/content';
-import type { AnimHint } from '@roomate/content';
+import type { AnimHint, StageClip } from '@roomate/content';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -19,7 +19,7 @@ export type Gait = 'idle' | 'walk' | 'run';
  * the interaction catalogue names in its `anim` field. The action names are
  * `AnimHint` exactly, so a hint is a clip name with no lookup table.
  */
-export type Pose = Gait | AnimHint;
+export type Pose = Gait | AnimHint | StageClip;
 
 /** The speed the walk-to-run line sits at, before its dead band. */
 export const RUN_THRESHOLD = (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2;

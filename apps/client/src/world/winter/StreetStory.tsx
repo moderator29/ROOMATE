@@ -1,0 +1,225 @@
+/**
+ * The street's own story, outside Number 14 (`STREET_SCENE`): two
+ * flatmates chatting, two more walking up together and waving, and the Gym
+ * Bro going over on the ice into the snow pile and swearing he meant it.
+ *
+ * The same stage player as the flat's scenes; this file adds only what the
+ * street brings to it: the ice he slips on, the pile he lands in and the
+ * puff of snow when he does.
+ */
+
+import { useMemo, useRef, type RefObject } from 'react';
+import { useFrame } from '@react-three/fiber';
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  ShaderMaterial,
+  SphereGeometry,
+  type Points,
+} from 'three';
+import { STREET_SCENE, WINTER } from '@roomate/content';
+import { layBeats } from '@roomate/sim';
+import { blockScene, type StagePose } from '../../comedy/gate/blocking.ts';
+import { StagedCast } from '../../comedy/gate/StagedCast.tsx';
+import { playSting } from '../../comedy/stings.ts';
+
+/** How long the puff hangs after he lands, milliseconds. */
+const PUFF_MS = 1100;
+const PUFF_BITS = 60;
+
+/** The pile stands on the pavement's top, metres, and is a low heap, not a ball. */
+const PILE_LIFT_M = 0.12;
+const PILE_SQUASH = 0.42;
+
+/**
+ * A lump of ploughed snow: a sphere whose surface is pushed in and out by a
+ * fixed ripple, so it reads as heaped snow rather than a smooth ball.
+ */
+function lumpy(): SphereGeometry {
+  const geometry = new SphereGeometry(1, 36, 20);
+  const at = geometry.getAttribute('position');
+  for (let i = 0; i < at.count; i += 1) {
+    const x = at.getX(i);
+    const y = at.getY(i);
+    const z = at.getZ(i);
+    const ripple =
+      1 +
+      0.09 * Math.sin(x * 5.1 + z * 3.7) +
+      0.06 * Math.sin(y * 7.3 - x * 4.2) +
+      0.04 * Math.sin(z * 11.0 + y * 2.3);
+    at.setXYZ(i, x * ripple, y * ripple, z * ripple);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** A heap of snow against the kerb: a few lumps, one mesh each, nothing to load. */
+function SnowPile({ x, z, radius }: { x: number; z: number; radius: number }): React.JSX.Element {
+  const lumps = useMemo(
+    () =>
+      [
+        [0, 0, 1],
+        [0.55, 0.12, 0.72],
+        [-0.5, -0.1, 0.66],
+        [0.15, 0.45, 0.6],
+        [-0.2, -0.42, 0.55],
+      ] as const,
+    [],
+  );
+  const geometry = useMemo(() => lumpy(), []);
+  return (
+    <group position={[x, PILE_LIFT_M, z]}>
+      {lumps.map(([dx, dz, s]) => (
+        <mesh
+          key={`${String(dx)}:${String(dz)}`}
+          geometry={geometry}
+          position={[dx * radius, 0, dz * radius]}
+          scale={[radius * s, radius * s * PILE_SQUASH, radius * s]}
+          castShadow
+          receiveShadow
+          userData={{ roomateNoSnow: true }}
+        >
+          <meshStandardMaterial
+            color={WINTER.coverColour}
+            roughness={0.9}
+            emissive={WINTER.pileGlow}
+            emissiveIntensity={1}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** The ice: a smooth, dark, glassy patch the sky shows in. */
+function IcePatch({ x, z }: { x: number; z: number }): React.JSX.Element {
+  return (
+    <mesh
+      position={[x, 0.155, z]}
+      rotation={[-Math.PI / 2, 0, 0.3]}
+      scale={[1.5, 0.9, 1]}
+      receiveShadow
+      userData={{ roomateNoSnow: true }}
+    >
+      <circleGeometry args={[0.8, 28]} />
+      <meshStandardMaterial
+        color="#9fb4c6"
+        roughness={0.04}
+        metalness={0.1}
+        transparent
+        opacity={0.7}
+      />
+    </mesh>
+  );
+}
+
+/** The burst of snow when he lands: one draw call, driven by the time since. */
+function Puff({
+  x,
+  z,
+  points,
+}: {
+  x: number;
+  z: number;
+  points: RefObject<Points | null>;
+}): React.JSX.Element {
+  const { geometry, material } = useMemo(() => {
+    const geo = new BufferGeometry();
+    const dirs = new Float32Array(PUFF_BITS * 3);
+    for (let i = 0; i < PUFF_BITS; i += 1) {
+      const a = (i / PUFF_BITS) * Math.PI * 2 * 7.13;
+      const r = 0.5 + ((i * 37) % 11) / 11;
+      dirs[i * 3] = Math.cos(a) * r;
+      dirs[i * 3 + 1] = 0.6 + ((i * 53) % 13) / 13;
+      dirs[i * 3 + 2] = Math.sin(a) * r;
+    }
+    geo.setAttribute('position', new BufferAttribute(dirs, 3));
+    const mat = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: { uK: { value: 0 } },
+      vertexShader: `
+uniform float uK;
+varying float vA;
+void main() {
+  vec3 p = position * uK * 1.2;
+  p.y = position.y * uK * 1.4 - 2.2 * uK * uK;
+  vec4 view = modelViewMatrix * vec4( p, 1.0 );
+  gl_Position = projectionMatrix * view;
+  gl_PointSize = 60.0 / max( 0.5, -view.z );
+  vA = ( 1.0 - uK ) * step( 0.001, uK );
+}`,
+      fragmentShader: `
+varying float vA;
+void main() {
+  float d = length( gl_PointCoord - 0.5 );
+  gl_FragColor = vec4( vec3( 0.95 ) * ( 1.0 - smoothstep( 0.15, 0.5, d ) ) * vA, 1.0 );
+}`,
+    });
+    return { geometry: geo, material: mat };
+  }, []);
+  return (
+    <points
+      ref={points}
+      geometry={geometry}
+      material={material}
+      position={[x, 0.3, z]}
+      frustumCulled={false}
+    />
+  );
+}
+
+export function StreetStory({
+  onPose,
+  time,
+}: {
+  readonly onPose?: (pose: StagePose, t: number) => void;
+  /** The film's clock, when a film is being made; the story loops on its own otherwise. */
+  readonly time?: () => number;
+}): React.JSX.Element {
+  const scene = STREET_SCENE;
+  const { blocking, fallAt } = useMemo(() => {
+    const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
+    const fall = laid.directions.find((d) => d.beat === 'fall');
+    return {
+      blocking: blockScene(
+        laid.directions,
+        scene,
+        { objects: [], rooms: [] },
+        laid.endMs,
+        scene.ice.slideM,
+      ),
+      fallAt: fall === undefined ? -1 : fall.atMs + fall.ms * 0.45,
+    };
+  }, [scene]);
+  const puff = useRef<Points>(null);
+  const holder = useRef<{ t: number }>({ t: 0 });
+
+  useFrame(() => {
+    const p = puff.current;
+    if (p === null || !(p.material instanceof ShaderMaterial)) return;
+    const k = (holder.current.t - fallAt) / PUFF_MS;
+    const u = p.material.uniforms.uK;
+    if (u !== undefined) u.value = k > 0 && k < 1 ? k : 0;
+  });
+
+  return (
+    <group>
+      <IcePatch x={scene.ice.x} z={scene.ice.z} />
+      <SnowPile x={scene.pile.x} z={scene.pile.z} radius={scene.pile.radiusM} />
+      <Puff x={scene.pile.x} z={scene.pile.z} points={puff} />
+      <StagedCast
+        blocking={blocking}
+        restMs={4000}
+        onSting={playSting}
+        {...(time === undefined ? {} : { time })}
+        onPose={(pose, t) => {
+          holder.current.t = t;
+          onPose?.(pose, t);
+        }}
+      />
+    </group>
+  );
+}

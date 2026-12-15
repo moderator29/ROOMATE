@@ -20,7 +20,9 @@ export const WINTER = {
   /** The drift the wind gives the whole fall, metres a second (x, z). */
   drift: [0.35, 0.12] as const,
   /** Flake size on screen at one metre, pixels, before the pixel ratio. */
-  flakePx: 46,
+  flakePx: 38,
+  /** The largest a flake may draw, pixels before the pixel ratio, so none reads as a blob. */
+  flakeMaxPx: 7,
   /** How white a flake is against the light, 0 to 1. */
   flakeOpacity: 0.85,
 
@@ -32,6 +34,8 @@ export const WINTER = {
   coverNoise: 0.9,
   /** The lying snow's colour: blue-white, never paper white. */
   coverColour: '#e9eef6',
+  /** What lifts a heap of snow out of the dusk: snow throws light back even in shade. */
+  pileGlow: '#3b3d42',
   /** Below this height (metres) the ground is the street's, and gets slush instead. */
   groundBelowM: 0.04,
 

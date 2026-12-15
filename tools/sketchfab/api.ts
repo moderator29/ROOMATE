@@ -45,6 +45,8 @@ export interface SearchOptions {
   readonly count: number;
   readonly maxFaces?: number;
   readonly sort: 'relevance' | 'likes' | 'views' | 'recent';
+  /** A Sketchfab category slug, for example `architecture` or `furniture-home`. */
+  readonly category?: string;
 }
 
 const SORTS: Readonly<Record<SearchOptions['sort'], string | null>> = {
@@ -65,6 +67,7 @@ export async function searchModels(options: SearchOptions): Promise<ModelRecord[
   const sort = SORTS[options.sort];
   if (sort !== null) params.set('sort_by', sort);
   if (options.maxFaces !== undefined) params.set('max_face_count', String(options.maxFaces));
+  if (options.category !== undefined) params.set('categories', options.category);
   const body = await getJson(`/search?${params.toString()}`);
   const results =
     typeof body === 'object' && body !== null && 'results' in body && Array.isArray(body.results)

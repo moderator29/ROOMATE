@@ -2,6 +2,7 @@
  * The Sketchfab library tool.
  *
  *   pnpm sketchfab search "<words>" [--licence cc0|by] [--count 24] [--max-faces N] [--sort likes]
+ *                         [--in architecture|furniture-home|cars-vehicles|nature-plants] [--sheet out.jpg]
  *   pnpm sketchfab fetch <uid> --category <id> [--height m | --length m] [--slug name]
  *   pnpm sketchfab thumbs [<slug> ...]
  *   pnpm sketchfab doc
@@ -20,12 +21,13 @@
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp, { type OverlayOptions } from 'sharp';
 import { renderPreviews } from '../assets/preview.ts';
 import { repoFile, today } from '../assets/register-file.ts';
 import { downloadGlb, getModel, searchModels, type SearchOptions } from './api.ts';
 import { CATEGORIES, isCategoryId, slugify, type CategoryId } from './categories.ts';
 import { libraryMarkdown } from './library-doc.ts';
-import { authorName, contentScreen, licenceGate, modelPage } from './licence.ts';
+import { authorName, contentScreen, licenceGate, modelPage, type ModelRecord } from './licence.ts';
 import { optimiseGlb } from './optimise.ts';
 import {
   readCatalogue,
@@ -74,12 +76,14 @@ async function search(args: readonly string[]): Promise<void> {
   if (licence !== 'cc0' && licence !== 'by') throw new Error('--licence must be cc0 or by');
   const sort = (flag(args, 'sort') ?? 'likes') as SearchOptions['sort'];
   const maxFaces = numberFlag(args, 'max-faces');
+  const within = flag(args, 'in');
   const results = await searchModels({
     query,
     licence,
     count: numberFlag(args, 'count') ?? 24,
     sort,
     ...(maxFaces === undefined ? {} : { maxFaces }),
+    ...(within === undefined ? {} : { category: within }),
   });
   for (const model of results) {
     const screen = contentScreen(model);
@@ -89,6 +93,52 @@ async function search(args: readonly string[]): Promise<void> {
     );
   }
   console.log(`${String(results.length)} results`);
+  const sheet = flag(args, 'sheet');
+  if (sheet !== undefined)
+    await contactSheet(
+      results.filter((m) => contentScreen(m) === null),
+      sheet,
+    );
+}
+
+const TILE_W = 256;
+const TILE_H = 170;
+
+const escapeXml = (text: string): string =>
+  text.replace(/[<>&"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
+
+/** The listing pictures in a grid, numbered, with uid and triangles: for choosing by eye. */
+async function contactSheet(models: readonly ModelRecord[], out: string): Promise<void> {
+  const columns = 5;
+  const rows = Math.max(1, Math.ceil(models.length / columns));
+  const tiles: OverlayOptions[] = [];
+  for (const [index, model] of models.entries()) {
+    const left = (index % columns) * TILE_W;
+    const top = Math.floor(index / columns) * TILE_H;
+    if (model.thumbnail !== null) {
+      const response = await fetch(model.thumbnail);
+      if (response.ok) {
+        const picture = await sharp(Buffer.from(await response.arrayBuffer()))
+          .resize(TILE_W, TILE_H - 30, { fit: 'cover' })
+          .toBuffer();
+        tiles.push({ input: picture, left, top });
+      }
+    }
+    const label =
+      `${String(index + 1)}. ${model.uid.slice(0, 8)} ${String(model.faceCount ?? '?')}t ${model.name}`.slice(
+        0,
+        44,
+      );
+    const svg = `<svg width="${String(TILE_W)}" height="30"><rect width="100%" height="100%" fill="#111"/><text x="4" y="20" font-family="sans-serif" font-size="12" fill="#eee">${escapeXml(label)}</text></svg>`;
+    tiles.push({ input: Buffer.from(svg), left, top: top + TILE_H - 30 });
+  }
+  await sharp({
+    create: { width: columns * TILE_W, height: rows * TILE_H, channels: 3, background: '#222' },
+  })
+    .composite(tiles)
+    .jpeg({ quality: 80 })
+    .toFile(out);
+  console.log(`contact sheet: ${out}`);
 }
 
 /** Photographs a library file into the screens folder; returns the thumbnail path. */

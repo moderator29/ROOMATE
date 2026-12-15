@@ -86,3 +86,22 @@ ships globally, and a background that speaks has to speak somewhere.
 - **postprocessing** by Raoul van Rüschen — Zlib — and **n8ao** by N8python —
   ISC (its repository also carries a CC0 dedication) — the post-processing
   stack and its ambient occlusion.
+
+## 3D models from Sketchfab (CC BY 4.0)
+
+Each model below was downloaded through Sketchfab's API by `tools/sketchfab/`, its licence read on its own record, then optimised and rescaled. They are library candidates until the main coordinator approves them.
+
+- "Highrise concept" (https://sketchfab.com/3d-models/5d28f929fb8f45e2860370a6d82fca56) by VertaScan (https://sketchfab.com/VertaScan), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "High Rise Building Props" (https://sketchfab.com/3d-models/adc2f3679d364051a6a707cc79ad62d5) by VertaScan (https://sketchfab.com/VertaScan), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Building Modern Glass" (https://sketchfab.com/3d-models/1f79bf7c0d2c4d55b9958596543411a8) by overfota1988 (https://sketchfab.com/overfota1988), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Modern Blue Glass Skyscraper (Game-Ready)" (https://sketchfab.com/3d-models/a4ab70d7250d4ddaba2c8a27562956b6) by azoz@toji (https://sketchfab.com/Mohamedezzat12), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "City pack 7" (https://sketchfab.com/3d-models/6550e37439814c348e2c884aa740ca3c) by Pasha (https://sketchfab.com/Pasha.), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "High rise building (improved SketchUp reupload)" (https://sketchfab.com/3d-models/b05e137cee37443e91d750cd9e86d91d) by bean(alwayshasbean) (https://sketchfab.com/alwayshasbean), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Modern Building Design" (https://sketchfab.com/3d-models/c98f7de66b754cdea6e15224ba27eeb4) by stha8848.ramit (https://sketchfab.com/stha8848.ramit), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "office building" (https://sketchfab.com/3d-models/b9771e5fed0e4b08abd96fd9aae7d379) by iagoArt3D (https://sketchfab.com/iagoDev), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Realistic Storefront by Jungle Jim" (https://sketchfab.com/3d-models/a6a237f6b4ef4b6b95b0403d4ffc6978) by Jungle Jim (https://sketchfab.com/jungle_jim), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Street Lamp" (https://sketchfab.com/3d-models/9a09a3a47b03435f8d7d329d80e86516) by desvat (https://sketchfab.com/desvat), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Scifi Lamp" (https://sketchfab.com/3d-models/0ebe1c2b306c493ba4903f09c979739c) by Jokond (https://sketchfab.com/Jokond), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Modern Bench 1" (https://sketchfab.com/3d-models/caa4515e36444e4c8c100296463e83c1) by Elasta Kristya (https://sketchfab.com/luca3d), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "Modern Bench 2" (https://sketchfab.com/3d-models/118e358d76a642329b51c5cdd2ffc1c6) by Elasta Kristya (https://sketchfab.com/luca3d), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- "City Bench" (https://sketchfab.com/3d-models/973507d6b4e44265887f8feffa6de13e) by matejbiskup97 (https://sketchfab.com/matejbiskup97), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.

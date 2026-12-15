@@ -24,6 +24,24 @@ export interface ModelRecord {
     readonly profileUrl: string | null;
   };
   readonly tags: readonly { readonly name: string }[];
+  /** The listing picture nearest 256 px wide, for contact sheets. */
+  readonly thumbnail: string | null;
+}
+
+function thumbnailOf(raw: Json): string | null {
+  const thumbnails = raw['thumbnails'];
+  const images =
+    isObject(thumbnails) && Array.isArray(thumbnails['images']) ? thumbnails['images'] : [];
+  let best: { url: string; gap: number } | null = null;
+  for (const image of images) {
+    if (!isObject(image)) continue;
+    const url = str(image['url']);
+    const width = num(image['width']);
+    if (url === null || width === null) continue;
+    const gap = Math.abs(width - 256);
+    if (best === null || gap < best.gap) best = { url, gap };
+  }
+  return best?.url ?? null;
 }
 
 type Json = Record<string, unknown>;
@@ -75,6 +93,7 @@ export function readModelRecord(raw: unknown): ModelRecord {
       const tagName = isObject(tag) ? str(tag['name']) : null;
       return tagName === null ? [] : [{ name: tagName }];
     }),
+    thumbnail: thumbnailOf(raw),
   };
 }
 
@@ -161,6 +180,20 @@ const BRAND_WORDS = [
   'adidas',
   'apple',
   'samsung',
+  'dior',
+  'hermes',
+  'birkin',
+  'gucci',
+  'louis vuitton',
+  'chanel',
+  'prada',
+  'rolex',
+  'coke',
+  'dhl',
+  'fedex',
+  'gls',
+  'oldsmobile',
+  'suzuki',
   'logo',
   'brand',
   'branded',
@@ -185,6 +218,35 @@ const LANDMARK_WORDS = [
   'flatiron',
   'times square',
   'sydney opera',
+  // A model named after a real city is usually a real building, and the
+  // world is global: no country-specific places.
+  'london',
+  'paris',
+  'new york',
+  'nyc',
+  'manhattan',
+  'chicago',
+  'miami',
+  'atlanta',
+  'singapore',
+  'dubai',
+  'tokyo',
+  'shanghai',
+  'hong kong',
+  'seoul',
+  'berlin',
+  'moscow',
+  'toronto',
+  'sydney',
+  'los angeles',
+  'san francisco',
+  'seattle',
+  'boston',
+  'lagos',
+  'mumbai',
+  'beijing',
+  'tower of',
+  'bank of',
 ] as const;
 
 const RIP_WORDS = [

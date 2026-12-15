@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1987 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1488 film, 499 later. Done 73, in progress 9, assigned 168, open 1729, parked 8.
+**1998 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1497 film, 501 later. Done 73, in progress 9, assigned 168, open 1740, parked 8.
 
 ## How to read an item
 
@@ -99,7 +99,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [districts.md](districts.md)             | The hospital and the other districts                     | 27    | 0    | 27    | 0    | 1           | 0        | 26   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 178   | 142  | 36    | 0    | 0           | 7        | 170  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 31    | 26   | 5     | 2    | 0           | 1        | 27   | 1      |
-| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
+| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 26    | 10   | 16    | 0    | 0           | 0        | 26   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 77    | 54   | 23    | 1    | 0           | 5        | 70   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 20    | 1    | 19    | 0    | 0           | 0        | 20   | 0      |
@@ -162,3 +162,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 49, 15 December:** the three films against THREE-FILMS.md: 13 items in [films.md](films.md).
 - **Wave 50, 15 December:** faces and expressions per roommate: 13 items in [characters.md](characters.md).
 - **Wave 51, 15 December:** animation feel and transitions: 12 items in [characters.md](characters.md).
+- **Wave 52, 15 December:** the title screen and the motto beats: 11 items in [motto-flow.md](motto-flow.md).

@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-251 items: 200 film, 51 later. Done 1, in progress 1, assigned 35, open 213, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+255 items: 203 film, 52 later. Done 1, in progress 1, assigned 35, open 217, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -403,3 +403,14 @@ Errors and being offline as played, read in `apps/client/src/app/App.tsx`, `net/
 | UI-249 | "You left the flat" when you did not.         | S    | M      | UI     | film  | open   | On a close the player did not ask for, say "Lost the flat. Trying again." and retry once by itself before the card. Offer "Play here alone" beside "Rejoin", so the flat goes on solo.                                                                                              | new      |
 | UI-250 | Going offline is noticed late.                | S    | M      | UI, MP | film  | open   | Listen for `offline` and `online`: show the small top banner at once ("No signal. The flat waits."), pause sends, and rejoin on `online`. Solo play is not interrupted.                                                                                                             | new      |
 | UI-251 | The failure lines are outside the copy files. | S    | L      | UI     | later | open   | Sixteen titles and lines are typed into `net/connection.ts` (`:313-766`), so the twelve-word and spelling checks never see them. Move them to `copy.ts` under `net.failed.*`.                                                                                                       | new      |
+
+## Wave 101 (16 December): badges and earned gold moments as played
+
+Badges and earned gold moments as played, read in `apps/client/src/screens/ProfileScreen.tsx`, `state/dayRecap.ts` and the HUD on integration. The three most player-visible items come first, each with file and line. (1) Badges can be lost again. "Clean sweep" and "Model roommate" read the recap history (`ProfileScreen.tsx:44`, `:62`), which keeps only seven days (`dayRecap.ts:38`). "Home maker" counts what you hold today (`:50-51`), so eating or selling takes it back (UI-252). (2) Winning a badge is silent: they are worked out only when Profile opens (`ProfileScreen.tsx:79`). Nothing in play gives the gold moment the rules keep for things earned (UI-253). (3) The five badges are written in a screen file (`ProfileScreen.tsx:27-66`), not in content, so no test or other screen can read them (UI-254).
+
+| Id     | Item                            | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                                                                   | Replaces |
+| ------ | ------------------------------- | ---- | ------ | ------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| UI-252 | Badges can be lost again.       | S    | H      | Systems | film  | open   | Store each badge with the day it was won, in the profile save, the moment its rule is first true. Once won, it stays. Add a test that plays eight days and keeps "Clean sweep".                                                | new      |
+| UI-253 | Winning a badge is silent.      | S    | H      | UI      | film  | open   | Check the rules where the numbers change (day end, rent paid, purchase), and show a short gold card at the top edge in the flat: the badge, its name, one line, and the earned sound. One at a time, never over a comedy beat. | new      |
+| UI-254 | The badges live in a screen.    | S    | M      | Systems | film  | open   | Move the five definitions to `packages/content` as data (id, name, line, rule kind and target), and judge them in the sim, so Profile, the HUD and the server all agree.                                                       | new      |
+| UI-255 | Five badges, and none is funny. | M    | M      | UI, B   | later | open   | Add badges from the comedy library, each tied to a real sim event: caught at the fridge at 3am, survived the landlord's knock, cooked for the whole flat, slept through the alarm. Twelve words or fewer each.                 | new      |

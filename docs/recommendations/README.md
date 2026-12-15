@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1357 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1074 film, 283 later. Done 48, in progress 7, assigned 98, open 1201, parked 3.
+**1357 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1074 film, 283 later. Done 48, in progress 8, assigned 101, open 1197, parked 3.
 
 ## How to read an item
 

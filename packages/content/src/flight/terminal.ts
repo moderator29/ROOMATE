@@ -1147,6 +1147,7 @@ export const AIRPORT_COPY = {
   gatesPrompt: 'Security',
   gatePrompt: 'Gate 2',
   boardTitle: 'Departures',
+  arrivalsTitle: 'Arrivals',
   status: {
     scheduled: 'On time',
     checkIn: 'Check-in',
@@ -1154,6 +1155,40 @@ export const AIRPORT_COPY = {
     closed: 'Gate closed',
     departed: 'Departed',
     delayed: 'Delayed',
+  },
+  /** What the boards say beside a flight, one or two words each. */
+  board: {
+    onTime: 'On time',
+    delayed: 'Delayed',
+    checkIn: 'Check-in open',
+    goToGate: 'Go to gate',
+    boarding: 'Boarding',
+    finalCall: 'Final call',
+    gateClosed: 'Gate closed',
+    departed: 'Departed',
+    approach: 'Landing soon',
+    landed: 'Landed',
+    baggage: 'Bags on belt',
+    arrived: 'Arrived',
+  },
+  /** The columns along the top of each board. */
+  columns: {
+    time: 'Time',
+    to: 'To',
+    from: 'From',
+    flight: 'Flight',
+    gate: 'Gate',
+    belt: 'Belt',
+    status: 'Status',
+    expected: 'Expected',
+  },
+  /** The gate screen beside each gate desk. */
+  gateScreen: {
+    gate: 'Gate',
+    next: 'Next from this gate',
+    none: 'No departures yet',
+    group: 'Now boarding group',
+    yours: 'Your flight',
   },
 } as const;
 

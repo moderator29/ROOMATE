@@ -5,3 +5,4 @@
 export * from './routes.js';
 export * from './terminal.js';
 export * from './shell.js';
+export * from './airfield.js';

@@ -32,8 +32,9 @@ export function glazing(o: InteriorObjectDef): Part[] {
     ...[-1, 1].map((side) => box(C.frame, [(side * (w - f)) / 2, h / 2, 0], [f, h, d * 0.55])),
     ...[-1, 1].map((side) => box(C.frame, [0, h / 2 + (side * (h - f)) / 2, 0], [w, f, d * 0.55])),
     // One sheet of glass, tinted a breath so it reads as glass and not air.
+    // Lit glass, not a painted veil: an unlit pane stayed pale at 3am.
     box(C.glass, [0, h / 2, 0], [w - f, h - f, 0.012], {
-      surface: 'soft',
+      surface: 'glass',
       opacity: K.glazing.glass,
     }),
     // A stone sill on the inside face, and the blind's cassette at the head.

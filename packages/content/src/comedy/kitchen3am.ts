@@ -39,7 +39,7 @@ const CATCH: PlanPoint = [10.15, 2.3];
 const SLICE: PlanPoint = [7.5, 3.24];
 const TABLE_EAST: PlanPoint = [8.12, 3.2];
 const TABLE_WEST: PlanPoint = [5.92, 3.2];
-const BILL_STOP: PlanPoint = [8.85, 3.9];
+const BILL_STOP: PlanPoint = [9.15, 3.3];
 const BILL_EATS: PlanPoint = [8.75, 1.62];
 
 /** Where each raccoon waits, out of the shot, before his entrance. */
@@ -51,7 +51,7 @@ const FREELOADER: readonly Blocking[] = [
   {
     from: 0,
     to: 6,
-    path: [[7.4, 5.5], [9.0, 5.5], [9.05, 4.3], [9.0, 2.4], FRIDGE],
+    path: [[9.9, 5.5], [9.3, 5.5], [9.3, 4.2], [9.0, 2.4], FRIDGE],
     clip: 'sneak',
     expression: 'hungry',
   },
@@ -202,7 +202,7 @@ const GYM_BRO: readonly Blocking[] = [
   {
     from: 7.2,
     to: 14.0,
-    path: [OFFSTAGE_GYM, [9.0, 5.5], [9.1, 4.2], CATCH],
+    path: [OFFSTAGE_GYM, [9.3, 5.5], [9.35, 4.2], CATCH],
     expression: 'sleepy',
     gesture: 'yawn',
   },
@@ -303,7 +303,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 38.6,
     to: 45.5,
-    path: [OFFSTAGE_BILL, [9.0, 5.5], [9.1, 4.25], BILL_STOP],
+    path: [OFFSTAGE_BILL, [9.3, 5.5], [9.3, 4.2], BILL_STOP],
     expression: 'sleepy',
     gesture: 'yawn',
   },
@@ -329,7 +329,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 49.7,
     to: 51.9,
-    path: [BILL_STOP, [9.15, 2.6], BILL_EATS],
+    path: [BILL_STOP, [9.2, 2.5], BILL_EATS],
     expression: 'sleepy',
     carry: ['cold-pizza-slice'],
   },
@@ -473,11 +473,25 @@ export const KITCHEN_3AM: DirectedScene = {
     'butter-block',
     'energy-can',
     'orange-fizz',
+    'water-bottle',
+    'iced-tea',
+    'fried-chicken-box',
+    'noodle-bowl',
+    'rice-plate',
+    'tinned-beans',
+    'leafy-greens',
+    'lemon-pair',
+    'red-tomato',
+    'carrot-bunch',
+    'strawberry-punnet',
+    'malt-drink',
+    'chocolate-bar',
+    'fresh-juice',
   ],
   dressing: DRESSING,
   camera: [
-    { t: 0, target: [8.6, 0.7, 3.0], azimuth: -18, pitch: 46, distance: 9.0 },
-    { t: 5.5, target: [8.9, 0.85, 2.0], azimuth: 6, pitch: 34, distance: 5.2 },
+    { t: 0, target: [8.8, 0.7, 2.9], azimuth: 24, pitch: 44, distance: 8.6 },
+    { t: 5.5, target: [8.9, 0.85, 2.0], azimuth: 14, pitch: 34, distance: 5.2 },
     { t: 9.5, target: [8.85, 0.95, 1.8], azimuth: 14, pitch: 28, distance: 4.0 },
     { t: 13.5, target: [9.35, 0.95, 2.0], azimuth: 6, pitch: 30, distance: 4.9 },
     { t: 20, target: [9.4, 0.95, 2.0], azimuth: 10, pitch: 28, distance: 4.5 },
@@ -487,8 +501,8 @@ export const KITCHEN_3AM: DirectedScene = {
     { t: 34, target: [7.0, 0.95, 3.2], azimuth: 0, pitch: 28, distance: 4.6 },
     { t: 37.5, target: [7.0, 0.95, 3.2], azimuth: 2, pitch: 26, distance: 4.1 },
     { t: 41, target: [7.2, 0.95, 3.2], azimuth: 4, pitch: 29, distance: 4.6 },
-    { t: 45.5, target: [7.7, 0.95, 3.3], azimuth: 8, pitch: 31, distance: 5.4 },
-    { t: 50, target: [8.3, 0.95, 2.7], azimuth: 12, pitch: 32, distance: 5.6 },
-    { t: 56, target: [8.2, 0.8, 2.8], azimuth: 18, pitch: 42, distance: 8.0 },
+    { t: 45.5, target: [8.3, 0.95, 3.1], azimuth: 30, pitch: 31, distance: 5.2 },
+    { t: 50, target: [8.5, 0.95, 2.7], azimuth: 30, pitch: 32, distance: 5.6 },
+    { t: 56, target: [8.4, 0.8, 2.8], azimuth: 28, pitch: 42, distance: 8.0 },
   ],
 };

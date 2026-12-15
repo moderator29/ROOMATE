@@ -42,6 +42,8 @@ export interface WinterBounds {
 
 const SNOW = '#e6edf6';
 const SNOW_SHADE = '#b4c2d6';
+/** Snow on the ground under a night sky: blue-grey, never a pale void. */
+const SNOW_NIGHT = '#4c5a72';
 /** Metres across one window and its share of wall, on a facade. */
 const WINDOW_PITCH = 2.6;
 const FLAKES = 1400;
@@ -256,12 +258,17 @@ export function WinterView({ bounds, windows, cityWindows }: WinterViewProps): R
     [textures],
   );
   const blocks = useMemo(() => blocksAround(bounds), [bounds]);
+  // The brighter the city's windows, the darker the night round them.
+  const ground = useMemo(
+    () => new Color(SNOW_SHADE).lerp(new Color(SNOW_NIGHT), Math.min(1, cityWindows)),
+    [cityWindows],
+  );
   return (
     <group>
       {/* The snow on the ground all round, a touch below the floor. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6, -0.06, 0]} receiveShadow>
         <planeGeometry args={[90, 90]} />
-        <meshStandardMaterial color={SNOW_SHADE} roughness={0.97} />
+        <meshStandardMaterial color={ground} roughness={0.97} />
       </mesh>
       {blocks.map((block) => (
         <Building

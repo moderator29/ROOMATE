@@ -47,7 +47,7 @@ const MUZZLE = 'headfront';
  * Where the sauce sits: from the muzzle marker, a touch forward and down to
  * the mouth; from a bare head joint, forward to the muzzle first.
  */
-const SAUCE = { forward: 0.17, drop: 0.02, muzzleForward: 0.005, muzzleDrop: -0.035 } as const;
+const SAUCE = { forward: 0.17, drop: 0.02, muzzleForward: 0.02, muzzleDrop: 0.07 } as const;
 
 /** The scene clock, and whether every raccoon is in: the capture script reads both. */
 export interface SceneClock {

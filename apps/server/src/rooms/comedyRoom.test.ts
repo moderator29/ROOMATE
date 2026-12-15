@@ -28,8 +28,9 @@ import {
 } from '@roomate/shared';
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
+import { freePort } from './freePort.js';
 
-const PORT = 3100 + Math.floor(Math.random() * 200);
+let PORT = 0;
 
 /** How far ahead of real time the comedy flats run, and which bits they may play. */
 const clock = { offsetMs: 0 };
@@ -92,6 +93,7 @@ beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define('house', ComedyHouse).filterBy(['code']);
+  PORT = await freePort();
   await server.listen(PORT);
 });
 

@@ -22,6 +22,7 @@ import {
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
+import { freePort } from './freePort.js';
 
 const SEED = 77;
 /* Day 1 is a Friday: Deep Night at The Deep End, door 40. */
@@ -98,13 +99,14 @@ describe('atTheBar', () => {
   });
 });
 
-const PORT = 3500 + Math.floor(Math.random() * 200);
+let PORT = 0;
 let server: Server;
 
 beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define('house', HouseRoom).filterBy(['code']);
+  PORT = await freePort();
   await server.listen(PORT);
 });
 

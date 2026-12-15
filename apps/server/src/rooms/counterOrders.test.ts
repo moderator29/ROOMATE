@@ -24,6 +24,7 @@ import {
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
 import { serveOrder } from './counterOrders.js';
+import { freePort } from './freePort.js';
 
 const menu = brandById('bunline')?.menu;
 if (menu?.[0] === undefined) throw new Error('bunline has no menu');
@@ -69,7 +70,7 @@ describe('serveOrder', () => {
   });
 });
 
-const PORT = 3500 + Math.floor(Math.random() * 200);
+let PORT = 0;
 let server: Server;
 
 interface Box {
@@ -103,6 +104,7 @@ beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define('house', HouseRoom).filterBy(['code']);
+  PORT = await freePort();
   await server.listen(PORT);
 });
 

@@ -29,9 +29,10 @@ import {
 } from '@roomate/shared';
 import { PlaceRoom } from './PlaceRoom.js';
 import { CoinDesk, type Fetcher } from './coin.js';
+import { freePort } from './freePort.js';
 
-const PORT = 2900 + Math.floor(Math.random() * 200);
-const ENDPOINT = `http://localhost:${String(PORT)}`;
+let PORT = 0;
+let ENDPOINT = '';
 
 const PROFILE_A = '11111111-1111-4111-8111-111111111111';
 const PROFILE_B = '22222222-2222-4222-8222-222222222222';
@@ -164,6 +165,8 @@ beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define(PLACE_ROOM, TestPlaceRoom).filterBy(['area']);
+  PORT = await freePort();
+  ENDPOINT = `http://localhost:${String(PORT)}`;
   await server.listen(PORT);
 });
 

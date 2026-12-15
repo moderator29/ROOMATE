@@ -36,8 +36,9 @@ import {
 } from '@roomate/shared';
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
+import { freePort } from './freePort.js';
 
-const PORT = 3100 + Math.floor(Math.random() * 200);
+let PORT = 0;
 
 let server: Server;
 
@@ -115,6 +116,7 @@ beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define('house', HouseRoom).filterBy(['code']);
+  PORT = await freePort();
   await server.listen(PORT);
 });
 

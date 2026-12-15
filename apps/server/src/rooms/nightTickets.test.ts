@@ -33,6 +33,7 @@ import {
 import { HouseRoom } from './HouseRoom.js';
 import { reserve } from './reservations.js';
 import { sellTicket } from './nightTickets.js';
+import { freePort } from './freePort.js';
 
 const SEED = 77;
 const OPENED = 1_000_000;
@@ -155,7 +156,7 @@ describe('sellTicket', () => {
   });
 });
 
-const PORT = 3300 + Math.floor(Math.random() * 200);
+let PORT = 0;
 let server: Server;
 
 interface Box {
@@ -189,6 +190,7 @@ beforeAll(async () => {
   const http = createServer();
   server = new Server({ transport: new WebSocketTransport({ server: http }) });
   server.define('house', HouseRoom).filterBy(['code']);
+  PORT = await freePort();
   await server.listen(PORT);
 });
 

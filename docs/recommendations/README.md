@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2211 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1618 film, 593 later. Done 140, in progress 72, assigned 153, open 1840, parked 6.
+**2218 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1620 film, 598 later. Done 140, in progress 72, assigned 153, open 1847, parked 6.
 
 ## How to read an item
 
@@ -108,7 +108,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 2        | 31   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 24    | 15   | 9     | 0    | 1           | 7        | 16   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 31    | 17   | 14    | 0    | 1           | 7        | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
 | [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 1    | 5           | 0        | 13   | 0      |
 
@@ -185,3 +185,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 70, 16 December:** the landlord, second pass: 10 items in [landlord.md](landlord.md), top three with file and line.
 - **Wave 71, 16 December:** the pets, second pass: 8 items in [pets.md](pets.md), top three with file and line.
 - **Wave 72, 16 December:** shared materials, second pass: 8 items in [materials.md](materials.md), top three with file and line; MAT-004, 005 and 007 in progress.
+- **Wave 73, 16 December:** activities as played: 7 items in [activities.md](activities.md), top three with file and line.

@@ -71,6 +71,35 @@ Candidates registered on 15 December, waiting for approval (20 in all):
 - fabric: acg-fabric084 to 087
 - stone: acg-marble012, 016, acg-travertine009, acg-onyx015
 
+## The physical sky (desktop, tablet and mid-tier phones)
+
+The HDRI is still the light. The physical sky (`@takram/three-atmosphere`) is what you see behind the world: a real sky and horizon for the hour, the air between the camera and the far buildings, and on desktops and tablets real clouds (`@takram/three-clouds`).
+
+```tsx
+const look = useLook('downtown', hour);
+const sky = usePhysicalSky(hour, look.band, settings.post);
+<RenderFoundation district="downtown" hour={hour} focusRef={focus}
+  parts={{ backdrop: sky === undefined }} />
+<PostStack settings={settings} lut={useGradeLut(look.grade)} sky={sky} />
+```
+
+- When the sky is on, turn the HDRI backdrop off: the sky draws behind everything.
+- Where a scene's ground stops short of the horizon, add `<FarGround />`. It is a wide disc of distant land just under the street, which the fog blends into the sky. Without it, the band under the horizon is black.
+- The sky follows the game's sun (`skyAt`). Cloud cover goes by band (`PHYSICAL_SKY.cloudCoverage`).
+- The tables are built on the GPU in idle moments after the scene starts. On a real GPU that takes under a second; the sky is dark until then.
+- Tuning: `PHYSICAL_SKY` in `packages/content/src/render/look.ts`. That covers exposure, latitude, the far ground's colour and cloud quality.
+
+## Wet ground
+
+```ts
+const wet = makeWetSurface(material); // patches the material in place, PBR maps and all
+wet.setWetness(0.8); // 0 dry, 1 after a downpour
+```
+
+- Wet ground darkens, goes glossy and gathers puddles in world space, so a road made of many tiles puddles as one surface.
+- The puddles reflect the sky light through PMREM. There is no screen-space pass, because realism-effects does not run on three 0.187 (DECISIONS, 15 December).
+- Tuning: `WET_SURFACE`.
+
 ## Phones
 
 - The low tier still gets the sky light, fog and 1k materials. It drops the shadow map and post stack, as `GRAPHICS_TIERS` already says.
@@ -80,4 +109,4 @@ Candidates registered on 15 December, waiting for approval (20 in all):
 
 ## Review page
 
-Open `/render.html?district=downtown&hour=18.5` with the dev server running. Every PBR set is on the ground, with a mirror ball, a lacquer ball, a matte ball and plaster blocks, all under that district's sky at that hour. Shots are in `docs/screens/render-foundation/`.
+Open `/render.html?district=downtown&hour=18.5` with the dev server running. Add `&sky=physical` for the physical sky and `&wet=0.8` for wet ground. `&still=1` draws twice a second, so a software renderer has idle time to build the sky. Every PBR set is on the ground, with a mirror ball, a lacquer ball, a matte ball and plaster blocks, all under that district's sky at that hour. Shots are in `docs/screens/render-foundation/`.

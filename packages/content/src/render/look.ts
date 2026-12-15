@@ -300,7 +300,7 @@ export const TEXTURE_LADDER = { low: '1k', mid: '1k', high: '2k' } as const;
 export type TextureSize = (typeof TEXTURE_LADDER)[keyof typeof TEXTURE_LADDER];
 
 /**
- * The PBR material sets baked into the game (`tools/textures/bake-pbr.ts`),
+ * The PBR material sets baked into the game (`tools/render/bake-pbr.ts`),
  * each from an approved gallery entry. Every set has `color`, `normal` and
  * `orm` (occlusion, roughness, metalness in R, G, B) at 1k and 2k, as WebP.
  */
@@ -328,3 +328,54 @@ export type PbrSetId = keyof typeof PBR_SETS;
 export function pbrUrl(id: PbrSetId, size: TextureSize, map: 'color' | 'normal' | 'orm'): string {
   return `/assets/textures/pbr/${id}/${size}/${map}.webp`;
 }
+
+/**
+ * The physical sky (`@takram/three-atmosphere`, `@takram/three-clouds`):
+ * the sky drawn from the sun's height, the air between the camera and the
+ * far buildings, and on tablets and desktops real clouds.
+ *
+ * The game's world is placed on a neutral mid latitude so the sky has an
+ * honest horizon; no city, country or landmark is implied. The sun still
+ * comes from the game's own clock (`skyAt`), not from a calendar.
+ */
+export const PHYSICAL_SKY = {
+  /** Where on the globe the frame sits, in degrees. Mid latitude, no place named. */
+  latitude: 35,
+  longitude: 0,
+  /**
+   * The sky's radiance is physical and far brighter than the scene's
+   * materials; this brings it to the scene's exposure. Measured by eye
+   * against the HDRI sky at 844x390, 15 December.
+   */
+  skyExposure: 3,
+  /** The far land below the horizon, past the end of the world's own ground: a dusty mid grey. */
+  groundAlbedo: '#4a4640',
+  /** The far ground disc (`FarGround.tsx`): how wide, and how far under the street. */
+  farGroundRadius: 3000,
+  farGroundDrop: 0.05,
+  /** How much of the sky the clouds cover, 0 to 1, by day band. */
+  cloudCoverage: { day: 0.34, golden: 0.42, dusk: 0.45, night: 0.3 },
+  /** The clouds' quality preset on the devices that draw them. */
+  cloudQuality: 'medium',
+  /** The blue noise the clouds' ray marcher jitters with: edge and depth, in texels. */
+  noiseSize: 64,
+  noiseDepth: 16,
+} as const;
+
+/**
+ * Wet ground after rain (`apps/client/src/render/foundation/wetSurface.ts`):
+ * how dark and how glossy a soaked surface goes, and the size of the
+ * puddles it gathers. Wetness itself, 0 to 1, comes from the weather.
+ */
+export const WET_SURFACE = {
+  /** A soaked surface's colour as a share of its dry colour. */
+  darken: 0.62,
+  /** A puddle's roughness: near a mirror, so it holds the sky. */
+  puddleRoughness: 0.06,
+  /** How far damp (not puddled) ground goes toward the puddle's gloss. */
+  dampGloss: 0.45,
+  /** Puddles per metre: 0.3 gives puddles a couple of metres across. */
+  puddleScale: 0.3,
+  /** How soft a puddle's edge is, in noise units. */
+  puddleEdge: 0.12,
+} as const;

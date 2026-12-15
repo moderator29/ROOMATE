@@ -16,7 +16,7 @@ import {
   type Texture,
 } from 'three';
 import { CITY_SKY } from '@roomate/content';
-import { skyFor } from '../city/CitySky.tsx';
+import { skyFor } from '../city/skyTexture.ts';
 
 const URLS = {
   day: '/assets/sky/leafy-day-2k.webp',

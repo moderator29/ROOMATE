@@ -65,3 +65,20 @@ export function clearStamp(): void {
   window.clearTimeout(leaveTimer);
   useMottoStamp.setState({ stamp: null });
 }
+
+/**
+ * When the last chaos beat landed in a clip's replay, in page time.
+ *
+ * A replay never raises the stamp on the screen (the clip is the point),
+ * but the clip itself carries it: the recorder reads this and inks "Never
+ * smooth." onto the frames that follow a sting, and only those.
+ */
+let clipStingAt = Number.NEGATIVE_INFINITY;
+
+export function markClipSting(now: number = performance.now()): void {
+  clipStingAt = now;
+}
+
+export function lastClipSting(): number {
+  return clipStingAt;
+}

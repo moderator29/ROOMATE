@@ -56,6 +56,8 @@ export const CALM_LINES: readonly string[] = [
 export const MOTTO_TIMING = {
   /** On the title: from the calm half landing to the chaos half. */
   titleChaosBeatMs: 1100,
+  /** Every clip ends on the motto, held this long. */
+  clipEndCardMs: 1500,
   /** The first-run beat: the calm, the twist, the raccoon, then the title. */
   introMottoMs: 4600,
   /** How long a calm line stays on a loading card before the next. */

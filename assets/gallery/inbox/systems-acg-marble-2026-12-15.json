@@ -1,0 +1,177 @@
+{
+  "lane": "systems",
+  "assets": [
+    {
+      "id": "acg-marble012",
+      "name": "Marble 012 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Marble012",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4672904
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Marble; tags: 012, 12, bathroom, elegant, glossy, gray, grey, kitchen. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-marble012/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-travertine009",
+      "name": "Travertine 009 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Travertine009",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 1.2 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3292870
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Travertine; tags: 9, beige, light, marble, stone, travertine, white. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-travertine009/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-onyx015",
+      "name": "Onyx 015 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Onyx015",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 3733264
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Onyx; tags: 15, marble, onyx, polished, smooth, stone, white. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-onyx015/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-marble016",
+      "name": "Marble 016 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Marble016",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4352207
+      },
+      "intendedUse": "Marble lobbies and stone floors (refs 13 and 16)",
+      "replaces": null,
+      "qualityNotes": "Marble; tags: 16, black, marble, reflective, shiny. Found by search \"marble\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-marble016/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    }
+  ]
+}

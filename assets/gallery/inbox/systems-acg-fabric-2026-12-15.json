@@ -1,0 +1,177 @@
+{
+  "lane": "systems",
+  "assets": [
+    {
+      "id": "acg-fabric087",
+      "name": "Fabric 087 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric087",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, opacity); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 10132372
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 087, 87, fabric, fabric087. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric087/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-fabric086",
+      "name": "Fabric 086 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric086",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "not stated by the source",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 7733757
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 086, 86, fabric, fabric086. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric086/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-fabric085",
+      "name": "Fabric 085 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric085",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9642154
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 085, 85, fabric, fabric085, orange, red, wool. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric085/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    },
+    {
+      "id": "acg-fabric084",
+      "name": "Fabric 084 (surface material)",
+      "category": "Interiors",
+      "subcategory": "Living rooms",
+      "source": {
+        "site": "ambientCG",
+        "url": "https://ambientcg.com/a/Fabric084",
+        "creator": "Lennart Demes (ambientCG)",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "url": "https://docs.ambientcg.com/license/",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["jpg", "png", "zip"],
+        "triangles": null,
+        "vertices": null,
+        "materials": 1,
+        "textures": "tiling PBR set (color, displacement, normal, roughness, ambient-occlusion); 1K and 2K baked to WebP on approval, up to 8K at the source",
+        "textureFiles": [],
+        "scale": "one tile covers about 0.3 m",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9333044
+      },
+      "intendedUse": "Cream boucle and linen upholstery (ref 16)",
+      "replaces": null,
+      "qualityNotes": "Fabric; tags: 084, 84, blue, fabric, fabric084, fur, microfiber, soft. Found by search \"fabric\". Judge the full set on the source page.",
+      "previews": ["assets/gallery/candidates/acg-fabric084/preview/three-quarter.webp"],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Found through the ambientCG API by systems for the high-gen upgrade."
+    }
+  ]
+}

@@ -3272,3 +3272,11 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
   - `realism-effects` (SSR and temporal reprojection);
   - `three-custom-shader-material` (wetness, dirt and decals on PBR).
     Pin exact versions and check three 0.187 compatibility before adding.
+
+## 2026-12-15: The shared render foundation (Systems)
+
+- **Where it lives.** One client module, `apps/client/src/render/foundation/`, with its tuning in `packages/content/src/render/look.ts`. Every scene uses it (`docs/design/RENDER-FOUNDATION.md`). Each district and hour gets one look, so a street, a lobby and a room at the same hour agree about the light.
+- **Sky light.** Seven approved Poly Haven HDRIs, 1k on every device, about 1.5 MB each and streamed after first load. PMREM already makes a 1k sky smooth for light and reflections, so 2k only costs bytes.
+- **Grade.** A 32³ lookup table baked on the CPU from six numbers (lift, gain, gamma, contrast, saturation, temperature) and rebaked in place as the hour moves. It is stored as bytes, because float textures do not filter linearly on many phones. There are no LUT image files to source or license.
+- **Materials.** PBR sets are baked from approved ambientCG sources to WebP at 1k (phones) and 2k (desktop), with occlusion, roughness and metalness packed into one ORM map. KTX2 can be added to the ladder later without changing callers.
+- **Getting materials in.** `tools/assets/fetch-ambientcg.ts` only registers candidates, as `discovered`. `tools/render/bake-pbr.ts` and `tools/render/fetch-hdri.ts` refuse anything the register does not show as approved.

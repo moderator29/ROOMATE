@@ -259,7 +259,8 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
       dusk: 'rooftop-night',
       night: 'rooftop-night',
     },
-    environmentScale: 1.4,
+    /* The skylight's courtyard sky is dim against a mall's lit stone: lifted, measured by eye at 844x390 (MALL, 15 December). */
+    environmentScale: 2.4,
     fogScale: 0.3,
     lean: { temperature: 0.02, saturation: 0.02, contrast: 0.02 },
   },

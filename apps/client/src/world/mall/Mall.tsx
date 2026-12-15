@@ -13,6 +13,7 @@ import { type LiftDesk, Lifts } from './Lifts.tsx';
 import { MallShell } from './MallShell.tsx';
 import { MallDressing } from './MallDressing.tsx';
 import { AdScreens } from './AdScreens.tsx';
+import { FoodHall } from './FoodHall.tsx';
 import { MallSurfaces } from './MallSurfaces.tsx';
 import { ParkedCars } from './ParkedCars.tsx';
 import { MallPeople } from './people/MallPeople.tsx';
@@ -59,6 +60,7 @@ export function Mall({
       <MallDressing />
       <MallSurfaces />
       <AdScreens />
+      <FoodHall />
       <ParkedCars />
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />

@@ -10,10 +10,14 @@
 
 import {
   MALL_FOOD_COURT,
+  MALL_FOOD_HALL,
   MALL_INFO_DESK,
   MALL_KIOSKS,
   MALL_KIOSK_SIZE,
+  SHOPFRONT_Z,
   mallLevelY,
+  foodHallClusters,
+  foodHallMenuSpots,
   mallTenantById,
 } from '@roomate/content';
 import { rgb } from './fitKit.ts';
@@ -32,7 +36,7 @@ function infoDesk(b: Builder): void {
     const px = x - Math.cos(a) * radius;
     const pz = z + Math.sin(a) * radius;
     const turn = Math.atan2(Math.cos(a), Math.sin(a));
-    b.box('stone', px, height / 2, pz, 0.62, height, 0.3, { rotY: turn });
+    b.box('travertine', px, height / 2, pz, 0.62, height, 0.3, { rotY: turn });
     b.box('brass', px, height + 0.02, pz, 0.64, 0.04, 0.42, { rotY: turn });
     b.box('lightLine', px - Math.cos(a) * 0.16, 0.08, pz + Math.sin(a) * 0.16, 0.6, 0.03, 0.01, {
       rotY: turn,
@@ -62,6 +66,90 @@ function foodCourt(b: Builder): void {
   b.box('steel', f.hall.x1 + 0.35, y + 0.5, 0, 0.6, 1.0, 2.4);
   b.box('darkMetal', f.hall.x1 + 0.35, y + 1.02, 0, 0.62, 0.04, 2.42);
   b.box('goodsGlow', f.hall.x1 + 0.6, y + 2.2, 0, 0.01, 0.4, 1.6, { colour: [0.98, 0.86, 0.6] });
+  featureWall(b, y);
+  /* Each pendant's cord, from the lamp's top to the ceiling. */
+  const h = MALL_FOOD_HALL;
+  const lampHeight = 0.95;
+  for (const [k, c] of foodHallClusters().entries()) {
+    h.pendantDrops.forEach((drop, i) => {
+      const a = (i / h.pendantDrops.length) * Math.PI * 2 + k;
+      const top = drop + lampHeight;
+      const x = c.x + Math.sin(a) * h.pendantSpread;
+      const z = c.z + Math.cos(a) * h.pendantSpread;
+      b.box('darkMetal', x, y + (top + h.ceiling) / 2, z, 0.012, h.ceiling - top, 0.012);
+    });
+    b.cylinder('brass', c.x, y + h.ceiling - 0.04, c.z, 0.16, 0.04, 16);
+  }
+}
+
+/**
+ * The east wall: a dark marble plinth, slatted oak either side of the tray
+ * return, and a dark marble band that carries the lit menu boxes
+ * (`FoodHall.tsx` draws their faces).
+ */
+function featureWall(b: Builder, y: number): void {
+  const h = MALL_FOOD_HALL;
+  const f = MALL_FOOD_COURT;
+  const x = h.wallX;
+  const z0 = -SHOPFRONT_Z;
+  const z1 = SHOPFRONT_Z;
+  b.span('marbleDark', x - 0.12, y, z0, x, y + h.plinth, z1);
+  for (const [a, c] of [
+    [z0, -h.trayGap],
+    [h.trayGap, z1],
+  ] as const) {
+    b.span('slatWall', x - 0.08, y + h.plinth, a, x, y + h.panelTop, c);
+  }
+  b.span('marbleDark', x - 0.1, y + h.panelTop, z0, x, y + h.ceiling - 0.25, z1);
+  b.span('lightLine', x - 0.14, y + h.panelTop - 0.02, z0 + 0.2, x - 0.1, y + h.panelTop, z1 - 0.2);
+  /* Behind the tray return, dark marble rather than the bare wall. */
+  b.span('marbleDark', x - 0.06, y + h.plinth, -h.trayGap, x, y + h.panelTop, h.trayGap);
+  /* The hall's side walls carry the same plinth, oak and marble band, so the room is one design. */
+  for (const side of [-1, 1]) {
+    const face = side * SHOPFRONT_Z;
+    const inward = -side;
+    const at = (depth: number): number => face + inward * depth;
+    b.span(
+      'marbleDark',
+      f.hall.x0,
+      y,
+      Math.min(face, at(0.12)),
+      x,
+      y + h.plinth,
+      Math.max(face, at(0.12)),
+    );
+    b.span(
+      'slatWall',
+      f.hall.x0,
+      y + h.plinth,
+      Math.min(face, at(0.08)),
+      x - 0.12,
+      y + h.panelTop,
+      Math.max(face, at(0.08)),
+    );
+    b.span(
+      'marbleDark',
+      f.hall.x0,
+      y + h.panelTop,
+      Math.min(face, at(0.1)),
+      x,
+      y + h.ceiling - 0.25,
+      Math.max(face, at(0.1)),
+    );
+  }
+  /* The menu boxes' black steel cases; their lit faces are `FoodHall.tsx`'s. */
+  const box = h.menuBoxes;
+  for (const z of foodHallMenuSpots(box.count)) {
+    b.box(
+      'darkMetal',
+      x - 0.1 - box.depth / 2,
+      y + box.y,
+      z,
+      box.depth,
+      box.height + 0.08,
+      box.width + 0.08,
+    );
+  }
 }
 
 /**
@@ -92,7 +180,7 @@ function kiosks(b: Builder): void {
         k.depth - 0.4,
         { colour: body },
       );
-    b.box('stone', x, k.counter + 0.02, hatch - faces * 0.2, k.width + 0.1, 0.04, 0.5);
+    b.box('marble', x, k.counter + 0.02, hatch - faces * 0.2, k.width + 0.1, 0.04, 0.5);
     b.box('glass', x, k.counter + 0.2, hatch - faces * 0.1, k.width - 0.3, 0.32, 0.3);
     b.box('goodsGlow', x, k.counter + 0.08, hatch - faces * 0.1, k.width - 0.4, 0.04, 0.24, {
       colour: rgb(brand.palette.accent),

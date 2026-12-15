@@ -266,7 +266,7 @@ function roofAndSkylight(b: Builder): void {
 function columns(b: Builder): void {
   for (const x of MALL_COLUMN_XS) {
     for (const z of [MALL_VOID.z0 - 1, MALL_VOID.z1 + 1]) {
-      b.cylinder('stone', x, 0, z, 0.36, MALL_ROOF_Y - SLAB, 24);
+      b.cylinder('travertine', x, 0, z, 0.36, MALL_ROOF_Y - SLAB, 24);
       for (const level of PUBLIC_LEVELS) {
         b.cylinder('darkMetal', x, mallLevelY(level), z, 0.38, 0.1, 24);
       }

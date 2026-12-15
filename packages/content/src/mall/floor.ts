@@ -186,3 +186,49 @@ export const MALL_CLEAN_SPOTS = {
   spineNorth: { level: 'g' as MallLevelId, x: 18, z: 5.7 },
   spineSouth: { level: 'g' as MallLevelId, x: -12, z: -5.7 },
 } as const;
+
+/**
+ * The food hall's dressing beyond its tables (`docs/design/MALL-LEVEL.md`):
+ * a feature wall on the east side (a dark marble plinth, slatted oak
+ * panels either side of the tray return, and a row of lit menu boxes
+ * above), pendant clusters over the tables and the warm pools they throw.
+ * Heights are metres above the hall's floor.
+ */
+export const MALL_FOOD_HALL = {
+  /** The east wall's inside face. */
+  wallX: 39.98,
+  plinth: 0.35,
+  panelTop: 3.1,
+  /** The gap the tray return keeps clear in the middle of the wall, half-width. */
+  trayGap: 1.6,
+  menuBoxes: { count: 6, width: 2.5, height: 0.95, y: 3.55, depth: 0.14 },
+  /** Ceiling of the hall: the storey's clear height. */
+  ceiling: 4.65,
+  /** A cluster of three lamps over every other table, their bottoms this high. */
+  pendantDrops: [2.35, 2.6, 2.85] as const,
+  pendantSpread: 0.32,
+  /** The warm pool a cluster throws on the floor and the table under it. */
+  pool: { radius: 1.5, colour: '#ffcf8f', strength: 0.5 },
+} as const;
+
+/** Where each pendant cluster hangs: over every other table, so the hall has rhythm. */
+export function foodHallClusters(): readonly { readonly x: number; readonly z: number }[] {
+  return foodCourtTables().filter((_, i) => i % 2 === 0);
+}
+
+/** Where each menu box hangs along the feature wall (z): half each side of the tray return. */
+export function foodHallMenuSpots(count: number): number[] {
+  const h = MALL_FOOD_HALL;
+  const f = MALL_FOOD_COURT;
+  const half = Math.ceil(count / 2);
+  const out: number[] = [];
+  for (const [a, b] of [
+    [f.hall.z0 + 0.4, -h.trayGap - 0.2],
+    [h.trayGap + 0.2, f.hall.z1 - 0.4],
+  ] as const) {
+    for (let i = 0; i < half && out.length < count; i += 1) {
+      out.push(a + ((b - a) * (i + 0.5)) / half);
+    }
+  }
+  return out;
+}

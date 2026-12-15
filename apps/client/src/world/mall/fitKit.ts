@@ -255,8 +255,10 @@ export function counter(f: Fitter, u: number, d: number, length: number, brand: 
     faceU: 0,
     faceD: 1,
   });
-  f.put('timber', u, 1.0, d, length, 0.05, 0.7);
-  f.put('goods', u, 0.49, d, length, 0.98, 0.66, rgb(brand.palette.primary));
+  /* A pale marble top on a dark marble front, with the brand in one lit band, not a painted box. */
+  f.put('marble', u, 1.0, d, length, 0.05, 0.7);
+  f.put('marbleDark', u, 0.47, d, length, 0.94, 0.66);
+  f.put('goods', u, 0.86, d - 0.335, length - 0.1, 0.08, 0.01, rgb(brand.palette.primary));
   f.put('darkMetal', u + length / 2 - 0.4, 1.2, d, 0.36, 0.26, 0.04);
   f.put('goodsGlow', u + length / 2 - 0.4, 1.2, d - 0.025, 0.32, 0.2, 0.01, [0.75, 0.85, 0.95]);
 }

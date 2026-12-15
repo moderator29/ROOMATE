@@ -25,6 +25,7 @@ import type { Sensed } from '../EntranceDoors.tsx';
 import { LiftDesk } from '../Lifts.tsx';
 import { Mall } from '../Mall.tsx';
 import { MallLight } from '../MallLight.tsx';
+import { MallLook } from '../MallLook.tsx';
 import { MallOutside } from '../MallOutside.tsx';
 import { ShopSheet } from '../ShopSheet.tsx';
 import { mallTextureBytes } from '../mallBudget.ts';
@@ -100,6 +101,7 @@ export function MallHarness(): React.JSX.Element {
     [desk],
   );
   const target = useMemo(() => new Vector3(...framing.target), [framing]);
+  const focus = useRef<readonly [number, number, number]>(framing.target);
   const southLift = MALL_LIFTS[0];
 
   const night = hour < 7 || hour >= 19;
@@ -125,6 +127,7 @@ export function MallHarness(): React.JSX.Element {
         camera={{ fov: framing.fov, near: 0.1, far: 600, position: [...framing.position] }}
       >
         <MallLight hour={hour} />
+        <MallLook hour={hour} focusRef={focus} />
         <Mall
           desk={desk}
           seconds={seconds}

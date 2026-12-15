@@ -11,13 +11,16 @@
  * `y` is the floor it stands on, `facing` in radians (0 looks along +z).
  */
 
+import type { PbrSetId } from '../render/look.js';
 import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from './layout.js';
 import {
   MALL_CLEAN_SPOTS,
   MALL_FOOD_COURT,
+  MALL_FOOD_HALL,
   MALL_GALLERY_PLANTER,
   MALL_GALLERY_PLANTERS,
   foodCourtTables,
+  foodHallClusters,
 } from './floor.js';
 
 export interface MallPlacement {
@@ -76,7 +79,7 @@ function ferns(): MallPlacement[] {
   });
   const y = mallLevelY(MALL_FOOD_COURT.level) + 0.5;
   for (const z of [-1.35, 1.35]) {
-    for (let i = 0; i < 7; i += 1) out.push(at(32.3 + i * 0.9, y, z, i * 2.1, 0.7));
+    for (let i = 0; i < 7; i += 1) out.push(at(32.3 + i * 0.9, y, z, i * 2.1, 1.1));
   }
   return out;
 }
@@ -103,7 +106,31 @@ function wetFloorSigns(): MallPlacement[] {
   );
 }
 
+/** Three lamps to a cluster, at three heights round the cluster's middle. */
+function pendants(): MallPlacement[] {
+  const h = MALL_FOOD_HALL;
+  const y = mallLevelY(MALL_FOOD_COURT.level);
+  return foodHallClusters().flatMap((c, k) =>
+    h.pendantDrops.map((drop, i) => {
+      const a = (i / h.pendantDrops.length) * Math.PI * 2 + k;
+      return at(
+        c.x + Math.sin(a) * h.pendantSpread,
+        y + drop,
+        c.z + Math.cos(a) * h.pendantSpread,
+        a,
+      );
+    }),
+  );
+}
+
 export const MALL_DRESSING: readonly MallDressingPiece[] = [
+  {
+    asset: 'ph-modern-ceiling-lamp-01',
+    part: 'modern_ceiling_lamp_01',
+    level: 2,
+    shadow: false,
+    places: pendants(),
+  },
   {
     asset: 'ph-outdoor-table-chair-set-01',
     part: 'outdoor_table_chair_set_01_table',
@@ -210,3 +237,26 @@ export const MALL_AD_SCREENS: readonly MallAdScreen[] = (['l1', 'l2'] as const).
     },
   ]),
 );
+
+/**
+ * The soft contact shade under every piece of furniture: a dark ellipse on
+ * the floor, `spread` times the piece's footprint, so a chair sits on the
+ * stone on every tier, including phones that draw no ambient occlusion.
+ */
+export const MALL_CONTACT_SHADE = { spread: 1.35, opacity: 0.55, lift: 0.012 } as const;
+
+/**
+ * The baked PBR sets (`render/look.ts` `PBR_SETS`) the mall's stone and
+ * timber take once entered: the columns and the info desk in travertine,
+ * counter tops in pale marble, counter fronts and the food court's plinth in
+ * dark marble, the food court's feature wall in slatted oak. `tint`
+ * multiplies the scan, warming a cool one onto the palette.
+ */
+export const MALL_PBR = {
+  travertine: { set: 'travertine', tint: '#ffffff', normalScale: 0.8 },
+  marble: { set: 'marble-white', tint: '#fff8ee', normalScale: 0.5 },
+  marbleDark: { set: 'marble-dark', tint: '#ffffff', normalScale: 0.5 },
+  slatWall: { set: 'slat-wall', tint: '#ffffff', normalScale: 1 },
+} as const satisfies Readonly<
+  Record<string, { readonly set: PbrSetId; readonly tint: string; readonly normalScale: number }>
+>;

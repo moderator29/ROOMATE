@@ -29,11 +29,13 @@ import type {
   PairOffer,
   HouseholdState,
   Interactable,
+  LandlordState,
   Needs,
   RestFrame,
   SimClock,
   DeviceState,
 } from '@roomate/sim';
+import { createLandlord } from '@roomate/sim';
 
 /** A line somebody in the flat is saying right now. */
 export interface Bubble {
@@ -200,6 +202,8 @@ export interface GameState {
   readonly needs: Needs;
   readonly meters: Readonly<Record<HudMeterKey, number>>;
   readonly household: HouseholdState;
+  /** The landlord's side of the lease, so the city can tell where he is. */
+  readonly landlord: LandlordState;
   /** Every device in the home and what it is set to. */
   readonly devices: readonly DeviceState[];
   /** Each room's air, how it feels with the people and the fans in it, and the word. */
@@ -291,6 +295,7 @@ const INITIAL_GAME_STATE: GameState = {
   needs: EMPTY_NEEDS,
   meters: { health: 0, hunger: 0, sanity: 0 },
   household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0, lateFeesMinor: 0 },
+  landlord: createLandlord(),
   devices: [],
   climate: [],
   roomId: null,

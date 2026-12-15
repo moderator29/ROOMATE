@@ -873,6 +873,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       needs: state.needs,
       meters: hudMeters(state.needs),
       household: state.household,
+      landlord: state.landlord,
       devices: state.home.devices,
       climate: state.home.climate.map((air) => {
         const occupants =

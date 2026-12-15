@@ -3272,3 +3272,11 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
   - `realism-effects` (SSR and temporal reprojection);
   - `three-custom-shader-material` (wetness, dirt and decals on PBR).
     Pin exact versions and check three 0.187 compatibility before adding.
+
+## 15 December 2026, HOMES: the way up, gable roofs and the leaf specks
+
+- **Every multi-floor home has a stair in its data, and blocks over three storeys have a lift.** `StairDef.through` lets one stair rise from the street door through a stack of volumes, as `LiftBankDef.through` already did. `packages/content/src/homes/wayUp.test.ts` fails the build otherwise. Why: the founder asked for a way up in every home, and the audit found none in any house.
+- **The Boss's duplex is the only house with a lift.** The design calls for it (a four-storey tower). Every other house gets a stair only.
+- **The kit gains gable roofs** (`RoofType 'gable'`, with pitch, ridge direction and cover) and accent door leaves (`BayDef.finish` on a door). Why: the leafy suburb reference needs pitched cousins and accent doors for variety along a row.
+- **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
+- **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.

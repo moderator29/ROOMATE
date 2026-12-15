@@ -35,6 +35,10 @@ export function emitRoof(sink: PartSink, volume: VolumeDef, tier: KitTier): void
     emitVault(sink, volume, tier);
     return;
   }
+  if (roof.type === 'gable') {
+    emitGable(sink, volume, tier);
+    return;
+  }
   if (roof.type !== 'deck')
     sink.span('concrete-grey', x + T, x1 - T, top - 0.22, top, z + T, z1 - T);
 
@@ -101,6 +105,66 @@ export function emitRoof(sink: PartSink, volume: VolumeDef, tier: KitTier): void
     sink.span('deck-timber', x + T, x1 - T, top, top + 0.06, z + T, z1 - T);
   }
   if (roof.frame !== undefined) emitFrame(sink, volume, roof.frame, tier);
+}
+
+/**
+ * A pitched roof: the walls' own finish carried up into a gable at each end,
+ * a thin dark roof in two slopes over it with its eaves past the walls, and
+ * a ridge cap. The ceiling slab stays, so the storey below is closed.
+ */
+export function emitGable(sink: PartSink, volume: VolumeDef, tier: KitTier): void {
+  const { x, z, width, depth, roof } = volume;
+  const top = volumeTop(volume);
+  const pitch = ((roof.pitch ?? 30) * Math.PI) / 180;
+  const alongX = (roof.ridge ?? 'x') === 'x';
+  const span = alongX ? depth : width;
+  const length = alongX ? width : depth;
+  const eaves = roof.overhang ?? 0.45;
+  const verge = Math.min(0.35, eaves);
+  const rise = (span / 2) * Math.tan(pitch);
+  const cx = x + width / 2;
+  const cz = z + depth / 2;
+  /* The roof's own frame: u along the ridge, v across it, down each slope. */
+  const rot = alongX ? 0 : Math.PI / 2;
+  const at = (v: number): { x: number; z: number } => ({
+    x: cx + v * Math.sin(rot),
+    z: cz + v * Math.cos(rot),
+  });
+  const cover = roof.cover ?? roof.coping;
+
+  if (tier !== 'far')
+    sink.span('concrete-grey', x + T, x + width - T, top - 0.22, top, z + T, z + depth - T);
+  sink.prism(volume.finish, cx, top, cz, span, rise, length, rot + Math.PI / 2);
+
+  const thick = 0.16;
+  const slopeLength = (span / 2 + eaves) / Math.cos(pitch);
+  for (const side of [1, -1] as const) {
+    /* The middle of the slope's pitch line, lifted half the roof's thickness off it. */
+    const run = (span / 2 + eaves) / 2;
+    const v = side * (run + (thick / 2) * Math.sin(pitch));
+    const y = top + rise - run * Math.tan(pitch) + (thick / 2) * Math.cos(pitch);
+    const centre = at(v);
+    sink.box(
+      cover,
+      centre.x,
+      y,
+      centre.z,
+      length + verge * 2,
+      thick,
+      slopeLength,
+      rot,
+      side * pitch,
+    );
+  }
+  if (tier === 'far') return;
+  /* The ridge cap and a gutter along each eave. */
+  const ridge = at(0);
+  sink.box(cover, ridge.x, top + rise + thick * 0.9, ridge.z, length + verge * 2, 0.08, 0.26, rot);
+  for (const side of [1, -1] as const) {
+    const edge = at(side * (span / 2 + eaves - 0.04));
+    const y = top + rise - (span / 2 + eaves) * Math.tan(pitch) - 0.02;
+    sink.box('metal-black', edge.x, y, edge.z, length + verge * 2, 0.12, 0.12, rot);
+  }
 }
 
 /** The deep frame round a front face: roof band, cheeks, timber soffit and downlights, a floor. */
@@ -328,6 +392,8 @@ export function emitRooftop(
   tier: KitTier,
 ): void {
   const top = volumeTop(volume) + (volume.roof.type === 'terrace' ? 0.06 : 0);
+  /* Nothing stands on a pitched roof. */
+  if (volume.roof.type === 'gable') return;
   for (const item of volume.roof.items ?? []) {
     const [dw, dd, dh] = ITEM_SIZE[item.kind];
     const w = item.width ?? dw;

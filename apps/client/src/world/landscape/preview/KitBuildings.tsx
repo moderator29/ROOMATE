@@ -37,6 +37,7 @@ export function withoutPlaceholderPlanting(building: AssembledBuilding): KitPart
     ),
     blobs: parts.blobs.filter((part) => !PLANTING_FAMILIES.has(part.family)),
     quads: parts.quads.filter((part) => !PLANTING_FAMILIES.has(part.family)),
+    prisms: parts.prisms ?? [],
   };
 }
 

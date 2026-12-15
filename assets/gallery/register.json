@@ -212,7 +212,13 @@
           "why": "APPROVED conditionally: batch 1 material."
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "by": "homes",
+          "on": "2026-12-15",
+          "text": "Cut to 1K WebP (colour, normal, roughness) at apps/client/public/assets/textures/surfaces/grass/ for the Leafy Modern lane harness (/homes.html) only, tiled every 2.4 m. Not in the game until the coordinator approves; production files left empty until then."
+        }
+      ],
       "productionFiles": [],
       "addedBy": "lane-33",
       "addedOn": "2026-12-14"

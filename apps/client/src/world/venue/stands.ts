@@ -64,6 +64,11 @@ const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
 const COUNTER_OUT = 0.95;
 /** And how far out again the raccoon stands to be served. */
 const STAND_OUT = 2.3;
+/**
+ * Metres from the Deep End's door to the far pavement across the road: the
+ * road's centre is 8.25 m out and its kerbs 6.6 m either side of it.
+ */
+const ACROSS_FROM_CLUB_M = 15.6;
 /** How close a raccoon has to be before a counter offers itself, in metres. */
 export const COUNTER_REACH = 2.4;
 
@@ -243,15 +248,20 @@ function openPlace(
     };
   }
   if (id === 'deep-end-front') {
-    /* On the pavement across from the Deep End's door, looking at it. */
+    /*
+     * On the far pavement across the road from the Deep End's door, looking
+     * at it. It stood 6 m out, which is the westbound lane: the traffic
+     * stopped for the raccoon standing there, and a van sat in front of
+     * the club in every shot.
+     */
     const club = layout.buildings.find((building) => building.id === DEEP_END_LOT);
     if (club === undefined) return null;
     const inward = facingRadians(club.entrance.facing);
     return {
       place: layout.def.id,
       landing: {
-        x: club.entrance.x - Math.sin(inward) * 6,
-        z: club.entrance.z - Math.cos(inward) * 6,
+        x: club.entrance.x - Math.sin(inward) * ACROSS_FROM_CLUB_M,
+        z: club.entrance.z - Math.cos(inward) * ACROSS_FROM_CLUB_M,
         facing: inward,
       },
     };

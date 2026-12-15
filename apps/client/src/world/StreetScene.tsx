@@ -464,7 +464,7 @@ export function StreetScene({
         {winter ? <Winter /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
-        <DeepEndFront winter={winter} />
+        <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}

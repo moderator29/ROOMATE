@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-coffee-machine",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-coffee-machine/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Compact espresso machine with a cup",
+    "credit": null
+  },
+  "sourceTriangles": 2924,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 25404,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 16628,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 8960,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.lod2.glb"
+    }
+  ],
+  "totalBytes": 50992,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

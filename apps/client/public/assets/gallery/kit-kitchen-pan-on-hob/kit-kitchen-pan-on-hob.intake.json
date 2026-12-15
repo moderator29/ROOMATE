@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-pan-on-hob",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-pan-on-hob/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Frying pan, with its lid beside it",
+    "credit": null
+  },
+  "sourceTriangles": 1004,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1004,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 72412,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 26452,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 11048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.lod2.glb"
+    }
+  ],
+  "totalBytes": 109912,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

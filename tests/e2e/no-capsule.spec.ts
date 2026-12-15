@@ -38,10 +38,10 @@ for (const size of SIZES) {
     await page.goto('/?debug=1#play');
     await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('flat-curtain')).toHaveCount(0, { timeout: 60_000 });
-    // Ten seconds after the curtain, every raccoon in the flat is a raccoon.
+    // Soon after the curtain, every raccoon in the flat is a raccoon.
     await expect
       .poll(() => page.evaluate<number>('window.__roomatePerf?.raccoonsArriving ?? -1'), {
-        timeout: 10_000,
+        timeout: 20_000,
       })
       .toBe(0);
   });

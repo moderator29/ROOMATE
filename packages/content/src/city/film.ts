@@ -18,12 +18,15 @@ export interface FilmKey {
 export interface FilmDef {
   readonly seconds: number;
   readonly storyFromS: number;
+  /** Metres round the lens no passing car is drawn in: the lens stands in a lane. */
+  readonly lensClearM: number;
   readonly keys: readonly FilmKey[];
 }
 
 export const CITY_FILM: FilmDef = {
   seconds: 56,
   storyFromS: 4,
+  lensClearM: 5,
   keys: [
     { t: 0, pos: [8, 13, 37], look: [-10, 2, 17] },
     { t: 6, pos: [-1, 5.5, 29.5], look: [-10, 1.3, 18.8] },

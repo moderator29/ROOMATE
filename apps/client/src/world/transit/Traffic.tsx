@@ -83,6 +83,13 @@ export interface TrafficProps {
    * else on the road: a drive costs no draw call. See `DriveSeat`.
    */
   readonly drivenRef?: { readonly current: DrawnVehicle | null };
+  /**
+   * Metres round the camera no moving vehicle is drawn in, or 0. Only the
+   * showcase film sets it: its lens stands in a lane, and a car driving
+   * through the lens is a black frame, never a shot. The traffic still
+   * drives; it is only not drawn there.
+   */
+  readonly lensClearM?: number;
   /** For the harness read-out. Called at most a few times a second. */
   readonly onSample?: (sample: TrafficSample) => void;
 }
@@ -112,6 +119,7 @@ export function Traffic({
   viewerRef,
   drivenRef,
   onSample,
+  lensClearM = 0,
 }: TrafficProps): React.JSX.Element {
   /*
    * Room for every parked vehicle as well, so a busy hour never pushes one
@@ -202,7 +210,7 @@ export function Traffic({
     writeParked(viewerRef?.current);
   }, [writeParked, viewerRef]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     clock.current = hoursRef.current * CLOCK.secondsPerSimHour;
     blink.current += delta;
     const walkers = walkersRef?.current ?? [];
@@ -225,6 +233,12 @@ export function Traffic({
       const lane = laneById.get(vehicle.laneId);
       if (lane === undefined) continue;
       const pose = vehiclePose(lane, vehicle);
+      if (
+        lensClearM > 0 &&
+        Math.hypot(pose.x - camera.position.x, pose.z - camera.position.z) < lensClearM
+      ) {
+        continue;
+      }
       const kind = vehicleKind(vehicle.kindId);
       /* Radians the wheel has turned: the metres covered over its radius. */
       const spin =

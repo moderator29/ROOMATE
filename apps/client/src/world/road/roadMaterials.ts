@@ -256,10 +256,32 @@ diffuseColor.rgb *= mix(1.0, ${WET.darken.toFixed(3)}, roadWet * uPorosity);
 diffuseColor.rgb *= 1.0 - roadPuddle * 0.25;
 float roadSnow = 0.0;
 #if defined(ROAD_ASPHALT)
-roadSnow = smoothstep(0.5, 0.78, roadN.b * 0.3 + roadFine.r * 0.7) * (1.0 - roadTrack) * ${WINTER.slush.toFixed(3)};
+{
+  /*
+   * A ploughed road (15 December, the founder's aerial: no camouflage
+   * blotches): the wheel tracks run clear and wet, slush lies in a ridge
+   * down the crown between them and along the lane edges, and the
+   * junctions and parking bands carry it in looser drifts.
+   */
+  float field = roadFine.r * 0.6 + roadN.b * 0.4;
+  float lie;
+  if (vRoad.x < 50.0) {
+    float lane = abs(vRoad.x);
+    float crown = 1.0 - smoothstep(0.16, 0.4, lane);
+    float edge = smoothstep(1.2, 1.6, lane);
+    lie = max(crown * 0.7, edge) * smoothstep(0.2, 0.55, field + 0.12);
+  } else {
+    lie = smoothstep(0.55, 0.85, field) * 0.45;
+  }
+  /* Broken up along its length: tyres have cut through it here and there. */
+  lie *= smoothstep(0.28, 0.62, roadFine.g * 0.55 + roadN.r * 0.45);
+  roadSnow = lie * (1.0 - roadTrack) * ${WINTER.slush.toFixed(3)};
+  /* The tracks themselves run dark and wet. */
+  diffuseColor.rgb *= 1.0 - roadTrack * 0.18 * uRoadSnow;
+}
 diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow * uRoadSnow);
 #elif defined(ROAD_PAINT)
-roadSnow = smoothstep(0.35, 0.7, roadFine.r) * ${WINTER.slush.toFixed(3)};
+roadSnow = smoothstep(0.5, 0.8, roadFine.r) * ${(WINTER.slush * WINTER.paintSlush).toFixed(3)};
 diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow * uRoadSnow);
 #else
 roadSnow = smoothstep(0.22, 0.55, roadN.g * 0.5 + roadFine.b * 0.5) * ${WINTER.pavement.toFixed(3)};

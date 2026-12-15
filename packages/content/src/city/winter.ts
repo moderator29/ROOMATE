@@ -39,8 +39,10 @@ export const WINTER = {
   /** Below this height (metres) the ground is the street's, and gets slush instead. */
   groundBelowM: 0.04,
 
-  /** The road: grey-white slush in patches, wet between them. */
-  slush: 0.55,
+  /** The road: grey-white slush down the crowns and lane edges, wet in the tracks. */
+  slush: 0.6,
+  /** Markings keep this share of the road's slush, so the paint reads crisp. */
+  paintSlush: 0.35,
   slushColour: '#b9bec4',
   /** The wet the street takes in winter (`STREET_WET`), 0 to 1. */
   wet: 0.85,

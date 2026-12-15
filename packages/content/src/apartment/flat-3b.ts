@@ -426,7 +426,6 @@ export const FLAT_3B: ApartmentDef = {
     },
     {
       id: 'books-coffee',
-      kit: 'kit/living/open-book',
       kind: 'books',
       room: 'living',
       x: 3.95,
@@ -454,7 +453,6 @@ export const FLAT_3B: ApartmentDef = {
     {
       id: 'oil-kitchen',
       kind: 'bottle',
-      kit: 'kit/kitchen/oil-bottles',
       room: 'kitchen',
       x: 11.65,
       z: 3.0,
@@ -505,21 +503,6 @@ export const FLAT_3B: ApartmentDef = {
       depth: 0.14,
       height: 0.14,
       rotation: 20,
-      solid: false,
-    },
-    /* The alarm that rings and rings (the morning's first beat). */
-    {
-      id: 'alarm-bedside-b',
-      kind: 'mug',
-      kit: 'kit/bedroom/alarm-clock',
-      room: 'bedroom-b',
-      x: 6.6,
-      z: 6.3,
-      width: 0.15,
-      depth: 0.07,
-      height: 0.08,
-      elevation: MOUNT.bedside,
-      rotation: 0,
       solid: false,
     },
     {
@@ -740,7 +723,6 @@ export const FLAT_3B: ApartmentDef = {
     },
     {
       id: 'bowl-coffee',
-      kit: 'kit/living/snack-bowl',
       kind: 'bowl',
       room: 'living',
       x: 4.6,

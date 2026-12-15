@@ -11,7 +11,7 @@
  */
 
 import { useMemo } from 'react';
-import { PIER_GLASS_Z, STANDS } from '@roomate/content';
+import { AIRFIELD, PIER_GLASS_Z, STANDS } from '@roomate/content';
 import { Structure } from './structure.ts';
 import { StructureMeshes } from './StructureMeshes.tsx';
 
@@ -134,7 +134,30 @@ function buildPiers(): Structure {
     s.box('steel', [x, 26.4, z0 - 5], [3.2, 0.5, 1.4]);
     s.box('lit', [x, 26.1, z0 - 5.6], [3, 0.12, 0.3]);
   }
+  buildBlastFences(s);
   return s;
+}
+
+/**
+ * The blast fence: angled steel slats past the runway's west end, behind
+ * the line-up point where every departure opens up.
+ */
+function buildBlastFences(s: Structure): void {
+  const fence = (x: number, z0: number, z1: number): void => {
+    for (let z = z0; z < z1; z += 1.2) {
+      const slat = new Structure().box('steel', [0, 0, 0], [0.08, 1.4, 1.25]).build().get('steel');
+      if (slat === undefined) continue;
+      for (const y of [0.8, 2.1, 3.4]) {
+        const g = slat.clone();
+        g.rotateZ(-0.5);
+        g.translate(x, y, z + 0.6);
+        s.add('steel', g);
+      }
+    }
+    for (let z = z0; z <= z1; z += 6) s.box('dark', [x + 0.4, 2.1, z], [0.25, 4.2, 0.25]);
+  };
+  const r = AIRFIELD.runway;
+  fence(r.lineUpX - 120, r.z - 60, r.z + 60);
 }
 
 export function Piers(): React.JSX.Element {

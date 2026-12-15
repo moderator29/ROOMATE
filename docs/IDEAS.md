@@ -2576,3 +2576,11 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 5. A drone fly-in when arriving in each district. Small.
 6. Lived-in interior kits driven by the sim's real state. Medium.
 7. A road and traffic kit with engineered junctions. Medium.
+
+### From AIRPORT (15 December 2026)
+
+1. **Watch the plane you just boarded take off.** After boarding, a short drone shot follows your aircraft from push-back to take-off, on the real airfield clock. Small.
+2. **A window seat.** The gate seats by the glass get a "watch the planes" sit that slowly drifts the camera toward the apron. Small.
+3. **Arrivals meet-and-greet.** Roommates waiting at the arrivals hall when a friend's flight shows "Landed", with the board as the cue. Medium.
+4. **Lost bag comedy.** Your bag fails to come out on the belt the board names, and you have to go to the desk. Medium.
+5. **A night airfield.** Apron floodlights, runway edge lights, beacon on the tower and aircraft strobes, all on the same clock. Small to medium.

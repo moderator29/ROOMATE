@@ -46,7 +46,7 @@ const SETS: readonly (PolyHavenSet | AmbientSet)[] = [
     mean: 168,
   },
   { site: 'ambientcg', register: 'acg-terrazzo013', asset: 'Terrazzo013', out: 'terrazzo' },
-  { site: 'ambientcg', register: 'acg-grass004', asset: 'Grass004', out: 'grass' },
+  { site: 'ambientcg', register: 'acg-grass004', asset: 'Grass004', out: 'grass', mean: 118 },
   { site: 'ambientcg', register: 'acg-asphalt033', asset: 'Asphalt033', out: 'asphalt' },
 ];
 

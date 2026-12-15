@@ -3272,3 +3272,20 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
   - `realism-effects` (SSR and temporal reprojection);
   - `three-custom-shader-material` (wetness, dirt and decals on PBR).
     Pin exact versions and check three 0.187 compatibility before adding.
+
+## 15 December 2026: the airport alive (AIRPORT, branch `airport`)
+
+- **Aircraft are code-built.** They are parametric airframes (hopper, jet, long jet, freighter) with three LODs and our own livery atlas.
+  - No realistic CC0 airliner exists in the approved sources.
+  - Meshy cannot carry our liveries and risks stray lettering.
+  - Meshy credits spent: 0.
+- **The airfield runs on the sim clock as a pure function** (`packages/sim/src/flight/airfield.ts`):
+  - Timetabled departures push back at their departure minute.
+  - Timetabled arrivals touch down at their arrival minute.
+  - Other traffic fills 48-second runway slots.
+  - Cargo and maintenance stands keep an aircraft all day.
+- **Gates go to the one free longest.** Before this, every flight took gate 1.
+- **Lane 1's toy apron props leave the terminal plan.** The apron is drawn by the airfield. Crew in hi-vis stand in the plan.
+- **The airport draws its own grounds.** `INTERIOR_SETTINGS['riverside-intl'].ownGrounds` means no borrowed street is built round it.
+- **The airport lends the scene the Poly Haven sky (`SkyLight`)** until the shared HDRI, LUT and texture foundation from Systems lands. The hall shell reflects that sky, not a studio room.
+- **Ground surfaces:** four CC0 sets fetched by `tools/airport/fetch-surfaces.ts`. They are logged in ASSETS.csv.

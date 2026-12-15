@@ -22,35 +22,23 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-14T22:27:24.427Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-15T14:49:33.641Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 3.3 MB as served, against 8.0 MB (3.5 MB uncompressed).
+**PASS**: 7.8 MB as served, against 8.0 MB (8.1 MB uncompressed).
 
-Script for the first screen: 944 KB as served, against 450 KB (over).
-
-| Step | What happens | Files | As served | Uncompressed |
-| --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | 26 | 1.8 MB | 2.0 MB |
-| Character studio | They go on to make their raccoon. | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B and the game draws. | 6 | 1.3 MB | 1.3 MB |
-Measured 2026-12-14T22:51:26.299Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
-
-**PASS**: 3.4 MB as served, against 8.0 MB (3.6 MB uncompressed).
-
-Script for the first screen: 757 KB as served, against 450 KB (over).
+Script for the first screen: 940 KB as served, against 450 KB (over).
 
 | Step | What happens | Files | As served | Uncompressed |
 | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | 35 | 1.6 MB | 1.8 MB |
+| Title | A new player opens the game: the title screen. | 50 | 3.5 MB | 3.8 MB |
 | Character studio | They go on to make their raccoon. | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B and the game draws. | 14 | 1.5 MB | 1.5 MB |
+| The flat | Made, they arrive in Flat 3B and the game draws. | 51 | 3.9 MB | 4.0 MB |
 
 | Kind | As served |
 | --- | ---: |
-| model | 1.8 MB |
-| script | 0.9 MB |
-| script | 1.0 MB |
-| image | 0.4 MB |
+| model | 4.5 MB |
+| image | 1.5 MB |
+| script | 1.5 MB |
 | font | 0.2 MB |
 | style | 0.1 MB |
 | document | 0.0 MB |
@@ -60,24 +48,18 @@ The twelve largest files:
 
 | File | As served |
 | --- | ---: |
-| `/assets/raccoon/freeloader.glb` | 604 KB |
-| `/assets/raccoon/boss.glb` | 590 KB |
-| `/assets/raccoon/billpayer.glb` | 582 KB |
-| `/assets/FlatGame-DqdIGPIl.js` | 247 KB |
-| `/assets/WornItems-ipZCubxC.js` | 209 KB |
-| `/assets/three-BjMzyvtD.js` | 196 KB |
-| `/assets/HouseScene-Dxjlt1v5.js` | 123 KB |
-| `/assets/main-MLay1GSs.js` | 75 KB |
-| `/assets/portraits/boss-body.png` | 69 KB |
-| `/assets/three-BjMzyvtD.js` | 196 KB |
-| `/assets/content-BPbFtowB.js` | 195 KB |
-| `/assets/FlatGame-cRjjFQuU.js` | 147 KB |
-| `/assets/portraits/boss-body.png` | 69 KB |
-| `/assets/crossing-CO9uDUG4.js` | 68 KB |
-| `/assets/main-DYeX4_jH.js` | 65 KB |
-| `/assets/sim-bodDK6kj.js` | 59 KB |
-| `/assets/react-b9vXRZYF.js` | 58 KB |
-| `/assets/react-three-fiber.esm-Df1DjPDi.js` | 49 KB |
+| `/assets/raccoon/freeloader.glb` | 830 KB |
+| `/assets/raccoon/billpayer.glb` | 808 KB |
+| `/assets/raccoon/boss.glb` | 775 KB |
+| `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 380 KB |
+| `/assets/sky/hdri/urban_courtyard_02_512.hdr` | 355 KB |
+| `/assets/gallery/rm-dining-chair-leather/rm-dining-chair-leather.glb` | 327 KB |
+| `/assets/content-CCGrXpgn.js` | 277 KB |
+| `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 264 KB |
+| `/assets/HouseScene-oyU1ISSU.js` | 245 KB |
+| `/assets/FlatGame-DSJ9tj51.js` | 232 KB |
+| `/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb` | 209 KB |
+| `/assets/three-sWAP9w79.js` | 200 KB |
 
 ## Scenes
 

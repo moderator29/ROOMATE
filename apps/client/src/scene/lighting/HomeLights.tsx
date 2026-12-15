@@ -140,11 +140,8 @@ function FridgeLight({
         intensity={0}
         distance={look.fridge.reach}
         angle={look.fridge.cone * DEG}
-        penumbra={0.7}
-        decay={1.4}
-        castShadow
-        shadow-mapSize={[PRACTICAL_SHADOW, PRACTICAL_SHADOW]}
-        shadow-bias={-0.002}
+        penumbra={look.fridge.penumbra}
+        decay={1.6}
       />
       <pointLight
         ref={face}

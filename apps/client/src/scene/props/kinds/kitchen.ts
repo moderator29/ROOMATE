@@ -181,6 +181,10 @@ export function fridge(o: InteriorObjectDef): Part[] {
       { node: NODE.fridgeDoor, pivot: [-w / 2, 0, front] },
       PROPS.charcoal,
     ),
+    // Door shelves on the inside of the leaf, seen once it swings open.
+    ...(cavity === undefined
+      ? []
+      : doorShelves(w, front, doorTop, { node: NODE.fridgeDoor, pivot: [-w / 2, 0, front] })),
     /* Hinges on the leading edge, which every hinged thing on the sheet —
        the toolbox, the press, the microwave door — is drawn with. Two
        blocks is enough at this size; they also stop the door's left edge
@@ -192,6 +196,38 @@ export function fridge(o: InteriorObjectDef): Part[] {
       }),
     ),
   ];
+}
+
+/**
+ * The racks on the inside of a fridge door: three shallow trays with a lip,
+ * and the bottles and cartons a fridge door always has in it. They ride the
+ * door's own node, so they swing out with it; closed, the door hides them.
+ */
+function doorShelves(w: number, front: number, doorTop: number, door: PartExtra): Part[] {
+  const inner = front - 0.01;
+  const trayDepth = 0.06;
+  const z = inner - trayDepth / 2;
+  const span = w * 0.7;
+  // Colours the flat already draws with, so the door costs no new material.
+  const bottles = [PROPS.leaf, PROPS.pot, PROPS.leafDeep];
+  const cartons = [PROPS.applianceWhite, PROPS.woodPale];
+  const rows = [doorTop * 0.3, doorTop * 0.56, doorTop * 0.82];
+  return rows.flatMap((y, row) => [
+    // The tray floor and its front lip.
+    box(PROPS.applianceShade, [0, y, z], [span, 0.012, trayDepth], door),
+    box(PROPS.applianceShade, [0, y + 0.035, z - trayDepth / 2 + 0.004], [span, 0.06, 0.008], door),
+    ...[-0.36, -0.12, 0.12, 0.36].map((across, n) => {
+      const x = across * span;
+      const tall = row === 0 && n % 2 === 0;
+      const colour =
+        (n + row) % 3 === 0
+          ? (cartons[row % cartons.length] ?? PROPS.paper)
+          : (bottles[(n + row) % bottles.length] ?? PROPS.paper);
+      return tall
+        ? round(colour, [x, y + 0.11, z], [0.07, 0.2, 0.05], door)
+        : cylinder(colour, [x, y + 0.06, z], [0.022, 0.024, 0.11], door);
+    }),
+  ]);
 }
 
 /**

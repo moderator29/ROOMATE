@@ -128,7 +128,8 @@ const FREELOADER: readonly Blocking[] = [
     expression: 'smug',
     sauce: 1,
   },
-  { from: 25.4, to: 27.1, at: EATING, look: 'gymbro', expression: 'embarrassed', sauce: 1 },
+  // Caught with it on his face: he turns it to us, deadpan, and the camera pushes in.
+  { from: 25.4, to: 27.1, at: EATING, facing: 18, expression: 'embarrassed', sauce: 1 },
   {
     from: 27.1,
     to: 28.7,
@@ -498,12 +499,16 @@ export const KITCHEN_3AM: DirectedScene = {
     { t: 9.5, target: [8.85, 0.95, 1.8], azimuth: 14, pitch: 28, distance: 4.0 },
     { t: 13.5, target: [9.35, 0.95, 2.0], azimuth: 6, pitch: 30, distance: 4.9 },
     { t: 20, target: [9.4, 0.95, 2.0], azimuth: 10, pitch: 28, distance: 4.5 },
-    { t: 24, target: [9.3, 0.95, 1.9], azimuth: 14, pitch: 27, distance: 4.1 },
-    { t: 27.5, target: [9.35, 0.95, 2.0], azimuth: 12, pitch: 29, distance: 4.6 },
+    // Push in on the founder's line, then tighter on the sauce: the evidence.
+    { t: 23.6, target: [8.8, 1.0, 1.75], azimuth: 16, pitch: 24, distance: 3.0 },
+    { t: 26.3, target: [9.05, 0.95, 1.8], azimuth: 14, pitch: 26, distance: 3.0 },
+    { t: 28.6, target: [9.35, 0.95, 2.0], azimuth: 12, pitch: 29, distance: 4.6 },
     { t: 30.5, target: [7.7, 0.85, 3.0], azimuth: 4, pitch: 34, distance: 5.6 },
     { t: 34, target: [7.0, 0.95, 3.2], azimuth: 0, pitch: 28, distance: 4.6 },
     { t: 37.5, target: [7.0, 0.95, 3.2], azimuth: 2, pitch: 26, distance: 4.1 },
     { t: 41, target: [7.2, 0.95, 3.2], azimuth: 4, pitch: 29, distance: 4.6 },
+    // Push in on "Your screen is off."
+    { t: 43.4, target: [6.5, 1.0, 3.25], azimuth: 4, pitch: 24, distance: 3.3 },
     { t: 45.5, target: [8.6, 0.95, 2.85], azimuth: 20, pitch: 31, distance: 5.4 },
     { t: 50, target: [8.7, 0.95, 2.5], azimuth: 22, pitch: 32, distance: 5.6 },
     { t: 56, target: [8.4, 0.8, 2.8], azimuth: 28, pitch: 42, distance: 8.0 },

@@ -3498,3 +3498,26 @@ These names are fixed from now on; anything added later is added, not renamed.
 - **Bolder mouths, wider behind glasses.** Line weight 0.2 and bend 0.66; a hidden-eye raccoon's mouth is 18 percent wider. Why: the mouth carries the expression when the eyes cannot.
 - **A high five is answered with the other paw.** The partner plays `high-five-left`, the mirrored clip, so the two paws meet straight ahead on the same side. Why: raccoon arms are short and heads big; right to right put each arm across a face and the paws never met.
 - **The hug opens wide before it wraps, at 0.58 m.** Forearms swing round the partner's back instead of pushing through him, and both lean their heads to the same side of themselves so the two heads pass. Why: at 0.52 m with forearms pointing ahead, the big builds went through each other.
+
+## 15 December 2026, LOOK (Lane B): apartment polish round 2
+
+- **The fridge light is a soft spill with no shadow of its own.** Its small
+  shadow map threw jagged pale shapes across the floor. The cone is now fully
+  feathered (`penumbra` in `HomeLightLook.fridge`), cooler and lower, and the
+  moon still casts the room's shadows.
+- **The Gym Bro's trainers carry no logo.** The curved stripe on each side
+  read as a real sportswear mark (brand rule, CLAUDE.md §12). It is painted
+  out of the model's texture and the roster portrait, leaving plain cream and
+  green panels on a dark sole. His LODs were rebuilt from the model. The
+  approved reference images in `docs/refs/` are untouched.
+- **Speakers cheat out to the camera.** On his own line a standing raccoon
+  turns 60 % of the way from his partner towards the camera
+  (`cheatOut`, `speakingAt` in `comedy/directed/stager.ts`), as a stage actor
+  does. A walking one keeps his heading.
+- **The camera pushes in** on the founder's line, on the sauce (the thief
+  turns it to us, deadpan) and on "Your screen is off."
+- **The sauce is bolder**: a bigger, darker smear with a run down the chin.
+- **The cutaway aims at head height**, not the floor: on a low push-in the
+  floor point ran past the far wall, and the wall behind the actors was cut.
+- **The fridge door has shelves**: three trays with bottles and cartons, in
+  colours the flat already draws with, so they cost no new material.

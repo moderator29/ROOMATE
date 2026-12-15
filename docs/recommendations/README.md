@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**1399 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1110 film, 289 later. Done 48, in progress 8, assigned 123, open 1216, parked 4.
+**1399 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1110 film, 289 later. Done 50, in progress 8, assigned 122, open 1215, parked 4.
 
 ## How to read an item
 
@@ -24,7 +24,7 @@ Agent F (recommendations lane). This folder replaces three overlapping lists: `d
 
 Each status comes from integration's git log and the code on 15 December, never from a guess. Notes:
 
-- **The capsule fix (FL-01)** is commit 77656986 on `film-1`. Integration merged only fe771ca2 from that branch, so FL-01 stays **in progress** until `film-1` is merged.
+- **The capsule fix (FL-01)** is commit 77656986 on `film-1`. Integration first merged only fe771ca2; the fix itself landed with the merge 3fae08a2, so FLAT-001 is now **done**.
 - **CH-06 posture** (fd6d6e12, aa6c39b9) is on `acting`, which is 4 commits ahead of integration, so it stays **in progress**.
 - **Done on integration:**
   - the van yield and the blocking: 95526d82;
@@ -44,7 +44,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | #   | Id                            | Why                                                                            | Size | Lane                  | Status                                                                       |
 | --- | ----------------------------- | ------------------------------------------------------------------------------ | ---- | --------------------- | ---------------------------------------------------------------------------- |
-| 1   | [FLAT-001](flat-3b.md)        | No capsule ever shows. The fix is on `film-1` and needs merging.               | S    | B (with Systems)      | in progress (Lane B: fix 77656986 on `film-1`, not on integration yet)       |
+| 1   | [FLAT-001](flat-3b.md)        | No capsule ever shows: the curtain waits for the cast.                         | S    | B (with Systems)      | done (77656986, merged in 3fae08a2)                                          |
 | 2   | [CHAR-005](characters.md)     | Expression drives posture. It is on `acting` and needs merging.                | M    | C                     | in progress (Lane C: fd6d6e12, aa6c39b9 on `acting`, not on integration yet) |
 | 3   | [CHAR-039](characters.md)     | A resting face and posture for each roommate: the review's "distinctive" test. | M    | C                     | assigned (C, the showcase)                                                   |
 | 4   | [CHAR-048](characters.md)     | Feet plant, hands reach the real handle, bottoms meet the seat.                | L    | B, C                  | assigned (B, the showcase)                                                   |
@@ -79,10 +79,10 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 0    | 2           | 71       | 165  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 238   | 195  | 43    | 2    | 1           | 70       | 165  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 55    | 55   | 0     | 0    | 0           | 0        | 53   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 55    | 52   | 3     | 5    | 3           | 17       | 30   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 111   | 96   | 15    | 0    | 0           | 22       | 88   | 1      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 111   | 96   | 15    | 0    | 1           | 22       | 87   | 1      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 62    | 39   | 23    | 0    | 0           | 0        | 62   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |

@@ -37,6 +37,35 @@ complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Bran
 
 ---
 
+## AIRPORT — Riverside International alive (agent 8, 15 December 2026; branch `airport`)
+
+Plan and references: `docs/design/AIRPORT-LEVEL.md`.
+
+- [x] Aircraft on the sim clock:
+  - four airframes, three LODs, our own liveries;
+  - gates, piers and remote stands;
+  - taxi, take-off and landing on a lit runway;
+  - cargo and maintenance stands.
+- [x] Jet bridges that drive to the door.
+- [x] Live split-flap departures and arrivals boards, gate screens, and the player's flight in gold.
+- [x] Turnaround crews:
+  - belt loaders, tug trains, fuel, catering on scissor lifts;
+  - stairs, pushback and follow-me.
+- [x] Apron paint, stand numbers, lead-ins, stop bars and lights.
+- [x] Landside:
+  - curved-roof wings, kerb canopy, road with drop-off and traffic;
+  - monorail and station, car parks, rail link and train;
+  - tower and palms.
+- [x] Hall ceiling with lines of light. The shell reflects the sky.
+- [ ] Polished stone floor in the hall (with Lane 7's floors).
+- [ ] Travelators; lifts and escalators from `building/vertical.ts`.
+- [ ] More queue belts at check-in and security; trays at the scanner.
+- [ ] Charging points at gate seats; lounge.
+- [ ] Ground crew walking with the vehicles, and wands in their hands.
+- [ ] Blast fences at the runway ends.
+- [ ] Rounder car and van bodies (Lane 19's vehicle collection, when it lands).
+- [ ] Night: apron floodlights and lit windows on the piers.
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**

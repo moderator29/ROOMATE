@@ -23,11 +23,19 @@ export function planBounds(interior: InteriorDef): PlanBounds {
   };
 }
 
-export function Surround({ interior }: { readonly interior: InteriorDef }): React.JSX.Element {
+export function Surround({
+  interior,
+}: {
+  readonly interior: InteriorDef;
+}): React.JSX.Element | null {
+  const setting = interiorSetting(interior.id);
   const structure = useMemo(
     () =>
-      placeParts(surroundParts(planBounds(interior), interiorSetting(interior.id)), new Matrix4()),
-    [interior],
+      setting.ownGrounds === true
+        ? []
+        : placeParts(surroundParts(planBounds(interior), setting), new Matrix4()),
+    [interior, setting],
   );
+  if (setting.ownGrounds === true) return null;
   return <Scenery objects={[]} structure={structure} />;
 }

@@ -3355,3 +3355,20 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
 - **The comedy layer draws its own v2 plate instead of composing the kit's glass.** In development each sheet that composes a surface carries its own copy of it, and a later copy repainted the override (the `:where()` sweep is still queued). Its buttons compose the family's state-only `own`, so they keep the family's press, focus and disabled behaviour.
 - **The presenter is `apps/client/src/comedy/`.** `stage.ts` plays the `ComedyStage` parts that `state/comedy.ts` (Systems) receives, in order and on time, and answers through `useComedy().answer`. It owns only what is drawn: say, catchCam, sting, choice and chip. Bodies, props and faces in the same list are World's. A line goes through the HUD's own speech layer, so a joke and an ordinary line share one bubble. The HUD steps back during the catch and the choice, and comes back as it was.
 - **Dev-only harness `?comedy=<bit>&pace=1..5`.** It casts a real Wave 1 bit through the real engine. `pace` stretches the beats and what the player reads (lines, chips, the Clip it offer), so a review shot on a slow machine lands inside its moment. It is off in production builds (`import.meta.env.DEV`).
+
+## 15 December 2026: the airport alive (AIRPORT, branch `airport`)
+
+- **Aircraft are code-built.** They are parametric airframes (hopper, jet, long jet, freighter) with three LODs and our own livery atlas.
+  - No realistic CC0 airliner exists in the approved sources.
+  - Meshy cannot carry our liveries and risks stray lettering.
+  - Meshy credits spent: 0.
+- **The airfield runs on the sim clock as a pure function** (`packages/sim/src/flight/airfield.ts`):
+  - Timetabled departures push back at their departure minute.
+  - Timetabled arrivals touch down at their arrival minute.
+  - Other traffic fills 48-second runway slots.
+  - Cargo and maintenance stands keep an aircraft all day.
+- **Gates go to the one free longest.** Before this, every flight took gate 1.
+- **Lane 1's toy apron props leave the terminal plan.** The apron is drawn by the airfield. Crew in hi-vis stand in the plan.
+- **The airport draws its own grounds.** `INTERIOR_SETTINGS['riverside-intl'].ownGrounds` means no borrowed street is built round it.
+- **The airport lends the scene the Poly Haven sky (`SkyLight`)** until the shared HDRI, LUT and texture foundation from Systems lands. The hall shell reflects that sky, not a studio room.
+- **Ground surfaces:** four CC0 sets fetched by `tools/airport/fetch-surfaces.ts`. They are logged in ASSETS.csv.

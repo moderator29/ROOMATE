@@ -98,7 +98,8 @@ import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
 import { DeskKiosks } from '../world/activity/DeskKiosks.tsx';
 import { AirportVisit } from '../world/airport/AirportVisit.tsx';
 import { AirportShell } from '../world/airport/AirportShell.tsx';
-import { DeparturesBoards } from '../world/airport/DeparturesBoards.tsx';
+import { FlightBoards } from '../world/airport/FlightBoards.tsx';
+import { AirportWorld } from '../world/airport/AirportWorld.tsx';
 import { useSecurityLine } from '../world/airport/useSecurityLine.ts';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
@@ -166,6 +167,20 @@ export interface FlatGameProps {
    * intent without the game being drilled through every one of them.
    */
   readonly children?: React.ReactNode;
+}
+
+/** The fractional sim minute the airport's aircraft and boards are drawn at, read each frame. */
+function airportMinute(): number {
+  const { clock } = useGameStore.getState();
+  return (clock.day - 1) * 1440 + clock.minuteOfDay;
+}
+
+/** How far into the night the airport's sky light is: 0 from 07:00 to 18:00, 1 from 21:00 to 05:00. */
+function airportNight(minuteOfDay: number): number {
+  const hour = minuteOfDay / 60;
+  if (hour >= 7 && hour <= 18) return 0;
+  if (hour >= 21 || hour <= 5) return 1;
+  return hour < 7 ? (7 - hour) / 2 : (hour - 18) / 3;
 }
 
 export function FlatGame({
@@ -669,7 +684,8 @@ export function FlatGame({
                 {inAirport ? (
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />
-                    <DeparturesBoards now={simMinute(clock)} />
+                    <FlightBoards minute={airportMinute} />
+                    <AirportWorld minute={airportMinute} night={airportNight(clock.minuteOfDay)} />
                     <AirportShell hour={clock.minuteOfDay / 60} />
                   </>
                 ) : null}

@@ -16,7 +16,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { BackSide, CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
-import type { ViewPhase, WindowViewDef } from '@roomate/content';
+import type { ViewSky } from '@roomate/content';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
@@ -35,8 +35,47 @@ function noise(i: number): number {
   return h - Math.floor(h);
 }
 
-function paint(view: WindowViewDef, phase: ViewPhase): CanvasTexture {
-  const sky = view.sky[phase];
+/** A haze colour: the sky's horizon mixed a share of the way into the skyline. */
+function haze(sky: ViewSky, share: number): string {
+  const a = parseInt(sky.horizon.slice(1), 16);
+  const b = parseInt(sky.skyline.slice(1), 16);
+  const mix = (shift: number): number =>
+    Math.round(((a >> shift) & 255) * (1 - share) + ((b >> shift) & 255) * share);
+  return `rgb(${String(mix(16))}, ${String(mix(8))}, ${String(mix(0))})`;
+}
+
+/**
+ * A far ring of towers in haze, for a home high enough to see past the
+ * roofs (TIER-023): tall flat cards, paler than the near skyline.
+ */
+function towers(g: CanvasRenderingContext2D, sky: ViewSky, glow: string, horizon: number): void {
+  g.fillStyle = haze(sky, 0.45);
+  const lights: [number, number][] = [];
+  let x = 6;
+  let i = 300;
+  while (x < W) {
+    const width = 14 + noise(i) * 26;
+    const tall = 40 + noise(i + 41) * 90;
+    if (noise(i + 13) < 0.7) {
+      g.fillRect(x, horizon - tall, width, tall);
+      for (let wy = horizon - tall + 5; wy < horizon - 4; wy += 6) {
+        for (let wx = x + 3; wx < x + width - 3; wx += 5) lights.push([wx, wy]);
+      }
+    }
+    x += width + 8 + noise(i + 5) * 40;
+    i += 1;
+  }
+  if (sky.litWindows > 0) {
+    g.fillStyle = glow;
+    g.globalAlpha = 0.7;
+    lights.forEach(([lx, ly], n) => {
+      if (noise(n + 4111) < sky.litWindows * 0.35) g.fillRect(lx, ly, 1.5, 1.5);
+    });
+    g.globalAlpha = 1;
+  }
+}
+
+function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -50,6 +89,25 @@ function paint(view: WindowViewDef, phase: ViewPhase): CanvasTexture {
   air.addColorStop(1, sky.horizon);
   g.fillStyle = air;
   g.fillRect(0, 0, W, horizon);
+
+  /* Soft cloud bands in the day, so the sky is never one flat blue. */
+  if (sky.litWindows < 0.3) {
+    g.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    for (let c = 0; c < 9; c += 1) {
+      g.beginPath();
+      g.ellipse(
+        noise(c + 700) * W,
+        horizon * (0.25 + noise(c + 800) * 0.5),
+        60 + noise(c) * 90,
+        6 + noise(c + 3) * 8,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      g.fill();
+    }
+  }
+  if (high) towers(g, sky, glow, horizon);
 
   /* The ground beyond the street: the skyline's own colour, fading down. */
   g.fillStyle = sky.skyline;
@@ -78,7 +136,7 @@ function paint(view: WindowViewDef, phase: ViewPhase): CanvasTexture {
     i += 1;
   }
   if (sky.litWindows > 0) {
-    g.fillStyle = view.glow;
+    g.fillStyle = glow;
     lights.forEach(([lx, ly], n) => {
       if (noise(n + 977) < sky.litWindows * 0.5) g.fillRect(lx, ly, 2, 2);
     });
@@ -92,15 +150,19 @@ function paint(view: WindowViewDef, phase: ViewPhase): CanvasTexture {
 }
 
 export function ViewHorizon({
-  view,
-  phase,
+  sky,
+  glow,
+  high,
   bounds,
 }: {
-  readonly view: WindowViewDef;
-  readonly phase: ViewPhase;
+  readonly sky: ViewSky;
+  /** The warm of the view's lit windows. */
+  readonly glow: string;
+  /** High enough to see the far towers over the roofs. */
+  readonly high: boolean;
   readonly bounds: PlanBounds;
 }): React.JSX.Element {
-  const map = useMemo(() => paint(view, phase), [view, phase]);
+  const map = useMemo(() => paint(sky, glow, high), [sky, glow, high]);
   useEffect(() => () => map.dispose(), [map]);
   const cx = (bounds.minX + bounds.maxX) / 2;
   const cz = (bounds.minZ + bounds.maxZ) / 2;

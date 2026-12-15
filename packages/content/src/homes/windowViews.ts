@@ -20,7 +20,9 @@
  *   facades, hedges, trees, lamps;
  * - the far one is a painted horizon behind it, lit for the hour.
  *
- * Each home picks one view in `HOME_WINDOW_VIEWS`.
+ * Each interior picks a view on its own setting (`InteriorSetting.view` in
+ * `building/surround.ts`): `town` keeps the Market Row terrace, and the
+ * other three draw one of the views here.
  */
 
 export type WindowViewId = 'duplex-lane' | 'golden-boulevard' | 'dusk-villas';
@@ -192,15 +194,73 @@ export const WINDOW_VIEWS: Readonly<Record<WindowViewId, WindowViewDef>> = {
 };
 
 /**
- * Which view each home's windows and balcony look out on. Flat 3B gets the
- * founder's first image; the other homes share the other two out.
+ * What an interior's windows look out on (wave 47, TIER-016):
+ * - `town`: the Market Row terrace across the road;
+ * - `boulevard`: view 2, Tower Quay's planted street of shops;
+ * - `duplex-row`: view 1, the lane of two-storey homes;
+ * - `villas`: view 3, white villas on planted verges.
  */
-export const HOME_WINDOW_VIEWS: Readonly<Record<string, WindowViewId>> = {
-  'flat-3b': 'duplex-lane',
-  'number-14-third': 'duplex-lane',
-  'number-14-ground': 'golden-boulevard',
-  'number-14-fifth': 'dusk-villas',
+export type SettingView = 'town' | 'boulevard' | 'duplex-row' | 'villas';
+
+const VIEW_STYLES: Readonly<Record<Exclude<SettingView, 'town'>, WindowViewId>> = {
+  boulevard: 'golden-boulevard',
+  'duplex-row': 'duplex-lane',
+  villas: 'dusk-villas',
 };
+
+/**
+ * The view each district's homes look out on, so the window shows the
+ * street the player walks down (TIER-026). Keyed by the district's own
+ * segment of a place id (`mainland/riverside/<district>/…`).
+ */
+export const DISTRICT_VIEWS: Readonly<Record<string, SettingView>> = {
+  'market-row': 'town',
+  'tower-quay': 'boulevard',
+  larkhill: 'duplex-row',
+};
+
+/**
+ * The town's own sky, for rooms that keep the terrace: the same four
+ * lights, in the Row's warmer brick haze.
+ */
+export const TOWN_SKY: Readonly<Record<ViewPhase, ViewSky>> = {
+  day: { top: '#7aa3d4', horizon: '#e4e6e4', skyline: '#9a8c80', litWindows: 0 },
+  golden: { top: '#7088bd', horizon: '#f2cfa0', skyline: '#76665a', litWindows: 0.2 },
+  dusk: { top: '#3b4a78', horizon: '#cf9c86', skyline: '#3f3d48', litWindows: 0.55 },
+  night: { top: '#0f1630', horizon: '#2d3150', skyline: '#171a25', litWindows: 0.45 },
+};
+
+/**
+ * The life in a view, the same for all four (TIER-020, 021, 023, 027).
+ * Tuning only: the builders are in `apps/client/src/scene/outside/`.
+ */
+export const VIEW_LIFE = {
+  /** Share of the town's windows lit once it is dark. */
+  townLitAtNight: 0.45,
+  /** A parked car every this many metres of kerb, with gaps by a hash. */
+  carPitch: 7.5,
+  /** Share of those kerb spaces that hold a car. */
+  carShare: 0.6,
+  /** A car: length, width, height. */
+  car: [4.2, 1.8, 1.45] as const,
+  /** Raccoons on the far pavement, out for a walk. */
+  walkers: 3,
+  /** From this storey up the view is roofs: the far towers and roof plant show. */
+  highStorey: 8,
+  /** The phone budget for everything outside one room (TIER-027). */
+  budgetTriangles: 20_000,
+} as const;
+
+/** The house style a setting's view draws, or null for the town terrace. */
+export function windowViewFor(view: SettingView | undefined): WindowViewDef | null {
+  return view === undefined || view === 'town' ? null : WINDOW_VIEWS[VIEW_STYLES[view]];
+}
+
+/** The sky behind a view at this hour, the town's included. */
+export function viewSky(view: SettingView | undefined, phase: ViewPhase): ViewSky {
+  const def = windowViewFor(view);
+  return def === null ? TOWN_SKY[phase] : def.sky[phase];
+}
 
 /** The light a view is drawn in at this hour of the day. */
 export function viewPhase(hour: number): ViewPhase {
@@ -209,10 +269,4 @@ export function viewPhase(hour: number): ViewPhase {
   if (h < 7 || h >= 19.5) return 'dusk';
   if (h < 8.5 || h >= 17.5) return 'golden';
   return 'day';
-}
-
-/** The view a home looks out on, or null for one that keeps its own street. */
-export function windowViewFor(interiorId: string): WindowViewDef | null {
-  const id = HOME_WINDOW_VIEWS[interiorId];
-  return id === undefined ? null : WINDOW_VIEWS[id];
 }

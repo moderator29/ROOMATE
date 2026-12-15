@@ -18,6 +18,7 @@
 import { MARKET_ROW } from '../city/market-row.js';
 import { HOME_SETTINGS } from '../homes/places.js';
 import { LANDLORD_SETTINGS } from '../landlord/places.js';
+import type { SettingView } from '../homes/windowViews.js';
 
 export interface InteriorSetting {
   /** 0 is the ground floor. Flat 3B is on the third. */
@@ -35,11 +36,21 @@ export interface InteriorSetting {
    * piers and landside), so no borrowed street or block is built round it.
    */
   readonly ownGrounds?: boolean;
+  /**
+   * What the windows look out on (`homes/windowViews.ts`). The Market Row
+   * terrace when absent; a home names the view its district has.
+   */
+  readonly view?: SettingView;
 }
 
 /** Every interior the world has, placed. Keyed by `InteriorDef.id`. */
 export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
-  'flat-3b': { storey: 3, landmark: 'number-14', street: 'north' },
+  /*
+   * Flat 3B looks out on the duplex lane, the founder's first view image,
+   * routed to it by the coordinator on 15 December: the one home whose
+   * view is not its district's (`homes/views.test.ts` names it).
+   */
+  'flat-3b': { storey: 3, landmark: 'number-14', street: 'north', view: 'duplex-row' },
   'number-14-ground': { storey: 0, landmark: 'number-14', street: 'north' },
   'number-14-third': { storey: 3, landmark: 'number-14', street: 'north' },
   'number-14-fifth': { storey: 5, landmark: 'number-14', street: 'north' },

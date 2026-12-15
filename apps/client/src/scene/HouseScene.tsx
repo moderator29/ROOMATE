@@ -27,6 +27,7 @@ import {
   type HomeLightLook,
   type InteriorDef,
   type InteriorObjectDef,
+  type InteriorSetting,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
@@ -85,6 +86,11 @@ interface HouseSceneProps {
    * sun, street, painted light or apartment shell, only the camera.
    */
   readonly outside?: 'street' | 'winter' | 'own';
+  /**
+   * Dev stills only: look out on another view, or from another storey,
+   * than the interior's own setting (`?view=villas&storey=12`).
+   */
+  readonly outsideSetting?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
 }
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
@@ -186,6 +192,7 @@ export function HouseScene({
   director = false,
   homeLight,
   outside = 'street',
+  outsideSetting,
 }: HouseSceneProps): React.JSX.Element {
   const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
   const lookAt = useRef<readonly [number, number]>([0, 0]);
@@ -308,7 +315,7 @@ export function HouseScene({
             cityWindows={homeLight?.cityWindows ?? 1}
           />
         ) : (
-          <Surround interior={interior} hour={hour} />
+          <Surround interior={interior} hour={hour} override={outsideSetting} />
         )}
         {outside === 'own' ? null : (
           <Apartment

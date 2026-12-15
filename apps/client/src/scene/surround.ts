@@ -23,13 +23,15 @@ import {
   FLOOR,
   MARKET_ROW,
   SURROUND,
+  VIEW_LIFE,
   settingColours,
+  windowViewFor,
   type InteriorSetting,
   type ViewPhase,
-  type WindowViewDef,
 } from '@roomate/content';
 import { box, cylinder, ball, type Part } from './props/shapes.tsx';
 import { viewParts } from './outside/windowView.ts';
+import { kerbLife, roofPlant } from './outside/streetLife.ts';
 
 export interface PlanBounds {
   readonly minX: number;
@@ -61,6 +63,15 @@ export function inFront(bounds: PlanBounds, x: number, z: number): boolean {
   );
 }
 
+/** The warm of a lit window across the road once it is dark. */
+const TOWN_GLOW = '#ffd29a';
+
+/** Which windows burn: a stable hash, so it is the same street every night. */
+function lit(index: number, share: number): boolean {
+  const h = Math.sin(index * 12.9898) * 43758.5453;
+  return h - Math.floor(h) < share;
+}
+
 /** A small, stable number from an index: the same street every visit. */
 function pick<T>(list: readonly T[], index: number): T {
   const found = list[((index % list.length) + list.length) % list.length];
@@ -83,6 +94,7 @@ function panes(
   base: number,
   storeys: number,
   skipStorey = -1,
+  litShare = 0,
 ): Part[] {
   const out: Part[] = [];
   const span = to - from;
@@ -99,7 +111,8 @@ function panes(
         axis === 'x'
           ? ([S.pane.width, S.pane.height, 0.06] as const)
           : ([0.06, S.pane.height, S.pane.width] as const);
-      out.push(box(P.glass, at, size));
+      const on = litShare > 0 && lit(Math.round(along * 7.3) + storey * 31 + facing, litShare);
+      out.push(on ? box(TOWN_GLOW, at, size, { surface: 'glow' }) : box(P.glass, at, size));
       /* A sill under each pane, in the street's own trim. */
       const sillAt =
         axis === 'x'
@@ -125,6 +138,7 @@ function block(
   storeys: number,
   index: number,
   faces: readonly ('north' | 'south' | 'east' | 'west')[],
+  litShare = 0,
 ): Part[] {
   const height = storeys * S.storeyHeight;
   const facade = pick(P.facades, index * 3 + 1);
@@ -134,10 +148,10 @@ function block(
     box(roof, [(x0 + x1) / 2, base + height + 0.2, (z0 + z1) / 2], [x1 - x0, 0.4, z1 - z0]),
   ];
   for (const face of faces) {
-    if (face === 'south') parts.push(...panes(x0, x1, z1, 1, 'x', base, storeys));
-    if (face === 'north') parts.push(...panes(x0, x1, z0, -1, 'x', base, storeys));
-    if (face === 'east') parts.push(...panes(z0, z1, x1, 1, 'z', base, storeys));
-    if (face === 'west') parts.push(...panes(z0, z1, x0, -1, 'z', base, storeys));
+    if (face === 'south') parts.push(...panes(x0, x1, z1, 1, 'x', base, storeys, -1, litShare));
+    if (face === 'north') parts.push(...panes(x0, x1, z0, -1, 'x', base, storeys, -1, litShare));
+    if (face === 'east') parts.push(...panes(z0, z1, x1, 1, 'z', base, storeys, -1, litShare));
+    if (face === 'west') parts.push(...panes(z0, z1, x0, -1, 'z', base, storeys, -1, litShare));
   }
   return parts;
 }
@@ -155,6 +169,8 @@ function rowAlongX(
   seed: number,
   face: 'north' | 'south',
   bounds: PlanBounds,
+  litShare = 0,
+  high = false,
 ): Part[] {
   const parts: Part[] = [];
   let x = fromX;
@@ -164,7 +180,10 @@ function rowAlongX(
     const end = Math.min(toX, x + width);
     const mid = (x + end) / 2;
     if (!inFront(bounds, mid, z1) && !inFront(bounds, mid, z0)) {
-      parts.push(...block(x, end - 0.15, z0, z1, base, pick(S.storeys, i), i, [face]));
+      const storeys = pick(S.storeys, i);
+      parts.push(...block(x, end - 0.15, z0, z1, base, storeys, i, [face], litShare));
+      if (high)
+        parts.push(...roofPlant((x + end) / 2, (z0 + z1) / 2, base + storeys * S.storeyHeight, i));
     }
     x = end;
     i += 1;
@@ -210,9 +229,14 @@ function tree(x: number, z: number, ground: number, index: number): Part[] {
 export function surroundParts(
   bounds: PlanBounds,
   setting: InteriorSetting,
-  view: { readonly def: WindowViewDef; readonly phase: ViewPhase } | null = null,
+  phase: ViewPhase = 'day',
 ): Part[] {
   const ground = groundLevel(setting);
+  const def = windowViewFor(setting.view);
+  const glowing = phase === 'night' || phase === 'dusk';
+  const litShare = glowing ? VIEW_LIFE.townLitAtNight : 0;
+  /* High up, the view is roofs: their plant and tanks are what a tower sees. */
+  const high = setting.storey >= VIEW_LIFE.highStorey;
   const colours = settingColours(setting);
   const parts: Part[] = [];
   const cx = (bounds.minX + bounds.maxX) / 2;
@@ -236,10 +260,10 @@ export function surroundParts(
   if (below > 0.05) {
     parts.push(
       box(colours.facade, [cx, ground + below / 2, cz], [east - west, below, south - north]),
-      ...panes(west, east, south, 1, 'x', ground, setting.storey),
-      ...panes(north, south, east, 1, 'z', ground, setting.storey),
-      ...panes(west, east, north, -1, 'x', ground, setting.storey),
-      ...panes(north, south, west, -1, 'z', ground, setting.storey),
+      ...panes(west, east, south, 1, 'x', ground, setting.storey, -1, litShare),
+      ...panes(north, south, east, 1, 'z', ground, setting.storey, -1, litShare),
+      ...panes(west, east, north, -1, 'x', ground, setting.storey, -1, litShare),
+      ...panes(north, south, west, -1, 'z', ground, setting.storey, -1, litShare),
     );
     /* A string course at every floor, the line a real block reads by. */
     for (let s = 1; s <= setting.storey; s += 1) {
@@ -251,12 +275,20 @@ export function surroundParts(
   /* The street: on the side the door is, a pavement's width out. */
   const streetNorth = setting.street === 'north';
   const kerbZ = streetNorth ? north - S.pavement - S.road : south + S.pavement;
-  if (view !== null && streetNorth) {
-    /* A home with a window view looks out on it instead of the generic row. */
+  if (def !== null) {
+    /*
+     * A home with a window view looks out on it instead of the generic row:
+     * across the road when the street is behind the room, across the back
+     * lane when the street is in front of it.
+     */
+    if (!streetNorth) parts.push(...roadAlongX(left, right, kerbZ, ground));
+    const nearKerb = streetNorth ? kerbZ + S.road : north - S.lane * 0.25;
+    const width = streetNorth ? S.road : S.lane * 0.75;
     parts.push(
-      ...viewParts(view.def, view.phase, bounds, ground, left, right, kerbZ + S.road, S.road),
-      ...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5),
-      ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9),
+      ...viewParts(def, phase, bounds, ground, left, right, nearKerb, width, high),
+      ...kerbLife(bounds, ground, left, right, nearKerb - width + 1.1, glowing, def.glow),
+      ...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare),
+      ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare),
     );
     return parts;
   }
@@ -265,8 +297,23 @@ export function surroundParts(
   /* Behind the room: across the road, or across the back lane. */
   const backEdge = streetNorth ? kerbZ - S.farPavement : north - S.lane;
   parts.push(
-    ...rowAlongX(left, right, backEdge - S.blockDepth, backEdge, ground, 2, 'south', bounds),
+    ...rowAlongX(
+      left,
+      right,
+      backEdge - S.blockDepth,
+      backEdge,
+      ground,
+      2,
+      'south',
+      bounds,
+      litShare,
+      high,
+    ),
   );
+  /* Parked cars and walkers on the far side, behind the room. */
+  if (streetNorth) {
+    parts.push(...kerbLife(bounds, ground, left, right, kerbZ + 1.1, glowing, TOWN_GLOW));
+  }
   /* Trees on the pavement behind the room, never in front of it. */
   const treeZ = streetNorth ? kerbZ - 1.4 : backEdge + 1.6;
   let t = 0;
@@ -276,8 +323,10 @@ export function surroundParts(
   }
 
   /* The terrace either side of the building, on its own frontage line. */
-  parts.push(...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5));
-  parts.push(...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9));
+  parts.push(...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare));
+  parts.push(
+    ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare),
+  );
 
   return parts;
 }
@@ -292,6 +341,7 @@ function terrace(
   streetNorth: boolean,
   bounds: PlanBounds,
   seed: number,
+  litShare = 0,
 ): Part[] {
   const parts: Part[] = [];
   let i = seed;
@@ -305,10 +355,17 @@ function terrace(
     const mid = (x0 + x1) / 2;
     if (!inFront(bounds, mid, south) && !inFront(bounds, mid, north)) {
       parts.push(
-        ...block(x0, x1 - 0.12, north, south, ground, pick(S.storeys, i), i, [
-          streetNorth ? 'north' : 'south',
-          streetNorth ? 'south' : 'north',
-        ]),
+        ...block(
+          x0,
+          x1 - 0.12,
+          north,
+          south,
+          ground,
+          pick(S.storeys, i),
+          i,
+          [streetNorth ? 'north' : 'south', streetNorth ? 'south' : 'north'],
+          litShare,
+        ),
       );
     }
     edge = leftward ? x0 : x1;

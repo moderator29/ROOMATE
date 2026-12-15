@@ -19,6 +19,7 @@
 import type { ViewPhase, WindowViewDef } from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part } from '../props/shapes.tsx';
 import { inFront, type PlanBounds } from '../surround.ts';
+import { roofPlant } from './streetLife.ts';
 
 /** Night and dusk light the windows; day and golden hour leave them dark glass. */
 const DARK_GLASS = '#2a3138';
@@ -241,8 +242,8 @@ function garden(view: WindowViewDef, x: number, front: number, at: Frame): Part[
   }
   if (gd.bed !== undefined) {
     /* Purple flowers and pale grasses along the front of the hedge. */
-    for (let i = 0; i < 6; i += 1) {
-      const bx = x - left + 0.6 + i * ((left * 2 - 1.2) / 5);
+    for (let i = 0; i < 4; i += 1) {
+      const bx = x - left + 0.6 + i * ((left * 2 - 1.2) / 3);
       if (bx > pathLeft - 0.3 && bx < pathRight + 0.3) continue;
       parts.push(
         ball(gd.bed, [bx, g + 0.22, z1 - 0.15], 0.28, { surface: 'leaf' }),
@@ -304,6 +305,7 @@ export function viewParts(
   toX: number,
   roadZ: number,
   roadWidth: number,
+  high = false,
 ): Part[] {
   const glowing = phase === 'night' || phase === 'dusk';
   const s = view.street;
@@ -337,6 +339,10 @@ export function viewParts(
   for (let x = fromX + view.house.pitch / 2; x < toX; x += view.house.pitch) {
     if (!inFront(bounds, x, houseFront)) {
       parts.push(...house(view, x, houseFront, index, at), ...garden(view, x, houseFront, at));
+      if (high) {
+        const roof = ground + view.house.lower + view.house.upper + 0.2;
+        parts.push(...roofPlant(x, houseFront - view.house.depth / 2, roof, index));
+      }
     }
     index += 1;
   }

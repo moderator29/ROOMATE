@@ -9470,8 +9470,11 @@ Waiting on a person (no account needed, but not fetchable from this machine): th
 - [x] Dev pages `?faces=`, `?clips=&step`, `?showcase&step`; tools `tools/faces/{shoot,steps,capture}.ts`.
 - [x] Research: `docs/research/2026-12-15-character-quality.md`.
 - [x] Showcase video `docs/screens/style-frames/characters.mp4` (30 s, 1280x592, 30 fps H.264, frame-stepped), stills `characters-still-*.png`, face sheets `style-frames/faces/<id>.png` at 844x390.
-- [ ] Face sheet framing: rows overlap on tall builds; one head per cell, cropped.
-- [ ] Per-character face recalibration pass from the contact sheets (mouth and brow placement on the hidden-eye builds).
+- [x] Face sheet framing: one head per cell, framed on the head bones, each raccoon on its own layer; `&far` shoots at the film's distance (round 2).
+- [x] Face recalibration for phone size and the film camera: bolder brows and mouth, brows above the frame on the 13 in dark glasses, wider mouth behind glasses, brows that pick a light or dark tone against the fur, lighter closing lids on dark masks (round 2).
+- [x] Hands on hips reads elbows out; the high five's paws meet (partner answers with `high-five-left`); the hug opens wide before it wraps (round 2).
+- [ ] Cook: brows sit in a thin band between the glasses and the hat; fine at sheet size, worth a check in the kitchen at the film camera.
+- [ ] High five wind-up: the lead's paw passes his muzzle for a few frames on the shortest-armed builds.
 - [ ] Hand-over prop: the thing passed between the two paws (`CarriedThing` socket on both).
 - [ ] Body language overlay per expression (shoulders and head carriage) over gait clips.
 - [ ] Materials finish pass (fur sheen and darker-than-reference builds).

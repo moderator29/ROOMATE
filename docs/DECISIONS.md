@@ -3490,3 +3490,12 @@ These names are fixed from now on; anything added later is added, not renamed.
 - **Winter is a look laid over the city, not a second city.** `&season=winter` turns on the falling snow, the lying-snow cover, road slush and the cold grade and fog. The sunny day is untouched. Why: the founder asked for snow and also for the clean sunny day, and one city with two looks keeps both consistent.
 - **The street's comedy plays on the flat's stage player.** The street's comedy is `STREET_SCENE`, played by the same `layBeats` and `blockScene` as the gate scene, with slides and tips added for the slip. Why: one comedy runtime for every place, so a beat written once plays anywhere.
 - **Windows have frames on the street face only.** Jambs, head and sill go on the street face and not on the flanks. Why: frames on every face broke the district's near-cell instance budget (2000). The street face is the one a player looks at.
+
+## 15 December 2026: faces that read on a phone, and pair contact (Lane C, round 2)
+
+- **Brows follow the frame, not the eye, on the 13 in dark glasses.** A brow behind a lens is invisible, so the brow is drawn above the frame's top edge (`FACE_DRAW.browAboveFrame`) and spans the lens. Why: at phone size and at the film camera the brow is most of what a hidden-eye face has to act with.
+- **Brows choose their own tone against the fur.** When a brow's colour is too close to the fur under it, it is drawn in `browDark` on light fur or `browLight` on dark fur, with a soft edge in the other tone. Why: the dark-mask raccoons lost their brows into the mask.
+- **Bolder mouths, wider behind glasses.** Line weight 0.2 and bend 0.66; a hidden-eye raccoon's mouth is 18 percent wider. Why: the mouth carries the expression when the eyes cannot.
+- **A high five is answered with the other paw.** The partner plays `high-five-left`, the mirrored clip, so the two paws meet straight ahead on the same side. Why: raccoon arms are short and heads big; right to right put each arm across a face and the paws never met.
+- **The hug opens wide before it wraps, at 0.58 m.** Forearms swing round the partner's back instead of pushing through him, and both lean their heads to the same side of themselves so the two heads pass. Why: at 0.52 m with forearms pointing ahead, the big builds went through each other.
+

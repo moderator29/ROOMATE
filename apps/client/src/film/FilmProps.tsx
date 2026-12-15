@@ -101,10 +101,18 @@ function Dumbbell(): React.JSX.Element {
 /** A foil burrito: a crinkled, shining log. */
 function Burrito(): React.JSX.Element {
   return (
-    <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-      <capsuleGeometry args={[0.05, 0.14, 6, 10]} />
-      <meshStandardMaterial color="#dfe3e8" metalness={1} roughness={0.28} flatShading />
-    </mesh>
+    <group rotation={[0, 0, Math.PI / 2]}>
+      <mesh castShadow>
+        <cylinderGeometry args={[0.05, 0.05, 0.14, 10]} />
+        <meshStandardMaterial color="#dfe3e8" metalness={1} roughness={0.28} flatShading />
+      </mesh>
+      {[-1, 1].map((end) => (
+        <mesh key={end} position={[0, end * 0.07, 0]} castShadow>
+          <sphereGeometry args={[0.05, 10, 6]} />
+          <meshStandardMaterial color="#dfe3e8" metalness={1} roughness={0.28} flatShading />
+        </mesh>
+      ))}
+    </group>
   );
 }
 

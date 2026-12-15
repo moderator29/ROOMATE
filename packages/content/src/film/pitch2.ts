@@ -462,7 +462,7 @@ const TRAIN_DOOR: Pitch2Shot = {
       sting('trombone'),
     ],
   },
-  acting: [{ who: 'gymbro', fromS: 6.5, toS: 10, clip: 'squeeze' }],
+  acting: [{ who: 'gymbro', fromS: 6.5, toS: 10, clip: 'push' }],
   props: [
     {
       kind: 'bag',

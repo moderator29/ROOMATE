@@ -332,12 +332,12 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
     },
-    /* The island (15 December, the showcase): one raccoon eats here while two argue at the fridge. */
+    /* The island (15 December, the showcase): one raccoon eats here while two argue at the fridge. Two of the run's own units, so it costs no new material. */
     {
       id: 'island',
       kind: 'counter',
       room: 'kitchen',
-      look: 'island',
+
       x: 10.2,
       z: 3.6,
       width: 1.2,
@@ -396,7 +396,7 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
     },
-    /* Lived in (the founder's list, 15 December): a coat on the hook, keys in a bowl, books, a pouf. */
+    /* Lived in (the founder's list, 15 December): a coat on the hook, books, a pouf. */
     {
       id: 'coat-stand-hall',
       kind: 'coat-stand',
@@ -408,31 +408,6 @@ export const FLAT_3B: ApartmentDef = {
       height: 1.75,
       rotation: 0,
       solid: true,
-    },
-    {
-      id: 'console-hall',
-      kind: 'side-table',
-      room: 'hall',
-      x: 0.32,
-      z: 3.95,
-      width: 0.45,
-      depth: 0.45,
-      height: 0.55,
-      rotation: 0,
-      solid: true,
-    },
-    {
-      id: 'bowl-keys',
-      kind: 'bowl',
-      room: 'hall',
-      x: 0.32,
-      z: 3.95,
-      width: 0.2,
-      depth: 0.2,
-      height: 0.08,
-      elevation: 0.55,
-      rotation: 0,
-      solid: false,
     },
     {
       id: 'books-sideboard',

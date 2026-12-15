@@ -3716,7 +3716,7 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   - street trees and lamps;
   - at night, the same windows, soffits and porches glow every time.
 
-  The far layer is one painted horizon at eye height, in one draw call. No sign or brand is copied from the references. Flat 3B also gains a kitchen island with two stools, which the showcase needs for its "eating at the island" beat, plus the lived-in pieces the founder listed: a coat stand, keys in a bowl, books and a pouf. It also gets a warm, low morning sun and the light strip over the hob. The directed scenes' paths are re-routed round the island. Why: the review asked for one complete apartment at the agreed quality, and the founder's first image is the street outside it.
+  The far layer is one painted horizon at eye height, in one draw call. No sign or brand is copied from the references. Flat 3B also gains a kitchen island with two stools, which the showcase needs for its "eating at the island" beat, plus the lived-in pieces the founder listed: a coat stand, books and a pouf. It also gets a warm, low morning sun and the light strip over the hob. The directed scenes' paths are re-routed round the island. Why: the review asked for one complete apartment at the agreed quality, and the founder's first image is the street outside it.
 
 ## 15 December 2026: the prop kit (Lane G, `prop-kit`)
 

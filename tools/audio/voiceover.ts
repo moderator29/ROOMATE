@@ -18,7 +18,7 @@ import { EXTRAS, LINES, takeOf, type FilmName, type ScriptExtra } from '../voice
 import { readMono } from './wav.ts';
 
 /** Rumble off, the silence either side trimmed, a gentle compressor. */
-const CLEAN = [
+export const CLEAN = [
   'highpass=f=90',
   'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02:detection=peak',
   'areverse',

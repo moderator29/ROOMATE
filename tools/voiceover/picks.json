@@ -98,5 +98,297 @@
   "boss-laugh": {
     "take": 1,
     "why": "A full laugh, 2.0 s, no words. Take 2 heard as 'Ho, ho, ho'."
+  },
+  "F3-01": {
+    "take": 3,
+    "why": "Closest to the 2.4 s slot (2.6 s), tired and level, reads the list."
+  },
+  "F3-02": {
+    "take": 3,
+    "why": "The only take inside 2.6 s, proud with a big swing (12 st)."
+  },
+  "F3-03": {
+    "take": 2,
+    "why": "The shortest (3.1 s) of three heroic reads; all three ran long."
+  },
+  "F3-04": {
+    "take": 5,
+    "why": "A quick retake inside 2 s, strained then up; the first three groaned past 3 s."
+  },
+  "F3-05": {
+    "take": 2,
+    "why": "Fits (1.6 s) and rises a full octave at the end: suspicious."
+  },
+  "F3-06": {
+    "take": 3,
+    "why": "Fits (1.7 s) and flattest (3 st): the deadpan the line wants."
+  },
+  "F3-07": {
+    "take": 3,
+    "why": "Fits 2.4 s, big and cheerful, lands down on \"wait\"."
+  },
+  "F3-08": {
+    "take": 1,
+    "why": "The shortest of three (3.3 s) and the most sarcastic swing."
+  },
+  "F3-09": {
+    "take": 1,
+    "why": "Quickest panic (2.2 s), rising through the three \"tail\"s."
+  },
+  "F3-10": {
+    "take": 3,
+    "why": "The shortest (2.3 s), calm and wrong."
+  },
+  "F3-11": {
+    "take": 3,
+    "why": "Fits 0.8 s, flat."
+  },
+  "F3-12": {
+    "take": 3,
+    "why": "Fits 2.2 s and the most animated (13 st)."
+  },
+  "F3-13": {
+    "take": 1,
+    "why": "Pompous with a big fall on \"I am the map\" (3.3 s); quicker retakes were no shorter."
+  },
+  "F3-14": {
+    "take": 2,
+    "why": "Fits 2.4 s, dry."
+  },
+  "F3-15": {
+    "take": 1,
+    "why": "Pumped and the shortest (2.4 s)."
+  },
+  "F3-16": {
+    "take": 3,
+    "why": "Tour-guide bright, the shortest (2.3 s)."
+  },
+  "F3-17": {
+    "take": 2,
+    "why": "1.7 s, slow and puzzled, a falling \"passport\"."
+  },
+  "F3-18": {
+    "take": 2,
+    "why": "The shortest (3.1 s), staring, disbelief in the swing."
+  },
+  "F3-19": {
+    "take": 2,
+    "why": "Fits 1.9 s, tender and anxious (17 st)."
+  },
+  "F3-20": {
+    "take": 2,
+    "why": "Fits 1.7 s, betrayed, rising question."
+  },
+  "F3-21": {
+    "take": 1,
+    "why": "Official and quick (2.5 s), the most expressive."
+  },
+  "F3-22": {
+    "take": 2,
+    "why": "Drowsy mumble, 3.4 s; take 3 added a groan."
+  },
+  "F3-23": {
+    "take": 2,
+    "why": "2.5 s, proud, falling warmly."
+  },
+  "F3-24": {
+    "take": 3,
+    "why": "Fits 2.2 s, smug."
+  },
+  "F3-25": {
+    "take": 1,
+    "why": "Unbothered with a lazy swing, the shortest (2.7 s)."
+  },
+  "F3-26": {
+    "take": 2,
+    "why": "Very sure and the shortest (2.9 s)."
+  },
+  "F3-27": {
+    "take": 3,
+    "why": "Fits 1.8 s, firm."
+  },
+  "F3-28": {
+    "take": 1,
+    "why": "Fits 1.6 s, bright; take 2 was heard as \"lined up\"."
+  },
+  "F3-29": {
+    "take": 5,
+    "why": "A quick retake, 3.8 s, still a captain's big swing; \"gentleraccoons\" lands clearly."
+  },
+  "F3-30": {
+    "take": 1,
+    "why": "Dry and the shortest (2.9 s)."
+  },
+  "F3-31": {
+    "take": 1,
+    "why": "Defensive, 2.1 s."
+  },
+  "F3-32": {
+    "take": 5,
+    "why": "A quick whispered retake that fits 2.8 s, the nature-film hush kept."
+  },
+  "F3-33": {
+    "take": 5,
+    "why": "Blissful, the shortest (3.6 s) with a long contented fall."
+  },
+  "F3-34": {
+    "take": 1,
+    "why": "Holding the laugh in, 2.1 s; take 3 chuckled out loud and ran 3.4 s."
+  },
+  "F3-35": {
+    "take": 5,
+    "why": "A quicker retake (2.7 s), wincing, big fall on \"tan\"."
+  },
+  "F3-36": {
+    "take": 3,
+    "why": "Tense and the shortest (3.0 s)."
+  },
+  "F3-37": {
+    "take": 3,
+    "why": "2.6 s, blissful, a long falling sigh into \"after-sun\"."
+  },
+  "F3-38": {
+    "take": 2,
+    "why": "Fits 1.1 s, almost smiling, lifting at the end."
+  },
+  "F3-39": {
+    "take": 2,
+    "why": "Warm and the shortest (2.6 s); take 3 laughed over the words."
+  },
+  "freeloader-ow": {
+    "take": 3,
+    "why": "One clean \"Ow!\" inside 0.8 s."
+  },
+  "gymbro-strain": {
+    "take": 2,
+    "why": "A real grunt of effort, 1.6 s; take 1 was heard as a throat clear."
+  },
+  "nightowl-snore": {
+    "take": 1,
+    "why": "The only take heard as a snore."
+  },
+  "billpayer-sigh": {
+    "take": 2,
+    "why": "A pure sigh, 1.2 s."
+  },
+  "boss-whoo": {
+    "take": 3,
+    "why": "\"Woohoo!\", 1.3 s, full of it."
+  },
+  "freeloader-hiss": {
+    "take": 2,
+    "why": "A sharp \"Sss, ah\" through the teeth; the others were barely audible."
+  },
+  "ATC-01": {
+    "take": 2,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-02": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-03": {
+    "take": 2,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-04": {
+    "take": 2,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-05": {
+    "take": 2,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-06": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-07": {
+    "take": 2,
+    "why": "Take 1 slurred the callsign into \"Luminate\"."
+  },
+  "ATC-08": {
+    "take": 2,
+    "why": "Says \"decimal\" the radio way."
+  },
+  "ATC-09": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-10": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-11": {
+    "take": 2,
+    "why": "Take 1 was heard as \"taxing\"."
+  },
+  "ATC-12": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-13": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-14": {
+    "take": 1,
+    "why": "Deadpan, as if this happens."
+  },
+  "ATC-15": {
+    "take": 1,
+    "why": "Puzzled, a lift at the end."
+  },
+  "ATC-16": {
+    "take": 2,
+    "why": "The amused one, a smile on \"waving\"."
+  },
+  "ATC-17": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ATC-18": {
+    "take": 2,
+    "why": "Dry, the quickest."
+  },
+  "ATC-19": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written."
+  },
+  "ANN-01": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written; the brisker of two."
+  },
+  "ANN-02": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written; the brisker of two."
+  },
+  "ANN-03": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "ANN-04": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written; the brisker of two."
+  },
+  "ANN-05": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "ANN-06": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "ANN-07": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "ANN-08": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
+  },
+  "ANN-09": {
+    "take": 1,
+    "why": "Clean, level and clear, read the way the line is written (take 2 cleared its throat)."
   }
 }

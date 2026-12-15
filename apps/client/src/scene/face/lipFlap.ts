@@ -155,3 +155,32 @@ export function talkers(at = nowSeconds()): readonly string[] {
   }
   return out.sort((a, b) => b.from - a.from).map((one) => one.id);
 }
+
+/* ------------------------------------------------------------ voice takes */
+
+/** Where the voice takes' envelopes are: written by `pnpm voiceover:lips`. */
+const LIPS_URL = '/assets/voiceover/lips.json';
+
+/** Every voice take's envelope by line id, for a film: fetched once, on first ask. */
+let takeLips: Promise<ReadonlyMap<string, VoiceEnvelope>> | null = null;
+
+export function voiceTakeLips(): Promise<ReadonlyMap<string, VoiceEnvelope>> {
+  takeLips ??= fetch(LIPS_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`lips: ${String(response.status)}`);
+      return response.json() as Promise<{ readonly takes: Readonly<Record<string, string>> }>;
+    })
+    .then((file) => {
+      const out = new Map<string, VoiceEnvelope>();
+      for (const [id, packed] of Object.entries(file.takes)) {
+        const bytes = Uint8Array.from(atob(packed), (char) => char.charCodeAt(0));
+        out.set(id, { levels: Float32Array.from(bytes, (byte) => byte / 255) });
+      }
+      return out;
+    })
+    .catch((error: unknown) => {
+      takeLips = null;
+      throw error;
+    });
+  return takeLips;
+}

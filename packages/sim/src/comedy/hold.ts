@@ -121,6 +121,15 @@ function stepMate(
   return { needs, meal, tidying };
 }
 
+/**
+ * The bin from one moment to the next: it fills with every occupant-hour of
+ * living and goes out on the morning of bin day.
+ */
+export function stepBin(binHours: number, from: SimClock, to: SimClock, occupants: number): number {
+  const hours = (to.day - from.day) * 24 + (to.minuteOfDay - from.minuteOfDay) / 60;
+  return binOut(from, to) ? 0 : binHours + occupants * Math.max(0, hours);
+}
+
 /** Whether this step crosses the bin going out on bin day. */
 function binOut(before: SimClock, after: SimClock): boolean {
   if (after.day % 7 !== FLAT_HOLD.binDay) return false;
@@ -175,11 +184,19 @@ export function stepFlatHold(
       household: { ...lived, cleanliness: tidied },
       needs,
       meals,
-      binHours: binOut(clock, after) ? 0 : next.binHours + occupants * dtHours,
+      binHours: stepBin(next.binHours, clock, after, occupants),
     };
     clock = after;
   }
   return next;
+}
+
+/** The parts of a flat its facts are read from, held online or played alone. */
+export interface FactSource {
+  readonly larder: Larder;
+  readonly cleanliness: number;
+  readonly binHours: number;
+  readonly fittings: readonly FlatFitting[];
 }
 
 /** What is true of the flat right now, as bits ask it. */
@@ -189,14 +206,34 @@ export function flatFacts(
   seed: string,
   extra: { readonly deliveryDue?: boolean } = {},
 ): readonly FlatFact[] {
+  return factsOf(
+    {
+      larder: hold.larder,
+      cleanliness: hold.household.cleanliness,
+      binHours: hold.binHours,
+      fittings: hold.fittings,
+    },
+    clock,
+    seed,
+    extra,
+  );
+}
+
+/** The same facts from any flat: the solo game reads its own kitchen and household. */
+export function factsOf(
+  flat: FactSource,
+  clock: SimClock,
+  seed: string,
+  extra: { readonly deliveryDue?: boolean } = {},
+): readonly FlatFact[] {
   const facts: FlatFact[] = [];
-  const chiller = contentsOf(hold.larder, 'chiller');
+  const chiller = contentsOf(flat.larder, 'chiller');
   if (chiller.length > 0) facts.push('labelled-food');
   if (chiller.some((line) => line.itemId === FLAT_HOLD.milkItemId)) facts.push('milk-in');
   const leftovers = FLAT_HOLD.leftoverItemIds as readonly string[];
   if (chiller.some((line) => leftovers.includes(line.itemId))) facts.push('pizza-in');
-  if (hold.household.cleanliness < ECONOMY.messyBelow) facts.push('chores-due');
-  if (hold.binHours >= FLAT_HOLD.binFullAfterHours) facts.push('bin-full');
+  if (flat.cleanliness < ECONOMY.messyBelow) facts.push('chores-due');
+  if (flat.binHours >= FLAT_HOLD.binFullAfterHours) facts.push('bin-full');
   const hour = clock.minuteOfDay / 60;
   const cold = FLAT_HOLD.coldWeathers as readonly string[];
   if (
@@ -206,7 +243,7 @@ export function flatFacts(
     facts.push('cold-out');
   }
   if (extra.deliveryDue === true) facts.push('delivery-due');
-  if (hold.fittings.includes('fridge-lock')) facts.push('fridge-locked');
+  if (flat.fittings.includes('fridge-lock')) facts.push('fridge-locked');
   return facts;
 }
 
@@ -281,9 +318,18 @@ export function applyToHold(
 
 /** What the purse really bought that stays on the flat: the lock on the fridge. */
 export function fitBought(hold: FlatHold, bought: readonly string[]): FlatHold {
+  const fittings = fittingsAfter(hold.fittings, bought);
+  return fittings === hold.fittings ? hold : { ...hold, fittings };
+}
+
+/** The flat's fittings once these purchases are in: each fitting once. */
+export function fittingsAfter(
+  fittings: readonly FlatFitting[],
+  bought: readonly string[],
+): readonly FlatFitting[] {
   const fitted = bought.flatMap((id) => {
     const fitting = FITTING_OF_BUY[id];
-    return fitting === undefined || hold.fittings.includes(fitting) ? [] : [fitting];
+    return fitting === undefined || fittings.includes(fitting) ? [] : [fitting];
   });
-  return fitted.length === 0 ? hold : { ...hold, fittings: [...hold.fittings, ...new Set(fitted)] };
+  return fitted.length === 0 ? fittings : [...fittings, ...new Set(fitted)];
 }

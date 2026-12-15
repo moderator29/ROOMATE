@@ -3196,3 +3196,54 @@ The founder's words: "stop all other session … push all works to working branc
 - **The sky backdrop is three approved Poly Haven panoramas** (wide-street-01 by day, the-sky-is-on-fire at golden hour, rooftop-night at dusk), cut to 2k WebP (78 to 125 KB), fetched when the street opens, never on first load (`city/CitySky.tsx`). The light stays OutdoorLight's and SkyLight's.
 - **Street haze halved** (`HEIGHT_FOG.density` 0.0035 to 0.0017, a lighting-file change kept to one number). At the old density a tower two blocks away was a grey ghost; the references have clear air with haze only on the far skyline.
 - **The dev-only street camera aims a little above the horizon** (`render/StreetLevelView.tsx`, look height 1.1 to 3.4 m), as the founder's own frames do. A player never reaches this camera; it is the proof vantage.
+
+## 15 December 2026, 02:00 UTC: the homes from outside, a sixth agent HOMES (main coordinator)
+
+- The founder sent two references for how the roommates' homes and apartments look from outside (`docs/refs/chat-prompts/2026-12-15-homes-outside-and-airport.md`): a modern duplex row and a leafy suburban street. He asked for a third look made from the best of both.
+- **The third look, ruled: "Leafy Modern".**
+  - The architecture comes from the duplex row: cream timber-clad upper boxes over dark stone or brick ground floors, black-framed big windows, glass balconies, flat roofs with a thin dark parapet.
+  - The street comes from the suburb: mature trees in full leaf with dappled shade, grass verges, pavements with stone kerbs, clipped hedges, driveways with cars, street signs, lamps and a few poles.
+  - Variety along the street: some houses get pitched-roof cousins in the same cladding, and colour accents (a timber door, a warm render) stop it reading as a copy-paste row.
+  - Apartment blocks use the same palette at four to eight storeys, with balconies.
+- **A sixth agent, HOMES**, owns the residential streets and home and apartment exteriors, plus how people go up and down inside homes.
+  - Every home with more than one floor gets a stair.
+  - Apartment blocks over three storeys get a lift.
+  - No house gets a lift unless its design calls for one (the Boss's duplex may).
+- World keeps interiors: complete clean walls, a door on every doorway, rooms that flow.
+- City keeps downtown.
+- Mall keeps the mall.
+
+## 15 December 2026, 02:10 UTC: the airport is below the bar; MALL takes it next (main coordinator)
+
+- Fresh shots of the current build are in `docs/screens/airport/now-{hall,security,gate}-*.jpg`.
+- **Verdict: alive but plain.** The queues, seated travellers and staff are there. But the floor is a flat tile grid, the counters are boxes, there is no ceiling, no aircraft at the windows, flat lighting, and the departure boards and signage are barely visible.
+- **Ruled:** once the mall is full, the MALL agent takes the airport, since it is the same kind of job (a big modern public interior with crowds and staff). It gets:
+  - polished stone and reflective floors;
+  - a high ceiling with skylights and linear lights;
+  - real check-in desks with screens and baggage belts;
+  - lit departure boards;
+  - aircraft at the gate windows;
+  - shops and a café airside;
+  - the same quality bar as the mall.
+
+## 15 December 2026, 02:25 UTC: the skyscrapers are rebuilt; district atlas; a seventh agent DISTRICTS (main coordinator)
+
+The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-15-city-life-districts.md`) and said the skyscraper looks very bad. He is right: the towers are flat grey slabs with painted windows.
+
+- **Towers, ruled (CITY).**
+  - No flat slab remains anywhere in view.
+  - Glass curtain walls with real mullions and spandrels, reflecting a sky environment map.
+  - Every tower a distinct silhouette: setbacks, chamfers, a diagonal-grid hero tower (ref 08), stone-and-glass towers with crowns (ref 12).
+  - Podium roof gardens and lit lobbies.
+  - Atmospheric depth: far towers fade into the sky, never into grey.
+  - Until a tower meets this, it is hidden, not shown.
+- **"Countries vibes", ruled.** The founder's chat outranks the global-game rule in CLAUDE.md §5 here, so districts may carry the feel of different parts of the world. Still never a real flag, country name, landmark, brand, real script or currency: the vibe comes from architecture, climate, planting, transport and light.
+- **The district atlas.** Each district is unique and complete:
+  1. **Downtown (CITY):** the tower rebuild; a boulevard with a planted median and stone-and-glass towers (12); a rain-and-neon market street with string lights and a lit gate (01); a bright crossing street with dense vertical signage, a yellow box junction, railings, palms and buses (10); a tower amenity deck with an infinity pool and a marble lobby (08).
+  2. **Leafy Modern homes (HOMES):** as ruled at 02:00. Plus a sculpted villa street at dusk (11), a tropical villa estate with courtyard pools (04), a longhouse villa (09), and a community clubhouse with a pool, playground and roundabout (05).
+  3. **Coastal tram town (DISTRICTS):** a seaside road with a tram line, level crossings with signals, poles and wires, low apartment blocks, and a seaside station (02, 16).
+  4. **Station quarter (DISTRICTS):** a raised station platform with a canopy, boards, vending machines and benches (13).
+  5. **Lakeside resort (DISTRICTS):** glass terraces, a pool deck, a lake and pine forest (06).
+  6. **Podium park (DISTRICTS):** a pool deck over amphitheatre steps, winding paths, dense planting and fire pits, ringed by offices (03).
+  7. **Interiors (WORLD):** apartments to refs 07, 14 and 15: warm minimal, oak, concrete, cream textiles, big garden windows, pendant lights.
+- **A seventh agent, DISTRICTS**, builds atlas items 3 to 6. It reuses the existing coast, sea, rail and transit code. Systems' lane14-rail stays the rail rules; the look of the rail belongs to DISTRICTS.

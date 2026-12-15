@@ -957,32 +957,38 @@ export const COMEDY_BEATS = [
  * direction is checked for its timing and beat name, and its own fields are
  * read by the stage that plays it (`COMEDY-BEATS.md` lists them).
  */
-export const comedyStageSchema = z.object({
-  runId: comedyRunIdSchema,
-  bitId: z.string().min(1).max(48),
-  part: z.enum(['setup', 'outcome', 'callback']),
-  directions: z
-    .array(
-      z
-        .object({
-          atMs: z.number().int().nonnegative(),
-          ms: z.number().int().nonnegative(),
-          beat: z.enum(COMEDY_BEATS),
-        })
-        .loose(),
-    )
-    .max(200),
-  choice: z
-    .object({
-      chooserId: z.string().min(1).max(32),
-      options: z
-        .array(z.object({ kind: comedyChoiceSchema, label: z.string().min(1).max(80) }))
-        .min(1)
-        .max(5),
-      timeoutMinutes: z.number().int().positive(),
-    })
-    .optional(),
-});
+export const comedyStageSchema = z
+  .object({
+    runId: comedyRunIdSchema,
+    bitId: z.string().min(1).max(48),
+    part: z.enum(['setup', 'outcome', 'callback']),
+    directions: z
+      .array(
+        z
+          .object({
+            atMs: z.number().int().nonnegative(),
+            ms: z.number().int().nonnegative(),
+            beat: z.enum(COMEDY_BEATS),
+          })
+          .loose()
+          .readonly(),
+      )
+      .max(200)
+      .readonly(),
+    choice: z
+      .object({
+        chooserId: z.string().min(1).max(32),
+        options: z
+          .array(z.object({ kind: comedyChoiceSchema, label: z.string().min(1).max(80) }))
+          .min(1)
+          .max(5)
+          .readonly(),
+        timeoutMinutes: z.number().int().positive(),
+      })
+      .readonly()
+      .optional(),
+  })
+  .readonly();
 export type ComedyStageMessage = z.infer<typeof comedyStageSchema>;
 
 /** Message names, shared so client and server cannot drift apart. */

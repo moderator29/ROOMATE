@@ -11,6 +11,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
 import { useCounterOrder } from '../state/counterOrder.ts';
+import { useComedy } from '../state/comedy.ts';
 import type {
   EmoteMark,
   GiftId,
@@ -208,7 +209,20 @@ export function NetProvider({
         useCounterOrder
           .getState()
           .setSender(status === 'connected' ? (intent) => connection.orderAtCounter(intent) : null);
+        // A bit waiting on this player is answered through the room while there is one.
+        useComedy
+          .getState()
+          .setAnswerer(
+            'online',
+            status === 'connected'
+              ? (runId, choice) => connection.sendComedyChoice({ runId, choice })
+              : null,
+          );
         useNetStore.getState().setStatus(status, failure);
+      },
+      onComedyStage: (stage) => {
+        if (live.current !== connection) return;
+        useComedy.getState().receive(stage);
       },
       onState: (view, receivedAt) => {
         if (live.current !== connection) return;

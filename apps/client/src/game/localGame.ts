@@ -10,6 +10,7 @@
 
 import {
   ACTION_COPY,
+  type ChoiceKind,
   APPROACH,
   ECONOMY,
   FLAT_3B,
@@ -51,6 +52,8 @@ import {
 import type { EmoteMark } from '@roomate/shared';
 import {
   feetOf,
+  wholeMinute,
+  type Answered,
   buildObstacles,
   addMess,
   createAgents,
@@ -153,6 +156,18 @@ import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts
 import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts';
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
+import { useComedy } from '../state/comedy.ts';
+import { useNetStore } from '../net/store.ts';
+import { useLarder } from '../screens/larder/larderStore.ts';
+import {
+  answerSolo,
+  landSolo,
+  openSoloComedy,
+  tickSolo,
+  type SoloComedy,
+  type SoloFlat,
+  type SoloShop,
+} from './soloComedy.ts';
 import { startingRoommates } from './household.ts';
 import {
   useGameStore,
@@ -1153,6 +1168,62 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
   }
 
+  /*
+   * Comedy, alone. The same desk the room runs, read off this flat. Online
+   * the room runs it instead, so the local copy stands down while connected,
+   * and it only plays in the flat itself.
+   */
+  const comedySeed = options.seed ?? home.id;
+  const soloShop: SoloShop = {
+    buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
+    cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
+  };
+
+  function soloFlat(): SoloFlat {
+    return {
+      clock: state.clock,
+      seed: comedySeed,
+      character: options.playerId ?? 'boss',
+      needs: state.needs,
+      agents: state.agents.agents,
+      cleanliness: state.household.cleanliness,
+      landlord: state.landlord,
+      larder: useLarder.getState().larder,
+    };
+  }
+
+  function landComedy(solo: SoloComedy, answered: Answered): SoloComedy {
+    const landed = landSolo(solo, answered, soloFlat(), soloShop);
+    state.needs = landed.needs;
+    state.agents = { ...state.agents, agents: landed.agents };
+    state.household = { ...state.household, cleanliness: landed.cleanliness };
+    state.landlord = landed.landlord;
+    useComedy.getState().receive(landed.stage);
+    return landed.solo;
+  }
+
+  function stepComedy(): void {
+    if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
+    const store = useComedy.getState();
+    const ran = tickSolo(store.soloFlat ?? openSoloComedy(comedySeed), soloFlat());
+    let solo = ran.solo;
+    for (const stage of ran.turn.stages) {
+      const answered = ran.turn.answered.find((a) => a.stage === stage);
+      if (answered === undefined) store.receive(stage);
+      else solo = landComedy(solo, answered);
+    }
+    store.keepSolo(solo);
+  }
+
+  function answerComedyAlone(runId: string, choice: ChoiceKind): void {
+    const solo = useComedy.getState().soloFlat;
+    if (solo === null) return;
+    const done = answerSolo(solo, runId, choice, state.clock);
+    if (done === null) return;
+    useComedy.getState().keepSolo(landComedy(done.solo, done.answered));
+    push();
+  }
+
   function stepSim(dtSeconds: number, nowMs: number): void {
     const previous = state.clock;
     const previousNeeds = state.needs;
@@ -1223,6 +1294,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
      * him at the door.
      */
     if (nextClock.day > previous.day) knockForRent();
+
+    stepComedy();
 
     // A day finished without going hungry counts towards the eating quest.
     if (nextClock.day > previous.day && previousNeeds.hunger >= 25) {
@@ -1332,11 +1405,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        */
       push();
       useGameStore.getState().patch({ humourPlace: usePlace.getState().place });
+      useComedy.getState().setAnswerer('solo', answerComedyAlone);
       frame = requestAnimationFrame(loop);
     },
     stop: () => {
       if (running) save();
       running = false;
+      useComedy.getState().setAnswerer('solo', null);
       document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);
     },

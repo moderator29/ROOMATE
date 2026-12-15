@@ -18,9 +18,9 @@ import type { Group, Object3D } from 'three';
 import { AUTO_DOOR, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { useGameStore } from '../game/store.ts';
-import { doorOpen } from '../game/doorSwing.ts';
+import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
-import { doorways, easeSwing, inwardSide, sideOf, type Doorway } from './autoDoors.ts';
+import { doorObjectAngle, doorways, easeSwing, sideOf, type Doorway } from './autoDoors.ts';
 
 const DEG = Math.PI / 180;
 
@@ -44,11 +44,6 @@ interface AutoDoorsProps {
 
 /** The node a door object's leaf hangs on, as the prop registry names it. */
 const DOOR_NODE = 'door';
-/**
- * How far a door object's leaf opens on approach. Which way is `inwardSide`,
- * the same as `PropAnimator`: into the room it is opened from, where it is seen.
- */
-const OBJECT_SWING = Math.PI / 2.2;
 
 /** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
 function advance(
@@ -86,10 +81,7 @@ export function AutoDoors({
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
   const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
-  const front = useMemo(
-    () => objects.filter((o) => o.kind === 'door').map((o) => ({ ...o, side: inwardSide(o) })),
-    [objects],
-  );
+  const front = useMemo(() => objects.filter((o) => o.kind === 'door'), [objects]);
   const scene = useThree((state) => state.scene);
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
@@ -121,13 +113,20 @@ export function AutoDoors({
 
     /* The doors the data already has (a flat's front door) open on approach too. */
     for (const object of front) {
-      /* Somebody using it by its verb: `PropAnimator` has the leaf. */
-      if (doorOpen(object.id) > 0) continue;
       const swing = swings.current.get(object.id) ?? { open: 0, hold: 0, side: 1 };
+      /* Somebody using it by its verb: `PropAnimator` has the leaf, and this
+         follows it, so it closes from where the verb left it. */
+      const used = doorOpen(object.id);
+      if (used > 0) {
+        swing.open = used;
+        swings.current.set(object.id, swing);
+        continue;
+      }
       const wasShut = swing.open <= 0;
       advance(swing, object.x, object.z, people, step);
       cue(wasShut, swing, object.x, object.z, px, pz);
       swings.current.set(object.id, swing);
+      setApproachOpen(object.id, swing.open);
       if (swing.open > 0) open += 1;
       /* Looked up once and kept while it is still in the scene: a walk of the whole tree is not a per-frame cost. */
       let leaf = leafOf.current.get(object.id);
@@ -135,7 +134,7 @@ export function AutoDoors({
         leaf = scene.getObjectByName(object.id)?.getObjectByName(DOOR_NODE);
         if (leaf !== undefined) leafOf.current.set(object.id, leaf);
       }
-      if (leaf !== undefined) leaf.rotation.y = easeSwing(swing.open) * OBJECT_SWING * object.side;
+      if (leaf !== undefined) leaf.rotation.y = doorObjectAngle(object, swing.open);
     }
 
     perfStats.doorsHung = list.length + front.length;

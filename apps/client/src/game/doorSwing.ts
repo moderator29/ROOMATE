@@ -10,6 +10,11 @@
  *
  * Written only by `PropAnimator`. Read by anything that needs to know
  * whether a container is standing open.
+ *
+ * Door objects (a flat's front door) also open on approach, in
+ * `AutoDoors`. That openness is kept apart (`approachOpen`), so the verb
+ * can pick the leaf up where walking up to it left it, and hand it back
+ * the same way, without a snap.
  */
 
 /** Object id to how far its leaf is open: 0 shut, 1 wide. */
@@ -26,10 +31,24 @@ export function setDoorOpen(objectId: string, fraction: number): void {
   else open.set(objectId, fraction);
 }
 
+const approach = new Map<string, number>();
+
+/** How far walking up to it has opened a door object, 0 to 1. */
+export function approachOpen(objectId: string): number {
+  return approach.get(objectId) ?? 0;
+}
+
+/** Written only by `AutoDoors`. */
+export function setApproachOpen(objectId: string, fraction: number): void {
+  if (fraction <= 0) approach.delete(objectId);
+  else approach.set(objectId, fraction);
+}
+
 /**
  * Forget every door. Called when the flat is torn down, so a fridge left
  * open in one session does not come back open in the next.
  */
 export function forgetDoors(): void {
   open.clear();
+  approach.clear();
 }

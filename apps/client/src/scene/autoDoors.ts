@@ -95,6 +95,19 @@ export function inwardSide(door: InteriorObjectDef): 1 | -1 {
   return across >= 0 ? 1 : -1;
 }
 
+/** How far a door object's leaf turns when it is wide open, in radians. */
+export const DOOR_OBJECT_SWING = Math.PI / 2.2;
+
+/**
+ * The one angle a door object's leaf stands at, `open` of the way open.
+ * Walking up to it (`AutoDoors`) and using it by its verb (`PropAnimator`)
+ * both turn the leaf with this, so the two can never swing it different
+ * ways or along different curves.
+ */
+export function doorObjectAngle(door: InteriorObjectDef, open: number): number {
+  return easeSwing(open) * DOOR_OBJECT_SWING * inwardSide(door);
+}
+
 /** Eased swing: soft at both ends, so it never pops. */
 export function easeSwing(t: number): number {
   const c = Math.min(1, Math.max(0, t));

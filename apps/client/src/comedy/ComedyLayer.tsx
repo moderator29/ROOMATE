@@ -50,9 +50,13 @@ function useStandDown(): void {
   const staged = useComedyView((s) => s.catchCam !== null || s.choice !== null);
   useEffect(() => {
     if (!staged) return;
+    const root = document.documentElement;
     const before = useHudHidden.getState().hidden;
     useHudHidden.setState({ hidden: true });
+    /* The hide key stays, faint, so the way back is still there (`hud.module.css`). */
+    root.dataset.comedyStaged = '';
     return () => {
+      delete root.dataset.comedyStaged;
       useHudHidden.setState({ hidden: before });
     };
   }, [staged]);

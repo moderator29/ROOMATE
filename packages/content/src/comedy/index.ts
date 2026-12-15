@@ -24,3 +24,6 @@ export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
 export function bitById(id: string): BitDef | undefined {
   return COMEDY_BITS.find((bit) => bit.id === id);
 }
+export * from './perform.js';
+export * from './script.js';
+export { GATE_SCENE } from './gateScene.js';

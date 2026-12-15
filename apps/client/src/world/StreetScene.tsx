@@ -18,6 +18,8 @@
  * is exactly what `registerWorldFrame` exists to prevent.
  */
 
+import { Winter } from './winter/Winter.tsx';
+import { winterAsked } from './winter/season.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap } from 'three';
@@ -223,6 +225,7 @@ export function StreetScene({
    */
   const { tier, settings } = useGraphicsTier();
   const streetLevel = useMemo(() => streetLevelAsked(), []);
+  const winter = useMemo(() => winterAsked(), []);
   useEffect(() => {
     perfStats.tier = tier;
     return () => {
@@ -431,6 +434,7 @@ export function StreetScene({
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
+        {winter ? <Winter /> : null}
         <CityTowers
           boxes={MARKET_ROW_CITY_BOXES}
           night={sky.night}
@@ -537,7 +541,7 @@ export function StreetScene({
         {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
-        <CityPost settings={settings} hour={sky.hour} night={sky.night} />
+        <CityPost settings={settings} hour={sky.hour} night={sky.night} winter={winter} />
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

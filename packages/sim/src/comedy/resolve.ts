@@ -161,9 +161,10 @@ function chipsFor(
 }
 
 /** Who reacts: everybody cast who is not the chooser, then the bystanders. */
-function reactors(run: BitRun): readonly string[] {
+function reactors(run: BitRun, only?: readonly string[]): readonly string[] {
   const cast = Object.values(run.cast).filter((id) => id !== run.chooserId);
-  return [...cast, ...run.bystanders.filter((id) => !cast.includes(id))];
+  const all = [...cast, ...run.bystanders.filter((id) => !cast.includes(id))];
+  return only === undefined ? all : all.filter((id) => only.includes(id));
 }
 
 function reactionFor(
@@ -174,6 +175,17 @@ function reactionFor(
   const entry = character === undefined ? undefined : REACTIONS[character]?.[def.moment];
   if (entry === undefined) return DEFAULT_REACTION;
   return entry.byChoice?.[choice] ?? entry.base;
+}
+
+/**
+ * A staged scene's say over an answer (`scriptScene`). Play never passes
+ * these: there the room is rolled and everybody in it reacts.
+ */
+export interface Staging {
+  /** Whether an excuse or a blame lands, decided instead of rolled. */
+  readonly outcome?: 'landed' | 'flopped';
+  /** Only these actors react, in the usual order. */
+  readonly reactors?: readonly string[];
 }
 
 export interface Resolution {
@@ -196,13 +208,16 @@ export function resolveBit(
   memory: FlatMemory,
   nowMinute: number,
   bits: readonly BitDef[] = COMEDY_BITS,
+  staging: Staging = {},
 ): Resolution {
   const def = bitOf(run, bits);
   const picked = def.choices.find((c) => c.kind === choice);
   if (picked === undefined) throw new Error(`${def.id} does not offer ${choice}`);
   let rng = run.rng;
   let landed = true;
-  if (picked.flopped !== undefined) {
+  if (picked.flopped !== undefined && staging.outcome !== undefined) {
+    landed = staging.outcome === 'landed';
+  } else if (picked.flopped !== undefined) {
     const roll = chance(rng, landChance(run, choice));
     rng = roll.state;
     landed = roll.value;
@@ -213,7 +228,7 @@ export function resolveBit(
   let directions: StageDirection[] = [...answered.directions];
   let cursor = answered.endMs;
   let ripple = resolveRipple(outcome.ripple, cue);
-  for (const id of reactors(run)) {
+  for (const id of reactors(run, staging.reactors)) {
     const reaction = reactionFor(run.characters[id], def, choice);
     const own: Cue = { ...cue, self: id };
     const laid = layBeats(reaction.beats, own, cursor);

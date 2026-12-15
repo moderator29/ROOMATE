@@ -1,0 +1,21 @@
+{
+  "bytes": 2083632,
+  "triangles": 49280,
+  "vertices": 25390,
+  "meshes": 1,
+  "nodes": 9,
+  "materials": ["MRS_Sofa"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 20718 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 244216 },
+    { "name": "-neutral", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 5570 }
+  ],
+  "textureBytes": 270504,
+  "sizeMetres": [2.928, 0.74, 1.326],
+  "min": [-1.464, 0, -0.663],
+  "max": [1.464, 0.74, 0.663],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

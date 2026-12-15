@@ -19,7 +19,7 @@ export interface Part {
   readonly index: number[];
   /** A material key (see `materials.ts`): `p:<swatch>`, `s:<surface>:<tint>`, `glass`, `label:<atlas>:<cell>`. */
   readonly material: string;
-  /** Hand-made UVs (labels, screens); otherwise the builder projects them. */
+  /** Hand-made UVs: 0..1 for labels and screens, metres for textured surfaces; otherwise the builder projects them. */
   readonly uv?: number[];
   /** Which axis the texture grain follows when projected: wood runs along a board. */
   readonly grain?: 'x' | 'y' | 'z';

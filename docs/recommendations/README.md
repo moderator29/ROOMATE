@@ -1,0 +1,117 @@
+# Recommendations: the index
+
+Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
+
+**1271 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1033 film, 238 later. Done 48, in progress 7, assigned 98, open 1115, parked 3.
+
+## How to read an item
+
+- **Id** is new and stable: an area prefix and a number (`FLAT-012`). New waves add items at the end of their file.
+- **Item** is one plain sentence. **How to build** says how, in one sentence.
+- **Size:** S is under a day for one agent, M is one to three days, L is longer. Small-details dressing rows are S by default.
+- **Impact:** H means an investor watching would notice, M means a player would notice in the first hour, L is polish. Small-details rows are M when a film sees them and L otherwise.
+- **Lane:** A city, B apartment and its scene, C characters, faces, clips, sound and voice, D vehicles and traffic, E film 3, G the prop kit, H the motto in the frontend, UI the interface, Systems, or "new" when nobody owns it yet.
+- **Round:** "film" if a pitch film or the showcase needs it now, "later" for the next round (DECISIONS cbeaec4b).
+- **Status:**
+  - **done** gives the commit on integration (`claude/audit-2026-12-09`).
+  - **in progress** names the lane and, where the work sits on a branch not yet merged, the commit.
+  - **assigned** names the lane a decision gave the work to: the showcase to Lanes B and C, and the city detail pass to Lane A (DECISIONS 92611891).
+  - **open** is not yet taken.
+  - **parked** needs the founder's yes.
+- **Replaces** lists every old id the item stands for. `R:` is the old RECOMMENDATIONS.md, `W4:` the old wave 4, `SD:` the old SMALL-DETAILS.md as section.row. Search for an old id to find its new home.
+
+## How "done" was checked
+
+Each status comes from integration's git log and the code on 15 December, never from a guess. Notes:
+
+- **The capsule fix (FL-01)** is commit 77656986 on `film-1`. Integration merged only fe771ca2 from that branch, so FL-01 stays **in progress** until `film-1` is merged.
+- **CH-06 posture** (fd6d6e12, aa6c39b9) is on `acting`, which is 4 commits ahead of integration, so it stays **in progress**.
+- **Done on integration:**
+  - the van yield and the blocking: 95526d82;
+  - the airport hall: f580147d, with the ceiling in 9593451f;
+  - the Deep End: 3c202a94, 682dcfa8;
+  - the sea and the beach: 65c4337b;
+  - the city detail pass round 1: 4d9bd871, with the hero corner in d734b540, the frontage in b32ed9f3 and the balconies in 6e4ad77c;
+  - the hero car: c96b9389;
+  - the acting API (look-at, lip flap, eye darts): b5ba811a;
+  - winter breath: 557ffc99;
+  - hug and high five: ae3ea352.
+- **Partly done** is shown as in progress, with what is left.
+
+## The top 30 across everything
+
+This is the order the review's gate asks for: the apartment showcase first, then what makes it funny and smooth, then the city the founder flagged.
+
+| #   | Id                            | Why                                                                            | Size | Lane                  | Status                                                                       |
+| --- | ----------------------------- | ------------------------------------------------------------------------------ | ---- | --------------------- | ---------------------------------------------------------------------------- |
+| 1   | [FLAT-001](flat-3b.md)        | No capsule ever shows. The fix is on `film-1` and needs merging.               | S    | B (with Systems)      | in progress (Lane B: fix 77656986 on `film-1`, not on integration yet)       |
+| 2   | [CHAR-005](characters.md)     | Expression drives posture. It is on `acting` and needs merging.                | M    | C                     | in progress (Lane C: fd6d6e12, aa6c39b9 on `acting`, not on integration yet) |
+| 3   | [CHAR-039](characters.md)     | A resting face and posture for each roommate: the review's "distinctive" test. | M    | C                     | assigned (C, the showcase)                                                   |
+| 4   | [CHAR-048](characters.md)     | Feet plant, hands reach the real handle, bottoms meet the seat.                | L    | B, C                  | assigned (B, the showcase)                                                   |
+| 5   | [FLAT-032](flat-3b.md)        | Soft window light with a penumbra and bounce, not a hard, grainy patch.        | M    | B                     | assigned (B, the showcase)                                                   |
+| 6   | [FLAT-033](flat-3b.md)        | Baked ambient occlusion for the flat's shell and big furniture.                | M    | B                     | assigned (B, the showcase)                                                   |
+| 7   | [FLAT-017](flat-3b.md)        | Wear and micro-detail on everything near the camera.                           | M    | B, G                  | assigned (B, the showcase)                                                   |
+| 8   | [CHAR-002](characters.md)     | Fur that reads as fur: normal, roughness and sheen.                            | M    | C                     | open                                                                         |
+| 9   | [CHAR-001](characters.md)     | Tail and ear bones, so the best acting tools work.                             | L    | C                     | open                                                                         |
+| 10  | [COM-031](comedy.md)          | A personality file per roommate: habits, walk, reactions and timing.           | M    | B, C                  | open                                                                         |
+| 11  | [COM-011](comedy.md)          | Comic timing in the stager: setup, hold, turn, reaction, button.               | S    | B                     | open                                                                         |
+| 12  | [CHAR-013](characters.md)     | Reactions staggered by personality, never on the same frame.                   | S    | C                     | open                                                                         |
+| 13  | [COM-003](comedy.md)          | The five-way choice after being caught: the showcase centrepiece (e314e936).   | M    | B                     | open                                                                         |
+| 14  | [FLOW-001](motto-flow.md)     | One easing and timing vocabulary for the whole game.                           | S    | UI                    | open                                                                         |
+| 15  | [CHAR-007](characters.md)     | A walk with personality for each roommate.                                     | M    | C                     | open                                                                         |
+| 16  | [CHAR-008](characters.md)     | Starts, stops and turns without foot skate.                                    | M    | C (with Systems' rig) | open                                                                         |
+| 17  | [CHAR-009](characters.md)     | A real sit.                                                                    | S    | C                     | open                                                                         |
+| 18  | [CHAR-010](characters.md)     | Eating that reads on a phone.                                                  | S    | C                     | open                                                                         |
+| 19  | [CHAR-049](characters.md)     | Arguing with the whole body: a matched pair clip.                              | M    | C                     | assigned (C, the showcase)                                                   |
+| 20  | [FILM-012](films.md)          | A one-take opening through the window into the kitchen.                        | M    | B                     | open                                                                         |
+| 21  | [FLAT-052](flat-3b.md)        | The flat is alive before the player touches anything.                          | S    | B                     | assigned (B, the showcase)                                                   |
+| 22  | [FLAT-036](flat-3b.md)        | The window views from the founder's images 1 to 3, with parallax.              | M    | A, B                  | assigned (B, the showcase)                                                   |
+| 23  | [CHAR-030](characters.md)     | Contact shadows under every raccoon and carried prop.                          | S    | C                     | open                                                                         |
+| 24  | [MALL-001](mall.md)           | Townsfolk at the raccoons' finish and adult scale.                             | L    | C                     | in progress (Lane C)                                                         |
+| 25  | [UI-039](ui-flows.md)         | The context wheel on the right edge: the best action first.                    | M    | UI                    | open                                                                         |
+| 26  | [SND-012](sound.md)           | Room tone everywhere: never true silence.                                      | S    | C                     | open                                                                         |
+| 27  | [BLD-001](buildings-roads.md) | Lit rooms behind the city's glass at dusk.                                     | S    | A                     | open                                                                         |
+| 28  | [BLD-007](buildings-roads.md) | Skyscraper curtain walls with mullions, spandrels and reflections.             | M    | A                     | assigned (A, city detail pass)                                               |
+| 29  | [BLD-008](buildings-roads.md) | A distinct crown on every tower.                                               | S    | A                     | assigned (A, city detail pass)                                               |
+| 30  | [BLD-017](buildings-roads.md) | Soft, correct street-lamp pools instead of blown discs.                        | S    | A                     | assigned (A, city detail pass)                                               |
+
+## The files
+
+| File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
+| ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 196   | 155  | 41    | 0    | 2           | 41       | 153  | 0      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 55    | 55   | 0     | 0    | 0           | 0        | 53   | 2      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 55    | 52   | 3     | 5    | 3           | 17       | 30   | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 69    | 60   | 9     | 0    | 0           | 0        | 69   | 0      |
+| [films.md](films.md)                     | The pitch films and camera grammar                       | 17    | 17   | 0     | 0    | 0           | 0        | 17   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 30    | 22   | 8     | 0    | 0           | 0        | 30   | 0      |
+| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 102   | 90   | 12    | 15   | 1           | 0        | 86   | 0      |
+| [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 5    | 0           | 10       | 3    | 0      |
+| [market.md](market.md)                   | Market Row                                               | 38    | 31   | 7     | 0    | 0           | 0        | 38   | 0      |
+| [home-streets.md](home-streets.md)       | The three home-view streets                              | 6     | 6    | 0     | 0    | 0           | 0        | 5    | 1      |
+| [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 82    | 65   | 17    | 0    | 1           | 0        | 81   | 0      |
+| [station-train.md](station-train.md)     | The station and the train                                | 46    | 40   | 6     | 0    | 0           | 0        | 46   | 0      |
+| [airport.md](airport.md)                 | The airport hall                                         | 51    | 40   | 11    | 5    | 0           | 0        | 46   | 0      |
+| [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 37    | 33   | 4     | 0    | 0           | 0        | 37   | 0      |
+| [car-bike.md](car-bike.md)               | The car and the bike                                     | 39    | 33   | 6     | 4    | 0           | 0        | 35   | 0      |
+| [club.md](club.md)                       | The Deep End and the night out                           | 39    | 34   | 5     | 1    | 0           | 0        | 38   | 0      |
+| [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 44    | 34   | 10    | 10   | 0           | 0        | 34   | 0      |
+| [districts.md](districts.md)             | The hospital and the other districts                     | 5     | 0    | 5     | 0    | 0           | 0        | 5    | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 80    | 67   | 13    | 0    | 0           | 0        | 80   | 0      |
+| [sound.md](sound.md)                     | Sound                                                    | 13    | 11   | 2     | 2    | 0           | 0        | 11   | 0      |
+| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 24    | 24   | 0     | 0    | 0           | 0        | 24   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 8     | 0    | 8     | 0    | 0           | 0        | 8    | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 28    | 13   | 15    | 1    | 0           | 0        | 27   | 0      |
+
+## Waves after the clean-up
+
+New waves are added to the right file under a dated heading, with fresh ids, and listed here.
+
+- **Wave 5, 15 December:** the bigger Flat 3B, room by room: 42 items at the end of [flat-3b.md](flat-3b.md).
+- **Wave 6, 15 December:** the three home-view streets: 24 items in [home-streets.md](home-streets.md).
+- **Wave 7, 15 December:** the lobby, the lift and the stairs: 20 items in [building.md](building.md).
+- **Wave 8, 15 December:** the roof terrace: 12 items in [building.md](building.md).
+- **Wave 9, 15 December:** Market Row as a place to live in: 24 items in [market.md](market.md).
+- **Wave 10, 15 December:** the hospital and the other districts (later): 22 items in [districts.md](districts.md).
+- **Wave 11, 15 December:** the phone apps, app by app: 25 items in [ui-flows.md](ui-flows.md).
+- **Wave 12, 15 December:** onboarding and the first five minutes: 20 items in [ui-flows.md](ui-flows.md).

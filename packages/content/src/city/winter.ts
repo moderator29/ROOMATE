@@ -20,9 +20,11 @@ export const WINTER = {
   /** The drift the wind gives the whole fall, metres a second (x, z). */
   drift: [0.35, 0.12] as const,
   /** Flake size on screen at one metre, pixels, before the pixel ratio. */
-  flakePx: 38,
+  flakePx: 30,
   /** The largest a flake may draw, pixels before the pixel ratio, so none reads as a blob. */
-  flakeMaxPx: 7,
+  flakeMaxPx: 4.5,
+  /** Flakes fade in between these distances from the lens, metres, so none sits on a face. */
+  flakeNearM: [2.5, 7],
   /** How white a flake is against the light, 0 to 1. */
   flakeOpacity: 0.85,
 
@@ -39,8 +41,10 @@ export const WINTER = {
   /** Below this height (metres) the ground is the street's, and gets slush instead. */
   groundBelowM: 0.04,
 
-  /** The road: grey-white slush in patches, wet between them. */
-  slush: 0.55,
+  /** The road: grey-white slush down the crowns and lane edges, wet in the tracks. */
+  slush: 0.6,
+  /** Markings keep this share of the road's slush, so the paint reads crisp. */
+  paintSlush: 0.35,
   slushColour: '#b9bec4',
   /** The wet the street takes in winter (`STREET_WET`), 0 to 1. */
   wet: 0.85,
@@ -69,6 +73,44 @@ export const WINTER = {
    * cold grade has nothing bright blue to fight. Three keys by the hour;
    * at dusk a low warm glow sits on one side, where the sun went down.
    */
+  /**
+   * Breath in the cold (Lane F, CH-25): every raccoon near the lens breathes
+   * out a small cloud now and then. Seconds between breaths (each raccoon
+   * keeps its own beat), how long a cloud lives, how far it drifts forward
+   * and up, metres, how big it grows, and how many can hang at once.
+   */
+  breath: {
+    everyS: 3.2,
+    lifeS: 1.5,
+    driftM: 0.32,
+    riseM: 0.18,
+    startM: 0.05,
+    endM: 0.34,
+    opacity: 0.28,
+    /** The mouth's height on an adult raccoon (1.31 m tall, the head is half of it), and its reach ahead of the face. */
+    mouthM: 0.86,
+    aheadM: 0.16,
+    /** Only raccoons this near the lens breathe where it shows. */
+    nearM: 22,
+    pool: 160,
+  },
+
+  /**
+   * Cold idles (Lane F, CH-26): a raccoon stood still in the snow this long,
+   * seconds, starts to shiver and rub its paws, for `shiverS` in every
+   * `everyS`.
+   */
+  coldIdle: { afterS: 3.5, everyS: 7, shiverS: 2.4 },
+
+  /**
+   * A winter afternoon is short: the street's light runs ahead of the clock
+   * from midday, by `shiftH` hours from `fullFrom` to `holdTo`, and falls
+   * back to the clock by `endAt`, so half past five is blue dusk with the
+   * windows and lamps lit, not grey daylight (15 December, the founder's
+   * note on the 17.6 still). Hours.
+   */
+  light: { shiftH: 2.6, rampFrom: 12, fullFrom: 16.5, holdTo: 20, endAt: 24 },
+
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
     dusk: { zenith: '#16223f', mid: '#3a4b78', glow: '#c39a93' },

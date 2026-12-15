@@ -177,6 +177,104 @@ function broadleaf(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
 }
 
 /**
+ * A broadleaf in winter: the same trunk and limbs, no leaves, the limbs
+ * forking into branches and twigs, and a line of snow along the top of the
+ * limbs and branches (15 December, the founder's aerial: "black lollipop
+ * blobs" for trees in a snowed city). Deterministic per species and tier.
+ */
+function bare(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
+  const height = mid(species.height);
+  const spread = mid(species.spread);
+  const b = new PlantBuilder(height, species.wind);
+  const next = sequence(`${species.id}:${tier}:bare`);
+  const bark = new Color(species.bark).multiplyScalar(0.85);
+  const snow = new Color('#f2f5f8');
+  const stem = height * species.clearStem;
+  const crown = height - stem;
+  const radius = species.trunkRadius;
+  const near = tier === 'near';
+  b.tube(
+    [
+      [0, 0, 0],
+      [0, stem * 0.6, 0],
+      [0, stem * 1.05, 0],
+      [0, stem + crown * 0.75, 0],
+    ],
+    [radius * 1.25, radius, radius * 0.8, radius * 0.25],
+    near ? 8 : 5,
+    bark,
+  );
+  /** A branch, and the snow lying along its upper side. */
+  const branch = (
+    from: Vec3,
+    to: Vec3,
+    r0: number,
+    r1: number,
+    sides: number,
+    snowy: boolean,
+  ): void => {
+    const midPt: Vec3 = [
+      (from[0] + to[0]) / 2,
+      (from[1] + to[1]) / 2 + (to[1] - from[1]) * 0.08,
+      (from[2] + to[2]) / 2,
+    ];
+    b.tube([from, midPt, to], [r0, (r0 + r1) / 2, r1], sides, bark);
+    if (!snowy) return;
+    const lift = (p: Vec3, r: number): Vec3 => [p[0], p[1] + r * 0.75, p[2]];
+    b.tube(
+      [lift(from, r0), lift(midPt, (r0 + r1) / 2), lift(to, r1)],
+      [r0 * 0.6, r0 * 0.45, r1 * 0.5],
+      4,
+      snow,
+    );
+  };
+  const limbs = near ? 6 : 4;
+  for (let i = 0; i < limbs; i += 1) {
+    const a = (i / limbs) * Math.PI * 2 + next() * 0.5;
+    const start: Vec3 = [0, stem * (0.95 + next() * 0.15), 0];
+    const out = spread * (0.3 + next() * 0.12);
+    const rise = crown * (0.45 + next() * 0.35);
+    const end: Vec3 = [Math.cos(a) * out, start[1] + rise, Math.sin(a) * out];
+    branch(start, end, radius * 0.5, radius * 0.18, near ? 5 : 4, true);
+    const forks = near ? 3 : 2;
+    for (let j = 0; j < forks; j += 1) {
+      const t = 0.45 + next() * 0.5;
+      const from: Vec3 = [
+        start[0] + (end[0] - start[0]) * t,
+        start[1] + (end[1] - start[1]) * t,
+        start[2] + (end[2] - start[2]) * t,
+      ];
+      const fa = a + (next() - 0.5) * 1.6;
+      const len = spread * (0.14 + next() * 0.12);
+      const to: Vec3 = [
+        from[0] + Math.cos(fa) * len,
+        from[1] + crown * (0.12 + next() * 0.22),
+        from[2] + Math.sin(fa) * len,
+      ];
+      branch(from, to, radius * 0.16, radius * 0.06, near ? 4 : 3, near);
+      if (!near) continue;
+      for (let k = 0; k < 2; k += 1) {
+        const ta = fa + (next() - 0.5) * 1.8;
+        const tl = len * (0.4 + next() * 0.3);
+        branch(
+          to,
+          [
+            to[0] + Math.cos(ta) * tl,
+            to[1] + crown * (0.06 + next() * 0.1),
+            to[2] + Math.sin(ta) * tl,
+          ],
+          radius * 0.06,
+          radius * 0.025,
+          3,
+          false,
+        );
+      }
+    }
+  }
+  return b.build();
+}
+
+/**
  * A mature avenue tree, the leafy suburb reference's: a thick, flared trunk
  * that forks into a few heavy limbs, each carrying its own clump of
  * foliage, and the clumps crowding into one broad dome that shades the
@@ -668,7 +766,9 @@ function tropical(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   return b.build();
 }
 
-function build(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
+function build(species: SpeciesDef, tier: BuiltTier, winter: boolean): BufferGeometry {
+  if (winter && (species.form === 'broadleaf' || species.form === 'canopy'))
+    return bare(species, tier);
   switch (species.form) {
     case 'broadleaf':
       return broadleaf(species, tier);
@@ -691,20 +791,24 @@ function build(species: SpeciesDef, tier: BuiltTier): BufferGeometry {
   }
 }
 
-const cache = new Map<SpeciesId, BuiltSpecies>();
+const cache = new Map<string, BuiltSpecies>();
 
-/** A species' geometry, built on first use. Hedges are built at a unit size. */
-export function builtSpecies(id: SpeciesId): BuiltSpecies {
-  const known = cache.get(id);
+/**
+ * A species' geometry, built on first use. Hedges are built at a unit size.
+ * `winter` strips the broadleaf trees to their bare, snowed limbs.
+ */
+export function builtSpecies(id: SpeciesId, winter = false): BuiltSpecies {
+  const key = `${id}:${winter ? 'winter' : 'leaf'}`;
+  const known = cache.get(key);
   if (known !== undefined) return known;
   const species = speciesOf(id);
   const linear = species.form === 'hedge' || species.form === 'green-wall';
   const built: BuiltSpecies = {
-    near: build(species, 'near'),
-    mid: build(species, 'mid'),
+    near: build(species, 'near', winter),
+    mid: build(species, 'mid', winter),
     height: linear ? 1 : mid(species.height),
     spread: linear ? 1 : mid(species.spread),
   };
-  cache.set(id, built);
+  cache.set(key, built);
   return built;
 }

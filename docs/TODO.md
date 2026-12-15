@@ -91,6 +91,18 @@ first. After the videos, a brief round-up.
 - [ ] Voices on online chat bubbles (`NetSpeechLayer`), if the founder wants typed chat heard.
 - [ ] A founder listen: the voices' character, and the music beds' level under the voices.
 
+## VOICE-OVER — the raccoons' real voices (Lane C, 15 December 2026; branch `voiceover`)
+
+- [x] Five voices designed and saved (ROOMATE Freeloader, Gym Bro, Bill-Payer, Boss, Night Owl), recorded in
+      `VOICEOVER_VOICES` with `docs/pitch/VOICES.md`.
+- [x] 21 lines and 4 extras, three to six takes each, picked by fit, transcript, delivery and spectrogram
+      (`tools/voiceover/picks.json`).
+- [x] `pnpm audio:film apartment|city --voiceover`, muxed into both films. The video md5 is unchanged.
+- [ ] A founder listen to the five voices.
+- [ ] Optional: re-render the two films with bubbles as long as the voices (A01, A03, A04, A06, A07 and C05 run past
+      their bubbles by 0.4 to 1.4 s).
+- [ ] Voice `docs/pitch/VO-film1.md` and `VO-film2.md` as they land.
+
 ## Lane A: SCENE AND COMEDY DIRECTOR (`real-world`)
 
 ### Lane A: THE CITY for the pitch (15 December, `real-world`)
@@ -2949,6 +2961,17 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
       suspends the context when hidden and resumes on return. Needs an e2e.
 
 ### Lane 12 — Vehicles, traffic and parking (14 Dec, late night)
+
+**Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
+
+- [x] Forward corridor for every vehicle, traffic and driven, stopping distance by speed (`yield.ts`)
+- [x] Every character reported: player, remote players, crowd, staged cast (`characterSpots.ts`)
+- [x] Horn after 1.5 s as a world sound, headlamp flash as the gesture, creep on when clear
+- [x] Player collides with moving, parked and owned vehicle footprints
+- [x] Unit tests, overlap invariant (CI-06), harness clearance read-out and e2e
+- [x] Street scene staging moved out of the cross street's mouth
+- [ ] Crowd NPCs blocked by a stopped vehicle's side (they keep to their paths; traffic stops for them)
+- [ ] A visible driver who gestures, once the fleet has drivers
 
 Surveyed on 14 December. What was old-look or missing when Lane 12 started:
 

@@ -1,18 +1,18 @@
 /**
- * The coastal tram town (DISTRICTS, atlas item 3), the whole place: the sea
- * and its headland and islands, the hills behind, the seafront road and
+ * The coastal tram town (DISTRICTS, atlas item 3), the whole place: the
+ * headland and islands, the hills behind, the seafront road and
  * the seawall, the line on its ballast behind timber fences, the level
  * crossing, the overhead line and the town's poles and wires, the halt, the
  * tram running to the timetable, the apartment blocks with their balconies,
- * and the planting. `docs/design/DISTRICTS-LEVEL.md` says what each part
+ * and the planting. The sea and the beach, with its people, are
+ * `beach/GullBeach.tsx`. `docs/design/DISTRICTS-LEVEL.md` says what each part
  * matches in the founder's references.
  */
 
 import { useMemo } from 'react';
 import type { CoastTramPose, CrossingState } from '@roomate/sim';
-import { COAST_TOWN_LAND, COAST_TOWN_SEA, COAST_LAYOUT } from '@roomate/content';
+import { COAST_TOWN_LAND } from '@roomate/content';
 import { Planting } from '../landscape/Planting.tsx';
-import { DistrictSea } from '../districts/DistrictSea.tsx';
 import { Landforms } from '../districts/Landforms.tsx';
 import { Apartments } from './Apartments.tsx';
 import { Crossing } from './Crossing.tsx';
@@ -43,13 +43,6 @@ export function CoastPlace({
   const plants = useMemo(coastPlanting, []);
   return (
     <group>
-      <DistrictSea
-        shoreZ={COAST_LAYOUT.seawall.edgeZ}
-        seaward={-1}
-        level={COAST_TOWN_SEA.level}
-        shallow={COAST_TOWN_SEA.shallow}
-        deep={COAST_TOWN_SEA.deep}
-      />
       <Landforms specs={COAST_TOWN_LAND} />
       <Ground />
       <Track materials={m} />

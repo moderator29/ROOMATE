@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-cushions-mixed",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-cushions-mixed/kit-living-cushions-mixed.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-cushions-mixed/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Serhii Khromov",
+    "title": "Cushions, two weaves, sage and oatmeal",
+    "credit": null
+  },
+  "sourceTriangles": 12724,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1160,
+        "materials": 2,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 165048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 480,
+        "materials": 2,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48444,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 112,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 16108,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-cushions-mixed/kit-living-cushions-mixed.lod2.glb"
+    }
+  ],
+  "totalBytes": 229600,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

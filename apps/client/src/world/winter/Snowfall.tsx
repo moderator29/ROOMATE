@@ -40,6 +40,7 @@ uniform float uPx;
 uniform float uPixelRatio;
 attribute vec4 aFlake;
 varying float vFade;
+varying float vFar;
 void main() {
   vec3 start = position;
   float fall = mix( ${WINTER.fallMin.toFixed(3)}, ${WINTER.fallMax.toFixed(3)}, aFlake.x );
@@ -58,18 +59,22 @@ void main() {
   /* Thin out at the box's edge so the wrap never shows as a wall. */
   vec3 edge = abs( p - uCentre ) / ( uBox * 0.5 );
   vFade = 1.0 - smoothstep( 0.75, 1.0, max( edge.x, edge.z ) );
-  /* Flakes right at the lens would read as blobs: they fade out instead. */
-  vFade *= smoothstep( 0.8, 3.2, depth );
+  /* Flakes near the lens would read as dots on it and cover faces: they thin and fade out instead. */
+  vFade *= smoothstep( ${WINTER.flakeNearM[0].toFixed(2)}, ${WINTER.flakeNearM[1].toFixed(2)}, depth );
+  /* Near flakes are soft and out of focus, far ones fine and crisp. */
+  vFar = smoothstep( 4.0, 18.0, depth );
 }
 `;
 
 const FRAGMENT = `
 uniform float uOpacity;
 varying float vFade;
+varying float vFar;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
-  float d = length( c );
-  float soft = 1.0 - smoothstep( 0.2, 0.5, d );
+  float d2 = dot( c, c ) * 4.0;
+  /* A gaussian, not a disc: wide and faint near the lens, tight and fine far off. */
+  float soft = exp( -d2 * mix( 3.0, 7.0, vFar ) ) * mix( 0.55, 1.0, vFar );
   gl_FragColor = vec4( vec3( 0.93, 0.95, 1.0 ) * soft * uOpacity * vFade, 1.0 );
 }
 `;

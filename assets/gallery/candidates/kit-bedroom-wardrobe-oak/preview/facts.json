@@ -1,0 +1,50 @@
+{
+  "bytes": 328636,
+  "triangles": 1608,
+  "vertices": 1102,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["oak", "kit-palette", "linen-ink-blue"],
+  "textures": [
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    { "name": "linen-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 98968 },
+    {
+      "name": "linen-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17496
+    },
+    {
+      "name": "linen-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48504
+    }
+  ],
+  "textureBytes": 279748,
+  "sizeMetres": [1, 2, 0.71],
+  "min": [-0.5, 0, -0.355],
+  "max": [0.5, 2, 0.355],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

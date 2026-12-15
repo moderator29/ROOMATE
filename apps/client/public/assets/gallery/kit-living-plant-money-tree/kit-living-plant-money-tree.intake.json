@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-plant-money-tree",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-plant-money-tree/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Rob Tuytel, Rico Cilliers",
+    "title": "Money tree in a pot",
+    "credit": null
+  },
+  "sourceTriangles": 24071,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4968,
+        "materials": 3,
+        "meshes": 3,
+        "textures": 8,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 476044,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1932,
+        "materials": 3,
+        "meshes": 3,
+        "textures": 8,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 169300,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 496,
+        "materials": 3,
+        "meshes": 3,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 61956,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.lod2.glb"
+    }
+  ],
+  "totalBytes": 707300,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

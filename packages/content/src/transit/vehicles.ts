@@ -228,8 +228,9 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     label: 'Hatchback',
     class: 'city',
     wheels: 4,
-    length: 3.9,
-    width: 1.7,
+    /* The hero car's own size (`HERO_CAR`): it is what a hatchback is drawn as. */
+    length: 4.6,
+    width: 1.9,
     height: 0.84,
     cabinLength: 2.1,
     cabinHeight: 0.66,

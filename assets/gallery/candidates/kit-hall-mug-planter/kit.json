@@ -1,0 +1,17 @@
+{
+  "id": "kit-hall-mug-planter",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "title": "Cheiridopsis Succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 3334,
+  "size": [0.124, 0.135, 0.086]
+}

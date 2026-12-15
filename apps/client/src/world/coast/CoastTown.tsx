@@ -6,7 +6,7 @@
  * The sky, the environment map and the key light are Lane 38's coastal
  * set (`../sea/`), with the fog pushed out so the islands and the far cape
  * fade into the horizon colour instead of the near water washing out. The
- * water is the district's own (`../districts/DistrictSea.tsx`).
+ * water and the beach are `beach/GullBeach.tsx`.
  */
 
 import { useMemo, useRef } from 'react';
@@ -25,6 +25,7 @@ import { DistrictLight } from '../districts/DistrictLight.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { CoastPlace } from './CoastPlace.tsx';
+import { GullBeach } from './beach/GullBeach.tsx';
 import { coastPeople } from './coastPeople.ts';
 
 const DAY = 1440;
@@ -77,6 +78,7 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
         crossingRef={crossingRef}
         posesRef={posesRef}
       />
+      <GullBeach hours={hours} viewerRef={viewerRef} rolesRef={rolesRef} posesRef={posesRef} />
       <Crowd peopleRef={groundRef} capacity={16} viewerRef={viewerRef} rolesRef={rolesRef} />
       <group position-y={L.platform.height}>
         <Crowd peopleRef={deckRef} capacity={32} viewerRef={viewerRef} rolesRef={rolesRef} />
@@ -119,6 +121,10 @@ export const coastTown: DistrictModule = {
     /* Along the promenade on the seawall, back toward the town. */
     promenade: { eye: [60, 1.75, -16.4], at: [-40, 3, -6], fov: 54 },
     road: { eye: [40, 1.4, ROAD_Z + 2.3], at: [-80, 2.5, ROAD_Z - 1], fov: 56 },
+    /* From the promenade by the bar, down over the umbrellas to the surf. */
+    beach: { eye: [-10, 2.2, -16.2], at: [-40, -1.2, -38], fov: 56, minute: 14 * 60 },
+    /* At the waterline, back up the beach to the bar, the tower and the halt. */
+    shore: { eye: [-2, 0.2, -44.5], at: [-14, 0.4, -20], fov: 52, minute: 15 * 60 + 20 },
     above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
   },
   Scene,

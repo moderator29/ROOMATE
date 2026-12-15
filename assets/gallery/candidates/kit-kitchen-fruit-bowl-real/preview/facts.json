@@ -1,0 +1,84 @@
+{
+  "bytes": 1161504,
+  "triangles": 16816,
+  "vertices": 9376,
+  "meshes": 4,
+  "nodes": 16,
+  "materials": ["food_apple_01", "lemon", "Material.008", "oak"],
+  "textures": [
+    {
+      "name": "food_apple_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 22354
+    },
+    {
+      "name": "food_apple_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 132208
+    },
+    {
+      "name": "food_apple_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 22724
+    },
+    {
+      "name": "lemon_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 211552
+    },
+    {
+      "name": "lemon_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48790
+    },
+    {
+      "name": "lemon_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53130
+    },
+    {
+      "name": "bananas_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39970
+    },
+    {
+      "name": "bananas_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64392
+    },
+    {
+      "name": "bananas_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 77242
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 45318 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 32406 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 2600 }
+  ],
+  "textureBytes": 752686,
+  "sizeMetres": [0.28, 0.128, 0.304],
+  "min": [-0.14, 0, -0.152],
+  "max": [0.14, 0.128, 0.152],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_ior", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

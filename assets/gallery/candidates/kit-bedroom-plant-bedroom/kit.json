@@ -1,0 +1,17 @@
+{
+  "id": "kit-bedroom-plant-bedroom",
+  "pieces": [
+    {
+      "site": "Sketchfab",
+      "url": "https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc",
+      "title": "Sansevieria Snake Plant",
+      "creator": "Massimiliano Castiglione",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"Sansevieria Snake Plant\" (https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc) by Massimiliano Castiglione (https://sketchfab.com/Maxider), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+    }
+  ],
+  "ownParts": false,
+  "triangles": 5948,
+  "size": [0.229, 0.8, 0.224]
+}

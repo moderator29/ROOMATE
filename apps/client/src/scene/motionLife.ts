@@ -19,7 +19,7 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { MOTION_LIFE, SIT_POSE } from '@roomate/content';
+import { IDLE_ARM_RELAX, LOOK_AT, MOTION_LIFE, SIT_POSE, type MoodPosture } from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -100,6 +100,47 @@ export interface LifeInput {
   /** 0 standing still, 1 at walking pace and above. */
   readonly moving: number;
   readonly talking?: boolean;
+  /**
+   * Somebody to look at, as a turn from where the body faces: radians, yaw
+   * positive to his left, pitch positive down (`lookToward`). Null to look
+   * round as he pleases. The neck and head take their shares (`LOOK_AT`).
+   */
+  readonly lookAt?: { readonly yaw: number; readonly pitch: number } | null;
+  /** Extra head drop for a nod, radians, already shaped by the caller. */
+  readonly nod?: number;
+  /** How the feeling sits in the body, degrees (`EXPRESSION_POSTURE`), already eased. */
+  readonly posture?: MoodPosture | null;
+  /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
+  readonly idle?: number;
+}
+
+/** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
+export function lookToward(
+  from: { readonly x: number; readonly y: number; readonly z: number },
+  facing: number,
+  to: { readonly x: number; readonly y: number; readonly z: number },
+): { readonly yaw: number; readonly pitch: number } {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const ahead = dx * Math.sin(facing) + dz * Math.cos(facing);
+  const across = dx * Math.cos(facing) - dz * Math.sin(facing);
+  const flat = Math.hypot(dx, dz);
+  return {
+    yaw: Math.atan2(across, ahead),
+    pitch: -Math.atan2(to.y - from.y, Math.max(flat, 0.05)),
+  };
+}
+
+/** The eyes' share of a look: what the head has not turned yet, as a gaze from -1 to 1. */
+export function eyesFor(
+  state: LifeState,
+  look: { readonly yaw: number; readonly pitch: number },
+): { readonly x: number; readonly y: number } {
+  const turned = LOOK_AT.neck + LOOK_AT.head;
+  return {
+    x: MathUtils.clamp((look.yaw - state.lookYaw * turned) / LOOK_AT.eyeReach, -1, 1),
+    y: MathUtils.clamp(-(look.pitch - state.lookPitch * turned) / LOOK_AT.eyeReach, -1, 1),
+  };
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -203,12 +244,63 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantYaw = away ? 0 : (next(state) * 2 - 1) * look.yaw;
     state.wantPitch = away ? 0 : (next(state) * 2 - 1) * look.pitch;
   }
-  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, life.look.rate, input.delta);
-  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, life.look.rate, input.delta);
-  const looking = (0.3 + 0.7 * still) * rig.lookScale;
-  turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
-  turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
-  turnInWorld(rig.head, side, state.lookPitch * looking);
+  const target = input.lookAt ?? null;
+  if (target !== null) {
+    state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
+    state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
+  }
+  const rate = target === null ? life.look.rate : LOOK_AT.rate;
+  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
+  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
+  if (target === null) {
+    const looking = (0.3 + 0.7 * still) * rig.lookScale;
+    turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
+    turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
+    turnInWorld(rig.head, side, state.lookPitch * looking);
+  } else {
+    /* Looking at somebody: neck and head take their shares, whatever he is doing. */
+    turnInWorld(rig.neck, UP, state.lookYaw * LOOK_AT.neck);
+    turnInWorld(rig.head, UP, state.lookYaw * LOOK_AT.head);
+    turnInWorld(rig.neck, side, state.lookPitch * LOOK_AT.neck);
+    turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head);
+  }
+  turnInWorld(rig.head, side, input.nod ?? 0);
+
+  /* The idle's offered paw let down, so both arms hang when he just stands. */
+  const relax = (input.idle ?? 0) * still * (Math.PI / 180);
+  turnInWorld(rig.fore[0], side, IDLE_ARM_RELAX.leftElbow * relax);
+  turnInWorld(rig.fore[1], side, IDLE_ARM_RELAX.rightElbow * relax);
+
+  /* The feeling in the body: the spine and chest bend, the head drops or lifts and tips. */
+  const posture = input.posture ?? null;
+  if (posture !== null) {
+    const rad = Math.PI / 180;
+    turnInWorld(rig.spine, side, posture.spine * rad);
+    turnInWorld(rig.chest, side, posture.chest * rad);
+    /*
+     * A body with a short or no neck (`lookScale` under 1, the Boss) takes
+     * only its share of the head's drop; the rest goes into the chest, so a
+     * slump bends the back instead of burying the head in the chest.
+     */
+    turnInWorld(rig.head, side, posture.head * rig.lookScale * rad);
+    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * rad);
+    turnInWorld(rig.head, forward, posture.tilt * rad);
+    for (const [index, out] of [
+      [0, 1],
+      [1, -1],
+    ] as const) {
+      /* A hanging arm turned the head's way swings its paw back, so the shoulders go the other way. */
+      turnInWorld(rig.arm[index], side, -posture.shoulders * rad);
+      turnInWorld(rig.arm[index], forward, out * posture.armsIn * rad);
+      turnInWorld(rig.fore[index], side, -posture.elbows * rad);
+      turnInWorld(rig.thigh[index], side, -posture.knees * rad);
+      turnInWorld(rig.shin[index], side, 2 * posture.knees * rad);
+      turnInWorld(rig.foot[index], side, -posture.knees * rad);
+    }
+    /* The recoil lifts the right knee; the shin hangs from it, toes clear of the floor. */
+    turnInWorld(rig.thigh[1], side, -posture.footUp * rad);
+    turnInWorld(rig.shin[1], side, 1.4 * posture.footUp * rad);
+  }
 
   /* Somebody talking talks with their hands. */
   if (input.talking === true) {

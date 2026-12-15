@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-microwave-clock",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-microwave-clock/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Microwave with a green clock",
+    "credit": null
+  },
+  "sourceTriangles": 1740,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1740,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 14804,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 9708,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 198,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5916,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.lod2.glb"
+    }
+  ],
+  "totalBytes": 30428,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -2,6 +2,7 @@
  * Builds a pitch film's soundtrack offline and lays it into the film.
  *
  *   pnpm tsx tools/audio/film-sound.ts apartment|city|characters [--wav out.wav] [--no-mux]
+ *     [--voiceover] [--list]
  *
  * The sound comes from the same scene timeline the game plays
  * (`apps/client/src/comedy/sound/timeline.ts`) and the same cue table
@@ -11,6 +12,10 @@
  * music built in code, ducked under the voices. The mix is brought to the
  * bed's loudness (about -16 LUFS) and muxed into the MP4 as AAC, the video
  * stream copied, never re-encoded.
+ *
+ * `--voiceover` puts the real voice-over (`tools/audio/voiceover.ts`) where
+ * the babble was, for the apartment and the city: the films only. The game
+ * keeps its babble.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -49,11 +54,14 @@ import { renderMusic } from '../../apps/client/src/audio/synth/music.ts';
 import { renderVoice } from '../../apps/client/src/audio/synth/voice.ts';
 import { CAST, WHO, newDuets, runShowcase } from '../../apps/client/src/dev/showcaseScript.ts';
 import type { Motion } from '../../apps/client/src/scene/motion.ts';
+import { placeVoiceover, readPicks, type Placement } from './voiceover.ts';
 import { readMono, writeWav } from './wav.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const AUDIO = join(ROOT, 'apps/client/public/assets/audio');
 const FILMS = join(ROOT, 'docs/screens/style-frames');
+const VOICEOVER = join(ROOT, 'assets/library/voiceover');
+const PICKS = join(ROOT, 'tools/voiceover/picks.json');
 const FFMPEG = '/usr/bin/ffmpeg';
 const RATE = 48_000;
 const FPS = 30;
@@ -63,6 +71,14 @@ const FPS = 30;
  * frame earlier in the film.
  */
 const FRAME_LEAD = 1 / FPS;
+
+/** The voice-over's level on the voice bus: clearly over the bed and the music. */
+const VOICEOVER_GAIN = 1.5;
+/**
+ * Real voices duck the bed and the music this much further than the babble
+ * does: a line has to be understood, where the babble only had to be heard.
+ */
+const VOICEOVER_EXTRA_DUCK_DB = 4;
 
 interface Film {
   readonly seconds: number;
@@ -322,7 +338,7 @@ function fadeEnds(bus: Stereo, inS: number, outS: number): void {
   }
 }
 
-function mixFilm(id: FilmId, film: Film): Stereo {
+function mixFilm(id: FilmId, film: Film, voiceover: readonly Placement[] | null): Stereo {
   const bed: FilmBed = FILM_BEDS[id];
   const frames = Math.round(film.seconds * RATE);
   const ambience = new Stereo(frames);
@@ -340,6 +356,7 @@ function mixFilm(id: FilmId, film: Film): Stereo {
     const at = moment.at + film.offset - FRAME_LEAD;
     if (at < 0 || at >= film.seconds) continue;
     if (moment.kind === 'voice') {
+      if (voiceover !== null) continue;
       const samples = renderVoice(
         {
           text: moment.text,
@@ -358,6 +375,14 @@ function mixFilm(id: FilmId, film: Film): Stereo {
     const gain = def.gain * moment.gain * film.distance(moment.who, at + FRAME_LEAD);
     effects.add(cueSamples(moment.sound, moment.take), at, gain, film.pan(moment.who));
   }
+  for (const line of voiceover ?? []) {
+    voices.add(
+      line.samples,
+      line.at + film.offset - FRAME_LEAD,
+      VOICEOVER_GAIN,
+      film.pan(line.who),
+    );
+  }
   /* The room the scene is in, on the voices and the effects: glue, not echo. */
   const space =
     id === 'city' ? { size: 1.6, damp: 0.5, wet: 0.08 } : { size: 0.7, damp: 0.4, wet: 0.16 };
@@ -368,8 +393,9 @@ function mixFilm(id: FilmId, film: Film): Stereo {
     bus.right.set(r);
   }
   const envelope = voiceEnvelope(voices);
-  duck(music, envelope, bed.duckDb);
-  duck(ambience, envelope, bed.ambienceDuckDb);
+  const deeper = voiceover === null ? 0 : VOICEOVER_EXTRA_DUCK_DB;
+  duck(music, envelope, bed.duckDb + deeper);
+  duck(ambience, envelope, bed.ambienceDuckDb + deeper);
   fadeEnds(ambience, 1.2, 1.5);
   fadeEnds(music, 2, 2.5);
   const out = new Stereo(frames);
@@ -461,6 +487,24 @@ function mux(video: string, audio: string): void {
   renameSync(temp, video);
 }
 
+/** Each line's start, length and slot, and any that runs past its slot or into the next. */
+function report(placed: readonly Placement[], missing: readonly string[], offset: number): void {
+  placed.forEach((line, i) => {
+    const seconds = line.samples.length / RATE;
+    const next = placed[i + 1];
+    const notes = [
+      seconds > line.slot + 0.05 ? `over its ${line.slot.toFixed(1)} s slot` : '',
+      next !== undefined && line.at + seconds > next.at ? `runs into ${next.id}` : '',
+    ].filter((note) => note !== '');
+    console.log(
+      `${line.id.padEnd(16)} ${(line.at + offset).toFixed(2)} s  ${seconds.toFixed(2)} s  ` +
+        `${line.lag >= 0 ? '+' : ''}${line.lag.toFixed(2)} s after its cue` +
+        (notes.length === 0 ? '' : `  <- ${notes.join(', ')}`),
+    );
+  });
+  if (missing.length > 0) console.log(`no take yet: ${missing.join(', ')}`);
+}
+
 /* --------------------------------------------------------------- main */
 
 const id = process.argv[2] as FilmId | undefined;
@@ -475,7 +519,12 @@ const wavAt = args.indexOf('--wav');
 const film = id === 'apartment' ? apartment() : id === 'city' ? city() : characters();
 const work = mkdtempSync(join(tmpdir(), 'roomate-sound-'));
 try {
-  const mixed = mixFilm(id, film);
+  const asked = args.includes('--voiceover') && id !== 'characters';
+  const voiceover = asked
+    ? placeVoiceover(id, film.moments, VOICEOVER, readPicks(PICKS), RATE, FFMPEG)
+    : null;
+  if (voiceover !== null) report(voiceover.placed, voiceover.missing, film.offset);
+  const mixed = mixFilm(id, film, voiceover === null ? null : voiceover.placed);
   const raw = join(work, 'raw.wav');
   writeWav(raw, RATE, [mixed.left, mixed.right]);
   const named = wavAt === -1 ? undefined : args[wavAt + 1];

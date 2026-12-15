@@ -78,8 +78,13 @@ interface HouseSceneProps {
    * bulb (`HomeLightLook`), in place of the painted pools: for staged scenes.
    */
   readonly homeLight?: HomeLightLook | undefined;
-  /** What is outside the windows: the street as built, or the city under snow. */
-  readonly outside?: 'street' | 'winter';
+  /**
+   * What is outside the windows: the street as built, or the city under
+   * snow. `own` is a place that draws its whole world itself as children
+   * (the Deep End: its walls, its light, its dark), so the scene adds no
+   * sun, street, painted light or apartment shell, only the camera.
+   */
+  readonly outside?: 'street' | 'winter' | 'own';
 }
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
@@ -255,15 +260,17 @@ export function HouseScene({
           round it (`Surround`), so above the wall tops is the sky over the
           Row and the haze hides where the ground ends. The founder, 14
           December: a room alone in grey is "another planet". */}
-      <SunRig
-        hours={hour}
-        centre={centre}
-        haze={SURROUND.haze}
-        voidProbe={devVoidProbe()}
-        {...(homeLight === undefined
-          ? {}
-          : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
-      />
+      {outside === 'own' ? null : (
+        <SunRig
+          hours={hour}
+          centre={centre}
+          haze={SURROUND.haze}
+          voidProbe={devVoidProbe()}
+          {...(homeLight === undefined
+            ? {}
+            : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
+        />
+      )}
       {homeLight === undefined ? null : (
         <HomeLights look={homeLight} objects={interior.objects} centre={centre} />
       )}
@@ -288,11 +295,13 @@ export function HouseScene({
         damage, so the cutaway eases shut on the way up.
       */}
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
+      {outside === 'own' ? null : (
+        <Suspense fallback={null}>
+          <InteriorRender hour={hour} focus={aim} />
+        </Suspense>
+      )}
       <Suspense fallback={null}>
-        <InteriorRender hour={hour} focus={aim} />
-      </Suspense>
-      <Suspense fallback={null}>
-        {outside === 'winter' ? (
+        {outside === 'own' ? null : outside === 'winter' ? (
           <WinterView
             bounds={planBounds(interior)}
             windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
@@ -301,15 +310,17 @@ export function HouseScene({
         ) : (
           <Surround interior={interior} hour={hour} />
         )}
-        <Apartment
-          apartment={interior}
-          rooms={rooms}
-          extras={extras}
-          focusRef={focusRef ?? stillFocus}
-          cutFrom={director ? eye : undefined}
-          cutAim={director ? lookAt : undefined}
-        />
-        <SceneLife steamAt={steamAt} motesAt={motesAt} />
+        {outside === 'own' ? null : (
+          <Apartment
+            apartment={interior}
+            rooms={rooms}
+            extras={extras}
+            focusRef={focusRef ?? stillFocus}
+            cutFrom={director ? eye : undefined}
+            cutAim={director ? lookAt : undefined}
+          />
+        )}
+        {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
         {children}
       </Suspense>
     </Canvas>

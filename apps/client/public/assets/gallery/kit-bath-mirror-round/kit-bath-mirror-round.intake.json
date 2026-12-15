@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-mirror-round",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bath-mirror-round/kit-bath-mirror-round.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-mirror-round/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Round mirror, brass rim, back-lit",
+    "credit": null
+  },
+  "sourceTriangles": 816,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 816,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 9124,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7928,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 115,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5224,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-round/kit-bath-mirror-round.lod2.glb"
+    }
+  ],
+  "totalBytes": 22276,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

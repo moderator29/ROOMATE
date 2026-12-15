@@ -53,6 +53,15 @@ export class FaceDriver {
   private lastBlink = 0;
   /** The dials when the take started, so the pop can travel past the new pose. */
   private takeFrom: Record<FaceDialKey, number> | null = null;
+  /** The last burst count seen, and seconds since the newest burst began (-1 for none). */
+  private burstSeen: number | null = null;
+  private burstSince = -1;
+  /** The eyes' small dart off their aim, and when the next one comes. */
+  private dart = { x: 0, y: 0 };
+  private dartTo = { x: 0, y: 0 };
+  private dartAt: number;
+  /** The voice's loudness as the mouth follows it: quick up, a little slower down. */
+  private lipLevel = 0;
 
   constructor(rig: FaceRig, seed: number) {
     this.neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
@@ -60,6 +69,7 @@ export class FaceDriver {
     this.seed = seed >>> 0 || 1;
     this.blinkAt = this.roll(FACE_FEEL.blink.minGapSeconds * 0.3, FACE_FEEL.blink.maxGapSeconds);
     this.glanceAt = this.roll(FACE_FEEL.glance.minGapSeconds, FACE_FEEL.glance.maxGapSeconds);
+    this.dartAt = this.roll(FACE_FEEL.dart.minGapSeconds, FACE_FEEL.dart.maxGapSeconds);
   }
 
   private roll(min: number, max: number): number {
@@ -84,6 +94,20 @@ export class FaceDriver {
     if (from === null || amount <= 0) return this.now;
     const out = { ...this.now };
     for (const key of KEYS) out[key] = this.now[key] + (target[key] - from[key]) * amount;
+    return out;
+  }
+
+  /** The dials with the punchline burst laid over them, while one is playing. */
+  private burst(
+    dials: Readonly<Record<FaceDialKey, number>>,
+  ): Readonly<Record<FaceDialKey, number>> {
+    if (this.burstSince < 0) return dials;
+    const amount = burstEnvelope(this.burstSince);
+    if (amount <= 0) return dials;
+    const out = { ...dials };
+    for (const [key, value] of Object.entries(FACE_FEEL.burst.dials) as [FaceDialKey, number][]) {
+      out[key] = dials[key] + (value - dials[key]) * amount;
+    }
     return out;
   }
 
@@ -125,7 +149,7 @@ export class FaceDriver {
   /**
    * One frame. `expression` null is the raccoon's own neutral face. `look`
    * nudges the eyes towards something (-1 to 1 across, down to up), or null
-   * to let them wander.
+   * to let them wander. `act` is the voice and the punchline: see `FaceAct`.
    */
   update(
     delta: number,
@@ -133,6 +157,7 @@ export class FaceDriver {
     slots: FaceSlots,
     look: { readonly x: number; readonly y: number } | null = null,
     sauce = 0,
+    act: FaceAct = NO_ACT,
   ): void {
     const dt = Math.min(Math.max(delta, 0), 0.1);
     this.seconds += dt;
@@ -165,33 +190,106 @@ export class FaceDriver {
       this.glanceAt =
         this.seconds + this.roll(FACE_FEEL.glance.minGapSeconds, FACE_FEEL.glance.maxGapSeconds);
     }
-    const aim = look ?? this.gazeTo;
-    const g = 1 - Math.exp(-dt / (look === null ? FACE_FEEL.glance.seconds : 0.12));
+    /* A side-eye holds the eyes hard over: towards whoever it is given, else to one side. */
+    const sideEye =
+      wanted === 'side-eye'
+        ? {
+            x: Math.sign(look?.x ?? 1) * FACE_FEEL.sideEyeGaze,
+            y: look?.y ?? 0,
+          }
+        : null;
+    const aim = sideEye ?? look ?? this.gazeTo;
+    const g =
+      1 - Math.exp(-dt / (look === null && sideEye === null ? FACE_FEEL.glance.seconds : 0.12));
     this.gaze.x += (aim.x - this.gaze.x) * g;
     this.gaze.y += (aim.y - this.gaze.y) * g;
+
+    /* Darts: the eyes flick about their aim, landing almost at once. */
+    if (this.seconds >= this.dartAt) {
+      const { reach, minGapSeconds, maxGapSeconds } = FACE_FEEL.dart;
+      const home = this.roll(0, 1) < 0.4;
+      this.dartTo = home
+        ? { x: 0, y: 0 }
+        : { x: this.roll(-reach, reach), y: this.roll(-reach * 0.6, reach * 0.6) };
+      this.dartAt = this.seconds + this.roll(minGapSeconds, maxGapSeconds);
+    }
+    const d = 1 - Math.exp(-dt / FACE_FEEL.dart.seconds);
+    this.dart.x += (this.dartTo.x - this.dart.x) * d;
+    this.dart.y += (this.dartTo.y - this.dart.y) * d;
+    const eyeX = clampUnit(this.gaze.x + this.dart.x);
+    const eyeY = clampUnit(this.gaze.y + this.dart.y);
+
+    /* The burst: a new count starts one, whatever is already playing. */
+    if (this.burstSeen === null) {
+      /* The count a face is born with is not a punchline. */
+      this.burstSeen = act.burst;
+    } else if (act.burst !== this.burstSeen) {
+      this.burstSeen = act.burst;
+      this.burstSince = 0;
+    } else if (this.burstSince >= 0) {
+      this.burstSince += dt;
+      if (this.burstSince > FACE_FEEL.burst.settleSeconds) this.burstSince = -1;
+    }
+
+    /* The voice: the mouth chases the loudness, up fast and down a touch slower. */
+    const loud = Math.min(1, Math.max(0, act.talk));
+    const lipTau =
+      loud > this.lipLevel ? FACE_FEEL.lip.attackSeconds : FACE_FEEL.lip.releaseSeconds;
+    this.lipLevel += (loud - this.lipLevel) * (1 - Math.exp(-dt / lipTau));
 
     const shut = this.blink();
     const micro = FACE_FEEL.micro;
     const phase = (this.seconds / micro.seconds) * Math.PI * 2;
-    const n = this.popped(target);
+    const n = this.burst(this.popped(target));
+    const lip = this.lipLevel;
+    const mouthOpen = n.mouthOpen + lip * FACE_FEEL.lip.open * (1 - n.mouthOpen * 0.5);
+    const mouthWidth = n.mouthWidth * (1 - lip * FACE_FEEL.lip.round);
     const lid = n.lid * (1 - shut);
     const uneven = (FACE_FEEL.asymmetry[wanted] ?? 0) * n.lid;
     slots.a.set(lid, Math.max(0, lid - uneven * (1 - shut)), n.lidTilt, n.squint + shut * 0.2);
     slots.b.set(
       n.pupil,
-      this.gaze.x,
-      this.gaze.y - (wanted === 'sad' || wanted === 'guilty' ? 0.4 : 0),
+      eyeX,
+      eyeY - (wanted === 'sad' || wanted === 'guilty' ? 0.4 : 0),
       n.browRaise + Math.sin(phase * 1.3) * micro.brow + shut * 0.08,
     );
     slots.c.set(
       n.browTilt,
       n.mouthCurve + Math.sin(phase + 1.7) * micro.mouth,
-      Math.max(0, n.mouthOpen + Math.sin(phase * 0.7) * micro.mouth * 0.4 * n.mouthOpen),
-      n.mouthWidth,
+      Math.max(0, mouthOpen + Math.sin(phase * 0.7) * micro.mouth * 0.4 * mouthOpen),
+      mouthWidth,
     );
     slots.d.set(n.mouthSkew, n.mouthWobble, n.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
   }
+}
+
+/**
+ * What a face is doing besides its expression, each frame. `talk` is how
+ * loud its voice is right now, 0 to 1 (`lipFlap.ts` reads it off a voice).
+ * `burst` counts punchlines: each time it goes up, the face bursts.
+ */
+export interface FaceAct {
+  readonly talk: number;
+  readonly burst: number;
+}
+
+const NO_ACT: FaceAct = { talk: 0, burst: 0 };
+
+/** Up to the burst's peak almost at once, held, then eased away. */
+function burstEnvelope(seconds: number): number {
+  const { peakSeconds, holdSeconds, settleSeconds } = FACE_FEEL.burst;
+  if (seconds < 0 || seconds >= settleSeconds) return 0;
+  if (seconds < peakSeconds) return easeInOut(seconds / peakSeconds);
+  if (seconds < peakSeconds + holdSeconds) return 1;
+  return (
+    1 -
+    easeInOut((seconds - peakSeconds - holdSeconds) / (settleSeconds - peakSeconds - holdSeconds))
+  );
+}
+
+function clampUnit(value: number): number {
+  return Math.min(1, Math.max(-1, value));
 }
 
 /** The pop of a take: up fast to its peak, then an eased fall back. */

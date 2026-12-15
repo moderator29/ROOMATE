@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-extractor-hood",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-extractor-hood/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Extractor hood, brushed steel chimney",
+    "credit": null
+  },
+  "sourceTriangles": 1800,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1800,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 24100,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 772,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 17056,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 9408,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.lod2.glb"
+    }
+  ],
+  "totalBytes": 50564,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

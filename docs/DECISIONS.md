@@ -3546,6 +3546,159 @@ The user proposed recording real voice-over for the pitch films. Decided yes. Sp
 
 The user said the voice-over voices will be reused in story mode and future work. The five voices designed for the pitch (Freeloader, Gym Bro, Bill-Payer, Boss and Night Owl) are therefore the raccoons' permanent voices. Each voice's ID, model, settings and design description are stored in `packages/content` (`VOICEOVER_VOICES`). How to make new lines in the same voice is in `docs/pitch/VOICES.md`. The key lives only in the environment's network secrets, and the proxy adds it to each request. It is never in code. The account is on the Starter plan, which allows commercial use.
 
+## 15 December 2026: two long pitch films, at least 2:20 each, no overlap
+
+- **Film 1, "A Day in Flat 3B" (Lane B).** Gameplay on a phone held sideways, with the HUD, the touch controls and a visible thumb input. It covers waking up, texting friends on the phone, a kitchen gag, a bike ride, spending real coins at the shops or the mall, and evening at home.
+- **Film 2, "Out in the World" (Lane A).** Cinematic with gameplay moments. It covers the city at dusk, a car or taxi ride, the airport (check-in, security, gate, boarding), a night out, and the return to Number 14.
+- **Shared rules.** Both open and close on the founder's motto. Both use face close-ups, at least 20 voiced lines each with the ElevenLabs voices (Lane C), and 4 to 6 scenarios each from the comedy library.
+- **Rendering.** Both films are rendered frame-stepped by frame range, so a render can be split across cloud sessions; there are only 4 CPUs here.
+- **Spending.** Money is spent only through the sim's real economy.
+
+## 15 December 2026, evening: nothing is cut; every area in the films is upgraded
+
+This replaces the earlier "cut what is in the old look" rule for the films. The user's words: "don't remove … update it to the quality high gen". Every area the films need is upgraded in the game itself to ART-DIRECTION, with every source we have (Sketchfab CC0 and CC-BY, Poly Haven CC0, the Pixabay textures, procedural work, and Meshy only where the free sources fail, logged first).
+
+- **The car.** A real interior: dash, wheel, seats, windows and mirrors. We see the raccoons get in, and shots from inside while driving show the driver's face and eyes.
+- **The airport.** The kerb, check-in, security, the gate and the jet bridge, all furnished and populated.
+- **The airplane.** A plane exterior at the stand and a furnished cabin (rows, overhead bins, windows, aisle), with boarding.
+- **The rest.** The club interior and the mall are top notch.
+- **Film length.** Each film is between 2:20 and 3:20.
+- **Film 1's opening.** Film 1 opens longer, with a TV-style line-up that introduces the raccoons one by one, like players walking out before a football match.
+- **Expressions and animation.** These get another pass.
+- **The team.** A fourth lane (vehicles and aircraft) joins.
+
+## 15 December 2026: three pitch films, five lanes
+
+The user asked for three films. Plan: `docs/pitch/THREE-FILMS.md`.
+
+- Film 1, "Meet the Roommates" (Lane B): the characters and home life.
+- Film 2, "The City Never Sleeps" (Lane A): the city, the train and the night out.
+- Film 3, "Take Off" (new Lane E): car, airport, airliner and the coast or lake resort.
+
+The car, airport and plane leave film 2 for film 3. Lane A still upgrades the airport hall, and Lane D the vehicles, airliner, airfield and train. Each film runs 2:20 to 3:20, and no gag or area appears in two films.
+
+## 15 December 2026: the raccoons' real voices and the films' voice-over (Lane C, `voiceover`)
+
+- **Five permanent voices, made with ElevenLabs Voice Design (`eleven_ttv_v3`) and saved in the account as "ROOMATE <raccoon>".** `VOICEOVER_VOICES` in `packages/content` holds each voice ID, the design prompt, the preview text, the seed, the chosen preview with the reason, the model (`eleven_v3`) and the settings. `docs/pitch/VOICES.md` explains how to make new lines in the same voices. Why: the founder wants these voices reused in story mode and later work.
+- **The voices were picked by measurement, not by ear.** No session can listen, so each preview was measured: pitch (YIN), pitch range, pace, brightness, noise between words, a spectrogram, and a transcript from speech to text. About 75 previews were generated in all.
+  - Asking for "loud" or "energetic" made every Gym Bro and Boss design shout at 250-350 Hz. Their final designs ask for a "deep bass voice, low pitch" and leave the loudness to the line tags. Both now sit around 120-140 Hz.
+- **Takes use Eleven v3 audio tags for delivery.** Stability steps 0.45, 0.40, 0.35 and style 0.3, 0.4, 0.5 across the three takes. Similarity is 0.75 and speaker boost is on. Speed is 0.9 for the Freeloader, 1.05 for the Gym Bro and 1.0 for the rest.
+  - v3 does not get shorter at a higher speed setting, so tight slots were met with faster deliveries ("[fast]", "[quickly]") and extra takes.
+- **The picture is never touched to fit a voice.** `pnpm audio:film <film> --voiceover` starts each line as its bubble appears. When the line before is still talking, the next one waits up to 0.4 s; beyond that, the earlier line starts up to 0.25 s before its own bubble. The video stream is copied unchanged, and its md5 is checked before and after.
+  - Some lines still run past their bubble, by up to 1.4 s (A07). The bubble windows in the scene are shorter than the script's maximum lengths. Re-rendering with longer bubbles would fix it; the founder decides.
+- **The takes live in `assets/library/voiceover/`, outside the game and the first load.** Each one has a row in `ASSETS.csv`: owned by ROOMATE, ElevenLabs output under the paid Starter plan. The game keeps its own babble.
+- **Character use is logged against the account's own count** (`tools/voiceover/runs.json`). The account updates its count a little after each call, so the job total is the account's count now, less the count when the job began.
+
+## 15 December 2026: the game first, then the films
+
+The user's words: "The game itself first then when the part is up to date then the video take in part." Every lane upgrades its areas and systems in the game itself first. Comedy, staff, sound and voices must work in normal play, not only in a directed film. A film is shot from an area only after that area is up to date in the game and the coordinator has approved its stills. A film-only fake (a set dressed just for the camera) is not allowed.
+
+## 15 December 2026: scope is the areas the three films need
+
+The user narrowed the scope: "not the entire game just the parts and enriching of all the areas the videos would need for the new quality". Lanes upgrade, in the game itself, only the areas, characters and systems the three films show (see `docs/pitch/THREE-FILMS.md`). Everything else waits in `docs/RECOMMENDATIONS.md` for a later round, unless it is a bug that would show in a film (such as the capsule bug).
+
+- **2026-12-15: The Deep End club is reachable from Fairlight Square.** The Deep End, the old baths with the drained pool as the dance floor, gets a door on a Fairlight Square building and becomes its own place in normal play. It has walkable decks and a solid pool edge, so the player dances on the deck or in the shallow end while the crowd fills the pool. Film 2's club street is that frontage, with the queue, the rope and the bouncer. The Long Night pub is not in any film, so it waits for a later round. Why: game first. The film's club has to be a place the player can actually walk into, and the Deep End is the strongest, most original club set we have.
+
+- **2026-12-15: The coast is reachable by plane in the game.** Gull Point (world/coast) is upgraded in its district module first: the beach, the beach bar with staff, the lifeguard, tourists, swimmers and the tram with a driver. After that comes a minimal arrival: a flight to saltmere-coast lands and puts the player at the Gull Point tram stop, and the flight home returns the player to the snowy city. It is a destination hook in the existing flight state, not a new travel system, and the rail line to Saltmere stays "listed". Why: game first. Film 3 shows the trip to the coast, so the game must let a player make it.
+
+- **2026-12-15: The detail pass, with one shared prop kit and window views that differ between flats.** The founder wants many more small things, all clean and modern, with a city glow, never blocky or cartoon, and a new modern furnishing of the flats, whose look and flow he still does not like. How we organise it:
+  - **Lane G, the prop kit (new).** One shared library of modern props and furniture, sourced only from CC0 or CC-BY (Poly Haven first, then Sketchfab CC0 and CC-BY), then refined to the locked art direction: one material language, one scale, one finish. Each prop is compressed, has a near and a far level of detail, is logged in ASSETS.csv, CREDITS.md and the gallery register, and is lazy-loaded so the first load stays under 8 MB. Lanes A and B dress their sets from this kit, so a chair in the flat and a bench on the street look like they belong in the same world.
+  - **Lane B refurnishes Flat 3B** with the modern kit. It also builds what is just outside the flat's door: the landing, the stairs and the lift lobby.
+  - **Lane A densifies the street:** street furniture, glowing shop interiors, wet reflections and lit windows, all unbranded.
+  - **Lane F writes the small-details list** for each film area: hundreds of items, each with a source and an owner.
+  - **The view outside differs from flat to flat.** Each home gets one of three view styles, set in content data and shown through its windows and from its balcony. The three styles follow the founder's images 1, 2 and 3, which he has been asked to send again.
+    Why: consistency is the first test. One kit refined one way is how hundreds of new things stay at the same finish.
+
+## 15 December 2026: the acting API (Lane C, `acting`)
+
+The films and the game share these. Lanes A, B, D and E write against them.
+
+### New clips
+
+Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_CLIPS` in `packages/content/src/clips/authored.ts`, with the keys in `clips/acting.ts`. A scene plays one by setting `Motion.clip`.
+
+| Group      | Clips                                                                        | Notes                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Travel     | `car-enter`, `drive`, `seated`, `aisle-walk`, `seat-slide`                   | `drive`, `seated`, the end of `car-enter` and the end of `seat-slide` sit a seat's height down, so put the seat under him. `aisle-walk` plays while walking. |
+| TV line-up | `pose-arms-folded`, `pose-nod`, `pose-flex`, `pose-wink`                     | Each plays once and holds its last pose. `pose-wink` winks at 0.55 s.                                                                                        |
+| Life       | `phone-type`, `trolley-push`, `dance-groove`, `dance-party`                  | `trolley-push` plays while walking. `dance-groove` is keyed to 120 beats a minute.                                                                           |
+| Staff      | `desk-type` (check-in), `wand-scan` (security), `sweep`, `bar-serve`, `cook` | The clip poses the paws; the scene supplies the prop (phone, wand, broom, pan).                                                                              |
+
+- A clip that plays while walking can set `paceShareOfWalk`, the walking speed its steps are keyed for, so the feet do not skate.
+
+### Faces
+
+- **Two new expressions:** `wink` (one eye shut) and `side-eye` (the eyes held hard over to one side).
+- **Look at somebody:** set `Motion.lookAt = { x, y, z }`, a point in the world. Aim `y` at `LOOK_HEIGHT_M` to meet another raccoon's eyes. The eyes lead; then the neck and head take 30% and 50% of the turn and the eyes keep 20% (`LOOK_AT`). Set it to null to let him look round on his own.
+- **Reaction burst on a punchline:** add 1 to `Motion.burst`. The eyes go wide, the brows shoot up and the jaw drops, then the face settles back over about 0.75 s (`FACE_FEEL.burst`). It is laid over the current expression, so a guilty face bursts guilty.
+- **Nod:** add 1 to `Motion.nod` (`NOD`).
+- **Eye darts:** small, quick flicks of the eyes. They happen on their own; nothing to set.
+
+### Lip flap
+
+- Set `Motion.talk` to the voice's loudness this frame, from 0 to 1.
+- **In the game,** every babble line moves the speaker's mouth, with or without sound: `speak()` registers it in `scene/face/lipFlap.ts`. `CastActing` (`scene/acting/castActing.ts`) does the rest for a cast, every frame: each member's `talk`, and the listeners turning to the speaker in a ripple (the nearest first, 0.2 to 0.9 s, `RIPPLE`), bursting at a shout, and nodding as a line lands.
+  - The flat's roommates and the player use it already. A comedy stage or a film adds `FLAT_CAST.act(id, motion, nowSeconds())`, or its own `new CastActing()`, to each actor's frame.
+- **In a film,** `levelAt(envelope, secondsIntoLine)` returns the level from a voice take's envelope. The envelopes are in `/assets/voiceover/lips.json`, written by the voice-over tool.
+- **In a frame-stepped film,** call `startTalking(actorId, envelope, startSeconds)` with the film's own clock, then pass the same clock to `act`.
+
+### Not possible yet
+
+The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
+
+- **2026-12-15: The apartment showcase comes first: one complete Flat 3B scene with three raccoons interacting.** ROOMATE's own review, which the founder forwarded, asks to see one complete apartment scene at the agreed quality with three raccoons interacting before the full development budget is committed. Its five tests are richer textures and detail, natural lighting and shadow, distinctive and expressive characters, convincing animation (walking, running, sitting, arguing, eating, interacting), and consistency. That review is the gate, so:
+  - **The Flat 3B showcase is the top priority for Lanes B and C.** It is a playable scene that also films well: one morning in a complete, refurnished, finely lit Flat 3B. Three roommates move through it with real business together: an argument at the fridge, eating at the island, sitting on the sofa, the bathroom queue, a reaction ripple and a punchline. Film 1's morning act is this scene filmed.
+  - **The city keeps moving in parallel** (Lanes A and D), because the founder also asked in the same message for the city's buildings and roads to be clean and modern. But no lane takes a CPU or a review slot from the showcase.
+  - **The three window views follow his images 1 to 3** (`docs/refs/benchmark/2026-12-15-flat-views/`): the modern duplex lane, the golden-hour boulevard, and the dusk villas with lit soffits. Each home picks one in content data. Flat 3B gets one, and the other homes share the three out.
+    Why: the review names the apartment as "where the main gameplay happens" and says memorable characters are what make ROOMATE special. Proving that first protects the budget decision.
+- **2026-12-15: No vehicle ever passes through a character.** The founder's recording (`docs/refs/founder-bugs/2026-12-15/van-through-raccoon.mp4`) shows a van driving straight through a raccoon. Every vehicle, in traffic or driven, checks the corridor in front of it each frame. When a character is in it, the vehicle brakes smoothly to a stop and waits. After a short pause it sounds its horn and the driver gestures; that is the world's sound, not a control sound, and a comedy beat. Characters cannot walk through a vehicle either. A unit test on the yield rule and an e2e check of a stopped van guard it. Why: small physical wrongs break belief faster than any texture does.
+- **2026-12-15: City buildings and roads get a full detail pass.** Image 4 shows the hero corner from above: flat boxes with painted window squares, bare skyscrapers and plain asphalt. The standard from now on is:
+  - windows with real depth, frames, sills and lintels;
+  - cornices and parapets, balconies, rooftop plant and water tanks;
+  - brick, stone and render at the right scale, with normal maps;
+  - skyscrapers with curtain-wall mullions, spandrel panels and sky reflections;
+  - lit interiors seen through the glass;
+  - roads with worn asphalt, crisp markings, kerbs with gutters, drains and manholes, and patched joints;
+  - natural light, with soft shadows and contact shadows.
+    It is clean and modern, never gritty.
+
+- **2026-12-15: The motto lives in the frontend and in the flow.** Until now "Slow is smooth. Smooth is fast. But living with these raccoons is never smooth!" appeared only in the film-3 overlay. A new Lane H, frontend identity, carries it through the game. The plan:
+  - It is the title screen's line.
+  - It sets the easing language: one named calm curve, "smooth", used by every transition, and a sharp, bouncy "chaos" curve kept for comedy beats.
+  - It frames loading as calm.
+  - It is the sign-off on the end card and the share card.
+  - A comedy beat that breaks the calm earns a small stamp in the brand's type: "Never smooth."
+    Each line appears in one or two places on purpose, in the type scale and tokens, never as wallpaper. Why: the founder asked for it to be felt across the frontend, and the contrast between calm and chaos is the game's comic engine.
+- **2026-12-15: The showcase's centrepiece is the 3am kitchen thief, with five outcomes.** The comedy library's own example (scenario A1 and §4) becomes the heart of the Flat 3B showcase:
+  - **The scene:** a raccoon caught at the fridge at 3am, with the line "Food poisoning doesn't respect office hours."
+  - **The player picks one of five responses:** apologise, invent an excuse, blame a roommate, run with the food, or offer to cook breakfast.
+  - **The other two roommates react according to their personality** (§3): the Boss Lady calls an emergency meeting, the Freeloader denies it with his mouth full, the Gym Bro demands protein.
+    The reactive tuning that already exists in `packages/content/src/comedy/tuning.ts` drives it, and the consequences go through the sim's real needs and relationships. The Boss Lady is a Flat 3B roommate and is female, so she gets her own ElevenLabs voice, separate from the male "Boss".
+
+## 2026-12-15: No vehicle passes through anybody, and nobody walks through a vehicle (Lane D, founder bug)
+
+The founder's clip of a white van driving through a raccoon on the hero corner. Causes: the traffic only ever knew where the local player stood (roommates, remote players, the crowd and staged actors were never in its list); a raccoon beside the nose (behind the nose line) was skipped; the look-ahead was a fixed 13 m; and the winter street scene cast three raccoons in the cross street's mouth.
+
+- **One forward corridor for every vehicle, traffic or driven** (`packages/sim/src/transit/yield.ts`): the body's width plus 0.6 m a side, reaching the stopping distance at the current speed plus 1.8 s of reaction plus 5 m. Anyone inside the body's own footprint is gap 0. Someone beside the doors (not touching, not ahead) is not in the way, or a car would never leave a kerb with a pedestrian on it.
+- **Braking on a curve that always stops short** (`speedForGap`), and never moving further than the gap allows. The driven car runs the same rule through `stopShort`: a driver leaning on the throttle still stops short.
+- **The horn after 1.5 s, once a wait,** as a world sound at the vehicle, with the headlamps flashed as the driver's gesture (the fleet has no visible drivers). It creeps on only once the corridor is clear. Tuning in `TRAFFIC.yieldCorridor`.
+- **Every character reports itself** to one client registry (`world/presence/characterSpots.ts`): the player (nowhere while riding), each remote player, the crowd, each staged cast. So the preview and recommendation scenes, which mount traffic with no walkers, are covered too.
+- **Vehicles are solid to walk into** (`withVehicles`): the moving fleet, the kerb and the player's own parked cars report their footprints, and the player's mover steps against those within 3 m. A vehicle the walker is already inside is left out, so nobody is trapped. The crowd keeps its own paths: traffic stops for it, and it is not yet blocked by a stopped car's side (noted in TODO).
+- **Staging:** the street scene's boss and freeloader now start on the far corner's pavement, and the Gym Bro's walk-off stops at the kerb, not in the cross street.
+- **Proof:** unit tests for the corridor, the horn, the van at full speed, the driven car, walking into a van, and the overlap invariant on a busy grid (no moving vehicle ever closes on anyone; fails when the walkers are removed). The traffic harness reads out the closest any body has come to the raccoon, and an e2e asserts it never falls below 30 cm.
+
+- **2026-12-15: The flats get bigger, fuller and lit like a finished home.** The founder sent seven interiors (`docs/refs/benchmark/2026-12-15-flat-interiors/`) and called them "how flats should be". They are another product's work, so we take the level and never the layouts or art. What we take:
+  1. **Scale and flow.** Flat 3B grows to an open-plan living, kitchen and dining space of about 1.5 times today's floor area, plus new areas:
+     - a dressing nook with a drawer island;
+     - a study corner with a library wall;
+     - a roof terrace or wide balcony with a pergola and rattan seating;
+     - a proper entrance hall.
+       The camera and the four playing sizes are re-checked, so a bigger room never means a smaller raccoon on a phone.
+  2. **The lighting language:** dropped ceilings with warm cove light strips, recessed downlights, paired wall sconces, rattan pendant clusters and one statement light per home. That warm, even glow is what makes those rooms read as premium.
+  3. **Materials:** large-format marble or terrazzo tiles in shared areas and oak in the bedrooms, fluted joinery, thin brass trim, and relief art panels in sets.
+  4. **Fullness:** every surface has something on it, and every wall has art, shelving or a light. Flat 3B keeps a lived-in layer on top (mugs, laundry, the Gym Bro's weights), because the comedy needs mess to break the calm.
+  5. **Tiers.** Flat 3B is the shared flat at this finish. Richer homes that players unlock later go further: a chandelier, a piano, a full library. This keeps the rent-survival story honest while every home looks premium.
+     Lane G adds the lighting and luxury pieces to the prop kit, and Lane B rebuilds the flat around them for the showcase.
 - **2026-12-15: A loading raccoon is a soft shadow, never a capsule; the curtain waits for the cast (FL-01).** The capsule was `CharacterRig`'s Suspense fallback, shown while a raccoon's GLB loaded. In the flat those GLBs queue behind about fifteen prop models and arrive 26 to 43 seconds in. The Boss Lady, with no model at all, would always have been one. Now:
   - the capsule is gone, and a raccoon still loading is only his contact shadow (`ArrivingShadow`);
   - a raccoon with no model wears `STAND_IN_MODEL`;
@@ -3564,3 +3717,10 @@ The user said the voice-over voices will be reused in story mode and future work
   - at night, the same windows, soffits and porches glow every time.
 
   The far layer is one painted horizon at eye height, in one draw call. No sign or brand is copied from the references. Flat 3B also gains a kitchen island with two stools, which the showcase needs for its "eating at the island" beat, plus the lived-in pieces the founder listed: a coat stand, keys in a bowl, books and a pouf. It also gets a warm, low morning sun and the light strip over the hob. The directed scenes' paths are re-routed round the island. Why: the review asked for one complete apartment at the agreed quality, and the founder's first image is the street outside it.
+
+## 15 December 2026: the prop kit (Lane G, `prop-kit`)
+
+- **One kit, one look.** Every flat, street and shop prop comes from `tools/props/`, which writes gallery candidates, and the list is in `packages/content/src/props/kit.ts` (`PROP_KIT`), which ids from docs/SMALL-DETAILS.md. The look is a warm palette atlas, Poly Haven CC0 surfaces (oak, walnut, linen, boucle, leather, velvet, knit, terry, concrete, marble, terrazzo) and a brushed metal we draw ourselves. Everything is in real metres, with the pivot at the floor centre.
+- **Code for hard things, sources for soft things.** Code builds the cabinets, shelving, appliances, frames and packaged goods, always with bevelled edges and turned profiles. The plants, cushions, fruit, clothes, slippers and chairs come from Poly Haven (CC0) or Sketchfab (CC0 or CC BY 4.0 only, licence checked on each model's page by `tools/sketchfab/licence.ts`), recoloured into the palette.
+- **Licence of what we make.** Recipes, and composites of several models, are registered as `ROOMATE-owned`. Each one's source page is its own `LICENCE.md`, which lists the recipe file and every third-party piece. A composite with any CC BY piece is registered as CC BY 4.0 and carries every credit line. `tools/assets/intake.ts` now maps `ROOMATE-owned` to the intake's licence of that name, which Lane 23's ledger already accepts.
+- **Nothing reaches the game unapproved.** Every candidate is registered as Shortlisted. The main coordinator approves, and `pnpm assets:intake` makes the LODs, KTX2 and meshopt files, which are lazy-loaded. Nothing goes into first load.

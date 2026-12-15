@@ -131,6 +131,7 @@ export const LocateFixed = familyIcon(Lucide.LocateFixed);
 export const Lock = familyIcon(Lucide.Lock);
 export const LogIn = familyIcon(Lucide.LogIn);
 export const LogOut = familyIcon(Lucide.LogOut);
+export const Luggage = familyIcon(Lucide.Luggage);
 export const MailCheck = familyIcon(Lucide.MailCheck);
 export const Map = familyIcon(Lucide.Map);
 export const MapPin = familyIcon(Lucide.MapPin);

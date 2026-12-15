@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-desk-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-bedroom-desk-oak/kit-bedroom-desk-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-desk-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Desk, oak top on black steel",
+    "credit": null
+  },
+  "sourceTriangles": 552,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 552,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 69892,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 552,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 69892,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 496,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 26488,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-desk-oak/kit-bedroom-desk-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 166272,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   COLLECTION_DRAW,
+  HERO_CAR,
   PALETTE,
   VEHICLE_MODELS,
   collectionModelForKind,
@@ -21,11 +22,13 @@ import {
   type CollectionModel,
   type VehicleKindId,
 } from '@roomate/content';
-import { topSpeedOf } from '@roomate/sim';
+import { footprintBounds, topSpeedOf } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
+import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
+import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 
 /**
  * Whether an owned vehicle is drawn here. A kind the street fleet draws as a
@@ -34,6 +37,7 @@ import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
  * body. Two-wheelers keep their collection models.
  */
 function drawnHere(kindId: VehicleKindId): boolean {
+  if (kindId === HERO_CAR.street.kind) return true;
   return collectionModelForKind(kindId) !== undefined && VEHICLE_MODELS[kindId] === undefined;
 }
 
@@ -111,9 +115,22 @@ export function HeroVehicles({
     setVehicleEnvironment(sky, 1);
   }, [gl]);
 
+  /* The player's own cars at the kerb are solid to walk into, like the road's. */
+  const footprintSource = useVehicleSource('owned');
+  useEffect(() => {
+    reportVehicles(
+      footprintSource,
+      parked.map((vehicle) => {
+        const kind = vehicleKind(vehicle.kindId);
+        return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
+      }),
+    );
+  }, [parked, footprintSource]);
+
   const standing = useMemo(
     () =>
       parked.flatMap((vehicle) => {
+        if (vehicle.kindId === HERO_CAR.street.kind) return [];
         const model = collectionModelForKind(vehicle.kindId);
         if (model === undefined) return [];
         const made = built(model, vehicle.kindId, vehicle.colour);
@@ -141,7 +158,7 @@ export function HeroVehicles({
   const ridingColour = riding?.colour;
   const driven = useMemo(() => {
     if (ridingKind === undefined || ridingColour === undefined) return null;
-    if (!drawnHere(ridingKind)) return null;
+    if (!drawnHere(ridingKind) || ridingKind === HERO_CAR.street.kind) return null;
     const model = collectionModelForKind(ridingKind);
     return model === undefined ? null : built(model, ridingKind, ridingColour);
   }, [ridingKind, ridingColour]);
@@ -178,8 +195,21 @@ export function HeroVehicles({
     });
   });
 
+  const heroParked = useMemo(
+    () => parked.filter((vehicle) => vehicle.kindId === HERO_CAR.street.kind),
+    [parked],
+  );
+  const heroDriving =
+    riding !== null && riding.kindId === HERO_CAR.street.kind ? riding.colour : null;
+
   return (
     <group name="hero-vehicles">
+      <StreetHeroCars
+        parked={heroParked}
+        driving={heroDriving}
+        drivenRef={drivenRef}
+        braking={braking}
+      />
       {standing.map((made, index) => (
         <primitive key={`${made.model.id}-${String(index)}`} object={made.root} />
       ))}

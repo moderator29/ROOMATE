@@ -1,0 +1,24 @@
+/** Every prop in the kit, in build order: the films' Flat 3B and street rows first. */
+
+import { FLAT_KITCHEN } from './flat-kitchen.ts';
+import { FLAT_RECIPES } from './flat-living.ts';
+import { FLAT_LIVING_SMALL } from './flat-living-small.ts';
+import { FLAT_ROOMS } from './flat-rooms.ts';
+import { FLAT_SOURCED } from './flat-sourced.ts';
+import type { KitProp } from './types.ts';
+
+export const KIT: readonly KitProp[] = [
+  ...FLAT_RECIPES,
+  ...FLAT_LIVING_SMALL,
+  ...FLAT_KITCHEN,
+  ...FLAT_ROOMS,
+  ...FLAT_SOURCED,
+];
+
+export function kitById(id: string): KitProp {
+  const prop = KIT.find(
+    (candidate) => candidate.id === id || candidate.id.replaceAll('/', '-') === id,
+  );
+  if (prop === undefined) throw new Error(`no kit prop ${id}`);
+  return prop;
+}

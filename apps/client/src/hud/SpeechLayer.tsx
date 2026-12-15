@@ -25,6 +25,7 @@ import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
+import { safeSides } from '../overlay/safeArea.ts';
 import { rightControlRail } from '../overlay/controlRail.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
@@ -114,7 +115,12 @@ export function SpeechLayer(): React.JSX.Element | null {
       /* An open choice sheet is the right edge while it is up. */
       const sheet = document.querySelector('[data-testid="comedy-choice"]');
       const sheetRight = sheet === null ? 0 : width - sheet.getBoundingClientRect().left + MARGIN;
-      const inset: AnchorInset = { left: MARGIN, right: Math.max(rightControlRail(), sheetRight) };
+      /* The notch, when the phone is turned so it is on the left: the box stays clear of it. */
+      const safe = safeSides();
+      const inset: AnchorInset = {
+        left: safe.left + MARGIN,
+        right: Math.max(rightControlRail(), sheetRight, safe.right + MARGIN),
+      };
       const out: number[] = [];
       for (const [id, element] of anchors.current) {
         const seen = fitAnchor(element, width, height, inset);

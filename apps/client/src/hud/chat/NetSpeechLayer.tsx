@@ -23,6 +23,7 @@ import { SpeechBubble } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { clearAnchor, setAnchor, type WorldPoint } from '../../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../../overlay/anchorFit.ts';
+import { safeSides } from '../../overlay/safeArea.ts';
 import { rightControlRail } from '../../overlay/controlRail.ts';
 import { useNet } from '../../net/NetProvider.tsx';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
@@ -116,7 +117,11 @@ export function NetSpeechLayer({ selfAt }: NetSpeechLayerProps): React.JSX.Eleme
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const inset: AnchorInset = { left: MARGIN, right: rightControlRail() };
+      const safe = safeSides();
+      const inset: AnchorInset = {
+        left: safe.left + MARGIN,
+        right: Math.max(rightControlRail(), safe.right + MARGIN),
+      };
       const out: string[] = [];
       const bands = anchors.current.size === 0 ? [] : topBands();
       for (const [key, element] of anchors.current) {

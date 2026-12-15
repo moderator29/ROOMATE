@@ -227,8 +227,12 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float overFrame = step(0.01, peer) * smoothstep(lensTop - 0.003, lensTop + 0.003, p.y);
     // Cover the painted eye: the mask fur, or the lens; over the frame it is always fur.
     vec3 under = mix(mix(roomateFaceLid + vec3(${n(lidLift)}), roomateFaceLensColour, tinted), roomateFaceLid + vec3(${n(lidLift)}), overFrame);
-    float cover = roomateCover(roomateEllipse(q, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
-    col = mix(col, under, cover * mask);
+    // The cover hides the eye painted on the model, so it stays where that eye is when the drawn
+    // one rises. Over the frame there is nothing to hide, only his own fur: a lid-coloured cover
+    // there drew a pale ring round a peering eye on a dark mask (the Freeloader, 15 December).
+    vec2 painted = vec2(q.x, q.y + rise);
+    float cover = roomateCover(roomateEllipse(painted, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
+    col = mix(col, under, cover * mask * (1.0 - overFrame));
     float wide = max(lid, 1.0);
     float ry = er.y * wide;
     float rx = er.x * (1.0 + (wide - 1.0) * 0.35);

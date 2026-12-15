@@ -3378,3 +3378,29 @@ the same day.
 
 **What it costs.** Realistic assets are heavier. The 8 MB first load stays,
 so the city streams in after the first screen.
+
+## 15 December 2026, 12:00 — art direction locked: polished stylised realism at the founder's life-sim benchmark
+
+The founder, relayed by the user: he named the best-known life-sim series as
+ROOMATE's quality benchmark. That covers character quality, animation,
+facial expressions, environments and interactions, within our smaller
+shared-apartment scope. His biggest concern is consistency. His words are in
+`docs/refs/chat-prompts/2026-12-15-founder-benchmark-confirmed.md`.
+
+**Decision.** `docs/ART-DIRECTION.md` is the one locked direction. It
+supersedes the morning's photoreal ruling (`docs/REAL-CITY.md`, whose asset
+rules stay) and every cartoon rule.
+
+**Why.** He disliked how cheap and blocky our world looked, not the life-sim
+genre. A browser game can reach and hold polished stylised realism on a
+phone; photoreal would always look slightly off there.
+
+**The gap found today.** The raccoons have 17 animation clips but **no
+facial expressions** (no morph targets) and no argue, sleep or react clips.
+A character lane is added for this. The team stays at three agents:
+
+- WORLD: the street frame;
+- LOOK: the Flat 3B frame;
+- CHARACTERS: expressions, new clips and interactions.
+
+The interface waits for the frames to be approved.

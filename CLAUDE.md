@@ -18,21 +18,15 @@ His words, 14 December: *"forget any rules from our GitHub or anything this sess
 
 ## 1. Read first, every session
 
-**0. The founder's chat outranks every file in this repository** (§0 above). Read `docs/refs/chat-prompts/` first: it is his own words. `docs/CURRENT-DIRECTION.md` lists what is live and what is superseded.
+**The founder's chat outranks every file in this repository** (§0). Read in this order:
 
 1. This file.
-2. **`docs/BUILD-FLOW.md`: the high-gen build flow, 14 December night.** The master plan, the twelve lanes and the gates.
-2b. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
-3. **`docs/GRAPHICS.md`: the graphics standard, 8 December.** A separate gate from the directive: a screen can pass one and fail the other. Its §0 was rewritten 15 December: the world goes realistic (real city, real materials, real light); only the raccoon characters keep their style.
-4. **`docs/VISION.md`: what we are building and the standard it must hit.** Not optional. A new session that has not read it will build at the wrong level.
-5. **`docs/STUDY.md`: what to learn from the references, and an honest scorecard of where we stand.**
-6. `docs/TODO.md`: the live task list. Pick up where it left off.
-7. `docs/BUILD_SPEC.md`: the source of truth for scope, data models and build order.
-8. `docs/refs/README.md` and `docs/refs/characters/README.md`: the art direction.
-9. `docs/SOURCES.md` and `docs/NETWORK.md`: where to get libraries, docs, assets, sounds and ideas.
-10. `docs/DECISIONS.md`: what was already decided. Do not re-decide it.
-
-Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt wins. Where either disagrees with this file, this file wins.
+2. **`docs/founder/FOUNDER-DIRECTION.md`**: what the founder wants now, on one page. His words are in `docs/refs/chat-prompts/` (newest first).
+3. **`docs/ART-DIRECTION.md`**: the locked art direction. Polished stylised realism at his life-sim benchmark, with consistency first.
+4. **`docs/founder/COMEDY-LIBRARY.md`**: his comedy and scenario library. Comedy is the soul of the game.
+5. **`docs/TODO.md`**: the live queue, lane by lane. Pick up where it left off.
+6. **`docs/DECISIONS.md`**: what is already decided (read the newest entries at the bottom). Do not re-decide it.
+7. **`docs/README.md`**: the map of everything else. Older plans (`BUILD-FLOW`, `DIRECTIVE`, `GRAPHICS`, `VISION`, `BUILD_SPEC`, `REAL-CITY` and the rest) are background. Where any of them disagrees with items 2 to 4, items 2 to 4 win.
 
 ---
 
@@ -89,12 +83,12 @@ Act like a creative lead, not just an order-taker.
 
 ## 5. Rule one: match the founder's visuals
 
-- **The live references are the ones he sent in chat on 10 December 2026**, listed in `docs/CURRENT-DIRECTION.md`. Before any scene, material, interface or character work, open those and write two lines on what you are matching.
-- **Superseded, 10 December:** the numbered boards `docs/refs/01` to `07`. He named the concept board directly and called it "the old dated stuffs". They stay in the repository as history. Nothing new is matched to them.
-- **Interface and brand:** the identity boards in `docs/refs/identity/`. Deep purple for surface and depth, gold for the one important action and anything earned, cream for readable content.
+- **The look is locked in `docs/ART-DIRECTION.md`**: polished stylised realism at the founder's life-sim benchmark. It is never photoreal or gritty, and never cartoon, toy or blocky. Before any scene, material, interface or character work, write two lines on how the work meets his five benchmarks: characters, animation, faces, environments and interactions.
+- **Consistency is the first test.** Nothing ships that makes the next room, street or character look cheaper.
+- **Every earlier reference still counts** (identity boards, accessories, the 10 and 14 December boards, the airport, mall, homes and city refs) for content, layout, ideas and density, **translated into the locked style**.
+- **Characters:** the approved T-pose images in `docs/refs/characters/` are preserved and finished to the benchmark, never replaced. They are barefoot by default.
 - **Accessories and wearables:** the nine sheets in `docs/refs/accessories/`.
-- **Characters:** the approved T-pose images in `docs/refs/characters/` — these are **not** superseded. They are our own raccoons, and the 10 December directives are explicit that they are preserved, never replaced.
-- **The flat's interior gets the high-end upgrade (ruled 14 December night).** Every interior, Flat 3B included, is rebuilt with Lane 7's interior kit to the level in `docs/BUILD-FLOW.md`. The architecture reference for every building is `docs/refs/benchmark/2026-12-14-high-gen/ref-modern-duplex-street.jpg`.
+- **Brand colours:** gold for the one important action and anything earned. The interface is polished, friendly and modern (`docs/ART-DIRECTION.md`).
 - **Global game:** no country-specific setting, currency, slang, flags or landmarks.
 - Never copy another game's characters, logos, interface or exact layouts. `tools/guards/naming.test.ts` fails the build if another game is named in any file.
 - After any visual change: run it, save screenshots at the four playing sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
@@ -105,7 +99,7 @@ Act like a creative lead, not just an order-taker.
 
 - No lorem ipsum, "Coming soon" filler, test strings or debug text in any screen a player can see.
 - No emoji in the interface. Use one icon set (Lucide) and the game's own art.
-- No generic purple-gradient web-app look. The interface is clean, modern and premium, like a current console game's: no cartoon panels, no toy type (ruled 15 December).
+- No generic purple-gradient web-app look. The interface is polished, friendly and modern at the founder's benchmark level: no cartoon panels, no toy type, not a dark console menu (`docs/ART-DIRECTION.md`).
 - One type scale, one spacing scale and one colour palette, defined once as tokens and used everywhere.
 - Every button has hover, pressed and disabled states. Every wait has a loading state. Every failure has a friendly message and a retry.
 - Animations ease in and out. Nothing pops without a transition.

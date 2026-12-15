@@ -11,6 +11,9 @@
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
+import type { PbrSetId } from '@roomate/content';
+import { useAnisotropy, usePbrSet } from '../render/foundation/hooks.ts';
+import { wearPbr } from '../render/foundation/pbr.ts';
 import {
   FLOOR_SURFACES,
   INTERIOR_TEXTURES,
@@ -88,11 +91,18 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
         envMap: environment,
         envMapIntensity: REFLECTION * (1 - def.roughness),
       });
-      if (def.pbr !== undefined) dressInterior(material, def.pbr);
-      const span = def.pbr === undefined ? floorSpan(def) : INTERIOR_TEXTURES[def.pbr].metres;
+      if (def.pbr !== undefined && def.set === undefined) dressInterior(material, def.pbr);
+      /* A baked set tiles itself (`wearPbr`), so its UVs are plain metres. */
+      const span =
+        def.set !== undefined
+          ? 1
+          : def.pbr === undefined
+            ? floorSpan(def)
+            : INTERIOR_TEXTURES[def.pbr].metres;
       return {
         surface,
-        geometry: floorGeometry(laid, span, def.pbr !== undefined),
+        set: def.set,
+        geometry: floorGeometry(laid, span, def.pbr !== undefined || def.set !== undefined),
         material,
       };
     });
@@ -110,8 +120,30 @@ export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX
   return (
     <group>
       {meshes.map((mesh) => (
-        <mesh key={mesh.surface} geometry={mesh.geometry} material={mesh.material} receiveShadow />
+        <mesh key={mesh.surface} geometry={mesh.geometry} material={mesh.material} receiveShadow>
+          {mesh.set === undefined ? null : <WearSet material={mesh.material} set={mesh.set} />}
+        </mesh>
       ))}
     </group>
   );
+}
+
+/**
+ * Puts a baked PBR set on a floor once its maps arrive. Until then the floor
+ * keeps its generated pattern: plainer for a moment, never blank.
+ */
+function WearSet({
+  material,
+  set,
+}: {
+  readonly material: MeshStandardMaterial;
+  readonly set: PbrSetId;
+}): null {
+  const maps = usePbrSet(set);
+  const anisotropy = useAnisotropy();
+  useEffect(() => {
+    if (maps === null) return;
+    wearPbr(material, set, maps, { metres: [1, 1], anisotropy });
+  }, [material, set, maps, anisotropy]);
+  return null;
 }

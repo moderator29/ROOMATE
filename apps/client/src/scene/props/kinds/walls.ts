@@ -28,30 +28,34 @@ import { plateGlyph } from './building.ts';
  * from its centre.
  */
 const CANVASES: readonly (readonly (readonly [string, number, number, number, number])[])[] = [
-  // The hill under a sky: the original, kept, because it suits a wide frame.
+  /*
+   * Tone on tone, as the prints in reference 16 are (VISUAL-REBOOT §2.4):
+   * oatmeal, sand, charcoal and one muted green. No toy colours on a wall.
+   */
+  // A low hill under a pale sky, in sand on linen.
   [
-    [PROPS.sky, 0, 0.12, 1, 0.52],
-    [PROPS.leafDeep, 0, -0.26, 1, 0.28],
+    [PROPS.linen, 0, 0.12, 1, 0.52],
+    [PROPS.rugStripe, 0, -0.26, 1, 0.28],
   ],
-  // A low sun over water. Three bands, warm over cool.
+  // A horizon: three bands, pale over dark.
   [
-    [PROPS.glowWarm, 0, 0.22, 1, 0.32],
-    [PROPS.pot, 0, -0.02, 1, 0.16],
-    [PROPS.linenBlue, 0, -0.26, 1, 0.3],
+    [PROPS.paper, 0, 0.22, 1, 0.32],
+    [PROPS.rugStripe, 0, -0.02, 1, 0.16],
+    [PROPS.charcoal, 0, -0.26, 1, 0.3],
   ],
   // A pot plant, flat on: the one picture with a shape rather than a horizon.
   [
     [PROPS.linen, 0, 0, 1, 0.8],
-    [PROPS.leaf, 0, 0.12, 0.4, 0.42],
-    [PROPS.potDark, 0, -0.22, 0.26, 0.2],
+    [PROPS.leafDeep, 0, 0.12, 0.4, 0.42],
+    [PROPS.charcoal, 0, -0.22, 0.26, 0.2],
   ],
   // Stripes. Flat graphic, no horizon, so a row of frames has one that is
   // not a view out of a window.
   [
     [PROPS.linen, 0, 0, 1, 0.8],
     [PROPS.rugStripe, -0.26, 0, 0.2, 0.74],
-    [PROPS.cushion, 0.06, 0, 0.14, 0.74],
-    [PROPS.leafDeep, 0.3, 0, 0.1, 0.74],
+    [PROPS.charcoal, 0.06, 0, 0.14, 0.74],
+    [PROPS.woodPale, 0.3, 0, 0.1, 0.74],
   ],
 ];
 
@@ -93,7 +97,8 @@ export function picture(o: InteriorObjectDef): Part[] {
   const mw = w - 0.11;
   const mh = h - 0.11;
   return [
-    box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
+    // A slim black frame, as every print in reference 16 has.
+    box(PROPS.charcoal, [0, h / 2, 0], [w, h, d]),
     box(PROPS.paper, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01]),
     ...canvasFor(o.id).map(([colour, x, y, bw, bh], layer) =>
       box(
@@ -149,9 +154,9 @@ export function pinboard(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const notes: readonly (readonly [number, number, number, string])[] = [
     [-w * 0.26, h * 0.62, 0.22, PROPS.paper],
-    [w * 0.04, h * 0.58, -0.14, PROPS.buntingB],
+    [w * 0.04, h * 0.58, -0.14, PROPS.linen],
     [w * 0.3, h * 0.38, 0.1, PROPS.paper],
-    [-w * 0.18, h * 0.26, -0.2, PROPS.buntingD],
+    [-w * 0.18, h * 0.26, -0.2, PROPS.rugStripe],
   ];
   return [
     box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
@@ -309,13 +314,11 @@ export function door(o: InteriorObjectDef): Part[] {
   const hinge: readonly [number, number, number] = [0, 0, -d / 2];
   const swings = { node: NODE.frontDoor, pivot: hinge } as const;
   return [
-    box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d], swings),
-    box(PROPS.woodPale, [w * 0.6, h * 0.62, 0], [0.012, h * 0.3, d * 0.56], swings),
-    box(PROPS.woodPale, [w * 0.6, h * 0.26, 0], [0.012, h * 0.3, d * 0.56], swings),
-    cylinder(PROPS.gold, [w * 0.9, h * 0.46, d * 0.3], [0.03, 0.03, 0.05], {
-      turn: [0, 0, Math.PI / 2],
-      ...swings,
-    }),
+    /* A flush charcoal leaf with a tall black-steel pull, the front door of
+       the ROOMATE duplex carried inside (reference 16's palette). */
+    box(PROPS.charcoal, [0, h / 2, 0], [w, h, d], swings),
+    box(PROPS.screen, [w * 0.52, h * 0.5, 0], [0.008, h * 0.96, 0.012], swings),
+    box(PROPS.steel, [w * 0.9, h * 0.46, d * 0.34], [0.03, h * 0.28, 0.03], swings),
     ...numberPlate(o, swings),
   ];
 }

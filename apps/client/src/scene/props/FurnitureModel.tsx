@@ -44,7 +44,7 @@ const prepared = new WeakSet<Object3D>();
 const CUT_ABOVE = 1.2;
 
 /** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
-const GLOW_INTENSITY = 1.6;
+const GLOW_INTENSITY = 3;
 
 function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
   const { tint, glow } = look;

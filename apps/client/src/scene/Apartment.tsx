@@ -16,6 +16,7 @@ import {
   AIRPORT_COLOURS,
   FLOOR,
   INTERIOR_KIT,
+  ladderIndexOf,
   INTERIOR_STYLES,
   styleFinish,
   type InteriorStyle,
@@ -39,12 +40,13 @@ import {
   decal,
   placeParts,
   type Part,
+  type PartExtra,
   type PlacedPart,
   type Surface,
 } from './props/shapes.tsx';
 import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
-import { useCameraLevel } from './cameraView.ts';
+import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 
 const EXTERIOR_HEIGHT = 2.6;
@@ -371,6 +373,21 @@ function useFocusRoom(
 }
 
 /**
+ * Whether the low indoor camera is framing the room: anywhere below the
+ * building stop (`CameraRig`'s `lowCameraShare`). Read from the rig's own
+ * record every frame and set only when it crosses the line.
+ */
+function useLowCamera(enabled: boolean): boolean {
+  const [low, setLow] = useState(() => cameraView.position < ladderIndexOf('building'));
+  useFrame(() => {
+    if (!enabled) return;
+    const now = cameraView.position < ladderIndexOf('building');
+    if (now !== low) setLow(now);
+  });
+  return enabled && low;
+}
+
+/**
  * The lining round every doorway in a full-height wall: a jamb each side
  * and a head across the top, in the style's trim, standing proud of both
  * faces. In the wall's own space, origin at its middle.
@@ -395,7 +412,7 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
 }
 
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
-function roomCeiling(room: Footprint, colour: string): Part {
+function roomCeiling(room: Footprint, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
   const d = room.z[1] - room.z[0];
   const top = INTERIOR_KIT.ceiling;
@@ -403,6 +420,7 @@ function roomCeiling(room: Footprint, colour: string): Part {
     colour,
     [room.x[0] + w / 2, top + INTERIOR_KIT.ceilingSlab / 2, room.z[0] + d / 2],
     [w, INTERIOR_KIT.ceilingSlab, d],
+    extra,
   );
 }
 
@@ -666,7 +684,13 @@ export function Apartment({
     [apartment.id, apartment.style],
   );
   const close = useCameraLevel() === 'character';
-  const focusRoom = useFocusRoom(visible, focusRef, style !== undefined && close);
+  /*
+   * The low indoor camera stands inside the room under the ceiling: the
+   * walls stay whole (the near ones fade, `camera/wallFade.ts`) and the
+   * ceiling is drawn over every room, the one he is in included.
+   */
+  const low = useLowCamera(style !== undefined && focusRef !== undefined);
+  const focusRoom = useFocusRoom(visible, focusRef, style !== undefined && (close || low));
 
   const bounds = useMemo<Bounds>(
     () => ({
@@ -702,10 +726,12 @@ export function Apartment({
   /** The ones cut down to a lip, whose fixtures have to go with them. */
   const cutWalls = useMemo(
     () =>
-      walls.filter((wall) =>
-        style === undefined ? occludes(wall, bounds) : cutForRoom(wall, bounds, focusRoom),
-      ),
-    [walls, bounds, style, focusRoom],
+      low
+        ? []
+        : walls.filter((wall) =>
+            style === undefined ? occludes(wall, bounds) : cutForRoom(wall, bounds, focusRoom),
+          ),
+    [walls, bounds, style, focusRoom, low],
   );
   const cutIds = useMemo(() => new Set(cutWalls.map((wall) => wall.id)), [cutWalls]);
 
@@ -715,12 +741,21 @@ export function Apartment({
     [walls, apartment.objects, cutIds],
   );
 
-  const structure = useMemo<PlacedPart[]>(() => {
+  const { structure, wallParts: wallPlaced } = useMemo(() => {
     const world = new Matrix4();
     // On the kit the floors are their own lit, textured meshes.
     const flat: Part[] =
       style === undefined ? [...slab(bounds), ...visible.flatMap(roomFloor)] : slab(bounds);
-    if (style !== undefined && focusRoom !== null) {
+    if (style !== undefined && low) {
+      // Under the low camera every room has its ceiling, his own included,
+      // so the downlights and the pendant hang from something.
+      // Warm white plaster seen from below, and it casts no shadow: the
+      // room is lit by its glazing, its downlights and its lamps, not
+      // left in the shade of the slab over it.
+      for (const room of visible) {
+        flat.push(roomCeiling(room, PROPS.applianceWhite, { surface: 'floor' }));
+      }
+    } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
       for (const room of visible) {
@@ -728,7 +763,8 @@ export function Apartment({
         flat.push(roomCeiling(room, CEILING.colour));
       }
     }
-    const placed = placeParts(flat, world);
+    const floorAndCeiling = placeParts(flat, world);
+    const placed: PlacedPart[] = [];
     for (const wall of walls) {
       const cut = cutIds.has(wall.id);
       const finish =
@@ -792,8 +828,8 @@ export function Apartment({
         ),
       );
     }
-    return placed;
-  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom]);
+    return { structure: floorAndCeiling, wallParts: placed };
+  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom, low]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));
@@ -816,7 +852,7 @@ export function Apartment({
 
   return (
     <>
-      <Scenery objects={props} structure={structure} swap={swap} />
+      <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
       {style === undefined ? null : <InteriorFloors rooms={visible} style={style} />}
       <KitLife objects={objects} />
       {focusRef === undefined ? null : (

@@ -15,21 +15,14 @@ import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial, PlaneGeometry } from 'three';
 import { useAnisotropy, usePbrSet } from '../../../render/foundation/hooks.ts';
 import { wearPbr } from '../../../render/foundation/pbr.ts';
+import { AIRPORT_HALL_LOOK, PBR_SETS } from '@roomate/content';
+import { HALL_POOLS as POOLS } from './hallPools.ts';
 import { Structure } from './structure.ts';
 import { StructureMeshes } from './StructureMeshes.tsx';
 
 /** The polished floor: the plan's hall plus the kit's strip east of it. */
 const FLOOR = { x0: 0, x1: 50, z0: 14, z1: 34, y: 0.003 } as const;
 
-/** Warm pools of light: over check-in, security, the gate rows, the shops and the café. */
-const POOLS: readonly (readonly [number, number])[] = [
-  [7.5, 19.5],
-  [19.5, 20],
-  [29.2, 19.6],
-  [37, 19.6],
-  [24, 30.5],
-  [34, 29.5],
-];
 
 function PolishedFloor(): React.JSX.Element {
   const maps = usePbrSet('terrazzo-white');
@@ -54,13 +47,15 @@ function PolishedFloor(): React.JSX.Element {
   );
   useEffect(() => {
     if (maps === null) return;
+    /* The scan's own tile is 2 m, which reads as boulders on a hall floor: tiled finer. */
+    const finer = PBR_SETS['terrazzo-white'].tileMetres / AIRPORT_HALL_LOOK.floorTileM;
     wearPbr(material, 'terrazzo-white', maps, {
-      metres: [FLOOR.x1 - FLOOR.x0, FLOOR.z1 - FLOOR.z0],
+      metres: [(FLOOR.x1 - FLOOR.x0) * finer, (FLOOR.z1 - FLOOR.z0) * finer],
       anisotropy,
       normalScale: 0.35,
     });
     /* Polished: the scan's roughness, brought down to a wet-look sheen. */
-    material.roughness = 0.3;
+    material.roughness = AIRPORT_HALL_LOOK.floorRoughness;
     material.metalness = 0;
   }, [maps, material, anisotropy]);
   useEffect(
@@ -177,9 +172,9 @@ export function HallFittings(): React.JSX.Element {
         <pointLight
           key={`${x}-${z}`}
           position={[x, 3.6, z]}
-          color="#ffd9a8"
-          intensity={9}
-          distance={9}
+          color={AIRPORT_HALL_LOOK.poolColour}
+          intensity={AIRPORT_HALL_LOOK.poolIntensity}
+          distance={AIRPORT_HALL_LOOK.poolReachM}
           decay={2}
         />
       ))}

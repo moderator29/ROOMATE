@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CloudOff, LogIn, ShieldOff } from 'lucide-react';
+import { CloudOff, LogIn, ShieldOff } from '../../ui/icons/index.ts';
 import { t, type CopyId, type StaffPermission } from '@roomate/content';
 import { Button, Chip, EmptyState, Screen } from '../../ui/index.ts';
 import { startSession, useSession } from '../../auth/index.ts';

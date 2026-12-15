@@ -1,4 +1,4 @@
-import { Bell, Package, Receipt } from 'lucide-react';
+import { Bell, Package, Receipt } from '../../ui/icons/index.ts';
 import { formatNumber, t, type CopyId } from '@roomate/content';
 import { EmptyState, FailureState, LoadingState, Panel, cx } from '../../ui/index.ts';
 import { formatCoin } from '../../lib/coin.ts';

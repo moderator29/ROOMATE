@@ -33,6 +33,11 @@ import {
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
+  PORTAL_TIMING,
+  OVERNIGHT_COPY,
+  OVERNIGHT_IDS,
+  OVERNIGHT_KEYED_DOORS,
+  OVERNIGHT_ROOM_904,
   MEND_CROWD,
   SEED_DISTRICT,
   interiorAt,
@@ -48,6 +53,7 @@ import {
 } from '@roomate/content';
 import {
   buildObstacles,
+  restFrameFor,
   rotaMinute,
   simMinute,
   staffCrowd,
@@ -67,6 +73,7 @@ import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
+import { useVenueSound } from '../audio/useVenueSound.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
@@ -95,6 +102,13 @@ import { useSecurityLine } from '../world/airport/useSecurityLine.ts';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
+import { OvernightPeople } from '../world/leisure/OvernightPeople.tsx';
+import { OvernightPlanting } from '../world/leisure/OvernightPlanting.tsx';
+import { OvernightVisit } from '../world/leisure/OvernightVisit.tsx';
+import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
+import { useStay } from '../state/stay.ts';
+import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
+import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
@@ -125,6 +139,14 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
+
+/**
+ * Where the player lies in room 904: the bed as a rest object, through the
+ * shared rest rules (`packages/sim/src/interact/rest.ts`), the same way a
+ * bed at home or in the Mend gives its pillow.
+ */
+const HOTEL_BED = interiorAt(OVERNIGHT_ROOM_904)?.objects.find((o) => o.id === OVERNIGHT_IDS.bed);
+const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED, 'lie', 0) ?? null);
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -169,10 +191,14 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
+  const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
+  // A brand venue's own kitchen, espresso machine or freezers (Lane 29).
+  useVenueSound(place);
+  // Pads when he is barefoot, shoes when the wardrobe says so (Lane 6's `feetOf`).
 
   /*
    * What the player bought and put down, and what they have on.
@@ -259,6 +285,10 @@ export function FlatGame({
         if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
           return { ...own, x: 0, z: 0 };
         }
+        /* Asleep in room 904: the stick wakes nobody; the prompt gets him up. */
+        if (inOvernight && useStay.getState().asleep) return { ...own, x: 0, z: 0 };
+        /* In the Overnight's moving lift car: nobody walks out of a shaft. */
+        if (useLiftRide.getState().ride !== null) return { ...own, x: 0, z: 0 };
         if (!inFlat) {
           /* A journey playing on this street walks the raccoon itself; the
              stick still wins the moment it is pushed. */
@@ -275,7 +305,7 @@ export function FlatGame({
       },
       setStick: input.setStick,
     }),
-    [input, game, inFlat, inMend],
+    [input, game, inFlat, inMend, inOvernight],
   );
 
   // The camera and the world tags read this every frame; it must not go
@@ -313,8 +343,10 @@ export function FlatGame({
     () => (called ? { route: 'bed', player: motion } : null),
     [called],
   );
-  const playerAction = inBed ? 'lie' : flatAction;
-  const playerRest = inBed ? MEND_BED_REST : flatRest;
+  const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
+  const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
+  const playerAction = lying ? 'lie' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
   const onMove = useCallback(
     (state: MoverState): void => {
@@ -338,7 +370,8 @@ export function FlatGame({
     [game],
   );
 
-  const portals = usePortals({ place, at: motion, enabled: crossing === null });
+  const liftRiding = useLiftRide((s) => s.ride !== null);
+  const portals = usePortals({ place, at: motion, enabled: crossing === null && !liftRiding });
 
   /*
    * The lift is taken out of the row of pills and given its own panel.
@@ -473,6 +506,21 @@ export function FlatGame({
         }
         if (leaving.line !== '') pushToast(leaving.line, 'warning');
       }
+      /*
+       * A hotel room's door asks the key card first: its own room, during
+       * the stay, and nothing else (`packages/sim/src/stay`). A refused card
+       * rattles the handle and says why; a live one lets the door open.
+       */
+      const keyed = OVERNIGHT_KEYED_DOORS[portal.id];
+      if (keyed !== undefined) {
+        const stays = useStay.getState();
+        const at = { day: clock.day, minuteOfDay: clock.minuteOfDay };
+        if (!stays.opens(keyed, at)) {
+          playSound('latch');
+          refuse(stays.live(at) === null ? OVERNIGHT_COPY.noStay : OVERNIGHT_COPY.noKey);
+          return;
+        }
+      }
       if (portal.to === null) {
         /*
          * A neighbour's door is a knock, not a locked door.
@@ -502,6 +550,12 @@ export function FlatGame({
        * their own front door. `landingFor` now asks the counterpart portal
        * which building it names and uses that building's own doorstep.
        */
+      /*
+       * The Overnight's lift runs on the shared lift machine: the car moves
+       * and counts its floors first, and the crossing is taken only when
+       * its doors open on the chosen floor (`OvernightLiftRide`).
+       */
+      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
     [take, refuse, clock, inMend, pushToast],
@@ -599,6 +653,13 @@ export function FlatGame({
             {inMend ? (
               /* The Mend has its own people; its sound is its zone's, in the engine. */
               <PlacePeople crowd={mendCrowd} lead={mendLead} />
+            ) : inOvernight ? (
+              <>
+                {/* The Overnight's staff and the guests the hour puts there. */}
+                <OvernightPeople place={place} />
+                <OvernightPlanting place={place} />
+                <RoomTone motion={motion} />
+              </>
             ) : (
               <>
                 {commerceLight === undefined ? null : (
@@ -658,9 +719,21 @@ export function FlatGame({
           place={place}
           portals={liftPortals}
           below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
-          busy={crossing !== null}
+          busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
+        {inOvernight ? (
+          <OvernightLiftRide
+            onArrive={(portal) => {
+              /* The ride was the wait; stepping out is a door's beat. */
+              take(
+                { ...portal, seconds: PORTAL_TIMING.door },
+                performance.now(),
+                landingFor(portal),
+              );
+            }}
+          />
+        ) : null}
         {atCounter === null && !driving ? (
           <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
         ) : null}
@@ -683,6 +756,15 @@ export function FlatGame({
         ) : null}
         {inAirport && !driving ? (
           <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />
+        ) : null}
+        {inOvernight && !driving ? (
+          <OvernightVisit
+            place={place}
+            at={motion}
+            clock={clock}
+            coinsMinor={coinsMinor}
+            game={game}
+          />
         ) : null}
         <CounterPanel
           venue={atCounter}

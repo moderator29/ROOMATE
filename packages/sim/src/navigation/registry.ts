@@ -193,13 +193,19 @@ function doorFor(
   return null;
 }
 
-/** Whether a place and every place above it is open. A shut building shuts its flats. */
+/**
+ * Whether a place and every place above it is open. A shut building shuts
+ * its flats. A listed district lists everything in it, except a place that
+ * says it is open itself: a showcase home is built and playable before the
+ * district round it is (Lane 26's Studio 12A, Glasshouse and Number 4).
+ */
 function effectiveStatus(book: PlaceBook, place: string): 'open' | 'closed' | 'listed' {
   let status: 'open' | 'closed' | 'listed' = 'open';
+  const ownOpen = book.get(place)?.status === 'open';
   for (const step of chainOf(place)) {
     const found = book.get(step);
     if (found === undefined) continue;
-    if (found.status === 'listed') return 'listed';
+    if (found.status === 'listed' && !ownOpen) return 'listed';
     if (found.status === 'closed') status = 'closed';
   }
   return status;

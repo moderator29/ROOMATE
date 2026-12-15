@@ -112,13 +112,7 @@ export function SeaHarness(): React.JSX.Element {
         gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.9 }}
       >
         <Camera view={view} />
-        <SeaSky
-          minuteOfDay={hours * 60}
-          shore={SHORE}
-          seaFacing={-1}
-          tier={tier}
-          lamps={LAMPS}
-        />
+        <SeaSky minuteOfDay={hours * 60} shore={SHORE} seaFacing={-1} tier={tier} lamps={LAMPS} />
         <GroundPreview hours={hours} shoreZ={SHORE.z} lamps={LAMPS} />
         <Measure onSample={setCost} />
         <RenderTimer onSample={setMs} />

@@ -13,7 +13,7 @@
  * in `docs/design/recs/W-03.md`.
  */
 
-import type { ClimateBand } from './slots.js';
+import type { RecsClimateBand } from './slots.js';
 import type { RecsSurfaceId } from './surfaces.js';
 
 /** Sliding panes stack behind their neighbour. French leaves swing out. */
@@ -30,7 +30,7 @@ export interface ThresholdTerraceDef {
   /** Height of the rail or the planter at the edge, metres. */
   readonly edgeHeight: number;
   /** Planter slots along the two side edges, filled by this climate band; null for none. */
-  readonly planters: ClimateBand | null;
+  readonly planters: RecsClimateBand | null;
 }
 
 export interface ThresholdDef {

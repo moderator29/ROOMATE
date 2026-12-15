@@ -16,6 +16,8 @@ import {
   SEED_CITY,
   SEED_DISTRICT,
   SEED_PLACES,
+  TERN_12A,
+  TERN_BLOCK,
   VENUES,
   type DestinationEntry,
 } from '@roomate/content';
@@ -65,6 +67,12 @@ describe('the shipped registry', () => {
 
   it('gives the market hall and the grocer different marks', () => {
     expect(registry.byId.get(MARKET_BUILDING)?.mark).not.toBe(registry.byId.get(GROCER)?.mark);
+  });
+
+  it('opens a home built ahead of its listed district, and nothing else in it', () => {
+    // Tower Quay is listed; Studio 12A says it is open, its block does not.
+    expect(registry.byId.get(TERN_12A)?.stage).toBe('open');
+    expect(registry.byId.get(TERN_BLOCK)?.stage ?? 'planned').toBe('planned');
   });
 
   it('gives every record a stage the map reads: open, built, planned or locked', () => {

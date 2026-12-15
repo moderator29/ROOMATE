@@ -1,4 +1,4 @@
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert } from './icons/index.ts';
 import { Meter } from './Meter.tsx';
 import styles from './QuestCard.module.css';
 

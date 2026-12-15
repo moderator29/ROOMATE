@@ -99,7 +99,8 @@ export function CoastHarness(): React.JSX.Element {
   const view: View = isView(asked) ? asked : 'crossing';
   const hour = Number(query('hour') ?? '18');
   const minute = Number(query('minute') ?? '52');
-  const minuteOfDay = (Number.isFinite(hour) ? hour : 18) * 60 + (Number.isFinite(minute) ? minute : 52);
+  const minuteOfDay =
+    (Number.isFinite(hour) ? hour : 18) * 60 + (Number.isFinite(minute) ? minute : 52);
   const frozen = query('freeze') === '1';
   const showPanel = query('panel') !== 'off';
   const night = isNight(minuteOfDay);

@@ -33,13 +33,26 @@ function texture(c: HTMLCanvasElement): Texture {
   return t;
 }
 
-function rounded(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function rounded(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   g.beginPath();
   g.roundRect(x, y, w, h, r);
 }
 
 /** The tram pictogram: a rounded car on rails with a pantograph, in one colour. */
-function tramGlyph(g: CanvasRenderingContext2D, x: number, y: number, s: number, colour: string): void {
+function tramGlyph(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  colour: string,
+): void {
   g.save();
   g.translate(x, y);
   g.scale(s, s);

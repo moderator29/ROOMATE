@@ -269,6 +269,26 @@ export function reading(state: GameState): Reading {
   };
 }
 
+/** A point on the sim clock, as the watcher last saw it. */
+export interface ClockSample {
+  readonly day: number;
+  readonly minuteOfDay: number;
+}
+
+/**
+ * Whether the clock moving from one sample to the next is a day ending.
+ *
+ * A day ends when the next day begins straight after it: one day on, with
+ * the minute wrapped round past midnight (or forward to the morning, when
+ * the night was slept through). Anything else is the clock being set, not
+ * running: a save restored on day 3 at two in the afternoon jumps from the
+ * store's unset day 1, and was showing a recap of a day nobody played and
+ * paying a purse for it on every reload.
+ */
+export function dayTurned(before: ClockSample, now: ClockSample): boolean {
+  return now.day === before.day + 1 && now.minuteOfDay < before.minuteOfDay;
+}
+
 /**
  * Watches the sim for a day turning, for as long as the flat is on screen.
  *
@@ -460,6 +480,7 @@ export function useDayWatch(): void {
   const tally = useRef(new Map<string, Map<string, number>>());
   const ledger = useRef<LedgerLine[]>([]);
   const seen = useRef<Reading>(reading(useGameStore.getState()));
+  const seenClock = useRef<ClockSample>(useGameStore.getState().clock);
   const lastAction = useRef<string | null>(null);
   const lastOutcome = useRef<string | null>(null);
 
@@ -468,6 +489,8 @@ export function useDayWatch(): void {
       // Watch the jar between pushes, so the recap can show where the day's
       // money actually went rather than one number for the whole day.
       const sample = reading(state);
+      const before = seenClock.current;
+      seenClock.current = state.clock;
       const outcomeChanged = state.eventOutcome !== lastOutcome.current;
       if (state.action !== null) lastAction.current = state.action.label;
       if (sample.balance !== seen.current.balance && sample.day === seen.current.day) {
@@ -496,6 +519,13 @@ export function useDayWatch(): void {
       if (now.day <= began.day) {
         // Still the same day, or a fresh game that has reset the clock.
         if (now.day < began.day) start.current = now;
+        return;
+      }
+      if (!dayTurned(before, state.clock)) {
+        // The clock was set, not run: start the day from here.
+        start.current = now;
+        tally.current = new Map();
+        ledger.current = [];
         return;
       }
 

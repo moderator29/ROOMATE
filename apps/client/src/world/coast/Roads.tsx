@@ -87,8 +87,14 @@ function marks(): Marks {
     size: [ROAD_E - ROAD_W + 3, 0.01, 0.15],
   });
   /* Beach road: a stop line before the crossing, edge lines, a dashed centre, and a give-way bar at the junction. */
-  out.white.push({ at: [(C.centreX + ROAD_E) / 2, y, 7.6], size: [C.roadWidth / 2 - 0.2, 0.01, 0.4] });
-  out.white.push({ at: [(ROAD_W + C.centreX) / 2, y, -5.2], size: [C.roadWidth / 2 - 0.2, 0.01, 0.3] });
+  out.white.push({
+    at: [(C.centreX + ROAD_E) / 2, y, 7.6],
+    size: [C.roadWidth / 2 - 0.2, 0.01, 0.4],
+  });
+  out.white.push({
+    at: [(ROAD_W + C.centreX) / 2, y, -5.2],
+    size: [C.roadWidth / 2 - 0.2, 0.01, 0.3],
+  });
   for (let z = 9.5; z < INLAND_END; z += 6) {
     out.white.push({ at: [C.centreX, y, z + 1.5], size: [0.13, 0.01, 3] });
   }
@@ -100,7 +106,10 @@ function marks(): Marks {
     [from, ROAD_W - 1.2],
     [ROAD_E + 1.2, to],
   ] as const) {
-    out.kerbs.push({ at: [(a + b) / 2, 0.06, L.coastRoad.landKerbZ + 0.15], size: [b - a, 0.16, 0.3] });
+    out.kerbs.push({
+      at: [(a + b) / 2, 0.06, L.coastRoad.landKerbZ + 0.15],
+      size: [b - a, 0.16, 0.3],
+    });
   }
   out.kerbs.push({ at: [0, 0.08, L.coastRoad.seaKerbZ - 0.15], size: [to - from, 0.18, 0.3] });
   for (const x of [ROAD_W - 0.15, ROAD_E + 0.15]) {
@@ -121,7 +130,11 @@ function fences(): { rails: Segment[]; posts: Piece[] } {
   const posts: Piece[] = [];
   const edge = L.seawall.edgeZ + 0.25;
   for (const h of [0.55, 1.05]) {
-    rails.push({ from: [L.trackFrom, 0.15 + h, edge], to: [L.trackTo, 0.15 + h, edge], thickness: 0.05 });
+    rails.push({
+      from: [L.trackFrom, 0.15 + h, edge],
+      to: [L.trackTo, 0.15 + h, edge],
+      thickness: 0.05,
+    });
   }
   for (let x = L.trackFrom; x <= L.trackTo; x += 2.4) {
     posts.push({ at: [x, 0.15 + 0.53, edge], size: [0.06, 1.06, 0.06] });
@@ -266,7 +279,11 @@ export function Roads({
       <Many pieces={paint.lampHeads} material={m.streetLamp} castShadow={false} />
       <Segments segments={fence.rails} material={m.galvanised} round />
       <Many pieces={fence.posts} material={m.galvanised} />
-      <Signal at={[ROAD_E + 2.4, 0.15, L.coastRoad.seaKerbZ - 0.7]} materials={m} crossingRef={crossingRef} />
+      <Signal
+        at={[ROAD_E + 2.4, 0.15, L.coastRoad.seaKerbZ - 0.7]}
+        materials={m}
+        crossingRef={crossingRef}
+      />
     </group>
   );
 }

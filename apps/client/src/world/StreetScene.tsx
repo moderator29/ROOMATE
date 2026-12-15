@@ -36,9 +36,15 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { StreetCostProbe } from './StreetCostProbe.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
+import {
+  HOME_LANDMARK,
+  MARKET_ROW_LAYOUT,
+  MARKET_ROW_OBSTACLES,
+  MARKET_ROW_PLANTING,
+} from './marketRow.ts';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
+import { Planting } from './landscape/Planting.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -67,7 +73,10 @@ import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
+import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { SquareTone } from '../audio/SquareTone.tsx';
+import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
@@ -389,6 +398,7 @@ export function StreetScene({
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
+      ...overnightFrontInstances(MARKET_ROW_LAYOUT),
     ],
     [],
   );
@@ -437,6 +447,7 @@ export function StreetScene({
           extra={kit}
           wetness={wetness}
         />
+        <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} />
         <Traffic
           drivenRef={fleetDriven}
           lanes={lanes}
@@ -479,6 +490,8 @@ export function StreetScene({
         tarmac are two samples the flat already carries.
       */}
         <Footsteps motion={motionRef} surface={underfoot} />
+        {/* Fairlight Square's garden, night and fountain, by distance. */}
+        <SquareTone layout={MARKET_ROW_LAYOUT} />
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         <LocalPlayer
@@ -509,6 +522,8 @@ export function StreetScene({
             stoppedRef={stopped}
           />
         )}
+        {/* The engine of the car he drives: idle, driving, pulling away. */}
+        {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
         {settings.post ? <PostStack settings={settings} /> : null}

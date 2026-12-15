@@ -29,14 +29,12 @@
 }
 
 .open {
+  composes: row from '../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
-  min-height: var(--touch-min);
   padding: 0;
-  border: 0;
-  background: none;
   text-align: left;
   color: inherit;
   cursor: pointer;

@@ -53,9 +53,21 @@ function kit(): Kit {
     out.masts.push({ at: [x, 0.25, mz], size: [0.5, 0.5, 0.5] });
     const stagger = (i % 2 === 0 ? 1 : -1) * STAGGER;
     /* Cantilever: top tube to over the track, stay from lower on the mast, registration arm. */
-    out.steel.push({ from: [x, MESSENGER + 0.05, mz], to: [x, MESSENGER + 0.05, L.trackZ + 0.5], thickness: 0.06 });
-    out.steel.push({ from: [x, CONTACT - 0.25, mz], to: [x, MESSENGER + 0.05, L.trackZ + 0.1], thickness: 0.05 });
-    out.steel.push({ from: [x, CONTACT + 0.15, L.trackZ - 0.4], to: [x, CONTACT, L.trackZ + stagger], thickness: 0.03 });
+    out.steel.push({
+      from: [x, MESSENGER + 0.05, mz],
+      to: [x, MESSENGER + 0.05, L.trackZ + 0.5],
+      thickness: 0.06,
+    });
+    out.steel.push({
+      from: [x, CONTACT - 0.25, mz],
+      to: [x, MESSENGER + 0.05, L.trackZ + 0.1],
+      thickness: 0.05,
+    });
+    out.steel.push({
+      from: [x, CONTACT + 0.15, L.trackZ - 0.4],
+      to: [x, CONTACT, L.trackZ + stagger],
+      thickness: 0.03,
+    });
     out.insulators.push({ at: [x, MESSENGER + 0.05, mz + 0.35], size: [0.1, 0.1, 0.35] });
     out.insulators.push({ at: [x, CONTACT - 0.18, mz + 0.3], size: [0.09, 0.09, 0.3] });
     /* The span to the next mast. */
@@ -91,7 +103,11 @@ function kit(): Kit {
   return out;
 }
 
-export function Overhead({ materials: m }: { readonly materials: CoastMaterials }): React.JSX.Element {
+export function Overhead({
+  materials: m,
+}: {
+  readonly materials: CoastMaterials;
+}): React.JSX.Element {
   const parts = useMemo(kit, []);
   return (
     <group>

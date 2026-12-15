@@ -66,13 +66,25 @@ function LampPair({
 }
 
 /** The crossbuck: two striped boards crossed at right angles. */
-function Crossbuck({ y, materials: m }: { readonly y: number; readonly materials: CoastMaterials }): React.JSX.Element {
+function Crossbuck({
+  y,
+  materials: m,
+}: {
+  readonly y: number;
+  readonly materials: CoastMaterials;
+}): React.JSX.Element {
   const geometry = useMemo(() => tiledBoxGeometry(1.25, 0.24, 0.03, 0.5), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <group position={[0, y, 0.08]}>
       {[Math.PI / 4, -Math.PI / 4].map((turn) => (
-        <mesh key={turn} geometry={geometry} rotation={[0, 0, turn]} material={m.hazard} castShadow />
+        <mesh
+          key={turn}
+          geometry={geometry}
+          rotation={[0, 0, turn]}
+          material={m.hazard}
+          castShadow
+        />
       ))}
     </group>
   );
@@ -90,7 +102,16 @@ interface PostProps {
   readonly light: { current: PointLight | null } | null;
 }
 
-function Post({ at, turn, materials: m, lamps, first, arrow, arrowOff, light }: PostProps): React.JSX.Element {
+function Post({
+  at,
+  turn,
+  materials: m,
+  lamps,
+  first,
+  arrow,
+  arrowOff,
+  light,
+}: PostProps): React.JSX.Element {
   const pole = useMemo(() => tiledBoxGeometry(0.16, 3.9, 0.16, 0.5), []);
   useEffect(() => () => pole.dispose(), [pole]);
   return (
@@ -116,7 +137,12 @@ function Post({ at, turn, materials: m, lamps, first, arrow, arrowOff, light }: 
           </mesh>
           <mesh ref={arrow} position={[0, 0, 0.075]}>
             <planeGeometry args={[0.62, 0.3]} />
-            <meshStandardMaterial map={arrowOff} roughness={0.4} emissive="#ffb23a" emissiveIntensity={0} />
+            <meshStandardMaterial
+              map={arrowOff}
+              roughness={0.4}
+              emissive="#ffb23a"
+              emissiveIntensity={0}
+            />
           </mesh>
         </group>
       )}
@@ -130,7 +156,14 @@ function Post({ at, turn, materials: m, lamps, first, arrow, arrowOff, light }: 
         </mesh>
       </group>
       {light !== null && (
-        <pointLight ref={light} position={[0, 3.0, 0.6]} color="#ff2a1c" intensity={0} distance={14} decay={2} />
+        <pointLight
+          ref={light}
+          position={[0, 3.0, 0.6]}
+          color="#ff2a1c"
+          intensity={0}
+          distance={14}
+          decay={2}
+        />
       )}
     </group>
   );
@@ -287,8 +320,20 @@ export function Crossing({
         arrowOff={null}
         light={lightB}
       />
-      <Barrier at={[ROAD_W - 0.75, 0, 2.75]} reach={1} length={armLength} materials={m} pivot={pivotA} />
-      <Barrier at={[ROAD_E + 0.75, 0, -2.75]} reach={-1} length={armLength} materials={m} pivot={pivotB} />
+      <Barrier
+        at={[ROAD_W - 0.75, 0, 2.75]}
+        reach={1}
+        length={armLength}
+        materials={m}
+        pivot={pivotA}
+      />
+      <Barrier
+        at={[ROAD_E + 0.75, 0, -2.75]}
+        reach={-1}
+        length={armLength}
+        materials={m}
+        pivot={pivotB}
+      />
       <Cabinets materials={m} />
     </group>
   );

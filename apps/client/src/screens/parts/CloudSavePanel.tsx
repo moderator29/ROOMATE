@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CloudOff, CloudUpload, Laptop, UserRound } from 'lucide-react';
+import { CloudOff, CloudUpload, Laptop, UserRound } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { Button, Modal, Panel } from '../../ui/index.ts';
 import { useSession } from '../../auth/index.ts';

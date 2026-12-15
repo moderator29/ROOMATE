@@ -12,7 +12,7 @@
 import {
   PLANTER_BOX,
   PLANTER_FILLS,
-  type ClimateBand,
+  type RecsClimateBand,
   type PlantKind,
   type PlanterSlot,
 } from '@roomate/content';
@@ -277,7 +277,7 @@ export function smallPlant(kind: PlantKind, seed: number): Part[] {
  * plants (W-03). The facade declared the slot; this is all the planting lane
  * has to supply.
  */
-export function fillPlanterSlot(slot: PlanterSlot, band: ClimateBand): Part[] {
+export function fillPlanterSlot(slot: PlanterSlot, band: RecsClimateBand): Part[] {
   const fill = PLANTER_FILLS[band][slot.kind];
   const wall = PLANTER_BOX.wall;
   const depth = PLANTER_BOX.depth;
@@ -317,6 +317,6 @@ export function fillPlanterSlot(slot: PlanterSlot, band: ClimateBand): Part[] {
 }
 
 /** How many plants a slot holds in a band. Used by the test that no slot is left empty. */
-export function plantsInSlot(slot: PlanterSlot, band: ClimateBand): number {
+export function plantsInSlot(slot: PlanterSlot, band: RecsClimateBand): number {
   return fillPlanterSlot(slot, band).filter((part) => part.tag === 'planter-plant').length;
 }

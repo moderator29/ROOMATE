@@ -120,7 +120,6 @@ export const AUDIO_LEVELS = {
   fridgeHum: 0.22,
   /* The home's devices, balanced again by distance in `DeviceAnimator`. */
   fanWhirr: 0.5,
-  acHum: 0.45,
   acBeep: 0.35,
   kettle: 0.3,
   waterRun: 0.26,
@@ -173,6 +172,78 @@ export const AUDIO_LEVELS = {
   toneWard: 0.3,
   monitorBeep: 0.16,
   callChime: 0.3,
+
+  /*
+   * --- Lane 29's library, 14 December (`docs/design/SOUND-CATALOGUE.md`).
+   * Every new file peaks at -3.5 dBFS like the recorded foley, so these sit
+   * beside the old levels of the same kind.
+   *
+   * Barefoot first: a pad is softer than a shoe, so the pads sit a shade
+   * under `stepWalk` and the run lifts them (`runGain` in `STEPS`).
+   */
+  padBoard: 0.15,
+  padRug: 0.13,
+  padTile: 0.15,
+  padStone: 0.16,
+  padGrass: 0.2,
+  // Crossings: a door is a door wherever it is, so these match `doorOpen`.
+  glassDoorOpen: 0.3,
+  glassDoorClose: 0.32,
+  frontDoorKnob: 0.34,
+  doorUnlock: 0.34,
+  garageDoor: 0.28,
+  liftDoorOpen: 0.26,
+  liftDoorClose: 0.26,
+  // Appliances: loops under the room, never over it.
+  fanLoop: 0.16,
+  fanOn: 0.26,
+  fanOff: 0.26,
+  acHum: 0.16,
+  acOn: 0.24,
+  acOff: 0.24,
+  // Weather. Wind beds follow the engine's `wind` drive; thunder is a scatter.
+  thunder: 0.5,
+  thunderIndoor: 0.4,
+  // Night beds per district (Market Row by the hour, the square by distance).
+  toneRowNight: 0.32,
+  toneSquareNight: 0.3,
+  toneLarkhillNight: 0.3,
+  toneOldLanesNight: 0.34,
+  toneHillcrestNight: 0.3,
+  toneTowerQuayNight: 0.3,
+  toneLampsideNight: 0.32,
+  toneGreenNight: 0.32,
+  // Brand venues by category, and vehicle engine sets (Lane 29).
+  toneRestaurantKitchen: 0.4,
+  griddleSizzle: 0.24,
+  wokFlame: 0.22,
+  fryerBasket: 0.45,
+  espressoMachine: 0.16,
+  toneCafe: 0.3,
+  toneSupermarket: 0.28,
+  tonePharmacy: 0.38,
+  toneBakery: 0.32,
+  carIdle: 0.2,
+  carDrive: 0.22,
+  carPullAway: 0.35,
+  bikeIdle: 0.25,
+  bikeDrive: 0.14,
+  bikePullAway: 0.3,
+  bikePass: 0.4,
+  busIdle: 0.28,
+  busPullAway: 0.4,
+  busPass: 0.38,
+  // Story mode's district cues (D-S2): ours, on CC0 instrument samples.
+  storyCueMarketRow: 0.42,
+  storyCueLarkhill: 0.42,
+  storyCueOldLanes: 0.42,
+  storyCueHillcrest: 0.42,
+  storyCueTowerQuay: 0.42,
+  storyCueLampside: 0.42,
+  storyCueTheGreen: 0.42,
+  // Fairlight Square, ridden by distance (`SQUARE_TONE`).
+  toneGarden: 0.42,
+  toneFountain: 0.24,
 
   /*
    * --- The night's own layers (SOUND.md §5): the city a long way off, the
@@ -267,6 +338,13 @@ export const AUDIO_PITCH_SPREAD = {
   stepSlipper: 0.1,
   typing: 0.06,
   scrub: 0.08,
+  padBoard: 0.08,
+  padRug: 0.08,
+  padTile: 0.08,
+  padStone: 0.08,
+  padGrass: 0.1,
+  thunder: 0.12,
+  thunderIndoor: 0.12,
 } as const satisfies Partial<Record<AudioLevelName, number>>;
 
 /** The mixer's own behaviour. */

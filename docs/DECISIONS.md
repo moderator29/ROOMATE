@@ -9,7 +9,7 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — Meshy's own library animations are used for idle, walk and run. If they read poorly on the stubby raccoon proportions, they are improved in code (playback rate, blend times, squash and bounce) rather than waiting on Mixamo. Mixamo is logged in docs/IDEAS.md as an upgrade. Settled by Stainless, kickoff answer 5.
 - 2026-12-05 — Reference devices: a 2021 mid-range Android (Samsung Galaxy A52 class) for the 30 fps floor, and a recent iPhone for the 60 fps target. Both approximated in Playwright with mid-tier mobile emulation. Settled by Stainless, kickoff answer 6.
 - 2026-12-05 — TypeScript pinned to 5.9.3, not the newer 7.0.2, because typescript-eslint 8.74.0 supports `>=4.8.4 <6.1.0`. Upgrading TypeScript past 6 would mean dropping typed linting, which CLAUDE.md section 8 depends on.
-- 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual_Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget. **Corrected 2026-12-07: this figure is stale and lanes have budgeted from it.** On 6 December the animation stage went from three clips to ten — `sit`, `lie`, `scrub`, `reach`, `stand-use`, `lean`, `eat` joined the three gaits — because the interaction catalogue names them in its `anim` field and without them every chore in the flat played as a progress ring over a standing idle. Ten actions at 3 credits each is 30, not 9, so a character carrying every clip costs **51 credits**, and `tools/meshy/make-characters.ts` has said so since that day. A character a player only _meets_ carries four clips (`idle`, `walk`, `lean`, `stand-use`) and costs **33**: a shopkeeper behind a counter never runs, never lies down and never scrubs a sink, and paying 18 credits for clips that will never play is waste. The two tiers are `full` and `met` in that file, and `CONTRACT.metClips` in `glb-contract.ts` is what the second one must contain. Spent to date: 90 on the first three at three clips, 90 more re-animating them at ten, 198 on Batch A's six at four. Budget them at 51 or 33, never 30.
+- 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual*Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget. **Corrected 2026-12-07: this figure is stale and lanes have budgeted from it.** On 6 December the animation stage went from three clips to ten — `sit`, `lie`, `scrub`, `reach`, `stand-use`, `lean`, `eat` joined the three gaits — because the interaction catalogue names them in its `anim` field and without them every chore in the flat played as a progress ring over a standing idle. Ten actions at 3 credits each is 30, not 9, so a character carrying every clip costs **51 credits**, and `tools/meshy/make-characters.ts` has said so since that day. A character a player only \_meets* carries four clips (`idle`, `walk`, `lean`, `stand-use`) and costs **33**: a shopkeeper behind a counter never runs, never lies down and never scrubs a sink, and paying 18 credits for clips that will never play is waste. The two tiers are `full` and `met` in that file, and `CONTRACT.metClips` in `glb-contract.ts` is what the second one must contain. Spent to date: 90 on the first three at three clips, 90 more re-animating them at ten, 198 on Batch A's six at four. Budget them at 51 or 33, never 30.
 - 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04. **Corrected 2026-12-06:** this line said the values were "mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`". They are not, and had not been for some time — `palette.ts` carries wall green `#90b082` and floor wood `#b3a498` against the CSS tokens' `#7ba169` and `#c49a6e`. Only `palette.ts` paints the 3D view; a CSS token has never reached the scene. The `palette.ts` values are the ones to read, and they sit within a few points of reference 04's own (`#99b48b`-`#a4bd95` wall, `#b8a499` floor), so the authored room really does match the reference. What did not was the render.
 - 2026-12-05 — A generated rig is seated at load time by `apps/client/src/scene/normaliseCharacter.ts` rather than trusting the file to honour the model contract. It measures a skinning-aware bounding box, so a clip that moves the hips is accounted for, then scales to 1.1 m and puts the feet on the floor. This is a real correction, not a safety net: measured with `tools/meshy/glb-contract.ts`, the shipped files stand 1.443 m (boss), 1.336 m (billpayer) and 1.375 m (freeloader) with the origin at the body centre, not the feet. Meshy's `height_meters: 1.1` request is advisory and the delivered mesh ignores it. Any consumer that loads a raccoon GLB must go through `normaliseCharacter`; `tools/meshy/glb-contract.test.ts` holds the rest of the contract. Corrected 2026-12-05 after an earlier line here claimed the output already measured 1.109 m — it does not, and the claim was not reproducible with the repo's own tooling.
 - 2026-12-05 — Prettier does not touch CLAUDE.md, START-HERE.md, docs/BUILD_SPEC.md, docs/NETWORK.md, docs/SOURCES.md or docs/refs/. Reformatting them produced hundreds of lines of table churn that hid real edits in review.
@@ -2468,6 +2468,22 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 29, the sound catalogue (`docs/design/SOUND-CATALOGUE.md`)
+
+- **14 Dec · The catalogue is content data keyed by the sound names.**
+  - What: `SOUND_CATALOGUE` in `packages/content/src/sound/` has one entry per name in `AUDIO_LEVELS` (kind, bus, when, where, how often, source, `reward`). Tests hold it to the files on disk and to the licence in each `ASSETS.csv` row.
+  - Why: a list in a document drifts the day after it is written; a typed table that fails the build cannot.
+- **14 Dec · Every district gets a distinct night bed; the day bed hands over rather than turning down.**
+  - What: Market Row's night is its own recording (`toneRowNight`), Fairlight Square's too (`toneSquareNight`). Across 20:00–22:30 the night bed rises and the day bed drops to 35 % of itself (`NIGHT_BED`), and the reverse at dawn.
+  - Why: the ruling of 14 December, "not the day bed played quieter". The floor keeps far traffic alive so the city never goes dead silent.
+- **14 Dec · Barefoot pads are the default footstep; shoes only when worn.**
+  - What: `FOOTSTEP_SOUND.barefoot` for six surfaces (board, rug, tile, stone, tarmac, grass), cut from CC0 barefoot recordings. The shoe recordings stay for when Lane 3 / Lane 6 hand over the footwear state.
+  - Why: barefoot by default is the founder's rule; the old steps were shoes on every floor.
+- **14 Dec · The Settings volume preview: silent while dragging, one world sample on release (Cloud C coordinator ruling).**
+  - What: the master and effects sliders play nothing while the thumb moves. When the slider is let go (pointer up, or an arrow key released), one knock at the door plays at the level it settled on. The separate "Test sound" button is removed. `Slider` gains an optional `onRelease`.
+  - Why: a control must stay silent (the founder, 9 December), and a coin means money moved, so the preview is a world sound and never the coin. Ruled by the Cloud C coordinator on 14 December, to be passed to the main coordinator.
+- **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
+
 ## 14 December 2026, late night: Lane 18, the sports centre on a stand-in
 
 - **Activities run on a marked stand-in until Lane 27's place lands.** What:
@@ -2548,8 +2564,6 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
-
-
 ## 14 December 2026, late night: Lane 30, the vehicle collection programme
 
 - **L30-1. A model plays as a kind.**
@@ -2570,6 +2584,17 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **L30-6. A real maker's design is rejected however good the mesh.**
   - What: candidates named by their creators as real vehicles (a 1976 scooter, a German hatchback, a 1989 road bicycle) are marked Rejected in the batch; ones that only resemble a type are flagged for the main coordinator to judge.
   - Why: the founder's directive §3 and the standing rule of no real brands or likenesses.
+
+## 14 December 2026, late night: Lane 25, the identity system (`docs/design/IDENTITY.md`)
+
+- **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
+- **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
+- **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
+- **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
+- **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
+  \
 
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
@@ -2676,6 +2701,37 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L17-4. Spacing is measured on the real Market Row, in `packages/world`.** The test lives beside `crowdGround.test.ts` because only the world package can build the real district; the rules stay in `packages/sim`.
 - **L17-5. Neat streets, not crowded (the founder, 14 December).** `CROWD.population` 600 → 210, smaller post caps, kerb lines and queues. A street view holds one or two people on average and at most fourteen at the busiest stall at six; busy moments are local and short. The bound is a test (`crowdSpacing.test.ts`), so the street cannot fill up again unnoticed.
 
+## 14 December 2026, late night: Lane 27, leisure (`docs/design/LEISURE.md`)
+
+- **L27-1. The city hotel is The Overnight, from Lane 11's bible.** The bible already named the game's hotel brand. The hotel built on Market Row is its house: name, plum-brass-cream palette, mark, night price (150) and menu are read from `brands/rivals.ts`, never retyped, and `leisure/overnight.test.ts` holds them equal. The name "The Lantern" from HOTELS.md §4 retires for this building. Why: one brand, one identity, the coordinator's ruling.
+- **L27-2. It stands on the Row's north street until Tower Quay is walkable.** A twelve-storey landmark on a lot widened to 18 m, facing south like the Mend, so the camera sees its front. Why: Tower Quay has no walkable district yet; the data moves with the building.
+- **L27-3. Three floors built, every stop on the plate.** The lobby, the ninth floor with room 904, and the roof; the other ten stops are on the lift plate and say why they are shut. Why: HOTELS.md §4's rule that a hotel's floors repeat, and the lift must not lie about the building.
+- **L27-4. A long lift ride is capped at 3.6 s** (`LIFT_MAX_SECONDS` in `building/timing.ts`). Why: the car speeds up on long runs (HOTELS.md §6), and the building test's four-second ceiling on any wait. Number 14 is unchanged.
+- **L27-5. People in a place are the sim's call, drawn by `PlacePeople`.** `fillPlace` (`packages/sim/src/stay/occupancy.ts`) applies staff lead, seat first and a cap per area by the hour; the result is an ordinary `PlaceCrowdDef`. Swimmers are the one shape `PlacePeople` lacks and are drawn beside it. Why: no second crowd system.
+- **L27-6. The roof is a park round a pool.** Planting on every edge, a lawn, a stepped deck, loungers, a pergola bar, changing cabins (his note and `ref-tower-lobby-rooftop-pool.jpg`). The pool and roof-park pieces are one builder per kind in `scene/props/kinds/leisure.ts`, so Lane 31's W-06 and W-11 kits and Lane 33's assets replace them line by line.
+- **L27-7. Check-in and bar orders are server intents with no price on the wire** (`stayCheckIn`, `barOrder`, zod in `packages/shared/src/protocol.ts`; decided in `apps/server/src/rooms/hotelDesk.ts`). Offline, the client runs the same sim rules on the profile purse, as the garage and the Mend do.
+  \
+
+> > > > > > > 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0
+
+## 14 December 2026, late night: Lane 28, landscape and planting
+
+- **L28-1. Trees are built procedurally in house for now; EZ-Tree waits.**
+  - What: every species is generated in the client at start-up from its numbers in `content/landscape/species.ts` (limbs, leaf-cluster cards, whorls, spline palms, frond cards), with a foliage atlas painted by a deterministic software painter. No dependency is added. R-29's EZ-Tree pass stays allowed for hero near-tier trees later, through Lane 23's intake.
+  - Why: zero bytes on the 8 MB first load, one shared atlas so every species shares one material, and no CC0 palm light enough exists (the brief's own note). EZ-Tree needs an offline build step and intake that are not on this branch yet.
+- **L28-2. All planting draws in four calls: a BatchedMesh for near and mid, instanced impostors, shadows and containers.**
+  - What: three.js's own `BatchedMesh` (no new dependency) holds every species' two geometries; a plant changes tier by changing its geometry id. Far trees are photographed once on the device into an impostor atlas.
+  - Why: the street's budget is 40 calls and it already spends about 30; instanced meshes per species would have cost two or three dozen.
+- **L28-3. The layout keeps deciding where; the library decides what.**
+  - What: Lane 2's `dressing` still rolls tree and planter points; `districtPlanting` grows a species there, fits it to the walls (lean away, then prune) or drops it. The kit draws no tree and no planter shrub any more.
+  - Why: the founder's "avoid objects intersecting buildings or roads". On Market Row this drops 39 trees that stood within a door's clear circle, 13 on crossing landings and the courtyard trees that stood inside the backs of buildings.
+- **L28-4. Real heights for trees.** Street trees 7.5 to 10 m, garden trees 4 to 7.5 m, palms 3.4 to 10.5 m, against a 1.6 m townsperson and 3 m storeys. The old 6.4 m cap in `streetProps.test.ts` is replaced by a check on the library's street palette (2.4 to 8 times a townsperson).
+- **L28-7. Trees block at the trunk, not the crown.** Trunks, hedges and street-level planters are boxes in the existing obstacle path; a player walks under a canopy and past a grass tuft. Why: the coordinator's colliders note, and a crown-sized box would wall off every pavement.
+- **L28-8. Blossom is an accent.** On a street at most one tree in six flowers; blossom cards were halved. Why: the gate note that flowering trees read noisy and over-pink.
+- **L28-9. A street tree slides along its kerb rather than being lost.** A pit that lands on a door or a crossing moves up to 4.5 m along the kerb to a clear spot (Market Row keeps 136 of its 143 kerb trees; it kept 79 before). Why: the gate note that the player's own camera barely showed a tree.
+- **L28-6. Neat streets.** Street, residential, median, verge, plaza and front-garden planting keeps an exact rhythm; only parks, forest and estate grounds scatter. Why: the founder's "make it organized neat street", 14 December. Tested.
+- **L28-5. A temperate city may plant windmill palms in tubs and pool gardens.** They are hardy in temperate climates; date palms stay on the warm coast and no palm grows in the snowy north (tested).
+
 - **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
 - **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
 - **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
@@ -2721,6 +2777,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
   and the bookkeeping only (main coordinator's order, 14 December).
 
+## 14 December 2026, late night: Lane 29, district nights and crowd walla
+
+- **14 Dec · Walla follows the crowd's own share, three tiers, outdoors and in.**
+  - What: sparse, busy and packed walla beds, each a separate CC0 recording, cross-faded on the crowd share the crowd on screen is drawn from (`WALLA_TIERS`); rooms take three quarters of the street's share. Lane 17 can report its real count with `reportCrowdShare`.
+  - Why: the ear should hear what the eye sees, and one murmur at every density gives the loop away. Sparse recordings are low-passed hard so no word is understood (global game, D-S4's spirit).
+- **14 Dec · District nights are keyed by district id, not by scene.**
+  - What: `DISTRICT_NIGHT_BED` maps each district's slug to its own night recording; the hook plays the one under the player.
+  - Why: only Market Row is a scene today. Keyed this way, Larkhill or Lampside are heard at night the day Lane 2 opens them, with no further wiring.
+- **14 Dec · Footsteps take Lane 6's five footwear kinds.**
+  - What: `FOOTSTEP_SOUND` is keyed by `StepFootwear` ('none', 'socks', 'slippers', 'sandals', 'shoes'), the same literals as Lane 6's `Footwear`, named apart so both live in `@roomate/content`.
+  - Why: one model of the feet, owned by Lane 6; the sound follows it rather than keeping its own.
+
 ## 14 December 2026, late night: Lane 10, the shared vertical kit
 
 - **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
@@ -2733,6 +2801,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+  \
 
 ## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
 
@@ -2807,6 +2876,30 @@ nothing reaches the game before the real approval.
 - **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
   around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
   `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
+
+## 14 December 2026, late night: Lane 29 on Lane 16's engine (one system)
+
+- **14 Dec · Lane 29's placements are data on Lane 16's engine, not a second driver.**
+  - What: the district nights, wind, walla, AC and thunder are beds and scatters in `SOUND_ZONES`; the six districts beyond the Row are zones of their own; appliances are zone emitters built from each room's objects; brand-venue loops are `venue` zone beds opened by an input (`venue.<sound>`) that `useVenueSound` sets for the venue's brand category; crossings play on the audio clock through the engine's `playCentred`, from Lane 29's cue data; Fairlight Square registers three emitters (two area boxes and the fountain). The interim drivers `useOutdoorTone`, `bedDriver`, `ApplianceTone`, `crowdShare` and `crossingCues` are removed.
+  - Engine additions, kept small: `BedDrive` gains `walla-sparse`, `walla-busy` and `walla-packed`; `ZoneBed` gains `phase: 'day' | 'night'` (the night hand-over) and `share` (walla in a fuller room). `zoneOf` maps `riverside/<district>` to its zone.
+  - Why: the main coordinator's terms, 14 December: Lane 16's engine is the base, and Lane 29's files and placements plug into it.
+- **14 Dec · lift-ding.mp3 is Lane 16's synthesised bell.** Lane 29's Freesound take (119448) is dropped, so the file and its `ASSETS.csv` row are one, logged once as owned by ROOMATE.
+- **14 Dec · Walla sits mostly sparse on the street (the founder's "neat streets, not crowded").** `WALLA_TIERS`: at the street's busiest share (0.9) the bed is about half sparse and a fifth murmur, with no packed; a venue scales the share by 1.2.
+
+## 14 December 2026, late night: Lane 28, landscape and planting
+
+- **L28-1. Trees are built procedurally in house for now; EZ-Tree waits.**
+  - What: every species is generated in the client at start-up from its numbers in `content/landscape/species.ts` (limbs, leaf-cluster cards, whorls, spline palms, frond cards), with a foliage atlas painted by a deterministic software painter. No dependency is added. R-29's EZ-Tree pass stays allowed for hero near-tier trees later, through Lane 23's intake.
+  - Why: zero bytes on the 8 MB first load, one shared atlas so every species shares one material, and no CC0 palm light enough exists (the brief's own note). EZ-Tree needs an offline build step and intake that are not on this branch yet.
+- **L28-2. All planting draws in four calls: a BatchedMesh for near and mid, instanced impostors, shadows and containers.**
+  - What: three.js's own `BatchedMesh` (no new dependency) holds every species' two geometries; a plant changes tier by changing its geometry id. Far trees are photographed once on the device into an impostor atlas.
+  - Why: the street's budget is 40 calls and it already spends about 30; instanced meshes per species would have cost two or three dozen.
+- **L28-3. The layout keeps deciding where; the library decides what.**
+  - What: Lane 2's `dressing` still rolls tree and planter points; `districtPlanting` grows a species there, fits it to the walls (lean away, then prune) or drops it. The kit draws no tree and no planter shrub any more.
+  - Why: the founder's "avoid objects intersecting buildings or roads". On Market Row this drops 39 trees that stood within a door's clear circle, 13 on crossing landings and the courtyard trees that stood inside the backs of buildings.
+- **L28-4. Real heights for trees.** Street trees 7.5 to 10 m, garden trees 4 to 7.5 m, palms 3.4 to 10.5 m, against a 1.6 m townsperson and 3 m storeys. The old 6.4 m cap in `streetProps.test.ts` is replaced by a check on the library's street palette (2.4 to 8 times a townsperson).
+- **L28-6. Neat streets.** Street, residential, median, verge, plaza and front-garden planting keeps an exact rhythm; only parks, forest and estate grounds scatter. Why: the founder's "make it organized neat street", 14 December. Tested.
+- **L28-5. A temperate city may plant windmill palms in tubs and pool gardens.** They are hardy in temperate climates; date palms stay on the warm coast and no palm grows in the snowy north (tested).
 
 ## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
 
@@ -2930,6 +3023,8 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
 - **Screenshots are committed as JPEG or WebP, at most 1280 wide, replacing in place.** Every shot spec writes them that way. Why: tonight's hand-backs brought 93 MB, 85 MB and 15 MB of PNG. I converted them on merge, but the repository's history cannot be shrunk later.
+- **14 Dec · Story cues are written by us and played on CC0 instrument samples (D-S2).** Seven short loops, one per district, each its own instrument, key and tempo (`tools/audio/make-cues.ts`), rendered from Meta Open Sound's CC0 piano and guitars. Why: SOUND.md §10 wants original music; a CC0 music loop off a sample site cannot be checked for resemblance without a listen, and notes we wrote can.
+- **14 Dec · Engines are three families, chosen per vehicle kind.** Car, motorbike and bus (`ENGINE_SETS`, `ENGINE_OF_KIND`); a bicycle has none. The idle and drive loops are ambience-channel emitters, as the sound set's rule keeps loops off the effects channel.
 
 ## 14 December 2026, late night: the gallery's preview policy (Cloud D coordinator)
 
@@ -3033,3 +3128,21 @@ The founder's words: "stop all other session … push all works to working branc
 
 - **No paid assets for now; free only** (founder, 14 December night: "I don't have any money use free ones for now"). The five paid packs in `docs/design/ASSET-FOUNDER-LIST.md` are parked, not bought. Vehicles stay built in code; free assets come only from sources that need no account (CC0 sites such as Poly Haven, Kenney, Quaternius, ambientCG), each logged in `ASSETS.csv`. Sketchfab models wait until the founder decides whether to make a free ROOMATE account himself; we never sign up for him and never automate downloads from a signed-in site.
   - Why: his word, and the game must not depend on a purchase. Nothing on the street is blocked: every vehicle and prop already has a code-built version.
+
+## 14 December 2026, night: Systems, merging Cloud C onto integration
+
+- **Every icon goes through `ui/icons`.** What: the shell, map and nightlife icon doors now re-export Lane 25's family, and every screen that imported `lucide-react` directly imports the family. Why: one icon set at one grid and stroke (CLAUDE.md §6); the doors were built to make this a one-line move.
+- **Sound: Lane 16's rules, Lane 29's recordings.** What: a bed's gain is gain × drive × phase × input × window × wind band × people band, with `share` scaling the people near the ear for a room's walla. Lane 29's walla drives and tier table, its own footstep table and `toneWind` are gone; its pads fill `STEPS`, which gains `tarmac` so the road and the pavement still sound apart; `ac-hum` is the sourced recording under the synthesised id. Why: the standing rulings (D-S13, Lane 16's round 4 feet rule).
+- **A home built ahead of its district is open.** What: the registry lists everything in a listed district except a place whose own status is open. Only Lane 26's three showcase homes are such places today. Why: Studio 12A, the Glasshouse and Number 4 are playable before Tower Quay and Larkhill are built, and the Go sheet must offer them; the districts themselves stay listed.
+- **One builder per prop kind.** What: `pool`, `lounger` and `parasol` draw with Lane 27's builders; Lane 2's copies are removed. Why: the same kind drawn two ways in two homes is two looks for one object.
+
+- **Comedy is the identity of ROOMATE** (founder, 14 December night: the 130-scenario comedy library, `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`). Built as one engine, the **bit**, designed in `docs/design/COMEDY.md`: a staged scene with a want, a catch, a five-way choice (own it, excuse, blame, bolt, make amends), reactions picked per personality from who is in the room, a real ripple (needs, the real ledger, landlord patience, relationships) and a flat memory that brings it back on later days. Built in four waves; Wave 1 is the kitchen at 3am and the flat's own week. All three agents put it first after their in-flight job.
+  - Why: his words, "we want ROOMATE to be remembered for its humour", "not a collection of static dialogue cards". A bit is staged in 3D first; words come second.
+- **The Boss Lady moves into Flat 3B; the Boss stays.** Two self-appointed heads of one flat is the library's best comedy engine, and "Who appointed you?" lands hardest aimed at him. She is built from our raccoon body with the wardrobe system (glasses on a chain, cardigan, clipboard, whistle) until a sheet he approves goes through Meshy (one model, inside the standing raise, logged first). The approved T-poses are untouched.
+- **The dog belongs to the Freeloader** (the library's "irresponsible owner"). A-069 stands: a real dog on four legs. If no CC0 animated dog can be had without an account, World builds one in code.
+- **Comedy guardrails.** A bit may cause a real economy event, never announce one that did not happen. Crime is always caught and never pays: slapstick, no weapons, no real-world method, police polite. Jokes about the situation, never about what men or women are like. Built to survive translation.
+
+- **Characters smaller again: 0.82 of the ruler, 1.31 m** (founder, 14 December night: "reduce the size of the characters … its too big i keep saying this"). `CHARACTER_SIZE.everyone` 0.88 → 0.82, which is the city's median townsperson the street props were already sized to, so the flat and the street now share one person height. The resting room framing band in `cameraLadder.test.ts` comes down from 28–34% to 22–30% of the screen (now 26.5% on a phone). Counters, seats and stalls still pass their checks against the shortest person. The approved models are scaled whole, never squashed.
+  - Why it still looked big at 0.88: the room camera held him at 28% or more on purpose, and people standing between the camera and the player loom huge in the foreground (A-071). World owns both: the near-camera fade for anyone between lens and player, and the room framing.
+
+- **Unreal Engine: we take its look, not the engine** (founder, 15 December: "make use of it … make this game feel unreal really high visuals"). ROOMATE stays on three.js (§7 stack). Unreal does not run in a browser on its own: the way to put it on the web is Pixel Streaming, a cloud GPU per player billed by the hour, which is the wrong cost shape for a global free game, and a rewrite of everything built. So World builds Unreal's lighting techniques in our own renderer, per quality tier and within GRAPHICS.md §0 (a quality upgrade, never a new art style): soft shadows, bounce light from probes or lightmaps, a colour grade per time of day, height fog, window light shafts, reflections on polished and wet floors, surface detail in the materials, wind on foliage, and depth of field only in the catch cam and on the welcome screen. **Megascans** (Epic's scanned library, now mostly free on Fab under a licence that allows any engine) is useful only as a source for surface textures, and needs a free Epic account the founder makes himself. Photoreal scanned props would fight the art direction, so they are not used as models.

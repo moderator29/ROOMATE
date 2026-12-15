@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from './icons/index.ts';
 import { Button } from './Button.tsx';
 import styles from './AlertCard.module.css';
 

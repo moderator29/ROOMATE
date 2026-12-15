@@ -17,7 +17,7 @@
  * sheet over the flat and any screen that wants it later.
  */
 
-import { Heart, Smile, Soup, Star, TriangleAlert, Trophy } from 'lucide-react';
+import { Heart, Smile, Soup, Star, TriangleAlert, Trophy } from '../../ui/icons/index.ts';
 import {
   HUD_METERS,
   formatCoinsFull,

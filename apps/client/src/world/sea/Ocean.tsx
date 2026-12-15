@@ -19,15 +19,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  Color,
-  DoubleSide,
-  ShaderMaterial,
-  Vector2,
-  Vector3,
-  Vector4,
-  type Mesh,
-} from 'three';
+import { Color, DoubleSide, ShaderMaterial, Vector2, Vector3, Vector4, type Mesh } from 'three';
 import {
   SEA_SHORE,
   SEA_SKY_DOME,
@@ -370,7 +362,12 @@ export function Ocean({
     <group>
       <mesh ref={near} material={nearMaterial} frustumCulled={false} renderOrder={1}>
         <planeGeometry
-          args={[settings.patchSize, settings.patchSize, settings.patchSegments, settings.patchSegments]}
+          args={[
+            settings.patchSize,
+            settings.patchSize,
+            settings.patchSegments,
+            settings.patchSegments,
+          ]}
           onUpdate={(geometry) => geometry.rotateX(-Math.PI / 2)}
         />
       </mesh>

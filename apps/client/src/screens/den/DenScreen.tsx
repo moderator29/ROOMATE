@@ -16,7 +16,7 @@
 
 import { useState } from 'react';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
-import { Flame, ShieldCheck } from '../../shell/icons.ts';
+import { Flame, ShieldCheck } from '../../ui/icons/index.ts';
 import { MILEPOSTS, formatNumber, t, type DenRow } from '@roomate/content';
 import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
 import { Button, Meter, Panel, Sheet, cx } from '../../ui/index.ts';

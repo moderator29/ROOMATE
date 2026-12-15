@@ -89,9 +89,18 @@ function pileOut(
  * it at, with the two piles a chore clears put on the chore's own clock: the
  * dishes go the moment somebody washes up, however grubby the rest is.
  */
-export function livedInMess(profile: LivedInProfile, state: LivedInState): readonly InteriorObjectDef[] {
+export function livedInMess(
+  profile: LivedInProfile,
+  state: LivedInState,
+): readonly InteriorObjectDef[] {
   const felt = Math.min(100, Math.max(0, state.cleanliness + profile.tidiness));
-  const dishes = pileOut(state, WASH_UP, profile.dishHours, LIVED_IN_TUNING.dishesBelow, profile.tidiness);
+  const dishes = pileOut(
+    state,
+    WASH_UP,
+    profile.dishHours,
+    LIVED_IN_TUNING.dishesBelow,
+    profile.tidiness,
+  );
   const laundry = pileOut(
     state,
     LAUNDRY,
@@ -193,7 +202,7 @@ export function dressingSlots(interior: InteriorDef): readonly DressingSlot[] {
     if (where !== null) {
       const turned = Math.round(object.rotation / 90) % 2 !== 0;
       const long = Math.max(object.width, object.depth);
-      const alongX = (object.width >= object.depth) !== turned;
+      const alongX = object.width >= object.depth !== turned;
       const count = Math.max(1, Math.floor((long - 0.2) / 0.34));
       const top = (object.elevation ?? 0) + object.height;
       for (let i = 0; i < count; i += 1) {
@@ -223,7 +232,9 @@ export function dressingSlots(interior: InteriorDef): readonly DressingSlot[] {
       ];
       corners.forEach((corner, i) => {
         if (!isWalkable(corner.x, corner.z, MOVEMENT.radius * 0.6, obstacles)) return;
-        if (spots.some((s) => Math.hypot(s.x - corner.x, s.z - corner.z) < LIVED_IN_TUNING.floorClear))
+        if (
+          spots.some((s) => Math.hypot(s.x - corner.x, s.z - corner.z) < LIVED_IN_TUNING.floorClear)
+        )
           return;
         out.push({
           id: `${object.id}:floor:${i.toString()}`,
@@ -266,7 +277,12 @@ function roomOf(room: DressingRoom, ownRoom: string): string {
   return room === 'own' ? ownRoom : room;
 }
 
-function placed(item: LivedInItemDef, copy: number, slot: DressingSlot, turn: number): InteriorObjectDef {
+function placed(
+  item: LivedInItemDef,
+  copy: number,
+  slot: DressingSlot,
+  turn: number,
+): InteriorObjectDef {
   return {
     id: `lived-${item.id}-${copy.toString()}`,
     kind: item.standIn,

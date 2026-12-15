@@ -172,7 +172,9 @@ describe('whose home it is', () => {
   it('never puts two things in one place', () => {
     for (const who of ['boss', 'freeloader', 'cryptodegen', 'billpayer'] as const) {
       const home = dress(who, { cleanliness: 20, hasPet: true, jarMinor: 90_000 });
-      const at = home.map((o) => `${o.x.toString()},${o.z.toString()},${(o.elevation ?? 0).toString()}`);
+      const at = home.map(
+        (o) => `${o.x.toString()},${o.z.toString()},${(o.elevation ?? 0).toString()}`,
+      );
       expect(new Set(at).size, who).toBe(at.length);
       for (const object of home) expect(object.solid).toBe(false);
     }

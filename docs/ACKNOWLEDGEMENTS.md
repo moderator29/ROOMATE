@@ -897,6 +897,78 @@ Read: `CLAUDE.md`, `docs/LANES.md` (the rules, the vehicle programme, Cloud D, t
 - **Visual-quality duty.** Every model shot in the studio harness from every side and close up, and in the game at 844x390, 780x360, 1180x820 and 1440x900, into `docs/screens/lane30-vehicles/`, and looked at beside the references. Our own stand-in models are stated as stand-ins: by the main coordinator's ruling sourced and approved meshes replace them.
 - **First task.** The audit, the contract and shortlist batch 01 (done), then the seam and the first proof on stand-ins.
 
+## Lane 27 — Resorts, hotels and leisure estates (Cloud C), 14 December
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, the reorganisations, Cloud C and Cloud D), the 14 December sections of `docs/DECISIONS.md`, `docs/design/HOTELS.md`, the architecture-interiors and main-session-reset prompts word for word, and the three references plus `ref-tower-lobby-rooftop-pool.jpg`.
+
+- **Ownership.** Hotels (from Lane 1), resorts and leisure estates: `packages/content/src/leisure/`, `packages/sim/src/stay/`, `apps/client/src/world/leisure/`, `apps/client/src/state/stay.ts`, `apps/server/src/rooms/hotelDesk.ts`, `docs/design/LEISURE.md`.
+- **Deliverables.** LEISURE.md; The Overnight playable (front, lobby, desk, lifts, corridor, room, roof pool and bar); check-in, key card and bar through the real wallet; then the lake resort and the clubhouse.
+- **Dependencies.** Lane 11's brand bible (The Overnight), Lane 1's `PlacePeople`, Lane 31's pool kit and roof parks, Lane 33's approved assets, Lane 28's planting, Lane 22's uniforms, Lane 10/2's moving lift car, Lane 29's sounds.
+- **Testing duty.** Every money path tested in the sim and on the server; layout, people and words tested in content; e2e shots and the check-in flow; all checks through `tools/dev/heavy.sh`.
+- **Visual-quality duty.** Every place shot at the four sizes by day and night into `docs/screens/lane27/`, beside the references, asking whether it reads as a life-sim.
+- **First task.** LEISURE.md and The Overnight. Done in this hand-back.
+
+## Lane 28 — Landscape and planting (14 December 2026, late night, Cloud C)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md`
+(rules, every section from the high-gen reorganisation, Cloud C, the vehicle programme and
+the residential showcase), the 14 December sections of `docs/DECISIONS.md`, the
+14 December chat prompts (the landscaping, forest and weather sections line by line), and
+the villa, estate, pavilion, resort and duplex-street references.
+
+- **Ownership.** The planting library and its placement rules (moved from Lane 2 with R-29):
+  `packages/content/src/landscape/`, `packages/world/src/landscape/`,
+  `apps/client/src/world/landscape/`, `/landscape.html`, and the tree and planter-shrub
+  cases of the district kit.
+- **Deliverables.** `docs/design/LANDSCAPE.md`; species by band and setting; placement rules
+  and `plantSlot` for Lanes 2, 10, 26, 27 and 31; procedural trees, palms, conifers, hedges,
+  shrubs, grasses with LODs, impostors and wind; the planting of the five showcase homes.
+- **Dependencies.** Lane 2 (layout dressing points, weather wind export, the render
+  pipeline), Lane 10 and Lane 26 (estate and home footprints, doors and drives as keepouts),
+  Lane 23 (intake and budget harness, for EZ-Tree later), Lane 33 (sourced plant assets,
+  only with the main coordinator's approval).
+- **Testing duty.** Placement rules tested against roads, doors, drives and footprints;
+  shapes tested for budget, ground contact and wind; typecheck, lint, format and tests
+  through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Shots at the four sizes, by day and night, in
+  `docs/screens/lane28/`, beside `ref-modern-duplex-street.jpg`,
+  `ref-curved-villas-street-dusk.jpg` and `ref-villa-pergola-terrace-pool.jpg`.
+- **First task.** The design and the library with a street tree, a hedge, a palm and a
+  pine in the running game. Done in this hand-back.
+
+## Lane 25 — Identity, iconography and motion (14 December 2026, late night, cloud C)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` (rules, every section from the high-gen reorganisation on, Cloud C, the vehicle programme, the residential showcase, Cloud D and its rulings), the 14 December sections of `docs/DECISIONS.md`, and `2026-12-14-architecture-interiors-galleries.md` line by line; studied the benchmark interface frames in `docs/refs/benchmark/2026-12-14/`.
+
+- **Ownership.** The ROOMATE identity system: the icon family (`ui/icons/`), the control family (`ui/family.module.css`, and the shared `Button`, `IconButton`, `Chip`), the identity and motion tokens (`styles/identity.css`, `ui/motion.ts`), the flow transitions (`app/Router`, `app/GameReveal`, `app/FlowMark`, `app/SceneLoading`), the night interface tokens, the streak display spec, the story skip control; later the vehicle showroom and premium purchase card with Lane 5.
+- **Deliverables.** `docs/design/IDENTITY.md`; the family built and adopted by every shared control and every icon in the client; flow transitions that ease (first page to game, game to phone, game to any screen and back); guards and an end-to-end test.
+- **Dependencies.** Lane 5 (design system v2, every screen's layout and restyle); Lane 4 (phone, streaks); Lane 8 (story card, sheet, stage); Lane 2 (night scene light); Lane 30 (vehicle models and `VEHICLE-CONTRACT.md`); Lane 12 (wallet purchase flow).
+- **Testing duty.** `tools/guards/identity.test.ts` and `tests/e2e/identity-flow.spec.ts` green at every playing size; typecheck, lint, format and tests through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Every family change shot at 844x390, 780x360, 1180x820 and 1440x900 into `docs/screens/lane25/`, beside the benchmark interface frames, and looked at.
+- **First task.** IDENTITY.md, the icon and control families adopted across the client, and the first two flows easing in the running game. Done in this hand-back.
+
+## Lane 29 — Sound library and placement (cloud C, 14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, the Lane 29 brief and the "Rules for every lane" in
+`docs/LANES.md`, `docs/design/SOUND.md` (all of it, D-S1 to D-S5) and
+`docs/design/STORY-SOUND.md`'s layers, the founder's message of 14 December
+(`2026-12-14-architecture-interiors-galleries.md`) and the coordinator's
+night-bed ruling.
+
+- **Ownership.** The catalogue and the sourced files: `docs/design/SOUND-CATALOGUE.md`,
+  `packages/content/src/sound/`, `tools/audio/import-library.ts`, the Lane 29 files in
+  `apps/client/public/assets/audio/`, and the thin hooks that place them
+  (`crossingCues`, `useOutdoorTone`, `SquareTone`, `ApplianceTone`, `placeTone`, `bedDriver`).
+- **Deliverables.** Every sound with when, where, how loud, how often and its licence;
+  CC0 or credited CC-BY files logged in `ASSETS.csv`; wired at the places events happen.
+- **Dependencies.** Lane 16's engine (zones, emitters, intake); Lane 7 and 26 objects
+  (fans, AC); Lane 3 / 6 footwear state; Lane 12 / 19 vehicles; Lane 13 clubs; Lane 17 crowds.
+- **Testing duty.** Catalogue against files and `ASSETS.csv`; no control makes a sound;
+  rewards only on guarded success paths; curves for wind, night and distance.
+- **Visual-quality duty.** Sound has no picture; screenshots only where a visible change
+  exists. None in this hand-back.
+- **First task.** The catalogue and a first sourced set playing in the game. Done.
+
 ## Lane 35 — Shell and settings (14 December 2026, night, Cloud E)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and the Cloud E
@@ -981,6 +1053,15 @@ mall passages of every 14 December prompt, `2026-12-14-architecture-interiors-ga
 - **Visual-quality duty.** Every view at the four sizes, by day and night, beside
   `ref-mall-atrium-skylight.jpg` and `ref-mall-gallery-boutiques.jpg`.
 - **First task now.** The shell, then shop units.
+
+## Lane 26 — Homes by price tier (Cloud C, 14 December 2026, late night)
+
+- **Ownership:** every home interior except Flat 3B: the price ladder, the five showcase homes' interiors, their furnishing and set dressing, their tests. `packages/content/src/homes/`, `docs/design/HOMES.md` Part A, `docs/screens/lane26/`.
+- **Deliverables:** the tier document; the five showcase homes (high-rise studio first, then the penthouse, the Larkhill bungalow and duplex, The Crest), each furnished down to the small things, with colliders and no void.
+- **Dependencies:** Lane 7 (kit: materials per home, floor finishes, new kinds), Lane 10 (shells), Lane 28 (planting), Lane 21 (estate roads), Lane 3 and Lane 32 (sit, sleep, cook in any interior, W-07), Lane 31 (W-03, W-06, W-11, W-12), Lane 33 (approved assets).
+- **Testing duty:** vitest for furnishing, colliders and reach; Playwright no-void probe and shots at the four sizes by day and night for every home.
+- **Visual-quality duty:** every home shot beside its named reference and sent back by me if it reads as a toy box.
+- **First task:** Studio 12A, Tern House (done, materials blocked on the kit), then the Tower Nine penthouse.
 
 ## Lane 36 — Life screens and places (14 December 2026, night, Cloud E)
 

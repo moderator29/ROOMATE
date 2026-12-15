@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { Search, UserRound } from 'lucide-react';
+import { Search, UserRound } from '../../ui/icons/index.ts';
 import { SUPPORT_LIMITS, formatCoinsFull, t } from '@roomate/content';
 import { Button, EmptyState, Field, Panel } from '../../ui/index.ts';
 import type { Result } from '../../lib/economy.ts';

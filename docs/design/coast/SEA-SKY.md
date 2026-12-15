@@ -14,15 +14,15 @@ any sign, script or livery.
 
 ## 1. Audit: what the game already has
 
-| What | Where | Owner | What it does | What it lacks for a coast |
-|---|---|---|---|---|
-| `TIME_OF_DAY` keys, `skyAt(hours)` | `packages/content/src/palette.ts`, `apps/client/src/scene/lighting/timeOfDay.ts` | Lane 2/5 | Five keys (0, 7, 12, 18, 21 h): sun colour, strength, bearing, elevation, hemisphere and backdrop colours. | A *lighting* design, not a solar arc: the sun never drops below 18 degrees and at 21 h becomes a high blue "moon" key. A sea horizon shows the disc, so it needs a sun that sets. |
-| `SunRig`, `Backdrop` | `scene/lighting/` | Lane 2/5 | The flat's rig: hemisphere, bounce, one shadowing sun; a clip-space gradient with a skyline. | No sun disc, no clouds, no world-space sky that water can reflect. |
-| `OutdoorLight`, `outdoorSky` | `world/OutdoorLight.tsx` | Lane 2/5 | `skyAt` scaled by `getWeather`; fog and background. | Same sun; flat background colour. |
-| `DuskLight`, pool water | `world/recs/` | Lane 31 | A pool shader for one resort scene. | Not a sea. |
-| drei `<Sky>` in the rail harness | `world/rail/RailHarness.tsx` | Lane 14 | A Preetham sky for one harness. | A second sky system; never in the game. |
-| Weather design | `docs/design/WEATHER.md` | Lane 5 | Saltmere is the warm coastal region. | Nothing built for water. |
-| Post stack | none | | ACES or Neutral tone mapping only, no composer. | Glow must be in the shaders. |
+| What                               | Where                                                                            | Owner    | What it does                                                                                               | What it lacks for a coast                                                                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TIME_OF_DAY` keys, `skyAt(hours)` | `packages/content/src/palette.ts`, `apps/client/src/scene/lighting/timeOfDay.ts` | Lane 2/5 | Five keys (0, 7, 12, 18, 21 h): sun colour, strength, bearing, elevation, hemisphere and backdrop colours. | A _lighting_ design, not a solar arc: the sun never drops below 18 degrees and at 21 h becomes a high blue "moon" key. A sea horizon shows the disc, so it needs a sun that sets. |
+| `SunRig`, `Backdrop`               | `scene/lighting/`                                                                | Lane 2/5 | The flat's rig: hemisphere, bounce, one shadowing sun; a clip-space gradient with a skyline.               | No sun disc, no clouds, no world-space sky that water can reflect.                                                                                                                |
+| `OutdoorLight`, `outdoorSky`       | `world/OutdoorLight.tsx`                                                         | Lane 2/5 | `skyAt` scaled by `getWeather`; fog and background.                                                        | Same sun; flat background colour.                                                                                                                                                 |
+| `DuskLight`, pool water            | `world/recs/`                                                                    | Lane 31  | A pool shader for one resort scene.                                                                        | Not a sea.                                                                                                                                                                        |
+| drei `<Sky>` in the rail harness   | `world/rail/RailHarness.tsx`                                                     | Lane 14  | A Preetham sky for one harness.                                                                            | A second sky system; never in the game.                                                                                                                                           |
+| Weather design                     | `docs/design/WEATHER.md`                                                         | Lane 5   | Saltmere is the warm coastal region.                                                                       | Nothing built for water.                                                                                                                                                          |
+| Post stack                         | none                                                                             |          | ACES or Neutral tone mapping only, no composer.                                                            | Glow must be in the shaders.                                                                                                                                                      |
 
 No ocean, shoreline, sand or sky dome exists on any branch (`git ls-tree` over every remote).
 
@@ -34,7 +34,7 @@ All new modules, nothing wired into another lane's files until the coordinator a
   solar and moon arcs, the wave bands, foam, beach and quality tiers.
 - **State:** `apps/client/src/world/sea/seaSkyState.ts`: `seaSkyAt(hours)`, pure and tested: the
   sun and moon directions, the key light (sun by day, moon by night), every colour for the hour.
-- **Shared GLSL:** `world/sea/skyGlsl.ts`: one sky function used by the dome *and* by the water's
+- **Shared GLSL:** `world/sea/skyGlsl.ts`: one sky function used by the dome _and_ by the water's
   reflection and haze, so the sea and the sky can never disagree at the horizon.
 - **Modules:** `SkyDome`, `CoastLight`, `Ocean`, `Beach`, `Horizon` (island, boats), `Seafront`
   (all of them, one line), and the ground kit `world/sea/ground/`.

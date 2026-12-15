@@ -19,7 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Coins, Link2, Users } from 'lucide-react';
+import { Coins, Link2, Users } from '../../ui/icons/index.ts';
 import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';

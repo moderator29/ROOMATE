@@ -1,6 +1,6 @@
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
 import styles from './OptionTile.module.css';

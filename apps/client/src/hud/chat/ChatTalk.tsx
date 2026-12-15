@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send } from '../../ui/icons/index.ts';
 import { CHAT_GUARD, PHRASES, tc } from '@roomate/content';
 import { phraseIdSchema, type PhraseId } from '@roomate/shared';
 import { Button, Chip } from '../../ui/index.ts';

@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from '../ui/icons/index.ts';
 import { ECONOMY, ECONOMY_COPY, QUEST_COPY, formatCoinsFull } from '@roomate/content';
 import { AlertCard as AlertCardView, Sheet } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';

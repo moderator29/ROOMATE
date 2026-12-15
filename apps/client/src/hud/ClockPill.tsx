@@ -1,6 +1,7 @@
 /**
- * The day and clock pill, top centre: a phase icon, `Day 12`, a divider and
- * the time. Straight off the HUD board.
+ * The day and clock pill, top centre: the sky icon (the hour, and the day's
+ * weather from the sim), `Day 12`, a divider and the time. Straight off the
+ * HUD board.
  *
  * The hour turning is the one thing in this HUD that used to happen in
  * silence — a number quietly becoming another number, in a game about
@@ -9,22 +10,15 @@
  * each time, from the morning through to the night.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { Moon, Sun, Sunrise, Sunset } from 'lucide-react';
-import { formatNumber, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
-import { formatClock } from '@roomate/sim';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatNumber, MARKET_ROW, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
+import { formatClock, weatherOnDay } from '@roomate/sim';
 import { cx } from '../ui/cx.ts';
 import { haptic, prefersReducedMotion } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
+import { skyIcon } from './skyIcon.ts';
 import styles from './hud.module.css';
-
-const PHASE_ICON = {
-  morning: Sunrise,
-  afternoon: Sun,
-  evening: Sunset,
-  night: Moon,
-} as const satisfies Record<DayPhase, unknown>;
 
 /** The bell, a step lower as the day goes on. One file, four pitches. */
 const PHASE_PITCH: Readonly<Record<DayPhase, number>> = {
@@ -40,7 +34,10 @@ const TURN_MS = 620;
 export function ClockPill(): React.JSX.Element {
   const clock = useGameStore((s) => s.clock);
   const phase = useGameStore((s) => s.phase);
-  const Icon = PHASE_ICON[phase];
+  /* The city's sky, the one the street and its sound are under. */
+  const weather = useMemo(() => weatherOnDay(MARKET_ROW.seed, clock.day), [clock.day]);
+  const Icon = skyIcon(phase, weather.id);
+  const sky = t('hud.clock.sky', { phase: PHASE_LABEL[phase], weather: weather.name });
   const [turning, setTurning] = useState(false);
   const was = useRef<DayPhase | null>(null);
 
@@ -68,7 +65,14 @@ export function ClockPill(): React.JSX.Element {
       className={cx(styles.pill, styles.clockPill, turning && styles.hourTurn)}
       data-testid="clock-pill"
     >
-      <span className={styles.phaseIcon} title={PHASE_LABEL[phase]}>
+      <span
+        className={styles.phaseIcon}
+        role="img"
+        aria-label={sky}
+        title={sky}
+        data-weather={weather.id}
+        data-testid="clock-sky"
+      >
         <Icon size={16} aria-hidden />
       </span>
       <span className={styles.clockDay}>
@@ -76,10 +80,10 @@ export function ClockPill(): React.JSX.Element {
       </span>
       <span className={cx(styles.clockDivider, styles.clockDay)} aria-hidden />
       <span>{formatClock(clock)}</span>
-      {/* The hour has a name as well as a number, where there is room for
-          it. On a phone the icon says the same thing in 16 pixels. */}
+      {/* The hour and the sky have names as well as an icon, where there
+          is room for them. On a phone the icon says both in 16 pixels. */}
       <span key={phase} className={styles.phaseWord}>
-        {PHASE_LABEL[phase]}
+        {sky}
       </span>
     </div>
   );

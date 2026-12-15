@@ -100,7 +100,13 @@ function kit(): Kit {
     }
   }
   /* Purlins along the roof, and rafters across it at 0.9 m. */
-  for (const z of [ROOF_FRONT_Z, ROOF_FRONT_Z + 1.25, ROOF_FRONT_Z + 2.5, ROOF_FRONT_Z + 3.75, ROOF_BACK_Z]) {
+  for (const z of [
+    ROOF_FRONT_Z,
+    ROOF_FRONT_Z + 1.25,
+    ROOF_FRONT_Z + 2.5,
+    ROOF_FRONT_Z + 3.75,
+    ROOF_BACK_Z,
+  ]) {
     out.beams.push({
       from: [R.fromX - 0.5, roofY(z) - 0.06, z],
       to: [R.toX + 0.5, roofY(z) - 0.06, z],
@@ -144,7 +150,11 @@ function kit(): Kit {
     const z = P.backZ - 0.75;
     for (const dx of [-0.8, 0.8]) {
       out.benchFrames.push({ at: [x + dx, DECK + 0.22, z], size: [0.06, 0.44, 0.48] });
-      out.benchFrames.push({ at: [x + dx, DECK + 0.65, z + 0.24], size: [0.06, 0.45, 0.05], tilt: -0.15 });
+      out.benchFrames.push({
+        at: [x + dx, DECK + 0.65, z + 0.24],
+        size: [0.06, 0.45, 0.05],
+        tilt: -0.15,
+      });
     }
     for (const dz of [-0.16, 0, 0.16]) {
       out.benchSlats.push({ at: [x, DECK + 0.45, z + dz], size: [1.9, 0.04, 0.12] });
@@ -177,13 +187,23 @@ function Board({
       </mesh>
       <mesh>
         <planeGeometry args={[size[0], size[1]]} />
-        <meshStandardMaterial map={map} roughness={0.55} color={map === null ? '#5b3a6e' : '#ffffff'} />
+        <meshStandardMaterial
+          map={map}
+          roughness={0.55}
+          color={map === null ? '#5b3a6e' : '#ffffff'}
+        />
       </mesh>
     </group>
   );
 }
 
-export function Platform({ materials: m, night }: { readonly materials: CoastMaterials; readonly night: boolean }): React.JSX.Element {
+export function Platform({
+  materials: m,
+  night,
+}: {
+  readonly materials: CoastMaterials;
+  readonly night: boolean;
+}): React.JSX.Element {
   const parts = useMemo(kit, []);
   const signs = useMemo(
     () => ({
@@ -215,13 +235,50 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
   return (
     <group>
       {/* The platform body, its coping lip over the track and the deck. */}
-      <Tiled at={[MID, (DECK - 0.06) / 2, (P.edgeZ + P.backZ) / 2 + 0.1]} size={[LENGTH, DECK - 0.06, P.backZ - P.edgeZ - 0.2]} tile={2} material={m.concrete} castShadow />
-      <Tiled at={[MID, DECK - 0.1, P.edgeZ + 0.12]} size={[LENGTH, 0.2, 0.3]} tile={2} material={m.kerb} />
-      <Tiled at={[MID, DECK - 0.03, TACTILE[1] + deckDepth / 2]} size={[LENGTH, 0.06, deckDepth]} tile={2} material={m.platform} />
-      <Tiled at={[MID, DECK - 0.02, (GRATE[0] + GRATE[1]) / 2]} size={[LENGTH, 0.04, GRATE[1] - GRATE[0]]} tile={0.5} tileV={0.3} material={m.grating} />
-      <Tiled at={[MID, DECK - 0.03, (GRATE[1] + TACTILE[0]) / 2]} size={[LENGTH, 0.06, TACTILE[0] - GRATE[1]]} tile={2} material={m.platform} />
-      <Tiled at={[MID, DECK - 0.025, (LINE[0] + LINE[1]) / 2]} size={[LENGTH, 0.06, LINE[1] - LINE[0]]} tile={2} material={m.whiteLine} />
-      <Tiled at={[MID, DECK - 0.02, (TACTILE[0] + TACTILE[1]) / 2]} size={[LENGTH, 0.06, TACTILE[1] - TACTILE[0]]} tile={0.4} material={m.tactile} />
+      <Tiled
+        at={[MID, (DECK - 0.06) / 2, (P.edgeZ + P.backZ) / 2 + 0.1]}
+        size={[LENGTH, DECK - 0.06, P.backZ - P.edgeZ - 0.2]}
+        tile={2}
+        material={m.concrete}
+        castShadow
+      />
+      <Tiled
+        at={[MID, DECK - 0.1, P.edgeZ + 0.12]}
+        size={[LENGTH, 0.2, 0.3]}
+        tile={2}
+        material={m.kerb}
+      />
+      <Tiled
+        at={[MID, DECK - 0.03, TACTILE[1] + deckDepth / 2]}
+        size={[LENGTH, 0.06, deckDepth]}
+        tile={2}
+        material={m.platform}
+      />
+      <Tiled
+        at={[MID, DECK - 0.02, (GRATE[0] + GRATE[1]) / 2]}
+        size={[LENGTH, 0.04, GRATE[1] - GRATE[0]]}
+        tile={0.5}
+        tileV={0.3}
+        material={m.grating}
+      />
+      <Tiled
+        at={[MID, DECK - 0.03, (GRATE[1] + TACTILE[0]) / 2]}
+        size={[LENGTH, 0.06, TACTILE[0] - GRATE[1]]}
+        tile={2}
+        material={m.platform}
+      />
+      <Tiled
+        at={[MID, DECK - 0.025, (LINE[0] + LINE[1]) / 2]}
+        size={[LENGTH, 0.06, LINE[1] - LINE[0]]}
+        tile={2}
+        material={m.whiteLine}
+      />
+      <Tiled
+        at={[MID, DECK - 0.02, (TACTILE[0] + TACTILE[1]) / 2]}
+        size={[LENGTH, 0.06, TACTILE[1] - TACTILE[0]]}
+        tile={0.4}
+        material={m.tactile}
+      />
       {/* The ramp down from the platform's crossing end. */}
       <mesh
         position={[P.toX + rampLength / 2, DECK / 2 - 0.08, (TACTILE[1] + P.backZ) / 2]}
@@ -237,7 +294,11 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
       <Segments segments={parts.rafters} material={m.roofUnder} />
       <mesh
         geometry={roofSheet}
-        position={[(R.fromX + R.toX) / 2, (EAVE_FRONT + EAVE_BACK) / 2 + 0.05, (ROOF_FRONT_Z + ROOF_BACK_Z) / 2]}
+        position={[
+          (R.fromX + R.toX) / 2,
+          (EAVE_FRONT + EAVE_BACK) / 2 + 0.05,
+          (ROOF_FRONT_Z + ROOF_BACK_Z) / 2,
+        ]}
         rotation={[-roof.tilt, 0, 0]}
         material={m.roofTop}
         castShadow
@@ -245,14 +306,22 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
       />
       {/* Boarded soffit, just above the rafters, so the underside reads as timber. */}
       <mesh
-        position={[(R.fromX + R.toX) / 2, (EAVE_FRONT + EAVE_BACK) / 2 + 0.015, (ROOF_FRONT_Z + ROOF_BACK_Z) / 2]}
+        position={[
+          (R.fromX + R.toX) / 2,
+          (EAVE_FRONT + EAVE_BACK) / 2 + 0.015,
+          (ROOF_FRONT_Z + ROOF_BACK_Z) / 2,
+        ]}
         rotation={[-Math.PI / 2 - roof.tilt, 0, 0]}
         material={m.roofUnder}
       >
         <planeGeometry args={[R.toX - R.fromX + 1.2, roof.depth]} />
       </mesh>
       {/* Fascia board along the front eave. */}
-      <mesh position={[(R.fromX + R.toX) / 2, EAVE_FRONT - 0.05, ROOF_FRONT_Z - 0.08]} material={m.timberDark} castShadow>
+      <mesh
+        position={[(R.fromX + R.toX) / 2, EAVE_FRONT - 0.05, ROOF_FRONT_Z - 0.08]}
+        material={m.timberDark}
+        castShadow
+      >
         <boxGeometry args={[R.toX - R.fromX + 1.4, 0.3, 0.05]} />
       </mesh>
       <Many pieces={parts.lampHousings} material={m.steelDark} castShadow={false} />
@@ -291,11 +360,22 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
       {/* The line map board on two posts against the railing. */}
       <group>
         {[-1.3, 1.3].map((dx) => (
-          <mesh key={dx} position={[-12.2 + dx, DECK + 1.0, P.backZ - 0.3]} material={m.timberDark} castShadow>
+          <mesh
+            key={dx}
+            position={[-12.2 + dx, DECK + 1.0, P.backZ - 0.3]}
+            material={m.timberDark}
+            castShadow
+          >
             <boxGeometry args={[0.1, 2.0, 0.1]} />
           </mesh>
         ))}
-        <Board at={[-12.2, DECK + 1.45, P.backZ - 0.36]} size={[2.4, 1.2]} turn={Math.PI} map={signs.map} materials={m} />
+        <Board
+          at={[-12.2, DECK + 1.45, P.backZ - 0.36]}
+          size={[2.4, 1.2]}
+          turn={Math.PI}
+          map={signs.map}
+          materials={m}
+        />
       </group>
       {/* The ticket machine. */}
       <group position={[-36.2, DECK, P.backZ - 0.45]} rotation={[0, Math.PI, 0]}>
@@ -307,7 +387,13 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
         </mesh>
         <mesh position={[0, 1.25, 0.231]}>
           <planeGeometry args={[0.46, 0.56]} />
-          <meshStandardMaterial map={signs.ticket} emissiveMap={signs.ticket} emissive="#ffffff" emissiveIntensity={night ? 0.9 : 0.35} roughness={0.2} />
+          <meshStandardMaterial
+            map={signs.ticket}
+            emissiveMap={signs.ticket}
+            emissive="#ffffff"
+            emissiveIntensity={night ? 0.9 : 0.35}
+            roughness={0.2}
+          />
         </mesh>
         <mesh position={[0, 0.72, 0.235]} material={m.steelDark}>
           <boxGeometry args={[0.36, 0.08, 0.04]} />
@@ -340,7 +426,10 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
       ))}
       {/* Stop markers for each direction: a pole with a plum plate. */}
       {([1, -1] as const).map((heading) => (
-        <group key={heading} position={[coastStopX(heading) + heading * 0.6, DECK, TACTILE[1] + 0.35]}>
+        <group
+          key={heading}
+          position={[coastStopX(heading) + heading * 0.6, DECK, TACTILE[1] + 0.35]}
+        >
           <mesh position={[0, 0.7, 0]} material={m.galvanised}>
             <cylinderGeometry args={[0.03, 0.03, 1.4, 8]} />
           </mesh>
@@ -357,7 +446,13 @@ export function Platform({ materials: m, night }: { readonly materials: CoastMat
         <mesh position={[0, 0.7, 0]} material={m.galvanised}>
           <cylinderGeometry args={[0.03, 0.03, 1.4, 8]} />
         </mesh>
-        <Board at={[0, 1.45, 0.03]} size={[0.4, 0.6]} turn={Math.PI / 2} map={signs.noCross} materials={m} />
+        <Board
+          at={[0, 1.45, 0.03]}
+          size={[0.4, 0.6]}
+          turn={Math.PI / 2}
+          map={signs.noCross}
+          materials={m}
+        />
       </group>
     </group>
   );

@@ -109,7 +109,11 @@ export function CoastStandIn({ minuteOfDay, shore }: SeaSkyProps): React.JSX.Ele
         receiveShadow
       >
         <planeGeometry args={[6000, 3000]} />
-        <meshStandardMaterial color={night ? '#0b1a2c' : '#2f5d7c'} roughness={0.12} metalness={0.3} />
+        <meshStandardMaterial
+          color={night ? '#0b1a2c' : '#2f5d7c'}
+          roughness={0.12}
+          metalness={0.3}
+        />
       </mesh>
     </>
   );

@@ -17,7 +17,7 @@
  */
 
 import { createPortal } from 'react-dom';
-import { ScrollText } from 'lucide-react';
+import { ScrollText } from '../../ui/icons/index.ts';
 import { formatCoinsFull, formatPercent, j, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
 import { Button, ChoiceButton, RaccoonMark, vars } from '../../ui/index.ts';

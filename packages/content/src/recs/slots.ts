@@ -31,7 +31,7 @@ export interface PlanterSlot {
   readonly rotY: number;
 }
 
-export type ClimateBand = 'temperate' | 'tropical' | 'pine';
+export type RecsClimateBand = 'temperate' | 'tropical' | 'pine';
 
 export type PlantKind =
   | 'box-shrub'
@@ -55,7 +55,9 @@ export interface PlanterFill {
 export const PLANTER_BOX = { wall: 0.06, depth: 0.45, soilDrop: 0.05 } as const;
 
 /** What grows in each kind of slot, in each climate band. Every pair is filled. */
-export const PLANTER_FILLS: Readonly<Record<ClimateBand, Record<PlanterSlotKind, PlanterFill>>> = {
+export const PLANTER_FILLS: Readonly<
+  Record<RecsClimateBand, Record<PlanterSlotKind, PlanterFill>>
+> = {
   temperate: {
     'balcony-trough': { plants: ['trailing', 'flowering', 'grass-tuft'], spacing: 0.55 },
     'slab-edge': { plants: ['box-shrub', 'grass-tuft', 'trailing'], spacing: 0.7 },
@@ -77,7 +79,7 @@ export const PLANTER_FILLS: Readonly<Record<ClimateBand, Record<PlanterSlotKind,
 };
 
 /** The climate band a lot's planting set belongs to. */
-export const PLANTING_BAND: Readonly<Record<LotPlanting, ClimateBand>> = {
+export const PLANTING_BAND: Readonly<Record<LotPlanting, RecsClimateBand>> = {
   'temperate-lawn': 'temperate',
   'cottage-mixed': 'temperate',
   'podium-trough': 'temperate',

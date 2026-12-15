@@ -86,10 +86,7 @@ export function Horizon({ hours, shore, level = 0 }: HorizonProps): React.JSX.El
     [],
   );
   const boats = useMemo(() => SEA_HORIZON.boats.map((b) => boatGeometry(b.sail)), []);
-  const islandMaterial = useMemo(
-    () => new MeshBasicMaterial({ side: DoubleSide, fog: false }),
-    [],
-  );
+  const islandMaterial = useMemo(() => new MeshBasicMaterial({ side: DoubleSide, fog: false }), []);
   const hullMaterial = useMemo(() => new MeshBasicMaterial({ side: DoubleSide, fog: false }), []);
   const sailMaterial = useMemo(() => new MeshBasicMaterial({ side: DoubleSide, fog: false }), []);
   const fleet = useRef<Group>(null);

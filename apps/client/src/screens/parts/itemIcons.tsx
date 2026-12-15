@@ -40,7 +40,7 @@ import {
   TrafficCone,
   Umbrella,
   Wrench,
-} from '../../shell/icons.ts';
+} from '../../ui/icons/index.ts';
 import {
   catalogueItem,
   getShopItem,

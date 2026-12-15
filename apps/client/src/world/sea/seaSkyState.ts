@@ -130,8 +130,7 @@ export function moonArc(hours: number): ArcPosition {
   return onArc(wrapHour(hours), a.rise, a.set, a.riseBearing, a.setBearing, a.peakElevation);
 }
 
-const mix = (a: string, b: string, t: number): Color =>
-  new Color(a).lerp(new Color(b), t);
+const mix = (a: string, b: string, t: number): Color => new Color(a).lerp(new Color(b), t);
 
 export function seaSkyAt(hours: number): SeaSkyState {
   const { from, to, t: raw } = keySegment(hours);

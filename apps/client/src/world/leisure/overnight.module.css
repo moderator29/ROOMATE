@@ -1,0 +1,274 @@
+/*
+ * The Overnight's desk, bar and key chip, on a phone first.
+ *
+ * The desk and the bar live inside `Sheet` (a side panel in landscape), so
+ * they only lay out their own rows. The key chip sits along the top in the
+ * middle, because a stay is status: the middle of the screen stays the game.
+ * Every colour, size and gap is a token; nothing depends on hover.
+ */
+
+.sheet {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.keeper {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.said {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.nights {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.nightsLabel {
+  margin-right: auto;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  opacity: 0.84;
+}
+
+.rooms,
+.menu {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  max-height: 52vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.room {
+  composes: card from '../../ui/surface.module.css';
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.roomHead {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.roomName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.roomPrice {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.roomLine {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line,
+.total {
+  display: flex;
+  gap: var(--s-3);
+  justify-content: space-between;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+}
+
+.total {
+  padding-top: 4px;
+  border-top: 1px solid var(--c-night-line);
+  color: var(--c-gold);
+  font-weight: 800;
+}
+
+.menuRow {
+  composes: row from '../../ui/surface.module.css';
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-3);
+}
+
+.menuName {
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+/* ---- The key chip, along the top ---- */
+
+.chip {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  max-width: min(300px, 40vw);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  transform: translateX(-50%);
+  animation: chipIn var(--dur-base) var(--ease) backwards;
+  pointer-events: none;
+}
+
+.chipIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  color: var(--c-gold);
+}
+
+.chipText {
+  display: grid;
+  min-width: 0;
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.chipLine {
+  overflow: hidden;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}
+
+/* ---- The prompt's slot in the thumb zone, beside the Go key ---- */
+
+.promptSlot {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  z-index: 4;
+  max-width: min(260px, 64vw);
+}
+
+.promptText {
+  display: grid;
+  text-align: left;
+}
+
+.promptNote {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* ---- Inside the lift car: the indicator over the doors ---- */
+
+.car {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  min-width: 132px;
+  padding: var(--s-2) var(--s-3);
+  transform: translateX(-50%);
+  animation: chipIn var(--dur-base) var(--ease) backwards;
+  pointer-events: none;
+}
+
+.carPlate {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  color: var(--c-gold);
+}
+
+.carArrow {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+}
+
+.carFloor {
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.carNote {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  opacity: 0.84;
+}

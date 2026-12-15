@@ -163,7 +163,10 @@ function sandMaterial(shore: Shore): {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>\n${SAND_ROUGHNESS}`,
       )
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${SAND_NORMAL}`);
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>\n${SAND_NORMAL}`,
+      );
   };
   material.customProgramCacheKey = () => 'roomate-sand';
   return { material, time };

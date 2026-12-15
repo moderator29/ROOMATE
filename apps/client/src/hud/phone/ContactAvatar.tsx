@@ -4,7 +4,7 @@
  * group mark and no dot, because a group is never "online".
  */
 
-import { Users, User } from 'lucide-react';
+import { Users, User } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { RaccoonMark } from '../../ui/index.ts';
 import type { Contact, Presence } from './contacts.ts';

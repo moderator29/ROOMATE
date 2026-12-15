@@ -11,7 +11,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Armchair, BaggageClaim, PlaneTakeoff } from 'lucide-react';
+import { ArrowLeft, Armchair, BaggageClaim, PlaneTakeoff } from '../../../ui/icons/index.ts';
 import {
   AIRPORT_FLIGHT_COPY,
   FLIGHTS,

@@ -62,10 +62,7 @@ export function Seawall({ z, fromX, toX, seaFacing, footHeight }: SeawallProps):
   const height = -footHeight + 0.6;
   const texture = useMemo(() => panelTexture(), []);
   const face = useMemo(() => new MeshStandardMaterial({ map: texture, roughness: 0.9 }), [texture]);
-  const coping = useMemo(
-    () => new MeshStandardMaterial({ color: '#cbc4b4', roughness: 0.85 }),
-    [],
-  );
+  const coping = useMemo(() => new MeshStandardMaterial({ color: '#cbc4b4', roughness: 0.85 }), []);
 
   useEffect(() => {
     texture.repeat.set(length / PANEL, 1);

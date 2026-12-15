@@ -6,7 +6,7 @@
  * them, what is stopped, what is kept, and who they have muted.
  */
 
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '../../ui/icons/index.ts';
 import { tc } from '@roomate/content';
 import { Button, Toggle } from '../../ui/index.ts';
 import { useNet } from '../../net/NetProvider.tsx';

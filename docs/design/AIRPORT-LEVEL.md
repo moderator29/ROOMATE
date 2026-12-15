@@ -13,13 +13,13 @@ This document follows `docs/HIGH-GEN-UPGRADE.md` and `docs/design/VISUAL-REBOOT.
 
 ## What each reference is matched on
 
-| Reference | What is matched |
-| --- | --- |
-| `benchmark/2026-12-15-times-square-level/09-airport-tower-terminal-rail.jpg` | A round-cabbed control tower on a tapering shaft over a round base building. The rail platform under a long canopy, with the train standing at it. The car park with planted islands and palms. A wide forecourt with palms. Aircraft parked in a row on the apron behind. |
-| `benchmark/2026-12-15-times-square-level/10-airport-terminal-roof-monorail.jpg` | One long curved standing-seam metal roof over glazed walls, overhanging deep with a white fascia. An elevated monorail on a concrete box-girder viaduct with round piers, white cars with a dark window band. Aircraft on the concrete apron beyond. |
-| `benchmark/2026-12-14-next-gen/ref-airport-terminal-monorail-viaduct.jpg` | The same roof and viaduct language, at the hall's own scale (the kit shell). |
-| `benchmark/2026-12-14-next-gen/ref-airport-tower-terminal-rail-carpark.jpg` | The multi-storey car park's decks and spandrels, and the road with drop-off lanes. |
-| `global/24-airport-terminal.png`, `global/22-airport-security-3d.png` | The inside: lines of light under a warm ceiling, glass onto the apron, and the security line. |
+| Reference                                                                       | What is matched                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `benchmark/2026-12-15-times-square-level/09-airport-tower-terminal-rail.jpg`    | A round-cabbed control tower on a tapering shaft over a round base building. The rail platform under a long canopy, with the train standing at it. The car park with planted islands and palms. A wide forecourt with palms. Aircraft parked in a row on the apron behind. |
+| `benchmark/2026-12-15-times-square-level/10-airport-terminal-roof-monorail.jpg` | One long curved standing-seam metal roof over glazed walls, overhanging deep with a white fascia. An elevated monorail on a concrete box-girder viaduct with round piers, white cars with a dark window band. Aircraft on the concrete apron beyond.                       |
+| `benchmark/2026-12-14-next-gen/ref-airport-terminal-monorail-viaduct.jpg`       | The same roof and viaduct language, at the hall's own scale (the kit shell).                                                                                                                                                                                               |
+| `benchmark/2026-12-14-next-gen/ref-airport-tower-terminal-rail-carpark.jpg`     | The multi-storey car park's decks and spandrels, and the road with drop-off lanes.                                                                                                                                                                                         |
+| `global/24-airport-terminal.png`, `global/22-airport-security-3d.png`           | The inside: lines of light under a warm ceiling, glass onto the apron, and the security line.                                                                                                                                                                              |
 
 ## Before
 

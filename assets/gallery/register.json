@@ -2849,11 +2849,11 @@
         "assets/gallery/candidates/kit-bath-hairdryer/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-hairdryer/kit-bath-hairdryer.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 648 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Does not read as a hairdryer",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -2868,6 +2868,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 648 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Does not read as a hairdryer"
         }
       ],
       "notes": [],
@@ -2921,14 +2927,14 @@
         "assets/gallery/candidates/kit-bath-laundry-basket/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-laundry-basket/kit-bath-laundry-basket.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 11338 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -2940,6 +2946,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 11338 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -2993,11 +3005,11 @@
         "assets/gallery/candidates/kit-bath-mirror-cabinet/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 4202 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: A white open box: needs a mirrored door, inner shelf depth and real bottles",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -3012,6 +3024,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 4202 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: A white open box: needs a mirrored door, inner shelf depth and real bottles"
         }
       ],
       "notes": [],
@@ -3065,14 +3083,14 @@
         "assets/gallery/candidates/kit-bath-mirror-round/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-mirror-round/kit-bath-mirror-round.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 816 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3084,6 +3102,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 816 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3137,14 +3161,14 @@
         "assets/gallery/candidates/kit-bath-plant-bath/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-plant-bath/kit-bath-plant-bath.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1688 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3156,6 +3180,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1688 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3209,14 +3239,14 @@
         "assets/gallery/candidates/kit-bath-scale-floor/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-scale-floor/kit-bath-scale-floor.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 708 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3228,6 +3258,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 708 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3281,14 +3317,14 @@
         "assets/gallery/candidates/kit-bath-shampoo-row/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-shampoo-row/kit-bath-shampoo-row.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1980 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3300,6 +3336,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1980 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3353,14 +3395,14 @@
         "assets/gallery/candidates/kit-bath-shower-screen/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-shower-screen/kit-bath-shower-screen.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 364 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3372,6 +3414,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 364 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3425,14 +3473,14 @@
         "assets/gallery/candidates/kit-bath-soap-dispenser/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-soap-dispenser/kit-bath-soap-dispenser.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 432 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3444,6 +3492,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 432 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3497,14 +3551,14 @@
         "assets/gallery/candidates/kit-bath-toilet-brush/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toilet-brush/kit-bath-toilet-brush.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 620 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3516,6 +3570,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 620 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3569,14 +3629,14 @@
         "assets/gallery/candidates/kit-bath-toilet-roll-tower/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toilet-roll-tower/kit-bath-toilet-roll-tower.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1232 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3588,6 +3648,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1232 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3641,14 +3707,14 @@
         "assets/gallery/candidates/kit-bath-toothbrush-cups/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothbrush-cups/kit-bath-toothbrush-cups.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1696 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3660,6 +3726,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1696 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3713,11 +3785,11 @@
         "assets/gallery/candidates/kit-bath-toothpaste-squeezed/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-toothpaste-squeezed/kit-bath-toothpaste-squeezed.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 420 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Does not read as a toothpaste tube",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -3732,6 +3804,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 420 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Does not read as a toothpaste tube"
         }
       ],
       "notes": [],
@@ -3785,14 +3863,14 @@
         "assets/gallery/candidates/kit-bath-towel-rail-heated/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-towel-rail-heated/kit-bath-towel-rail-heated.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 1324 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3804,6 +3882,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 1324 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3857,14 +3941,14 @@
         "assets/gallery/candidates/kit-bath-vanity-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bath-vanity-oak/kit-bath-vanity-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, wall); 2844 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -3876,6 +3960,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, wall); 2844 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -3929,11 +4019,11 @@
         "assets/gallery/candidates/kit-bedroom-alarm-clock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1344 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Bulbous blob, crude digits: needs a slim clock with a clean segment display",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -3948,6 +4038,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1344 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Bulbous blob, crude digits: needs a slim clock with a clean segment display"
         }
       ],
       "notes": [],
@@ -4001,14 +4097,14 @@
         "assets/gallery/candidates/kit-bedroom-bedside-lamp/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 800 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4020,6 +4116,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 800 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4073,14 +4175,14 @@
         "assets/gallery/candidates/kit-bedroom-bedside-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1216 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4092,6 +4194,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1216 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4145,14 +4253,14 @@
         "assets/gallery/candidates/kit-bedroom-book-stack-bed/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-book-stack-bed/kit-bedroom-book-stack-bed.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1188 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4164,6 +4272,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1188 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4217,11 +4331,11 @@
         "assets/gallery/candidates/kit-bedroom-charger-bedside/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 648 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: A blue slab: needs a real phone on a charging pad",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -4236,6 +4350,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 648 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: A blue slab: needs a real phone on a charging pad"
         }
       ],
       "notes": [],
@@ -4289,14 +4409,14 @@
         "assets/gallery/candidates/kit-bedroom-desk-chair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-chair/kit-bedroom-desk-chair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 9450 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4308,6 +4428,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 9450 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4361,14 +4487,14 @@
         "assets/gallery/candidates/kit-bedroom-desk-monitor/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-monitor/kit-bedroom-desk-monitor.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 2160 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4380,6 +4506,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 2160 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4433,14 +4565,14 @@
         "assets/gallery/candidates/kit-bedroom-desk-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-desk-oak/kit-bedroom-desk-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 552 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4452,6 +4584,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 552 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4505,14 +4643,14 @@
         "assets/gallery/candidates/kit-bedroom-glass-water/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-glass-water/kit-bedroom-glass-water.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 320 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4524,6 +4662,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 320 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4577,14 +4721,14 @@
         "assets/gallery/candidates/kit-bedroom-gym-bench/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-gym-bench/kit-bedroom-gym-bench.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1812 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4596,6 +4740,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1812 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4649,14 +4799,14 @@
         "assets/gallery/candidates/kit-bedroom-mirror-full/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 1310 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4668,6 +4818,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 1310 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4721,14 +4877,14 @@
         "assets/gallery/candidates/kit-bedroom-monitors-three/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-monitors-three/kit-bedroom-monitors-three.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 4180 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4740,6 +4896,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 4180 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4793,11 +4955,11 @@
         "assets/gallery/candidates/kit-bedroom-nightlight/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-nightlight/kit-bedroom-nightlight.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 660 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Flat discs",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -4812,6 +4974,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 660 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Flat discs"
         }
       ],
       "notes": [],
@@ -4865,14 +5033,14 @@
         "assets/gallery/candidates/kit-bedroom-plant-bedroom/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-plant-bedroom/kit-bedroom-plant-bedroom.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 5948 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4884,6 +5052,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 5948 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -4937,14 +5111,14 @@
         "assets/gallery/candidates/kit-bedroom-rug-bedside/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 732 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -4956,6 +5130,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 732 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5009,14 +5189,14 @@
         "assets/gallery/candidates/kit-bedroom-throne-chair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-throne-chair/kit-bedroom-throne-chair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 6978 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5028,6 +5208,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 6978 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5081,11 +5267,11 @@
         "assets/gallery/candidates/kit-bedroom-wardrobe-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-bedroom-wardrobe-oak/kit-bedroom-wardrobe-oak.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1608 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Oversized handle; the ajar door does not read: open it 15-20 degrees with a sleeve",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -5100,6 +5286,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1608 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Oversized handle; the ajar door does not read: open it 15-20 degrees with a sleeve"
         }
       ],
       "notes": [],
@@ -5153,14 +5345,14 @@
         "assets/gallery/candidates/kit-hall-balcony-chairs/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-chairs/kit-hall-balcony-chairs.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 1768 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5172,6 +5364,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 1768 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5225,14 +5423,14 @@
         "assets/gallery/candidates/kit-hall-balcony-plant-dead/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-plant-dead/kit-hall-balcony-plant-dead.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1020 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5244,6 +5442,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1020 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5297,11 +5501,11 @@
         "assets/gallery/candidates/kit-hall-balcony-washing/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-balcony-washing/kit-hall-balcony-washing.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 408 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Flat cards: needs draped cloth with folds",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -5316,6 +5520,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 408 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Flat cards: needs draped cloth with folds"
         }
       ],
       "notes": [],
@@ -5369,14 +5579,14 @@
         "assets/gallery/candidates/kit-hall-coat-hooks/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-coat-hooks/kit-hall-coat-hooks.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 780 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5388,6 +5598,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 780 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5441,11 +5657,11 @@
         "assets/gallery/candidates/kit-hall-doorbell-panel/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-doorbell-panel/kit-hall-doorbell-panel.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 1020 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Toy-like: needs a slim brushed-metal intercom panel",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -5460,6 +5676,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 1020 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Toy-like: needs a slim brushed-metal intercom panel"
         }
       ],
       "notes": [],
@@ -5513,14 +5735,14 @@
         "assets/gallery/candidates/kit-hall-key-bowl/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-key-bowl/kit-hall-key-bowl.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1892 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5532,6 +5754,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1892 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5585,14 +5813,14 @@
         "assets/gallery/candidates/kit-hall-mug-planter/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-mug-planter/kit-hall-mug-planter.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 3334 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5604,6 +5832,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 3334 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5657,14 +5891,14 @@
         "assets/gallery/candidates/kit-hall-umbrella-stand/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 896 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5676,6 +5910,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 896 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5729,14 +5969,14 @@
         "assets/gallery/candidates/kit-kitchen-bar-stool-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bar-stool-oak/kit-kitchen-bar-stool-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 2144 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5748,6 +5988,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 2144 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5801,14 +6047,14 @@
         "assets/gallery/candidates/kit-kitchen-bin-pedal/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bin-pedal/kit-kitchen-bin-pedal.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1452 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5820,6 +6066,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1452 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5873,14 +6125,14 @@
         "assets/gallery/candidates/kit-kitchen-bread-bin/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 836 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5892,6 +6144,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 836 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -5945,14 +6203,14 @@
         "assets/gallery/candidates/kit-kitchen-chopping-board/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-chopping-board/kit-kitchen-chopping-board.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 420 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5964,6 +6222,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 420 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6017,14 +6281,14 @@
         "assets/gallery/candidates/kit-kitchen-coffee-machine/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-coffee-machine/kit-kitchen-coffee-machine.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 2924 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6036,6 +6300,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 2924 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6089,14 +6359,14 @@
         "assets/gallery/candidates/kit-kitchen-dining-laptop/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-dining-laptop/kit-kitchen-dining-laptop.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 818 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6108,6 +6378,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 818 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6161,14 +6437,14 @@
         "assets/gallery/candidates/kit-kitchen-dish-rack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-dish-rack/kit-kitchen-dish-rack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 4144 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6180,6 +6456,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 4144 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6233,14 +6515,14 @@
         "assets/gallery/candidates/kit-kitchen-extractor-hood/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 1800 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6252,6 +6534,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 1800 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6305,14 +6593,14 @@
         "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 16816 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6324,6 +6612,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 16816 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6377,14 +6671,14 @@
         "assets/gallery/candidates/kit-kitchen-island-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-island-oak/kit-kitchen-island-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 3756 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6396,6 +6690,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 3756 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6449,14 +6749,14 @@
         "assets/gallery/candidates/kit-kitchen-kettle-steel/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1496 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6468,6 +6768,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1496 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6521,14 +6827,14 @@
         "assets/gallery/candidates/kit-kitchen-knife-block/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-knife-block/kit-kitchen-knife-block.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1200 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6540,6 +6846,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1200 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6593,14 +6905,14 @@
         "assets/gallery/candidates/kit-kitchen-microwave-clock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-microwave-clock/kit-kitchen-microwave-clock.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 1740 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6612,6 +6924,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 1740 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6665,11 +6983,11 @@
         "assets/gallery/candidates/kit-kitchen-oil-bottles/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 792 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Plain capsules: needs glass with liquid, a cork or pourer and a paper label",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -6684,6 +7002,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 792 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Plain capsules: needs glass with liquid, a cork or pourer and a paper label"
         }
       ],
       "notes": [],
@@ -6737,14 +7061,14 @@
         "assets/gallery/candidates/kit-kitchen-pan-on-hob/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pan-on-hob/kit-kitchen-pan-on-hob.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1004 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6756,6 +7080,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1004 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6809,14 +7139,14 @@
         "assets/gallery/candidates/kit-kitchen-pendant-dining/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pendant-dining/kit-kitchen-pendant-dining.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, ceiling); 1184 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6828,6 +7158,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, ceiling); 1184 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6881,14 +7217,14 @@
         "assets/gallery/candidates/kit-kitchen-pot-steam/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-pot-steam/kit-kitchen-pot-steam.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1276 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6900,6 +7236,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1276 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -6953,11 +7295,11 @@
         "assets/gallery/candidates/kit-kitchen-sink-dishes/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-sink-dishes/kit-kitchen-sink-dishes.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 2408 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Flat: needs stacked plates with food smears and a fork",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -6972,6 +7314,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 2408 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Flat: needs stacked plates with food smears and a fork"
         }
       ],
       "notes": [],
@@ -7025,14 +7373,14 @@
         "assets/gallery/candidates/kit-kitchen-spice-rack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-spice-rack/kit-kitchen-spice-rack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 4572 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7044,6 +7392,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 4572 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7097,14 +7451,14 @@
         "assets/gallery/candidates/kit-kitchen-sponge-soap/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-sponge-soap/kit-kitchen-sponge-soap.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 864 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7116,6 +7470,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 864 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7169,14 +7529,14 @@
         "assets/gallery/candidates/kit-kitchen-toaster-two/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-toaster-two/kit-kitchen-toaster-two.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1500 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7188,6 +7548,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1500 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7241,11 +7607,11 @@
         "assets/gallery/candidates/kit-kitchen-utensil-crock/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-utensil-crock/kit-kitchen-utensil-crock.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 868 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Flat-colour toy paddles: needs real wood and steel utensils with thickness",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -7260,6 +7626,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 868 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Flat-colour toy paddles: needs real wood and steel utensils with thickness"
         }
       ],
       "notes": [],
@@ -7313,14 +7685,14 @@
         "assets/gallery/candidates/kit-kitchen-water-jug/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-water-jug/kit-kitchen-water-jug.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 624 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7332,6 +7704,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 624 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7385,14 +7763,14 @@
         "assets/gallery/candidates/kit-kitchen-wine-rack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-kitchen-wine-rack/kit-kitchen-wine-rack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 740 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7404,6 +7782,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 740 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7457,14 +7841,14 @@
         "assets/gallery/candidates/kit-living-air-purifier/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-air-purifier/kit-living-air-purifier.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 1936 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7476,6 +7860,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 1936 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7529,14 +7919,14 @@
         "assets/gallery/candidates/kit-living-bookshelf-low-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 5608 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7548,6 +7938,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 5608 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7601,14 +7997,14 @@
         "assets/gallery/candidates/kit-living-candle-jar/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-candle-jar/kit-living-candle-jar.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 544 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7620,6 +8016,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 544 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7673,14 +8075,14 @@
         "assets/gallery/candidates/kit-living-charger-sofa/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-charger-sofa/kit-living-charger-sofa.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 684 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7692,6 +8094,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 684 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7745,11 +8153,11 @@
         "assets/gallery/candidates/kit-living-coaster-stack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-coaster-stack/kit-living-coaster-stack.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1728 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Reads as a blobby pancake: needs thin cork discs with crisp edges",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -7764,6 +8172,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1728 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Reads as a blobby pancake: needs thin cork discs with crisp edges"
         }
       ],
       "notes": [],
@@ -7817,14 +8231,14 @@
         "assets/gallery/candidates/kit-living-coffee-mug-rings/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1116 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7836,6 +8250,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1116 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7889,14 +8309,14 @@
         "assets/gallery/candidates/kit-living-console-controllers/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-console-controllers/kit-living-console-controllers.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 4140 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7908,6 +8328,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 4140 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -7961,14 +8387,14 @@
         "assets/gallery/candidates/kit-living-cushions-mixed/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-cushions-mixed/kit-living-cushions-mixed.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 12724 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -7980,6 +8406,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 12724 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8033,14 +8465,14 @@
         "assets/gallery/candidates/kit-living-diffuser-reeds/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-diffuser-reeds/kit-living-diffuser-reeds.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 492 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8052,6 +8484,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 492 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8105,14 +8543,14 @@
         "assets/gallery/candidates/kit-living-dumbbell-stray/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1488 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8124,6 +8562,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1488 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8177,14 +8621,14 @@
         "assets/gallery/candidates/kit-living-floor-lamp-arc/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1596 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8196,6 +8640,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1596 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8249,14 +8699,14 @@
         "assets/gallery/candidates/kit-living-fruit-wilted/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-fruit-wilted/kit-living-fruit-wilted.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 26436 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8268,6 +8718,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 26436 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8321,14 +8777,14 @@
         "assets/gallery/candidates/kit-living-headphones-hook/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-headphones-hook/kit-living-headphones-hook.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 872 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8340,6 +8796,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 872 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8393,11 +8855,11 @@
         "assets/gallery/candidates/kit-living-laundry-chair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-laundry-chair/kit-living-laundry-chair.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 4800 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: A pile of blobs: needs folded edges and fabric weave",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -8412,6 +8874,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 4800 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: A pile of blobs: needs folded edges and fabric weave"
         }
       ],
       "notes": [],
@@ -8465,14 +8933,14 @@
         "assets/gallery/candidates/kit-living-led-strip/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-led-strip/kit-living-led-strip.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, wall); 216 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8484,6 +8952,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, wall); 216 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8537,14 +9011,14 @@
         "assets/gallery/candidates/kit-living-media-unit-oak/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-media-unit-oak/kit-living-media-unit-oak.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, furniture, floor); 1924 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8556,6 +9030,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, furniture, floor); 1924 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8609,11 +9089,11 @@
         "assets/gallery/candidates/kit-living-open-book/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-open-book/kit-living-open-book.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 472 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: A flat slab: needs a page block, curved open pages and cover thickness",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -8628,6 +9108,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 472 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: A flat slab: needs a page block, curved open pages and cover thickness"
         }
       ],
       "notes": [],
@@ -8681,14 +9167,14 @@
         "assets/gallery/candidates/kit-living-pendant-globe/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-pendant-globe/kit-living-pendant-globe.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, ceiling); 1104 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8700,6 +9186,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, ceiling); 1104 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8753,14 +9245,14 @@
         "assets/gallery/candidates/kit-living-plant-calathea/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-calathea/kit-living-plant-calathea.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 6808 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8772,6 +9264,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 6808 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8825,14 +9323,14 @@
         "assets/gallery/candidates/kit-living-plant-money-tree/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 24071 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8844,6 +9342,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 24071 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8897,14 +9401,14 @@
         "assets/gallery/candidates/kit-living-plant-monstera/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-plant-monstera/kit-living-plant-monstera.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 8704 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8916,6 +9420,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 8704 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -8969,14 +9479,14 @@
         "assets/gallery/candidates/kit-living-print-arches/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-print-arches/kit-living-print-arches.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -8988,6 +9498,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9041,14 +9557,14 @@
         "assets/gallery/candidates/kit-living-print-blocks/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-print-blocks/kit-living-print-blocks.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9060,6 +9576,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9113,14 +9635,14 @@
         "assets/gallery/candidates/kit-living-print-landscape/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-print-landscape/kit-living-print-landscape.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9132,6 +9654,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9185,14 +9713,14 @@
         "assets/gallery/candidates/kit-living-print-leaf/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-print-leaf/kit-living-print-leaf.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9204,6 +9732,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 542 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9257,14 +9791,14 @@
         "assets/gallery/candidates/kit-living-radiator-towel/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-radiator-towel/kit-living-radiator-towel.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 5072 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9276,6 +9810,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 5072 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9329,14 +9869,14 @@
         "assets/gallery/candidates/kit-living-remote-pair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-remote-pair/kit-living-remote-pair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 2040 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9348,6 +9888,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 2040 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9401,11 +9947,11 @@
         "assets/gallery/candidates/kit-living-roller-blind-linen/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-roller-blind-linen/kit-living-roller-blind-linen.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, wall); 464 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: A plain box: needs roller tube, woven fabric, bottom bar and pull cord",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -9420,6 +9966,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, wall); 464 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: A plain box: needs roller tube, woven fabric, bottom bar and pull cord"
         }
       ],
       "notes": [],
@@ -9473,14 +10025,14 @@
         "assets/gallery/candidates/kit-living-router-lights/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-router-lights/kit-living-router-lights.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1116 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9492,6 +10044,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1116 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9545,14 +10103,14 @@
         "assets/gallery/candidates/kit-living-rug-oat-border/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-rug-oat-border/kit-living-rug-oat-border.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, floor); 732 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9564,6 +10122,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, floor); 732 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9617,14 +10181,14 @@
         "assets/gallery/candidates/kit-living-slippers-pair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-slippers-pair/kit-living-slippers-pair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 3924 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9636,6 +10200,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 3924 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9689,11 +10259,11 @@
         "assets/gallery/candidates/kit-living-snack-bowl/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-snack-bowl/kit-living-snack-bowl.glb",
-      "status": "shortlisted",
+      "status": "needs-improvement",
       "decision": {
         "by": "lane-g",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 1232 triangles before the intake's LODs.",
+        "why": "Main's contact-sheet review, 15 Dec 2026: Crisps are yellow lumps: needs thin curled crisps",
         "licenceVerifiedBy": "lane-g",
         "approvedBy": null,
         "approvedOn": null,
@@ -9708,6 +10278,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 1232 triangles before the intake's LODs."
+        },
+        {
+          "status": "needs-improvement",
+          "by": "lane-g",
+          "on": "2026-12-15",
+          "why": "Main's contact-sheet review, 15 Dec 2026: Crisps are yellow lumps: needs thin curled crisps"
         }
       ],
       "notes": [],
@@ -9761,14 +10337,14 @@
         "assets/gallery/candidates/kit-living-socket-extension/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-socket-extension/kit-living-socket-extension.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, floor); 1212 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9780,6 +10356,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, floor); 1212 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9833,14 +10415,14 @@
         "assets/gallery/candidates/kit-living-speaker-smart/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-speaker-smart/kit-living-speaker-smart.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 952 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9852,6 +10434,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 952 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9905,14 +10493,14 @@
         "assets/gallery/candidates/kit-living-succulent-row/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-succulent-row/kit-living-succulent-row.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop-small, surface); 9485 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9924,6 +10512,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop-small, surface); 9485 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -9977,14 +10571,14 @@
         "assets/gallery/candidates/kit-living-tv-slim/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-tv-slim/kit-living-tv-slim.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 602 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -9996,6 +10590,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 602 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],
@@ -10049,14 +10649,14 @@
         "assets/gallery/candidates/kit-living-vinyl-crate/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-living-vinyl-crate/kit-living-vinyl-crate.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-15",
-        "why": "Lane G prop kit (flat, prop, surface); 3780 triangles before the intake's LODs.",
+        "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-15",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -10068,6 +10668,12 @@
           "by": "lane-g",
           "on": "2026-12-15",
           "why": "Lane G prop kit (flat, prop, surface); 3780 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-15",
+          "why": "Approved in main's contact-sheet review of the flat kit, 15 Dec 2026"
         }
       ],
       "notes": [],

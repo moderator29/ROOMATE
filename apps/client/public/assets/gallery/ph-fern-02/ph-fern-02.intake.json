@@ -1,0 +1,79 @@
+{
+  "name": "ph-fern-02",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-fern-02/ph-fern-02.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/fern_02",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "title": "Fern 02",
+    "credit": null
+  },
+  "sourceTriangles": 6232,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4850,
+        "materials": 1,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 185584,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 1,
+        "meshes": 4,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 79516,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27424,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-fern-02/ph-fern-02.lod2.glb"
+    }
+  ],
+  "totalBytes": 292524,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -11,12 +11,14 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 
 import {
   DEVICE_OF_KIND,
+  FURNITURE_MODELS,
   PALETTE,
   swapColour,
+  type FurnitureModel,
   type InteriorObjectDef,
   type MaterialSwap,
 } from '@roomate/content';
@@ -32,6 +34,7 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
+import { FurnitureModelView } from './FurnitureModel.tsx';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
@@ -144,22 +147,41 @@ function swapped(part: Part, swap: MaterialSwap): Part {
 }
 
 export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): React.JSX.Element {
-  const { merged, moving } = useMemo(() => {
+  const { merged, moving, modelled } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
+    const real: { readonly object: InteriorObjectDef; readonly model: FurnitureModel }[] = [];
 
     for (const object of objects) {
       const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = contactShadow(object);
-      const parts = (shadow ? [...build(object), shadow] : build(object)).map((part) =>
-        swapped(part, swap),
-      );
-
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
       const animatable =
         (object.verbs?.length ?? 0) > 0 || DEVICE_OF_KIND[object.kind] !== undefined;
+      const built = build(object);
+      /*
+       * A kind with an approved model is drawn from it, keeping only its
+       * contact shadow from the build, unless something animates a named
+       * part of it (a fan's blades, a lamp's light): those stay built until
+       * the model carries the same names.
+       */
+      const model = FURNITURE_MODELS[object.kind];
+      if (model !== undefined && !(animatable && built.some((part) => part.node))) {
+        real.push({ object, model });
+        if (shadow) {
+          placed.push({
+            part: swapped(shadow, swap),
+            matrix: world
+              .clone()
+              .multiply(composeMatrix(shadow.at, shadow.turn ?? ORIGIN, shadow.scale ?? UNIT)),
+          });
+        }
+        continue;
+      }
+      const parts = (shadow ? [...built, shadow] : built).map((part) => swapped(part, swap));
+
       for (const part of parts) {
         if (!part.node || !animatable) {
           placed.push({
@@ -184,7 +206,7 @@ export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): R
       }
     }
 
-    return { merged: paintParts(placed), moving: [...byObject.values()] };
+    return { merged: paintParts(placed), moving: [...byObject.values()], modelled: real };
   }, [objects, structure, swap]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
@@ -205,6 +227,12 @@ export function Scenery({ objects, structure, swap = NO_SWAP }: SceneryProps): R
           receiveShadow={takesShadow(mesh.surface)}
           renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
         />
+      ))}
+      {/* Each model waits on its own file, so one slow download hides nothing else. */}
+      {modelled.map(({ object, model }) => (
+        <Suspense key={object.id} fallback={null}>
+          <FurnitureModelView object={object} model={model} />
+        </Suspense>
       ))}
       {moving.map((object) => (
         <group

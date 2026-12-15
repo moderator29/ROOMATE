@@ -10,6 +10,7 @@ import { Logger, NodeIO, type Document, type Texture } from '@gltf-transform/cor
 import { ALL_EXTENSIONS, KHRTextureBasisu } from '@gltf-transform/extensions';
 import {
   cloneDocument,
+  compactPrimitive,
   dedup,
   flatten,
   join,
@@ -125,7 +126,46 @@ export async function simplifyTo(document: Document, triangles: number): Promise
       if (countTriangles(attempt) <= triangles) return attempt;
     }
   }
+  /*
+   * Bought models (Poly Haven's furniture) split every vertex along its UV
+   * and normal seams, and the plain simplifier will not collapse across a
+   * seam, so a 25,000-triangle cabinet stalls far above its budget. The
+   * last resort lets it: the seams move a little, the shape holds.
+   */
+  for (const error of ERRORS) {
+    const attempt = cloneDocument(document);
+    simplifyAcrossSeams(attempt, ratio, error);
+    await attempt.transform(prune());
+    if (countTriangles(attempt) <= triangles) return attempt;
+  }
   return null;
+}
+
+/** meshoptimizer's permissive simplify on every indexed triangle list. */
+function simplifyAcrossSeams(document: Document, ratio: number, error: number): void {
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const indices = primitive.getIndices();
+      const position = primitive.getAttribute('POSITION');
+      if (primitive.getMode() !== 4 || indices === null || position === null) continue;
+      const positions = new Float32Array(position.getCount() * 3);
+      const point: number[] = [0, 0, 0];
+      for (let i = 0; i < position.getCount(); i++) {
+        position.getElement(i, point);
+        positions.set(point, i * 3);
+      }
+      const source = Uint32Array.from(indices.getArray() ?? []);
+      const target = Math.floor((source.length * ratio) / 3) * 3;
+      const [kept] = MeshoptSimplifier.simplify(source, positions, 3, target, error, [
+        'Permissive',
+        'Prune',
+      ]);
+      indices.setArray(
+        position.getCount() > 65_535 ? Uint32Array.from(kept) : Uint16Array.from(kept),
+      );
+      compactPrimitive(primitive);
+    }
+  }
 }
 
 /**

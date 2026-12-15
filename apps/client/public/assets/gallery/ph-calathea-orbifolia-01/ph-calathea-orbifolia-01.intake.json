@@ -1,0 +1,79 @@
+{
+  "name": "ph-calathea-orbifolia-01",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/calathea_orbifolia_01",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "title": "Calathea Orbifolia 01",
+    "credit": null
+  },
+  "sourceTriangles": 16688,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1952,
+        "materials": 1,
+        "meshes": 5,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 175368,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 752,
+        "materials": 1,
+        "meshes": 5,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 72560,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 188,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 25708,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-calathea-orbifolia-01/ph-calathea-orbifolia-01.lod2.glb"
+    }
+  ],
+  "totalBytes": 273636,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

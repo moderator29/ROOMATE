@@ -1,0 +1,79 @@
+{
+  "name": "ph-wooden-picnic-table",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/wooden_picnic_table",
+    "author": "Ulan Cabanilla",
+    "title": "Wooden Picnic Table",
+    "credit": null
+  },
+  "sourceTriangles": 10210,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4880,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 441280,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1947,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 140016,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 483,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 47176,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-wooden-picnic-table/ph-wooden-picnic-table.lod2.glb"
+    }
+  ],
+  "totalBytes": 628472,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "ph-ceramic-vase-02",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/ph-ceramic-vase-02/ph-ceramic-vase-02.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/ceramic_vase_02",
+    "author": "James Ray Cock",
+    "title": "Ceramic Vase 02",
+    "credit": null
+  },
+  "sourceTriangles": 11128,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1164,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 70104,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 24068,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8992,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-ceramic-vase-02/ph-ceramic-vase-02.lod2.glb"
+    }
+  ],
+  "totalBytes": 103164,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

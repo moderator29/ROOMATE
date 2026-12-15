@@ -1,0 +1,79 @@
+{
+  "name": "ph-drawer-cabinet",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-drawer-cabinet/ph-drawer-cabinet.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/drawer_cabinet",
+    "author": "Ulan Cabanilla",
+    "title": "Drawer Cabinet",
+    "credit": null
+  },
+  "sourceTriangles": 26406,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4952,
+        "materials": 1,
+        "meshes": 5,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 201608,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1935,
+        "materials": 1,
+        "meshes": 5,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 79504,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 478,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 26172,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-drawer-cabinet/ph-drawer-cabinet.lod2.glb"
+    }
+  ],
+  "totalBytes": 307284,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "ph-modern-wooden-cabinet",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/modern_wooden_cabinet",
+    "author": "Patrik Pangerl",
+    "title": "Modern Wooden Cabinet",
+    "credit": null
+  },
+  "sourceTriangles": 24976,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4849,
+        "materials": 1,
+        "meshes": 3,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 3
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 264084,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1937,
+        "materials": 1,
+        "meshes": 3,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 3
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 100104,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 455,
+        "materials": 1,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 3
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 33876,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.lod2.glb"
+    }
+  ],
+  "totalBytes": 398064,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

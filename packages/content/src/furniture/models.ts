@@ -1,0 +1,61 @@
+/**
+ * Real furniture: which approved CC0 model draws each kind of object.
+ *
+ * The founder, 14 December: every room was drawn in code-built boxes and
+ * read as "the old one". The asset gallery's approved pieces (Poly Haven,
+ * CC0, through `pnpm assets:intake`) now draw the kinds they fit, in every
+ * interior at once: the object keeps its footprint, collision, anchors and
+ * verbs from the content, and only the drawing changes. A kind with no
+ * model here is still built in code until one is approved.
+ *
+ * `fit` says how a model meets the object's box:
+ * - `box`: stretched to the footprint and height exactly, for pieces whose
+ *   proportions the footprint already describes (a sofa, a table, a cabinet);
+ * - `height`: scaled evenly to the height and centred on the footprint, for
+ *   things that must not be squashed (a plant, a lamp).
+ * `turn` is the extra turn, in degrees, that faces the model's front the way
+ * the code-built piece faced (towards +z in the object's own frame).
+ * `part` names one node of a file that holds a set of variants side by side
+ * (Poly Haven ships its plants and vases that way); without it the whole
+ * scene is drawn.
+ */
+
+import type { ObjectKind } from '../apartment/types.js';
+
+export interface FurnitureModel {
+  /** The gallery id; the files are under `/assets/gallery/<asset>/`. */
+  readonly asset: string;
+  readonly fit: 'box' | 'height';
+  readonly turn: number;
+  readonly part?: string;
+}
+
+const model = (
+  asset: string,
+  fit: FurnitureModel['fit'] = 'box',
+  turn = 0,
+  part?: string,
+): FurnitureModel => (part === undefined ? { asset, fit, turn } : { asset, fit, turn, part });
+
+export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureModel>>> = {
+  armchair: model('ph-mid-century-lounge-chair'),
+  'coffee-table': model('ph-modern-coffee-table-01'),
+  'side-table': model('ph-side-table-01'),
+  sideboard: model('ph-modern-wooden-cabinet'),
+  'tv-stand': model('ph-modern-wooden-cabinet'),
+  bookcase: model('ph-wooden-display-shelves-01'),
+  'shop-shelf': model('ph-steel-frame-shelves-01'),
+  plant: model('ph-potted-plant-04', 'height'),
+  'potted-tree': model('ph-calathea-orbifolia-01', 'height', 0, 'calathea_orbifolia_01_a'),
+  'ceiling-fan': model('ph-ceiling-fan', 'height'),
+  'pendant-lamp': model('ph-modern-ceiling-lamp-01', 'height'),
+  'table-lamp': model('ph-desk-lamp-arm-01', 'height'),
+  'picnic-table': model('ph-wooden-picnic-table'),
+  'menu-board': model('ph-standing-chalkboard-01'),
+  'park-lamp': model('ph-street-lamp-01', 'height'),
+};
+
+/** The served path of a furniture model at a level of detail. */
+export function furnitureModelUrl(asset: string, level: 0 | 1 | 2 = 0): string {
+  return `/assets/gallery/${asset}/${asset}${level === 0 ? '' : `.lod${String(level)}`}.glb`;
+}

@@ -3160,3 +3160,11 @@ The founder's words: "stop all other session … push all works to working branc
   - Why: the money guardrail: a joke may cause a real economy event, never announce one that did not happen.
 - **The client answers a bit with a run id and one of ten answers.** The server checks the run is live, the sender is its chooser and the bit offers the answer. A roommate chooser answers in character at once; a player who lets `choiceTimeoutMinutes` pass is answered in character.
 - **The dog is Biscuit, the Freeloader's** (`packages/content/src/pet/dog.ts`), data side only; the body is World's CC0 dog (see above).
+
+## 15 December 2026, 01:00 UTC: furniture after World's first real-furniture pass (main coordinator)
+
+- **Merged:** 36 Poly Haven pieces draw fifteen furniture kinds; doorways get leaves that open on approach. Gate checked by the coordinator on the phone shot `docs/screens/furniture/flat-living-phone.jpg`.
+- **Verdict on that shot: not founder level yet, not shown to him.** The coffee table, cabinets and plants read as real. The code-built sofa (orange, broken folds), the plastic-white dining set, and the floating cut-wall stubs pull the room back to the old look.
+- **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
+- **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
+- **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).

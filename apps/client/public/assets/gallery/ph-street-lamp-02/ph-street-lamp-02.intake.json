@@ -1,0 +1,79 @@
+{
+  "name": "ph-street-lamp-02",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/ph-street-lamp-02/ph-street-lamp-02.glb",
+  "provenance": {
+    "licence": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/street_lamp_02",
+    "author": "Josh Dean",
+    "title": "Street Lamp 02",
+    "credit": null
+  },
+  "sourceTriangles": 20338,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4982,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 207684,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1996,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 87048,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 495,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 33700,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/ph-street-lamp-02/ph-street-lamp-02.lod2.glb"
+    }
+  ],
+  "totalBytes": 328432,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

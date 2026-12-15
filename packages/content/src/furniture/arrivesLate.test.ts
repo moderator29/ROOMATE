@@ -10,7 +10,7 @@ const byId = (id: string) => {
 
 describe('arrivesLate', () => {
   it('keeps what the player sits, sleeps and cooks on in the first load', () => {
-    for (const id of ['sofa', 'bed-a', 'bed-c', 'fridge', 'cooker', 'counter', 'sofa-terrace']) {
+    for (const id of ['sofa', 'bed-a', 'bed-c', 'fridge', 'cooker', 'counter']) {
       expect(arrivesLate(byId(id)), id).toBe(false);
     }
   });
@@ -18,6 +18,8 @@ describe('arrivesLate', () => {
   it('sends the dressing after the player is in', () => {
     for (const id of [
       'plant-study',
+      'sofa-terrace',
+      'armchair-terrace',
       'palm-terrace-2',
       'fan-living',
       'pendant-dining',

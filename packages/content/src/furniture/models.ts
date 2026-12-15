@@ -177,6 +177,9 @@ const FIRST_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'tv-stand',
 ]);
 
+/** Rooms whose every piece is dressing. */
+const OUTDOOR_ROOMS: ReadonlySet<string> = new Set(['terrace', 'balcony']);
+
 /** Kinds that are dressing even without a kit piece. */
 const LATE_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'plant',
@@ -192,6 +195,8 @@ const LATE_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
 
 /** Whether this object's model waits until after the player is in. */
 export function arrivesLate(object: InteriorObjectDef): boolean {
+  /* Outdoor seating is out of sight from the door: the terrace dresses late. */
+  if (OUTDOOR_ROOMS.has(object.room)) return true;
   if (FIRST_KINDS.has(object.kind)) return false;
   return object.kit !== undefined || LATE_KINDS.has(object.kind);
 }

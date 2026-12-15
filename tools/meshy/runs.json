@@ -908,11 +908,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-14T22:55:05.636Z",
           "creditsSpent": 30
+        },
+        "animationExtra": {
+          "taskId": "01a27c14-7fd4-73ad-884f-d621ca9b744d",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-15T23:40:49.178Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/pets/tuesday.glb",
       "triangles": 6214,
-      "fileSizeBytes": 635032
+      "fileSizeBytes": 872844
     },
     "rm-sofa-low-linen": {
       "stages": {
@@ -2284,6 +2290,13 @@
       "credits": 21,
       "committedAt": "2026-12-15T04:29:18.877Z",
       "taskId": "01a277f6-48ce-72d1-bf82-79b4487ad5b1"
+    },
+    {
+      "characterId": "cat-tuesday",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-15T23:40:47.897Z",
+      "taskId": "01a27c14-7fd4-73ad-884f-d621ca9b744d"
     }
   ]
 }

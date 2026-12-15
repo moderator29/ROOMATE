@@ -58,21 +58,17 @@ export const CAT_LOOK = {
   } satisfies Record<CatSpotId, 'top' | 'floor'>,
   /**
    * What each behaviour looks like once it is there. Every clip named here
-   * is in the shipped model (`glb-contract.test.ts` holds it). The model
-   * carries the first ten clips; `eat`, `sniff`, `swipe` and the jump come
-   * with Meshy's second animation batch, so until then raiding reads as a
-   * cat peering into the cupboard (`idle-look`) and knocking
-   * things off as a long reach up (`stretch`).
+   * is in the shipped model (`glb-contract.test.ts` holds it).
    */
   clip: {
     sleeping: 'sleep',
     loafing: 'loaf',
     asking: 'ask',
     underfoot: 'idle-look',
-    knocking: 'stretch',
+    knocking: 'swipe',
     shedding: 'idle-wash',
     tray: 'sit',
-    raiding: 'idle-look',
+    raiding: 'eat',
     'night-yowl': 'ask',
     hiding: 'loaf',
   } satisfies Record<CatBehaviourId, CatClip>,

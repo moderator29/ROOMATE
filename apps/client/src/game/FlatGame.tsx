@@ -175,14 +175,6 @@ function airportMinute(): number {
   return (clock.day - 1) * 1440 + clock.minuteOfDay;
 }
 
-/** How far into the night the airport's sky light is: 0 from 07:00 to 18:00, 1 from 21:00 to 05:00. */
-function airportNight(minuteOfDay: number): number {
-  const hour = minuteOfDay / 60;
-  if (hour >= 7 && hour <= 18) return 0;
-  if (hour >= 21 || hour <= 5) return 1;
-  return hour < 7 ? (7 - hour) / 2 : (hour - 18) / 3;
-}
-
 export function FlatGame({
   characterId,
   seed,
@@ -685,7 +677,7 @@ export function FlatGame({
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />
                     <FlightBoards minute={airportMinute} />
-                    <AirportWorld minute={airportMinute} night={airportNight(clock.minuteOfDay)} />
+                    <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
                     <AirportShell hour={clock.minuteOfDay / 60} />
                   </>
                 ) : null}

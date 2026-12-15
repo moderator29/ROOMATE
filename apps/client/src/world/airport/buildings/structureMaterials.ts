@@ -125,6 +125,8 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ],
     ['paving', surfaceMaterial('concrete', 1.6, { tint: '#dcd6cb' })],
     ['green', surfaceMaterial('grass', 2, { tint: '#c9d2a8' })],
+    /* The lighter stripe a mower leaves across the infield. */
+    ['mown', surfaceMaterial('grass', 3, { tint: '#e4dfc4' })],
     ['foliage', new MeshStandardMaterial({ color: '#4d6b39', roughness: 0.9 })],
     ['bark', new MeshStandardMaterial({ color: '#6a563f', roughness: 0.95 })],
     ['road', surfaceMaterial('asphalt', 4, { tint: '#8d8d8d' })],

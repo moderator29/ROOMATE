@@ -346,6 +346,10 @@ export const ARRIVALS_SHOW = {
   keepFor: 60,
   /** An arrival shows "Landing soon" this long before it lands. */
   approachFrom: 20,
+  /** A delay is known, and shown, only this long before the flight was due. */
+  delayKnownWithin: 120,
+  /** The board lists landings due within this many minutes, so it never runs into next day's. */
+  horizon: 600,
 } as const;
 
 /** How long the departures board keeps a flight after it has gone, in sim minutes. */
@@ -353,4 +357,8 @@ export const DEPARTURES_SHOW = {
   keepDeparted: 12,
   /** "Final call" this long before the gate closes. */
   finalCallFor: 6,
+  /** A delay is known, and shown, only this long before the flight was due. */
+  delayKnownWithin: 120,
+  /** The board lists departures due within this many minutes, so it never runs into next day's. */
+  horizon: 600,
 } as const;

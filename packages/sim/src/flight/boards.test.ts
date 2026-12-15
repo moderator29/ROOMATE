@@ -49,10 +49,12 @@ describe('a departure row through its day', () => {
     expect(departureBoardStatus(f, 1000)).toBe('departed');
   });
 
-  it('says delayed until check-in closes when the flight is late', () => {
+  it('says delayed, once the delay is known, until check-in closes', () => {
     const late = flight(1000, 25);
-    expect(departureBoardStatus(late, 700)).toBe('delayed');
-    expect(departureBoardStatus(late, 1000 - FLIGHTS.checkInOpensSimMinutes + 1)).toBe('delayed');
+    expect(departureBoardStatus(late, 700)).toBe('on-time');
+    expect(departureBoardStatus(late, 1000 - DEPARTURES_SHOW.delayKnownWithin)).toBe('delayed');
+    /* Check-in opens before the delay is known; then the delay replaces it. */
+    expect(departureBoardStatus(late, 1000 - FLIGHTS.checkInOpensSimMinutes + 1)).toBe('check-in');
     expect(departureBoardStatus(late, 1000 - FLIGHTS.boardingOpensSimMinutes + 1)).toBe('boarding');
   });
 
@@ -95,14 +97,18 @@ describe('an arrival row through its day', () => {
 });
 
 describe('the boards over a day', () => {
-  it('always show a full board of departures, soonest first', () => {
+  it('shows the departures due next, soonest first, never more rows than it holds', () => {
+    let filled = 0;
     for (let now = DAY2; now < DAY2 + 1440; now += 7) {
       const rows = departuresBoard(now, SEED);
-      expect(rows).toHaveLength(FLIGHTS.boardRows);
+      expect(rows.length).toBeLessThanOrEqual(FLIGHTS.boardRows);
+      if (rows.length > 0) filled += 1;
       for (let i = 1; i < rows.length; i += 1) {
         expect(rows[i]?.scheduledAt ?? 0).toBeGreaterThanOrEqual(rows[i - 1]?.scheduledAt ?? 0);
       }
     }
+    /* Only the small hours, after the last flight and before the first is due, may be empty. */
+    expect(filled).toBeGreaterThan((1440 / 7) * 0.7);
   });
 
   it('keeps a departed flight up for a few minutes, then lets it go', () => {
@@ -159,5 +165,28 @@ describe('the boards over a day', () => {
   it('uses both gates through the day', () => {
     const gates = new Set(flightsFrom('riverside-intl', 2, SEED).map((f) => f.gate));
     expect(gates).toEqual(new Set(['1', '2']));
+  });
+});
+
+describe('what the boards know in advance', () => {
+  it('never shows a delay more than two hours before the flight was due', () => {
+    for (let now = 1440; now < 2880; now += 30) {
+      for (const row of departuresBoard(now, FLIGHTS.scheduleSeed, 64)) {
+        if (row.status === 'delayed') {
+          expect(row.scheduledAt - now).toBeLessThanOrEqual(DEPARTURES_SHOW.delayKnownWithin);
+        }
+      }
+    }
+  });
+
+  it('lists only flights due within its horizon, never the next day running on', () => {
+    for (let now = 1440; now < 2880; now += 45) {
+      for (const row of departuresBoard(now, FLIGHTS.scheduleSeed, 64)) {
+        expect(row.scheduledAt - now).toBeLessThan(DEPARTURES_SHOW.horizon);
+      }
+      for (const row of arrivalsBoard(now, FLIGHTS.scheduleSeed, 64)) {
+        expect(row.expectedAt - now).toBeLessThan(ARRIVALS_SHOW.horizon);
+      }
+    }
   });
 });

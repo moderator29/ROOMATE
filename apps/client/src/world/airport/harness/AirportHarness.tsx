@@ -104,7 +104,7 @@ export function AirportHarness(): React.JSX.Element {
         <Apartment apartment={RIVERSIDE_INTL} />
         <AirportShell hour={hour} />
         <FlightBoards minute={minute} />
-        <AirportWorld minute={minute} night={0} />
+        <AirportWorld minute={minute} hour={hour} />
         <OrbitControls target={[...view.target]} makeDefault />
       </Canvas>
       {desk === null ? null : <DeskStates state={desk} />}

@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../characters.js';
 import { CROWD_CASTING_KEEPERS } from '../city/crowd.js';
 import { MEND_ROUNDS, THE_MEND } from '../city/hospital.js';
+import { KEYHOLE_LETTINGS } from '../landlord/office.js';
 import { KEEPERS } from '../city/keepers.js';
 import { MARKET_ROW_MARKET } from '../city/market.js';
 import { SEED_PLACES } from '../city/places.js';
@@ -23,7 +24,10 @@ import { KEEPER_BODIES, WORKERS } from './workers.js';
 import { WORKPLACES, counterOf } from './workplaces.js';
 
 /** The interiors a built workplace is drawn in, where its anchors are placed. */
-const INTERIORS: Readonly<Record<string, InteriorDef>> = { 'the-mend': THE_MEND };
+const INTERIORS: Readonly<Record<string, InteriorDef>> = {
+  'the-mend': THE_MEND,
+  'keyhole-lettings': KEYHOLE_LETTINGS,
+};
 
 /** Whether a floor point is inside an object's footprint, rotation rounded to a right angle. */
 function inside(object: InteriorObjectDef, x: number, z: number): boolean {

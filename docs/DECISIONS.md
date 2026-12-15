@@ -2803,30 +2803,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
   \
 
-## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
-
-- **The register is a file, and the tools are the only writers.** `assets/gallery/register.json`
-  is validated by `packages/shared/src/assetRegister.ts` (not exported from the package index:
-  the game and the server never load it). Lanes add candidates through `assets/gallery/inbox/`
-  and `pnpm assets:ingest`; statuses move through `pnpm assets:status`. Reason: five lanes feed
-  it, and a rule kept in a tool and a guard cannot be skipped by a hand edit.
-- **Only `main-coordinator` approves, and the build enforces it.** Approved, Assigned,
-  Integrated and Tested and verified need `decision.approvedBy` to be `main-coordinator`;
-  `tools/guards/asset-register.test.ts` fails otherwise. This is a process control, not
-  authentication: anyone can type the name, and the history line records that they did.
-- **A conditional approval is not a status.** The main coordinator's "approve, on conditions"
-  is `decision.verdict: "conditional-approve"` with `decision.conditions`, and the status stays
-  Shortlisted. The intake refuses it by name. Reason: the pipeline's Approved must keep meaning
-  "may enter the game".
-- **The gallery page ships in no build.** `apps/client/assets.html` is not in the Vite input
-  map and its data is served by a plugin with `apply: 'serve'`, the same way the other
-  developer pages are kept out (6 December ruling). Checked on a production build.
-- **No new dependency.** Previews use Playwright, three and sharp; facts use glTF-Transform.
-  KTX2 encoding, the official glTF validator and Draco reading in Node each need one, and are
-  left to Lane 23's intake script or a later dated line.
-- **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
-  and the bookkeeping only (main coordinator's order, 14 December).
-
 ## 14 December 2026, late night: Lane 21, roads
 
 - **The road kit generates its textures at load until approved CC0 sets arrive.**
@@ -2992,21 +2968,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
     - `ai/staging.ts` (watcher ring, pair anchors) is not used in play yet. It is kept on purpose for pair talk and group beats, and is queued with Lane 3.
   - Why: the parity audit listed all three as hidden.
 
-## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
-
-- **The map is a navigation product drawn from the world's own data.**
-  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
-  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
-- **The map's controls live in one swappable file until Lane 25's land.**
-  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
-  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
-- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
-  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
-  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
-- **Every registry record carries a category.**
-  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
-  - Why: the map and the copilot (Lane 24) file places by this one field.
-
 ## 14 December 2026, late night: Lane 15, journeys on the map
 
 - **One taxi fare: the Flag's.**
@@ -3036,36 +2997,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
   close view, so a separate close-crop tool is not needed.
 - Applied on the day: 119 candidates re-encoded or pruned, Lane 30's viewer captures
   included; the folder went from 12.2 MB to 6.5 MB in git.
-
-## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
-
-The main coordinator's ruling, word for word:
-
-> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
-
-How it is recorded: every such candidate is a conditional approval in the register
-(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
-carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
-nothing reaches the game before the real approval.
-
-## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
-
-- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
-  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
-  source URL in facts.json) and in the same push delete the ones already added. Target the
-  gallery folder under 15 MB."
-- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
-  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
-  refills them from the source page the register records. Only Poly Haven's public API and
-  public GitHub repositories are fetched; a candidate that is paid or needs an account is
-  refused. The guard fails if a model is committed there or the folder passes 15 MB.
-- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
-  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
-- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
-  are and count toward the 15 MB.
-- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
-  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
-  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
 ## 14 December 2026, late night: the first night out is always buyable (Lane 13)
 
@@ -3179,14 +3110,6 @@ The founder's words: "stop all other session … push all works to working branc
 - **A lock a player buys goes on the fridge and stays.** It is a fitting, not a scar: the midnight raid becomes `the-combination` (a new bit, kept apart from Wave 1's seventeen) until the lock comes off. Only a purchase the purse accepted fits anything.
 - **The wrong-bedroom bit asks for a tired culprit, not an exhausted one** (energy below 50, was 30). The Freeloader's real night (up until two after a day awake) leaves him in the forties; at 30 the bit could never fire from a real flat.
 
-## 15 December 2026, 01:00 UTC: furniture after World's first real-furniture pass (main coordinator)
-
-- **Merged:** 36 Poly Haven pieces draw fifteen furniture kinds; doorways get leaves that open on approach. Gate checked by the coordinator on the phone shot `docs/screens/furniture/flat-living-phone.jpg`.
-- **Verdict on that shot: not founder level yet, not shown to him.** The coffee table, cabinets and plants read as real. The code-built sofa (orange, broken folds), the plastic-white dining set, and the floating cut-wall stubs pull the room back to the old look.
-- **Sofa: Meshy, from our own prompt.** Every Poly Haven sofa is a period piece and the flat is a modern city flat, so neither the chesterfield nor a carved sofa is accepted. KayKit is rejected for interiors: pastel toy pieces beside PBR models read as two games. World generates a modern low fabric sofa, a modern dining table with four chairs, and a modern floor lamp through Meshy from prompts we write, logged in the spend log before each call, at most 80 credits for the set.
-- **Cut walls:** the wall stubs left by the cutaway are capped and darkened so they read as a section, not as loose white beams.
-- **Doors must read on screen** before the door work counts as done: a contrasting leaf, and leaves hung in corridor walls even when the cutaway lowers them (a leaf at lowered height is fine).
-
 ## CITY (Agent 4), 15 December 2026
 
 - **Downtown is towers on a podium, out of the data** (founder: "No skyscrapers … malls shops etc the road too"). Each street block grows a tower from its core, set back 7 m behind every street edge so the shops become its podium (`packages/world/src/district/towers.ts`, rule `TOWER_RULES.downtown`). A ring of 240 skyscrapers, 40 to 235 m, replaces the haze boxes past the district. Seeded on its own stream, so no shop, lot or lamp moved. Reason: `ref-retail-street-towers-dusk.jpg` and `ref-tower-podium-skybridge.jpg` in one rule, and the generator keeps every district reproducible from a few kilobytes.
@@ -3252,6 +3175,14 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 
 - **`own`: the family's states on a button's own skin.** What: a state-only member in `ui/family.module.css` (focus ring, press scale, disabled face, motion; nothing visual at rest). 38 buttons in 20 classes that wear a skin of their own (the phone's, seats on a seat map, pause cards, the jump keys) compose it, which brings "buttons outside the family" from 67 to 29 under a cap of 36 that was not raised. Why: composing the full `control` look and cancelling it with local values loses in dev, because Vite inlines a copy of every composed family rule into each composing sheet, so which rule wins depends on load order. A member with no visual properties cannot repaint anything. Moving one of these onto a full member (control, row, chip) is a look change for its screen, done with shots.
 
+## 15 December 2026: Screens, comedy on screen in interface v2
+
+- **The v2 tokens live once, in `styles/identity.css` (`--v2-*`).** These are a near-black ink with a purple tint (`#0e0b16`) at 70%, a 22 px blur, cream lines at 12% and 24%, cream text at 66% for the soft line, gold only as the accent, and a 14 px panel radius with a 10 px row radius. They follow VISUAL-REBOOT §2.6. Every v2 surface (comedy now, then welcome and the HUD) reads them, so the look is tuned in one place.
+- **v2 body text uses the system face (`system-ui` and the platform stack); no new font file.** It is thin and crisp at 14 px on every phone, and it costs no download against the 8 MB first-load budget. The brand face (`--font-display`) stays for titles only: in the comedy layer, the bit's title and the nickname pills.
+- **The comedy layer draws its own v2 plate instead of composing the kit's glass.** In development each sheet that composes a surface carries its own copy of it, and a later copy repainted the override (the `:where()` sweep is still queued). Its buttons compose the family's state-only `own`, so they keep the family's press, focus and disabled behaviour.
+- **The presenter is `apps/client/src/comedy/`.** `stage.ts` plays the `ComedyStage` parts that `state/comedy.ts` (Systems) receives, in order and on time, and answers through `useComedy().answer`. It owns only what is drawn: say, catchCam, sting, choice and chip. Bodies, props and faces in the same list are World's. A line goes through the HUD's own speech layer, so a joke and an ordinary line share one bubble. The HUD steps back during the catch and the choice, and comes back as it was.
+- **Dev-only harness `?comedy=<bit>&pace=1..5`.** It casts a real Wave 1 bit through the real engine. `pace` stretches the beats and what the player reads (lines, chips, the Clip it offer), so a review shot on a slow machine lands inside its moment. It is off in production builds (`import.meta.env.DEV`).
+
 ## 15 December 2026, 02:55 UTC: an eighth agent, AIRPORT; the welcome flow to Screens (main coordinator)
 
 - The founder asked for the airport to come alive now: aircraft, live boards, ground vehicles, a rail link, everything (`docs/refs/chat-prompts/2026-12-15-airport-alive-and-whole-game.md`). MALL is mid-way through the mall, and waiting would cost hours.
@@ -3287,6 +3218,22 @@ The founder sent 15 references and a recording (`docs/refs/chat-prompts/2026-12-
 - **What it bought:** the ref-16 set, ten models at 15 credits each, every call logged in `tools/meshy/runs.json` before it was made: boucle sofa and armchair, round coffee table, dark kitchen unit, ring pendant, rattan chair, tan dining chair, upholstered bed, and a dark sink unit and graphite washer to replace the code-built ones (both are sim devices, so only their look changes).
 - **The code-built clothes horse leaves Flat 3B.** It was not a sim device and no ref-16 room has one; the other homes keep theirs.
 
+## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+
+- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
+- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
+- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+
+## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+
+- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
+- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
+- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
+- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
+- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
+- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
+- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+
 ## 2026-12-15: The visual-reboot libraries, checked against three 0.187 (Systems)
 
 Each library is pinned exactly in `apps/client/package.json` and was checked in `/render.html` on three 0.187 before it went in.
@@ -3307,18 +3254,34 @@ Each library is pinned exactly in `apps/client/package.json` and was checked in 
   - A planar reflector (drei `MeshReflectorMaterial`, already a dependency) remains an option for one hero floor on desktop, if a scene asks for it.
 - **@react-three/postprocessing: not added.** It is an optional peer of the takram packages, and we use their plain classes.
 
-## 15 December 2026, 03:45 — ambientCG interior set ruled; Meshy cap raised; Flat 3B not yet at ref 16
+## 15 December 2026, 03:30 UTC: MALL's choices while filling the mall (MALL)
 
-- **ambientCG (CC0) set for ref 16, ruled by the main coordinator after looking at every preview.** Approved and assigned to World: WoodFloor051 (light oak), WoodFloor064 (warm oak, bedrooms), Plaster001, PaintedPlaster017, Concrete034 (microcement), WoodSiding008 (slat wall), Fabric086 (cream weave), Marble012 (white), Marble016 (dark counters), Travertine009 (stone floors). Rejected: WoodFloor070, Planks037A, Plaster007, WoodSiding005, 009, 013, Fabric084, 085, 087, Onyx015 — each off the ref 16 palette or rustic, reasons in the register. Why: ref 16 is light oak, warm plaster, slatted timber, cream upholstery and dark stone; anything else is noise.
-- **Meshy budget cap raised from 1600 to 2100 credits** in `tools/meshy/plan.ts` under the founder's standing allowance of a further 500 whenever the cap is hit. 1665 spent. World's ref-16 furniture set (195 credits in two logged runs) is what crossed it.
-- **Flat 3B checkpoint is a first pass, not a pass.** The furniture and floors are now real, but the view is still a high roofless dollhouse. Per VISUAL-REBOOT §3 it is not sent to the founder as finished until the interior camera, ceilings, downlights, LED strips, a big black-framed window and the HDRI and grade are in.
+- **The mall's own tenants live outside the brand bible.** Toys, phones, jewellery, sports, sweets and phone cases are `MALL_TENANTS` in `packages/content/src/mall/tenants.ts`, read through `mallTenantById`. Adding them to `BRANDS` would break the bible's two-per-category rule for categories only the mall uses.
+- **`CrowdPerson.floorY` (optional).** The shared crowd renderer draws a person on their own floor, so one crowd covers all four mall levels and the escalators. Places that leave it out are unchanged.
+- **Real models are drawn instanced from the gallery.** `MallDressing.tsx` lifts a named part out of an approved file and draws one instanced mesh per material, so ninety-six chairs cost two draw calls. Shop fits stand models through `Fitter.model`, so a fit and its furniture stay in one place.
+- **Mall surfaces are streamed on entry.** The terrazzo (ambientCG Terrazzo013, approved) and the street's plaster set replace the drawn textures once they arrive, so the first load is untouched.
 
-## CITY (Agent 4), 15 December 2026: the tower rebuild, step 1
+## 15 December 2026, HOMES: the way up, gable roofs and the leaf specks
 
-- **Towers are curtain walls and stone-and-glass, never punched-window boxes** (`TowerFacadeDef.skin`). Curtain skins paint mullions, a spandrel band per floor and per-panel tilt in the normal map so the mirrored sky breaks into panels; stone-and-glass stands real stone piers and floor ledges out of the wall as geometry, because a normal map cannot cast a shadow or catch the sun on an edge. The street wall above the shops takes the same skins. Reason: the founder's "that stupid skyscraper is looking bad very bad" and refs 01, 05, 08, 12.
-- **Silhouettes:** chamfered plans (45% of towers), setbacks, a diagrid hero (the district's tallest; braces are geometry), and seven crowns (spire, lantern, art-deco steps, lit band, fins, plant room, mast) with lit tops. Near towers get a double-height lit lobby; podium and street-wall roofs get gardens.
-- **Glass mirrors the city, not only the sky:** one cube camera at the district's middle photographs the city once per sky change (`city/cityReflection.ts`), PMREM-blurred, as the towers' env map. Six renders once, never per frame.
-- **Stone takes 40% of the sky fill glass gets** (`CITY_SKY.stoneFill`), and the curtain AO channel darkens glass beside piers and under slabs: the street is lit from every side (hemisphere, ambient and IBL), so evenly lit stone reads flat. The shared light set-up is Systems'; this touches only the city's own materials.
-- **Aerial perspective** fades towers past 90 m toward the cleaned panorama's horizon colour (`CITY_SKY.haze`), up to 42% at 560 m: never toward grey.
-- **Sky panoramas cleaned below a sky line** (numpy/PIL, noted in ASSETS.csv): the photographed street, trees and a lamp post no longer show through gaps between towers.
-- **Proof vantages** stand on the carriageway's centre line (`street:<id>:<t>:<deg>`, dev-only, `venue/stands.ts`) and are tested two metres clear of furniture; the HUD clock now shows the held hour.
+- **Every multi-floor home has a stair in its data, and blocks over three storeys have a lift.** `StairDef.through` lets one stair rise from the street door through a stack of volumes, as `LiftBankDef.through` already did. `packages/content/src/homes/wayUp.test.ts` fails the build otherwise. Why: the founder asked for a way up in every home, and the audit found none in any house.
+- **The Boss's duplex is the only house with a lift.** The design calls for it (a four-storey tower). Every other house gets a stair only.
+- **The kit gains gable roofs** (`RoofType 'gable'`, with pitch, ridge direction and cover) and accent door leaves (`BayDef.finish` on a door). Why: the leafy suburb reference needs pitched cousins and accent doors for variety along a row.
+- **Plants no longer use alpha-to-coverage** (`windMaterial.ts`). Under the post stack's non-multisampled target it left lone leaf texels as white specks over every crown, which was visible on the mid and high tiers wherever trees stand. SMAA in the stack softens the edges instead.
+- **Tree crowns may cast shadows** through an opt-in `castShadow` on `Planting`, which uses an alpha-tested depth material. Leafy lanes use it for dappled shade. It is off by default, so every existing scene costs the same.
+
+## 15 December 2026: the airport alive (AIRPORT, branch `airport`)
+
+- **Aircraft are code-built.** They are parametric airframes (hopper, jet, long jet, freighter) with three LODs and our own livery atlas.
+  - No realistic CC0 airliner exists in the approved sources.
+  - Meshy cannot carry our liveries and risks stray lettering.
+  - Meshy credits spent: 0.
+- **The airfield runs on the sim clock as a pure function** (`packages/sim/src/flight/airfield.ts`):
+  - Timetabled departures push back at their departure minute.
+  - Timetabled arrivals touch down at their arrival minute.
+  - Other traffic fills 48-second runway slots.
+  - Cargo and maintenance stands keep an aircraft all day.
+- **Gates go to the one free longest.** Before this, every flight took gate 1.
+- **Lane 1's toy apron props leave the terminal plan.** The apron is drawn by the airfield. Crew in hi-vis stand in the plan.
+- **The airport draws its own grounds.** `INTERIOR_SETTINGS['riverside-intl'].ownGrounds` means no borrowed street is built round it.
+- **The airport lends the scene the Poly Haven sky (`SkyLight`)** until the shared HDRI, LUT and texture foundation from Systems lands. The hall shell reflects that sky, not a studio room.
+- **Ground surfaces:** four CC0 sets fetched by `tools/airport/fetch-surfaces.ts`. They are logged in ASSETS.csv.

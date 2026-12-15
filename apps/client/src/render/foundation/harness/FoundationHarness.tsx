@@ -4,6 +4,7 @@
  *   /render.html?district=downtown&hour=18.5
  *   /render.html?district=downtown&hour=18.5&sky=physical
  *   /render.html?district=downtown&hour=21&wet=0.8
+ *   /render.html?district=downtown&hour=13&plants=1   (Larkhill's planting behind the plaza)
  *
  * Every PBR set on the ground, a mirror ball, a lacquer ball, a matte ball
  * and a few plaster blocks with shadows, lit by the district's sky at that
@@ -15,6 +16,8 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { MeshStandardMaterial, PCFShadowMap, PlaneGeometry } from 'three';
 import { LOOK_DISTRICTS, PBR_SETS, type LookDistrict, type PbrSetId } from '@roomate/content';
 import { PostStack } from '../../PostStack.tsx';
+import { Planting } from '../../../world/landscape/Planting.tsx';
+import { SCENES } from '../../../world/landscape/preview/scenes.ts';
 import { useGraphicsTier } from '../../graphicsTier.ts';
 import { FarGround } from '../FarGround.tsx';
 import { RenderFoundation } from '../RenderFoundation.tsx';
@@ -30,6 +33,8 @@ const SLAB = 8;
 
 /** `&wet=0.8` soaks the slabs (`wetSurface.ts`); 0 to 1. */
 const WETNESS = Number(query('wet') ?? '0') || 0;
+/** Larkhill's planting, so leaf edges can be checked through the post stack. */
+const PLANTS = query('plants') === '1' ? SCENES.larkhill('temperate').plants : [];
 
 function Slab({ id, x }: { readonly id: PbrSetId; readonly x: number }): React.JSX.Element {
   const maps = usePbrSet(id);
@@ -96,6 +101,11 @@ function Plaza({ district, hour, physical }: PlazaProps) {
           <meshStandardMaterial color="#d8cfc2" roughness={0.85} />
         </mesh>
       ))}
+      {PLANTS.length === 0 ? null : (
+        <group position={[0, 0, -14]}>
+          <Planting plants={PLANTS} />
+        </group>
+      )}
       {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
     </>
   );

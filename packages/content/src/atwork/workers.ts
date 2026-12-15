@@ -83,7 +83,8 @@ const CAST_AT_WORK: readonly WorkerDef[] = [
   ]),
   cast('landlord', 'The Landlord', 'Letting agent', [
     shift('keyhole-lettings', 'desk', MON_TO_SAT, 9, 17, 'staff-pass', { breaks: OFFICE_LUNCH }),
-    shift('number-14', 'rent-round', [4], 17.5, 19, null, { side: true }),
+    /* Rent falls every seventh day from a Friday move-in: a Thursday (Monday is 0). */
+    shift('number-14', 'rent-round', [3], 17.5, 19, null, { side: true }),
   ]),
   cast('billpayer', 'The Bill-Payer', 'Accounts clerk', [
     shift('ledger-house', 'desk', MON_TO_FRI, 8.5, 17, null, { breaks: OFFICE_LUNCH }),
@@ -438,7 +439,7 @@ const TOWER_STAFF: readonly WorkerDef[] = [
   staff('tower-cy', 'Cy', 'Office junior', 'student', build(0.92, 0.92), [DESK_DAY(9.5, 18)]),
   staff('tower-dee', 'Dee', 'Payroll clerk', 'cook', build(0.97, 1.08), [DESK_DAY(7.5, 16)]),
   staff('tower-eli', 'Eli', 'Designer', 'musician', build(1.04, 0.95), [DESK_DAY(10, 18.5)]),
-  staff('tower-fay', 'Fay', 'Team lead', 'landlord', build(0.98, 0.98), [DESK_DAY(8.5, 17)]),
+  staff('tower-fay', 'Fay', 'Team lead', 'influencer', build(0.98, 0.98), [DESK_DAY(8.5, 17)]),
 ];
 
 /**

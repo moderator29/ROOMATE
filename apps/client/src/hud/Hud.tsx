@@ -43,6 +43,7 @@ import { useStreakKeeper } from './streak/useStreakKeeper.ts';
 import { panelAsked } from './panelFlag.ts';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
+import { ComedyLayer } from '../comedy/ComedyLayer.tsx';
 import { useSlotBelow } from './useSlotBelow.ts';
 import { ConfrontationLayer } from '../screens/confrontation/index.ts';
 import { useChatStore } from './chat/chatStore.ts';
@@ -260,6 +261,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
 
       <Phone />
       <StreakMilestone />
+      {/* A bit's catch cam, five-way choice, chips and Clip it. */}
+      <ComedyLayer />
 
       <EventSheet game={game} />
       {/* Somebody at the door, over the room they are standing in. */}

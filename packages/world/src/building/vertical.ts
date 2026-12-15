@@ -124,7 +124,10 @@ export function openLevels(vertical: VerticalDef | undefined, volume: VolumeDef)
  * The storeys a bank's shafts pass, lowest first: the volumes it runs down
  * through, then its own. Open levels are carried over from each volume.
  */
-function bankStack(c: Context, bank: LiftBankDef): { storeys: Storey[]; open: Set<number> } {
+function bankStack(
+  c: Context,
+  bank: Pick<LiftBankDef, 'volume' | 'through'>,
+): { storeys: Storey[]; open: Set<number> } {
   const storeys: Storey[] = [];
   const open = new Set<number>();
   const ids = [...(bank.through ?? []), bank.volume];
@@ -281,7 +284,11 @@ function rectOf(
 /* ----------------------------------------------------------------- stairs */
 
 function emitStair(c: Context, stair: StairDef): void {
-  const { sink, storeys } = c;
+  const { sink } = c;
+  /* A house's stair climbs through stacked volumes, the way a lift bank does. */
+  const stack =
+    stair.through === undefined ? { storeys: c.storeys, open: c.open } : bankStack(c, stair);
+  const { storeys } = stack;
   const typical = storeys[0]?.h ?? 3;
   const well = stairWell(Math.max(...storeys.map((s) => s.h), typical));
   const across = stair.faces === 'front' || stair.faces === 'back';
@@ -332,7 +339,7 @@ function emitStair(c: Context, stair: StairDef): void {
       },
     );
 
-    const seen = open || c.open.has(level) || c.open.has(level + 1);
+    const seen = open || stack.open.has(level) || stack.open.has(level + 1);
     if (c.tier === 'far' || !seen) continue;
     const near = c.tier === 'near';
     /* Two flights, each a sloping slab with its treads on it. */

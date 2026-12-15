@@ -84,8 +84,9 @@ export function plantMaterial(
     map,
     vertexColors: options.vertexColors ?? true,
     alphaTest: 0.42,
-    /* With the canvas's multisampling, leaf edges are feathered rather
-       than cut: soft silhouettes up close at no extra pass. */
+    /* Alpha-to-coverage softens the cut leaf edges. It needs samples: the
+       post stack multisamples its scene target (TierSettings.postSamples),
+       which is what cured the white leaf specks. */
     alphaToCoverage: true,
     side: DoubleSide,
   });

@@ -12,6 +12,7 @@ import { AccountPanel, useSession } from '../auth/index.ts';
 import { useWalletInStep } from '../lib/wallet.ts';
 import { BalancePanel, HoldingsPanel, LedgerPanel, PostPanel } from './account/WalletPanels.tsx';
 import { SkillsPanel } from './account/SkillsPanel.tsx';
+import { NicknamesPanel } from '../comedy/NicknamesPanel.tsx';
 import styles from './ProfileScreen.module.css';
 
 interface Achievement {
@@ -123,6 +124,7 @@ export function ProfileScreen(): React.JSX.Element {
         {signedIn ? <PostPanel /> : null}
         {signedIn ? <HoldingsPanel /> : null}
         <SkillsPanel />
+        <NicknamesPanel />
 
         <Panel
           title={t('profile.achievements.heading')}

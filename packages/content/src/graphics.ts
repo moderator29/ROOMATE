@@ -34,6 +34,14 @@ export interface TierSettings {
   readonly bloom: boolean;
   /** Surface maps (normal, roughness, grain) streamed after first load. */
   readonly surfaceMaps: boolean;
+  /**
+   * Samples in the post stack's scene buffer. The canvas's own antialiasing
+   * does nothing once the scene is drawn into the stack, and alpha to
+   * coverage on leaves needs samples to feather into: with none, each leaf
+   * edge is dithered into specks. Phone GPUs resolve samples on the tile,
+   * so 4 costs them little.
+   */
+  readonly postSamples: number;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -45,6 +53,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     ambientOcclusion: false,
     bloom: false,
     surfaceMaps: false,
+    postSamples: 0,
   },
   mid: {
     shadows: true,
@@ -54,6 +63,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     ambientOcclusion: false,
     bloom: true,
     surfaceMaps: true,
+    postSamples: 4,
   },
   high: {
     shadows: true,
@@ -63,6 +73,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     ambientOcclusion: true,
     bloom: true,
     surfaceMaps: true,
+    postSamples: 4,
   },
 };
 

@@ -57,7 +57,10 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const size = useThree((state) => state.size);
 
   const composer = useMemo(() => {
-    const made = new EffectComposer(gl, { frameBufferType: HalfFloatType });
+    const made = new EffectComposer(gl, {
+      frameBufferType: HalfFloatType,
+      multisampling: Math.min(settings.postSamples, gl.capabilities.maxSamples),
+    });
     made.addPass(new RenderPass(scene, camera));
     if (settings.ambientOcclusion) {
       const ao = new N8AOPostPass(scene, camera);

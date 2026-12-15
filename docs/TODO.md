@@ -6,6 +6,66 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## MALL queue (15 December 2026): the mall full of life
+
+Founder: "Shopping mall with Moderna's looks inside staffs inside people around inside too
+complex too many many others". Study and plan: `docs/design/MALL-LEVEL.md`. Branch `mall`.
+
+- [x] (a) Study the references, write MALL-LEVEL.md.
+- [x] (b) People: about 380 a day at peak: shoppers on gallery loops, escalator riders,
+      bench sitters, talkers, browsers, queuers, shopping bags; staff from the rota
+      (guards, cleaners with carts, the info desk) and from every fit (assistants,
+      cashiers, cooks). The shared crowd renderer, raccoons at the 0.82 ruling.
+- [x] (c) Shops fitted one by one: the supermarket (checkouts, gondolas, trolleys), the
+      food court (counters with cooks, 24 tables), toys, phones, jewellery, books,
+      pharmacy, sports, fashion with fitting rooms; staff and tills in every other fit.
+- [x] (d) Kiosks on the concourse (coffee, sweets, phone cases) with sellers and queues;
+      digital ad screens over the void cycling the tenants' own ads; the atrium walla
+      follows the head count (`CrowdEar`).
+- [x] HIGH-GEN, first pass: the food court's and cafes' tables and chairs, ferns, gallery
+      plants, menu boards, wet-floor signs and showroom sofas, armchairs, coffee tables
+      and lamps are approved gallery models (instanced); the public floor is poured
+      terrazzo (ambientCG Terrazzo013, KTX2) and the walls take the CC0 plaster set,
+      both streamed only on entry.
+- [~] (e) Night version: the skylight darkens and the light lines carry the space; most
+  tenants shutter at their own hours. Still to do: a night LUT and warmer pools.
+- [ ] HIGH-GEN, next: real models for shop shelving and counters (needs a shortlist of
+      CC0 retail fixtures), real stone for counters and columns, Systems' HDRI and LUT
+      foundation once it lands, N8AO in the mall.
+- [ ] VISUAL-REBOOT §3 on every mall shot: eye-level views are in; the shop interiors'
+      code-built shelving still fails check 7.
+
+---
+
+## AIRPORT — Riverside International alive (agent 8, 15 December 2026; branch `airport`)
+
+Plan and references: `docs/design/AIRPORT-LEVEL.md`.
+
+- [x] Aircraft on the sim clock:
+  - four airframes, three LODs, our own liveries;
+  - gates, piers and remote stands;
+  - taxi, take-off and landing on a lit runway;
+  - cargo and maintenance stands.
+- [x] Jet bridges that drive to the door.
+- [x] Live split-flap departures and arrivals boards, gate screens, and the player's flight in gold.
+- [x] Turnaround crews:
+  - belt loaders, tug trains, fuel, catering on scissor lifts;
+  - stairs, pushback and follow-me.
+- [x] Apron paint, stand numbers, lead-ins, stop bars and lights.
+- [x] Landside:
+  - curved-roof wings, kerb canopy, road with drop-off and traffic;
+  - monorail and station, car parks, rail link and train;
+  - tower and palms.
+- [x] Hall ceiling with lines of light. The shell reflects the sky.
+- [ ] Polished stone floor in the hall (with Lane 7's floors).
+- [ ] Travelators; lifts and escalators from `building/vertical.ts`.
+- [ ] More queue belts at check-in and security; trays at the scanner.
+- [ ] Charging points at gate seats; lounge.
+- [ ] Ground crew walking with the vehicles, and wands in their hands.
+- [ ] Blast fences at the runway ends.
+- [ ] Rounder car and van bodies (Lane 19's vehicle collection, when it lands).
+- [ ] Night: apron floodlights and lit windows on the piers.
+
 ## World queue (15 December 2026): real furniture, doors, the dog, light, comedy
 
 **15 December, VISUAL-REBOOT and ref 16 (current):**
@@ -68,6 +128,22 @@ Study and plan: `docs/design/CITY-LEVEL.md`. Owner: Agent 4 (CITY).
 - [ ] Better cars: real CC0 models or Meshy, within budget.
 - [ ] Every street surface PBR (VISUAL-REBOOT 2.3), on Systems' texture foundation when it lands.
 
+## HOMES — the homes from outside (Agent 6, 15 December 2026; branch `homes`)
+
+Study and plan: `docs/design/HOMES-LEVEL.md`. Binding: `docs/HIGH-GEN-UPGRADE.md`, `docs/design/VISUAL-REBOOT.md`.
+
+- [x] (a) Two lines per reference, before shots, ranked options, the plan.
+- [x] (d) Stair and lift audit, fixes in the data, guard `packages/content/src/homes/wayUp.test.ts`.
+- [x] (b) Linden Rise, one Leafy Modern lane in `/homes.html`: designs, lane generator, PBR ground, planting belt, lamps, poles, cars, people. Eye-level, chase, shoulder and drone shots in `docs/screens/homes/`.
+- [ ] (b) Hedges read as clipped boxes up close: a leafier hedge module (shared Lane 28 planting).
+- [ ] (b) Street-level contact shadows under hedges and kerbs: check with N8AO on the high tier.
+- [x] (c) Number 4 and Glasshouse exteriors (`designs/roommates.ts`) in Fern Close (`/homes.html?lane=fern-close`); a Leafy Modern Number 14 (`number-14`) for CITY to adopt on the Row. Tern House keeps its Tower Quay tower.
+- [ ] (c) Number 4 and Glasshouse into Larkhill in the game, with doors joined to their interiors' portals.
+- [~] (e) The apartment-block street at dusk (19.6) and night (21.5): first shots taken. Still to fix: the night sky reads magenta, and the lamp pools are faint.
+- [ ] Adopt the lane into the game (Fern Close, Larkhill) once the chase camera lands.
+- [ ] Then: the villa street at dusk (11), the tropical estate (04), the longhouse villa (09), the clubhouse (05, 14), the gated compound from above (08).
+- [ ] Report to World: The Overnight floor 9 has no stair portal. Report to MALL: control-tower has 2 levels and no stair.
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.
@@ -79,13 +155,13 @@ Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-pro
 - [x] **Systems: the room holds what bits read.** `packages/sim/src/comedy/hold.ts`: the flat's household (dirt per occupant-hour), a real larder stocked on move-in, the bin (fills with living, out on bin day), the flatmates' routines (asleep, meals, tidying) and the critical flag (rent day, notice day). HouseRoom steps it every tick and applies the whole ripple (needs, bonds, grudges, good moments, patience, cleanliness, cooking). `comedyRoom.test.ts` fires midnight thief, midnight chef and wrong bedroom through a real server.
 - [x] **Systems: the fridge lock does something.** A lock bought through a player's purse is fitted to the flat (`fitBought`); the midnight raid then becomes `the-combination`.
 - [x] **Systems: the solo game's comedy desk.** `apps/client/src/game/soloComedy.ts` runs the sim desk over the local flat (the AI roommates' real needs and sleep, the real kitchen and household); purchases through the real purse (`useThings.buy`), cooking through the real larder. It stands down while connected. Parts and answers go through `apps/client/src/state/comedy.ts`, the one store the stage and choice sheet read, online or alone.
-- [ ] **Screens/World: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet. Nothing draws a bit yet.
+- [x] **Screens: play `useComedy().stages`** and send `useComedy().answer(runId, choice)` from the choice sheet (`apps/client/src/comedy/`, `feed.ts` + `stage.ts`). World still plays the bodies from the same list.
 - [ ] **Systems: keep the solo comedy across reloads** (desk, fittings, bin are in memory only; a reload forgets the last bit).
 - [ ] **World: comedy body language** (sneak, freeze, hide behind the back, chew, slip, fall, get up on purpose, chase, point, shrug, argue, walk out, film, sleepwalk).
 - [ ] **World: emanata** in world space, and **the face decal layer.**
 - [ ] **World: Wave 1 props in code,** the Boss Lady's look, and **the dog** (four legs, CC0 or code-built).
-- [ ] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips.
-- [ ] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card.
+- [x] **Screens: bubbles, the catch cam, the five-way choice sheet** and consequence chips, in interface v2. Shots `docs/screens/comedy/`.
+- [~] **Screens: Clip it** (replay from log, record, share), **Flat Chat posts,** nicknames, and the day-end episode card. Built and wired; still to prove with shots and tests: a recorded clip, the episode title on the recap, the profile nicknames, the Flat Chat post, `feed.ts` and `withBits` unit tests.
 - [ ] **Wave 2:** the dog bits, the street and shops, winter. **Wave 3:** social, work, nightlife, sport, the Mend, travel. **Wave 4:** the rest, and player-made bits.
 
 ---

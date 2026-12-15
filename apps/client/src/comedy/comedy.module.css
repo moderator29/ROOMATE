@@ -1,0 +1,476 @@
+/*
+ * Comedy on screen (docs/design/COMEDY.md §4), in interface v2
+ * (VISUAL-REBOOT.md §2.6): thin, translucent and minimal. A near-black ink
+ * with a purple tint under a strong blur, a crisp system face for reading,
+ * the brand face for the bit's title only, gold only as the one thin accent
+ * line. The choice sheet is on the right edge, the chips on the left, and
+ * the middle of the screen is the scene: nothing here sits on it.
+ *
+ * The surfaces are drawn here, not composed from the kit's glass: in
+ * development each sheet that composes a surface carries its own copy of
+ * it, and a later copy repainted whatever overrode it. Buttons take the
+ * family's states through `own`.
+ */
+
+/* --- the shared v2 plate -------------------------------------------------- */
+
+.plate {
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius);
+  background: var(--v2-ink);
+  box-shadow: var(--v2-shadow);
+  color: var(--v2-text);
+  backdrop-filter: var(--v2-blur);
+  -webkit-backdrop-filter: var(--v2-blur);
+}
+
+/* --- the choice sheet ----------------------------------------------------- */
+
+/*
+ * A side sheet at the right edge, beside the column of keys there (pause,
+ * Nosy), never over them. One row per answer, as on the identity board's
+ * menu stack: an icon, the answer, and the way it is under it. Five rows of
+ * 44 px and the heading fit a 360 px tall phone.
+ */
+.sheet {
+  composes: plate;
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--safe-top) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-2) + var(--key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-2));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-2);
+  width: min(336px, 42vw);
+  /* As tall as its rows and centred on the edge; a short phone fills it. */
+  height: fit-content;
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
+  margin-block: auto;
+  padding: var(--s-2) var(--s-3) var(--s-2) calc(var(--s-3) + 2px);
+  overflow: hidden;
+  animation: sheetIn var(--motion-enter) var(--ease-out) both;
+}
+
+/* The one thin gold line: this is the moment the scene is waiting on. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: var(--s-3);
+  bottom: var(--s-3);
+  left: 0;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--v2-accent);
+}
+
+.sheetHead {
+  display: grid;
+  gap: 2px;
+}
+
+.kicker {
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v2-text-soft);
+}
+
+/* The bit's title: the one place the brand face is used. */
+.ask {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--v2-text);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers > li {
+  animation: answerIn var(--motion-enter) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 80ms);
+}
+
+.answer {
+  composes: own from '../ui/family.module.css';
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 3px var(--s-2);
+  border: 1px solid transparent;
+  border-radius: var(--v2-radius-row);
+  background: var(--v2-ink-row);
+  color: var(--v2-text);
+  text-align: start;
+}
+
+@media (hover: hover) {
+  .answer:hover:not(:disabled) {
+    border-color: var(--v2-line-strong);
+    background: var(--v2-ink-row-hover);
+  }
+}
+
+.answer:active:not(:disabled) {
+  background: var(--v2-ink-row-hover);
+}
+
+.answerIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--v2-line);
+  border-radius: 8px;
+  color: var(--v2-text);
+}
+
+.answerText {
+  display: grid;
+  min-width: 0;
+}
+
+.answerLabel {
+  overflow: hidden;
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-strong);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answerWay {
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-body);
+  line-height: 1.25;
+  color: var(--v2-text-soft);
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes answerIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- consequence chips ---------------------------------------------------- */
+
+/*
+ * The left edge, under the top-left strip, beside the column of keys there
+ * (never over them) and clear of the stick.
+ */
+.chips {
+  position: fixed;
+  z-index: 20;
+  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-3));
+  left: calc(var(--safe-left) + var(--s-3) + var(--key) + var(--s-3));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(300px, 36vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+/* A small tag with a thin accent line, as v2 draws an objective. */
+.chip {
+  composes: plate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--chip);
+  padding: 4px var(--s-3) 4px calc(var(--s-2) + 4px);
+  overflow: hidden;
+  border-radius: 9px;
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-body);
+  line-height: 1.25;
+  animation: chipIn var(--motion-enter) var(--ease-out) both;
+}
+
+.chip::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--chip-accent, var(--v2-line-strong));
+}
+
+.chip:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.chip:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.chipMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--chip-accent, var(--v2-text-soft));
+}
+
+.up {
+  --chip-accent: var(--c-jade);
+}
+
+.down {
+  --chip-accent: var(--c-coral-text);
+}
+
+.news {
+  --chip-accent: var(--c-cream);
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- the catch cam -------------------------------------------------------- */
+
+/*
+ * Two bars close in for the second the camera holds on the face: the one
+ * cinematic move a bit gets. The punch-in itself is a transform on the
+ * scene's canvas (`CatchCam.tsx`).
+ */
+.bars {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bars::before,
+.bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10vh;
+  background: var(--v2-letterbox);
+  animation: barIn 180ms var(--ease-out) both;
+}
+
+.bars::before {
+  top: 0;
+  transform-origin: top;
+}
+
+.bars::after {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+@keyframes barIn {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* --- Clip it -------------------------------------------------------------- */
+
+/* On the left edge, above the stick, for a few seconds after a bit. */
+.clipChip {
+  position: fixed;
+  z-index: 20;
+  left: calc(var(--safe-left) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + 132px);
+  animation: chipIn var(--motion-enter) var(--ease-out) both;
+}
+
+.clipKey {
+  composes: plate;
+  composes: own from '../ui/family.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border-radius: 12px;
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-strong);
+}
+
+@media (hover: hover) {
+  .clipKey:hover:not(:disabled) {
+    border-color: var(--v2-line-strong);
+  }
+}
+
+.clipKey svg {
+  color: var(--v2-accent);
+}
+
+.clipSheet {
+  composes: sheet;
+  justify-content: flex-start;
+  height: auto;
+  margin-block: 0;
+}
+
+.clipHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.preview {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  border-radius: var(--v2-radius-row);
+  background: var(--v2-letterbox);
+  object-fit: contain;
+}
+
+.note {
+  margin: 0;
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  color: var(--v2-text-soft);
+}
+
+.row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.row > * {
+  flex: 1 1 0;
+}
+
+/* While a clip rolls, a small mark in the top-left corner says so. */
+.rolling {
+  composes: plate;
+  position: fixed;
+  z-index: 26;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: calc(var(--safe-left) + var(--s-3));
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--chip);
+  padding: 0 var(--s-3);
+  border-radius: 9px;
+  font-family: var(--v2-font-body);
+  font-size: var(--t-small);
+  font-weight: var(--v2-weight-strong);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-coral);
+  animation: pulse 1s var(--ease) infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.4;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- nicknames on the profile -------------------------------------------- */
+
+/* Inside a profile panel: the panel's own ink, a pill per name. */
+.nicknames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nickname {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--chip);
+  padding: 0 var(--s-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--t-small);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answers > li,
+  .sheet,
+  .chip,
+  .clipChip,
+  .bars::before,
+  .bars::after,
+  .dot {
+    animation: none;
+  }
+}

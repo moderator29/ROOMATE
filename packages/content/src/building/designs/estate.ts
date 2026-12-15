@@ -243,6 +243,23 @@ function villa(style: VillaStyle): BuildingDesign {
     label: style.label,
     volumes: [ground, first, top, accent],
     lot,
+    /*
+     * The stair the accent tower announces: a dog-leg in the top box's back
+     * corner, climbing from the ground floor through the first to the top.
+     * A house, so no lift.
+     */
+    vertical: {
+      stairs: [
+        {
+          id: 'stair',
+          volume: 'top',
+          through: ['ground', 'first'],
+          x: near(-6.3, 3),
+          z: -20.7,
+          faces: 'front',
+        },
+      ],
+    },
   };
 }
 

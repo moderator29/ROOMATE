@@ -50,7 +50,7 @@ city, the mall, the airport and the districts are frozen until the gate.
       `clipChain`.
 - [x] The film camera (`&film=city`) and the frame-stepped capture.
 - [x] Street-face windows have frames and sills (district kit).
-- [ ] `docs/screens/style-frames/city.mp4`, 56 s at 1280x592 and 30 fps,
+- [x] `docs/screens/style-frames/city.mp4`, 56 s at 1280x592 and 30 fps,
       plus the stills.
 - [ ] Next:
   - Number 14's own facade detail (door canopy, glass that reflects);

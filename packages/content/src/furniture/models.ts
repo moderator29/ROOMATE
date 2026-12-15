@@ -20,7 +20,7 @@
  * scene is drawn.
  */
 
-import type { ObjectKind } from '../apartment/types.js';
+import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
 
 export interface FurnitureModel {
   /** The gallery id; the files are under `/assets/gallery/<asset>/`. */
@@ -38,6 +38,10 @@ const model = (
 ): FurnitureModel => (part === undefined ? { asset, fit, turn } : { asset, fit, turn, part });
 
 export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureModel>>> = {
+  /* Our own (Meshy, `tools/meshy/make-furniture.ts`): no CC0 piece was modern enough. */
+  sofa: model('rm-sofa-low-linen'),
+  table: model('rm-dining-table-oak'),
+  chair: model('rm-dining-chair-oak'),
   armchair: model('ph-mid-century-lounge-chair'),
   'coffee-table': model('ph-modern-coffee-table-01'),
   'side-table': model('ph-side-table-01'),
@@ -54,6 +58,28 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   'menu-board': model('ph-standing-chalkboard-01'),
   'park-lamp': model('ph-street-lamp-01', 'height'),
 };
+
+/** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
+const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
+
+/**
+ * The model that draws one object, or none. A `lamp` is a floor lamp when it
+ * stands on the floor at full height and a table lamp otherwise, read from
+ * where it is placed, so the data, the shop and the footprints keep the one
+ * kind they already share.
+ */
+export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  if (object.kind === 'lamp') {
+    const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
+    return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
+  }
+  return FURNITURE_MODELS[object.kind];
+}
+
+/** Every model the catalogue can ask for. */
+export const FURNITURE_ASSETS: readonly string[] = [
+  ...new Set([...Object.values(FURNITURE_MODELS).map((m) => m.asset), FLOOR_LAMP.asset]),
+];
 
 /** The served path of a furniture model at a level of detail. */
 export function furnitureModelUrl(asset: string, level: 0 | 1 | 2 = 0): string {

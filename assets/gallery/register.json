@@ -7359,7 +7359,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [0.434, 0.973, 0.576],
+        "sizeMetres": [0.434, 0.974, 0.576],
         "rigged": false,
         "animated": false,
         "animations": [],
@@ -15646,7 +15646,7 @@
           }
         ],
         "scale": "real-world metres, Y up",
-        "sizeMetres": [1.399, 1.005, 1.399],
+        "sizeMetres": [1.4, 1.005, 1.4],
         "rigged": false,
         "animated": false,
         "animations": [],

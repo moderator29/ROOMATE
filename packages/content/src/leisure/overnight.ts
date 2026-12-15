@@ -343,8 +343,8 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
     restAt: [
       /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
-      { x: 0.81, z: 6.72, surfaceY: 0.66, facing: 90, pose: 'sit' },
-      { x: 0.81, z: 7.68, surfaceY: 0.66, facing: 90, pose: 'sit' },
+      { x: 0.81, z: 6.72, surfaceY: 0.52, facing: 90, pose: 'sit' },
+      { x: 0.81, z: 7.68, surfaceY: 0.52, facing: 90, pose: 'sit' },
     ],
   },
   {

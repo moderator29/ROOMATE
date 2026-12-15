@@ -1,6 +1,6 @@
 /**
  * One piece of real furniture, drawn from its approved model in place of the
- * code-built parts (`FURNITURE_MODELS`).
+ * code-built parts (`furnitureModelFor`).
  *
  * The object's box in the content is the truth: the model is measured once,
  * then fitted to the footprint and height (or, for a plant or a lamp, scaled
@@ -21,7 +21,14 @@ const DEG = Math.PI / 180;
 /** Every material of a model, made cutaway-aware once, however many copies are drawn. */
 const prepared = new WeakSet<Object3D>();
 
-function prepare(scene: Object3D): void {
+/**
+ * Only a piece taller than this joins the cutaway. A sofa or a chair cut by
+ * the camera's tube showed its hollow inside as dark broken folds; anything
+ * this low never hides the player anyway.
+ */
+const CUT_ABOVE = 1.2;
+
+function prepare(scene: Object3D, tall: boolean): void {
   if (prepared.has(scene)) return;
   prepared.add(scene);
   scene.traverse((child) => {
@@ -30,7 +37,7 @@ function prepare(scene: Object3D): void {
     child.receiveShadow = true;
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
-    for (const material of list) takeCutaway(material);
+    if (tall) for (const material of list) takeCutaway(material);
   });
 }
 
@@ -42,7 +49,7 @@ interface FurnitureModelProps {
 export function FurnitureModelView({ object, model }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useGLTF(furnitureModelUrl(model.asset));
   const placed = useMemo(() => {
-    prepare(scene);
+    prepare(scene, object.height > CUT_ABOVE);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
@@ -64,7 +71,16 @@ export function FurnitureModelView({ object, model }: FurnitureModelProps): Reac
       scale,
       offset: new Vector3(-centre.x * scale.x, -box.min.y * scale.y, -centre.z * scale.z),
     };
-  }, [scene, model.part, model.turn, model.fit, object.width, object.height, object.depth]);
+  }, [
+    scene,
+    object.height,
+    model.part,
+    model.turn,
+    model.fit,
+    object.width,
+    object.height,
+    object.depth,
+  ]);
 
   return (
     <group

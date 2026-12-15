@@ -15,13 +15,20 @@ Order from the coordinator, founder rulings. Free CC0 only (Poly Haven, Kenney, 
   `packages/content/src/furniture/models.ts`, renderer `scene/props/FurnitureModel.tsx`.
   Each interior shot before and after at four sizes: Flat 3B, the showcase homes,
   The Overnight, the Mend and the mall units.
-- [ ] Sofa: Poly Haven's three sofas are all period pieces; the code-built sofa stays until a modern CC0 sofa is approved.
+- [x] **Our own Meshy set** (`tools/meshy/make-furniture.ts`, 60 credits, logged first in `runs.json`): low linen sofa,
+      oak dining table, oak dining chair, linen floor lamp, intaken as `rm-*` (ROOMATE-owned, in ASSETS.csv).
+      Lamps split by placement: on the floor and over 1.1 m is the floor lamp, otherwise the arm desk lamp.
+      Sofa seats lowered to 0.52 m (0.51 on the wide ones) to match the new sofa.
+- [ ] `assets:status integrated` on the wired gallery assets needs the coordinator to set `assigned` first.
+- [ ] Previews for approval: ph-dining-chair-02, ph-round-wooden-table-01, ph-metal-office-desk (three-quarter in `assets/gallery/candidates/<id>/preview/`).
+- [x] Cut walls read as a section: a dark cap on a darker body (`CUT_SECTION`), no loose pale beams.
 - [ ] Beds, wardrobes and fridges have no Poly Haven model: shortlist KayKit or Quaternius with previews.
 - [~] **Doors** in every room of every home and building: they open when anyone walks up,
   close behind them, swing smoothly with a soft sound. `scene/AutoDoors.tsx`, tuning
-  `AUTO_DOOR`; e2e `tests/e2e/auto-doors.spec.ts`. Leaves hang only in walls the cutaway
-  keeps whole. Still to do: rooms with no opening at all (Number 14, Overnight floor 9),
-  the existing front-door objects, crowds and staff as openers.
+  `AUTO_DOOR`; e2e `tests/e2e/auto-doors.spec.ts`. Walnut leaves against pale walls; walls the
+  cutaway lowers keep a lowered leaf (`cutLeafHeight`); front-door objects open on approach too
+  (inward; PropAnimator still owns the scripted open). Still to do: check the room-to-room
+  openings in Number 14 and Overnight floor 9 at four sizes, crowds and staff as openers.
 - [ ] **The dog** from Quaternius Ultimate Animated Animals (the coordinator is fetching it). Not code-built.
 - [ ] **The city moved to the CITY agent** (15 December): skyscrapers, podium shops, the mall
       exterior, roads, pavements, signage, night neon and cars. Its brief and references are with CITY.

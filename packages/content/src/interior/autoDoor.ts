@@ -31,6 +31,11 @@ export const AUTO_DOOR = {
   /** The sound: how loud against a door somebody uses, and how far it carries. */
   gain: 0.35,
   hearWithin: 7,
-  /** Oak leaf, black pull: the kit's colours (`KIT_COLOURS`). */
-  colours: { leaf: '#a98058', edge: '#8a6646', pull: '#26282b' },
+  /**
+   * How tall a leaf stands in a wall the cutaway has lowered: low enough
+   * that the room behind stays in view, tall enough to be seen swinging.
+   */
+  cutLeafHeight: 0.62,
+  /** Walnut leaf, black edge and pull: dark against the cream plaster. */
+  colours: { leaf: '#6b4630', edge: '#2c2e31', pull: '#1f2022' },
 } as const;

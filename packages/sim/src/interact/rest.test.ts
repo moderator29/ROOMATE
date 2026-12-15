@@ -55,7 +55,7 @@ describe('sitting down', () => {
 
   it('seats them at seat height, clear of the floor', () => {
     const frame = restFrameFor(sofa, 'sit', 0);
-    expect(frame?.origin.y).toBeCloseTo(0.66 - REST.sitSink, 5);
+    expect(frame?.origin.y).toBeCloseTo(0.52 - REST.sitSink, 5);
     expect(frame?.origin.y).toBeGreaterThan(0);
   });
 

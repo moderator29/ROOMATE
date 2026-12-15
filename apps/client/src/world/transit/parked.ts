@@ -24,6 +24,12 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { lanesOfDistrict } from './lanes.ts';
 
 /**
+ * The delivery van stands in a loading bay and nowhere else (MKT-050): the
+ * generator marks the bay's record, and every other kerb draws from the mix.
+ */
+const DELIVERY_VAN = 'van';
+
+/**
  * What is found parked on an ordinary street.
  *
  * The coach belongs to the Loop and the flag car turns up when a raccoon
@@ -33,7 +39,7 @@ import { lanesOfDistrict } from './lanes.ts';
  * bicycle. They want a rack, which is its own piece of work.
  */
 const PARKED_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
-  (kind) => kind.class !== 'service' && kind.wheels === 4,
+  (kind) => kind.class !== 'service' && kind.wheels === 4 && kind.id !== DELIVERY_VAN,
 );
 
 /** A small, stable hash of a string. Same answer on every device, forever. */
@@ -72,7 +78,10 @@ function withTraffic(record: DressingRecord, lanes: readonly TrafficLane[]): num
 /** One parked record, as a vehicle. Null when the mix is somehow empty. */
 function parkedVehicle(record: DressingRecord, lanes: readonly TrafficLane[]): DrawnVehicle | null {
   const hash = hashOf(record.id);
-  const kind = PARKED_MIX[hash % PARKED_MIX.length];
+  const kind =
+    record.bay === 'loading'
+      ? VEHICLE_KINDS.find((entry) => entry.id === DELIVERY_VAN)
+      : PARKED_MIX[hash % PARKED_MIX.length];
   if (kind === undefined) return null;
   const colour = kind.colours[(hash >>> 8) % kind.colours.length];
   if (colour === undefined) return null;

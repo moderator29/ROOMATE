@@ -11,6 +11,8 @@ import { usePause } from '../state/pause.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { useProfile } from '../state/profile.ts';
 import { DayRecap } from './parts/DayRecap.tsx';
+import { LarderScreen } from './larder/LarderScreen.tsx';
+import { useKitchen } from '../state/kitchen.ts';
 import { useDayWatch } from '../state/dayRecap.ts';
 import { useCabinRide } from '../state/cabinRide.ts';
 import styles from './FlatScreen.module.css';
@@ -47,6 +49,10 @@ export function FlatScreen({
     [setPaused],
   );
   const [leaving, setLeaving] = useState(false);
+  const kitchenOpen = useKitchen((s) => s.open);
+  const closeKitchen = useKitchen((s) => s.close);
+  // Leaving the flat never leaves the cupboards open for the next visit.
+  useEffect(() => closeKitchen, [closeKitchen]);
   // The tour teaches the same two things while it is running. One at a time.
   const tourInFlat = useFlatCoachStep() !== null;
   /* Seated on a flight: no walking lesson. */
@@ -90,6 +96,13 @@ export function FlatScreen({
         >
           <Pause size={20} strokeWidth={2.8} />
         </button>
+
+        {/* The cupboards, opened at the cooker: the Cook tab over the live flat (ACT-094). */}
+        {kitchenOpen ? (
+          <div className={styles.kitchen}>
+            <LarderScreen startOn="cook" onClose={closeKitchen} />
+          </div>
+        ) : null}
 
         {/* The copilot: its key one rung under pause, its sheet from the right. */}
         <Nosy />

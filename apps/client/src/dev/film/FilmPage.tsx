@@ -7,6 +7,7 @@
 import { FILM_1 } from '@roomate/content';
 import { CardReel } from './CardReel.tsx';
 import { FlatReel } from './FlatReel.tsx';
+import { HeldReel } from './HeldReel.tsx';
 import { LineupReel } from './LineupReel.tsx';
 import { RoomStill } from './RoomStill.tsx';
 
@@ -17,6 +18,7 @@ export function FilmPage({ reelId }: { readonly reelId: string }): React.JSX.Ele
   if ('card' in reel) return <CardReel card={reel.card} seconds={reel.seconds} />;
   if ('lineup' in reel) return <LineupReel lineup={reel.lineup} />;
   if (reel.set === 'street') return <></>;
+  if (reel.hold !== undefined) return <HeldReel reel={{ ...reel, hold: reel.hold }} />;
   return (
     <FlatReel scene={reel.scene} script={reel.script} seconds={reel.seconds} night={reel.night} />
   );

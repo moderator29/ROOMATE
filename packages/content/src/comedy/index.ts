@@ -37,3 +37,4 @@ export * from './airportRadio.js';
 export * from './film.js';
 export { FILM_1 } from './film1.js';
 export * from './film1Lineup.js';
+export * from './film1Night.js';

@@ -14,6 +14,7 @@ import { create } from 'zustand';
 import type { ConnectionStatus } from '../net/connection.ts';
 import { useNetStore } from '../net/store.ts';
 import { useDayRecap } from './dayRecap.ts';
+import { useKitchen } from './kitchen.ts';
 
 interface PauseStore {
   readonly paused: boolean;
@@ -32,8 +33,15 @@ export function holdsSim(paused: boolean, status: ConnectionStatus): boolean {
   return paused && status !== 'connected';
 }
 
-/** What the solo loop asks each frame: the pause sheet or the day recap is up, alone. */
+/**
+ * What the solo loop asks each frame: the pause sheet, the day recap or the
+ * cupboards are up, alone. A recipe takes the minutes it says it does; the
+ * clock does not also run on while the player reads the list.
+ */
 export function simHeldNow(): boolean {
-  const stopped = usePause.getState().paused || useDayRecap.getState().pending !== null;
+  const stopped =
+    usePause.getState().paused ||
+    useDayRecap.getState().pending !== null ||
+    useKitchen.getState().open;
   return holdsSim(stopped, useNetStore.getState().status);
 }

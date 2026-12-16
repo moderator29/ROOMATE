@@ -61,6 +61,30 @@ async function openNight(page: Page): Promise<void> {
   await page.waitForSelector('canvas', { timeout: 120_000 });
 }
 
+declare global {
+  interface Window {
+    /** Dev only, from `DirectedStage`: each staged raccoon's lowest foot joint. */
+    __stageFeet?: () => readonly { readonly id: string; readonly feetY: number }[];
+  }
+}
+
+/** How far a staged raccoon's lowest ankle or toe joint may sit off the floor, metres. */
+const FEET_OFF_FLOOR_M = 0.08;
+
+/**
+ * Every raccoon on the stage has his feet on the floor (`stageFeet.ts`).
+ * The founder's stills showed the thief and the Boss standing in the air.
+ */
+async function expectFeetOnFloor(page: Page): Promise<void> {
+  const feet = await page.evaluate(() => window.__stageFeet?.() ?? []);
+  expect(feet.length, 'the staged cast is readable').toBeGreaterThan(0);
+  for (const { id, feetY } of feet) {
+    expect(Math.abs(feetY), `${id}'s feet are ${feetY.toFixed(3)} m off the floor`).toBeLessThan(
+      FEET_OFF_FLOOR_M,
+    );
+  }
+}
+
 /** Every answer the freeze offers; each one must play through and hand back. */
 const ENDINGS = ['own-it', 'excuse', 'blame', 'run', 'amends'] as const;
 
@@ -74,22 +98,36 @@ for (const ending of ENDINGS) {
       info.project.name !== 'phone' && ending !== 'amends',
       'the other sizes film one ending',
     );
-    test.setTimeout(720_000);
+    /* Software rendering on a shared machine: the scene's clock never skips, so it waits. */
+    test.setTimeout(1_500_000);
     const size = info.project.name;
     await openNight(page);
 
     const on = page.getByTestId('showcase-on');
     await expect(on).toHaveAttribute('data-phase', 'intro', { timeout: 60_000 });
     await page.waitForTimeout(6_000);
+    /* A staged beat hides the HUD, never the way to pause (DECISIONS, 16 December). */
+    const pause = page.getByTestId('pause-button');
+    await expect(pause).toBeVisible();
+    /* On top of the letterbox, not under it: the topmost thing at its centre is the key. */
+    const box = await pause.boundingBox();
+    expect(box).not.toBeNull();
+    const onTop = await page.evaluate(
+      ({ x, y }) =>
+        document.elementFromPoint(x, y)?.closest('[data-testid="pause-button"]') !== null,
+      { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 },
+    );
+    expect(onTop, 'the pause key sits above the letterbox').toBe(true);
     if (ending === 'amends') await jpegShot(page, `${OUT}/${size}-1-sneak.jpg`);
 
     /* Frozen on the catch: the five answers on the right edge. */
     const sheet = page.getByTestId('comedy-choice');
-    await expect(sheet).toBeVisible({ timeout: 300_000 });
+    await expect(sheet).toBeVisible({ timeout: 720_000 });
     await expect(on).toHaveAttribute('data-phase', 'choosing');
     for (const kind of ENDINGS) {
       await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
     }
+    await expectFeetOnFloor(page);
     if (ending === 'amends') {
       await page.waitForTimeout(2_500);
       await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
@@ -99,10 +137,11 @@ for (const ending of ENDINGS) {
     await expect(sheet).toBeHidden();
     await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });
     await page.waitForTimeout(7_000);
+    await expectFeetOnFloor(page);
     await jpegShot(page, `${OUT}/${size}-3-ending-${ending}.jpg`);
 
     /* The ending plays out and control comes back. */
-    await expect(on).toHaveCount(0, { timeout: 180_000 });
+    await expect(on).toHaveCount(0, { timeout: 420_000 });
     await expect(page.getByTestId('hud')).toBeVisible();
     /*
      * The clock held while the scene played. It ran for minutes of real

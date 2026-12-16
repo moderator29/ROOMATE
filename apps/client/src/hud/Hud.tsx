@@ -104,9 +104,12 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
    * Chores in the bedroom shrugged at you with a question mark while the
    * sink stood four metres away with the washing up in it.
    */
-  const nearestWith = (verbs: readonly InteractionVerb[]): (() => void) => {
+  const nearestWith = (
+    verbs: readonly InteractionVerb[],
+    first?: readonly InteractionVerb[],
+  ): (() => void) => {
     return () => {
-      game.interactNearest(verbs);
+      game.interactNearest(verbs, first);
     };
   };
 
@@ -130,7 +133,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       id: 'cook',
       label: t('hud.wheel.cook'),
       icon: <ChefHat size={16} aria-hidden />,
-      onSelect: nearestWith(['prepare', 'cook', 'brew', 'eat', 'raid']),
+      /* The cooker first, wherever he is: Cook opens the cupboards there (ACT-094). */
+      onSelect: nearestWith(['prepare', 'cook', 'brew', 'eat', 'raid'], ['prepare']),
     },
     {
       id: 'chores',

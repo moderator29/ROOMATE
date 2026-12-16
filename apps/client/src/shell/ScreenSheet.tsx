@@ -25,6 +25,11 @@ export interface ScreenSheetProps {
   /** The sheet's finish: the night kit, or the phone's light paper. */
   readonly finish?: 'night' | 'light';
   readonly testId?: string;
+  /**
+   * Draw the flat's still behind the sheet. Off when the sheet opens over
+   * the live flat itself (the cupboards at the cooker), which is the world.
+   */
+  readonly backdrop?: boolean;
 }
 
 /**
@@ -51,12 +56,13 @@ export function ScreenSheet({
   footer,
   finish = 'night',
   testId,
+  backdrop = true,
 }: ScreenSheetProps): React.JSX.Element {
   const phase = useWorldPhase();
 
   return (
     <div className={styles.frame} data-testid={testId} data-phase={phase}>
-      <WorldBackdrop phase={phase} />
+      {backdrop ? <WorldBackdrop phase={phase} /> : null}
       {/* The world itself is the way back: a tap on it closes the sheet. */}
       <Press className={styles.scrim} onClick={onBack} decorative testId="sheet-scrim" />
       {rail === undefined ? null : <nav className={styles.rail}>{rail}</nav>}

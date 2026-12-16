@@ -243,7 +243,10 @@ export function nearestOffering(
     | { object: InteriorObjectDef; verb: InteractionVerb; distance: number; incidental: boolean }
     | undefined;
   for (const object of apartment.objects) {
-    const match = interactionsForKind(object.kind).find((def) => verbs.includes(def.verb));
+    /* The player's search: a roommates' own verb is never his (ACT-095). */
+    const match = interactionsForKind(object.kind).find(
+      (def) => def.roommatesOnly !== true && verbs.includes(def.verb),
+    );
     if (!match) continue;
     const incidental = INCIDENTAL_KINDS.includes(object.kind);
     const away = distance(interactSpot(object), from);

@@ -210,6 +210,7 @@ import {
   type QuestEvent,
 } from './store.ts';
 import { tellStory } from '../story/missions/bus.ts';
+import { useKitchen } from '../state/kitchen.ts';
 import { debugHour } from '../perf/stats.ts';
 
 /**
@@ -1154,6 +1155,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
       return;
     }
+    /*
+     * At the cooker, the cupboards open (ACT-094): no timer runs and no meter
+     * moves; what he makes and how long it takes is the recipe's, chosen on
+     * the Larder's Cook tab, which finds the cooker in what is in reach.
+     */
+    if (verb === 'prepare') {
+      useKitchen.getState().show();
+      push();
+      return;
+    }
     const def = interactionFor(home, objectId, verb);
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
@@ -1722,9 +1733,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       }
       api.interact(targetId, def.verb);
     },
-    interactNearest: (verbs: readonly InteractionVerb[]) => {
+    interactNearest: (verbs: readonly InteractionVerb[], first?: readonly InteractionVerb[]) => {
       const nowMs = performance.now();
-      const found = nearestOffering(home, here(), verbs);
+      const found =
+        (first === undefined ? undefined : nearestOffering(home, here(), first)) ??
+        nearestOffering(home, here(), verbs);
       if (!found) {
         state.emote = { mark: 'question', at: nowMs };
         push();

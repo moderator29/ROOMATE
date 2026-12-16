@@ -41,7 +41,11 @@ export interface GameApi {
    * verbs. The wheel sends this: the sink four metres away is what "chores"
    * means in a bedroom.
    */
-  readonly interactNearest: (verbs: readonly InteractionVerb[]) => void;
+  readonly interactNearest: (
+    verbs: readonly InteractionVerb[],
+    /** Tried first, across the whole flat: Cook means the cooker, wherever it is. */
+    first?: readonly InteractionVerb[],
+  ) => void;
   /** Drop an automatic walk. The player taking the stick back sends this. */
   readonly cancelApproach: () => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */

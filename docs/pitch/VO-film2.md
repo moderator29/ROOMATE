@@ -65,12 +65,11 @@ Two takes of each line is about 1646 characters.
 
 Two takes of every line, picked by length (`tools/film2/takes.ts`). F2-36 and F2-37 were added for the forgotten-key payoff (`FILM-CREATIVE-NOTES.md` §6). Text sent to ElevenLabs, tags included: 2,332 characters for F2-01 to F2-35 and 139 for F2-36 and F2-37, 2,471 in all, inside the 3,000 the founder allowed for this film.
 
-
 ## Lift lines, 16 December
 
-| Id | Who | Line | Take |
-|---|---|---|---|
-| F2-38 | Freeloader | My tail! | F2-38.mp3 (take 2) |
+| Id    | Who        | Line                   | Take               |
+| ----- | ---------- | ---------------------- | ------------------ |
+| F2-38 | Freeloader | My tail!               | F2-38.mp3 (take 2) |
 | F2-39 | Bill-Payer | Why are you like this? | F2-39.mp3 (take 2) |
 
 103 characters sent (two takes each, tags included). Film 2 total: 2,574 of 3,000.

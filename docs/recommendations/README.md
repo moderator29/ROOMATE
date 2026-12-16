@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2363 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1745 film, 618 later. Done 156, in progress 73, assigned 278, open 1850, parked 6.
+**2365 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1747 film, 618 later. Done 156, in progress 73, assigned 278, open 1852, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 259   | 206  | 53    | 1    | 1           | 35       | 221  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 261   | 208  | 53    | 1    | 1           | 35       | 223  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
@@ -220,3 +220,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Re-check 11, 16 December:** after the merge of efba197e: the bigger plan (702be11b) closes FLAT-197, 224, 258 and 263 and advances FLAT-209 and 210; Tuesday in the flat (6b60f96c) closes PET-017, 018 and 020; the 7.15 MB first load (78ba272a) closes SYS-029; the hood (df882f5c) advances FLAT-103. Waves 91 to 95 routed in TODO c632018e. The clothes ruling (c632018e) is not in the code yet (CHAR-099).
 - **Wave 103, 16 December:** time at work and on the road as played: 2 items in [systems.md](systems.md), with file and line.
 - **Wave 104, 16 December:** corner-shop food as played: 1 item in [flat-actions.md](flat-actions.md); COM-088 done (f983479d: a bought lock is a real purchase and changes the next raid), ACT-025 in progress.
+- **Wave 105, 16 December:** the accessibility settings as played: 2 items in [ui-flows.md](ui-flows.md), with file and line.

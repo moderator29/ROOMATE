@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-259 items: 206 film, 53 later. Done 1, in progress 1, assigned 35, open 221, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+261 items: 208 film, 53 later. Done 1, in progress 1, assigned 35, open 223, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -425,3 +425,12 @@ Phone messages as played, read in `apps/client/src/hud/phone/` (`flatThread.ts`,
 | UI-257 | A text quotes the job's rule.        | S    | M      | UI, B   | film  | open   | Give each quest a nudge line per roommate, in their voice, twelve words or fewer ("Rent jar looks thin. Just saying."), instead of `phone.msg.quest` with the condition pasted in.                                          | new      |
 | UI-258 | The wrong roommate chases the rent.  | S    | M      | B       | film  | open   | Pick the sender by who cares: the Bill-Payer for rent, the Boss Lady for mess, the Boss for jobs, read from their weights. Give each a line per subject, so the same news sounds different from each.                       | new      |
 | UI-259 | Texting changes nothing between you. | S    | M      | Systems | later | open   | A reply is stored on the phone only (`phoneBook.ts:466`). Let a kind or a rude message add a small good moment or grudge in the sim, and let a roommate who holds a grudge leave you on "Read".                             | new      |
+
+## Wave 105 (16 December): the accessibility settings as played
+
+The accessibility settings as played, read in `apps/client/src/state/settings.ts` and `apps/client/src/styles/accessibility.css` on integration. Waves 43 and 67 still stand. The two items, each with file and line: (1) High contrast brings the old purple back. Its block (`accessibility.css:37-46`, last changed 7 December) sets lavender and violet night tokens over the charcoal base of 14 December (`tokens.css:85-93`), so the players who need contrast get the look the art direction dropped (UI-259). (2) "Larger" text scales the whole game to 125% (`accessibility.css:28-30`), and no still or test shows it at 780x360, where a 390-pixel-tall screen has the least room (UI-260).
+
+| Id     | Item                                             | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                               | Replaces |
+| ------ | ------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-260 | High contrast is the old purple.                 | S    | M      | UI   | film  | open   | Rewrite the high-contrast block from the current charcoal and off-white tokens: darker surfaces, full off-white text, stronger edges, no violet. Add a test that each high-contrast value is in the current palette.       | new      |
+| UI-261 | "Larger" text is never checked on a small phone. | S    | M      | UI   | film  | open   | Add the HUD, the phone, the pause sheet and one side sheet at "Larger" to the 780x360 and 844x390 shots, and a check that nothing clips or leaves the screen. Where it does, wrap or move the item, never shrink the type. | new      |

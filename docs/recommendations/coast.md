@@ -1,6 +1,6 @@
 # The coast (Gull Point) and the lake resort
 
-81 items: 60 film, 21 later. Done 10, in progress 0, assigned 3, open 68, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+82 items: 61 film, 21 later. Done 10, in progress 0, assigned 3, open 69, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The coast and the lake resort (film 3's destination)
 
@@ -121,3 +121,11 @@ Gull Point in play, read in `apps/client/src/world/coast/play/` (`CoastPlay.tsx`
 | COAST-079 | The coast sun and the title ignore the hour.                         | S    | M      | E    | film  | open   | Step the sun every game quarter hour, not once on landing; the sky can rebuild that rarely. Pick the title line by hour from content: day "31°, sunny. No chores.", evening "Sunset. Still no chores.", night "Dark. The sea is still there.".              | new      |
 | COAST-080 | A reload ends the holiday he paid for.                               | S    | M      | E, S | film  | open   | Save `away` and the halt as the landing in session storage, so a reload or a phone dropping the tab puts him back on the halt. A new session still starts at home, as `trip.ts` says.                                                                       | new      |
 | COAST-081 | Two roommates on the same flight cannot see each other at the coast. | S    | H      | E, S | film  | open   | Pass `<PlayPresence motion={motion} projector />` into `CoastPlay` as its children, as the street does, so the room for Saltmere shows who else landed. Test with two tabs on the same flight.                                                              | new      |
+
+## Wave 164 (16 December): sand that reads as corrugated iron
+
+The coast stills against `docs/ART-DIRECTION.md`, on integration at 98f00f56. In `docs/screens/coast/promenade-844x390-high.png` (18:54) the dry sand reads as corrugated iron: hard parallel stripes the whole width of the beach. The ripple is one cosine at one wavelength, 0.55 m, in one direction, at strength 0.35 (`sea/Beach.tsx:138-142`, `seaSky.ts:363-364`), and a low sun shows every one (COAST-082).
+
+| Id        | Item                                                       | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                             | Replaces |
+| --------- | ---------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| COAST-082 | The dry sand is striped like corrugated iron at a low sun. | S    | M      | E    | film  | open   | Sum two ripple wavelengths at slightly different angles, warp the phase with the grain noise, halve the strength and ease it down as the sun drops. Re-shoot the promenade at 18:54 and the beach at 14:00 side by side. | new      |

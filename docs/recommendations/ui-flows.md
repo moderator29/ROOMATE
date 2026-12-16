@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-379 items: 282 film, 97 later. Done 39, in progress 3, assigned 92, open 244, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+381 items: 284 film, 97 later. Done 39, in progress 3, assigned 92, open 246, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -727,3 +727,12 @@ The words on screens added since 14 December, read in `packages/content/src/copy
 | UI-377 | The spin says "phone" on a desktop and "one per account" beside Re-spin. | S    | M      | H    | film  | open   | Use "Dealt on this device. Kept with your save." and "Free. Re-spin after seven days." Read the days from `SPIN_RULES`. Keep the account wording for when the hosted spin is live. | new      |
 | UI-378 | Six player lines say flatmate; the game says roommate.                   | S    | M      | H, B | film  | open   | Change the six lines to roommate. Add "flatmate" to the copy guard's word list for player strings, so it cannot come back. Comments may keep it.                                   | new      |
 | UI-379 | New panels type their words outside the copy table.                      | S    | L      | H    | later | open   | Move the nine strings to `copy.ts` keys and read them with `t()`. The copy length check then covers them.                                                                          | new      |
+
+## Wave 164 (16 December): the newest stills against the art direction
+
+The newest stills against `docs/ART-DIRECTION.md` (Interface: "Bright and warm, not a dark console menu", "Gold for the one important action", lines 106-107), on integration at 98f00f56. (1) The pause sheet is still the near-black console panel that UI-081 and UI-181 retired for the phone and the tour (`docs/screens/pause/sheet-844x390.jpg`). "Back to it", the one important action, is a dark outline button like the rest (`PauseSheet.tsx`, every button `variant="secondary"`) (UI-380). (2) The crash card is the same dark card on a black page (`docs/screens/model-boundary/app-crash-844x390.jpg`, `ErrorScreen.tsx:67-84`). Its `NightCity` backdrop is WebGL, so when WebGL is what failed, the page is black. Reload is not gold (UI-381).
+
+| Id     | Item                                           | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                        | Replaces |
+| ------ | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-380 | The pause sheet is still a dark console panel. | S    | M      | H    | film  | open   | Move the sheet to the light device finish UI-081 made for the phone. Make "Back to it" the gold primary; the rest stay secondary. Re-shoot at the four sizes.       | new      |
+| UI-381 | The crash card is a dark card on a black page. | S    | M      | H    | film  | open   | Use the light card and a CSS-painted backdrop (no WebGL, so it shows when WebGL failed). Make Reload gold and Back secondary. Re-shoot the four `app-crash` stills. | new      |

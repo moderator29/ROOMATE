@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2551 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1869 film, 682 later. Done 217, in progress 80, assigned 374, open 1874, parked 6.
+**2556 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1869 film, 687 later. Done 217, in progress 80, assigned 374, open 1879, parked 6.
 
 ## How to read an item
 
@@ -100,7 +100,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 362   | 268  | 94    | 39   | 2           | 93       | 227  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 42    | 36   | 6     | 2    | 4           | 10       | 25   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 54    | 28   | 26    | 2    | 4           | 12       | 36   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 59    | 28   | 31    | 2    | 4           | 12       | 41   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 127   | 88   | 39    | 4    | 1           | 25       | 96   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
@@ -269,3 +269,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 145, 16 December:** the open scenarios, cheapest to ship first: 2 items in [comedy-map.md](comedy-map.md), each with file and line.
 - **Wave 146, 16 December:** what the world forgets to say: 2 items in [sound.md](sound.md), each with file and line.
 - **Wave 147, 16 December:** what a closed screen forgets: 4 items in [systems.md](systems.md), top three with file and line.
+- **Wave 148, 16 December:** row rules that trust the whole row: 5 items in [multiplayer.md](multiplayer.md), top three with file and line. Read only; no migration was applied.

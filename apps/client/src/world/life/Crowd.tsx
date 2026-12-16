@@ -14,7 +14,7 @@
  * `docs/DECISIONS.md`, 11 December.
  *
  * - **Near.** The nearest `CROWD_LOD.nearCount` people within
- *   `nearRadiusMetres` of the player, on screen, are the full skinned model
+ *   `nearRadiusMetres` of the camera, on screen, are the full skinned model
  *   (`CrowdNear.tsx`): the player's own clips, stabiliser and life layer.
  *   One draw call each.
  * - **Far.** Everybody else is the far copy, baked on load into a walk
@@ -66,6 +66,7 @@ import { FRAME, bakeFar } from './crowdBake.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
+import { chooseNear } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
@@ -119,6 +120,12 @@ interface Viewer {
 
 /** A floor gap above this is another storey. */
 const STOREY_GAP_M = 2;
+
+const NEAR_BANDS = {
+  radius: CROWD_LOD.nearRadiusMetres,
+  release: CROWD_LOD.nearReleaseMetres,
+  swapMargin: CROWD_LOD.nearSwapMarginMetres,
+};
 
 /** How far up or down a person's floor is from the viewer's; zero where a place has one floor. */
 function floorGap(person: CrowdPerson, viewer: Viewer): number {
@@ -209,6 +216,18 @@ function readConversations(
     const target = lookId === undefined ? undefined : byId.get(lookId);
     const look =
       target === undefined ? person.facing : Math.atan2(target.x - person.x, target.z - person.z);
+    if (talk.line !== undefined) {
+      /* An outburst: one line, said throughout, nobody to turn to. */
+      out.set(person.id, {
+        act: 'speak',
+        look: person.facing,
+        speaking: true,
+        text: talk.line,
+        murmur: false,
+        key: talk.id,
+      });
+      continue;
+    }
     const murmur = beat.line === null;
     out.set(person.id, {
       act: beat.acts[place] ?? 'listen',
@@ -404,21 +423,21 @@ function CrowdDrawn({
     );
     saidRef.current = bubblesFor(visible, talking, viewer);
 
-    /* The near tier: keep whoever is still close, then fill with the nearest. */
+    /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
-    const taken = new Set<string>();
-    const holders: (string | null)[] = near.slots.map((slot) => {
-      const entry = slot === null ? undefined : byId.get(slot.id);
-      if (entry === undefined || entry.d > CROWD_LOD.nearReleaseMetres) return null;
-      taken.add(entry.person.id);
-      return entry.person.id;
-    });
-    const waiting = visible
-      .filter((entry) => entry.d <= CROWD_LOD.nearRadiusMetres && !taken.has(entry.person.id))
-      .sort((a, b) => a.d - b.d);
-    for (let i = 0; i < holders.length && waiting.length > 0; i += 1) {
-      if (holders[i] === null) holders[i] = waiting.shift()?.person.id ?? null;
-    }
+    const cam = camera.position;
+    const holders = chooseNear(
+      near.slots.map((slot) => slot?.id ?? null),
+      visible.map(({ person, info }) => ({
+        id: person.id,
+        d: Math.hypot(
+          info.at.x - cam.x,
+          (person.floorY ?? 0) + (FIGURE_HEIGHT_M * person.look.height) / 2 - cam.y,
+          info.at.z - cam.z,
+        ),
+      })),
+      NEAR_BANDS,
+    );
 
     const wanted = holders.map((id) => (id === null ? null : (byId.get(id)?.info.model ?? null)));
     if (wanted.some((model, i) => model !== null && model !== shown.current[i])) {

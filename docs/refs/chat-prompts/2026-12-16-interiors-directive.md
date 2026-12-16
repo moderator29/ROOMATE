@@ -2744,3 +2744,31 @@ Every street, building, destination, vehicle and interior should feel like it be
 
 The objective is not simply to make ROOMATE bigger. It is to make every part of ROOMATE look and feel significantly better.
 
+
+## 16 Dec 2026, about 11:05 UTC: follow-up (word for word)
+
+Image: `2026-12-16-interiors-directive/plane-seats-roomate-every-seat.png` (economy cabin with "ROOMATE" on every headrest).
+
+> This stuffs you put roomate in each sit that's brand need to be number and for sit don't you know how real airports do it and flow make their things go ? You get hat I mean this interiors is for this places too flow etc more refs too flow vibes make this really lovely it looks dry rn in the city and whole games needs some epics looks flow you get this is upgrade so supposed to be fast as the camera quality etc works add 2 more agents on other things while the interior 2 agents work on all other things need it to be fast that's why I now need 4 agents going well hard and sharp on things okey ?!
+
+## 16 Dec 2026, about 11:20 UTC: follow-up 2 (word for word)
+
+Images: `station-platform-crowd.png`, `street-night-van.png`, `station-crowd-circled.jpg` (two human-looking townsfolk circled on the station platform).
+
+> Bro all the cars plane and airports and restaurants and stations etc everything have and should have interior okay ?! Sharp clean upgrade okay ?! Read the prompt and pick many things to help make this quality!!make all make all this streets roads sides skyscrapers and malls from this video have interiors like some shops with names random names designs quality flows in shoes some houses gym etc you get it the quality matters a lot a lot you get and in cars like that car can have a name of a company formed and some arts stuffs no plate number too please add plate number give an identity flow for it you get me and do this smart cleaner look all this city being many should all be our characters okay all this should be filled with our characters but you know less important you get and flow you get some should look smaller and smaller body some should looks normal you get all our characters okay replace this one I said we use before you get me ?the trains from outside could have interiors inside too planes too clean think massively high end too okay ?!
+
+## 16 Dec 2026, about 11:35 UTC: follow-up 3, weather on the ground (word for word)
+
+Two screen recordings (not committed); contact sheets `snow-ref-1.jpg`, `snow-ref-2.jpg`: snow settled thick on roofs, rails, steps, lanterns and bridge railings, footprints in it, warm lit windows, falling flakes, mist. The scene's buildings are one country's style; we take only the weather technique, never the setting.
+
+> Look at this, when it's snowing it's showing on the ground and looks feeling as you can see make ours like that but in road the snows should not be heap! But clean some people should be in road like working like cleaning the snow or it's not cool ? You get that would make it look real world in rains too should show the feel on ground in areas and sun too everywhere be day flow etc you get shining, sun clear all everywhere clear shining clean quality!!
+
+## 16 Dec 2026, about 11:40 UTC: follow-up 4, queue, sea, and a fourth film (word for word)
+
+> Look one thing don't forget to do what you weee doing before I send any msg in chat add them as queue finish with what you tacking or doing and then get to next give all agents its infos not that when you mid something then I send a msg and you forget what you were on and start that new one hope that's not happening?! Please!!! Make it lovely high clean and be fast on this please do you have an agent to spare that's very good in design and quality okay that would have the game  and video ready to show founder today the major work okay ? Let's cook! One instructions and flow in the video work in the update after this interior and fronted works done that's going on now that it should capture scenes or everywhere and every area in the game okay as a 4th video okay ?? And that time you only use 1 agent each for it okay because that would do just giving you heads up you get me for it that one would show every areas bro also in that video I sent you the the water and the sounds please  need it like that in our seas I need more seats areas and boats and ships real clean in the sea and the water looks clean real looks and like real time you get what I mean and the 4th video capture everywhere like viewing the world seeing everything you get like a game showcases everywhere video you get what I mean ? All areas airports airplane inside cars insides too views flows hospitals, inside it wards flows streets from up and insides too on everything and flow you get seeing it all flow etc like drone entering everywhere but make this high gauging and lovely quality visuals you get me ?!
+
+## 16 Dec 2026, about 12:00 UTC: follow-up 5, the kerb snow (word for word)
+
+Image: `snow-kerb-tube-circled.jpg` (the smooth white tube of snow along the kerb, circled).
+
+> Is that snow ? wth can't you see the references images shows droped looks real send the agents that also for the water and oceans rivers views agent working on that too video so it get real points and levels we want you get but yep keep organizing and let's round this up asap!

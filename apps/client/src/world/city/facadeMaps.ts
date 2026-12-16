@@ -156,6 +156,9 @@ const ROOM_LIGHTS: readonly (readonly [number, number, number])[] = [
   [255, 206, 140],
 ];
 
+/** How bright a shop's interior burns after dark, of its painted colour. */
+const SHOP_GLOW = 0.82;
+
 /**
  * Some floors are out for the night and some are working late: a floor's
  * own share of lit rooms, from none to nearly double the family's.
@@ -225,9 +228,9 @@ export function paintFacade(
           if (def.interior) {
             const shop = inside(cx, fx, fy);
             /* The glass over it: a little of the street mirrored, mostly the shop. */
-            r = shop[0] * 0.78 + glass[0] * 0.22;
-            g = shop[1] * 0.78 + glass[1] * 0.22;
-            b = shop[2] * 0.78 + glass[2] * 0.22;
+            r = shop[0] * 0.88 + glass[0] * 0.12;
+            g = shop[1] * 0.88 + glass[1] * 0.12;
+            b = shop[2] * 0.88 + glass[2] * 0.12;
             rough = def.glassRough;
             metal = def.glassMetal;
             break;
@@ -311,10 +314,11 @@ export function paintFacade(
             : RELIEF[what];
       const room = Math.floor(cx / roomSpan);
       if (what === 'glass' && def.interior) {
+        /* A shop's own light, held under white so its shelves and screens still read after dark. */
         const shop = inside(cx, fx, fy);
-        glow[at] = clamp(shop[0]);
-        glow[at + 1] = clamp(shop[1]);
-        glow[at + 2] = clamp(shop[2]);
+        glow[at] = clamp(shop[0] * SHOP_GLOW);
+        glow[at + 1] = clamp(shop[1] * SHOP_GLOW);
+        glow[at + 2] = clamp(shop[2] * SHOP_GLOW);
       } else if (what === 'glass' && hash(room, cy, 3) < def.lit * floorLit(cy)) {
         const pick =
           ROOM_LIGHTS[Math.floor(hash(room, cy, 5) * ROOM_LIGHTS.length)] ?? ROOM_LIGHTS[0];

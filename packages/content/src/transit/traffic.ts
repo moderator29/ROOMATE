@@ -40,8 +40,13 @@ export const TRAFFIC = {
    * Twenty-four since 14 December, the founder's "don't make it crowded…
    * make it organized neat street": one every 140 m at the busiest hour,
    * light traffic that keeps the road alive without filling it.
+   *
+   * Forty-two since 16 December, on the founder's newer word: "city vibes
+   * busy people around… streets road… the flow cars moving". One every
+   * 80 m at the busiest hour — still seven times `slowGapM`, so the road
+   * flows rather than queues — and the same five draws as before.
    */
-  maxVehicles: 24,
+  maxVehicles: 42,
   /** Lanes are this far either side of a street's centre line. */
   laneOffsetM: 2.6,
   /** Nose to tail, at rest. A vehicle never comes closer than this. */
@@ -75,6 +80,22 @@ export const TRAFFIC = {
     flashSeconds: 1.2,
     flashRate: 5,
     flashLevel: 1.6,
+  },
+  /**
+   * The nudge (the founder, 16 December, from his reference clips): now and
+   * then an impatient driver, held up by somebody crossing, rolls on at a
+   * walking crawl until the bumper is a hand's width from them. They hop
+   * back and give the car a piece of their mind (`world/life/nudge.ts`).
+   * Comic, never violent: it creeps, it never touches, and only after it
+   * has waited. `share` of the fleet drives like this.
+   */
+  nudge: {
+    share: 0.15,
+    /** Held up this long before the impatient ones creep on, seconds. */
+    afterSeconds: 0.9,
+    /** How close the bumper comes to the person, metres. */
+    gapM: 0.2,
+    creepMps: 0.3,
   },
   /**
    * Each street is a ring: a vehicle leaving one end comes back on at the

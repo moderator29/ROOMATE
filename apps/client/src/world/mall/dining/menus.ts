@@ -1,0 +1,536 @@
+/**
+ * Every restaurant's own menu, on the back wall over its counter, and its
+ * own tableware, on its own tables. A menu is built against the wall facing
+ * the room, `width` wide; its lines of writing are short bars at reading
+ * size, in the board's own ink. Tableware is built on a table's top, laid
+ * along the table's `length`.
+ */
+
+import type { DiningMenuKind, TablewareKind } from '@roomate/content';
+import type { MallMaterialKey } from '../mallMaterials.ts';
+import { rgb, type Rgb } from '../fitKit.ts';
+import { N, type Cols } from './cols.ts';
+import type { Place } from './place.ts';
+
+export type MenuPiece = (p: Place, c: Cols, width: number) => void;
+export type TablewarePiece = (p: Place, c: Cols, top: number, length: number) => void;
+
+/** How long the n-th line of writing on a board is, as a share of the line: never all alike. */
+function lineShare(n: number): number {
+  return 0.45 + ((n * 37) % 11) / 20;
+}
+
+/** Rows of writing, left-aligned from `x`, `width` long at most, with a price at the right end. */
+function writing(
+  p: Place,
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  rows: number,
+  gap: number,
+  ink: Rgb,
+  key: MallMaterialKey = 'goods',
+  seed = 0,
+): void {
+  for (let r = 0; r < rows; r += 1) {
+    const len = width * 0.72 * lineShare(r + seed);
+    p.card(key, x + len / 2, y - r * gap, z, len, gap * 0.38, ink);
+    p.card(key, x + width - 0.06, y - r * gap, z, 0.1, gap * 0.38, ink);
+  }
+}
+
+const MENU_Y = 2.75;
+
+/** The diner: a black-framed lightbox with black letters slotted in rows. */
+const letterLightbox: MenuPiece = (p, c, width) => {
+  p.box('darkMetal', 0, MENU_Y, 0.03, width, 1.15, 0.08);
+  p.box('goodsGlow', 0, MENU_Y, 0.075, width - 0.1, 1.05, 0.01, c.glow);
+  p.box('goodsGlow', 0, MENU_Y + 0.42, 0.083, width - 0.1, 0.18, 0.006, c.wallTrim);
+  for (const s of [-1, 1])
+    writing(
+      p,
+      s < 0 ? -width / 2 + 0.15 : 0.1,
+      MENU_Y + 0.18,
+      0.085,
+      width / 2 - 0.25,
+      5,
+      0.12,
+      N.black,
+      'goods',
+      s,
+    );
+};
+
+/** The noodle bar: timber tags on a rail, one dish to a tag, hung on cords. */
+const woodenTags: MenuPiece = (p, c, width) => {
+  p.box('timber', 0, MENU_Y + 0.55, 0.06, width, 0.05, 0.05);
+  const n = Math.max(6, Math.floor(width / 0.32));
+  for (let i = 0; i < n; i += 1) {
+    const x = -width / 2 + (i + 0.5) * (width / n);
+    const h = 0.7 + (i % 3) * 0.08;
+    p.box('darkMetal', x, MENU_Y + 0.5, 0.06, 0.006, 0.1, 0.006);
+    p.box(
+      'goods',
+      x,
+      MENU_Y + 0.45 - h / 2,
+      0.06,
+      0.22,
+      h,
+      0.02,
+      i % 4 === 0 ? c.wallTrim : c.wood,
+    );
+    for (let k = 0; k < 4; k += 1)
+      p.box(
+        'goods',
+        x,
+        MENU_Y + 0.33 - k * 0.11,
+        0.072,
+        0.05,
+        0.07,
+        0.004,
+        i % 4 === 0 ? N.white : N.black,
+      );
+    p.box('goods', x, MENU_Y + 0.42 - h, 0.072, 0.12, 0.04, 0.004, N.red);
+  }
+};
+
+/** The pizzeria: a painted plaque, mustard border, cream lettering, a painted pie in the middle. */
+const paintedPlaque: MenuPiece = (p, c, width) => {
+  p.box('goods', 0, MENU_Y, 0.03, width, 1.2, 0.05, c.glow);
+  p.box('goods', 0, MENU_Y, 0.06, width - 0.12, 1.08, 0.01, c.seatTrim);
+  p.panel('goods', 0, MENU_Y, 0.07, 0.5, 0.5, 0.01, N.bread, 9);
+  p.panel('goods', 0, MENU_Y, 0.075, 0.42, 0.42, 0.01, N.red, 9);
+  for (const [x, y] of [
+    [-0.08, 0.06],
+    [0.1, -0.04],
+    [-0.04, -0.12],
+    [0.06, 0.12],
+  ] as const)
+    p.panel('goods', x, MENU_Y + y, 0.08, 0.07, 0.07, 0.006, N.white, 5);
+  writing(p, -width / 2 + 0.2, MENU_Y + 0.38, 0.068, width / 2 - 0.55, 6, 0.13, N.linen);
+  writing(p, 0.35, MENU_Y + 0.38, 0.068, width / 2 - 0.55, 6, 0.13, N.linen, 'goods', 3);
+};
+
+/** The cafe: a chalk board in a timber frame, the hand-drawn cup in the corner. */
+const chalkBoard: MenuPiece = (p, c, width) => {
+  p.box('goods', 0, MENU_Y, 0.03, width, 1.3, 0.05, c.wood);
+  p.box('goods', 0, MENU_Y, 0.058, width - 0.1, 1.2, 0.01, rgb('#2b302c'));
+  writing(p, -width / 2 + 0.15, MENU_Y + 0.45, 0.066, width * 0.6, 8, 0.115, N.linen);
+  p.hoop('goods', width / 2 - 0.45, MENU_Y - 0.2, 0.07, 0.14, 0.008, N.linen);
+  p.box('goods', width / 2 - 0.45, MENU_Y + 0.12, 0.066, 0.34, 0.012, 0.004, c.wallTrim);
+  for (let i = 0; i < 3; i += 1)
+    p.box(
+      'goods',
+      width / 2 - 0.52 + i * 0.07,
+      MENU_Y + 0.05 + i * 0.03,
+      0.066,
+      0.01,
+      0.12,
+      0.004,
+      N.linen,
+    );
+};
+
+/** The bistro: three small cards in brass frames, lit from a picture light above each. */
+const framedCard: MenuPiece = (p, c) => {
+  for (const x of [-0.8, 0, 0.8]) {
+    p.box('brass', x, MENU_Y - 0.1, 0.02, 0.5, 0.68, 0.03);
+    p.box('goods', x, MENU_Y - 0.1, 0.04, 0.42, 0.6, 0.006, N.linen);
+    writing(p, x - 0.16, MENU_Y + 0.08, 0.045, 0.32, 6, 0.07, c.wall);
+    p.box('brass', x, MENU_Y + 0.34, 0.08, 0.3, 0.03, 0.04);
+    p.box('goodsGlow', x, MENU_Y + 0.32, 0.09, 0.26, 0.01, 0.02, c.glow);
+  }
+};
+
+/** The espresso bar: a felt letter board on the pegboard, white letters pushed in. */
+const pegboardLetters: MenuPiece = (p, c, width) => {
+  const w = Math.min(width, 2.4);
+  p.box('timber', 0, MENU_Y, 0.04, w, 1.0, 0.04);
+  p.box('goods', 0, MENU_Y, 0.065, w - 0.08, 0.92, 0.01, N.black);
+  writing(p, -w / 2 + 0.12, MENU_Y + 0.34, 0.072, w - 0.24, 7, 0.11, N.white);
+  p.box('goods', -w / 2 + 0.3, MENU_Y + 0.34, 0.074, 0.3, 0.06, 0.004, c.wallTrim);
+};
+
+/** The bakery: a roll of kraft paper on a bar, the day's bakes written down it in marker. */
+const kraftRoll: MenuPiece = (p, c, width) => {
+  const w = Math.min(width, 1.6);
+  p.cyl('timber', 0, MENU_Y + 0.66, 0.08, 0.05, 0.02);
+  p.box('darkMetal', 0, MENU_Y + 0.68, 0.08, w + 0.2, 0.03, 0.03);
+  p.box('goods', 0, MENU_Y + 0.68, 0.08, w, 0.1, 0.1, rgb('#b88c5a'));
+  p.box('goods', 0, MENU_Y - 0.1, 0.06, w, 1.5, 0.006, rgb('#c9a06d'));
+  writing(p, -w / 2 + 0.12, MENU_Y + 0.45, 0.065, w - 0.24, 9, 0.12, N.black);
+  p.box('goods', -w / 2 + 0.3, MENU_Y + 0.55, 0.066, 0.4, 0.05, 0.004, c.wallTrim);
+};
+
+/** The chicken shop: a row of three menu screens, lit, a meal on each and its price in a stripe. */
+const screenRow: MenuPiece = (p, c, width) => {
+  const n = 3;
+  const sw = Math.min(1.3, (width - 0.2) / n - 0.08);
+  for (let i = 0; i < n; i += 1) {
+    const x = (i - 1) * (sw + 0.08);
+    p.box('darkMetal', x, MENU_Y, 0.04, sw + 0.04, sw * 0.6, 0.05);
+    p.box('goodsGlow', x, MENU_Y, 0.068, sw, sw * 0.56, 0.006, i === 1 ? c.seatTrim : c.wall);
+    p.panel(
+      'goodsGlow',
+      x - sw * 0.15,
+      MENU_Y + 0.02,
+      0.073,
+      sw * 0.42,
+      sw * 0.3,
+      0.004,
+      N.bread,
+      7,
+    );
+    p.box(
+      'goodsGlow',
+      x - sw * 0.15,
+      MENU_Y - sw * 0.04,
+      0.076,
+      sw * 0.2,
+      sw * 0.06,
+      0.004,
+      N.crust,
+    );
+    p.box(
+      'goodsGlow',
+      x + sw * 0.28,
+      MENU_Y + sw * 0.08,
+      0.075,
+      sw * 0.3,
+      sw * 0.12,
+      0.004,
+      N.white,
+    );
+    p.box('goodsGlow', x, MENU_Y - sw * 0.22, 0.074, sw, sw * 0.1, 0.004, c.wallTrim);
+  }
+};
+
+/** The burger grill: a cork board of pinned cards and a burger drawing, a strip of tickets beneath. */
+const pinBoard: MenuPiece = (p, c, width) => {
+  p.box('goods', 0, MENU_Y, 0.03, width, 1.2, 0.04, rgb('#b38b5e'));
+  const n = Math.max(4, Math.floor(width / 0.6));
+  for (let i = 0; i < n; i += 1) {
+    const x = -width / 2 + (i + 0.5) * (width / n);
+    const tilt = ((i * 5) % 3) * 0.03;
+    p.box(
+      'goods',
+      x,
+      MENU_Y + 0.15 + tilt,
+      0.056,
+      0.42,
+      0.52,
+      0.004,
+      i % 3 === 1 ? c.wallTrim : N.linen,
+    );
+    writing(p, x - 0.16, MENU_Y + 0.32 + tilt, 0.06, 0.32, 4, 0.09, N.black, 'goods', i);
+    p.ball('goods', x, MENU_Y + 0.4 + tilt, 0.064, 0.02, 1, N.red);
+  }
+  for (let i = 0; i < n * 2; i += 1)
+    p.box(
+      'goods',
+      -width / 2 + 0.2 + i * ((width - 0.4) / (n * 2)),
+      MENU_Y - 0.38,
+      0.056,
+      0.18,
+      0.24,
+      0.004,
+      N.white,
+    );
+};
+
+/** The bubble tea bar: lit square tiles, a drink to each, its tea colour filling the tile. */
+const menuTiles: MenuPiece = (p, c, width) => {
+  const teas: readonly Rgb[] = [
+    rgb('#c9a27c'),
+    rgb('#7cc6a4'),
+    rgb('#f2c9b9'),
+    rgb('#e8b04a'),
+    rgb('#b48ad0'),
+  ];
+  const cols = Math.max(4, Math.floor(width / 0.5));
+  for (let r = 0; r < 2; r += 1)
+    for (let k = 0; k < cols; k += 1) {
+      const x = -width / 2 + (k + 0.5) * (width / cols);
+      const y = MENU_Y + 0.28 - r * 0.58;
+      p.box('goods', x, y, 0.03, 0.44, 0.52, 0.03, c.wallTrim);
+      p.box('goodsGlow', x, y + 0.04, 0.05, 0.4, 0.38, 0.006, N.white);
+      p.box(
+        'goodsGlow',
+        x,
+        y + 0.02,
+        0.056,
+        0.12,
+        0.24,
+        0.004,
+        teas[(r * 3 + k) % teas.length] ?? N.white,
+      );
+      p.box('goods', x, y - 0.19, 0.052, 0.22, 0.04, 0.004, N.white);
+    }
+};
+
+/** The juice bar: clipboards on hooks, a printed list on each, a fruit sticker in the corner. */
+const clipboards: MenuPiece = (p, c, width) => {
+  const n = Math.max(4, Math.floor(width / 0.5));
+  for (let i = 0; i < n; i += 1) {
+    const x = -width / 2 + (i + 0.5) * (width / n);
+    p.box('goods', x, MENU_Y, 0.03, 0.34, 0.48, 0.015, c.wood);
+    p.box('goods', x, MENU_Y - 0.02, 0.04, 0.3, 0.4, 0.004, N.white);
+    p.box('steel', x, MENU_Y + 0.22, 0.045, 0.14, 0.05, 0.02);
+    writing(p, x - 0.12, MENU_Y + 0.12, 0.044, 0.24, 5, 0.06, N.black, 'goods', i);
+    p.panel(
+      'goods',
+      x + 0.09,
+      MENU_Y - 0.16,
+      0.045,
+      0.07,
+      0.07,
+      0.004,
+      i % 2 === 0 ? c.wallTrim : c.shade,
+      5,
+    );
+  }
+};
+
+/** The parlour: a board of flavour circles, one scoop colour each, the name in a ribbon under it. */
+const scoopBoard: MenuPiece = (p, c, width) => {
+  const flavours: readonly Rgb[] = [
+    rgb('#f7a8b8'),
+    rgb('#9ed9cf'),
+    rgb('#f3e3c3'),
+    rgb('#6b3e2a'),
+    rgb('#b48ad0'),
+    rgb('#f9e04b'),
+  ];
+  p.box('goods', 0, MENU_Y, 0.03, width, 1.2, 0.04, c.wall);
+  p.box('goods', 0, MENU_Y + 0.5, 0.054, width - 0.1, 0.14, 0.006, c.wood);
+  const n = Math.max(5, Math.floor(width / 0.55));
+  for (let r = 0; r < 2; r += 1)
+    for (let i = 0; i < n; i += 1) {
+      const x = -width / 2 + (i + 0.5) * (width / n);
+      const y = MENU_Y + 0.15 - r * 0.48;
+      p.panel(
+        'goods',
+        x,
+        y,
+        0.056,
+        0.26,
+        0.26,
+        0.006,
+        flavours[(i + r * 2) % flavours.length] ?? N.white,
+        9,
+      );
+      p.box('goods', x, y - 0.19, 0.056, 0.3, 0.05, 0.004, c.wallTrim);
+    }
+};
+
+export const MENUS: Readonly<Record<DiningMenuKind, MenuPiece>> = {
+  'letter-lightbox': letterLightbox,
+  'wooden-tags': woodenTags,
+  'painted-plaque': paintedPlaque,
+  'chalk-board': chalkBoard,
+  'framed-card': framedCard,
+  'pegboard-letters': pegboardLetters,
+  'kraft-roll': kraftRoll,
+  'screen-row': screenRow,
+  'pin-board': pinBoard,
+  'menu-tiles': menuTiles,
+  clipboards,
+  'scoop-board': scoopBoard,
+};
+
+/** Where the place settings go along a table: one per seat, half a metre or more apart. */
+function settings(length: number): number[] {
+  const n = Math.max(1, Math.floor(length / 0.6));
+  return Array.from({ length: n }, (_, i) => -length / 2 + (i + 0.5) * (length / n));
+}
+
+const condimentCaddy: TablewarePiece = (p, _c, top) => {
+  p.box('steel', 0, top + 0.05, 0, 0.18, 0.1, 0.1);
+  p.cyl('goods', -0.04, top + 0.02, 0, 0.025, 0.16, N.red, 0.012);
+  p.cyl('goods', 0.04, top + 0.02, 0, 0.025, 0.16, N.mustard, 0.012);
+  p.box('goods', 0, top + 0.12, 0.03, 0.08, 0.06, 0.02, N.white);
+  for (const z of [-0.22, 0.22]) {
+    p.cyl('goods', 0.3, top, z, 0.12, 0.012, N.white, 0.13);
+    p.ball('goods', 0.3, top + 0.04, z, 0.06, 0.5, N.bread);
+  }
+};
+
+const bowlsAndSticks: TablewarePiece = (p, c, top, length) => {
+  for (const x of settings(length)) {
+    p.cyl('goods', x, top, 0.02, 0.05, 0.08, c.seatTrim, 0.1, 14);
+    p.cyl('goods', x, top + 0.07, 0.02, 0.09, 0.006, rgb('#d8a35a'));
+    p.box('timber', x + 0.14, top + 0.01, 0.02, 0.012, 0.01, 0.22);
+    p.box('timber', x + 0.16, top + 0.01, 0.02, 0.012, 0.01, 0.22);
+    p.cyl('glass', x - 0.16, top, -0.06, 0.03, 0.09);
+  }
+};
+
+const oilAndChili: TablewarePiece = (p, _c, top) => {
+  p.cyl('glass', -0.12, top, -0.12, 0.03, 0.18, undefined, 0.012);
+  p.cyl('goods', -0.12, top, -0.12, 0.026, 0.1, rgb('#b8a32a'));
+  p.cyl('glass', -0.04, top, -0.14, 0.025, 0.08);
+  p.cyl('goods', -0.04, top, -0.14, 0.022, 0.05, N.red);
+  /* The pie on its stand. */
+  p.cyl('steel', 0.08, top, 0.06, 0.03, 0.1);
+  p.cyl('steel', 0.08, top + 0.1, 0.06, 0.2, 0.008);
+  p.cyl('goods', 0.08, top + 0.108, 0.06, 0.18, 0.015, N.bread);
+  p.cyl('goods', 0.08, top + 0.112, 0.06, 0.155, 0.014, N.red);
+  for (const [x, z] of [
+    [0.02, 0.0],
+    [0.14, 0.1],
+    [0.06, 0.14],
+    [0.14, 0.0],
+  ] as const)
+    p.ball('goods', x, top + 0.13, z, 0.025, 0.4, N.white);
+};
+
+const cupAndSaucer: TablewarePiece = (p, c, top) => {
+  for (const [x, z] of [
+    [-0.18, -0.16],
+    [0.18, 0.16],
+  ] as const) {
+    p.cyl('goods', x, top, z, 0.08, 0.012, N.white, 0.08);
+    p.cyl('goods', x, top + 0.012, z, 0.04, 0.07, x < 0 ? N.white : c.seatTrim, 0.048);
+    p.cyl('goods', x, top + 0.074, z, 0.042, 0.004, N.coffee);
+  }
+  p.cyl('goods', 0, top, 0, 0.07, 0.012, N.white);
+  p.ball('goods', 0, top + 0.04, 0, 0.05, 0.6, N.bread);
+};
+
+const candleAndWine: TablewarePiece = (p, c, top) => {
+  p.cyl('glass', 0, top, 0, 0.04, 0.08);
+  p.cyl('goods', 0, top, 0, 0.025, 0.06, N.linen);
+  p.ball('goodsGlow', 0, top + 0.08, 0, 0.012, 1.6, c.glow);
+  p.cyl('goods', 0.18, top, -0.06, 0.04, 0.26, c.wallTrim, 0.014);
+  for (const [x, z] of [
+    [-0.2, 0.26],
+    [0.2, -0.26],
+    [-0.26, -0.18],
+    [0.26, 0.2],
+  ] as const) {
+    p.cyl('goods', x, top, z, 0.13, 0.01, N.white);
+    p.cyl('glass', x * 0.75, top, z * 0.75 + 0.08, 0.03, 0.12);
+    p.ball('glass', x * 0.75, top + 0.17, z * 0.75 + 0.08, 0.045, 1.2);
+  }
+};
+
+const takeawayCups: TablewarePiece = (p, c, top, length) => {
+  for (const x of settings(length)) {
+    p.cyl('goods', x, top, 0.04, 0.035, 0.11, N.white, 0.042);
+    p.cyl('goods', x, top + 0.11, 0.04, 0.044, 0.012, N.black);
+    p.cyl('goods', x, top + 0.04, 0.04, 0.0395, 0.03, c.wallTrim, 0.041);
+    p.box('goods', x + 0.15, top + 0.004, 0.0, 0.12, 0.008, 0.08, N.white);
+  }
+};
+
+const pastryPlates: TablewarePiece = (p, c, top) => {
+  for (const [x, z] of [
+    [-0.14, 0.12],
+    [0.16, -0.1],
+  ] as const) {
+    p.cyl('goods', x, top, z, 0.1, 0.012, N.white);
+    p.ball('goods', x, top + 0.035, z, 0.06, 0.55, N.bread);
+    p.ball('goods', x + 0.05, top + 0.03, z, 0.035, 0.6, N.crust);
+  }
+  p.cyl('goods', 0.0, top, 0.0, 0.035, 0.08, c.shade, 0.04);
+};
+
+const traysAndBoxes: TablewarePiece = (p, c, top) => {
+  for (const z of [-0.18, 0.18]) {
+    p.box('goods', 0, top + 0.01, z, 0.42, 0.02, 0.3, c.seat);
+    p.box('goods', -0.08, top + 0.07, z, 0.16, 0.1, 0.14, c.wallTrim);
+    for (let i = 0; i < 3; i += 1)
+      p.ball('goods', -0.1 + i * 0.03, top + 0.13, z, 0.03, 0.7, N.bread);
+    p.cyl('goods', 0.11, top + 0.02, z, 0.035, 0.14, N.red, 0.04);
+    p.box('goods', 0.11, top + 0.03, z + 0.09, 0.08, 0.04, 0.04, N.mustard);
+  }
+};
+
+const paperBaskets: TablewarePiece = (p, c, top, length) => {
+  for (const x of settings(length)) {
+    for (const z of [-0.22, 0.22]) {
+      p.box('goods', x, top + 0.03, z, 0.22, 0.06, 0.16, c.wallTrim);
+      p.box('goods', x, top + 0.065, z, 0.2, 0.01, 0.14, N.linen);
+      p.ball('goods', x - 0.03, top + 0.1, z, 0.06, 0.75, N.bread);
+      for (let i = 0; i < 4; i += 1)
+        p.box('goods', x + 0.05 + i * 0.012, top + 0.09, z, 0.01, 0.06, 0.08, N.mustard);
+    }
+  }
+  p.cyl('goods', 0, top, 0, 0.03, 0.17, N.red, 0.015);
+  p.cyl('goods', 0.08, top, 0, 0.03, 0.17, N.mustard, 0.015);
+};
+
+const cupsWithStraws: TablewarePiece = (p, c, top) => {
+  for (const [x, z, tea] of [
+    [-0.1, 0.08, c.seat],
+    [0.1, -0.06, c.shade],
+  ] as const) {
+    p.cyl('glass', x, top, z, 0.04, 0.15, undefined, 0.046);
+    p.cyl('goods', x, top + 0.005, z, 0.036, 0.1, tea, 0.04);
+    for (let i = 0; i < 4; i += 1)
+      p.ball(
+        'goods',
+        x - 0.015 + (i % 2) * 0.03,
+        top + 0.02,
+        z + (i > 1 ? 0.012 : -0.012),
+        0.01,
+        1,
+        N.coffee,
+      );
+    p.cyl('goods', x + 0.01, top + 0.1, z, 0.006, 0.13, c.wallTrim);
+  }
+};
+
+const fruitBowls: TablewarePiece = (p, c, top, length) => {
+  for (const x of settings(length)) {
+    p.cyl('goods', x, top, 0.04, 0.05, 0.05, c.wood, 0.09, 14);
+    p.cyl('goods', x, top + 0.05, 0.04, 0.085, 0.006, rgb('#b04a7a'));
+    for (const [dx, col] of [
+      [-0.03, N.mustard],
+      [0.03, rgb('#f28c28')],
+      [0, N.green],
+    ] as const)
+      p.ball('goods', x + dx, top + 0.065, 0.04 + dx, 0.022, 0.5, col);
+    p.cyl('glass', x + 0.16, top, -0.08, 0.035, 0.14);
+    p.cyl(
+      'goods',
+      x + 0.16,
+      top + 0.005,
+      -0.08,
+      0.031,
+      0.11,
+      x < 0 ? rgb('#f28c28') : rgb('#6ba539'),
+    );
+  }
+};
+
+const sundaeGlasses: TablewarePiece = (p, c, top) => {
+  for (const [x, z] of [
+    [-0.1, 0.06],
+    [0.1, -0.06],
+  ] as const) {
+    p.cyl('glass', x, top, z, 0.04, 0.01);
+    p.cyl('glass', x, top + 0.01, z, 0.008, 0.08);
+    p.cyl('glass', x, top + 0.09, z, 0.03, 0.12, undefined, 0.06);
+    p.ball('goods', x, top + 0.23, z, 0.045, 0.85, c.seat);
+    p.ball('goods', x, top + 0.29, z, 0.04, 0.85, c.wallTrim);
+    p.ball('goods', x, top + 0.33, z, 0.014, 1, N.red);
+    p.cyl('steel', x + 0.03, top + 0.2, z, 0.004, 0.16);
+  }
+};
+
+export const TABLEWARE: Readonly<Record<TablewareKind, TablewarePiece>> = {
+  'condiment-caddy': condimentCaddy,
+  'bowls-and-sticks': bowlsAndSticks,
+  'oil-and-chili': oilAndChili,
+  'cup-and-saucer': cupAndSaucer,
+  'candle-and-wine': candleAndWine,
+  'takeaway-cups': takeawayCups,
+  'pastry-plates': pastryPlates,
+  'trays-and-boxes': traysAndBoxes,
+  'paper-baskets': paperBaskets,
+  'cups-with-straws': cupsWithStraws,
+  'fruit-bowls': fruitBowls,
+  'sundae-glasses': sundaeGlasses,
+};

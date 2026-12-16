@@ -13,6 +13,7 @@ import { type LiftDesk, Lifts } from './Lifts.tsx';
 import { MallShell } from './MallShell.tsx';
 import { MallDressing } from './MallDressing.tsx';
 import { AdScreens } from './AdScreens.tsx';
+import { MallBanners } from './MallBanners.tsx';
 import { FoodHall } from './FoodHall.tsx';
 import { MallSurfaces } from './MallSurfaces.tsx';
 import { ParkedCars } from './ParkedCars.tsx';
@@ -38,6 +39,8 @@ interface MallProps {
   readonly viewerRef: {
     readonly current: { readonly x: number; readonly z: number; readonly floorY?: number };
   };
+  /** Shops that run their own flows, drawn by the caller. */
+  readonly ownFlows?: readonly string[];
 }
 
 /** The atrium's sound zone, while the mall is the place the ear is in. */
@@ -52,6 +55,7 @@ export function Mall({
   hour,
   onEnterUnit,
   viewerRef,
+  ownFlows,
 }: MallProps): React.JSX.Element {
   useSoundZone(ZONE);
   return (
@@ -60,13 +64,19 @@ export function Mall({
       <MallDressing />
       <MallSurfaces />
       <AdScreens />
+      <MallBanners night={night ? 1 : 0} />
       <FoodHall />
       <ParkedCars />
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />
       <Lifts desk={desk} ambient={ambient} seconds={seconds} />
       <EntranceDoors sensed={sensed} />
-      <MallPeople hour={hour} seconds={seconds} viewerRef={viewerRef} />
+      <MallPeople
+        hour={hour}
+        seconds={seconds}
+        viewerRef={viewerRef}
+        {...(ownFlows === undefined ? {} : { ownFlows })}
+      />
       <FloorProbe />
     </group>
   );

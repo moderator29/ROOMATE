@@ -10,7 +10,13 @@
  * builds against the same contract, so swapping it is this file alone.
  */
 
-import { MALL_FRONT, type Brand, type BrandCategory, type UnitContract } from '@roomate/content';
+import {
+  MALL_FRONT,
+  restaurantLook,
+  type Brand,
+  type BrandCategory,
+  type UnitContract,
+} from '@roomate/content';
 import {
   backBoards,
   cafeTable,
@@ -23,10 +29,12 @@ import {
   stackTable,
   type Builder,
   type Fit,
+  type FitFootprint,
   type FitMark,
   type PlacedModel,
   type Fitter,
 } from './fitKit.ts';
+import { restaurantFit } from './dining/restaurantFits.ts';
 import { SPECIAL_FITS } from './shopFitSpecial.ts';
 
 export { fitter, rgb, type FitMark } from './fitKit.ts';
@@ -350,10 +358,11 @@ function dress(f: Fitter, brand: Brand): void {
   f.put('goodsGlow', 0, top - 0.06, f.depth - 0.16, f.w - 0.6, 0.04, 0.02, [1, 0.9, 0.75]);
 }
 
-/** Fit a let unit out for its brand. Food-court slots take the counter fit whatever the food. */
+/** Fit a let unit out for its brand: a restaurant its own room, other food-court slots the counter fit. */
 export function fitOut(b: Builder, contract: UnitContract, brand: Brand, seed: number): void {
   const f = fitter(b, contract, brand);
-  dress(f, brand);
+  /* A restaurant lays its own walls and floor; every other shop takes the brand's room. */
+  if (contract.unit.fit !== undefined || restaurantLook(brand.id) === undefined) dress(f, brand);
   fitFor(contract, brand)(f, brand, seed);
 }
 
@@ -371,8 +380,21 @@ export function fitMarks(contract: UnitContract, brand: Brand, seed: number): Fi
   return marks;
 }
 
+/** What a unit's fit stands on its floor, in the world: what its people walk round. */
+export function fitFootprints(contract: UnitContract, brand: Brand, seed: number): FitFootprint[] {
+  const footprints: FitFootprint[] = [];
+  fitFor(contract, brand)(
+    fitter(null, contract, brand, undefined, undefined, footprints),
+    brand,
+    seed,
+  );
+  return footprints;
+}
+
 function fitFor(contract: UnitContract, brand: Brand): Fit {
   if (contract.unit.fit !== undefined) return SPECIAL_FITS[contract.unit.fit];
+  const look = restaurantLook(brand.id);
+  if (look !== undefined) return restaurantFit(look);
   return contract.unit.category === 'food-court'
     ? foodCounter
     : (FITS[brand.category] ?? goodsShop);

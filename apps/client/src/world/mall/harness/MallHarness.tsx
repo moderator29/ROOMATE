@@ -4,6 +4,12 @@
  * the published build. `?view=` picks a framing (`views.ts`), `?hour=` the
  * time of day, `?t=` the sim second the moving parts start from, and
  * `?panel=off` hides the measurements for a clean shot.
+ *
+ * `?flows=<unit id>` runs that shop's day of flows (`ShopFlowPeople`):
+ * shoppers picking up and putting back, the queue and the till, the staff
+ * restocking from the stockroom, framed from the gallery into the shop
+ * (`?inside=1` frames it from just inside the door, over the aisles).
+ * `?seed=` picks the day, `?freeze=1` holds the clock at `?t=` for a still.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -18,6 +24,7 @@ import {
   MALL_UNITS,
   mallFloorUnder,
   mallTenantById,
+  unitContract,
 } from '@roomate/content';
 import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
@@ -28,6 +35,8 @@ import { MallLight } from '../MallLight.tsx';
 import { MallLook } from '../MallLook.tsx';
 import { MallOutside } from '../MallOutside.tsx';
 import { ShopSheet } from '../ShopSheet.tsx';
+import { ShopFlowPeople } from '../../shopflow/ShopFlowPeople.tsx';
+import { mallUnitSpots } from '../../shopflow/mallUnitSpots.ts';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
 import '../../../styles/global.css';
@@ -60,10 +69,68 @@ function CameraSensor({
   return null;
 }
 
+/** A shop's day of flows, run at the harness: one shopper in every 7 s a till, one stocker. */
+const FLOW_DAY = {
+  shoppersPerTill: 60,
+  everyS: 7,
+  staff: 1,
+  checkEveryS: 10,
+  untilS: 600,
+} as const;
+
+/** The camera on a shop: from the gallery over its door, or (`?inside=1`) from just inside it, over the aisles. */
+function flowFraming(unitId: string): {
+  position: readonly [number, number, number];
+  target: readonly [number, number, number];
+  fov: number;
+} | null {
+  const unit = MALL_UNITS.find((u) => u.id === unitId);
+  if (unit === undefined) return null;
+  const c = unitContract(unit);
+  const { x, z, nx, nz } = c.front;
+  if (query('inside') === '1') {
+    return {
+      position: [x - nx * 0.6, c.floorY + 3.9, z - nz * 0.6],
+      target: [x - nx * c.depth * 0.5, c.floorY, z - nz * c.depth * 0.5],
+      fov: 62,
+    };
+  }
+  return {
+    position: [x + nx * 4.2, c.floorY + 2.7, z + nz * 4.2],
+    target: [x - nx * c.depth * 0.45, c.floorY + 0.9, z - nz * c.depth * 0.45],
+    fov: 52,
+  };
+}
+
 export function MallHarness(): React.JSX.Element {
   const asked = query('view');
   const view: MallView = isMallView(asked) ? asked : 'atrium';
-  const framing = MALL_VIEWS[view];
+  const flowUnit = query('flows');
+  const flowSpots = useMemo(() => (flowUnit === null ? null : mallUnitSpots(flowUnit)), [flowUnit]);
+  const framing =
+    (flowUnit === null || flowSpots === null ? null : flowFraming(flowUnit)) ?? MALL_VIEWS[view];
+  const ownFlows = useMemo(() => (flowSpots === null ? [] : [flowSpots.placeId]), [flowSpots]);
+  const flowOptions = useMemo(() => {
+    const tills = Math.max(1, flowSpots?.tills.length ?? 1);
+    return {
+      shoppers: FLOW_DAY.shoppersPerTill * tills,
+      everyS: FLOW_DAY.everyS / tills,
+      staff: FLOW_DAY.staff,
+      checkEveryS: FLOW_DAY.checkEveryS,
+      untilS: FLOW_DAY.untilS,
+      seed: numberParam('seed', 1),
+    };
+  }, [flowSpots]);
+  const flowFloor = useMemo(() => {
+    const unit = MALL_UNITS.find((u) => u.id === flowUnit);
+    return unit === undefined ? 0 : unitContract(unit).floorY;
+  }, [flowUnit]);
+  const flowCoat = useMemo(() => {
+    const unit = MALL_UNITS.find((u) => u.id === flowUnit);
+    const id = unit?.brandId ?? null;
+    return (id === null ? undefined : mallTenantById(id)?.palette.primary) ?? '#3c5a6e';
+  }, [flowUnit]);
+  const frozen = query('freeze') === '1';
   const hour = numberParam('hour', 13);
   const startAt = numberParam('t', 0);
   const showPanel = query('panel') !== 'off';
@@ -72,8 +139,8 @@ export function MallHarness(): React.JSX.Element {
   const seconds = useCallback((): number => {
     const now = performance.now() / 1000;
     if (clockStart.current === null) clockStart.current = now;
-    return startAt + (now - clockStart.current);
-  }, [startAt]);
+    return frozen ? startAt : startAt + (now - clockStart.current);
+  }, [startAt, frozen]);
   const sensed = useRef<Sensed[]>([]);
   const viewer = useRef({
     x: framing.position[0],
@@ -137,7 +204,18 @@ export function MallHarness(): React.JSX.Element {
           hour={hour}
           onEnterUnit={setUnitId}
           viewerRef={viewer}
+          ownFlows={ownFlows}
         />
+        {flowSpots === null ? null : (
+          <ShopFlowPeople
+            spots={flowSpots}
+            options={flowOptions}
+            floorY={flowFloor}
+            seconds={seconds}
+            viewerRef={viewer}
+            staffCoat={flowCoat}
+          />
+        )}
         <MallOutside hour={hour} />
         <CameraSensor into={sensed} viewer={viewer} />
         <OrbitControls target={target} enableDamping={false} />

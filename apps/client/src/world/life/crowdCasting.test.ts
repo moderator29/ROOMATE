@@ -41,9 +41,8 @@ describe('who the street is made of', () => {
     }
   });
 
-  it("is mostly not the player's own species", () => {
-    expect(shareOf('raccoon', cast)).toBeLessThan(0.4);
-    expect(shareOf('townsfolk', cast)).toBeGreaterThan(0.5);
+  it('is all raccoons (the founder, 16 December)', () => {
+    expect(shareOf('raccoon', cast)).toBe(1);
   });
 
   it('casts everybody as a model of the species they are', () => {

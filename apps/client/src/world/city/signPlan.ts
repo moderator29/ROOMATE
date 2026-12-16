@@ -10,7 +10,7 @@
  */
 
 import { NEW_BRANDS, type Brand } from '@roomate/content';
-import { rotationOf, type BuildingRecord, type CityTower, type Fascia } from '@roomate/world';
+import { rotationOf, type BuildingRecord, type CityTower } from '@roomate/world';
 
 export interface SignQuad {
   readonly brandId: string;
@@ -56,32 +56,6 @@ const CROWN_BRANDS = NEW_BRANDS.filter((brand) => CROWN_CATEGORIES.has(brand.cat
 
 /** A sign face is four times as wide as it is tall: `SIGN_FACE` in the bible. */
 const ASPECT = 4;
-
-/** The tallest a fascia sign stands, metres: the band over the shop glass. */
-const FASCIA_HEIGHT = 0.8;
-
-/**
- * A name over every shop on the street wall, centred on its fascia band;
- * the kit's own boards are not drawn on those buildings any more.
- */
-export function fasciaSigns(fascias: readonly Fascia[]): readonly SignQuad[] {
-  const out: SignQuad[] = [];
-  for (const fascia of fascias) {
-    const brand = pick(SHOP_BRANDS, fascia.buildingId);
-    if (brand === undefined) continue;
-    const width = Math.min(FASCIA_HEIGHT * ASPECT, fascia.span);
-    out.push({
-      brandId: brand.id,
-      x: fascia.x,
-      y: fascia.y,
-      z: fascia.z,
-      rotationY: fascia.rotationY,
-      width,
-      height: width / ASPECT,
-    });
-  }
-  return out;
-}
 
 /** The kit's shops that keep their own boards (kiosks, halls): a name on each. */
 export function shopSigns(

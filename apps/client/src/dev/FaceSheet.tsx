@@ -7,7 +7,8 @@
  * back to the film's distance. With `&step` the clock is `window.roomateStep`
  * (`Stepper.tsx`), so every face has settled when the sheet is shot. `&peer=<seconds>`
  * adds a last cell that lands a punchline at that time: a raccoon in shades
- * peers over them for half a second. The contact sheets in
+ * peers over them for half a second. `&talk` has every raccoon saying a line
+ * of babble on a loop, so a stepped shot catches his mouth mid-word. The contact sheets in
  * `docs/screens/style-frames/faces/` are photographs of this page.
  */
 
@@ -17,6 +18,7 @@ import { PerspectiveCamera, Vector3, type Group, type Object3D } from 'three';
 import { EXPRESSIONS, FACE_RIGS, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { LOOK_HEIGHT_M } from '../scene/motion.ts';
+import { LIP_RATE, babbleEnvelope, levelAt } from '../scene/face/lipFlap.ts';
 import { StudioLights } from '../scene/studio/StudioLights.tsx';
 import { Stepper } from './Stepper.tsx';
 
@@ -26,7 +28,12 @@ interface Cell {
   readonly label: string;
   /** Seconds in when a punchline lands on this cell, or undefined for none. */
   readonly punchAt?: number;
+  /** Talking a line of babble on a loop. */
+  readonly talk?: boolean;
 }
+
+/** The line a talking cell says: plain words, a good spread of syllables. */
+const TALK_LINE = 'That is the staff gate. Your bag is in. You are not.';
 
 /** Metres between raccoons: far enough that a head shot never takes in a neighbour. */
 const APART = 2.4;
@@ -55,9 +62,26 @@ function Raccoon({
     lookAt: { x, y: LOOK_HEIGHT_M, z: z + 6 },
   });
   const clock = useRef(0);
+  const voice = useMemo(
+    () =>
+      cell.talk === true
+        ? babbleEnvelope({
+            who: cell.characterId,
+            text: TALK_LINE,
+            tone: 'say',
+            mood: 'neutral',
+            maxSeconds: 4,
+          })
+        : null,
+    [cell.talk, cell.characterId],
+  );
   useFrame((_, delta) => {
     clock.current += delta;
     if (cell.punchAt !== undefined && clock.current >= cell.punchAt) motion.current.burst = 1;
+    if (voice !== null) {
+      const length = Math.max(1, voice.levels.length) / LIP_RATE;
+      motion.current.talk = levelAt(voice, clock.current % (length + 0.4));
+    }
   });
   return (
     <group ref={holder}>
@@ -143,6 +167,7 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
   const asked = query.get('expression');
   const far = query.has('far');
   const stepped = query.has('step');
+  const talk = query.has('talk');
   const cells = useMemo<Cell[]>(() => {
     if (who === 'all') {
       const expression = EXPRESSIONS.find((e) => e === asked) ?? 'neutral';
@@ -150,6 +175,7 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
         characterId: id,
         expression,
         label: id,
+        talk,
       }));
     }
     const id = (Object.keys(FACE_RIGS) as CharacterId[]).find((c) => c === who) ?? 'boss';
@@ -160,21 +186,22 @@ export function FaceSheet({ query }: { readonly query: URLSearchParams }): React
       characterId: id,
       expression,
       label: expression,
+      talk,
     }));
     const punchAt = Number(query.get('peer'));
     return punchAt > 0
       ? [...shown, { characterId: id, expression: 'smug', label: 'punchline', punchAt }]
       : shown;
-  }, [who, asked, query]);
+  }, [who, asked, query, talk]);
   const cols = Number(query.get('cols') ?? '') || Math.min(cells.length, 6);
   const rows = Math.ceil(cells.length / cols);
   const holders = useMemo(() => cells.map(() => ({ current: null })), [cells]);
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#efe6da' }}>
       {/*
-       * The default camera only decides each raccoon's level of detail and his
-       * near fade: mid-grid keeps every one at full detail, and over their heads
-       * it is never close enough to one to ghost him.
+       * The default camera only decides each raccoon's level of detail:
+       * mid-grid keeps every one at full detail. With no play camera nobody
+       * fades (`nearFade.ts`).
        */}
       <Canvas
         dpr={[1, 2]}

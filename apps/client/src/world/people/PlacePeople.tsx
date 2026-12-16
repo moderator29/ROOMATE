@@ -7,7 +7,8 @@
  * on their loops. One walker can be an escort (R-23): asked to lead, they
  * leave the loop, walk to the player, and lead them along a clear route to
  * where they need to be, stopping to wait if the player falls behind, then
- * go back to the loop.
+ * go back to the loop. A place whose crowd has a `bustle` also gets its
+ * passing crowd (`PlaceBustle.tsx`), drawn instanced round all of these.
  */
 
 import { useMemo, useRef } from 'react';
@@ -21,6 +22,7 @@ import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
 import { queuePose } from './queue.ts';
+import { PlaceBustle } from './PlaceBustle.tsx';
 
 /** How quickly a walker turns onto a new heading, per second. */
 const TURN_RATE = 7;
@@ -224,6 +226,7 @@ export function PlacePeople({
       {crowd.walkers.map((def, i) => (
         <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} />
       ))}
+      {crowd.bustle === undefined ? null : <PlaceBustle crowd={crowd} />}
     </>
   );
 }

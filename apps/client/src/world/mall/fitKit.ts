@@ -81,6 +81,24 @@ export interface PlacedModel {
   readonly scale: number;
 }
 
+/**
+ * The floor a standing fit piece takes, in the world: what people walk round
+ * (`mallUnitSpots`). Only pieces that reach down near the floor and up past
+ * the ankles count; boards on the walls and tape on the floor do not.
+ */
+export interface FitFootprint {
+  readonly x: number;
+  readonly z: number;
+  readonly halfX: number;
+  readonly halfZ: number;
+}
+
+/** A piece counts as standing in the way when its foot is below this and its top above `STEP_OVER_M`. */
+const STANDS_BELOW_M = 0.9;
+const STEP_OVER_M = 0.1;
+/** The floor a gallery model takes, half a side, at scale 1: chairs, tables, sofas alike. */
+const MODEL_HALF_M = 0.45;
+
 /** Unit-local placing: `u` along the front from its middle, `d` inward from the glass, `y` up from the floor. */
 export interface Fitter {
   readonly w: number;
@@ -102,6 +120,60 @@ export interface Fitter {
   mark(spot: FitMark): void;
   /** Stand a real model from the gallery. */
   model(piece: FitModel): void;
+  /** An upright round piece standing on `y`: a table top, a stool, a shade (`top` tapers it). */
+  cyl(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    height: number,
+    colour?: Rgb,
+    top?: number,
+    segments?: number,
+  ): void;
+  /** A rounded lump centred on `y`: a lamp globe, a loaf, a scoop, a plant. */
+  ball(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    squash?: number,
+    colour?: Rgb,
+  ): void;
+  /** A flat printed card facing `(du, dd)` in the unit: a tile, a line of writing, a poster. Two triangles. */
+  card(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    width: number,
+    height: number,
+    du: number,
+    dd: number,
+    colour?: Rgb,
+  ): void;
+  /** A flat card lying face up at `y`: a floor tile, an inlay. Two triangles. */
+  flat(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    su: number,
+    sd: number,
+    colour?: Rgb,
+  ): void;
+  /** A level ring centred on `y`: a rim, a hoop, a lantern band. */
+  hoop(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    tube: number,
+    colour?: Rgb,
+  ): void;
 }
 
 /**
@@ -115,6 +187,7 @@ export function fitter(
   brand?: Brand,
   marks?: FitMark[],
   models?: PlacedModel[],
+  footprints?: FitFootprint[],
 ): Fitter {
   const { front, frontage, depth, floorY } = contract;
   const alongX = front.nz !== 0;
@@ -127,12 +200,67 @@ export function fitter(
     depth,
     floor: floorY,
     put(key, u, y, d, su, sy, sd, colour) {
-      if (b === null) return;
       const x = front.x + (alongX ? u : 0) - front.nx * d;
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      if (footprints !== undefined && y - sy / 2 < STANDS_BELOW_M && y + sy / 2 > STEP_OVER_M) {
+        const [ax, az] = alongX ? [su, sd] : [sd, su];
+        footprints.push({ x, z, halfX: ax / 2, halfZ: az / 2 });
+      }
+      if (b === null) return;
       const options = colour === undefined ? {} : { colour };
       if (alongX) b.box(key, x, floorY + y, z, su, sy, sd, options);
       else b.box(key, x, floorY + y, z, sd, sy, su, options);
+    },
+    cyl(key, u, y, d, radius, height, colour, top, segments = 16) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      b.cylinder(key, x, floorY + y, z, radius, height, segments, {
+        ...(top === undefined ? {} : { radiusTop: top }),
+        ...(colour === undefined ? {} : { colour }),
+      });
+    },
+    ball(key, u, y, d, radius, squash = 1, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      /* A small lump needs no more than the plain twenty faces. */
+      b.blob(key, x, floorY + y, z, radius, squash, 0, colour, radius < 0.08 ? 0 : 1);
+    },
+    hoop(key, u, y, d, radius, tube, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      b.ring(
+        key,
+        x,
+        floorY + y,
+        z,
+        radius,
+        tube,
+        1,
+        0,
+        colour,
+        Math.min(24, Math.max(8, Math.round(radius * 40))),
+        4,
+      );
+    },
+    card(key, u, y, d, width, height, du, dd, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      const wx = (alongX ? du : 0) - front.nx * dd;
+      const wz = (alongX ? 0 : du) - front.nz * dd;
+      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      b.card(key, x, floorY + y, z, width, height, Math.atan2(wx, wz), 0, options);
+    },
+    flat(key, u, y, d, su, sd, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      if (alongX) b.card(key, x, floorY + y, z, su, sd, 0, -Math.PI / 2, options);
+      else b.card(key, x, floorY + y, z, sd, su, 0, -Math.PI / 2, options);
     },
     tone(index) {
       const all = [...palette, ...NEUTRALS];
@@ -142,6 +270,15 @@ export function fitter(
       marks?.push(spot);
     },
     model(piece) {
+      if (footprints !== undefined) {
+        const half = MODEL_HALF_M * (piece.scale ?? 1);
+        footprints.push({
+          x: front.x + (alongX ? piece.u : 0) - front.nx * piece.d,
+          z: front.z + (alongX ? 0 : piece.u) - front.nz * piece.d,
+          halfX: half,
+          halfZ: half,
+        });
+      }
       if (models === undefined) return;
       const wx = (alongX ? piece.du : 0) - front.nx * piece.dd;
       const wz = (alongX ? 0 : piece.du) - front.nz * piece.dd;

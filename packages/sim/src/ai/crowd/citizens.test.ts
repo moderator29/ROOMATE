@@ -73,8 +73,8 @@ describe('a citizen look', () => {
 
   it('makes the shorter kind shorter than the taller one', () => {
     const byKind = heightsByKind();
-    expect(mean(byKind.get('townsfolk-stout') ?? [])).toBeLessThan(
-      mean(byKind.get('townsfolk') ?? []),
+    expect(mean(byKind.get('raccoon-slight') ?? [])).toBeLessThan(
+      mean(byKind.get('raccoon') ?? []),
     );
   });
 

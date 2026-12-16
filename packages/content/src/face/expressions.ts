@@ -340,12 +340,25 @@ export const FACE_FEEL = {
   /** Where the eyes sit in a side-eye when nobody is given to look at: well over to one side. */
   sideEyeGaze: 0.85,
   /**
-   * The mouth flapping to a voice (`Motion.talk`, 0 to 1 of loudness):
-   * the jaw opens up to `open` on top of the expression's own, and the
-   * mouth rounds by `round` at the loudest. Rises in `attackSeconds`, falls
-   * in `releaseSeconds`, so syllables read as separate shapes.
+   * The mouth flapping to a voice (`Motion.talk`, 0 to 1 of loudness).
+   *
+   * 16 December: the founder found the talking mouths "too big and too wide",
+   * a flat pink oval pasted over the muzzle. Now each syllable takes one of
+   * the `LIP_SHAPES` below, a small opening in the middle of the mouth line,
+   * and the jaw opens at most `open` on top of the expression's own. The
+   * loudness rises in `attackSeconds` and falls in `releaseSeconds`; a new
+   * syllable starts when the voice climbs past `syllableOn` after dropping
+   * under `syllableOff`, and the mouth eases into that syllable's shape over
+   * `shapeSeconds`, so it never snaps from one shape to the next.
    */
-  lip: { open: 0.7, round: 0.18, attackSeconds: 0.03, releaseSeconds: 0.07 },
+  lip: {
+    open: 0.8,
+    attackSeconds: 0.045,
+    releaseSeconds: 0.085,
+    syllableOn: 0.4,
+    syllableOff: 0.25,
+    shapeSeconds: 0.06,
+  },
   /** A change of thought blinks, unless the face stares (surprise). Seconds since the last blink to allow it. */
   blinkOnChangeAfterSeconds: 0.5,
   /**
@@ -364,6 +377,36 @@ export const FACE_FEEL = {
   /** Below this distance in metres from the camera a face is drawn at all. */
   drawWithinM: 22,
 } as const;
+
+/**
+ * The shapes a talking mouth takes, one per syllable, in turn from a seeded
+ * roll so the same line always moves the same way. `open` scales the jaw,
+ * `width` the mouth line, and `teeth` is the hint of upper teeth that shows
+ * on an open vowel (never on a rounded one), kept under
+ * `FACE_DRAW.grittedTeeth` so it is a hint and never a grimace.
+ */
+export const LIP_SHAPES = [
+  /* "ah": the open vowel, a touch of upper teeth. */
+  { open: 1, width: 0.96, teeth: 0.45 },
+  /* "eh": half open, a little wide. */
+  { open: 0.68, width: 1.02, teeth: 0.32 },
+  /* "ee": barely open and wide, the teeth just showing. */
+  { open: 0.4, width: 1.06, teeth: 0.5 },
+  /* "oh": rounded, the corners drawn in. */
+  { open: 0.82, width: 0.74, teeth: 0 },
+  /* "oo": small and round. */
+  { open: 0.48, width: 0.64, teeth: 0 },
+  /* "m", "b", "p": nearly shut. */
+  { open: 0.16, width: 0.94, teeth: 0 },
+] as const satisfies readonly { open: number; width: number; teeth: number }[];
+
+/**
+ * Limits on the mouth as it is drawn, whatever the expression, the punchline
+ * burst and the voice add up to. `width` bounds the mouth line against the
+ * design's own, so its corners stay inside the muzzle on a grin; `open` is
+ * the most the jaw opens.
+ */
+export const MOUTH_LIMITS = { minWidth: 0.6, maxWidth: 1.12, maxOpen: 1 } as const;
 
 /**
  * The dials an expression leaves for the raccoon's own design, with his own

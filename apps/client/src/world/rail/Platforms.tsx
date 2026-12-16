@@ -9,11 +9,20 @@
  */
 
 import { useMemo } from 'react';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import {
+  RIVERSIDE_CENTRAL,
+  RIVERSIDE_TRACKS,
+  riversidePlatformSigns,
+  tailwayLine,
+} from '@roomate/content';
 import { Many, Slab, addBench, type BenchParts, type Piece } from './parts.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 import { DepartureBoard } from './Concourse.tsx';
 import { platformSignTexture } from './signTextures.ts';
+import { PlatformGates } from './PlatformGates.tsx';
+import { SignKit } from '../wayfinding/SignKit.tsx';
+
+const PLATFORM_SIGNS = riversidePlatformSigns();
 
 const P = RIVERSIDE_CENTRAL.platforms;
 const C = RIVERSIDE_CENTRAL.colours;
@@ -32,15 +41,43 @@ const PORTAL_SOFFIT = RAIL_TOP + 5.4;
 const STREET_OVER = PORTAL_SOFFIT + 0.9;
 
 /** Each track: the line on it, which way it runs, its platform and the stop mark. */
-export const TRACKS = [
-  { z: P.tracks[0], line: 'moss', direction: 0, platform: '3', heading: 1, side: -1 },
-  { z: P.tracks[1], line: 'moss', direction: 1, platform: '4', heading: -1, side: 1 },
-  { z: P.tracks[2], line: 'copper', direction: 1, platform: '1', heading: 1, side: -1 },
-  { z: P.tracks[3], line: 'copper', direction: 0, platform: '2', heading: -1, side: 1 },
-] as const;
+export const TRACKS = RIVERSIDE_TRACKS;
 
 /** Where the cab stops: the marker near the far end of the platform. */
 export const STOP_X = 50;
+
+/**
+ * The stair down to the subway on each island, by island: its centre along
+ * the platform, the opening's half-length and half-width, and its fourteen
+ * treads going down towards -x (the open end is +x, under the glazed head).
+ * The commuters walk it (`stationBustle.ts`), so the slab has a real hole.
+ */
+export const PLATFORM_STAIR = {
+  x: [-10, 10] as const,
+  halfX: 2.8,
+  halfZ: 1.6,
+  treads: 14,
+  rise: 0.17,
+  going: 0.3,
+} as const;
+const ST = PLATFORM_STAIR;
+
+/** The island's slab or body as pieces round the stair opening, at a height and depth. */
+function roundStair(index: number, z: number, y: number, height: number, width: number): Piece[] {
+  const sx = ST.x[index] ?? 0;
+  const x0 = sx - ST.halfX;
+  const x1 = sx + ST.halfX;
+  const half = P.length / 2;
+  const front = (z - width / 2 + z - ST.halfZ) / 2;
+  const back = (z + ST.halfZ + z + width / 2) / 2;
+  const strip = width / 2 - ST.halfZ;
+  return [
+    { at: [(-half + x0) / 2, y, z], size: [x0 + half, height, width] },
+    { at: [(x1 + half) / 2, y, z], size: [half - x1, height, width] },
+    { at: [sx, y, front], size: [x1 - x0, height, strip] },
+    { at: [sx, y, back], size: [x1 - x0, height, strip] },
+  ];
+}
 
 function trackParts(): { rails: Piece[]; sleepers: Piece[]; ballast: Piece[] } {
   const rails: Piece[] = [];
@@ -106,6 +143,8 @@ function islandParts(): {
   mirrors: Piece[];
   stairGlass: Piece[];
   stairRoof: Piece[];
+  treads: Piece[];
+  wellWalls: Piece[];
 } {
   const out = {
     tactile: [] as Piece[],
@@ -125,6 +164,8 @@ function islandParts(): {
     mirrors: [] as Piece[],
     stairGlass: [] as Piece[],
     stairRoof: [] as Piece[],
+    treads: [] as Piece[],
+    wellWalls: [] as Piece[],
   };
   const half = P.width / 2;
   P.islands.forEach((z, index) => {
@@ -177,11 +218,31 @@ function islandParts(): {
       out.posts.push({ at: [x, 1.4, z], size: [0.12, 2.8, 0.12] });
     }
     /* The stair head up from the subway, glazed, with a small roof. */
-    const sx = index === 0 ? -10 : 10;
+    const sx = ST.x[index] ?? 0;
     out.stairGlass.push({ at: [sx, 0.55, z - 1.7], size: [5.6, 1.1, 0.04] });
     out.stairGlass.push({ at: [sx, 0.55, z + 1.7], size: [5.6, 1.1, 0.04] });
     out.stairGlass.push({ at: [sx - 2.8, 0.55, z], size: [0.04, 1.1, 3.4] });
     out.stairRoof.push({ at: [sx, 3.2, z], size: [6, 0.15, 3.8] });
+    /* The flight itself, down towards the closed end, in a dark well. */
+    const top = sx + ST.halfX;
+    for (let i = 0; i < ST.treads; i += 1) {
+      out.treads.push({
+        at: [top - ST.going * (i + 0.5), -ST.rise * (i + 1) + ST.rise / 2, z],
+        size: [ST.going, ST.rise, ST.halfZ * 2],
+      });
+    }
+    const foot = -ST.rise * ST.treads;
+    const landing = top - ST.going * ST.treads - (sx - ST.halfX);
+    out.treads.push({
+      at: [sx - ST.halfX + landing / 2, foot - 0.05, z],
+      size: [landing, 0.1, ST.halfZ * 2],
+    });
+    for (const side of [-1, 1]) {
+      out.wellWalls.push({
+        at: [sx, foot / 2 - 0.15, z + side * (ST.halfZ + 0.1)],
+        size: [ST.halfX * 2, -foot + 0.3, 0.2],
+      });
+    }
   });
   return out;
 }
@@ -189,12 +250,22 @@ function islandParts(): {
 interface PlatformsProps {
   readonly materials: StationMaterials;
   readonly minuteRef: { readonly current: number };
+  /** The track whose train is held with its doors open (the interior view). */
+  readonly parkedTrack?: number | undefined;
 }
 
-export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JSX.Element {
+export function Platforms({
+  materials: m,
+  minuteRef,
+  parkedTrack,
+}: PlatformsProps): React.JSX.Element {
   const track = useMemo(trackParts, []);
   const wires = useMemo(overhead, []);
   const island = useMemo(islandParts, []);
+  const slabs = useMemo(
+    () => P.islands.flatMap((z, index) => roundStair(index, z, -0.15, 0.3, P.width)),
+    [],
+  );
   const signs = useMemo(
     () => [platformSignTexture('3  4', C.signBlue), platformSignTexture('1  2', C.signBlue)],
     [],
@@ -205,9 +276,9 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
     out.push({ at: [0, (BED + 0) / 2, CUT_FRONT + 0.3], size: [TRACK_END * 2, -BED, 0.6] });
     out.push({ at: [0, (BED + 0) / 2, CUT_BACK - 0.3], size: [TRACK_END * 2, -BED, 0.6] });
     out.push({ at: [0, (BED + 0.4) / 2, -47], size: [TRACK_END * 2, 0.4 - BED, 4.4] });
-    for (const z of P.islands) {
-      out.push({ at: [0, (BED + 0) / 2 - 0.05, z], size: [P.length, -BED - 0.1, P.width - 0.3] });
-    }
+    P.islands.forEach((z, index) => {
+      out.push(...roundStair(index, z, BED / 2 - 0.05, -BED - 0.1, P.width - 0.3));
+    });
     /*
      * Tunnel portals: the street crosses the cutting on a deck at each end,
      * on piers between the tracks, and the line goes under it into the dark.
@@ -246,16 +317,8 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
 
   return (
     <group>
-      {P.islands.map((z) => (
-        <Slab
-          key={z}
-          at={[0, 0, z]}
-          width={P.length}
-          depth={P.width}
-          thickness={0.3}
-          material={m.concrete}
-        />
-      ))}
+      {/* The island slabs, round each stair opening. */}
+      <Many pieces={slabs} material={m.concrete} />
       <Slab
         at={[0, BED, (CUT_FRONT + CUT_BACK) / 2]}
         width={TRACK_END * 2}
@@ -306,6 +369,8 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
       <Many pieces={island.mirrors} material={m.stainless} />
       <Many pieces={island.stairGlass} material={m.glass} castShadow={false} />
       <Many pieces={island.stairRoof} material={m.darkMetal} />
+      <Many pieces={island.treads} material={m.concrete} />
+      <Many pieces={island.wellWalls} material={m.plinth} />
       {/* Platform number signs at both ends of each island. */}
       {P.islands.flatMap((z, i) =>
         [-P.length / 2 + 2, P.length / 2 - 2].map((x) => {
@@ -332,6 +397,9 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           );
         }),
       )}
+      <PlatformGates materials={m} minuteRef={minuteRef} parkedTrack={parkedTrack} />
+      {/* Line and destination over each edge, the way out, boarding positions. */}
+      <SignKit signs={PLATFORM_SIGNS} />
       {/* A screen per platform, under the canopy, showing only its own trains. */}
       {TRACKS.map((t) => {
         const island = t.z + t.side * 5.6;
@@ -342,7 +410,7 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
             minuteRef={minuteRef}
             rows={3}
             width={2.2}
-            title={`Platform ${t.platform}`}
+            title={`Platform ${t.platform}  ·  ${tailwayLine(t.line)?.cars ?? 4} cars`}
             position={[-20 * t.heading, 3.6, island - t.side * 0.2]}
             turn={t.side < 0 ? 0 : Math.PI}
             materials={m}

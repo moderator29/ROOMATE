@@ -8,3 +8,5 @@ export * from './people.js';
 export * from './tenants.js';
 export * from './dressing.js';
 export * from './look.js';
+export * from './banners.js';
+export * from './restaurants.js';

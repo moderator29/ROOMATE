@@ -21,7 +21,14 @@ import {
   type Group,
   type InstancedMesh,
 } from 'three';
-import { RIVERSIDE_CENTRAL, tailwayLine, type GraphicsTier } from '@roomate/content';
+import {
+  RIVERSIDE_CENTRAL,
+  nextStopFrom,
+  tailwayLine,
+  trainSigns,
+  type GraphicsTier,
+} from '@roomate/content';
+import { SignKit } from '../wayfinding/SignKit.tsx';
 import { tailwayPlatformShow, type TailwayDirection } from '@roomate/sim';
 import { Many, UNIT_BOX, type Piece } from './parts.tsx';
 import { CarriageKit } from './carriage/CarriageKit.tsx';
@@ -30,7 +37,7 @@ import type { StationMaterials } from './stationMaterials.ts';
 
 const T = RIVERSIDE_CENTRAL.train;
 /** Car floor, level with the platform. */
-const FLOOR = 0.02;
+export const FLOOR = 0.02;
 const ROOF = RAIL_TOP + T.carHeight;
 const SKIRT = RAIL_TOP + 0.55;
 const DOOR_X = [-6.2, 0, 6.2] as const;
@@ -250,6 +257,18 @@ export function Train({
       ),
     [centres],
   );
+  /* The network's name and car numbers outside, next-stop boards over the doors inside. */
+  const lettering = useMemo(
+    () =>
+      trainSigns(
+        lineId,
+        direction,
+        centres,
+        platformSide,
+        nextStopFrom(lineId, direction, 'central'),
+      ),
+    [lineId, direction, centres, platformSide],
+  );
   const leafMatrix = useMemo(() => new Matrix4(), []);
   const leafSize = useMemo(() => new Vector3(T.doorWidth / 2, T.doorHeight, 0.04), []);
   const leafAt = useMemo(() => new Vector3(), []);
@@ -301,6 +320,7 @@ export function Train({
       <CarriageKit lineId={lineId} centres={centres} travelRef={travel} tier={tier} />
       <Many pieces={parts.floor} material={m.trainFloor} castShadow={false} />
       <Many pieces={parts.lamps} material={m.lampHead} castShadow={false} />
+      <SignKit signs={lettering} glow={0.8} />
       <instancedMesh
         ref={leafMesh}
         args={[UNIT_BOX, stripeMaterial, leaves.length]}

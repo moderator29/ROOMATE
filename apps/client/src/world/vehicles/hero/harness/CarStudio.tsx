@@ -1,19 +1,23 @@
 /**
- * The hero car studio at `/car.html`: the pick-up on a street, for looking
- * at the car properly and for the films' test shots. A developer tool.
+ * The hero car studio at `/car.html`: the whole trip on a street (walk up,
+ * doors, in, belts, key, drive, park, belts off, out, walk off), for
+ * looking at the car properly and for the films' shots. A developer tool.
  *
+ *   /car.html?lens=auto&play=1            the trip, cut between the lenses
  *   /car.html?lens=quarter&t=0            the car, doors shut, three-quarter
- *   /car.html?lens=doors&t=3              doors open, crew climbing in
- *   /car.html?lens=dash&t=9               the dash lens on the driver
- *   /car.html?lens=passenger&play=1       the ride from the passenger's eyes
+ *   /car.html?lens=doors&t=6              doors open, crew climbing in
+ *   /car.html?lens=dash&beat=start        the dash lens as the key turns
+ *   /car.html?lens=passenger&beat=away&after=4   the windscreen on the move
+ *   &beat=allShut|start|away|brake|stopped|engineOff|end, &after= seconds on
  *   &livery=private                       the private car instead of the taxi
  *   &hour=19                              dusk, lamps lit
  *
  * Lenses: the car's own (`HERO_CAR.lenses`: dash, passenger, rear, follow,
- * side) and the studio's fixed ones (quarter, rear-quarter, doors, cabin).
+ * side), the studio's fixed ones (quarter, rear-quarter, doors, cabin) and
+ * `auto`, which cuts between them as the trip goes (`tripLens`).
  */
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import {
   AgXToneMapping,
@@ -35,10 +39,11 @@ import {
 import { CharacterRig, type Motion } from '../../../../scene/CharacterRig.tsx';
 import { RenderFoundation } from '../../../../render/foundation/RenderFoundation.tsx';
 import { roadMaterials } from '../../../road/roadMaterials.ts';
+import { CarBelt } from '../CarBelt.tsx';
 import { CarLens } from '../CarLens.tsx';
 import { HeroCar } from '../HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
-import { FULL_CAR, rideAt, type Passenger } from '../ride.ts';
+import { FULL_CAR, tripAt, tripBeats, type Passenger, type TripBeats } from '../ride.ts';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -52,10 +57,30 @@ const FIXED = {
 } as const;
 type FixedLens = keyof typeof FIXED;
 
-function lensAsked(): CarLensId | FixedLens {
-  const asked = params.get('lens') ?? 'quarter';
+function lensAsked(): CarLensId | FixedLens | 'auto' {
+  const asked = params.get('lens') ?? 'auto';
+  if (asked === 'auto') return 'auto';
   if ((CAR_LENSES as string[]).includes(asked)) return asked as CarLensId;
   return asked in FIXED ? (asked as FixedLens) : 'quarter';
+}
+
+/** The trip, cut between lenses: outside for the doors, the faces for belts and key, the road. */
+function tripLens(b: TripBeats, t: number): CarLensId | FixedLens {
+  const first = b.riders[0];
+  if (first === undefined || t < first.climb) return 'quarter';
+  if (t < b.allShut) return 'doors';
+  if (t < b.start) return t < (b.allShut + b.start) / 2 ? 'dash' : 'rearFace';
+  if (t < b.away + 1) return 'dash';
+  if (t < b.brake) {
+    const into = t - b.away - 1;
+    return into < 4 ? 'passenger' : into < 7 ? 'mirror' : into < 10 ? 'follow' : 'side';
+  }
+  if (t < b.engineOff + 0.4) return 'dash';
+  return t < first.out ? 'rearFace' : 'doors';
+}
+
+function isBeat(b: TripBeats, name: string | null): name is keyof Omit<TripBeats, 'riders'> {
+  return name !== null && name !== 'riders' && name in b;
 }
 
 function liveryAsked(): HeroLivery {
@@ -75,6 +100,8 @@ const CREW: readonly { readonly id: CharacterId; readonly passenger: Passenger }
   { id: 'billpayer', passenger: { seat: 'rearLeft', order: 2 } },
   { id: 'nightowl', passenger: { seat: 'rearRight', order: 3 } },
 ];
+
+const BEATS = tripBeats(CREW.length);
 
 function newMotion(): { current: Motion } {
   return { current: { x: 0, z: 0, facing: 0, speed: 0, action: null, rest: null } };
@@ -145,13 +172,24 @@ function Scene(): React.JSX.Element {
   const lens = lensAsked();
   const livery = liveryAsked();
   const hour = Number(params.get('hour') ?? '15.5');
-  const held = params.get('t');
+  const beat = params.get('beat');
+  const held = isBeat(BEATS, beat)
+    ? String(BEATS[beat] + Number(params.get('after') ?? '0'))
+    : params.get('t');
   const playing = params.has('play') || held === null;
   const clock = useRef(held === null ? 0 : Number(held));
+  const [belted, setBelted] = useState<readonly boolean[]>(() => CREW.map(() => false));
   const car = useRef<Group>(null);
   const rig = useRef<HeroCarRig | null>(null);
   const state = useRef<HeroCarState>(PARKED);
   const focus = useRef<readonly [number, number, number]>([0, 0, 0]);
+  const shown = useRef<CarLensId | FixedLens>('quarter');
+  const [carLens, setCarLens] = useState<CarLensId | null>(null);
+  useFrame(() => {
+    const now = shown.current;
+    const wanted = now in FIXED ? null : (now as CarLensId);
+    if (wanted !== carLens) setCarLens(wanted);
+  });
   const motions = useMemo(() => CREW.map(() => newMotion()), []);
   const crew = useMemo(() => CREW.map((c) => c.passenger), []);
   /* The car waits at the kerb on the left of the road, nose up the street. */
@@ -159,8 +197,11 @@ function Scene(): React.JSX.Element {
 
   useFrame(({ camera }, delta) => {
     if (playing && held === null) clock.current += Math.min(delta, 0.1);
-    const frame = rideAt(clock.current, crew);
+    const frame = tripAt(clock.current, crew);
     state.current = { ...frame.car, headlamps: hour >= 18.5 || hour < 6.5 ? 1 : 0 };
+    if (frame.passengers.some((p, i) => p.belted !== belted[i])) {
+      setBelted(frame.passengers.map((p) => p.belted));
+    }
     if (car.current !== null) car.current.position.z = frame.along;
     focus.current = [kerbX, 0, frame.along];
     frame.passengers.forEach((p, i) => {
@@ -169,12 +210,15 @@ function Scene(): React.JSX.Element {
       motion.x = p.x;
       motion.z = p.z;
       motion.facing = p.facing;
+      motion.speed = p.speed;
       motion.rest = p.rest;
       motion.clip = p.clip;
       motion.expression = p.expression;
     });
-    if (lens in FIXED) {
-      const fixed = FIXED[lens as FixedLens];
+    const now = lens === 'auto' ? tripLens(BEATS, clock.current) : lens;
+    shown.current = now;
+    if (now in FIXED) {
+      const fixed = FIXED[now as FixedLens];
       camera.position.set(kerbX + fixed.at[0], fixed.at[1], frame.along + fixed.at[2]);
       camera.lookAt(kerbX + fixed.look[0], fixed.look[1], frame.along + fixed.look[2]);
       if (camera instanceof PerspectiveCamera && camera.fov !== fixed.fov) {
@@ -196,9 +240,12 @@ function Scene(): React.JSX.Element {
               <CharacterRig key={c.id} characterId={c.id} motion={motion} />
             );
           })}
+          {CREW.map((c, i) =>
+            belted[i] === true ? <CarBelt key={`belt-${c.id}`} seat={c.passenger.seat} /> : null,
+          )}
         </HeroCar>
       </group>
-      {lens in FIXED ? null : <CarLens rigRef={rig} lens={lens as CarLensId} />}
+      {carLens === null ? null : <CarLens rigRef={rig} lens={carLens} />}
     </>
   );
 }

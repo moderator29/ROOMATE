@@ -182,6 +182,10 @@ for (const proof of PROOF) {
     await page.screenshot({ path: shot('3-seated'), type: 'jpeg', quality: 84 });
 
     /* 5. Ride: the stick held the way the nose points. */
+    /* Belted and the engine started: the stick drives from here. */
+    await expect(page.getByTestId('drive-controls')).toHaveAttribute('data-stage', 'ready', {
+      timeout: 20_000,
+    });
     const held = keysFor(-1, 0);
     for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(2200);
@@ -200,7 +204,8 @@ for (const proof of PROOF) {
     const getOut = page.getByTestId('drive-get-out');
     await expect(getOut).toHaveAttribute('data-parked', 'yes');
     await getOut.click();
-    await expect(page.getByTestId('drive-controls')).toHaveCount(0);
+    /* Belt off, engine off, door open, out: a few seconds. */
+    await expect(page.getByTestId('drive-controls')).toHaveCount(0, { timeout: 15_000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: shot('5-parked'), type: 'jpeg', quality: 84 });
     const after = await where(page);

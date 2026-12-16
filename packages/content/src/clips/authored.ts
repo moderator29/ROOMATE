@@ -63,6 +63,13 @@ export const TRAVEL_CLIPS = [
   'seated-doze',
   'seat-belt',
   'seat-unbelt',
+  'car-seated',
+  'car-seated-rear',
+  'car-belt',
+  'car-belt-rear',
+  'car-unbelt',
+  'car-unbelt-rear',
+  'car-exit',
 ] as const;
 export type TravelClip = (typeof TRAVEL_CLIPS)[number];
 

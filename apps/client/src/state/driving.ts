@@ -38,6 +38,13 @@ export interface LeftPose {
   readonly facing: number;
 }
 
+/**
+ * Where he is in the car: climbing in and belting up (the stick does
+ * nothing yet), at the wheel with the engine running, or getting out (belt
+ * off, engine off, door, out). `DriveSeat` moves it on.
+ */
+export type DriveStage = 'in' | 'ready' | 'out';
+
 export interface DrivingStore {
   /** The vehicle in reach of the player's paw, or null. */
   readonly nearby: DrivableVehicle | null;
@@ -58,6 +65,7 @@ export interface DrivingStore {
   readonly riding: DrivableVehicle | null;
   /** True while the brake pedal is held down. */
   readonly braking: boolean;
+  readonly stage: DriveStage;
   /**
    * Why the player cannot get out yet, or null. One short line, written
    * here because it is a fact about the drive rather than about the screen.
@@ -67,8 +75,12 @@ export interface DrivingStore {
   /** Remember where one was parked. Called once, when the player gets out. */
   readonly park: (vehicleId: string, pose: LeftPose) => void;
   readonly getIn: (vehicle: DrivableVehicle) => void;
-  /** Leave the vehicle where it stands. Refused while it is still rolling. */
+  /** Start getting out where it stands. Refused while it is still rolling. */
   readonly getOut: (parked: boolean) => void;
+  /** Moved on by the drive: belted and started, or out on the pavement. */
+  readonly setStage: (stage: DriveStage) => void;
+  /** Out of the vehicle now: the getting-out is done, or the street is going away. */
+  readonly stepOut: () => void;
   readonly setBraking: (braking: boolean) => void;
   readonly clearRefusal: () => void;
   readonly reset: () => void;
@@ -79,6 +91,7 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   left: {},
   riding: null,
   braking: false,
+  stage: 'in',
   refusal: null,
 
   setNearby: (vehicle) => {
@@ -93,16 +106,26 @@ export const useDriving = create<DrivingStore>((set, get) => ({
 
   getIn: (vehicle) => {
     if (get().riding !== null) return;
-    set({ riding: vehicle, braking: false, refusal: null, nearby: null });
+    set({ riding: vehicle, braking: false, refusal: null, nearby: null, stage: 'in' });
   },
 
   getOut: (parked) => {
-    if (get().riding === null) return;
+    if (get().riding === null || get().stage === 'out') return;
     if (!parked) {
       set({ refusal: 'Stop first. Then get out.' });
       return;
     }
-    set({ riding: null, braking: false, refusal: null });
+    set({ stage: 'out', braking: false, refusal: null });
+  },
+
+  setStage: (stage) => {
+    if (get().riding === null || get().stage === stage) return;
+    set({ stage });
+  },
+
+  stepOut: () => {
+    if (get().riding === null) return;
+    set({ riding: null, braking: false, refusal: null, stage: 'in' });
   },
 
   setBraking: (braking) => {
@@ -116,6 +139,6 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   },
 
   reset: () => {
-    set({ nearby: null, riding: null, braking: false, refusal: null, left: {} });
+    set({ nearby: null, riding: null, braking: false, refusal: null, left: {}, stage: 'in' });
   },
 }));

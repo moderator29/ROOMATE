@@ -200,6 +200,10 @@ test.describe('the car at your own kerb', () => {
 
     /* 3. Drive. The car is parked facing down the Row, so the stick is held
        the way the nose points and the throttle is the component along it. */
+    /* Belted and the engine started: the stick drives from here. */
+    await expect(page.getByTestId('drive-controls')).toHaveAttribute('data-stage', 'ready', {
+      timeout: 20_000,
+    });
     const held = keysFor(-1, 0);
     expect(held.length).toBeGreaterThan(0);
     for (const key of held) await page.keyboard.down(key);
@@ -220,7 +224,8 @@ test.describe('the car at your own kerb', () => {
     const getOut = page.getByTestId('drive-get-out');
     await expect(getOut).toHaveAttribute('data-parked', 'yes');
     await getOut.click();
-    await expect(page.getByTestId('drive-controls')).toHaveCount(0);
+    /* Belt off, engine off, door open, out: a few seconds. */
+    await expect(page.getByTestId('drive-controls')).toHaveCount(0, { timeout: 15_000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/parked-${size}.png` });
     const after = await where(page);

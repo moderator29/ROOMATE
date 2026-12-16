@@ -22,13 +22,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  AUTHORED_CLIP_DEFS,
-  DRIVE_VIEW,
-  HERO_CAR,
-  collectionModelForKind,
-  vehicleKind,
-} from '@roomate/content';
+import { DRIVE_VIEW, HERO_CAR, collectionModelForKind, vehicleKind } from '@roomate/content';
 import {
   isParked,
   parkedAt,
@@ -53,9 +47,8 @@ import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
-
-/** How long the climb into the hero car takes (`car-enter`), seconds. */
-const CAR_ENTER_SECONDS = AUTHORED_CLIP_DEFS['car-enter'].seconds;
+import { playSound } from '../../audio/bus.ts';
+import { heroGetIn, heroGetOut } from './heroBeats.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -112,6 +105,7 @@ export function heroSeatFrame(pose: { x: number; z: number; facing: number }): R
     head: { x: hip.x, z: hip.z },
     facing: pose.facing,
     pose: 'sit',
+    exact: true,
   };
 }
 
@@ -132,6 +126,12 @@ export function DriveSeat({
   const hero = vehicle.kindId === HERO_CAR.street.kind;
   const braking = useDriving((s) => s.braking);
   const park = useDriving((s) => s.park);
+  const stage = useDriving((s) => s.stage);
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+  /* Seconds since he started getting out, and the beats already sounded. */
+  const leaving = useRef(0);
+  const heard = useRef(new Set<string>());
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
@@ -152,7 +152,15 @@ export function DriveSeat({
     spin.current = 0;
     lead.current = 0;
     seated.current = 0;
+    leaving.current = 0;
+    heard.current = new Set();
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
+
+  /* Anything but the hero car is got out of at once: no belt, no door to swing. */
+  useEffect(() => {
+    if (stage === 'out' && !hero) useDriving.getState().stepOut();
+    if (stage === 'in' && !hero) useDriving.getState().setStage('ready');
+  }, [stage, hero]);
 
   /*
    * Where it was left, recorded as the player steps out. In the effect's
@@ -173,8 +181,22 @@ export function DriveSeat({
   useFrame((_, delta) => {
     const seconds = Math.min(delta, MAX_STEP_SECONDS);
     seated.current += delta;
-    const stick = input.read();
-    const asked = driveInputFrom(stick, state.current.facing, brakeRef.current);
+    const out = stageRef.current === 'out';
+    if (out) leaving.current += delta;
+    /* The hero car's beats: climb in, belt, key; and belt off, door, out. */
+    const beats = hero ? (out ? heroGetOut(leaving.current) : heroGetIn(seated.current)) : null;
+    if (beats !== null) {
+      for (const cue of beats.cues) {
+        if (heard.current.has(cue.id)) continue;
+        heard.current.add(cue.id);
+        playSound(cue.sound);
+      }
+      if (!out && beats.ready && stageRef.current === 'in') useDriving.getState().setStage('ready');
+      if (out && beats.done) useDriving.getState().stepOut();
+    }
+    /* The stick does nothing until the engine is running, nor once he is getting out. */
+    const stick = beats === null || (beats.ready && !out) ? input.read() : { x: 0, z: 0 };
+    const asked = driveInputFrom(stick, state.current.facing, brakeRef.current || out);
     const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
     /* However hard the stick is pushed, the car stops short of anybody in
        its path (DECISIONS 92611891): the driver is not in the list, he is
@@ -205,7 +227,12 @@ export function DriveSeat({
       spin: spin.current,
       steer: next.steer,
       // The player's engine, heard from the seat; the id is outside the road's.
-      sound: { id: -1, speedMps: next.speedMps, throttle: Math.abs(asked.throttle) },
+      ...(beats === null || beats.engine
+        ? { sound: { id: -1, speedMps: next.speedMps, throttle: Math.abs(asked.throttle) } }
+        : {}),
+      ...(beats === null
+        ? {}
+        : { hero: { door: beats.door, dash: beats.dash, belted: beats.belted } }),
     };
 
     /*
@@ -229,15 +256,10 @@ export function DriveSeat({
             pose: 'sit',
           }
         : seatFrameOf(model, next);
-    rideRef.current = hero
-      ? {
-          x: door.x,
-          z: door.z,
-          facing: next.facing,
-          rest,
-          clip: seated.current < CAR_ENTER_SECONDS ? 'car-enter' : 'drive',
-        }
-      : { x: door.x, z: door.z, facing: next.facing, rest };
+    rideRef.current =
+      beats === null
+        ? { x: door.x, z: door.z, facing: next.facing, rest }
+        : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to

@@ -11,7 +11,8 @@
 
 import type { Expression } from '../face/expressions.js';
 import type { ActingClip } from './authored.js';
-import { ARMS_UP_V, L_HAND_ON_HIP, SIT_LEGS, STAND, k } from './kit.js';
+import { carHipOverFloor } from '../transit/heroCar.js';
+import { ARMS_UP_V, L_HAND_ON_HIP, SIT_LEGS, STAND, carLegs, k } from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
 
 /** Where the hips go to sit on a car or aircraft seat. */
@@ -54,7 +55,12 @@ function steer(side: 1 | -1): KeyPose {
   };
 }
 
-const DRIVING: KeyPose = { ...SIT_LEGS, ...SEAT_AT, ...WHEEL, spine: { x: -4 }, head: { x: 2 } };
+/** Sat in a car's front seat: legs forward into the footwell (`carLegs`). */
+export const CAR_FRONT: KeyPose = carLegs(carHipOverFloor('front'));
+/** The back seat: a higher cushion, so the knees bend more. */
+export const CAR_REAR: KeyPose = carLegs(carHipOverFloor('rear'));
+
+const DRIVING: KeyPose = { ...CAR_FRONT, ...WHEEL, spine: { x: -4 }, head: { x: 2 } };
 
 /** A phone held in both paws at the chest, head down to it. */
 const PHONE_BOTH: KeyPose = {
@@ -174,7 +180,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
         rFore: { dir: [-0.2, 0.6, 0.77] },
         at: [0, -0.12, -0.02],
       }),
-      k(1.6, SEATED, { spine: { x: 2 }, head: { x: -2, y: 8 }, at: [0, -0.21, -0.04] }),
+      k(1.6, SEATED, CAR_FRONT, { spine: { x: 2 }, head: { x: -2, y: 8 } }),
       k(2.4, DRIVING),
     ],
   },

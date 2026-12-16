@@ -534,4 +534,25 @@ export const TOWER_ROOMS = {
   revealM: 0.24,
   /** How dark the reveal's side is against the wall's face. */
   revealShade: 0.5,
+  /**
+   * Who is home at night (16 December: every tower lit the same grid at
+   * the same brightness). Rooms light by flat, not one by one: a flat is
+   * `flatRooms` rooms of one floor. Whole stretches of a floor go dark
+   * (offices shut), most lit flats are warm, a few cool, and each flat
+   * has its own brightness.
+   */
+  occupancy: {
+    flatRooms: 2,
+    /** Rooms in a stretch of floor that shuts as one, and the share that are dark. */
+    stretchRooms: 8,
+    darkStretch: 0.22,
+    /** Share of the other flats with nobody home. */
+    darkFlat: 0.42,
+    /** Share of the lit flats in cool light (a screen, a daylight bulb). */
+    cool: 0.2,
+    warm: '#ffc98e',
+    coolLight: '#cfe0ff',
+    /** Brightness of a lit flat, from the dimmest to the brightest. */
+    level: [0.55, 1.45],
+  },
 } as const;

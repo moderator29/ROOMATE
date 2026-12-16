@@ -18,6 +18,7 @@ import {
   GRAPHICS_TIERS,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   RIVERSIDE_CENTRAL,
+  STATION_CITY,
   type GraphicsTier,
 } from '@roomate/content';
 import { clockAt } from '@roomate/sim';
@@ -32,6 +33,7 @@ import { StaticBatch } from './StaticBatch.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
 import { STATION_CITY_BOXES } from './stationCity.ts';
+import { RankTaxis } from './RankTaxis.tsx';
 import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
@@ -39,6 +41,7 @@ import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
 const DAY = 1440;
+const FORECOURT_LIGHT = STATION_CITY.lamps.forecourt;
 
 function query(name: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -174,7 +177,15 @@ function Light({
               />
             )),
           )}
-          <pointLight position={[0, 6, 14]} intensity={180} distance={30} color="#ffd29a" />
+          {FORECOURT_LIGHT.xs.map((x) => (
+            <pointLight
+              key={`forecourt${x}`}
+              position={[x, FORECOURT_LIGHT.yM, 14]}
+              intensity={FORECOURT_LIGHT.intensity}
+              distance={FORECOURT_LIGHT.distanceM}
+              color={FORECOURT_LIGHT.colour}
+            />
+          ))}
         </>
       )}
       <Environment resolution={128} frames={1}>
@@ -332,6 +343,7 @@ function Station({
         shadows={false}
         hour={minuteOfDay / 60}
       />
+      <RankTaxis />
       {TRACKS.map((track, i) => (
         <Train
           key={track.platform}

@@ -17,9 +17,13 @@
  * The room's light comes from two places: a dim daylight share that keeps
  * the glass from being a flat mirror, and the facade's own lit-room map,
  * which by day picks out a few lit offices and at night lights most floors.
+ * Above the shops, who is home decides it instead (`TOWER_ROOMS.occupancy`):
+ * flats light as a whole, stretches of a floor go dark, most light is
+ * warm, some cool, every flat at its own brightness, so no two towers light
+ * the same grid.
  */
 
-import type { Material, WebGLProgramParametersWithUniforms } from 'three';
+import { Color, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { TOWER_ROOMS, type TowerFacadeDef } from '@roomate/content';
 
 export interface RoomUniforms {
@@ -27,16 +31,31 @@ export interface RoomUniforms {
   readonly uRoomSize: { value: [number, number, number] };
   readonly uRoomDay: { value: number };
   readonly uReveal: { value: [number, number] };
+  /** 1 where occupancy lights the rooms, 0 for the shops' own interiors. */
+  readonly uOccOn: { value: number };
+  /** Rooms to a flat, rooms to a stretch, dark stretch share, dark flat share. */
+  readonly uOccShares: { value: [number, number, number, number] };
+  readonly uOccCool: { value: number };
+  readonly uOccWarm: { value: Color };
+  readonly uOccCoolLight: { value: Color };
+  readonly uOccLevel: { value: [number, number] };
 }
 
 /** The uniforms for one facade family; `day` is set each frame. */
 export function roomUniforms(def: TowerFacadeDef, storey: number): RoomUniforms {
   const roomBays = def.bay < 2 ? TOWER_ROOMS.curtainBays : 1;
+  const occ = TOWER_ROOMS.occupancy;
   return {
     uRoomCells: { value: [def.bays / roomBays, def.storeys] },
     uRoomSize: { value: [def.bay * roomBays, storey, TOWER_ROOMS.depthM] },
     uRoomDay: { value: TOWER_ROOMS.day },
     uReveal: { value: [TOWER_ROOMS.revealM, TOWER_ROOMS.revealShade] },
+    uOccOn: { value: def.interior ? 0 : 1 },
+    uOccShares: { value: [occ.flatRooms, occ.stretchRooms, occ.darkStretch, occ.darkFlat] },
+    uOccCool: { value: occ.cool },
+    uOccWarm: { value: new Color(occ.warm) },
+    uOccCoolLight: { value: new Color(occ.coolLight) },
+    uOccLevel: { value: [occ.level[0], occ.level[1]] },
   };
 }
 
@@ -45,6 +64,12 @@ uniform vec2 uRoomCells;
 uniform vec3 uRoomSize;
 uniform float uRoomDay;
 uniform vec2 uReveal;
+uniform float uOccOn;
+uniform vec4 uOccShares;
+uniform float uOccCool;
+uniform vec3 uOccWarm;
+uniform vec3 uOccCoolLight;
+uniform vec2 uOccLevel;
 float roomHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -124,6 +149,17 @@ const ROOM = /* glsl */ `
       float slats = 0.85 + 0.15 * step( 0.5, fract( p.y * 40.0 ) );
       float behindBlind = step( 1.0 - drawn, p.y );
       vec3 lit = totalEmissiveRadiance;
+      if ( uOccOn > 0.5 ) {
+        /* Who is home: a stretch of the floor, then the flat, then its light. */
+        float stretch = roomHash( vec2( floor( id.x / uOccShares.y ), id.y ) + 17.3 );
+        vec2 flatId = vec2( floor( id.x / uOccShares.x ), id.y );
+        float home = roomHash( flatId + 41.9 );
+        float on = step( uOccShares.z, stretch ) * step( uOccShares.w, home );
+        float tone = roomHash( flatId + 63.1 );
+        vec3 light = tone < uOccCool ? uOccCoolLight : uOccWarm;
+        float level = mix( uOccLevel.x, uOccLevel.y, roomHash( flatId + 88.4 ) );
+        lit = emissive * light * level * on;
+      }
       float day = uRoomDay * ( 0.55 + 0.9 * seed );
       vec3 inside = room * ( lit * 1.4 + vec3( day ) );
       vec3 blindLight = vec3( 0.7, 0.68, 0.64 ) * slats * ( dot( lit, vec3( 0.33 ) ) * 1.2 + uRoomDay * 1.3 );

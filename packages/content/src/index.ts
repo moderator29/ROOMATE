@@ -27,6 +27,7 @@ export * from './economy.js';
 export * from './shop.js';
 export * from './wearables.js';
 export * from './garments.js';
+export * from './fabrics.js';
 export * from './placeables.js';
 export * from './buyables.js';
 export * from './missingWearables.js';

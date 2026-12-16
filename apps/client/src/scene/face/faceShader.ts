@@ -32,6 +32,7 @@ export const FACE_UNIFORM_NAMES = [
   'roomateFaceD',
   'roomateFaceE',
   'roomateFaceF',
+  'roomateFaceG',
 ] as const;
 
 export type FaceUniformName = (typeof FACE_UNIFORM_NAMES)[number];
@@ -66,6 +67,7 @@ uniform vec4 roomateFaceC;        // brow tilt, mouth curve, mouth open, mouth w
 uniform vec4 roomateFaceD;        // mouth skew, wobble, teeth, tongue
 uniform vec4 roomateFaceE;        // blush, sweat, sauce, seconds
 uniform vec4 roomateFaceF;        // peer over the shades, brow move, brow softness, mouth widening
+uniform vec4 roomateFaceG;        // tears, sparkle, spare, spare
 
 float roomateHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -186,16 +188,21 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float withinOpen = abs(p.x) - ow;
   float height = max(upperY - lowerY, 0.0001);
   // Inside of the open mouth: lit just inside the lower lip, deep at the back.
-  float inside = roomateCover(max(max(p.y - upperY, lowerY - p.y), withinOpen), px, 0.0008);
+  // The edge is soft in proportion to the opening, so it reads as lips round a hole, not a cut-out.
+  float openD = max(max(p.y - upperY, lowerY - p.y), withinOpen);
+  float inside = roomateCover(openD, px, max(0.0008, height * 0.07));
   inside *= step(0.002, open);
   float depth = clamp((p.y - lowerY) / height, 0.0, 1.0);
   float rim = 1.0 - smoothstep(0.0, 0.55, depth);
   vec3 cavity = mix(${lin(mouthDeep)}, ${lin(mouthInside)}, rim * 0.8 * (0.55 + 0.45 * shape));
-  // The tongue: the top of a soft dome resting on the floor of the mouth.
-  vec2 tq = p - vec2(0.0, lowerY - height * 0.05);
-  float tongueIn = roomateCover(roomateEllipse(tq, vec2(ow * 0.46, height * 0.34 + 0.0005)), px, height * 0.12);
-  vec3 tongueCol = ${lin(tongueColour)} * (0.5 + 0.35 * smoothstep(0.0, 0.3, depth));
-  cavity = mix(cavity, tongueCol, tongueIn * 0.85);
+  // Depth: the upper lip shades the top of the mouth, the corners recede into the cheeks.
+  cavity *= mix(0.35, 1.0, smoothstep(0.0, 0.4, (upperY - p.y) / height));
+  cavity *= 0.55 + 0.45 * shape;
+  // The tongue: the top of a soft dome low in the mouth, back in the shade.
+  vec2 tq = p - vec2(0.0, lowerY - height * 0.12);
+  float tongueIn = roomateCover(roomateEllipse(tq, vec2(ow * 0.42, height * 0.3 + 0.0005)), px, height * 0.16);
+  vec3 tongueCol = ${lin(tongueColour)} * (0.42 + 0.3 * smoothstep(0.0, 0.3, depth)) * (0.6 + 0.4 * shape);
+  cavity = mix(cavity, tongueCol, tongueIn * 0.75);
   // Teeth: a narrow band under the upper lip, darker towards the corners. A grimace
   // (teeth past ${n(grittedTeeth)}) on a barely open mouth fills it; a talking hint never does.
   float gritted = (1.0 - smoothstep(0.18, 0.32, open)) * step(${n(grittedTeeth)}, roomateFaceD.z);
@@ -207,6 +214,10 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   teeth *= gap;
   vec3 teethCol = ${lin(teethColour)} * (0.7 + 0.3 * shape) * (0.88 + 0.12 * smoothstep(upperY - teethBand, upperY, p.y));
   cavity = mix(cavity, teethCol, clamp(teeth, 0.0, 1.0));
+  // The muzzle round an open mouth turns in towards it: a soft shade just outside the lips.
+  float aoD = openD - roomateFaceMouth.y * 0.05;
+  float ao = roomateCover(aoD, px, roomateFaceMouth.y * 0.22) * (1.0 - inside) * step(0.05, open);
+  col = mix(col, col * 0.72, ao * 0.55 * mask);
   col = mix(col, cavity, inside * mask);
   rough = mix(rough, 0.4, inside);
   // The line of the lips, heavier in the middle, a tick at a smiling corner.
@@ -217,7 +228,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // The lower lip of an open mouth: a thin soft edge, not a second line.
   float lowerD = max(abs(p.y - lowerY) - thick * 0.22, withinOpen) + (1.0 - step(0.05, open)) * 1.0;
   vec3 lineCol = mix(vec3(0.17, 0.1, 0.09), roomateFaceMuzzle, 0.18);
-  float lips = max(roomateCover(lineD, px, 0.0008), roomateCover(lowerD, px, 0.0012) * 0.6);
+  float lips = max(roomateCover(lineD, px, thick * 0.3), roomateCover(lowerD, px, thick * 0.45) * 0.6);
   float smileCorner = max(roomateFaceC.y - 0.3, 0.0);
   vec2 corner = vec2(ax - hw * 1.02, p.y - (lineY + bend * 0.6 + 0.012 * smileCorner));
   float tick = roomateCover(max(abs(corner.x + corner.y * 0.6) - thick * 0.35, abs(corner.y) - 0.012 * smileCorner - 0.001), px, 0.0006) * step(0.01, smileCorner);
@@ -227,6 +238,9 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // A soft shade under the lower lip of an open mouth: the chin catching less light.
   float chin = roomateCover(max(abs(p.y - (lowerY - thick * 0.9)) - thick * 0.7, withinOpen + ow * 0.15), px, thick) * step(0.05, open);
   col = mix(col, col * 0.86, chin * 0.6 * mask);
+  // The lower lip catches the light along its top: it is a lip, with a front to it.
+  float lowerLit = roomateCover(max(abs(p.y - (lowerY - thick * 0.55)) - thick * 0.22, withinOpen + ow * 0.2), px, thick * 0.3) * step(0.08, open);
+  col = mix(col, col * 1.16 + vec3(0.02, 0.0, 0.0), lowerLit * 0.5 * mask);
   // Tongue out at one corner: licking the lips.
   vec2 tc = p - vec2(-hw * 0.5, lineY - 0.01 * roomateFaceD.w);
   float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.24, 0.016 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
@@ -294,14 +308,33 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     vec3 eye = mix(sclera, roomateFaceIris * (0.75 + 0.5 * smoothstep(ri, 0.0, length(iq + vec2(0.0, ri * 0.3)))), iris);
     eye = mix(eye, vec3(0.03, 0.025, 0.025), pupil);
     eye *= 0.72 + 0.28 * smoothstep(upper - ry * 0.05, upper - ry * 0.45, q.y);
-    float glint = roomateCover(length(iq - vec2(-ri * 0.32, ri * 0.38)) - ri * 0.24, px, 0.0004)
-      + 0.6 * roomateCover(length(iq - vec2(ri * 0.3, -ri * 0.3)) - ri * 0.11, px, 0.0004);
+    // Sparkle (G.y): the catch-lights grow, and a four-point star twinkles in the upper one.
+    float sparkle = roomateFaceG.y;
+    float glint = roomateCover(length(iq - vec2(-ri * 0.32, ri * 0.38)) - ri * (0.24 + 0.1 * sparkle), px, 0.0004)
+      + 0.6 * roomateCover(length(iq - vec2(ri * 0.3, -ri * 0.3)) - ri * (0.11 + 0.08 * sparkle), px, 0.0004);
+    vec2 sq = abs(iq - vec2(-ri * 0.32, ri * 0.38));
+    float star = min(max(sq.x - ri * 0.05, sq.y - ri * 0.55), max(sq.y - ri * 0.05, sq.x - ri * 0.55));
+    star = min(star, (sq.x + sq.y) - ri * 0.2);
+    glint += sparkle * (0.75 + 0.25 * sin(t * 5.0 + side)) * roomateCover(star, px, 0.0004);
     glint *= shown * iris;
     float show = mix(mix(1.0, roomateFaceStyle.y, tinted) * (1.0 - hidden), 1.0, overFrame);
     vec3 drawn = mix(under, eye, show);
     col = mix(col, drawn, shown * mask);
     rough = mix(rough, 0.14, shown);
-    roomateGlint += vec3(glint * 0.55 * show * mask);
+    roomateGlint += vec3(glint * (0.55 + 0.3 * sparkle) * show * mask);
+    // Tears (G.x): a wet line along the lower lid, then a drop running down the cheek.
+    float tears = roomateFaceG.x * show;
+    if (tears > 0.01) {
+      float wet = roomateCover(max(abs(q.y - lower + ry * 0.04) - ry * 0.1, abs(q.x) - rx * 0.9), px, 0.0006);
+      float fall = fract(t * 0.55 + side * 0.27);
+      vec2 dq = q - vec2(side * rx * 0.55, -ry * (1.15 + 2.2 * fall * tears));
+      float trail = max(abs(dq.x) - rx * 0.06 * tears, max(dq.y, -dq.y - ry * 1.8 * fall * tears));
+      float bead = length(dq * vec2(1.0, 0.8)) - rx * 0.16 * (0.6 + 0.4 * tears);
+      float tearA = max(wet * smoothstep(0.0, 0.4, tears), roomateCover(min(bead, trail), px, 0.0006) * smoothstep(0.25, 0.7, tears));
+      col = mix(col, mix(col, vec3(0.7, 0.88, 1.0), 0.75), tearA * mask);
+      rough = mix(rough, 0.06, tearA);
+      roomateGlint += vec3(tearA * mask * 0.12);
+    }
     // The lash line along the upper lid, flicked out at the outer corner.
     float lash = max(abs(q.y - upper) - ry * 0.12, abs(q.x) - rx * 1.04);
     float wing = max(abs(q.y - (upper * 0.3 + ry * 0.05) + (side * q.x - rx) * 0.35) - ry * 0.07, max(rx * 0.95 - side * q.x, side * q.x - rx * 1.3));

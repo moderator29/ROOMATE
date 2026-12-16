@@ -87,4 +87,5 @@ export * from './ai/place/placement.js';
 export * from './recs/index.js';
 export * from './stay/index.js';
 export * from './face/expression.js';
+export * from './face/reaction.js';
 export * from './social/duet.js';

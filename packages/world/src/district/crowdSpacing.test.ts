@@ -159,16 +159,28 @@ function runAt(hour: number): Measure {
  * neat street"): standing knots 111/26/31 → 0/6/1 → 0/0/0; clumps
  * 127/82/75 → 17/61/55 → 1/14/5; people in a street view on average
  * 1.8/4.1/4.5 → 0.9/1.4/1.7, at the busiest spot 17/30/30 → 11/13/14.
- * Every bound fails the old spacing at every hour.
+ *
+ * Then the busy city (the founder, 16 December: "city vibes busy people
+ * around… streets road"), with 450 people and the commuter and evening
+ * roles: standing knots still 0/0/0, clumps 17/22/23 (pairs and threes
+ * talking, and people passing them), people in a view on average
+ * 1.2/2.6/3.2, at the busiest spot 15/20/25. Busy, and still neat: nobody
+ * inside anybody and nobody stood in a knot. Every bound fails the old
+ * spacing at every hour, and the lunch and evening bound fails the quiet
+ * street of 14 December.
  */
 const STANDING_KNOT_BOUND = 1;
-const CLUMP_BOUND = 20;
-/** A handful of passers-by in a view on average, and never a crowd at the busiest spot. */
-const MEAN_IN_VIEW = { least: 0.5, most: 3 } as const;
-const MOST_IN_VIEW = 16;
+const CLUMP_BOUND = 32;
+/** Several passers-by in a view on average, and never a solid crowd at the busiest spot. */
+const MEAN_IN_VIEW = { least: 0.8, most: 5 } as const;
+/** Lunch and the evening: a busy street, at least twice the quiet one. */
+const BUSY_MEAN_IN_VIEW = 2.2;
+const MOST_IN_VIEW = 30;
 
 const HOURS = [8, 13, 18] as const;
 const RUNS = new Map(HOURS.map((hour) => [hour, runAt(hour)]));
+/** The small hours: quiet, never empty. */
+const NIGHT = runAt(3);
 
 describe('Market Row, at the hours it is busiest', () => {
   it.each(HOURS)('keeps every pair its own gap at %i:00', (hour) => {
@@ -183,11 +195,21 @@ describe('Market Row, at the hours it is busiest', () => {
     expect(RUNS.get(hour)?.clumps).toBeLessThanOrEqual(CLUMP_BOUND);
   });
 
-  it.each(HOURS)('shows a handful of people in a street view at %i:00, never a crowd', (hour) => {
+  it.each(HOURS)('shows people in every street view at %i:00, never a solid crowd', (hour) => {
     const run = RUNS.get(hour);
     expect(run?.meanInView).toBeGreaterThan(MEAN_IN_VIEW.least);
     expect(run?.meanInView).toBeLessThan(MEAN_IN_VIEW.most);
     expect(run?.mostInView).toBeLessThanOrEqual(MOST_IN_VIEW);
+  });
+
+  it.each([13, 18] as const)('feels like a busy city at %i:00', (hour) => {
+    expect(RUNS.get(hour)?.meanInView).toBeGreaterThan(BUSY_MEAN_IN_VIEW);
+  });
+
+  it('is quieter at three in the morning, and never empty', () => {
+    expect(NIGHT.drawn).toBeGreaterThanOrEqual(3);
+    expect(NIGHT.meanInView).toBeLessThan(MEAN_IN_VIEW.least);
+    expect(NIGHT.worstShortfall).toBeLessThanOrEqual(SLACK);
   });
 
   /*

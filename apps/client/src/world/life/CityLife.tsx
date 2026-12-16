@@ -15,7 +15,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
+import {
+  CITY_CROWD_LITE,
+  CLOCK,
+  CROWD,
+  LAMPS,
+  SLEET,
+  isWetWeather,
+  type WeatherId,
+} from '@roomate/content';
 import {
   clockHour,
   createClock,
@@ -24,8 +32,10 @@ import {
   stepCrowd,
   tickClock,
   type CrowdPerson,
+  type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdVehicle,
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
@@ -34,6 +44,7 @@ import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
+import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -89,6 +100,26 @@ function outside(keepOut: KeepOut, at: { readonly x: number; readonly z: number 
   return at.x < keepOut.minX || at.x > keepOut.maxX || at.z < keepOut.minZ || at.z > keepOut.maxZ;
 }
 
+/**
+ * The scene's vehicles as the crowd steps round them. The footprints are
+ * already the square that holds each body at its heading, so they go in
+ * square to the axes; written into `out`, so a frame allocates nothing new
+ * once the street is full.
+ */
+function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVehicle[] {
+  out.length = 0;
+  for (const box of boxes) {
+    out.push({
+      x: (box.minX + box.maxX) / 2,
+      z: (box.minZ + box.maxZ) / 2,
+      facing: 0,
+      length: box.maxZ - box.minZ,
+      width: box.maxX - box.minX,
+    });
+  }
+  return out;
+}
+
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
   return new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
 }
@@ -111,6 +142,7 @@ export function CityLife({
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  const vehicles = useRef<CrowdVehicle[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -143,6 +175,7 @@ export function CityLife({
       viewer: viewerRef.current,
       dtSeconds: dt,
       weather,
+      vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -183,6 +216,7 @@ export function CityLife({
         capacity={CROWD.population}
         viewerRef={viewerRef}
         rolesRef={roles}
+        lite={CITY_CROWD_LITE}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
       />
       <Lamps layout={layout} strength={glow} />

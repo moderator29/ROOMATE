@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferGeometry,
+  Color,
   DoubleSide,
   Float32BufferAttribute,
   Quaternion,
@@ -34,25 +35,75 @@ const SOCKET: Record<TrimmingId, string> = {
   clipboard: 'hand-right',
 };
 
+/*
+ * Her bun is hair, not a ball (advisor's notes, 16 December): a twisted coil
+ * with grooves that wind round it, darker in the grooves and lighter on the
+ * strands, sat low and back on the crown so it grows out of the head fur.
+ */
+const BUN_RADIUS = 0.07;
+const BUN_TWISTS = 7;
+const BUN_GROOVE = 0.11;
+
+function bunGeometry(): BufferGeometry {
+  const rings = 22;
+  const around = 40;
+  const positions: number[] = [];
+  const colours: number[] = [];
+  const index: number[] = [];
+  const base = new Color(C.fur);
+  const shade = base.clone().multiplyScalar(0.62);
+  const light = base.clone().lerp(new Color('#d9cfc2'), 0.35);
+  const tone = new Color();
+  for (let r = 0; r <= rings; r += 1) {
+    const v = r / rings;
+    const phi = v * Math.PI;
+    for (let a = 0; a <= around; a += 1) {
+      const theta = (a / around) * Math.PI * 2;
+      /* The strands wind from the crown of the bun down to its foot. */
+      const groove = Math.cos(theta * BUN_TWISTS + phi * 5.5);
+      const radius = BUN_RADIUS * (1 + BUN_GROOVE * groove * Math.sin(phi));
+      const y = Math.cos(phi) * radius * 0.8;
+      const ring = Math.sin(phi) * radius;
+      positions.push(Math.sin(theta) * ring, y, Math.cos(theta) * ring);
+      tone.copy(shade).lerp(light, 0.5 + 0.5 * groove);
+      colours.push(tone.r, tone.g, tone.b);
+    }
+  }
+  for (let r = 0; r < rings; r += 1) {
+    for (let a = 0; a < around; a += 1) {
+      const p = r * (around + 1) + a;
+      const q = p + around + 1;
+      index.push(p, q, p + 1, p + 1, q, q + 1);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function Bun(): React.JSX.Element {
+  const geometry = useMemo(bunGeometry, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   /*
-   * Her own hair: a soft base sunk into the head fur, the bun on it, the
-   * plum scrunchie between. It sits on the crown, toward the back, so it
-   * reads from behind as well as from the front.
+   * A soft base sunk into the head fur, the coil on it, the plum scrunchie
+   * between. Low on the crown and toward the back, so it reads from behind
+   * as well as from the front and never floats over the head.
    */
   return (
-    <group position={[0, -0.07, -0.09]}>
-      <mesh position={[0, 0.01, 0]} scale={[1, 0.45, 1]}>
-        <sphereGeometry args={[0.09, 18, 12]} />
+    <group position={[0, -0.095, -0.1]} rotation-x={-0.35}>
+      <mesh position={[0, 0.0, 0]} scale={[1.05, 0.4, 1.05]}>
+        <sphereGeometry args={[0.085, 18, 12]} />
         <meshStandardMaterial color={C.fur} roughness={1} />
       </mesh>
-      <mesh castShadow position={[0, 0.095, 0]} scale={[1, 0.85, 1]}>
-        <sphereGeometry args={[0.068, 18, 14]} />
-        <meshStandardMaterial color={C.fur} roughness={1} />
+      <mesh geometry={geometry} castShadow position={[0, 0.085, 0]} rotation-y={0.4}>
+        <meshStandardMaterial vertexColors roughness={0.85} />
       </mesh>
-      <mesh rotation-x={Math.PI / 2} position={[0, 0.05, 0]}>
-        <torusGeometry args={[0.058, 0.02, 10, 28]} />
-        <meshStandardMaterial color={C.plum} roughness={0.7} />
+      <mesh rotation-x={Math.PI / 2} position={[0, 0.04, 0]}>
+        <torusGeometry args={[0.056, 0.017, 10, 28]} />
+        <meshStandardMaterial color={C.plum} roughness={0.75} />
       </mesh>
     </group>
   );

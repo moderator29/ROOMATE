@@ -59,6 +59,19 @@ export interface FaceRig {
    * the mouth carries the face, so each roommate's mouth is his own.
    */
   readonly expressions?: Readonly<Partial<Record<Expression, Partial<FaceDials>>>>;
+  /**
+   * A hood whose brim stands proud of the face: from a slight height its edge
+   * cut across the shades and the brows (advisor's notes, 16 December). The
+   * brim, the head's vertices above `above` and in front of `from`, is eased
+   * back towards `from` (keeping `keep` of its overhang) and lifted `lift`.
+   */
+  readonly hood?: {
+    readonly above: number;
+    readonly from: number;
+    readonly keep: number;
+    readonly lift: number;
+    readonly halfWidth: number;
+  };
 }
 
 export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
@@ -204,6 +217,8 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
     nose: { y: 0.503, rx: 0.048, ry: 0.03 },
     mouth: { y: 0.443, halfWidth: 0.11, muzzle: 0xfbdccc },
     neutral: { lid: 0.45, mouthCurve: 0.3 },
+    /* Measured off the bind mesh: the brim is navy above 0.7 and forward of 0.47. */
+    hood: { above: 0.69, from: 0.47, keep: 0.3, lift: 0.035, halfWidth: 0.32 },
   },
   nurse: {
     eye: { x: 0.115, y: 0.612, rx: 0.058, ry: 0.042, style: 'open', iris: 0x5a4030, lid: 0x4a3a33 },
@@ -331,8 +346,11 @@ export const FACE_DRAW = {
   mouthDeepest: 1.2,
   /** Teeth past this on a barely open mouth are a grimace, filling it; below it, a hint under the lip. */
   grittedTeeth: 0.55,
-  /** How much of the eye a dark lens lets through, 0 to 1. */
-  lensShow: 0.5,
+  /**
+   * How much of the eye a dark lens lets through, 0 to 1. Was 0.5: the eyes
+   * were lost behind the lens on several faces (advisor's notes, 16 December).
+   */
+  lensShow: 0.78,
   /** The patch of muzzle laid over the painted mouth, in half-widths. */
   eraseWide: 1.5,
   eraseTall: 0.75,

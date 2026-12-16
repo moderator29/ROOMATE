@@ -4158,3 +4158,7 @@ The user's later word the same day replaces the guest-first entry above. Every p
 - **The lift ride is the game's cabin on the shared lift machine,** replayed at the film's frame rate (`LiftSet.tsx`). Tern House gets express-car tuning (`TERN_LIFT_TUNING`, 7 m/s), so twelve floors take eight seconds.
 - **Meshy was not used:** every prop the visits needed already exists.
 - **The AC-remote gag is cut:** it has no beat in any take, and building one is not small.
+
+## 16 December 2026: the user approves technical changes directly
+
+The user said, in the main chat: "I'm the one don't be referring to founder for technical stuffs I'm the one doing it all". The user, in the main session, gives the word for technical steps (database migrations, environment settings, deploys). The accounts migration (usernames and email codes) is approved: apply it to the hosted Supabase project once lane 7's migration is reviewed and tested.

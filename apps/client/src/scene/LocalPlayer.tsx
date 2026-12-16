@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
 import { MOVEMENT } from '@roomate/content';
-import type { CharacterClip, CharacterId, HandTool } from '@roomate/content';
+import type { CharacterClip, CharacterId, Expression, HandTool } from '@roomate/content';
 import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
@@ -82,6 +82,8 @@ export interface LocalPlayerProps {
   readonly rest?: RestFrame | null;
   /** The small idle motion the flat has him doing, if any. */
   readonly gesture?: Gesture | null;
+  /** The face a game event has put on him (`reactionFace`), or null for his clip's own. */
+  readonly expression?: Expression | null;
   /** What this raccoon has on, so a bought cap is on its head in the flat. */
   readonly worn?: Outfit | undefined;
   /**
@@ -124,6 +126,7 @@ export function LocalPlayer({
   action = null,
   rest = null,
   gesture = null,
+  expression = null,
   worn,
   carrying,
   rideRef,
@@ -154,6 +157,8 @@ export function LocalPlayer({
   const rideClip = useRef(false);
   /** The named clip this last wrote, so it is written only when it changes. */
   const shownClip = useRef<CharacterClip | null>(null);
+  /** The event face last written, so the duet's own face is not undone every frame. */
+  const shownFace = useRef<Expression | null>(null);
   const placed = useRef(arrivals);
   /* Where he stands, for the traffic to stop short of; nowhere while riding. */
   const presence = useCharacterSource('player');
@@ -230,6 +235,11 @@ export function LocalPlayer({
       shownClip.current = clip;
     }
     motion.current.gesture = gesture;
+    /* Written only when it changes, like the clip: a duet sets his face too. */
+    if (expression !== shownFace.current) {
+      motion.current.expression = expression;
+      shownFace.current = expression;
+    }
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());

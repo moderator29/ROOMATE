@@ -84,7 +84,9 @@ export type GarmentCut =
   | 'boots'
   | 'clogs'
   /* Lane 22: the court's long gown, closed at the front, knee length. */
-  | 'gown';
+  | 'gown'
+  /* ROOMATE cabin crew's wings: a gold pin on the chest, the airline's own mark. */
+  | 'wingPin';
 
 export interface GarmentDef {
   /** The catalogue item this is. Garments are not a second catalogue. */

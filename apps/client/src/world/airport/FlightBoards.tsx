@@ -46,7 +46,7 @@ const PX = 360;
 const TONES: Readonly<Record<RowTone, string>> = {
   go: C.gateGo,
   wait: C.boardText,
-  stop: C.hopscotchCoral,
+  stop: C.coral,
   gone: '#7d8794',
 };
 
@@ -178,7 +178,7 @@ function paintGate(
   g.fillStyle = PALETTE.face;
   g.fillRect(0, 0, w, h);
   const band = h * 0.26;
-  g.fillStyle = screen.mine ? C.banditGold : PALETTE.flap;
+  g.fillStyle = screen.mine ? C.brandGold : PALETTE.flap;
   g.fillRect(0, 0, w, band);
   g.textBaseline = 'middle';
   g.fillStyle = screen.mine ? PALETTE.face : C.boardText;
@@ -194,7 +194,7 @@ function paintGate(
   g.fillStyle = PALETTE.text;
   g.font = `800 ${Math.round(h * 0.15)}px system-ui, sans-serif`;
   g.fillText(screen.to, w * 0.05, band + h * 0.24);
-  g.fillStyle = C.lumenLine;
+  g.fillStyle = C.paleBlue;
   g.font = `700 ${Math.round(h * 0.1)}px system-ui, sans-serif`;
   g.fillText(screen.flight, w * 0.05, band + h * 0.4);
   g.textAlign = 'right';

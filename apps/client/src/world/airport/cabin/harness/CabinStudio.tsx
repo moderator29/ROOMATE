@@ -34,6 +34,8 @@ const VIEWS: Readonly<Record<string, View>> = {
     look: [0.6, 1.9, cabinRowZ(C.stuckBin) + 0.6],
     fov: 60,
   },
+  /* The forward bulkhead from mid-cabin: ROOMATE's panels either side of the door. */
+  bulkhead: { at: [0, 1.45, cabinRowZ(3)], look: [0, 1.4, cabinRowZ(0) + 1.2], fov: 55 },
   /* The trolley in the aisle. */
   trolley: {
     at: [0.1, 1.5, cabinRowZ(C.trolleyRow) - 2.6],

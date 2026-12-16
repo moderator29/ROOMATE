@@ -936,6 +936,39 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       trim: [slab(K.card.width, K.card.height, 0.01, [0, cardY, front + 0.004])],
     };
   },
+  /* ROOMATE's wings: an indigo bar on the left of the chest, gold wings out of it and a crown on top. */
+  wingPin: () => {
+    const front = B.halfDepth + K.panel * 2.4;
+    const y = KIT_TOP - 0.07;
+    const x = B.halfWidth * 0.36;
+    return {
+      main: [slab(0.034, 0.014, 0.006, [x, y, front])],
+      trim: [
+        ...[-1, 1].map((side) =>
+          slab(
+            0.036,
+            0.011,
+            0.004,
+            [x + side * 0.03, y + 0.003, front + 0.001],
+            [0, 0, side * 0.2],
+          ),
+        ),
+        ...[-1, 1].map((side) =>
+          slab(
+            0.024,
+            0.007,
+            0.004,
+            [x + side * 0.03, y - 0.007, front + 0.001],
+            [0, 0, side * 0.3],
+          ),
+        ),
+        slab(0.02, 0.005, 0.005, [x, y + 0.011, front + 0.001]),
+        ...[-1, 0, 1].map((k) =>
+          slab(0.004, k === 0 ? 0.011 : 0.008, 0.005, [x + k * 0.008, y + 0.017, front + 0.001]),
+        ),
+      ],
+    };
+  },
   /* A leather belt right round, two pouches at the front, a hammer on one
      hip and a buckle in the middle. */
   toolBelt: () => {

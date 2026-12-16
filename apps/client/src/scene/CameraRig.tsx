@@ -188,6 +188,13 @@ export function CameraRig({
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
   const wantedPoint = useRef(new Vector3());
+  /*
+   * The scene's own far plane, as its canvas set it: the ladder may push the
+   * far plane out, never pull it in past this. The street sets 900 m for its
+   * skyline; pulled to 100 m it cut the city off a block past the corner
+   * (measured 16 December at the founder's aerial angle).
+   */
+  const sceneFar = useRef('isPerspectiveCamera' in camera ? camera.far : 0);
 
   // The dev views frame themselves and must not drift: a fixed distance or
   // the plan view turns the ladder, the slack and the push-in off.
@@ -486,7 +493,7 @@ export function CameraRig({
         );
     // The far plane follows the ladder, so climbing above the building does
     // not clip the world off. It never moves while the camera is in the flat.
-    const far = farPlaneFor(framed);
+    const far = Math.max(sceneFar.current, farPlaneFor(framed));
     if ('isPerspectiveCamera' in camera && (camera.far !== far || camera.fov !== fov)) {
       camera.far = far;
       camera.fov = fov;

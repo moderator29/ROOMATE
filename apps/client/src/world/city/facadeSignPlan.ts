@@ -65,19 +65,25 @@ export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
     const side = roll(id, 3) < 0.5 ? -1 : 1;
     const bladeTrade = tradeOf(id, 5);
     if (roll(id, 7) < blade.share) {
-      const tall = blade.minTall + roll(id, 11) * (blade.maxTall - blade.minTall);
-      const u = side * (front / 2 - blade.inset);
-      const centre = at(u, blade.gap + blade.reach / 2, STREET_WALL.podium + blade.lift + tall / 2);
-      out.push({
-        buildingId: id,
-        cell: { kind: 'blade', trade: bladeTrade },
-        ...centre,
-        /* Face across the street's length, so it reads from up and down the pavement. */
-        rotationY: fascia.rotationY + Math.PI / 2,
-        width: blade.reach,
-        height: tall,
-        thick: blade.thick,
-        twoSided: true,
+      const ends = front >= blade.pairFrom ? [side, -side] : [side];
+      ends.forEach((end, n) => {
+        const tall = blade.minTall + roll(id, 11 + n) * (blade.maxTall - blade.minTall);
+        const u = end * (front / 2 - blade.inset);
+        const y = STREET_WALL.podium + blade.lift + tall / 2;
+        out.push({
+          buildingId: id,
+          cell: {
+            kind: 'blade',
+            trade: n === 0 ? bladeTrade : (bladeTrade + 5) % FACADE_TRADES.length,
+          },
+          ...at(u, blade.gap + blade.reach / 2, y),
+          /* Face across the street's length, so it reads from up and down the pavement. */
+          rotationY: fascia.rotationY + Math.PI / 2,
+          width: blade.reach,
+          height: tall,
+          thick: blade.thick,
+          twoSided: true,
+        });
       });
     }
     const floors = [

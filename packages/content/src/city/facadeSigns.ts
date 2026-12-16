@@ -48,7 +48,9 @@ export const FACADE_TRADES: readonly FacadeTrade[] = [
  */
 export const FACADE_SIGNS = {
   blade: {
-    share: 0.8,
+    share: 0.92,
+    /** A front this wide or wider hangs a second blade at its other end. */
+    pairFrom: 11,
     /** Out from the wall, edge nearest it. */
     gap: 0.22,
     /** How far it reaches out, and its thickness. */
@@ -64,8 +66,8 @@ export const FACADE_SIGNS = {
   },
   upstairs: {
     /** Share of shops with a sign on the floor above, and on the one above that. */
-    first: 0.75,
-    second: 0.4,
+    first: 0.9,
+    second: 0.65,
     /** Panel height and the widest it grows. */
     tall: 0.72,
     wide: 3.4,

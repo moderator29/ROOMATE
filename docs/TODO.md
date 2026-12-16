@@ -11,6 +11,22 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Interiors push 16 Dec: buildings and streets (branch `interiors-push-16dec`)
+
+Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`) and the follow-up order: every street, tower and mall shows interiors; brands sparingly, numbers and trades like real places.
+
+- [x] Blade signs off the street wall, one per shop end, trades stacked vertically (`world/city/FacadeSigns.tsx`, `facadeSignPlan.ts`, content `FACADE_SIGNS`, `FACADE_TRADES`). One draw, one 1024 atlas.
+- [x] Upstairs trades with level numbers across floors 2 and 3 over the shops (same mesh and atlas).
+- [x] Eight shop trades through the shop glass (`shopInterior.ts`): shoes on wall shelves, a gym with raccoons and machines by a mirror wall, a bakery, a phone shop's wall of screens, a salon's bulb-ringed mirrors, a bookshop, a cafe menu board, a laundromat's machine doors; posters on the glass. Shopfront tile 6 to 8 bays.
+- [x] Shop glow after dark held under white so shelves still read (`facadeMaps.ts`, `SHOP_GLOW`).
+- [x] Tower and flat windows furnished in the interior-mapping shader (`roomGlass.ts`): offices a desk row with lit screens, homes a sofa facing a television that is on. Branch-free (swiftshader crashed on the first, branching version).
+- [x] The flat's TV programme: a sitcom set with two raccoons on a studio sofa and a lower-third, cutting to a nature film (`scene/KitLife.tsx`).
+- [x] Mall atrium: four fabric banners hung from the roof, wayfinding words (`world/mall/MallBanners.tsx`, content `MALL_BANNERS`).
+- [ ] Real low-poly fit-outs for the nearest ground-floor shops (the painted interior holds at distance; up close it needs shelves and a counter in 3D).
+- [ ] Raccoons inside shops from the city-life agent's low tier once it lands.
+- [ ] Shop names generator in content for the street wall (fascias still use the brand bible).
+- [ ] The flat: lamp shades glowing at night, throws and cushions, labelled kitchen products (not reached this push).
+
 ## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
 
 Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.

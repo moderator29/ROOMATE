@@ -8,7 +8,8 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
@@ -18,9 +19,13 @@ import {
   LoopRepeat,
   MathUtils,
   Mesh,
+  PerspectiveCamera,
   Quaternion,
   Vector3,
+  Vector4,
   type AnimationAction,
+  type Camera,
+  type WebGLRenderer,
   type MeshStandardMaterial,
   type Group,
   type Object3D,
@@ -30,6 +35,7 @@ import {
   BODY_FEEL,
   CUTAWAY,
   DEFAULT_BUILD,
+  FACE_DRAW,
   FACE_RIGS,
   clipChain,
   MOVEMENT,
@@ -48,7 +54,8 @@ import {
   applyNormalisation,
   measureNormalisation,
 } from './normaliseCharacter.ts';
-import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { CharacterEnvIntensity } from './lighting/characterEnv.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
@@ -74,7 +81,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
+import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
@@ -97,6 +104,7 @@ import { fitRestFrame, lieStage } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const onScreen = new Vector3();
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -155,6 +163,8 @@ function GlbRig({
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
+  /* Full strength indoors, less out of doors: see `lighting/characterEnv.ts`. */
+  const envIntensity = useContext(CharacterEnvIntensity);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
   useEffect(() => {
     if (player) markPlayerModelReady();
@@ -266,7 +276,7 @@ function GlbRig({
   useEffect(() => {
     tuneCharacterMaterials(scene, renderer, characterId, {
       environment: createRoomEnvironment(renderer),
-      intensity: ROOM_ENV_INTENSITY,
+      intensity: envIntensity,
     });
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
@@ -290,14 +300,14 @@ function GlbRig({
       face.current = null;
       for (const material of own) material.dispose();
     };
-  }, [scene, renderer, characterId]);
+  }, [scene, renderer, characterId, envIntensity]);
 
   /*
    * His far levels (`perf/characterLod.ts`), on his own bones and in copies
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, characterId);
+  useCharacterLods(scene, url, `${characterId}:${envIntensity}`);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon
@@ -347,7 +357,15 @@ function GlbRig({
      * a body lying across the bed the camera is watching is the subject.
      */
     const inBed = (lie?.current.tip ?? 0) > 0.01;
-    const wantedSolid = player || inBed ? 1 : occlusionFade(camera.position, nearPoint, focus);
+    /* And nobody near the lens stands behind a thumb (`cornerFade`). */
+    onScreen.copy(nearPoint).project(camera);
+    const wantedSolid =
+      player || inBed
+        ? 1
+        : Math.min(
+            occlusionFade(camera.position, nearPoint, focus),
+            cornerFade(onScreen, fromCamera),
+          );
     solid.current += (wantedSolid - solid.current) * ease;
     applyFade(fading.current, solid.current);
     group.visible = solid.current > 0.02;
@@ -396,7 +414,11 @@ function GlbRig({
             ? null
             : eyesFor(life.current, looking),
         motion.current.sauce ?? 0,
-        { talk: motion.current.talk ?? 0, burst: motion.current.burst ?? 0 },
+        {
+          talk: motion.current.talk ?? 0,
+          burst: motion.current.burst ?? 0,
+          far: farRead(renderer, camera, group),
+        },
       );
     }
 
@@ -447,6 +469,10 @@ function GlbRig({
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
+        peer: faceDriver.current?.peer() ?? 0,
+        idleClip: current.current === 'idle',
+        /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
+        acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
         posture: easePosture(
           posture.current,
           faceDriver.current?.current().expression ?? motion.current.expression ?? 'neutral',
@@ -630,6 +656,26 @@ const atBone = new Vector3();
 const atRoot = new Vector3();
 const facingAhead = new Vector3();
 
+const viewport = new Vector4();
+const headAt = new Vector3();
+
+/**
+ * How small his head is on screen: 0 close, 1 at the play camera's distance
+ * (`FACE_DRAW.shaded.far`). Measured against the viewport being drawn, so a
+ * cell of a faces sheet is judged at its own size.
+ */
+function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): number {
+  if (!(camera instanceof PerspectiveCamera)) return 0;
+  const { headMetres, fullBelowPx, noneAbovePx } = FACE_DRAW.shaded.far;
+  body.getWorldPosition(headAt);
+  headAt.y += LOOK_HEIGHT_M;
+  const distance = Math.max(0.1, camera.position.distanceTo(headAt));
+  renderer.getCurrentViewport(viewport);
+  const tall = viewport.w / renderer.getPixelRatio();
+  const px = (headMetres * tall) / (2 * Math.tan((camera.fov * Math.PI) / 360) * distance);
+  return 1 - MathUtils.smoothstep(px, fullBelowPx, noneAbovePx);
+}
+
 /** Where he is looking, as a turn from where he faces, or null for nowhere in particular. */
 function lookFor(motion: Motion): { readonly yaw: number; readonly pitch: number } | null {
   const at = motion.lookAt ?? null;
@@ -660,6 +706,7 @@ const STILL_POSTURE: MoodPosture = {
   elbows: 0,
   knees: 0,
   footUp: 0,
+  breath: 0,
 };
 const POSTURE_KEYS = Object.keys(STILL_POSTURE) as readonly (keyof MoodPosture)[];
 
@@ -1019,7 +1066,7 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <Suspense fallback={<ArrivingShadow />}>
+        <ModelBoundary name={model} fallback={<ArrivingShadow />} broken={<ArrivingShadow />}>
           <GlbRig
             url={model}
             motion={motion}
@@ -1030,7 +1077,7 @@ export function CharacterRig({
             player={player}
             sitHip={sitHip}
           />
-        </Suspense>
+        </ModelBoundary>
         {/*
           Inside the build wrapper, beside the model rather than parented to
           its bones: a metre here is a metre on the raccoon, and the piece

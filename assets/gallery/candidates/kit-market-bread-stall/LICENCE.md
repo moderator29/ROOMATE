@@ -1,4 +1,4 @@
-# Loaves and croissants in baskets, a bread knife
+# Bread stall: loaves and croissants on a trestle, under an awning
 
 Kit id `kit/market/bread-stall`, refined by Lane G (the prop kit) on 2026-12-15: real scale, floor-centre pivot, recoloured into the kit palette.
 

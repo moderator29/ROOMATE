@@ -18,10 +18,13 @@ import {
   GRAPHICS_TIERS,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   RIVERSIDE_CENTRAL,
+  STATION_CITY,
   type GraphicsTier,
 } from '@roomate/content';
 import { clockAt } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../../film/asked.ts';
+import { SHOT_CLOCK } from '../../film/shotClock.ts';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
@@ -29,12 +32,16 @@ import { Platforms, TRACKS } from './Platforms.tsx';
 import { StaticBatch } from './StaticBatch.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
+import { STATION_CITY_BOXES } from './stationCity.ts';
+import { RankTaxis } from './RankTaxis.tsx';
+import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
 const DAY = 1440;
+const FORECOURT_LIGHT = STATION_CITY.lamps.forecourt;
 
 function query(name: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -93,15 +100,26 @@ function Camera({ view }: { readonly view: View }): null {
   return null;
 }
 
-/** Advances the sim minute in real time unless frozen. */
+/**
+ * Advances the sim minute in real time unless frozen. Filming, it runs with
+ * the shot's own clock from the asked minute instead, so the timetable is in
+ * step with the shot however long the page took to load.
+ */
 function Clock({
   minuteRef,
   frozen,
+  from,
 }: {
   readonly minuteRef: { current: number };
   readonly frozen: boolean;
+  readonly from: number;
 }): null {
+  const filming = useMemo(() => pitch2ShotAsked() !== null, []);
   useFrame((_, delta) => {
+    if (filming) {
+      minuteRef.current = from + SHOT_CLOCK.current / 1000 / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+      return;
+    }
     if (frozen) return;
     minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
   });
@@ -159,7 +177,15 @@ function Light({
               />
             )),
           )}
-          <pointLight position={[0, 6, 14]} intensity={180} distance={30} color="#ffd29a" />
+          {FORECOURT_LIGHT.xs.map((x) => (
+            <pointLight
+              key={`forecourt${x}`}
+              position={[x, FORECOURT_LIGHT.yM, 14]}
+              intensity={FORECOURT_LIGHT.intensity}
+              distance={FORECOURT_LIGHT.distanceM}
+              color={FORECOURT_LIGHT.colour}
+            />
+          ))}
         </>
       )}
       <Environment resolution={128} frames={1}>
@@ -238,7 +264,7 @@ export function RailHarness(): React.JSX.Element {
           />
         )}
         <Camera view={view} />
-        <Clock minuteRef={minuteRef} frozen={frozen} />
+        <Clock minuteRef={minuteRef} frozen={frozen} from={DAY + hour * 60 + minute} />
         <Light night={night} tier={tier} />
         <Station
           night={night}
@@ -311,6 +337,13 @@ function Station({
         <Platforms materials={materials} minuteRef={minuteRef} />
         <Surroundings materials={materials} night={night} />
       </StaticBatch>
+      <CityTowers
+        boxes={STATION_CITY_BOXES}
+        night={night ? 1 : 0}
+        shadows={false}
+        hour={minuteOfDay / 60}
+      />
+      <RankTaxis />
       {TRACKS.map((track, i) => (
         <Train
           key={track.platform}

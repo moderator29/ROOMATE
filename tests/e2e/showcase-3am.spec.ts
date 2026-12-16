@@ -1,0 +1,120 @@
+/**
+ * The founder's showcase in the real game: the 3am kitchen thief.
+ *
+ * A saved flat at 3:19 on day 2 (the first night the showcase comes round,
+ * inside its seeded window) opens straight into it: the player's own
+ * raccoon sneaks to the fridge, is caught, and the scene freezes for the
+ * five answers. One is chosen, its ending plays, and control comes back:
+ * the HUD and the stick return and the flat's clock moves again.
+ *
+ * Every ending is played at phone size. Stills of the sneak, the freeze
+ * with the sheet, each ending and the handback go to
+ * `docs/screens/showcase-3am/`; the other sizes film the amends ending.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
+
+const PROFILE = {
+  name: 'Maple',
+  characterId: 'boss',
+  personality: 'chill',
+  created: true,
+  coinsMinor: 32000,
+  level: 1,
+  xp: 0,
+  settings: { muted: true, quality: 'low', stickSide: 'left' },
+  welcome: { done: [], skipped: true },
+  coached: true,
+};
+
+/** Day 2, 3:19am: inside the night showcase's window whatever minute the seed drew. */
+const SAVED_NIGHT = {
+  clock: { day: 2, minuteOfDay: 3 * 60 + 19 },
+  household: {
+    balance: 60_000,
+    cleanliness: 80,
+    rentPaidThroughDay: 9,
+    choresDone: 2,
+    lateFeesMinor: 0,
+  },
+  needs: { hunger: 50, energy: 40, hygiene: 60, social: 50, sanity: 60 },
+};
+
+const OUT = 'docs/screens/showcase-3am';
+
+/** Minutes past midnight in the clock pill's text. */
+function minuteOf(text: string | null): number {
+  const match = /(\d{1,2}):(\d{2})/.exec(text ?? '');
+  return match === null ? NaN : Number(match[1]) * 60 + Number(match[2]);
+}
+
+async function openNight(page: Page): Promise<void> {
+  await page.addInitScript(
+    `if (!window.sessionStorage.getItem('seeded')) {
+       window.sessionStorage.setItem('seeded', '1');
+       window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))});
+       window.localStorage.setItem('roomate.flat.v1', ${JSON.stringify(JSON.stringify(SAVED_NIGHT))});
+     }`,
+  );
+  await page.goto('/#play');
+  await page.waitForSelector('canvas', { timeout: 120_000 });
+}
+
+/** Every answer the freeze offers; each one must play through and hand back. */
+const ENDINGS = ['own-it', 'excuse', 'blame', 'run', 'amends'] as const;
+
+for (const ending of ENDINGS) {
+  test(`the 3am thief fires in play, freezes, plays "${ending}" and hands control back`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
+    /* Every ending at the main size; one at the others, for their stills. */
+    test.skip(
+      info.project.name !== 'phone' && ending !== 'amends',
+      'the other sizes film one ending',
+    );
+    test.setTimeout(720_000);
+    const size = info.project.name;
+    await openNight(page);
+
+    const on = page.getByTestId('showcase-on');
+    await expect(on).toHaveAttribute('data-phase', 'intro', { timeout: 60_000 });
+    await page.waitForTimeout(6_000);
+    if (ending === 'amends') await jpegShot(page, `${OUT}/${size}-1-sneak.jpg`);
+
+    /* Frozen on the catch: the five answers on the right edge. */
+    const sheet = page.getByTestId('comedy-choice');
+    await expect(sheet).toBeVisible({ timeout: 300_000 });
+    await expect(on).toHaveAttribute('data-phase', 'choosing');
+    for (const kind of ENDINGS) {
+      await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
+    }
+    if (ending === 'amends') {
+      await page.waitForTimeout(2_500);
+      await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
+    }
+
+    await page.getByTestId(`comedy-answer-${ending}`).click();
+    await expect(sheet).toBeHidden();
+    await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });
+    await page.waitForTimeout(7_000);
+    await jpegShot(page, `${OUT}/${size}-3-ending-${ending}.jpg`);
+
+    /* The ending plays out and control comes back. */
+    await expect(on).toHaveCount(0, { timeout: 180_000 });
+    await expect(page.getByTestId('hud')).toBeVisible();
+    /*
+     * The clock held while the scene played. It ran for minutes of real
+     * time, which would be hours of flat time on a running clock, yet the
+     * pill still reads within a few minutes of the saved 3:19.
+     */
+    const after = minuteOf(await page.getByTestId('clock-pill').textContent());
+    expect(after).toBeGreaterThanOrEqual(SAVED_NIGHT.clock.minuteOfDay);
+    expect(after - SAVED_NIGHT.clock.minuteOfDay).toBeLessThanOrEqual(20);
+    if (ending === 'amends') {
+      await page.waitForTimeout(2_000);
+      await jpegShot(page, `${OUT}/${size}-4-handback.jpg`);
+    }
+  });
+}

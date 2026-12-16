@@ -19,6 +19,8 @@ import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
+import { useQuestsDone } from '../state/questsDone.ts';
+import { cellDay, rentWeekOf } from './eventsWeek.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
@@ -42,16 +44,19 @@ function canLandNow(event: HouseEventDef, phase: DayPhase): boolean {
 }
 
 /**
- * Whether a quest can be called finished from what the shell actually knows:
- * the days the player has lived and the lifetime counters. A quest the shell
- * has no evidence for stays open rather than guessing either way.
+ * Whether a quest is finished. The sim's own record comes first
+ * (`state/questsDone.ts`): it is the only witness for the fed-days and
+ * meet-the-roommates jobs. Without it, what the shell can see for itself:
+ * the days the player has lived and the lifetime counters.
  */
 function questDone(
   quest: QuestDef,
+  recorded: readonly string[],
   history: readonly DaySummary[],
   rentPaid: number,
   chores: number,
 ): boolean {
+  if (recorded.includes(quest.id)) return true;
   switch (quest.kind) {
     case 'balance-at-least':
       return rentPaid > 0 || history.some((day) => day.balanceEnd >= quest.target);
@@ -79,6 +84,7 @@ export function EventsScreen(): React.JSX.Element {
   const history = useDayRecap((s) => s.history);
   const stats = useProfile((s) => s.stats);
   const phase = useGameStore((s) => s.phase);
+  const rentMinor = useGameStore((s) => s.household.rentMinor);
   // The clock only means something once the flat has been walked in.
   const live = useGameStore((s) => s.roommates).length > 0;
 
@@ -90,7 +96,9 @@ export function EventsScreen(): React.JSX.Element {
    */
   const clockDay = useGameStore((s) => s.clock.day);
   const dayNow = Math.max(clockDay, lastDay + 1);
-  const today = ((dayNow - 1) % ECONOMY.rentEveryDays) + 1;
+  const week = rentWeekOf(dayNow, ECONOMY.rentEveryDays);
+  const today = week.today;
+  const recorded = useQuestsDone((s) => s.done);
 
   return (
     <ScreenSheet
@@ -122,7 +130,7 @@ export function EventsScreen(): React.JSX.Element {
             <ol className={styles.week}>
               {WEEK.map((day) => {
                 const rentDay = day === ECONOMY.rentEveryDays;
-                const done = history.some((entry) => entry.day === day);
+                const done = history.some((entry) => entry.day === cellDay(week, day));
                 return (
                   <li
                     key={day}
@@ -150,7 +158,7 @@ export function EventsScreen(): React.JSX.Element {
               <span className={styles.note}>{t('events.rent.line')}</span>
               <span className={styles.rentAmount}>
                 <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-                {formatCoinsFull(ECONOMY.rentAmount)}
+                {formatCoinsFull(rentMinor)}
               </span>
             </div>
           </LifeSection>
@@ -159,7 +167,7 @@ export function EventsScreen(): React.JSX.Element {
         <LifeSection title={t('events.quests.heading')}>
           <ul className={styles.quests}>
             {QUESTS.map((quest, index) => {
-              const done = questDone(quest, history, stats.rentPaid, stats.choresDone);
+              const done = questDone(quest, recorded, history, stats.rentPaid, stats.choresDone);
               return (
                 <li
                   key={quest.id}

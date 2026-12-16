@@ -1,4 +1,4 @@
-# Grit bin, lid open
+# Grit bin, lid propped open
 
 Kit id `kit/street/grit-bin`, Lane G (the prop kit), 2026-12-15. Real scale in metres, pivot at the floor centre, the kit's palette.
 

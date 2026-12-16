@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 4868,
+        "triangles": 3504,
         "materials": 2,
         "meshes": 2,
         "textures": 3,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 224652,
+      "bytes": 108308,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.lod2.glb"
     }
   ],
-  "totalBytes": 461516,
+  "totalBytes": 345172,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

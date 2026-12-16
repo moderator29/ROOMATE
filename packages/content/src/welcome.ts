@@ -9,7 +9,6 @@
  */
 
 export const WELCOME_COPY = {
-  'front.slogan': 'Slow is smooth. Smooth is fast.',
   'front.press': 'Tap anywhere to start',
   'front.press.keys': 'Press any key or click to start',
   'front.press.aria': 'Start',
@@ -52,7 +51,6 @@ export const WELCOME_COPY = {
   'front.offline': 'Offline. Friends and ranks wait for a signal.',
   'front.scene.failed': 'The view would not load. Everything else works.',
 
-  'front.loading.heading': 'Heading home',
   'front.loading.aria': 'Loading the flat',
   'front.tip.label': 'Tip',
 
@@ -74,22 +72,6 @@ export function frontLine(
     return value === undefined ? whole : String(value);
   });
 }
-
-/**
- * What the loading card says while the flat loads: the founder's own brand
- * lines (identity prompt of 10 December), which are true whatever the build.
- * The slogan is one of them, not all of them.
- */
-export const LOADING_LINES: readonly string[] = [
-  'Slow is smooth. Smooth is fast.',
-  'A little planning goes a long way.',
-  'Handle today before tomorrow handles you.',
-  "The rent doesn't care about your excuses.",
-  'Good plans. Questionable roommates.',
-  'Small decisions. Big consequences.',
-  'You had a plan. The raccoon had other ideas.',
-  'Not every shortcut is actually shorter.',
-];
 
 /**
  * The title scene's clock: the tram's loop past the level crossing, the
@@ -123,10 +105,8 @@ export const FRONT_DOOR = {
   introBeatMs: 2600,
   /** The logo's reveal before the press prompt appears. */
   revealMs: 1400,
-  /** How long the loading card stays at the least, so a tip can be read. */
+  /** How long the loading card stays at the least, so a calm line can be read. */
   loadingFloorMs: 1800,
-  /** A tip on the loading card, before the next. */
-  loadingLineMs: 3200,
 } as const;
 
 /**

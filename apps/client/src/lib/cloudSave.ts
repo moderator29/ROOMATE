@@ -4,8 +4,10 @@
  *
  * A save is the set of `roomate.<name>.v<N>` files in localStorage (the
  * same files `state/wipe.ts` deletes). This packs them into the row's
- * `state` blob, with the level and day beside it for the leaderboard, and
- * unpacks them on another device.
+ * `state` blob, with the day beside it, and unpacks them on another device.
+ * The row's level and xp are the server's to write (the database keeps a
+ * player's own write of them out), so a save never sends them and the
+ * summary a player is shown is read from the blob itself.
  *
  * Writes are compare-and-swap on `updated_at`, which the database sets
  * (`save_states_touch_updated_at`): an update names the row as this device
@@ -103,13 +105,6 @@ export function summarise(snapshot: Snapshot): SaveSummary {
   };
 }
 
-function xpOf(snapshot: Snapshot): number {
-  const profile = z
-    .object({ xp: z.number().int().nonnegative() })
-    .safeParse(readJson(snapshot.keys['roomate.profile.v2']));
-  return profile.success ? profile.data.xp : 0;
-}
-
 export interface RemoteSave {
   readonly updatedAt: string;
   readonly snapshot: Snapshot | null;
@@ -162,7 +157,9 @@ export async function readRemote(): Promise<CloudResult<RemoteSave | null>> {
     value: {
       updatedAt: row.data.updated_at,
       snapshot: snapshot.success ? snapshot.data : null,
-      summary: { level: row.data.level, day: row.data.day },
+      summary: snapshot.success
+        ? summarise(snapshot.data)
+        : { level: row.data.level, day: row.data.day },
     },
   };
 }
@@ -189,11 +186,8 @@ export async function writeRemote(
   if (!me.ok) return me;
   const client = supabase();
   if (client === null) return { ok: false, failure: 'unconfigured' };
-  const summary = summarise(snapshot);
   const fields = {
-    level: summary.level,
-    xp: xpOf(snapshot),
-    day: summary.day,
+    day: summarise(snapshot).day,
     state: snapshot as unknown as Json,
   };
 

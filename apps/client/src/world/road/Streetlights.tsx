@@ -28,6 +28,7 @@ import {
 import { STREETLIGHT } from '@roomate/content';
 import type { RoadLight } from './RoadKit.tsx';
 import type { StreetlightSpot } from './streetlights.ts';
+import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
 
 /** The lamps as lights on the road. */
 export function roadLightsOf(spots: readonly StreetlightSpot[]): readonly RoadLight[] {
@@ -51,7 +52,7 @@ const ARM = new BoxGeometry(1, 0.06, 0.06);
 ARM.translate(0.5, 0, 0);
 const LANTERN = new BoxGeometry(0.62, 0.09, 0.26);
 const LENS = new BoxGeometry(0.5, 0.01, 0.18);
-const STEEL = new MeshStandardMaterial({ color: '#4a4f52', roughness: 0.45, metalness: 0.7 });
+const STEEL = new MeshStandardMaterial(libraryParameters('black-steel'));
 
 function glowTexture(): CanvasTexture {
   const size = 64;

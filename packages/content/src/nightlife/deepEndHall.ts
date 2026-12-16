@@ -19,6 +19,7 @@
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
+import { MATERIAL_LIBRARY } from '../materials/library.js';
 
 export const DEEP_END_HALL = {
   /** The room. */
@@ -54,7 +55,7 @@ export const DEEP_END_HALL = {
     vault: '#101a30',
     stripe: '#00e5ff',
     accent: '#ff2e93',
-    brass: '#c9a24a',
+    brass: MATERIAL_LIBRARY.brass.colour,
     barTop: '#2b1d17',
     barFront: '#3b2a22',
     velvet: '#7a1f4f',
@@ -121,14 +122,21 @@ export interface ClubPerson {
 
 const FLOOR = -DEEP_END_HALL.pool.depth;
 
-/** Dancers on the pool floor, spread through it and turned towards the DJ. */
+/**
+ * Dancers on the pool floor, spread through it and turned towards the DJ.
+ *
+ * No delivery rider on the floor: his crash helmet is his look, and from the
+ * film's camera behind the dancers it read as a green head with no face.
+ * He waits at the bar for his order instead, turned to the room so his
+ * face shows. Off duty, the nurse and the shopkeeper dance in his places.
+ */
 const DANCERS: readonly ClubPerson[] = (
   [
     ['student', -5.6, -1.8, 80, 'dance'],
     ['influencer', -4.4, 1.6, 110, 'dance'],
     ['musician', -3.2, -0.4, 70, 'cheer'],
     ['techbro', -2.2, 2.4, 95, 'dance'],
-    ['rider', -1.4, -2.4, 60, 'dance'],
+    ['nurse', -1.4, -2.4, 60, 'dance'],
     ['server', -0.4, 0.8, 90, 'cheer'],
     ['cryptodegen', 0.8, -1.2, 75, 'dance'],
     ['bosslady', 1.6, 2.0, 100, 'dance'],
@@ -137,7 +145,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['influencer', -6.2, 0.6, 85, 'dance'],
     ['techbro', 4.2, 2.6, 110, 'dance'],
     ['musician', -5.0, 2.8, 100, 'dance'],
-    ['rider', -3.8, -2.9, 70, 'cheer'],
+    ['shopkeeper', -3.8, -2.9, 70, 'cheer'],
     ['student', -1.0, 2.9, 110, 'dance'],
     ['banker', 0.2, -3.0, 80, 'dance'],
     ['server', 2.0, -0.2, 90, 'dance'],
@@ -165,7 +173,7 @@ export const DEEP_END_PEOPLE: readonly ClubPerson[] = [
   /* At the bar, waiting to be served. */
   { id: 'bar-pax-1', model: 'banker', x: -6.6, y: 0, z: -5.6, facingDeg: 180, clip: 'talk' },
   { id: 'bar-pax-2', model: 'student', x: -4.2, y: 0, z: -5.7, facingDeg: 170, clip: 'laugh' },
-  { id: 'bar-pax-3', model: 'rider', x: 0.4, y: 0, z: -5.6, facingDeg: 200, clip: 'listen' },
+  { id: 'bar-pax-3', model: 'rider', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
   /* In the booths. */
   { id: 'booth-1', model: 'influencer', x: -9.6, y: 0, z: 7.4, facingDeg: 180, clip: 'laugh' },
   { id: 'booth-2', model: 'techbro', x: -4.6, y: 0, z: 7.4, facingDeg: 180, clip: 'talk' },

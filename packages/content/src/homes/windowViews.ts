@@ -65,6 +65,12 @@ export interface WindowViewDef {
     readonly pitched?: string;
     /** Soffits under each slab edge that glow at dusk and night (the villas). */
     readonly soffit?: string;
+    /** A hipped roof over the upper floor, in this colour, instead of a flat slab. */
+    readonly hip?: string;
+    /** Horizontal cladding boards across the upper floor's face. */
+    readonly boards?: string;
+    /** A chimney stack on every other house. */
+    readonly chimney?: string;
   };
   /** Front gardens: lawn, hedge, the bed in front of it. */
   readonly garden: {
@@ -111,10 +117,13 @@ const DUPLEX_LANE: WindowViewDef = {
     lower: 3.1,
     upper: 3.2,
     oversail: 0.9,
-    lowerColour: '#4a4d52',
-    upperColour: '#e3d8c6',
+    lowerColour: '#5b5650',
+    upperColour: '#e8dcc8',
     trim: '#2b2d31',
     frame: '#1d1f22',
+    hip: '#4f5560',
+    boards: '#d6c8b2',
+    chimney: '#8a6a58',
   },
   garden: { depth: 4.2, lawn: '#6f8f4e', hedge: '#4d6e38', hedgeHeight: 1.15 },
   street: { road: '#8d8f92', kerb: '#c9c6bf', pavement: '#b9b6ae' },

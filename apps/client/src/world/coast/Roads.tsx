@@ -192,6 +192,7 @@ function Signal({
               ref={(mesh) => {
                 lamps.current[i] = mesh;
               }}
+              userData={{ live: true }}
               rotation={[Math.PI / 2, 0, 0]}
               material={m.lampOff}
             >

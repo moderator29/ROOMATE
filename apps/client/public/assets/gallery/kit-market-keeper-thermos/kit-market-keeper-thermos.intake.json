@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-keeper-thermos",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-market-keeper-thermos/kit-market-keeper-thermos.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-keeper-thermos/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Thermos and a steaming mug on a crate",
+    "credit": null
+  },
+  "sourceTriangles": 2020,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1924,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 81888,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 72848,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 196,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 24916,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-keeper-thermos/kit-market-keeper-thermos.lod2.glb"
+    }
+  ],
+  "totalBytes": 179652,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -278,6 +278,13 @@
   animation: enter var(--motion-enter) var(--ease-enter) calc(var(--motion-stagger) * 4) backwards;
 }
 
+/* Bigger text needs wider keys. When the player turns text up, each key fills its whole
+   column, so a word like "Friends" still fits under its icon. */
+:global(html[data-text='large']) .quick > *,
+:global(html[data-text='larger']) .quick > * {
+  width: 100%;
+}
+
 @keyframes enter {
   from {
     transform: translateY(8px);

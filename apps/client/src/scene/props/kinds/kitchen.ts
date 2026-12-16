@@ -321,52 +321,100 @@ function doorFronts(
 }
 
 /**
- * The counter run: three metres of it along the east wall.
+ * A run of base units: matte shaker fronts with slim bar pulls, a pale
+ * worktop with an overhang, a dark toe kick, and a tiled splashback on the
+ * wall behind.
  *
- * The toe kick is narrower than the carcass rather than flush with it, so
- * the run stands on a shadow instead of meeting the tile in a hard line —
- * the same dark foot the sheet gives every appliance, and what reference
- * 03's units do along their whole length. The worktop keeps its overhang
- * and now has a shaded line under the lip, which is what makes an overhang
- * read as one rather than as a stripe painted on a slab.
+ * It replaces the `rm-kitchen-unit-dark` model, whose own texture painted
+ * an X across every front (the coordinator's review of the showcase stills,
+ * 15 December): a kitchen at the founder's benchmark has plain doors. Every
+ * colour here is one the flat already draws (`kitchenMaterials.test.ts`),
+ * so the run costs no new draw call, and the model's file is no longer
+ * fetched with the flat.
  *
- * **The door fronts cannot be seen from the gameplay camera, and no amount
- * of work on them will change that.** `CAMERA.yaw` is 45: the camera stands
- * to the south-east and looks north-west, so the only faces in frame are
- * the ones pointing south or east. The fridge and the cooker are against
- * the north wall and face south, which is why they read. This run is
- * against the *east* wall and its doors face west, into the room and away
- * from the lens — the counter is seen as a worktop, an end cap and a blank
- * side. That was measured, not assumed: the fronts were temporarily
- * rebuilt in charcoal against the white carcass and photographed, and not
- * one of them appeared.
- *
- * A bank of drawers was built here and then taken out again for that
- * reason — two dozen primitives a phone would have paid for and nobody
- * would ever have seen. The fronts that remain are the cheap ones, kept
- * because `cupboard` shares them and wall units *are* visible, and because
- * the data should still describe a kitchen with doors on it. If the run is
- * ever to read as cabinetry it needs the flat's own plan to change — the
- * run moved to the north wall, or turned — and `flat-3b.ts` is where that
- * decision lives, not here.
+ * The toe kick is narrower than the carcass, so the run stands on a shadow
+ * rather than meeting the floor in a hard line.
  */
 export function counter(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  /* A run longer than it is deep stands on the north wall and faces south (+z);
+     the east-wall run faces west (-x), into the room. */
+  const alongX = w >= d;
+  const carcassTop = h - 0.075;
+  const doorBase = 0.11;
+  const doorTall = h - 0.21;
   return [
     /* The carcass stops two centimetres below the shadow line, not level
        with it: at the same height the two top faces are coplanar and the
        depth buffer has to choose between them every frame, which on a real
        GPU is nearly two square metres of worktop shimmering as the camera
-       moves. There is no GPU in this container to see it on, which is
-       exactly why `coplanar.test.ts` checks it arithmetically. */
-    round(PROPS.applianceWhite, [0, (0.11 + h - 0.075) / 2, 0], [w, h - 0.185, d]),
+       moves. `coplanar.test.ts` checks it arithmetically. */
+    round(PROPS.applianceWhite, [0, (0.11 + carcassTop) / 2, 0], [w, h - 0.185, d]),
     // Worktop with a lip that overhangs the carcass, as in ref 04.
     box(PROPS.woodPale, [0, h - 0.025, 0], [w + 0.05, 0.05, d + 0.05]),
     // A thin shadow line under the lip, which is what makes it an overhang.
     box(PROPS.applianceShade, [0, h - 0.06, 0], [w + 0.03, 0.02, d + 0.03]),
-    box(PROPS.charcoal, [0, 0.05, 0], [w * 0.86, 0.1, d * 0.92]),
-    ...doorFronts(d, h - 0.21, -(w / 2) - 0.005, 0.11),
+    box(PROPS.charcoal, [0, 0.05, 0], [w * 0.92, 0.1, d * 0.92]),
+    ...shakerFronts(alongX ? w : d, doorTall, doorBase, alongX, alongX ? d / 2 : -w / 2),
+    /* An island shows doors to both sides and has no wall to tile. */
+    ...(o.freestanding === true
+      ? shakerFronts(alongX ? w : d, doorTall, doorBase, alongX, alongX ? -d / 2 : w / 2)
+      : splashback(w, d, h, alongX)),
   ];
+}
+
+/**
+ * Shaker doors along a run: a flat panel framed by four proud rails, all in
+ * one colour so the frame reads by its own shading and costs no extra
+ * material, and a slim steel bar pull near the top. `alongX` runs them
+ * along the width and faces them +z; otherwise along the depth, facing -x.
+ * `face` is the signed offset of the face they sit on.
+ */
+function shakerFronts(
+  run: number,
+  tall: number,
+  base: number,
+  alongX: boolean,
+  face: number,
+): Part[] {
+  const count = Math.max(1, Math.round(run / 0.6));
+  const pitch = run / count;
+  const wide = pitch - 0.012;
+  const rail = 0.06;
+  const out = Math.sign(face);
+  const parts: Part[] = [];
+  /* Places a part `proud` off the face at `along` across the run, `up` high. */
+  const at = (along: number, up: number, proud: number): [number, number, number] =>
+    alongX ? [along, up, face + out * proud] : [face + out * proud, up, along];
+  const size = (across: number, high: number, thick: number): [number, number, number] =>
+    alongX ? [across, high, thick] : [thick, high, across];
+  const mid = base + tall / 2;
+  for (let i = 0; i < count; i += 1) {
+    const c = -run / 2 + pitch * (i + 0.5);
+    parts.push(
+      // The recessed centre panel.
+      box(PROPS.charcoal, at(c, mid, 0.01), size(wide, tall, 0.012)),
+      // Stiles and rails, proud of it.
+      box(PROPS.charcoal, at(c - wide / 2 + rail / 2, mid, 0.02), size(rail, tall, 0.016)),
+      box(PROPS.charcoal, at(c + wide / 2 - rail / 2, mid, 0.02), size(rail, tall, 0.016)),
+      box(PROPS.charcoal, at(c, base + tall - rail / 2, 0.02), size(wide, rail, 0.016)),
+      box(PROPS.charcoal, at(c, base + rail / 2, 0.02), size(wide, rail, 0.016)),
+      // A slim bar pull across the top rail.
+      cylinder(PROPS.steel, at(c, base + tall - rail - 0.05, 0.04), [0.008, 0.008, wide * 0.34], {
+        turn: alongX ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0],
+      }),
+    );
+  }
+  return parts;
+}
+
+/** A pale tiled splashback on the wall behind the worktop, from the worktop to the wall units. */
+function splashback(w: number, d: number, h: number, alongX: boolean): Part[] {
+  const high = 0.55;
+  const thick = 0.012;
+  return alongX
+    ? [box(PROPS.tilePale, [0, h + high / 2, -d / 2 - 0.02], [w + 0.05, high, thick])]
+    : [box(PROPS.tilePale, [w / 2 + 0.02, h + high / 2, 0], [thick, high, d + 0.05])];
 }
 
 /**

@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-junk-stall",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-market-junk-stall/kit-market-junk-stall.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-junk-stall/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Thomas Paul Mouilleron, Rico Cilliers, Mateusz Sadek",
+    "title": "Junk stall: an old radio, a lamp, a pot and records on a trestle",
+    "credit": null
+  },
+  "sourceTriangles": 28154,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4994,
+        "materials": 8,
+        "meshes": 6,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 215040,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-junk-stall/kit-market-junk-stall.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1943,
+        "materials": 8,
+        "meshes": 6,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 166964,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-junk-stall/kit-market-junk-stall.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 496,
+        "materials": 8,
+        "meshes": 5,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 142736,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-junk-stall/kit-market-junk-stall.lod2.glb"
+    }
+  ],
+  "totalBytes": 524740,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

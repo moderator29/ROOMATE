@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-bike-share-dock",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-bike-share-dock/kit-square-bike-share-dock.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-bike-share-dock/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bike dock, five stands",
+    "credit": null
+  },
+  "sourceTriangles": 3288,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3288,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 24160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 16844,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7944,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bike-share-dock/kit-square-bike-share-dock.lod2.glb"
+    }
+  ],
+  "totalBytes": 48948,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

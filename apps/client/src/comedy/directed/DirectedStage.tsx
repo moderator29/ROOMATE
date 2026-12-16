@@ -12,11 +12,13 @@
  * a face is the face rig's own dial (`Motion.sauce`).
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import type { Group } from 'three';
 import {
+  CAT_LOOK,
   CONTAINER_TIMING,
   containerFor,
   getCharacter,
@@ -28,9 +30,11 @@ import {
   type PlanPoint,
   type SceneFloor,
   type SceneProp,
+  type SceneWitness,
 } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
+import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
@@ -48,6 +52,9 @@ import {
   type Locate,
 } from './stager.ts';
 import styles from './DirectedStage.module.css';
+
+/* Tuesday's rig and its skeleton tools are their own chunk, fetched when she turns up. */
+const CatRig = lazy(() => import('../../scene/CatRig.tsx').then((m) => ({ default: m.CatRig })));
 
 const DEG = Math.PI / 180;
 
@@ -97,20 +104,34 @@ function Director({
   readonly locate: Locate;
   readonly driven: boolean;
 }): null {
+  /* One reusable slot per camera key, so a frame allocates nothing (SYS-108). */
+  const pool = useMemo(
+    () => scene.camera.map(() => ({ t: 0, values: [0, 0, 0, 0, 0, 0] })),
+    [scene.camera],
+  );
+  const keys = useRef<{ t: number; values: number[] }[]>([]);
   useFrame(({ camera }, delta) => {
     if (!driven) sceneClock.time += delta;
     // A follow key's target rides the raccoon it follows, read at this moment,
     // so the glide between two follow keys keeps him in frame.
-    const keys = shotRun(scene.camera, sceneClock.time).map((key) => {
+    const run = shotRun(scene.camera, sceneClock.time);
+    const live = keys.current;
+    live.length = 0;
+    run.forEach((key, i) => {
+      const slot = pool[i];
+      if (slot === undefined) return;
       const at = key.follow === undefined ? undefined : locate(key.follow);
-      const target =
-        at === undefined
-          ? key.target
-          : ([at[0] + key.target[0], key.target[1], at[1] + key.target[2]] as const);
-      return { t: key.t, values: [...target, key.azimuth, key.pitch, key.distance] };
+      slot.t = key.t;
+      slot.values[0] = key.target[0] + (at?.[0] ?? 0);
+      slot.values[1] = key.target[1];
+      slot.values[2] = key.target[2] + (at?.[1] ?? 0);
+      slot.values[3] = key.azimuth;
+      slot.values[4] = key.pitch;
+      slot.values[5] = key.distance;
+      live.push(slot);
     });
     const [tx = 0, ty = 0, tz = 0, azimuth = 0, pitch = 45, distance = 8] = glide(
-      keys,
+      live,
       sceneClock.time,
     );
     const flat = Math.cos(pitch * DEG) * distance;
@@ -126,8 +147,16 @@ function Director({
 }
 
 /** Suspends until every raccoon's model is in, then says so. */
-function Ready({ urls }: { readonly urls: readonly string[] }): null {
+function Ready({ urls }: { readonly urls: readonly string[] }): React.JSX.Element {
   useGLTF([...urls]);
+  return <MarkReady />;
+}
+
+/**
+ * The stage is ready: everything loaded, or a file failed and the cast
+ * plays on in whatever it has rather than holding the bit for ever.
+ */
+function MarkReady(): null {
   useEffect(() => {
     sceneClock.ready = true;
     return () => {
@@ -189,6 +218,30 @@ function Actor({
     <>
       <CharacterRig characterId={id} motion={motion} carrying={carrying} />
     </>
+  );
+}
+
+/** Tuesday on her perch, turning to keep the one she is watching in view. */
+function Witness({
+  witness,
+  locate,
+}: {
+  readonly witness: SceneWitness;
+  readonly locate: Locate;
+}): React.JSX.Element {
+  const body = useRef<Group>(null);
+  const [x, y, z] = witness.at;
+  useFrame((_, delta) => {
+    const g = body.current;
+    const target = locate(witness.watches);
+    if (g === null || target === undefined) return;
+    const want = yawTowards({ x, z }, { x: target[0], z: target[1] });
+    g.rotation.y = turnTowards(g.rotation.y, want, CAT_LOOK.turnDegPerSecond * DEG * delta);
+  });
+  return (
+    <group ref={body} position={[x, y, z]}>
+      <CatRig clip={witness.clip} position={[0, 0, 0]} facing={0} />
+    </group>
   );
 }
 
@@ -347,7 +400,8 @@ function Bubbles({
   const key = useRef('');
   useFrame(() => {
     const now = linesAt(scene.lines, sceneClock.time);
-    shown.current = new Map(now.map(({ line, shown: k }) => [line, k]));
+    shown.current.clear();
+    for (const { line, shown: k } of now) shown.current.set(line, k);
     const next = now.map(({ line }) => `${line.who}${line.from}`).join('|');
     if (next !== key.current) {
       key.current = next;
@@ -447,9 +501,9 @@ export function DirectedStage({
       <Director scene={scene} locate={locate} driven={driven} />
       <Sound scene={scene} floor={floor} />
       <Doors scene={scene} />
-      <Suspense fallback={null}>
+      <ModelBoundary name="directed cast" broken={<MarkReady />} fade={false}>
         <Ready urls={urls} />
-      </Suspense>
+      </ModelBoundary>
       {scene.cast.map((member) => (
         <Actor
           key={member.id}
@@ -461,6 +515,11 @@ export function DirectedStage({
         />
       ))}
       <Props scene={scene} />
+      {scene.witness === undefined ? null : (
+        <Suspense fallback={null}>
+          <Witness witness={scene.witness} locate={locate} />
+        </Suspense>
+      )}
       <Bubbles scene={scene} locate={locate} />
     </>
   );

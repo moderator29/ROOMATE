@@ -26,7 +26,6 @@ import { crossingAt, tramAt } from './timeline.ts';
 import { hazardTexture, tramFaceTexture, tramSideTexture } from './textures.ts';
 
 const MAST_STEP = 16;
-const WIRE_Y = 5.25;
 
 function glowTexture(): CanvasTexture {
   const element = document.createElement('canvas');
@@ -46,7 +45,11 @@ function glowTexture(): CanvasTexture {
   return texture;
 }
 
-/** Masts on the sea side of the track, their arms, and the two wires. */
+/**
+ * Masts on the sea side of the track and their arms. The overhead wires
+ * are left out: running the width of the frame, they crossed the wordmark
+ * on every size (wave 52). The masts and arms still say tram line.
+ */
 function Catenary(): React.JSX.Element {
   const masts = useRef<InstancedMesh>(null);
   const arms = useRef<InstancedMesh>(null);
@@ -72,29 +75,6 @@ function Catenary(): React.JSX.Element {
         <boxGeometry args={[0.08, 0.08, 2.2]} />
         <meshStandardMaterial color={C.mast} metalness={0.5} roughness={0.5} />
       </instancedMesh>
-      {(
-        [
-          [WIRE_Y, 0],
-          [6.0, -0.1],
-        ] as const
-      ).map(([y, z]) => (
-        <mesh key={y} position={[0, y, z]}>
-          <boxGeometry args={[240, 0.018, 0.018]} />
-          <meshBasicMaterial color={C.wire} />
-        </mesh>
-      ))}
-      {/* The two spans across the road, as the reference frame has them. */}
-      {(
-        [
-          [5.6, 8],
-          [6.3, 9.5],
-        ] as const
-      ).map(([y, z]) => (
-        <mesh key={z} position={[0, y, -z]} rotation-z={0.012}>
-          <boxGeometry args={[240, 0.016, 0.016]} />
-          <meshBasicMaterial color={C.wire} />
-        </mesh>
-      ))}
     </group>
   );
 }

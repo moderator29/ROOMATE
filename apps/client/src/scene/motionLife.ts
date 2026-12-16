@@ -19,7 +19,16 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import { IDLE_ARM_RELAX, LOOK_AT, MOTION_LIFE, SIT_POSE, type MoodPosture } from '@roomate/content';
+import {
+  FACE_FEEL,
+  IDLE_ARM_RELAX,
+  IDLE_HEAD,
+  LOOK_AT,
+  MOTION_LIFE,
+  SIT_POSE,
+  SLEEP_BREATH,
+  type MoodPosture,
+} from '@roomate/content';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -36,14 +45,26 @@ export interface LifeRig {
   readonly foot: readonly [Object3D | undefined, Object3D | undefined];
   /** How much of a look round this body takes: `LOOK_SCALE` in content. */
   readonly lookScale: number;
+  /** The way the face points, in the head bone's own space, read off the bind pose. */
+  readonly faceAhead: Vector3 | null;
+}
+
+/** The body's forward, carried into the head bone's space while the skeleton is in its bind pose. */
+function faceAheadOf(root: Object3D, head: Object3D): Vector3 {
+  root.updateMatrixWorld(true);
+  const rootTurn = root.getWorldQuaternion(new Quaternion());
+  const headTurnNow = head.getWorldQuaternion(new Quaternion());
+  return new Vector3(0, 0, 1).applyQuaternion(rootTurn).applyQuaternion(headTurnNow.invert());
 }
 
 /** The bones the life layer turns, looked up once per skeleton. */
 export function resolveLifeRig(root: Object3D, skeleton: Object3D = root, lookScale = 1): LifeRig {
   const bone = (name: string): Object3D | undefined => findBone(skeleton, `mixamorig:${name}`);
+  const head = bone('Head');
   return {
     root,
     lookScale,
+    faceAhead: head === undefined ? null : faceAheadOf(root, head),
     spine: bone('Spine'),
     chest: bone('Spine2'),
     neck: bone('Neck'),
@@ -61,6 +82,8 @@ export interface LifeState {
   elapsed: number;
   lookYaw: number;
   lookPitch: number;
+  /** Radians the idle clip may turn the head just now: eases between `IDLE_HEAD`'s two limits. */
+  headLimit: number;
   wantYaw: number;
   wantPitch: number;
   /** Seconds until the head picks somewhere new to look. */
@@ -76,6 +99,7 @@ export function createLifeState(seed: number): LifeState {
     elapsed: 0,
     lookYaw: 0,
     lookPitch: 0,
+    headLimit: IDLE_HEAD.maxYawDegrees * (Math.PI / 180),
     wantYaw: 0,
     wantPitch: 0,
     nextLook: 0,
@@ -112,6 +136,12 @@ export interface LifeInput {
   readonly posture?: MoodPosture | null;
   /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
   readonly idle?: number;
+  /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
+  readonly peer?: number;
+  /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
+  readonly idleClip?: boolean;
+  /** A line or an emote is playing: the idle's head turn is taken out. */
+  readonly acting?: boolean;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -172,6 +202,30 @@ function bodyAxes(root: Object3D): void {
   side.crossVectors(UP, forward).normalize();
 }
 
+const faceNow = new Vector3();
+
+/**
+ * Holds the head turn the idle clip put on to `IDLE_HEAD`, before any look
+ * of the life layer's own is added: measured as the face's heading against
+ * the body's, and the excess given back through the neck and the head.
+ */
+function holdIdleHead(rig: LifeRig, state: LifeState, input: LifeInput): void {
+  const rad = Math.PI / 180;
+  const wanted =
+    (input.acting === true ? IDLE_HEAD.actingYawDegrees : IDLE_HEAD.maxYawDegrees) * rad;
+  state.headLimit = MathUtils.damp(state.headLimit, wanted, IDLE_HEAD.rate, input.delta);
+  if (input.idleClip !== true || rig.head === undefined || rig.faceAhead === null) return;
+  rig.head.getWorldQuaternion(headTurn);
+  faceNow.copy(rig.faceAhead).applyQuaternion(headTurn).setY(0);
+  if (faceNow.lengthSq() < 1e-6) return;
+  faceNow.normalize();
+  const yaw = Math.atan2(forward.z * faceNow.x - forward.x * faceNow.z, forward.dot(faceNow));
+  const fix = MathUtils.clamp(yaw, -state.headLimit, state.headLimit) - yaw;
+  if (Math.abs(fix) < 1e-4) return;
+  turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
+  turnInWorld(rig.head, UP, fix * (1 - IDLE_HEAD.neck));
+}
+
 /**
  * Where in the stride the body is, -1 to 1: positive with the left foot
  * ahead. Read off the posed skeleton, so it is the clip's own rhythm.
@@ -199,6 +253,8 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const t = state.elapsed;
   const still = 1 - MathUtils.clamp(input.moving, 0, 1);
   const moving = 1 - still;
+
+  holdIdleHead(rig, state, input);
 
   /* Breath on the chest, and the weight going from foot to foot. */
   const breath = Math.sin((t / life.breathSeconds) * Math.PI * 2);
@@ -300,6 +356,20 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     /* The recoil lifts the right knee; the shin hangs from it, toes clear of the floor. */
     turnInWorld(rig.thigh[1], side, -posture.footUp * rad);
     turnInWorld(rig.shin[1], side, 1.4 * posture.footUp * rad);
+    /* Sleep's breath: slow and deep, the head nodding with it, where shut lids cannot be seen. */
+    if (posture.breath > 0.001) {
+      const slow = Math.sin((t / SLEEP_BREATH.seconds) * Math.PI * 2);
+      turnInWorld(rig.chest, side, -slow * SLEEP_BREATH.chestDegrees * posture.breath * rad);
+      turnInWorld(rig.head, side, slow * SLEEP_BREATH.headDegrees * posture.breath * rad);
+    }
+  }
+
+  /* Peering over the shades: the chin dips and the head comes forward a touch. */
+  const peer = input.peer ?? 0;
+  if (peer > 0.001) {
+    const dip = FACE_FEEL.peer.headDegrees * peer * (Math.PI / 180);
+    turnInWorld(rig.head, side, dip * rig.lookScale);
+    turnInWorld(rig.chest, side, dip * (1 - rig.lookScale) * 0.6);
   }
 
   /* Somebody talking talks with their hands. */

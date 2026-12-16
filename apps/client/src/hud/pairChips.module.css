@@ -167,6 +167,15 @@
     flex: none;
   }
 
+  /*
+   * Only what can be done (wave 53, UI-185): a greyed chip ("Nothing of
+   * theirs.", "Paws empty.") is left out on a short screen, so the right
+   * edge stacks two deep at most beside the scene, not four.
+   */
+  .stack > li:has(.shut) {
+    display: none;
+  }
+
   .chip {
     position: relative;
     width: auto;

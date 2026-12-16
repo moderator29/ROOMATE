@@ -1,56 +1,64 @@
 /*
- * The phone: a side sheet shaped like a device.
+ * The phone: a side sheet shaped like a device the raccoon is holding.
  *
  * CLAUDE.md §3 — a landscape screen is 390 pixels tall, so this never slides
  * up from the bottom and never eats the horizon. It comes in from the side
  * the thumb is not steering with, it is the full height between the safe
  * insets, and every row in it clears 44px with type at 14px or more.
  *
- * Its chrome is the neutral base the master directive rules: near-black and
- * charcoal surfaces, white type, restrained lines, one shadow.
+ * Its finish is the game's light, polished one (ART-DIRECTION, Interface:
+ * "bright and warm, not a dark console menu"; recommendations UI-081): a
+ * warm paper screen in a slim graphite body with a soft shadow, ink type,
+ * and app icons on tinted tiles. It arrives and leaves on the motto's
+ * smooth curve. Its controls make no sound.
  */
 
 .scrim {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--c-overlay);
-  animation: fade var(--motion-enter) var(--ease-enter);
+  background: color-mix(in srgb, var(--c-overlay) 70%, transparent);
+  animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
-/* Motion from IDENTITY.md §4, flow "game to phone": the world dims as the
-   device slides in from its edge; leaving is shorter and accelerates away. */
+/* Motion: the world dims as the device slides in from its edge; leaving is
+   shorter, on the same calm curve. */
 .scrimOut {
-  animation: fade var(--motion-exit) var(--ease-exit) reverse forwards;
+  animation: fade var(--motion-exit) var(--ease-smooth) reverse forwards;
 }
 
 /*
- * The phone's own look (QUALITY-BAR.md, "Added 19:00": the interface base
- * is neutral). A graphite device: near-black and charcoal surfaces, white
- * and off-white type and bubbles, light greys for what matters less. The
- * primary action is white on black, never gold: gold is only for things
- * earned. Every colour the phone's apps use is named here once; the
- * context-theme layer may tint accents through these variables, never the
- * surfaces.
+ * Every colour the phone's apps use is named here once; the context-theme
+ * layer may tint accents through these variables, never the surfaces. The
+ * shared accents the apps name directly (warn, earned, coral, the night
+ * quarter's neon) are taken a step deeper inside the phone, so a light
+ * screen never carries a pale accent as text. The primary action is ink on
+ * paper, never gold: gold is only for things earned.
  */
 .phone {
-  --phone-bg: var(--c-base-2);
-  --phone-raised: var(--c-base-3);
-  --phone-sunken: var(--c-base-0);
-  --phone-hover: var(--c-base-4);
-  --phone-line: var(--c-base-5);
-  --phone-text: var(--c-base-9);
-  --phone-muted: var(--c-base-7);
-  --phone-mine: var(--c-base-8);
-  --phone-mine-ink: var(--c-base-2);
-  --phone-accent: var(--c-base-9);
-  --phone-accent-ink: var(--c-base-2);
-  --phone-primary: var(--c-base-9);
-  --phone-primary-hover: var(--c-base-10);
-  --phone-primary-ink: var(--c-base-1);
-  --phone-focus: var(--c-base-9);
-  --phone-offline: var(--c-base-6);
-  --phone-control: 38px;
+  --phone-bg: var(--c-device-screen);
+  --phone-raised: var(--c-device-raised);
+  --phone-sunken: var(--c-device-sunken);
+  --phone-hover: var(--c-device-hover);
+  --phone-line: var(--c-device-line);
+  --phone-text: var(--c-device-ink);
+  --phone-muted: var(--c-device-muted);
+  --phone-mine: var(--c-device-ink);
+  --phone-mine-ink: var(--c-device-raised);
+  --phone-accent: var(--c-device-ink);
+  --phone-accent-ink: var(--c-device-raised);
+  --phone-primary: var(--c-device-ink);
+  --phone-primary-hover: color-mix(in srgb, var(--c-device-ink) 86%, var(--c-device-raised));
+  --phone-primary-ink: var(--c-device-raised);
+  --phone-focus: var(--c-device-ink);
+  --phone-offline: var(--c-device-line-strong);
+  --phone-control: 40px;
+  --phone-badge-ink: var(--c-device-raised);
+  --c-warn: var(--c-device-warn);
+  --c-earned: var(--c-device-earned);
+  --c-coral: var(--c-device-alert);
+  --c-coral-text: var(--c-device-alert);
+  --c-accent-nightlife: var(--c-device-nightlife);
 
   position: fixed;
   z-index: 41;
@@ -62,12 +70,17 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--phone-line);
-  border-radius: var(--radius-xl);
+  /* The body: a slim graphite rim with a hairline of light on its edge. */
+  border: 4px solid var(--c-device-body);
+  border-radius: 22px;
   background: var(--phone-bg);
-  box-shadow: var(--shadow-lift);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-device-raised) 18%, transparent),
+    0 18px 40px -12px rgb(0 0 0 / 55%),
+    0 4px 12px -4px rgb(0 0 0 / 35%);
+  color: var(--phone-text);
   outline: none;
-  animation: phoneIn var(--motion-enter) var(--ease-enter);
+  animation: phoneIn var(--motion-smooth) var(--ease-smooth);
 }
 
 /* Left-handed: the stick is on the right, so the phone comes in on the left. */
@@ -77,7 +90,7 @@
 }
 
 .leaving {
-  animation: phoneOut var(--motion-exit) var(--ease-exit) forwards;
+  animation: phoneOut var(--motion-exit) var(--ease-smooth) forwards;
 }
 
 /* --- the device's own status row ---------------------------------------- */
@@ -86,11 +99,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--s-2) var(--s-3) 0;
+  padding: var(--s-2) var(--s-4) 0;
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--phone-muted);
+  font-variant-numeric: tabular-nums;
+  color: var(--phone-text);
 }
 
 .statusCoins {
@@ -104,13 +118,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  padding: var(--s-1) var(--s-2) var(--s-2) var(--s-3);
+  padding: 0 var(--s-2) 0 var(--s-3);
   border-bottom: 1px solid var(--phone-line);
 }
 
 .heading {
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-size: var(--t-heading);
   font-weight: 800;
   color: var(--phone-text);
 }
@@ -131,12 +145,13 @@
   background: transparent;
   color: var(--phone-text);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-smooth);
 }
 
 .close {
-  composes: iconKey from '../../ui/family.module.css';
+  composes: own from '../../ui/family.module.css';
   justify-content: center;
+  min-width: var(--touch-min);
 }
 
 @media (hover: hover) {
@@ -185,46 +200,57 @@
  * the player has to guess at).
  */
 .tile {
-  composes: row from '../../ui/family.module.css';
+  composes: own from '../../ui/family.module.css';
   position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: var(--s-1);
+  gap: 3px;
   min-height: var(--touch-min);
-  padding: var(--s-1) 0;
+  padding: var(--s-1) 0 2px;
   border: 0;
   border-radius: var(--radius-m);
   background: transparent;
   color: var(--phone-text);
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
 }
 
-@media (hover: hover) {
-  .tile:hover .tileIcon {
-    background: var(--phone-hover);
-  }
-}
-
-.tile:active .tileIcon {
-  transform: scale(0.94);
-  background: var(--phone-hover);
-}
-
+/*
+ * The icon: a rounded tile tinted in the app's own colour (`--tint`, set
+ * per app), the glyph in a deeper step of it. One soft lift, no outline.
+ */
 .tileIcon {
   display: grid;
   place-items: center;
   width: var(--phone-control);
   height: var(--phone-control);
-  border: 1px solid var(--phone-line);
-  border-radius: var(--radius-m);
-  background: var(--phone-raised);
-  color: var(--phone-text);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tint, var(--c-device-ink)) 12%, var(--c-device-raised)),
+    color-mix(in srgb, var(--tint, var(--c-device-ink)) 22%, var(--c-device-raised))
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--c-device-ink)) 18%, transparent),
+    0 2px 6px -3px color-mix(in srgb, var(--tint, var(--c-device-ink)) 55%, transparent);
+  color: color-mix(in srgb, var(--tint, var(--c-device-ink)) 72%, var(--c-device-ink));
   transition:
-    background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    transform var(--motion-press) var(--ease-smooth),
+    box-shadow var(--motion-state) var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .tile:hover .tileIcon {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--c-device-ink)) 30%, transparent),
+      0 4px 10px -4px color-mix(in srgb, var(--tint, var(--c-device-ink)) 60%, transparent);
+  }
+}
+
+.tile:active .tileIcon {
+  transform: scale(0.94);
 }
 
 .tileLabel {
@@ -248,9 +274,9 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
-  border: 2px solid var(--c-ink);
+  border: 2px solid var(--phone-bg, var(--c-ink));
   background: var(--c-coral);
-  color: var(--c-ink);
+  color: var(--phone-badge-ink, var(--c-ink));
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
@@ -259,7 +285,7 @@
 
 /* On the home grid the count sits on the app's icon, not the tile's corner. */
 .badge {
-  top: -2px;
+  top: -3px;
   right: calc(50% - var(--phone-control) / 2 - 8px);
 }
 
@@ -359,7 +385,7 @@
 }
 
 .walletRow {
-  composes: row from '../../ui/family.module.css';
+  composes: own from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -470,15 +496,15 @@
   }
 
   .screen {
-    padding: var(--s-1);
+    padding: var(--s-1) var(--s-2);
   }
 
   .status {
-    padding: 0 var(--s-3);
+    padding: 2px var(--s-4) 0;
   }
 
-  .bar {
-    padding: 0 var(--s-2) var(--s-1) var(--s-3);
+  .apps {
+    gap: 2px var(--s-1);
   }
 }
 

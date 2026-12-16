@@ -24,6 +24,7 @@ import {
   TorusGeometry,
 } from 'three';
 import type { LeafyLane } from '@roomate/world';
+import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
 
 const TIMBER_GRAIN = '/assets/textures/building/timber/grain.webp';
 
@@ -81,7 +82,7 @@ export function LaneFixtures({
   const gl = useThree((state) => state.gl);
   const built = useMemo(() => {
     const metal = new MeshStandardMaterial({ color: '#25282c', roughness: 0.45, metalness: 0.6 });
-    const steel = new MeshStandardMaterial({ color: '#9da3a8', roughness: 0.35, metalness: 0.8 });
+    const steel = new MeshStandardMaterial(libraryParameters('brushed-steel'));
     const timber = new MeshStandardMaterial({ color: '#6b5643', roughness: 0.9 });
     const head = new MeshStandardMaterial({
       color: '#e8e4da',

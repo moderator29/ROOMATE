@@ -23,6 +23,11 @@ import {
 import { tuneCharacterMaterials } from '../../scene/studio/characterMaterial.ts';
 
 const SEAT_AFTER = 3;
+/**
+ * The cast stands a little over life size on the title (wave 52): at a
+ * phone's 390 px they were three small figures beside the wordmark.
+ */
+const TITLE_CAST_SCALE = 1.25;
 const SEAT_OVER = 18;
 
 interface MemberProps {
@@ -80,7 +85,11 @@ function Member({ characterId, url, position, turn, offset }: MemberProps): Reac
 
   const facing = STAGE_FACING[characterId] ?? 0;
   return (
-    <group position={[position[0], position[1], position[2]]} rotation-y={turn + facing}>
+    <group
+      position={[position[0], position[1], position[2]]}
+      rotation-y={turn + facing}
+      scale={TITLE_CAST_SCALE}
+    >
       <group ref={wrapper} visible={false}>
         <primitive object={scene} />
       </group>
@@ -100,9 +109,10 @@ const SPOTS: readonly {
   readonly position: readonly [number, number, number];
   readonly turn: number;
 }[] = [
-  { position: [4.15, 0.12, 5.0], turn: -0.46 },
-  { position: [5.15, 0.12, 3.75], turn: -0.62 },
-  { position: [4.4, 0.12, 2.55], turn: -0.25 },
+  /* Spread by bearing from the camera, so no one stands behind another. */
+  { position: [5.0, 0.12, 7.3], turn: -0.5 },
+  { position: [5.0, 0.12, 3.6], turn: -0.62 },
+  { position: [3.8, 0.12, 2.5], turn: -0.2 },
 ];
 
 export interface CastProps {

@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-satellite-dish",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-street-satellite-dish/kit-street-satellite-dish.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-satellite-dish/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Offset satellite dish on a wall bracket",
+    "credit": null
+  },
+  "sourceTriangles": 2280,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1162,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 13512,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-satellite-dish/kit-street-satellite-dish.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8868,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-satellite-dish/kit-street-satellite-dish.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5420,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-satellite-dish/kit-street-satellite-dish.lod2.glb"
+    }
+  ],
+  "totalBytes": 27800,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

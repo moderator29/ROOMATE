@@ -348,11 +348,31 @@ export const FACE_FEEL = {
   lip: { open: 0.7, round: 0.18, attackSeconds: 0.03, releaseSeconds: 0.07 },
   /** A change of thought blinks, unless the face stares (surprise). Seconds since the last blink to allow it. */
   blinkOnChangeAfterSeconds: 0.5,
+  /**
+   * Peering over the shades, for a raccoon whose lenses hide his eyes: on a
+   * punchline the chin dips, the brows go up and the eyes show over the top
+   * of the frame for half a second. In and out are `rise` and `fall`, the
+   * rest is held.
+   */
+  peer: {
+    seconds: 0.5,
+    riseSeconds: 0.1,
+    fallSeconds: 0.16,
+    headDegrees: 9,
+    browRaise: 0.7,
+  },
   /** Below this distance in metres from the camera a face is drawn at all. */
   drawWithinM: 22,
 } as const;
 
-/** The dials an expression leaves for the raccoon's own design. */
-export function dialsFor(expression: Expression, neutral: FaceDials): FaceDials {
-  return { ...neutral, ...EXPRESSION_DIALS[expression] };
+/**
+ * The dials an expression leaves for the raccoon's own design, with his own
+ * take on it where he has one (`FaceRig.expressions`).
+ */
+export function dialsFor(
+  expression: Expression,
+  neutral: FaceDials,
+  own?: Readonly<Partial<Record<Expression, Partial<FaceDials>>>>,
+): FaceDials {
+  return { ...neutral, ...EXPRESSION_DIALS[expression], ...own?.[expression] };
 }

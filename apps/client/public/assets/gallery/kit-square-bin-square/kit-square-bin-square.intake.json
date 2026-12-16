@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-bin-square",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-bin-square/kit-square-bin-square.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-bin-square/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Square bins, recycling split",
+    "credit": null
+  },
+  "sourceTriangles": 2016,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2016,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 16284,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1732,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 15516,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7620,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-bin-square/kit-square-bin-square.lod2.glb"
+    }
+  ],
+  "totalBytes": 39420,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

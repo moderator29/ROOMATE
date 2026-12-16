@@ -11,6 +11,7 @@ import { COAST_BEACH, COAST_BEACH_PEOPLE } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
 import { BAR_DECK_Y, BAR_STOOLS, BAR_TABLES } from './BeachBar.tsx';
+import { ICE_CREAM, beachDetails } from './beachDetails.ts';
 import { sandY, type BeachLayout } from './beachLayout.ts';
 
 const B = COAST_BEACH;
@@ -25,6 +26,8 @@ interface Spot {
   readonly facing: number;
   readonly activity: CrowdActivity;
   readonly seatY?: number;
+  /** Drawn at every tier: the ice-cream queue and the ball game are jokes, not filler. */
+  readonly always?: true;
 }
 
 function spots(layout: BeachLayout): Spot[] {
@@ -103,11 +106,36 @@ function spots(layout: BeachLayout): Spot[] {
       });
     }
   });
+  /* The queue at the ice-cream cart, and the two playing with the ball. */
+  [1.3, 2.2, 3.0].forEach((back, i) => {
+    const x = ICE_CREAM.x + (i === 1 ? 0.3 : -0.1);
+    const z = ICE_CREAM.z - back;
+    out.push({ x, z, floorY: sandY(x, z), facing: 0, activity: 'queuing', always: true });
+  });
+  const { ball } = beachDetails(layout);
+  const across = Math.atan2(ball.to.x - ball.from.x, ball.to.z - ball.from.z);
+  out.push({
+    x: ball.from.x,
+    z: ball.from.z,
+    floorY: ball.from.y,
+    facing: across,
+    activity: 'standing',
+    always: true,
+  });
+  out.push({
+    x: ball.to.x,
+    z: ball.to.z,
+    floorY: ball.to.y,
+    facing: across + Math.PI,
+    activity: 'standing',
+    always: true,
+  });
   return out;
 }
 
-export function beachPeople(layout: BeachLayout): CrowdPerson[] {
-  const placed = spots(layout);
+/** The beach's people; `share` of the crowd is drawn (`COAST_DETAIL`), seeded so a tier always draws the same ones. */
+export function beachPeople(layout: BeachLayout, share = 1): CrowdPerson[] {
+  const placed = spots(layout).filter((spot, i) => spot.always === true || hash2(i, 61.7) < share);
   const looks = makeCitizens(
     'gull-point-beach',
     { ways: [], stations: [{ id: 'home', kind: 'home', x: 0, z: 0, facing: 0, way: 0, at: 0 }] },

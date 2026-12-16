@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-cash-tin",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-market-cash-tin/kit-market-cash-tin.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-cash-tin/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Cash tin and card reader",
+    "credit": null
+  },
+  "sourceTriangles": 1500,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1168,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 12092,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7736,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5112,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-cash-tin/kit-market-cash-tin.lod2.glb"
+    }
+  ],
+  "totalBytes": 24940,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

@@ -114,7 +114,10 @@ export function Overhead({
       <Many pieces={parts.masts} material={m.galvanised} />
       <Many pieces={parts.flanges} material={m.galvanised} />
       <Segments segments={parts.steel} material={m.galvanised} round castShadow />
-      <Segments segments={parts.wires} material={m.wire} />
+      {/* Thin: a merge leaves the far strips' wires off (`MergeLocal`'s `thinFrom`). */}
+      <group userData={{ thin: true }}>
+        <Segments segments={parts.wires} material={m.wire} />
+      </group>
       <Many pieces={parts.insulators} material={m.insulator} castShadow={false} />
     </group>
   );

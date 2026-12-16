@@ -13,6 +13,13 @@
   gap: var(--s-3);
 }
 
+/* Settings and Leave, side by side under Resume: one look, no scrolling. */
+.topRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
 .lead {
   font-size: var(--t-small);
   line-height: var(--lh-body);

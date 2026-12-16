@@ -7,7 +7,7 @@
  * - `p:<swatch>`: a plain finish from the palette atlas (one shared material);
  * - `s:<surface>:<swatch>`: a textured surface worn in a palette colour
  *   (`s:oak` keeps the wood's own colour);
- * - `glass`: clear, lightly tinted, blended;
+ * - `glass`, or `glass:<clear|shop|frosted|tinted>`: the shared library's glass, blended;
  * - `label:<atlas>:<cell>`: a cell of one of the kit's printed atlases (`labels.ts`).
  */
 
@@ -20,8 +20,13 @@ import {
   type Texture,
   type TypedArray,
 } from '@gltf-transform/core';
+import { KHRMaterialsSheen } from '@gltf-transform/extensions';
+import {
+  MATERIAL_LIBRARY,
+  type LibraryMaterial,
+} from '../../packages/content/src/materials/library.ts';
 import { gltfIO } from '../assets/glb-facts.ts';
-import { CANDIDATES_DIR, repoFile } from '../assets/register-file.ts';
+import { CANDIDATES_DIR, repoFile, writeJson } from '../assets/register-file.ts';
 import type { Part } from './mesh.ts';
 import { glows, isSwatchId, paletteImages, swatchUv, SWATCHES, type SwatchId } from './palette.ts';
 import {
@@ -47,8 +52,13 @@ function linearOf(hex: string): [number, number, number] {
 type Slot =
   | { kind: 'palette' }
   | { kind: 'surface'; surface: SurfaceId; tint: SwatchId | null }
-  | { kind: 'glass' }
+  | { kind: 'glass'; strength: GlassStrength }
   | { kind: 'label'; atlas: AtlasId };
+
+const GLASS = ['clear', 'shop', 'frosted', 'tinted'] as const;
+type GlassStrength = (typeof GLASS)[number];
+const isGlassStrength = (value: string): value is GlassStrength =>
+  (GLASS as readonly string[]).includes(value);
 
 function slotOf(key: string): { id: string; slot: Slot } {
   const [head, a, b] = key.split(':');
@@ -57,7 +67,11 @@ function slotOf(key: string): { id: string; slot: Slot } {
     if (b !== undefined && !isSwatchId(b)) throw new Error(`unknown tint ${b} in ${key}`);
     return { id: `s:${a}:${b ?? ''}`, slot: { kind: 'surface', surface: a, tint: b ?? null } };
   }
-  if (head === 'glass') return { id: 'glass', slot: { kind: 'glass' } };
+  if (head === 'glass') {
+    const strength = a ?? 'clear';
+    if (!isGlassStrength(strength)) throw new Error(`unknown glass ${strength} in ${key}`);
+    return { id: `glass:${strength}`, slot: { kind: 'glass', strength } };
+  }
   if (head === 'label' && a && isAtlasId(a))
     return { id: `label:${a}`, slot: { kind: 'label', atlas: a } };
   throw new Error(`unknown material key ${key}`);
@@ -179,9 +193,19 @@ export async function buildGlb(
     } else if (slot.kind === 'surface') {
       const images = await surfaceImages(slot.surface);
       const orm = texture(`${slot.surface}-orm`, images.orm, 'image/webp');
-      const tint = slot.tint ? linearOf(SWATCHES[slot.tint].colour) : [1, 1, 1];
+      const def: SurfaceDef = SURFACES[slot.surface];
+      const library: LibraryMaterial | undefined =
+        def.material === undefined ? undefined : MATERIAL_LIBRARY[def.material];
+      // A neutral surface worn with no tint wears its library colour.
+      const tintHex =
+        slot.tint !== null
+          ? SWATCHES[slot.tint].colour
+          : def.mode === 'neutral'
+            ? library?.colour
+            : undefined;
+      const tint = tintHex === undefined ? [1, 1, 1] : linearOf(tintHex);
       // Neutral maps sit near 0.84 (214/255): lift the factor so the tint lands on its swatch.
-      const lift = SURFACES[slot.surface].mode === 'neutral' ? 1 / srgbToLinear(214 / 255) : 1;
+      const lift = def.mode === 'neutral' ? 1 / srgbToLinear(214 / 255) : 1;
       material = doc
         .createMaterial(slot.tint ? `${slot.surface}-${slot.tint}` : slot.surface)
         .setBaseColorTexture(texture(`${slot.surface}-colour`, images.colour, 'image/webp'))
@@ -194,13 +218,28 @@ export async function buildGlb(
         .setNormalTexture(texture(`${slot.surface}-normal`, images.normal, 'image/webp'))
         .setMetallicRoughnessTexture(orm)
         .setRoughnessFactor(1)
-        .setMetallicFactor((SURFACES[slot.surface] as SurfaceDef).metal ?? 0);
+        .setMetallicFactor(def.metal ?? 0);
+      // Fabric catches a soft rim of light (MAT-005): its own colour, lifted a third of the way to white.
+      if (library?.sheen !== undefined) {
+        const sheen = doc
+          .createExtension(KHRMaterialsSheen)
+          .createSheen()
+          .setSheenColorFactor([
+            0.3 + (tint[0] ?? 1) * 0.7,
+            0.3 + (tint[1] ?? 1) * 0.7,
+            0.3 + (tint[2] ?? 1) * 0.7,
+          ])
+          .setSheenRoughnessFactor(library.sheen.roughness);
+        material.setExtension('KHR_materials_sheen', sheen);
+      }
     } else if (slot.kind === 'glass') {
+      const glass: LibraryMaterial = MATERIAL_LIBRARY[`glass-${slot.strength}`];
+      const [r, g, b] = linearOf(glass.colour);
       material = doc
-        .createMaterial('glass')
-        .setBaseColorFactor([0.82, 0.88, 0.9, 0.22])
+        .createMaterial(`glass-${slot.strength}`)
+        .setBaseColorFactor([r, g, b, glass.glass?.opacity ?? 0.22])
         .setAlphaMode('BLEND')
-        .setRoughnessFactor(0.05)
+        .setRoughnessFactor(glass.roughness)
         .setMetallicFactor(0)
         .setDoubleSided(true);
     } else {
@@ -267,7 +306,7 @@ export async function buildGlb(
 }
 
 /** Writes the candidate file and its facts; returns the path from the repository root. */
-export function writeCandidate(id: string, result: BuildResult): string {
+export async function writeCandidate(id: string, result: BuildResult): Promise<string> {
   const dir = repoFile(`${CANDIDATES_DIR}/${id}`);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${id}.glb`);
@@ -280,6 +319,6 @@ export function writeCandidate(id: string, result: BuildResult): string {
     materials: result.materials,
     size: result.size,
   };
-  writeFileSync(join(dir, 'facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
+  await writeJson(`${CANDIDATES_DIR}/${id}/facts.json`, facts);
   return facts.file;
 }

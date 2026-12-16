@@ -19,6 +19,8 @@
  * Nothing carries a word, a logo or a brand.
  */
 
+import { MATERIAL_LIBRARY } from '../materials/library.js';
+
 /** Real metres to the city's metres: 1.31 m townsperson over a 1.70 m adult. */
 export const FRONTAGE_SCALE = 1.31 / 1.7;
 
@@ -174,13 +176,88 @@ export const SQUARE_STRINGS = {
  * posts, the two on the door and the queue along the wall.
  */
 export const DEEP_END_FRONT = {
-  canopy: { widthM: 4.2, depthM: 1.6, heightM: 2.6, bulbs: 12, colour: '#141a24' },
-  blade: { heightM: 2.9, widthM: 0.7, tallM: 2.2, out: 0.5 },
+  /**
+   * The old baths' front (15 December, the coordinator's direction: a 1900s
+   * civic bathhouse turned club): a tall stone screen, a big arched entrance
+   * up three steps, arched windows of smoked glass either side, tiled
+   * pilasters that echo the pool, a carved band with invented wording, and
+   * the club's neon wave big across the top. Metres.
+   */
+  facade: {
+    heightM: 9.6,
+    outM: 0.32,
+    /** Warm limestone, laid in ashlar courses; the trim a shade paler, the plinth darker. */
+    stone: '#c8ad84',
+    stoneLight: '#dccaa6',
+    plinth: '#8e7a5c',
+    ashlar: { courseM: 0.45, blockM: 0.9 },
+    tile: '#4fa9b8',
+    tileWhite: '#e9ece8',
+    /** Smoked glass, the club's light faint behind it. */
+    glass: '#170b22',
+    door: '#2a1c16',
+    fanlight: '#ffbf73',
+    arch: { halfWidthM: 1.5, springM: 3.0 },
+    steps: { count: 3, riseM: 0.12, treadM: 0.36 },
+    windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
+    band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
+    wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },
+  },
+  /** The pool the neon throws on the wet pavement in front, metres. */
+  spill: { widthM: 12, depthM: 7 },
+  /** Two real lights, so the stone and the queue catch the club: warm under the canopy, cyan off the wave. */
+  lights: {
+    warm: { colour: '#ffb066', intensity: 30, distanceM: 9, yM: 4.4, outM: 1.6 },
+    wash: { colour: '#41e0e8', intensity: 32, distanceM: 10, yM: 8.2, outM: 2.4 },
+  },
+  canopy: {
+    /** As wide as the arch, and no deeper than it must be, so the cut band above still reads from the pavement. */
+    widthM: 3.9,
+    depthM: 1.6,
+    heightM: 5.15,
+    bulbs: 12,
+    colour: '#141a24',
+    /** The underside, lit warm. */
+    under: '#b06a34',
+  },
+  /** The blade sign at the corner, high, with the three-steps mark. */
+  blade: { heightM: 6.5, widthM: 0.9, tallM: 2.4, out: 0.45 },
   neon: '#41e0e8',
   neonWarm: '#ff5aa8',
-  rope: { posts: 6, pitchM: 0.9, heightM: 0.78, outM: 1.3, colour: '#7a1a2a', brass: '#c8a050' },
-  /** The queue: how many, how far apart, starting from the rope's end. */
-  queue: { count: 9, pitchM: 0.78 },
+  /** The name under the wave, in pink tube. */
+  name: { words: 'THE DEEP END', yM: 7.0, tallM: 0.56, plate: '#11151d' },
+  rope: {
+    posts: 6,
+    pitchM: 0.9,
+    heightM: 0.78,
+    outM: 1.95,
+    /** Along the wall from the door, metres: the rope runs off to one side of the steps. */
+    fromM: 2.35,
+    colour: '#7a1a2a',
+    brass: MATERIAL_LIBRARY.brass.colour,
+  },
+  /**
+   * The two on the door at the foot of the steps, and the queue along the
+   * wall inside the rope, everyone facing the door or each other. Front-local
+   * metres: x along the wall, z out from it; 0 degrees faces the street.
+   */
+  people: [
+    {
+      id: 'door-1',
+      model: 'caretaker',
+      x: -1.35,
+      z: 1.85,
+      facingDeg: 10,
+      clip: 'pose-arms-folded',
+    },
+    { id: 'door-2', model: 'bosslady', x: 1.6, z: 1.75, facingDeg: 50, clip: 'hands-hips' },
+    { id: 'q-1', model: 'influencer', x: 2.75, z: 1.1, facingDeg: 270, clip: 'phone-type' },
+    { id: 'q-2', model: 'student', x: 3.5, z: 1.15, facingDeg: 265, clip: 'shiver' },
+    { id: 'q-3', model: 'techbro', x: 4.25, z: 1.05, facingDeg: 300, clip: 'talk' },
+    { id: 'q-4', model: 'cryptodegen', x: 4.9, z: 1.25, facingDeg: 120, clip: 'laugh' },
+    { id: 'q-5', model: 'rider', x: 5.7, z: 1.1, facingDeg: 270, clip: 'look-around' },
+    { id: 'q-6', model: 'banker', x: 6.45, z: 1.15, facingDeg: 255, clip: 'listen' },
+  ],
   /** Open from this hour; the queue stands from then until closing. */
   openHour: 21,
   closeHour: 4,

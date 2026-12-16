@@ -2,6 +2,7 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '../../styles/global.css';
 import { RailHarness } from './RailHarness.tsx';
 
 const host = document.getElementById('root');

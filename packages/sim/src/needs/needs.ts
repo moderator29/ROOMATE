@@ -79,6 +79,23 @@ export function applyNeedDeltas(needs: Needs, deltas: Partial<Record<NeedKey, nu
   return out;
 }
 
+/**
+ * An action's deltas paid out to the share of it that was done: a sleep cut
+ * short at half time rests half as much. `done` is clamped to 0..1.
+ */
+export function paidSoFar(
+  deltas: Partial<Record<NeedKey, number>>,
+  done: number,
+): Partial<Record<NeedKey, number>> {
+  const share = Math.min(1, Math.max(0, done));
+  const out: Partial<Record<NeedKey, number>> = {};
+  for (const key of NEED_KEYS) {
+    const delta = deltas[key];
+    if (delta !== undefined) out[key] = delta * share;
+  }
+  return out;
+}
+
 export interface NeedCrossing {
   readonly need: NeedKey;
   readonly from: NeedState;

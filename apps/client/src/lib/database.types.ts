@@ -170,18 +170,19 @@ export type SaveStateRow = {
   readonly updated_at: string;
 };
 
-/** The player's own cloud save: they write it, and only theirs (RLS). */
+/**
+ * The player's own cloud save: they write it, and only theirs (RLS). Level and
+ * xp are the server's: a player's write of them is kept out by the database.
+ */
 type SaveStateTable = {
   Row: SaveStateRow;
   Insert: {
     profile_id: string;
-    level: number;
-    xp: number;
     day: number;
     district?: string | null;
     state: Json;
   };
-  Update: { level?: number; xp?: number; day?: number; district?: string | null; state?: Json };
+  Update: { day?: number; district?: string | null; state?: Json };
   Relationships: [];
   ComputedFields: never;
 };

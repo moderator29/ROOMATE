@@ -1,0 +1,19 @@
+/**
+ * How strongly the reflections a raccoon is tuned with (`CharacterRig.tsx`)
+ * light his fur.
+ *
+ * Indoors he wears the flat's own walls (`roomEnvironment.ts`) at full
+ * strength, which is what the rooms were approved with. Out of doors the
+ * sun is already on him, and the same cream walls at that strength wash
+ * his brown fur out to beige: Gull Point's arrival showed him so. A scene
+ * that is out of doors wraps its raccoons in this provider with
+ * `OUTDOOR_ENV_INTENSITY`.
+ */
+
+import { createContext } from 'react';
+import { ROOM_ENV_INTENSITY } from './roomEnvironment.ts';
+
+/** Out of doors, beside a sun: his fur reads brown, with its rings and mask. */
+export const OUTDOOR_ENV_INTENSITY = 0.45;
+
+export const CharacterEnvIntensity = createContext<number>(ROOM_ENV_INTENSITY);

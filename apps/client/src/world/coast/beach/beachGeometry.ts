@@ -52,7 +52,7 @@ function box(
  */
 export function canopyGeometry(half: 0 | 1): BufferGeometry {
   const positions: number[] = [];
-  const rings = 5;
+  const rings = 3;
   const point = (a: number, k: number, sag: number): [number, number, number] => {
     const r = UMBRELLA_RADIUS * k;
     const droop = Math.sin(k * Math.PI) * 0.05;
@@ -82,7 +82,7 @@ export function canopyGeometry(half: 0 | 1): BufferGeometry {
       }
     }
     /* The valance: a hanging strip with a scalloped hem. */
-    const steps = 6;
+    const steps = 3;
     for (let s = 0; s < steps; s += 1) {
       const aa = a0 + ((a1 - a0) * s) / steps;
       const ab = a0 + ((a1 - a0) * (s + 1)) / steps;
@@ -129,13 +129,11 @@ export function loungerFrameGeometry(): BufferGeometry {
     /* The raised back's rails. */
     parts.push(box(0.05, 0.06, 0.66, x, seatY + 0.26, -0.36, -0.75));
   }
-  /* Slats along the seat. */
-  for (let i = 0; i < 9; i += 1) {
-    parts.push(box(0.64, 0.025, 0.09, 0, seatY + 0.045, -0.02 + i * 0.12));
-  }
+  /* The seat board: the cushion covers it, so it is one board, not slats. */
+  parts.push(box(0.64, 0.025, 1.06, 0, seatY + 0.045, 0.46));
   /* Wheels at the head end. */
   for (const x of [-0.36, 0.36]) {
-    const wheel = new CylinderGeometry(0.07, 0.07, 0.04, 12);
+    const wheel = new CylinderGeometry(0.07, 0.07, 0.04, 6);
     wheel.rotateZ(Math.PI / 2);
     wheel.translate(x, 0.07, -0.55);
     parts.push(wheel);

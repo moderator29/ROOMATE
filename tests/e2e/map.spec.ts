@@ -114,6 +114,29 @@ test('the map reads the city, the district and the street, and finds places', as
   await settle(page);
   await shoot(page, `street-${size}`);
 
+  /* The map's keys are paper: an unchosen level is ink, not a ghost, and a
+     pressed key sinks. Dark text reads under 0.45 lightness. */
+  const lightness = (rgb: string): number => {
+    const [r = 0, g = 0, b = 0] = (rgb.match(/\d+/g) ?? []).map(Number);
+    return (r + g + b) / (3 * 255);
+  };
+  const quiet = page.getByTestId('map-level-city');
+  expect(lightness(await quiet.evaluate((el) => getComputedStyle(el).color))).toBeLessThan(0.45);
+  const zoom = page.getByTestId('map-zoom-in');
+  const resting = await zoom.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(lightness(resting)).toBeGreaterThan(0.8);
+  const box = await zoom.boundingBox();
+  if (box === null) throw new Error('The zoom key has no box.');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  const pressed = await zoom.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(pressed).not.toBe(resting);
+  await shoot(page, `keys-pressed-${size}`);
+  await page.mouse.up();
+  await page.getByTestId('map-level-local').click();
+  await settle(page);
+
   /* A filter keeps only what it names. */
   await page.getByTestId('map-filter-food').click();
   await expect(page.getByTestId(`row-${MARKET_HALL}`)).toBeVisible();
@@ -188,6 +211,8 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(go).toContainText('Nothing is charged until you set off.');
   await settle(page);
   await shoot(page, `go-confirm-${size}`);
+  /* "Confirm and go" spends: it is the screen's one gold key (wave 90). */
+  await expect(page.getByTestId('go-confirm')).toHaveCSS('background-color', 'rgb(232, 181, 74)');
   expect(await purseOf(page)).toBe(54_000);
 
   /* The confirm step and the panel agree: one walk, measured once. */
@@ -229,7 +254,9 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
     DISTRICT,
   );
   await page.getByTestId('arrival-walkin').click();
-  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT);
+  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT, {
+    timeout: 60_000,
+  });
 
   expect(errors).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { CloudSavePanel } from './parts/CloudSavePanel.tsx';
 import { Check, Lock } from '../ui/icons/index.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
@@ -6,6 +7,7 @@ import { Avatar, Badge, Button, Meter, Panel, cx, vars } from '../ui/index.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { levelBar } from '@roomate/sim';
 import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
+import { useBadges } from '../state/badges.ts';
 import { useRouter } from '../state/router.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { AccountPanel, useSession } from '../auth/index.ts';
@@ -76,9 +78,21 @@ export function ProfileScreen(): React.JSX.Element {
   const streak = useDailyStreak((s) => s.streak);
   const profile = useProfile();
   const history = useDayRecap((s) => s.history);
-  const won = ACHIEVEMENTS.filter((achievement) =>
+  const kept = useBadges((s) => s.won);
+  /* What qualifies today; a badge already kept stays won whatever the last week says. */
+  const qualifying = ACHIEVEMENTS.filter((achievement) =>
     achievement.won(profile.stats, history, profile.owned),
-  ).length;
+  ).map((achievement) => achievement.id);
+  const isWon = (id: string): boolean => kept.includes(id) || qualifying.includes(id);
+  const won = ACHIEVEMENTS.filter((achievement) => isWon(achievement.id)).length;
+  /* The badges won since the last look get their gold moment once. Silent. */
+  const [fresh, setFresh] = useState<readonly string[]>([]);
+  const qualifyingKey = qualifying.join(',');
+  useEffect(() => {
+    const ids = qualifyingKey === '' ? [] : qualifyingKey.split(',');
+    const added = useBadges.getState().earn(ids);
+    if (added.length > 0) setFresh(added);
+  }, [qualifyingKey]);
   const bar = levelBar(profile.xp);
   const character = getCharacter(profile.characterId);
   const personality = getPersonality(profile.personality);
@@ -139,16 +153,26 @@ export function ProfileScreen(): React.JSX.Element {
         >
           <ul className={styles.list}>
             {ACHIEVEMENTS.map((achievement, index) => {
-              const unlocked = achievement.won(profile.stats, history, profile.owned);
+              const unlocked = isWon(achievement.id);
+              const justWon = fresh.includes(achievement.id);
               return (
                 <li
                   key={achievement.id}
-                  className={cx(styles.achievement, unlocked && styles.unlocked)}
+                  className={cx(
+                    styles.achievement,
+                    unlocked && styles.unlocked,
+                    justWon && styles.justWon,
+                  )}
                   style={vars({ '--i': String(index) })}
                   data-testid={`achievement-${achievement.id}`}
+                  data-won={unlocked ? 'yes' : 'no'}
                 >
                   <span
-                    className={cx(styles.badge, unlocked && styles.badgeWon)}
+                    className={cx(
+                      styles.badge,
+                      unlocked && styles.badgeWon,
+                      justWon && styles.badgeNew,
+                    )}
                     aria-label={
                       unlocked ? t('profile.achievement.won') : t('profile.achievement.locked')
                     }

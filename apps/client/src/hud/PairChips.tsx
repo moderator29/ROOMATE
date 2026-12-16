@@ -18,7 +18,8 @@
  *
  * - **The order never changes.** A chip that cannot be taken is dimmed with
  *   its reason as its name, not removed, so nothing moves under a thumb
- *   that is already on its way down. On a short screen it folds to its mark.
+ *   that is already on its way down. On a short screen it is left out, so
+ *   the right edge is two rows at most (wave 53).
  * - **Never over the characters.** The dock keeps to the outer quarter of
  *   the screen, clear of the middle `hud-layout.spec.ts` keeps empty.
  * - **Touch first.** Every chip is at least 44 pixels tall, nothing depends

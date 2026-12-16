@@ -89,13 +89,23 @@ describe('the save file', () => {
 });
 
 describe('keeping what you have on', () => {
-  it('writes down the slots, not a picture of them', () => {
+  it('writes down the slots, not a picture of them, and leaves the feet bare', () => {
     wear(CAP);
     wear(SLIPPERS);
     const kept = useOutfits.getState().keep();
     expect(kept.ok).toBe(true);
     if (!kept.ok) return;
-    expect(kept.outfit.outfit).toEqual({ head: CAP, feet: SLIPPERS });
+    expect(kept.outfit.outfit).toEqual({ head: CAP });
+  });
+
+  it('starts barefoot: shoes on the day are never part of the look', () => {
+    wear(SLIPPERS);
+    expect(useOutfits.getState().keep()).toEqual({ ok: false, reason: 'bare' });
+    wear(CAP);
+    const kept = useOutfits.getState().keep();
+    if (!kept.ok) throw new Error(kept.reason);
+    expect(kept.outfit.outfit.feet).toBeUndefined();
+    expect(isOn(kept.outfit.outfit)).toBe(true);
   });
 
   it('refuses when nothing is on, rather than keeping a blank', () => {
@@ -278,13 +288,19 @@ describe('what a card reads off an outfit', () => {
 
   it('is not fooled by an outfit that is only half on', () => {
     wear(CAP);
-    expect(isOn({ head: CAP, feet: SLIPPERS })).toBe(false);
+    expect(isOn({ head: CAP, face: SHADES })).toBe(false);
   });
 
   it('is not fooled by something extra on top of it', () => {
     wear(CAP);
-    wear(SLIPPERS);
+    wear(SHADES);
     expect(isOn({ head: CAP })).toBe(false);
+  });
+
+  it('reads shoes as the day, not the look: slippers on, the outfit is still on', () => {
+    wear(CAP);
+    wear(SLIPPERS);
+    expect(isOn({ head: CAP })).toBe(true);
   });
 
   it('lists the slots an outfit fills, in the wardrobe order', () => {

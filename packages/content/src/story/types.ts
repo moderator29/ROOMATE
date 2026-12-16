@@ -33,6 +33,10 @@ export interface SceneLine {
  * - `arrive`: get to a place, on foot, by door or by journey.
  * - `buy`: buy `count` things at a place (any of `place` when given).
  * - `choose`: answer a decision written in the mission's `decisions`.
+ * - `do`: use a verb in the flat (`verb`, from the verb table) on any of
+ *   `targets` (an object or roommate id); an empty list means anything.
+ * - `pay`: money really leaves the Jar for one of `payments`. Never a
+ *   pretend payment: the client reports it only once the Jar has moved.
  */
 export type ObjectiveDef =
   | {
@@ -60,7 +64,23 @@ export type ObjectiveDef =
       readonly id: string;
       readonly decision: string;
       readonly label: string;
+    }
+  | {
+      readonly kind: 'do';
+      readonly id: string;
+      readonly verb: string;
+      readonly targets: readonly string[];
+      readonly label: string;
+    }
+  | {
+      readonly kind: 'pay';
+      readonly id: string;
+      readonly payments: readonly StoryPayment[];
+      readonly label: string;
     };
+
+/** What a real Jar payment was for, as the story hears it. */
+export type StoryPayment = 'rent' | 'bill' | 'spend' | 'transfer';
 
 /** A trust nudge between two raccoons. `you` is the player. */
 export interface TrustNudge {

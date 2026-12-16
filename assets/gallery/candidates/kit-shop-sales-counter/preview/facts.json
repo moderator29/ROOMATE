@@ -1,0 +1,63 @@
+{
+  "bytes": 354696,
+  "triangles": 4004,
+  "vertices": 3150,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "oak", "terrazzo"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 662
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 857
+    },
+    {
+      "name": "kit-palette-glow",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 240
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    {
+      "name": "terrazzo-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 3496
+    },
+    {
+      "name": "terrazzo-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 106594
+    },
+    {
+      "name": "terrazzo-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 620
+    }
+  ],
+  "textureBytes": 225741,
+  "sizeMetres": [1.64, 1.343, 0.64],
+  "min": [-0.82, 0, -0.32],
+  "max": [0.82, 1.343, 0.32],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

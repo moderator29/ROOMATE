@@ -37,6 +37,7 @@ import {
   STREET_SCENE,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
+  pitch2Shot,
   type CharacterId,
 } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
@@ -249,8 +250,15 @@ export function StreetScene({
   /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
   const sky = useMemo(() => (winter ? winterSky(clockSky) : clockSky), [winter, clockSky]);
   const filming = useMemo(() => filmAsked(), []);
-  /* Pitch film 2's street shots: its own cast, no player and no street story of the day. */
-  const filmShot = useMemo(() => pitch2ShotAsked(), []);
+  /*
+   * Pitch film 2's street shots: its own cast, no player and no street story
+   * of the day. Its gameplay shots (stage `play`) are the game as played, so
+   * they keep the player.
+   */
+  const filmShot = useMemo(() => {
+    const id = pitch2ShotAsked();
+    return id !== null && pitch2Shot(id)?.stage === 'street' ? id : null;
+  }, []);
   /* The street story's cast where the beats have them, for their breath in the cold. */
   const staged = useRef<StagePose['actors']>([]);
   useEffect(() => {
@@ -464,7 +472,7 @@ export function StreetScene({
         {winter ? <Winter /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
-        <DeepEndFront winter={winter} />
+        <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
           <StreetStory
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
@@ -530,7 +538,7 @@ export function StreetScene({
           parked={parked}
           walkersRef={walkers}
           viewerRef={viewer}
-          {...(filming ? { lensClearM: CITY_FILM.lensClearM } : {})}
+          {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
         />
         <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*

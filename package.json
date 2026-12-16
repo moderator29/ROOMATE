@@ -50,6 +50,8 @@
     "textures:building": "tsx tools/textures/bake-building.ts",
     "textures:districts": "NODE_USE_ENV_PROXY=1 tsx tools/textures/bake-districts.ts",
     "textures:mall": "tsx tools/textures/bake-mall.ts",
+    "textures:materials": "NODE_USE_ENV_PROXY=1 tsx tools/textures/bake-materials.ts",
+    "textures:oak-boards": "NODE_USE_ENV_PROXY=1 tsx tools/textures/bake-oak-boards.ts",
     "perf:budgets": "tsx tools/perf/budgets.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",

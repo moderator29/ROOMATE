@@ -1,7 +1,7 @@
 {
-  "bytes": 1144200,
-  "triangles": 24714,
-  "vertices": 19747,
+  "bytes": 1026584,
+  "triangles": 28154,
+  "vertices": 21869,
   "meshes": 6,
   "nodes": 15,
   "materials": [
@@ -10,112 +10,120 @@
     "brass_pot_01",
     "industrial_pipe_lamp",
     "industrial_pipe_lamp_glass",
-    "kit-palette"
+    "oak",
+    "kit-palette",
+    "linen-terracotta"
   ],
   "textures": [
     {
       "name": "boombox_nor_gl",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 16776
+      "width": 256,
+      "height": 256,
+      "bytes": 5432
     },
     {
       "name": "boombox_diff",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 29532
+      "width": 256,
+      "height": 256,
+      "bytes": 9804
     },
     {
       "name": "boombox_metal-boombox_rough",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 28630
+      "width": 256,
+      "height": 256,
+      "bytes": 11844
     },
     {
       "name": "boombox_speakers_diff",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 63050
+      "width": 256,
+      "height": 256,
+      "bytes": 20844
     },
     {
       "name": "boombox_speakers_metal-boombox_speakers_rough",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 57148
+      "width": 256,
+      "height": 256,
+      "bytes": 16188
     },
     {
       "name": "brass_pot_01_nor_gl",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 11028
+      "width": 256,
+      "height": 256,
+      "bytes": 4012
     },
     {
       "name": "brass_pot_01_diff",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 33820
+      "width": 256,
+      "height": 256,
+      "bytes": 9616
     },
     {
       "name": "brass_pot_01_metal-brass_pot_01_rough",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 15988
+      "width": 256,
+      "height": 256,
+      "bytes": 5428
     },
     {
       "name": "industrial_pipe_lamp_emission",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 1390
+      "width": 256,
+      "height": 256,
+      "bytes": 652
     },
     {
       "name": "industrial_pipe_lamp_nor_gl",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 16342
+      "width": 256,
+      "height": 256,
+      "bytes": 5054
     },
     {
       "name": "industrial_pipe_lamp_diff",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 41348
+      "width": 256,
+      "height": 256,
+      "bytes": 11330
     },
     {
       "name": "industrial_pipe_lamp_metal-industrial_pipe_lamp_rough",
       "mimeType": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 37262
+      "width": 256,
+      "height": 256,
+      "bytes": 11284
     },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 13222 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 8352 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 346 },
     {
       "name": "kit-palette-orm",
       "mimeType": "image/webp",
       "width": 128,
       "height": 128,
-      "bytes": 532
+      "bytes": 540
     },
     {
       "name": "kit-palette-colour",
       "mimeType": "image/webp",
       "width": 128,
       "height": 128,
-      "bytes": 522
-    }
+      "bytes": 528
+    },
+    { "name": "linen-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 8082 },
+    { "name": "linen-colour", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 554 },
+    { "name": "linen-normal", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 1312 }
   ],
-  "textureBytes": 353368,
-  "sizeMetres": [1.2, 0.42, 0.568],
-  "min": [-0.6, 0, -0.284],
-  "max": [0.6, 0.42, 0.284],
+  "textureBytes": 144424,
+  "sizeMetres": [1.56, 1.185, 0.72],
+  "min": [-0.78, 0, -0.36],
+  "max": [0.78, 1.185, 0.36],
   "rigged": false,
   "animations": [],
   "extensionsUsed": ["EXT_texture_webp", "KHR_materials_emissive_strength"],

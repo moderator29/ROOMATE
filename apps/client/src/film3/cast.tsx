@@ -5,7 +5,8 @@
  * blocking writes where the actor is and what he is doing.
  */
 
-import { Suspense, useMemo } from 'react';
+import { useMemo } from 'react';
+import { ModelBoundary } from '../scene/ModelBoundary.tsx';
 import { useFrame } from '@react-three/fiber';
 import { REST, type CharacterClip, type CharacterId, type Expression } from '@roomate/content';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
@@ -141,12 +142,12 @@ export function Actors<K extends string>({
     [cast, keys],
   );
   return (
-    <Suspense fallback={null}>
+    <ModelBoundary name="film cast">
       {keys
         .filter((k) => !hidden.includes(k))
         .map((k) => (
           <CharacterRig key={k} characterId={who[k]} motion={refs[k]} />
         ))}
-    </Suspense>
+    </ModelBoundary>
   );
 }

@@ -242,8 +242,16 @@ export const AI = {
   favourWarmth: 9,
   /** Walking to a goal is abandoned after this long, in sim minutes. */
   walkTimeoutMinutes: 25,
-  /** How many unreachable objects a raccoon remembers, until the day turns. */
+  /**
+   * Getting nowhere for this long on a walk (after the unwedge step has had
+   * its go) is a failed plan, in sim minutes. About six real seconds: a
+   * wedged roommate used to walk on the spot for the full walk timeout.
+   */
+  stallGiveUpMinutes: 4,
+  /** How many unreachable objects a raccoon remembers at once. */
   blockedObjects: 5,
+  /** How long an unreachable object is left alone before it is tried again, in sim minutes. */
+  blockedRetryMinutes: 45,
 } as const;
 
 /** What a roommate's state reads as in the interface, by goal. */

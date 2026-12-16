@@ -1,12 +1,8 @@
 {
   "id": "kit-square-square-planters",
   "file": "assets/gallery/candidates/kit-square-square-planters/kit-square-square-planters.glb",
-  "bytes": 244124,
-  "triangles": 2028,
-  "materials": 2,
-  "size": [
-    0.98,
-    2.1,
-    0.96
-  ]
+  "bytes": 590168,
+  "triangles": 3668,
+  "materials": 3,
+  "size": [0.99, 2.08, 0.98]
 }

@@ -9,7 +9,8 @@
  * settles the session through the store. Nothing here touches money.
  */
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import {
@@ -192,9 +193,9 @@ export function JumpExperience({
         }}
         camera={{ fov: 55, near: 0.3, far: 9000, position: [-40, 4, 50] }}
       >
-        <Suspense fallback={null}>
+        <ModelBoundary name="jump scene" fade={false}>
           <JumpScene jumpRef={jumpRef} characterId={characterId} />
-        </Suspense>
+        </ModelBoundary>
         <Stepper
           jumpRef={jumpRef}
           held={held}

@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 4848,
+        "triangles": 3878,
         "materials": 2,
         "meshes": 2,
         "textures": 6,
-        "textureSize": 1024,
+        "textureSize": 384,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 416812,
+      "bytes": 129136,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.lod2.glb"
     }
   ],
-  "totalBytes": 628256,
+  "totalBytes": 340580,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

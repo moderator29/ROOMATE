@@ -12,12 +12,14 @@
   z-index: 40;
   display: grid;
   place-items: end stretch;
-  background: var(--c-overlay);
+  /* A soft veil, not a black-out: the flat is still there behind the night's figures. */
+  background: color-mix(in srgb, var(--c-device-body) 32%, transparent);
   backdrop-filter: blur(3px);
   animation: fade var(--dur-base) var(--ease);
 }
 
 .card {
+  composes: light from '../../ui/finish.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -29,8 +31,9 @@
   padding-bottom: calc(var(--safe-bottom) + var(--s-4));
   padding-left: calc(var(--safe-left) + var(--s-4));
   padding-right: calc(var(--safe-right) + var(--s-4));
-  background: var(--c-night);
-  border-top: var(--outline-w) solid var(--c-night-edge);
+  background: var(--c-device-screen);
+  color: var(--c-device-ink);
+  border-top: var(--outline-w) solid var(--c-device-line);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--shadow-lift);
   animation: rise var(--dur-slow) var(--ease-back) both;
@@ -181,10 +184,20 @@
 }
 
 .foot {
+  /*
+   * Pinned to the card's floor: a busy day scrolls under it, and Continue
+   * is never below the fold on a phone held sideways (wave 91).
+   */
+  position: sticky;
+  bottom: calc(-1 * (var(--safe-bottom) + var(--s-4)));
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  margin-top: var(--s-1);
+  margin: var(--s-1) calc(-1 * var(--s-4)) calc(-1 * (var(--safe-bottom) + var(--s-4)));
+  padding: var(--s-2) var(--s-4) calc(var(--safe-bottom) + var(--s-3));
+  background: var(--c-device-screen);
+  border-top: 1px solid var(--c-device-line);
   /* Comes up with the last band: see the note in DayRecap.tsx. */
   opacity: 0;
   /*
@@ -239,7 +252,7 @@
   .card {
     width: min(560px, 100%);
     max-height: min(88%, 760px);
-    border: var(--outline-w) solid var(--c-night-edge);
+    border: var(--outline-w) solid var(--c-device-line);
     border-radius: var(--radius-xl);
   }
 
@@ -251,6 +264,65 @@
 
   .foot {
     flex-direction: row;
+  }
+}
+
+/*
+ * A phone held sideways: 390 pixels tall. The card is the height of the
+ * screen and no taller; the day's name and grade stay pinned at the top,
+ * the buttons at the bottom, and only the bands scroll, inside their own
+ * region (coordinator, 16 December).
+ */
+@media (min-width: 768px) and (max-height: 560px) {
+  .scrim {
+    padding: var(--s-2) var(--s-5);
+  }
+
+  .card {
+    max-height: 100%;
+    overflow: hidden;
+    gap: var(--s-2);
+    padding-top: var(--s-3);
+  }
+
+  .grade {
+    width: 56px;
+    height: 56px;
+  }
+
+  .gradeLetter {
+    font-size: var(--t-title);
+  }
+
+  /* The day and the mates on the left, the jar and its receipts on the
+     right: each column scrolls on its own, so the receipts never push the
+     day's figures out of sight. */
+  .bands {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .band {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .band:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .band:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .band:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
   }
 }
 
@@ -305,11 +377,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Two lines before it gives up: a receipt name is read, not guessed. */
 .entryLabel {
-  color: var(--c-cream);
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--c-cream);
+  line-height: var(--lh-heading);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .entryAmount {

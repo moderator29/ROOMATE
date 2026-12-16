@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-122 items: 84 film, 38 later. Done 3, in progress 0, assigned 25, open 93, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+122 items: 84 film, 38 later. Done 4, in progress 1, assigned 25, open 91, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -216,10 +216,10 @@ A perfect week and a lazy week worked out from the content numbers on integratio
 
 The newest stills under `docs/screens/`, checked for frames that prove nothing, on integration at 2b3abad0. The map stills from de3b6801 are already covered (UI-229, UI-230, UI-348), and the Mend has no stills newer than 14 December (wave 60 stands). The two items, each with file and line: (1) The main phone still of the HUD in the flat is blank. `docs/screens/hud-landscape/flat-play-844x390.jpg` (de3b6801) is one flat navy frame of 8.5 KB, down from 129 KB; the other three sizes are fine. The test still passed: it waits for the clock (`tests/e2e/hud-landscape.spec.ts:120`), shoots, and audits the DOM, not the picture (`:131-132`) (SYS-119). (2) Nothing stops a blank still from being committed: `tests/e2e/helpers/jpegShot.ts` writes whatever the page shows (SYS-120).
 
-| Id      | Item                                    | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                    | Replaces |
-| ------- | --------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| SYS-119 | The HUD flat still at 844x390 is blank. | S    | H      | H    | film  | open   | Re-run `hud-landscape.spec.ts` at 844x390, look at the frame, and commit it. It is the still wave 53 and the founder's phone-first rule read first.                                                             | new      |
-| SYS-120 | A blank frame passes as a still.        | S    | M      | G    | film  | open   | In `jpegShot.ts`, sample the canvas area before writing. If nearly every pixel is one colour, wait a second and try again, then fail with "blank frame". Mark element crops and planned plain frames as exempt. | new      |
+| Id      | Item                                    | Size | Impact | Lane | Round | Status                                                                                                                                        | How to build                                                                                                                                                                                                    | Replaces |
+| ------- | --------------------------------------- | ---- | ------ | ---- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-119 | The HUD flat still at 844x390 is blank. | S    | H      | H    | film  | done (02928d2c: re-shot on a drawn flat)                                                                                                      | Re-run `hud-landscape.spec.ts` at 844x390, look at the frame, and commit it. It is the still wave 53 and the founder's phone-first rule read first.                                                             | new      |
+| SYS-120 | A blank frame passes as a still.        | S    | M      | G    | film  | in progress (02928d2c: tests/e2e/helpers/drawn.ts waits for a drawn canvas, used by the HUD spec; jpegShot itself still writes a blank frame) | In `jpegShot.ts`, sample the canvas area before writing. If nearly every pixel is one colour, wait a second and try again, then fail with "blank frame". Mark element crops and planned plain frames as exempt. | new      |
 
 ## Wave 141 (16 December): the Jar's Trail grows without end
 

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2535 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1857 film, 678 later. Done 215, in progress 79, assigned 374, open 1861, parked 6.
+**2535 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1857 film, 678 later. Done 217, in progress 80, assigned 374, open 1858, parked 6.
 
 ## How to read an item
 
@@ -82,7 +82,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 7           | 26       | 67   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 149   | 120  | 29    | 12   | 1           | 21       | 115  | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 149   | 120  | 29    | 13   | 1           | 21       | 114  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 10       | 23   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 54    | 28   | 26    | 2    | 4           | 12       | 36   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 122   | 84   | 38    | 3    | 0           | 25       | 93   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 122   | 84   | 38    | 4    | 1           | 25       | 91   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
@@ -262,3 +262,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 139, 16 December:** a perfect week and a lazy week on paper: 5 items in [systems.md](systems.md), top three with file and line. Corrected the same day: the first draft missed the laptop gigs that pay the jar.
 - **Wave 140, 16 December:** stills that prove nothing: 2 items in [systems.md](systems.md), each with file and line.
 - **Wave 141, 16 December:** the Jar's Trail grows without end: 2 items in [systems.md](systems.md), each with file and line.
+- **Re-check 17, 16 December:** after merging integration at e05157fb: COM-140 done (82f5a5f3, the guards are green again); SYS-119 done and SYS-120 in progress (02928d2c, the HUD still re-shot on a drawn flat).

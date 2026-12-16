@@ -44,7 +44,7 @@ import {
   type CharacterId,
   isWetWeather,
 } from '@roomate/content';
-import { clockHour, createClock, type MoverState } from '@roomate/sim';
+import { clockHour, createClock, signalSeconds, type MoverState } from '@roomate/sim';
 import { weatherToday } from './weatherNow.ts';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
@@ -98,6 +98,8 @@ import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
+import { layoutRoads } from './road/layout.ts';
+import { signalNodesOf } from './road/signalNodes.ts';
 import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
 import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveSeat } from './transit/DriveSeat.tsx';
@@ -207,11 +209,18 @@ export function StreetScene({
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
   const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
-  /* The junctions the road kit signals, so the cars obey the same poles. */
+  /* The junctions the road kit signals, so the cars obey the same poles
+     and stop on the same painted lines. */
   const signals = useMemo(
-    () => districtRoadNetwork(MARKET_ROW_LAYOUT).nodes.filter((node) => node.control === 'signals'),
+    () => signalNodesOf(layoutRoads(districtRoadNetwork(MARKET_ROW_KIT_LAYOUT))),
     [],
   );
+  /*
+   * Signal seconds, running: `CityLife` writes it from the street's own
+   * clock every frame, and the heads on the poles and the cars at the lines
+   * both read it, so a light changes on the second the cars move.
+   */
+  const signalClock = useRef(signalSeconds(today, hour * 60));
   /*
    * The street's parked cars, and the player's own at the kerb outside their
    * door. One fleet: a car you own is the same object as a car the generator
@@ -544,6 +553,7 @@ export function StreetScene({
           extra={kit}
           wetness={wetness}
           cold={winter || isWetWeather(weather.id)}
+          signalClockRef={signalClock}
         />
         <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons
@@ -558,6 +568,7 @@ export function StreetScene({
           seed={MARKET_ROW_LAYOUT.def.seed}
           hours={clockSky.hour}
           signals={signals}
+          clockRef={signalClock}
           parked={parked}
           walkersRef={walkers}
           viewerRef={viewer}
@@ -580,6 +591,7 @@ export function StreetScene({
           day={today}
           weather={weather.id}
           onSky={setSky}
+          signalClockRef={signalClock}
           breathe={winter}
           snowCrew={winter}
         />

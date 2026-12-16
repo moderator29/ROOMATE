@@ -37,6 +37,7 @@ import {
   type CrowdState,
   type CrowdVehicle,
   type SimClock,
+  signalSeconds,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
@@ -90,6 +91,12 @@ interface CityLifeProps {
   readonly breathe?: boolean;
   /** Snow on the ground: the crew is out clearing the steps and gritting (`SNOW_CREW`). */
   readonly snowCrew?: boolean;
+  /**
+   * Written every frame with the street clock in signal seconds
+   * (`signalSeconds`), for the traffic lights: the hour handed to `onSky`
+   * moves in quarter hours, which held a light for twenty real seconds.
+   */
+  readonly signalClockRef?: { current: number };
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -127,6 +134,7 @@ export function CityLife({
   frozen = false,
   weather,
   onSky,
+  signalClockRef,
   breathe = false,
   snowCrew = false,
   onSample,
@@ -172,6 +180,9 @@ export function CityLife({
     const previous = clock.current;
     const now = frozen ? previous : tickClock(previous, dt);
     clock.current = now;
+    if (signalClockRef !== undefined) {
+      signalClockRef.current = signalSeconds(now.day, now.minuteOfDay);
+    }
 
     const began = performance.now();
     const stepped = stepCrowd(crowd.current, {

@@ -72,6 +72,13 @@ interface DistrictViewProps {
   readonly wetness?: number;
   /** Cold or wet: the market stalls steam (`StreetMotion`). */
   readonly cold?: boolean;
+  /**
+   * Signal seconds now, read every frame (`signalSeconds` of the street's
+   * own running clock), so the heads change on the second the cars do.
+   * Left out, the heads read `hour`, which a scene may only update every
+   * few minutes of sim time.
+   */
+  readonly signalClockRef?: { readonly current: number };
 }
 
 export function DistrictView({
@@ -85,6 +92,7 @@ export function DistrictView({
   extra,
   wetness = 0,
   cold = false,
+  signalClockRef,
 }: DistrictViewProps): React.JSX.Element {
   /*
    * The ground and everything standing on it that does not stream: the
@@ -240,7 +248,7 @@ export function DistrictView({
       <StreetFurniture pieces={pieces} lamps={lamps} on={night} extra={bodies} />
       <TrafficSignals
         poles={poles}
-        seconds={() => hour * CLOCK.secondsPerSimHour}
+        seconds={() => signalClockRef?.current ?? hour * CLOCK.secondsPerSimHour}
         lightsOut={signalLights}
       />
       <StreetMotion vents={vents} lamps={lamps} cold={cold} />

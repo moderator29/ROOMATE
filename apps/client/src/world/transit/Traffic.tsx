@@ -109,6 +109,12 @@ export interface TrafficProps {
   readonly lensClearM?: number;
   /** A snow day: some pickups run as ploughs (`world/life/Ploughs.tsx`). */
   readonly snow?: boolean;
+  /**
+   * Signal seconds now, read every frame: the same running clock the heads
+   * on the poles read (`DistrictView`'s `signalClockRef`). Left out, the
+   * lights run on `hours`.
+   */
+  readonly clockRef?: { readonly current: number };
   /** For the harness read-out. Called at most a few times a second. */
   readonly onSample?: (sample: TrafficSample) => void;
 }
@@ -146,6 +152,7 @@ export function Traffic({
   onSample,
   lensClearM = 0,
   snow = false,
+  clockRef,
 }: TrafficProps): React.JSX.Element {
   /*
    * Room for every parked vehicle as well, so a busy hour never pushes one
@@ -255,7 +262,7 @@ export function Traffic({
   }, [writeParked, viewerRef]);
 
   useFrame(({ camera }, delta) => {
-    clock.current = hoursRef.current * CLOCK.secondsPerSimHour;
+    clock.current = clockRef?.current ?? hoursRef.current * CLOCK.secondsPerSimHour;
     blink.current += delta;
     const walkers = everyone.current;
     walkers.length = 0;

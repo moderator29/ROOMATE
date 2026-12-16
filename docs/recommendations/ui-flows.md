@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-383 items: 286 film, 97 later. Done 40, in progress 3, assigned 91, open 248, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+385 items: 288 film, 97 later. Done 40, in progress 3, assigned 91, open 250, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -752,3 +752,12 @@ The game's own Reduce motion switch, read in `apps/client/src/ui/useReducedMotio
 | Id     | Item                                                   | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                    | Replaces |
 | ------ | ------------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-383 | Two animations ignore the game's Reduce motion switch. | S    | M      | H    | film  | open   | Replace both `matchMedia` calls with `prefersReducedMotion()`. Add a guard test: no file outside `useReducedMotion.ts` reads `prefers-reduced-motion` directly. | new      |
+
+## Wave 173 (16 December): small keys on the map and the phone
+
+Touch targets under 44 px, found by scanning every `.module.css` rule on a button for a height or width below 44 and then reading the element, on integration at 67b84110. The family's keys get their 44 px from an invisible `::after` (`ui/surface.module.css:111-116`) whose size is worked out from `--key`, the 40 px key (`styles/tokens.css:382-384`). (1) The map's place pins draw the same `IconButton` at 28 px (`--m-chip`, `tokens.css:45`; `map/ui/CityMap.module.css:1196-1199`), and the reach still adds only 2 px a side, so the pins every map trip is about are 32 px to the touch (`MapMarkers.tsx:177`, `controls.tsx:105`). The search clear is 36 (`CityMap.module.css:1326-1329`) and the level switch 34 high (`:343-346`). Three rules turn off a `::before` that the family does not use (`:1208`, `:1280`, `:1334`), so they change nothing (UI-384). (2) The phone's quick questions to Nosy are 32 px high with no reach (`hud/phone/nosy.module.css:22-26`, `Nosy.tsx:263-266`) (UI-385).
+
+| Id     | Item                                  | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                                                                                     | Replaces |
+| ------ | ------------------------------------- | ---- | ------ | ---- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-384 | Map pins are 32 px to the touch.      | S    | H      | H    | film  | open   | Give the map's keys a reach from their own size: set `--key` to the drawn size on `.pinKey`, `.searchClear` and the level switch, so `--key-reach` grows to make 44, or use `reachChip`. Delete the three dead `::before` rules. Add a Playwright check at 844x390: every button's hit box is at least 44 by 44. | new      |
+| UI-385 | Nosy's question chips are 32 px high. | S    | M      | H    | film  | open   | Compose the chip with `reachChip` from `surface.module.css`, which pads a chip to the 44 px touch minimum without drawing it bigger.                                                                                                                                                                             | new      |

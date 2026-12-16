@@ -63,6 +63,8 @@ export interface FloorBox {
 export interface WeatherAudio {
   /** 0 dry to 1 downpour. */
   readonly rain: number;
+  /** 0 to 1: snow falling, which hushes the street (sleet). Left out, none. */
+  readonly snow?: number;
   readonly windMps: number;
   /** The weather's share of the crowd that comes out: 1 bright, under 1 wet. */
   readonly crowd: number;
@@ -247,7 +249,12 @@ export function crowdShareAt(hour: number): number {
 
 /** The weather as the ear hears it, from today's sky (until `WeatherNow`). */
 export function weatherFromSky(id: WeatherId, crowd: number): WeatherAudio {
-  return { rain: WEATHER_AUDIO.rain[id], windMps: WEATHER_AUDIO.windMps[id], crowd };
+  return {
+    rain: WEATHER_AUDIO.rain[id],
+    snow: WEATHER_AUDIO.snow[id],
+    windMps: WEATHER_AUDIO.windMps[id],
+    crowd,
+  };
 }
 
 export function isWet(weather: WeatherAudio): boolean {
@@ -277,6 +284,8 @@ export function driveLevel(drive: BedDrive, context: MixContext): number {
       const night = inWindow(WEATHER_AUDIO.nightHours, context.hour) ? WEATHER_AUDIO.nightRain : 1;
       return clamp01(context.weather.rain) * night;
     }
+    case 'snow':
+      return clamp01(context.weather.snow ?? 0);
     case 'wind':
       return windLevel(context.weather);
   }

@@ -53,7 +53,7 @@ export const FLAT_HOLD = {
   /** Hours that count as cold out, wrapping past midnight. */
   coldHours: { from: 22, to: 7 },
   /** Skies that count as cold out all day. */
-  coldWeathers: ['rain'] as const satisfies readonly WeatherId[],
+  coldWeathers: ['rain', 'sleet'] as const satisfies readonly WeatherId[],
 } as const;
 
 /** What a purchase fits to the flat, by catalogue id. */

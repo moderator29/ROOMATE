@@ -115,6 +115,8 @@ export const AUDIO_LEVELS = {
   toneStreet: 0.34,
   toneMarket: 0.3,
   toneRain: 0.34,
+  /* Rendered loud and low (`tools/audio/make-sounds.ts`): this sits it under the rain. */
+  toneSnowHush: 0.03,
   toneVenue: 0.3,
   toneNight: 0.26,
   fridgeHum: 0.22,

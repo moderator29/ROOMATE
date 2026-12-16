@@ -80,6 +80,7 @@ export const CloudMoon = familyIcon(Lucide.CloudMoon);
 export const CloudMoonRain = familyIcon(Lucide.CloudMoonRain);
 export const CloudOff = familyIcon(Lucide.CloudOff);
 export const CloudRain = familyIcon(Lucide.CloudRain);
+export const CloudSnow = familyIcon(Lucide.CloudSnow);
 export const CloudUpload = familyIcon(Lucide.CloudUpload);
 export const Coffee = familyIcon(Lucide.Coffee);
 export const Coins = familyIcon(Lucide.Coins);

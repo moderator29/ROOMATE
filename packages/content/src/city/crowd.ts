@@ -1184,6 +1184,11 @@ export type CrowdModelId =
   | 'rider'
   | 'caretaker'
   | 'meterreader'
+  | 'student'
+  | 'influencer'
+  | 'musician'
+  | 'techbro'
+  | 'banker'
   | 'townsfolk-slim'
   | 'townsfolk-stout'
   | 'townsfolk-youth'
@@ -1192,7 +1197,8 @@ export type CrowdModelId =
 /**
  * In a fixed order: the far crowd's atlas and flipbook are laid out by it.
  * The raccoons only, since 16 December (`CROWD_KINDS`): the townsfolk are
- * neither cast nor loaded.
+ * neither cast nor loaded, and the five people-you-pass raccoons of sheet 2
+ * joined the working cast and the flatmates.
  */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'shopkeeper',
@@ -1204,6 +1210,12 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'billpayer',
   'freeloader',
   'boss',
+  /* The people he drew on sheet 2: people you pass (16 December). */
+  'student',
+  'influencer',
+  'musician',
+  'techbro',
+  'banker',
 ];
 
 /** Which body each model is, so a kind can only ever be cast as its own. */
@@ -1217,6 +1229,11 @@ export const CROWD_MODEL_SPECIES: Readonly<Record<CrowdModelId, CrowdSpecies>> =
   billpayer: 'raccoon',
   freeloader: 'raccoon',
   boss: 'raccoon',
+  student: 'raccoon',
+  influencer: 'raccoon',
+  musician: 'raccoon',
+  techbro: 'raccoon',
+  banker: 'raccoon',
   'townsfolk-slim': 'townsfolk',
   'townsfolk-stout': 'townsfolk',
   'townsfolk-youth': 'townsfolk',
@@ -1327,9 +1344,14 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
  * rush was a third chefs and shopkeepers in hats (16 December).
  */
 const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
-  billpayer: 3,
-  freeloader: 3,
-  boss: 2,
+  student: 3,
+  influencer: 3,
+  musician: 2.5,
+  techbro: 3,
+  banker: 2.5,
+  billpayer: 2,
+  freeloader: 2,
+  boss: 1.5,
   rider: 2,
   server: 1.5,
   meterreader: 1,
@@ -1458,7 +1480,7 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
 /**
  * What the crowd costs, and where it stops paying full price.
  *
- * The nearest `nearCount` people inside `nearRadiusMetres` of the player are
+ * The nearest `nearCount` people inside `nearRadiusMetres` of the camera are
  * the full skinned model, each its own draw call. Everybody else is the far
  * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
  * drawn in one call for the whole street. A person keeps their full model
@@ -1474,6 +1496,12 @@ export const CROWD_LOD = {
   nearCount: 16,
   nearRadiusMetres: 22,
   nearReleaseMetres: 25,
+  /**
+   * How much closer to the camera somebody has to be to take a full model
+   * from a holder when all are taken. Enough that two people walking side
+   * by side do not trade the slot every frame.
+   */
+  nearSwapMarginMetres: 3,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
   farTexturePx: 256,

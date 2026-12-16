@@ -54,6 +54,7 @@ import {
   type UnitSlot,
   type VenueDef,
   venueById,
+  SUNBURN_TINT,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -67,6 +68,7 @@ import {
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
@@ -103,6 +105,7 @@ import { COMMERCE_PLACES, CommercePlace } from '../world/commerce/CommercePlace.
 import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
 import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
+import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
@@ -235,6 +238,7 @@ export function FlatGame({
   const filmShot = useMemo(() => pitch2ShotAsked(), []);
   /* On holiday: a boarded flight to the coast lands him at Gull Point. */
   const away = useTrip((s) => s.away);
+  const sunburnt = useTrip((s) => s.sunburnt);
   useEffect(() => {
     useTrip.getState().onTicket(useFlight.getState().ticket);
     return useFlight.subscribe((s) => {
@@ -686,20 +690,23 @@ export function FlatGame({
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
               {filmShot === null && !showcaseOn ? (
-                <LocalPlayer
-                  key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
-                  characterId={characterId}
-                  start={start}
-                  arrivals={arrivals}
-                  obstacles={walkable}
-                  input={driver}
-                  onMove={onMove}
-                  action={playerAction}
-                  rest={playerRest}
-                  gesture={playerGesture}
-                  worn={outfit}
-                  carrying={carrying}
-                />
+                /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
+                <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+                  <LocalPlayer
+                    key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                    characterId={characterId}
+                    start={start}
+                    arrivals={arrivals}
+                    obstacles={walkable}
+                    input={driver}
+                    onMove={onMove}
+                    action={playerAction}
+                    rest={playerRest}
+                    gesture={playerGesture}
+                    worn={outfit}
+                    carrying={carrying}
+                  />
+                </CharacterSunburn>
               ) : null}
               {showcaseOn ? (
                 <>
@@ -711,6 +718,7 @@ export function FlatGame({
               {inFlat ? (
                 <>
                   {showcaseOn ? null : <Roommates />}
+                  {showcaseOn ? null : <LandlordAtDoor />}
                   {/* Tuesday's spots are Flat 3B's own furniture, so she lives there only. */}
                   {interior.id === FLAT_3B.id && !showcaseOn ? (
                     <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />

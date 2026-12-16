@@ -206,7 +206,7 @@ export function stepFlatHold(
  * way the solo game lands them, unless a gate on the verb refuses it (too
  * awake to sleep). The caller has already checked the object offers the
  * verb and that the player is standing at it. Money is not touched: the
- * purse and the jar are the players' own.
+ * purse and the jar are the players' own. Cleanliness is: the desk reads it.
  */
 export function playerUsed(
   hold: FlatHold,
@@ -219,7 +219,23 @@ export function playerUsed(
   if (def === undefined) return hold;
   const before = hold.needs[playerId] ?? createNeeds();
   if (gateRefusal(def, before) !== undefined) return hold;
-  return { ...hold, needs: { ...hold.needs, [playerId]: applyNeedDeltas(before, def.needDeltas) } };
+  /* A chore cleans the flat the desk reads, and a mess dirties it (COM-152). */
+  const cleanliness = Math.min(
+    ECONOMY.cleanlinessMax,
+    Math.max(0, hold.household.cleanliness + def.cleanlinessDelta),
+  );
+  return {
+    ...hold,
+    household: { ...hold.household, cleanliness },
+    needs: { ...hold.needs, [playerId]: applyNeedDeltas(before, def.needDeltas) },
+    /* Taking the bins down by hand empties the bin the comedy smells (COM-153). */
+    binHours: emptiesBin(def.id) ? 0 : hold.binHours,
+  };
+}
+
+/** Whether an interaction takes the bins out. */
+export function emptiesBin(interactionId: string): boolean {
+  return interactionId === FLAT_HOLD.binsOutInteraction;
 }
 
 /** A player has left the flat: nothing of them is held any more. */

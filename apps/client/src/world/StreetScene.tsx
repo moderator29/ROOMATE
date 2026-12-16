@@ -38,10 +38,10 @@ import {
   CITY_LIGHT,
   MARKET_ROW_MARKET,
   pitch2Shot,
+  SUNBURN_TINT,
   type CharacterId,
 } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
-import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
@@ -64,6 +64,7 @@ import {
   MARKET_ROW_OBSTACLES,
   MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
+  MARKET_ROW_CAMERA_BLOCKERS,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
   MARKET_ROW_SIGNS,
@@ -103,6 +104,12 @@ import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import {
+  CharacterEnvIntensity,
+  CharacterSunburn,
+  OUTDOOR_ENV_INTENSITY,
+} from '../scene/lighting/characterEnv.ts';
+import { useTrip } from '../state/trip.ts';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
@@ -160,6 +167,7 @@ export function StreetScene({
    * sim day. Behind the same flag as the performance read-out and read
    * nowhere else: a player never reaches it.
    */
+  const sunburnt = useTrip((s) => s.sunburnt);
   const asked = useMemo(() => (typeof window === 'undefined' ? null : debugHour()), []);
   /*
    * The hour the street opens on, read once.
@@ -410,8 +418,8 @@ export function StreetScene({
     () => cameraOffset(CAMERA.distancePortraitWide, CAMERA.pitchLandscape),
     [],
   );
-  /* The blocks, so the camera behind the raccoon never ends up inside one. */
-  const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
+  /* The blocks and the towers, so the camera behind the raccoon never ends up inside one. */
+  const blockers = MARKET_ROW_CAMERA_BLOCKERS;
   /*
    * What is under his feet out here. The flat's reader answers for the
    * flat's rooms and `board` for everywhere else, so until now a raccoon on
@@ -579,15 +587,20 @@ export function StreetScene({
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         {filming || filmShot !== null ? null : (
-          <LocalPlayer
-            characterId={characterId}
-            start={start}
-            arrivals={arrivals}
-            obstacles={MARKET_ROW_OBSTACLES}
-            input={walking}
-            onMove={onMove}
-            rideRef={ride}
-          />
+          /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
+          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+            <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+              <LocalPlayer
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                obstacles={MARKET_ROW_OBSTACLES}
+                input={walking}
+                onMove={onMove}
+                rideRef={ride}
+              />
+            </CharacterSunburn>
+          </CharacterEnvIntensity>
         )}
         {/*
         The drive. Mounted only while the player is in something, so a

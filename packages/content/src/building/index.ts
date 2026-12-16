@@ -23,6 +23,7 @@ import {
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
+  MARKET_BUILDING,
   OVERNIGHT_FLOOR_9,
   OVERNIGHT_LOBBY,
   OVERNIGHT_ROOF,
@@ -34,6 +35,7 @@ import {
   TOP_FLOOR,
 } from '../city/places.js';
 import { GREEN_CRATE } from '../city/grocer.js';
+import { MARKET_HALL_DOOR_ID, MARKET_HALL_INTERIOR } from '../city/marketHall.js';
 import { THE_LONG_NIGHT } from '../city/social-venue.js';
 import { DEEP_END_DOOR_ID, DEEP_END_INTERIOR } from '../nightlife/deepEndHall.js';
 import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
@@ -76,6 +78,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [TOP_FLOOR]: NUMBER_14_FIFTH,
   /* The first venue with an inside. Lane K. */
   [GROCER]: GREEN_CRATE,
+  /* The market hall on the Row: its shell here, its stalls Lane G's. */
+  [MARKET_BUILDING]: MARKET_HALL_INTERIOR,
   /* The first place that exists to be in rather than to buy from. */
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
   /* The club in the old baths, on the square's north side. */
@@ -325,6 +329,17 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
+  {
+    id: 'market-hall-out',
+    from: MARKET_BUILDING,
+    objectId: MARKET_HALL_DOOR_ID,
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the street',
+    note: 'Market Row',
+    seconds: PORTAL_TIMING.street,
+  },
+
   // ---- The Long Night, on Fairlight Square ----
   {
     id: 'venue-out',
@@ -412,6 +427,17 @@ export const PORTALS: readonly PortalDef[] = [
     to: GROCER,
     label: 'Into the grocer',
     note: 'The Green Crate',
+    seconds: PORTAL_TIMING.street,
+  },
+
+  {
+    id: 'street-market-hall',
+    from: SEED_DISTRICT,
+    objectId: 'market-hall',
+    kind: 'street',
+    to: MARKET_BUILDING,
+    label: 'Into the market hall',
+    note: 'Stalls and the counter',
     seconds: PORTAL_TIMING.street,
   },
 

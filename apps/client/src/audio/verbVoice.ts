@@ -27,7 +27,7 @@ export interface VerbVoice {
    * A bed that runs for as long as the verb does: a tap, a kettle, a
    * television. Started on the first beat and faded out when he stops.
    */
-  readonly loop?: Extract<SoundId, 'kettle' | 'waterRun' | 'tv'>;
+  readonly loop?: Extract<SoundId, 'kettle' | 'griddleSizzle' | 'waterRun' | 'tv'>;
 }
 
 /**
@@ -42,7 +42,7 @@ export const VERB_SOUND: Readonly<Record<InteractionVerb, VerbVoice>> = {
   check: { start: 'drawerOpen', finish: 'drawerClose' },
   raid: { start: 'fridgeOpen', finish: 'fridgeClose' },
   // The kitchen.
-  cook: { start: 'drawerOpen', finish: 'putDown', loop: 'kettle' },
+  cook: { start: 'drawerOpen', finish: 'putDown', loop: 'griddleSizzle' },
   brew: { start: 'valve', finish: 'putDown', loop: 'kettle' },
   eat: { start: 'glass', finish: 'putDown' },
   prepare: { start: 'drawerOpen', finish: 'drawerClose' },

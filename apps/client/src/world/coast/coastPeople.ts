@@ -7,7 +7,7 @@
  * people-in-a-place system takes this over when it adopts places.
  */
 
-import { COAST_LAYOUT } from '@roomate/content';
+import { COAST_ARRIVAL, COAST_LAYOUT, COAST_PEOPLE_SPACING } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { BENCH_XS } from './Platform.tsx';
 
@@ -16,7 +16,7 @@ const SEA = Math.PI;
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 
-interface Spot {
+export interface Spot {
   readonly x: number;
   readonly z: number;
   /** On the platform: drawn by a crowd lifted to the deck. */
@@ -41,7 +41,7 @@ function spots(): Spot[] {
   });
   /* Waiting behind the tactile strip. */
   for (const [x, f] of [
-    [-24, WEST],
+    [-29, WEST],
     [-17.5, SEA],
     [-9, EAST],
     [-6.8, SEA],
@@ -79,6 +79,31 @@ function spots(): Spot[] {
     activity: 'standing',
     deck: false,
   });
+  return spaced(out);
+}
+
+/**
+ * Nobody stands where a flight's passengers come out (`COAST_ARRIVAL`), and
+ * no two standing people share a spot: a waiter too close to someone already
+ * placed steps along the platform until there is room. Seated people keep
+ * their seats; the benches space them.
+ */
+export function spaced(placed: readonly Spot[]): Spot[] {
+  const { arrivalClearM, apartM } = COAST_PEOPLE_SPACING;
+  const out: Spot[] = [];
+  const crowded = (x: number, z: number): boolean =>
+    out.some((o) => o.deck && Math.hypot(o.x - x, o.z - z) < apartM);
+  for (const spot of placed) {
+    if (!spot.deck || spot.activity === 'sitting') {
+      out.push(spot);
+      continue;
+    }
+    if (Math.hypot(spot.x - COAST_ARRIVAL.x, spot.z - COAST_ARRIVAL.z) < arrivalClearM) continue;
+    let x = spot.x;
+    for (let step = 0; step < 8 && crowded(x, spot.z); step += 1) x += apartM;
+    if (crowded(x, spot.z)) continue;
+    out.push({ ...spot, x });
+  }
   return out;
 }
 

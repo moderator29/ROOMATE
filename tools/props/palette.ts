@@ -50,6 +50,7 @@ export const SWATCHES = {
   chrome: { colour: '#dcdedf', roughness: 0.12, metal: 1 },
   brass: fromLibrary('brass'),
   'powder-black': fromLibrary('black-steel'),
+  'taxi-paint': fromLibrary('taxi-paint'),
   'powder-grey': { colour: '#6f7370', roughness: 0.5, metal: 0.4 },
   // Accents.
   sage: { colour: '#9caf94', roughness: 0.7, metal: 0 },

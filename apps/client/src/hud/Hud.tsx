@@ -180,7 +180,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           />
           <div className={styles.cards} data-testid="hud-cards">
             <StoryCardSlot quest={<QuestCard />} />
-            <AlertCard />
+            <AlertCard game={game} />
           </div>
         </div>
       )}

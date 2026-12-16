@@ -1,9 +1,11 @@
 /**
  * The Salty Gull, the beach bar at the foot of the middle steps: a timber
  * kiosk on a deck, its back to the seawall and its counter to the sea. A
- * slatted roof with a striped awning, a painted name board, a chalk menu,
- * shelves of bottles, a drinks fridge and an ice-lolly freezer, stools at
- * the counter, two tables under small umbrellas and a string of lamps.
+ * slatted roof with a scalloped striped awning, a painted name board, a
+ * menu in pictures (no words) over the counter and on an easel, a counter
+ * flap lifted at one end, shelves of bottles, a drinks fridge, an ice-lolly
+ * freezer and a cool box, stools with foot rings at the counter, two tables
+ * under small umbrellas and a string of lamps.
  * The staff and the customers are the place's people (`BeachLife.tsx`).
  */
 
@@ -11,6 +13,7 @@ import { useEffect, useMemo } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import {
   CanvasTexture,
+  DoubleSide,
   LinearFilter,
   MeshStandardMaterial,
   RepeatWrapping,
@@ -23,6 +26,7 @@ import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
 const BAR = COAST_BEACH.bar;
 const COPY = COAST_BEACH.copy;
+const BEACH_MENU = COAST_BEACH.menu;
 const TYPE = '"Baloo 2", "Nunito", system-ui, sans-serif';
 
 /** The deck's height above the sand at the bar's middle. */
@@ -104,24 +108,110 @@ function nameBoard(): Texture | null {
   });
 }
 
-function menuBoard(): Texture | null {
-  return canvasTexture(384, 512, (g) => {
+type MenuItem = (typeof BEACH_MENU)[number]['item'];
+
+/** One menu picture, centred at (x, y), about `r` across: chalk on the board. */
+function pictogram(
+  g: CanvasRenderingContext2D,
+  item: MenuItem,
+  x: number,
+  y: number,
+  r: number,
+): void {
+  g.save();
+  g.translate(x, y);
+  g.lineWidth = r * 0.09;
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  const fill = (colour: string): void => {
+    g.fillStyle = colour;
+    g.fill();
+    g.strokeStyle = '#f4ecd8';
+    g.stroke();
+  };
+  if (item === 'lolly') {
+    g.beginPath();
+    g.roundRect(-r * 0.3, -r * 0.55, r * 0.6, r * 0.8, r * 0.28);
+    fill('#e0533f');
+    g.beginPath();
+    g.moveTo(0, r * 0.25);
+    g.lineTo(0, r * 0.6);
+    g.strokeStyle = '#d9b98a';
+    g.lineWidth = r * 0.12;
+    g.stroke();
+  } else if (item === 'bottle') {
+    g.beginPath();
+    g.moveTo(-r * 0.1, -r * 0.6);
+    g.lineTo(r * 0.1, -r * 0.6);
+    g.lineTo(r * 0.1, -r * 0.35);
+    g.quadraticCurveTo(r * 0.28, -r * 0.25, r * 0.28, -r * 0.05);
+    g.lineTo(r * 0.28, r * 0.6);
+    g.lineTo(-r * 0.28, r * 0.6);
+    g.lineTo(-r * 0.28, -r * 0.05);
+    g.quadraticCurveTo(-r * 0.28, -r * 0.25, -r * 0.1, -r * 0.35);
+    g.closePath();
+    fill('#2f8f9c');
+  } else if (item === 'chips') {
+    for (let k = -2; k <= 2; k += 1) {
+      g.beginPath();
+      g.rect(k * r * 0.1 - r * 0.04, -r * 0.55 + Math.abs(k) * r * 0.06, r * 0.08, r * 0.5);
+      fill('#f5b427');
+    }
+    g.beginPath();
+    g.moveTo(-r * 0.36, -r * 0.1);
+    g.lineTo(r * 0.36, -r * 0.1);
+    g.lineTo(r * 0.24, r * 0.6);
+    g.lineTo(-r * 0.24, r * 0.6);
+    g.closePath();
+    fill('#e0533f');
+  } else {
+    g.beginPath();
+    g.moveTo(-r * 0.32, -r * 0.35);
+    g.lineTo(r * 0.32, -r * 0.35);
+    g.lineTo(r * 0.24, r * 0.6);
+    g.lineTo(-r * 0.24, r * 0.6);
+    g.closePath();
+    fill('#8a5f3c');
+    g.beginPath();
+    g.rect(-r * 0.36, -r * 0.5, r * 0.72, r * 0.15);
+    fill('#f2f0eb');
+    g.beginPath();
+    g.moveTo(r * 0.1, -r * 0.5);
+    g.lineTo(r * 0.2, -r * 0.75);
+    g.strokeStyle = '#f4ecd8';
+    g.stroke();
+  }
+  g.restore();
+}
+
+/** The price under a picture: one to three gold coin marks. */
+function coins(g: CanvasRenderingContext2D, price: number, x: number, y: number, r: number): void {
+  g.fillStyle = '#e9b23a';
+  for (let k = 0; k < price; k += 1) {
+    g.beginPath();
+    g.arc(x + (k - (price - 1) / 2) * r * 2.6, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+/** A chalkboard in a timber frame, its pictures laid out `columns` across. */
+function menuBoard(width: number, height: number, columns: number): Texture | null {
+  return canvasTexture(width, height, (g) => {
     g.fillStyle = '#26302c';
-    g.fillRect(0, 0, 384, 512);
+    g.fillRect(0, 0, width, height);
     g.strokeStyle = '#a77d58';
     g.lineWidth = 22;
-    g.strokeRect(11, 11, 362, 490);
-    g.fillStyle = '#f4ecd8';
-    g.textAlign = 'center';
-    g.font = `700 54px ${TYPE}`;
-    g.fillText('Menu', 192, 92);
-    g.font = `600 38px ${TYPE}`;
-    COPY.menu.forEach((line, i) => g.fillText(line, 192, 180 + i * 78));
-    g.fillStyle = '#e9b23a';
-    g.beginPath();
-    g.arc(70, 470, 10, 0, 7);
-    g.arc(314, 470, 10, 0, 7);
-    g.fill();
+    g.strokeRect(11, 11, width - 22, height - 22);
+    const rows = Math.ceil(BEACH_MENU.length / columns);
+    const cellW = (width - 44) / columns;
+    const cellH = (height - 44) / rows;
+    const r = Math.min(cellW, cellH) * 0.62;
+    BEACH_MENU.forEach(({ item, price }, i) => {
+      const cx = 22 + cellW * ((i % columns) + 0.5);
+      const cy = 22 + cellH * (Math.floor(i / columns) + 0.42);
+      pictogram(g, item, cx, cy, r);
+      coins(g, price, cx, cy + r * 0.82, r * 0.08);
+    });
   });
 }
 
@@ -140,12 +230,16 @@ function stripes(): Texture | null {
   return t;
 }
 
+/** Scallops along the awning's valance. */
+const SCALLOPS = 12;
+
 const BOTTLES = ['#2f8f9c', '#e0533f', '#f5b427', '#7ba169', '#f2f0eb', '#4f7a9a'];
 
 export function BeachBar(): React.JSX.Element {
   const m = useMemo(() => {
     const board = nameBoard();
-    const menu = menuBoard();
+    const menu = menuBoard(384, 512, 2);
+    const overhead = menuBoard(1024, 288, 4);
     const awning = stripes();
     return {
       deck: new MeshStandardMaterial({ color: '#a77d58', roughness: 0.82 }),
@@ -163,13 +257,18 @@ export function BeachBar(): React.JSX.Element {
       /* Painted timber: matte, no sheen to catch the sky as a slab. */
       board: new MeshStandardMaterial({ map: board, roughness: 0.92, envMapIntensity: 0.25 }),
       menu: new MeshStandardMaterial({ map: menu, roughness: 0.8 }),
+      overhead: new MeshStandardMaterial({ map: overhead, roughness: 0.8 }),
+      coolBody: new MeshStandardMaterial({ color: '#2f6f8f', roughness: 0.45 }),
+      coolLid: new MeshStandardMaterial({ color: '#f2f0eb', roughness: 0.4 }),
+      scallopA: new MeshStandardMaterial({ color: '#2f8f9c', roughness: 0.85, side: DoubleSide }),
+      scallopB: new MeshStandardMaterial({ color: '#f6f3ec', roughness: 0.85, side: DoubleSide }),
       awning: new MeshStandardMaterial({ map: awning, roughness: 0.85 }),
       bulb: new MeshStandardMaterial({
         color: '#fff3d0',
         emissive: '#ffd98a',
         emissiveIntensity: 1.4,
       }),
-      textures: [board, menu, awning],
+      textures: [board, menu, overhead, awning],
     };
   }, []);
   useEffect(
@@ -235,10 +334,22 @@ export function BeachBar(): React.JSX.Element {
       <mesh material={m.dark} position={[0, h + 0.02, front - 0.98]} castShadow>
         <boxGeometry args={[w + 1.24, 0.18, 0.06]} />
       </mesh>
-      {/* The striped awning under the roof's lip. */}
-      <mesh material={m.awning} position={[0, h - 0.18, front - 0.9]} rotation-x={-0.5}>
-        <planeGeometry args={[w + 1, 0.55]} />
-      </mesh>
+      {/* The striped awning out from under the roof's lip, with a scalloped valance. */}
+      <group position={[0, h - 0.12, front - 0.98]}>
+        <mesh material={m.awning} position={[0, -0.22, -0.42]} rotation-x={-0.5} castShadow>
+          <boxGeometry args={[w + 1, 0.03, 0.95]} />
+        </mesh>
+        {Array.from({ length: SCALLOPS }, (_, i) => (
+          <mesh
+            key={`scallop-${String(i)}`}
+            material={i % 2 === 0 ? m.scallopA : m.scallopB}
+            position={[-(w + 1) / 2 + ((i + 0.5) * (w + 1)) / SCALLOPS, -0.44, -0.84]}
+            rotation-z={Math.PI}
+          >
+            <circleGeometry args={[(w + 1) / SCALLOPS / 2, 10, 0, Math.PI]} />
+          </mesh>
+        ))}
+      </group>
       {/* The name board on the roof's front. */}
       <group position={[0, h + 0.62, front - 0.7]} rotation-x={-0.06}>
         {/* A dark timber batten frame behind the painted planks. */}
@@ -269,6 +380,79 @@ export function BeachBar(): React.JSX.Element {
       <mesh material={m.top} position={[0, 1.07, front + 0.28]} castShadow receiveShadow>
         <boxGeometry args={[w - 0.2, 0.06, 0.7]} />
       </mesh>
+      {/* The counter flap at the till end, lifted on its hinges and leant back against the post. */}
+      <group position={[w / 2 - 0.2, 1.1, front + 0.28]}>
+        <mesh material={m.top} position={[-0.32, 0.33, 0.02]} rotation-z={-0.08} castShadow>
+          <boxGeometry args={[0.04, 0.64, 0.66]} />
+        </mesh>
+        {[-0.2, 0.2].map((z) => (
+          <mesh key={`hinge-${String(z)}`} material={m.steel} position={[-0.34, 0.01, z]}>
+            <boxGeometry args={[0.06, 0.03, 0.09]} />
+          </mesh>
+        ))}
+      </group>
+      <mesh material={m.dark} position={[w / 2 - 0.86, 1.071, front + 0.28]}>
+        <boxGeometry args={[0.03, 0.065, 0.7]} />
+      </mesh>
+      {/* The menu in pictures on the counter front, at a customer's eye on the sand. */}
+      <group position={[-1.5, 0.62, front + 0.02]}>
+        <mesh material={m.dark} position-z={-0.005}>
+          <boxGeometry args={[1.86, 0.62, 0.02]} />
+        </mesh>
+        <mesh material={m.overhead} position-z={-0.02} rotation-y={Math.PI}>
+          <planeGeometry args={[1.76, 0.5]} />
+        </mesh>
+      </group>
+      {/* The same menu on the back wall in a timber frame, for the promenade and the steps. */}
+      <group position={[-0.6, 1.95, d / 2 + 0.04]}>
+        <mesh material={m.dark} position-z={0.01}>
+          <boxGeometry args={[2.78, 0.9, 0.04]} />
+        </mesh>
+        <mesh material={m.overhead} position-z={0.035}>
+          <planeGeometry args={[2.6, 0.73]} />
+        </mesh>
+      </group>
+      {/* Crates of empties stacked at the back corner, waiting for the morning. */}
+      {[
+        [w / 2 - 0.5, 0.15, 0],
+        [w / 2 - 0.5, 0.45, 0.04],
+        [w / 2 - 1.12, 0.15, -0.02],
+      ].map(([x, y, turn]) => (
+        <group
+          key={`crate-${String(x)}:${String(y)}`}
+          position={[x ?? 0, y ?? 0, d / 2 + 0.36]}
+          rotation-y={turn ?? 0}
+        >
+          <mesh material={m.coolBody} castShadow>
+            <boxGeometry args={[0.56, 0.3, 0.4]} />
+          </mesh>
+          <mesh material={m.coolLid} position-y={0.16}>
+            <boxGeometry args={[0.5, 0.02, 0.34]} />
+          </mesh>
+        </group>
+      ))}
+      {/* A cool box on the deck by the counter's sea end, lid down, handle up. */}
+      <group position={[-w / 2 + 0.2, 0, front - 0.62]} rotation-y={0.2}>
+        <RoundedBox
+          args={[0.7, 0.42, 0.46]}
+          radius={0.04}
+          smoothness={2}
+          position={[0, 0.21, 0]}
+          material={m.coolBody}
+          castShadow
+        />
+        <RoundedBox
+          args={[0.74, 0.08, 0.5]}
+          radius={0.03}
+          smoothness={2}
+          position={[0, 0.45, 0]}
+          material={m.coolLid}
+          castShadow
+        />
+        <mesh material={m.coolLid} position={[0, 0.53, 0]}>
+          <torusGeometry args={[0.12, 0.018, 6, 12, Math.PI]} />
+        </mesh>
+      </group>
       {/* Behind the counter: shelves of bottles, the fridge, the freezer, a coffee machine. */}
       {[1.35, 1.75].map((y) => (
         <group key={`shelf-${String(y)}`}>
@@ -340,6 +524,9 @@ export function BeachBar(): React.JSX.Element {
           </mesh>
           <mesh material={m.timber} position={[0, 0.74, 0]} castShadow>
             <cylinderGeometry args={[0.19, 0.18, 0.06, 18]} />
+          </mesh>
+          <mesh material={m.steel} position={[0, 0.3, 0]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.17, 0.012, 6, 18]} />
           </mesh>
         </group>
       ))}

@@ -22,6 +22,7 @@ import {
 import type { Needs } from '../needs/needs.js';
 import type { SimClock } from '../clock/clock.js';
 import { findInteraction, interactionsForKind } from './catalogue.js';
+import { flatWorkRefusal } from '../economy/household.js';
 import { offeredWithFeet, withFeetTag } from './feet.js';
 
 export interface ActorState {
@@ -56,6 +57,11 @@ export interface HouseholdState {
    * for every home.
    */
   readonly rentMinor: number;
+  /**
+   * Paid flat work done today (`FLAT_WORK`): the sim day and how many paid
+   * jobs. Absent until the first one.
+   */
+  readonly flatWork?: { readonly day: number; readonly paid: number } | undefined;
 }
 
 export interface InteractWorld {
@@ -63,6 +69,12 @@ export interface InteractWorld {
   readonly actors: readonly ActorState[];
   readonly household: HouseholdState;
   readonly clock: SimClock;
+  /**
+   * The acting raccoon's own coins, when they have a purse. Given, what an
+   * action costs (a meal, a coffee, a long shower) comes out of it and never
+   * out of the rent jar (SYS-117). Absent, the jar pays as it always has.
+   */
+  readonly pocketMinor?: number;
 }
 
 export interface InteractionEffects {
@@ -72,7 +84,10 @@ export interface InteractionEffects {
   readonly verb: InteractionVerb;
   readonly durationMinutes: number;
   readonly needDeltas: Partial<Record<NeedKey, number>>;
+  /** Into (or, with no pocket, out of) the rent jar. */
   readonly moneyDelta: number;
+  /** Out of the actor's own coins: zero or less. Paid when the action starts. */
+  readonly pocketDelta: number;
   readonly cleanlinessDelta: number;
   readonly anim: InteractionDef['anim'];
   readonly isChore: boolean;
@@ -150,8 +165,17 @@ export function resolveInteraction(
   const gate = gateRefusal(def, actor.needs);
   if (gate !== undefined) return { ok: false, reason: gate };
 
-  if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) {
+  const cost = Math.max(0, -def.moneyDelta);
+  const pocket = world.pocketMinor;
+  const fromPocket = cost > 0 && pocket !== undefined;
+  if (fromPocket && pocket < cost) return { ok: false, reason: REFUSAL.brokePocket };
+  if (!fromPocket && cost > 0 && world.household.balance < cost) {
     return { ok: false, reason: REFUSAL.broke };
+  }
+
+  if (def.moneyDelta > 0) {
+    const capped = flatWorkRefusal(world.household, world.clock.day);
+    if (capped !== null) return { ok: false, reason: capped };
   }
 
   return {
@@ -163,7 +187,8 @@ export function resolveInteraction(
       verb,
       durationMinutes: def.durationMinutes,
       needDeltas: def.needDeltas,
-      moneyDelta: def.moneyDelta,
+      moneyDelta: fromPocket ? 0 : def.moneyDelta,
+      pocketDelta: fromPocket ? -cost : 0,
       cleanlinessDelta: def.cleanlinessDelta,
       anim: def.anim,
       isChore: def.chore === true,

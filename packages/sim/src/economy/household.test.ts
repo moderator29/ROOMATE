@@ -29,6 +29,7 @@ const washUp: InteractionEffects = {
   durationMinutes: 20,
   needDeltas: { sanity: -2 },
   moneyDelta: 0,
+  pocketDelta: 0,
   cleanlinessDelta: 14,
   anim: 'scrub',
   isChore: true,
@@ -146,7 +147,7 @@ describe('chores', () => {
   });
 
   it('pays the reward, cleans the flat and counts the chore', () => {
-    const after = applyInteractionToHousehold(createHousehold(), washUp);
+    const after = applyInteractionToHousehold(createHousehold(), washUp, 1);
     const dishes = CHORES.find((c) => c.id === 'dishes');
     expect(after.choresDone).toBe(1);
     expect(after.cleanliness).toBe(ECONOMY.startCleanliness + 14);
@@ -154,13 +155,17 @@ describe('chores', () => {
   });
 
   it('spends money on an interaction that costs some', () => {
-    const after = applyInteractionToHousehold(createHousehold(), {
-      ...washUp,
-      interactionId: 'cook-meal',
-      isChore: false,
-      moneyDelta: -6,
-      cleanlinessDelta: -8,
-    });
+    const after = applyInteractionToHousehold(
+      createHousehold(),
+      {
+        ...washUp,
+        interactionId: 'cook-meal',
+        isChore: false,
+        moneyDelta: -6,
+        cleanlinessDelta: -8,
+      },
+      1,
+    );
     expect(after.balance).toBe(ECONOMY.startBalance - 6);
     expect(after.choresDone).toBe(0);
   });
@@ -183,6 +188,7 @@ describe('a playable week', () => {
       durationMinutes: def.durationMinutes,
       needDeltas: def.needDeltas,
       moneyDelta: def.moneyDelta,
+      pocketDelta: 0,
       cleanlinessDelta: def.cleanlinessDelta,
       anim: def.anim,
       isChore: def.chore === true,
@@ -194,15 +200,16 @@ describe('a playable week', () => {
     let household = createHousehold();
     for (let day = 1; day <= ECONOMY.rentEveryDays; day += 1) {
       for (const id of dailyIds) {
-        household = applyInteractionToHousehold(household, effectsFor(id));
+        household = applyInteractionToHousehold(household, effectsFor(id), day);
       }
       household = chargeRentThrough(household, day).household;
     }
     return household;
   }
 
-  it('closes when the player works a gig a day and eats', () => {
-    const worked = liveWeek(['laptop-freelance', 'sink-wash-up', 'cook-meal', 'make-coffee']);
+  /* Meals and coffee come out of the player's own pocket (SYS-117), not the jar. */
+  it('closes when the player works a gig a day and does the dishes', () => {
+    const worked = liveWeek(['laptop-freelance', 'sink-wash-up']);
     expect(worked.rentPaidThroughDay).toBe(ECONOMY.rentEveryDays);
     expect(worked.balance).toBeGreaterThan(0);
   });
@@ -219,12 +226,6 @@ describe('a playable week', () => {
     const grind = liveWeek(everyChore);
     expect(grind.rentPaidThroughDay).toBe(0);
     expect(grind.balance).toBeLessThan(ECONOMY.rentAmount);
-  });
-
-  it('pays enough from one gig that a week of them clears the rent', () => {
-    const gig = INTERACTIONS.find((i) => i.id === 'laptop-freelance');
-    expect(gig?.moneyDelta).toBeGreaterThan(0);
-    expect((gig?.moneyDelta ?? 0) * ECONOMY.rentEveryDays).toBeGreaterThan(ECONOMY.rentAmount);
   });
 });
 

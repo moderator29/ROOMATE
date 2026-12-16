@@ -21,7 +21,12 @@
 .pause {
   composes: iconKey from '../ui/family.module.css';
   position: absolute;
-  z-index: 3;
+  /*
+   * Above the showcase's letterbox bars (18): a staged beat hides the HUD
+   * but never the way to pause (DECISIONS, 16 December). Under the dip (40)
+   * and the sheets.
+   */
+  z-index: 19;
   top: calc(var(--safe-top) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;

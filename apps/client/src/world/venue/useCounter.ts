@@ -32,13 +32,19 @@ const POLL_MS = 125;
 export function useCounter({ place, layout, at, enabled }: CounterWatch): VenueDef | null {
   const [found, setFound] = useState<VenueDef | null>(null);
 
-  const spots = useMemo<readonly { venue: VenueDef; x: number; z: number }[]>(() => {
+  const spots = useMemo<
+    readonly { venue: VenueDef; x: number; z: number; door?: boolean }[]
+  >(() => {
     if (place === SEED_DISTRICT) {
-      return streetCounters(layout).map((counter) => ({
-        venue: counter.venue,
-        x: counter.stand.x,
-        z: counter.stand.z,
-      }));
+      /*
+       * A shop with no interior is served at its counter on the pavement,
+       * and its door leads there too (CITY-131: no dead doors). Standing at
+       * the door offers the same counter as standing at the stand.
+       */
+      return streetCounters(layout).flatMap((counter) => [
+        { venue: counter.venue, x: counter.stand.x, z: counter.stand.z },
+        { venue: counter.venue, x: counter.entrance.x, z: counter.entrance.z, door: true },
+      ]);
     }
     const inside = interiorCounter(place);
     if (inside === null) return [];
@@ -48,7 +54,9 @@ export function useCounter({ place, layout, at, enabled }: CounterWatch): VenueD
 
   useEffect(() => {
     perfStats.counters = Object.fromEntries(
-      spots.map((spot) => [spot.venue.id, { x: spot.x, z: spot.z }]),
+      spots
+        .filter((spot) => spot.door !== true)
+        .map((spot) => [spot.venue.id, { x: spot.x, z: spot.z }]),
     );
   }, [spots]);
 

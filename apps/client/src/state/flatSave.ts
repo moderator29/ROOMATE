@@ -54,6 +54,8 @@ const saveSchema = z.object({
     lateFeesMinor: z.number().int().min(0),
     /* Saves from before rent by tier paid the shared flat's figure. */
     rentMinor: z.number().int().positive().default(ECONOMY.rentAmount),
+    /* Kept, so a reload does not open the day's paid flat work again. */
+    flatWork: z.object({ day: z.number().int().min(0), paid: z.number().int().min(0) }).optional(),
   }),
   needs: z.object(
     Object.fromEntries(NEED_KEYS.map((key) => [key, needValue])) as Record<

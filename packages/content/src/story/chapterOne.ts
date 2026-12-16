@@ -183,7 +183,7 @@ export const CHAPTER_ONE: ChapterDef = {
       chapter: 1,
       order: 5,
       title: 'Home Before the Knock',
-      context: 'The Landlord knocks on rent day. Be there when he does.',
+      context: 'The Landlord is on the stair. Be home to meet him.',
       cast: ['landlord', 'boss'],
       place: HOME_UNIT,
       trigger: { after: 'c1-finding-people' },

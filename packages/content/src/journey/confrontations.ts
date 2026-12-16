@@ -89,6 +89,24 @@ export interface ConfrontationDef {
 }
 
 /**
+ * A risky answer's small print says how it might go in words, never as a
+ * percentage: at or above `good` he might go for it, below `long` it is a
+ * long shot, and between them it could go either way.
+ */
+export const ODDS_HINT = { good: 0.6, long: 0.35 } as const;
+
+/**
+ * How long the flat is on screen before the landlord's knock, when you get
+ * in with rent outstanding: long enough to see where you are first.
+ */
+export const DOOR_KNOCK = {
+  afterArrivalSeconds: 2,
+  /** The wall the flat's front door is in, and how far inside it he stands, in metres. */
+  doorWall: 'wall-west',
+  standInside: 0.5,
+} as const;
+
+/**
  * The landlord, on the doorstep, with the notice.
  *
  * Never rolled for: `packages/sim/src/journey/eviction.ts` serves it when
@@ -99,7 +117,7 @@ export const EVICTION_NOTICE: ConfrontationDef = {
   id: 'landlord-eviction',
   speaker: 'landlord',
   speakerName: 'Landlord',
-  line: 'You are late on rent again. This is the paperwork.',
+  line: 'Rent is late. This is the paperwork.',
   prop: 'eviction-notice',
   choices: [
     {

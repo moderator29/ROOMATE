@@ -28,19 +28,23 @@ function at(array: ArrayLike<number>, i: number): number {
   return array[i] ?? 0;
 }
 
-/** The four strongest joints of two points, half each. */
+/** The four strongest joints of two points, `t` of the way from `a` to `b`. */
 function blendSkin(
   cloth: Cloth,
   a: number,
   b: number,
+  t: number,
   into: number,
   joints: Uint16Array,
   weights: Float32Array,
 ): void {
   const sum = new Map<number, number>();
-  for (const v of [a, b]) {
+  for (const [v, share] of [
+    [a, 1 - t],
+    [b, t],
+  ] as const) {
     for (let k = 0; k < 4; k += 1) {
-      const w = at(cloth.weights, v * 4 + k) * 0.5;
+      const w = at(cloth.weights, v * 4 + k) * share;
       if (w <= 0) continue;
       const j = at(cloth.joints, v * 4 + k);
       sum.set(j, (sum.get(j) ?? 0) + w);
@@ -101,7 +105,7 @@ export function subdivide(cloth: Cloth): Cloth {
       pos[v * 3 + k] = (at(cloth.pos, a * 3 + k) + at(cloth.pos, b * 3 + k)) / 2;
       rest[v * 3 + k] = (at(cloth.rest, a * 3 + k) + at(cloth.rest, b * 3 + k)) / 2;
     }
-    blendSkin(cloth, a, b, v, joints, weights);
+    blendSkin(cloth, a, b, 0.5, v, joints, weights);
   });
   return { pos, rest, joints, weights, tris };
 }
@@ -224,4 +228,90 @@ export function normals(pos: Float32Array, tris: readonly number[]): Float32Arra
     for (let k = 0; k < 3; k += 1) out[i * 3 + k] = at(out, i * 3 + k) / length;
   }
   return out;
+}
+
+/**
+ * The cloth on the kept side of a field: points where `side` is negative are
+ * kept, positive are cut away, and every triangle that crosses zero is cut
+ * along it, so the hem, the cuffs and the collar are clean lines rather than
+ * the zigzag of whichever triangles a joint happens to move.
+ */
+export function clip(cloth: Cloth, side: Float32Array): Cloth {
+  const n = cloth.pos.length / 3;
+  const keepOf = new Int32Array(n).fill(-1);
+  const pos: number[] = [];
+  const rest: number[] = [];
+  const joints: number[] = [];
+  const weights: number[] = [];
+  const point = (v: number): number => {
+    const known = keepOf[v] ?? -1;
+    if (known >= 0) return known;
+    const id = pos.length / 3;
+    for (let k = 0; k < 3; k += 1) {
+      pos.push(at(cloth.pos, v * 3 + k));
+      rest.push(at(cloth.rest, v * 3 + k));
+    }
+    for (let k = 0; k < 4; k += 1) {
+      joints.push(at(cloth.joints, v * 4 + k));
+      weights.push(at(cloth.weights, v * 4 + k));
+    }
+    keepOf[v] = id;
+    return id;
+  };
+  const crossing = new Map<number, number>();
+  const blendJoints = new Uint16Array(4);
+  const blendWeights = new Float32Array(4);
+  const cross = (a: number, b: number): number => {
+    const k = a < b ? a * n + b : b * n + a;
+    const known = crossing.get(k);
+    if (known !== undefined) return known;
+    const da = at(side, a);
+    const db = at(side, b);
+    const t = da / (da - db);
+    const id = pos.length / 3;
+    for (let c = 0; c < 3; c += 1) {
+      pos.push(
+        at(cloth.pos, a * 3 + c) + t * (at(cloth.pos, b * 3 + c) - at(cloth.pos, a * 3 + c)),
+      );
+      rest.push(
+        at(cloth.rest, a * 3 + c) + t * (at(cloth.rest, b * 3 + c) - at(cloth.rest, a * 3 + c)),
+      );
+    }
+    blendSkin(cloth, a, b, t, 0, blendJoints, blendWeights);
+    for (let c = 0; c < 4; c += 1) {
+      joints.push(at(blendJoints, c));
+      weights.push(at(blendWeights, c));
+    }
+    blendJoints.fill(0);
+    blendWeights.fill(0);
+    crossing.set(k, id);
+    return id;
+  };
+  const tris: number[] = [];
+  for (let t = 0; t < cloth.tris.length; t += 3) {
+    const corner = [at(cloth.tris, t), at(cloth.tris, t + 1), at(cloth.tris, t + 2)];
+    const inside = corner.map((v) => at(side, v) < 0);
+    const count = inside.filter(Boolean).length;
+    if (count === 0) continue;
+    if (count === 3) {
+      tris.push(point(corner[0] ?? 0), point(corner[1] ?? 0), point(corner[2] ?? 0));
+      continue;
+    }
+    /* Rotate so the odd corner out is first; winding is kept. */
+    const odd = inside.findIndex((kept) => (count === 1 ? kept : !kept));
+    const a = corner[odd] ?? 0;
+    const b = corner[(odd + 1) % 3] ?? 0;
+    const c = corner[(odd + 2) % 3] ?? 0;
+    const ab = cross(a, b);
+    const ac = cross(a, c);
+    if (count === 1) tris.push(point(a), ab, ac);
+    else tris.push(ab, point(b), point(c), ab, point(c), ac);
+  }
+  return {
+    pos: Float32Array.from(pos),
+    rest: Float32Array.from(rest),
+    joints: Uint16Array.from(joints),
+    weights: Float32Array.from(weights),
+    tris,
+  };
 }

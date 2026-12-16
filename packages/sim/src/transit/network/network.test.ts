@@ -203,6 +203,18 @@ describe('the platform show', () => {
   });
 });
 
+describe("film 2's evening shot", () => {
+  it('has a Moss Line train eastbound boarding on platform 3 at 19:12', () => {
+    const minute = at(19, 12);
+    const row = tailwayDeparturesAt('central', minute, 30).rows.find(
+      (r) => r.lineId === 'moss' && r.direction === 0 && r.status === 'boarding',
+    );
+    expect(row?.platform).toBe('3');
+    const show = tailwayPlatformShow(line('moss'), 'central', 0, minute);
+    expect(['opening', 'board']).toContain(show.phase);
+  });
+});
+
 describe('the board', () => {
   it('lists departures soonest first, with platforms at a station', () => {
     const board = tailwayDeparturesAt('central', at(8), 8);

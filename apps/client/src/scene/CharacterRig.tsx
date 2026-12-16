@@ -15,6 +15,7 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import {
   BufferAttribute,
   BufferGeometry,
+  Color,
   LoopOnce,
   LoopRepeat,
   MathUtils,
@@ -43,6 +44,7 @@ import {
   REST,
   LOOK_SCALE,
   STAGE_FACING,
+  SUNBURN_TINT,
   clampBuild,
   getCharacter,
   STAND_IN_MODEL,
@@ -55,7 +57,7 @@ import {
   measureNormalisation,
 } from './normaliseCharacter.ts';
 import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
-import { CharacterEnvIntensity } from './lighting/characterEnv.ts';
+import { CharacterEnvIntensity, CharacterSunburn } from './lighting/characterEnv.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
@@ -165,6 +167,7 @@ function GlbRig({
   const gltf = useGLTF(url);
   /* Full strength indoors, less out of doors: see `lighting/characterEnv.ts`. */
   const envIntensity = useContext(CharacterEnvIntensity);
+  const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
   useEffect(() => {
     if (player) markPlayerModelReady();
@@ -289,6 +292,12 @@ function GlbRig({
      * other raccoon wearing the same model. See `nearFade.ts`.
      */
     const own = ownMaterials(scene);
+    if (sunburn > 0) {
+      /* Past white on red, so the fur's own brown is pushed toward tomato, not just darkened. */
+      const [r, g, b] = SUNBURN_TINT.multiply;
+      const burn = new Color(1, 1, 1).lerp(new Color(r, g, b), sunburn);
+      for (const material of own) material.color.multiply(burn);
+    }
     fading.current = own;
     /* His face, in his own material: see `face/faceShader.ts`. */
     const rig = FACE_RIGS[characterId];
@@ -300,14 +309,14 @@ function GlbRig({
       face.current = null;
       for (const material of own) material.dispose();
     };
-  }, [scene, renderer, characterId, envIntensity]);
+  }, [scene, renderer, characterId, envIntensity, sunburn]);
 
   /*
    * His far levels (`perf/characterLod.ts`), on his own bones and in copies
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, `${characterId}:${envIntensity}`);
+  useCharacterLods(scene, url, `${characterId}:${envIntensity}:${sunburn}`);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon

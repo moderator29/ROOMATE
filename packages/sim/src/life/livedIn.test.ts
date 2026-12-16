@@ -62,6 +62,7 @@ describe('the mess a home shows', () => {
       durationMinutes: washUp.durationMinutes,
       needDeltas: washUp.needDeltas,
       moneyDelta: washUp.moneyDelta,
+      pocketDelta: 0,
       cleanlinessDelta: washUp.cleanlinessDelta,
       anim: washUp.anim,
       isChore: washUp.chore === true,
@@ -69,6 +70,7 @@ describe('the mess a home shows', () => {
     const household = applyInteractionToHousehold(
       { ...createHousehold(), cleanliness: before.cleanliness },
       effects,
+      1,
     );
     const after = noteChoreDone(before, effects);
     expect(after.cleanliness).toBe(household.cleanliness);

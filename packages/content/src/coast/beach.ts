@@ -48,9 +48,19 @@ export const COAST_BEACH = {
   /** The words on the bar and the tower: our own, no brands. */
   copy: {
     bar: 'The Salty Gull',
-    menu: ['Ice lollies', 'Cold drinks', 'Chips', 'Iced coffee'],
     tower: 'Lifeguard',
   },
+  /**
+   * The bar's menu, as pictures and no words (coordinator, 16 December): what
+   * each board panel shows, drawn in `BeachBar.tsx`, and its price in the
+   * game's own coin marks, one to three.
+   */
+  menu: [
+    { item: 'lolly', price: 1 },
+    { item: 'bottle', price: 1 },
+    { item: 'chips', price: 2 },
+    { item: 'coffee', price: 2 },
+  ],
   /** The sand's grade and the sea at the shore. */
   sand: { dry: '#e6d2ac', wet: '#9a8262', film: '#6e6150' },
 } as const;
@@ -79,6 +89,9 @@ export const COAST_ARRIVAL = {
   z: COAST_LAYOUT.platform.edgeZ + 1.6,
   facing: -Math.PI / 2,
 } as const;
+
+/** How the halt's waiting people keep apart: clear of the arrival spot, and of each other. */
+export const COAST_PEOPLE_SPACING = { arrivalClearM: 3, apartM: 1.1 } as const;
 
 /** The words of the holiday: the landing, the arrival title and the way home. */
 export const COAST_TRIP_COPY = {
@@ -111,6 +124,14 @@ export const COAST_CARD_FROM_M = 120;
  * crowd body … turn it on for the coast").
  */
 export const COAST_CROWD_LITE = { fromMetres: 45, cell: 0.11 } as const;
+
+/**
+ * Home from Gull Point, he is sunburnt: his fur's colour is multiplied by this much of this red (past white in red,
+ * so a brown coat turns tomato rather than only darker)
+ * until the game is next opened (`state/trip.ts`). The film's "Bro. You are
+ * a tomato." is this, in the game first.
+ */
+export const SUNBURN_TINT = { multiply: [1.7, 0.6, 0.5], amount: 1 } as const;
 
 /** What Gull Point draws at each graphics tier: the phone budget (coordinator, 15 December). */
 export interface CoastDetail {

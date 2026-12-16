@@ -74,7 +74,7 @@ describe('the trip to the coast', () => {
     useTrip.getState().flyHome();
     expect(useTrip.getState().beat).toBe('home');
     vi.advanceTimersByTime(BEAT_MS);
-    expect(useTrip.getState()).toMatchObject({ away: null, beat: null });
+    expect(useTrip.getState()).toMatchObject({ away: null, beat: null, sunburnt: true });
     expect(usePlace.getState().place).toBe(SEED_DISTRICT);
     expect(usePlace.getState().landing).toEqual(HOME_DOORSTEP);
   });

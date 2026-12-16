@@ -159,6 +159,8 @@ export const coastTown: DistrictModule = {
     beach: { eye: [-10, 2.2, -16.2], at: [-40, -1.2, -38], fov: 56, minute: 14 * 60 },
     /* At the waterline, back up the beach to the bar, the tower and the halt. */
     shore: { eye: [3, 0.1, -45.2], at: [-16, 0.6, -20], fov: 52, minute: 15 * 60 + 20 },
+    /* On the sand in front of the Salty Gull: the counter, its flap, the awning and the menu. */
+    bar: { eye: [-16.5, 1.55, -29.5], at: [-22.5, 1.5, -21], fov: 54, minute: 14 * 60 },
     above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
   },
   Scene,

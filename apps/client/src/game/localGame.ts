@@ -21,6 +21,7 @@ import {
   bitById,
   CLOCK,
   type CulpritChoice,
+  DOOR_KNOCK,
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
   confrontation,
@@ -73,8 +74,10 @@ import {
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
+  payIntoRent,
   applyNeedDeltas,
   paidSoFar,
+  emptiesBin,
   treatmentGain,
   activityGain,
   type ActivityReward,
@@ -179,9 +182,9 @@ import { useComedy } from '../state/comedy.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { NO_CHOICE_HOLD, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
 import { useJar } from '../state/jar.ts';
+import { useProfile } from '../state/profile.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
-import { useProfile } from '../state/profile.ts';
 import { nextFlatStep } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
@@ -596,12 +599,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
+  /** Seconds of the flat on screen left before the arrival knock, or null when it is not waiting. */
+  let knockIn: number | null = null;
 
   function world(): InteractWorld {
     return {
       apartment: home,
       clock: state.clock,
       household: state.household,
+      /* What the player buys for himself comes out of his own coins (SYS-117). */
+      pocketMinor: useProfile.getState().coinsMinor,
       actors: [
         {
           id: 'local',
@@ -1154,6 +1161,23 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return;
     }
     const def = interactionFor(home, objectId, verb);
+    /*
+     * A meal, a coffee, a long shower: paid from the purse at the start, the
+     * way a till takes the money before the food. The Jar has the last word;
+     * a purse that moved since the resolver looked refuses here.
+     */
+    if (result.effects.pocketDelta < 0) {
+      const at = wholeMinute(state.clock);
+      const jar = useJar.getState();
+      jar.tillWallet(at);
+      const paid = jar.spend(-result.effects.pocketDelta, def?.tag ?? VERB_LABEL[verb], at);
+      if (!paid.ok) {
+        say(REFUSAL.brokePocket, nowMs);
+        note('refuse', nowMs);
+        push();
+        return;
+      }
+    }
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
@@ -1247,7 +1271,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const effects = inFlight.effects;
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
-    state.household = applyInteractionToHousehold(state.household, effects);
+    state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
 
     // Cooking and raiding the fridge leave something behind. Somebody will
     // notice, and what they do about it is their business.
@@ -1259,6 +1283,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
+    const solo = useComedy.getState().soloFlat;
+    if (solo !== null && emptiesBin(effects.interactionId)) {
+      useComedy.getState().keepSolo({ ...solo, binHours: 0 });
+    }
     tellStory({ type: 'did', verb: effects.verb, target: effects.objectId });
     // What the comedy layer may remark on once this step is finished. The
     // player's own line below is the flat's answer; the aside is a
@@ -1593,6 +1622,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
     if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
+    if (knockIn !== null) {
+      knockIn -= dt;
+      if (knockIn <= 0) {
+        knockIn = null;
+        knockForRent();
+      }
+    }
 
     if (nowMs - lastPushMs >= PUSH_INTERVAL_MS) {
       lastPushMs = nowMs;
@@ -1616,9 +1652,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       /*
        * He is already there when you get in. A tenant who walked out of a
        * flat with rent outstanding and walked back into silence would have
-       * learned that leaving the room is how you avoid the landlord.
+       * learned that leaving the room is how you avoid the landlord. He
+       * knocks once the flat has been on screen a moment, not before its
+       * first frame.
        */
-      knockForRent();
+      knockIn = DOOR_KNOCK.afterArrivalSeconds;
       /*
        * Where the comedy layer has now seen him. Written here rather than
        * when the flat is built, because building it happens inside a React
@@ -1940,6 +1978,20 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     emote: (mark: EmoteMark) => {
       state.emote = { mark, at: performance.now() };
       push();
+    },
+    payIn: (amountMinor: number) => {
+      const next = payIntoRent(state.household, amountMinor);
+      if (next === null) return false;
+      const at = wholeMinute(state.clock);
+      const jar = useJar.getState();
+      /* Caught up with the purse first, so the debit sees what the HUD shows. */
+      jar.tillWallet(at);
+      const paid = jar.spend(amountMinor, t('jar.note.payIn'), at);
+      if (!paid.ok) return false;
+      state.household = next;
+      say(t('rent.paidIn'), performance.now());
+      push();
+      return true;
     },
     chooseEventOption: (choiceId: string) => {
       const event = state.pendingEvent;

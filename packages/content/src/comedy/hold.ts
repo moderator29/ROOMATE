@@ -48,6 +48,8 @@ export const FLAT_HOLD = {
   binDay: 1,
   /** The hour the bin goes out on bin day. */
   binHour: 7,
+  /** The interaction that takes the bins out by hand, any day: it empties the bin too. */
+  binsOutInteraction: 'bins-out',
   /** Hours that count as cold out, wrapping past midnight. */
   coldHours: { from: 22, to: 7 },
   /** Skies that count as cold out all day. */

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STREET_MOTION, STREET_WALL } from '@roomate/content';
-import { onStreetWall, streetWallHeight } from '@roomate/world';
+import { onStreetWall, streetWallFacade, streetWallHeight } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
 import {
-  CLOTH_BILLOW,
   CLOTH_STILL,
   CLOTH_SWING,
   chimneyParts,
@@ -15,16 +14,18 @@ describe('life on the street wall', () => {
   const cloth = facadeCloth(MARKET_ROW_LAYOUT);
   const wall = MARKET_ROW_LAYOUT.buildings.filter(onStreetWall);
 
-  it('hangs washing on some lines and blows curtains out of some windows, never all', () => {
+  it('hangs washing on some fronts with windows that open, never on glass', () => {
     const garments = cloth.filter((c) => c.kind === CLOTH_SWING);
-    const curtains = cloth.filter((c) => c.kind === CLOTH_BILLOW);
+    const lines = cloth.filter((c) => c.kind === CLOTH_STILL);
     expect(garments.length).toBeGreaterThan(0);
-    expect(curtains.length).toBeGreaterThan(0);
-    expect(curtains.length).toBeLessThan(wall.length);
-    /* Every curtain has its open window behind it. */
-    expect(cloth.filter((c) => c.kind === CLOTH_STILL).length).toBeGreaterThanOrEqual(
-      curtains.length,
-    );
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.length).toBeLessThan(wall.length);
+    const byId = new Map(wall.map((b) => [b.id, b]));
+    for (const piece of cloth) {
+      const building = byId.get(piece.building);
+      if (building === undefined) throw new Error('washing on a front off the street wall');
+      expect(STREET_MOTION.laundry.shareByFacade[streetWallFacade(building)]).toBeGreaterThan(0);
+    }
   });
 
   it('keeps it all on the upper floors, above the shops, below the roof', () => {

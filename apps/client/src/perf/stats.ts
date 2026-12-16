@@ -110,6 +110,10 @@ export interface PerfStats {
   crowdFar: number;
   /** Umbrellas drawn over the crowd this frame (sleet, rain). */
   crowdUmbrellas: number;
+  /** Street motion drawn: lamp banners, facade cloths (washing, curtains), pigeons. */
+  streetBanners: number;
+  facadeCloths: number;
+  pigeons: number;
   /** Triangles in one far figure, and GPU bytes the far crowd's textures hold. */
   crowdFarTriangles: number;
   crowdTextureBytes: number;
@@ -171,6 +175,9 @@ export const perfStats: PerfStats = {
   crowdNear: 0,
   crowdFar: 0,
   crowdUmbrellas: 0,
+  streetBanners: 0,
+  facadeCloths: 0,
+  pigeons: 0,
   crowdFarTriangles: 0,
   crowdTextureBytes: 0,
   counters: {},

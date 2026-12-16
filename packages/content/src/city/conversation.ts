@@ -29,8 +29,8 @@ export const CONVERSATION = {
   /** The share of turns that show a bubble over the speaker; the rest are murmurs. */
   lineChance: 0.6,
   /** Bubbles only over talkers this near the player, metres, and never more than this many at once. */
-  bubbleNearM: 13,
-  bubbleMax: 3,
+  bubbleNearM: 8,
+  bubbleMax: 2,
 
   /** What the street says to itself. */
   lines: [

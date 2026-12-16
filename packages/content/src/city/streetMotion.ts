@@ -1,3 +1,5 @@
+import type { TowerFacade } from './towers.js';
+
 /**
  * Things on the street that move on their own (the founder, 16 December:
  * "steam, falling flakes, flags, trees in the wind"): banners on the lamp
@@ -5,7 +7,7 @@
  * stalls on a cold day. The client draws each as one instanced call
  * (`apps/client/src/world/life/StreetMotion.tsx`); these are the dials.
  *
- * Washing on lines, curtains blowing out of open windows, chimney smoke
+ * Washing on lines, smoke off the roof flues
  * and pigeons on the square are here too: one draw call each.
  *
  * The banners are plain cloth in the street's own colours, with a pale
@@ -46,53 +48,46 @@ export const STREET_MOTION = {
   },
   /** Washing on a line strung across an upper window, swinging in the wind. */
   laundry: {
-    /** The share of street-wall buildings with washing out. */
-    share: 0.3,
+    /**
+     * The share of street-wall buildings with washing out, by the skin over
+     * their shops: fronts with windows that open, never the glass ones.
+     */
+    shareByFacade: { residential: 0.85, stone: 0.4, stoneglass: 0.3 } as Partial<
+      Record<TowerFacade, number>
+    >,
     /** How far out from the wall the line runs, and how high above the storey's floor. */
-    outM: 0.45,
+    outM: 0.85,
     lineM: 1.15,
     /** The line's length, metres, and the garments pegged on it. */
     spanM: 3.2,
     garments: [4, 7] as const,
     /** A garment's width and drop, metres, smallest and largest. */
-    widthM: [0.32, 0.62] as const,
-    dropM: [0.42, 0.85] as const,
+    widthM: [0.4, 0.78] as const,
+    dropM: [0.55, 1.05] as const,
     /** How far a garment swings out at full wind, radians, and how often. */
     swing: 0.55,
     swingHz: 0.7,
     colours: ['#e9e4d8', '#8aa1b8', '#c9785d', '#e2c25a', '#5f7f68', '#d8d3cb', '#4c5d7a'] as const,
     line: '#d9d4c8',
+    /** The cloth's own colour given back as light, for the bounce off the street. */
+    bounce: 0.22,
   },
-  /** A curtain blowing out of an open upper window. */
-  curtain: {
-    share: 0.35,
-    /** The open window, metres, its sill above the storey's floor, and its dark inside. */
-    windowW: 1.0,
-    windowH: 1.45,
-    sillM: 0.85,
-    inside: '#1d1f24',
-    /** The curtain's drop, and how far it billows out at full wind, radians. */
-    dropM: 1.3,
-    billow: 0.75,
-    billowHz: 0.45,
-    colours: ['#efe7d6', '#d9c7a6', '#b9c8cf', '#e6d2cf'] as const,
-  },
-  /** Chimney stacks on the street wall's roofs, and the smoke off them in the cold. */
+  /** Flues on the street wall's roofs, beside the plant, and the smoke off them in the cold. */
   chimney: {
     share: 0.5,
     /** The stack, metres: across, and its height above the coping. */
     sizeM: 0.7,
     heightM: 1.5,
-    colour: '#7a5a4a',
+    colour: '#6b6e73',
     /** Smoke: puffs per stack, rise, life, size at birth and end, density, drift with the wind. */
     puffs: 7,
     riseMps: 0.5,
     lifeS: 6,
     startM: 0.5,
     endM: 2.6,
-    opacity: 0.2,
+    opacity: 0.42,
     driftMps: 1.6,
-    smoke: '#c9ccd2',
+    smoke: '#a4a8b0',
   },
   /** Pigeons on the square: pecking, and lifting off when someone comes close. */
   birds: {

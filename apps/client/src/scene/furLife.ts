@@ -161,6 +161,39 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   };
 }
 
+const PATCHED = new WeakMap<MeshStandardMaterial | MeshLambertMaterial, FurUniforms>();
+
+/**
+ * The material's fur uniforms, patching its shader the first time only:
+ * patched twice, the shader declares the fur twice and fails to compile.
+ */
+function sharedFur(material: MeshStandardMaterial | MeshLambertMaterial, key: string): FurUniforms {
+  const known = PATCHED.get(material);
+  if (known !== undefined) return known;
+  const shared: FurUniforms = {
+    roomateFurTail: { value: 0 },
+    roomateFurLift: { value: 0 },
+    roomateFurEarL: { value: 0 },
+    roomateFurEarR: { value: 0 },
+    roomateFurPivot: { value: new Vector3() },
+    roomateFurEarY: { value: 0 },
+    roomateFurEarX: { value: 0 },
+  };
+  const before = material.onBeforeCompile.bind(material);
+  const beforeKey = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    Object.assign(shader.uniforms, shared);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`);
+  };
+  material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
+  material.needsUpdate = true;
+  PATCHED.set(material, shared);
+  return shared;
+}
+
 /**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns
@@ -180,26 +213,15 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
     if (hips === null) return;
     const shape = markFur(child.geometry, hips, bindPlace(child, /Head$/));
     if (shape.pivot === null && !shape.hasEars) return;
-    const made: FurUniforms = {
-      roomateFurTail: { value: 0 },
-      roomateFurLift: { value: 0 },
-      roomateFurEarL: { value: 0 },
-      roomateFurEarR: { value: 0 },
-      roomateFurPivot: { value: shape.pivot ?? new Vector3() },
-      roomateFurEarY: { value: shape.earY },
-      roomateFurEarX: { value: shape.earX },
-    };
-    const before = material.onBeforeCompile.bind(material);
-    const beforeKey = material.customProgramCacheKey.bind(material);
-    material.onBeforeCompile = (shader, renderer) => {
-      before(shader, renderer);
-      Object.assign(shader.uniforms, made);
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`);
-    };
-    material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
-    material.needsUpdate = true;
+    /*
+     * Each body wears its own material (`ownMaterials`, a crowd slot's own),
+     * so the material's uniforms are this body's. Installed again on the
+     * same material (an effect run twice), it keeps the first patch.
+     */
+    const made = sharedFur(material, key);
+    made.roomateFurPivot.value.copy(shape.pivot ?? new Vector3());
+    made.roomateFurEarY.value = shape.earY;
+    made.roomateFurEarX.value = shape.earX;
     uniforms = made;
   });
   return uniforms;

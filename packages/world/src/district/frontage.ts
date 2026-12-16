@@ -171,6 +171,22 @@ export function streetWallHeight(building: BuildingRecord): number {
   return STREET_WALL.podium + storeys * STREET_WALL.storey;
 }
 
+/**
+ * The skin a redrawn building wears over its shops: the first roll of its
+ * own dice, the same roll `streetWall` makes, so anything dressing a front
+ * (washing on a line) can ask what kind of front it is.
+ */
+export function streetWallFacade(building: BuildingRecord): TowerFacade {
+  const families = STREET_WALL.facades;
+  const total = families.reduce((sum, f) => sum + f.weight, 0);
+  let roll = new Dice(`${building.id}:look`).next() * total;
+  for (const family of families) {
+    roll -= family.weight;
+    if (roll <= 0) return family.facade;
+  }
+  return families[0].facade;
+}
+
 export function streetWall(layout: DistrictLayout): StreetWall {
   const boxes: TowerBox[] = [];
   const redrawn = new Set<string>();

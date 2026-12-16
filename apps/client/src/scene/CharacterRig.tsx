@@ -1063,11 +1063,7 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <ModelBoundary
-          name={model}
-          fallback={<ArrivingShadow />}
-          broken={<ArrivingShadow />}
-        >
+        <ModelBoundary name={model} fallback={<ArrivingShadow />} broken={<ArrivingShadow />}>
           <GlbRig
             url={model}
             motion={motion}

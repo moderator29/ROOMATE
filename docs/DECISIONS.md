@@ -3981,3 +3981,9 @@ The founder wants raccoons and townsfolk to do real physical things: bend down a
 - **Chimney stacks and smoke.** Half the street-wall roofs get a stack. The stacks are kit boxes batched with the district, so they add no draw call. On cold or wet days, smoke rises from them and drifts downwind, in one instanced billboard call that is fogged like the street.
 - **Rain outside winter** (`world/winter/RainStreet.tsx`, `RAIN_STREET`). A rain day used to only wet the road. Now the sleet's rain streaks fall on their own (one draw call), the puddles ring with drops and stand a little wider, and the lamps shine longer in the wet.
 - **Cost on the street:** three new draw calls (birds, cloth, smoke), plus the rain on rain days. There are no new textures and no new dependencies.
+
+## 16 December 2026: Film 3 plays the game's own train and flight (Film 3 lane)
+
+- **Boarding and the ride to Gull Point are the flows builder's real rides**, mounted whole (`FlightRideScene`, `TrainRideScene`) and cut by the film: each cut plays a stretch of the ride's own clock, so the edit skips the walking while every frame is the game's. A placed framing handed to the train's lens now cuts instead of easing, so a film's edit is a cut.
+- **The film runs exactly 200 s (3:20)**, the top of the founder's range: boarding 4.8 s and the train 12.2 s went in, the cabin's opening aisle shot (1.6 s) came out.
+- **The train's lineside is the city, not the sea.** Its window shows the city sliding past; a coastal lineside is in `docs/IDEAS.md`.

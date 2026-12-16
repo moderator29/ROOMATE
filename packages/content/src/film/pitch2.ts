@@ -482,7 +482,8 @@ const TRAIN_DOOR: Pitch2Shot = {
   stage: 'station',
   page: 'rail.html',
   seconds: 14.8,
-  closeUps: ['I am in. Mostly.', 'Your bag is in. You are not.'],
+  /* Her line plays on the wide: a close-up on her, inside the car, would sit in the door leaf. */
+  closeUps: ['I am in. Mostly.'],
   cutIns: [{ who: 'gymbro', fromS: 13.95, toS: 14.8 }],
   query: DOOR_QUERY,
   camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 10.8)],

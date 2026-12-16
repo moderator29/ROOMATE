@@ -421,18 +421,28 @@ function measure(path: string): Record<string, string> {
   return JSON.parse(text.slice(text.lastIndexOf('{'), text.lastIndexOf('}') + 1)) as Record<string, string>;
 }
 
+/**
+ * Brings the mix to the target loudness with one plain gain, then a gentle
+ * peak limiter well under full scale so the true peak stays below -1 dBTP.
+ * Measured each pass: the limiter takes a little off the loudness each time.
+ */
 function loudnorm(input: string, output: string): void {
-  const first = measure(input);
-  const filter = [
-    `loudnorm=I=${String(LUFS)}:TP=-1.0:LRA=11`,
-    `measured_I=${first['input_i'] ?? '-23'}`,
-    `measured_TP=${first['input_tp'] ?? '-2'}`,
-    `measured_LRA=${first['input_lra'] ?? '7'}`,
-    `measured_thresh=${first['input_thresh'] ?? '-33'}`,
-    `offset=${first['target_offset'] ?? '0'}`,
-    'linear=true',
-  ].join(':');
-  execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', input, '-af', `${filter},aresample=${String(RATE)}`, '-c:a', 'pcm_f32le', output]);
+  let gain = LUFS - Number(measure(input)['input_i'] ?? LUFS);
+  for (let pass = 0; pass < 3; pass += 1) {
+    execFileSync(FFMPEG, [
+      '-v',
+      'error',
+      '-y',
+      '-i',
+      input,
+      '-af',
+      `volume=${gain.toFixed(2)}dB,alimiter=limit=0.78:attack=2:release=80:level=false,aresample=${String(RATE)}`,
+      '-c:a',
+      'pcm_f32le',
+      output,
+    ]);
+    gain += LUFS - Number(measure(output)['input_i'] ?? LUFS);
+  }
 }
 
 function mux(video: string, audio: string): void {

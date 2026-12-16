@@ -83,11 +83,15 @@ function noise(seed: number): () => number {
   };
 }
 
+/** Mixes a note in, its last 8 ms faded to nothing so no note ends on a click. */
 function add(into: Float32Array, at: number, samples: Float32Array, gain: number): void {
+  const tail = Math.min(samples.length, 384);
   for (let i = 0; i < samples.length; i += 1) {
     const j = at + i;
     if (j >= into.length) break;
-    if (j >= 0) into[j] = (into[j] ?? 0) + (samples[i] ?? 0) * gain;
+    const left = samples.length - i;
+    const fade = left < tail ? left / tail : 1;
+    if (j >= 0) into[j] = (into[j] ?? 0) + (samples[i] ?? 0) * gain * fade;
   }
 }
 
@@ -108,7 +112,7 @@ function piano(rate: number, f: number, seconds: number, velocity: number): Floa
 
 /** A round bass pluck: a sine with a touch of its octave, a soft thump at the front. */
 function bassNote(rate: number, f: number, seconds: number): Float32Array {
-  const n = Math.round(rate * (seconds + 0.1));
+  const n = Math.round(rate * (seconds + 0.2));
   const out = new Float32Array(n);
   for (let i = 0; i < n; i += 1) {
     const t = i / rate;
@@ -147,7 +151,7 @@ function kick(rate: number): Float32Array {
 
 /** A brush across the snare: filtered noise with a soft swell, not a crack. */
 function brush(rate: number, seed: number): Float32Array {
-  const n = Math.round(rate * 0.28);
+  const n = Math.round(rate * 0.42);
   const out = new Float32Array(n);
   const rand = noise(seed);
   let low = 0;
@@ -164,7 +168,7 @@ function brush(rate: number, seed: number): Float32Array {
 }
 
 function shaker(rate: number, seed: number): Float32Array {
-  const n = Math.round(rate * 0.07);
+  const n = Math.round(rate * 0.1);
   const out = new Float32Array(n);
   const rand = noise(seed);
   let prev = 0;

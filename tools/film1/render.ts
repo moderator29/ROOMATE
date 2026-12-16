@@ -3,7 +3,7 @@
  * and encodes it as one segment:
  *
  *   nice npx tsx tools/film1/render.ts --from 0 --to 300 --out seg-00.mp4 \
- *     [--url http://127.0.0.1:5341] [--size 1280x720] [--dpr 1.5] [--every 1]
+ *     [--url http://127.0.0.1:5341] [--size 1280x720] [--dpr 1.5] [--every 1] [--query k=v]
  *
  *   nice npx tsx tools/film1/render.ts --peek 120,900,2400 --out stills/peek.jpg
  *
@@ -29,7 +29,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { chromium, type Page } from '@playwright/test';
+import { chromium, type Browser, type Page } from '@playwright/test';
 
 const FPS = 30;
 const FFMPEG = '/usr/bin/ffmpeg';
@@ -44,6 +44,8 @@ interface Options {
   readonly dpr: number;
   readonly every: number;
   readonly peek: readonly number[];
+  /** Extra page query, e.g. `weather=sleet`. */
+  readonly query: string;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -73,6 +75,7 @@ function readOptions(args: readonly string[]): Options {
     dpr: Number(option(args, 'dpr') ?? 1),
     every: Math.max(1, Number(option(args, 'every') ?? 1)),
     peek,
+    query: option(args, 'query') ?? '',
   };
 }
 
@@ -187,9 +190,16 @@ function setOf(sets: FilmControl['sets'], frame: number): { from: number; to: nu
   return found;
 }
 
-async function main(): Promise<void> {
-  const options = readOptions(process.argv.slice(2));
-  const frames = mkdtempSync(join(tmpdir(), 'roomate-film1-'));
+interface Opened {
+  readonly browser: Browser;
+  readonly page: Page;
+  readonly inFlight: { count: number };
+  readonly problems: string[];
+  readonly sets: FilmControl['sets'];
+}
+
+/** A fresh browser on the film page, opened at `frame`, its clock taken over. */
+async function open(options: Options, frame: number): Promise<Opened> {
   const bundled = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch({
     ...(existsSync(bundled) ? { executablePath: bundled } : {}),
@@ -200,87 +210,120 @@ async function main(): Promise<void> {
       '--enable-unsafe-swiftshader',
     ],
   });
+  const context = await browser.newContext({
+    viewport: { width: options.width, height: options.height },
+    deviceScaleFactor: options.dpr,
+  });
+  /* tsx names functions with a helper the page does not have: give it one. */
+  await context.addInitScript({
+    content: `var __name = (f) => f; (${takeClock.toString()})();`,
+  });
+  const page = await context.newPage();
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`);
+  });
+  const inFlight = { count: 0 };
+  page.on('request', () => (inFlight.count += 1));
+  page.on('requestfinished', () => (inFlight.count -= 1));
+  page.on('requestfailed', () => (inFlight.count -= 1));
+  const extra = options.query === '' ? '' : `&${options.query}`;
+  await page.goto(`${options.url}/film1.html?step&at=${String(frame)}${extra}`);
+  await page.waitForFunction(() => (globalThis as Stepped).roomateFilm !== undefined, null, {
+    timeout: 120_000,
+  });
+  const sets = await page.evaluate(() => (globalThis as Stepped).roomateFilm?.sets ?? []);
+  return { browser, page, inFlight, problems, sets };
+}
+
+/** One step, then a wait on the real clock if something started loading mid-set. */
+async function advance(at: Opened, frame: number, count: number): Promise<void> {
+  await step(at.page, frame, count);
+  if (
+    at.inFlight.count > 0 ||
+    (await at.page.evaluate(() => (globalThis as Stepped).roomateFilm?.busy() ?? false))
+  ) {
+    await settle(at.page, at.inFlight);
+  }
+}
+
+async function peek(options: Options): Promise<void> {
+  const at = await open(options, options.peek[0] ?? 0);
   try {
-    const context = await browser.newContext({
-      viewport: { width: options.width, height: options.height },
-      deviceScaleFactor: options.dpr,
-    });
-    /* tsx names functions with a helper the page does not have: give it one. */
-    await context.addInitScript({
-      content: `var __name = (f) => f; (${takeClock.toString()})();`,
-    });
-    const page = await context.newPage();
-    const problems: string[] = [];
-    page.on('pageerror', (e) => problems.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`);
-    });
-    const inFlight = { count: 0 };
-    page.on('request', () => (inFlight.count += 1));
-    page.on('requestfinished', () => (inFlight.count -= 1));
-    page.on('requestfailed', () => (inFlight.count -= 1));
+    mkdirSync(dirname(options.out), { recursive: true });
+    for (const frame of options.peek) {
+      const lead = 6;
+      await at.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), Math.max(0, frame - lead));
+      await settle(at.page, at.inFlight);
+      for (let f = Math.max(0, frame - lead); f <= frame; f += 1) await advance(at, f, 1);
+      const path = options.out.replace(/\.jpg$/, `-${String(frame).padStart(5, '0')}.jpg`);
+      await at.page.screenshot({ path, type: 'jpeg', quality: 88 });
+      console.log(`peek ${String(frame)} (${(frame / FPS).toFixed(2)} s, ${setOf(at.sets, frame).id})`);
+    }
+    for (const p of [...new Set(at.problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
+  } finally {
+    await at.browser.close();
+  }
+}
 
-    const startAt = options.peek.length > 0 ? (options.peek[0] ?? 0) : options.from;
-    await page.goto(`${options.url}/film1.html?step&at=${String(startAt)}`);
-    await page.waitForFunction(() => (globalThis as Stepped).roomateFilm !== undefined, null, {
-      timeout: 120_000,
-    });
-    const sets = await page.evaluate(() => (globalThis as Stepped).roomateFilm?.sets ?? []);
-
-    if (options.peek.length > 0) {
-      mkdirSync(dirname(options.out), { recursive: true });
-      for (const frame of options.peek) {
-        const lead = 6;
-        await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), Math.max(0, frame - lead));
-        await settle(page, inFlight);
-        for (let f = Math.max(0, frame - lead); f <= frame; f += 1) {
-          await step(page, f);
-          if (
-        inFlight.count > 0 ||
-        (await page.evaluate(() => (globalThis as Stepped).roomateFilm?.busy() ?? false))
-      ) {
-            await settle(page, inFlight);
-          }
+/**
+ * Renders frames `from` to `to` into `frames`. The page opens at the first
+ * frame of the set `from` falls in and is stepped from there. If the browser
+ * dies (a shared machine runs out of memory), a fresh one opens a second
+ * before the lost frame, steps up to it, and the stretch carries on.
+ */
+async function renderFrames(options: Options, frames: string): Promise<number> {
+  let shot = 0;
+  let resume = -1;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const probe = await open(options, options.from);
+    const setStart = Math.round(setOf(probe.sets, options.from).from * FPS);
+    const first = resume < 0 ? setStart : Math.max(setStart, resume - FPS);
+    let currentSet = setOf(probe.sets, first).id;
+    try {
+      await probe.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), first);
+      await settle(probe.page, probe.inFlight);
+      const begin = resume < 0 ? options.from : resume;
+      /* The preview steps only the frames it keeps, time moving their whole span at once. */
+      const stride = options.every;
+      for (let frame = first; frame < options.to; frame += frame < begin ? 1 : stride) {
+        const set = setOf(probe.sets, frame).id;
+        if (set !== currentSet) {
+          currentSet = set;
+          await probe.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
+          await settle(probe.page, probe.inFlight);
         }
-        const path = options.out.replace(/\.jpg$/, `-${String(frame).padStart(5, '0')}.jpg`);
-        await page.screenshot({ path, type: 'jpeg', quality: 88 });
-        console.log(`peek ${String(frame)} (${(frame / FPS).toFixed(2)} s, ${setOf(sets, frame).id})`);
+        await advance(probe, frame, frame < begin ? 1 : stride);
+        if (frame < begin) continue;
+        await probe.page.screenshot({ path: join(frames, `${String(shot).padStart(5, '0')}.png`) });
+        shot += 1;
+        resume = frame + stride;
+        if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);
       }
-      for (const p of [...new Set(problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
-      return;
+      for (const p of [...new Set(probe.problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
+      return shot;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/crash|closed|Target/i.test(message)) throw error;
+      console.log(`browser lost at frame ${String(resume)}: reopening (${message.split('\n')[0] ?? ''})`);
+      if (resume < 0) resume = options.from;
+    } finally {
+      await probe.browser.close().catch(() => undefined);
     }
+  }
+  throw new Error('The browser kept dying: stopped after six tries.');
+}
 
-    /* Open the page at the first frame of the set the stretch starts in. */
-    const first = Math.round(setOf(sets, options.from).from * FPS);
-    await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), first);
-    await settle(page, inFlight);
-
-    let shot = 0;
-    let currentSet = setOf(sets, first).id;
-    /* The preview steps only the frames it keeps, time moving their whole span at once. */
-    const stride = options.every;
-    for (let frame = first; frame < options.to; frame += frame < options.from ? 1 : stride) {
-      const set = setOf(sets, frame).id;
-      if (set !== currentSet) {
-        currentSet = set;
-        await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
-        await settle(page, inFlight);
-      }
-      await step(page, frame, frame < options.from ? 1 : stride);
-      /* Something mid-set started loading (a raccoon swapped in): wait for it, on the real clock. */
-      if (
-        inFlight.count > 0 ||
-        (await page.evaluate(() => (globalThis as Stepped).roomateFilm?.busy() ?? false))
-      ) {
-        await settle(page, inFlight);
-      }
-      if (frame < options.from) continue;
-      await page.screenshot({ path: join(frames, `${String(shot).padStart(5, '0')}.png`) });
-      shot += 1;
-      if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);
-    }
-    for (const p of [...new Set(problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
-
+async function main(): Promise<void> {
+  const options = readOptions(process.argv.slice(2));
+  if (options.peek.length > 0) {
+    await peek(options);
+    return;
+  }
+  const frames = mkdtempSync(join(tmpdir(), 'roomate-film1-'));
+  try {
+    const shot = await renderFrames(options, frames);
     mkdirSync(dirname(options.out), { recursive: true });
     const rate = FPS / options.every;
     const scale =
@@ -322,7 +365,6 @@ async function main(): Promise<void> {
     ]);
     console.log(`wrote ${options.out}: ${String(shot)} frames at ${String(rate)} fps`);
   } finally {
-    await browser.close();
     rmSync(frames, { recursive: true, force: true });
   }
 }

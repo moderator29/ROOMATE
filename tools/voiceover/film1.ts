@@ -58,4 +58,16 @@ export const FILM1_LINES: readonly VoiceJob[] = [
   line('F1-29', 'billpayer', 'Fine. Bring it in. Quick hug.', 2.6, ['[sighs]']),
   line('F1-30', 'boss', 'Sofa. Everyone. Family meeting about nothing.', 3.2, ['[content]']),
   line('F1-31', 'nightowl', 'Goodnight, everyone. Except the wrap thief.', 3.0, ['[whispers]']),
+  /* The five-minute cut (16 December): chores, the landlord, the street. */
+  line('F1-40', 'billpayer', 'Whose sock is this? Why is it warm?', 2.8, ['[disgusted]']),
+  line('F1-41', 'boss', 'It is noon. Why is there pizza in your bed?', 3.0, ['[outraged]']),
+  line('F1-42', 'freeloader', 'Five more minutes. Or days.', 2.4, ['[sleepily]']),
+  line('F1-43', 'gymbro', 'Laundry day is leg day!', 1.8, ['[pumped]']),
+  line('F1-44', 'billpayer', 'That was the lamp.', 1.6, ['[deadpan]']),
+  line('F1-45', 'boss', 'Landlord! Everybody hide!', 1.8, ['[whispering]']),
+  line('F1-46', 'freeloader', 'In my defence, the tail has a mind of its own.', 3.2, ['[sheepish]']),
+  line('F1-47', 'boss', 'Right. New lamp. Then rent. Mostly lamp.', 3.0, ['[determined]']),
+  line('F1-48', 'nightowl', 'Is it raining or snowing?', 1.8, ['[curious]']),
+  line('F1-49', 'billpayer', 'Yes.', 0.8, ['[deadpan]']),
+  line('F1-50', 'gymbro', 'I meant to do that.', 1.6, ['[proudly]']),
 ];

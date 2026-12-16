@@ -28,8 +28,14 @@ export type MeetSetId =
   | 'aerial'
   | 'morning'
   | 'night'
+  | 'bedroom'
+  | 'laundry'
+  | 'landlord'
+  | 'stairwell'
+  | 'street'
   | 'ride'
   | 'mall'
+  | 'roof'
   | 'evening'
   | 'endcard';
 
@@ -39,21 +45,52 @@ export interface MeetSet {
   readonly to: number;
 }
 
-export const MEET_SETS: readonly MeetSet[] = [
-  { id: 'hook', from: 0, to: 4.4 },
-  { id: 'motto', from: 4.4, to: 10.4 },
-  { id: 'lineup', from: 10.4, to: 53.2 },
-  { id: 'select', from: 53.2, to: 60.4 },
-  { id: 'aerial', from: 60.4, to: 67.2 },
-  { id: 'morning', from: 67.2, to: 100.4 },
-  { id: 'night', from: 100.4, to: 131.0 },
-  { id: 'ride', from: 131.0, to: 144.0 },
-  { id: 'mall', from: 144.0, to: 165.4 },
-  { id: 'evening', from: 165.4, to: 186.4 },
-  { id: 'endcard', from: 186.4, to: 192.4 },
+/** Each set and how long it runs, in running order; the times are added up below. */
+const RUNNING: readonly (readonly [MeetSetId, number])[] = [
+  ['hook', 4.4],
+  ['motto', 6.0],
+  ['lineup', 42.8],
+  ['select', 7.2],
+  ['aerial', 6.8],
+  ['morning', 33.2],
+  ['night', 30.6],
+  ['bedroom', 20.0],
+  ['laundry', 18.0],
+  ['landlord', 24.0],
+  ['stairwell', 16.0],
+  ['street', 22.0],
+  ['ride', 13.0],
+  ['mall', 21.4],
+  ['roof', 12.0],
+  ['evening', 21.0],
+  ['endcard', 6.5],
 ];
 
-export const MEET_SECONDS = 192.4;
+export const MEET_SETS: readonly MeetSet[] = RUNNING.reduce<MeetSet[]>((sets, [id, seconds]) => {
+  const from = sets[sets.length - 1]?.to ?? 0;
+  sets.push({ id, from, to: Math.round((from + seconds) * 100) / 100 });
+  return sets;
+}, []);
+
+export const MEET_SECONDS = MEET_SETS[MEET_SETS.length - 1]?.to ?? 0;
+
+/**
+ * The sets filmed elsewhere and cut in as takes (`docs/films/takes/film1/`,
+ * `tools/film1/takes-in.ts`): the new places, built by the physical-actions
+ * lane. The page draws only the overlays over them.
+ */
+export const MEET_TAKE_SLOTS: readonly MeetSetId[] = [
+  'bedroom',
+  'laundry',
+  'landlord',
+  'stairwell',
+  'street',
+  'roof',
+];
+
+export function isTakeSlot(id: MeetSetId): boolean {
+  return MEET_TAKE_SLOTS.includes(id);
+}
 
 export function meetSetAt(seconds: number): MeetSet {
   const found = MEET_SETS.find((s) => seconds >= s.from && seconds < s.to);
@@ -206,12 +243,16 @@ export interface MeetTitle {
   readonly detail: string;
 }
 
+function title(set: MeetSetId, after: number, seconds: number, place: string, detail: string): MeetTitle {
+  return { at: Math.round((meetSet(set).from + after) * 100) / 100, seconds, place, detail };
+}
+
 export const MEET_TITLES: readonly MeetTitle[] = [
-  { at: 61.0, seconds: 3.4, place: 'Number 14, Market Row', detail: '07:02 · Minus 3 · Clear' },
-  { at: 101.0, seconds: 3.2, place: 'Last night', detail: '03:19 · Flat 3B kitchen' },
-  { at: 131.6, seconds: 3.0, place: 'Off to the mall', detail: 'Market Row · 10:40' },
-  { at: 144.6, seconds: 3.4, place: 'Quay Galleria', detail: 'Glasswharf · Open till 22:00' },
-  { at: 166.0, seconds: 3.0, place: 'Flat 3B', detail: '21:30 · Bills night' },
+  title('aerial', 0.6, 3.4, 'Number 14, Market Row', '07:02 · Minus 3 · Clear'),
+  title('night', 0.6, 3.2, 'Last night', '03:19 · Flat 3B kitchen'),
+  title('ride', 0.6, 3.0, 'Off to the mall', 'Market Row · 10:40'),
+  title('mall', 0.6, 3.4, 'Quay Galleria', 'Glasswharf · Open till 22:00'),
+  title('evening', 0.6, 3.0, 'Flat 3B', '21:30 · Bills night'),
 ];
 
 /* ------------------------------------------------------------ the voices */

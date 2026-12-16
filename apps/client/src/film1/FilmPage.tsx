@@ -9,11 +9,19 @@
 
 import { lazy, Suspense, useEffect, useMemo, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
-import { MEET_FPS, MEET_SECONDS, MEET_SETS, meetSetAt, type MeetSetId } from '@roomate/content';
+import {
+  MEET_FPS,
+  MEET_SECONDS,
+  MEET_SETS,
+  isTakeSlot,
+  meetSetAt,
+  type MeetSetId,
+} from '@roomate/content';
 import { filmFrame, setFilmFrame, useFilmFrame } from './clock.ts';
 import { pendingStarted } from '../film3/loading.ts';
 import { filmBusy } from './loading.ts';
 import { Overlays } from './overlay/Overlays.tsx';
+import { SlotCard } from './sets/SlotCard.tsx';
 
 type SetModule = Promise<{ default: ComponentType }>;
 
@@ -61,13 +69,16 @@ function Pending(): null {
   return null;
 }
 
+/* The opening frame (`?at=`) is set once, before anything renders, so no render ever moves the clock. */
+{
+  const at = Number(query().get('at') ?? '0');
+  const last = Math.round(MEET_SECONDS * MEET_FPS) - 1;
+  setFilmFrame(Number.isFinite(at) ? Math.min(last, Math.max(0, Math.round(at))) : 0);
+}
+
 export function FilmPage(): React.JSX.Element {
   const frames = Math.round(MEET_SECONDS * MEET_FPS);
   const stepped = useMemo(() => query().has('step'), []);
-  useMemo(() => {
-    const at = Number(query().get('at') ?? '0');
-    setFilmFrame(Number.isFinite(at) ? Math.min(frames - 1, Math.max(0, Math.round(at))) : 0);
-  }, [frames]);
 
   useEffect(() => {
     const control: FilmControl = {
@@ -99,7 +110,14 @@ export function FilmPage(): React.JSX.Element {
   const set = meetSetAt(frame / MEET_FPS);
   const View = SET_VIEWS[set.id];
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#0f1012' }}>
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: query().has('alpha') ? 'transparent' : '#0f1012',
+      }}
+    >
+      {isTakeSlot(set.id) && !query().has('alpha') ? <SlotCard id={set.id} /> : null}
       {View === undefined ? null : (
         <Suspense fallback={<Pending />}>
           <View key={`${set.id}-${String(set.from)}`} />

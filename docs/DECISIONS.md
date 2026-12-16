@@ -4095,3 +4095,12 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
   - Plates use two neutral formats, "AB 1234" and "AB-12 CDE" (no I, O or Q), with no country, flag or region. 128 plates are painted once; each vehicle picks one from a hash of its seed.
   - The liveries are fictional local firms (Quickbox, Crumb & Co., Dripfix, Greenleaf Grocers) and the Loop Line buses. Every box van is liveried; four vans in five are.
   - Cost: one 1024 × 1024 canvas atlas and one instanced quad mesh for the whole fleet (five quads per vehicle, one draw). Badges are drawn only at the near tier.
+
+## 16 December 2026 — Lane 2: street life (traffic lights, crossings, markings, cyclists)
+
+- **Every interior crossroads of a district grid is signalled; edge junctions give way.** The founder asked for lights that really work; one signalled crossing per district read as decoration.
+- **One 60 s signal cycle** (red-amber, green, amber, all-red per street, then an all-walk stage with a countdown). 60 s divides the sim day, so a light is a pure function of the clock. The poles, the cars, the bikes and the walkers all read one running signal clock written by `CityLife`; the old clock stepped every quarter sim-hour and froze the lights.
+- **Cars stop on the painted line** (`SignalNode.stopM` from the road kit), not 8 m into the junction.
+- **Market Row's road section carries painted cycle lanes** (parking, cycle, two running, cycle, parking; still 13.2 m) with bicycle symbols.
+- **Cyclists are a traffic fleet of their own** on lanes down the cycle bands, under the same rules and lights (`TrafficFleet`). A vehicle ignores a character that keeps its own lane alongside (has a `facing` parallel to it); anyone crossing its path still stops it.
+- **Riders are drawn by the far crowd's flipbook**, not a new skinned tier: six cast raccoons carry a baked pedal stroke (two-bone IK to pedals and grips) and a foot-down stop. Bikes are built in the rider's leg lengths so every raccoon fits their bike. The bell uses the bus-bell sample until a bike bell is recorded (placeholder).

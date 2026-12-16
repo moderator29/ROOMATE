@@ -10020,3 +10020,16 @@ Founder: "don't you know how real airports do it and flow make their things go".
 - [ ] An underground passage between the stairwells and the islands (the reference's tiled passage with shops); the stairs go down into a dark well today.
 - [ ] The ride's next-stop board is fixed at the station's next stop; drive it from the ride's own progress.
 - [ ] Queue the city-life raccoon crowd at `RIVERSIDE_QUEUE_MARKS` once it lands; board them when the doors open.
+
+
+## Lane 2 — street life (16 December, afternoon)
+
+- [x] Traffic lights that work: running signal clock, painted stop lines, every interior crossroads signalled, red-amber, countdown digits on the walk heads (582032f0)
+- [x] Pedestrian phases: passers wait at the kerb, cross on the walk, townsfolk route over the zebras (e12598c4)
+- [x] Road markings: Market Row cycle lanes with painted bicycles, more cycle hoops (19bc14d8)
+- [x] Raccoon cyclists: bike fleet on the cycle lanes obeying the lights, three bike types, riders pedalling with feet on the pedals, foot down when stopped, bell at walkers (817361b1, ce055afd)
+- [ ] Cyclists: verify in the running game at four sizes (first browser run hit a shader bug, fixed in ce055afd; reshoot pending memory)
+- [ ] Parked bikes at the cycle hoops
+- [ ] A recorded bike bell (bus bell is the placeholder)
+- [ ] Crowd: walking pairs, phone checkers, shopping bags, window shoppers
+- [ ] Snow crew polish and comedy moments (too many bags, rushing for the bus)

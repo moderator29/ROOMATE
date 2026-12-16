@@ -9,7 +9,7 @@
  */
 
 import { useMemo, useRef } from 'react';
-import { COAST_BEACH, type CoastDetail } from '@roomate/content';
+import { COAST_BEACH, COAST_CROWD_LITE, type CoastDetail } from '@roomate/content';
 import type { CoastTramPose, CrowdPerson } from '@roomate/sim';
 import { Beach } from '../../sea/Beach.tsx';
 import { Ocean } from '../../sea/Ocean.tsx';
@@ -71,6 +71,7 @@ export function GullBeach({
         capacity={people.length}
         viewerRef={viewerRef}
         rolesRef={rolesRef}
+        lite={COAST_CROWD_LITE}
       />
       <BeachStaff posesRef={posesRef} />
     </group>

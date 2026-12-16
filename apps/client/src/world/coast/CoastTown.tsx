@@ -13,6 +13,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   COAST_LAYOUT,
+  COAST_CROWD_LITE,
   COAST_SHADOW_REACH_M,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
 } from '@roomate/content';
@@ -94,12 +95,30 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
         rolesRef={rolesRef}
         posesRef={posesRef}
       />
-      <Crowd peopleRef={groundRef} capacity={16} viewerRef={viewerRef} rolesRef={rolesRef} />
+      <Crowd
+        peopleRef={groundRef}
+        capacity={16}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
+        lite={COAST_CROWD_LITE}
+      />
       <group position-y={L.platform.height}>
-        <Crowd peopleRef={deckRef} capacity={32} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <Crowd
+          peopleRef={deckRef}
+          capacity={32}
+          viewerRef={viewerRef}
+          rolesRef={rolesRef}
+          lite={COAST_CROWD_LITE}
+        />
       </group>
       <group position-y={L.railTop + 1.0}>
-        <Crowd peopleRef={ridersRef} capacity={12} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <Crowd
+          peopleRef={ridersRef}
+          capacity={12}
+          viewerRef={viewerRef}
+          rolesRef={rolesRef}
+          lite={COAST_CROWD_LITE}
+        />
       </group>
       {raccoon === null ? null : (
         <StageRaccoon

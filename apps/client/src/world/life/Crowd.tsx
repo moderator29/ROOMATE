@@ -70,6 +70,12 @@ interface CrowdProps {
   readonly viewerRef: { readonly current: Viewer };
   /** Each citizen's role, by id, for casting. Keepers are cast by counter. */
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
+  /**
+   * Draw people this far from the camera, and further, as the welded far
+   * figure (`crowdBake.ts`, `FarLite`): a few hundred triangles each. Off
+   * unless a place asks for it, so every other place draws as it did.
+   */
+  readonly lite?: { readonly fromMetres: number; readonly cell: number } | undefined;
 }
 
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
@@ -149,12 +155,24 @@ function shortestTurn(a: number, b: number): number {
   return Math.atan2(Math.sin(b - a), Math.cos(b - a));
 }
 
-function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): React.JSX.Element {
+function CrowdDrawn({
+  peopleRef,
+  capacity,
+  viewerRef,
+  rolesRef,
+  lite,
+}: CrowdProps): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
-  const bake = useMemo(() => bakeFar(gltfs, CROWD_MODEL_IDS, capacity), [gltfs, capacity]);
+  const liteCell = lite?.cell;
+  const liteFrom = lite?.fromMetres ?? Infinity;
+  const bake = useMemo(
+    () => bakeFar(gltfs, CROWD_MODEL_IDS, capacity, liteCell),
+    [gltfs, capacity, liteCell],
+  );
   useEffect(() => () => bake.dispose(), [bake]);
   const camera = useThree((state) => state.camera);
   const far = useRef<InstancedMesh>(null);
+  const farLite = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const drawn = useRef(new Map<string, Drawn>());
   /* Nobody in the street is drawn as the raccoon the player is. */
@@ -271,8 +289,11 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
     }
 
     let farCount = 0;
+    let liteCount = 0;
     let shadeCount = 0;
     const bakeData = bake.bakeAttribute.array as Float32Array;
+    const liteMesh = farLite.current;
+    const liteData = bake.lite === null ? null : (bake.lite.bakeAttribute.array as Float32Array);
     const walkFrames = CROWD_LOD.walkFrames;
     const holderOf = new Map<string, number>();
     holders.forEach((id, i) => {
@@ -356,13 +377,21 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
         s.position.set(info.at.x, y, info.at.z);
         s.scale.set(height * girth, height * breath, height * girth);
         s.matrix.compose(s.position, s.rotation, s.scale);
-        farMesh.setMatrixAt(farCount, s.matrix);
-        farMesh.setColorAt(farCount, s.colour);
-        bakeData[farCount * 4] = m;
-        bakeData[farCount * 4 + 1] = a;
-        bakeData[farCount * 4 + 2] = b;
-        bakeData[farCount * 4 + 3] = blend;
-        farCount += 1;
+        const away = Math.hypot(info.at.x - camera.position.x, info.at.z - camera.position.z);
+        if (liteMesh !== null && liteData !== null && away >= liteFrom) {
+          liteMesh.setMatrixAt(liteCount, s.matrix);
+          liteMesh.setColorAt(liteCount, s.colour);
+          liteData.set([m, a, b, blend], liteCount * 4);
+          liteCount += 1;
+        } else {
+          farMesh.setMatrixAt(farCount, s.matrix);
+          farMesh.setColorAt(farCount, s.colour);
+          bakeData[farCount * 4] = m;
+          bakeData[farCount * 4 + 1] = a;
+          bakeData[farCount * 4 + 2] = b;
+          bakeData[farCount * 4 + 3] = blend;
+          farCount += 1;
+        }
       }
 
       s.rotation.identity();
@@ -389,6 +418,12 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
     farMesh.instanceMatrix.needsUpdate = true;
     if (farMesh.instanceColor !== null) farMesh.instanceColor.needsUpdate = true;
     bake.bakeAttribute.needsUpdate = true;
+    if (liteMesh !== null && bake.lite !== null) {
+      liteMesh.count = liteCount;
+      liteMesh.instanceMatrix.needsUpdate = true;
+      if (liteMesh.instanceColor !== null) liteMesh.instanceColor.needsUpdate = true;
+      bake.lite.bakeAttribute.needsUpdate = true;
+    }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
@@ -406,6 +441,17 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
           mesh.count = 0;
         }}
       />
+      {bake.lite !== null && (
+        <instancedMesh
+          ref={farLite}
+          args={[bake.lite.geometry, bake.lite.material, capacity]}
+          frustumCulled={false}
+          onUpdate={(mesh) => {
+            mesh.setColorAt(0, new Color('#ffffff'));
+            mesh.count = 0;
+          }}
+        />
+      )}
       <instancedMesh
         ref={shade}
         args={[shadowGeometry(), shadowMaterial(), capacity]}

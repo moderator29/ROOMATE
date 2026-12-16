@@ -83,7 +83,7 @@ interface FilmControl {
 }
 type Stepped = typeof globalThis & {
   roomateFilm?: FilmControl;
-  __filmStep?: () => void;
+  __filmStep?: (count?: number) => void;
 };
 
 /**
@@ -102,7 +102,7 @@ function takeClock(): void {
     document: {
       getAnimations: () => { pause: () => void; currentTime: number | null; playState: string }[];
     };
-    __filmStep?: () => void;
+    __filmStep?: (count?: number) => void;
   };
   let now = 1000;
   const start = Date.UTC(2026, 11, 18, 9, 0, 0);
@@ -135,15 +135,15 @@ function takeClock(): void {
   };
   const played = new WeakMap<object, number>();
   const ms = 1000 / 30;
-  page.__filmStep = () => {
-    now += ms;
+  page.__filmStep = (count = 1) => {
+    now += ms * count;
     const due = queue;
     queue = [];
     for (const { cb } of due) cb(now);
     for (const animation of page.document.getAnimations()) {
       if (animation.playState === 'finished') continue;
       animation.pause();
-      const at = (played.get(animation) ?? -ms) + ms;
+      const at = (played.get(animation) ?? -ms) + ms * count;
       played.set(animation, at);
       animation.currentTime = at;
     }
@@ -169,12 +169,15 @@ async function settle(page: Page, inFlight: { count: number }): Promise<void> {
 }
 
 /** One frame on: the film's frame, then the page's animation frames. */
-async function step(page: Page, frame: number): Promise<void> {
-  await page.evaluate((f) => {
-    const g = globalThis as Stepped;
-    g.roomateFilm?.go(f);
-    g.__filmStep?.();
-  }, frame);
+async function step(page: Page, frame: number, count = 1): Promise<void> {
+  await page.evaluate(
+    ([f, n]) => {
+      const g = globalThis as Stepped;
+      g.roomateFilm?.go(f);
+      g.__filmStep?.(n);
+    },
+    [frame, count] as const,
+  );
 }
 
 function setOf(sets: FilmControl['sets'], frame: number): { from: number; to: number; id: string } {
@@ -254,14 +257,16 @@ async function main(): Promise<void> {
 
     let shot = 0;
     let currentSet = setOf(sets, first).id;
-    for (let frame = first; frame < options.to; frame += 1) {
+    /* The preview steps only the frames it keeps, time moving their whole span at once. */
+    const stride = options.every;
+    for (let frame = first; frame < options.to; frame += frame < options.from ? 1 : stride) {
       const set = setOf(sets, frame).id;
       if (set !== currentSet) {
         currentSet = set;
         await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
         await settle(page, inFlight);
       }
-      await step(page, frame);
+      await step(page, frame, frame < options.from ? 1 : stride);
       /* Something mid-set started loading (a raccoon swapped in): wait for it, on the real clock. */
       if (
         inFlight.count > 0 ||
@@ -270,7 +275,6 @@ async function main(): Promise<void> {
         await settle(page, inFlight);
       }
       if (frame < options.from) continue;
-      if ((frame - options.from) % options.every !== 0) continue;
       await page.screenshot({ path: join(frames, `${String(shot).padStart(5, '0')}.png`) });
       shot += 1;
       if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);

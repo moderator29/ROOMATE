@@ -50,6 +50,24 @@ function linesIn(set: MeetSetId, sceneAt: (s: number) => number): readonly Direc
   }));
 }
 
+/**
+ * Close shots framed for the raccoons' real size: a face shot stands back
+ * far enough to hold the head and shoulders, and aims at the eyes rather
+ * than the chest. Wide and high keys, and anything aimed above a raccoon's
+ * eyes (the cat on the counter), are left as they are.
+ */
+function framed(keys: readonly ShotKey[]): readonly ShotKey[] {
+  return keys.map((key) =>
+    key.pitch < 15 && key.target[1] <= 1.0 && key.follow === undefined
+      ? {
+          ...key,
+          target: [key.target[0], key.target[1] + 0.22, key.target[2]],
+          distance: Math.max(1.85, key.distance * 1.6),
+        }
+      : key,
+  );
+}
+
 /* ------------------------------------------------------------ 3am */
 
 const THIEF_CAST = { thief: 'freeloader', owner: 'gymbro', third: 'billpayer' } as const;
@@ -100,9 +118,9 @@ export const MEET_HOOK: MeetFlatSet = {
     cast: NIGHT_PLAY.cast.map((member) =>
       member.id === 'freeloader' ? { ...member, blocking: hookBlocking(member.blocking) } : member,
     ),
-    camera: HOOK_CAMERA,
+    camera: framed(HOOK_CAMERA),
   },
-  script: nightScript([{ from: 0, to: 9 }], []),
+  script: { ...nightScript([{ from: 0, to: 9 }], []), stick: [] },
   night: true,
   sceneAt: (s) => Math.min(HOOK_FROM + s, HOOK_FREEZE),
 };
@@ -146,7 +164,7 @@ export const MEET_NIGHT: MeetFlatSet = {
     ...NIGHT_PLAY,
     id: 'meet-night',
     seconds: Math.min(NIGHT_PLAY.seconds, NIGHT_SET.to - NIGHT_SET.from - HOLD.seconds),
-    camera: NIGHT_CAMERA,
+    camera: framed(NIGHT_CAMERA),
   },
   script: nightScript(
     [{ from: HOLD.at - 0.6, to: 60 }],
@@ -361,7 +379,7 @@ export const MEET_MORNING: MeetFlatSet = {
     fridge: ['fresh-milk', 'eggs-dozen', 'block-cheese', 'orange-fizz'],
     dressing: [],
     struck: CEILING_FIXTURES,
-    camera: MORNING_CAMERA,
+    camera: framed(MORNING_CAMERA),
     cues: [
       { at: 0.1, sound: 'alarm' },
       { at: 16.4, sound: 'stingTrombone' },
@@ -556,7 +574,7 @@ export const MEET_EVENING: MeetFlatSet = {
     fridge: [],
     dressing: [],
     struck: CEILING_FIXTURES,
-    camera: EVENING_CAMERA,
+    camera: framed(EVENING_CAMERA),
     cues: [{ at: CAT_SPOT + 0.6, sound: 'stingDouble' }],
     witness: { at: [3.75, 0.45, 3.95], clip: 'loaf', watches: 'freeloader', from: CAT_SPOT - 0.6 },
   },

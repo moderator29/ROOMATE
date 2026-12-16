@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2441 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1802 film, 639 later. Done 161, in progress 75, assigned 338, open 1861, parked 6.
+**2505 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1839 film, 666 later. Done 209, in progress 79, assigned 316, open 1895, parked 6.
 
 ## How to read an item
 
@@ -79,9 +79,9 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 65       | 190  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 7    | 5           | 23       | 69   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 7           | 23       | 70   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
@@ -97,16 +97,16 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 316   | 245  | 71    | 1    | 1           | 71       | 242  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 4           | 5        | 23   | 1      |
-| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 10       | 34   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 100   | 70   | 30    | 3    | 0           | 19       | 77   | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 362   | 268  | 94    | 39   | 2           | 47       | 273  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 5        | 28   | 1      |
+| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 0        | 30   | 0      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 12       | 32   | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 106   | 75   | 31    | 3    | 0           | 19       | 83   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 4        | 29   | 0      |
-| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 3    | 1           | 8        | 13   | 0      |
+| [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
@@ -238,3 +238,20 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 119, 16 December:** Home and Stats as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 120, 16 December:** the pause sheet as played: 2 items in [ui-flows.md](ui-flows.md), each with file and line; the long scroll is UI-232.
 - **Wave 121, 16 December:** Nosy's quiet hints as played: 3 items in [ui-flows.md](ui-flows.md), each with file and line.
+- **Wave 122, 16 December:** the guest shop against the signed-in shop: 13 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 123, 16 December:** Friends and Messages as played: 9 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 124, 16 December:** the beats of a shift as played: 6 items in [systems.md](systems.md), top three with file and line.
+- **Wave 125, 16 December:** the Den's handle and line sheets: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 126, 16 December:** voice-over subtitles in the game: 3 items in [sound.md](sound.md), each with file and line.
+- **Wave 127, 16 December:** the volume chain: 2 items in [sound.md](sound.md), each with file and line.
+- **Re-check 13, 16 December:** after merging integration at 739430fc (motto, acting, prop-kit and Lane S merged): 25 items marked done from 44431e19, aa117033, 11f2577c, b40910d5, ca2d195e, 54f923e4 and ff5fc33f; UI-081 in progress (ce61dc77); waves 117 to 121 routed in TODO e9af052c, 11 items marked assigned. Wave 123's phone-in-hand finding moved into UI-081, where it belongs.
+- **Wave 128, 16 December:** the title after the motto merge: 4 items in [motto-flow.md](motto-flow.md), each with file and line; FLOW-025 to FLOW-035 re-checked (seven done, one in progress).
+- **Wave 129, 16 December:** small words at the playing sizes: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 130, 16 December:** the character spin as shipped: 3 items in [ui-flows.md](ui-flows.md), each with file and line.
+- **Wave 131, 16 December:** Help as played: 2 items in [ui-flows.md](ui-flows.md), each with file and line. The same commit as wave 130 marked UI-214, UI-215, UI-216 and UI-218 done (ddd66598).
+- **Wave 132, 16 December:** the forecourt as played: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Re-check 14, 16 December:** the motto branch's earlier commits, now on integration: wave 53's HUD items UI-179 to UI-183, UI-185, UI-187, UI-189 and UI-190 done (235135d7, ccea87d8, de3b6801); FLOW-001 done (7654bb71); SOC-017 and SOC-018 done (235135d7, a4218c7e).
+- **Wave 133, 16 December:** the wardrobe in its light finish: 3 items in [characters.md](characters.md), top three with file and line.
+- **Wave 134, 16 December:** the day recap on paper: 2 items in [ui-flows.md](ui-flows.md), top two with file and line.
+- **Wave 135, 16 December:** the Tonight card on the phone: 2 items in [ui-flows.md](ui-flows.md), with file and line.
+- **Re-check 15, 16 December:** CHAR-104 in progress (646bf3f2: wardrobe stills in the light finish at the two phone sizes; the creator not re-shot); CHAR-009 in progress (4709a288: hips on the seat, no pose yet).

@@ -11,6 +11,8 @@
 import {
   FACE_DRAW,
   FACE_FEEL,
+  LIP_SHAPES,
+  MOUTH_LIMITS,
   NEUTRAL_DIALS,
   dialsFor,
   type Expression,
@@ -69,6 +71,13 @@ export class FaceDriver {
   private dartAt: number;
   /** The voice's loudness as the mouth follows it: quick up, a little slower down. */
   private lipLevel = 0;
+  /** Between syllables: the loudness has dropped, so the next rise is a new one. */
+  private lipRest = true;
+  /** The syllable's shape the mouth is easing into, and the shape it has got to. */
+  private lipTarget: LipShape = REST_SHAPE;
+  /** Which of `LIP_SHAPES` the last syllable took; the first is never the nearly shut one. */
+  private lipIndex = LIP_SHAPES.length - 1;
+  private lipShape = { open: 0, width: 1, teeth: 0 };
 
   constructor(rig: FaceRig, seed: number) {
     this.neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
@@ -272,17 +281,31 @@ export class FaceDriver {
 
     /* The voice: the mouth chases the loudness, up fast and down a touch slower. */
     const loud = Math.min(1, Math.max(0, act.talk));
-    const lipTau =
-      loud > this.lipLevel ? FACE_FEEL.lip.attackSeconds : FACE_FEEL.lip.releaseSeconds;
+    const { attackSeconds, releaseSeconds, syllableOn, syllableOff, shapeSeconds } = FACE_FEEL.lip;
+    const lipTau = loud > this.lipLevel ? attackSeconds : releaseSeconds;
     this.lipLevel += (loud - this.lipLevel) * (1 - Math.exp(-dt / lipTau));
+    /*
+     * Each syllable its own shape: a new one begins as the voice itself climbs
+     * out of a dip (the raw level, which dips between syllables where the eased
+     * one barely does), and it is never the shape just used.
+     */
+    if (loud < syllableOff) this.lipRest = true;
+    else if (this.lipRest && loud > syllableOn) {
+      this.lipRest = false;
+      this.lipIndex =
+        (this.lipIndex + 1 + Math.floor(this.roll(0, LIP_SHAPES.length - 1))) % LIP_SHAPES.length;
+      this.lipTarget = LIP_SHAPES[this.lipIndex] ?? REST_SHAPE;
+    }
+    const s = 1 - Math.exp(-dt / shapeSeconds);
+    this.lipShape.open += (this.lipTarget.open - this.lipShape.open) * s;
+    this.lipShape.width += (this.lipTarget.width - this.lipShape.width) * s;
+    this.lipShape.teeth += (this.lipTarget.teeth - this.lipShape.teeth) * s;
 
     const shut = this.blink();
     const micro = FACE_FEEL.micro;
     const phase = (this.seconds / micro.seconds) * Math.PI * 2;
     const n = this.farther(this.burst(this.popped(target)), act.far ?? 0);
-    const lip = this.lipLevel;
-    const mouthOpen = n.mouthOpen + lip * FACE_FEEL.lip.open * (1 - n.mouthOpen * 0.5);
-    const mouthWidth = n.mouthWidth * (1 - lip * FACE_FEEL.lip.round);
+    const mouth = talkingMouth(n, this.lipLevel, this.lipShape);
     const lid = n.lid * (1 - shut);
     const uneven = (FACE_FEEL.asymmetry[wanted] ?? 0) * n.lid;
     slots.a.set(lid, Math.max(0, lid - uneven * (1 - shut)), n.lidTilt, n.squint + shut * 0.2);
@@ -298,10 +321,13 @@ export class FaceDriver {
     slots.c.set(
       n.browTilt,
       n.mouthCurve + Math.sin(phase + 1.7) * micro.mouth,
-      Math.max(0, mouthOpen + Math.sin(phase * 0.7) * micro.mouth * 0.4 * mouthOpen),
-      mouthWidth,
+      Math.min(
+        MOUTH_LIMITS.maxOpen,
+        Math.max(0, mouth.open + Math.sin(phase * 0.7) * micro.mouth * 0.4 * mouth.open),
+      ),
+      mouth.width,
     );
-    slots.d.set(n.mouthSkew, n.mouthWobble, n.teeth, n.tongue);
+    slots.d.set(n.mouthSkew, n.mouthWobble, mouth.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
     slots.f.x = peer;
   }
@@ -317,6 +343,40 @@ export interface FaceAct {
   readonly burst: number;
   /** How small the head is on screen, 0 close to 1 far (`FACE_DRAW.shaded.far`). */
   readonly far?: number;
+}
+
+/** One syllable's mouth: see `LIP_SHAPES`. */
+interface LipShape {
+  readonly open: number;
+  readonly width: number;
+  readonly teeth: number;
+}
+
+/** The mouth at rest between lines: shut, its own width, no teeth. */
+const REST_SHAPE: LipShape = { open: 0, width: 1, teeth: 0 };
+
+/**
+ * The mouth as drawn: the expression's own jaw, width and teeth with the
+ * voice laid over them. The voice opens the jaw at most `FACE_FEEL.lip.open`
+ * further, in the syllable's shape, less the more the expression has already
+ * opened it; and the width stays inside `MOUTH_LIMITS`, so the corners never
+ * leave the muzzle.
+ */
+export function talkingMouth(
+  dials: Readonly<Pick<FaceDials, 'mouthOpen' | 'mouthWidth' | 'teeth'>>,
+  level: number,
+  shape: LipShape,
+): LipShape {
+  const lip = Math.min(1, Math.max(0, level));
+  const room = 1 - Math.min(1, Math.max(0, dials.mouthOpen)) * 0.8;
+  const open = dials.mouthOpen + lip * FACE_FEEL.lip.open * shape.open * room;
+  const width = dials.mouthWidth * (1 + (shape.width - 1) * lip);
+  const teeth = Math.max(dials.teeth, lip * shape.teeth);
+  return {
+    open: Math.min(MOUTH_LIMITS.maxOpen, Math.max(0, open)),
+    width: Math.min(MOUTH_LIMITS.maxWidth, Math.max(MOUTH_LIMITS.minWidth, width)),
+    teeth: Math.min(1, teeth),
+  };
 }
 
 /** The dials that carry a shaded face, pushed further from neutral at a distance. */

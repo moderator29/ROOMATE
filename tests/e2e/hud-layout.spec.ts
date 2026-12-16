@@ -653,7 +653,10 @@ async function answerAnyBeat(page: Page): Promise<void> {
   const staged = page.locator('html[data-comedy-staged]');
   const until = Date.now() + 120_000;
   while ((await staged.count()) > 0 && Date.now() < until) {
-    const answer = page.getByTestId('comedy-choice').locator('[data-testid^="comedy-answer-"]').first();
+    const answer = page
+      .getByTestId('comedy-choice')
+      .locator('[data-testid^="comedy-answer-"]')
+      .first();
     if (await answer.isVisible()) await answer.click();
     await page.waitForTimeout(1_000);
   }

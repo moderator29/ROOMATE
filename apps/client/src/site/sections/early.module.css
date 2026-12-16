@@ -1,0 +1,140 @@
+/* Early access: one glass field and one key, nothing else to think about. */
+
+.wrap {
+  max-width: 44rem;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.field {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  color: var(--site-text-faint);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px 0 48px;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-night-2) 80%, transparent);
+  color: var(--site-text);
+  font: inherit;
+  font-size: var(--site-t-body);
+  transition:
+    border-color var(--motion-state) var(--ease-smooth),
+    box-shadow var(--motion-state) var(--ease-smooth);
+}
+
+.input::placeholder {
+  color: var(--site-text-faint);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--site-gold);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--site-gold) 20%, transparent);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--site-dusk);
+}
+
+.join {
+  composes: control from '../../ui/family.module.css';
+}
+
+.join.join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--site-gold-light), var(--site-gold));
+  color: var(--site-on-gold);
+  font-family: var(--site-font-display);
+  font-weight: 700;
+  font-size: var(--site-t-body);
+}
+
+.join.join svg {
+  transition: transform var(--motion-enter) var(--ease-enter);
+}
+
+.join.join:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.join.join:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.note {
+  min-height: 1.5em;
+  margin: 10px 0 0 18px;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-small);
+}
+
+.warn {
+  color: var(--site-dusk);
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--site-gold) 45%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--site-gold) 8%, transparent);
+  color: var(--site-text);
+}
+
+.done svg {
+  flex: none;
+  color: var(--site-gold);
+}
+
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 18px;
+  color: var(--site-text-faint);
+  font-size: var(--site-t-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy:hover {
+  color: var(--site-text-soft);
+}

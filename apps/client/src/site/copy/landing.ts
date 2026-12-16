@@ -21,6 +21,9 @@ export const BRAND = {
 } as const;
 
 export const NAV = {
+  sound: 'City sound',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
   label: 'Main',
   skip: 'Skip to content',
   /** Every destination, in page order. The menu sheet lists them all. */
@@ -116,7 +119,4 @@ export const FOOTER = {
   ],
   copyright: '© 2026 EBEN STUDIO',
   top: 'Back to top',
-  sound: 'City sound',
-  soundOn: 'Sound on',
-  soundOff: 'Sound off',
 } as const;

@@ -1,7 +1,7 @@
 /**
  * The bar across the top of every site page: the menu key and the mark on
- * the left, four links in the middle, the account key and the gold key on
- * the right. Over the hero it sits inside the card's top edge on a hairline;
+ * the left, four links in the middle, the sound key, the account key and
+ * the gold key on the right. Over the hero it sits inside the card's top edge on a hairline;
  * once the page moves it gathers into a compact floating glass bar, and a
  * gold hairline under it fills as you read: the rent meter. The menu key
  * opens a side sheet with every destination, on every screen size.
@@ -15,6 +15,7 @@ import { BRAND, NAV } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink } from '../SiteLink.tsx';
+import { SoundKey } from '../sound/SoundKey.tsx';
 import { useScrolled } from '../useScrolled.ts';
 import styles from './nav.module.css';
 
@@ -123,6 +124,7 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
           </nav>
 
           <div className={styles.actions}>
+            <SoundKey />
             <span className={styles.wide}>{account}</span>
             <PlayKey
               label={playLabel}

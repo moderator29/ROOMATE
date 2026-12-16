@@ -10,5 +10,9 @@
     "declarationMap": false
   },
   "include": ["**/*.ts"],
-  "references": [{ "path": "../packages/copilot" }, { "path": "../packages/accounts" }]
+  "references": [
+    { "path": "../packages/copilot" },
+    { "path": "../packages/accounts" },
+    { "path": "../packages/waitlist" }
+  ]
 }

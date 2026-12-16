@@ -192,16 +192,17 @@ dark), the short-screen camera tipped down to drop the canopy, and the
 character rail sliding in. Shoot 1440, 844 and 390 first and tune from there.
 
 1. Verify the background fix above against image 1 (bright, sharp, alive).
-2. Waitlist, "Get early access": an email box confirmed through Resend.
-   It needs a small built package for the API function (zod is not
-   resolvable from `api/`), `RESEND_API_KEY` in `.env.example`, and a
-   migration file only.
-3. Pick your raccoon: save the choice and hand it to the account flow
-   (lane 7 owns the sign-up screens).
-4. Optional audio with a visible mute, off by default.
-5. Restyle the account card to the website brand.
-6. A hero background loop slot for a Film 4 clip.
-7. Refresh the fallback stills (`/media/hero-still*`) from the new framing.
-8. Rerun the hardening and pixel-ratio e2e tests on a quiet machine, then
+Done in code, waiting for stills: the early access list (`packages/waitlist`,
+`api/waitlist.ts`, migration file only; needs `RESEND_API_KEY` and
+`WAITLIST_FROM`), "Move in as" on a playable raccoon's card (saved with
+lane 7's `auth/pendingRaccoon.ts`, carried by sign-up), the city sound key
+in the top bar (off until pressed), and the Film 4 slot (`heroLoop.ts`:
+fill in the three files and the loop replaces the live street).
+
+2. Restyle the account card to the website brand, once lane 7's new card
+   is merged (restyling the old one would only conflict with it).
+3. Refresh the fallback stills (`/media/hero-still*`) from the new framing.
+4. Check the sound key and "Move in as" at 844x390 and 780x360.
+5. Rerun the hardening and pixel-ratio e2e tests on a quiet machine, then
    a fresh re-audit.
-9. Legal review of Privacy, Terms and Community Rules before launch.
+6. Legal review of Privacy, Terms and Community Rules before launch.

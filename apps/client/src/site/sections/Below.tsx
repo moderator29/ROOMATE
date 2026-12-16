@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import { Characters } from './Characters.tsx';
 import { Coming } from './Coming.tsx';
+import { EarlyAccess } from './EarlyAccess.tsx';
 import { Community } from './Community.tsx';
 import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
@@ -36,6 +37,7 @@ export function Below(): React.JSX.Element {
       <News />
       <FaqBlock />
       <Community />
+      <EarlyAccess />
       <Final />
     </>
   );

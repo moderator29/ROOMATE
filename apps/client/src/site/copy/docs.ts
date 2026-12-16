@@ -259,6 +259,10 @@ const PRIVACY: DocContent = {
           'Messages you send in the game’s chat, and reports you make or that are made about you.',
           'Help requests you send us.',
         ),
+        p(
+          'If you join early access on the website, we keep your email address, when you joined and whether you confirmed it. We send the confirmation through an email delivery service, and use the address only to tell you about early access.',
+        ),
+        review('Name the email delivery service and its data location before launch.'),
       ],
     },
     {

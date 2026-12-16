@@ -34,43 +34,41 @@ const whole = (shot: string, join: Join, joinS: number): Piece => ({
   joinS,
 });
 
+/*
+ * Dissolves are eight frames (0.27 s): long enough to soften a cut, too short
+ * to read as two raccoons over each other. The dips to black stay longer.
+ */
 export const EDIT: readonly Piece[] = [
   /* The hook: calm blue dusk on the Row, then a snowball on the lens. */
   whole('snowball', 'cut', 0),
   { shot: 'card-open', from: 0, to: 4.8, join: 'fadewhite', joinS: 0.5 },
-  whole('city-aerial', 'fade', 0.7),
-  whole('hero-corner', 'fade', 0.5),
+  whole('city-aerial', 'fade', 0.27),
+  whole('hero-corner', 'fade', 0.27),
   /* The same street, now in the player's hands. */
   whole('play-street', 'cut', 0),
-  { shot: 'dusk-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.6 },
-  { shot: 'market-row', from: 0, to: 16, join: 'fade', joinS: 0.5 },
+  { shot: 'dusk-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.27 },
+  { shot: 'market-row', from: 0, to: 16, join: 'fade', joinS: 0.27 },
   whole('square', 'smoothleft', 0.4),
   /* "Run!" and straight into the station: cut on the action. */
   { shot: 'station-aerial', from: 0.5, to: 6.5, join: 'cut', joinS: 0 },
-  whole('station-hall', 'fade', 0.4),
+  whole('station-hall', 'fade', 0.27),
   whole('train-door', 'cut', 0),
   whole('train-seat', 'smoothleft', 0.4),
-  { shot: 'club-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.7 },
-  whole('club-street', 'fade', 0.5),
+  { shot: 'club-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.27 },
+  whole('club-street', 'fade', 0.27),
   /* Through the door: a dip to black and into the noise. */
   { shot: 'club-inside', from: 0, to: 16.8, join: 'fadeblack', joinS: 0.4 },
   /* The flash freezes into the photo they will never post. */
   { shot: 'club-inside', from: 16.8, to: 17.9, join: 'fadewhite', joinS: 0.15, photo: true },
   { shot: 'club-inside', from: 16.8, to: 23.2, join: 'fadewhite', joinS: 0.15 },
-  { shot: 'late-aerial', from: 0.8, to: 6.5, join: 'fadeblack', joinS: 0.8 },
+  /* In below the darkest roofs: the first second and a half is nearly black. */
+  { shot: 'late-aerial', from: 2.3, to: 6.5, join: 'fadeblack', joinS: 0.5 },
   /* Into the walk with the crew already close: no two calm shots back to back. */
-  { shot: 'walk-home', from: 3.2, to: 16.85, join: 'fade', joinS: 0.5 },
+  { shot: 'walk-home', from: 3.2, to: 16.85, join: 'fade', joinS: 0.27 },
   /* The preview's render still has the old cut-in over her head here: it is left out. */
   { shot: 'walk-home', from: 18.3, to: 20.4, join: 'cut', joinS: 0 },
-  /* Up in the lift: in, the tail, the doors shut; then the ding on three, out, and the rent. */
-  { shot: 'lift-ride', from: 0, to: 8.45, join: 'fade', joinS: 0.4 },
-  {
-    shot: 'lift-ride',
-    from: 12.8,
-    to: pitch2Shot('lift-ride')?.seconds ?? 0,
-    join: 'cut',
-    joinS: 0,
-  },
+  /* Up in the lift, from inside: in, the press, the tail, the doors, the ride, the ding, out, the rent. */
+  whole('lift-ride', 'fade', 0.27),
   whole('card-close', 'fade', 0.8),
 ];
 

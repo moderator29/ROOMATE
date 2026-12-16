@@ -133,7 +133,9 @@ const HITS: readonly Hit[] = [
   { shot: 'lift-ride', s: 5.4, file: 'lift-door-open', gain: 0.6 },
   { shot: 'lift-ride', s: 7.1, file: 'switch', gain: 0.5 },
   { shot: 'lift-ride', s: 7.1, file: 'lift-door-close', gain: 0.65 },
-  { shot: 'lift-ride', s: 12.8, file: 'lift-ride', gain: 0.45 },
+  /* The hum, the length of the ride (one take is four seconds). */
+  { shot: 'lift-ride', s: 8.47, file: 'lift-ride', gain: 0.5 },
+  { shot: 'lift-ride', s: 11.0, file: 'lift-ride', gain: 0.42 },
   { shot: 'lift-ride', s: 13.2, file: 'lift-ding', gain: 0.85 },
   { shot: 'lift-ride', s: 14.45, file: 'lift-door-open', gain: 0.7 },
   { shot: 'lift-ride', s: 16.5, file: 'switch', gain: 0.45 },

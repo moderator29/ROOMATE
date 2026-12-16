@@ -913,13 +913,20 @@ const LIFT_RIDE: Pitch2Shot = {
   page: 'lift.html',
   seconds: 22.8,
   query: 'view=landing',
+  /*
+   * The landing as they pile in; then inside, high in the corner over the
+   * door, the whole ride: the press and its light, the tail, the doors
+   * shutting in the mirror, the hum, the count on the panel, the ding, the
+   * doors opening behind them and every button. Out on the landing for the
+   * rent.
+   */
   camera: [
     { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8] },
-    { t: 4.6, pos: [-0.55, 1.75, 2.55], look: [0.05, 0.95, -0.8] },
-    { t: 6.2, pos: [-0.35, 1.72, 2.05], look: [0.0, 0.92, -0.75] },
-    { t: 8.45, pos: [-0.3, 1.7, 1.95], look: [0.0, 0.92, -0.75] },
-    { t: 8.5, pos: [-1.55, 1.95, 3.9], look: [0.2, 0.95, -0.6] },
-    { t: 19.6, pos: [-1.4, 1.9, 3.75], look: [0.35, 0.95, -0.2] },
+    { t: 3.85, pos: [-0.62, 1.74, 2.6], look: [0.05, 0.95, -0.8] },
+    { t: 3.9, pos: [-0.6, 2.06, -0.13], look: [0.32, 0.92, -0.95] },
+    { t: 10, pos: [-0.57, 2.04, -0.16], look: [0.3, 0.94, -0.95] },
+    { t: 17.3, pos: [-0.5, 2.0, -0.22], look: [0.36, 0.95, -0.9] },
+    { t: 17.35, pos: [-1.45, 1.9, 3.75], look: [0.3, 0.95, -0.3] },
     { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0] },
   ],
   /* No cut-ins: five raccoons in one car leave no clear side; the lens pushes in on the row instead. */

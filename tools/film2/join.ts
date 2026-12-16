@@ -57,7 +57,8 @@ function main(): void {
     const i = k + 1;
     const next = `a${String(i)}`;
     if (piece.join === 'cut') {
-      graph.push(`[${acc}][p${String(i)}]concat=n=2:v=1:a=0[${next}]`);
+      /* A cut keeps the frame clock, so a dissolve after it still lines up. */
+      graph.push(`[${acc}][p${String(i)}]concat=n=2:v=1:a=0,settb=1/30[${next}]`);
     } else {
       const d = (pieces[i - 1]?.end ?? 0) - piece.at;
       graph.push(

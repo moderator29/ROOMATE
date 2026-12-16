@@ -44,7 +44,7 @@ export const FLIGHT_RIDE = {
   /** Past the knees into the row, side-on. */
   sideMps: 0.55,
   /** A long aisle is walked a little quicker, so the back row is never a trek. */
-  aisleMaxSeconds: 9,
+  aisleMaxSeconds: 9.5,
   /** Turning on the spot. */
   turnSeconds: 0.35,
   /** From standing in front of the seat to sat on it: the `seat-slide` clip's own length. */
@@ -93,14 +93,14 @@ export const FLIGHT_RIDE = {
 
 /** The belt across a seated lap, from the seat origin: where it is anchored and how it runs. */
 export const LAP_BELT = {
-  /** The anchors, at the cushion's sides, just back of the origin. */
-  anchorX: 0.19,
+  /** The anchors: in from the seat's sides, just over the cushion, beside his hips. */
+  anchorInM: 0.06,
   anchorY: C.cushionY + 0.03,
-  anchorZ: -0.03,
-  /** Over the top of the thighs to the buckle, in front of his tummy. */
-  buckleY: C.cushionY + 0.1,
-  buckleZ: 0.15,
-  /** The strap's width and thickness. */
+  /** How far the strap stands off his fur, so it is on him and not in him. */
+  clearM: 0.014,
+  /** Segments in each quarter of the strap round his front. */
+  arcSteps: 6,
+  /** The strap's width (upright, round him) and thickness. */
   strapWidthM: 0.045,
   strapThickM: 0.008,
   buckle: [0.075, 0.05, 0.014] as const,
@@ -154,7 +154,15 @@ export interface FlightSeatPlaces {
   readonly seat: Point;
 }
 
-export function flightSeatPlaces(row: number, seat: number): FlightSeatPlaces {
+/**
+ * Where he walks to for a seat. `sitAhead` is how far ahead of the seat back
+ * his origin goes once sat, which depends on his build (`cabinSitForward`).
+ */
+export function flightSeatPlaces(
+  row: number,
+  seat: number,
+  sitAhead: number = C.sitForward,
+): FlightSeatPlaces {
   const rowZ = cabinRowZ(row);
   const x = cabinSeatX(seat);
   const z = CABIN_ENTRY.doorZ;
@@ -165,7 +173,7 @@ export function flightSeatPlaces(row: number, seat: number): FlightSeatPlaces {
     bulkhead: [0, CABIN_FORWARD_Z - 0.3],
     aisle: [0, rowZ + FLIGHT_RIDE.legroomZ],
     stand: [x, rowZ + FLIGHT_RIDE.legroomZ],
-    seat: [x, rowZ + C.sitForward],
+    seat: [x, rowZ + sitAhead],
   };
 }
 
@@ -208,14 +216,26 @@ export const FLIGHT_RIDE_LENS = {
    * backs and heads. Instead: in the aisle beside the row ahead, on its far
    * side, turned back across to him. `across` is a share of the aisle's half.
    */
-  seatAisle: { ahead: 0.7, across: 0.7, y: 1.2, aimY: 0.5, fov: 60 },
+  seatAisle: { ahead: 1.3, across: 0.9, y: 1.4, aimY: 0.62, fov: 54 },
   /**
    * From the aisle beside his row, down across his lap to the buckle: never
    * over his head, where a big raccoon's head and shoulders fill the lens.
    * `aisleX` is metres out from the aisle's middle toward his side; `clearM`
-   * the least sideways distance kept to his seat's middle.
+   * the least sideways distance kept to his seat's middle. Further from a
+   * window seat the lens closes in (`frameM`: the width of lap it holds), so
+   * his lap fills the frame and not the empty seats he climbed past.
    */
-  belt: { aisleX: 0.08, clearM: 0.8, y: 1.05, ahead: 0.42, aimY: 0.28, aimAhead: 0.14, fov: 48 },
+  belt: {
+    aisleX: 0.08,
+    clearM: 0.8,
+    y: 1.05,
+    ahead: 0.42,
+    aimY: 0.28,
+    aimAhead: 0.16,
+    fov: 48,
+    frameM: 0.95,
+    minFov: 24,
+  },
   /** From his seat, up at the sign over the row ahead. */
   sign: { y: 0.98, ahead: 0.1, fov: 50 },
   /** Over his shoulder, out of his window. */

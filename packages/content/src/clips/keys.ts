@@ -49,7 +49,17 @@ import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
 import { CHORE_CLIP_DEFS, CHORE_CLIP_FACES } from './chores.js';
 import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
 
-export { STAND, mirrorPose, withPose } from './kit.js';
+export {
+  AT_UNIT_M,
+  HIP_AHEAD_OF_MIDDLE_M,
+  SEAT_CUSHION_M,
+  SEAT_HIP_M,
+  SEATED_HIP_AHEAD_M,
+  STAND,
+  STAND_HIP_M,
+  mirrorPose,
+  withPose,
+} from './kit.js';
 
 export const BODY_PARTS = [
   'hips',
@@ -109,6 +119,15 @@ export interface AuthoredClipDef {
    * the floor, whatever the knees are doing.
    */
   readonly free?: boolean;
+  /**
+   * Sat on a seat (a `free` clip). The keys are written on the reference
+   * body (`STAND_HIP_M`), and every other body is fitted to the same seat
+   * as the clip is built: his hips go to the height the keys give, over his
+   * own middle, and each shin swings forward until its sole is on the
+   * floor. Without it a long-legged raccoon kept the reference body's drop
+   * and sat a hand's width over the cushion (found on the plane, 16 December).
+   */
+  readonly seat?: boolean;
 }
 
 /** Seconds each part trails the hips by: the overlap that gives a pose weight. */

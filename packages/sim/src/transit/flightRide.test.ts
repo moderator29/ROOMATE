@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIRLINER_CABIN, flightSeatPlaces } from '@roomate/content';
+import { AIRLINER_CABIN, FLIGHT_RIDE, flightSeatPlaces } from '@roomate/content';
 import {
   flightRideAt,
   flightRideBeats,
@@ -96,7 +96,7 @@ describe('the flight ride', () => {
 
   it('keeps the aisle walk short to the back row', () => {
     const b = flightRideBeats(AIRLINER_CABIN.rows - 1, 3);
-    expect(b.atAisle - b.inAisle).toBeLessThanOrEqual(9.001);
+    expect(b.atAisle - b.inAisle).toBeLessThanOrEqual(FLIGHT_RIDE.aisleMaxSeconds + 0.001);
   });
 
   it('starts on the bridge and ends on it', () => {

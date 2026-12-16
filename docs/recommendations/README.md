@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2505 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1839 film, 666 later. Done 209, in progress 79, assigned 316, open 1895, parked 6.
+**2505 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1839 film, 666 later. Done 215, in progress 79, assigned 374, open 1831, parked 6.
 
 ## How to read an item
 
@@ -81,8 +81,8 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 7           | 23       | 70   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 7           | 26       | 67   | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 12   | 1           | 21       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
@@ -97,11 +97,11 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 362   | 268  | 94    | 39   | 2           | 47       | 273  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 5        | 28   | 1      |
-| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 0        | 30   | 0      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 362   | 268  | 94    | 39   | 2           | 93       | 227  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 10       | 23   | 1      |
+| [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 12       | 32   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 106   | 75   | 31    | 3    | 0           | 19       | 83   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 106   | 75   | 31    | 3    | 0           | 25       | 77   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
@@ -255,3 +255,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 134, 16 December:** the day recap on paper: 2 items in [ui-flows.md](ui-flows.md), top two with file and line.
 - **Wave 135, 16 December:** the Tonight card on the phone: 2 items in [ui-flows.md](ui-flows.md), with file and line.
 - **Re-check 15, 16 December:** CHAR-104 in progress (646bf3f2: wardrobe stills in the light finish at the two phone sizes; the creator not re-shot); CHAR-009 in progress (4709a288: hips on the seat, no pose yet).
+- **Re-check 16, 16 December:** after merging integration at 2b3abad0: the night showcase landed (e4e3a436), so COM-070, COM-071, COM-072, COM-109, COM-136 and COM-137 are done; waves 122 to 135 routed in TODO 2b3abad0, 64 items marked assigned (UI-317 to UI-362, SYS-101 to SYS-106, SND-036 to SND-040, FLOW-036 to FLOW-039, CHAR-105 to CHAR-107).

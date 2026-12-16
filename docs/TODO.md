@@ -108,6 +108,21 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Late budget (G, B, C):** late arrivals are reported against 4 MB, measured at 5.44 MB. The HDR goes to about 150 KB (G) and Tuesday to 450 KB or less (B). The Boss Lady is done at 334 KB (C). Make it fail the run once under.
 - [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.
 
+- [ ] **Deal, then dress (H + S, ruling 16 December):** the creator must not let the player pick a character (UI-350). Run the deal on the device with `spin/draw.ts` until the hosted spin is approved (UI-349). The grid becomes a gallery.
+- [ ] **Typing (H):** W, A, S and D are swallowed in every text field (`input/useInput.ts:99-105`, `useZoomGesture.ts:84-89`). Use the `typing()` guard from `HideHudKey.tsx:42`. UI-330.
+- [ ] **One purse (S):** signed in, the player has two purses (`ForecourtScreen.tsx:89`, `garage.ts:121`, `ticketStore.ts:123`, `nightOutStore.ts:85`, `counterOrder.ts:83`, `activity.ts:116`, `things.ts:319`), and `lib/coin.ts` has two coin scales. UI-354, UI-322. The Tonight confirm shows the Jar but charges the player's coins (UI-361).
+- [ ] **Live shop (S + H):** signing in swaps the whole shop (`ShopScreen.tsx:91-92`); a live buy never reaches the Bag; `shop_items` is never seeded (local migration only, no hosted change without the founder). Selling says "Buy this?" (`LiveShop.tsx:316`); refusals show the database's sentence; the try-on always shows the empty-slot line. UI-317, 318, 320, 321, 325, 326.
+- [ ] **Shifts (S):** the good answer is always the first option, and each trade has only 3 beats (`content/work/beats.ts`, `sim/work/shifts.ts:176-187`). `timesWalkedOut` is never read, and Walk out has no confirm (`ShiftRunView.tsx:94-96`). SYS-101 to 104.
+- [ ] **Captions (C + H):** the airport's voiced lines and radio jokes have no captions (`audio/airportRadio.ts:118-149`). Voices ride the world bus, and `bus.ts` keeps a second copy of the levels. SND-036 to 038, SND-040.
+- [ ] **Volume (H):** two mute switches on two screens (`SettingsScreen.tsx:236-283`, `den.ts:178-179`), and `settings.ts:37-44` never sends the master volume. SND-039.
+- [ ] **Handle (S + MP):** the handle and the line are saved only in the browser (`profile.ts:634-644`); the refusal does not say what is wrong (`HandleSheet.tsx:51-53`). UI-339, UI-340.
+- [ ] **Friends and group (H):** roommate status is hard-coded 'Idling' (`localGame.ts:981`); no message button on a roommate's sheet; Leave group hides under Invite and asks nothing (`GroupInvite.tsx:79-92`). UI-331, 333, 334.
+- [ ] **Title (H):** a scrollbar strip runs down the right edge; the copy says "Starts on Play" and "Kitty" (`welcome.ts:39,42`); it says "Nobody has moved in" while a raccoon waits (`glance.ts:68-73`). FLOW-036 to 039.
+- [ ] **Small screens (H):** Help is a sign-in wall for a guest (`HelpScreen.tsx:66-84`); a failed sale says nothing (`ForecourtScreen.tsx:229-235`); the wardrobe says "Nothing on your face" over the raccoon's shades and cuts the Outfits tab at 844x390; every event receipt says "Something that happened" (`dayRecap.ts:461-472`); "cooler" reads as praise (`copy.ts:479`). UI-352, 355, 344, 359; CHAR-105, 106.
+- [ ] **Polish sweep (H, later):** UI-319, 323, 324, 327 to 329, 332, 335 to 338, 341 to 343, 345 to 348, 351, 353, 356 to 358, 360, 362; SYS-105, 106; CHAR-107.
+- [ ] **Test timeout (S):** `agentsSolid` "two days at a frame-sized step" takes about 5.4 s under full load. Give that test its own timeout, without loosening what it checks.
+- [ ] **E2E port (G):** `reuseExistingServer` silently uses another worktree's dev server on 5173 or 5191. Give each run its own port, or refuse a server whose build id does not match.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

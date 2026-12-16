@@ -3828,3 +3828,10 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   When late measures under 4 MB, the run fails on late too (`tools/perf/first-load.ts`), and the date goes here.
 
 - **Light-only skies load a 256 HDR.** `tools/render/downsize-hdri.py` now also writes 256 x 128 files (a 4x4 linear mean of the 1k). The flat's sky drops from 346 KB to 79 KB as served. The flat's light by day and at night is unchanged: `docs/screens/perf/hdri-256-before-after.jpg`. Backdrops keep the 1k file.
+
+## 16 December 2026, early morning: you are dealt your raccoon, the creator dresses it (main coordinator)
+
+- **The founder's 10 December ruling stands: the player does not pick a character; the game deals one, free.** `CreateCharacterScreen.tsx` currently lets the player pick from the grid (UI-350), and "Who you were dealt" opens a spin that always refuses (UI-349, `spinService.ts:55-59`). Both are wrong against his ruling.
+- **What the creator becomes:** the deal first (the tenancy reveal from `SPIN.md`), then the creator dresses and shapes the raccoon you were dealt: build, personality, wearables. The cast grid stays as a gallery to view and turn, never to pick, with "Picking your own is not available yet" and no price.
+- **Until the hosted spin migration is approved by the founder**, the deal runs on the device with the same `packages/sim/src/spin/draw.ts` and a device seed, so the screen never refuses. It is stored as a local deal and replaced by the server's committed spin once that is live. The guest is told nothing false: the screen does not claim the server proved it.
+- Why: his words decide this, and a spin that always refuses is a dead end on the first screen a new player sees.

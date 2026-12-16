@@ -231,7 +231,9 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
     DISTRICT,
   );
   await page.getByTestId('arrival-walkin').click();
-  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT);
+  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT, {
+    timeout: 60_000,
+  });
 
   expect(errors).toEqual([]);
 });

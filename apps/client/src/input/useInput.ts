@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { cameraView } from '../scene/cameraView.ts';
 import type { MoveInput } from '@roomate/sim';
+import { isTyping } from './typing.ts';
 
 /*
  * The screen is not the world.
@@ -97,6 +98,8 @@ export function useInput(): InputSource {
 
   useEffect(() => {
     const down = (e: KeyboardEvent): void => {
+      // A name or a chat line keeps its letters: W, A, S and D are words there.
+      if (isTyping(e.target)) return;
       if (e.code in KEY_VECTORS) {
         keys.current.add(e.code);
         // Arrow keys scroll the page otherwise, and the game screen never

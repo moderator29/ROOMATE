@@ -16,6 +16,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy';
 
 /** A rectangle on screen, in CSS pixels. */
 interface Box {
@@ -642,26 +643,6 @@ test.describe('HUD layout', () => {
     await cornerRuling(page, viewport);
   });
 });
-
-/**
- * A comedy beat early in the sitting stages itself (the catch-cam, then
- * "Your move") and puts every button away until it is over, Play together
- * included: that is the beat's own rule (`ComedyLayer.tsx`), not a layout
- * fault. A player answers it; so does this, then the buttons come back.
- */
-async function answerAnyBeat(page: Page): Promise<void> {
-  const staged = page.locator('html[data-comedy-staged]');
-  const until = Date.now() + 120_000;
-  while ((await staged.count()) > 0 && Date.now() < until) {
-    const answer = page
-      .getByTestId('comedy-choice')
-      .locator('[data-testid^="comedy-answer-"]')
-      .first();
-    if (await answer.isVisible()) await answer.click();
-    await page.waitForTimeout(1_000);
-  }
-  await expect(staged).toHaveCount(0);
-}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(

@@ -2744,3 +2744,9 @@ Every street, building, destination, vehicle and interior should feel like it be
 
 The objective is not simply to make ROOMATE bigger. It is to make every part of ROOMATE look and feel significantly better.
 
+
+## 16 Dec 2026, about 11:05 UTC: follow-up (word for word)
+
+Image: `2026-12-16-interiors-directive/plane-seats-roomate-every-seat.png` (economy cabin with "ROOMATE" on every headrest).
+
+> This stuffs you put roomate in each sit that's brand need to be number and for sit don't you know how real airports do it and flow make their things go ? You get hat I mean this interiors is for this places too flow etc more refs too flow vibes make this really lovely it looks dry rn in the city and whole games needs some epics looks flow you get this is upgrade so supposed to be fast as the camera quality etc works add 2 more agents on other things while the interior 2 agents work on all other things need it to be fast that's why I now need 4 agents going well hard and sharp on things okey ?!

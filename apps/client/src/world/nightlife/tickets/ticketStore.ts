@@ -17,15 +17,9 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import {
-  buyTicket,
-  openWallet,
-  type NightEvent,
-  type NightTicket,
-  type SimClock,
-} from '@roomate/sim';
+import { buyTicket, type NightEvent, type NightTicket, type SimClock } from '@roomate/sim';
 import type { TicketBoughtMessage, TicketRefusedMessage } from '@roomate/shared';
-import { useProfile } from '../../../state/profile.ts';
+import { settleTill, tillWallet } from '../../../state/jar.ts';
 import { ticketWire } from './ticketWire.ts';
 
 const STORAGE_KEY = 'roomate.tickets.v1';
@@ -118,8 +112,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
       }, BOX_OFFICE_WAIT_MS);
       return;
     }
-    const profile = useProfile.getState();
-    const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+    const wallet = tillWallet(clock);
     const sale = buyTicket({
       wallet,
       tickets: get().tickets,
@@ -139,7 +132,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
     }
     /* A repeat moved nothing: the coins came off the first time. */
     if (!sale.repeat) {
-      profile.addCoins(-sale.ticket.paidMinor);
+      settleTill(sale.wallet, -sale.ticket.paidMinor);
       write(sale.tickets);
     }
     set({

@@ -306,6 +306,18 @@ export interface JarStore extends PersistedJar {
    * Coins to a roommate in the flat, once per `key` (one key per Send form).
    * Any other handle is refused: no wallet outside the flat can receive yet.
    */
+  /**
+   * The wallet a till (the shop, a counter, a resale) debits or credits: the
+   * Jar's own, caught up with the purse first. The till's sim call writes the
+   * entry with the thing's name, and `landTill` keeps it, so a purchase reads
+   * "Instant noodles" in the Trail rather than "Spent in the flat".
+   */
+  readonly tillWallet: (at: WalletClock) => Wallet;
+  /**
+   * Keep what a till's sim call returned. Refused (nothing moves) unless it
+   * is this wallet plus exactly one entry worth `purseDelta`.
+   */
+  readonly landTill: (next: Wallet, purseDelta: number) => boolean;
   readonly send: (
     to: string,
     amountMinor: number,
@@ -438,6 +450,28 @@ export const useJar = create<JarStore>((set, get) => {
       land(moved.wallet, -amountMinor);
       tellStory({ type: 'paid', payment: 'spend', amountMinor, note });
       return { ok: true, txn: moved.txn };
+    },
+
+    tillWallet: (at) => {
+      get().sync(useProfile.getState().coinsMinor, at);
+      return get().wallet;
+    },
+
+    landTill: (next, purseDelta) => {
+      const wallet = get().wallet;
+      const added = next.ledger.at(-1);
+      const fits =
+        next.username === wallet.username &&
+        next.ledger.length === wallet.ledger.length + 1 &&
+        added !== undefined &&
+        next.balanceMinor === wallet.balanceMinor + purseDelta &&
+        added.balanceAfter === next.balanceMinor;
+      if (!fits) return false;
+      land(next, purseDelta);
+      if (purseDelta < 0) {
+        tellStory({ type: 'paid', payment: 'spend', amountMinor: -purseDelta, note: added.note });
+      }
+      return true;
     },
 
     send: (to, amountMinor, note, at, key) => {
@@ -663,6 +697,22 @@ useProfile.subscribe((state) => {
     savings: { ...savings, username },
   });
 });
+
+/**
+ * Apply what a till's sim call did to the wallet `tillWallet` handed it. If
+ * the Jar will not take it back (it moved in between), the purse still moves:
+ * a thing is never handed over for nothing.
+ */
+export function settleTill(next: Wallet, purseDelta: number): void {
+  if (!useJar.getState().landTill(next, purseDelta)) {
+    useProfile.getState().addCoins(purseDelta);
+  }
+}
+
+/** The wallet a till takes, already caught up with the purse. */
+export function tillWallet(at: WalletClock): Wallet {
+  return useJar.getState().tillWallet(at);
+}
 
 function snapshot(store: JarStore): PersistedJar {
   return {

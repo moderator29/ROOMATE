@@ -108,7 +108,7 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
 - [ ] **Shop kit, round two (G):** ten more shop and food court props to reach about 30 (trolley, fitting booth, shoe display, menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, bust, cash wrap).
 - [ ] **Material boards (G):** re-render after the fabric sheen change (`pnpm props materials`).
-- [ ] **Late budget (G, B, C):** late arrivals are reported against 4 MB, measured at 5.44 MB. The HDR goes to about 150 KB (G) and Tuesday to 450 KB or less (B). The Boss Lady is done at 334 KB (C). Make it fail the run once under.
+- [x] **Late budget (G, B, C):** late measured 3.67 MB against 4 MB with Tuesday and the Boss Lady counted; it now fails the run. Lane G slimmed eleven late kit files (`docs/screens/perf/late-dressing-slim-2.jpg`) and fixed the cutoff race (browser clock; the dressing waits for the first-playable moment).
 - [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.
 
 - [ ] **Deal, then dress (H + S, ruling 16 December):** the creator must not let the player pick a character (UI-350). Run the deal on the device with `spin/draw.ts` until the hosted spin is approved (UI-349). The grid becomes a gallery.
@@ -124,7 +124,7 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Small screens (H):** Help is a sign-in wall for a guest (`HelpScreen.tsx:66-84`); a failed sale says nothing (`ForecourtScreen.tsx:229-235`); the wardrobe says "Nothing on your face" over the raccoon's shades and cuts the Outfits tab at 844x390; every event receipt says "Something that happened" (`dayRecap.ts:461-472`); "cooler" reads as praise (`copy.ts:479`). UI-352, 355, 344, 359; CHAR-105, 106.
 - [ ] **Polish sweep (H, later):** UI-319, 323, 324, 327 to 329, 332, 335 to 338, 341 to 343, 345 to 348, 351, 353, 356 to 358, 360, 362; SYS-105, 106; CHAR-107.
 - [ ] **Test timeout (S):** `agentsSolid` "two days at a frame-sized step" takes about 5.4 s under full load. Give that test its own timeout, without loosening what it checks.
-- [ ] **E2E port (G):** `reuseExistingServer` silently uses another worktree's dev server on 5173 or 5191. Give each run its own port, or refuse a server whose build id does not match.
+- [x] **E2E port (G):** each worktree has its own dev-server port (`tools/dev/worktree.ts`, `E2E_PORT`), and the global setup refuses a server whose page names another worktree (`E2E_ANY_BUILD=1` to override).
 
 ## Lane A: THE CITY (`real-world`)
 

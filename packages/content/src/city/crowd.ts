@@ -1478,7 +1478,7 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
 /**
  * What the crowd costs, and where it stops paying full price.
  *
- * The nearest `nearCount` people inside `nearRadiusMetres` of the player are
+ * The nearest `nearCount` people inside `nearRadiusMetres` of the camera are
  * the full skinned model, each its own draw call. Everybody else is the far
  * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
  * drawn in one call for the whole street. A person keeps their full model
@@ -1494,6 +1494,12 @@ export const CROWD_LOD = {
   nearCount: 16,
   nearRadiusMetres: 22,
   nearReleaseMetres: 25,
+  /**
+   * How much closer to the camera somebody has to be to take a full model
+   * from a holder when all are taken. Enough that two people walking side
+   * by side do not trade the slot every frame.
+   */
+  nearSwapMarginMetres: 3,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
   farTexturePx: 256,

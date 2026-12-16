@@ -3,7 +3,7 @@
  * snow drifting through it in winter. One switch changes the campaign.
  */
 
-import { Snowflake, Sparkles, ArrowRight } from '../../ui/icons/site.ts';
+import { Snowflake, Sparkles, ChevronRight } from '../../ui/icons/site.ts';
 import { ACTIVE_SEASON, CAMPAIGNS } from '../copy/season.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import styles from './season.module.css';
@@ -35,7 +35,7 @@ export function Season(): React.JSX.Element {
         </div>
         <SiteLink href={season.href} className={styles.action}>
           {season.action}
-          <ArrowRight size={16} />
+          <ChevronRight size={16} />
         </SiteLink>
       </div>
     </section>

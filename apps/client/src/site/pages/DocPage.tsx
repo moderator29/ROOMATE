@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ArrowRight } from '../../ui/icons/site.ts';
+import { ChevronRight } from '../../ui/icons/site.ts';
 import { Crown } from '../brand/Crown.tsx';
 import { DOC_TEXT, DOCS, type DocSection } from '../copy/docs.ts';
 import { COLLECTION_IDS, COLLECTIONS_PAGE, COLLECTIONS_TEXT } from '../copy/collections.ts';
@@ -164,7 +164,7 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
                 {RELATED.filter((link) => link.page !== page).map((link) => (
                   <SiteLink key={link.page} href={`/${link.page}`} className={styles.nextLink}>
                     {link.label}
-                    <ArrowRight size={16} />
+                    <ChevronRight size={16} />
                   </SiteLink>
                 ))}
               </div>

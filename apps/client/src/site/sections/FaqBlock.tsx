@@ -3,7 +3,7 @@
  * FAQ page. Native disclosure, so it works by keyboard and without script.
  */
 
-import { ArrowRight, Plus } from '../../ui/icons/site.ts';
+import { ChevronRight, Plus } from '../../ui/icons/site.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
 import { FAQ_BLOCK } from '../copy/sections.ts';
 import { SiteLink } from '../SiteLink.tsx';
@@ -29,7 +29,7 @@ export function FaqBlock(): React.JSX.Element {
           />
           <SiteLink href="/faq" className={shared.ghostKey} testId="site-faq-all">
             {FAQ_BLOCK.all}
-            <ArrowRight size={16} />
+            <ChevronRight size={16} />
           </SiteLink>
         </div>
         <Reveal className={styles.list}>

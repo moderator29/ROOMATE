@@ -9,9 +9,7 @@
  */
 
 import {
-  ArrowRight as LucideArrowRight,
   ArrowUp as LucideArrowUp,
-  ArrowUpRight as LucideArrowUpRight,
   BookOpen as LucideBookOpen,
   ChevronDown as LucideChevronDown,
   Coins as LucideCoins,
@@ -56,9 +54,7 @@ import {
 } from 'lucide-react';
 import { familyIcon } from './family.tsx';
 
-export const ArrowRight = familyIcon(LucideArrowRight);
 export const ArrowUp = familyIcon(LucideArrowUp);
-export const ArrowUpRight = familyIcon(LucideArrowUpRight);
 export const BookOpen = familyIcon(LucideBookOpen);
 export const ChevronDown = familyIcon(LucideChevronDown);
 export const Coins = familyIcon(LucideCoins);

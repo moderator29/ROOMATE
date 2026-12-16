@@ -7,7 +7,7 @@
 
 import { useRef, type MouseEvent, type PointerEvent } from 'react';
 import { cx } from '../ui/cx.ts';
-import { ArrowRight } from '../ui/icons/site.ts';
+import { ChevronRight } from '../ui/icons/site.ts';
 import { useCurtain } from './curtain/curtainStore.ts';
 import styles from './playKey.module.css';
 
@@ -72,7 +72,7 @@ export function PlayKey({
         {line === undefined ? null : <span className={styles.line}>{line}</span>}
       </span>
       <span className={styles.arrow} aria-hidden="true">
-        <ArrowRight size={size === 'hero' ? 20 : 16} />
+        <ChevronRight size={size === 'hero' ? 20 : 16} />
       </span>
     </a>
   );

@@ -13,7 +13,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ArrowRight, ChevronDown, MapPin } from '../../ui/icons/site.ts';
+import { ChevronRight, ChevronDown, MapPin } from '../../ui/icons/site.ts';
 import { Crown } from '../brand/Crown.tsx';
 import { Flourish } from '../brand/Flourish.tsx';
 import { BRAND, HERO } from '../copy/landing.ts';
@@ -162,7 +162,7 @@ export function Hero(): React.JSX.Element {
             />
             <SiteLink href="/#s-world" className={styles.explore} testId="site-hero-explore">
               {HERO.explore}
-              <ArrowRight size={18} />
+              <ChevronRight size={18} />
             </SiteLink>
           </div>
 

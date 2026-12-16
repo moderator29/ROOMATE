@@ -4,7 +4,7 @@
  * counts, no quotes, no channels that do not exist.
  */
 
-import { ArrowRight, House, MessageCircle, UserPlus, Users } from '../../ui/icons/site.ts';
+import { ChevronRight, House, MessageCircle, UserPlus, Users } from '../../ui/icons/site.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { COMMUNITY } from '../copy/sections.ts';
 import { SiteLink } from '../SiteLink.tsx';
@@ -64,7 +64,7 @@ export function Community(): React.JSX.Element {
             )}
             <SiteLink href="/rules" className={shared.ghostKey}>
               {COMMUNITY.rules}
-              <ArrowRight size={16} />
+              <ChevronRight size={16} />
             </SiteLink>
           </div>
         </div>

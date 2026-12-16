@@ -167,6 +167,14 @@ export const DEVICE_FEEL = {
  * an AC in their room runs, and the bills on the living-room table, which
  * a fan on full blows clean off it. Tuning for `scene/Breeze.tsx`.
  */
+/** How a wall socket's lead is drawn: down to the floor, out across it to the set, up its back. */
+export const SOCKET_LEAD = {
+  /** Metres from the wall to the back of what it powers (Flat 3B's TV stand). */
+  runM: 0.95,
+  /** Metres up the back of the stand to the set. */
+  riseM: 0.5,
+} as const;
+
 export const BREEZE = {
   /** Curtains hung as moving parts, so the air can swing them. */
   swaying: ['curtains-living', 'curtains-living-east'],

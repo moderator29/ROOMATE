@@ -113,7 +113,12 @@ export function flightLens(
       };
     case 'belt':
       return {
-        eye: [x * L.belt.towardSeat, L.belt.y, z + L.belt.ahead],
+        /* In the aisle, and further ahead for a seat beside it, so the lens is never in his head. */
+        eye: [
+          side * L.belt.aisleX,
+          L.belt.y,
+          z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - side * L.belt.aisleX)),
+        ],
         at: [x, L.belt.aimY, z + L.belt.aimAhead],
         fov: L.belt.fov,
       };

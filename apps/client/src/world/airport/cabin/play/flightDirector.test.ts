@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AIRLINER_CABIN, CABIN_ENTRY, CABIN_FORWARD_Z } from '@roomate/content';
+import {
+  AIRLINER_CABIN,
+  CABIN_ENTRY,
+  CABIN_FORWARD_Z,
+  cabinRowZ,
+  cabinSeatX,
+} from '@roomate/content';
 import { flightRideAt, flightRideBeats, flightRideSeconds } from '@roomate/sim';
 import { CABIN_BACK_Z, wallX } from '../cabinKit.ts';
 import { flightLens, flightShot } from './flightDirector.ts';
@@ -35,5 +41,17 @@ describe('the flight camera', () => {
     expect(at(b.signOn + 0.3)).toBe('sign');
     expect(at(b.unclicked)).toBe('belt');
     expect(at(1)).toBe('bridge');
+  });
+
+  it('keeps the belt lens out of his head, in every seat of a row', () => {
+    /* Found filming Film 3: the lens stood inside the rider's head, over his lap. */
+    for (let seat = 0; seat < 6; seat += 1) {
+      const row = 14;
+      const b = flightRideBeats(row, seat);
+      const frame = flightRideAt(b.clicked, row, seat);
+      const [ex, , ez] = flightLens('belt', frame, row, seat).eye;
+      const head = [cabinSeatX(seat), cabinRowZ(row) + AIRLINER_CABIN.sitForward] as const;
+      expect(Math.hypot(ex - head[0], ez - head[1])).toBeGreaterThan(0.8);
+    }
   });
 });

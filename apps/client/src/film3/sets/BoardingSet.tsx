@@ -37,7 +37,7 @@ const LAST: Cut = { from: 3.6, to: 4.8, ride: 19.4, shot: 'belt' };
 const CUTS: readonly Cut[] = [
   FIRST,
   { from: 1.4, to: 2.6, ride: 9.6, shot: 'aisle' },
-  { from: 2.6, to: 3.6, ride: 15.9, shot: 'seat' },
+  { from: 2.6, to: 3.6, ride: 17.6, shot: 'seat' },
   LAST,
 ];
 

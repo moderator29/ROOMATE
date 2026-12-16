@@ -14,6 +14,7 @@
 import { useFrame } from '@react-three/fiber';
 import { memo, useRef } from 'react';
 import {
+  HERO_RAIL_TRACK,
   TAKE_OFF_FPS,
   TRAIN_RIDE,
   TRAIN_RIDE_SHOTS,
@@ -25,6 +26,10 @@ import { TrainRideScene } from '../../world/rail/ride/TrainRideScene.tsx';
 import { filmSeconds, useFilmFrame } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
 import type { Shot } from '../ShotCamera.tsx';
+
+const DOOR_X = TRAIN_RIDE.places.doorway[0];
+const TRACK_Z = HERO_RAIL_TRACK.trackZ;
+const W = TRAIN_RIDE.places.wait;
 
 const SET_FROM = 126.4;
 /** The ride flies its own lens (`TrainRideScene`), so the stage's is idle. */
@@ -45,13 +50,31 @@ interface Cut {
 
 /* The yoghurt row is on the cast's own loop (`TRAIN_LINES`): the first line at 24.5 s, the face at 30.3 s. */
 const DOOR_CUT: Cut = { from: 0, to: 2.0, ride: 8.8, shot: TRAIN_RIDE_SHOTS.door };
-const OUT_CUT: Cut = { from: 10.6, to: 12.2, ride: 63.6, shot: TRAIN_RIDE_SHOTS.out };
+/* Along the platform from the east, clear of the waiting crowd, as he steps off. */
+const OUT_CUT: Cut = {
+  from: 10.6,
+  to: 12.2,
+  ride: 64.6,
+  shot: {
+    eye: [DOOR_X + 4.6, 1.5, W[1] - 0.9],
+    at: [DOOR_X - 0.6, 1.0, TRAIN_RIDE.places.doorway[1] - 0.6],
+    fov: 46,
+    inside: false,
+  },
+};
+/* Down the car to the row by the far door, close enough to read their bubbles. */
+const ROW: TrainRideShot = {
+  eye: [DOOR_X + 2.6, 1.5, TRACK_Z + 0.55],
+  at: [DOOR_X + 6.2, 1.25, TRACK_Z + 0.1],
+  fov: 46,
+  inside: true,
+};
 const CUTS: readonly Cut[] = [
   DOOR_CUT,
-  { from: 2.0, to: 3.8, ride: 15.4, shot: TRAIN_RIDE_SHOTS.seat },
-  { from: 3.8, to: 6.2, ride: 24.4, shot: TRAIN_RIDE_SHOTS.row },
+  { from: 2.0, to: 3.8, ride: 15.8, shot: TRAIN_RIDE_SHOTS.seat },
+  { from: 3.8, to: 6.2, ride: 24.4, shot: ROW },
   { from: 6.2, to: 7.4, ride: 27.4, shot: TRAIN_RIDE_SHOTS.sip },
-  { from: 7.4, to: 9.4, ride: 30.4, shot: TRAIN_RIDE_SHOTS.row },
+  { from: 7.4, to: 9.4, ride: 30.4, shot: ROW },
   { from: 9.4, to: 10.6, ride: 57.4, shot: TRAIN_RIDE_SHOTS.arrive },
   OUT_CUT,
 ];

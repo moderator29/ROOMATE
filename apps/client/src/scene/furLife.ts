@@ -162,6 +162,23 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
 }
 
 /**
+ * Puts the tail and ears into a shader once. A material the rig sets up
+ * again (a new sunburn, a new light) chains a second install over the
+ * first: the newest uniforms win, and the code goes in only once, or the
+ * shader fails to compile on a redefinition and the raccoon is not drawn.
+ */
+export function injectFur(
+  shader: { uniforms: Record<string, unknown>; vertexShader: string },
+  made: FurUniforms,
+): void {
+  Object.assign(shader.uniforms, made);
+  if (shader.vertexShader.includes(`attribute vec2 ${ATTRIBUTE};`)) return;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`);
+}
+
+/**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns
  * the uniforms a `FurDriver` writes, or null when there is nothing to move.
@@ -193,10 +210,7 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
     const beforeKey = material.customProgramCacheKey.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
       before(shader, renderer);
-      Object.assign(shader.uniforms, made);
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`);
+      injectFur(shader, made);
     };
     material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
     material.needsUpdate = true;

@@ -113,12 +113,35 @@ export const FRONTAGE = {
 export const KERB_SNOW = {
   /** One ridge every so many metres, broken where the kerb drops. */
   pieceM: 2.4,
-  widthM: 0.75,
-  heightM: 0.3,
+  widthM: 0.9,
+  heightM: 0.38,
   /** How far into the road from the kerb face. */
   outM: 0.32,
   colour: '#eef2f6',
   slush: '#8d949b',
+  /**
+   * The shape of one lump (16 December, follow-up 5: the smooth bank read
+   * as a pipe). Noise at two scales and how hard each pushes the surface,
+   * how flat the foot is pressed and the crest slumps, how far it leans
+   * downwind, and how high the tyre-grey foot reaches, metres.
+   */
+  lump: {
+    detail: 3,
+    bigScale: 2.4,
+    bigAmount: 0.6,
+    smallScale: 6.5,
+    smallAmount: 0.2,
+    foot: 0.15,
+    crest: 0.85,
+    lean: 0.2,
+    dirtyTo: 0.12,
+  },
+  /** Lump shapes drawn (one draw call each), and the share of pieces left out so the bank breaks up. */
+  shapes: 3,
+  /* A continuous ridge (16 December, main's note): broken only at crossings, driveways and junctions. */
+  gaps: 0,
+  /** A lump's light of its own, so a bank reads white in the shade and at dusk. */
+  glow: '#1c2028',
 } as const;
 
 /**
@@ -261,4 +284,33 @@ export const DEEP_END_FRONT = {
   /** Open from this hour; the queue stands from then until closing. */
   openHour: 21,
   closeHour: 4,
+} as const;
+
+/**
+ * Festoon lights strung across the street (16 December, follow-up 6: "the
+ * city is dry"; strings of bulbs over a few streets and cafes). Each run
+ * hangs from one side of the street to the other at `height`, sagging
+ * `sag` metres in the middle, with a bulb every `spacing` metres. They burn
+ * softly by day and come up with the lamps. District metres.
+ */
+export const FESTOONS = {
+  runs: [
+    /* Across the middle avenue, through the hero corner. */
+    { from: [-9.5, 4] as const, to: [9.5, 7] as const },
+    { from: [-9.5, 12] as const, to: [9.5, 9] as const },
+    /* Zig-zag over the Row west of the avenue. */
+    { from: [-14, 17.5] as const, to: [-20, 34.5] as const },
+    { from: [-20, 34.5] as const, to: [-27, 17.5] as const },
+    { from: [-27, 17.5] as const, to: [-34, 34.5] as const },
+    { from: [-34, 34.5] as const, to: [-41, 17.5] as const },
+  ],
+  height: 6.2,
+  sag: 0.9,
+  spacing: 0.75,
+  bulbM: 0.11,
+  bulb: '#ffd08a',
+  wire: '#2a2622',
+  /** Light of a bulb by day and at full night (bloom catches above about one). */
+  byDay: 0.6,
+  atNight: 3.2,
 } as const;

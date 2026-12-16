@@ -21,6 +21,8 @@ interface CityPostProps {
   readonly night: number;
   /** Winter: the hour's grade turned cold (`WINTER.grade`). */
   readonly winter?: boolean;
+  /** A bright day: in winter too the sky is the clean physical blue, not the snow sky. */
+  readonly clear?: boolean;
 }
 
 export function CityPost({
@@ -28,6 +30,7 @@ export function CityPost({
   hour,
   night,
   winter = false,
+  clear = false,
 }: CityPostProps): React.JSX.Element {
   const look = useLook('downtown', hour);
   const grade = useMemo(
@@ -35,13 +38,15 @@ export function CityPost({
     [winter, look.grade],
   );
   const lut = useGradeLut(grade);
-  /* Winter paints its own sky (`WinterSky`): the physical one is a summer blue. */
-  const sky = usePhysicalSky(hour, look.band, settings.post && !winter);
+  /* Winter paints its own snow sky (`WinterSky`); on a bright winter day the
+     physical blue is right (follow-up 3, 16 December: "sun clear, shining"). */
+  const snowSky = winter && !clear;
+  const sky = usePhysicalSky(hour, look.band, settings.post && !snowSky);
   return (
     <>
       {sky !== undefined ? (
         <FarGround />
-      ) : winter ? (
+      ) : snowSky ? (
         <WinterSky hour={hour} />
       ) : (
         <CitySky hour={hour} night={night} />

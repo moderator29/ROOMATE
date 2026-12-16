@@ -77,6 +77,7 @@ import {
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
 import { FacadeSigns } from './city/FacadeSigns.tsx';
+import { Festoons } from './city/Festoons.tsx';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
 import { Planting } from './landscape/Planting.tsx';
@@ -483,7 +484,7 @@ export function StreetScene({
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
-        {winter ? <Winter sleet={weather.id === 'sleet'} /> : null}
+        {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
@@ -524,6 +525,7 @@ export function StreetScene({
         <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
         <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
         <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
+        <Festoons night={sky.night} />
         <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
@@ -640,7 +642,13 @@ export function StreetScene({
         {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         <StreetCostProbe />
-        <CityPost settings={settings} hour={sky.hour} night={sky.night} winter={winter} />
+        <CityPost
+          settings={settings}
+          hour={sky.hour}
+          night={sky.night}
+          winter={winter}
+          clear={weather.id === 'bright'}
+        />
         {filming ? <FilmCamera /> : null}
         <FilmSlot stage="street" />
         {children}

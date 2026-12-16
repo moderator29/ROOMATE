@@ -17,8 +17,10 @@ import type { RoadLayout } from '../road/layout.ts';
 export interface SnowLump {
   readonly x: number;
   readonly z: number;
-  /** Radians about Y: the lump's long axis runs along the kerb. */
+  /** Radians about Y: the lump's long axis runs along the kerb, give or take. */
   readonly yaw: number;
+  /** Which of the lump shapes (`KERB_SNOW.shapes`) this one is. */
+  readonly shape: number;
   readonly length: number;
   readonly width: number;
   readonly height: number;
@@ -52,21 +54,26 @@ export function kerbSnowLumps(
             at <= z.to + k.pieceM / 2,
         );
         if (clear) continue;
+        /* Broken up: the plough and the shovels left gaps, never one long ridge. */
+        if (jitter(at, sign * 3.1, seg.halfWidth) < k.gaps) continue;
         const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
         const centre = points[0] ?? p2(0, 0);
         const dir = dirs[0] ?? p2(1, 0);
         const r = jitter(seg.length, at, sign);
         const width = k.widthM * (0.75 + 0.5 * r);
-        const offset = seg.halfWidth - width / 2 + 0.04;
+        /* Hugging the kerb: most of the lump's width against the kerb face, its foot on the kerb line. */
+        const offset = seg.halfWidth - width * 0.32;
         const at2 = add(centre, scale(rightOf(dir), sign * offset));
         if (!within(at2.x, at2.z)) continue;
         out.push({
           x: at2.x,
           z: at2.z,
-          yaw: Math.atan2(dir.x, dir.z),
-          length: k.pieceM * (1.15 + 0.4 * jitter(at, sign, i)),
+          yaw: Math.atan2(dir.x, dir.z) + (jitter(i, sign, at) - 0.5) * 0.22,
+          shape: Math.floor(jitter(at, i, sign * 5.3) * k.shapes) % k.shapes,
+          /* Longer than the spacing, so neighbours overlap into one lumpy ridge. */
+          length: k.pieceM * (1.35 + 0.45 * jitter(at, sign, i)),
           width,
-          height: k.heightM * (0.6 + 0.8 * jitter(i, at, seg.halfWidth)),
+          height: k.heightM * (0.75 + 0.5 * jitter(i, at, seg.halfWidth)),
         });
       }
     }

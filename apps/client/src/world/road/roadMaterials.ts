@@ -311,7 +311,8 @@ float roadSnow = 0.0;
     float lane = abs(vRoad.x);
     float crown = 1.0 - smoothstep(0.16, 0.4, lane);
     float edge = smoothstep(1.2, 1.6, lane);
-    lie = max(crown * 0.7, edge) * smoothstep(0.2, 0.55, field + 0.12);
+    /* Follow-up 3, 16 December: the road is ploughed clear; slush keeps to the lane edges. */
+    lie = max(crown * 0.25, edge) * smoothstep(0.2, 0.55, field + 0.12);
   } else {
     lie = smoothstep(0.55, 0.85, field) * 0.45;
   }
@@ -326,7 +327,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow *
 roadSnow = smoothstep(0.5, 0.8, roadFine.r) * ${(WINTER.slush * WINTER.paintSlush).toFixed(3)};
 diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.slushColour)}, roadSnow * uRoadSnow);
 #else
-roadSnow = smoothstep(0.22, 0.55, roadN.g * 0.5 + roadFine.b * 0.5) * ${WINTER.pavement.toFixed(3)};
+roadSnow = smoothstep(0.14, 0.42, roadN.g * 0.5 + roadFine.b * 0.5) * ${WINTER.pavement.toFixed(3)};
 diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WINTER.coverColour)}, roadSnow * uRoadSnow);
 #endif
 roadSnow *= uRoadSnow * (1.0 - roadPuddle);`,

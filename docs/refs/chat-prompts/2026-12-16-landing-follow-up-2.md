@@ -517,3 +517,9 @@ The website should feel like the beginning of the game experience, not an advert
 </pasted_content id="008a">
 
 ````
+
+## Follow-up 3 (16 Dec), word for word
+
+````text
+Add faq okay please add it back yes and some buttons lead to docs and term and service page and how to play pages okay and other pages to view collections flows etc etc you get me ?!
+````

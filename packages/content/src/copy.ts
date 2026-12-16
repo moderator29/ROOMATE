@@ -1204,6 +1204,7 @@ export const SHELL_COPY = {
   'jar.note.payIn': 'Into the rent jar',
   'rent.payIn': 'Pay in {amount} of yours',
   'rent.paidIn': 'Paid in. The jar looks less worried.',
+  'rent.warned': 'Landlord: Rent was due. I am sure it is on its way.',
 
   // Send: pick a player, name an amount, and pass the guard first.
   'send.title': 'Send',

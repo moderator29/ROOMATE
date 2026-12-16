@@ -17,8 +17,11 @@ export const EVICTION = {
   startPatience: 100,
   patienceMin: 0,
   patienceMax: 100,
-  /** Lost for each rent day that passes unpaid. */
-  patiencePerMissedDay: 30,
+  /**
+   * Lost for each rent day that passes unpaid. 25 puts the first miss at
+   * "warned" (75), the second at the notice (50), the third at final (25).
+   */
+  patiencePerMissedDay: 25,
   /** At or below this he serves the notice in person. */
   noticeAt: 70,
   /** At or below this the next missed day ends the run. */

@@ -130,6 +130,15 @@ export function noticeDue(
   return { due: true, stage, arrears };
 }
 
+/**
+ * True when missed rent has just moved the landlord from clear to warned:
+ * the day he leaves a note rather than knocking. Read from the patience
+ * before and after `chargeArrears`, so it fires once per slide, never again.
+ */
+export function warningDue(before: LandlordState, after: LandlordState): boolean {
+  return evictionStage(before.patience) === 'clear' && evictionStage(after.patience) === 'warned';
+}
+
 /** Mark the notice served today, so he does not knock again tomorrow. */
 export function serveNotice(landlord: LandlordState, day: number): LandlordState {
   return { ...landlord, servedDay: day };

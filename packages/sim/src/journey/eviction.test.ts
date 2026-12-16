@@ -9,6 +9,7 @@ import {
   movePatience,
   noticeDue,
   patienceFor,
+  warningDue,
   rentArrears,
   serveNotice,
 } from './eviction.js';
@@ -50,7 +51,9 @@ describe('what the household owes', () => {
 describe('the ladder', () => {
   it('starts clear and falls a step per missed rent day', () => {
     expect(evictionStage(patienceFor(0))).toBe('clear');
-    expect(evictionStage(patienceFor(1))).toBe('notice');
+    /* The first missed rent is a warning, never the notice straight away. */
+    expect(evictionStage(patienceFor(1))).toBe('warned');
+    expect(evictionStage(patienceFor(2))).toBe('notice');
     expect(evictionStage(patienceFor(3))).toBe('final');
   });
 
@@ -68,32 +71,45 @@ describe('the ladder', () => {
   });
 });
 
+/** The second rent day: two missed, the notice. */
+const LATE_DAY = RENT_DAY * 2;
+
 describe('the knock on the door', () => {
   it('never comes to a tenant who pays', () => {
     const landlord = createLandlord();
     expect(noticeDue(landlord, RENT_DAY, RENT_DAY + 1).due).toBe(false);
   });
 
-  it('comes on the first rent day that goes unpaid', () => {
-    const landlord = chargeArrears(createLandlord(), rentArrears(0, RENT_DAY));
+  it('warns on the first rent day that goes unpaid, and does not knock yet', () => {
+    const before = createLandlord();
+    const landlord = chargeArrears(before, rentArrears(0, RENT_DAY));
     const check = noticeDue(landlord, 0, RENT_DAY);
+    expect(check.due).toBe(false);
+    expect(check.stage).toBe('warned');
+    expect(warningDue(before, landlord)).toBe(true);
+    expect(warningDue(landlord, landlord)).toBe(false);
+  });
+
+  it('comes on the second rent day that goes unpaid', () => {
+    const landlord = chargeArrears(createLandlord(), rentArrears(0, LATE_DAY));
+    const check = noticeDue(landlord, 0, LATE_DAY);
     expect(check.due).toBe(true);
     expect(check.stage).toBe('notice');
-    expect(check.arrears.owedMinor).toBe(ECONOMY.rentAmount);
+    expect(check.arrears.owedMinor).toBe(ECONOMY.rentAmount * 2);
   });
 
   it('does not come twice inside his cooldown', () => {
-    let landlord = chargeArrears(createLandlord(), rentArrears(0, RENT_DAY));
-    landlord = serveNotice(landlord, RENT_DAY);
-    expect(noticeDue(landlord, 0, RENT_DAY).due).toBe(false);
-    expect(noticeDue(landlord, 0, RENT_DAY + EVICTION.cooldownDays).due).toBe(true);
+    let landlord = chargeArrears(createLandlord(), rentArrears(0, LATE_DAY));
+    landlord = serveNotice(landlord, LATE_DAY);
+    expect(noticeDue(landlord, 0, LATE_DAY).due).toBe(false);
+    expect(noticeDue(landlord, 0, LATE_DAY + EVICTION.cooldownDays).due).toBe(true);
   });
 
   it('holds off for the days a negotiation bought', () => {
-    let landlord = chargeArrears(createLandlord(), rentArrears(0, RENT_DAY));
-    landlord = grantGrace(landlord, RENT_DAY, 3);
-    expect(noticeDue(landlord, 0, RENT_DAY + 2).due).toBe(false);
-    expect(noticeDue(landlord, 0, RENT_DAY + 3).due).toBe(true);
+    let landlord = chargeArrears(createLandlord(), rentArrears(0, LATE_DAY));
+    landlord = grantGrace(landlord, LATE_DAY, 3);
+    expect(noticeDue(landlord, 0, LATE_DAY + 2).due).toBe(false);
+    expect(noticeDue(landlord, 0, LATE_DAY + 3).due).toBe(true);
   });
 });
 

@@ -138,6 +138,7 @@ import {
   chargeArrears,
   createLandlord,
   noticeDue,
+  warningDue,
   offersFor,
   rentArrears,
   serveNotice,
@@ -179,6 +180,7 @@ import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
+import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
@@ -886,7 +888,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.lateFeesMinor,
       state.household.rentMinor,
     );
+    const before = state.landlord;
     state.landlord = chargeArrears(state.landlord, arrears);
+    /* The first missed rent is a note under the door, not a knock. */
+    if (warningDue(before, state.landlord)) {
+      useNotices.getState().add('message', t('rent.warned'), Date.now());
+    }
     if (state.confrontationId !== null || state.pendingEvent) return;
     const check = noticeDue(
       state.landlord,

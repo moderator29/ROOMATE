@@ -59,20 +59,16 @@ function playUntouched(days: number): readonly Knock[] {
 describe('a lease nobody pays', () => {
   const knocks = playUntouched(16);
 
-  it('brings the landlord to the door on the first rent day', () => {
+  /* The first missed rent is a warning (a note); he knocks on the second. */
+  it('brings the landlord to the door on the second missed rent day, owing twice', () => {
     expect(knocks[0]).toEqual({
-      day: ECONOMY.rentEveryDays,
-      owedMinor: ECONOMY.rentAmount,
+      day: ECONOMY.rentEveryDays * 2,
+      owedMinor: ECONOMY.rentAmount * 2,
     });
   });
 
   it('never brings him before it', () => {
-    expect(knocks.filter((knock) => knock.day < ECONOMY.rentEveryDays)).toEqual([]);
-  });
-
-  it('brings him back for the second rent, owing twice', () => {
-    const second = knocks.find((knock) => knock.day >= ECONOMY.rentEveryDays * 2);
-    expect(second?.owedMinor).toBe(ECONOMY.rentAmount * 2);
+    expect(knocks.filter((knock) => knock.day < ECONOMY.rentEveryDays * 2)).toEqual([]);
   });
 
   it('does not knock every single day in between', () => {

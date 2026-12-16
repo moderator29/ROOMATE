@@ -96,6 +96,22 @@ export const COAST_TRIP_COPY = {
  */
 export const COAST_SHADOW_REACH_M = 40;
 
+/**
+ * How far off the camera a strip of the town's blocks becomes far cards
+ * (`blockCard.ts`), metres to the strip's nearest end (coordinator,
+ * 15 December: "far hotel and town blocks become flat impostor cards past
+ * about 120 m").
+ */
+export const COAST_CARD_FROM_M = 120;
+
+/**
+ * Gull Point's far-off people as the welded figure (`Crowd`'s `lite`):
+ * from this far off the camera, metres, with vertices welded in cubes this
+ * share of a figure's height (coordinator, 15 December: "a simpler far
+ * crowd body … turn it on for the coast").
+ */
+export const COAST_CROWD_LITE = { fromMetres: 45, cell: 0.11 } as const;
+
 /** What Gull Point draws at each graphics tier: the phone budget (coordinator, 15 December). */
 export interface CoastDetail {
   /** Share of the hills' tree crowns drawn, and their subdivision. */

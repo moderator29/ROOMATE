@@ -2682,3 +2682,10 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 18. **CO-18 Clip it:** re-render the last 8 seconds of a comedy beat as a shareable MP4. Medium.
 19. **LU-10 A flat creator and a scene director** for player-made comedy. Large.
 20. **PT-01 A dated contact sheet of every area at four sizes** on every run, so regressions and progress show in one image. Medium.
+
+## Lane A, 16 December (station aerial and city detail)
+
+- **A shared street-light kit.** The station's lamp columns, warm pools and lit tree bases are now one small pattern in `rail/Surroundings.tsx`; lifted into the road kit, every district gets the same lit streets at night from its road network. Medium.
+- **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
+- **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
+- **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.

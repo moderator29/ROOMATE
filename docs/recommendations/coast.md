@@ -1,6 +1,6 @@
 # The coast (Gull Point) and the lake resort
 
-82 items: 61 film, 21 later. Done 10, in progress 0, assigned 3, open 69, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+83 items: 62 film, 21 later. Done 10, in progress 0, assigned 3, open 70, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The coast and the lake resort (film 3's destination)
 
@@ -129,3 +129,11 @@ The coast stills against `docs/ART-DIRECTION.md`, on integration at 98f00f56. In
 | Id        | Item                                                       | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                             | Replaces |
 | --------- | ---------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
 | COAST-082 | The dry sand is striped like corrugated iron at a low sun. | S    | M      | E    | film  | open   | Sum two ripple wavelengths at slightly different angles, warp the phase with the grain noise, halve the strength and ease it down as the sun drops. Re-shoot the promenade at 18:54 and the beach at 14:00 side by side. | new      |
+
+## Wave 165 (16 December): the coast crowd's near tier stays at the halt
+
+The coast crowd in play, read in `apps/client/src/world/coast/play/CoastPlay.tsx` and `CoastTown.tsx` on integration at 67b84110. The crowd draws people near the viewer as full skinned raccoons and the rest as simple ones (`life/Crowd.tsx:17-18`). In play the viewer is pinned to the landing spot: `CoastPlay` passes `useMemo(() => ({ x: start.x, z: start.z }))` (`CoastPlay.tsx:87`), and the scene copies it once into `useRef(viewer)` and never again (`CoastTown.tsx:53`). On the beach, everyone round the player is the far tier, and the full models stay on the empty halt behind him. The harness never shows it: there the camera does not walk (COAST-083).
+
+| Id        | Item                                                                    | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                               | Replaces |
+| --------- | ----------------------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| COAST-083 | The coast crowd draws full detail round the halt, not round the player. | S    | H      | E, G | film  | open   | Let the coast `Scene` take a viewer ref, and pass `CoastPlay`'s `motionRef` (it already holds x and z every frame). Keep the static viewer for the harness. Shoot the beach in play and check the near people are skinned. | new      |

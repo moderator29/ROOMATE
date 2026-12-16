@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-381 items: 284 film, 97 later. Done 40, in progress 3, assigned 91, open 246, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+382 items: 285 film, 97 later. Done 40, in progress 3, assigned 91, open 247, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -736,3 +736,11 @@ The newest stills against `docs/ART-DIRECTION.md` (Interface: "Bright and warm, 
 | ------ | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-380 | The pause sheet is still a dark console panel. | S    | M      | H    | film  | open   | Move the sheet to the light device finish UI-081 made for the phone. Make "Back to it" the gold primary; the rest stay secondary. Re-shoot at the four sizes.       | new      |
 | UI-381 | The crash card is a dark card on a black page. | S    | M      | H    | film  | open   | Use the light card and a CSS-painted backdrop (no WebGL, so it shows when WebGL failed). Make Reload gold and Back secondary. Re-shoot the four `app-crash` stills. | new      |
+
+## Wave 165 (16 December): the deal comes back with an old cloud save
+
+The deal and the cloud save, read in `apps/client/src/lib/cloudSave.ts` and `state/deal.ts` on integration at 67b84110. Every `roomate.*` key except `roomate.help.v1` and `roomate.cloud.v1` travels with the cloud save (`cloudSave.ts:30`), so `roomate.deal.v1` does too. Picking the cloud's older save in a conflict brings back the deal from then: an older `dealtAt`, so the wait may already be over, or no deal at all, so the spin is open again. Deal on this phone, dislike it, pick the cloud's save from yesterday, spin again (UI-382).
+
+| Id     | Item                                                     | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                  | Replaces |
+| ------ | -------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-382 | Restoring an older cloud save brings back an older deal. | S    | M      | H, S | film  | open   | Keep the re-spin time device-only (beside `roomate.cloud.v1` in `DEVICE_ONLY`), and on a restore keep the later of the two deals' times. The raccoon can travel; the wait never moves back. One unit test with two snapshots. | new      |

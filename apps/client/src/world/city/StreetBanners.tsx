@@ -124,6 +124,13 @@ function piecesMesh(pieces: readonly BannerPiece[], colour: string, lit: boolean
     s.set(piece.sx, piece.sy, piece.sz);
     mesh.setMatrixAt(i, m.compose(p, q, s));
   });
+  if (lit) {
+    const tone = new Color();
+    pieces.forEach((piece, i) => {
+      mesh.setColorAt(i, tone.set(piece.colour ?? STREET_BANNERS.edgeLight));
+    });
+    if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
+  }
   mesh.count = pieces.length;
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
@@ -195,9 +202,7 @@ export function StreetBanners({
   const l = STREET_BANNERS.light;
   made.cloth.emissiveIntensity = l.fabricDay + (l.fabricNight - l.fabricDay) * lit;
   made.panel.color.setScalar(l.litDay + (l.litNight - l.litDay) * lit);
-  (made.edges.material as MeshBasicMaterial).color
-    .set(STREET_BANNERS.edgeLight)
-    .multiplyScalar(0.55 + 0.9 * lit);
+  (made.edges.material as MeshBasicMaterial).color.setScalar(0.55 + 0.9 * lit);
 
   useEffect(
     () => () => {

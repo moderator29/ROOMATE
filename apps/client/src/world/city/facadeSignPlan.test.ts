@@ -6,6 +6,16 @@ import { facadeSigns } from './facadeSignPlan.ts';
 const signs = facadeSigns(MARKET_ROW_WALL.fascias);
 
 describe('the signs that climb the street wall', () => {
+  it('names every shop with its own brand, never the same as its near neighbours', () => {
+    const fascias = signs.flatMap((sign) =>
+      sign.cell.kind === 'brand' && sign.cell.part === 'fascia' ? [sign.cell.brand] : [],
+    );
+    expect(fascias.length).toBe(MARKET_ROW_WALL.fascias.length);
+    for (let i = 0; i < fascias.length; i += 1) {
+      expect(fascias.slice(Math.max(0, i - 10), i)).not.toContain(fascias[i]);
+    }
+  });
+
   it('hangs a blade or an upstairs sign over most shops', () => {
     const signed = new Set(signs.map((sign) => sign.buildingId));
     expect(signed.size).toBeGreaterThan(MARKET_ROW_WALL.fascias.length * 0.8);
@@ -13,9 +23,11 @@ describe('the signs that climb the street wall', () => {
     expect(signs.some((sign) => sign.cell.kind === 'upstairs')).toBe(true);
   });
 
-  it('keeps every sign but the awnings above the shop canopy', () => {
+  it('keeps the fascia and awning at the shop, and every other sign above its canopy', () => {
     for (const sign of signs) {
-      if (sign.awning) expect(sign.y).toBeLessThan(STREET_WALL.podium);
+      const atTheShop =
+        sign.cell.kind === 'brand' && (sign.cell.part === 'fascia' || sign.cell.part === 'awning');
+      if (atTheShop) expect(sign.y).toBeLessThan(STREET_WALL.podium);
       else expect(sign.y - sign.height / 2).toBeGreaterThan(STREET_WALL.podium);
     }
   });

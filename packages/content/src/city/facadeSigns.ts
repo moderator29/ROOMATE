@@ -89,9 +89,9 @@ export const FACADE_SIGNS = {
     /** The valance hanging from the front edge. */
     valance: 0.24,
     widest: 6.5,
-    /** Painted styles in the atlas, striped and plain. */
-    styles: 8,
   },
+  /** The shop's own fascia over its glass, proud of the band, metres. */
+  fascia: { widest: 5.4, tallest: 0.95, proud: 0.14 },
   /** Edges and the arms a blade hangs from. */
   edge: '#26282c',
   /** How much brighter the panels burn at full night than by day. */

@@ -8,13 +8,14 @@
  * (`signPlan.ts`); these carry plain trades and level numbers.
  */
 
-import { FACADE_SIGNS, FACADE_TRADES, STREET_WALL } from '@roomate/content';
+import { FACADE_SIGNS, FACADE_TRADES, SHOP_BRANDS, STREET_WALL } from '@roomate/content';
 import type { Fascia } from '@roomate/world';
 
 /** Which atlas cell a face shows. */
 export type FacadeSignCell =
   | { readonly kind: 'blade'; readonly trade: number }
-  | { readonly kind: 'awning'; readonly style: number }
+  /** The shop's own brand (`SHOP_BRANDS`): its fascia, its blade, its awning. */
+  | { readonly kind: 'brand'; readonly part: 'fascia' | 'blade' | 'awning'; readonly brand: number }
   | { readonly kind: 'upstairs'; readonly trade: number; readonly level: number };
 
 export interface FacadeSign {
@@ -46,16 +47,24 @@ export interface FacadeSign {
 class TradeWalk {
   private readonly recent: number[] = [];
 
+  constructor(
+    private readonly count: number,
+    private readonly window: number,
+  ) {}
+
   next(id: string, salt: number): number {
-    let trade = tradeOf(id, salt);
-    for (let i = 0; i < FACADE_TRADES.length && this.recent.includes(trade); i += 1) {
-      trade = (trade + 7) % FACADE_TRADES.length;
+    let pick = Math.floor(roll(id, salt) * this.count) % this.count;
+    for (let i = 0; i < this.count && this.recent.includes(pick); i += 1) {
+      pick = (pick + 7) % this.count;
     }
-    this.recent.push(trade);
-    if (this.recent.length > RECENT) this.recent.shift();
-    return trade;
+    this.recent.push(pick);
+    if (this.recent.length > this.window) this.recent.shift();
+    return pick;
   }
 }
+
+/** How many shops back a brand may not repeat. */
+const BRAND_RECENT = 14;
 
 /** How many signs back a trade may not repeat. */
 const RECENT = 9;
@@ -69,17 +78,14 @@ function roll(id: string, salt: number): number {
   return ((h >>> 0) % 10_000) / 10_000;
 }
 
-function tradeOf(id: string, salt: number): number {
-  return Math.floor(roll(id, salt) * FACADE_TRADES.length) % FACADE_TRADES.length;
-}
-
 /** The blades, upstairs trades and awnings over every redrawn shop on a street wall. */
 export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
   const out: FacadeSign[] = [];
   const blade = FACADE_SIGNS.blade;
   const up = FACADE_SIGNS.upstairs;
   const awning = FACADE_SIGNS.awning;
-  const walk = new TradeWalk();
+  const walk = new TradeWalk(FACADE_TRADES.length, RECENT);
+  const brands = new TradeWalk(SHOP_BRANDS.length, BRAND_RECENT);
   for (const fascia of fascias) {
     const id = fascia.buildingId;
     /* The fascia spans 0.7 of the front (`streetWall`). */
@@ -93,6 +99,20 @@ export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
       z: fascia.z - u * sin + out * cos,
     });
     const side = roll(id, 3) < 0.5 ? -1 : 1;
+    const brand = brands.next(id, 41);
+    /* The shop's own name over its glass. */
+    const fasciaWide = Math.min(fascia.span, FACADE_SIGNS.fascia.widest);
+    out.push({
+      buildingId: id,
+      cell: { kind: 'brand', part: 'fascia', brand },
+      ...at(0, FACADE_SIGNS.fascia.proud, fascia.y),
+      rotationY: fascia.rotationY,
+      width: fasciaWide,
+      height: Math.min(FACADE_SIGNS.fascia.tallest, fasciaWide / 5.3),
+      thick: 0.12,
+      twoSided: false,
+      awning: false,
+    });
     if (roll(id, 7) < blade.share) {
       const ends = front >= blade.pairFrom ? [side, -side] : [side];
       ends.forEach((end, n) => {
@@ -101,7 +121,11 @@ export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
         const y = STREET_WALL.podium + blade.lift + tall / 2;
         out.push({
           buildingId: id,
-          cell: { kind: 'blade', trade: walk.next(id, 5 + n * 31) },
+          /* The near blade is the shop's own; a far one, an upstairs trade's. */
+          cell:
+            n === 0
+              ? { kind: 'brand', part: 'blade', brand }
+              : { kind: 'blade', trade: walk.next(id, 5 + n * 31) },
           ...at(u, blade.gap + blade.reach / 2, y),
           /* Face across the street's length, so it reads from up and down the pavement. */
           rotationY: fascia.rotationY + Math.PI / 2,
@@ -152,7 +176,7 @@ export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
       const u = -side * front * 0.18;
       out.push({
         buildingId: id,
-        cell: { kind: 'awning', style: Math.floor(roll(id, 29) * awning.styles) % awning.styles },
+        cell: { kind: 'brand', part: 'awning', brand },
         ...at(u, 0, awning.top),
         rotationY: fascia.rotationY,
         width,

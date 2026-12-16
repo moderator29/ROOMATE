@@ -16,12 +16,14 @@ import {
   MARKET_ROW_LAYOUT,
   MARKET_ROW_PLANTING,
   MARKET_ROW_SIGNS,
+  MARKET_ROW_FACADE_SIGNS,
 } from '../../world/marketRow.ts';
 import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
 import { NightLights } from '../../render/NightLights.tsx';
 import { CityTowers } from '../../world/city/CityTowers.tsx';
 import { TowerShadows } from '../../world/city/TowerShadows.tsx';
 import { CitySigns } from '../../world/city/CitySigns.tsx';
+import { FacadeSigns } from '../../world/city/FacadeSigns.tsx';
 import { CityPost } from '../../world/city/CityPost.tsx';
 import { RowPaving } from '../../world/city/RowPaving.tsx';
 import { HeroCorner } from '../../world/heroCorner/HeroCorner.tsx';
@@ -62,6 +64,7 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
       <CityTowers boxes={MARKET_ROW_CITY_BOXES} night={sky.night} shadows hour={sky.hour} />
       <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
       <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
+      <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
       <HeroCorner layout={MARKET_ROW_LAYOUT} winter night={sky.night} />
       <DistrictView
         layout={MARKET_ROW_KIT_LAYOUT}

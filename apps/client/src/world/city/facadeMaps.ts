@@ -157,7 +157,7 @@ const ROOM_LIGHTS: readonly (readonly [number, number, number])[] = [
 ];
 
 /** How bright a shop's interior burns after dark, of its painted colour. */
-const SHOP_GLOW = 0.72;
+const SHOP_GLOW = 0.82;
 
 /**
  * Some floors are out for the night and some are working late: a floor's

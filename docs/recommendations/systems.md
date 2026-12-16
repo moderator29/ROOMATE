@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-130 items: 90 film, 40 later. Done 4, in progress 1, assigned 25, open 99, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+131 items: 90 film, 41 later. Done 4, in progress 1, assigned 25, open 100, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -265,3 +265,11 @@ Things made by hand and never freed, read with a scan of every `useMemo` that bu
 | Id      | Item                                                                      | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                            | Replaces |
 | ------- | ------------------------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SYS-130 | Traffic signals and the night street leak their materials on every visit. | S    | L      | A, G | later | open   | Free them in an effect's cleanup, as `AirlinerCabin.tsx:150-163` does: the three materials and both figure textures in `TrafficSignals`, the box and its material in `StreetLife`. Or make the figures once per session and share them. | new      |
+
+## Wave 171 (16 December): a month's streak is worth one shift
+
+The real-day streak over a month, read in `packages/content/src/profile/dailyStreak.ts` and `packages/sim/src/streak/daily.ts` on integration at 67b84110, against the pay in `content/src/work/jobs.ts`. Each milestone pays once (`daily.ts:70`): 15 coins at three days, 40 at seven, 90 at fourteen, 200 at thirty, 450 at sixty, 800 at a hundred (`dailyStreak.ts:21-26`). One shift pays 160 to 260 (`jobs.ts:145-215`). A month of coming back every day earns less than one evening's work, and after day 100 the streak pays nothing at all (SYS-131).
+
+| Id      | Item                                          | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                                                                                                         | Replaces |
+| ------- | --------------------------------------------- | ---- | ------ | ------- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-131 | A thirty-day streak pays less than one shift. | S    | M      | Systems | later | open   | Make the milestones earned moments, not wages: a badge, a wearable, a thing for the flat at 7, 30 and 100 days, in gold. Then a small repeat every 30 days after 100. Keep the migration's copy in step (`daily.test.ts` checks it). Record the change in DECISIONS. | new      |

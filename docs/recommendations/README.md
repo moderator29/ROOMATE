@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2623 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1927 film, 696 later. Done 218, in progress 81, assigned 372, open 1946, parked 6.
+**2625 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1928 film, 697 later. Done 218, in progress 81, assigned 372, open 1948, parked 6.
 
 ## How to read an item
 
@@ -83,7 +83,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 111   | 98   | 13    | 7    | 7           | 26       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 161   | 129  | 32    | 13   | 1           | 21       | 126  | 0      |
-| [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
+| [films.md](films.md)                     | The pitch films and camera grammar                       | 31    | 31   | 0     | 3    | 2           | 0        | 26   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 137   | 121  | 16    | 19   | 4           | 3        | 111  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 2    | 4           | 10       | 27   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 62    | 30   | 32    | 2    | 4           | 12       | 44   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 130   | 90   | 40    | 4    | 1           | 25       | 99   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 131   | 90   | 41    | 4    | 1           | 25       | 100  | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 27    | 19   | 8     | 3    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
@@ -294,3 +294,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 168, 16 December:** the room's money paths nobody walks: 3 items in [multiplayer.md](multiplayer.md), each with file and line.
 - **Wave 169, 16 December:** a clothes stall with no clothes, and richer homes where the chores cannot be done: 1 item in [characters.md](characters.md) and 1 in [home-tiers.md](home-tiers.md), each with file and line.
 - **Wave 170, 16 December:** small switches the game forgets: 1 item each in [ui-flows.md](ui-flows.md), [sound.md](sound.md) and [activities.md](activities.md), each with file and line.
+- **Wave 171, 16 December:** a month's streak worth one shift, and film lines from speakers the shot cannot show: 1 item in [systems.md](systems.md) and 1 in [films.md](films.md), each with file and line.

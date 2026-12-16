@@ -6,7 +6,8 @@
  * such as `clicked`, `liftOff` or `touchdown`, with `?after=` seconds on
  * from it); `?freeze=1` holds there for a still; `?shot=` holds one framing
  * (`FLIGHT_RIDE_SHOTS`); `?seat=` the seat as on a pass (`4A` by default);
- * `?who=` the raccoon; `?hud=off` hides the chip.
+ * `?who=` the raccoon; `?hud=off` hides the chip; `?eye=x,y,z,ax,ay,az` a
+ * lens placed by hand in the cabin's frame (`?fov=` its field, 50 by default).
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -31,6 +32,7 @@ import {
 import { exposeStatsForDebug } from '../../../../perf/stats.ts';
 import { flightLine } from '../play/CabinRideHud.tsx';
 import { FlightRideScene } from '../play/FlightRideScene.tsx';
+import type { FlightLens } from '../play/flightDirector.ts';
 import '../../../transit/harness.css';
 
 function query(name: string): string | null {
@@ -52,6 +54,14 @@ function isCharacter(value: string | null): value is CharacterId {
 
 function isBeat(beats: FlightRideBeats, value: string | null): value is keyof FlightRideBeats {
   return value !== null && value in beats;
+}
+
+/** `?eye=x,y,z,ax,ay,az`: a lens placed by hand, as on the train's harness. */
+function eyeAsked(): FlightLens | null {
+  const n = (query('eye') ?? '').split(',').map(Number);
+  if (n.length !== 6 || n.some((v) => !Number.isFinite(v))) return null;
+  const [x, y, z, ax, ay, az] = n as [number, number, number, number, number, number];
+  return { eye: [x, y, z], at: [ax, ay, az], fov: number('fov', 50) };
 }
 
 /** The seat from `?seat=`, as printed on a pass. */
@@ -117,6 +127,7 @@ export function FlightHarness(): React.JSX.Element {
           seat={seat}
           characterId={who}
           shot={isShot(shotAsked) ? shotAsked : null}
+          eye={eyeAsked()}
           sound={false}
         />
       </Canvas>

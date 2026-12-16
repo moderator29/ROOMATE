@@ -158,6 +158,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
   /* ---- Travel. Getting into a car: duck, a leg in, drop onto the seat, paws to the wheel. */
   'car-enter': {
     free: true,
+    seat: true,
     seconds: 2.4,
     loop: false,
     keys: [
@@ -190,6 +191,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
   /* Hands on the wheel, small corrections either way, eyes on the road and the mirrors. */
   drive: {
     free: true,
+    seat: true,
     seconds: 4.8,
     loop: true,
     breath: { degrees: 1.5, seconds: 4.8 },
@@ -206,6 +208,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
   /* Sat in a seat, paws on the knees, looking about now and then. */
   seated: {
     free: true,
+    seat: true,
     seconds: 6,
     loop: true,
     breath: { degrees: 2.5, seconds: 3 },
@@ -239,6 +242,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
   /* From the aisle into the seat: a side-step past the knees, a duck under the bin, down. */
   'seat-slide': {
     free: true,
+    seat: true,
     seconds: 2.2,
     loop: false,
     keys: [

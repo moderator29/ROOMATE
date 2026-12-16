@@ -352,9 +352,18 @@ function rumbleAt(b: FlightRideBeats, t: number): number {
   return 0;
 }
 
-/** The flight at `seconds`, for the seat (`row` from the front, `seat` 0 to 5). */
-export function flightRideAt(seconds: number, row: number, seat: number): FlightRideFrame {
-  const places = flightSeatPlaces(row, seat);
+/**
+ * The flight at `seconds`, for the seat (`row` from the front, `seat` 0 to
+ * 5). `sitAhead` is where his build puts him on the cushion
+ * (`cabinSitForward`); the beats are the same for every build.
+ */
+export function flightRideAt(
+  seconds: number,
+  row: number,
+  seat: number,
+  sitAhead?: number,
+): FlightRideFrame {
+  const places = flightSeatPlaces(row, seat, sitAhead);
   const b = flightRideBeats(row, seat);
   const t = Math.max(0, seconds);
   return {

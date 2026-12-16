@@ -8,7 +8,8 @@
  */
 
 import type { CharacterId } from '../characters.js';
-import { SEAT_CUSHION_M } from '../clips/kit.js';
+import { SEATED_HIP_AHEAD_M, SEAT_CUSHION_M } from '../clips/kit.js';
+import { SEAT_BODY_DEFAULT, seatBody } from '../clips/seatBody.js';
 import { FLIGHTS } from './routes.js';
 
 /** Somebody in a seat: row, seat (0 to 2 left, 3 to 5 right) and who. */
@@ -17,13 +18,22 @@ export type CabinPassenger = readonly [row: number, seat: number, who: Character
 export const AIRLINER_CABIN = {
   /** Rows of three-and-three, front to back: the rows the desk sells seats in. */
   rows: FLIGHTS.jetRows,
-  /** Seat pitch: from one row to the next. */
-  pitch: 0.79,
+  /**
+   * Seat pitch: from one row to the next. Sized for a raccoon, not a
+   * person: his back stands a hand's width off his hips, so his knees need
+   * the room (`SEAT_BACK_DEPTH_M`).
+   */
+  pitch: 0.88,
   /** The first row's seat back, back from the forward bulkhead. */
   firstRowZ: -1.6,
-  /** One seat's width between armrest centres, and the aisle between the blocks. */
-  seatWidth: 0.46,
-  aisle: 0.52,
+  /**
+   * One seat's width between armrest centres, and the aisle between the
+   * blocks. A raccoon is 0.42 to 0.64 m across the hips sat down, so the
+   * seat is cut to him; a person's 0.46 m put every armrest through his fur
+   * (16 December).
+   */
+  seatWidth: 0.68,
+  aisle: 0.56,
   /**
    * Cushion top, and the top of the seat back. The cushion is at a
    * raccoon's knee (`SEAT_CUSHION_M`, like `RAIL_SEAT`): sat with his
@@ -33,8 +43,8 @@ export const AIRLINER_CABIN = {
   /** The armrests' top, above the cushion. */
   armrestAbove: 0.18,
   backTopY: 1.12,
-  /** The fuselage inside: its radius and the floor's height above the circle's middle. */
-  innerRadius: 1.86,
+  /** The fuselage inside: its radius (wide enough for raccoon-sized seats) and the floor's height above the circle's middle. */
+  innerRadius: 2.62,
   floorBelowCentre: 0.6,
   /** Window centres, height, and how many there are per row. */
   windowY: 1.08,
@@ -82,8 +92,13 @@ export const AIRLINER_CABIN = {
   ] as readonly CabinPassenger[],
   /** The cabin crew at the trolley, facing aft down the aisle to serve. */
   crew: { who: 'server' as CharacterId, aheadOfTrolley: 0.62 },
-  /** From a row's seat back forward to where a seated passenger's origin sits. */
-  sitForward: 0.24,
+  /**
+   * From a row's seat back forward to the backrest's face at a seated
+   * raccoon's hip height (the back leans `SEAT_BACK_LEAN`).
+   */
+  backFaceAhead: 0.105,
+  /** From a row's seat back forward to where a seated passenger of middling build stands (`cabinSitForward`). */
+  sitForward: 0.105 + SEAT_BODY_DEFAULT.back - SEATED_HIP_AHEAD_M,
   colours: {
     seat: '#2f4a66',
     seatAccent: '#c9a046',
@@ -102,6 +117,15 @@ export const AIRLINER_CABIN = {
 /** Where a row's seat back stands along the cabin. */
 export function cabinRowZ(row: number): number {
   return AIRLINER_CABIN.firstRowZ - row * AIRLINER_CABIN.pitch;
+}
+
+/**
+ * From a row's seat back forward to where this raccoon's origin goes when
+ * he sits there: his back on the backrest's face, his hips over the cushion
+ * (a seated clip puts his hip bone `SEATED_HIP_AHEAD_M` ahead of his origin).
+ */
+export function cabinSitForward(who: CharacterId): number {
+  return AIRLINER_CABIN.backFaceAhead + seatBody(who).back - SEATED_HIP_AHEAD_M;
 }
 
 /** A seat's middle across the cabin: seats 0 to 2 on the left, 3 to 5 on the right. */

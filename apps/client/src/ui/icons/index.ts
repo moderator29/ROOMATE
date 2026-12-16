@@ -50,6 +50,7 @@ export const Bus = familyIcon(Lucide.Bus);
 export const Cake = familyIcon(Lucide.Cake);
 export const CalendarCheck = familyIcon(Lucide.CalendarCheck);
 export const CalendarClock = familyIcon(Lucide.CalendarClock);
+export const CalendarX = familyIcon(Lucide.CalendarX);
 export const CalendarDays = familyIcon(Lucide.CalendarDays);
 export const Camera = familyIcon(Lucide.Camera);
 export const Cap = familyIcon(Lucide.Cap);

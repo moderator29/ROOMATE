@@ -1137,34 +1137,91 @@
   }
 }
 
-/* --- a quest finishing --------------------------------------------------- */
+/* --- a quest ending ------------------------------------------------------ */
 
-.questDone {
-  animation: celebrate var(--dur-slower) var(--ease-pop);
+/*
+ * The card's place, for a few seconds, when a quest ends: the quest pill's
+ * shape, with the quest's own done line under its name. Won is gold, the
+ * colour of things earned; missed is the plain plate. No sound but the one
+ * earned chime the card already had.
+ */
+.questMoment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 260px;
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  border-radius: var(--hud-radius);
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  animation: questIn 420ms var(--ease-smooth) both;
 }
 
-@keyframes celebrate {
+.questWon {
+  border-color: var(--c-earned);
+  background: color-mix(in srgb, var(--c-earned) 92%, var(--c-device-raised));
+  color: var(--c-device-ink);
+  animation:
+    questIn 420ms var(--ease-smooth) both,
+    questShine 1400ms var(--ease-smooth) 200ms both;
+}
+
+.questMissed {
+  color: var(--c-cream);
+}
+
+.questMomentIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.questMomentWords {
+  display: grid;
+  min-width: 0;
+}
+
+.questMomentTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.questMomentLine {
+  font-size: var(--t-small);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@keyframes questIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes questShine {
   0% {
-    transform: scale(1);
-  }
-
-  35% {
-    transform: scale(1.06) rotate(-0.6deg);
-  }
-
-  70% {
-    transform: scale(0.99) rotate(0.3deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-earned) 70%, transparent);
   }
 
   100% {
-    transform: scale(1) rotate(0);
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--c-earned) 0%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .coinDelta,
   .needFell,
-  .questDone {
+  .questMoment {
     animation: none;
   }
 

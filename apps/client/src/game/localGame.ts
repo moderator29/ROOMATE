@@ -48,6 +48,7 @@ import {
   HOME_COMFORT,
   HOME_COPY,
   INSULATION,
+  QUEST_COPY,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -113,6 +114,8 @@ import {
   stepNeeds,
   frameStepSeconds,
   stepQuests,
+  questTarget,
+  questValue,
   tickClock,
   useItem,
   daysUntilRent,
@@ -180,6 +183,7 @@ import {
   type GameState,
   type ItemUse,
   type PairView,
+  type QuestEvent,
 } from './store.ts';
 import { tellStory } from '../story/missions/bus.ts';
 import { debugHour } from '../perf/stats.ts';
@@ -238,6 +242,8 @@ interface LocalState {
   household: HouseholdState;
   director: DirectorState;
   quests: QuestState;
+  /** The last quest finished or missed, for the card's moment. */
+  questEvent: QuestEvent | null;
   rng: RngState;
   x: number;
   z: number;
@@ -452,6 +458,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     director: createDirector(rng),
     // Jobs finished on an earlier visit stay finished, and are never paid twice.
     quests: { ...createQuestState(), completed: [...useQuestsDone.getState().done] },
+    questEvent: null,
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
@@ -940,6 +947,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       ).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
+      questValue: quest ? questValue(quest, questContext()) : 0,
+      questTarget: quest ? questTarget(quest, questContext()) : 0,
+      questEvent: state.questEvent,
       daysUntilRent: daysUntilRent(state.clock),
       roommates: roommates.map((mate) => {
         const agent = state.agents.agents.find((a) => a.id === mate.id);
@@ -1353,6 +1363,18 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     for (const done of quests.completed) say(done.done, nowMs);
     if (quests.completed.length > 0) {
       useQuestsDone.getState().note(quests.completed.map((done) => done.id));
+    }
+    const finished = quests.completed[0];
+    const missed = quests.failed[0];
+    if (finished !== undefined) {
+      state.questEvent = { kind: 'done', title: finished.title, line: finished.done, at: nowMs };
+    } else if (missed !== undefined) {
+      state.questEvent = {
+        kind: 'missed',
+        title: missed.title,
+        line: QUEST_COPY.failed,
+        at: nowMs,
+      };
     }
 
     /*

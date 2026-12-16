@@ -15,6 +15,7 @@
 import type { CharacterId } from '../characters.js';
 import type { DirectedScene } from './directed.js';
 import type { LineupDef } from './film1Lineup.js';
+import type { ChoiceKind } from './types.js';
 
 /** A thumb tap on a control, by its `data-testid`, at a moment of the reel. */
 export interface FilmTap {
@@ -85,6 +86,21 @@ export interface ReelScript {
   readonly chat?: FilmChat;
 }
 
+/**
+ * A held freeze: the scene clock stands still while the five answers are up,
+ * the way the game holds the beat while the player chooses.
+ */
+export interface FilmHold {
+  /** Scene seconds the freeze lands on. */
+  readonly at: number;
+  /** Film seconds it is held. */
+  readonly seconds: number;
+  /** The bit whose answers are offered (`bitById`). */
+  readonly bit: string;
+  /** The answer the thumb picks. */
+  readonly answer: ChoiceKind;
+}
+
 /** A card: the motto at the head of the film, the title at its end. */
 export interface FilmCard {
   readonly kind: 'open' | 'close';
@@ -103,6 +119,8 @@ export type FilmReel =
       readonly script: ReelScript;
       /** The night look, lamps on. */
       readonly night: boolean;
+      /** A freeze held on the answers, for a reel that plays a bit the player chooses in. */
+      readonly hold?: FilmHold;
     }
   | {
       readonly id: string;

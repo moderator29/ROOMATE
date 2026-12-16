@@ -226,7 +226,7 @@ export const HOUSE_EVENTS: readonly HouseEventDef[] = [
       {
         id: 'headphones',
         label: 'Headphones on, volume up, forget it.',
-        outcome: 'You hear nothing, including your roomates.',
+        outcome: 'You hear nothing, including your roommates.',
         effects: { needDeltas: { sanity: 6, social: -4 } },
       },
       {

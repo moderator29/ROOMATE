@@ -155,6 +155,31 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [x] **Database rules:** MP-055 to 059, the notification rewrite and the test harness drop are fixed in one local migration with tests (`20261216120000_roomate_rules_lockdown.sql`). Applying it to the hosted project waits for the founder.
 - [ ] **Join code rate limit (S):** `join_household` has no attempts-per-hour limit on its 6-character codes.
 
+### Routed from Lane F, waves 158 to 166 (16 December)
+
+- [ ] **COAST-076 (E, H):** Go at Gull Point changes the place but not `away`, so the coast stays under another place's HUD. `FlatGame.tsx:652,822-830`, `WayOut.tsx:180-189`, `goPlaces.ts:54-71`.
+- [ ] **COM-157 (B, S):** a fridge lock ends the 3am showcase for good. Fall back to `the-combination` (`fittings.ts:36`). `content/comedy/showcase.ts:55`, `sim/comedy/showcase.ts:131-136`.
+- [ ] **UI-373 (H, S):** Reset wipes the deal, so the seven-day re-spin wait is one Reset away. `wipe.ts:57`, `deal.ts:89-92`.
+- [ ] **COM-161 (S, B):** online, a roommate who left the flat is cast as an AI at home; pass `away`. `HouseRoom.ts:1987-2006`, `flatScene.ts:47,71`.
+- [ ] **COAST-077 (E, G):** the coast canvas has no `AdaptiveQuality`, and does not pause in a hidden tab. `CoastPlay.tsx:103-138`.
+- [ ] **COAST-083 (E, G):** the coast crowd picks its full-detail people from the landing spot, not the player. `CoastPlay.tsx:87`, `CoastTown.tsx:53`.
+- [ ] **COAST-081 (E, S):** two roommates on the same trip cannot see each other; the coast has no `PlayPresence`. `FlatGame.tsx:654-662`.
+- [ ] **FLY-044 (D, G):** thirteen full-detail cabin rigs (4.9 MB); use the lod1 files. `CabinPeople.tsx:29,44,50-56`.
+- [ ] **COM-158 (B):** nights two and three replay night one word for word. `kitchen3amPlay.ts:87`.
+- [ ] **COM-159 (B, S):** "Cook everyone breakfast" mends bonds when nothing was cooked. `soloComedy.ts:186-188`, `localGame.ts:1315`.
+- [ ] **UI-382 (H, S):** an older cloud save brings back an older deal, or none. `lib/cloudSave.ts:30`.
+- [ ] **UI-374 to 376 (H):** a second tab can deal again; a damaged deal is a free spin; the re-spin wait shows no date. `deal.ts:36-49,85`, `SpinScreen.tsx:204,357-368`.
+- [ ] **COAST-079 (E):** the coast sun is fixed, and the title says "31°, sunny" at night. `CoastPlay.tsx:84-86`, `beach.ts:86`.
+- [ ] **COAST-080 (E, S):** a reload ends the paid holiday. `trip.ts:10`.
+- [ ] **COM-160 (B):** the morning after is one line for all five endings. `wave1.ts:216-222`.
+- [ ] **COAST-078 (C, E):** silent feet at the coast; there is no `Footsteps` or `SoundListener`. `CoastPlay.tsx`.
+- [ ] **UI-380, UI-381 (H):** the pause sheet is the dark console panel; the crash card is black on black and its backdrop is WebGL. `PauseSheet.tsx`, `ErrorScreen.tsx:67-84`.
+- [ ] **UI-377, UI-378 (H, B):** "this phone" on desktop; "One spin per account" beside Re-spin; six lines say "flatmate". `copy.ts:80,90`, `speech.ts:188,214`.
+- [ ] **COAST-082 (E):** dry sand reads as corrugated iron at a low sun. `sea/Beach.tsx:138-142`.
+- [ ] **SYS-128, SYS-129 (G, E):** raccoon models never leave memory; the coast repaints its textures on every landing. `CharacterRig.tsx:165`, `coastMaterials.ts:118-131`.
+- [ ] **FLY-045, FLY-046 (D, C, B):** the cabin crew stands at the trolley for ever; the landlord in row 5 never reacts to owed rent. `CabinPeople.tsx:33-47`, `cabin.ts:69`.
+- [ ] **UI-379 (H), SYS-130 (A, G):** nine strings are typed outside the copy table; `TrafficSignals` and `StreetLife` never free their materials and textures.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

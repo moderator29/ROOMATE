@@ -1,6 +1,6 @@
 # Home tiers: richer homes
 
-27 items: 17 film, 10 later. Done 10, in progress 2, assigned 1, open 14, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+28 items: 17 film, 11 later. Done 10, in progress 2, assigned 1, open 15, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 30 (15 December): the flat's tiers for richer homes
 
@@ -42,3 +42,11 @@ Route-ready findings first. Every home's window view comes from one builder, `ap
 | TIER-025 | A little parallax: far rows move slower as the camera pans.       | S    | M      | A    | later | in progress (350af7e8: two layers, near geometry and a painted horizon; parallax not checked) | FLAT-036 asked for parallax. Put the far tower ring on its own group that follows the camera at a fraction of its pan, so windows feel deep without more geometry.                                                                                  | new      |
 | TIER-026 | The view matches the street the player walks down.                | S    | M      | A    | film  | done (745e524a: each home names its district's view, with a test)                             | CITY-035 again, per home: a content test that the view type of each home matches its district in the city plan (Larkhill is duplex-row, Tower Quay is boulevard).                                                                                   | new      |
 | TIER-027 | Phone budget for views: one merged mesh and two textures.         | S    | M      | A    | film  | done (745e524a: phone budget test, every view under 20,000 triangles)                         | Hold each view to a triangle budget (for example 20,000) and two textures (windows and sky), checked by a test on `surroundParts` output. Views must not cost more than the room.                                                                   | new      |
+
+## Wave 169 (16 December): richer homes where the chores cannot be done
+
+The chores in the richer homes, read in `packages/content/src/homes/` against `interactions.ts` on integration at 67b84110. The four chores (`economy.ts:56-80`) are done on objects by kind. Laundry needs a `washer` (`interactions.ts:755`); only the Larkhill duplex has one (`larkhill-duplex.ts:303`), not Glasshouse or Tern House 12A. The bins need a `bin-bag` (`interactions.ts:809`), and no home has one; only Flat 3B does (`apartment/flat-3b.ts:646`). Move up a tier today and half the chores, and the flat's cleanliness that rides on them, cannot be done (TIER-028).
+
+| Id       | Item                                                    | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                       | Replaces |
+| -------- | ------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| TIER-028 | Two of the four chores cannot be done in a richer home. | S    | M      | B, G | later | open   | Add a washer to a utility cupboard in Glasshouse and Tern House 12A, and a bin by each kitchen door. Add a content test: every home interior has at least one object of each chore's kinds, so a new home cannot ship without one. | new      |

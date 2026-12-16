@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2618 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1923 film, 695 later. Done 218, in progress 81, assigned 372, open 1941, parked 6.
+**2620 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1924 film, 696 later. Done 218, in progress 81, assigned 372, open 1943, parked 6.
 
 ## How to read an item
 
@@ -81,7 +81,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 110   | 97   | 13    | 7    | 7           | 26       | 70   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 111   | 98   | 13    | 7    | 7           | 26       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 161   | 129  | 32    | 13   | 1           | 21       | 126  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
@@ -107,7 +107,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 34    | 20   | 14    | 0    | 0           | 4        | 30   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
-| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
+| [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 28    | 17   | 11    | 10   | 2           | 1        | 15   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 132   | 51   | 81    | 21   | 0           | 0        | 111  | 0      |
 | [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 9    | 4           | 0        | 6    | 0      |
@@ -292,3 +292,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 166, 16 December:** two street parts that are never freed: 1 item in [systems.md](systems.md), with file and line.
 - **Wave 167, 16 December:** Tuesday's mischief costs nothing: 3 items in [pets.md](pets.md), each with file and line.
 - **Wave 168, 16 December:** the room's money paths nobody walks: 3 items in [multiplayer.md](multiplayer.md), each with file and line.
+- **Wave 169, 16 December:** a clothes stall with no clothes, and richer homes where the chores cannot be done: 1 item in [characters.md](characters.md) and 1 in [home-tiers.md](home-tiers.md), each with file and line.

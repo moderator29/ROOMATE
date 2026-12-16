@@ -1,6 +1,6 @@
 # Characters: models, faces and animation
 
-110 items: 97 film, 13 later. Done 7, in progress 7, assigned 26, open 70, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+111 items: 98 film, 13 later. Done 7, in progress 7, assigned 26, open 71, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Characters: models, fur, faces, clips, duets
 
@@ -168,3 +168,11 @@ Game feel on foot (CLAUDE.md section 13), read in `packages/sim/src/core/movemen
 | CHAR-108 | Walking into a wall plays the walk on the spot. | S    | H      | S, C | film  | open   | In `stepMovement`, after `moveWithCollision`, cap the speed at the distance really moved over `dtSeconds` (keep the full speed for sliding along a wall). The client and the server run the same step, so both agree. Add a sim test: push into a box for a second, speed ends under `BODY_FEEL.gaitStart`. | new      |
 | CHAR-109 | Getting into your own car makes no sound.       | S    | M      | C, D | film  | open   | Play `carDoorOpen` on `getIn` and `carDoor` on `getOut` (`DrivePrompt.tsx:94`, `:142`), placed at the car, through `playSound`. A quick tail-in-the-door thump on one exit in ten fits CAR-003.                                                                                                             | new      |
 | CHAR-110 | The net test page drops stick input.            | S    | L      | S    | later | open   | Either retire `NetworkedPlayer` and `net.html` in favour of the pose path the game ships, or send every frame's input in the 100 ms packet and let the server queue them (`HouseRoom.ts:1945` deletes after one). Pick one and record it in DECISIONS, so section 8 describes the game that ships.          | new      |
+
+## Wave 169 (16 December): a clothes stall with no clothes
+
+The clothes on sale, counted on integration at 67b84110 by running `venueStock` and `forSale` from `@roomate/content`. Since CHAR-099 (6ca30374) only drawn wear is sold, which is right. The cost is that the clothing stall (`city/venues.ts:169`) now sells 24 lines and none of them is clothing: bags, glasses, hats, scarves and one pair of slippers. Drawn against listed, slot by slot: tops 0 of 34, trousers and skirts 0 of 8, gloves 0 of 8, shoes 1 of 18, neckwear 2 of 8, hats 12 of 12, glasses 6 of 6, bags 3 of 3 (`missingWearables.ts:25` onwards). A player cannot buy a single top anywhere in the game (CHAR-111).
+
+| Id       | Item                                           | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                                                                                                 | Replaces |
+| -------- | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| CHAR-111 | Not one top or pair of trousers can be bought. | L    | H      | C, G | film  | open   | Model in the order players see: five tees and a hoodie as colourways of two meshes (CHAR-065), two trousers, one trainer. Each is skinned to the raccoon at the creator's builds and under the triangle budget (CHAR-073). `wornModels.test.ts` then takes them off the missing list, and the stall's shelf fills by itself. | new      |

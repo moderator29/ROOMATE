@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AIRLINER_CABIN, FLIGHT_RIDE, flightSeatPlaces } from '@roomate/content';
+import {
+  AIRLINER_CABIN,
+  CABIN_ENTRY,
+  CABIN_FORWARD_Z,
+  FLIGHT_RIDE,
+  flightSeatPlaces,
+} from '@roomate/content';
 import {
   flightRideAt,
   flightRideBeats,
@@ -119,5 +125,54 @@ describe('the flight ride', () => {
     expect(flightRideAt(b.touchdown + 0.01, row, seat).rumble).toBeGreaterThan(0.9);
     expect(flightRideAt((b.signOff + b.descent) / 2, row, seat).service).toBe(true);
     expect(flightRideAt(b.inAisle, row, seat).service).toBe(false);
+  });
+});
+
+describe('the belt as he does it up and lets it go', () => {
+  const b = flightRideBeats(4, 0);
+  const drawn = (t: number): number | null => flightRideAt(t, 4, 0).beltDrawn;
+
+  it('lies on the seat until his paws find it', () => {
+    expect(drawn(b.belt)).toBeNull();
+    expect(drawn(b.belt + FLIGHT_RIDE.beltReachAt - 0.01)).toBeNull();
+  });
+
+  it('is pulled round him, done up at the click, and stays done up', () => {
+    let last = 0;
+    for (let t = b.belt + FLIGHT_RIDE.beltReachAt; t < b.clicked; t += 0.1) {
+      const now = drawn(t) ?? 0;
+      expect(now).toBeGreaterThanOrEqual(last);
+      expect(now).toBeLessThan(1);
+      last = now;
+    }
+    expect(drawn(b.clicked)).toBe(1);
+    expect(drawn((b.clicked + b.unclicked) / 2)).toBe(1);
+  });
+
+  it('is let go after the unclick and lies down again', () => {
+    expect(drawn(b.unclicked + FLIGHT_RIDE.beltLetGoSeconds / 2) ?? 1).toBeLessThan(1);
+    expect(drawn(b.unclicked + FLIGHT_RIDE.beltLetGoSeconds + 0.01)).toBeNull();
+  });
+});
+
+describe('through the aircraft door', () => {
+  /** A raccoon's half width at the shoulders and belly, the widest of the cast. */
+  const BODY_HALF_M = 0.27;
+  /** Either side of the door's line: the fuselage wall and the bridge's mouth. */
+  const WALL_BAND_M = 0.35;
+
+  it('walks in and out square through the open door, never through its frame', () => {
+    const clear = CABIN_ENTRY.doorWidthM / 2 - BODY_HALF_M;
+    let crossing = 0;
+    for (const [row, seat] of SEATS) {
+      for (const f of frames(row, seat)) {
+        /* Only in the entry ahead of the bulkhead: the window seats are as far out, further aft. */
+        if (f.player.z < CABIN_FORWARD_Z) continue;
+        if (Math.abs(f.player.x - FLIGHT_RIDE.doorX) > WALL_BAND_M) continue;
+        crossing += 1;
+        expect(Math.abs(f.player.z - CABIN_ENTRY.doorZ)).toBeLessThanOrEqual(clear);
+      }
+    }
+    expect(crossing).toBeGreaterThan(0);
   });
 });

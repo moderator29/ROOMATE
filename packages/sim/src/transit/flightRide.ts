@@ -50,6 +50,12 @@ export interface FlightRideFrame {
   readonly player: FlightRidePlayer;
   /** The belt across his lap is done up. */
   readonly belted: boolean;
+  /**
+   * How far round his front the belt is drawn, nought to one: pulled across
+   * from the anchors as he reaches for it, done up at the click, let go
+   * after the unclick. Null while it lies on the seat.
+   */
+  readonly beltDrawn: number | null;
   /** The seatbelt sign is lit. */
   readonly sign: boolean;
   /** Off the ground: the windows show cloud. */
@@ -352,6 +358,20 @@ function rumbleAt(b: FlightRideBeats, t: number): number {
   return 0;
 }
 
+/** How far the belt is drawn round him at `t` (`FlightRideFrame.beltDrawn`). */
+function beltDrawnAt(b: FlightRideBeats, t: number): number | null {
+  const reach = b.belt + R.beltReachAt;
+  if (t < reach) return null;
+  if (t < b.clicked)
+    return R.beltHeldShare + (1 - R.beltHeldShare) * ((t - reach) / (b.clicked - reach));
+  if (t < b.unclicked) return 1;
+  const since = t - b.unclicked;
+  if (since < R.beltLetGoSeconds) {
+    return 1 - (1 - R.beltHeldShare) * (since / R.beltLetGoSeconds);
+  }
+  return null;
+}
+
 /**
  * The flight at `seconds`, for the seat (`row` from the front, `seat` 0 to
  * 5). `sitAhead` is where his build puts him on the cushion
@@ -370,6 +390,7 @@ export function flightRideAt(
     phase: phaseAt(b, t),
     player: player(places, b, t),
     belted: t >= b.clicked && t < b.unclicked,
+    beltDrawn: beltDrawnAt(b, t),
     sign: (t >= b.signOn && t < b.signOff) || (t >= b.descent && t < b.gate),
     airborne: t >= b.liftOff && t < b.touchdown,
     pitch: pitchAt(b, t),

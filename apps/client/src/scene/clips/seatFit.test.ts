@@ -28,7 +28,7 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
-import { backDepth, beltFit } from './seatMeasure.testkit.ts';
+import { backDepth, lapOutline } from './seatMeasure.testkit.ts';
 
 /** How far a measurement may stray, metres. */
 const SNUG_M = 0.015;
@@ -88,10 +88,12 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
   it("matches the seats' table of his body", () => {
     const table = SEAT_BODY[id];
     expect(table, 'a SEAT_BODY entry').toBeDefined();
-    const belt = beltFit(sat(id));
     expect(Math.abs((table?.back ?? 0) - backDepth(sat(id))), 'back').toBeLessThan(0.012);
-    expect(Math.abs((table?.beltHalf ?? 0) - belt.half), 'belt half').toBeLessThan(0.012);
-    expect(Math.abs((table?.beltFront ?? 0) - belt.front), 'belt front').toBeLessThan(0.012);
+    lapOutline(sat(id)).forEach((r, i) => {
+      expect(Math.abs((table?.lap[i] ?? 0) - r), `lap outline at ${i * 15} degrees`).toBeLessThan(
+        0.012,
+      );
+    });
   });
 });
 

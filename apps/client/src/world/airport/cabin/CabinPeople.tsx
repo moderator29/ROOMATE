@@ -15,22 +15,19 @@ import { useMemo } from 'react';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import {
   AIRLINER_CABIN as C,
-  BELT_OVER_HIP_M,
   CABIN_ACTING,
   CABIN_ENTRY,
   LAP_BELT as B,
-  SEATED_HIP_AHEAD_M,
-  SEAT_HIP_M,
   cabinRowZ,
   cabinSeatX,
   cabinSitForward,
-  seatBody,
   type CharacterBuild,
   type CharacterClip,
   type CharacterId,
   type Outfit,
 } from '@roomate/content';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
+import { lapBeltPath } from './lapBeltPath.ts';
 
 const UP = new Vector3(0, 1, 0);
 
@@ -46,42 +43,32 @@ function strap(from: Vector3, to: Vector3): { at: Vector3; length: number; turn:
 }
 
 /**
- * The lap belt done up on a seated raccoon, in his seat's frame (origin on
- * the floor at his origin): from the anchors beside his hips, up past them
- * and round the front of his belly at belt height to the buckle, standing a
- * finger off his fur all the way (`SEAT_BODY`, measured off his model).
+ * The lap belt on a seated raccoon (`lapBeltPath`), done up or, while he
+ * pulls it across, `closed` of the way round.
  */
 export function LapBelt({
   x,
   z,
   who,
+  closed = 1,
 }: {
   readonly x: number;
   readonly z: number;
   readonly who: CharacterId;
+  readonly closed?: number;
 }): React.JSX.Element {
-  const body = seatBody(who);
   const { straps, buckle } = useMemo(() => {
-    const y = SEAT_HIP_M + BELT_OVER_HIP_M;
-    const hipZ = SEATED_HIP_AHEAD_M;
-    const half = body.beltHalf + B.clearM;
-    const front = body.beltFront + B.clearM;
-    const anchorX = C.seatWidth / 2 - B.anchorInM;
+    const path = lapBeltPath(who, closed);
     const pieces: { at: Vector3; length: number; turn: Quaternion }[] = [];
-    for (const side of [1, -1] as const) {
-      const path = [new Vector3(side * anchorX, B.anchorY, hipZ - 0.02)];
-      for (let i = 0; i <= B.arcSteps; i += 1) {
-        const a = (i / B.arcSteps) * (Math.PI / 2);
-        path.push(new Vector3(side * half * Math.cos(a), y, hipZ + front * Math.sin(a)));
-      }
-      for (let i = 1; i < path.length; i += 1) {
-        const from = path[i - 1];
-        const to = path[i];
+    for (const half of path.halves) {
+      for (let i = 1; i < half.length; i += 1) {
+        const from = half[i - 1];
+        const to = half[i];
         if (from !== undefined && to !== undefined) pieces.push(strap(from, to));
       }
     }
-    return { straps: pieces, buckle: new Vector3(0, y, hipZ + front + B.buckle[2] / 2) };
-  }, [body]);
+    return { straps: pieces, buckle: path.buckle };
+  }, [who, closed]);
   return (
     <group position={[x, 0, z]}>
       {straps.map((s, i) => (

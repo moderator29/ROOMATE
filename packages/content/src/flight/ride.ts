@@ -57,6 +57,14 @@ export const FLIGHT_RIDE = {
   /** The belt: the `seat-belt` clip's length, and when it clicks home. */
   beltSeconds: 2.6,
   beltClickAt: 1.85,
+  /**
+   * When his paws find the belt halves (the clip's reach), the share of the
+   * way round his front they are already held, and how long after the
+   * unclick he lets them fall back.
+   */
+  beltReachAt: 0.5,
+  beltHeldShare: 0.4,
+  beltLetGoSeconds: 0.6,
   /** From the click to the sign coming on with its chime. */
   signOnAfter: 0.8,
   /** Taxi out, the take-off roll, the climb, the cruise, the descent. */
@@ -218,22 +226,30 @@ export const FLIGHT_RIDE_LENS = {
    */
   seatAisle: { ahead: 0.85, across: 0.9, y: 1.4, aimY: 0.62, fov: 58 },
   /**
-   * From the aisle beside his row, down across his lap to the buckle: never
-   * over his head, where a big raccoon's head and shoulders fill the lens.
-   * `aisleX` is metres out from the aisle's middle toward his side; `clearM`
-   * the least sideways distance kept to his seat's middle. Further from a
-   * window seat the lens closes in (`frameM`: the width of lap it holds), so
-   * his lap fills the frame and not the empty seats he climbed past.
+   * From the aisle beside his row, over the seat backs, down at him doing
+   * up the belt: his face and the buckle both in shot. `aisleX` is metres
+   * out from the aisle's middle toward his side; for the seat beside the
+   * aisle the lens stands across it instead, `across` of the aisle's half
+   * from the middle, lower (`acrossY`) so his head is not over his lap from
+   * there, and aimed a little higher (`acrossAimY`) for the taller bodies; `clearM` the least
+   * sideways distance kept to his seat's middle, so the lens is never in his
+   * head. `ahead` keeps it behind the shell of the seat in front (his origin
+   * already stands his back's depth ahead of his own seat back), which
+   * otherwise hid his lap. The lens closes in with distance to hold `frameM` metres of him
+   * top to bottom, from his lap to over his ears.
    */
   belt: {
     aisleX: 0.08,
-    clearM: 0.8,
-    y: 1.05,
-    ahead: 0.42,
-    aimY: 0.28,
-    aimAhead: 0.16,
-    fov: 48,
-    frameM: 0.95,
+    across: 0.9,
+    acrossY: 1.05,
+    acrossAimY: 0.56,
+    clearM: 1.0,
+    y: 1.4,
+    ahead: 0.3,
+    aimY: 0.47,
+    aimAhead: 0.12,
+    fov: 60,
+    frameM: 1.35,
     minFov: 24,
   },
   /** From his seat, up at the sign over the row ahead. */

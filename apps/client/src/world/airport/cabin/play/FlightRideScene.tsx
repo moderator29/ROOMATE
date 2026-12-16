@@ -28,6 +28,8 @@ import { LapBelt, cabinSeatOrigin, type CabinSeat } from '../CabinPeople.tsx';
 import { flightLens, flightShot, type FlightLens } from './flightDirector.ts';
 
 const X_AXIS = new Vector3(1, 0, 0);
+/** Steps the belt is drawn in as he pulls it across. */
+const BELT_DRAW_STEPS = 12;
 
 /** The clip each pose plays; walking with no clip is the rig's own walk. */
 function clipFor(pose: FlightRidePose, aboard: boolean): CharacterClip | null {
@@ -185,11 +187,11 @@ export function FlightRideScene({
   );
   const signRef = useRef(frameRef.current.sign);
   const cabin = useRef<Group | null>(null);
-  /* What changes the cabin's own drawing: the windows, the trolley, his belt. */
+  /* What changes the cabin's own drawing: the windows, the trolley, how far his belt is drawn. */
   const [look, setLook] = useState(() => ({
     airborne: frameRef.current.airborne,
     service: frameRef.current.service,
-    belted: frameRef.current.belted,
+    belt: frameRef.current.beltDrawn,
   }));
   useFrame(() => {
     const f = flightRideAt(secondsRef.current, seat.row, seat.seat, sitAhead);
@@ -200,8 +202,11 @@ export function FlightRideScene({
       g.rotation.x = -f.pitch;
       g.position.y = Math.sin(secondsRef.current * 61) * f.rumble * L.shakeM * 0.5;
     }
-    if (f.airborne !== look.airborne || f.service !== look.service || f.belted !== look.belted) {
-      setLook({ airborne: f.airborne, service: f.service, belted: f.belted });
+    /* The belt's draw in steps, so pulling it across does not re-render every frame. */
+    const belt =
+      f.beltDrawn === null ? null : Math.round(f.beltDrawn * BELT_DRAW_STEPS) / BELT_DRAW_STEPS;
+    if (f.airborne !== look.airborne || f.service !== look.service || belt !== look.belt) {
+      setLook({ airborne: f.airborne, service: f.service, belt });
     }
   });
   const [sx, sz] = cabinSeatOrigin(seat.row, seat.seat, characterId);
@@ -221,7 +226,7 @@ export function FlightRideScene({
           entry
         />
         <Flyer frameRef={frameRef} characterId={characterId} build={build} worn={worn} />
-        {look.belted && <LapBelt x={sx} z={sz} who={characterId} />}
+        {look.belt !== null && <LapBelt x={sx} z={sz} who={characterId} closed={look.belt} />}
       </group>
     </>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CULPRIT_CHOICES } from './types.js';
-import { KITCHEN_3AM_FREEZE, OWNER_VOICE, kitchen3amPlay } from './kitchen3amPlay.js';
+import { KITCHEN_3AM_FREEZE, OWNER_VOICE, kitchen3amPlay, readSeconds } from './kitchen3amPlay.js';
 
 const CAST = { thief: 'boss', owner: 'billpayer', third: 'bosslady' } as const;
 
@@ -12,12 +12,12 @@ describe('the 3am kitchen thief in play', () => {
     for (const member of scene.cast) {
       for (const beat of member.blocking) expect(beat.to).toBeLessThanOrEqual(KITCHEN_3AM_FREEZE);
     }
-    // The accusation hangs over the owner while the player chooses.
-    expect(
-      scene.lines.some(
-        (l) => l.who === 'billpayer' && l.from < KITCHEN_3AM_FREEZE && l.to > KITCHEN_3AM_FREEZE,
-      ),
-    ).toBe(true);
+    // The owner's accusation is read before the catch and is gone before the answers slide in.
+    const accusation = scene.lines.find((l) => l.who === 'billpayer');
+    if (accusation === undefined) throw new Error('no accusation');
+    expect(accusation.to).toBeLessThan(KITCHEN_3AM_FREEZE);
+    expect(accusation.to - accusation.from).toBeGreaterThanOrEqual(readSeconds(accusation.text));
+    for (const line of scene.lines) expect(line.to).toBeLessThanOrEqual(KITCHEN_3AM_FREEZE);
   });
 
   for (const choice of CULPRIT_CHOICES) {
@@ -38,6 +38,16 @@ describe('the 3am kitchen thief in play', () => {
         for (const line of scene.lines) {
           expect(ids.has(line.who)).toBe(true);
           expect(line.text.split(/\s+/).length).toBeLessThanOrEqual(12);
+          // Long enough to read, unless the same speaker's next line cuts in.
+          const cutIn = scene.lines.some(
+            (other) =>
+              other.who === line.who &&
+              other.from > line.from &&
+              other.from < line.from + readSeconds(line.text),
+          );
+          if (!cutIn && line.from > KITCHEN_3AM_FREEZE) {
+            expect(line.to - line.from).toBeGreaterThanOrEqual(readSeconds(line.text) - 1e-9);
+          }
         }
         expect(scene.camera.at(-1)?.t).toBeCloseTo(scene.seconds, 0);
         expect(thiefEnds).toHaveLength(2);

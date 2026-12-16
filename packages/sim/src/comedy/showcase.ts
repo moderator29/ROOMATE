@@ -45,10 +45,15 @@ export function showcaseNightMinute(
   return rules.night.hour * 60 + draw.value;
 }
 
-/** Whether a day is one the night bit comes round on. */
-export function isShowcaseNight(day: number, rules: Rules = FLAT_SHOWCASE): boolean {
-  const since = day - rules.night.firstDay;
-  return since >= 0 && since % rules.night.everyDays === 0;
+/**
+ * Whether the night bit is owed on a day: from the first night on, once
+ * `everyDays` have passed since it last played. Owed, not scheduled: a night
+ * the player spent away, or jumped past on a trip, leaves it owed for the
+ * next night he is home.
+ */
+export function showcaseOwed(log: ShowcaseLog, day: number, rules: Rules = FLAT_SHOWCASE): boolean {
+  if (day < rules.night.firstDay) return false;
+  return log.nightDay < 0 || day - log.nightDay >= rules.night.everyDays;
 }
 
 export type ShowcaseKind = 'night' | 'opening';
@@ -76,9 +81,9 @@ export function showcaseDue(
       return { kind: 'opening', bitIds: rules.opening.bitIds };
     }
   }
-  if (log.nightDay < scene.day && isShowcaseNight(scene.day, rules)) {
+  if (showcaseOwed(log, scene.day, rules)) {
     const due = showcaseNightMinute(seed, scene.day, rules);
-    if (scene.minute >= due && scene.minute < due + rules.night.windowMinutes) {
+    if (scene.minute >= due && scene.minute < rules.night.untilHour * 60) {
       return { kind: 'night', bitIds: [rules.night.bitId] };
     }
   }

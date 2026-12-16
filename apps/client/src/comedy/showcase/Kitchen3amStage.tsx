@@ -23,7 +23,7 @@ declare global {
 }
 
 /** The longest step one frame may move the scene, so a hitch never skips a beat. */
-const MAX_STEP_S = 0.1;
+const MAX_STEP_S = 0.25;
 
 export function Kitchen3amStage({
   objects,

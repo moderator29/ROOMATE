@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2632 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1934 film, 698 later. Done 219, in progress 89, assigned 372, open 1946, parked 6.
+**2633 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1935 film, 698 later. Done 219, in progress 89, assigned 372, open 1947, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 2    | 4           | 10       | 27   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 65    | 32   | 33    | 2    | 4           | 12       | 47   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 131   | 90   | 41    | 4    | 1           | 25       | 100  | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 132   | 91   | 41    | 4    | 1           | 25       | 101  | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 27    | 19   | 8     | 3    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
@@ -300,3 +300,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Re-check 21, 16 December:** the station hall built in the rail harness (49d6e93b, 0862f379), which film 2 is shot in: RAIL-015 done (benches with armrests); RAIL-010, RAIL-012 and RAIL-013 in progress (machines with screens but no queue, a clock with no second hand, a kiosk with no barista).
 - **Wave 173, 16 December:** small keys on the map and the phone: 2 items in [ui-flows.md](ui-flows.md), each with file and line.
 - **Wave 174, 16 December:** a friend on a bad signal: 3 items in [multiplayer.md](multiplayer.md), each with file and line.
+- **Wave 175, 16 December:** prop sheets that hide scale: 1 item in [systems.md](systems.md), with file and line.

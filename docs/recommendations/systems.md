@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-131 items: 90 film, 41 later. Done 4, in progress 1, assigned 25, open 100, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+132 items: 91 film, 41 later. Done 4, in progress 1, assigned 25, open 101, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -273,3 +273,11 @@ The real-day streak over a month, read in `packages/content/src/profile/dailyStr
 | Id      | Item                                          | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                                                                                                                         | Replaces |
 | ------- | --------------------------------------------- | ---- | ------ | ------- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SYS-131 | A thirty-day streak pays less than one shift. | S    | M      | Systems | later | open   | Make the milestones earned moments, not wages: a badge, a wearable, a thing for the flat at 7, 30 and 100 days, in gold. Then a small repeat every 30 days after 100. Keep the migration's copy in step (`daily.test.ts` checks it). Record the change in DECISIONS. | new      |
+
+## Wave 175 (16 December): prop sheets that hide scale
+
+The prop kit's contact sheets, read in `tools/props/cli.ts` against `docs/screens/prop-kit/shop.jpg` (6db340bb) on integration at 67b84110. Each tile is the prop's `three-quarter.webp` resized to fill the tile (`cli.ts:104-111`); the `beside-raccoon.webp` shot is used only when there is no three-quarter one, and 42 of the 210 kit candidates have it. So in the shop sheet the card terminal stands as tall as the sales counter, the napkin dispenser as big as the bin, and the price-tag rail is a thin line in an empty square. Scale mistakes, the commonest way a placed prop looks wrong, cannot be caught on the sheet the coordinator reviews (SYS-132).
+
+| Id      | Item                                              | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                               | Replaces |
+| ------- | ------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-132 | The prop sheets show every prop at the same size. | S    | M      | G    | film  | open   | Render every kit candidate's `beside-raccoon` shot in `pnpm props build`, and put it first in the sheet's list. Or draw each tile at one shared scale with a raccoon silhouette and a 1 m bar in the corner. Re-shoot `shop.jpg` and the other kit sheets. | new      |

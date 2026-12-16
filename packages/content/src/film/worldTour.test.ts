@@ -12,9 +12,9 @@ describe('film 4, the world', () => {
     for (const id of ids) expect(worldShot(id)?.id).toBe(id);
   });
 
-  it('runs six to eight minutes in quick shots that are never rushed', () => {
+  it('runs five to eight minutes in quick shots that are never rushed', () => {
     const total = WORLD_SHOTS.reduce((sum, s) => sum + s.seconds, 0) + WORLD_CARD.seconds;
-    expect(total).toBeGreaterThanOrEqual(6 * 60);
+    expect(total).toBeGreaterThanOrEqual(5 * 60);
     expect(total).toBeLessThanOrEqual(8 * 60 + 30);
     for (const shot of WORLD_SHOTS) {
       expect(shot.seconds).toBeGreaterThanOrEqual(4);

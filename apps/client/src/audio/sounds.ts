@@ -142,6 +142,7 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   toneStreet: { file: 'tone-street', channel: 'ambience', loop: true },
   toneMarket: { file: 'tone-market', channel: 'ambience', loop: true },
   toneRain: { file: 'tone-rain', channel: 'ambience', loop: true },
+  toneSnowHush: { file: 'tone-snow-hush', channel: 'ambience', loop: true },
   toneVenue: { file: 'tone-venue', channel: 'ambience', loop: true },
   toneNight: { file: 'tone-night', channel: 'ambience', loop: true },
   fridgeHum: { file: 'fridge-hum', channel: 'ambience', loop: true },

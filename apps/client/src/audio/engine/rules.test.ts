@@ -230,6 +230,18 @@ describe('time and weather layers', () => {
     expect(bedTargets(flat, at(22)).get('toneRainGlass') ?? 0).toBe(0);
   });
 
+  it('hears sleet as rain softened by the hush of snow, on the street and on the glass', () => {
+    const sleet = weatherFromSky('sleet', 0.5);
+    const out = bedTargets(row, at(12, sleet));
+    expect(out.get('toneSnowHush') ?? 0).toBeGreaterThan(0);
+    expect(out.get('toneRain') ?? 0).toBeGreaterThan(0);
+    expect(out.get('toneRain') ?? 0).toBeLessThan(bedTargets(row, at(12, WET)).get('toneRain') ?? 0);
+    expect(bedTargets(row, at(12, WET)).get('toneSnowHush') ?? 0).toBe(0);
+    expect(bedTargets(row, at(12)).get('toneSnowHush') ?? 0).toBe(0);
+    const flat = SOUND_ZONES['flat-3b'];
+    expect(bedTargets(flat, at(22, sleet)).get('toneRainGlass') ?? 0).toBeGreaterThan(0);
+  });
+
   it('does not call the stalls while the market is shut', () => {
     expect(scattersNow(row, at(3)).map((s) => s.sound)).not.toContain('stallCall1');
   });

@@ -119,6 +119,7 @@ export const WIND_BY_WEATHER: Readonly<Record<WeatherId, number>> = {
   bright: 0.3,
   overcast: 0.55,
   rain: 0.85,
+  sleet: 0.75,
 };
 
 /** A gale, in metres per second: wind 1. */

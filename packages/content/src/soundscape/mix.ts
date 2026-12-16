@@ -161,8 +161,10 @@ export const SOUND_ENGINE = {
  * lands (WEATHER.md §6). Rain is 0 to 1; wind is metres a second.
  */
 export const WEATHER_AUDIO = {
-  rain: { bright: 0, overcast: 0.12, rain: 0.8 },
-  windMps: { bright: 2, overcast: 5, rain: 7 },
+  rain: { bright: 0, overcast: 0.12, rain: 0.8, sleet: 0.55 },
+  /** Snow falling, 0 to 1: the hush under sleet's rain (16 December). */
+  snow: { bright: 0, overcast: 0, rain: 0, sleet: 1 },
+  windMps: { bright: 2, overcast: 5, rain: 7, sleet: 6 },
   /** Rain heavier than this makes a place "wet" for the layers that care. */
   wetAbove: 0.3,
   /** A city asleep under the same rain is quieter: this takes a fifth off. */
@@ -175,6 +177,7 @@ export const WEATHER_AUDIO = {
   windBandFadeMps: 2,
 } as const satisfies {
   readonly rain: Readonly<Record<WeatherId, number>>;
+  readonly snow: Readonly<Record<WeatherId, number>>;
   readonly windMps: Readonly<Record<WeatherId, number>>;
   readonly wetAbove: number;
   readonly nightRain: number;

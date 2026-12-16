@@ -2,6 +2,33 @@
 
 Branch `lane2-street-life`. Film 1 is 11,343 frames at 30 fps, 1280x720, the same as the earlier films. It is built from 24 sets.
 
+## Status when paused (16 December 2026, 22:20 UTC)
+
+Paused on the founder's order so Films 3 and 4 get the machine. Nothing is rendering.
+
+Picture captured (1280x720, 30 fps, 100-frame chunks, each checked for frame count and a blank picture):
+
+| Set | Frames | Done |
+| --- | --- | --- |
+| 10 nextdoor (knock at 3C) | 318 | all, joined |
+| 11 nurseflat (inside 3C) | 270 | all, joined |
+| 16 lobby (Tern House) | 228 | all, joined |
+| 15 cab | 420 | 0 to 300 (chunks 00000, 00100, 00200); 300 to 420 left |
+| 17 lift | 336 | 0 to 100; 100 to 336 left |
+| 19 studio | 216 | 100 to 200 only; 0 to 100 and 200 to 216 left |
+| 18 friend (bell at 12A, hug) | 408 | none |
+| 00 hook to 09 landlord, 12 stairwell to 14 ride, 20 mall to 23 endcard | about 9,150 | none |
+
+About 1,220 of 11,343 frames are done. The rest is about 100 chunks, roughly 5 hours with the machine to itself.
+
+The finished chunks are kept in `docs/films/film1-chunks/` (gitignored), named `part-<n>-<id>-<start>.mp4`, with joined sets as `seg-<n>-<id>.mp4`.
+
+The cab face shot and the lift face shot were reframed and checked by peeks (6f89121e). Cab and lift chunks above were rendered after that fix.
+
+To resume: copy the chunks back into a work folder, then run `FILM1_WORK=<that folder> tools/film1/finish.sh`. The queue skips every chunk that already exists, renders the rest in `order.txt` order under `flock /tmp/roomate-render.lock`, joins each set, then joins the film, mixes the sound (`tools/film1/sound.ts`, soft knock included) and writes the contact sheet. Add `capture` as the first argument to stop after picture capture.
+
+Not done yet: the final cut, the sound mix and the contact sheet. The voice lines F1-51 to F1-58 already exist (321 ElevenLabs characters); no further voice is needed. Meshy credits used: 0. The AC remote gag is cut.
+
 ## Pages
 
 Serve the client with Vite: `pnpm --filter @roomate/client exec vite --port <port> --strictPort --host 127.0.0.1`. Lane 2's server ran on 27143.

@@ -2,7 +2,7 @@
 # Film 1 recapture: each set in chunks of at most CHUNK frames, each chunk one
 # browser run under the shared render lock, then the chunks joined per set.
 W=/home/user/ROOMATE/.claude/worktrees/agent-a3430eb1d00d351ee
-S=/tmp/claude-0/s/645978994928/scratchpad/l2f1
+S=${FILM1_WORK:-/tmp/claude-0/s/645978994928/scratchpad/l2f1}
 LOCK=/tmp/roomate-render.lock
 CHUNK=100
 cd $W

@@ -39,6 +39,11 @@ describe('a seat fitted to the body on it', () => {
     expect(fitRestFrame(low, 1.6).origin.y).toBeGreaterThanOrEqual(0);
   });
 
+  it('leaves an exact seat (a car floor under his soles) where it was put', () => {
+    const car: RestFrame = { ...sitting(), origin: { x: 0, y: 0.385, z: 0 }, exact: true };
+    expect(fitRestFrame(car, 1.48)).toBe(car);
+  });
+
   it('leaves a lying body where the sim laid it', () => {
     const lying: RestFrame = { ...sitting(), pose: 'lie' };
     expect(fitRestFrame(lying, 1.0)).toBe(lying);

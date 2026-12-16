@@ -319,7 +319,7 @@ export function StreetScene({
   const ride = useRef<Ride | null>(null);
   const stopped = useRef(true);
   const setNearby = useDriving((s) => s.setNearby);
-  const getOut = useDriving((s) => s.getOut);
+  const stepOut = useDriving((s) => s.stepOut);
 
   const onMove = (state: MoverState): void => {
     /* Driving, the camera, the streaming viewer and the thing the traffic
@@ -400,9 +400,9 @@ export function StreetScene({
      where it was parked: `DriveSeat` records that as it goes. */
   useEffect(
     () => () => {
-      getOut(true);
+      stepOut();
     },
-    [getOut],
+    [stepOut],
   );
 
   /*

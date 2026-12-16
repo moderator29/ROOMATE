@@ -38,6 +38,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   const nearby = useDriving((s) => s.nearby);
   const riding = useDriving((s) => s.riding);
   const braking = useDriving((s) => s.braking);
+  const stage = useDriving((s) => s.stage);
   const refusal = useDriving((s) => s.refusal);
   const getIn = useDriving((s) => s.getIn);
   const getOut = useDriving((s) => s.getOut);
@@ -81,7 +82,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
 
   if (riding !== null) {
     return (
-      <div className={styles.cluster} data-testid="drive-controls">
+      <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
         {refusal === null ? null : (
           <p className={styles.refusal} role="status">
             {refusal}
@@ -89,9 +90,10 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
         )}
         <button
           type="button"
-          className={cx(styles.prompt, !parked && styles.quiet)}
+          className={cx(styles.prompt, (!parked || stage !== 'ready') && styles.quiet)}
           data-testid="drive-get-out"
           data-parked={parked ? 'yes' : 'no'}
+          disabled={stage !== 'ready'}
           onClick={() => {
             tap();
             getOut(parked);

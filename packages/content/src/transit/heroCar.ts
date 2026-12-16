@@ -71,6 +71,14 @@ export const HERO_CAR = {
   steeringRatio: 14,
   /** The road wheels' largest angle, radians. */
   maxSteer: 0.55,
+  /**
+   * The cabin floor under the seats (design frame). A rider stands his
+   * origin on it and his clip puts his hips on the cushion, legs forward
+   * into the footwell (`carLegs`), never through the floor.
+   */
+  floorY: 0.35,
+  /** The hip bone over the cushion's surface: the backside under it (as `REST.sitHipOverSeatM`). */
+  hipOverCushionM: 0.045,
   seats: {
     driver: { x: 0.38, y: 0.41, z: -0.26, door: 'fl' },
     front: { x: -0.38, y: 0.41, z: -0.16, door: 'fr' },
@@ -109,22 +117,76 @@ export const HERO_CAR = {
   /** Far level: past this many metres from the lens the cabin is not drawn. */
   cabinDrawM: 24,
   /**
-   * The pick-up, as the films shoot it (`apps/client/src/world/vehicles/hero/ride.ts`):
-   * the crew at the doors, doors open, in they get one by one, doors shut,
-   * away. Seconds from the start.
+   * The trip, as the films shoot it and the studio plays it
+   * (`apps/client/src/world/vehicles/hero/ride.ts`): the crew walk up, each
+   * door opens as its rider reaches it, in they get one at a time, each
+   * door shuts, belts on with a click, the engine starts and the dash
+   * lights sweep, away, a cruise, a stop at the kerb, engine off, belts
+   * off, doors open, out they get, doors shut, and off they walk. Seconds
+   * and metres.
    */
   ride: {
-    doorsOpenAt: 1.2,
-    /** Each raccoon's step in, after the doors open, in boarding order. */
-    boardEvery: 0.55,
-    doorsShutAfterLast: 1.6,
-    pullAwayAfterShut: 0.9,
-    /** The drive: metres a second squared, and the cruising speed. */
+    /** How far each rider walks to his door, and how fast. */
+    walkFromM: 3.2,
+    walkMps: 1.2,
+    /** Each rider sets off this long after the one before. */
+    boardEvery: 0.7,
+    /** The door starts to open this long before he reaches it (he reaches for the handle). */
+    doorAhead: 0.3,
+    /** From reaching the door to starting to climb in, and the climb (`car-enter`). */
+    climbAfter: 0.5,
+    climbSeconds: 2.4,
+    /** His door shuts this long after he is in. */
+    shutAfterIn: 0.3,
+    /** Belts on once every door is shut: the clip, the click, and a stagger between riders. */
+    beltAfterShut: 0.4,
+    beltSeconds: 2.6,
+    beltClickAt: 1.85,
+    beltEvery: 0.25,
+    /** The key: the dash sweeps up and settles, the engine catches. */
+    startAfterBelts: 0.5,
+    startSeconds: 1.6,
+    pullAwayAfterStart: 0.8,
+    /** The drive: metres a second squared up and down, the cruising speed and how long it holds. */
     accel: 2.4,
+    brake: 3,
     cruiseMps: 9,
-    /** How far beside the car a raccoon waits for its door, metres from the side. */
+    cruiseSeconds: 10,
+    /** Stopped: the handbrake, then the engine off. */
+    engineOffAfterStop: 1.2,
+    /** Belts off after the engine, one after another. */
+    unbeltAfterOff: 0.4,
+    unbeltSeconds: 1.6,
+    unbeltClickAt: 0.7,
+    /** Doors open after the belt, and the climb out (`car-exit`). */
+    outAfterUnbelt: 0.3,
+    exitSeconds: 2.0,
+    /** Off the seat this far into the climb out. */
+    offSeatAt: 0.5,
+    /** Each door shuts this long after its rider is out; then the walk away. */
+    shutAfterOut: 0.3,
+    walkAwayM: 2.6,
+    /** How far beside the car a raccoon stands at its door, metres from the side. */
     waitOutM: 0.55,
   },
+  /**
+   * The three-point belt across a seated rider, in his seat's frame (metres,
+   * from the hip point on the cushion, +x to the car's left): the shoulder
+   * anchor on the pillar, the buckle at the inner hip, the outer lap anchor.
+   */
+  belt: {
+    shoulder: [0.24, 0.62, -0.14] as const,
+    chest: [0.02, 0.36, 0.12] as const,
+    buckle: [-0.17, 0.06, 0.06] as const,
+    lap: [0.21, 0.04, -0.02] as const,
+    lapMiddle: [0.02, 0.1, 0.16] as const,
+    widthM: 0.048,
+    thickM: 0.008,
+    colour: '#2b2f35',
+    metal: '#b9bec4',
+  },
+  /** The dash as the engine starts: lit, swept up past full, and settled. */
+  dash: { litGlow: 0.9, sweepGlow: 1.6 },
   /**
    * In the game: the owned kind drawn as this car, and how long the
    * driver's door stands open as he gets in or out, seconds.
@@ -132,7 +194,22 @@ export const HERO_CAR = {
   street: {
     kind: 'hatchback',
     doorSeconds: 1.7,
+    /** In the game the belt goes on as the door swings shut behind him. */
+    beltAfterIn: 0.2,
+    /** The stick drives once the engine has caught, this long after the key. */
+    readyAfterStart: 0.6,
   },
 } as const;
 
 export type CarLensId = keyof typeof HERO_CAR.lenses;
+
+/** How high a rider's hips are over the footwell floor, metres, in a front or a back seat. */
+export function carHipOverFloor(row: 'front' | 'rear'): number {
+  const cushion = row === 'front' ? HERO_CAR.seats.driver.y : HERO_CAR.seats.rearLeft.y;
+  return (cushion - HERO_CAR.floorY) * HERO_CAR.fit + HERO_CAR.hipOverCushionM;
+}
+
+/** Which row a seat is in. */
+export function carSeatRow(seat: HeroSeat): 'front' | 'rear' {
+  return seat === 'driver' || seat === 'front' ? 'front' : 'rear';
+}

@@ -9,6 +9,7 @@
 
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { waitForSceneDrawn } from './helpers/drawn';
 
 const OUT = 'docs/screens/hud-landscape';
 
@@ -118,7 +119,7 @@ async function audit(page: Page): Promise<Problems> {
 async function ready(page: Page): Promise<void> {
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 240_000 });
   await expect(page.getByTestId('hud-clock')).toBeVisible({ timeout: 240_000 });
-  await page.waitForTimeout(6_000);
+  await waitForSceneDrawn(page);
 }
 
 test.describe('the landscape HUD', () => {
@@ -157,5 +158,31 @@ test.describe('the landscape HUD', () => {
     await ready(page);
     await shoot(page, 'street-play');
     expect(await audit(page)).toEqual({ overlaps: [], middle: [], ellipses: [] });
+  });
+
+  test('the quest pill: the won moment in gold, the missed one plain', async ({ page }) => {
+    await seed(page, false);
+    await page.goto('/?debug=1#play');
+    await ready(page);
+    await expect(page.getByTestId('quest-card')).toBeVisible({ timeout: 60_000 });
+    await shoot(page, 'quest-pill');
+
+    /* The debug hook holds each moment for 20 s, not the game's 3.2 s: a
+       frame on a loaded machine can take longer than the real hold. */
+    for (const kind of ['done', 'missed'] as const) {
+      const shown = await page.evaluate((k) => {
+        const hook = (window as unknown as { __roomateQuestMoment?: (kind: string) => boolean })
+          .__roomateQuestMoment;
+        return hook?.(k) ?? false;
+      }, kind);
+      expect(shown).toBe(true);
+      const moment = page.getByTestId('quest-moment');
+      await expect(moment).toHaveAttribute('data-kind', kind);
+      expect(await audit(page)).toEqual({ overlaps: [], middle: [], ellipses: [] });
+      await page.waitForTimeout(1_000);
+      await shoot(page, `quest-${kind === 'done' ? 'won' : 'missed'}`);
+      /* Past its hold, the moment gives the card back to the quest. */
+      await expect(page.getByTestId('quest-card')).toBeVisible({ timeout: 40_000 });
+    }
   });
 });

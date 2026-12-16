@@ -76,13 +76,14 @@ export function QuestCard(): React.JSX.Element | null {
   useEffect(() => {
     if (event === null) return;
     // Only an ending seen live: a reload restores no stale celebration.
-    if (performance.now() - event.at > MOMENT_MS) return;
+    const hold = event.holdMs ?? MOMENT_MS;
+    if (performance.now() - event.at > hold) return;
     // The earned chime for a win; a missed job is said, not sounded.
     if (event.kind === 'done') feedback('goal');
     setMoment(event);
     const timer = window.setTimeout(() => {
       setMoment(null);
-    }, MOMENT_MS);
+    }, hold);
     return () => {
       window.clearTimeout(timer);
     };

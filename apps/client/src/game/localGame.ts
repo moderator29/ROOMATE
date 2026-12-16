@@ -177,6 +177,7 @@ import { useJar } from '../state/jar.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
+import { debugEnabled } from '../perf/stats.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -458,6 +459,21 @@ function resumeFlat(): FlatSave {
 function cameFromAway(): boolean {
   const seen = useGameStore.getState().humourPlace;
   return seen !== null && seen !== usePlace.getState().place;
+}
+
+/** A debug moment holds long enough for a slow machine's screenshot. */
+const DEBUG_MOMENT_HOLD_MS = 20_000;
+
+declare global {
+  interface Window {
+    /**
+     * Behind `?debug=1` only: end the open quest's moment on demand, won or
+     * missed, so the e2e can photograph the pill's best beat without playing
+     * a week. It shows the moment only; nothing is paid or recorded, and it
+     * holds for 20 s rather than 3.2 s so a slow machine can photograph it.
+     */
+    __roomateQuestMoment?: (kind: QuestEvent['kind']) => boolean;
+  }
 }
 
 export function createLocalGame(options: LocalGameOptions): GameApi {
@@ -1557,6 +1573,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * wrong time. `cameFromAway` read this a moment ago, in the same
        * render, which is what tells coming home from closing a screen.
        */
+      if (debugEnabled()) {
+        window.__roomateQuestMoment = (kind) => {
+          const open = activeQuest(state.quests, questContext());
+          if (open === undefined) return false;
+          const line = kind === 'done' ? open.done : QUEST_COPY.failed;
+          state.questEvent = {
+            kind,
+            title: open.title,
+            line,
+            at: performance.now(),
+            holdMs: DEBUG_MOMENT_HOLD_MS,
+          };
+          push();
+          return true;
+        };
+      }
       push();
       useGameStore.getState().patch({ humourPlace: usePlace.getState().place });
       useComedy.getState().setAnswerer('solo', answerComedyAlone);
@@ -1565,6 +1597,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     stop: () => {
       if (running) save();
       running = false;
+      delete window.__roomateQuestMoment;
       useComedy.getState().setAnswerer('solo', null);
       document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);

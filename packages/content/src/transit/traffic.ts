@@ -83,6 +83,16 @@ export const TRAFFIC = {
    */
   reentryGapM: 14,
   /**
+   * How far a street's lanes run on past the district's edge before they
+   * wrap (approved 15 December). With the ring's ends at the edge a car was
+   * seen to vanish at one end and appear at the other from the pavement;
+   * this is further than `VEHICLE_LOOK.farM` (160 m), past which no moving
+   * vehicle is drawn, so the wrap happens where nobody can see it. The cap
+   * above counts the street, not the run-out: the fleet is scaled up so the
+   * district keeps the same number in view (`targetVehicleCount`).
+   */
+  runOutM: 170,
+  /**
    * A crossing, in three numbers.
    *
    * `junctionLookAheadM` is how far before a crossing a vehicle starts

@@ -3119,13 +3119,19 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 - [x] Kerb zones: no car on a stop or crossing, the delivery van in the loading bay; Late Corner and Block Gate on the south kerb (e30de1fa, d3df815a)
 - [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
 - [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
-- [ ] Rail interior view under 300k triangles (high tier) and 150k (low); now 723k and 201 calls
+- [x] Rail interior view under 300k triangles (high tier) and 150k (low): 712k/205 calls before; now high 179k/196, mid 176k/187, low 139k/156. The carriage kit draws per car in four detail bands by distance and view (`carriage/carriageDetail.ts`, `CARRIAGE_DETAIL` by tier); `?tier=` on rail.html. Draw calls barely moved: the next saving there is the station's per-material batches
 - [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
-- [ ] Lane-ring ends 150 m past the district edge, beyond `VEHICLE_LOOK.farM`, with the honest test
-- [ ] Taxi rear-quarter shards (jamb pipe, C-pillar trim); frontFace reshoot
-- [ ] Driver silhouettes seen on screen in the traffic harness
+- [x] Lane-ring ends: every street end on the district edge runs on `TRAFFIC.runOutM` (170 m) past it, as a lit road in the road kit (run-out segments, lamps only, 10 m sampling) with the skyline kept off it (`streetRunOuts`); the fleet is scaled so the district keeps 24 at peak (62 simulated). Tests: no wrap point within `farM` of the arena, every junction and signal id unchanged, priority kept (`lanes.test.ts`); no skyline tower on a run-out (`towers.test.ts`). Cost in the transit harness's street view: 467k to 547k triangles. Edge corners and T's are now give-way crossroads
+- [x] Taxi rear-quarter shards: the boot-side trims stood out through the quarter panel where the body draws in (the dark triangles), now inset; the rear lock face was a 7 cm tube standing in the opening, now a flat painted shut face; frontFace reshot with the passenger facing the lens (t=14). Stills `car-rear-quarter-*`, `car-getting-in-*`, `car-lens-frontFace.jpg`
+- [x] Driver silhouettes seen on screen: they were seated by the old box sizes, head at the window's foot and hidden; now on the data shape's driver seat (`vehicleShape().seats`), a raccoon head with ears and muzzle over rounded shoulders, a lighter grey that reads through tinted glass; a doubled write removed. Stills `driver-street-844x390.jpg`, `driver-pickup-*.jpg`
 - [ ] AP-15 jet bridge interior at stand 2, then the airfield, ground staff and aerial rigs
 - [ ] Moss Line boarding at 19:12 for film 2: confirm against `tailwayDeparturesAt`
+- [x] No emblem on any grille (coordinator, 16 Dec). The "chevron" on the street cars was the blank front plate patch, cut by the nose cap's fan into an A shape. The blank plates are gone from every code-built body (content `vehicle/bodies.ts`); the nose and tail caps are laid in rows and columns on the patch edges instead of a fan, so a grille or intake is a clean panel (`geometry/carBody.ts` `closeEnds`). Design cars no longer wear the maker's badge front or rear (`design/face.ts`, `identity/dress.ts`); `badge.ts` keeps only the enamel colour. Stills: `docs/screens/vehicles/grille-plain-{4 sizes}.jpg`
+- [ ] Fleet smoothing pass after the taxi shards (pickup, compact, sedan, hatchback, SUV, van): bevelled panel edges, smooth normals, arch flares, glass and trim, clearcoat paint, triangle budget and LODs held; before and after at four sizes
+- [ ] Cabin reachable in play (coordinator, 15 Dec): mount AirlinerCabin after a successful board() (AirportVisit.tsx:111), seat the raccoon from ticket.seat; rows agree (cabin.ts 24 vs routes.ts 25); the gold Board prompt and boarded chip clear after boarding; the fare is charged only for a flight that flies; hook between Lane E's gate and Gull Point landing; coast-trip e2e still passes
+- [ ] Station draw calls (~200 in the carriage view): material batching
+- [ ] Train ride reachable from the game: the station and rail.html are unreachable and the client never calls buyTailwayTicket (Lane F)
+- [ ] Deep End clear zone (12 m): no van or traffic at the kerb by the club door (Lane A's shot)
 
 **Founder bug, 15 Dec: the van through the raccoon (Lane D, DECISIONS 2026-12-15).**
 

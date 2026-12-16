@@ -13,9 +13,15 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, VEHICLE_KINDS } from '@roomate/content';
-import type { TrafficLane } from '@roomate/sim';
+import { MARKET_ROW, VEHICLE_KINDS, VEHICLE_LOOK } from '@roomate/content';
+import {
+  targetVehicleCount,
+  trafficCapacity,
+  trafficJunctions,
+  type TrafficLane,
+} from '@roomate/sim';
 import { generateDistrict } from '@roomate/world';
+import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { lanesOfDistrict } from './lanes.ts';
 
 const layout = generateDistrict(MARKET_ROW);
@@ -61,5 +67,56 @@ describe('the carriageway fits the traffic and the parking', () => {
         expect(insideX && insideZ).toBe(false);
       }
     }
+  });
+});
+
+/*
+ * The lane ring's ends (approved 15 December). A vehicle that runs off one
+ * end of a lane comes back on at the other: that jump has to happen where
+ * no moving vehicle is drawn, which is past `VEHICLE_LOOK.farM` from the
+ * eye. The eye is never further out than the district's arena, which is
+ * everywhere a raccoon can stand, pavement or road, so every lane end must
+ * be more than `farM` from every point of it.
+ */
+describe('the lane ring wraps out of sight', () => {
+  const arena = layout.obstacles.arena;
+  const fromArena = (x: number, z: number): number =>
+    Math.hypot(
+      Math.max(arena.minX - x, 0, x - arena.maxX),
+      Math.max(arena.minZ - z, 0, z - arena.maxZ),
+    );
+
+  it('puts every wrap point further from anywhere playable than a vehicle is drawn', () => {
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const lane of lanes) {
+      nearest = Math.min(nearest, fromArena(lane.fromX, lane.fromZ), fromArena(lane.toX, lane.toZ));
+    }
+    expect(nearest).toBeGreaterThan(VEHICLE_LOOK.farM);
+  });
+
+  it('keeps every crossing, and so every junction and its lights, where it was', () => {
+    const inside = (x: number, z: number): boolean => fromArena(x, z) === 0;
+    for (const junction of trafficJunctions(lanes)) {
+      expect(inside(junction.x, junction.z)).toBe(true);
+    }
+    const network = districtRoadNetwork(layout).nodes.filter((node) => node.control === 'signals');
+    const ids = new Set(trafficJunctions(lanes, network).map((junction) => junction.id));
+    for (const node of network) expect(ids.has(node.id)).toBe(true);
+  });
+
+  it('keeps the street’s own order of right of way and its own metres', () => {
+    for (const lane of lanes) {
+      expect(lane.streetM).toBeDefined();
+      expect(lane.priority).toBe(Math.round(lane.streetM ?? 0));
+      expect(lane.length).toBeGreaterThan(lane.streetM ?? 0);
+    }
+  });
+
+  it('scales the fleet so the street still carries the hour’s number', () => {
+    const street = lanes.reduce((sum, lane) => sum + (lane.streetM ?? lane.length), 0);
+    const all = lanes.reduce((sum, lane) => sum + lane.length, 0);
+    const shown = (targetVehicleCount(8, lanes) * street) / all;
+    expect(Math.abs(shown - targetVehicleCount(8))).toBeLessThan(1);
+    expect(trafficCapacity(lanes)).toBeGreaterThanOrEqual(targetVehicleCount(8, lanes));
   });
 });

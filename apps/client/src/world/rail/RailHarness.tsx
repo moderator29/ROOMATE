@@ -5,15 +5,21 @@
  *
  * `?view=` forecourt, concourse, platform, interior or aerial; `?hour=` and
  * `?minute=` the sim time (default 08:12, a Moss Line train boarding at
- * platform 3); `?freeze=1` holds the clock for a still; `?panel=off` hides
- * the read-out of draw calls, triangles and textures.
+ * platform 3); `?freeze=1` holds the clock for a still; `?tier=` low, mid or
+ * high (default high) draws at that graphics tier; `?panel=off` hides the
+ * read-out of draw calls, triangles and textures.
  */
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
-import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_CENTRAL } from '@roomate/content';
+import {
+  GRAPHICS_TIERS,
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+  RIVERSIDE_CENTRAL,
+  type GraphicsTier,
+} from '@roomate/content';
 import { clockAt } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../film/asked.ts';
@@ -42,6 +48,12 @@ const VIEWS: readonly View[] = ['forecourt', 'concourse', 'platform', 'interior'
 
 function isView(value: string | null): value is View {
   return VIEWS.some((view) => view === value);
+}
+
+const TIERS: readonly GraphicsTier[] = ['low', 'mid', 'high'];
+
+function isTier(value: string | null): value is GraphicsTier {
+  return TIERS.some((tier) => tier === value);
 }
 
 /** Where the camera stands and what it looks at, per view. */
@@ -110,7 +122,14 @@ function Clock({
 }
 
 /** Day: a sun with soft shadows, sky fill and a studio of light shapes for reflections. Night: lamps. */
-function Light({ night }: { readonly night: boolean }): React.JSX.Element {
+function Light({
+  night,
+  tier,
+}: {
+  readonly night: boolean;
+  readonly tier: GraphicsTier;
+}): React.JSX.Element {
+  const { shadows, shadowMapSize } = GRAPHICS_TIERS[tier];
   return (
     <>
       <hemisphereLight
@@ -121,8 +140,8 @@ function Light({ night }: { readonly night: boolean }): React.JSX.Element {
         position={night ? [-60, 90, 40] : [-70, 95, 60]}
         intensity={night ? 0.25 : 2.6}
         color={night ? '#9fb4e0' : '#fff1dc'}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={shadows}
+        shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
         shadow-camera-left={-110}
@@ -190,6 +209,8 @@ export function RailHarness(): React.JSX.Element {
   const hour = Number.isFinite(hourAsked) ? hourAsked : 8;
   const minute = Number.isFinite(minuteAsked) ? minuteAsked : 12;
   const frozen = query('freeze') === '1';
+  const tierAsked = query('tier');
+  const tier: GraphicsTier = isTier(tierAsked) ? tierAsked : 'high';
   const showPanel = query('panel') !== 'off';
   const night = hour >= 19 || hour < 6;
   const minuteRef = useRef(DAY + hour * 60 + minute);
@@ -204,7 +225,7 @@ export function RailHarness(): React.JSX.Element {
   return (
     <div className="harness">
       <Canvas
-        shadows="percentage"
+        shadows={GRAPHICS_TIERS[tier].shadows ? 'percentage' : false}
         dpr={[1, 2]}
         camera={{ near: 0.1, far: 1600 }}
         gl={{
@@ -231,12 +252,13 @@ export function RailHarness(): React.JSX.Element {
         )}
         <Camera view={view} />
         <Clock minuteRef={minuteRef} frozen={frozen} from={DAY + hour * 60 + minute} />
-        <Light night={night} />
+        <Light night={night} tier={tier} />
         <Station
           night={night}
           minuteRef={minuteRef}
           minuteOfDay={hour * 60 + minute}
           interior={view === 'interior'}
+          tier={tier}
         />
         <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
         {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
@@ -250,6 +272,10 @@ export function RailHarness(): React.JSX.Element {
             <div>
               <dt>View</dt>
               <dd>{view}</dd>
+            </div>
+            <div>
+              <dt>Tier</dt>
+              <dd>{tier}</dd>
             </div>
             <div>
               <dt>Time</dt>
@@ -279,9 +305,16 @@ interface StationProps {
   readonly minuteRef: { readonly current: number };
   readonly minuteOfDay: number;
   readonly interior: boolean;
+  readonly tier: GraphicsTier;
 }
 
-function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): React.JSX.Element {
+function Station({
+  night,
+  minuteRef,
+  minuteOfDay,
+  interior,
+  tier,
+}: StationProps): React.JSX.Element {
   const materials = useStationMaterials(night);
   return (
     <group>
@@ -302,6 +335,7 @@ function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): Rea
           minuteRef={minuteRef}
           materials={materials}
           parked={interior && i === 0}
+          tier={tier}
         />
       ))}
     </group>

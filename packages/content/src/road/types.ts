@@ -112,6 +112,19 @@ export interface RoadSegment {
   readonly gate?: GateDef;
   /** Height above the ground at each end, for a bridge or a ramp. 0 by default. */
   readonly rise?: { readonly from: number; readonly to: number };
+  /**
+   * Metres between samples along this stretch's kerbs and bands, when it may
+   * be coarser than `ROAD_GEOMETRY.curveStep`: a long straight stretch with
+   * no crossing, such as a district's run-out into the city, holds its shape
+   * at any step. Left out, the kit's own step.
+   */
+  readonly sampleM?: number;
+  /**
+   * What stands on this stretch's furniture line. Left out, the full rhythm
+   * of lamps, trees, benches and bins; `lamps` lights it and leaves the
+   * rest off, for a road out of the district that is seen, not walked.
+   */
+  readonly furniture?: 'lamps';
 }
 
 /** A whole street, a junction, or a district's worth of roads. */

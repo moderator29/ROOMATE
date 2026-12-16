@@ -256,9 +256,33 @@ function distanceOutside(bounds: Bounds, x: number, z: number): number {
  * further out, the tallest few landmark-high. Footprints never overlap, so
  * no two towers share a wall and flicker.
  */
+/**
+ * The roads that carry a district's streets on past its edge, as footprints
+ * (street width, from the edge out `metres`): the skyline keeps off them,
+ * so a street seen to its end runs away between towers instead of into one.
+ */
+export function streetRunOuts(layout: DistrictLayout, metres: number): readonly Bounds[] {
+  const { minX, maxX, minZ, maxZ } = layout.bounds;
+  const out: Bounds[] = [];
+  for (const street of layout.streets) {
+    const half = street.width / 2;
+    if (street.axis === 'z') {
+      const x = street.from.x;
+      out.push({ minX: x - half, maxX: x + half, minZ: minZ - metres, maxZ: minZ });
+      out.push({ minX: x - half, maxX: x + half, minZ: maxZ, maxZ: maxZ + metres });
+    } else {
+      const z = street.from.z;
+      out.push({ minX: minX - metres, maxX: minX, minZ: z - half, maxZ: z + half });
+      out.push({ minX: maxX, maxX: maxX + metres, minZ: z - half, maxZ: z + half });
+    }
+  }
+  return out;
+}
+
 export function skylineRing(
   bounds: Bounds,
   seed: string = SKYLINE_TOWERS.seed,
+  keepClear: readonly Bounds[] = [],
 ): readonly CityTower[] {
   const ring = SKYLINE_TOWERS;
   const dice = new Dice(seed);
@@ -296,6 +320,7 @@ export function skylineRing(
       maxZ: z + depth / 2,
     };
     if (taken.some((other) => overlaps(foot, other, 6))) continue;
+    if (keepClear.some((road) => overlaps(foot, road, 4))) continue;
     taken.push(foot);
     towers.push({
       id: `skyline-${towers.length}`,

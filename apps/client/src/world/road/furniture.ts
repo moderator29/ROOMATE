@@ -127,7 +127,11 @@ export function furnitureSlots(
 ): readonly FurnitureSlot[] {
   const zones = keepClearZones(layout, doors);
   const out: FurnitureSlot[] = [];
+  const lampsOnly = new Set(
+    layout.network.segments.filter((def) => def.furniture === 'lamps').map((def) => def.id),
+  );
   for (const seg of layout.segments) {
+    const onlyLamps = lampsOnly.has(seg.id);
     const rhythm = FURNITURE_LINE.rhythm[seg.cls.id];
     const every = FURNITURE_LINE.lampEvery[seg.cls.id];
     const lit = seg.cls.id === 'main' || seg.cls.id === 'commercial' || seg.cls.id === 'market';
@@ -143,6 +147,7 @@ export function furnitureSlots(
         const right = rightOf(dirs[0] ?? p2(1, 0));
         const lamp = index >= nextLamp;
         if (lamp) nextLamp = index + lampStep;
+        if (onlyLamps && !lamp) continue;
         out.push({
           id: `${seg.id}-${side}-${index}`,
           segmentId: seg.id,

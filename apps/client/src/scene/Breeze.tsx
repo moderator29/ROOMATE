@@ -118,8 +118,7 @@ export function Breeze({
       const went = fanSince.current;
       if (went !== null && t - went > BREEZE.billsAfterS) onFloor.current = true;
       fanSince.current = null;
-    }
-    else if (fanSince.current === null && !onFloor.current) fanSince.current = t;
+    } else if (fanSince.current === null && !onFloor.current) fanSince.current = t;
     if (fanOnAt !== undefined) {
       fanSince.current = fanOnAt();
       onFloor.current = false;
@@ -128,12 +127,11 @@ export function Breeze({
       const group = bills.current[i];
       if (!group) return;
       const since = fanSince.current;
-      const flown =
-        onFloor.current
-          ? 1
-          : since === null
-            ? 0
-            : (t - since - BREEZE.billsAfterS - i * BREEZE.billStaggerS) / BREEZE.billFlightS;
+      const flown = onFloor.current
+        ? 1
+        : since === null
+          ? 0
+          : (t - since - BREEZE.billsAfterS - i * BREEZE.billStaggerS) / BREEZE.billFlightS;
       const ruffle = fan !== undefined && flown <= 0 ? Math.sin(t * 13 + i * 2) * 0.05 : 0;
       billAt(bill, Math.max(0, flown), t, i, group);
       group.rotation.x += ruffle;

@@ -31,7 +31,10 @@ function lerp(pair: readonly [number, number], k: number): number {
 }
 
 /** The clock between its keys: held before the first and after the last. */
-function keyed(keys: readonly { readonly t: number; readonly minute: number }[], time: number): number {
+function keyed(
+  keys: readonly { readonly t: number; readonly minute: number }[],
+  time: number,
+): number {
   const first = keys[0];
   if (first === undefined) return 0;
   let at = first.minute;

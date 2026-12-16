@@ -46,7 +46,10 @@ export function EndCardSet(): React.JSX.Element {
   const underline = smooth(s, 1.6, 2.4);
   const sub = smooth(s, 2.0, 2.6);
   const last = MEET_MOTTO[MEET_MOTTO.length - 1] ?? '';
-  const camera = useMemo(() => ({ fov: 30, near: 0.05, far: 40, position: [0, 0.6, 3.1] as const }), []);
+  const camera = useMemo(
+    () => ({ fov: 30, near: 0.05, far: 40, position: [0, 0.6, 3.1] as const }),
+    [],
+  );
   return (
     <div className={styles.card}>
       <div className={styles.words}>
@@ -61,7 +64,10 @@ export function EndCardSet(): React.JSX.Element {
         />
         <p className={styles.turn} style={{ opacity: turn }}>
           {last}
-          <span className={styles.underline} style={{ transform: `scaleX(${String(underline)})` }} />
+          <span
+            className={styles.underline}
+            style={{ transform: `scaleX(${String(underline)})` }}
+          />
         </p>
         <p className={styles.sub} style={{ opacity: sub }}>
           Life in the Trenches
@@ -70,7 +76,12 @@ export function EndCardSet(): React.JSX.Element {
       <div className={styles.stage}>
         <Canvas
           dpr={typeof window === 'undefined' ? 1 : window.devicePixelRatio}
-          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: AgXToneMapping }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            preserveDrawingBuffer: true,
+            toneMapping: AgXToneMapping,
+          }}
           camera={{ ...camera, position: [...camera.position] }}
         >
           <ambientLight intensity={0.7} />

@@ -243,7 +243,13 @@ export interface MeetTitle {
   readonly detail: string;
 }
 
-function title(set: MeetSetId, after: number, seconds: number, place: string, detail: string): MeetTitle {
+function title(
+  set: MeetSetId,
+  after: number,
+  seconds: number,
+  place: string,
+  detail: string,
+): MeetTitle {
   return { at: Math.round((meetSet(set).from + after) * 100) / 100, seconds, place, detail };
 }
 
@@ -330,9 +336,19 @@ export const MEET_LINES: readonly MeetLine[] = [
     text: 'Group chat. Thumbs up when read. Everybody.',
   },
   /* The 3am thief: the game's own voiced lines (`kitchen3amPlay`, the excuse that flops). */
-  { id: 'A01', at: night(9.9), who: 'freeloader', text: 'It says "do not touch". Not "do not eat".' },
+  {
+    id: 'A01',
+    at: night(9.9),
+    who: 'freeloader',
+    text: 'It says "do not touch". Not "do not eat".',
+  },
   { id: 'A02', at: night(11.99), who: 'gymbro', text: 'That was mine. It had my name on it.' },
-  { id: 'A03', at: night(14.8), who: 'freeloader', text: 'I am only testing your food. Safety first.' },
+  {
+    id: 'A03',
+    at: night(14.8),
+    who: 'freeloader',
+    text: 'I am only testing your food. Safety first.',
+  },
   { id: 'A04', at: night(17.8), who: 'gymbro', text: 'At 3am?' },
   {
     id: 'A05',
@@ -341,7 +357,12 @@ export const MEET_LINES: readonly MeetLine[] = [
     text: "Food poisoning doesn't respect office hours.",
   },
   { id: 'A06', at: night(23.0), who: 'gymbro', text: 'You have sauce all over your face.' },
-  { id: 'F1-32', at: at('ride', 0.3), who: 'boss', text: 'Everyone in! The mall waits for nobody.' },
+  {
+    id: 'F1-32',
+    at: at('ride', 0.3),
+    who: 'boss',
+    text: 'Everyone in! The mall waits for nobody.',
+  },
   { id: 'F1-33', at: at('ride', 3.5), who: 'gymbro', text: 'Shotgun! Last one in walks.' },
   {
     id: 'F1-34',
@@ -370,7 +391,12 @@ export const MEET_LINES: readonly MeetLine[] = [
     text: 'Bills. Power, water, internet. Who is paying?',
   },
   { id: 'F1-25', at: at('evening', 6.2), who: 'gymbro', text: 'I pay in gains.' },
-  { id: 'F1-26', at: at('evening', 7.9), who: 'nightowl', text: 'I pay in stories. Very good stories.' },
+  {
+    id: 'F1-26',
+    at: at('evening', 7.9),
+    who: 'nightowl',
+    text: 'I pay in stories. Very good stories.',
+  },
   { id: 'F1-27', at: at('evening', 10.8), who: 'freeloader', text: 'I pay attention. Sometimes.' },
   { id: 'F1-28', at: at('evening', 13.2), who: 'boss', text: 'Equal shares. Starting tomorrow.' },
   { id: 'F1-29', at: at('evening', 16.2), who: 'billpayer', text: 'Fine. Bring it in. Quick hug.' },

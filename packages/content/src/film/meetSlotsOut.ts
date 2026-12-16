@@ -32,34 +32,92 @@ function downTheLanding(from: number, via: number, seconds = 7.2): Blocking {
 const STAIR_BOSS: readonly Blocking[] = [
   { from: 0, to: 0.6, at: DOOR_3B, facing: 0 },
   downTheLanding(0.6, 3.0),
-  { from: 7.8, to: STAIR_END, at: STAIR_HEAD, look: 'gymbro', clip: 'hands-hips', expression: 'frustrated' },
+  {
+    from: 7.8,
+    to: STAIR_END,
+    at: STAIR_HEAD,
+    look: 'gymbro',
+    clip: 'hands-hips',
+    expression: 'frustrated',
+  },
 ];
 
 const STAIR_BILL: readonly Blocking[] = [
   { from: 0, to: 1.4, at: DOOR_3B, facing: 0 },
   downTheLanding(1.4, 2.6),
-  { from: 8.6, to: STAIR_END, at: [5.1, 2.7], look: 'gymbro', clip: 'eye-roll', expression: 'frustrated' },
+  {
+    from: 8.6,
+    to: STAIR_END,
+    at: [5.1, 2.7],
+    look: 'gymbro',
+    clip: 'eye-roll',
+    expression: 'frustrated',
+  },
 ];
 
 const STAIR_GYM: readonly Blocking[] = [
   { from: 0, to: 2.2, at: DOOR_3B, facing: 0 },
   { from: 2.2, to: 5.4, path: [DOOR_3B, [12.0, 2.7], [11.2, 2.2]] },
   { from: 5.4, to: 8.6, at: [11.2, 2.2], look: 'nurse', clip: 'pose-flex', expression: 'smug' },
-  { from: 8.6, to: 9.4, path: [[11.2, 2.2], [9.0, 3.6]] },
-  { from: 9.4, to: 12.4, at: [9.0, 3.6], look: 'caretaker', clip: 'broom-guitar', expression: 'happy' },
-  { from: 12.4, to: STAIR_END, path: [[9.0, 3.6], [6.4, 3.4], [5.3, 3.7]] },
+  {
+    from: 8.6,
+    to: 9.4,
+    path: [
+      [11.2, 2.2],
+      [9.0, 3.6],
+    ],
+  },
+  {
+    from: 9.4,
+    to: 12.4,
+    at: [9.0, 3.6],
+    look: 'caretaker',
+    clip: 'broom-guitar',
+    expression: 'happy',
+  },
+  {
+    from: 12.4,
+    to: STAIR_END,
+    path: [
+      [9.0, 3.6],
+      [6.4, 3.4],
+      [5.3, 3.7],
+    ],
+  },
 ];
 
 const STAIR_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 3.0, at: DOOR_3B, facing: 0, action: 'eat', expression: 'happy', sauce: 0.7 },
   downTheLanding(3.0, 3.9, 8.4),
-  { from: 11.4, to: STAIR_END, at: [5.4, 4.2], look: 'gymbro', action: 'eat', expression: 'happy', sauce: 0.7 },
+  {
+    from: 11.4,
+    to: STAIR_END,
+    at: [5.4, 4.2],
+    look: 'gymbro',
+    action: 'eat',
+    expression: 'happy',
+    sauce: 0.7,
+  },
 ];
 
 const STAIR_NURSE: readonly Blocking[] = [
-  { from: 0, to: 5.4, at: NURSE_AT, look: 'boss', clip: 'pose-arms-folded', expression: 'side-eye' },
+  {
+    from: 0,
+    to: 5.4,
+    at: NURSE_AT,
+    look: 'boss',
+    clip: 'pose-arms-folded',
+    expression: 'side-eye',
+  },
   { from: 5.4, to: 8.6, at: NURSE_AT, look: 'gymbro', clip: 'eye-roll', expression: 'frustrated' },
-  { from: 8.6, to: STAIR_END, at: NURSE_AT, look: 'freeloader', clip: 'pose-arms-folded', expression: 'side-eye' },
+  {
+    from: 8.6,
+    to: STAIR_END,
+    at: NURSE_AT,
+    look: 'freeloader',
+    clip: 'pose-arms-folded',
+    expression: 'side-eye',
+  },
 ];
 
 const STAIR_CARETAKER: readonly Blocking[] = [
@@ -134,7 +192,11 @@ export const MEET_STAIRWELL: MeetSlotTake = {
 const ROOF_END = 12.0;
 const RAIL_Z = 0.62;
 
-const AT_RAIL = (x: number, clip: Blocking['clip'], expression: Blocking['expression']): Blocking => ({
+const AT_RAIL = (
+  x: number,
+  clip: Blocking['clip'],
+  expression: Blocking['expression'],
+): Blocking => ({
   from: 0,
   to: ROOF_END,
   at: [x, RAIL_Z],
@@ -160,7 +222,16 @@ export const MEET_ROOF: MeetSlotTake = {
       {
         id: 'freeloader',
         blocking: [
-          { from: 0, to: ROOF_END, at: [16.5, 3.85], rest: 'sofa-terrace', seat: 0, action: 'eat', expression: 'happy', sauce: 0.7 },
+          {
+            from: 0,
+            to: ROOF_END,
+            at: [16.5, 3.85],
+            rest: 'sofa-terrace',
+            seat: 0,
+            action: 'eat',
+            expression: 'happy',
+            sauce: 0.7,
+          },
         ],
       },
     ],
@@ -221,16 +292,55 @@ const WALK_FROM_SHOP = 6.2;
 const AT_KERB = 15.4;
 
 const STREET_OWL: readonly Blocking[] = [
-  { from: 0, to: 1.4, at: UNDER_AWNING_OWL, look: UNDER_AWNING_BILL, clip: 'listen', expression: 'neutral' },
-  { from: 1.4, to: 4.0, at: UNDER_AWNING_OWL, facing: 30, clip: 'look-around', expression: 'surprised' },
-  { from: 4.0, to: WALK_FROM_SHOP, at: UNDER_AWNING_OWL, look: 'billpayer', clip: 'shiver', expression: 'sad' },
-  { from: WALK_FROM_SHOP, to: AT_KERB, path: [UNDER_AWNING_OWL, [-26.0, 18.6], [-23.6, 19.6], RIDE_OWL] },
+  {
+    from: 0,
+    to: 1.4,
+    at: UNDER_AWNING_OWL,
+    look: UNDER_AWNING_BILL,
+    clip: 'listen',
+    expression: 'neutral',
+  },
+  {
+    from: 1.4,
+    to: 4.0,
+    at: UNDER_AWNING_OWL,
+    facing: 30,
+    clip: 'look-around',
+    expression: 'surprised',
+  },
+  {
+    from: 4.0,
+    to: WALK_FROM_SHOP,
+    at: UNDER_AWNING_OWL,
+    look: 'billpayer',
+    clip: 'shiver',
+    expression: 'sad',
+  },
+  {
+    from: WALK_FROM_SHOP,
+    to: AT_KERB,
+    path: [UNDER_AWNING_OWL, [-26.0, 18.6], [-23.6, 19.6], RIDE_OWL],
+  },
   { from: AT_KERB, to: STREET_END, at: RIDE_OWL, facing: 90, expression: 'neutral' },
 ];
 
 const STREET_BILL: readonly Blocking[] = [
-  { from: 0, to: 4.0, at: UNDER_AWNING_BILL, look: 'nightowl', clip: 'listen', expression: 'neutral' },
-  { from: 4.0, to: WALK_FROM_SHOP, at: UNDER_AWNING_BILL, look: 'nightowl', clip: 'talk', expression: 'neutral' },
+  {
+    from: 0,
+    to: 4.0,
+    at: UNDER_AWNING_BILL,
+    look: 'nightowl',
+    clip: 'listen',
+    expression: 'neutral',
+  },
+  {
+    from: 4.0,
+    to: WALK_FROM_SHOP,
+    at: UNDER_AWNING_BILL,
+    look: 'nightowl',
+    clip: 'talk',
+    expression: 'neutral',
+  },
   {
     from: WALK_FROM_SHOP,
     to: AT_KERB + 1.2,
@@ -241,13 +351,41 @@ const STREET_BILL: readonly Blocking[] = [
 
 const STREET_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 2.2, path: [SHOP_DOOR, [-31.2, 17.9]], expression: 'happy', sauce: 0.7 },
-  { from: 2.2, to: WALK_FROM_SHOP + 0.6, at: [-31.2, 17.9], facing: 20, action: 'eat', expression: 'happy', sauce: 0.7 },
-  { from: WALK_FROM_SHOP + 0.6, to: AT_KERB + 1.6, path: [[-31.2, 17.9], [-26.0, 18.4], RIDE_LEFT], sauce: 0.7 },
-  { from: AT_KERB + 1.6, to: STREET_END, at: RIDE_LEFT, facing: 90, action: 'eat', expression: 'happy', sauce: 0.7 },
+  {
+    from: 2.2,
+    to: WALK_FROM_SHOP + 0.6,
+    at: [-31.2, 17.9],
+    facing: 20,
+    action: 'eat',
+    expression: 'happy',
+    sauce: 0.7,
+  },
+  {
+    from: WALK_FROM_SHOP + 0.6,
+    to: AT_KERB + 1.6,
+    path: [[-31.2, 17.9], [-26.0, 18.4], RIDE_LEFT],
+    sauce: 0.7,
+  },
+  {
+    from: AT_KERB + 1.6,
+    to: STREET_END,
+    at: RIDE_LEFT,
+    facing: 90,
+    action: 'eat',
+    expression: 'happy',
+    sauce: 0.7,
+  },
 ];
 
 const STREET_SHOPKEEPER: readonly Blocking[] = [
-  { from: 0, to: STREET_END, at: [-33.4, 17.5], facing: 140, clip: 'load-bag', expression: 'neutral' },
+  {
+    from: 0,
+    to: STREET_END,
+    at: [-33.4, 17.5],
+    facing: 140,
+    clip: 'load-bag',
+    expression: 'neutral',
+  },
 ];
 
 const STEP: PlanPoint = [-18.3, 17.25];
@@ -256,8 +394,22 @@ const SLIP = 7.6;
 const STREET_BOSS: readonly Blocking[] = [
   { from: 0, to: 6.0, at: [-18.3, 16.2], facing: 0, expression: 'neutral' },
   { from: 6.0, to: 7.4, path: [[-18.3, 16.2], N14_DOOR, [-18.9, 18.1]] },
-  { from: 7.4, to: 9.4, at: [-18.9, 18.1], look: 'gymbro', clip: 'double-take', expression: 'surprised' },
-  { from: 9.4, to: 11.6, at: [-18.9, 18.1], look: 'gymbro', clip: 'facepalm', expression: 'frustrated' },
+  {
+    from: 7.4,
+    to: 9.4,
+    at: [-18.9, 18.1],
+    look: 'gymbro',
+    clip: 'double-take',
+    expression: 'surprised',
+  },
+  {
+    from: 9.4,
+    to: 11.6,
+    at: [-18.9, 18.1],
+    look: 'gymbro',
+    clip: 'facepalm',
+    expression: 'frustrated',
+  },
   { from: 11.6, to: AT_KERB + 0.4, path: [[-18.9, 18.1], [-20.4, 19.6], RIDE_BOSS] },
   { from: AT_KERB + 0.4, to: STREET_END, at: RIDE_BOSS, facing: 270, expression: 'neutral' },
 ];

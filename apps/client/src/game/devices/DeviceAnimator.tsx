@@ -149,7 +149,12 @@ export function DeviceAnimator({ objects, motion }: DeviceAnimatorProps): null {
     /* A socket: the plug pushed home or pulled out, and the set it powers on or off. */
     const plug = node(device.objectId, DEVICE_NODE.plug);
     if (plug !== null) {
-      state.flap = easeTowards(state.flap, device.setting > 0 ? 0 : 1, DEVICE_FEEL.flapEase * 2, dt);
+      state.flap = easeTowards(
+        state.flap,
+        device.setting > 0 ? 0 : 1,
+        DEVICE_FEEL.flapEase * 2,
+        dt,
+      );
       /* The node stands at its pivot; remember where, and move from there. */
       const base: unknown = plug.userData['restZ'];
       const restZ = typeof base === 'number' ? base : plug.position.z;

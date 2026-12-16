@@ -32,17 +32,25 @@ function ThumbShape({ id }: { readonly id: string }): React.JSX.Element {
         opacity="0.85"
       />
       <path d="M41 66 Q60 74 79 66" stroke="#f7d9c8" strokeWidth="2" fill="none" opacity="0.6" />
-      <path d="M30 128 Q60 119 90 128" stroke="#9c6347" strokeWidth="2" fill="none" opacity="0.45" />
-      <path d="M33 140 Q60 133 87 140" stroke="#9c6347" strokeWidth="1.6" fill="none" opacity="0.3" />
+      <path
+        d="M30 128 Q60 119 90 128"
+        stroke="#9c6347"
+        strokeWidth="2"
+        fill="none"
+        opacity="0.45"
+      />
+      <path
+        d="M33 140 Q60 133 87 140"
+        stroke="#9c6347"
+        strokeWidth="1.6"
+        fill="none"
+        opacity="0.3"
+      />
     </svg>
   );
 }
 
-export function ThumbMarks({
-  marks,
-}: {
-  readonly marks: readonly ThumbMark[];
-}): React.JSX.Element {
+export function ThumbMarks({ marks }: { readonly marks: readonly ThumbMark[] }): React.JSX.Element {
   const width = typeof window === 'undefined' ? 1280 : window.innerWidth;
   const height = typeof window === 'undefined' ? 720 : window.innerHeight;
   /* A thumb is about an eighth of a landscape phone's height across. */

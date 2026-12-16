@@ -105,7 +105,8 @@ function walkOut(m: Motion, star: MeetStar, into: number): void {
       m.speed = k < 1 ? (MARK_Z - z0) / 0.7 : 0;
       m.clip = k < 1 ? null : star.pose;
     }
-    m.expression = into < TRIP_AT ? 'happy' : into < TRIP_UP + 0.7 ? 'embarrassed' : star.expression;
+    m.expression =
+      into < TRIP_AT ? 'happy' : into < TRIP_UP + 0.7 ? 'embarrassed' : star.expression;
     return;
   }
   const t = Math.min(Math.max(0, into), walkTime);
@@ -181,7 +182,10 @@ function Lens(): null {
         fov = 40;
       } else if (into < arrive) {
         /* Backing away in front of him as he walks, the tunnel behind. */
-        const z = Math.min(MARK_Z, WALK_FROM + ((MARK_Z - WALK_FROM) / STAR_ARRIVES) * Math.max(0, into));
+        const z = Math.min(
+          MARK_Z,
+          WALK_FROM + ((MARK_Z - WALK_FROM) / STAR_ARRIVES) * Math.max(0, into),
+        );
         camera.position.set(0.35, 0.75, z + 3.0);
         camera.lookAt(0.05, 0.85, z - 0.6);
         fov = 38;
@@ -270,10 +274,7 @@ const STRIP = new Color('#cfe4ff');
 
 /** The tunnel: ribbed walls, a lit ceiling run, the mouth onto the pitch. */
 function Stage(): React.JSX.Element {
-  const ribs = useMemo(
-    () => Array.from({ length: 9 }, (_, i) => TUNNEL_Z + 0.4 + i * 1.15),
-    [],
-  );
+  const ribs = useMemo(() => Array.from({ length: 9 }, (_, i) => TUNNEL_Z + 0.4 + i * 1.15), []);
   const floods = useMemo(
     () =>
       Array.from({ length: 22 }, (_, i) => ({

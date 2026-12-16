@@ -54,8 +54,18 @@ const SHOTS: readonly Shot[] = [
     to: T(4.6),
     drift: 0.02,
     keys: [
-      { t: T(0), pos: [KERB.x + 5.6, 1.7, KERB.z + 5.4], look: [KERB.x, 1.0, KERB.z - 0.4], fov: 38 },
-      { t: T(4.6), pos: [KERB.x + 4.4, 1.55, KERB.z + 4.6], look: [KERB.x - 0.2, 1.0, KERB.z - 0.6], fov: 36 },
+      {
+        t: T(0),
+        pos: [KERB.x + 5.6, 1.7, KERB.z + 5.4],
+        look: [KERB.x, 1.0, KERB.z - 0.4],
+        fov: 38,
+      },
+      {
+        t: T(4.6),
+        pos: [KERB.x + 4.4, 1.55, KERB.z + 4.6],
+        look: [KERB.x - 0.2, 1.0, KERB.z - 0.6],
+        fov: 36,
+      },
     ],
   },
   /* From the pavement behind him: the doors shut and the car pulls away without him. */
@@ -64,8 +74,18 @@ const SHOTS: readonly Shot[] = [
     to: T(8.6),
     drift: 0.015,
     keys: [
-      { t: T(4.6), pos: [LEFT_BEHIND.x - 2.6, 1.35, LEFT_BEHIND.z - 1.9], look: [KERB.x + 1.5, 0.9, KERB.z + 0.6], fov: 42 },
-      { t: T(8.6), pos: [LEFT_BEHIND.x - 2.3, 1.3, LEFT_BEHIND.z - 1.7], look: [KERB.x + 5.5, 0.9, KERB.z + 0.6], fov: 40 },
+      {
+        t: T(4.6),
+        pos: [LEFT_BEHIND.x - 2.6, 1.35, LEFT_BEHIND.z - 1.9],
+        look: [KERB.x + 1.5, 0.9, KERB.z + 0.6],
+        fov: 42,
+      },
+      {
+        t: T(8.6),
+        pos: [LEFT_BEHIND.x - 2.3, 1.3, LEFT_BEHIND.z - 1.7],
+        look: [KERB.x + 5.5, 0.9, KERB.z + 0.6],
+        fov: 40,
+      },
     ],
   },
   /* On his face for the punchline. */
@@ -74,8 +94,18 @@ const SHOTS: readonly Shot[] = [
     to: T(TRACK_FROM),
     drift: 0.008,
     keys: [
-      { t: T(8.6), pos: [CLOSE.x, 1.12, CLOSE.z], look: [LEFT_BEHIND.x, 0.98, LEFT_BEHIND.z], fov: 34 },
-      { t: T(TRACK_FROM), pos: [CLOSE.x + 0.15, 1.08, CLOSE.z + 0.25], look: [LEFT_BEHIND.x, 0.98, LEFT_BEHIND.z], fov: 32 },
+      {
+        t: T(8.6),
+        pos: [CLOSE.x, 1.12, CLOSE.z],
+        look: [LEFT_BEHIND.x, 0.98, LEFT_BEHIND.z],
+        fov: 34,
+      },
+      {
+        t: T(TRACK_FROM),
+        pos: [CLOSE.x + 0.15, 1.08, CLOSE.z + 0.25],
+        look: [LEFT_BEHIND.x, 0.98, LEFT_BEHIND.z],
+        fov: 32,
+      },
     ],
   },
   /* Alongside the car down the Row: the lens in `Ride` follows it; this holds the place. */

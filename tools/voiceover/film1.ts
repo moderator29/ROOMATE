@@ -30,9 +30,7 @@ export const FILM1_LINES: readonly VoiceJob[] = [
   ]),
   line('F1-02', 'gymbro', 'Gym Bro. I lift things. Mostly the fridge.', 3.2, ['[confident]']),
   line('F1-03', 'billpayer', 'I pay the bills. All of them.', 2.6, ['[deadpan]']),
-  line('F1-04', 'nightowl', 'Night Owl. Ask me anything after midnight.', 3.0, [
-    '[mischievously]',
-  ]),
+  line('F1-04', 'nightowl', 'Night Owl. Ask me anything after midnight.', 3.0, ['[mischievously]']),
   line('F1-05', 'freeloader', 'Freeloader. I bring the vibes.', 2.8, ['[lazily]']),
   line('F1-06', 'boss', 'Pick a roommate. Choose wisely. Choose me.', 3.4, ['[warmly]']),
   line('F1-07', 'nightowl', 'Alarm? I only just went to bed.', 2.4, ['[groggy]']),
@@ -65,7 +63,9 @@ export const FILM1_LINES: readonly VoiceJob[] = [
   line('F1-43', 'gymbro', 'Laundry day is leg day!', 1.8, ['[pumped]']),
   line('F1-44', 'billpayer', 'That was the lamp.', 1.6, ['[deadpan]']),
   line('F1-45', 'boss', 'Landlord! Everybody hide!', 1.8, ['[whispering]']),
-  line('F1-46', 'freeloader', 'In my defence, the tail has a mind of its own.', 3.2, ['[sheepish]']),
+  line('F1-46', 'freeloader', 'In my defence, the tail has a mind of its own.', 3.2, [
+    '[sheepish]',
+  ]),
   line('F1-47', 'boss', 'Right. New lamp. Then rent. Mostly lamp.', 3.0, ['[determined]']),
   line('F1-48', 'nightowl', 'Is it raining or snowing?', 1.8, ['[curious]']),
   line('F1-49', 'billpayer', 'Yes.', 0.8, ['[deadpan]']),

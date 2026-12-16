@@ -6,38 +6,38 @@ Changes from the first script (16 December): the bicycle ride became the car pic
 
 ## The lines in the cut
 
-| #     | Where (film s)    | Raccoon    | Line                                                      | Tag             | Chars | Take (s) |
-| ----- | ----------------- | ---------- | --------------------------------------------------------- | --------------- | ----- | -------- |
-| F1-03 | Line-up 14.0      | Bill-Payer | I pay the bills. All of them.                             | deadpan         | 29    | 2.29     |
-| F1-04 | Line-up 20.2      | Night Owl  | Night Owl. Ask me anything after midnight.                | mischievously   | 42    | 2.53     |
-| F1-02 | Line-up 26.6      | Gym Bro    | Gym Bro. I lift things. Mostly the fridge.                | confident       | 42    | 3.44     |
-| F1-05 | Line-up 33.8      | Freeloader | Freeloader. I bring the vibes.                            | lazily          | 30    | 2.66     |
-| F1-01 | Line-up 41.4      | Boss       | Captain of the flat. Chores, rent, morale. Mostly morale. | proudly         | 57    | 5.38     |
-| F1-06 | Select 53.7       | Boss       | Pick a roommate. Choose wisely. Choose me.                | warmly          | 42    | 4.03     |
-| F1-07 | Morning 68.4      | Night Owl  | Alarm? I only just went to bed.                           | groggy          | 31    | 3.53     |
-| F1-08 | Morning 74.6      | Gym Bro    | Bathroom is mine. Twenty minutes. Pump first.             | loudly          | 45    | 3.92     |
-| F1-09 | Morning 79.6      | Bill-Payer | Five raccoons. One sink. Great planning.                  | deadpan         | 40    | 3.49     |
-| F1-10 | Morning 83.6      | Freeloader | I will shower tomorrow. For the planet.                   | nobly           | 39    | 3.06     |
-| F1-11 | Morning 88.4      | Boss       | Group chat. Thumbs up when read. Everybody.               | briskly         | 43    | 3.21     |
-| A01   | 3am 110.3         | Freeloader | It says "do not touch". Not "do not eat".                 | (Film 3 take)   | 41    | 3.80     |
-| A02   | 3am 112.4         | Gym Bro    | That was mine. It had my name on it.                      | (Film 3 take)   | 36    | 2.40     |
-| A03   | 3am 119.8         | Freeloader | I am only testing your food. Safety first.                | (Film 3 take)   | 42    | 2.99     |
-| A04   | 3am 122.8         | Gym Bro    | At 3am?                                                   | (Film 3 take)   | 7     | 1.39     |
-| A05   | 3am 125.1         | Freeloader | Food poisoning doesn't respect office hours.              | (Film 3 take)   | 44    | 2.58     |
-| A06   | 3am 128.0         | Gym Bro    | You have sauce all over your face.                        | (Film 3 take)   | 34    | 2.02     |
-| F1-32 | Car 231.3         | Boss       | Everyone in! The mall waits for nobody.                   | excited         | 39    | 3.10     |
-| F1-33 | Car 234.5         | Gym Bro    | Shotgun! Last one in walks.                               | pumped          | 27    | 2.42     |
-| F1-34 | Car 237.6         | Freeloader | I was last. Fine. I will walk. Slowly.                    | offended        | 38    | 4.26     |
-| F1-19 | Mall 245.2        | Night Owl  | Shops, lights, free samples. I live here now.             | amazed          | 45    | 4.68     |
-| F1-20 | Mall 251.0        | Bill-Payer | We came for one lamp. One.                                | deadpan         | 26    | 3.06     |
-| F1-21 | Mall 254.4        | Boss       | Card, please. I have got this.                            | grandly         | 30    | 2.50     |
-| F1-23 | Mall 258.4        | Freeloader | Declined? Rude. Try it again, but nicer.                  | offended        | 40    | 4.20     |
-| F1-24 | Evening 279.0     | Bill-Payer | Bills. Power, water, internet. Who is paying?             | tired           | 45    | 4.22     |
-| F1-25 | Evening 283.6     | Gym Bro    | I pay in gains.                                           | sincere         | 15    | 1.28     |
-| F1-26 | Evening 285.3     | Night Owl  | I pay in stories. Very good stories.                      | chatty          | 36    | 2.54     |
-| F1-27 | Evening 288.2     | Freeloader | I pay attention. Sometimes.                               | lazily          | 27    | 2.04     |
-| F1-28 | Evening 290.6     | Boss       | Equal shares. Starting tomorrow.                          | firmly          | 32    | 2.53     |
-| F1-29 | Evening 293.6     | Bill-Payer | Fine. Bring it in. Quick hug.                             | sighs           | 29    | 3.06     |
+| #     | Where (film s) | Raccoon    | Line                                                      | Tag           | Chars | Take (s) |
+| ----- | -------------- | ---------- | --------------------------------------------------------- | ------------- | ----- | -------- |
+| F1-03 | Line-up 14.0   | Bill-Payer | I pay the bills. All of them.                             | deadpan       | 29    | 2.29     |
+| F1-04 | Line-up 20.2   | Night Owl  | Night Owl. Ask me anything after midnight.                | mischievously | 42    | 2.53     |
+| F1-02 | Line-up 26.6   | Gym Bro    | Gym Bro. I lift things. Mostly the fridge.                | confident     | 42    | 3.44     |
+| F1-05 | Line-up 33.8   | Freeloader | Freeloader. I bring the vibes.                            | lazily        | 30    | 2.66     |
+| F1-01 | Line-up 41.4   | Boss       | Captain of the flat. Chores, rent, morale. Mostly morale. | proudly       | 57    | 5.38     |
+| F1-06 | Select 53.7    | Boss       | Pick a roommate. Choose wisely. Choose me.                | warmly        | 42    | 4.03     |
+| F1-07 | Morning 68.4   | Night Owl  | Alarm? I only just went to bed.                           | groggy        | 31    | 3.53     |
+| F1-08 | Morning 74.6   | Gym Bro    | Bathroom is mine. Twenty minutes. Pump first.             | loudly        | 45    | 3.92     |
+| F1-09 | Morning 79.6   | Bill-Payer | Five raccoons. One sink. Great planning.                  | deadpan       | 40    | 3.49     |
+| F1-10 | Morning 83.6   | Freeloader | I will shower tomorrow. For the planet.                   | nobly         | 39    | 3.06     |
+| F1-11 | Morning 88.4   | Boss       | Group chat. Thumbs up when read. Everybody.               | briskly       | 43    | 3.21     |
+| A01   | 3am 110.3      | Freeloader | It says "do not touch". Not "do not eat".                 | (Film 3 take) | 41    | 3.80     |
+| A02   | 3am 112.4      | Gym Bro    | That was mine. It had my name on it.                      | (Film 3 take) | 36    | 2.40     |
+| A03   | 3am 119.8      | Freeloader | I am only testing your food. Safety first.                | (Film 3 take) | 42    | 2.99     |
+| A04   | 3am 122.8      | Gym Bro    | At 3am?                                                   | (Film 3 take) | 7     | 1.39     |
+| A05   | 3am 125.1      | Freeloader | Food poisoning doesn't respect office hours.              | (Film 3 take) | 44    | 2.58     |
+| A06   | 3am 128.0      | Gym Bro    | You have sauce all over your face.                        | (Film 3 take) | 34    | 2.02     |
+| F1-32 | Car 231.3      | Boss       | Everyone in! The mall waits for nobody.                   | excited       | 39    | 3.10     |
+| F1-33 | Car 234.5      | Gym Bro    | Shotgun! Last one in walks.                               | pumped        | 27    | 2.42     |
+| F1-34 | Car 237.6      | Freeloader | I was last. Fine. I will walk. Slowly.                    | offended      | 38    | 4.26     |
+| F1-19 | Mall 245.2     | Night Owl  | Shops, lights, free samples. I live here now.             | amazed        | 45    | 4.68     |
+| F1-20 | Mall 251.0     | Bill-Payer | We came for one lamp. One.                                | deadpan       | 26    | 3.06     |
+| F1-21 | Mall 254.4     | Boss       | Card, please. I have got this.                            | grandly       | 30    | 2.50     |
+| F1-23 | Mall 258.4     | Freeloader | Declined? Rude. Try it again, but nicer.                  | offended      | 40    | 4.20     |
+| F1-24 | Evening 279.0  | Bill-Payer | Bills. Power, water, internet. Who is paying?             | tired         | 45    | 4.22     |
+| F1-25 | Evening 283.6  | Gym Bro    | I pay in gains.                                           | sincere       | 15    | 1.28     |
+| F1-26 | Evening 285.3  | Night Owl  | I pay in stories. Very good stories.                      | chatty        | 36    | 2.54     |
+| F1-27 | Evening 288.2  | Freeloader | I pay attention. Sometimes.                               | lazily        | 27    | 2.04     |
+| F1-28 | Evening 290.6  | Boss       | Equal shares. Starting tomorrow.                          | firmly        | 32    | 2.53     |
+| F1-29 | Evening 293.6  | Bill-Payer | Fine. Bring it in. Quick hug.                             | sighs         | 29    | 3.06     |
 
 ## Lines for the takes (placed by the second Film 1 agent)
 

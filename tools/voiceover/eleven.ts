@@ -212,9 +212,7 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
     ...FILM3_LINES,
     ...FILM3_EXTRAS,
     ...AIRPORT_JOBS,
-  ].filter(
-    (job) => only.length === 0 || only.includes(job.id),
-  );
+  ].filter((job) => only.length === 0 || only.includes(job.id));
   for (const job of jobs) {
     const voice = VOICEOVER_VOICES[job.who];
     const fileOf = (take: number): string => join(out, `${job.id}-take${String(take + 1)}.mp3`);

@@ -65,5 +65,7 @@ export function bodyClipAt(interactionId: string, progress: number): CharacterCl
   const phases = BODY_WORK[interactionId];
   if (phases === undefined) return null;
   const share = Math.min(1, Math.max(0, progress));
-  return phases.find((phase) => share < phase.until)?.clip ?? phases[phases.length - 1]?.clip ?? null;
+  return (
+    phases.find((phase) => share < phase.until)?.clip ?? phases[phases.length - 1]?.clip ?? null
+  );
 }

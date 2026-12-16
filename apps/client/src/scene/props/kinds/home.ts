@@ -685,7 +685,10 @@ export function socket(o: InteriorObjectDef): Part[] {
     round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
     box(PROPS.charcoal, [-w * 0.16, h * 0.55, face + 0.001], [0.008, 0.02, 0.003]),
     box(PROPS.charcoal, [w * 0.16, h * 0.55, face + 0.001], [0.008, 0.02, 0.003]),
-    round(PROPS.charcoal, plugAt, [w * 0.42, h * 0.5, 0.036], { node: DEVICE_NODE.plug, pivot: plugAt }),
+    round(PROPS.charcoal, plugAt, [w * 0.42, h * 0.5, 0.036], {
+      node: DEVICE_NODE.plug,
+      pivot: plugAt,
+    }),
     box(PROPS.charcoal, [0, h / 2 - lead / 2, face + 0.03], [0.01, lead, 0.01], {
       node: DEVICE_NODE.plug,
       pivot: plugAt,

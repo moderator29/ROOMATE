@@ -261,12 +261,17 @@ async function peek(options: Options): Promise<void> {
     mkdirSync(dirname(options.out), { recursive: true });
     for (const frame of options.peek) {
       const lead = options.lead;
-      await at.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), Math.max(0, frame - lead));
+      await at.page.evaluate(
+        (f) => (globalThis as Stepped).roomateFilm?.go(f),
+        Math.max(0, frame - lead),
+      );
       await settle(at.page, at.inFlight);
       for (let f = Math.max(0, frame - lead); f <= frame; f += 1) await advance(at, f, 1);
       const path = options.out.replace(/\.jpg$/, `-${String(frame).padStart(5, '0')}.jpg`);
       await at.page.screenshot({ path, type: 'jpeg', quality: 88 });
-      console.log(`peek ${String(frame)} (${(frame / FPS).toFixed(2)} s, ${setOf(at.sets, frame).id})`);
+      console.log(
+        `peek ${String(frame)} (${(frame / FPS).toFixed(2)} s, ${setOf(at.sets, frame).id})`,
+      );
     }
     for (const p of [...new Set(at.problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
   } finally {
@@ -308,12 +313,15 @@ async function renderFrames(options: Options, frames: string): Promise<number> {
         resume = frame + stride;
         if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);
       }
-      for (const p of [...new Set(probe.problems)].slice(0, 20)) console.log('page:', p.slice(0, 300));
+      for (const p of [...new Set(probe.problems)].slice(0, 20))
+        console.log('page:', p.slice(0, 300));
       return shot;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!/crash|closed|Target/i.test(message)) throw error;
-      console.log(`browser lost at frame ${String(resume)}: reopening (${message.split('\n')[0] ?? ''})`);
+      console.log(
+        `browser lost at frame ${String(resume)}: reopening (${message.split('\n')[0] ?? ''})`,
+      );
       if (resume < 0) resume = options.from;
     } finally {
       await probe.browser.close().catch(() => undefined);
@@ -334,7 +342,9 @@ async function main(): Promise<void> {
     mkdirSync(dirname(options.out), { recursive: true });
     const rate = FPS / options.every;
     const scale =
-      options.dpr === 1 ? [] : ['-vf', `scale=${String(Math.round(options.width * options.dpr))}:-2:flags=lanczos`];
+      options.dpr === 1
+        ? []
+        : ['-vf', `scale=${String(Math.round(options.width * options.dpr))}:-2:flags=lanczos`];
     execFileSync(FFMPEG, [
       '-v',
       'error',

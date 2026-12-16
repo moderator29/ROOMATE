@@ -162,13 +162,7 @@ function Raccoon({
 /* ------------------------------------------------------------ the lens */
 
 /** A close shot on one raccoon's face: from in front of him, a slow push. */
-function close(
-  id: (typeof CREW)[number],
-  from: number,
-  to: number,
-  side: number,
-  fov = 30,
-): Shot {
+function close(id: (typeof CREW)[number], from: number, to: number, side: number, fov = 30): Shot {
   const mark = AT[id];
   const f = mark.facing * RAD;
   const face: Vec3 = [mark.x, FLOOR + 1.1, mark.z];
@@ -276,7 +270,8 @@ function useSheetThumb(s: number, open: boolean): readonly ThumbMark[] {
     for (const tap of [TAP_BIG, TAP_LAMP]) {
       const button = byTestId(`shop-buy-${tap.line}`);
       if (button === null) continue;
-      if (s >= tap.at - TAP_LEAD && s < tap.at) out.push({ ...centre(button), ring: 0, down: false });
+      if (s >= tap.at - TAP_LEAD && s < tap.at)
+        out.push({ ...centre(button), ring: 0, down: false });
       if (s >= tap.at && !done.current.has(tap.line)) {
         done.current.add(tap.line);
         button.click();

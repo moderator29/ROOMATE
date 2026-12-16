@@ -28,9 +28,19 @@ const SHOTS: readonly Shot[] = [
     keys: [
       /* Straight down the street's own air, so the lens never passes through a tower. */
       { t: T(0), pos: [HOME.x + 12, 92, STREET_Z + 4], look: [HOME.x - 2, 0, HOME.z - 4], fov: 48 },
-      { t: T(2.6), pos: [HOME.x + 11, 48, STREET_Z + 5], look: [HOME.x - 1, 4, HOME.z - 2], fov: 44 },
+      {
+        t: T(2.6),
+        pos: [HOME.x + 11, 48, STREET_Z + 5],
+        look: [HOME.x - 1, 4, HOME.z - 2],
+        fov: 44,
+      },
       { t: T(5.0), pos: [HOME.x + 9, 17, STREET_Z + 5.5], look: [HOME.x, 7, HOME.z], fov: 40 },
-      { t: T(6.8), pos: [HOME.x + 7, 7.2, HOME.z + 15], look: [HOME.x - 0.5, FLAT_Y - 1.2, HOME.z], fov: 38 },
+      {
+        t: T(6.8),
+        pos: [HOME.x + 7, 7.2, HOME.z + 15],
+        look: [HOME.x - 0.5, FLAT_Y - 1.2, HOME.z],
+        fov: 38,
+      },
     ],
   },
 ];

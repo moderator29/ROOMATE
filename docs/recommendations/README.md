@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2633 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1935 film, 698 later. Done 243, in progress 95, assigned 363, open 1926, parked 6.
+**2637 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1938 film, 699 later. Done 243, in progress 95, assigned 363, open 1930, parked 6.
 
 ## How to read an item
 
@@ -87,7 +87,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 137   | 121  | 16    | 23   | 5           | 3        | 106  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
-| [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
+| [market.md](market.md)                   | Market Row                                               | 66    | 52   | 14    | 2    | 0           | 0        | 64   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 113   | 85   | 28    | 0    | 6           | 8        | 99   | 0      |
 | [station-train.md](station-train.md)     | The station and the train                                | 74    | 57   | 17    | 4    | 8           | 4        | 58   | 0      |
@@ -302,3 +302,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 174, 16 December:** a friend on a bad signal: 3 items in [multiplayer.md](multiplayer.md), each with file and line.
 - **Wave 175, 16 December:** prop sheets that hide scale: 1 item in [systems.md](systems.md), with file and line.
 - **Re-check 22, 16 December:** after merging integration at 5521bc31. Done: CITY-131 (6b89685d, 66a30be4: the market hall has an interior, and the other five shops serve from the door), CITY-134 and CITY-135 (c8602ae7), UI-328, UI-354 and UI-361 (9a903488: one purse), SYS-093 and SYS-114 to SYS-118 (7d2829bb: the week's money), UI-265 (4fdc3f5e) and UI-267 (e8532b9d: Saving), LORD-026 and LORD-027 (f6162f17), SND-041 (32842f6d), COM-142 and COM-145 (f58ba6c2), COM-152 to COM-154 (761d566d), STORY-034 (fc6e0094) and CITY-094 (40054391, 7d3d3601: the rank taxis). In progress: CITY-108 (07509fc2: the far plane no longer cuts the middle distance), LORD-025 (he stands inside the door; the door, the camera turn and the hide are left), COM-144 (phone stills only), RAIL-008 and RAIL-055 (rank and cycle rack), FILM-027 (6f407eba: sunburn in play, not yet in the film). The coast polish (05e4999e: the tram's eaves and seals; 0f42cbcd: the Salty Gull's awning and picture menu; 0c647a74: halt waiters spaced) and the Moss Line check (5482df09) had no open item.
+- **Wave 176, 16 December:** the market hall, inside: 4 items in [market.md](market.md), each with file and line.

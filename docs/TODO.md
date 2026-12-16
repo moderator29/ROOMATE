@@ -9720,3 +9720,11 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [x] Day recap: light sheet, soft veil, gold pinned Continue, sim held under it.
 - [ ] Re-shoot map, order sheet and money at every size once the machine is free (shots that ran are in docs/screens/{money,pause,recap-light,sheets-light,map}).
 - [ ] Places still on the night finish: every other `Sheet` (one prop each when its lane agrees).
+
+## Lane H, 16 December
+
+- [x] Stills at 844x390 for merge: crash, pause, Go, Pay, recap, HUD with the quest pill (de3b6801). The go-here e2e waits up to 60 s for the street, not 5 s.
+- [x] "Larger" text shot at 780x360 (Home, Settings, flat play) with a never-scrolls check (`tests/e2e/larger-text-shots.spec.ts`, `docs/screens/larger-text/`). The Home keys now widen to their column at Large and Larger, so nine of ten labels fit.
+- [ ] "The Kerb" still cuts to "The K..." on the Home hotbar at Larger, 780x360.
+- [ ] No e2e for the quest won/missed moment yet.
+- [ ] Pause e2e at tablet and desktop is blocked by renderer load on this machine (2 frames in 3 s); it passes at both phone sizes.

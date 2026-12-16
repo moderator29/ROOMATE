@@ -115,6 +115,9 @@ function extra(voice: Track, id: string, at: number, gain = 0.8): void {
   lay(voice, take, at);
 }
 
+/** How much of an airport voice must be clear of the lines, seconds. */
+const OPENING = 1.6;
+
 /** The hall's tannoy: narrow, a touch of the hall's echo. */
 const TANNOY = `${CLEAN},highpass=f=280,lowpass=f=3600,aecho=0.8:0.55:70|140:0.28|0.14`;
 /** The tower on the radio: narrower still, a little grit. */
@@ -386,6 +389,9 @@ function foley(fx: Track): void {
 
 /* -------------------------------------------------------------------- mix */
 
+/** The music bus, against the voices: about ten decibels under a line before the duck. */
+const MUSIC = 2.4;
+
 /** How much of the voice is speaking at each sample, smoothed: what the ducking follows. */
 function envelope(voice: Track): Float32Array {
   const out = new Float32Array(voice.length);
@@ -465,7 +471,7 @@ function main(): void {
   extra(voice, 'freeloader-ow', 34.5, 0.9);
   extra(voice, 'freeloader-munch', 84.6, 0.6);
   extra(voice, 'nightowl-snore', 86.3, 0.6);
-  extra(voice, 'boss-whoo', 119.6, 0.8);
+  extra(voice, 'boss-whoo', 119.5, 0.8);
   extra(voice, 'boss-laugh', 157.1, 0.6);
   extra(voice, 'freeloader-hiss', 169.95, 0.8);
   extra(voice, 'billpayer-sigh', 177.75, 0.7);
@@ -475,20 +481,18 @@ function main(): void {
   const busy = (from: number, to: number): boolean =>
     heard.some((h) => h.from < to + 0.2 && h.to > from - 0.2);
   const tryAt = (id: string, at: number, filter: string, gain: number): void => {
-    const probe = readMono(join(VOICEOVER, `${id}.mp3`), RATE, FFMPEG, CLEAN);
-    const seconds = probe.length / RATE;
-    if (busy(at, at + seconds)) {
+    /* Its opening words in the clear; the rest may run on under a line, ducked. */
+    if (busy(at, at + OPENING)) {
       console.log(`skipped ${id} at ${String(at)}: a line is speaking`);
       return;
     }
     airportVoice(pa, id, at, filter, gain);
   };
   tryAt('ATC-06', 59.5, RADIO, 0.32);
-  tryAt('ANN-05', 66.3, TANNOY, 0.2);
-  tryAt('ANN-06', 85.4, TANNOY, 0.22);
-  tryAt('ANN-07', 89.4, TANNOY, 0.22);
-  tryAt('ANN-02', 97.2, TANNOY, 0.2);
-  tryAt('ATC-07', 119.7, RADIO, 0.3);
+  tryAt('ANN-05', 66.25, TANNOY, 0.2);
+  /* After the X-ray found the sandwich. */
+  tryAt('ANN-07', 86.05, TANNOY, 0.24);
+  tryAt('ATC-07', 120.05, RADIO, 0.3);
   const paHeard = envelope(pa);
 
   const amb = track();
@@ -510,10 +514,10 @@ function main(): void {
     const musicGain = 1 - 0.62 * d - 0.3 * p;
     const ambGain = 1 - 0.45 * d - 0.25 * p;
     const v = (voice[i] ?? 0) + (pa[i] ?? 0) * (1 - 0.7 * d);
-    const a = (amb[i] ?? 0) * 0.16 * ambGain;
+    const a = (amb[i] ?? 0) * 0.24 * ambGain;
     const f = (fx[i] ?? 0) * 0.5;
-    mixL[i] = v + a + f + (wetL[i] ?? 0) * musicGain;
-    mixR[i] = v + a + f + (wetR[i] ?? 0) * musicGain;
+    mixL[i] = v + a + f + (wetL[i] ?? 0) * MUSIC * musicGain;
+    mixR[i] = v + a + f + (wetR[i] ?? 0) * MUSIC * musicGain;
   }
 
   const dir = mkdtempSync(join(tmpdir(), 'roomate-film3-sound-'));

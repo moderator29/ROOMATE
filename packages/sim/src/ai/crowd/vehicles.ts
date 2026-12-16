@@ -1,5 +1,5 @@
 /**
- * Nobody stands inside a vehicle.
+ * Nobody stands inside a vehicle, or walks through the main cast.
  *
  * The traffic stops short of anybody in front of it (`transit/yield.ts`),
  * but the crowd did not know the traffic was there: a walker crossing
@@ -13,6 +13,12 @@
  * offset by the caller, so it eases back as the vehicle goes rather than
  * snapping. People at a fixed post (a keeper, somebody seated) are never
  * in the road and are left alone.
+ *
+ * The same goes for the roommates when a scene is played in the street
+ * (the founder, 16 December: extras "keep moving behind and around them,
+ * never frozen and never walking through the main cast"): each member of
+ * the cast is a circle of `CROWD.spacing.castClearMetres` the crowd steps
+ * round, instead of the crowd being hidden from the whole stage.
  *
  * Pure: no clock, no randomness.
  */
@@ -71,6 +77,44 @@ export function clearOfVehicles(
         outX += shift * fx;
         outZ += shift * fz;
       }
+    }
+    if (!pushed) break;
+  }
+  return { x: outX, z: outZ };
+}
+
+/** Somebody the crowd walks round: a roommate playing a scene. */
+export interface CrowdCastSpot {
+  readonly x: number;
+  readonly z: number;
+}
+
+/**
+ * Where somebody at (`x`, `z`) stands once they are clear of the cast: their
+ * own spot if they are, else pushed straight out from the nearest member to
+ * `radius`. Three rounds, for a person between two of them.
+ */
+export function clearOfCast(
+  cast: readonly CrowdCastSpot[],
+  x: number,
+  z: number,
+  radius: number = CROWD.spacing.castClearMetres,
+): { readonly x: number; readonly z: number } {
+  let outX = x;
+  let outZ = z;
+  for (let round = 0; round < 3; round += 1) {
+    let pushed = false;
+    for (const spot of cast) {
+      const dx = outX - spot.x;
+      const dz = outZ - spot.z;
+      const d = Math.hypot(dx, dz);
+      if (d >= radius) continue;
+      pushed = true;
+      /* Dead centre: out to the side the scene's x runs, a choice that never flickers. */
+      const ux = d > 1e-6 ? dx / d : 1;
+      const uz = d > 1e-6 ? dz / d : 0;
+      outX = spot.x + ux * radius;
+      outZ = spot.z + uz * radius;
     }
     if (!pushed) break;
   }

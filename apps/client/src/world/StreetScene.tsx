@@ -37,7 +37,6 @@ import { AgXToneMapping, PCFShadowMap } from 'three';
 import {
   CAMERA,
   CITY_FILM,
-  STREET_SCENE,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
   pitch2Shot,
@@ -577,7 +576,6 @@ export function StreetScene({
           day={today}
           weather={weather.id}
           onSky={setSky}
-          {...(winter ? { keepOut: STREET_SCENE.stage } : {})}
           breathe={winter}
         />
         {/*

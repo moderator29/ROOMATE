@@ -496,6 +496,12 @@ export const CROWD = {
      * queue only lengthens; turned, it spreads into a loose group.
      */
     partSkewRadians: 1.2,
+    /**
+     * How close, centre to centre, a passer-by comes to a roommate playing
+     * a scene in the street: a shoulder's width and a step, so the extras
+     * pass behind and around the cast and never through them.
+     */
+    castClearMetres: 1.1,
   },
   /**
    * Where people stand once they get somewhere, and how many of them

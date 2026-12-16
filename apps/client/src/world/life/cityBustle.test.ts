@@ -155,3 +155,44 @@ describe('Market Row at the evening rush', () => {
     expect(EVENING.talking).toBeGreaterThan(1);
   });
 });
+
+/*
+ * A scene on the pavement outside Number 14 at the evening rush: three
+ * roommates talking where the street story plays. The crowd used to be
+ * hidden from the whole stage, which is a street that empties round the
+ * cast; now it keeps walking and steps round them.
+ */
+describe('a scene played on the busy pavement', () => {
+  const cast = [
+    { x: -20, z: 18.75 },
+    { x: -18.6, z: 18.9 },
+    { x: -17.2, z: 18.6 },
+  ];
+  const viewer = { x: -18, z: 18 };
+  let clock = createClock(3, 18);
+  let crowd = createCrowd(MARKET_ROW.seed, ground, clock);
+  let closest = Number.POSITIVE_INFINITY;
+  const passing = new Set<string>();
+  for (let t = 0; t < SECONDS; t += DT) {
+    const previousClock = clock;
+    clock = tickClock(clock, DT);
+    const stepped = stepCrowd(crowd, { clock, previousClock, viewer, dtSeconds: DT, cast });
+    crowd = stepped.state;
+    for (const person of stepped.snapshot.people) {
+      if (person.activity === 'sitting' || person.id.startsWith('keeper-')) continue;
+      for (const spot of cast) {
+        const d = Math.hypot(person.x - spot.x, person.z - spot.z);
+        closest = Math.min(closest, d);
+        if (d < 8 && person.speed > 0.3) passing.add(person.id);
+      }
+    }
+  }
+
+  it('never puts a passer-by inside the cast', () => {
+    expect(closest).toBeGreaterThanOrEqual(CROWD.spacing.castClearMetres - 0.01);
+  });
+
+  it('keeps people walking past behind them', () => {
+    expect(passing.size).toBeGreaterThan(3);
+  });
+});

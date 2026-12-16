@@ -78,6 +78,8 @@ export class FaceDriver {
   /** Which of `LIP_SHAPES` the last syllable took; the first is never the nearly shut one. */
   private lipIndex = LIP_SHAPES.length - 1;
   private lipShape = { open: 0, width: 1, teeth: 0 };
+  /** Seconds since the newest brow flick on a stressed syllable, or -1 for none. */
+  private flickSince = -1;
 
   constructor(rig: FaceRig, seed: number) {
     this.neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
@@ -231,17 +233,18 @@ export class FaceDriver {
       this.glanceAt =
         this.seconds + this.roll(FACE_FEEL.glance.minGapSeconds, FACE_FEEL.glance.maxGapSeconds);
     }
-    /* A side-eye holds the eyes hard over: towards whoever it is given, else to one side. */
-    const sideEye =
-      wanted === 'side-eye'
-        ? {
-            x: Math.sign(look?.x ?? 1) * FACE_FEEL.sideEyeGaze,
-            y: look?.y ?? 0,
-          }
-        : null;
-    const aim = sideEye ?? look ?? this.gazeTo;
+    /*
+     * Some faces hold the eyes (`FACE_FEEL.heldGaze`): a side-eye hard over
+     * towards whoever it is given, an eye-roll up and over, a sulk down and away.
+     */
+    const hold = FACE_FEEL.heldGaze[wanted];
+    const held =
+      hold === undefined
+        ? null
+        : { x: Math.sign(look?.x ?? 1) * hold.x, y: hold.y === 0 ? (look?.y ?? 0) : hold.y };
+    const aim = held ?? look ?? this.gazeTo;
     const g =
-      1 - Math.exp(-dt / (look === null && sideEye === null ? FACE_FEEL.glance.seconds : 0.12));
+      1 - Math.exp(-dt / (look === null && held === null ? FACE_FEEL.glance.seconds : 0.12));
     this.gaze.x += (aim.x - this.gaze.x) * g;
     this.gaze.y += (aim.y - this.gaze.y) * g;
 
@@ -295,7 +298,17 @@ export class FaceDriver {
       this.lipIndex =
         (this.lipIndex + 1 + Math.floor(this.roll(0, LIP_SHAPES.length - 1))) % LIP_SHAPES.length;
       this.lipTarget = LIP_SHAPES[this.lipIndex] ?? REST_SHAPE;
+      /* Now and then a syllable is stressed, and the brows flick with it. */
+      if (this.roll(0, FACE_FEEL.lip.browFlickEvery) < 1) this.flickSince = 0;
     }
+    if (this.flickSince >= 0) {
+      this.flickSince += dt;
+      if (this.flickSince > FACE_FEEL.lip.browFlickSeconds) this.flickSince = -1;
+    }
+    const flick =
+      this.flickSince < 0
+        ? 0
+        : FACE_FEEL.lip.browFlick * flickEnvelope(this.flickSince / FACE_FEEL.lip.browFlickSeconds);
     const s = 1 - Math.exp(-dt / shapeSeconds);
     this.lipShape.open += (this.lipTarget.open - this.lipShape.open) * s;
     this.lipShape.width += (this.lipTarget.width - this.lipShape.width) * s;
@@ -304,6 +317,9 @@ export class FaceDriver {
     const shut = this.blink();
     const micro = FACE_FEEL.micro;
     const phase = (this.seconds / micro.seconds) * Math.PI * 2;
+    /* Breathing: the in-breath parts the lips a touch and lifts the brows a hair. */
+    const breath = FACE_FEEL.breath;
+    const inhale = 0.5 + 0.5 * Math.sin((this.seconds / breath.seconds) * Math.PI * 2);
     const n = this.farther(this.burst(this.popped(target)), act.far ?? 0);
     const mouth = talkingMouth(n, this.lipLevel, this.lipShape);
     const lid = n.lid * (1 - shut);
@@ -312,9 +328,11 @@ export class FaceDriver {
     slots.b.set(
       n.pupil,
       eyeX,
-      eyeY - (wanted === 'sad' || wanted === 'guilty' ? 0.4 : 0),
+      eyeY - (FACE_FEEL.downcast[wanted] ?? 0),
       n.browRaise +
         Math.sin(phase * 1.3) * micro.brow +
+        inhale * breath.brow +
+        flick +
         shut * 0.08 +
         peer * FACE_FEEL.peer.browRaise,
     );
@@ -323,13 +341,19 @@ export class FaceDriver {
       n.mouthCurve + Math.sin(phase + 1.7) * micro.mouth,
       Math.min(
         MOUTH_LIMITS.maxOpen,
-        Math.max(0, mouth.open + Math.sin(phase * 0.7) * micro.mouth * 0.4 * mouth.open),
+        Math.max(
+          0,
+          mouth.open +
+            Math.sin(phase * 0.7) * micro.mouth * 0.4 * mouth.open +
+            inhale * breath.mouth * (1 - this.lipLevel),
+        ),
       ),
       mouth.width,
     );
     slots.d.set(n.mouthSkew, n.mouthWobble, mouth.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
     slots.f.x = peer;
+    slots.g.set(n.tears, n.sparkle, 0, 0);
   }
 }
 
@@ -394,6 +418,13 @@ function burstEnvelope(seconds: number): number {
     1 -
     easeInOut((seconds - peakSeconds - holdSeconds) / (settleSeconds - peakSeconds - holdSeconds))
   );
+}
+
+/** A brow flick over its length, 0 to 1 of the way through: up quick, eased down. */
+function flickEnvelope(t: number): number {
+  if (t <= 0 || t >= 1) return 0;
+  if (t < 0.2) return easeInOut(t / 0.2);
+  return 1 - easeInOut((t - 0.2) / 0.8);
 }
 
 /** Up over the frame quickly, held, then down a touch slower. */

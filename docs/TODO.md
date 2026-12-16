@@ -56,8 +56,8 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Systems:** a `season` value on the sim clock; it unblocks snow, the coast and the invented festivals (Lantern Week, Kerb Day, The Big Vegetable, Landing Supper).
 - [ ] **Lane B (with the cat GLB):** the cat's sim (`packages/sim/src/pet`, `stepCat` at `cat.ts:335`) has no caller in the game. Wire Tuesday into the flat; Biscuit stays as data until it has a model.
 - [ ] **Systems:** one missed rent day drops patience 100 to 70, which equals noticeAt (`content journey/eviction.ts:20-22`), so the first late rent jumps straight to the notice. Add the "warned" step first. **Lane C:** the landlord needs a voice in VOICEOVER_VOICES.
-- [x] **Lane G (material library):** one brass, one steel, one oak. Brass has 8 hex values in 8 files; the flat floor oak and the kit oak are separate sets; steel has three recipes. *Done in 3923425f: all three come from `MATERIAL_LIBRARY`, and the floor uses the `oak-boards` set.*
-- [ ] **Perf, all lanes (top):** CI measures the first load at 9.46 MB (budget 8). The flat step is 5.48 MB of kit dressing. **Lane G** compresses the heavy kit GLBs (plants 370-465 KB, chair, cabinet, fan). *Lane G done (c91021e0, cf5f2337, 3923425f): 7.80 MB as served, PASS. Open: `bosslady.glb` (624 KB) is sometimes counted, depending on LATE_HOME timing.* **Lane B** stages the flat: shell and usable furniture first, decor after the first frame, a smaller HDR.
+- [x] **Lane G (material library):** one brass, one steel, one oak. Brass has 8 hex values in 8 files; the flat floor oak and the kit oak are separate sets; steel has three recipes. _Done in 3923425f: all three come from `MATERIAL_LIBRARY`, and the floor uses the `oak-boards` set._
+- [ ] **Perf, all lanes (top):** CI measures the first load at 9.46 MB (budget 8). The flat step is 5.48 MB of kit dressing. **Lane G** compresses the heavy kit GLBs (plants 370-465 KB, chair, cabinet, fan). _Lane G done (c91021e0, cf5f2337, 3923425f): 7.80 MB as served, PASS. Open: `bosslady.glb` (624 KB) is sometimes counted, depending on LATE_HOME timing._ **Lane B** stages the flat: shell and usable furniture first, decor after the first frame, a smaller HDR.
 - [ ] **Lane D (cabin in play):** mount AirlinerCabin after `board()` (`AirportVisit.tsx:111`) and seat the raccoon from `ticket.seat`. The cabin has 24 rows but 25 are sold (`cabin.ts:12` against `routes.ts:173`). The Board prompt and boarded chip never clear (`AirportVisit.tsx:72,100`). The fare is taken for a flight that never flies (`state/flight.ts:142`). "Pass is on your phone." is untrue until a phone app reads the flight (`terminal.ts:1052`).
 - [ ] **Lane A (districts in play):** five built districts load only in the harness (`DistrictsHarness.tsx:24`); put them on the map and in the game. The map says "Not open yet" for nine (`copy.ts:1003`). The Linden Rise lane is only in a preview (`HomesPreview.tsx:221`). Home doors say "still being paved/planted/laid" (`homes/places.ts:256,266,276`, `landlord/places.ts:66,76`).
 - [ ] **Lane H (money UI, top):** the phone's status bar and Wallet show the flat's Jar (`Phone.tsx:243`, `Wallet.tsx:24`), while the HUD shows your own coins (`CoinPill.tsx:28`); label which is which. One tap on a ticket spends coins with no confirmation (`Tonight.tsx:116`), and a refused ticket gets no retry (`:113`). At 780x360 the last row of apps is below the fold. Every activity desk uses a Plane icon (`ActivityDesk.tsx:222`).
@@ -99,6 +99,14 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Doorway camera (B):** in a doorway the indoor camera arm has no limit (`indoorArm.ts:53`). FLAT-274.
 - [ ] **Stuck walks (S):** one stuck walk blocks that object for the whole day (`agents.ts:419`, `:571`). Retry after a short wait instead. FLAT-277.
 - [ ] **Join by code (H + S):** a flat code cannot be typed in the game (MP-048), and "Play together" opens your flat without a word (MP-049).
+
+- [ ] **Lane H (sent back 16 December):** the flat-play still is a blank navy frame; retake it after the first-playable mark, with the quest pill's won and missed moments. The recap at 844x390 cuts its headline and receipts. On the map, the inactive City and District chips are near-invisible, and the map buttons are still the dark finish.
+- [ ] **Lane H (Larger text):** "The Kerb" shows as "The K…" on the Home hotbar at 780x360. The quest pill title cuts off ("Say hello to bo…").
+- [ ] **Cast count (S + H):** the sim's `createAgents` uses every roommate, but the store's cast is trimmed to the flat's beds, so the two can disagree. Use one source.
+- [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
+- [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
+- [ ] **Late budget (G, B, C):** late arrivals are reported against 4 MB, measured at 5.44 MB. The HDR goes to about 150 KB (G) and Tuesday to 450 KB or less (B). The Boss Lady is done at 334 KB (C). Make it fail the run once under.
+- [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.
 
 ## Lane A: THE CITY (`real-world`)
 
@@ -9710,6 +9718,7 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [ ] Queue items 4 and 5 from the coordinator ("dark sheets", "copy and settings fixes") came without their findings; waiting for the wave numbers.
 
 ### Lane H, 15 December late: money, pause, light sheets
+
 - [x] Phone status bar and Wallet show the Jar (piggy bank, "Jar 250"); HUD coin pill stays yours.
 - [x] Tonight ticket: confirm step ("Not now / Pay"), friendly retry on refusal.
 - [x] Phone app grid at 780x360: Notices reachable by scrolling inside the phone only (e2e checks page never scrolls).

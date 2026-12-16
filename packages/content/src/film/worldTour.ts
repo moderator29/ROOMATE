@@ -202,7 +202,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-in-busy',
     'radio/STN-01',
   ]),
-  shot('platform', 'rail.html', 'view=platform&panel=off', 5.5, push(6, 0, 6), [
+  shot('platform', 'rail.html', 'view=platform&panel=off', 5.5, push(3.5, 0.1, 6), [
     'train-brakes',
     'radio/STN-02',
   ]),
@@ -268,28 +268,39 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'monitor-beep',
   ]),
   /* The airport and the flight. */
-  shot('airport-aerial', 'airport.html', 'view=aerial&panel=off&people=1&hour=16', 5.5, push(40, -6), [
-    'tone-runway',
-    'wind-light',
-  ]),
-  shot('airport-drone', 'airport.html', 'view=drone&panel=off&people=1&hour=16.2', 5, push(25, -3, 10), [
-    'tone-runway',
-    'radio/ATC-01',
-  ]),
+  shot(
+    'airport-aerial',
+    'airport.html',
+    'view=aerial&panel=off&people=1&hour=16',
+    5.5,
+    push(40, -6),
+    ['tone-runway', 'wind-light'],
+  ),
+  shot(
+    'airport-drone',
+    'airport.html',
+    'view=drone&panel=off&people=1&hour=16.2',
+    5,
+    push(25, -3, 10),
+    ['tone-runway', 'radio/ATC-01'],
+  ),
   shot('airport-kerb', 'airport.html', 'view=kerb&panel=off&people=1&hour=16.5', 5, push(5), [
     'tone-runway',
     'car-pull-away',
   ]),
-  shot('airport-front', 'airport.html', 'view=front&panel=off&people=1&hour=17.8', 5, push(9, 1.2), [
+  shot('airport-front', 'airport.html', 'view=front&panel=off&people=1&hour=16.5', 5, push(6, 1), [
     'tone-runway',
     'walla-out-busy',
   ]),
-  shot('airport-hall', 'airport.html', 'view=hall&panel=off&people=1&hour=14', 5, push(6, 0.5, -6), [
-    'tone-atrium',
-    'walla-in-busy',
-    'radio/ANN-05',
-  ]),
-  shot('check-in', 'airport.html', 'view=checkin&panel=off&people=1&hour=14', 5, push(4), [
+  shot(
+    'airport-hall',
+    'airport.html',
+    'view=hall&panel=off&people=1&hour=14',
+    5,
+    push(6, 0.5, -6),
+    ['tone-atrium', 'walla-in-busy', 'radio/ANN-05'],
+  ),
+  shot('check-in', 'airport.html', 'view=checkin&panel=off&people=1&hour=14', 5, push(2.2, 0.3), [
     'tone-atrium',
     'walla-in-busy',
     'radio/ANN-06',
@@ -302,7 +313,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'board-flap',
     'radio/ANN-03',
   ]),
-  shot('gate', 'airport.html', 'view=gate&panel=off&people=1&hour=14.5', 5, push(3.5, 0, -8), [
+  shot('gate', 'airport.html', 'view=gate&panel=off&people=1&hour=14.5', 5, push(2.5, 0.2, 10), [
     'tone-atrium',
     'radio/ANN-01',
   ]),
@@ -348,7 +359,10 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-out-sparse',
   ]),
   /* The sea: the beach, the harbour, Yacht Row, the speedboat, the granite. */
-  shot('beach', 'coast.html', `${COAST}&view=beach`, 5.5, push(6, -0.6), ['tone-waves', 'gulls']),
+  shot('beach', 'coast.html', `${COAST}&view=beach`, 5.5, push(3, -0.3, 14), [
+    'tone-waves',
+    'gulls',
+  ]),
   shot('beach-bar', 'coast.html', `${COAST}&view=bar`, 4.5, push(2), [
     'tone-waves',
     'bottle',
@@ -372,7 +386,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-lapping',
     'gulls',
   ]),
-  shot('saloon', 'coast.html', `${COAST}&view=saloon`, 5, push(3), ['tone-room', 'tone-lapping']),
+  shot('saloon', 'coast.html', `${COAST}&view=saloon`, 5, push(2.5), ['tone-room', 'tone-lapping']),
   shot('anchorage', 'coast.html', `${COAST}&view=anchorage`, 5, push(18, 3), [
     'tone-waves',
     'ferry-horn',

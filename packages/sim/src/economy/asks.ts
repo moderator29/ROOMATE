@@ -20,6 +20,8 @@ export interface DrawnAsk extends RoommateAsk {
 
 interface AskBook {
   readonly chancePerDay: number;
+  readonly thanks: readonly string[];
+  readonly huff: readonly string[];
   readonly asks: readonly RoommateAsk[];
 }
 
@@ -60,4 +62,32 @@ export function roommateAskToday(
     return { from: id, note: ask.note, amountMinor: ask.amountMinor };
   }
   return null;
+}
+
+/**
+ * What a roommate says back when the player answers their ask, or null for
+ * anyone with no book. Chosen by the request's id, so the same answer to the
+ * same ask always gets the same line.
+ */
+export function askReply(from: string, requestId: number, paid: boolean): string | null {
+  const book = BOOKS[from];
+  if (book === undefined) return null;
+  const lines = paid ? book.thanks : book.huff;
+  if (lines.length === 0) return null;
+  return lines[Math.abs(requestId) % lines.length] ?? null;
+}
+
+/** How a roommate's asks were answered: the counts the bond reads. */
+export function askAnswers(
+  requests: readonly MoneyRequest[],
+  from: string,
+): { readonly paid: number; readonly turnedDown: number } {
+  let paid = 0;
+  let turnedDown = 0;
+  for (const request of requests) {
+    if (request.from !== from) continue;
+    if (request.status === 'paid') paid += 1;
+    else if (request.status === 'declined' || request.status === 'expired') turnedDown += 1;
+  }
+  return { paid, turnedDown };
 }

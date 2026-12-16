@@ -36,6 +36,7 @@ import {
   canSend,
   creditOnce,
   EARNING_KEYS_KEPT,
+  askReply,
   roommateAskToday,
   transferOnce,
   openGoal,
@@ -52,12 +53,20 @@ import {
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
-import { PURSE, ROOMMATE_ASKS, ROOMMATES, t, type HeldDocument } from '@roomate/content';
+import {
+  CHARACTERS,
+  PURSE,
+  ROOMMATE_ASKS,
+  ROOMMATES,
+  t,
+  type HeldDocument,
+} from '@roomate/content';
 import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useGameStore } from '../game/store.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 import { tellStory } from '../story/missions/bus.ts';
+import { useNotices } from './notices.ts';
 
 const STORAGE_KEY = 'roomate.jar.v1';
 
@@ -545,6 +554,7 @@ export const useJar = create<JarStore>((set, get) => {
         ),
       });
       land(settled.payer, -request.amountMinor);
+      replyFrom(request.from, request.id, true);
       return { ok: true };
     },
 
@@ -591,6 +601,7 @@ export const useJar = create<JarStore>((set, get) => {
         ),
       });
       write(snapshot(get()));
+      replyFrom(request.from, request.id, false);
     },
 
     cancel: (requestId) => {
@@ -712,6 +723,18 @@ export function settleTill(next: Wallet, purseDelta: number): void {
 /** The wallet a till takes, already caught up with the purse. */
 export function tillWallet(at: WalletClock): Wallet {
   return useJar.getState().tillWallet(at);
+}
+
+/**
+ * A roommate answers back when their ask is paid or turned down: one line,
+ * from their own book in `ROOMMATE_ASKS`, into the phone's notices. Anyone
+ * with no book (a player's handle) says nothing.
+ */
+function replyFrom(from: string, requestId: number, paid: boolean): void {
+  const line = askReply(from, requestId, paid);
+  if (line === null) return;
+  const name = CHARACTERS.find((character) => character.id === from)?.name ?? from;
+  useNotices.getState().add('message', `${name}: ${line}`, Date.now());
 }
 
 function snapshot(store: JarStore): PersistedJar {

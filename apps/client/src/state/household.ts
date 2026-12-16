@@ -23,6 +23,8 @@ import {
 } from '@roomate/content';
 import { useDayRecap, type DaySummary } from './dayRecap.ts';
 import { useProfile, type PlayerStats } from './profile.ts';
+import { useJar } from './jar.ts';
+import { askAnswers, type MoneyRequest } from '@roomate/sim';
 
 /** The days a given roommate was seen in, newest first. */
 function daysWith(mateId: CharacterId, history: readonly DaySummary[]): readonly DaySummary[] {
@@ -39,6 +41,7 @@ export function household(
   history: readonly DaySummary[],
   stats: PlayerStats,
   playerId: CharacterId,
+  requests: readonly MoneyRequest[] = [],
 ): readonly Folk[] {
   const folk: Folk[] = [];
   for (const mate of ROOMMATES) {
@@ -46,6 +49,7 @@ export function household(
     if (mate.id === playerId) continue;
     const character = CHARACTERS.find((candidate) => candidate.id === mate.id);
     const days = daysWith(mate.id, history);
+    const answered = askAnswers(requests, mate.id);
     const bond = bondScore({
       kind: 'roommate',
       daysShared: days.length,
@@ -53,6 +57,8 @@ export function household(
       cleanliness: Math.round(mean(days.map((day) => day.cleanliness))),
       tidiness: mate.tidiness,
       snacksStolen: stats.snacksStolen,
+      asksPaid: answered.paid,
+      asksTurnedDown: answered.turnedDown,
     });
     folk.push({
       id: mate.id,
@@ -74,5 +80,6 @@ export function useHousehold(): readonly Folk[] {
   const history = useDayRecap((s) => s.history);
   const stats = useProfile((s) => s.stats);
   const characterId = useProfile((s) => s.characterId);
-  return household(history, stats, characterId);
+  const requests = useJar((s) => s.requests);
+  return household(history, stats, characterId, requests);
 }

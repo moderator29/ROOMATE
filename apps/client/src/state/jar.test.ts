@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  askAnswers,
   credit,
   ledgerBalances,
   openWallet,
@@ -15,7 +16,7 @@ import {
   unreached,
   type Wallet,
 } from '@roomate/sim';
-import { coins } from '@roomate/content';
+import { coins, ROOMMATE_ASKS } from '@roomate/content';
 import {
   DEFAULT_HANDLE,
   handleFor,
@@ -26,6 +27,7 @@ import {
   useJar,
 } from './jar.ts';
 import { useProfile } from './profile.ts';
+import { useNotices } from './notices.ts';
 
 const AT = { day: 3, minuteOfDay: 540 };
 
@@ -383,5 +385,42 @@ describe('Send reaches only the flat', () => {
     expect(useJar.getState().send(mate, coins(10), 'Pizza', AT, 'send:t3').ok).toBe(false);
     expect(useProfile.getState().coinsMinor).toBeLessThan(coins(500));
     expect(ledgerBalances(useJar.getState().wallet)).toBe(true);
+  });
+});
+
+describe("a roommate's ask is answered", () => {
+  it('paying it gets a line back, turning it down gets another, and the bond reads both', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(100) });
+    useJar.getState().reset();
+    useNotices.getState().reset();
+    const opened = reconcile(openWallet('scrapper'), coins(100), AT);
+    const ask = (id: number) => ({
+      id,
+      from: 'freeloader',
+      to: 'scrapper',
+      amountMinor: coins(10),
+      note: 'Snacks. Emergency snacks.',
+      day: AT.day,
+      minuteOfDay: 0,
+      status: 'pending' as const,
+    });
+    useJar.setState({
+      wallet: opened,
+      ledger: [...opened.ledger],
+      requests: [ask(1), ask(2)],
+      nextRequestId: 3,
+    });
+    expect(useJar.getState().pay(1, AT).ok).toBe(true);
+    useJar.getState().decline(2);
+    const lines = useNotices.getState().items.map((item) => item.text);
+    expect(lines).toHaveLength(2);
+    const said = lines.map((line) => line.slice(line.indexOf(': ') + 2));
+    const book = ROOMMATE_ASKS.byRoommate.freeloader;
+    expect(said.some((line) => (book.thanks as readonly string[]).includes(line))).toBe(true);
+    expect(said.some((line) => (book.huff as readonly string[]).includes(line))).toBe(true);
+    expect(askAnswers(useJar.getState().requests, 'freeloader')).toEqual({
+      paid: 1,
+      turnedDown: 1,
+    });
   });
 });

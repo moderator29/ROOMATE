@@ -125,4 +125,25 @@ export const STATION_CITY = {
    * the side of a tower under the lens.
    */
   clearOfAerialM: 75,
+  /** The pavement round each block, metres out from its walls. */
+  pavementM: 4,
+  /**
+   * The street lamps (16 December: the station should sit in a pool of
+   * light): columns down both kerbs of the road and at every block's
+   * corners, each with its warm pool on the ground.
+   */
+  lamps: {
+    pitchM: 22,
+    reachM: 132,
+    poolM: 12,
+    /** A tree's lit base in the forecourt and the square. */
+    treePoolM: 5,
+    pool: '#ffbd70',
+    poolOpacity: 0.8,
+    headGlow: 4.5,
+    /** The warm lights over the forecourt: x positions, height, intensity, reach. */
+    forecourt: { xs: [-26, 0, 26], yM: 6.5, intensity: 320, distanceM: 34, colour: '#ffc27a' },
+  },
+  /** Taxis waiting at the rank, metres along the road. */
+  taxis: [21.5, 27.5, 33.5],
 } as const;

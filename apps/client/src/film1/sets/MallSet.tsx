@@ -59,13 +59,17 @@ interface Mark {
   readonly facing: number;
 }
 
-/** Just inside Nestwell's doorway, on Level 1. */
+/**
+ * A few steps inside Nestwell, on Level 1, turned to the shelves at the back:
+ * the lens stands deeper in the shop looking out, so it never shoots through
+ * the shop's glass front and the busy concourse is behind them.
+ */
 const AT: Readonly<Record<CharacterId, Mark>> = {
-  nightowl: { x: 31.4, z: -1.3, facing: 245 },
-  boss: { x: 32.3, z: 0.1, facing: 270 },
-  billpayer: { x: 31.3, z: 1.35, facing: 285 },
-  gymbro: { x: 32.6, z: 1.9, facing: 255 },
-  freeloader: { x: 33.9, z: -1.0, facing: 225 },
+  nightowl: { x: 32.6, z: -1.3, facing: 72 },
+  boss: { x: 33.0, z: 0.1, facing: 90 },
+  billpayer: { x: 32.4, z: 1.35, facing: 108 },
+  gymbro: { x: 33.3, z: 1.9, facing: 98 },
+  freeloader: { x: 34.4, z: -0.9, facing: 60 },
 } as Readonly<Record<CharacterId, Mark>>;
 const CREW = ['nightowl', 'boss', 'billpayer', 'gymbro', 'freeloader'] as const;
 
@@ -184,7 +188,8 @@ function close(
   };
 }
 
-const GROUP: Vec3 = [32.4, FLOOR + 0.8, 0.3];
+/** Aimed to the right of the crew, so they sit in the left of the frame beside the sheet. */
+const SHEET_LOOK: Vec3 = [32.4, FLOOR + 0.85, -0.4];
 
 const SHOTS: readonly Shot[] = [
   /* The atrium from the top gallery: the whole busy mall, the crane down. */
@@ -194,7 +199,7 @@ const SHOTS: readonly Shot[] = [
     drift: 0.03,
     keys: [
       { t: T(0), pos: [18, 15.2, -10.6], look: [-12, 6.6, 2.5], fov: 50 },
-      { t: T(3.4), pos: [21, 10.6, -7.6], look: [-6, 4.6, 1.5], fov: 48 },
+      { t: T(3.4), pos: [21, 10.6, -7.6], look: [-6, 7.2, 1.5], fov: 48 },
     ],
   },
   close('nightowl', 3.4, 5.2, 0.35),
@@ -209,8 +214,8 @@ const SHOTS: readonly Shot[] = [
     to: T(14.4),
     drift: 0.01,
     keys: [
-      { t: T(12.8), pos: [30.7, FLOOR + 1.45, -2.6], look: [32.4, FLOOR + 0.85, 0.6], fov: 44 },
-      { t: T(14.4), pos: [30.8, FLOOR + 1.4, -2.4], look: [32.4, FLOOR + 0.85, 0.6], fov: 42 },
+      { t: T(12.8), pos: [36.3, FLOOR + 1.45, -2.4], look: SHEET_LOOK, fov: 44 },
+      { t: T(14.4), pos: [36.2, FLOOR + 1.4, -2.2], look: SHEET_LOOK, fov: 42 },
     ],
   },
   close('freeloader', 14.4, 18.4, -0.35),
@@ -219,8 +224,8 @@ const SHOTS: readonly Shot[] = [
     to: T(99),
     drift: 0.012,
     keys: [
-      { t: T(18.4), pos: [30.7, FLOOR + 1.45, -2.6], look: GROUP, fov: 44 },
-      { t: T(21.4), pos: [30.9, FLOOR + 1.4, -2.3], look: GROUP, fov: 42 },
+      { t: T(18.4), pos: [36.3, FLOOR + 1.45, -2.4], look: SHEET_LOOK, fov: 44 },
+      { t: T(21.4), pos: [36.1, FLOOR + 1.4, -2.1], look: SHEET_LOOK, fov: 42 },
     ],
   },
 ];

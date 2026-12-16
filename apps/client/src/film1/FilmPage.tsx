@@ -69,13 +69,16 @@ function Pending(): null {
   return null;
 }
 
+/* The opening frame (`?at=`) is set once, before anything renders, so no render ever moves the clock. */
+{
+  const at = Number(query().get('at') ?? '0');
+  const last = Math.round(MEET_SECONDS * MEET_FPS) - 1;
+  setFilmFrame(Number.isFinite(at) ? Math.min(last, Math.max(0, Math.round(at))) : 0);
+}
+
 export function FilmPage(): React.JSX.Element {
   const frames = Math.round(MEET_SECONDS * MEET_FPS);
   const stepped = useMemo(() => query().has('step'), []);
-  useMemo(() => {
-    const at = Number(query().get('at') ?? '0');
-    setFilmFrame(Number.isFinite(at) ? Math.min(frames - 1, Math.max(0, Math.round(at))) : 0);
-  }, [frames]);
 
   useEffect(() => {
     const control: FilmControl = {

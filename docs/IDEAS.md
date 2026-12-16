@@ -2757,3 +2757,10 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **The AC remote as a thing in the flat.** One remote, on the coffee table, that someone has to hold to use: two raccoons reaching for it is the gag, and the game gets a reason to argue about the temperature. Medium.
 4. **Dust under the rug.** If a raccoon sweeps on the rug and the dustpan phase is interrupted, the pile goes "under the rug" and comes back as a smell bubble a day later. Small, and very on-brand.
 5. **Hold-to-sweep on touch.** On phones a long press on Sweep plays the strokes for as long as the thumb is down, so you feel the crumbs move. Small.
+
+## Lane 1, 16 December (city brands and towers)
+
+1. **Keyhole Lettings' office on the Row** (M). The landlord's head office is the tallest tower; a small walk-in branch on the Row where rent is paid would tie the skyline to the rent loop.
+2. **Rent-day countdown on the curved screen** (S, once the screen exists). The corner screen counts down to rent day in the landlord's gold, between the adverts.
+3. **Your tower's name on your papers** (S). Residence plates name the homes; show the name of the building a player lives in on their lease and their map pin.
+4. **Crowns light up by height at dusk** (S). Tower crowns and roof signs come on in groups, lowest first, so the skyline switches on in a wave rather than all at once.

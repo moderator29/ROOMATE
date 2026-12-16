@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2400 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1771 film, 629 later. Done 157, in progress 74, assigned 314, open 1849, parked 6.
+**2400 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1771 film, 629 later. Done 160, in progress 74, assigned 312, open 1848, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 288   | 226  | 62    | 1    | 1           | 53       | 232  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 288   | 226  | 62    | 1    | 1           | 54       | 231  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
@@ -110,7 +110,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
-| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 6    | 4           | 3        | 6    | 0      |
+| [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 9    | 4           | 0        | 6    | 0      |
 | [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 6        | 0    | 0      |
 
 ## Waves after the clean-up

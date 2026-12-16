@@ -167,10 +167,17 @@ test('book a seat to the coast, land, and stand at Gull Point', async ({ page },
   await expect(page.getByTestId('cabin-chip')).toContainText(ticket.seat);
   await expect(page.getByTestId('air-gate-prompt')).toBeHidden();
   await expect(page.getByTestId('air-pass')).toBeHidden();
-  /* The flight is twelve seconds long: the still is taken well inside it. */
+  /* He boards along the jet bridge: the still is taken as he comes aboard. */
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${OUT}/cabin-${size}.png` });
+  /* Skip once to the touchdown, and once more off the plane. */
   const skip = page.getByTestId('cabin-skip');
+  if (await skip.isVisible()) await skip.dispatchEvent('click');
+  await expect(page.getByTestId('cabin-chip')).toHaveAttribute(
+    'data-phase',
+    /landing|taxi-in|unbelting|rising|leaving/,
+    { timeout: 30_000 },
+  );
   if (await skip.isVisible()) await skip.dispatchEvent('click');
 
   /* Wheels down: the landing card, then the halt at Gull Point. */

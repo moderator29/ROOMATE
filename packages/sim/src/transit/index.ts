@@ -11,3 +11,4 @@ export * from './signals.js';
 export * from './network/index.js';
 export * from './buses.js';
 export * from './trainRide.js';
+export * from './flightRide.js';

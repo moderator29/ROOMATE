@@ -5,7 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AIRLINER_CABIN } from '@roomate/content';
-import type { Ticket } from '@roomate/sim';
+import { flightRideBeats, flightRideSeconds, type Ticket } from '@roomate/sim';
 import { cabinSeatOf, useCabinRide } from './cabinRide.ts';
 import { TRIP_BEAT_SECONDS, useTrip } from './trip.ts';
 
@@ -30,11 +30,17 @@ function pass(boarded: boolean, seat = '12C', code = 'GULL42'): Ticket {
   };
 }
 
-const RIDE_MS = AIRLINER_CABIN.ride.seconds * 1000;
+/** Seat 12C: row 11, seat 2. */
+const RIDE_S = flightRideSeconds(11, 2);
+
+/** Draw the cabin for this many seconds, a frame at a time. */
+function fly(seconds: number): void {
+  for (let t = 0; t < seconds; t += 0.1) useCabinRide.getState().advance(0.1);
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
-  useCabinRide.setState({ riding: null, phase: 'air', rode: null });
+  useCabinRide.setState({ riding: null, phase: 'air', rode: null, seconds: 0 });
   useTrip.setState({ away: null, beat: null, flown: null });
 });
 
@@ -56,14 +62,15 @@ describe('the cabin ride', () => {
     expect(useCabinRide.getState().riding).toBeNull();
   });
 
-  it('flies once the cabin is on screen, then lands at the coast', () => {
+  it("flies on the cabin's frames, then lands at the coast once he is off the plane", () => {
     useCabinRide.getState().onTicket(pass(true));
     expect(useCabinRide.getState().riding?.code).toBe('GULL42');
-    /* Loading takes as long as it takes: no landing before the first frame. */
-    vi.advanceTimersByTime(RIDE_MS * 3);
+    /* Loading takes as long as it takes: no landing before the frames are drawn. */
+    vi.advanceTimersByTime(RIDE_S * 3000);
     expect(useTrip.getState().beat).toBeNull();
-    useCabinRide.getState().airborne();
-    vi.advanceTimersByTime(RIDE_MS);
+    fly(RIDE_S - 1);
+    expect(useCabinRide.getState().phase).toBe('air');
+    fly(1.2);
     expect(useCabinRide.getState().phase).toBe('landed');
     expect(useTrip.getState().beat).toBe('landing');
     vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
@@ -71,10 +78,16 @@ describe('the cabin ride', () => {
     expect(useTrip.getState().away).toBe('gull-point');
   });
 
-  it('skips to the landing, and never flies the same pass twice', () => {
+  it('skips to the touchdown, then off the plane, and never flies the same pass twice', () => {
     useCabinRide.getState().onTicket(pass(true));
-    useCabinRide.getState().airborne();
-    useCabinRide.getState().land();
+    fly(1);
+    useCabinRide.getState().skip();
+    const touchdown = flightRideBeats(11, 2).touchdown;
+    expect(useCabinRide.getState().seconds).toBeLessThan(touchdown);
+    expect(useCabinRide.getState().seconds).toBeGreaterThan(touchdown - 1);
+    expect(useTrip.getState().beat).toBeNull();
+    fly(1);
+    useCabinRide.getState().skip();
     expect(useTrip.getState().beat).toBe('landing');
     vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
     useCabinRide.getState().onTicket(pass(true));

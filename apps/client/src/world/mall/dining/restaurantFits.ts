@@ -23,7 +23,8 @@ import { ALONG_MINUS, ALONG_PLUS, INTO, OUT, Place, type Facing } from './place.
 import { roomPrint, type RoomPrint } from './print/roomPrint.ts';
 import { FLOORS, WALLS } from './rooms.ts';
 import { SEATING } from './seating.ts';
-import { TABLE_LENGTH, TABLE_TOP, TABLES } from './tables.ts';
+import { TABLE_LENGTH, TABLE_TOP, TABLES, TABLEWARE_SCALE } from './tables.ts';
+import { scaledFitter } from './scale.ts';
 
 /** Half the clear walk down the middle, from the doors to the counter. */
 const AISLE = 0.9;
@@ -64,9 +65,12 @@ function sit(r: Room, kind: SeatingKind, u: number, d: number, face: Facing): vo
 
 /** The room's table with its tableware on it. `face` turns its length: INTO lays it across the front. */
 function table(r: Room, u: number, d: number, face: Facing = INTO): void {
-  const p = new Place(r.f, u, d, face);
-  TABLES[r.look.table](p, r.c);
-  TABLEWARE[r.look.tableware](p, r.c, TABLE_TOP[r.look.table], TABLE_LENGTH[r.look.table]);
+  const kind = r.look.table;
+  TABLES[kind](new Place(r.f, u, d, face), r.c);
+  const k = TABLEWARE_SCALE[kind];
+  const top = TABLE_TOP[kind];
+  const big = new Place(scaledFitter(r.f, k, u, top, d), u, d, face);
+  TABLEWARE[r.look.tableware](big, r.c, top, TABLE_LENGTH[kind] / k);
   tablePool(r.f, r.c, u, TABLE_TOP[r.look.table], d);
 }
 

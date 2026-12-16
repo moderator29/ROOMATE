@@ -120,22 +120,41 @@ export function heading(text: string, ink: Rgb, type: Lettering): Painter {
   };
 }
 
-/** A lit line of neon tube: the glow held tight round the letters, never a blown-out haze. */
+/**
+ * A lit line of neon on its dark backing panel. The glow is a soft halo
+ * drawn first, behind the letters; the letters themselves are solid tube
+ * colour with a pale core and a crisp dark edge, so every word reads sharp
+ * on a phone and nothing smears.
+ */
 export function neon(text: string, tube: Rgb, type: Lettering): Painter {
   return (c, w, h) => {
-    fit(c, text, w * 0.9, h * 0.6, type);
+    const r = h * 0.18;
+    c.fillStyle = 'rgba(22, 20, 24, 0.82)';
+    c.beginPath();
+    c.roundRect(0, 0, w, h, r);
+    c.fill();
+    const bold = { family: type.family, weight: Math.max(700, type.weight) };
+    fit(c, text, w * 0.9, h * 0.6, bold);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.shadowColor = css(tube, 0.85);
-    c.shadowBlur = h * 0.12;
-    c.lineWidth = Math.max(2, h * 0.05);
-    c.strokeStyle = css(tube);
-    c.strokeText(text, w / 2, h / 2);
+    const x = w / 2;
+    const y = h / 2 + h * 0.02;
+    /* The halo, behind. */
+    c.shadowColor = css(tube, 0.9);
+    c.shadowBlur = h * 0.16;
+    c.fillStyle = css(tube, 0.55);
+    c.fillText(text, x, y);
     c.shadowBlur = 0;
-    /* The hot core of the tube: paler than the tube, never white. */
-    c.lineWidth = Math.max(1, h * 0.018);
-    c.strokeStyle = css([0.55 + tube[0] * 0.45, 0.55 + tube[1] * 0.45, 0.55 + tube[2] * 0.45]);
-    c.strokeText(text, w / 2, h / 2);
+    /* The letters: a dark edge, the tube colour, then the pale core. */
+    c.lineJoin = 'round';
+    c.lineWidth = Math.max(2, h * 0.035);
+    c.strokeStyle = 'rgba(20, 16, 18, 0.9)';
+    c.strokeText(text, x, y);
+    c.fillStyle = css(tube);
+    c.fillText(text, x, y);
+    c.lineWidth = Math.max(1, h * 0.012);
+    c.strokeStyle = css([0.6 + tube[0] * 0.4, 0.6 + tube[1] * 0.4, 0.6 + tube[2] * 0.4]);
+    c.strokeText(text, x, y);
   };
 }
 

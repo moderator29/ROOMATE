@@ -97,8 +97,8 @@ export function gallery(
  */
 export function neonLine(f: Fitter, print: RoomPrint, colour: Rgb, top: number): void {
   const { u, mid } = sideWall(f, -1);
-  const width = Math.min(f.depth - 3.2, 3.6);
-  const height = 0.56;
+  const width = Math.min(f.depth - 3.2, 3.0);
+  const height = 0.5;
   const y = Math.min(top - 0.75, 3.5);
   const face = u + 0.03;
   f.card('glass', face, y, mid, width + 0.2, height + 0.12, 1, 0);

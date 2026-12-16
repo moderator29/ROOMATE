@@ -31,7 +31,7 @@ import {
 /** Atlas pixels per metre of writing: a menu line stays crisp from the doors. */
 const TEXT_DENSITY = 220;
 /** Atlas pixels per metre of a picture, which is read as shapes, not detail. */
-const ART_DENSITY = 110;
+const ART_DENSITY = 95;
 
 export interface RoomPrint {
   /** `rows` lines of the menu from line `start` (it wraps), `width` by `height` metres, in `ink`. */
@@ -98,8 +98,8 @@ export function roomPrint(look: RestaurantLook, c: Cols): RoomPrint {
       const row = lines[index % Math.max(1, lines.length)] ?? { name: house, price: '' };
       return atlas.cell(
         `${id}:dish:${index % Math.max(1, lines.length)}:${hex(ink)}:${width.toFixed(2)}x${height.toFixed(2)}`,
-        px(width, TEXT_DENSITY * 1.4),
-        px(height, TEXT_DENSITY * 1.4),
+        px(width, TEXT_DENSITY * 1.1),
+        px(height, TEXT_DENSITY * 1.1),
         dishCard(row, ink, type),
       );
     },
@@ -114,8 +114,8 @@ export function roomPrint(look: RestaurantLook, c: Cols): RoomPrint {
     neon(width, height, colour) {
       return atlas.cell(
         `${id}:neon:${width.toFixed(2)}x${height.toFixed(2)}`,
-        px(width, TEXT_DENSITY * 0.6),
-        px(height, TEXT_DENSITY * 0.6),
+        px(width, TEXT_DENSITY * 1.1),
+        px(height, TEXT_DENSITY * 1.1),
         neon(look.print.neon, colour, type),
       );
     },

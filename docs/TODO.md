@@ -105,6 +105,9 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Cast count (S + H):** the sim's `createAgents` uses every roommate, but the store's cast is trimmed to the flat's beds, so the two can disagree. Use one source.
 - [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
+- [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
+- [ ] **Shop kit, round two (G):** ten more shop and food court props to reach about 30 (trolley, fitting booth, shoe display, menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, bust, cash wrap).
+- [ ] **Material boards (G):** re-render after the fabric sheen change (`pnpm props materials`).
 - [ ] **Late budget (G, B, C):** late arrivals are reported against 4 MB, measured at 5.44 MB. The HDR goes to about 150 KB (G) and Tuesday to 450 KB or less (B). The Boss Lady is done at 334 KB (C). Make it fail the run once under.
 - [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.
 

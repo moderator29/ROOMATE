@@ -1,7 +1,7 @@
 {
-  "bytes": 353168,
-  "triangles": 3984,
-  "vertices": 3106,
+  "bytes": 354696,
+  "triangles": 4004,
+  "vertices": 3150,
   "meshes": 1,
   "nodes": 1,
   "materials": ["kit-palette", "oak", "terrazzo"],

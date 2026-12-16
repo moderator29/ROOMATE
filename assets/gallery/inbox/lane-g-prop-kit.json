@@ -7161,7 +7161,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-bag-trio/kit-shop-bag-trio.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (shop, prop-small, floor); 1512 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (shop, prop, floor); 1764 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-bag-trio/LICENCE.md",
@@ -7180,17 +7180,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1512,
+        "triangles": 1764,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.621, 0.473, 0.313],
+        "sizeMetres": [0.628, 0.473, 0.321],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 47016
+        "downloadBytes": 55956
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
@@ -7553,7 +7553,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-sales-counter/kit-shop-sales-counter.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (shop, furniture, floor); 3984 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (shop, furniture, floor); 4004 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-sales-counter/LICENCE.md",
@@ -7572,7 +7572,7 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 3984,
+        "triangles": 4004,
         "vertices": null,
         "materials": 3,
         "textures": "a 128 px palette atlas and 512 px WebP sets: oak, terrazzo",
@@ -7582,7 +7582,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 353168
+        "downloadBytes": 354696
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
     },
@@ -7602,7 +7602,7 @@
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-security-gates/kit-shop-security-gates.glb",
       "status": "shortlisted",
-      "note": "Lane G prop kit (shop, furniture, floor); 1848 triangles before the intake's LODs.",
+      "note": "Lane G prop kit (shop, furniture, floor); 3480 triangles before the intake's LODs.",
       "source": {
         "site": "ROOMATE prop kit",
         "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-security-gates/LICENCE.md",
@@ -7621,17 +7621,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1848,
+        "triangles": 3480,
         "vertices": null,
         "materials": 2,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.324, 1.506, 0.14],
+        "sizeMetres": [1.464, 1.532, 0.244],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 61452
+        "downloadBytes": 129632
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
     },

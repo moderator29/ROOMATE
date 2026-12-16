@@ -34,6 +34,16 @@
   /* The HUD's quiet plate: `--hud-glass` in tokens.css. */
 }
 
+/*
+ * The cupboards over the live flat: above the HUD and the pause key, under
+ * the dip and the modal sheets. The flat itself is the world behind it.
+ */
+.kitchen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+
 /* Hover is a pointer affordance only: on a phone it would stick after a tap. */
 
 /* Drawn at `--key`, pressed at 44 (design system v2). */

@@ -29,6 +29,12 @@ function object(id: string): ObjectDef {
 
 const FRIDGE = object('fridge');
 
+function ofKind(kind: ObjectDef['kind']): ObjectDef {
+  const found = FLAT_3B.objects.find((o) => o.kind === kind);
+  if (!found) throw new Error(`flat-3b has no ${kind}; the interaction tests need one`);
+  return found;
+}
+
 function world(actor: Partial<ActorState> = {}): InteractWorld {
   const spot = interactSpot(FRIDGE);
   return {
@@ -74,6 +80,31 @@ describe('interaction catalogue', () => {
   });
 });
 
+describe('what the player is offered (ACT-095)', () => {
+  it('never shows the player the same tag twice on one kind', () => {
+    const kinds = new Set(INTERACTIONS.flatMap((def) => def.kinds));
+    for (const kind of kinds) {
+      const tags = interactionsForKind(kind)
+        .filter((def) => def.roommatesOnly !== true)
+        .map((def) => def.tag);
+      expect(new Set(tags).size, `${kind} offers ${tags.join(', ')}`).toBe(tags.length);
+    }
+  });
+
+  it("keeps the roommates' own Cook off the cooker for the player", () => {
+    const cooker = FLAT_3B.objects.find((o) => o.kind === 'cooker');
+    expect(cooker).toBeDefined();
+    if (cooker === undefined) return;
+    const spot = interactSpot(cooker);
+    const here = world({ x: spot.x, z: spot.z });
+    const offered = interactablesInRange(here, 'p1').find((one) => one.objectId === cooker.id);
+    expect(offered?.interactions.map((def) => def.verb)).toContain('prepare');
+    expect(offered?.interactions.map((def) => def.verb)).not.toContain('cook');
+    const asked = resolveInteraction(here, 'p1', cooker.id, 'cook');
+    expect(asked).toEqual({ ok: false, reason: REFUSAL.noSuchVerb });
+  });
+});
+
 describe('resolveInteraction', () => {
   it('allows a verb in range and hands back its effects', () => {
     const result = resolveInteraction(world(), 'p1', 'fridge', 'raid');
@@ -113,46 +144,48 @@ describe('resolveInteraction', () => {
   });
 
   it('refuses a gated verb and says why in the gate own words', () => {
-    const cooker = object('cooker');
-    const spot = interactSpot(cooker);
+    /* The cooker's own Cook is the roommates' now (ACT-095): the table's eat is gated too. */
+    const table = ofKind('table');
+    const spot = interactSpot(table);
     const full = world({ x: spot.x, z: spot.z, needs: createNeeds({ hunger: 99 }) });
-    const result = resolveInteraction(full, 'p1', 'cooker', 'cook');
+    const result = resolveInteraction(full, 'p1', table.id, 'eat');
     expect(result.ok).toBe(false);
-    const gate = findInteraction('cooker', 'cook')?.requires?.[0];
+    const gate = findInteraction('table', 'eat')?.requires?.[0];
     if (!result.ok) expect(result.reason).toBe(gate?.refusal);
   });
 
   it('refuses a verb the jar cannot pay for', () => {
-    const cooker = object('cooker');
-    const spot = interactSpot(cooker);
+    const kettle = ofKind('kettle');
+    const spot = interactSpot(kettle);
     const broke: InteractWorld = {
       ...world({ x: spot.x, z: spot.z }),
       household: { ...createHousehold(), balance: 0 },
     };
-    expect(resolveInteraction(broke, 'p1', 'cooker', 'cook')).toEqual({
+    expect(findInteraction(kettle.kind, 'brew')?.moneyDelta).toBeLessThan(0);
+    expect(resolveInteraction(broke, 'p1', kettle.id, 'brew')).toEqual({
       ok: false,
       reason: REFUSAL.broke,
     });
   });
 
   it("pays for a meal from the raccoon's own pocket, never the rent jar (SYS-117)", () => {
-    const cooker = object('cooker');
-    const spot = interactSpot(cooker);
-    const cost = -(findInteraction('cooker', 'cook')?.moneyDelta ?? 0);
+    const table = object('table');
+    const spot = interactSpot(table);
+    const cost = -(findInteraction('table', 'eat')?.moneyDelta ?? 0);
     expect(cost).toBeGreaterThan(0);
     const emptyJar: InteractWorld = {
       ...world({ x: spot.x, z: spot.z }),
       household: { ...createHousehold(), balance: 0 },
       pocketMinor: cost,
     };
-    const paid = resolveInteraction(emptyJar, 'p1', 'cooker', 'cook');
+    const paid = resolveInteraction(emptyJar, 'p1', 'table', 'eat');
     expect(paid.ok).toBe(true);
     if (paid.ok) {
       expect(paid.effects.pocketDelta).toBe(-cost);
       expect(paid.effects.moneyDelta).toBe(0);
     }
     const short = { ...emptyJar, pocketMinor: cost - 1 };
-    expect(resolveInteraction(short, 'p1', 'cooker', 'cook')).toEqual({
+    expect(resolveInteraction(short, 'p1', 'table', 'eat')).toEqual({
       ok: false,
       reason: REFUSAL.brokePocket,
     });

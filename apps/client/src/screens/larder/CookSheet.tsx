@@ -18,6 +18,7 @@ import { larderText, type ApplianceId, type RecipeDef } from '@roomate/content';
 import { fadeSoundGain, loopSound, momentVoice, playSound } from '../../audio/index.ts';
 import { Button, Sheet, useReducedMotion } from '../../ui/index.ts';
 import { useLarder } from './larderStore.ts';
+import { useKitchen } from '../../state/kitchen.ts';
 import styles from './larder.module.css';
 
 export interface CookSheetProps {
@@ -52,6 +53,9 @@ export function CookSheet({ recipe, at, day, onClose }: CookSheetProps): React.J
     if (recipe === null || at === undefined) return;
     setResult(null);
     setRunning(true);
+    /* In the flat, his body cooks at the hob while the pot is on. */
+    const setCooking = useKitchen.getState().setCooking;
+    setCooking(true);
     const voice = momentVoice('meal-cooked');
     playSound(voice.start);
     if (voice.loop !== undefined) {
@@ -60,6 +64,7 @@ export function CookSheet({ recipe, at, day, onClose }: CookSheetProps): React.J
     }
     const hush = (): void => {
       if (voice.loop !== undefined) fadeSoundGain(voice.loop, 0, 500);
+      setCooking(false);
     };
     const wait = reduced ? 300 : watchMs(recipe.minutes);
     const id = window.setTimeout(() => {

@@ -463,6 +463,12 @@ export interface InteractionDef {
   /** Not for visitors: a guest does not sleep in your bed or raid the jar. */
   readonly residentsOnly?: boolean;
   /**
+   * The roommates' own version of something the player does another way.
+   * Never offered to the player, so the cooker shows one Cook, not two
+   * (ACT-095): his is `prepare`, which opens the cupboards.
+   */
+  readonly roommatesOnly?: boolean;
+  /**
    * For a verb about what is on the raccoon's feet. Unlike a need gate, which
    * is drawn with its reason, a verb that contradicts what he is wearing is
    * not offered at all: nobody is told they cannot put slippers on because
@@ -564,6 +570,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     id: 'cook-meal',
     tag: 'Cook',
     verb: 'cook',
+    roommatesOnly: true,
     label: 'Cook something with real vegetables in it.',
     kinds: ['cooker'],
     durationMinutes: 40,

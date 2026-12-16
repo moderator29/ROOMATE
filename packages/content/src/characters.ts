@@ -136,6 +136,18 @@ export const CHARACTER_ARRIVING = {
 } as const;
 
 /**
+ * The soft dark under a staged raccoon's feet (`DirectedStage`). At 3am no
+ * lamp in the flat casts a shadow, and without one a raccoon planted on the
+ * floor read as hanging in the air in the founder's stills (16 December).
+ */
+export const STAGE_CONTACT_SHADOW = {
+  /** Metres: a little wider than his stance, so the feet sit inside it. */
+  radius: 0.34,
+  /* Summed over the stacked discs at the centre: the night floor is dark wood. */
+  opacity: 1.2,
+} as const;
+
+/**
  * Roommates who come home a little after the player does.
  *
  * The Boss Lady is out organising when a new player first walks in. Her

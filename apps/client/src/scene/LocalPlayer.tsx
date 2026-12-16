@@ -99,6 +99,11 @@ export interface LocalPlayerProps {
    * is not walking, and the stick belongs to the car.
    */
   readonly rideRef?: { readonly current: Ride | null } | undefined;
+  /**
+   * A named clip he plays standing where he is: cooking at the hob while a
+   * pot is on. Null hands the body back to his action and his walk.
+   */
+  readonly clip?: CharacterClip | null;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -120,6 +125,7 @@ export function LocalPlayer({
   worn,
   carrying,
   rideRef,
+  clip = null,
 }: LocalPlayerProps): React.JSX.Element {
   /* The height and build picked in the creator: his rig, not the cast member's. */
   const build = useProfile((profile) => profile.build);
@@ -143,6 +149,8 @@ export function LocalPlayer({
   /** The arrival already honoured, so a re-render does not re-place anyone. */
   /** Whether the clip on the body is a seat's, so getting out takes it off. */
   const rideClip = useRef(false);
+  /** The named clip this last wrote, so it is written only when it changes. */
+  const shownClip = useRef<CharacterClip | null>(null);
   const placed = useRef(arrivals);
   /* Where he stands, for the traffic to stop short of; nowhere while riding. */
   const presence = useCharacterSource('player');
@@ -212,6 +220,11 @@ export function LocalPlayer({
     } else if (rideClip.current) {
       motion.current.clip = null;
       rideClip.current = false;
+    }
+    /* Written only when it changes: a duet writes his clip too, and must not be undone. */
+    if (!ride && clip !== shownClip.current) {
+      motion.current.clip = clip;
+      shownClip.current = clip;
     }
     motion.current.gesture = gesture;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */

@@ -31,9 +31,16 @@ export type MeetSetId =
   | 'bedroom'
   | 'laundry'
   | 'landlord'
+  | 'nextdoor'
+  | 'nurseflat'
   | 'stairwell'
   | 'street'
   | 'ride'
+  | 'cab'
+  | 'lobby'
+  | 'lift'
+  | 'friend'
+  | 'studio'
   | 'mall'
   | 'roof'
   | 'evening'
@@ -57,9 +64,16 @@ const RUNNING: readonly (readonly [MeetSetId, number])[] = [
   ['bedroom', 20.0],
   ['laundry', 18.0],
   ['landlord', 24.0],
+  ['nextdoor', 10.6],
+  ['nurseflat', 9.0],
   ['stairwell', 16.0],
   ['street', 22.0],
   ['ride', 13.0],
+  ['cab', 14.0],
+  ['lobby', 7.6],
+  ['lift', 11.2],
+  ['friend', 13.6],
+  ['studio', 7.2],
   ['mall', 21.4],
   ['roof', 12.0],
   ['evening', 21.0],
@@ -83,8 +97,13 @@ export const MEET_TAKE_SLOTS: readonly MeetSetId[] = [
   'bedroom',
   'laundry',
   'landlord',
+  'nextdoor',
+  'nurseflat',
   'stairwell',
   'street',
+  'lobby',
+  'friend',
+  'studio',
   'roof',
 ];
 
@@ -257,6 +276,7 @@ export const MEET_TITLES: readonly MeetTitle[] = [
   title('aerial', 0.6, 3.4, 'Number 14, Market Row', '07:02 · Minus 3 · Clear'),
   title('night', 0.6, 3.2, 'Last night', '03:19 · Flat 3B kitchen'),
   title('ride', 0.6, 3.0, 'Off to the mall', 'Market Row · 10:40'),
+  title('cab', 0.6, 3.0, 'Plan B', 'Market Row · 10:41'),
   title('mall', 0.6, 3.4, 'Quay Galleria', 'Glasswharf · Open till 22:00'),
   title('evening', 0.6, 3.0, 'Flat 3B', '21:30 · Bills night'),
 ];
@@ -369,6 +389,12 @@ export const MEET_LINES: readonly MeetLine[] = [
     at: at('ride', 6.6),
     who: 'freeloader',
     text: 'I was last. Fine. I will walk. Slowly.',
+  },
+  {
+    id: 'F1-55',
+    at: at('cab', 5.6),
+    who: 'freeloader',
+    text: 'Tower Quay, please. And step on it. Gently.',
   },
   {
     id: 'F1-19',

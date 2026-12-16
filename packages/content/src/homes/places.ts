@@ -388,6 +388,21 @@ export const TERN_LIFT_STOPS: readonly LiftStopDef[] = [
   { level: 0, plate: 'G', name: 'Lobby', place: TERN_HOUSE_PLACE },
 ];
 
+/**
+ * How Tern House's cars run on the shared lift machine: a tower's express
+ * cars, so the twelfth floor is a ride you watch count, not a wait.
+ */
+export const TERN_LIFT_TUNING = {
+  speed: 7,
+  accel: 2.4,
+  doorTime: 1,
+  dwell: 2,
+  chimeLead: 0.7,
+} as const;
+
+/** Tern House floor to floor, metres. */
+export const TERN_STOREY = 3;
+
 /** What the display over each car's doors reads, by the lift object's id. */
 export const TERN_LIFT_INDICATORS: Readonly<Record<string, string>> = {
   'lift-lobby-1': 'G',

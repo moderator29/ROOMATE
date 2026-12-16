@@ -20,10 +20,14 @@ export function TakeOverlay({ take }: { readonly take: MeetSlotTake }): React.JS
   const t = useFilmFrame() / MEET_FPS;
   const end = take.scene.seconds;
   const title = take.title;
-  const line = take.voices.find((v) => {
-    const words = MEET_SLOT_WORDS[v.id];
-    return words !== undefined && t >= v.at && t < v.at + (MEET_TAKES[v.id] ?? 2.4) + 0.25;
-  });
+  /* A doorstep chat is bubbles over their heads: no captions under it. */
+  const line =
+    take.bubbles === true
+      ? undefined
+      : take.voices.find((v) => {
+          const words = MEET_SLOT_WORDS[v.id];
+          return words !== undefined && t >= v.at && t < v.at + (MEET_TAKES[v.id] ?? 2.4) + 0.25;
+        });
   const black = Math.max(1 - smooth(t, 0, EDGE), smooth(t, end - EDGE, end));
   return (
     <div className={styles['layer']}>

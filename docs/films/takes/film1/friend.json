@@ -1,0 +1,45 @@
+{
+  "slot": "friend",
+  "seconds": 13.6,
+  "lines": [
+    {
+      "id": "F1-56",
+      "at": 6
+    },
+    {
+      "id": "F1-57",
+      "at": 7.95
+    },
+    {
+      "id": "F1-58",
+      "at": 11.35
+    }
+  ],
+  "cues": [
+    {
+      "at": 0.1,
+      "sound": "lift-door-close",
+      "gain": 0.4
+    },
+    {
+      "at": 3.9,
+      "sound": "doorbell",
+      "gain": 0.45
+    },
+    {
+      "at": 5.2,
+      "sound": "door-unlock",
+      "gain": 0.4
+    },
+    {
+      "at": 5.4,
+      "sound": "door-open",
+      "gain": 0.5
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Twelfth floor",
+    "detail": "Tern House · Studio 12A"
+  }
+}

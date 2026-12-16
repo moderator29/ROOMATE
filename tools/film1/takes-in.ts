@@ -41,6 +41,8 @@ export interface TakeLine {
 export interface TakeCue {
   readonly at: number;
   readonly sound: string;
+  /** Under the usual 0.6, for a sound that must stay soft. */
+  readonly gain?: number;
 }
 
 export interface TakeTitle {
@@ -102,6 +104,7 @@ export function readTake(root: string, slot: string): TakeIn | null {
     cues: list('cues').map((c) => ({
       at: numberAt(c, 'at', file),
       sound: stringAt(c, 'sound', file),
+      ...(typeof c['gain'] === 'number' ? { gain: c['gain'] } : {}),
     })),
     title: isRecord(title)
       ? {

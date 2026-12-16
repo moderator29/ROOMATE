@@ -49,6 +49,8 @@ export interface TakeVoice {
 export interface TakeSound {
   readonly at: number;
   readonly sound: string;
+  /** Under the take's usual 0.6, for a sound that must stay soft (a knock, a bell). */
+  readonly gain?: number;
 }
 
 /** The family's lower-left place card. */
@@ -82,7 +84,14 @@ export interface SlotStage {
 }
 
 /** The interiors a take can be shot in. */
-export type TakeInterior = 'flat-3b' | 'number-14-third' | 'market-row';
+export type TakeInterior =
+  | 'flat-3b'
+  | 'number-14-third'
+  | 'flat-3c'
+  | 'tern-lobby'
+  | 'tern-landing-12'
+  | 'tern-12a'
+  | 'market-row';
 
 export interface MeetSlotTake {
   readonly id: string;
@@ -97,6 +106,8 @@ export interface MeetSlotTake {
   readonly confrontation?: TakeConfrontation;
   /** The sky the take is shot under (`&weather=` on the page), when it is not the day's. */
   readonly weather?: 'sleet';
+  /** The talk is bubbles over their heads (a doorstep chat), in place of captions. */
+  readonly bubbles?: true;
 }
 
 /* ------------------------------------------------------------ chores look */
@@ -283,4 +294,11 @@ export const MEET_SLOT_WORDS: Readonly<Record<string, string>> = {
   'F1-48': 'Is it raining or snowing?',
   'F1-49': 'Yes.',
   'F1-50': 'I meant to do that.',
+  'F1-51': 'Hi. Sorry. Could we borrow a lamp?',
+  'F1-52': 'Again? Come in, then.',
+  'F1-53': 'I keep spares now. Just for you.',
+  'F1-54': 'You are the best neighbour.',
+  'F1-56': 'They left without me.',
+  'F1-57': 'Of course they did. Shoes on. We are shopping.',
+  'F1-58': 'Best. Friend.',
 };

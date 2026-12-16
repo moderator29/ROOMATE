@@ -18,6 +18,9 @@ import {
   OVERNIGHT_LIFT_TUNING,
   OVERNIGHT_STOPS,
   OVERNIGHT_STOREY,
+  TERN_LIFT_STOPS,
+  TERN_LIFT_TUNING,
+  TERN_STOREY,
   type LiftStopDef,
   type PortalDef,
 } from '@roomate/content';
@@ -57,6 +60,9 @@ const NUMBER_14_STOREY = 3;
 export const OVERNIGHT_CAR: LiftCar = car(OVERNIGHT_STOPS, OVERNIGHT_STOREY, OVERNIGHT_LIFT_TUNING);
 /** Number 14's own car: it rides and counts like the Overnight's, never a jump cut. */
 export const NUMBER_14_CAR: LiftCar = car(NUMBER_14_STOPS, NUMBER_14_STOREY, LIFT);
+
+/** Tern House's car, lobby to seventeen: Film 1 rides it to the twelfth. */
+export const TERN_CAR: LiftCar = car(TERN_LIFT_STOPS, TERN_STOREY, TERN_LIFT_TUNING);
 
 const CARS: readonly LiftCar[] = [NUMBER_14_CAR, OVERNIGHT_CAR];
 

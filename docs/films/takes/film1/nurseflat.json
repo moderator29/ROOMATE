@@ -1,0 +1,21 @@
+{
+  "slot": "nurseflat",
+  "seconds": 9,
+  "lines": [
+    {
+      "id": "F1-53",
+      "at": 3.1
+    },
+    {
+      "id": "F1-54",
+      "at": 6.3
+    }
+  ],
+  "cues": [
+    {
+      "at": 2,
+      "sound": "door-close",
+      "gain": 0.45
+    }
+  ]
+}

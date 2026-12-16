@@ -13,7 +13,11 @@ import type { Group } from 'three';
 import {
   BREEZE,
   FLAT_3B,
+  FLAT_3C,
   NUMBER_14_THIRD,
+  TERN_HOUSE_12A,
+  TERN_LANDING_12,
+  TERN_LOBBY,
   type InteriorDef,
   type MeetSlotTake,
   type SlotStage,
@@ -49,6 +53,10 @@ const FLOOR_SEED = seedFromString(FLAT_3B.id);
 const INTERIORS: Readonly<Record<Exclude<TakeInterior, 'market-row'>, InteriorDef>> = {
   'flat-3b': FLAT_3B,
   'number-14-third': NUMBER_14_THIRD,
+  'flat-3c': FLAT_3C,
+  'tern-lobby': TERN_LOBBY,
+  'tern-landing-12': TERN_LANDING_12,
+  'tern-12a': TERN_HOUSE_12A,
 };
 const HOME = createHomeState(FLAT_3B, 0.6);
 
@@ -211,7 +219,7 @@ export function FlatTake({ take }: { readonly take: IndoorTake }): React.JSX.Ele
           />
         )
       }
-      bubbles={false}
+      bubbles={take.bubbles === true}
       acting={acting}
     />
   );

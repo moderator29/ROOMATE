@@ -1,0 +1,44 @@
+{
+  "slot": "nextdoor",
+  "seconds": 10.6,
+  "lines": [
+    {
+      "id": "F1-51",
+      "at": 4.7
+    },
+    {
+      "id": "F1-52",
+      "at": 8.1
+    }
+  ],
+  "cues": [
+    {
+      "at": 0,
+      "sound": "door-open"
+    },
+    {
+      "at": 1.7,
+      "sound": "door-close"
+    },
+    {
+      "at": 2.85,
+      "sound": "knock",
+      "gain": 0.22
+    },
+    {
+      "at": 3.75,
+      "sound": "door-unlock",
+      "gain": 0.4
+    },
+    {
+      "at": 4,
+      "sound": "door-open",
+      "gain": 0.5
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Next door",
+    "detail": "Number 14 · Flat 3C"
+  }
+}

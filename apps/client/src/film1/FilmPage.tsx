@@ -41,6 +41,8 @@ const LOADERS: Readonly<Partial<Record<MeetSetId, () => SetModule>>> = {
   morning: flat('morning'),
   night: flat('night'),
   ride: () => import('./sets/RideSet.tsx').then((m) => ({ default: m.RideSet })),
+  cab: () => import('./sets/CabSet.tsx').then((m) => ({ default: m.CabSet })),
+  lift: () => import('./sets/LiftSet.tsx').then((m) => ({ default: m.LiftSet })),
   mall: () => import('./sets/MallSet.tsx').then((m) => ({ default: m.MallSet })),
   evening: flat('evening'),
   endcard: () => import('./sets/EndCardSet.tsx').then((m) => ({ default: m.EndCardSet })),

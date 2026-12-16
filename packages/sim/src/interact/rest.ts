@@ -116,6 +116,12 @@ export interface RestFrame {
   readonly pose: RestPose;
   /** Lying, how wide the bed is across him: the duvet stays on it. */
   readonly across?: number | undefined;
+  /**
+   * The origin is exactly where his soles go (a car's footwell floor) and a
+   * free clip puts his hips on the seat: the rig does not drop it under
+   * the cushion the way it does for the `sit` clip.
+   */
+  readonly exact?: boolean | undefined;
 }
 
 /**

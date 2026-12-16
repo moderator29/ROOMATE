@@ -4,12 +4,12 @@
  * do not edit by hand.
  */
 export const MEET_TAKES: Readonly<Partial<Record<string, number>>> = {
-  'A01': 3.8,
-  'A02': 2.4,
-  'A03': 2.99,
-  'A04': 1.39,
-  'A05': 2.58,
-  'A06': 2.02,
+  A01: 3.8,
+  A02: 2.4,
+  A03: 2.99,
+  A04: 1.39,
+  A05: 2.58,
+  A06: 2.02,
   'F1-01': 5.38,
   'F1-02': 3.44,
   'F1-03': 2.29,

@@ -10,7 +10,12 @@ import {
   sweepFloor,
   sweptCrumbs,
 } from './floorDirt.js';
-import { createHousehold, applyInteractionToHousehold, stepHousehold, applyAgentInteractionToHousehold } from '../economy/household.js';
+import {
+  createHousehold,
+  applyInteractionToHousehold,
+  stepHousehold,
+  applyAgentInteractionToHousehold,
+} from '../economy/household.js';
 import {
   resolveInteraction,
   interactablesInRange,
@@ -42,7 +47,8 @@ describe('the floor gathers dirt', () => {
     const start = createFloorDirt();
     expect(dirtOn(start, 'kitchen')).toBe(FLOOR_DIRT.startLevel);
     const later = dirtyFloor(start, 3, 4);
-    for (const patch of FLOOR_PATCHES) expect(dirtOn(later, patch.id)).toBeGreaterThan(dirtOn(start, patch.id));
+    for (const patch of FLOOR_PATCHES)
+      expect(dirtOn(later, patch.id)).toBeGreaterThan(dirtOn(start, patch.id));
     expect(dirtOn(later, 'kitchen') - FLOOR_DIRT.startLevel).toBeGreaterThan(
       dirtOn(later, 'hall') - FLOOR_DIRT.startLevel,
     );
@@ -70,7 +76,8 @@ describe('the crumbs', () => {
   it('really move: stroke by stroke into the pile, then into the dustpan', () => {
     const lying = crumbsOn(living, 90, 3);
     const spread = (cs: readonly { x: number; z: number }[]): number =>
-      cs.reduce((sum, c) => sum + Math.hypot(c.x - living.pileX, c.z - living.pileZ), 0) / cs.length;
+      cs.reduce((sum, c) => sum + Math.hypot(c.x - living.pileX, c.z - living.pileZ), 0) /
+      cs.length;
     const before = spread(sweptCrumbs(lying, living, 0));
     const halfway = spread(sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare / 2));
     const swept = sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare);
@@ -91,7 +98,9 @@ describe('sweeping changes the game', () => {
     const result = sweepFloor(createFloorDirt(), 'living');
     expect(dirtOn(result.floor, 'living')).toBe(0);
     expect(dirtOn(result.floor, 'kitchen')).toBe(FLOOR_DIRT.startLevel);
-    expect(result.cleanlinessGain).toBeCloseTo(FLOOR_DIRT.startLevel * FLOOR_DIRT.cleanlinessPerDirt);
+    expect(result.cleanlinessGain).toBeCloseTo(
+      FLOOR_DIRT.startLevel * FLOOR_DIRT.cleanlinessPerDirt,
+    );
   });
 
   it('is a real chore: Sweep Floor at the rug cleans the living floor and raises cleanliness', () => {
@@ -146,7 +155,9 @@ describe('the switches in the flat', () => {
     const plugged: InteractWorld = { ...base, devices: [{ objectId: 'socket-tv', setting: 1 }] };
     const pulled: InteractWorld = { ...base, devices: [{ objectId: 'socket-tv', setting: 0 }] };
     const verbs = (w: InteractWorld): readonly string[] =>
-      interactablesInRange(w, 'local').find((i) => i.objectId === 'socket-tv')?.interactions.map((d) => d.id) ?? [];
+      interactablesInRange(w, 'local')
+        .find((i) => i.objectId === 'socket-tv')
+        ?.interactions.map((d) => d.id) ?? [];
     expect(verbs(plugged)).toEqual(['tv-unplug']);
     expect(verbs(pulled)).toEqual(['tv-plug-in']);
     expect(resolveInteraction(plugged, 'local', 'socket-tv', 'switch-on').ok).toBe(false);

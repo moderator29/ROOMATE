@@ -99,7 +99,10 @@ export function readTake(root: string, slot: string): TakeIn | null {
     slot,
     seconds: numberAt(raw, 'seconds', file),
     lines: list('lines').map((l) => ({ id: stringAt(l, 'id', file), at: numberAt(l, 'at', file) })),
-    cues: list('cues').map((c) => ({ at: numberAt(c, 'at', file), sound: stringAt(c, 'sound', file) })),
+    cues: list('cues').map((c) => ({
+      at: numberAt(c, 'at', file),
+      sound: stringAt(c, 'sound', file),
+    })),
     title: isRecord(title)
       ? {
           at: numberAt(title, 'at', file),

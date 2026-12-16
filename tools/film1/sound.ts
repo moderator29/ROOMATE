@@ -205,9 +205,17 @@ function score(): MusicPlan {
   const full = { keys: 1, bass: 1, drums: 1, bells: 0.5 };
   const soft = { keys: 0.8, bass: 0.6, drums: 0, bells: 0.4 };
   const sections: MusicPlan['sections'] = [
-    { from: at('motto').from + 0.4, to: at('motto').to, levels: { keys: 0.7, bass: 0, drums: 0, bells: 0.8 } },
+    {
+      from: at('motto').from + 0.4,
+      to: at('motto').to,
+      levels: { keys: 0.7, bass: 0, drums: 0, bells: 0.8 },
+    },
     { from: at('lineup').from, to: at('lineup').to, levels: { ...full, bells: 0.7 } },
-    { from: at('select').from, to: at('aerial').to, levels: { keys: 0.9, bass: 0.8, drums: 0.5, bells: 0.6 } },
+    {
+      from: at('select').from,
+      to: at('aerial').to,
+      levels: { keys: 0.9, bass: 0.8, drums: 0.5, bells: 0.6 },
+    },
     { from: at('morning').from, to: at('morning').to, levels: full },
     {
       from: night.from,
@@ -215,17 +223,29 @@ function score(): MusicPlan {
       levels: { keys: 0.7, bass: 0.7, drums: 0.25, bells: 0 },
       lowpass: 1400,
     },
-    { from: at('bedroom').from, to: at('laundry').to, levels: { keys: 0.85, bass: 0.9, drums: 0.8, bells: 0.3 } },
+    {
+      from: at('bedroom').from,
+      to: at('laundry').to,
+      levels: { keys: 0.85, bass: 0.9, drums: 0.8, bells: 0.3 },
+    },
     {
       from: at('landlord').from,
       to: at('landlord').to,
       levels: { keys: 0.5, bass: 0.8, drums: 0.3, bells: 0 },
       lowpass: 2200,
     },
-    { from: at('stairwell').from, to: at('ride').to, levels: { keys: 0.9, bass: 0.9, drums: 0.9, bells: 0.4 } },
+    {
+      from: at('stairwell').from,
+      to: at('ride').to,
+      levels: { keys: 0.9, bass: 0.9, drums: 0.9, bells: 0.4 },
+    },
     { from: at('mall').from, to: at('mall').to, levels: { ...full, bells: 0.6 } },
     { from: at('roof').from, to: at('roof').to, levels: soft },
-    { from: at('evening').from, to: at('evening').to, levels: { keys: 0.85, bass: 0.7, drums: 0.4, bells: 0.3 } },
+    {
+      from: at('evening').from,
+      to: at('evening').to,
+      levels: { keys: 0.85, bass: 0.7, drums: 0.4, bells: 0.3 },
+    },
   ];
   /* The 3am catch: the music drops out on the freeze and is back as the answer lands. */
   const caught = night.from + NIGHT_FREEZE_AT;
@@ -414,11 +434,23 @@ function mix(): Stereo {
 function measure(path: string): Record<string, string> {
   const run = spawnSync(
     FFMPEG,
-    ['-hide_banner', '-i', path, '-af', `loudnorm=I=${String(LUFS)}:TP=-1.0:LRA=11:print_format=json`, '-f', 'null', '-'],
+    [
+      '-hide_banner',
+      '-i',
+      path,
+      '-af',
+      `loudnorm=I=${String(LUFS)}:TP=-1.0:LRA=11:print_format=json`,
+      '-f',
+      'null',
+      '-',
+    ],
     { encoding: 'utf8' },
   );
   const text = run.stderr;
-  return JSON.parse(text.slice(text.lastIndexOf('{'), text.lastIndexOf('}') + 1)) as Record<string, string>;
+  return JSON.parse(text.slice(text.lastIndexOf('{'), text.lastIndexOf('}') + 1)) as Record<
+    string,
+    string
+  >;
 }
 
 /**
@@ -448,9 +480,27 @@ function loudnorm(input: string, output: string): void {
 function mux(video: string, audio: string): void {
   const temp = `${video}.sound.mp4`;
   execFileSync(FFMPEG, [
-    '-v', 'error', '-y', '-i', video, '-i', audio,
-    '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
-    '-shortest', '-movflags', '+faststart', temp,
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    video,
+    '-i',
+    audio,
+    '-map',
+    '0:v:0',
+    '-map',
+    '1:a:0',
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '256k',
+    '-shortest',
+    '-movflags',
+    '+faststart',
+    temp,
   ]);
   renameSync(temp, video);
 }
@@ -472,7 +522,9 @@ function main(): void {
     writeWav(raw, RATE, [out.left, out.right]);
     loudnorm(raw, levelled);
     const after = measure(levelled);
-    console.log(`mixed ${MEET_SECONDS.toFixed(1)} s: ${after['input_i'] ?? '?'} LUFS, ${after['input_tp'] ?? '?'} dBTP`);
+    console.log(
+      `mixed ${MEET_SECONDS.toFixed(1)} s: ${after['input_i'] ?? '?'} LUFS, ${after['input_tp'] ?? '?'} dBTP`,
+    );
     if (video !== undefined) mux(video, levelled);
   } finally {
     rmSync(work, { recursive: true, force: true });

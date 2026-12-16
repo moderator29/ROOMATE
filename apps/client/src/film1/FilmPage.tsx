@@ -58,7 +58,6 @@ interface FilmControl {
   busy: () => boolean;
 }
 
-
 function query(): URLSearchParams {
   return new URLSearchParams(window.location.search);
 }

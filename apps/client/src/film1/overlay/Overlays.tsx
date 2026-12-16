@@ -65,7 +65,8 @@ export const HOOK_FREEZE_FILM = 4.05;
 function Hook({ t }: { readonly t: number }): React.JSX.Element | null {
   if (t >= HOOK.to) return null;
   const black = 1 - smooth(t, 0.2, 1.4);
-  const flash = t >= HOOK_FREEZE_FILM ? 1 - smooth(t, HOOK_FREEZE_FILM, HOOK_FREEZE_FILM + 0.22) : 0;
+  const flash =
+    t >= HOOK_FREEZE_FILM ? 1 - smooth(t, HOOK_FREEZE_FILM, HOOK_FREEZE_FILM + 0.22) : 0;
   const frozen = t >= HOOK_FREEZE_FILM;
   return (
     <>
@@ -175,7 +176,8 @@ function StarCard({ t }: { readonly t: number }): React.JSX.Element | null {
   );
 }
 
-const STARS_END = (STARTS[STARTS.length - 1] ?? 0) + (MEET_STARS[MEET_STARS.length - 1]?.seconds ?? 0);
+const STARS_END =
+  (STARTS[STARTS.length - 1] ?? 0) + (MEET_STARS[MEET_STARS.length - 1]?.seconds ?? 0);
 
 function RosterTag({ t }: { readonly t: number }): React.JSX.Element | null {
   const s = t - LINEUP.from - STARS_END;
@@ -266,7 +268,8 @@ const DIPS: readonly { readonly at: number; readonly half: number }[] = [
 function Dip({ t }: { readonly t: number }): React.JSX.Element | null {
   const dip = DIPS.find((d) => span(t, d.at - d.half, d.at + d.half));
   if (dip === undefined) return null;
-  const k = t < dip.at ? smooth(t, dip.at - dip.half, dip.at) : 1 - smooth(t, dip.at, dip.at + dip.half);
+  const k =
+    t < dip.at ? smooth(t, dip.at - dip.half, dip.at) : 1 - smooth(t, dip.at, dip.at + dip.half);
   return <div className={styles['black']} style={{ opacity: k }} />;
 }
 

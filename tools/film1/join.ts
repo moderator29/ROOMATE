@@ -24,9 +24,13 @@ function main(): void {
   try {
     const list = join(dir, 'list.txt');
     writeFileSync(list, parts.map((p) => `file '${resolve(p).replace(/'/g, "'\\''")}'`).join('\n'));
-    execFileSync(FFMPEG, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', out], {
-      stdio: 'inherit',
-    });
+    execFileSync(
+      FFMPEG,
+      ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', out],
+      {
+        stdio: 'inherit',
+      },
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -23,7 +23,7 @@ export function sitDropFor(heightM: number): number {
 
 /** `frame`, with its origin moved for a body `heightM` tall. */
 export function fitRestFrame(frame: RestFrame, heightM: number): RestFrame {
-  if (frame.pose !== 'sit') return frame;
+  if (frame.pose !== 'sit' || frame.exact === true) return frame;
   const y = frame.origin.y + REST.sitSink - sitDropFor(heightM);
   return { ...frame, origin: { ...frame.origin, y: Math.max(0, y) } };
 }

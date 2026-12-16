@@ -54,10 +54,15 @@ describe('what the body does for each chore', () => {
 
   it('puts the right thing in the paw', () => {
     expect(toolsAt('sweep-floor', 0.5).map((t) => t.tool)).toEqual(['broom']);
-    expect(toolsAt('dustpan', 0.5).map((t) => t.tool).sort()).toEqual(['brush', 'dustpan']);
+    expect(
+      toolsAt('dustpan', 0.5)
+        .map((t) => t.tool)
+        .sort(),
+    ).toEqual(['brush', 'dustpan']);
     expect(toolsAt('plug-in', 0.2).map((t) => t.tool)).toEqual(['plug']);
     expect(toolsAt('plug-in', 0.9)).toHaveLength(0);
-    for (const clip of Object.keys(CLIP_TOOLS)) expect(AUTHORED_CLIP_DEFS[clip as keyof typeof AUTHORED_CLIP_DEFS]).toBeDefined();
+    for (const clip of Object.keys(CLIP_TOOLS))
+      expect(AUTHORED_CLIP_DEFS[clip as keyof typeof AUTHORED_CLIP_DEFS]).toBeDefined();
   });
 });
 
@@ -79,7 +84,11 @@ describe('the floor and the things that blow about', () => {
     }
     expect(FLAT_3B.objects.find((o) => o.id === 'socket-tv')?.powers).toBe('tv');
     expect(FLAT_3B.objects.some((o) => o.id === BREEZE.billsFan)).toBe(true);
-    for (const id of BREEZE.swaying) expect(FLAT_3B.objects.some((o) => o.id === id), id).toBe(true);
+    for (const id of BREEZE.swaying)
+      expect(
+        FLAT_3B.objects.some((o) => o.id === id),
+        id,
+      ).toBe(true);
     expect(ids.has(BREEZE.billsBackOn)).toBe(true);
   });
 });

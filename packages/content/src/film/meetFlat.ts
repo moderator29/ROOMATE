@@ -474,22 +474,58 @@ const EVENING_BILL: readonly Blocking[] = [
     expression: 'frustrated',
     carry: ['paper-ream'],
   },
-  { from: SHARES, to: HUG_LINE, at: BILLS_SPOT, look: 'boss', clip: 'eye-roll', expression: 'frustrated' },
+  {
+    from: SHARES,
+    to: HUG_LINE,
+    at: BILLS_SPOT,
+    look: 'boss',
+    clip: 'eye-roll',
+    expression: 'frustrated',
+  },
   { from: HUG_LINE, to: HUG, at: BILLS_SPOT, facing: 0, clip: 'talk', expression: 'embarrassed' },
   { from: HUG, to: EVENING_END, at: [4.2, 3.0], facing: 0, clip: 'hug', expression: 'happy' },
 ];
 
 const EVENING_GYM: readonly Blocking[] = [
   { from: 0, to: GAINS, at: GYM_SIDE, look: 'billpayer', clip: 'listen', expression: 'neutral' },
-  { from: GAINS, to: STORIES, at: GYM_SIDE, look: 'billpayer', clip: 'pose-flex', expression: 'smug' },
+  {
+    from: GAINS,
+    to: STORIES,
+    at: GYM_SIDE,
+    look: 'billpayer',
+    clip: 'pose-flex',
+    expression: 'smug',
+  },
   { from: STORIES, to: HUG, at: GYM_SIDE, look: 'billpayer', clip: 'listen', expression: 'happy' },
-  { from: HUG, to: EVENING_END, at: [3.75, 3.35], look: 'billpayer', clip: 'hug', expression: 'happy' },
+  {
+    from: HUG,
+    to: EVENING_END,
+    at: [3.75, 3.35],
+    look: 'billpayer',
+    clip: 'hug',
+    expression: 'happy',
+  },
 ];
 
 const EVENING_OWL: readonly Blocking[] = [
   { from: 0, to: HUG - 0.6, at: SOFA, rest: 'sofa', seat: 1, action: 'sit', expression: 'neutral' },
-  { from: HUG - 0.6, to: HUG, path: [[4.7, 3.45], [4.55, 3.4]], expression: 'happy' },
-  { from: HUG, to: EVENING_END, at: [4.6, 3.4], look: 'billpayer', clip: 'hug', expression: 'happy' },
+  {
+    from: HUG - 0.6,
+    to: HUG,
+    path: [
+      [4.7, 3.45],
+      [4.55, 3.4],
+    ],
+    expression: 'happy',
+  },
+  {
+    from: HUG,
+    to: EVENING_END,
+    at: [4.6, 3.4],
+    look: 'billpayer',
+    clip: 'hug',
+    expression: 'happy',
+  },
 ];
 
 const EVENING_FREELOADER: readonly Blocking[] = [
@@ -505,8 +541,23 @@ const EVENING_FREELOADER: readonly Blocking[] = [
     fallback: 'talk',
     expression: 'smug',
   },
-  { from: HUG - 0.6, to: HUG, path: [[3.8, 3.45], [3.95, 3.45]], expression: 'happy' },
-  { from: HUG, to: CAT_SPOT + 0.6, at: [3.95, 3.45], look: 'billpayer', clip: 'hug', expression: 'happy' },
+  {
+    from: HUG - 0.6,
+    to: HUG,
+    path: [
+      [3.8, 3.45],
+      [3.95, 3.45],
+    ],
+    expression: 'happy',
+  },
+  {
+    from: HUG,
+    to: CAT_SPOT + 0.6,
+    at: [3.95, 3.45],
+    look: 'billpayer',
+    clip: 'hug',
+    expression: 'happy',
+  },
   {
     from: CAT_SPOT + 0.6,
     to: EVENING_END,
@@ -518,9 +569,23 @@ const EVENING_FREELOADER: readonly Blocking[] = [
 ];
 
 const EVENING_BOSS: readonly Blocking[] = [
-  { from: 0, to: SHARES, at: BOSS_SIDE, look: 'billpayer', clip: 'hands-hips', expression: 'happy' },
+  {
+    from: 0,
+    to: SHARES,
+    at: BOSS_SIDE,
+    look: 'billpayer',
+    clip: 'hands-hips',
+    expression: 'happy',
+  },
   { from: SHARES, to: HUG, at: BOSS_SIDE, look: 'billpayer', clip: 'talk', expression: 'smug' },
-  { from: HUG, to: EVENING_END, at: [4.85, 3.3], look: 'billpayer', clip: 'hug', expression: 'happy' },
+  {
+    from: HUG,
+    to: EVENING_END,
+    at: [4.85, 3.3],
+    look: 'billpayer',
+    clip: 'hug',
+    expression: 'happy',
+  },
 ];
 
 /** A close-up from in front of whoever is at `at`, facing `facing` degrees. */
@@ -550,7 +615,14 @@ const EVENING_CAMERA: readonly ShotKey[] = [
   { t: HUG, target: [4.2, 0.85, 3.3], azimuth: 196, pitch: 18, distance: 3.6, cut: true },
   { t: CAT_SPOT, target: [4.2, 0.8, 3.5], azimuth: 192, pitch: 20, distance: 3.2 },
   /* And the warm spot on the sofa is taken. */
-  { t: CAT_SPOT + 0.05, target: [3.9, 0.55, 3.85], azimuth: 180, pitch: 14, distance: 1.7, cut: true },
+  {
+    t: CAT_SPOT + 0.05,
+    target: [3.9, 0.55, 3.85],
+    azimuth: 180,
+    pitch: 14,
+    distance: 1.7,
+    cut: true,
+  },
   { t: EVENING_END, target: [3.9, 0.55, 3.85], azimuth: 178, pitch: 12, distance: 1.4 },
 ];
 

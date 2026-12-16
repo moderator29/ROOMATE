@@ -85,6 +85,37 @@ export const SIT_LEGS: KeyPose = {
   rFoot: { x: -6 },
 };
 
+/**
+ * The reference body's hip over its soles standing (The Boss, 1.478 m):
+ * read off the rig on 16 December, his hips at 0.385 m in `seated`, whose
+ * keys drop them 0.2 m from standing.
+ */
+export const STAND_HIP_M = 0.585;
+
+/**
+ * Legs for a car seat: a car's cushion is a hand's width over its floor,
+ * so the legs go forward into the footwell instead of down. The thighs
+ * stay level, the shins reach forward and down to the floor, the soles
+ * come up off it heel-first, the way a driver's feet sit by the pedals.
+ * The hips go `hipOverFloorM` above the soles, which are on the origin:
+ * a rider's origin is the footwell floor (`HERO_CAR.floorY`).
+ */
+export function carLegs(hipOverFloorM: number): KeyPose {
+  /* How far below level the shins point: they span the drop from knee to floor. */
+  const shinM = 0.385;
+  const below = (Math.asin(Math.min(0.95, hipOverFloorM / shinM)) * 180) / Math.PI;
+  const shin = Math.round(below);
+  return {
+    lThigh: { x: -90, z: 5 },
+    rThigh: { x: -90, z: -5 },
+    lShin: { x: shin },
+    rShin: { x: shin },
+    lFoot: { x: Math.round(60 - below) },
+    rFoot: { x: Math.round(60 - below) },
+    at: [0, hipOverFloorM - STAND_HIP_M, -0.04],
+  };
+}
+
 export const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({
   t,
   pose: withPose(...poses),

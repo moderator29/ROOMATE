@@ -8,12 +8,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MEET_SETS, MEET_SLOT_TAKES, MEET_TAKE_SLOTS } from '../../packages/content/src/index.ts';
 
-const lengths = JSON.parse(readFileSync('tools/voiceover/lengths.json', 'utf8')) as Record<string, number>;
+const lengths = JSON.parse(readFileSync('tools/voiceover/lengths.json', 'utf8')) as Record<
+  string,
+  number
+>;
 const slots = MEET_TAKE_SLOTS.filter((slot) => MEET_SLOT_TAKES[slot] !== undefined);
 
 describe('film 1 slot takes', () => {
   it('has a take for at least the flat and the building slots', () => {
-    expect(slots).toEqual(expect.arrayContaining(['bedroom', 'laundry', 'landlord', 'stairwell', 'roof']));
+    expect(slots).toEqual(
+      expect.arrayContaining(['bedroom', 'laundry', 'landlord', 'stairwell', 'roof']),
+    );
   });
 
   it.each(slots)('%s runs its slot to the frame', (slot) => {
@@ -50,7 +55,8 @@ describe('film 1 slot takes', () => {
       expect(beats[0]?.from, member.id).toBe(0);
       expect(beats.at(-1)?.to, member.id).toBeGreaterThanOrEqual(take.scene.seconds - 1e-6);
       beats.forEach((beat, i) => {
-        if (i > 0) expect(beat.from, `${member.id} beat ${String(i)}`).toBeCloseTo(beats[i - 1]?.to ?? -1);
+        if (i > 0)
+          expect(beat.from, `${member.id} beat ${String(i)}`).toBeCloseTo(beats[i - 1]?.to ?? -1);
       });
     }
   });

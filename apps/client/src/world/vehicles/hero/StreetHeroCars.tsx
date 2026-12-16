@@ -9,11 +9,13 @@
  * squats as it pulls away and leans into a corner, the brake lamps light.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { HERO_CAR, vehicleKind, type HeroDoor } from '@roomate/content';
 import type { DrawnVehicle } from '../../vehicle/drawn.ts';
+import { playSound } from '../../../audio/bus.ts';
+import { CarBelt } from './CarBelt.tsx';
 import { HeroCar } from './HeroCar.tsx';
 import { PARKED, type HeroCarState } from './heroCar.ts';
 
@@ -39,12 +41,16 @@ function ParkedHeroCar({
   readonly justLeft: boolean;
 }): React.JSX.Element {
   const state = useRef<HeroCarState>(PARKED);
-  const since = useRef(justLeft ? 0 : Number.POSITIVE_INFINITY);
+  /* He got out with the door open (`DriveSeat`): it swings shut behind him. */
+  const since = useRef(justLeft ? HERO_CAR.street.doorSeconds / 2 : Number.POSITIVE_INFINITY);
   useFrame((_, delta) => {
     if (!Number.isFinite(since.current)) return;
     since.current += delta;
     state.current = withDriverDoor(PARKED, doorSwing(since.current));
-    if (since.current > HERO_CAR.street.doorSeconds) since.current = Number.POSITIVE_INFINITY;
+    if (since.current > HERO_CAR.street.doorSeconds) {
+      since.current = Number.POSITIVE_INFINITY;
+      playSound('carDoor');
+    }
   });
   return (
     <group position={[vehicle.x, 0, vehicle.z]} rotation-y={vehicle.facing}>
@@ -94,6 +100,7 @@ function DrivenHeroCar({
       (Math.max(-0.035, Math.min(0.035, -steer * speed * 0.012)) - roll.current) * ease;
 
     const rolledM = (pose.spin ?? 0) * vehicleKind(pose.kindId).wheelRadius;
+    const hero = pose.hero;
     state.current = withDriverDoor(
       {
         ...PARKED,
@@ -102,13 +109,19 @@ function DrivenHeroCar({
         pitch: pitch.current,
         roll: roll.current,
         braking: brakeRef.current,
+        dash: hero?.dash ?? 1,
       },
-      doorSwing(since.current),
+      hero?.door ?? doorSwing(since.current),
     );
+    const belt = hero?.belted ?? false;
+    if (belt !== belted) setBelted(belt);
   });
+  const [belted, setBelted] = useState(false);
   return (
     <group ref={place}>
-      <HeroCar livery="private" paint={colour} state={state} />
+      <HeroCar livery="private" paint={colour} state={state}>
+        {belted ? <CarBelt seat="driver" /> : null}
+      </HeroCar>
     </group>
   );
 }

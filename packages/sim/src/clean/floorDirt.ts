@@ -15,12 +15,7 @@
  * the dustpan. No clock, no timer, no `Math.random`.
  */
 
-import {
-  FLOOR_DIRT,
-  FLOOR_PATCHES,
-  type FloorPatchDef,
-  type InteriorDef,
-} from '@roomate/content';
+import { FLOOR_DIRT, FLOOR_PATCHES, type FloorPatchDef, type InteriorDef } from '@roomate/content';
 import { createRng, nextRandom, seedFromString, type RngState } from '../core/rng.js';
 
 /** Each patch's dirt, by patch id. */
@@ -124,8 +119,7 @@ export function crumbsOn(patch: FloorPatchDef, level: number, houseSeed: number)
     /* Rolled whether or not it shows, so crumb i is always in the same place. */
     const u = roll(rng) * 2 - 1;
     const v = roll(rng) * 2 - 1;
-    const size =
-      FLOOR_DIRT.crumbMinM + roll(rng) * (FLOOR_DIRT.crumbMaxM - FLOOR_DIRT.crumbMinM);
+    const size = FLOOR_DIRT.crumbMinM + roll(rng) * (FLOOR_DIRT.crumbMaxM - FLOOR_DIRT.crumbMinM);
     const turn = roll(rng) * Math.PI * 2;
     const tone = roll(rng);
     if (level < crumbThreshold(i)) continue;
@@ -160,7 +154,8 @@ export function sweptCrumbs(
   progress: number,
 ): Crumb[] {
   const p = Math.min(1, Math.max(0, progress));
-  const strokesDone = (Math.min(p, FLOOR_DIRT.sweepShare) / FLOOR_DIRT.sweepShare) * FLOOR_DIRT.strokes;
+  const strokesDone =
+    (Math.min(p, FLOOR_DIRT.sweepShare) / FLOOR_DIRT.sweepShare) * FLOOR_DIRT.strokes;
   const whole = Math.floor(strokesDone);
   const part = strokeEase(strokesDone - whole);
   /* Left after n strokes, as a share of the way to the pile. */
@@ -172,7 +167,10 @@ export function sweptCrumbs(
     const dz = crumb.z - patch.pileZ;
     const far = Math.hypot(dx, dz);
     /* Inside the pile they bunch up rather than all landing on one point. */
-    const pileShare = Math.max(left, Math.min(1, FLOOR_DIRT.pileRadiusM / Math.max(far, 1e-6)) * 0.6);
+    const pileShare = Math.max(
+      left,
+      Math.min(1, FLOOR_DIRT.pileRadiusM / Math.max(far, 1e-6)) * 0.6,
+    );
     const into = crumbs.length <= 1 ? 0 : i / (crumbs.length - 1);
     const binned = Math.min(1, Math.max(0, (pan - into * 0.7) / 0.3));
     return {

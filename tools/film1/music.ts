@@ -101,7 +101,10 @@ function piano(rate: number, f: number, seconds: number, velocity: number): Floa
   const out = new Float32Array(n);
   for (let i = 0; i < n; i += 1) {
     const t = i / rate;
-    const env = Math.exp(-t * 1.6) * Math.min(1, t / 0.004) * (t > seconds ? Math.exp(-(t - seconds) * 9) : 1);
+    const env =
+      Math.exp(-t * 1.6) *
+      Math.min(1, t / 0.004) *
+      (t > seconds ? Math.exp(-(t - seconds) * 9) : 1);
     const index = 1.6 * Math.exp(-t * 7) + 0.35;
     const body = Math.sin(2 * Math.PI * f * t + index * Math.sin(2 * Math.PI * f * t));
     const tine = Math.sin(2 * Math.PI * f * 14 * t) * Math.exp(-t * 22) * 0.18;
@@ -116,9 +119,14 @@ function bassNote(rate: number, f: number, seconds: number): Float32Array {
   const out = new Float32Array(n);
   for (let i = 0; i < n; i += 1) {
     const t = i / rate;
-    const env = Math.min(1, t / 0.006) * Math.exp(-t * 2.2) * (t > seconds ? Math.exp(-(t - seconds) * 30) : 1);
+    const env =
+      Math.min(1, t / 0.006) *
+      Math.exp(-t * 2.2) *
+      (t > seconds ? Math.exp(-(t - seconds) * 30) : 1);
     out[i] =
-      (Math.sin(2 * Math.PI * f * t) + 0.22 * Math.sin(4 * Math.PI * f * t) + 0.08 * Math.sin(6 * Math.PI * f * t)) *
+      (Math.sin(2 * Math.PI * f * t) +
+        0.22 * Math.sin(4 * Math.PI * f * t) +
+        0.08 * Math.sin(6 * Math.PI * f * t)) *
       env;
   }
   return out;
@@ -131,7 +139,10 @@ function bell(rate: number, f: number, seconds: number): Float32Array {
   for (let i = 0; i < n; i += 1) {
     const t = i / rate;
     const env = Math.min(1, t / 0.002) * Math.exp(-t * 2.8);
-    out[i] = (Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t * 6)) * env;
+    out[i] =
+      (Math.sin(2 * Math.PI * f * t) +
+        0.3 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t * 6)) *
+      env;
   }
   return out;
 }
@@ -260,11 +271,17 @@ export function renderScore(plan: MusicPlan, rate: number): StereoOut {
     /* Drums: kick on one and the "and" of three, brushes on two and four, a swung shaker. */
     if (lv.drums > 0.01) {
       for (const beat of [0, 2.5]) add(drums, Math.round((t0 + beat * BEAT) * rate), k, 0.8);
-      for (const beat of [1, 3]) add(drums, Math.round((t0 + beat * BEAT) * rate), brush(rate, b * 7 + beat), 0.5);
+      for (const beat of [1, 3])
+        add(drums, Math.round((t0 + beat * BEAT) * rate), brush(rate, b * 7 + beat), 0.5);
       for (let e = 0; e < 8; e += 1) {
         const swing = e % 2 === 1 ? BEAT * 0.08 : 0;
         const at = t0 + (e * BEAT) / 2 + swing;
-        add(e % 2 === 0 ? hatsL : hatsR, Math.round(at * rate), shaker(rate, b * 31 + e), e % 2 === 0 ? 0.55 : 0.35);
+        add(
+          e % 2 === 0 ? hatsL : hatsR,
+          Math.round(at * rate),
+          shaker(rate, b * 31 + e),
+          e % 2 === 0 ? 0.55 : 0.35,
+        );
       }
     }
     /* Bells: the motif over every other pair of bars. */

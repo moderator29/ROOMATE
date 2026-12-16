@@ -11,8 +11,8 @@
 
 import type { Expression } from '../face/expressions.js';
 import type { TravelClip } from './authored.js';
-import { SEATED } from './acting.js';
-import { k } from './kit.js';
+import { CAR_FRONT, CAR_REAR, SEATED } from './acting.js';
+import { STAND, k } from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
 
 /** The right paw resting on the knee, as `SEATED` has it. */
@@ -96,6 +96,58 @@ const BELT_JOIN: KeyPose = {
   spine: { x: 12 },
   head: { x: 26 },
 };
+
+/** The belt: find both halves at the hips, bring them over the lap, click, a pat. */
+function belt(base: KeyPose): AuthoredClipDef {
+  return {
+    free: true,
+    seconds: 2.6,
+    loop: false,
+    keys: [
+      k(0, base),
+      k(0.5, base, BELT_FIND),
+      k(1.1, base, BELT_FIND, { lFore: { dir: [0.05, -0.85, 0.52] } }),
+      k(1.6, base, BELT_JOIN),
+      k(1.85, base, BELT_JOIN, { spine: { x: 14 }, head: { x: 28 } }),
+      k(2.2, base, BELT_JOIN, { lFore: { dir: [-0.4, -0.4, 0.82] }, head: { x: 12 } }),
+      k(2.6, base, { head: { x: 4 } }),
+    ],
+  };
+}
+
+/** The belt undone: the clip pressed, the halves let go to the sides. */
+function unbelt(base: KeyPose): AuthoredClipDef {
+  return {
+    free: true,
+    seconds: 1.6,
+    loop: false,
+    keys: [
+      k(0, base),
+      k(0.4, base, BELT_JOIN),
+      k(0.7, base, BELT_JOIN, { rFore: { dir: [0.6, -0.4, 0.7] } }),
+      k(1.1, base, BELT_FIND),
+      k(1.6, base, { head: { x: -2 } }),
+    ],
+  };
+}
+
+/** Sat in a car, belted, looking out of the windows now and then. */
+function carSeated(legs: KeyPose): AuthoredClipDef {
+  return {
+    free: true,
+    seconds: 6,
+    loop: true,
+    breath: { degrees: 2.5, seconds: 3 },
+    keys: [
+      k(0, SEATED, legs),
+      k(1.6, SEATED, legs, { head: { x: 2, y: 22 } }),
+      k(2.8, SEATED, legs, { head: { x: 4, y: 18 } }),
+      k(3.6, SEATED, legs),
+      k(4.6, SEATED, legs, { head: { x: -2, y: -16 }, spine: { y: -3 } }),
+      k(6, SEATED, legs),
+    ],
+  };
+}
 
 /** Clips that sit, and what they do. Seconds, keys and loop. */
 export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
@@ -192,32 +244,44 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
       k(7, SEATED, { neck: { x: 18 }, head: { x: 24, z: 8 }, spine: { x: 6, z: 3 } }),
     ],
   },
-  /* The belt: find both halves at the hips, bring them over the lap, click, a pat. */
-  'seat-belt': {
+  'seat-belt': belt(SEATED),
+  'seat-unbelt': unbelt(SEATED),
+  /* In a car: the same sitting, legs forward into the footwell. */
+  'car-seated': carSeated(CAR_FRONT),
+  'car-seated-rear': carSeated(CAR_REAR),
+  'car-belt': belt({ ...SEATED, ...CAR_FRONT }),
+  'car-belt-rear': belt({ ...SEATED, ...CAR_REAR }),
+  'car-unbelt': unbelt({ ...SEATED, ...CAR_FRONT }),
+  'car-unbelt-rear': unbelt({ ...SEATED, ...CAR_REAR }),
+  /* Out of a car: a leg out, a paw on the frame, up and out, standing. */
+  'car-exit': {
     free: true,
-    seconds: 2.6,
+    seconds: 2.0,
     loop: false,
     keys: [
-      k(0, SEATED),
-      k(0.5, SEATED, BELT_FIND),
-      k(1.1, SEATED, BELT_FIND, { lFore: { dir: [0.05, -0.85, 0.52] } }),
-      k(1.6, SEATED, BELT_JOIN),
-      k(1.85, SEATED, BELT_JOIN, { spine: { x: 14 }, head: { x: 28 } }),
-      k(2.2, SEATED, BELT_JOIN, { lFore: { dir: [-0.4, -0.4, 0.82] }, head: { x: 12 } }),
-      k(2.6, SEATED, { head: { x: 4 } }),
-    ],
-  },
-  /* The belt undone: the clip pressed, the halves let go to the sides. */
-  'seat-unbelt': {
-    free: true,
-    seconds: 1.6,
-    loop: false,
-    keys: [
-      k(0, SEATED),
-      k(0.4, SEATED, BELT_JOIN),
-      k(0.7, SEATED, BELT_JOIN, { rFore: { dir: [0.6, -0.4, 0.7] } }),
-      k(1.1, SEATED, BELT_FIND),
-      k(1.6, SEATED, { head: { x: -2 } }),
+      k(0, SEATED, CAR_FRONT),
+      k(0.5, SEATED, CAR_FRONT, {
+        spine: { x: 10, y: 18 },
+        head: { x: -4, y: 24 },
+        lThigh: { x: -80, z: 22 },
+        lShin: { x: 40 },
+        lArm: { dir: [0.5, 0.1, 0.86] },
+        lFore: { dir: [0.2, 0.6, 0.77] },
+      }),
+      k(1.1, STAND, {
+        spine: { x: 24, y: 10 },
+        neck: { x: 6 },
+        head: { x: -16 },
+        lThigh: { x: -40 },
+        lShin: { x: 50 },
+        rThigh: { x: -64 },
+        rShin: { x: 70 },
+        lArm: { dir: [0.4, 0.3, 0.86] },
+        lFore: { dir: [0.2, 0.6, 0.77] },
+        at: [0, -0.1, 0.02],
+      }),
+      k(1.6, STAND, { spine: { x: 8 }, head: { x: -4 }, at: [0, -0.02, 0] }),
+      k(2.0, STAND),
     ],
   },
 };

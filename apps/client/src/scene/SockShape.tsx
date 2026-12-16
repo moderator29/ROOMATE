@@ -9,7 +9,13 @@
  * its side (`SockOnFloor`); in a paw it hangs from the cuff.
  */
 
-import { CapsuleGeometry, CylinderGeometry, MeshStandardMaterial, SphereGeometry } from 'three';
+import {
+  CylinderGeometry,
+  LatheGeometry,
+  MeshStandardMaterial,
+  SphereGeometry,
+  Vector2,
+} from 'three';
 import { TOOL_LOOK } from '@roomate/content';
 
 const C = TOOL_LOOK.colours;
@@ -17,8 +23,24 @@ const LEG = 0.12;
 const FOOT = 0.09;
 const R = 0.026;
 
-const leg = new CapsuleGeometry(R, LEG, 6, 12);
-const foot = new CapsuleGeometry(R * 0.95, FOOT, 6, 12);
+/** A soft tube with rounded ends, turned on a lathe: `length` between the ends' centres. */
+function softTube(radius: number, length: number): LatheGeometry {
+  const half = length / 2;
+  const steps = 6;
+  const profile: Vector2[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const a = -Math.PI / 2 + (i / steps) * (Math.PI / 2);
+    profile.push(new Vector2(Math.cos(a) * radius, -half + Math.sin(a) * radius));
+  }
+  for (let i = 0; i <= steps; i += 1) {
+    const a = (i / steps) * (Math.PI / 2);
+    profile.push(new Vector2(Math.cos(a) * radius, half + Math.sin(a) * radius));
+  }
+  return new LatheGeometry(profile, 12);
+}
+
+const leg = softTube(R, LEG);
+const foot = softTube(R * 0.95, FOOT);
 const heel = new SphereGeometry(R * 1.12, 12, 10);
 const cuff = new CylinderGeometry(R * 1.08, R * 1.02, 0.022, 14, 1, true);
 

@@ -24,11 +24,15 @@ export interface ShowcaseNight {
   readonly hour: number;
   /** Minutes after `hour` its minute is drawn from, by seed and day. */
   readonly spreadMinutes: number;
-  /** Minutes after the drawn minute it may still start, if the flat was busy. */
-  readonly windowMinutes: number;
+  /**
+   * The hour it stops waiting for that night. Until then it is owed: if the
+   * player is out, or the flat busy, it plays the moment he is home. A night
+   * missed stays owed for the next one. Inside the bit's own hours (1 to 5).
+   */
+  readonly untilHour: number;
   /** The first day it can come round on. Day 1's 3am is before a new player arrives. */
   readonly firstDay: number;
-  /** Every this many days after that. */
+  /** Nights between one showing and the next being owed. */
   readonly everyDays: number;
 }
 
@@ -52,7 +56,7 @@ export const FLAT_SHOWCASE: { readonly night: ShowcaseNight; readonly opening: S
     sceneId: 'kitchen-3am',
     hour: 3,
     spreadMinutes: 20,
-    windowMinutes: 50,
+    untilHour: 5,
     firstDay: 2,
     everyDays: 3,
   },
@@ -61,6 +65,7 @@ export const FLAT_SHOWCASE: { readonly night: ShowcaseNight; readonly opening: S
     bitIds: ['inspection', 'fake-chore', 'invisible-cleaner'],
     day: 1,
     afterMinutes: 75,
-    lateMinutes: 240,
+    /* Up to just before midnight: it waits for the coach's first two steps. */
+    lateMinutes: 590,
   },
 };

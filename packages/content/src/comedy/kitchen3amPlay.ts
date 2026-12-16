@@ -56,6 +56,13 @@ const BEDROOM_RUN: readonly PlanPoint[] = [EATING, [9.0, 2.4], [9.3, 4.2], [9.3,
 const OWNER_SLIPS: PlanPoint = [9.25, 3.7];
 
 const E = KITCHEN_3AM_FREEZE;
+
+/** Seconds a bubble takes to fade once its line ends (`BUBBLE_OUT` on the stage), so the accusation is gone before the answers slide in. */
+const BUBBLE_GONE = 0.25;
+/** Reading time for a line: 60 ms a letter, never under 1.6 s (COM-145). */
+export function readSeconds(text: string): number {
+  return Math.max(1.6, text.length * 0.06);
+}
 const WRAP = ['sandwich-wrap'] as const;
 
 /** An owner's own comebacks, one per ending. */
@@ -637,8 +644,9 @@ function amends(voice: OwnerVoice): Ending {
     ],
     camera: [
       { t: E + 1, target: [9.8, 0.95, 1.8], azimuth: 12, pitch: 30, distance: 4.8 },
-      { t: E + 6, target: [10.2, 1.0, 1.7], azimuth: 18, pitch: 26, distance: 3.8 },
-      { t: E + 10, target: [10.0, 0.95, 1.9], azimuth: 20, pitch: 30, distance: 4.6 },
+      /* From the dining side: the owner stands between the room and the hob, so a shot from the room has only his back. */
+      { t: E + 6, target: [10.2, 1.0, 1.8], azimuth: -38, pitch: 26, distance: 3.9 },
+      { t: E + 10, target: [10.1, 0.95, 1.9], azimuth: -34, pitch: 30, distance: 4.6 },
     ],
   };
 }
@@ -656,14 +664,24 @@ function introOf(role: Kitchen3amRole): readonly RoleBeat[] {
   });
 }
 
-/** The film's lines up to the catch, and the owner's accusation, which hangs while you choose. */
+/**
+ * The film's lines up to the catch, and the owner's accusation, which
+ * lands just before the freeze: a bubble left hanging would sit under the
+ * answers sheet.
+ */
 function introLines(voice: OwnerVoice): readonly RoleLine[] {
   const filmLines: RoleLine[] = KITCHEN_3AM.lines
     .filter((line) => line.to < E && line.who === FILM_ROLE.thief)
     .map((line) => ({ ...line, who: 'thief' }));
   return [
     ...filmLines,
-    { who: 'owner', from: E - 0.4, to: E + 0.4, text: voice.accuse, tone: 'shout' },
+    {
+      who: 'owner',
+      from: E - readSeconds(voice.accuse) - BUBBLE_GONE,
+      to: E - BUBBLE_GONE,
+      text: voice.accuse,
+      tone: 'shout',
+    },
   ];
 }
 
@@ -687,6 +705,20 @@ function endingFor(
     case 'amends':
       return amends(voice);
   }
+}
+
+/**
+ * Every line held long enough to read (`readSeconds`), but never into the
+ * same speaker's next line, nor past `cap` (the freeze, for the intro).
+ */
+function readable(lines: readonly RoleLine[], cap: number): RoleLine[] {
+  return lines.map((line) => {
+    const next = lines
+      .filter((other) => other.who === line.who && other.from > line.from)
+      .reduce((soonest, other) => Math.min(soonest, other.from), Infinity);
+    const to = Math.min(Math.max(line.to, line.from + readSeconds(line.text)), next, cap);
+    return { ...line, to: Math.max(line.to, to) };
+  });
 }
 
 /** A role beat with its `look` turned into the raccoon playing that role. */
@@ -725,7 +757,10 @@ export function kitchen3amPlay(
     const own = role === 'third' && tail !== null ? after : [...intro, ...after];
     return own.map((beat) => castBeat(beat, ids));
   };
-  const lines: DirectedLine[] = [...introLines(voice), ...(tail?.lines ?? [])].map((line) => ({
+  const lines: DirectedLine[] = [
+    ...readable(introLines(voice), E - BUBBLE_GONE),
+    ...readable(tail?.lines ?? [], Infinity),
+  ].map((line) => ({
     who: ids[line.who],
     from: line.from,
     to: line.to,
@@ -740,18 +775,24 @@ export function kitchen3amPlay(
     { id: cast.owner, blocking: part('owner') },
     ...(cast.third === null ? [] : [{ id: cast.third, blocking: part('third') }]),
   ];
+  /*
+   * The freeze frames the thief and the owner in the left of the screen:
+   * the five answers slide in from the right edge and must not cover
+   * either face.
+   */
   const freezeKey: ShotKey = {
     t: E,
-    target: [9.35, 0.95, 2.0],
+    target: [10.5, 0.95, 2.1],
     azimuth: 6,
     pitch: 30,
-    distance: 4.9,
+    distance: 5.4,
   };
   return {
     scene: {
       ...KITCHEN_3AM,
       id: 'kitchen-3am-play',
-      seconds: tail === null ? E : E + tail.seconds,
+      seconds:
+        tail === null ? E : Math.max(E + tail.seconds, ...lines.map((l) => l.to + BUBBLE_GONE)),
       cast: members,
       lines,
       doors: [{ objectId: 'fridge', opens: 6.7, shuts: tail === null ? E + 60 : E + 1.2 }],

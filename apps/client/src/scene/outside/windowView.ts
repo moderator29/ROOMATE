@@ -85,7 +85,23 @@ function house(view: WindowViewDef, x: number, front: number, index: number, at:
   parts.push(box(h.upperColour, [upperX, upperY, mid], [upperWidth, h.upper, h.depth]));
   /* The slab between them and the roof's edge. */
   parts.push(box(h.trim, [x, g + h.lower + 0.08, mid], [h.width + 0.2, 0.16, h.depth + 0.2]));
-  if (h.pitched === undefined) {
+  if (h.hip !== undefined) {
+    parts.push(...hipRoof(h.hip, upperX, g + h.lower + h.upper, mid, upperWidth, h.depth));
+    if (h.chimney !== undefined && index % 2 === 0) {
+      parts.push(
+        box(
+          h.chimney,
+          [upperX + upperWidth * 0.28, g + h.lower + h.upper + 1.6, mid - 1],
+          [0.6, 1.6, 0.6],
+        ),
+        box(
+          h.trim,
+          [upperX + upperWidth * 0.28, g + h.lower + h.upper + 2.42, mid - 1],
+          [0.72, 0.1, 0.72],
+        ),
+      );
+    }
+  } else if (h.pitched === undefined) {
     parts.push(
       box(
         h.trim,
@@ -136,6 +152,10 @@ function house(view: WindowViewDef, x: number, front: number, index: number, at:
     );
   }
 
+  if (h.hip !== undefined) {
+    parts.push(...duplexFace(view, x, upperX, upperWidth, front, index, at));
+    return parts;
+  }
   /* Glass: a wide pane up, a door and a pane down, on the street face. */
   const upperFront = front + 0.03;
   parts.push(
@@ -195,6 +215,112 @@ function house(view: WindowViewDef, x: number, front: number, index: number, at:
       ),
     );
   }
+  return parts;
+}
+
+/**
+ * A hipped roof: a four-sided pyramid squashed onto the upper floor's
+ * plan, with a dark fascia under its eaves. Real house tops instead of a
+ * slab, which is what made the lane read as boxes.
+ */
+function hipRoof(
+  colour: string,
+  x: number,
+  top: number,
+  z: number,
+  width: number,
+  depth: number,
+): Part[] {
+  const eave = 0.45;
+  const rise = 2.1;
+  /* A four-sided cylinder turned 45 degrees spans its radius times root two. */
+  const r = 1 / Math.SQRT2;
+  return [
+    {
+      shape: { form: 'cylinder', top: 0.04, bottom: r, height: rise, sides: 4 },
+      colour,
+      at: [x, top + 0.12 + rise / 2, z],
+      turn: [0, Math.PI / 4, 0],
+      scale: [width + eave * 2, 1, depth + eave * 2],
+    },
+    box('#2b2d31', [x, top + 0.06, z], [width + eave * 2 - 0.05, 0.16, depth + eave * 2 - 0.05]),
+  ];
+}
+
+/**
+ * The street face of a lane house (view 1): three framed windows with
+ * sills on the upper floor over cream cladding boards, a wide picture
+ * window below, and a panelled front door under a canopy with its lamp.
+ */
+function duplexFace(
+  view: WindowViewDef,
+  x: number,
+  upperX: number,
+  upperWidth: number,
+  front: number,
+  index: number,
+  at: Frame,
+): Part[] {
+  const h = view.house;
+  const g = at.ground;
+  const parts: Part[] = [];
+  const upperFront = front + 0.03;
+  const upperY = g + h.lower + h.upper / 2;
+  if (h.boards !== undefined) {
+    for (let b = 0; b < 6; b += 1) {
+      const y = g + h.lower + 0.35 + b * ((h.upper - 0.5) / 5);
+      parts.push(box(h.boards, [upperX, y, front + 0.012], [upperWidth, 0.035, 0.03]));
+    }
+  }
+  for (let wdw = 0; wdw < 3; wdw += 1) {
+    const wx = upperX + (wdw - 1) * upperWidth * 0.31;
+    parts.push(
+      ...pane(
+        view,
+        wx,
+        upperY + 0.1,
+        upperFront + 0.02,
+        1.15,
+        1.45,
+        at.glowing && lit(index * 7 + wdw, view.litAtNight),
+      ),
+      /* The glazing bar down the middle, and the sill under it. */
+      box(h.frame, [wx, upperY + 0.1, upperFront + 0.05], [0.05, 1.45, 0.04]),
+      box('#cfc8bb', [wx, upperY - 0.68, upperFront + 0.08], [1.35, 0.07, 0.18]),
+    );
+  }
+  const lowerFront = front - h.oversail + 0.03;
+  const doorX = x + h.width * 0.22;
+  parts.push(
+    ...pane(
+      view,
+      x - h.width * 0.18,
+      g + h.lower * 0.5,
+      lowerFront,
+      h.width * 0.36,
+      h.lower * 0.62,
+      at.glowing && lit(index * 7 + 3, view.litAtNight),
+    ),
+    box(
+      h.frame,
+      [x - h.width * 0.18, g + h.lower * 0.5, lowerFront + 0.03],
+      [0.05, h.lower * 0.62, 0.04],
+    ),
+    /* The door: a panel in a frame, a step, a canopy and the porch lamp. */
+    box('#2f4a44', [doorX, g + 1.08, lowerFront], [1.0, 2.16, 0.07]),
+    box(h.frame, [doorX, g + 1.08, lowerFront - 0.01], [1.16, 2.28, 0.05]),
+    box('#d9c27a', [doorX + 0.36, g + 1.05, lowerFront + 0.06], [0.05, 0.22, 0.05]),
+    box('#bdb6aa', [doorX, g + 0.06, lowerFront + 0.35], [1.5, 0.12, 0.6]),
+    box(h.trim, [doorX, g + 2.5, lowerFront + 0.45], [1.7, 0.1, 0.95]),
+    box(
+      at.glowing ? view.glow : '#d8d4cc',
+      [doorX + 0.75, g + 2.1, lowerFront + 0.07],
+      [0.14, 0.24, 0.1],
+      {
+        surface: at.glowing ? 'glow' : 'solid',
+      },
+    ),
+  );
   return parts;
 }
 

@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { BackSide, CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
+import { BackSide, CanvasTexture, Color, RepeatWrapping, SRGBColorSpace } from 'three';
 import type { ViewSky } from '@roomate/content';
 import type { PlanBounds } from '../surround.ts';
 
@@ -75,6 +75,35 @@ function towers(g: CanvasRenderingContext2D, sky: ViewSky, glow: string, horizon
   }
 }
 
+/** Two hex colours mixed, `k` of the way from `a` to `b`. */
+function mix(a: string, b: string, k: number): string {
+  const ca = new Color(a);
+  return `#${ca.lerp(new Color(b), k).getHexString()}`;
+}
+
+/** One cumulus cloud: overlapping rounds, a lit crown over a soft grey base. */
+function cloud(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  seed: number,
+): void {
+  const puffs = 4 + Math.floor(noise(seed + 50) * 3);
+  g.fillStyle = 'rgba(214, 222, 232, 0.55)';
+  g.beginPath();
+  g.ellipse(x, y + size * 0.25, size * 1.6, size * 0.35, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255, 255, 255, 0.7)';
+  for (let p = 0; p < puffs; p += 1) {
+    const px = x + (p - (puffs - 1) / 2) * size * 0.55;
+    const r = size * (0.45 + noise(seed * 7 + p) * 0.35);
+    g.beginPath();
+    g.ellipse(px, y - r * 0.3, r, r * 0.8, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
 function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -83,31 +112,45 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
   if (g === null) throw new Error('2D canvas unavailable');
   const horizon = H / 2;
 
+  /* A graded sky with depth: the zenith deeper than the top colour, the
+     horizon colour held low, and a pale band of haze where the land meets it. */
   const air = g.createLinearGradient(0, 0, 0, horizon);
-  air.addColorStop(0, sky.top);
-  air.addColorStop(0.75, sky.horizon);
-  air.addColorStop(1, sky.horizon);
+  air.addColorStop(0, mix(sky.top, '#000000', 0.12));
+  air.addColorStop(0.45, sky.top);
+  air.addColorStop(0.82, sky.horizon);
+  air.addColorStop(1, mix(sky.horizon, '#ffffff', 0.18));
   g.fillStyle = air;
   g.fillRect(0, 0, W, horizon);
 
-  /* Soft cloud bands in the day, so the sky is never one flat blue. */
+  /* The sun's glow low in the sky, by day and at golden hour. */
   if (sky.litWindows < 0.3) {
-    g.fillStyle = 'rgba(255, 255, 255, 0.22)';
-    for (let c = 0; c < 9; c += 1) {
-      g.beginPath();
-      g.ellipse(
-        noise(c + 700) * W,
-        horizon * (0.25 + noise(c + 800) * 0.5),
-        60 + noise(c) * 90,
-        6 + noise(c + 3) * 8,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      g.fill();
+    const sunX = W * 0.62;
+    const sun = g.createRadialGradient(sunX, horizon * 0.72, 0, sunX, horizon * 0.72, horizon);
+    sun.addColorStop(0, 'rgba(255, 244, 214, 0.55)');
+    sun.addColorStop(0.35, 'rgba(255, 236, 200, 0.18)');
+    sun.addColorStop(1, 'rgba(255, 236, 200, 0)');
+    g.fillStyle = sun;
+    g.fillRect(0, 0, W, horizon);
+    /* Cumulus: each a cluster of soft rounds, lit on top and shaded beneath. */
+    for (let c = 0; c < 7; c += 1) {
+      const cx = noise(c + 700) * W;
+      const cy = horizon * (0.3 + noise(c + 800) * 0.38);
+      const size = 18 + noise(c) * 26;
+      cloud(g, cx, cy, size, c);
     }
   }
   if (high) towers(g, sky, glow, horizon);
+
+  /* A far, hazier skyline behind the near one: depth by aerial perspective. */
+  g.fillStyle = mix(sky.skyline, sky.horizon, 0.55);
+  for (let fx = 0, n = 0; fx < W; n += 1) {
+    const width = 30 + noise(n + 300) * 60;
+    const roof = 10 + noise(n + 400) * 18;
+    g.beginPath();
+    g.ellipse(fx + width / 2, horizon, width * 0.6, roof, 0, Math.PI, Math.PI * 2);
+    g.fill();
+    fx += width * 0.7;
+  }
 
   /* The ground beyond the street: the skyline's own colour, fading down. */
   g.fillStyle = sky.skyline;

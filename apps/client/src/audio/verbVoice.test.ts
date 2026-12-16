@@ -31,6 +31,11 @@ describe('every verb has a voice', () => {
     }
   });
 
+  it('sizzles a pan for cooking and keeps the kettle for brewing', () => {
+    expect(soundForVerb('cook')?.loop).toBe('griddleSizzle');
+    expect(soundForVerb('brew')?.loop).toBe('kettle');
+  });
+
   it('knows nothing about a verb the flat does not have', () => {
     expect(soundForVerb('juggle')).toBeUndefined();
   });

@@ -32,7 +32,7 @@ function buildDay(day: number, began: ReturnType<typeof reading>): DaySummary {
       { minute: 7 * 60 + 40, label: 'A chore, done', kind: 'chore', amount: coins(45) },
       {
         minute: 11 * 60 + 15,
-        label: 'Something that happened',
+        label: 'Something happened',
         kind: 'event',
         amount: coins(-120),
       },

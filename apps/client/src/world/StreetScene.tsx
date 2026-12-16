@@ -67,6 +67,7 @@ import {
   MARKET_ROW_LAYOUT,
   MARKET_ROW_OBSTACLES,
   MARKET_ROW_FRONTAGE,
+  MARKET_ROW_TERRACE_DINERS,
   MARKET_ROW_PLANTING,
   MARKET_ROW_CAMERA_BLOCKERS,
   MARKET_ROW_CITY_BOXES,
@@ -586,6 +587,7 @@ export function StreetScene({
           onSky={setSky}
           breathe={winter}
           snowCrew={winter}
+          still={MARKET_ROW_TERRACE_DINERS}
         />
         {/*
         The street draws without a shadow map, so without this the raccoon

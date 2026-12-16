@@ -225,7 +225,13 @@ function tableware(p: Parts, pick: number, winter: boolean): void {
       ]);
   }
   /* The candle jar, lit, and a bottle on every other table. */
-  p.put(new CylinderGeometry(0.035, 0.035, 0.07, 10), d.candle, [0, top + 0.035, 0.11], [0, 0, 0], true);
+  p.put(
+    new CylinderGeometry(0.035, 0.035, 0.07, 10),
+    d.candle,
+    [0, top + 0.035, 0.11],
+    [0, 0, 0],
+    true,
+  );
   if (pick > 0.5) {
     p.post('#2f4a32', [0, top, -0.04], 0.035, 0.2, 10);
     p.post('#2f4a32', [0, top + 0.2, -0.04], 0.014, 0.09, 8);
@@ -256,7 +262,13 @@ function festoon(p: Parts, span: number): void {
       [0, 0, Math.PI / 2 + Math.atan2(b[1] - a[1], b[0] - a[0])],
     );
     const t = (k + 0.5) / bulbs;
-    p.put(new IcosahedronGeometry(0.045, 1), d.bulb, [-ends + t * span, sag(t) - 0.07, 0], [0, 0, 0], true);
+    p.put(
+      new IcosahedronGeometry(0.045, 1),
+      d.bulb,
+      [-ends + t * span, sag(t) - 0.07, 0],
+      [0, 0, 0],
+      true,
+    );
   }
 }
 

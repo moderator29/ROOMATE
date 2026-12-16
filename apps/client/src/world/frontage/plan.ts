@@ -22,14 +22,7 @@ export interface ModelPlace {
 /** Something built in code, by kind, at a point, turned to face `facing` (radians, 0 = +Z). */
 export interface BuiltPlace {
   readonly kind:
-    | 'parasol'
-    | 'heater'
-    | 'crates'
-    | 'planters'
-    | 'lockers'
-    | 'bike'
-    | 'tableware'
-    | 'festoon';
+    'parasol' | 'heater' | 'crates' | 'planters' | 'lockers' | 'bike' | 'tableware' | 'festoon';
   readonly x: number;
   readonly z: number;
   readonly facing: number;
@@ -311,7 +304,13 @@ function diningTerrace(
   /* The menu board beside the door, the festoon along the front edge from end to end. */
   const boardSide = pickOf(id, 51) < 0.5 ? -1 : 1;
   const board = at(door + boardSide * 0.95, 1.15);
-  out.boards.push({ x: board.x, y, z: board.z, facing: facing + Math.PI / 2, scale: FRONTAGE_SCALE });
+  out.boards.push({
+    x: board.x,
+    y,
+    z: board.z,
+    facing: facing + Math.PI / 2,
+    scale: FRONTAGE_SCALE,
+  });
   out.blocks.push(square(board.x, board.z, 0.35));
   const mid = at((first + last) / 2, D.festoonOutM);
   out.built.push({

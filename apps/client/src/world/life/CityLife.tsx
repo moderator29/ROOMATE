@@ -91,7 +91,18 @@ interface CityLifeProps {
   readonly snowCrew?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
+  /**
+   * People who stay where they are, drawn with the crowd: the raccoons at
+   * the restaurants' terrace tables (`frontage/terraceDiners.ts`). Only
+   * those within `STILL_NEAR_M` of the viewer are handed to the renderer.
+   */
+  readonly still?: readonly CrowdPerson[];
 }
+
+/** How near the viewer a still person has to be to be drawn. */
+const STILL_NEAR_M = 70;
+/** The most still people drawn at once. */
+const STILL_MOST = 48;
 
 /**
  * The scene's vehicles as the crowd steps round them. The footprints are
@@ -129,6 +140,7 @@ export function CityLife({
   breathe = false,
   snowCrew = false,
   onSample,
+  still = [],
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
@@ -204,6 +216,15 @@ export function CityLife({
     for (const person of stepped.snapshot.people) all.push(person);
     for (const person of passers.people) all.push(person);
     for (const person of crewNear.current) all.push(person);
+    const view = viewerRef.current;
+    let kept = 0;
+    for (const person of still) {
+      if (kept >= STILL_MOST) break;
+      if (Math.abs(person.x - view.x) > STILL_NEAR_M || Math.abs(person.z - view.z) > STILL_NEAR_M)
+        continue;
+      all.push(person);
+      kept += 1;
+    }
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);
@@ -234,7 +255,7 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population + passers.capacity + crew.capacity}
+        capacity={CROWD.population + passers.capacity + crew.capacity + STILL_MOST}
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={CITY_CROWD_LITE}

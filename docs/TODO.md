@@ -10031,5 +10031,9 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
        Stills: `docs/screens/sea-2026-12-16/item12-*`.
 2. [x] Boats: ten hull colours instead of mostly white; every plate carries an emblem (eight kinds), the name, and the owner with the registration.
        Plates follow the hull line so no name is cut. Moving at sea: two speedboats and two jet skis with couples, the ferry, fishing boats, cargo and cruise ships.
-3. [ ] The jetty walk and the drive: the couple walks the quay and pontoon timber, boards, drives out with the cockpit shown (inherited `Boarding`, to finish and shoot).
-4. [ ] Films, one at a time, when main sends the briefs.
+2b. [x] Yachts (founder's follow-up): four designs from 18 m to 45 m (cruiser, navy coupe, tri-deck, navy superyacht). Four sit alongside Yacht Row (a new pontoon off the breakwater) and three lie at anchor.
+       Raccoons sun on the bows, drink aft and stand at the rails. Velvet Hour's saloon is open, furnished and lit warm, day and night. Stills: `docs/screens/sea-2026-12-16/yachts-*`.
+       Main's notes: the night lamp light now breaks into columns, and the granite reaches up the lower third with sea stacks.
+3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
+       `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
+4. [ ] Film 4 (world showcase flythrough), when main sends the brief.

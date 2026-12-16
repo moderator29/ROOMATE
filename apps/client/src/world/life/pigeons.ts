@@ -9,7 +9,7 @@
 
 import { STREET_MOTION } from '@roomate/content';
 import type { SquareRecord } from '@roomate/world';
-import { hashUnit } from './crowdCasting.ts';
+import { stableRoll } from './stableRoll.ts';
 
 const P = STREET_MOTION.birds;
 
@@ -43,24 +43,55 @@ export interface Flock {
   readonly upFor: number;
 }
 
-/** The flocks of a square: `flocks` spots in a ring round the middle, clear of a fountain. */
-export function squareFlocks(square: SquareRecord | null): Flock[] {
+/** A building's footprint as far as a flock is concerned: a square round it, with room to spare. */
+export interface Footprint {
+  readonly x: number;
+  readonly z: number;
+  readonly width: number;
+  readonly depth: number;
+}
+
+function clearOf(x: number, z: number, buildings: readonly Footprint[]): boolean {
+  return buildings.every((b) => {
+    const reach = Math.max(b.width, b.depth) / 2 + P.spreadM + 1.5;
+    return Math.abs(x - b.x) > reach || Math.abs(z - b.z) > reach;
+  });
+}
+
+/**
+ * The flocks of a square: `flocks` spots in a ring round the middle, clear
+ * of the fountain in the middle and of any building standing on the square
+ * (a spot that lands on one is turned on round the ring until it is clear).
+ */
+export function squareFlocks(
+  square: SquareRecord | null,
+  buildings: readonly Footprint[] = [],
+): Flock[] {
   if (square === null) return [];
+  /* A square's x and z are its corner; the flocks ring its middle. */
+  const middleX = square.x + square.width / 2;
+  const middleZ = square.z + square.depth / 2;
   const ring = Math.min(square.width, square.depth) * 0.32;
   const out: Flock[] = [];
   for (let f = 0; f < P.flocks; f += 1) {
     const key = `${square.id}:flock${f}`;
-    const angle = (f / P.flocks) * Math.PI * 2 + hashUnit(key) * 1.2;
-    const x = square.x + Math.sin(angle) * ring;
-    const z = square.z + Math.cos(angle) * ring;
+    let angle = (f / P.flocks) * Math.PI * 2 + stableRoll(key) * 1.2;
+    for (let turn = 0; turn < 24; turn += 1) {
+      if (clearOf(middleX + Math.sin(angle) * ring, middleZ + Math.cos(angle) * ring, buildings)) {
+        break;
+      }
+      angle += Math.PI / 12;
+    }
+    const x = middleX + Math.sin(angle) * ring;
+    const z = middleZ + Math.cos(angle) * ring;
     const count = Math.round(
-      P.perFlock[0] + (P.perFlock[1] - P.perFlock[0]) * hashUnit(`${key}:n`),
+      P.perFlock[0] + (P.perFlock[1] - P.perFlock[0]) * stableRoll(`${key}:n`),
     );
     const birds: Bird[] = [];
     for (let b = 0; b < count; b += 1) {
       const bird = `${key}:${b}`;
-      const spread = Math.sqrt(hashUnit(`${bird}:r`)) * P.spreadM;
-      const turn = hashUnit(`${bird}:a`) * Math.PI * 2;
+      const spread = Math.sqrt(stableRoll(`${bird}:r`)) * P.spreadM;
+      const turn = stableRoll(`${bird}:a`) * Math.PI * 2;
       const homeX = x + Math.sin(turn) * spread;
       const homeZ = z + Math.cos(turn) * spread;
       birds.push({
@@ -69,13 +100,13 @@ export function squareFlocks(square: SquareRecord | null): Flock[] {
         x: homeX,
         y: 0,
         z: homeZ,
-        heading: hashUnit(`${bird}:h`) * Math.PI * 2,
+        heading: stableRoll(`${bird}:h`) * Math.PI * 2,
         peck: 0,
         flap: 0,
-        phase: hashUnit(`${bird}:p`) * Math.PI * 2,
-        peckHz: P.peckHz[0] + (P.peckHz[1] - P.peckHz[0]) * hashUnit(`${bird}:hz`),
+        phase: stableRoll(`${bird}:p`) * Math.PI * 2,
+        peckHz: P.peckHz[0] + (P.peckHz[1] - P.peckHz[0]) * stableRoll(`${bird}:hz`),
         colour:
-          P.colours[Math.floor(hashUnit(`${bird}:c`) * P.colours.length) % P.colours.length] ??
+          P.colours[Math.floor(stableRoll(`${bird}:c`) * P.colours.length) % P.colours.length] ??
           P.colours[0],
       });
     }
@@ -86,7 +117,7 @@ export function squareFlocks(square: SquareRecord | null): Flock[] {
       mode: 'ground',
       upLeft: 0,
       circle: angle,
-      upFor: P.upS[0] + (P.upS[1] - P.upS[0]) * hashUnit(`${key}:up`),
+      upFor: P.upS[0] + (P.upS[1] - P.upS[0]) * stableRoll(`${key}:up`),
     });
   }
   return out;

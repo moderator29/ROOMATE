@@ -27,8 +27,9 @@ import {
 } from 'three';
 import { STREET_MOTION } from '@roomate/content';
 import type { DistrictLayout, KitInstance } from '@roomate/world';
+import { perfStats } from '../../perf/stats.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
-import { hashUnit } from './crowdCasting.ts';
+import { stableRoll } from './stableRoll.ts';
 import type { StreetlightSpot } from '../road/streetlights.ts';
 
 const B = STREET_MOTION.banner;
@@ -189,8 +190,8 @@ export function bannersFor(lamps: readonly StreetlightSpot[]): Placed {
       lamp.foot.z + lamp.toRoad.z * offset,
     );
     matrices.push(new Matrix4().compose(at, turn, one));
-    phases[i] = hashUnit(lamp.id) * Math.PI * 2;
-    const pick = Math.floor(hashUnit(`${lamp.id}:cloth`) * B.colours.length) % B.colours.length;
+    phases[i] = stableRoll(lamp.id) * Math.PI * 2;
+    const pick = Math.floor(stableRoll(`${lamp.id}:cloth`) * B.colours.length) % B.colours.length;
     tint.set(B.colours[pick] ?? B.colours[0]);
     tints.set([tint.r, tint.g, tint.b], i * 3);
   });
@@ -222,12 +223,12 @@ export function stallVents(
 /** Steam over the stalls that are cooking: `puffs` billboards each, out of step. */
 export function steamFor(vents: readonly SteamVent[]): Placed {
   const cooking = vents.filter(
-    (vent) => hashUnit(`${vent.x.toFixed(2)},${vent.z.toFixed(2)}:steam`) < S.stallShare,
+    (vent) => stableRoll(`${vent.x.toFixed(2)},${vent.z.toFixed(2)}:steam`) < S.stallShare,
   );
   const matrices: Matrix4[] = [];
   const phases = new Float32Array(cooking.length * S.puffs);
   cooking.forEach((vent, i) => {
-    const offset = hashUnit(`${vent.x.toFixed(2)},${vent.z.toFixed(2)}`) * 0.13;
+    const offset = stableRoll(`${vent.x.toFixed(2)},${vent.z.toFixed(2)}`) * 0.13;
     for (let k = 0; k < S.puffs; k += 1) {
       matrices.push(new Matrix4().makeTranslation(vent.x, vent.y, vent.z));
       phases[i * S.puffs + k] = k / S.puffs + offset;
@@ -266,7 +267,10 @@ export function StreetMotion({
   const banners = useMemo(() => {
     const geometry = new PlaneGeometry(B.width, B.height, 6, 8);
     /* uv.x runs from the column out: the plane's left edge is the hem. */
-    return instanced(geometry, bannerMaterial(time), bannersFor(lamps));
+    const mesh = instanced(geometry, bannerMaterial(time), bannersFor(lamps));
+    /* Cloth that moves in the wind does not hold a cap of snow. */
+    if (mesh !== null) mesh.userData.roomateNoSnow = true;
+    return mesh;
   }, [lamps, time]);
   const steam = useMemo(() => {
     const geometry = new PlaneGeometry(1, 1);
@@ -283,6 +287,13 @@ export function StreetMotion({
     },
     [banners, steam],
   );
+
+  useEffect(() => {
+    perfStats.streetBanners = banners?.count ?? 0;
+    return () => {
+      perfStats.streetBanners = 0;
+    };
+  }, [banners]);
 
   useFrame((_, delta) => {
     time.value += Math.min(delta, 0.1);

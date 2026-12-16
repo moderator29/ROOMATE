@@ -9,7 +9,9 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferAttribute,
+  BoxGeometry,
   BufferGeometry,
+  ConeGeometry,
   Color,
   DoubleSide,
   Euler,
@@ -22,74 +24,106 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { STREET_MOTION } from '@roomate/content';
+import { SQUARE_SURFACE_Y, STREET_MOTION } from '@roomate/content';
 import type { SquareRecord } from '@roomate/world';
-import { squareFlocks, stepFlocks } from './pigeons.ts';
+import { perfStats } from '../../perf/stats.ts';
+import { squareFlocks, stepFlocks, type Footprint } from './pigeons.ts';
 
 const P = STREET_MOTION.birds;
 /* The bird is modelled 0.32 m long and scaled to `sizeM`. */
 const SCALE = P.sizeM / 0.32;
 const WING_M = 0.27;
 
-/** Marks every vertex of `geometry` with the same wing weight. */
-function withWing(geometry: BufferGeometry, wing: (x: number) => number): BufferGeometry {
+/**
+ * Marks every vertex of `geometry` with its wing weight and a shade (the
+ * instance's grey times this: a darker wing bar, a sheen on the neck, a
+ * pale beak).
+ */
+function part(
+  geometry: BufferGeometry,
+  shade: readonly [number, number, number],
+  wing: (x: number) => number = () => 0,
+): BufferGeometry {
   const plain = geometry.index === null ? geometry : geometry.toNonIndexed();
   const position = plain.getAttribute('position');
   const weights = new Float32Array(position.count);
-  for (let i = 0; i < position.count; i += 1) weights[i] = wing(position.getX(i));
+  const colours = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i += 1) {
+    weights[i] = wing(position.getX(i));
+    colours.set(shade, i * 3);
+  }
   plain.setAttribute('aWing', new BufferAttribute(weights, 1));
+  plain.setAttribute('color', new BufferAttribute(colours, 3));
   plain.deleteAttribute('uv');
+  if (plain.getAttribute('normal') === undefined) plain.computeVertexNormals();
   return plain;
 }
 
 function wingGeometry(side: 1 | -1): BufferGeometry {
-  /* A swept triangle-and-a-half, from the shoulder out to the tip. */
+  /* A swept wing from the shoulder out to the tip, with a little thickness. */
   const s = side;
-  const points = [
-    [0.03 * s, 0.13, 0.06],
-    [0.03 * s, 0.13, -0.07],
-    [WING_M * s, 0.13, -0.1],
-    [0.03 * s, 0.13, 0.06],
-    [WING_M * s, 0.13, -0.1],
-    [WING_M * 0.75 * s, 0.13, 0.02],
+  const top = [
+    [0.04 * s, 0.15, 0.06],
+    [0.04 * s, 0.15, -0.08],
+    [WING_M * s, 0.15, -0.12],
+    [0.04 * s, 0.15, 0.06],
+    [WING_M * s, 0.15, -0.12],
+    [WING_M * 0.72 * s, 0.15, 0.01],
   ];
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(points.flat()), 3));
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(top.flat()), 3));
   geometry.computeVertexNormals();
   return geometry;
 }
 
 export function pigeonGeometry(): BufferGeometry {
-  const body = new SphereGeometry(0.5, 7, 5);
-  body.scale(0.13, 0.12, 0.3);
-  body.translate(0, 0.11, -0.01);
-  const head = new SphereGeometry(0.5, 6, 4);
-  head.scale(0.075, 0.08, 0.085);
-  head.translate(0, 0.18, 0.13);
-  const tail = new BufferGeometry();
-  tail.setAttribute(
-    'position',
-    new BufferAttribute(
-      new Float32Array([-0.05, 0.11, -0.13, 0.05, 0.11, -0.13, 0, 0.1, -0.26]),
-      3,
-    ),
-  );
-  tail.computeVertexNormals();
-  const parts = [
-    withWing(body, () => 0),
-    withWing(head, () => 0),
-    withWing(tail, () => 0),
-    withWing(wingGeometry(1), (x) => x / WING_M),
-    withWing(wingGeometry(-1), (x) => x / WING_M),
-  ];
-  const merged = mergeGeometries(parts);
+  const body = new SphereGeometry(0.5, 9, 6);
+  body.scale(0.14, 0.13, 0.28);
+  body.rotateX(-0.18);
+  body.translate(0, 0.12, -0.01);
+  const breast = new SphereGeometry(0.5, 8, 5);
+  breast.scale(0.12, 0.12, 0.13);
+  breast.translate(0, 0.14, 0.07);
+  const neck = new SphereGeometry(0.5, 7, 5);
+  neck.scale(0.075, 0.1, 0.08);
+  neck.translate(0, 0.19, 0.1);
+  const head = new SphereGeometry(0.5, 7, 5);
+  head.scale(0.065, 0.07, 0.08);
+  head.translate(0, 0.235, 0.125);
+  const beak = new ConeGeometry(0.012, 0.045, 5);
+  beak.rotateX(Math.PI / 2);
+  beak.translate(0, 0.228, 0.183);
+  const tail = new BoxGeometry(0.09, 0.012, 0.13);
+  tail.rotateX(-0.12);
+  tail.translate(0, 0.115, -0.18);
+  /* Two thin pink legs under the body, a little apart. */
+  const legL = new BoxGeometry(0.011, 0.065, 0.011);
+  legL.translate(-0.022, 0.032, 0.01);
+  const legR = new BoxGeometry(0.011, 0.065, 0.011);
+  legR.translate(0.022, 0.032, 0.01);
+  const merged = mergeGeometries([
+    part(body, [1, 1, 1]),
+    part(breast, [1.02, 1.02, 1.04]),
+    part(neck, [0.82, 0.95, 0.9]),
+    part(head, [0.9, 0.9, 0.95]),
+    part(beak, [0.55, 0.5, 0.48]),
+    part(tail, [0.62, 0.62, 0.66]),
+    part(legL, [1.6, 0.75, 0.7]),
+    part(legR, [1.6, 0.75, 0.7]),
+    part(wingGeometry(1), [0.86, 0.86, 0.9], (x) => x / WING_M),
+    part(wingGeometry(-1), [0.86, 0.86, 0.9], (x) => x / WING_M),
+  ]);
   if (merged === null) throw new Error('pigeon parts do not merge');
   merged.scale(SCALE, SCALE, SCALE);
   return merged;
 }
 
 function pigeonMaterial(time: { value: number }): MeshStandardMaterial {
-  const material = new MeshStandardMaterial({ roughness: 0.85, side: DoubleSide });
+  const material = new MeshStandardMaterial({
+    roughness: 0.85,
+    side: DoubleSide,
+    vertexColors: true,
+  });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = time;
     shader.vertexShader = shader.vertexShader
@@ -106,14 +140,19 @@ attribute vec2 instanceFlight;`,
 if (abs(aWing) > 0.001) {
   float flap = instanceFlight.x;
   float beat = sin(uTime * ${(P.flapHz * Math.PI * 2).toFixed(3)} + instanceFlight.y);
-  /* Folded along the back on the ground, out and beating in the air. */
-  float angle = flap * (0.25 + 0.75 * beat) * 1.05;
-  float reach = mix(0.22, 1.0, flap);
-  float x = transformed.x * reach;
-  float shoulder = 0.13 * ${SCALE.toFixed(3)};
-  transformed.x = x * cos(angle);
-  transformed.y = shoulder + abs(x) * sin(angle);
-  transformed.z = mix(transformed.z * 0.9 - 0.02, transformed.z, flap);
+  float out_ = abs(aWing);
+  float side = sign(aWing);
+  float shoulder = 0.15 * ${SCALE.toFixed(3)};
+  /* In the air: out and beating about the shoulder. */
+  float angle = (0.25 + 0.75 * beat) * 1.05;
+  vec3 open = vec3(transformed.x * cos(angle), shoulder + abs(transformed.x) * sin(angle), transformed.z);
+  /* On the ground: folded along the back, the tip running down to the tail. */
+  vec3 folded = vec3(
+    side * (0.05 + 0.02 * out_) * ${SCALE.toFixed(3)},
+    shoulder + 0.012 * ${SCALE.toFixed(3)} - 0.03 * out_ * ${SCALE.toFixed(3)},
+    transformed.z * 0.5 - 0.17 * out_ * ${SCALE.toFixed(3)}
+  );
+  transformed = mix(folded, open, flap);
 }`,
       );
   };
@@ -123,12 +162,15 @@ if (abs(aWing) > 0.001) {
 
 export function Pigeons({
   square,
+  buildings,
   viewerRef,
 }: {
   readonly square: SquareRecord | null;
+  /** What stands on and round the square, kept clear of the flocks. */
+  readonly buildings: readonly Footprint[];
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
 }): React.JSX.Element | null {
-  const flocks = useMemo(() => squareFlocks(square), [square]);
+  const flocks = useMemo(() => squareFlocks(square, buildings), [square, buildings]);
   const time = useMemo(() => ({ value: 0 }), []);
   const count = flocks.reduce((sum, flock) => sum + flock.birds.length, 0);
   const mesh = useMemo(() => {
@@ -148,6 +190,8 @@ export function Pigeons({
     made.instanceColor = new InstancedBufferAttribute(tints, 3);
     made.frustumCulled = false;
     made.castShadow = false;
+    /* Live birds shake the snow off: the winter cover leaves them alone. */
+    made.userData.roomateNoSnow = true;
     return made;
   }, [count, flocks, time]);
 
@@ -171,6 +215,13 @@ export function Pigeons({
     [],
   );
 
+  useEffect(() => {
+    perfStats.pigeons = mesh?.count ?? 0;
+    return () => {
+      perfStats.pigeons = 0;
+    };
+  }, [mesh]);
+
   useFrame((_, delta) => {
     if (mesh === null) return;
     time.value += Math.min(delta, 0.1);
@@ -183,7 +234,12 @@ export function Pigeons({
         /* A peck tips the bird forward; in flight it leans into the climb. */
         scratch.euler.set(bird.peck * 0.6 - bird.flap * 0.15, bird.heading, 0);
         scratch.turn.setFromEuler(scratch.euler);
-        scratch.matrix.compose(scratch.at.set(bird.x, bird.y, bird.z), scratch.turn, scratch.one);
+        /* Heights are above the square's paving, which stands proud of the street. */
+        scratch.matrix.compose(
+          scratch.at.set(bird.x, bird.y + SQUARE_SURFACE_Y, bird.z),
+          scratch.turn,
+          scratch.one,
+        );
         mesh.setMatrixAt(i, scratch.matrix);
         flight.setXY(i, bird.flap, bird.phase);
         i += 1;

@@ -1,11 +1,10 @@
 /**
  * Life on the street wall's upper floors (`STREET_MOTION`): washing on a
- * line across a window, a curtain blowing out of an open one, and smoke off
- * the chimney stacks in the cold.
+ * line across a window, and smoke off the flues in the cold.
  *
- * The washing, its lines, the open windows and the curtains are one
- * instanced mesh: a cloth hinged along its top edge, swung in the vertex
- * shader by the plants' wind (`PLANT_WIND`). The smoke is the street's puff
+ * The washing and its lines are one instanced mesh: a cloth hinged along
+ * its top edge, swung in the vertex shader by the plants' wind
+ * (`PLANT_WIND`). The smoke is the street's puff
  * billboards, one more instanced call. The stacks themselves are kit boxes
  * (`chimneyParts`), batched with the district's: no draw call of their own.
  */
@@ -27,25 +26,27 @@ import { STREET_MOTION, STREET_WALL } from '@roomate/content';
 import {
   frontOf,
   onStreetWall,
+  streetWallFacade,
   streetWallHeight,
   type BuildingRecord,
   type DistrictLayout,
   type KitInstance,
 } from '@roomate/world';
+import { perfStats } from '../../perf/stats.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
-import { hashUnit } from './crowdCasting.ts';
+import { stableRoll } from './stableRoll.ts';
 import { instanced, puffMaterial, type Placed, type PuffSpec } from './StreetMotion.tsx';
 
 const L = STREET_MOTION.laundry;
-const C = STREET_MOTION.curtain;
 const K = STREET_MOTION.chimney;
 
-/** What a cloth does: hang still, swing both ways on a line, or billow out of a window. */
+/** What a cloth does: hang still (the line), or swing both ways in the wind (the washing). */
 export const CLOTH_STILL = 0;
 export const CLOTH_SWING = 1;
-export const CLOTH_BILLOW = 2;
 
 export interface Cloth {
+  /** Whose front it hangs on. */
+  readonly building: string;
   /** The middle of its top edge, district metres. */
   readonly x: number;
   readonly y: number;
@@ -97,7 +98,10 @@ function storeyFloor(building: BuildingRecord, roll: number): number | null {
   return STREET_WALL.podium + STREET_WALL.storey * (roll < 0.5 ? 0 : 1);
 }
 
-/** The washing lines, the open windows and their curtains along a layout's street wall. */
+/**
+ * The washing lines along a layout's street wall: on the fronts that have
+ * windows that open (residential, and some stone ones), never on glass.
+ */
 export function facadeCloth(layout: DistrictLayout): readonly Cloth[] {
   const out: Cloth[] = [];
   for (const building of layout.buildings) {
@@ -107,14 +111,16 @@ export function facadeCloth(layout: DistrictLayout): readonly Cloth[] {
     const half = front.width / 2 - 1;
     if (half <= 0.8) continue;
 
-    if (hashUnit(`${id}:laundry`) < L.share) {
-      const floor = storeyFloor(building, hashUnit(`${id}:laundry-floor`));
+    const share = L.shareByFacade[streetWallFacade(building)] ?? 0;
+    if (stableRoll(`${id}:laundry`) < share) {
+      const floor = storeyFloor(building, stableRoll(`${id}:laundry-floor`));
       const span = Math.min(L.spanM, half * 2 - 0.4);
       if (floor !== null && span > 1.2) {
-        const centre = (hashUnit(`${id}:laundry-u`) - 0.5) * (half * 2 - span);
+        const centre = (stableRoll(`${id}:laundry-u`) - 0.5) * (half * 2 - span);
         const lineY = floor + L.lineM;
         const line = front.at(centre, lineY, L.outM);
         out.push({
+          building: id,
           x: line.x,
           y: line.y,
           z: line.z,
@@ -125,61 +131,26 @@ export function facadeCloth(layout: DistrictLayout): readonly Cloth[] {
           colour: L.line,
           phase: 0,
         });
-        const count = Math.round(between(L.garments, hashUnit(`${id}:laundry-n`)));
+        const count = Math.round(between(L.garments, stableRoll(`${id}:laundry-n`)));
         let u = centre - span / 2 + 0.12;
         for (let g = 0; g < count; g += 1) {
-          const width = between(L.widthM, hashUnit(`${id}:w${g}`));
+          const width = between(L.widthM, stableRoll(`${id}:w${g}`));
           if (u + width > centre + span / 2 - 0.08) break;
           const at = front.at(u + width / 2, lineY, L.outM);
           out.push({
+            building: id,
             x: at.x,
             y: at.y,
             z: at.z,
             rotationY: front.rotationY,
             width,
-            drop: between(L.dropM, hashUnit(`${id}:d${g}`)),
+            drop: between(L.dropM, stableRoll(`${id}:d${g}`)),
             kind: CLOTH_SWING,
-            colour: pickOf(L.colours, hashUnit(`${id}:c${g}`), L.colours[0]),
-            phase: hashUnit(`${id}:p${g}`) * Math.PI * 2,
+            colour: pickOf(L.colours, stableRoll(`${id}:c${g}`), L.colours[0]),
+            phase: stableRoll(`${id}:p${g}`) * Math.PI * 2,
           });
-          u += width + 0.06 + hashUnit(`${id}:gap${g}`) * 0.12;
+          u += width + 0.06 + stableRoll(`${id}:gap${g}`) * 0.12;
         }
-      }
-    }
-
-    if (hashUnit(`${id}:curtain`) < C.share) {
-      /* Not on the same storey as the washing: the other one. */
-      const floor = storeyFloor(building, 1 - hashUnit(`${id}:laundry-floor`));
-      if (floor !== null) {
-        const u = (hashUnit(`${id}:curtain-u`) * 2 - 1) * (half - C.windowW / 2);
-        const top = floor + C.sillM + C.windowH;
-        const hole = front.at(u, top, 0.03);
-        out.push({
-          x: hole.x,
-          y: hole.y,
-          z: hole.z,
-          rotationY: front.rotationY,
-          width: C.windowW,
-          drop: C.windowH,
-          kind: CLOTH_STILL,
-          colour: C.inside,
-          phase: 0,
-        });
-        /* The curtain hangs from one side of the head and blows out of the opening. */
-        const side = hashUnit(`${id}:curtain-side`) < 0.5 ? -1 : 1;
-        const width = C.windowW * 0.55;
-        const at = front.at(u + side * (C.windowW - width) * 0.5, top - 0.02, 0.07);
-        out.push({
-          x: at.x,
-          y: at.y,
-          z: at.z,
-          rotationY: front.rotationY,
-          width,
-          drop: C.dropM,
-          kind: CLOTH_BILLOW,
-          colour: pickOf(C.colours, hashUnit(`${id}:curtain-c`), C.colours[0]),
-          phase: hashUnit(`${id}:curtain-p`) * Math.PI * 2,
-        });
       }
     }
   }
@@ -190,9 +161,9 @@ export function facadeCloth(layout: DistrictLayout): readonly Cloth[] {
 export function chimneySpots(layout: DistrictLayout): readonly Vector3[] {
   const out: Vector3[] = [];
   for (const building of layout.buildings) {
-    if (!onStreetWall(building) || hashUnit(`${building.id}:chimney`) >= K.share) continue;
+    if (!onStreetWall(building) || stableRoll(`${building.id}:chimney`) >= K.share) continue;
     const front = frontFace(building);
-    const side = hashUnit(`${building.id}:chimney-side`) < 0.5 ? -1 : 1;
+    const side = stableRoll(`${building.id}:chimney-side`) < 0.5 ? -1 : 1;
     /* The coping stands 0.55 m over the roof; the stack rises past it. */
     const base = streetWallHeight(building);
     out.push(
@@ -239,7 +210,7 @@ function smokeFor(spots: readonly Vector3[]): Placed {
   const matrices: Matrix4[] = [];
   const phases = new Float32Array(spots.length * K.puffs);
   spots.forEach((spot, i) => {
-    const offset = hashUnit(`${spot.x.toFixed(1)},${spot.z.toFixed(1)}:smoke`);
+    const offset = stableRoll(`${spot.x.toFixed(1)},${spot.z.toFixed(1)}:smoke`);
     for (let k = 0; k < K.puffs; k += 1) {
       matrices.push(new Matrix4().makeTranslation(spot.x, spot.y, spot.z));
       phases[i * K.puffs + k] = k / K.puffs + offset;
@@ -271,11 +242,7 @@ attribute vec2 instanceCloth;`,
   float kind = instanceCloth.x;
   float phase = instanceCloth.y;
   float angle = 0.0;
-  if (kind > 1.5) {
-    float breath = 0.55 + 0.45 * sin(uTime * ${(C.billowHz * Math.PI * 2).toFixed(3)} + phase);
-    angle = ${C.billow.toFixed(3)} * (0.3 + 0.7 * uWind) * breath * (0.5 + 0.5 * down);
-    transformed.x += sin(uTime * 2.3 + phase + down * 3.0) * 0.06 * down;
-  } else if (kind > 0.5) {
+  if (kind > 0.5) {
     angle = ${L.swing.toFixed(3)} * (0.2 + uWind) * sin(uTime * ${(L.swingHz * Math.PI * 2).toFixed(3)} + phase);
     angle += 0.08 * sin(uTime * 5.1 + phase * 3.0 + position.x * 4.0) * down;
   }
@@ -285,6 +252,18 @@ attribute vec2 instanceCloth;`,
       );
   };
   material.customProgramCacheKey = () => 'roomate-facade-cloth';
+  /* A little of the cloth's own colour back as light: washing in the
+     building's shadow still reads as colour, as the bounce off the street
+     gives it, and not as a black cut-out. */
+  const compile = material.onBeforeCompile.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+totalEmissiveRadiance += diffuseColor.rgb * ${STREET_MOTION.laundry.bounce.toFixed(3)};`,
+    );
+  };
   return material;
 }
 
@@ -314,6 +293,8 @@ export function clothMesh(cloths: readonly Cloth[], time: { value: number }): In
   geometry.setAttribute('instanceCloth', new InstancedBufferAttribute(data, 2));
   mesh.instanceColor = new InstancedBufferAttribute(tints, 3);
   mesh.frustumCulled = false;
+  /* Cloth that moves in the wind does not hold a cap of snow. */
+  mesh.userData.roomateNoSnow = true;
   return mesh;
 }
 
@@ -343,6 +324,13 @@ export function FacadeLife({
     },
     [cloth, smoke],
   );
+
+  useEffect(() => {
+    perfStats.facadeCloths = cloth?.count ?? 0;
+    return () => {
+      perfStats.facadeCloths = 0;
+    };
+  }, [cloth]);
 
   useFrame((_, delta) => {
     time.value += Math.min(delta, 0.1);

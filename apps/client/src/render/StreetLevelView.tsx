@@ -39,6 +39,23 @@ function heldBearing(): number | null {
   return Number.isFinite(value) ? (value * Math.PI) / 180 : null;
 }
 
+/**
+ * `&eye=x,y,z&look=x,y,z` holds the lens at a fixed spot, for a still of
+ * one thing on the street (a banner, a line of washing, the pigeons).
+ */
+function heldLens(): { readonly eye: Vector3; readonly look: Vector3 } | null {
+  if (typeof window === 'undefined') return null;
+  const query = new URLSearchParams(window.location.search);
+  const read = (name: string): Vector3 | null => {
+    const parts = (query.get(name) ?? '').split(',').map(Number);
+    if (parts.length !== 3 || !parts.every(Number.isFinite)) return null;
+    return new Vector3(parts[0], parts[1], parts[2]);
+  };
+  const eye = read('eye');
+  const look = read('look');
+  return eye === null || look === null ? null : { eye, look };
+}
+
 export function StreetLevelView({
   motionRef,
 }: {
@@ -47,7 +64,13 @@ export function StreetLevelView({
   const camera = useThree((state) => state.camera);
   const look = new Vector3();
   const held = heldBearing();
+  const lens = heldLens();
   useFrame(() => {
+    if (lens !== null) {
+      camera.position.copy(lens.eye);
+      camera.lookAt(lens.look);
+      return;
+    }
     const at = motionRef.current;
     const bearing = held ?? at.facing;
     const fx = Math.sin(bearing);

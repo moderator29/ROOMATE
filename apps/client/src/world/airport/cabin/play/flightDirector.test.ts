@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AIRLINER_CABIN, CABIN_ENTRY, CABIN_FORWARD_Z } from '@roomate/content';
 import { flightRideAt, flightRideBeats, flightRideSeconds } from '@roomate/sim';
 import { CABIN_BACK_Z, wallX } from '../cabinKit.ts';
-import { flightLens, flightShot } from './flightDirector.ts';
+import { flightLens, flightShot, isAisleSeat } from './flightDirector.ts';
 
 const SEATS = [
   [0, 0],
@@ -35,5 +35,19 @@ describe('the flight camera', () => {
     expect(at(b.signOn + 0.3)).toBe('sign');
     expect(at(b.unclicked)).toBe('belt');
     expect(at(1)).toBe('bridge');
+  });
+
+  it('frames an aisle seat from beside him in the aisle, with no seat backs between', () => {
+    for (const seat of [2, 3]) {
+      const row = 6;
+      const frame = flightRideAt(flightRideBeats(row, seat).clicked + 4, row, seat);
+      const lens = flightLens('seat', frame, row, seat);
+      const [x, , z] = lens.eye;
+      expect(isAisleSeat(seat)).toBe(true);
+      expect(Math.abs(x)).toBeLessThan(AIRLINER_CABIN.aisle / 2);
+      expect(z - lens.at[2]).toBeGreaterThan(0);
+      expect(z - lens.at[2]).toBeLessThan(AIRLINER_CABIN.pitch);
+      expect(Math.sign(x)).toBe(-Math.sign(lens.at[0]));
+    }
   });
 });

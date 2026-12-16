@@ -8,6 +8,7 @@
  */
 
 import type { CharacterId } from '../characters.js';
+import { SEAT_CUSHION_M } from '../clips/kit.js';
 import { FLIGHTS } from './routes.js';
 
 /** Somebody in a seat: row, seat (0 to 2 left, 3 to 5 right) and who. */
@@ -25,12 +26,12 @@ export const AIRLINER_CABIN = {
   aisle: 0.52,
   /**
    * Cushion top, and the top of the seat back. The cushion is at a
-   * raccoon's knee (0.32 m, like `RAIL_SEAT`): sat with his origin on the
-   * floor, the `seated` clip puts his hips at 0.385 m and his soles flat.
+   * raccoon's knee (`SEAT_CUSHION_M`, like `RAIL_SEAT`): sat with his
+   * origin on the floor, the `seated` clip puts his soles flat on it.
    */
-  cushionY: 0.32,
+  cushionY: SEAT_CUSHION_M,
   /** The armrests' top, above the cushion. */
-  armrestAbove: 0.22,
+  armrestAbove: 0.18,
   backTopY: 1.12,
   /** The fuselage inside: its radius and the floor's height above the circle's middle. */
   innerRadius: 1.86,

@@ -64,7 +64,7 @@ import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
-import { gaitForSpeed, type Pose } from './gait.ts';
+import { gaitForSpeed, poseBeforeMeasured, type Pose } from './gait.ts';
 import type { RestFrame } from '@roomate/sim';
 import type { CharacterClip, StageClip, GestureKind, Outfit } from '@roomate/content';
 import {
@@ -529,8 +529,11 @@ function GlbRig({
       asked !== null &&
       (actions[asked] ?? null) !== null &&
       (gait === 'idle' || clipDef?.moving === true);
-    const want: Pose | CharacterClip =
-      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait;
+    const want: Pose | CharacterClip = poseBeforeMeasured(
+      seated.current,
+      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait,
+      gait,
+    );
     clipSeconds.current += delta;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;

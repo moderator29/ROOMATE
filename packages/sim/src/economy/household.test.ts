@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CHORES, ECONOMY, INTERACTIONS } from '@roomate/content';
+import {
+  CHORES,
+  ECONOMY,
+  HOME_TIERS,
+  homeTier,
+  INTERACTIONS,
+  weeklyRentForHome,
+} from '@roomate/content';
 import { createClock } from '../clock/clock.js';
 import type { HouseholdState, InteractionEffects } from '../interact/interact.js';
 import {
@@ -218,5 +225,33 @@ describe('a playable week', () => {
     const gig = INTERACTIONS.find((i) => i.id === 'laptop-freelance');
     expect(gig?.moneyDelta).toBeGreaterThan(0);
     expect((gig?.moneyDelta ?? 0) * ECONOMY.rentEveryDays).toBeGreaterThan(ECONOMY.rentAmount);
+  });
+});
+
+describe('rent by tier', () => {
+  it('charges each tier its own weekly rent, never one figure for every home', () => {
+    for (const tier of HOME_TIERS) {
+      const home = { ...createHousehold(tier.weeklyMinor), balance: tier.weeklyMinor * 2 };
+      expect(home.rentMinor).toBe(tier.weeklyMinor);
+      const paid = chargeRentThrough(home, ECONOMY.rentEveryDays);
+      expect(paid.household.balance, tier.id).toBe(tier.weeklyMinor);
+      expect(paid.events[0]?.moneyDelta, tier.id).toBe(-tier.weeklyMinor);
+    }
+  });
+
+  it('misses the studio rent only when the jar cannot cover the studio rent', () => {
+    const studio = homeTier('studio').weeklyMinor;
+    const enough = { ...createHousehold(studio), balance: studio };
+    expect(chargeRentThrough(enough, ECONOMY.rentEveryDays).events[0]?.kind).toBe('rent-paid');
+    const penthouse = homeTier('penthouse').weeklyMinor;
+    const short = { ...createHousehold(penthouse), balance: studio };
+    expect(chargeRentThrough(short, ECONOMY.rentEveryDays).events[0]?.kind).toBe('rent-missed');
+  });
+
+  it('knows the weekly rent of each home it can be in', () => {
+    expect(weeklyRentForHome('flat-3b')).toBe(homeTier('shared-flat').weeklyMinor);
+    expect(weeklyRentForHome('tern-house-12a')).toBe(homeTier('studio').weeklyMinor);
+    expect(weeklyRentForHome('glasshouse')).toBe(homeTier('family-house').weeklyMinor);
+    expect(weeklyRentForHome('larkhill-duplex-ground')).toBe(homeTier('duplex').weeklyMinor);
   });
 });

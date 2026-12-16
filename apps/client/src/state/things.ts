@@ -67,6 +67,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useProfile } from './profile.ts';
+import { settleTill, tillWallet } from './jar.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
 const STORAGE_KEY = 'roomate.things.v1';
@@ -315,12 +316,11 @@ export const useThings = create<ThingsStore>((set, get) => {
        * store never subtracts a price from a balance, which is the rule the
        * purchase path exists to keep.
        */
-      const profile = useProfile.getState();
-      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const wallet = tillWallet(at);
       const done = buyItem({ wallet, inventory }, itemId, at, count);
       if (!done.ok) return { ok: false, reason: done.reason };
       land(done.holdings.inventory, placements);
-      profile.addCoins(-done.paidMinor, t('jar.note.bought'));
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
       return {
         ok: true,
         line: done.item,
@@ -341,8 +341,7 @@ export const useThings = create<ThingsStore>((set, get) => {
        * applied inside the rules, and what the wallet lost comes back on the
        * receipt.
        */
-      const profile = useProfile.getState();
-      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const wallet = tillWallet(at);
       const done = buyAtVenue(
         { wallet, inventory },
         {
@@ -358,7 +357,7 @@ export const useThings = create<ThingsStore>((set, get) => {
         return { ok: false, reason: done.line ?? VENUE_REFUSAL[done.code] };
       }
       land(done.holdings.inventory, placements);
-      profile.addCoins(-done.paidMinor, t('jar.note.bought'));
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
       return {
         ok: true,
         line: done.item,
@@ -371,13 +370,12 @@ export const useThings = create<ThingsStore>((set, get) => {
 
     sell: (lineId, at, count = 1) => {
       const { inventory, placements } = get();
-      const profile = useProfile.getState();
-      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const wallet = tillWallet(at);
       const done = sellItem({ wallet, inventory }, lineId, at, count);
       if (!done.ok) return { ok: false, reason: done.reason };
       // Sold, so it is not standing in the flat any more either.
       land(done.holdings.inventory, liftPlacement(placements, lineId));
-      profile.addCoins(done.paidMinor, t('jar.note.sold'));
+      settleTill(done.holdings.wallet, done.paidMinor, t('jar.note.sold'), true);
       return { ok: true, paidMinor: done.paidMinor, leftMinor: done.leftMinor };
     },
 

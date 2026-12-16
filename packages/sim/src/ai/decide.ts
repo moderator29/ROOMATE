@@ -32,6 +32,7 @@ import { gateRefusal, interactSpot, type HouseholdState } from '../interact/inte
 import { restCapacity } from '../interact/rest.js';
 import { scheduleBias } from './schedule.js';
 import { isFreeFor, type Reservations } from './reservations.js';
+import { isBlocked } from './blocked.js';
 import type { Agent, Mess } from './types.js';
 
 /** Everything a scorer is allowed to look at. */
@@ -79,7 +80,8 @@ function housePressure(goal: GoalId, agent: Agent, world: AiWorld, bias: number)
     return Math.min(1, dirt * 0.8 + world.messes.length * AI.messPressure);
   }
   if (goal === 'work') {
-    const short = Math.max(0, ECONOMY.rentAmount - world.household.balance) / ECONOMY.rentAmount;
+    const short =
+      Math.max(0, world.household.rentMinor - world.household.balance) / world.household.rentMinor;
     const days = Math.max(1, daysUntilRent(world.clock));
     const urgency = 1 - (days - 1) / ECONOMY.rentEveryDays;
     return Math.min(1, short * (0.4 + 0.6 * urgency));
@@ -123,9 +125,10 @@ export function targetFor(
   // this the flat spends its evenings on separate chairs in silence.
   const needsCompany = goal === 'social';
   let bestCost = Number.POSITIVE_INFINITY;
+  const nowMinute = world.clock.day * 1440 + world.clock.minuteOfDay;
 
   for (const object of world.apartment.objects) {
-    if (agent.blockedObjectIds.includes(object.id)) continue;
+    if (isBlocked(agent.blocked, object.id, nowMinute)) continue;
     for (const def of interactionsForKind(object.kind)) {
       if (!wanted.includes(def.verb)) continue;
       /*

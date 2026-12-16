@@ -6,6 +6,7 @@
  * same seed replay the same day.
  */
 
+import type { BlockedObject } from './blocked.js';
 import type { CharacterId, GoalId, InteractionVerb } from '@roomate/content';
 import type { MoverState } from '../core/movement.js';
 import type { Point } from './navigate.js';
@@ -96,8 +97,8 @@ export interface Agent {
   readonly wasAt: Point | null;
   /** Absolute sim minute this agent may next re-decide. */
   readonly nextDecisionMinute: number;
-  /** Objects this raccoon could not reach today, so it stops trying. */
-  readonly blockedObjectIds: readonly string[];
+  /** Objects this raccoon could not reach lately, each until a retry minute. */
+  readonly blocked: readonly BlockedObject[];
   readonly grievances: readonly Grievance[];
   /** The good moments, bounded and decaying the same way the bad ones are. */
   readonly fondness: readonly Fondness[];

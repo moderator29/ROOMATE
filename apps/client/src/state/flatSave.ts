@@ -17,7 +17,7 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { NEED_KEYS, type NeedKey } from '@roomate/content';
+import { ECONOMY, NEED_KEYS, type NeedKey } from '@roomate/content';
 import type { HouseholdState, Needs, SimClock } from '@roomate/sim';
 import { reportSaveIssue } from './saveHealth.ts';
 import { parseComedySave, toComedySave } from './soloComedySave.ts';
@@ -52,6 +52,8 @@ const saveSchema = z.object({
     rentPaidThroughDay: z.number().int().min(0),
     choresDone: z.number().int().min(0),
     lateFeesMinor: z.number().int().min(0),
+    /* Saves from before rent by tier paid the shared flat's figure. */
+    rentMinor: z.number().int().positive().default(ECONOMY.rentAmount),
   }),
   needs: z.object(
     Object.fromEntries(NEED_KEYS.map((key) => [key, needValue])) as Record<
@@ -126,6 +128,7 @@ export const useFlatSave = create<FlatSaveStore>(() => ({
         rentPaidThroughDay: 0,
         choresDone: 0,
         lateFeesMinor: 0,
+        rentMinor: ECONOMY.rentAmount,
       },
     });
   },

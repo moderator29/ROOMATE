@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { PURSE, slotFor } from '@roomate/content';
 import { itemsIn } from '@roomate/sim';
 import { useProfile } from './profile.ts';
+import { useJar } from './jar.ts';
 import {
   countsOf,
   linesFromCounts,
@@ -337,5 +338,26 @@ describe('selling one back', () => {
     const before = useProfile.getState().coinsMinor;
     expect(useThings.getState().sell(99, AT).ok).toBe(false);
     expect(useProfile.getState().coinsMinor).toBe(before);
+  });
+});
+
+describe('a till names the thing in the Trail', () => {
+  it('writes the purchase and the sale by name, and keeps the purse and the Jar in step', () => {
+    useJar.getState().reset();
+    const bought = useThings.getState().buy(FOOD, AT);
+    expect(bought.ok).toBe(true);
+    const wallet = useJar.getState().wallet;
+    const last = wallet.ledger.at(-1);
+    expect(last?.kind).toBe('spend');
+    expect(last?.note).toBe('Instant noodles');
+    expect(wallet.balanceMinor).toBe(useProfile.getState().coinsMinor);
+
+    const line = itemsIn(useThings.getState().inventory, 'carried')[0];
+    if (line === undefined) throw new Error('nothing carried');
+    expect(useThings.getState().sell(line.id, AT).ok).toBe(true);
+    const sold = useJar.getState().wallet.ledger.at(-1);
+    expect(sold?.kind).toBe('earn');
+    expect(sold?.note).toBe('Instant noodles');
+    expect(useJar.getState().wallet.balanceMinor).toBe(useProfile.getState().coinsMinor);
   });
 });

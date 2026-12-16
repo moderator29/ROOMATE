@@ -37,6 +37,7 @@ import type {
   DeviceState,
 } from '@roomate/sim';
 import { createLandlord } from '@roomate/sim';
+import { ECONOMY } from '@roomate/content';
 
 /** A line somebody in the flat is saying right now. */
 export interface Bubble {
@@ -317,7 +318,14 @@ const INITIAL_GAME_STATE: GameState = {
   phase: 'morning',
   needs: EMPTY_NEEDS,
   meters: { health: 0, hunger: 0, sanity: 0 },
-  household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0, lateFeesMinor: 0 },
+  household: {
+    balance: 0,
+    cleanliness: 0,
+    rentPaidThroughDay: 0,
+    choresDone: 0,
+    lateFeesMinor: 0,
+    rentMinor: ECONOMY.rentAmount,
+  },
   landlord: createLandlord(),
   devices: [],
   climate: [],

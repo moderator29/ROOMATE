@@ -284,6 +284,8 @@ export const ROOMMATE_ASKS = {
   byRoommate: {
     freeloader: {
       chancePerDay: 0.35,
+      thanks: ['Legend. I will pay you back. Spiritually.', 'You are my favourite. Today.'],
+      huff: ['Wow. Okay. I will just starve then.', 'Noted. In my diary. In pen.'],
       asks: [
         { note: 'Snacks. Emergency snacks.', amountMinor: coins(12) },
         { note: 'Bus fare. Probably.', amountMinor: coins(8) },
@@ -293,6 +295,8 @@ export const ROOMMATE_ASKS = {
     },
     billpayer: {
       chancePerDay: 0.12,
+      thanks: ['Received. Logged. Thank you.', 'Square. I updated the spreadsheet.'],
+      huff: ['I will add it to the tab. With interest.', 'The spreadsheet remembers.'],
       asks: [
         { note: 'Your share of the internet, to the coin.', amountMinor: coins(18) },
         { note: 'Washing-up liquid. Receipt on the fridge.', amountMinor: coins(4) },
@@ -300,6 +304,8 @@ export const ROOMMATE_ASKS = {
     },
     boss: {
       chancePerDay: 0.15,
+      thanks: ['Smart move. You will see returns.', 'Welcome to the team.'],
+      huff: ['Your loss. Big loss. Huge.', 'Fine. Less for you later.'],
       asks: [
         { note: 'Investment opportunity. Do not ask questions.', amountMinor: coins(30) },
         { note: 'Team spirit fund. Team is me.', amountMinor: coins(10) },
@@ -307,6 +313,8 @@ export const ROOMMATE_ASKS = {
     },
     bosslady: {
       chancePerDay: 0.1,
+      thanks: ['Thank you. The flat thanks you too.', 'Good. Someone here is an adult.'],
+      huff: ['I will remember this at the house meeting.', 'Fine. I will buy it. Again.'],
       asks: [
         { note: 'Flat fund. New mop. The old one knows things.', amountMinor: coins(10) },
         { note: 'Plant food. The plant deserves better.', amountMinor: coins(6) },
@@ -317,6 +325,16 @@ export const ROOMMATE_ASKS = {
   readonly openMax: number;
   readonly lapseDays: number;
   readonly byRoommate: Readonly<
-    Record<string, { readonly chancePerDay: number; readonly asks: readonly RoommateAsk[] }>
+    Record<
+      string,
+      {
+        readonly chancePerDay: number;
+        /** What they say back when you pay. */
+        readonly thanks: readonly string[];
+        /** What they say back when you turn them down. */
+        readonly huff: readonly string[];
+        readonly asks: readonly RoommateAsk[];
+      }
+    >
   >;
 };

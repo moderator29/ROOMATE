@@ -18,9 +18,9 @@
 
 import { create } from 'zustand';
 import { t } from '@roomate/content';
-import { orderAtCounter, openWallet, type CounterReceipt, type SimClock } from '@roomate/sim';
+import { orderAtCounter, type CounterReceipt, type SimClock } from '@roomate/sim';
 import type { CounterRefusal, OrderAtCounterIntent } from '@roomate/shared';
-import { useProfile } from './profile.ts';
+import { settleTill, tillWallet } from './jar.ts';
 
 /** What the till said about one order. */
 export type CounterAnswer =
@@ -79,8 +79,7 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
       sender({ ...order, requestId });
       return requestId;
     }
-    const profile = useProfile.getState();
-    const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+    const wallet = tillWallet(clock);
     const done = orderAtCounter({ wallet, receipts: get().receipts, ...order, requestId, clock });
     if (!done.ok) {
       set({
@@ -96,7 +95,7 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
       return requestId;
     }
     // A repeat moved nothing: the coins came off the first time.
-    if (!done.repeat) profile.addCoins(-done.receipt.paidMinor, t('jar.note.order'));
+    if (!done.repeat) settleTill(done.wallet, -done.receipt.paidMinor, t('jar.note.order'));
     set({
       receipts: done.receipts,
       answer: {

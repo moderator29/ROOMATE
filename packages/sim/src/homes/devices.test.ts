@@ -114,6 +114,7 @@ describe('paying for the electricity', () => {
     rentPaidThroughDay: 0,
     choresDone: 0,
     lateFeesMinor: 0,
+    rentMinor: 120_000,
   };
 
   it('takes the bill once out of a jar that covers it, and clears the meter', () => {

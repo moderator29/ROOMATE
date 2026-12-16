@@ -2783,3 +2783,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - A shareable raccoon card: your raccoon, username and flat, as an image to post. Small.
 - A press and creators page: trailer, stills, logos and a short fact sheet. Small.
 - A launch-night event in the city: fireworks over the skyline, everyone online gathered at the crown. Medium.
+
+## 16 December: accounts (lane 7)
+
+1. **"Continue as @pebble" on a known browser after the ten days.** The username stays in this browser and the password box opens already filled in by the password manager: one tap back in, not a full sign-in. Small (half a day).
+2. **Magic first name.** When the username step opens, start the box with a free name built from the raccoon picked on the landing page (`boss` becomes `boss.den`), so most players tap "That is me" and are in. Small.
+3. **Passkeys later.** Supabase Auth's WebAuthn sign-in, on the same accounts, would remove the password for phones that support it. Medium; needs the founder's yes and a dashboard setting.
+4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
+5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).

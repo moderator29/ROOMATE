@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { characterIdSchema } from '@roomate/shared';
 import { DEFAULT_CHARACTER_ID } from '@roomate/content';
 import { Router } from './Router.tsx';
+import { AccountGate } from '../auth/AccountGate.tsx';
 import { DevRecap } from './DevRecap.tsx';
 import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
@@ -190,7 +191,12 @@ export function App(): React.JSX.Element {
     );
   }
 
-  return <Router />;
+  /* Login first (founder, 16 December): every player has an account before playing. */
+  return (
+    <AccountGate>
+      <Router />
+    </AccountGate>
+  );
 }
 
 /** Throws on render: the dev-only stand-in for a screen that breaks. */

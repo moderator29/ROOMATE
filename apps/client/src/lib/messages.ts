@@ -6,8 +6,9 @@
  *
  * 1. **An authentication failure is never shown raw.** A sign-in error can
  *    carry a provider's wording, a URL or a hint about whether an address
- *    has an account. Every one of them is mapped to a line in the copy
- *    table, so a player reads ROOMATE and a stranger learns nothing.
+ *    has an account. The account routes answer with a code only, and each
+ *    code is one line of copy (`auth/api.ts`), so a player reads ROOMATE
+ *    and a stranger learns nothing.
  * 2. **A money refusal is shown exactly as the database wrote it.** The
  *    three audited functions refuse in words a player can act on — how much
  *    was needed and how much was held — and softening those would be the
@@ -53,65 +54,6 @@ export function moneyRefusal(message: string | undefined): Refusal {
     return { message: message.trim(), retryable: false };
   }
   return { message: t('account.error.generic'), retryable: true };
-}
-
-/** The kinds of account failure the screens tell apart. */
-type AuthFailure =
-  'credentials' | 'exists' | 'confirm' | 'rate' | 'network' | 'email' | 'password' | 'generic';
-
-const FAILURE_COPY = {
-  credentials: 'account.error.credentials',
-  exists: 'account.error.exists',
-  confirm: 'account.error.confirm',
-  rate: 'account.error.rate',
-  network: 'account.error.network',
-  email: 'account.error.email',
-  password: 'account.error.password',
-  generic: 'account.error.generic',
-} as const;
-
-const RETRYABLE: ReadonlySet<AuthFailure> = new Set<AuthFailure>(['rate', 'network', 'generic']);
-
-/**
- * Which failure a Supabase auth error is.
- *
- * `code` is the stable field — the message is prose and changes between
- * releases — so the code is read first and the message only as a fallback
- * for the few errors that carry no code.
- */
-function failureOf(code: string | undefined, message: string): AuthFailure {
-  switch (code) {
-    case 'invalid_credentials':
-      return 'credentials';
-    case 'user_already_exists':
-    case 'email_exists':
-      return 'exists';
-    case 'email_not_confirmed':
-      return 'confirm';
-    case 'over_request_rate_limit':
-    case 'over_email_send_rate_limit':
-      return 'rate';
-    case 'validation_failed':
-    case 'email_address_invalid':
-      return 'email';
-    case 'weak_password':
-      return 'password';
-    default:
-      break;
-  }
-  const lower = message.toLowerCase();
-  if (lower.includes('failed to fetch') || lower.includes('network')) return 'network';
-  if (lower.includes('rate limit')) return 'rate';
-  if (lower.includes('already registered')) return 'exists';
-  if (lower.includes('confirm')) return 'confirm';
-  if (lower.includes('invalid login')) return 'credentials';
-  return 'generic';
-}
-
-/** The one line a screen shows when an account call fails. */
-export function authRefusal(error: { code?: string | undefined; message: string }): Refusal {
-  const failure = failureOf(error.code, error.message);
-  return { message: t(FAILURE_COPY[failure]), retryable: RETRYABLE.has(failure) };
 }
 
 /** The refusal shown when this build has no account server configured. */

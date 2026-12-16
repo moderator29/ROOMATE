@@ -1,5 +1,7 @@
 /**
- * The way into ROOMATE, tested without a network.
+ * The way into ROOMATE from the Den, tested without a network or an account
+ * server (no `VITE_SUPABASE_*`), so the game is not gated. The gate itself,
+ * the code, the username and the ten-day rule are `accounts-gate.spec.ts`.
  *
  * What a sign-in actually does needs a live project and a real account, and
  * that is proved by hand against the real one — a committed test that signs
@@ -37,25 +39,28 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('profile-screen')).toBeVisible({ timeout: 30_000 });
 });
 
-test('the Den offers a way in, and it opens on sign in', async ({ page }) => {
+test('the Den offers a way in, and it opens on the welcome', async ({ page }) => {
   await expect(page.getByTestId('account-panel')).toBeVisible();
   await page.getByTestId('account-open').click();
 
   const card = page.getByTestId('account-card');
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute('aria-modal', 'true');
-  await expect(page.getByTestId('account-email')).toBeVisible();
+  await expect(page.getByTestId('account-welcome-signup')).toBeVisible();
+  await page.getByTestId('account-welcome-signin').click();
+  /* Sign in asks for two things: a username or email, and the password. */
+  await expect(page.getByTestId('account-identifier')).toBeVisible();
   await expect(page.getByTestId('account-password')).toBeVisible();
-  /* Sign in asks for two things, not three. */
-  await expect(page.getByTestId('account-name')).toHaveCount(0);
+  await expect(page.getByTestId('account-email')).toHaveCount(0);
 });
 
 test('every control clears the 44px floor', async ({ page }) => {
   await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signin').click();
   /* The card eases in from 98 per cent, so measure once it has landed. */
   await expect(page.getByTestId('account-card')).toBeVisible();
   await page.waitForTimeout(400);
-  for (const id of ['account-email', 'account-password', 'account-submit', 'account-switch']) {
+  for (const id of ['account-identifier', 'account-password', 'account-submit', 'account-switch']) {
     const box = await page.getByTestId(id).boundingBox();
     expect(box, id).not.toBeNull();
     expect(box?.height ?? 0, id).toBeGreaterThanOrEqual(44);
@@ -67,6 +72,7 @@ test('the card fits the screen it is drawn on', async ({ page }, info) => {
   if (!view) throw new Error('This spec needs a fixed viewport.');
 
   await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signup').click();
   await expect(page.getByTestId('account-card')).toBeVisible();
   await page.waitForTimeout(400);
   const box = await page.getByTestId('account-card').boundingBox();
@@ -75,25 +81,32 @@ test('the card fits the screen it is drawn on', async ({ page }, info) => {
   expect(box?.width ?? 0, info.project.name).toBeLessThanOrEqual(view.width);
 });
 
-test('sign up asks for a name, and refuses a bad one', async ({ page }) => {
+test('sign up asks for an email and a password, and refuses bad ones', async ({ page }) => {
   await page.getByTestId('account-open').click();
-  await page.getByTestId('account-switch').click();
-  await expect(page.getByTestId('account-name')).toBeVisible();
-
-  await page.getByTestId('account-name').fill('x');
+  await page.getByTestId('account-welcome-signup').click();
   await page.getByTestId('account-email').fill('not-an-address');
   await page.getByTestId('account-password').fill('short');
   await page.getByTestId('account-submit').click();
 
-  /* Nothing was sent: three refusals, in our own words, and the card stays. */
-  await expect(page.getByText('Two to fourteen letters, please.')).toBeVisible();
+  /* Nothing was sent: two refusals, in our own words, and the card stays. */
   await expect(page.getByText('That email does not look right.')).toBeVisible();
   await expect(page.getByText('Eight characters or more, please.')).toBeVisible();
   await expect(page.getByTestId('account-card')).toBeVisible();
 });
 
+test('a new password shows how strong it looks as it is typed', async ({ page }) => {
+  await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signup').click();
+  const box = page.getByTestId('account-password');
+  await box.fill('password1');
+  await expect(page.getByTestId('account-strength')).toHaveAttribute('data-strength', 'weak');
+  await box.fill('Bins at midnight, 4 of us!');
+  await expect(page.getByTestId('account-strength')).toHaveAttribute('data-strength', 'strong');
+});
+
 test('a password can be read back, and is hidden by default', async ({ page }) => {
   await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signin').click();
   const box = page.getByTestId('account-password');
   await box.fill('CorrectHorse1');
   await expect(box).toHaveAttribute('type', 'password');
@@ -101,11 +114,23 @@ test('a password can be read back, and is hidden by default', async ({ page }) =
   await expect(box).toHaveAttribute('type', 'text');
 });
 
-test('forgotten password asks for the email alone', async ({ page }) => {
+test('forgotten password asks for a username or email alone', async ({ page }) => {
   await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signin').click();
   await page.getByTestId('account-forgot').click();
-  await expect(page.getByTestId('account-email')).toBeVisible();
+  await expect(page.getByTestId('account-identifier')).toBeVisible();
   await expect(page.getByTestId('account-password')).toHaveCount(0);
+});
+
+test('a build with no account server says so, in our words', async ({ page }) => {
+  await page.getByTestId('account-open').click();
+  await page.getByTestId('account-welcome-signin').click();
+  await page.getByTestId('account-identifier').fill('pebble');
+  await page.getByTestId('account-password').fill('bins-at-midnight');
+  await page.getByTestId('account-submit').click();
+  await expect(page.getByTestId('account-refusal')).toHaveText(
+    'Accounts are not set up in this build.',
+  );
 });
 
 test('escape closes it, and the Den is still there', async ({ page }) => {

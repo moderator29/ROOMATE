@@ -11,6 +11,23 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Lane 7, 16 Dec: accounts, login first (branch `lane7-accounts`)
+
+Founder's follow-up 15 (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`). How it is built: `docs/DECISIONS.md`, "how login first is built".
+
+- [x] Server engine `packages/accounts` behind `api/auth/[action].ts`: sign-up code, verify, username check and claim, login by username or email, reset by code with a one-time grant, `status` for readiness. Zod on every body; codes hashed under a pepper; 10 min, 5 tries, 30 s resend, per-email and per-address limits; nothing reveals whether an email has an account.
+- [x] Resend email (code big and centred, plain-text part, no images, links or pixels) from `ROOMATE <hello@getroomate.app>`; tested with mocks only.
+- [x] Migration `20261216200000_roomate_accounts.sql`: usernames on `profiles.handle` (case-insensitive unique), `email_codes`, service-role-only functions. Checked on a local Postgres 16; **not applied**.
+- [x] Username rules, reserved and unkind lists, suggestions (sim + content); password strength hint; the ten-day rule.
+- [x] Client: `AccountGate` before the game, the card's seven steps (welcome, sign up, code, username, sign in, forgot, new password), the Den panel shows `@username`. `rememberRaccoonChoice()` hook for the landing picker (lane 6).
+- [x] Tests: vitest (accounts engine, sim rules, guard), e2e `account.spec.ts` (Den, no server) and `accounts-gate.spec.ts` (gate with stand-in routes; run with `E2E_ACCOUNTS=1`).
+- [x] Code review fixes: per-address daily tries cap across codes; code used up only after the account or password is saved; weak-password answer; 72-byte limit; login limit keyed on name and address; player address forwarded to the auth server; gate falls open only on a definite "not set up".
+- [ ] **Founder:** apply the migration; set `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `AUTH_CODE_PEPPER` (and `SUPABASE_URL`, `SUPABASE_ANON_KEY` if not already) in Vercel (a `sb_secret_` key is best); verify getroomate.app in Resend; dashboard settings, including IP address forwarding (`docs/DEPLOY.md`, "Accounts").
+- [ ] **Coordinator:** one live test after review (a real email).
+- [ ] Stills: phone (844x390) taken in `docs/screens/accounts-16dec/`; phone-small, tablet, desktop and the upright rotate card still to take (`E2E_ACCOUNTS=1 E2E_BASE_URL=<dev url> flock /tmp/roomate-render.lock npx playwright test tests/e2e/accounts-gate.spec.ts`), and re-take phone for the welcome focus-ring and "Change email" fixes.
+- [ ] Lane 6: call `rememberRaccoonChoice(id)` from the landing picker, and restyle the card to the site brand when opened from the landing page.
+- [ ] Later: change username from the Den (the route already allows re-claiming); Google and Apple sign-in on the same accounts; server-side "last active" stamp so staff can see idle accounts.
+
 ## Lane 4, 16 Dec afternoon: airport, vehicles, plane, cabins, rides (`docs/LANES-16DEC.md`)
 
 - [x] Merged the stopped vehicles and flows agents (`worktree-agent-a8344081310451fd7`, `worktree-agent-ad761dbcf4177087d`) and their unsaved files; hero cabin drafts are safe in `docs/drafts/hero-cabins/`.

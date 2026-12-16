@@ -145,6 +145,7 @@ export * from './controls/bindings.js';
 export * from './profile/dailyStreak.js';
 export * from './support/index.js';
 export * from './cloud/index.js';
+export * from './accounts/index.js';
 export * from './vehicle/collection.js';
 export * from './furniture/models.js';
 export * from './recs/index.js';

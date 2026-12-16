@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
@@ -6,10 +6,11 @@ import styles from './account.module.css';
 
 /**
  * `password` draws the reveal paddle; `email` brings up the address keyboard
- * on a phone and turns capitalising and correcting off, both of which
- * mangle an email address.
+ * on a phone; `username` and `identifier` are typed exactly as they are,
+ * with no capital letter added and no autocorrect, which would otherwise
+ * mangle a name or an address.
  */
-export type AuthFieldKind = 'text' | 'email' | 'password';
+export type AuthFieldKind = 'text' | 'email' | 'password' | 'username' | 'identifier';
 
 export interface AuthFieldProps {
   readonly label: string;
@@ -19,10 +20,17 @@ export interface AuthFieldProps {
   /** A friendly line under the input. Null while the field is fine. */
   readonly error?: string | null;
   readonly hint?: string;
+  /** Draws the hint as good news. */
+  readonly hintTone?: 'soft' | 'good';
   /** What the browser's own password manager should fill in. */
   readonly autoComplete?: string;
   readonly maxLength?: number;
   readonly disabled?: boolean;
+  readonly autoFocus?: boolean;
+  /** Something drawn inside the box at its end: a tick, a spinner. */
+  readonly trailing?: ReactNode;
+  /** Extra content under the message line: the strength bar. */
+  readonly below?: ReactNode;
   readonly testId?: string;
 }
 
@@ -42,9 +50,13 @@ export function AuthField({
   kind = 'text',
   error = null,
   hint,
+  hintTone = 'soft',
   autoComplete,
   maxLength,
   disabled = false,
+  autoFocus = false,
+  trailing,
+  below,
   testId,
 }: AuthFieldProps): React.JSX.Element {
   const id = useId();
@@ -58,25 +70,30 @@ export function AuthField({
         {label}
       </label>
       <div className={styles.inputRow}>
-        <input
-          id={id}
-          className={styles.input}
-          type={password && !shown ? 'password' : 'text'}
-          inputMode={kind === 'email' ? 'email' : 'text'}
-          value={value}
-          maxLength={maxLength}
-          disabled={disabled}
-          autoComplete={autoComplete}
-          autoCapitalize={kind === 'text' ? 'words' : 'off'}
-          autoCorrect="off"
-          spellCheck={false}
-          aria-invalid={error !== null}
-          aria-describedby={messageId}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-          data-testid={testId}
-        />
+        <div className={styles.inputWrap}>
+          <input
+            id={id}
+            className={cx(styles.input, trailing !== undefined && styles.inputTrailing)}
+            type={password && !shown ? 'password' : 'text'}
+            inputMode={kind === 'email' ? 'email' : 'text'}
+            enterKeyHint="go"
+            value={value}
+            maxLength={maxLength}
+            disabled={disabled}
+            autoComplete={autoComplete}
+            autoCapitalize={kind === 'text' ? 'words' : 'none'}
+            autoCorrect="off"
+            autoFocus={autoFocus}
+            spellCheck={false}
+            aria-invalid={error !== null}
+            aria-describedby={messageId}
+            onChange={(event) => {
+              onChange(event.target.value);
+            }}
+            data-testid={testId}
+          />
+          {trailing === undefined ? null : <span className={styles.trailing}>{trailing}</span>}
+        </div>
         {password ? (
           <button
             type="button"
@@ -92,13 +109,14 @@ export function AuthField({
           </button>
         ) : null}
       </div>
-      <div className={styles.message} id={messageId}>
+      <div className={styles.message} id={messageId} aria-live="polite">
         {error !== null ? (
           <span className={styles.error}>{error}</span>
         ) : hint === undefined ? null : (
-          <span className={styles.hint}>{hint}</span>
+          <span className={hintTone === 'good' ? styles.goodHint : styles.hint}>{hint}</span>
         )}
       </div>
+      {below}
     </div>
   );
 }

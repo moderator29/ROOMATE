@@ -56,15 +56,14 @@ const TRIM: Readonly<Record<string, number>> = {
   showroom: 3.6,
 };
 /**
- * Takes that do not make the film: the walk ran into a wall or a coat rack
- * (the flat, the reception, the bed), or the page is a bare studio (car-follow).
+ * Takes that do not make the film: the lens sits inside a body (toaster),
+ * or the page is a bare studio (car-follow). `FILM4_LEAVE_OUT` (ids, commas)
+ * leaves out more for one cut, while a take is being made again.
  */
 const LEFT_OUT: ReadonlySet<string> = new Set([
-  'flat',
-  'reception',
-  'bed',
   'car-follow',
   'toaster',
+  ...(process.env.FILM4_LEAVE_OUT ?? '').split(',').filter((id) => id !== ''),
 ]);
 /**
  * Seconds skipped at a take's head: a film 3 moment whose lens opens

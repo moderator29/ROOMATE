@@ -18,6 +18,7 @@ import {
   CABIN_ACTING,
   CABIN_ENTRY,
   LAP_BELT as B,
+  WORK_COSTUMES,
   cabinRowZ,
   cabinSeatX,
   cabinSitForward,
@@ -162,7 +163,10 @@ function Crew({ service }: { readonly service: boolean }): React.JSX.Element {
     }),
     [service],
   );
-  return <CharacterRig characterId={C.crew.who} motion={motion} />;
+  /* ROOMATE's gold wings on the chest: the airline's own crew. */
+  return (
+    <CharacterRig characterId={C.crew.who} motion={motion} worn={WORK_COSTUMES['cabin-crew']} />
+  );
 }
 
 export interface CabinSeat {

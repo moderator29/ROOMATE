@@ -58,6 +58,7 @@ const KIT_CUTS: readonly GarmentCut[] = [
   'boots',
   'clogs',
   'gown',
+  'wingPin',
 ];
 
 describe('garment geometry', () => {

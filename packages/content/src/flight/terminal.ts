@@ -83,15 +83,14 @@ export const AIRPORT_COLOURS = {
   boardRow: '#2b3a5e',
   boardText: '#f3d27a',
   boardLit: '#ffd98a',
-  /** Carriers. Bandit Air: purple and gold with a white mask. */
-  bandit: '#4b2e83',
-  banditGold: '#e9b949',
-  /** Hopscotch: cream with coral dots. */
-  hopscotch: '#f4ead8',
-  hopscotchCoral: '#ef7b62',
-  /** Lumen: navy with a pale blue line. */
-  lumen: '#1f2f56',
-  lumenLine: '#9cc7e8',
+  /** The airline: ROOMATE's night indigo and gold (`livery.ts`), and its cream. */
+  brand: '#2a2163',
+  brandGold: '#f5b427',
+  brandCream: '#f4ecdc',
+  /** The hall's two warm and cool accents: luggage, cones, the stop row on the board. */
+  coral: '#ef7b62',
+  navy: '#1f2f56',
+  paleBlue: '#9cc7e8',
   /** Aircraft body white, and the dark of the windows. */
   fuselage: '#f5f5f2',
   window: '#2c3440',
@@ -245,7 +244,7 @@ function seatRow(
 /* ---------------------------------------------------------------- landside */
 
 const CHECKIN_Z = 17.4;
-/** The four desks, west to east: two Bandit Air, two Hopscotch. */
+/** The four desks, west to east: two for the ROOMATE mainline, two for ROOMATE Hop. */
 const DESK_X = [3.6, 6.2, 8.8, 11.4] as const;
 
 /** The desk the player is served at: desk four. Desk one serves the queue. */

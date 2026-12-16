@@ -19,7 +19,7 @@ function flight(departsAt: number, delayMinutes = 0): FlightDeparture {
     flightId: 'test-d2-0',
     routeId: 'riverside-saltmere',
     carrier: 'bandit',
-    label: 'Bandit Air 200',
+    label: 'ROOMATE 200',
     from: 'riverside-intl',
     to: 'saltmere-coast',
     toName: 'Saltmere',

@@ -35,6 +35,14 @@ export type AirframeLod = 0 | 1 | 2;
 /** Where the fuselage stops and the fin's art begins in the atlas, along u. */
 export const FIN_U = 0.8;
 
+/**
+ * The nacelle column at the end of the fuselage's strip: v under this is
+ * the intake lip's colour, the rest the cowl's. The engines read these two.
+ */
+export const NACELLE_LIP_TOP = 0.08;
+const NACELLE_LIP_V = 0.03;
+const NACELLE_V = 0.6;
+
 interface Detail {
   readonly around: number;
   readonly stations: number;
@@ -178,6 +186,32 @@ interface FoilSpan {
   };
 }
 
+/** The fin's outline in the local frame: root and tip heights, leading edges, and root chord. */
+export interface FinShape {
+  readonly rootY: number;
+  readonly rootZ: number;
+  readonly tipY: number;
+  readonly tipZ: number;
+  /** Chord at the root; the tip's is 0.38 of it. */
+  readonly chord: number;
+}
+
+export function finShape(frame: AirframeDef): FinShape {
+  const finS = 0.8;
+  const section = fuselageSection(frame, finS);
+  const rootY = section.y + section.r * 0.7;
+  const rootZ = frame.length / 2 - finS * frame.length;
+  const sweep = Math.tan(((frame.propeller ? 30 : 40) * Math.PI) / 180);
+  const chord = frame.rootChord * (frame.propeller ? 1.25 : 1.05);
+  return {
+    rootY,
+    rootZ,
+    tipY: frame.height,
+    tipZ: rootZ - (frame.height - rootY) * sweep,
+    chord,
+  };
+}
+
 /** A tapered foil between two sections, with closed ends. Chord runs toward -z. */
 function foil(span: FoilSpan, points: number): BufferGeometry {
   const b = new Builder();
@@ -239,11 +273,12 @@ function lathe(
   around: number,
   centre: readonly [number, number, number],
   u = FIN_U - 0.002,
-  v = 0.5,
+  v: number | readonly number[] = 0.5,
 ): BufferGeometry {
   const b = new Builder();
   const rings: number[][] = [];
   profile.forEach((p, i) => {
+    const ringV = typeof v === 'number' ? v : (v[i] ?? v[v.length - 1] ?? 0.5);
     const next = profile[Math.min(profile.length - 1, i + 1)] ?? p;
     const prev = profile[Math.max(0, i - 1)] ?? p;
     const slope = (prev.r - next.r) / (Math.abs(next.z - prev.z) || 1);
@@ -255,7 +290,7 @@ function lathe(
           [centre[0] + Math.sin(a) * p.r, centre[1] + Math.cos(a) * p.r, centre[2] + p.z],
           [Math.sin(a), Math.cos(a), slope],
           u,
-          v,
+          ringV,
         ),
       );
     }
@@ -469,6 +504,7 @@ export function buildAirframe(
             : [
                 { z: 0, r: eRadius * 0.86 },
                 { z: -0.03 * eLength, r: eRadius },
+                { z: -0.1 * eLength, r: eRadius },
                 { z: -0.55 * eLength, r: eRadius * 0.98 },
                 { z: -0.9 * eLength, r: eRadius * 0.72 },
                 { z: -eLength, r: eRadius * 0.5 },
@@ -476,7 +512,10 @@ export function buildAirframe(
           d.round,
           [ex, eY, eFront],
           FIN_U - 0.004,
-          0.5,
+          /* The intake lip reads the livery's lip colour, the cowl behind it the nacelle's. */
+          frame.propeller
+            ? [NACELLE_LIP_V, NACELLE_LIP_V, NACELLE_V]
+            : [NACELLE_LIP_V, NACELLE_LIP_V, NACELLE_LIP_V, NACELLE_V],
         ),
       );
       if (frame.propeller) {
@@ -545,14 +584,7 @@ export function buildAirframe(
   }
 
   /* The fin, carrying the carrier's mark. */
-  const finS = 0.8;
-  const finSection = fuselageSection(frame, finS);
-  const finRootY = finSection.y + finSection.r * 0.7;
-  const finRootZ = L / 2 - finS * L;
-  const finHeight = frame.height - finRootY;
-  const finSweep = Math.tan(((frame.propeller ? 30 : 40) * Math.PI) / 180);
-  const finChord = frame.rootChord * (frame.propeller ? 1.25 : 1.05);
-  const finTipZ = finRootZ - finHeight * finSweep;
+  const { rootY: finRootY, rootZ: finRootZ, tipZ: finTipZ, chord: finChord } = finShape(frame);
   paint.push(
     foil(
       {

@@ -66,10 +66,10 @@ interface Run {
   readonly activities: ReadonlySet<string>;
 }
 
-function run(seed: string, hour: number, steps: number): Run {
+function run(seed: string, hour: number, steps: number, population = 40): Run {
   const ground = testGround();
   let clock = createClock(3, hour);
-  let state = createCrowd(seed, ground, clock, 40);
+  let state = createCrowd(seed, ground, clock, population);
   let snapshot = stepCrowd(state, {
     clock,
     previousClock: clock,
@@ -323,8 +323,13 @@ describe('somebody sitting down is sitting on something', () => {
 describe('the street is dressed for work', () => {
   const colours: readonly string[] = Object.values(WORKWEAR);
 
+  /*
+   * Eighty rather than forty: since the commuters and the evening crowd
+   * joined the roles (16 December) a forty-person street at eleven can
+   * honestly have nobody on a stall, and the claim is about a street.
+   */
   it('has some of the street on duty and some of it not', () => {
-    const { snapshot } = run('dressed', 11, 240);
+    const { snapshot } = run('dressed', 11, 240, 80);
     const on = snapshot.people.filter((person) => person.workwear !== null);
     const off = snapshot.people.filter((person) => person.workwear === null);
     expect(on.length).toBeGreaterThan(0);
@@ -363,7 +368,7 @@ describe('the street is dressed for work', () => {
      * telling the person serving from the person being served is the one
      * thing the garment exists to do.
      */
-    const { snapshot } = run('dressed', 11, 600);
+    const { snapshot } = run('dressed', 11, 600, 80);
     const queuing = snapshot.people.filter((person) => person.activity === 'queuing');
     expect(queuing.length).toBeGreaterThan(0);
     for (const person of queuing) expect(person.workwear).toBeNull();

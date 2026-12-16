@@ -106,6 +106,14 @@ const {
   mouthBend,
   mouthLine,
   mouthDrop,
+  mouthLift,
+  mouthSpan,
+  mouthDeepest,
+  grittedTeeth,
+  mouthInside,
+  mouthDeep,
+  tongue: tongueColour,
+  teeth: teethColour,
   eraseWide,
   eraseTall,
   browLift,
@@ -116,6 +124,15 @@ const {
   browDark,
   lidLift,
 } = FACE_DRAW;
+
+/** A colour as a GLSL vec3, in linear light like the material's own colours. */
+const lin = (hex: number): string => {
+  const c = (byte: number): number => {
+    const s = byte / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return `vec3(${n(c((hex >> 16) & 255))}, ${n(c((hex >> 8) & 255))}, ${n(c(hex & 255))})`;
+};
 
 /** A colour as a GLSL vec3. */
 const rgb = (hex: number): string =>
@@ -148,47 +165,72 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float uu = clamp(u, -1.0, 1.0);
   float bend = roomateFaceC.y * ${n(mouthBend)} * roomateFaceMouth.y;
   float wobble = roomateFaceD.y * sin(u * 8.5 + t * 7.0) * roomateFaceMouth.y * 0.045;
-  float lineY = my + bend * (uu * uu - 0.4) + roomateFaceD.x * uu * roomateFaceMouth.y * 0.22 + wobble;
   float open = roomateFaceC.z;
-  float shape = pow(max(1.0 - uu * uu, 0.0), 0.7);
+  // The opening is a soft rounded shape in the middle of the line: its corners
+  // close before the line's own, so the mouth stays inside the muzzle.
+  float ow = hw * ${n(mouthSpan)};
+  float v = clamp(p.x / max(ow, 0.0001), -1.0, 1.0);
+  float shape = sqrt(max(1.0 - v * v, 0.0));
+  // Open, the upper lip flattens over the opening: a soft D, not a deep V.
+  float flatten = 1.0 - 0.55 * shape * smoothstep(0.0, 0.4, open);
+  float lineY = my + bend * (uu * uu - 0.4) * flatten + roomateFaceD.x * uu * roomateFaceMouth.y * 0.22 + wobble;
   // A wider mouth behind shades opens no deeper: the jaw is the design's own (F.w is the widening).
   float jaw = roomateFaceMouth.y / max(roomateFaceF.w, 1.0);
-  float upperY = lineY + open * 0.16 * jaw * shape;
-  float lowerY = lineY - open * ${n(mouthDrop)} * jaw * shape;
+  // Eased so a quiet syllable still parts the lips, and a full jaw is no bigger.
+  float gape = pow(open, 0.7);
+  float upperY = lineY + gape * ${n(mouthLift)} * jaw * pow(shape, 1.6);
+  // Never deeper than the opening is wide: a mouth, not a well.
+  float drop = min(gape * ${n(mouthDrop)} * jaw, ow * ${n(mouthDeepest)});
+  float lowerY = lineY - drop * pow(shape, 0.85);
   float within = abs(u) - 1.0;
-  // Inside of the open mouth.
-  float inside = roomateCover(max(max(p.y - upperY, lowerY - p.y), within * hw), px, 0.0015);
+  float withinOpen = abs(p.x) - ow;
+  float height = max(upperY - lowerY, 0.0001);
+  // Inside of the open mouth: lit just inside the lower lip, deep at the back.
+  float inside = roomateCover(max(max(p.y - upperY, lowerY - p.y), withinOpen), px, 0.0008);
   inside *= step(0.002, open);
-  vec3 mouthInside = vec3(0.353, 0.094, 0.125);
-  float depth = clamp((upperY - p.y) / max(upperY - lowerY, 0.0001), 0.0, 1.0);
-  vec3 cavity = mix(mouthInside * 1.25, mouthInside * 0.55, depth);
-  // Tongue at the bottom of it.
-  float tongueIn = roomateCover(roomateEllipse(p - vec2(0.0, lowerY + 0.25 * (upperY - lowerY) * 0.3), vec2(hw * 0.6, (upperY - lowerY) * 0.45 + 0.002)), px, 0.002);
-  cavity = mix(cavity, vec3(0.886, 0.44, 0.486) * 0.9, tongueIn * 0.85);
-  // Teeth along the top, or gritted across it.
-  float teethBand = mix(0.3, 1.0, step(open, 0.3)) * (upperY - lowerY);
-  float teeth = roomateFaceD.z * step(upperY - teethBand, p.y);
-  float gap = 1.0 - roomateCover(abs(p.y - (upperY - teethBand * 0.5)) - 0.0012, px, 0.0) * step(open, 0.3);
+  float depth = clamp((p.y - lowerY) / height, 0.0, 1.0);
+  float rim = 1.0 - smoothstep(0.0, 0.55, depth);
+  vec3 cavity = mix(${lin(mouthDeep)}, ${lin(mouthInside)}, rim * 0.8 * (0.55 + 0.45 * shape));
+  // The tongue: the top of a soft dome resting on the floor of the mouth.
+  vec2 tq = p - vec2(0.0, lowerY - height * 0.05);
+  float tongueIn = roomateCover(roomateEllipse(tq, vec2(ow * 0.46, height * 0.34 + 0.0005)), px, height * 0.12);
+  vec3 tongueCol = ${lin(tongueColour)} * (0.5 + 0.35 * smoothstep(0.0, 0.3, depth));
+  cavity = mix(cavity, tongueCol, tongueIn * 0.85);
+  // Teeth: a narrow band under the upper lip, darker towards the corners. A grimace
+  // (teeth past ${n(grittedTeeth)}) on a barely open mouth fills it; a talking hint never does.
+  float gritted = (1.0 - smoothstep(0.18, 0.32, open)) * step(${n(grittedTeeth)}, roomateFaceD.z);
+  float teethBand = mix(0.24, 1.0, gritted) * height * (0.55 + 0.45 * shape);
+  // A hint shows only once the mouth is open enough to hold it, or a small mouth reads as shut.
+  float teethRoom = max(gritted, smoothstep(0.24, 0.42, open));
+  float teeth = min(1.0, roomateFaceD.z * 1.8) * teethRoom * roomateCover(upperY - teethBand - p.y, px, 0.0006);
+  float gap = 1.0 - roomateCover(abs(p.y - (upperY - teethBand * 0.5)) - 0.0009, px, 0.0) * gritted;
   teeth *= gap;
-  cavity = mix(cavity, vec3(0.957, 0.945, 0.918) * (0.9 + 0.1 * depth), clamp(teeth, 0.0, 1.0));
+  vec3 teethCol = ${lin(teethColour)} * (0.7 + 0.3 * shape) * (0.88 + 0.12 * smoothstep(upperY - teethBand, upperY, p.y));
+  cavity = mix(cavity, teethCol, clamp(teeth, 0.0, 1.0));
   col = mix(col, cavity, inside * mask);
-  rough = mix(rough, 0.35, inside);
+  rough = mix(rough, 0.4, inside);
   // The line of the lips, heavier in the middle, a tick at a smiling corner.
-  float thick = roomateFaceMouth.y * ${n(mouthLine)} * (0.55 + 0.45 * shape) * (1.0 + 0.3 * step(0.05, open));
-  float lineD = max(abs(p.y - upperY) - thick * 0.5, within * hw);
-  float lowerD = max(abs(p.y - lowerY) - thick * 0.35, within * hw) + (1.0 - step(0.05, open)) * 1.0;
+  float thick = roomateFaceMouth.y * ${n(mouthLine)} * (0.55 + 0.45 * pow(max(1.0 - uu * uu, 0.0), 0.7));
+  // Over an opening the upper lip thins, so the lip line never swallows a small mouth.
+  float lineThin = 1.0 - 0.6 * smoothstep(0.0, 0.2, open) * step(abs(p.x), ow) * shape;
+  float lineD = max(abs(p.y - upperY) - thick * 0.5 * lineThin, within * hw);
+  // The lower lip of an open mouth: a thin soft edge, not a second line.
+  float lowerD = max(abs(p.y - lowerY) - thick * 0.22, withinOpen) + (1.0 - step(0.05, open)) * 1.0;
   vec3 lineCol = mix(vec3(0.17, 0.1, 0.09), roomateFaceMuzzle, 0.18);
-  float lips = max(roomateCover(lineD, px, 0.0008), roomateCover(lowerD, px, 0.0008) * 0.85);
+  float lips = max(roomateCover(lineD, px, 0.0008), roomateCover(lowerD, px, 0.0012) * 0.6);
   float smileCorner = max(roomateFaceC.y - 0.3, 0.0);
   vec2 corner = vec2(ax - hw * 1.02, p.y - (lineY + bend * 0.6 + 0.012 * smileCorner));
   float tick = roomateCover(max(abs(corner.x + corner.y * 0.6) - thick * 0.35, abs(corner.y) - 0.012 * smileCorner - 0.001), px, 0.0006) * step(0.01, smileCorner);
   // The philtrum, from the nose down to the lip.
   float phil = roomateCover(max(abs(p.x) - thick * 0.32, max(p.y - noseBottom, upperY - p.y)), px, 0.0006);
   col = mix(col, lineCol, max(max(lips, tick), phil * 0.85) * mask);
+  // A soft shade under the lower lip of an open mouth: the chin catching less light.
+  float chin = roomateCover(max(abs(p.y - (lowerY - thick * 0.9)) - thick * 0.7, withinOpen + ow * 0.15), px, thick) * step(0.05, open);
+  col = mix(col, col * 0.86, chin * 0.6 * mask);
   // Tongue out at one corner: licking the lips.
-  vec2 tc = p - vec2(-hw * 0.55, lowerY - 0.012 * roomateFaceD.w);
-  float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.3, 0.02 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
-  col = mix(col, vec3(0.886, 0.44, 0.486), tongueOut * mask);
+  vec2 tc = p - vec2(-hw * 0.5, lineY - 0.01 * roomateFaceD.w);
+  float tongueOut = roomateCover(roomateEllipse(tc, vec2(hw * 0.24, 0.016 * roomateFaceD.w + 0.0001)), px, 0.001) * step(0.02, roomateFaceD.w) * step(p.y, lineY + 0.002);
+  col = mix(col, ${lin(tongueColour)} * (0.8 + 0.2 * smoothstep(-0.016, 0.0, tc.y)), tongueOut * mask);
   rough = mix(rough, 0.3, tongueOut);
   // Sauce: a bold glossy smear round the mouth and a run down the chin, big
   // enough to read from across the room, which is where the joke is seen.

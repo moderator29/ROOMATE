@@ -12,10 +12,70 @@
  *
  * The flat's furniture has its own cutaway tube (`props/materials.ts`);
  * this is the same line, read for characters.
+ *
+ * 16 December: the founder's Film 2 stills showed a raccoon close to a film
+ * camera gone half see-through, the one behind him showing through: two
+ * bodies blended into a ghost. A fade is for the player's own camera, which
+ * swings where it must and can end up behind somebody. A director's camera
+ * is placed on purpose, so with no play camera running (`registerPlayCamera`),
+ * or with a film's camera over it (`registerDirectorCamera`), every body is drawn solid, and keeping a lens out of a body is the framer's
+ * job.
  */
 
 import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { NEAR_FADE } from '@roomate/content';
+
+/** Live play cameras (the game's third-person `CameraRig`) and directors' cameras (a film's shot). */
+const cameras = { play: 0, director: 0 };
+
+function register(kind: keyof typeof cameras): () => void {
+  cameras[kind] += 1;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    cameras[kind] -= 1;
+  };
+}
+
+/** A play camera is driving the view from now until the returned call. */
+export function registerPlayCamera(): () => void {
+  return register('play');
+}
+
+/**
+ * A director's camera has taken the view from now until the returned call:
+ * a film shot inside a world whose play camera is still mounted (Film 2).
+ */
+export function registerDirectorCamera(): () => void {
+  return register('director');
+}
+
+/** Whether the player's own camera is driving the view, which is the only time a body may fade. */
+export function playCameraLive(): boolean {
+  return cameras.play > 0 && cameras.director === 0;
+}
+
+/**
+ * How solid a body is drawn, 0 to 1. Under a play camera, a body that may
+ * fade takes the less solid of being in the way (`occlusionFade`) and being
+ * behind a thumb (`cornerFade`); the player, a film's actor and a sleeper
+ * never fade. Under any other camera a body is all or nothing: solid, or not
+ * drawn while the lens is inside him (`NEAR_FADE.directorInsideM` from his
+ * chest), never a half-alpha ghost. `fromCameraM` is his chest's distance
+ * from the lens.
+ */
+export function solidity(
+  fadeable: boolean,
+  playCamera: boolean,
+  fromCameraM: number,
+  occlusion: () => number,
+  corner: () => number,
+): number {
+  if (!playCamera) return fromCameraM < NEAR_FADE.directorInsideM ? 0 : 1;
+  if (!fadeable) return 1;
+  return Math.min(occlusion(), corner());
+}
 
 /**
  * Gives one raccoon his own copy of every material under him, so he can fade

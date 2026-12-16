@@ -1309,6 +1309,12 @@ export const NEAR_FADE = {
   occludedOpacity: 0.28,
   /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
   insideM: 0.9,
+  /**
+   * Under a director's camera nobody fades (16 December, the Film 2 ghosts):
+   * a body is solid, or, with the lens this near his chest, inside him and
+   * not drawn. Small, so a close-up on a face is never hidden.
+   */
+  directorInsideM: 0.22,
   /** Within this of the player's chest a body is beside him, not in front of him. */
   besidePlayerM: 0.7,
   /** How long the fade takes to follow, in milliseconds. */

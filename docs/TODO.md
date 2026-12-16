@@ -11,6 +11,22 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Interiors push 16 Dec: buildings and streets (branch `interiors-push-16dec`)
+
+Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`) and the follow-up order: every street, tower and mall shows interiors; brands sparingly, numbers and trades like real places.
+
+- [x] Blade signs off the street wall, one per shop end, trades stacked vertically (`world/city/FacadeSigns.tsx`, `facadeSignPlan.ts`, content `FACADE_SIGNS`, `FACADE_TRADES`). One draw, one 1024 atlas.
+- [x] Upstairs trades with level numbers across floors 2 and 3 over the shops (same mesh and atlas).
+- [x] Eight shop trades through the shop glass (`shopInterior.ts`): shoes on wall shelves, a gym with raccoons and machines by a mirror wall, a bakery, a phone shop's wall of screens, a salon's bulb-ringed mirrors, a bookshop, a cafe menu board, a laundromat's machine doors; posters on the glass. Shopfront tile 6 to 8 bays.
+- [x] Shop glow after dark held under white so shelves still read (`facadeMaps.ts`, `SHOP_GLOW`).
+- [x] Tower and flat windows furnished in the interior-mapping shader (`roomGlass.ts`): offices a desk row with lit screens, homes a sofa facing a television that is on. Branch-free (swiftshader crashed on the first, branching version).
+- [x] The flat's TV programme: a sitcom set with two raccoons on a studio sofa and a lower-third, cutting to a nature film (`scene/KitLife.tsx`).
+- [x] Mall atrium: four fabric banners hung from the roof, wayfinding words (`world/mall/MallBanners.tsx`, content `MALL_BANNERS`).
+- [ ] Real low-poly fit-outs for the nearest ground-floor shops (the painted interior holds at distance; up close it needs shelves and a counter in 3D).
+- [ ] Raccoons inside shops from the city-life agent's low tier once it lands.
+- [ ] Shop names generator in content for the street wall (fascias still use the brand bible).
+- [ ] The flat: lamp shades glowing at night, throws and cushions, labelled kitchen products (not reached this push).
+
 ## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
 
 Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.
@@ -295,6 +311,17 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
         dial is subtle at this camera distance.
 
 ## Lane C: CHARACTERS (`characters`)
+
+### Faces after the Film 2 v1 review (16 December 2026, founder 6.5/10)
+
+- [x] Mouths restyled for every raccoon, game and films together: a small rounded opening in the middle
+      of the line, a dark shaded inside, a small tongue, a hint of upper teeth on open vowels, six syllable
+      shapes eased into, voice amplitude and width bounded (`faceShader.ts`, `faceDriver.ts`, `LIP_SHAPES`,
+      `MOUTH_LIMITS`). Before and after in `docs/screens/faces/mouths/`.
+- [x] No see-through ghosts under a film or director camera: bodies fade only under the player's own
+      `CameraRig`, and a film shot inside a world claims the view (`registerDirectorCamera`, `nearFade.ts`).
+- [ ] Film 1 and Film 3 close-up keys: check by eye that no lens passes within 0.22 m of a body's chest
+      (now hidden outright, never ghosted). Film 2's close-up framer is its own agent's (16 December).
 
 1. [ ] Faces: happy, angry, embarrassed, hungry, frustrated, surprised,
        sleepy, sad; blinking.
@@ -9953,3 +9980,26 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [ ] Busy background life: streets, moving traffic, stations, mall, airport; none in the flat (city-life lead)
 - [ ] A mall beat in Film 2 v2 (Film 2)
 - [ ] The same fixes applied in Film 1 and Film 3 (film leads)
+
+## City life: the busy city (16 December, after Film 2 v1)
+
+The founder: "more characters around… city vibes busy people… malls airports streets road… not everywhere though like home… the flow cars moving".
+
+- [x] Streets: 450 townsfolk, commuters waiting at stops at the rush, evening crowd; talking pairs and threes (conversation system); welded far figure past 36 m
+- [x] Traffic: 42 vehicles at the busiest hour (cars, vans, deliveries, buses, cabs), lights and crossings as before; the crowd steps round vehicles
+- [x] Tests: density by hour, never empty at 3 am, nobody inside a moving vehicle at the evening rush
+- [x] Street stills by day and night with traffic (`docs/screens/city-life/`)
+- [x] Station: commuters moving through the hall, gates and platforms; boarding and alighting with the trains
+- [x] Data-driven passing crowd for any place (`PlaceCrowdDef.bustle`: doors, stops, seat groups, trips; routes from the nav grid)
+- [x] Airport: 46 travellers with rolling cases through check-in, kiosks, security, shop, cafe, gate seats, out through the gates
+- [x] Test: no extras in the flat (no home declares a bustle; the landlord crowd is never the flat)
+- [x] Founder order: every passer-by is a raccoon (townsfolk out of every crowd); smaller, slighter and young builds for variety
+- [x] Density where the camera is: passers-by kept within 58 m of the player, both ways, groups, window stops
+- [x] Full models out to 22 m (16 of them), far figure from 46 m
+- [x] The car nudge: impatient drivers creep to a hand's width; the person hops back and tells the car off
+- [x] Snow crew: hi-vis raccoons clearing shop steps, gritters pushing grit bins; weather moves the passers (more on a bright day, fewer and quicker in rain)
+- [ ] Snow plough vehicle working the road (needs a vehicle model: traffic kind)
+- [ ] Snow gag: somebody walks into the bank a worker just made (needs the ground lane's snow banks)
+- [ ] Rain: hurry under awnings; sunny: people sitting at cafe tables on the street
+- [ ] Mall: density stills (MallPeople already 380; the flows builder owns purchase and staff)
+- [ ] Malls, supermarkets and restaurants from the places lane: add a `bustle` to each crowd def

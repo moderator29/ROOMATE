@@ -18,6 +18,7 @@ import {
   CROWD_MODEL_IDS,
   CROWD_MODEL_SPECIES,
   CROWD_LOOKS,
+  CROWD_SPECIES_WEIGHTS,
   KEEPER_WORKWEAR,
   WORKWEAR,
   type CitizenRole,
@@ -65,17 +66,12 @@ describe('the hours of the day', () => {
 });
 
 describe('the kinds of person a street holds', () => {
-  it('is not all raccoons', () => {
-    const raccoonWeight = CROWD_KINDS.filter((kind) => kind.id === 'raccoon').reduce(
-      (total, kind) => total + kind.weight,
-      0,
-    );
-    const total = CROWD_KINDS.reduce((sum, kind) => sum + kind.weight, 0);
-    expect(total).toBeGreaterThan(0);
-    // The directive of 8 December: the raccoons are who you can be, not the
-    // whole population. A street of nothing but the player's own species is
-    // a cast rather than a city.
-    expect(raccoonWeight / total).toBeLessThan(0.5);
+  it('is all raccoons, in more than one build', () => {
+    // The founder, 16 December: every passer-by is one of our raccoons.
+    expect(CROWD_KINDS.every((kind) => kind.species === 'raccoon')).toBe(true);
+    const heights = new Set(CROWD_KINDS.map((kind) => kind.heightScale));
+    expect(heights.size).toBeGreaterThanOrEqual(3);
+    expect(CROWD_KINDS.some((kind) => (kind.girthScale ?? 1) < 1)).toBe(true);
   });
 
   it('keeps the city to the three bodies that have been built', () => {
@@ -106,25 +102,9 @@ describe('the kinds of person a street holds', () => {
     expect(CROWD_MODEL_IDS.some((id) => (id as string) === 'dog')).toBe(false);
   });
 
-  it('has human residents, and gives them skin rather than fur', () => {
-    /*
-     * `docs/DIRECTIVE.md` §1.1: "a street with only raccoons on it is
-     * unfinished", and §10 names humans first among everyone else. The
-     * two heaviest kinds in the list are the human-headed ones, so the
-     * street is mostly people and the raccoons are the cast walking
-     * through it.
-     */
-    const humans = CROWD_KINDS.filter((kind) => kind.species === 'townsfolk');
-    expect(humans.length).toBeGreaterThan(0);
-    const theirs = humans.reduce((sum, kind) => sum + kind.weight, 0);
-    const all = CROWD_KINDS.reduce((sum, kind) => sum + kind.weight, 0);
-    expect(theirs / all).toBeGreaterThan(0.4);
-    /* A range of people, and no raccoon brown or grey among them. */
-    expect(CROWD_LOOKS.skins.length).toBeGreaterThanOrEqual(5);
-    for (const skin of CROWD_LOOKS.skins) {
-      expect(skin).toMatch(/^#[0-9a-f]{6}$/);
-      expect(CROWD_LOOKS.fur).not.toContain(skin);
-    }
+  it('casts nobody as a human townsperson', () => {
+    expect(CROWD_MODEL_IDS.every((id) => CROWD_MODEL_SPECIES[id] === 'raccoon')).toBe(true);
+    expect(CROWD_SPECIES_WEIGHTS.townsfolk).toBe(0);
   });
 
   it('keeps the hair list as neutral as the skin list', () => {

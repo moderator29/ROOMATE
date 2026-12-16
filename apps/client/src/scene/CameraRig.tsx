@@ -27,7 +27,7 @@
  * the lens never ends up inside one.
  */
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import {
@@ -76,6 +76,7 @@ import { keepRoomInFrame, roomBoundsAt, roomFitScale, type RoomSpan } from './ro
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
+import { registerPlayCamera } from './nearFade.ts';
 import './worldMarks.css';
 
 /**
@@ -185,6 +186,8 @@ export function CameraRig({
   rooms,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
+  /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
+  useEffect(() => registerPlayCamera(), []);
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
   /** The lens's own offset from its aim, this frame, for the facade check. */

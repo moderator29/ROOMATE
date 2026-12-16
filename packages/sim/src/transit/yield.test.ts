@@ -225,43 +225,48 @@ describe('the overlap invariant (CI-06)', () => {
     );
   }
 
-  it('never lets a moving vehicle close on to anyone stood in the road', () => {
-    const byId = new Map(lanes.map((lane) => [lane.id, lane]));
-    let state = seedTraffic(createTraffic('overlap'), lanes, 8.5);
-    const touching = (s: TrafficState): Set<string> => {
-      const out = new Set<string>();
-      for (const vehicle of s.vehicles) {
-        const lane = byId.get(vehicle.laneId);
-        if (lane === undefined) continue;
-        walkers.forEach((walker, i) => {
-          if (overlaps(lane, vehicle, walker)) out.add(`${vehicle.id}:${i}`);
-        });
-      }
-      return out;
-    };
-    let before = touching(state);
-    let moved = 0;
-    for (let step = 0; step < 30 * 120; step += 1) {
-      const was = new Map(state.vehicles.map((v) => [v.id, v.alongM]));
-      state = stepTraffic(state, lanes, 1 / 30, { hour: 8.5, walkers });
-      const now = touching(state);
-      for (const key of now) {
-        const id = Number(key.split(':')[0]);
-        /* Only a vehicle that moved into someone breaks it; one that came on
-           to the road where they stood has not moved through them. */
-        if (was.has(id) && !before.has(key)) {
-          expect.fail(`vehicle ${id} closed on to walker ${key.split(':')[1]} at step ${step}`);
+  /* Two minutes of traffic, every vehicle against every walker: seconds alone, far more under the full suite. */
+  it(
+    'never lets a moving vehicle close on to anyone stood in the road',
+    { timeout: 60_000 },
+    () => {
+      const byId = new Map(lanes.map((lane) => [lane.id, lane]));
+      let state = seedTraffic(createTraffic('overlap'), lanes, 8.5);
+      const touching = (s: TrafficState): Set<string> => {
+        const out = new Set<string>();
+        for (const vehicle of s.vehicles) {
+          const lane = byId.get(vehicle.laneId);
+          if (lane === undefined) continue;
+          walkers.forEach((walker, i) => {
+            if (overlaps(lane, vehicle, walker)) out.add(`${vehicle.id}:${i}`);
+          });
         }
+        return out;
+      };
+      let before = touching(state);
+      let moved = 0;
+      for (let step = 0; step < 30 * 120; step += 1) {
+        const was = new Map(state.vehicles.map((v) => [v.id, v.alongM]));
+        state = stepTraffic(state, lanes, 1 / 30, { hour: 8.5, walkers });
+        const now = touching(state);
+        for (const key of now) {
+          const id = Number(key.split(':')[0]);
+          /* Only a vehicle that moved into someone breaks it; one that came on
+           to the road where they stood has not moved through them. */
+          if (was.has(id) && !before.has(key)) {
+            expect.fail(`vehicle ${id} closed on to walker ${key.split(':')[1]} at step ${step}`);
+          }
+        }
+        for (const vehicle of state.vehicles) {
+          const from = was.get(vehicle.id);
+          if (from !== undefined && from !== vehicle.alongM) moved += 1;
+        }
+        before = now;
       }
-      for (const vehicle of state.vehicles) {
-        const from = was.get(vehicle.id);
-        if (from !== undefined && from !== vehicle.alongM) moved += 1;
-      }
-      before = now;
-    }
-    /* And the road did not simply seize up to pass. */
-    expect(moved).toBeGreaterThan(1000);
-  });
+      /* And the road did not simply seize up to pass. */
+      expect(moved).toBeGreaterThan(1000);
+    },
+  );
 });
 
 describe('walking into a vehicle', () => {

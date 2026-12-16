@@ -84,7 +84,14 @@ import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
+import {
+  applyFade,
+  cornerFade,
+  occlusionFade,
+  ownMaterials,
+  playCameraLive,
+  solidity,
+} from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
@@ -380,14 +387,16 @@ function GlbRig({
     const inBed = (lie?.current.tip ?? 0) > 0.01;
     /* And nobody near the lens stands behind a thumb (`cornerFade`). */
     onScreen.copy(nearPoint).project(camera);
-    const wantedSolid =
-      player || framed || inBed
-        ? 1
-        : Math.min(
-            occlusionFade(camera.position, nearPoint, focus),
-            cornerFade(onScreen, fromCamera, document.documentElement.dataset.hud !== 'hidden'),
-          );
-    solid.current += (wantedSolid - solid.current) * ease;
+    const playCamera = playCameraLive();
+    const wantedSolid = solidity(
+      !player && !framed && !inBed,
+      playCamera,
+      fromCamera,
+      () => occlusionFade(camera.position, nearPoint, focus),
+      () => cornerFade(onScreen, fromCamera, document.documentElement.dataset.hud !== 'hidden'),
+    );
+    /* A film cuts: easing across a cut would draw a few frames of ghost. */
+    solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
     applyFade(fading.current, solid.current);
     group.visible = solid.current > 0.02;
     if (debugEnabled()) {

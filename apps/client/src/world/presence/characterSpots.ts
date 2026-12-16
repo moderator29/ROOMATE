@@ -43,6 +43,21 @@ export function characterSpots(): readonly CharacterSpot[] {
   return gathered;
 }
 
+/**
+ * The characters reported by one kind of source (`staged`, `player`, …),
+ * written into `out`. For the crowd, which steps round the cast playing a
+ * scene but must not step round itself.
+ */
+export function spotsOfKind(kind: string, out: CharacterSpot[]): CharacterSpot[] {
+  out.length = 0;
+  const prefix = `${kind}:`;
+  for (const [key, spots] of sources) {
+    if (!key.startsWith(prefix)) continue;
+    for (const spot of spots) out.push(spot);
+  }
+  return out;
+}
+
 /** A key of this component's own for reporting under, forgotten when it unmounts. */
 export function useCharacterSource(kind: string): string {
   const id = useId();

@@ -15,7 +15,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
+import {
+  CITY_CROWD_LITE,
+  CLOCK,
+  CROWD,
+  LAMPS,
+  SLEET,
+  isWetWeather,
+  type WeatherId,
+} from '@roomate/content';
 import {
   clockHour,
   createClock,
@@ -24,8 +32,10 @@ import {
   stepCrowd,
   tickClock,
   type CrowdPerson,
+  type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdVehicle,
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
@@ -33,7 +43,16 @@ import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
-import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
+import { createPassers } from './passers.ts';
+import { createSnowCrew } from './snowCrew.ts';
+import { createNudges } from './nudge.ts';
+import {
+  reportCharacters,
+  spotsOfKind,
+  useCharacterSource,
+  type CharacterSpot,
+} from '../presence/characterSpots.ts';
+import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -68,25 +87,30 @@ interface CityLifeProps {
    */
   /** Breath clouds in the cold, for everybody near the lens (`WINTER.breath`). */
   readonly breathe?: boolean;
+  /** Snow on the ground: the crew is out clearing the steps and gritting (`SNOW_CREW`). */
+  readonly snowCrew?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
-  /**
-   * A stretch of street the crowd is not drawn in, district metres: the
-   * street story's stage, so nobody wanders through a comedy beat. They
-   * still walk there in the simulation; they are only not drawn.
-   */
-  readonly keepOut?: KeepOut;
 }
 
-export interface KeepOut {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minZ: number;
-  readonly maxZ: number;
-}
-
-function outside(keepOut: KeepOut, at: { readonly x: number; readonly z: number }): boolean {
-  return at.x < keepOut.minX || at.x > keepOut.maxX || at.z < keepOut.minZ || at.z > keepOut.maxZ;
+/**
+ * The scene's vehicles as the crowd steps round them. The footprints are
+ * already the square that holds each body at its heading, so they go in
+ * square to the axes; written into `out`, so a frame allocates nothing new
+ * once the street is full.
+ */
+function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVehicle[] {
+  out.length = 0;
+  for (const box of boxes) {
+    out.push({
+      x: (box.minX + box.maxX) / 2,
+      z: (box.minZ + box.maxZ) / 2,
+      facing: 0,
+      length: box.maxZ - box.minZ,
+      width: box.maxX - box.minX,
+    });
+  }
+  return out;
 }
 
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
@@ -103,14 +127,23 @@ export function CityLife({
   weather,
   onSky,
   breathe = false,
+  snowCrew = false,
   onSample,
-  keepOut,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  /* The people simply out, kept round the camera (`passers.ts`). */
+  const passers = useMemo(() => createPassers(layout.def.seed, ground), [layout.def.seed, ground]);
+  const everyone = useRef<CrowdPerson[]>([]);
+  /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
+  const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
+  const crewNear = useRef<CrowdPerson[]>([]);
+  const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  const vehicles = useRef<CrowdVehicle[]>([]);
+  const cast = useRef<CharacterSpot[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -143,18 +176,39 @@ export function CityLife({
       viewer: viewerRef.current,
       dtSeconds: dt,
       weather,
+      vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
+      /* The roommates playing a scene here: walked round, never through, never hidden. */
+      cast: spotsOfKind('staged', cast.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
     cost.current.ticks += 1;
     crowd.current = stepped.state;
-    people.current =
-      keepOut === undefined
-        ? stepped.snapshot.people
-        : stepped.snapshot.people.filter((person) => outside(keepOut, person));
-    reportCharacters(presence, people.current);
-
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
+    passers.step({
+      dt: frozen ? 0 : dt,
+      hour,
+      viewer: viewerRef.current,
+      vehicles: vehicles.current,
+      cast: cast.current,
+      weather: stepped.snapshot.weather,
+      snow: snowCrew,
+    });
+    if (snowCrew) {
+      crew.near(viewerRef.current, crewNear.current);
+    } else {
+      crewNear.current.length = 0;
+    }
+    const all = everyone.current;
+    all.length = 0;
+    for (const person of stepped.snapshot.people) all.push(person);
+    for (const person of passers.people) all.push(person);
+    for (const person of crewNear.current) all.push(person);
+    reportCharacters(presence, all);
+    /* Whoever an impatient car has crept up on, hopping back and telling it off. */
+    nudges.step(all, vehicles.current, frozen ? 0 : dt);
+    people.current = all;
+
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
     // A state write a frame would re-render the scene sixty times a second;
     // the lamps only have to know when the light has actually moved.
@@ -180,9 +234,10 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population}
+        capacity={CROWD.population + passers.capacity + crew.capacity}
         viewerRef={viewerRef}
         rolesRef={roles}
+        lite={CITY_CROWD_LITE}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
       />
       <Lamps layout={layout} strength={glow} />

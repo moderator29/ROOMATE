@@ -28,6 +28,7 @@ import {
   type TowerBox,
 } from '@roomate/world';
 import { crownSigns, fasciaSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
+import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { streetPieces } from './road/furnish.ts';
@@ -162,6 +163,9 @@ export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
   ...shopSigns(MARKET_ROW_LAYOUT.buildings, MARKET_ROW_WALL.redrawn),
   ...crownSigns(MARKET_ROW_TOWERS),
 ];
+
+/** The blades and upstairs trades over the Row's shops (`facadeSignPlan.ts`). */
+export const MARKET_ROW_FACADE_SIGNS: readonly FacadeSign[] = facadeSigns(MARKET_ROW_WALL.fascias);
 
 /**
  * What the shops on the film streets put out on their own pavement: café

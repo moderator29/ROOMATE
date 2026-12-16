@@ -91,6 +91,12 @@ jobs:
       # The development image here ships its own Chromium; a runner does not,
       # and playwright.config.ts falls back to this one when that path is
       # absent. Only Chromium: every project in the config is Chromium.
+      # The runner image ships an apt source for packages.microsoft.com that has
+      # started answering 403 ("no longer signed"), which fails --with-deps before
+      # any test runs. Chromium needs nothing from it, so drop it first.
+      - name: Drop the runner's broken Microsoft apt source
+        run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
+
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
@@ -138,6 +144,12 @@ jobs:
 
       - name: Install
         run: pnpm install --frozen-lockfile
+
+      # The runner image ships an apt source for packages.microsoft.com that has
+      # started answering 403 ("no longer signed"), which fails --with-deps before
+      # any test runs. Chromium needs nothing from it, so drop it first.
+      - name: Drop the runner's broken Microsoft apt source
+        run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
 
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium

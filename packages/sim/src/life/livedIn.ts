@@ -264,9 +264,25 @@ export function dressingSlots(interior: InteriorDef): readonly DressingSlot[] {
       });
     }
     if (object.kind === 'fridge') {
-      /* The pet's bowl: on the kitchen floor beside the fridge, out of the walkway. */
-      const beside = { x: object.x + object.width / 2 + 0.3, z: object.z + 0.1 };
-      if (isWalkable(beside.x, beside.z, MOVEMENT.radius * 0.6, obstacles)) {
+      /*
+       * The pet's bowl: on the kitchen floor beside the fridge, out of the
+       * walkway. A worktop run can butt up to either side, so the first
+       * spot that is clear, and not where somebody stands to use a thing,
+       * wins.
+       */
+      const halfW = object.width / 2;
+      const beside = [
+        { x: object.x + halfW + 0.3, z: object.z + 0.1 },
+        { x: object.x - halfW - 0.3, z: object.z + 0.1 },
+        /* Fitted into a run: tucked at the front corner, clear of the door. */
+        { x: object.x - halfW - 0.15, z: object.z + object.depth / 2 + 0.7 },
+        { x: object.x + halfW + 0.15, z: object.z + object.depth / 2 + 0.7 },
+      ].find(
+        (at) =>
+          isWalkable(at.x, at.z, MOVEMENT.radius * 0.6, obstacles) &&
+          !spots.some((s) => Math.hypot(s.x - at.x, s.z - at.z) < LIVED_IN_TUNING.floorClear),
+      );
+      if (beside !== undefined) {
         out.push({
           id: `${object.id}:floor:0`,
           where: 'floor',

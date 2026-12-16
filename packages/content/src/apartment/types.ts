@@ -15,7 +15,11 @@ export type RoomId =
   | 'bedroom-a'
   | 'bedroom-b'
   | 'balcony'
-  | 'bathroom';
+  | 'bathroom'
+  | 'study'
+  | 'terrace'
+  | 'bedroom-c'
+  | 'dressing';
 
 export interface Rect {
   readonly x: readonly [number, number];

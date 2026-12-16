@@ -23,7 +23,8 @@ const extent = (o: ObjectDef): { halfW: number; halfD: number } => {
 
 describe('Flat 3B', () => {
   it('is the size the spec gives', () => {
-    expect(FLAT_3B.width).toBe(12);
+    // The bigger plan (founder brief 974a6992): the east wing takes it to 18.
+    expect(FLAT_3B.width).toBe(18);
     expect(FLAT_3B.depth).toBe(9);
     expect(FLAT_3B.cellSize).toBe(0.25);
   });
@@ -169,13 +170,23 @@ describe('Flat 3B', () => {
 
   it('stands on the interior kit: every wall between rooms full height', () => {
     expect(FLAT_3B.style).toBe('modern-home');
-    // The only low wall is the balcony's upstand under its glass rail.
+    // The only low walls are the upstands under the balcony's and the
+    // terrace's glass rails: both are outside.
     const low = FLAT_3B.walls.filter((w) => w.kind === 'low').map((w) => w.id);
-    expect(low).toEqual(['wall-south-balcony']);
+    expect([...low].sort()).toEqual(
+      ['wall-east-terrace', 'wall-north-terrace', 'wall-south-balcony'].sort(),
+    );
   });
 
-  it('has a door from the corridor into both bedrooms and the balcony', () => {
+  it('has a door from the corridor into every bedroom, the balcony and the bathroom', () => {
     const corridor = FLAT_3B.walls.find((w) => w.id === 'wall-corridor-south');
-    expect(corridor?.openings?.length).toBe(3);
+    expect(corridor?.openings?.map((o) => o.at)).toEqual([2.3, 6, 8.25, 10.5, 12.9]);
+  });
+
+  it('gives every roommate somewhere to sleep, the Boss Lady her own bed', () => {
+    const beds = FLAT_3B.objects.filter((o) => o.kind === 'bed').map((o) => o.id);
+    expect(beds).toEqual(expect.arrayContaining(['bed-a', 'bed-b', 'bed-c']));
+    // Three beds and the Freeloader's sofa: the four the flat sleeps.
+    expect(beds.length + 1).toBe(FLAT_3B.sleeps);
   });
 });

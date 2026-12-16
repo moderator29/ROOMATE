@@ -493,6 +493,8 @@ export const KITCHEN_3AM: DirectedScene = {
   ],
   dressing: DRESSING,
   struck: ['bin-bag'],
+  /* Tuesday on the worktop under the window, which is banned, watching the thief the whole time. */
+  witness: { at: [11.25, 0.92, 0.36], clip: 'sit', watches: 'freeloader' },
   camera: [
     { t: 0, target: [8.8, 0.7, 2.9], azimuth: 24, pitch: 44, distance: 8.6 },
     { t: 5.5, target: [8.9, 0.85, 2.0], azimuth: 14, pitch: 34, distance: 5.2 },

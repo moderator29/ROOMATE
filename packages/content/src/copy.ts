@@ -254,7 +254,7 @@ export const SHELL_COPY = {
   'profile.achievement.cleanSweep.how': 'Finish every chore in one day.',
   'profile.achievement.homeMaker.name': 'Home maker',
   'profile.achievement.homeMaker.how': 'Own five things from the corner shop at once.',
-  'profile.achievement.topGrade.name': 'Model roomate',
+  'profile.achievement.topGrade.name': 'Model roommate',
   'profile.achievement.topGrade.how': 'Finish a day graded A or better.',
   'profile.change.heading': 'Change your raccoon',
   'profile.change.note':

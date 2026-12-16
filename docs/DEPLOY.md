@@ -408,17 +408,23 @@ sign-in gate; once they are, the gate stands on the next page load.
 3. **Vercel > Settings > Environment Variables** (Production and Preview),
    server only, never with a `VITE_` prefix:
 
-   | Name                        | Value                                                                  |
-   | --------------------------- | ---------------------------------------------------------------------- |
-   | `SUPABASE_URL`              | Supabase > Settings > API > Project URL.                               |
-   | `SUPABASE_ANON_KEY`         | The anon / publishable key.                                            |
-   | `SUPABASE_SERVICE_ROLE_KEY` | The service_role key. Read only by the account routes.                 |
-   | `RESEND_API_KEY`            | The Resend key from step 2.                                            |
-   | `AUTH_CODE_PEPPER`          | A long random string: `openssl rand -hex 32`. Keep it; never share it. |
+   | Name                        | Value                                                                                      |
+   | --------------------------- | ------------------------------------------------------------------------------------------ |
+   | `SUPABASE_URL`              | Supabase > Settings > API > Project URL.                                                   |
+   | `SUPABASE_ANON_KEY`         | The anon / publishable key.                                                                |
+   | `SUPABASE_SERVICE_ROLE_KEY` | A secret key (`sb_secret_…`) is best; the legacy service_role key also works. Server only. |
+   | `RESEND_API_KEY`            | The Resend key from step 2.                                                                |
+   | `AUTH_CODE_PEPPER`          | A long random string: `openssl rand -hex 32`. Keep it; never share it.                     |
 
 4. **Supabase dashboard:** Authentication > Sign In / Providers: turn off
    "Allow new users to sign up". Authentication > Sessions: inactivity
    timeout 10 days if the plan offers it.
+   Settings > API: turn on **IP address forwarding**. With a secret key the
+   route passes each player's address to the auth server (`sb-forwarded-for`),
+   so its sign-in limit counts players, not Vercel's few addresses. With the
+   legacy key, or the setting off, every sign-in counts against one address,
+   and a busy evening can hit the auth server's per-address limit (players
+   then see "Too many tries", not an error).
 5. Redeploy, then one live test: sign up with a real address, check the
    4-digit email arrives from `hello@getroomate.app`, pick a username, sign
    out, sign in with the username, reset the password with a code.

@@ -88,6 +88,7 @@ export const ACCOUNT_COPY = {
   'account.error.expired': 'That code has run out. Send a new one.',
   'account.error.credentials': 'That name or password is wrong.',
   'account.error.rate': 'Too many tries. Wait a minute and go again.',
+  'account.error.weakPassword': 'That password is too easy to guess. Pick another.',
   'account.error.rateFor': 'Too many tries. Go again in {s}s.',
   'account.error.network': 'No answer from the server. Check your connection.',
   'account.error.generic': 'That did not work. Try again.',

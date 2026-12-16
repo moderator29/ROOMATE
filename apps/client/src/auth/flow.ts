@@ -161,7 +161,15 @@ export const useFlow = create<FlowStore>((set, get) => {
           sessionAnswer,
         );
         if (!result.ok) {
-          set({ busy: 'none', refusal: result.refusal, codeRound: get().codeRound + 1 });
+          // The auth server would not take that password: the code is still
+          // good, so back to the password box and pick another.
+          const weak = result.error.error === 'weakPassword';
+          set({
+            busy: 'none',
+            refusal: result.refusal,
+            codeRound: get().codeRound + 1,
+            ...(weak ? { step: 'signup' as const } : {}),
+          });
           return;
         }
         heldPassword = '';

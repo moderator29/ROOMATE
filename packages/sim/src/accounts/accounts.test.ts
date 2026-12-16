@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACCOUNT_TUNING } from '@roomate/content';
 import { accountPasswordSchema, usernameProblemSchema } from '@roomate/shared';
 import { idleTooLong } from './idle.js';
-import { passwordStrength } from './password.js';
+import { passwordStrength, passwordTooLong } from './password.js';
 import {
   USERNAME_PROBLEMS,
   suggestionBase,
@@ -168,5 +168,14 @@ describe('the ten-day rule', () => {
   it('reads a mark from the future as now, and a broken one as too long', () => {
     expect(idleTooLong(now + 5 * DAY, now)).toBe(false);
     expect(idleTooLong(Number.NaN, now)).toBe(true);
+  });
+});
+
+describe('password length in bytes', () => {
+  it('counts bytes, not characters, against the 72 the hash reads', () => {
+    expect(passwordTooLong('a'.repeat(72))).toBe(false);
+    expect(passwordTooLong('a'.repeat(73))).toBe(true);
+    expect(passwordTooLong('é'.repeat(36))).toBe(false);
+    expect(passwordTooLong('é'.repeat(37))).toBe(true);
   });
 });

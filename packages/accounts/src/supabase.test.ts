@@ -11,7 +11,10 @@ interface Seen {
   readonly init: RequestInit;
 }
 
-function target(reply: (url: string) => Response): {
+function target(
+  reply: (url: string) => Response,
+  serviceKey = 'service-key-under-test',
+): {
   seen: Seen[];
   t: Parameters<typeof supabaseCodeStore>[0];
 } {
@@ -20,7 +23,7 @@ function target(reply: (url: string) => Response): {
     seen,
     t: {
       url: 'https://project.supabase.co',
-      serviceKey: 'service-key-under-test',
+      serviceKey,
       publishableKey: 'publishable-key-under-test',
       fetch: (url, init) => {
         seen.push({ url, init });
@@ -68,7 +71,7 @@ describe('the Supabase adapters', () => {
         user: { id: 'u1', user_metadata: { raccoon: 'not-a-raccoon' } },
       }),
     );
-    const session = await supabaseAuthServer(ok.t).signIn('a@b.co', 'password-1');
+    const session = await supabaseAuthServer(ok.t).signIn('a@b.co', 'password-1', '203.0.113.9');
     expect(session).toEqual({
       accessToken: 'access-token-0123456789',
       refreshToken: 'r1',
@@ -79,9 +82,44 @@ describe('the Supabase adapters', () => {
     const headers = new Headers(ok.seen[0]?.init.headers);
     expect(headers.get('apikey')).toBe('publishable-key-under-test');
     expect(headers.get('authorization')).toBeNull();
+    expect(headers.get('sb-forwarded-for')).toBeNull();
 
     const refused = target(() => json({ error_code: 'invalid_credentials' }, 400));
-    expect(await supabaseAuthServer(refused.t).signIn('a@b.co', 'nope')).toBeNull();
+    expect(await supabaseAuthServer(refused.t).signIn('a@b.co', 'nope', '203.0.113.9')).toBeNull();
+  });
+
+  it('forward the player address with a secret key, and read 429 as busy', async () => {
+    const busy = target(
+      () => json({ error_code: 'over_request_rate_limit' }, 429),
+      'sb_secret_test',
+    );
+    await expect(
+      supabaseAuthServer(busy.t).signIn('a@b.co', 'password-1', '203.0.113.9'),
+    ).rejects.toThrow(/auth server busy/);
+    const headers = new Headers(busy.seen[0]?.init.headers);
+    expect(headers.get('sb-forwarded-for')).toBe('203.0.113.9');
+    expect(headers.get('apikey')).toBe('sb_secret_test');
+
+    const unknown = target(() => json({}, 400), 'sb_secret_test');
+    await supabaseAuthServer(unknown.t).signIn('a@b.co', 'password-1', 'unknown');
+    expect(new Headers(unknown.seen[0]?.init.headers).get('sb-forwarded-for')).toBeNull();
+  });
+
+  it('read a refused weak password as weak, on sign-up and on reset', async () => {
+    const weak = target(() => json({ error_code: 'weak_password' }, 422));
+    expect(await supabaseAuthServer(weak.t).createUser('a@b.co', 'password-1', null)).toBe('weak');
+    expect(await supabaseAuthServer(weak.t).setPassword('u1', 'password-1')).toBe('weak');
+    const fine = target(() => json({ id: 'u1' }));
+    expect(await supabaseAuthServer(fine.t).setPassword('u1', 'password-1')).toBe('ok');
+  });
+
+  it('call the directory not ready only when the functions are missing', async () => {
+    const missing = target(() => json({ code: 'PGRST202' }, 404));
+    expect(await supabaseDirectory(missing.t).ready()).toBe(false);
+    const blip = target(() => json({}, 503));
+    await expect(supabaseDirectory(blip.t).ready()).rejects.toThrow(/503/);
+    const fine = target(() => json(null));
+    expect(await supabaseDirectory(fine.t).ready()).toBe(true);
   });
 
   it('call the accounts functions by name with the service key', async () => {
@@ -99,6 +137,7 @@ describe('the Supabase adapters', () => {
         ]);
       }
       if (url.endsWith('accounts_take_attempt')) return json(3);
+      if (url.endsWith('accounts_tries_today')) return json(7);
       if (url.endsWith('accounts_usernames_taken')) return json(['pebble']);
       if (url.endsWith('accounts_claim_username')) return json('taken');
       return json(null);
@@ -108,6 +147,7 @@ describe('the Supabase adapters', () => {
     expect(row?.attempts).toBe(2);
     expect(row?.expiresAtMs).toBe(Date.parse('2026-12-16T10:10:00Z'));
     expect(await codes.takeAttempt('c1', 5)).toBe(3);
+    expect(await codes.triesToday('a@b.co', 'reset')).toBe(7);
     const directory = supabaseDirectory(t);
     expect(await directory.takenAmong(['pebble', 'rock'])).toEqual(['pebble']);
     expect(await directory.claim('u1', 'Pebble')).toBe('taken');

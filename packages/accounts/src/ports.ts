@@ -41,6 +41,8 @@ export interface CodeStore {
    * the code is already dead (used, expired or out of tries).
    */
   takeAttempt(id: string, max: number): Promise<number | null>;
+  /** Tries spent today on every code for this address and purpose. */
+  triesToday(email: string, purpose: CodePurpose): Promise<number>;
   /** Marks a code used. False when somebody else used it first. */
   consume(id: string): Promise<boolean>;
 }
@@ -66,17 +68,26 @@ export interface IssuedSession {
 }
 
 export interface AuthServer {
-  /** A new, already confirmed user. `exists` when the address is taken. */
+  /**
+   * A new, already confirmed user. `exists` when the address is taken,
+   * `weak` when the auth server refuses the password.
+   */
   createUser(
     email: string,
     password: string,
     raccoon: CharacterId | null,
-  ): Promise<{ readonly id: string } | 'exists'>;
-  setPassword(userId: string, password: string): Promise<void>;
+  ): Promise<{ readonly id: string } | 'exists' | 'weak'>;
+  /** `weak` when the auth server refuses the password. */
+  setPassword(userId: string, password: string): Promise<'ok' | 'weak'>;
   /** Signs the user out everywhere: every refresh token stops working. */
   endSessions(userId: string): Promise<void>;
-  /** The password grant. Null when the email and password do not match. */
-  signIn(email: string, password: string): Promise<IssuedSession | null>;
+  /**
+   * The password grant. Null when the email and password do not match.
+   * `clientAddress` is the player's, passed on so the auth server's per-address
+   * limits count players, not this server. Throws `AuthBusy` when the auth
+   * server is rate limiting.
+   */
+  signIn(email: string, password: string, clientAddress: string): Promise<IssuedSession | null>;
   /** Who a browser's access token belongs to, or null. */
   userOf(accessToken: string): Promise<{ readonly id: string } | null>;
 }
@@ -90,4 +101,11 @@ export interface OutgoingEmail {
 
 export interface Mailer {
   send(email: OutgoingEmail): Promise<void>;
+}
+
+/** The auth server said "too many requests": a wait, not a failure. */
+export class AuthBusy extends Error {
+  constructor() {
+    super('auth server busy');
+  }
 }

@@ -58,6 +58,7 @@ import type {
   Mailer,
   OutgoingEmail,
 } from './ports.js';
+import { AuthBusy } from './ports.js';
 
 export interface AccountsMetric {
   readonly action: string;
@@ -102,6 +103,7 @@ const STATUS: Readonly<Record<AccountErrorAnswer['error'], number>> = {
   signedOut: 401,
   taken: 409,
   rate: 429,
+  weakPassword: 422,
   unavailable: 503,
   server: 500,
 };
@@ -193,6 +195,11 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
     if (wait !== null) throw new Refusal({ error: 'rate', retryAfterS: wait });
   }
 
+  /** Drops every cached token of a player, after their sessions were ended. */
+  function forget(userId: string): void {
+    for (const [token, entry] of tokens) if (entry.id === userId) tokens.delete(token);
+  }
+
   async function signedInUser(request: Request): Promise<string> {
     const token = bearerOf(request);
     if (token === null) throw new Refusal({ error: 'signedOut' });
@@ -259,13 +266,26 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
     }
   }
 
-  /** Spends one try on the newest code, and uses it up when it matches. */
-  async function redeem(
+  /**
+   * Spends one try on the newest code and says which row matched. The row is
+   * used up by the caller only once the work it unlocks has succeeded, so a
+   * refused password never costs the player their code.
+   *
+   * Tries are also capped per address per day across every code, so asking
+   * for new codes never buys more guesses at a 4-digit number.
+   */
+  async function check(
     email: string,
     purpose: CodePurpose,
     typed: string,
     maxAttempts: number,
-  ): Promise<void> {
+  ): Promise<string> {
+    if (purpose !== 'reset_grant') {
+      const today = await deps.codes.triesToday(email, purpose);
+      if (today >= T.codeTriesPerEmailPerDay) {
+        throw new Refusal({ error: 'rate', retryAfterS: 6 * 60 * 60 });
+      }
+    }
     const row = await deps.codes.latest(email, purpose);
     if (row === null) throw new Refusal({ error: purpose === 'reset_grant' ? 'expired' : 'code' });
     const tries = await deps.codes.takeAttempt(row.id, maxAttempts);
@@ -279,7 +299,11 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
       if (left <= 0) throw new Refusal({ error: 'expired' });
       throw new Refusal({ error: 'code', triesLeft: left });
     }
-    if (!(await deps.codes.consume(row.id))) throw new Refusal({ error: 'expired' });
+    return row.id;
+  }
+
+  async function spend(id: string): Promise<void> {
+    if (!(await deps.codes.consume(id))) throw new Refusal({ error: 'expired' });
   }
 
   async function suggestionsFor(name: string): Promise<readonly string[]> {
@@ -346,10 +370,12 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
       case 'signup-verify': {
         limit('verify', address);
         const body = parse(signupVerifyBody, raw);
-        await redeem(body.email, 'signup', body.code, T.codeMaxAttempts);
+        const id = await check(body.email, 'signup', body.code, T.codeMaxAttempts);
         const made = await deps.auth.createUser(body.email, body.password, body.raccoon ?? null);
+        if (made === 'weak') throw new Refusal({ error: 'weakPassword' });
         if (made === 'exists') throw new Refusal({ error: 'code' });
-        const session = await deps.auth.signIn(body.email, body.password);
+        await spend(id);
+        const session = await deps.auth.signIn(body.email, body.password, address);
         if (session === null) throw new Refusal({ error: 'server' });
         return answer(sessionBody(session, null));
       }
@@ -383,14 +409,14 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
       case 'login': {
         limit('login', address);
         const body = parse(loginBody, raw);
-        const wait = perIdentifier.hit(body.identifier.toLowerCase());
+        const wait = perIdentifier.hit(`${body.identifier.toLowerCase()}\u0000${ipHash}`);
         if (wait !== null) throw new Refusal({ error: 'rate', retryAfterS: wait });
         const email = await emailFor(body.identifier);
         if (email === null) {
           await deps.pause(150 + deps.pick(200));
           throw new Refusal({ error: 'credentials' });
         }
-        const session = await deps.auth.signIn(email, body.password);
+        const session = await deps.auth.signIn(email, body.password, address);
         if (session === null) throw new Refusal({ error: 'credentials' });
         return answer(sessionBody(session, await deps.directory.usernameOf(session.userId)));
       }
@@ -421,7 +447,7 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
         const body = parse(resetVerifyBody, raw);
         const email = await emailFor(body.identifier);
         if (email === null) throw new Refusal({ error: 'code' });
-        await redeem(email, 'reset', body.code, T.codeMaxAttempts);
+        await spend(await check(email, 'reset', body.code, T.codeMaxAttempts));
         const grant = newGrant();
         const salt = newSalt();
         await deps.codes.issue({
@@ -440,12 +466,16 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
         const body = parse(resetFinishBody, raw);
         const email = await emailFor(body.identifier);
         if (email === null) throw new Refusal({ error: 'expired' });
-        await redeem(email, 'reset_grant', body.grant, T.resetGrantMaxAttempts);
+        const grantId = await check(email, 'reset_grant', body.grant, T.resetGrantMaxAttempts);
         const userId = await deps.directory.userIdByEmail(email);
         if (userId === null) throw new Refusal({ error: 'expired' });
-        await deps.auth.setPassword(userId, body.password);
+        if ((await deps.auth.setPassword(userId, body.password)) === 'weak') {
+          throw new Refusal({ error: 'weakPassword' });
+        }
+        await spend(grantId);
         await deps.auth.endSessions(userId);
-        const session = await deps.auth.signIn(email, body.password);
+        forget(userId);
+        const session = await deps.auth.signIn(email, body.password, address);
         if (session === null) throw new Refusal({ error: 'server' });
         return answer(sessionBody(session, await deps.directory.usernameOf(userId)));
       }
@@ -478,7 +508,12 @@ export function createAccountsRoute(deps: AccountsDeps): (request: Request) => P
         response = await run(action, request, raw);
       }
     } catch (error) {
-      response = error instanceof Refusal ? refuse(error.body) : refuse({ error: 'server' });
+      response =
+        error instanceof Refusal
+          ? refuse(error.body)
+          : error instanceof AuthBusy
+            ? refuse({ error: 'rate', retryAfterS: 30 })
+            : refuse({ error: 'server' });
     }
     deps.metric?.({
       action: action ?? 'unknown',

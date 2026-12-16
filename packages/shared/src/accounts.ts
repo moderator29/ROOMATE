@@ -35,7 +35,12 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const accountEmailSchema = z.string().trim().toLowerCase().max(254).regex(EMAIL_SHAPE);
 
-export const accountPasswordSchema = z.string().min(8).max(72);
+/** At most 72 bytes, not characters: that is where the stored hash stops reading. */
+export const accountPasswordSchema = z
+  .string()
+  .min(8)
+  .max(72)
+  .refine((value) => new TextEncoder().encode(value).length <= 72);
 
 export const accountCodeSchema = z.string().regex(/^\d{4}$/);
 
@@ -144,6 +149,7 @@ export const accountErrorCode = z.enum([
   'expired',
   'credentials',
   'rate',
+  'weakPassword',
   'taken',
   'signedOut',
   'unavailable',

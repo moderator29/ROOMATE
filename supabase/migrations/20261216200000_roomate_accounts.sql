@@ -24,9 +24,12 @@ alter table public.profiles add constraint profiles_handle_shape check (
     and handle !~ '(^\.|\.$|\.\.)'
     and handle ~ '[A-Za-z]'
   )
-);
+) not valid;
+-- `not valid`: checked on every new or changed handle from now on, without
+-- failing the migration over a handle written under the older rule. A later
+-- `validate constraint` can check the old rows once they are looked at.
 
-create unique index profiles_handle_lower_key on public.profiles (lower(handle));
+create unique index if not exists profiles_handle_lower_key on public.profiles (lower(handle));
 
 comment on column public.profiles.handle is
   'The username. Written only by accounts_claim_username (the account route), unique ignoring case.';
@@ -176,6 +179,22 @@ as $$
   returning attempts::integer;
 $$;
 
+-- Tries taken today on every code for this address and purpose. New codes
+-- never buy more guesses at a four-digit number: the route caps this.
+create or replace function public.accounts_tries_today(p_email text, p_purpose text)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(attempts), 0)::integer
+  from public.email_codes
+  where email = lower(p_email)
+    and purpose = p_purpose
+    and created_at > now() - interval '1 day';
+$$;
+
 -- Marks a code used. False when it was already.
 create or replace function public.accounts_consume_code(p_id uuid)
 returns boolean
@@ -275,6 +294,7 @@ revoke execute on function public.accounts_latest_code(text, text) from public, 
 revoke execute on function public.accounts_issue_code(text, text, text, text, text, integer) from public, anon, authenticated;
 revoke execute on function public.accounts_sends_last_hour(text, text) from public, anon, authenticated;
 revoke execute on function public.accounts_take_attempt(uuid, integer) from public, anon, authenticated;
+revoke execute on function public.accounts_tries_today(text, text) from public, anon, authenticated;
 revoke execute on function public.accounts_consume_code(uuid) from public, anon, authenticated;
 revoke execute on function public.accounts_user_id_by_email(text) from public, anon, authenticated;
 revoke execute on function public.accounts_email_by_username(text) from public, anon, authenticated;
@@ -287,6 +307,7 @@ grant execute on function public.accounts_latest_code(text, text) to service_rol
 grant execute on function public.accounts_issue_code(text, text, text, text, text, integer) to service_role;
 grant execute on function public.accounts_sends_last_hour(text, text) to service_role;
 grant execute on function public.accounts_take_attempt(uuid, integer) to service_role;
+grant execute on function public.accounts_tries_today(text, text) to service_role;
 grant execute on function public.accounts_consume_code(uuid) to service_role;
 grant execute on function public.accounts_user_id_by_email(text) to service_role;
 grant execute on function public.accounts_email_by_username(text) to service_role;

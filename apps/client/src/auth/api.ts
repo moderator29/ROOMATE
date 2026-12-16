@@ -31,6 +31,8 @@ export function refusalFor(error: AccountErrorAnswer): Refusal {
       return { message: t('account.error.expired'), retryable: false };
     case 'credentials':
       return { message: t('account.error.credentials'), retryable: false };
+    case 'weakPassword':
+      return { message: t('account.error.weakPassword'), retryable: false };
     case 'rate':
       return {
         message:
@@ -90,10 +92,13 @@ export async function callAccounts<S extends z.ZodType>(
     return { ok: false, error: NETWORK, refusal: refusalFor(NETWORK) };
   }
   const refused = accountErrorAnswer.safeParse(raw);
-  /* A 404 or a bare 5xx is a build without the route (a static preview, plain Vite). */
+  /*
+   * Only a bare 404 is a build without the route (a static preview, plain
+   * Vite). A bare 5xx is a blip on the way, and worth another go.
+   */
   const error: AccountErrorAnswer = refused.success
     ? refused.data
-    : response.status === 404 || response.status >= 500
+    : response.status === 404
       ? { error: 'unavailable' }
       : NETWORK;
   return { ok: false, error, refusal: refusalFor(error) };

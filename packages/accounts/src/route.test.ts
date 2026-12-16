@@ -7,7 +7,7 @@ import {
   sessionAnswer,
   usernameAnswer,
 } from '@roomate/shared';
-import { codeIn, fakeWorld, type FakeWorld } from './fakes.js';
+import { codeIn, FAKE_WEAK_PASSWORD, fakeWorld, type FakeWorld } from './fakes.js';
 import { createAccountsRoute, type AccountsMetric } from './route.js';
 
 const ORIGIN = 'https://getroomate.app';
@@ -258,6 +258,33 @@ describe('sign up with a 4-digit code', () => {
   });
 });
 
+describe('a password the auth server refuses', () => {
+  it('keeps the sign-up code, so a stronger password can use it', async () => {
+    const r = rig();
+    await r.call('signup-start', { email: EMAIL });
+    const code = codeIn(r.world, EMAIL);
+    const weak = await r.call('signup-verify', {
+      email: EMAIL,
+      code,
+      password: FAKE_WEAK_PASSWORD,
+    });
+    expect(weak.status).toBe(422);
+    expect((await error(weak)).error).toBe('weakPassword');
+    expect(r.world.users.has(EMAIL)).toBe(false);
+    const fine = await r.call('signup-verify', { email: EMAIL, code, password: PASSWORD });
+    expect(fine.status).toBe(200);
+  });
+
+  it('a password over 72 bytes is refused even when it is under 72 characters', async () => {
+    const r = rig();
+    await r.call('signup-start', { email: EMAIL });
+    const code = codeIn(r.world, EMAIL);
+    const long = await r.call('signup-verify', { email: EMAIL, code, password: 'é'.repeat(40) });
+    expect(long.status).toBe(400);
+    expect((await error(long)).error).toBe('invalid');
+  });
+});
+
 describe('usernames', () => {
   it('checks a name live, offers free names when it is taken, and claims it', async () => {
     const r = rig();
@@ -361,7 +388,7 @@ describe('sign in with a username or an email', () => {
     }
   });
 
-  it('slows down guessing at one name', async () => {
+  it('slows down guessing at one name from one place, without locking its owner out', async () => {
     const r = rig();
     await signedUp(r);
     const statuses: number[] = [];
@@ -371,12 +398,30 @@ describe('sign in with a username or an email', () => {
           await r.call(
             'login',
             { identifier: EMAIL, password: 'wrong-password' },
-            { ip: `10.0.0.${String(i)}` },
+            { ip: '198.51.100.4' },
           )
         ).status,
       );
     }
     expect(statuses.at(-1)).toBe(429);
+    const owner = await r.call('login', { identifier: EMAIL, password: PASSWORD });
+    expect(owner.status).toBe(200);
+  });
+
+  it('passes the player address on to the auth server', async () => {
+    const r = rig();
+    await signedUp(r);
+    await r.call('login', { identifier: EMAIL, password: PASSWORD }, { ip: '198.51.100.7' });
+    expect(r.world.signInAddresses.at(-1)).toBe('198.51.100.7');
+  });
+
+  it('a busy auth server is a wait, not a failure', async () => {
+    const r = rig();
+    await signedUp(r);
+    r.world.busyNextSignIn = true;
+    const busy = await r.call('login', { identifier: EMAIL, password: PASSWORD });
+    expect(busy.status).toBe(429);
+    expect((await error(busy)).error).toBe('rate');
   });
 });
 
@@ -425,6 +470,74 @@ describe('forgot password with a 4-digit code', () => {
     const verify = await r.call('reset-verify', { identifier: 'ghost@example.com', code: '1234' });
     expect(verify.status).toBe(400);
     expect((await error(verify)).error).toBe('code');
+  });
+
+  it('a password the auth server refuses keeps the grant, and the next one works', async () => {
+    const r = rig();
+    await signedUp(r);
+    r.advance(31_000);
+    await r.call('reset-start', { identifier: EMAIL });
+    const verify = await r.call('reset-verify', {
+      identifier: EMAIL,
+      code: codeIn(r.world, EMAIL),
+    });
+    const { grant } = resetGrantAnswer.parse(await verify.json());
+    const weak = await r.call('reset-finish', {
+      identifier: EMAIL,
+      grant,
+      password: FAKE_WEAK_PASSWORD,
+    });
+    expect(weak.status).toBe(422);
+    expect((await error(weak)).error).toBe('weakPassword');
+    const fine = await r.call('reset-finish', {
+      identifier: EMAIL,
+      grant,
+      password: 'a-brand-new-one',
+    });
+    expect(fine.status).toBe(200);
+  });
+
+  it('ends the cached sign-in of a player whose password was reset', async () => {
+    const r = rig();
+    const token = await signedUp(r);
+    expect((await r.call('username-check', { username: 'pebble' }, { token })).status).toBe(200);
+    r.advance(31_000);
+    await r.call('reset-start', { identifier: EMAIL });
+    const verify = await r.call('reset-verify', {
+      identifier: EMAIL,
+      code: codeIn(r.world, EMAIL),
+    });
+    const { grant } = resetGrantAnswer.parse(await verify.json());
+    await r.call('reset-finish', { identifier: EMAIL, grant, password: 'a-brand-new-one' });
+    r.world.tokensRevoked.add(token);
+    const after = await r.call('username-check', { username: 'pebble' }, { token });
+    expect(after.status).toBe(401);
+  });
+
+  it('new codes never buy more guesses: tries are capped per address per day', async () => {
+    const r = rig();
+    await signedUp(r);
+    let last: Response | null = null;
+    for (let round = 0; round < 4; round += 1) {
+      r.advance(31_000);
+      await r.call('reset-start', { identifier: EMAIL }, { ip: `192.0.2.${String(round)}` });
+      const real = codeIn(r.world, EMAIL);
+      const wrong = real === '0000' ? '1111' : '0000';
+      for (let i = 0; i < 4; i += 1) {
+        last = await r.call(
+          'reset-verify',
+          { identifier: EMAIL, code: wrong },
+          { ip: `192.0.2.${String(round)}` },
+        );
+      }
+    }
+    expect(last?.status).toBe(429);
+    const right = await r.call(
+      'reset-verify',
+      { identifier: EMAIL, code: codeIn(r.world, EMAIL) },
+      { ip: '192.0.2.9' },
+    );
+    expect(right.status).toBe(429);
   });
 
   it('a forged grant is refused', async () => {

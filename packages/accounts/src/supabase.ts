@@ -17,7 +17,14 @@
 import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import { z } from 'zod';
 import type { CodePurpose } from './codes.js';
-import type { AuthServer, CodeStore, Directory, IssuedSession, StoredCode } from './ports.js';
+import {
+  AuthBusy,
+  type AuthServer,
+  type CodeStore,
+  type Directory,
+  type IssuedSession,
+  type StoredCode,
+} from './ports.js';
 import type { Fetch } from './resend.js';
 
 export interface SupabaseAdminTarget {
@@ -31,9 +38,23 @@ export interface SupabaseAdminTarget {
 const CALL_TIMEOUT_MS = 5_000;
 
 class SupabaseCallFailed extends Error {
+  readonly status: number;
   constructor(what: string, status: number) {
     super(`${what} failed: ${String(status)}`);
+    this.status = status;
   }
+}
+
+/**
+ * A secret key (`sb_secret_…`) lets the auth server trust the player address
+ * this route forwards, so its per-address sign-in limit counts players rather
+ * than this server. A legacy service-role key cannot, and the header is left
+ * off. The dashboard's IP address forwarding setting must also be on.
+ */
+const IP_SHAPE = /^[0-9A-Fa-f:.]{2,45}$/;
+
+function forwardsAddresses(target: SupabaseAdminTarget): boolean {
+  return target.serviceKey.startsWith('sb_secret_');
 }
 
 function serviceHeaders(target: SupabaseAdminTarget): Record<string, string> {
@@ -107,6 +128,12 @@ export function supabaseCodeStore(target: SupabaseAdminTarget): CodeStore {
         .nullable()
         .parse(await rpc(target, 'accounts_take_attempt', { p_id: id, p_max: max }));
     },
+    async triesToday(email: string, purpose: CodePurpose): Promise<number> {
+      return z
+        .number()
+        .int()
+        .parse(await rpc(target, 'accounts_tries_today', { p_email: email, p_purpose: purpose }));
+    },
     async consume(id: string): Promise<boolean> {
       return z.boolean().parse(await rpc(target, 'accounts_consume_code', { p_id: id }));
     },
@@ -124,8 +151,11 @@ export function supabaseDirectory(target: SupabaseAdminTarget): Directory {
           p_user: '00000000-0000-0000-0000-000000000000',
         });
         return true;
-      } catch {
-        return false;
+      } catch (error) {
+        // Only a missing function (migration not applied) means "not set up".
+        // Anything else is a blip, and the caller asks again later.
+        if (error instanceof SupabaseCallFailed && error.status === 404) return false;
+        throw error;
       }
     },
     async userIdByEmail(email: string): Promise<string | null> {
@@ -205,6 +235,7 @@ export function supabaseAuthServer(target: SupabaseAdminTarget): AuthServer {
       if (response.status === 422 && (code === 'email_exists' || code === 'user_already_exists')) {
         return 'exists';
       }
+      if (response.status === 422 && code === 'weak_password') return 'weak';
       throw new SupabaseCallFailed('create user', response.status);
     },
 
@@ -215,21 +246,35 @@ export function supabaseAuthServer(target: SupabaseAdminTarget): AuthServer {
         body: JSON.stringify({ password }),
         signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       });
-      if (!response.ok) throw new SupabaseCallFailed('set password', response.status);
+      if (response.ok) return 'ok';
+      const body = errorSchema.safeParse(await response.json().catch(() => ({})));
+      if (response.status === 422 && body.success && body.data.error_code === 'weak_password') {
+        return 'weak';
+      }
+      throw new SupabaseCallFailed('set password', response.status);
     },
 
     async endSessions(userId) {
       await rpc(target, 'accounts_end_sessions', { p_user: userId });
     },
 
-    async signIn(email, password): Promise<IssuedSession | null> {
+    async signIn(email, password, clientAddress): Promise<IssuedSession | null> {
+      const headers =
+        forwardsAddresses(target) && IP_SHAPE.test(clientAddress)
+          ? {
+              apikey: target.serviceKey,
+              'content-type': 'application/json',
+              'sb-forwarded-for': clientAddress,
+            }
+          : publicHeaders;
       const response = await target.fetch(`${auth}/token?grant_type=password`, {
         method: 'POST',
-        headers: publicHeaders,
+        headers,
         body: JSON.stringify({ email, password }),
         signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       });
       if (response.status === 400) return null;
+      if (response.status === 429) throw new AuthBusy();
       if (!response.ok) throw new SupabaseCallFailed('sign in', response.status);
       const grant = grantSchema.parse(await response.json());
       return {

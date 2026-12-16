@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ACCOUNT_TUNING, t } from '@roomate/content';
+import { passwordTooLong } from '@roomate/sim';
 import { Button } from '../../ui/index.ts';
 import { AuthField } from '../AuthField.tsx';
 import { useFlow } from '../flow.ts';
@@ -23,7 +24,7 @@ export function SignupStep(): React.JSX.Element {
     ? null
     : password.length < ACCOUNT_TUNING.passwordMin
       ? t('account.error.password')
-      : password.length > ACCOUNT_TUNING.passwordMax
+      : passwordTooLong(password)
         ? t('account.error.passwordLong')
         : null;
   const working = busy !== 'none';
@@ -37,7 +38,7 @@ export function SignupStep(): React.JSX.Element {
         setTouched(true);
         if (!isEmail(email)) return;
         if (password.length < ACCOUNT_TUNING.passwordMin) return;
-        if (password.length > ACCOUNT_TUNING.passwordMax) return;
+        if (passwordTooLong(password)) return;
         void startSignup(email, password);
       }}
       data-testid="account-signup"

@@ -7,16 +7,20 @@
 
 import type { CharacterId } from '@roomate/shared';
 import type { CodePurpose } from './codes.js';
-import type {
-  AuthServer,
-  CodeStore,
-  Directory,
-  IssuedSession,
-  Mailer,
-  NewCode,
-  OutgoingEmail,
-  StoredCode,
+import {
+  AuthBusy,
+  type AuthServer,
+  type CodeStore,
+  type Directory,
+  type IssuedSession,
+  type Mailer,
+  type NewCode,
+  type OutgoingEmail,
+  type StoredCode,
 } from './ports.js';
+
+/** The one password the fake auth server calls too weak. */
+export const FAKE_WEAK_PASSWORD = 'password1234';
 
 interface CodeRow extends StoredCode {
   readonly email: string;
@@ -42,6 +46,12 @@ export interface FakeWorld {
   readonly rows: () => readonly CodeRow[];
   /** Makes the next mail send fail. */
   failNextSend: boolean;
+  /** Makes the next sign-in answer "too many requests". */
+  busyNextSignIn: boolean;
+  /** Access tokens the auth server no longer honours (sessions ended). */
+  readonly tokensRevoked: Set<string>;
+  /** The player address each sign-in was made for. */
+  readonly signInAddresses: string[];
 }
 
 export function fakeWorld(now: () => number): FakeWorld {
@@ -98,6 +108,13 @@ export function fakeWorld(now: () => number): FakeWorld {
       row.attemptsTaken += 1;
       return Promise.resolve(row.attemptsTaken);
     },
+    triesToday(email, purpose) {
+      const since = now() - 86_400_000;
+      const today = rows.filter(
+        (r) => r.email === email && r.purpose === purpose && r.createdAtMs > since,
+      );
+      return Promise.resolve(today.reduce((sum, r) => sum + r.attemptsTaken, 0));
+    },
     consume(id) {
       const row = rows.find((r) => r.id === id);
       if (row === undefined || row.consumed) return Promise.resolve(false);
@@ -150,23 +167,31 @@ export function fakeWorld(now: () => number): FakeWorld {
   const auth: AuthServer = {
     createUser(email, password, raccoon) {
       if (users.has(email)) return Promise.resolve('exists');
+      if (password === FAKE_WEAK_PASSWORD) return Promise.resolve('weak');
       const id = `user-${String(users.size + 1)}`;
       users.set(email, { id, password, raccoon });
       return Promise.resolve({ id });
     },
     setPassword(userId, password) {
+      if (password === FAKE_WEAK_PASSWORD) return Promise.resolve('weak');
       for (const user of users.values()) if (user.id === userId) user.password = password;
-      return Promise.resolve();
+      return Promise.resolve('ok');
     },
     endSessions(userId) {
       sessions.set(userId, 0);
       return Promise.resolve();
     },
-    signIn(email, password) {
+    signIn(email, password, clientAddress) {
+      if (world.busyNextSignIn) {
+        world.busyNextSignIn = false;
+        return Promise.reject(new AuthBusy());
+      }
+      world.signInAddresses.push(clientAddress);
       const user = users.get(email);
       return Promise.resolve(user?.password === password ? issue(email) : null);
     },
     userOf(token) {
+      if (world.tokensRevoked.has(token)) return Promise.resolve(null);
       const match = /^access-token-for-(.+)$/.exec(token);
       return Promise.resolve(match?.[1] === undefined ? null : { id: match[1] });
     },
@@ -182,6 +207,9 @@ export function fakeWorld(now: () => number): FakeWorld {
     sessions,
     rows: () => rows,
     failNextSend: false,
+    busyNextSignIn: false,
+    signInAddresses: [],
+    tokensRevoked: new Set(),
     mailer: {
       send(email) {
         if (world.failNextSend) {

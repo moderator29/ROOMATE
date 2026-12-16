@@ -24,6 +24,14 @@ const COMMON = [
   'raccoon',
 ];
 
+/**
+ * Too long for the stored hash, which reads 72 bytes and no more. Bytes, not
+ * characters: an accented letter or a symbol can take two to four.
+ */
+export function passwordTooLong(password: string): boolean {
+  return new TextEncoder().encode(password).length > ACCOUNT_TUNING.passwordMax;
+}
+
 function varieties(password: string): number {
   return [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((kind) => kind.test(password)).length;
 }

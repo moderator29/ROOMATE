@@ -14,6 +14,11 @@ export const ACCOUNT_TUNING = {
   codeTtlSeconds: 10 * 60,
   /** Wrong tries before a code is dead and a new one is needed. */
   codeMaxAttempts: 5,
+  /**
+   * Wrong or right tries per address per day, across every code. New codes
+   * never buy more guesses: at most this many in ten thousand a day.
+   */
+  codeTriesPerEmailPerDay: 12,
   /** How soon a player may ask for the code again. */
   resendAfterSeconds: 30,
   /** Codes one address may be sent in an hour. */

@@ -308,8 +308,8 @@ export const STREET_BANNERS = {
   light: {
     fabricDay: 0.06,
     fabricNight: 0.5,
-    litDay: 0.35,
-    litNight: 1.25,
+    litDay: 0.92,
+    litNight: 1.2,
   },
   /** The metal: columns' brackets, wires, frames and billboard posts. */
   metal: '#2b2e33',

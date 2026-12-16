@@ -22,7 +22,7 @@ import {
   LineSegments,
   Matrix4,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  MeshLambertMaterial,
   Quaternion,
   Vector3,
   type WebGLProgramParametersWithUniforms,
@@ -110,7 +110,7 @@ transformed.xz += aSway.xy * aSway.z * ( 0.4 + uWind ) * bannerSwing;`,
 function piecesMesh(pieces: readonly BannerPiece[], colour: string, lit: boolean): InstancedMesh {
   const material = lit
     ? new MeshBasicMaterial({ color: new Color(colour) })
-    : new MeshStandardMaterial({ color: new Color(colour), roughness: 0.55, metalness: 0.6 });
+    : new MeshLambertMaterial({ color: new Color(colour) });
   material.userData.roomateSnow = lit;
   const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), material, Math.max(1, pieces.length));
   const m = new Matrix4();
@@ -142,21 +142,16 @@ export function StreetBanners({
     const atlas = paintBanners(artFormats(plan.faces));
     const rectOf = (face: BannerFace): AtlasRect | undefined =>
       atlas.rects.get(`${face.format}:${face.art}`);
-    const cloth = new MeshStandardMaterial({
+    const cloth = new MeshLambertMaterial({
       map: atlas.texture,
       emissiveMap: atlas.texture,
       emissive: new Color('#ffffff'),
-      roughness: 0.85,
     });
     cloth.onBeforeCompile = addSway;
     cloth.customProgramCacheKey = () => 'roomate-banner-sway';
     cloth.userData.roomateSnow = true;
-    const panel = new MeshStandardMaterial({
-      map: atlas.texture,
-      emissiveMap: atlas.texture,
-      emissive: new Color('#ffffff'),
-      roughness: 0.4,
-    });
+    /* A lit panel is its own light: unshaded, its brightness set by the hour. */
+    const panel = new MeshBasicMaterial({ map: atlas.texture });
     panel.userData.roomateSnow = true;
     const clothShape = faceGeometry(
       plan.faces.filter((face) => face.finish === 'fabric'),
@@ -199,7 +194,7 @@ export function StreetBanners({
   const lit = Math.min(1, Math.max(0, night));
   const l = STREET_BANNERS.light;
   made.cloth.emissiveIntensity = l.fabricDay + (l.fabricNight - l.fabricDay) * lit;
-  made.panel.emissiveIntensity = l.litDay + (l.litNight - l.litDay) * lit;
+  made.panel.color.setScalar(l.litDay + (l.litNight - l.litDay) * lit);
   (made.edges.material as MeshBasicMaterial).color
     .set(STREET_BANNERS.edgeLight)
     .multiplyScalar(0.55 + 0.9 * lit);

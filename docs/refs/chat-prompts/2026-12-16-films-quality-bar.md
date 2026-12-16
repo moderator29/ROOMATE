@@ -15,3 +15,7 @@
 ## Real actions, Meshy, a second Film 1 agent (word for word)
 
 > Eg character bending down to pick stuffs characters cleaning ground and it actually moving that moves okay real in if it can't do those action because of Meshy use some coins more and get all this scopes flow etc many many things!!!! Really lovely stuffs be creative tell the agents to prioritize creativity too very much ideas humors flows stuffs that would blow my mind and please get the video asap get 1 more agent on the film 1 okay that's 2 agent on it okay and this Meshy stuffs is something they do put it code in game and then recapture and flow well you get not just for the video you get me ?!
+
+## Lifts, sockets, fans, AC, and speed (word for word)
+
+> Show inside lifts characters entering lifts too can be added to one of the other two videos like characters inside lift pressing a button to the possible floor you get all those flow door opening door closing door opening when get there... sockets in wall like plugging tv etc fan ac flow etc this little things and then recapture and keep going please be fast on things tell all your agents to do very high quality work but needs to be fast too and Knox it out well and amazingly good!

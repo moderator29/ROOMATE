@@ -2765,3 +2765,10 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Market-hall closing time.** After 18:00 the stall awnings roll up, crates stack on the counters and the fishmonger hoses the tile. The same props, a second pose. Small.
 4. **Receipts as comedy.** The corner shop's till prints a receipt prop that the roommates can leave on the fridge ("who bought 4 energy drinks at 2 am"). Small, and it ties to the shared-money gags.
 5. **A lighting probe for the mall's units.** A debug view (`?glow=1`) that tints each unit by its fake-light coverage (pools, glow, dusk), so a dark or flat shop shows at a glance before a still is shot. Small, and it is a tool for the team.
+
+## Lane 1, 16 December (city brands and towers)
+
+1. **Keyhole Lettings' office on the Row** (M). The landlord's head office is the tallest tower; a small walk-in branch on the Row where rent is paid would tie the skyline to the rent loop.
+2. **Rent-day countdown on the curved screen** (S, once the screen exists). The corner screen counts down to rent day in the landlord's gold, between the adverts.
+3. **Your tower's name on your papers** (S). Residence plates name the homes; show the name of the building a player lives in on their lease and their map pin.
+4. **Crowns light up by height at dusk** (S). Tower crowns and roof signs come on in groups, lowest first, so the skyline switches on in a wave rather than all at once.

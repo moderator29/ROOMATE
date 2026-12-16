@@ -68,13 +68,23 @@ const SHOTS: readonly Shot[] = [
       { t: T(5.6), pos: [-0.48, 1.4, -0.2], look: [0.15, 1.02, -1.4], fov: 52 },
     ],
   },
-  /* From the back corner: his face to the doors, the floors counting, the doors opening. */
+  /* From the front corner by the doors: his face as the floors count up and the doors open. */
   {
     from: T(5.6),
+    to: T(10.3),
+    drift: 0.004,
+    keys: [
+      { t: T(5.6), pos: [-0.52, 1.4, -0.1], look: [0.12, 1.02, -0.85], fov: 62 },
+      { t: T(10.3), pos: [-0.56, 1.39, -0.08], look: [0.12, 1.02, -0.8], fov: 64 },
+    ],
+  },
+  /* From the back corner: the doors open on the twelfth floor and he walks out. */
+  {
+    from: T(10.3),
     to: T(11.2),
     drift: 0.004,
     keys: [
-      { t: T(5.6), pos: [-0.58, 1.48, -1.3], look: [0.18, 0.98, 0.1], fov: 56 },
+      { t: T(10.3), pos: [-0.58, 1.48, -1.3], look: [0.18, 0.98, 0.1], fov: 56 },
       { t: T(11.2), pos: [-0.56, 1.46, -1.22], look: [0.16, 1.0, 0.4], fov: 54 },
     ],
   },

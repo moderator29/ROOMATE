@@ -94,8 +94,8 @@ const SHOTS: readonly Shot[] = [
     to: T(9.6),
     rel: true,
     keys: [
-      { t: T(INSIDE_AT), pos: [-0.12, 1.3, 0.05], look: [0.36, 1.02, -1.05], fov: 62 },
-      { t: T(9.6), pos: [-0.1, 1.29, -0.02], look: [0.36, 1.02, -1.05], fov: 56 },
+      { t: T(INSIDE_AT), pos: [0.12, 1.56, -0.4], look: [0.42, 1.08, -1.07], fov: 54 },
+      { t: T(9.6), pos: [0.1, 1.6, -0.44], look: [0.42, 1.1, -1.07], fov: 50 },
     ],
   },
   /* From the back seat: the driver, the dash and the road ahead through the windscreen. */

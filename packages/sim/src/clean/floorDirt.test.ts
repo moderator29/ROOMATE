@@ -153,4 +153,16 @@ describe('the switches in the flat', () => {
     const plugIn = resolveInteraction(pulled, 'local', 'socket-tv', 'switch-on');
     expect(plugIn.ok && plugIn.effects.setsDevice).toBe(1);
   });
+
+  it('a TV that is not plugged in will not play, and says why', () => {
+    const tv = FLAT_3B.objects.find((o) => o.id === 'tv');
+    if (tv?.interactAt === undefined) throw new Error('no tv');
+    const near = worldAt(tv.interactAt.x, tv.interactAt.z, 60, 20);
+    const pulled: InteractWorld = { ...near, devices: [{ objectId: 'socket-tv', setting: 0 }] };
+    const plugged: InteractWorld = { ...near, devices: [{ objectId: 'socket-tv', setting: 1 }] };
+    const watch = resolveInteraction(pulled, 'local', 'tv', 'watch');
+    expect(watch.ok).toBe(false);
+    if (!watch.ok) expect(watch.reason).toMatch(/plugged/);
+    expect(resolveInteraction(plugged, 'local', 'tv', 'watch').ok).toBe(true);
+  });
 });

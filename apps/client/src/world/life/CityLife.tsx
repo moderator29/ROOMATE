@@ -45,6 +45,9 @@ import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { districtRoadNetwork } from '../road/districtNetwork.ts';
+import { layoutRoads } from '../road/layout.ts';
+import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createNudges } from './nudge.ts';
@@ -139,11 +142,27 @@ export function CityLife({
   snowCrew = false,
   onSample,
 }: CityLifeProps): React.JSX.Element {
-  const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
+  /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
+  const crossings = useMemo(() => pedCrossings(layoutRoads(districtRoadNetwork(layout))), [layout]);
+  /*
+   * The townsfolk cross at the mid-block zebras, where the traffic gives way
+   * to them at any time; the lights' crossings are the passers-by's, who
+   * wait for the walking figure (`passers.ts`).
+   */
+  const ground = useMemo(
+    () => ({
+      ...crowdGroundFor(layout, market),
+      crossings: crossings.filter((crossing) => crossing.nodeId === null),
+    }),
+    [layout, market, crossings],
+  );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   /* The people simply out, kept round the camera (`passers.ts`). */
-  const passers = useMemo(() => createPassers(layout.def.seed, ground), [layout.def.seed, ground]);
+  const passers = useMemo(
+    () => createPassers(layout.def.seed, ground, crossings),
+    [layout.def.seed, ground, crossings],
+  );
   const everyone = useRef<CrowdPerson[]>([]);
   /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
   const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
@@ -209,6 +228,7 @@ export function CityLife({
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),
+      signalClock: signalSeconds(now.day, now.minuteOfDay),
     });
     terrace.near(
       {

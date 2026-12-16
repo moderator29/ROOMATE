@@ -112,11 +112,83 @@ export interface CrowdBlock {
   readonly facing: number;
 }
 
+/**
+ * A zebra the townsfolk cross at: its two kerbs, as points on or beside
+ * the pavement rings either side. Given, a walk from one block to another
+ * goes over the road on a zebra, never on the diagonal through a junction
+ * or between the parked cars; left out, people cross where the two
+ * pavements come nearest, as before.
+ */
+export interface CrowdCrossing {
+  readonly a: Point;
+  readonly b: Point;
+}
+
 export interface CrowdGround {
   readonly ways: readonly CrowdWay[];
   readonly stations: readonly CrowdStation[];
   /** Optional: ground with nothing standing on it needs none. */
   readonly blocks?: readonly CrowdBlock[];
+  /** Optional: where the road is crossed. */
+  readonly crossings?: readonly CrowdCrossing[];
+}
+
+/** A kerb end this far from a ring at most is on that ring. */
+const CROSSING_REACH_M = 3.5;
+
+/** A zebra from one ring to another: the kerb on each, and the ring point beside it. */
+interface Hop {
+  readonly from: number;
+  readonly to: number;
+  readonly near: Point;
+  readonly far: Point;
+  readonly nearAt: number;
+  readonly farAt: number;
+}
+
+const HOPS = new WeakMap<CrowdGround, readonly Hop[]>();
+
+function nearestWayOf(ground: CrowdGround, p: Point): { way: number; at: number; d: number } {
+  let best = { way: -1, at: 0, d: Number.POSITIVE_INFINITY };
+  ground.ways.forEach((way, index) => {
+    const at = nearestPointOn(way, p.x, p.z);
+    const point = way.points[at];
+    if (point === undefined) return;
+    const d = Math.hypot(point.x - p.x, point.z - p.z);
+    if (d < best.d) best = { way: index, at, d };
+  });
+  return best;
+}
+
+/** Every zebra, both ways round, worked out once per ground. */
+function hopsOf(ground: CrowdGround): readonly Hop[] {
+  const known = HOPS.get(ground);
+  if (known !== undefined) return known;
+  const hops: Hop[] = [];
+  for (const crossing of ground.crossings ?? []) {
+    const a = nearestWayOf(ground, crossing.a);
+    const b = nearestWayOf(ground, crossing.b);
+    if (a.way < 0 || b.way < 0 || a.way === b.way) continue;
+    if (a.d > CROSSING_REACH_M || b.d > CROSSING_REACH_M) continue;
+    hops.push({
+      from: a.way,
+      to: b.way,
+      near: crossing.a,
+      far: crossing.b,
+      nearAt: a.at,
+      farAt: b.at,
+    });
+    hops.push({
+      from: b.way,
+      to: a.way,
+      near: crossing.b,
+      far: crossing.a,
+      nearAt: b.at,
+      farAt: a.at,
+    });
+  }
+  HOPS.set(ground, hops);
+  return hops;
 }
 
 /** A block with its turn worked out once, and the radius of a circle round it. */
@@ -398,6 +470,9 @@ export function routeBetween(
     return [start, ...arcPath(fromWay, from.at, to.at, longWay), end];
   }
 
+  const zebra = viaZebras(ground, from, to, variation, longWay);
+  if (zebra !== null) return zebra;
+
   // Cross where the two pavements come near each other, so the crossing
   // reads as a crossing rather than a walk through a building — but not all
   // at the same metre, which is what `RouteVariation` is for.
@@ -415,4 +490,103 @@ export function routeBetween(
     ...arcPath(toWay, joinAt, to.at, longWay),
     end,
   ];
+}
+
+/**
+ * The cheapest chain of zebras from a first one to the destination's ring,
+ * by straight distance walked (Dijkstra over the zebras: a district has a
+ * few dozen). Null when that first zebra leads nowhere useful.
+ */
+function chainFrom(
+  hops: readonly Hop[],
+  firstIndex: number,
+  startCost: number,
+  toWay: number,
+  end: Point,
+): { cost: number; legs: readonly Hop[] } | null {
+  const cost = hops.map(() => Number.POSITIVE_INFINITY);
+  const prev = hops.map(() => -1);
+  const done = hops.map(() => false);
+  cost[firstIndex] = startCost;
+  let best = { cost: Number.POSITIVE_INFINITY, last: -1 };
+  for (;;) {
+    let at = -1;
+    for (let i = 0; i < hops.length; i += 1) {
+      if (!done[i] && (cost[i] ?? Infinity) < (at < 0 ? Infinity : (cost[at] ?? Infinity))) at = i;
+    }
+    if (at < 0 || (cost[at] ?? Infinity) >= best.cost) break;
+    done[at] = true;
+    const hop = hops[at];
+    if (hop === undefined) break;
+    const here = cost[at] ?? Infinity;
+    if (hop.to === toWay) {
+      const total = here + distanceBetween(hop.far, end);
+      if (total < best.cost) best = { cost: total, last: at };
+      continue;
+    }
+    hops.forEach((next, j) => {
+      if (done[j] || next.from !== hop.to || next.to === hop.from) return;
+      const through =
+        here + distanceBetween(hop.far, next.near) + distanceBetween(next.near, next.far);
+      if (through < (cost[j] ?? Infinity)) {
+        cost[j] = through;
+        prev[j] = at;
+      }
+    });
+  }
+  if (best.last < 0) return null;
+  const legs: Hop[] = [];
+  for (let i = best.last; i >= 0; i = prev[i] ?? -1) {
+    const hop = hops[i];
+    if (hop !== undefined) legs.unshift(hop);
+    if (i === firstIndex) break;
+  }
+  return { cost: best.cost, legs };
+}
+
+/**
+ * A walk from one ring to another over the road's zebras: one zebra when
+ * the two blocks face each other across a street, a chain of them by way
+ * of the blocks between otherwise. The cheapest few by straight
+ * distance, picked between by the person's own `variation`, so a
+ * district's walkers spread over its zebras. Null when no zebra joins them.
+ */
+function viaZebras(
+  ground: CrowdGround,
+  from: CrowdStation,
+  to: CrowdStation,
+  variation: RouteVariation | undefined,
+  longWay: number | undefined,
+): readonly Point[] | null {
+  const hops = hopsOf(ground);
+  if (hops.length === 0) return null;
+  const start: Point = { x: from.x, z: from.z };
+  const end: Point = { x: to.x, z: to.z };
+  const routes: { cost: number; legs: readonly Hop[] }[] = [];
+  hops.forEach((first, index) => {
+    if (first.from !== from.way) return;
+    const toFirst = distanceBetween(start, first.near) + distanceBetween(first.near, first.far);
+    const chain = chainFrom(hops, index, toFirst, to.way, end);
+    if (chain !== null) routes.push(chain);
+  });
+  if (routes.length === 0) return null;
+  routes.sort((a, b) => a.cost - b.cost);
+  const choices = Math.min(routes.length, Math.max(1, variation?.crossingChoices ?? 1));
+  const picked = routes[Math.abs(variation?.crossing ?? 0) % choices] ?? routes[0];
+  if (picked === undefined) return null;
+
+  const path: Point[] = [start];
+  let way = from.way;
+  let at = from.at;
+  for (const hop of picked.legs) {
+    const ring = ground.ways[way];
+    if (ring === undefined) return null;
+    path.push(...arcPath(ring, at, hop.nearAt, longWay), hop.near, hop.far);
+    way = hop.to;
+    at = hop.farAt;
+  }
+  const last = ground.ways[way];
+  if (last === undefined) return null;
+  path.push(...arcPath(last, at, to.at, longWay), end);
+  return path;
 }

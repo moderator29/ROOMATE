@@ -1429,6 +1429,26 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * Passers-by crossing the road (the founder, 16 December: "the pedestrian
+ * area too ... pedestrians roads and crosses"): at a zebra's kerb some of
+ * the groups walking past cross there (`world/life/passers.ts`). At a
+ * signalled junction they wait for the walking figure; at a plain zebra
+ * they look each way first. Seconds and metres.
+ */
+export const PASSER_CROSSING = {
+  /** Chance a group walking past a zebra's kerb crosses there. */
+  chance: 0.4,
+  /** A kerb end this close to a pavement ring is on it. */
+  reachM: 3.5,
+  /** At a plain zebra, a look each way before stepping out. */
+  lookSeconds: { min: 0.8, max: 2.2 },
+  /** Pace on the road once the walking figure flashes. */
+  hurry: 1.4,
+  /** How far along the kerb a group's own lane spreads where it waits, per metre of lane. */
+  spreadM: 1.1,
+} as const;
+
+/**
  * Sitting out on a good day (the founder, 16 December, follow-up 3): the
  * terrace stools fill with people with a coffee, chatting at the table
  * (`world/life/terrace.ts`). How many of the stools by weather; nobody in

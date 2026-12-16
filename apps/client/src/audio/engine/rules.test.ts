@@ -24,6 +24,7 @@ import {
   SOUND_ZONE_IDS,
   SOUND_ZONES,
   SQUARE_PLACE,
+  DEEP_END_PLACE,
   STREET_QUIET,
   VENUES,
   VEHICLE_KINDS,
@@ -152,6 +153,10 @@ describe('which zone the ear is in', () => {
     expect(zoneOf(HOSPITAL)).toBe('the-mend');
     const venue = VENUES.find((entry) => entry.place !== HOSPITAL);
     if (venue) expect(zoneOf(venue.place)).toBe('venue');
+  });
+
+  it('puts the ear in the club inside the Deep End, where its set is the full mix', () => {
+    expect(zoneOf(DEEP_END_PLACE)).toBe('deep-end');
   });
 
   it('lets a running story move the ear, and a scene name a sub-zone over both', () => {

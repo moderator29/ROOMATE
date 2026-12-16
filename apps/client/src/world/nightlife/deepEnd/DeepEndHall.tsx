@@ -28,11 +28,13 @@ import {
   CylinderGeometry,
   type Group,
   type Mesh,
+  Vector3,
 } from 'three';
 import { DEEP_END_HALL, DEEP_END_PEOPLE, type ClubPerson } from '@roomate/content';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
 import { buildHall, type HallSlot } from './hallParts.ts';
+import { registerClubRig, useSoundZone } from '../../../audio/index.ts';
 import { deckTile, glazedTile, plaster } from './hallTextures.ts';
 
 const H = DEEP_END_HALL;
@@ -349,6 +351,49 @@ function Person({ person }: { readonly person: ClubPerson }): React.JSX.Element 
  * The club. `open` is how play draws it (the near walls at the dado, no
  * vault, so the follow camera sees in); the film's wide shots keep it closed.
  */
+/** How deep the doorway's box reaches either side of the west wall, metres. */
+const DOOR_DEPTH = 0.6;
+/** The speaker stacks stand either side of the tower; the music is heard from between them. */
+const SPEAKERS_Y = 1.2;
+
+/**
+ * The club's set (SOUND.md §8): four stems from the speakers by the tower,
+ * and the ear in the club's own zone while the player is in the hall, so it
+ * is the full mix. The street hears it through the door (`registerClubRig`).
+ */
+function ClubMusic(): React.JSX.Element {
+  const speakers = useRef<Group>(null);
+  const door = useRef<Group>(null);
+  useSoundZone('deep-end');
+  useEffect(() => {
+    const at = new Vector3();
+    const doorway = door.current;
+    if (doorway === null) return undefined;
+    doorway.updateWorldMatrix(true, false);
+    doorway.getWorldPosition(at);
+    const half = H.door.width / 2;
+    const rig = registerClubRig('deep-end', {
+      speakers: () => {
+        const stack = speakers.current;
+        if (stack === null) return null;
+        stack.getWorldPosition(at);
+        return { x: at.x, y: at.y, z: at.z };
+      },
+      door: { x: [at.x - DOOR_DEPTH, at.x + DOOR_DEPTH], z: [at.z - half, at.z + half] },
+      doorHeight: 2.7,
+    });
+    return () => {
+      rig?.dispose();
+    };
+  }, []);
+  return (
+    <>
+      <group ref={speakers} position={[H.tower.x - 0.6, SPEAKERS_Y, 0]} />
+      <group ref={door} position={[-H.halfLength, 0, H.door.z]} />
+    </>
+  );
+}
+
 export function DeepEndHall({ open = false }: { readonly open?: boolean }): React.JSX.Element {
   const l = H.light;
   return (
@@ -368,6 +413,7 @@ export function DeepEndHall({ open = false }: { readonly open?: boolean }): Reac
         />
       ))}
       <Room open={open} />
+      {open ? <ClubMusic /> : null}
       <Bottles />
       <Beams />
       <MirrorBall />

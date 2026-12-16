@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HERO_CAR, carHipOverFloor } from '@roomate/content';
-import { seatRest, tripAt, tripBeats, waitSpot, type Passenger } from './ride.ts';
+import { HERO_CAR, HERO_DOORS, carHipOverFloor } from '@roomate/content';
+import { doorLeaf, seatRest, tripAt, tripBeats, waitSpot, type Passenger } from './ride.ts';
 
 const CREW: readonly Passenger[] = [
   { seat: 'driver', order: 0 },
@@ -9,8 +9,22 @@ const CREW: readonly Passenger[] = [
   { seat: 'rearRight', order: 3 },
 ];
 
+const HERO_CAR_SEATS = Object.keys(HERO_CAR.seats) as (keyof typeof HERO_CAR.seats)[];
+
+/** Metres from a point to the segment a to b, on the ground. */
+function toSegment(
+  p: { readonly x: number; readonly z: number },
+  a: { readonly x: number; readonly z: number },
+  b: { readonly x: number; readonly z: number },
+): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(p.x - (a.x + dx * k), p.z - (a.z + dz * k));
+}
+
 function each(step: number, fn: (t: number) => void): void {
-  const end = tripBeats(CREW.length).end + 1;
+  const end = tripBeats(CREW).end + 1;
   for (let t = 0; t <= end; t += step) fn(t);
 }
 
@@ -30,7 +44,7 @@ describe('the car trip', () => {
   });
 
   it('opens each door before its rider climbs in and shuts it before the belts', () => {
-    const b = tripBeats(CREW.length);
+    const b = tripBeats(CREW);
     CREW.forEach((p, i) => {
       const r = b.riders[i];
       if (r === undefined) throw new Error('no beats');
@@ -43,7 +57,7 @@ describe('the car trip', () => {
   });
 
   it('lights the dash with the engine, and only then', () => {
-    const b = tripBeats(CREW.length);
+    const b = tripBeats(CREW);
     expect(tripAt(b.start - 0.1, CREW).car.dash).toBe(0);
     expect(tripAt(b.start + 0.4, CREW).car.dash).toBeGreaterThan(1);
     expect(tripAt(b.away, CREW).car.dash).toBe(1);
@@ -51,7 +65,7 @@ describe('the car trip', () => {
   });
 
   it('pulls up and stops, and goes no further', () => {
-    const b = tripBeats(CREW.length);
+    const b = tripBeats(CREW);
     const stopped = tripAt(b.stopped + 0.01, CREW);
     expect(stopped.speedMps).toBe(0);
     expect(tripAt(b.end, CREW).along).toBeCloseTo(stopped.along, 6);
@@ -59,11 +73,11 @@ describe('the car trip', () => {
   });
 
   it('walks each rider up to his door, and away again at the end', () => {
-    const b = tripBeats(CREW.length);
+    const b = tripBeats(CREW);
     CREW.forEach((p, i) => {
       const r = b.riders[i];
       if (r === undefined) throw new Error('no beats');
-      const at = tripAt(r.atDoor + 0.01, CREW).passengers[i];
+      const at = tripAt(r.climb, CREW).passengers[i];
       const wait = waitSpot(p.seat);
       expect(at?.x).toBeCloseTo(wait.x, 6);
       expect(at?.z).toBeCloseTo(wait.z, 6);
@@ -71,6 +85,25 @@ describe('the car trip', () => {
       expect(gone?.rest).toBeNull();
       expect(Math.hypot((gone?.x ?? 0) - wait.x, (gone?.z ?? 0) - wait.z)).toBeGreaterThan(2);
     });
+  });
+
+  it('never swings a door through a raccoon on his feet', () => {
+    /* His half width at the shoulders and belly, the widest of the cast. */
+    const BODY_HALF_M = 0.27;
+    const FIVE: readonly Passenger[] = HERO_CAR_SEATS.map((seat, order) => ({ seat, order }));
+    for (const crew of [CREW, FIVE]) {
+      const end = tripBeats(crew).end + 1;
+      for (let t = 0; t <= end; t += 0.02) {
+        const f = tripAt(t, crew);
+        for (const p of f.passengers) {
+          if (p.rest !== null) continue;
+          for (const door of HERO_DOORS) {
+            const { hinge, edge } = doorLeaf(door, f.car.doors[door]);
+            expect(toSegment(p, hinge, edge)).toBeGreaterThan(BODY_HALF_M);
+          }
+        }
+      }
+    }
   });
 
   it('stands every rider on the footwell floor, with his hips on the cushion', () => {

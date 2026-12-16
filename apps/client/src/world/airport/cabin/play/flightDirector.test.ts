@@ -5,6 +5,7 @@ import {
   CABIN_FORWARD_Z,
   cabinRowZ,
   cabinSeatX,
+  SEAT_HIP_M,
 } from '@roomate/content';
 import { flightRideAt, flightRideBeats, flightRideSeconds } from '@roomate/sim';
 import { CABIN_BACK_Z, wallX } from '../cabinKit.ts';
@@ -66,6 +67,42 @@ describe('the flight camera', () => {
       expect(z - lens.at[2]).toBeGreaterThan(0);
       expect(z - lens.at[2]).toBeLessThan(AIRLINER_CABIN.pitch);
       expect(Math.sign(x)).toBe(-Math.sign(lens.at[0]));
+    }
+  });
+});
+
+describe('the belt shot', () => {
+  /** Degrees off the lens's middle, up or down, that a point sits. */
+  const offUpDown = (
+    lens: { eye: readonly number[]; at: readonly number[] },
+    y: number,
+    z: number,
+    x: number,
+  ): number => {
+    const [ex = 0, ey = 0, ez = 0] = lens.eye;
+    const [ax = 0, ay = 0, az = 0] = lens.at;
+    const pitch = (dx: number, dy: number, dz: number): number =>
+      Math.atan2(dy, Math.hypot(dx, dz));
+    return ((pitch(x - ex, y - ey, z - ez) - pitch(ax - ex, ay - ey, az - ez)) * 180) / Math.PI;
+  };
+
+  it('holds his face and the buckle in shot, in every seat of a row', () => {
+    for (let seat = 0; seat < 6; seat += 1) {
+      const row = 15;
+      const frame = flightRideAt(flightRideBeats(row, seat).clicked, row, seat);
+      const lens = flightLens('belt', frame, row, seat);
+      const x = cabinSeatX(seat);
+      const hipZ = cabinRowZ(row) + AIRLINER_CABIN.sitForward;
+      const half = lens.fov / 2 - 2;
+      /* The buckle on his lap, and his eyes over it. */
+      expect(
+        Math.abs(offUpDown(lens, SEAT_HIP_M + 0.1, hipZ + 0.18, x)),
+        `seat ${seat} buckle`,
+      ).toBeLessThan(half);
+      expect(
+        Math.abs(offUpDown(lens, SEAT_HIP_M + 0.62, hipZ, x)),
+        `seat ${seat} face`,
+      ).toBeLessThan(half);
     }
   });
 });

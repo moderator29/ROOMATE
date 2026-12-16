@@ -32,6 +32,7 @@ import type { FilmKey } from '../city/film.js';
 import { MARKET_ROW_MARKET } from '../city/market.js';
 import { DEEP_END_FILM, DEEP_END_HALL } from '../nightlife/deepEndHall.js';
 import {
+  boardingLineUp,
   HERO_TRAIN_DOORS,
   HERO_TRAIN_SEATS,
   RAIL_FILM_SHOTS,
@@ -409,6 +410,45 @@ const DOOR_QUERY = 'view=platform&panel=off&hour=19&minute=2.2';
 const HERO_DOOR = HERO_TRAIN_DOORS.find((d) => d.car === 1 && d.door === 1);
 const DOOR_WAIT = HERO_DOOR?.wait ?? [0, 0, 0];
 const DOOR_IN = HERO_DOOR?.inside ?? [0, 0, 0];
+/**
+ * Where each boarder ends up inside, in the order they pass the door. Each
+ * waits on his own straight line through the doorway's middle, one
+ * `BOARD_GAP_M` behind the one before, steps up to his line-up spot as the
+ * doors open, then all run in at one pace, so they cross the gap in turn,
+ * square through the open doorway, clear of the leaves, the frame and each
+ * other.
+ */
+const BOARDERS = [
+  { who: 'boss', to: { x: DOOR_IN[0] - 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 } },
+  { who: 'billpayer', to: { x: DOOR_IN[0] - 0.5, z: DOOR_IN[2], facingDeg: 180 } },
+  { who: 'nightowl', to: { x: DOOR_IN[0] + 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 } },
+  { who: 'freeloader', to: { x: DOOR_IN[0] + 0.5, z: DOOR_IN[2], facingDeg: 180 } },
+] as const;
+const BOARD_FIRST_M = 0.8;
+const BOARD_GAP_M = 0.7;
+/** How far back from his line-up spot each one waits while the doors open. */
+const BOARD_STEP_UP_M = 0.4;
+const BOARD_MPS = 3;
+const BOARD_LINE_UP_MS = 600;
+/** Boarder `i`'s spot on his line, `extra` metres further back than his line-up spot. */
+const boardLineUp = (i: number, extra = 0): { x: number; z: number; facingDeg: number } => {
+  const to = BOARDERS[i]?.to ?? { x: 0, z: 0 };
+  return HERO_DOOR === undefined
+    ? { ...to, facingDeg: 0 }
+    : boardingLineUp(HERO_DOOR, to, BOARD_FIRST_M + i * BOARD_GAP_M + extra);
+};
+/** Milliseconds for boarder `i` to run from his line-up spot to his place, at one pace. */
+const boardMs = (i: number): number => {
+  const from = boardLineUp(i);
+  const to = BOARDERS[i]?.to ?? from;
+  return Math.round((Math.hypot(to.x - from.x, to.z - from.z) / BOARD_MPS) * 1000);
+};
+const BOARD_ROLE: Readonly<Record<(typeof BOARDERS)[number]['who'], BitRole>> = {
+  boss: 'authority',
+  billpayer: 'witness',
+  nightowl: 'owner',
+  freeloader: 'bystander',
+};
 const BENCH = HERO_TRAIN_SEATS.filter((s) => s.car === 1 && s.bench === 1 && s.side === 'far');
 const seatAt = (i: number): { x: number; z: number; facingDeg: number } => {
   const seat = BENCH[Math.min(i, BENCH.length - 1)];
@@ -484,42 +524,38 @@ const TRAIN_DOOR: Pitch2Shot = {
   seconds: 14.8,
   /* Her line plays on the wide: a close-up on her, inside the car, would sit in the door leaf. */
   closeUps: ['I am in. Mostly.'],
-  cutIns: [{ who: 'gymbro', fromS: 13.95, toS: 14.8 }],
+  cutIns: [{ who: 'gymbro', fromS: 13.99, toS: 14.8 }],
   query: DOOR_QUERY,
   camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 10.8)],
   scene: {
     fromS: 4.2,
     roles: ROLES,
     cast: [
-      { character: 'gymbro', start: { x: DOOR_WAIT[0], z: DOOR_WAIT[2], facingDeg: 0 } },
-      { character: 'boss', start: { x: DOOR_WAIT[0] + 0.8, z: DOOR_WAIT[2] - 0.3, facingDeg: 0 } },
-      {
-        character: 'billpayer',
-        start: { x: DOOR_WAIT[0] - 0.8, z: DOOR_WAIT[2] - 0.2, facingDeg: 0 },
-      },
-      {
-        character: 'nightowl',
-        start: { x: DOOR_WAIT[0] + 1.5, z: DOOR_WAIT[2] - 0.6, facingDeg: 0 },
-      },
-      {
-        character: 'freeloader',
-        start: { x: DOOR_WAIT[0] - 1.5, z: DOOR_WAIT[2] - 0.5, facingDeg: 0 },
-      },
+      /* Beside the door, clear of the line the others board on. */
+      { character: 'gymbro', start: { x: DOOR_WAIT[0] + 0.5, z: DOOR_WAIT[2], facingDeg: 0 } },
+      ...BOARDERS.map(({ who }, i) => ({
+        character: who,
+        start: boardLineUp(i, BOARD_STEP_UP_M),
+      })),
     ],
-    marks: {
-      'room:in#boss': { x: DOOR_IN[0] + 0.5, z: DOOR_IN[2], facingDeg: 180 },
-      'room:in#billpayer': { x: DOOR_IN[0] - 0.5, z: DOOR_IN[2], facingDeg: 180 },
-      'room:in#nightowl': { x: DOOR_IN[0] + 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 },
-      'room:in#freeloader': { x: DOOR_IN[0] - 1.1, z: DOOR_IN[2] + 0.4, facingDeg: 180 },
-    },
+    marks: Object.fromEntries(
+      BOARDERS.flatMap(({ who, to }, i) => [
+        [`room:line#${who}`, boardLineUp(i)],
+        [`room:in#${who}`, to],
+      ]),
+    ),
     entrances: {},
     beats: voiced([
       shout('authority', 'Doors are closing. In!'),
-      { ...go('authority', at.room('in'), 'run'), ms: 1300 },
-      withPrev({ ...go('witness', at.room('in'), 'run'), ms: 1400 }),
-      withPrev({ ...go('owner', at.room('in'), 'run'), ms: 1500 }),
-      withPrev({ ...go('bystander', at.room('in'), 'run'), ms: 1600 }),
-      face('culprit', 'smug'),
+      ...BOARDERS.map(({ who }, i) => {
+        const lineUp = { ...go(BOARD_ROLE[who], at.room('line')), ms: BOARD_LINE_UP_MS };
+        return i === 0 ? lineUp : withPrev(lineUp);
+      }),
+      ...BOARDERS.map(({ who }, i) => {
+        const run = { ...go(BOARD_ROLE[who], at.room('in'), 'run'), ms: boardMs(i) };
+        return i === 0 ? run : withPrev(run);
+      }),
+      withPrev(face('culprit', 'smug')),
       say('culprit', 'I am in. Mostly.'),
       look('witness', 'culprit'),
       withPrev(face('witness', 'wide')),

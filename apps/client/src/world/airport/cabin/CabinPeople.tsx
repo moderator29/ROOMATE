@@ -3,15 +3,16 @@
  * their seats and the crew member, on the cast's own rigs and clips.
  * Barefoot, as every raccoon is unless it put shoes on.
  *
- * A seated passenger stands on the floor under the cushion's middle and
- * the seated clip lowers him onto it, knees bent and soles flat (the
- * cushion is at a raccoon's knee for exactly this, `AIRLINER_CABIN.cushionY`).
+ * A seated passenger's origin is on the floor, his back's depth ahead of the
+ * backrest (`cabinSitForward`), and the seated clip lowers him onto the
+ * cushion, knees bent and soles flat, whatever his build (`fitSeat` in
+ * `authorClips.ts`).
  * Some of them are doing something: dozing, on the phone, sipping a can,
  * chatting across the aisle (`CABIN_ACTING`). Everyone wears the lap belt.
  */
 
 import { useMemo } from 'react';
-import { Quaternion, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import {
   AIRLINER_CABIN as C,
   CABIN_ACTING,
@@ -19,41 +20,64 @@ import {
   LAP_BELT as B,
   cabinRowZ,
   cabinSeatX,
+  cabinSitForward,
   type CharacterBuild,
   type CharacterClip,
   type CharacterId,
   type Outfit,
 } from '@roomate/content';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
+import { lapBeltPath } from './lapBeltPath.ts';
 
-/** One flat strap from an anchor to the buckle: middle, length and turn. */
+const UP = new Vector3(0, 1, 0);
+
+/** One length of strap from `from` to `to`: upright, its flat face turned out from him. */
 function strap(from: Vector3, to: Vector3): { at: Vector3; length: number; turn: Quaternion } {
   const along = to.clone().sub(from);
   const length = along.length();
-  const turn = new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), along.normalize());
+  along.normalize();
+  const up = UP.clone().addScaledVector(along, -UP.dot(along)).normalize();
+  const out = new Vector3().crossVectors(along, up);
+  const turn = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, up, out));
   return { at: from.clone().add(to).multiplyScalar(0.5), length, turn };
 }
 
-/** The lap belt done up across a seated raccoon, in his seat's frame (origin on the floor). */
-export function LapBelt({ x, z }: { readonly x: number; readonly z: number }): React.JSX.Element {
-  const straps = useMemo(() => {
-    const half = B.buckle[0] / 2;
-    return ([1, -1] as const).map((side) =>
-      strap(
-        new Vector3(side * B.anchorX, B.anchorY, B.anchorZ),
-        new Vector3(side * half, B.buckleY, B.buckleZ),
-      ),
-    );
-  }, []);
+/**
+ * The lap belt on a seated raccoon (`lapBeltPath`), done up or, while he
+ * pulls it across, `closed` of the way round.
+ */
+export function LapBelt({
+  x,
+  z,
+  who,
+  closed = 1,
+}: {
+  readonly x: number;
+  readonly z: number;
+  readonly who: CharacterId;
+  readonly closed?: number;
+}): React.JSX.Element {
+  const { straps, buckle } = useMemo(() => {
+    const path = lapBeltPath(who, closed);
+    const pieces: { at: Vector3; length: number; turn: Quaternion }[] = [];
+    for (const half of path.halves) {
+      for (let i = 1; i < half.length; i += 1) {
+        const from = half[i - 1];
+        const to = half[i];
+        if (from !== undefined && to !== undefined) pieces.push(strap(from, to));
+      }
+    }
+    return { straps: pieces, buckle: path.buckle };
+  }, [who, closed]);
   return (
     <group position={[x, 0, z]}>
       {straps.map((s, i) => (
-        <mesh key={i} position={s.at} quaternion={s.turn}>
-          <boxGeometry args={[s.length, B.strapThickM, B.strapWidthM]} />
+        <mesh key={i} position={s.at} quaternion={s.turn} castShadow>
+          <boxGeometry args={[s.length + 0.004, B.strapWidthM, B.strapThickM]} />
           <meshStandardMaterial color={B.colour} roughness={0.85} />
         </mesh>
       ))}
-      <mesh position={[0, B.buckleY + 0.004, B.buckleZ + 0.004]}>
+      <mesh position={buckle} castShadow>
         <boxGeometry args={B.buckle} />
         <meshStandardMaterial color={B.metal} metalness={0.8} roughness={0.3} />
       </mesh>
@@ -61,9 +85,13 @@ export function LapBelt({ x, z }: { readonly x: number; readonly z: number }): R
   );
 }
 
-/** Where a seated raccoon's origin goes for a row and seat. */
-export function cabinSeatOrigin(row: number, seat: number): readonly [number, number] {
-  return [cabinSeatX(seat), cabinRowZ(row) + C.sitForward];
+/** Where a seated raccoon's origin goes for a row and seat: his build sets how far forward. */
+export function cabinSeatOrigin(
+  row: number,
+  seat: number,
+  who: CharacterId,
+): readonly [number, number] {
+  return [cabinSeatX(seat), cabinRowZ(row) + cabinSitForward(who)];
 }
 
 /** A raccoon in a seat: row from the front (0 first), seat 0 to 5 across, window to window. */
@@ -89,7 +117,7 @@ export function SeatedRaccoon({
   readonly holding?: string | undefined;
   readonly belted?: boolean;
 }): React.JSX.Element {
-  const [x, z] = cabinSeatOrigin(row, seat);
+  const [x, z] = cabinSeatOrigin(row, seat, who);
   const motion = useMemo<MotionRef>(
     () => ({ current: { x, z, facing: 0, speed: 0, action: null, clip } }),
     [x, z, clip],
@@ -104,7 +132,7 @@ export function SeatedRaccoon({
         player={player}
         carrying={holding === undefined ? undefined : [holding]}
       />
-      {belted && <LapBelt x={x} z={z} />}
+      {belted && <LapBelt x={x} z={z} who={who} />}
     </group>
   );
 }

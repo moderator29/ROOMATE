@@ -101,7 +101,7 @@ const CREW: readonly { readonly id: CharacterId; readonly passenger: Passenger }
   { id: 'nightowl', passenger: { seat: 'rearRight', order: 3 } },
 ];
 
-const BEATS = tripBeats(CREW.length);
+const BEATS = tripBeats(CREW.map((c) => c.passenger));
 
 function newMotion(): { current: Motion } {
   return { current: { x: 0, z: 0, facing: 0, speed: 0, action: null, rest: null } };

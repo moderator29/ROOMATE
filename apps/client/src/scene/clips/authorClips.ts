@@ -20,8 +20,10 @@
 
 import {
   AnimationClip,
+  AnimationMixer,
+  Box3,
   Euler,
-  type Matrix4,
+  Matrix4,
   Quaternion,
   QuaternionKeyframeTrack,
   SkinnedMesh,
@@ -31,13 +33,21 @@ import {
   type Object3D,
 } from 'three';
 import {
+  AT_UNIT_M,
   AUTHORED_CLIP_DEFS,
   BODY_PARTS,
+  CAMERA_READABILITY,
+  CAN_AT_LIPS_TILT,
   CLIP_FOLLOW,
+  HIP_AHEAD_OF_MIDDLE_M,
+  MOUTH_UNDER_NOSE_M,
+  STAND_HIP_M,
   type AuthoredClipDef,
   type BodyPart,
   type KeyPose,
 } from '@roomate/content';
+import { heldPlacement } from '../things/pawGrip.ts';
+import { socketDef } from '../wearSockets.ts';
 
 const FPS = 30;
 const DEG = Math.PI / 180;
@@ -122,6 +132,45 @@ export interface RigRest {
   /** The model, and the joints that can touch the floor, for grounding. */
   readonly root: Object3D;
   readonly contacts: readonly Object3D[];
+  /** What fitting a seated clip to this body needs (`fitSeat`); null for a rig without legs. */
+  readonly seat: SeatRig | null;
+}
+
+/** One part's local rotations, frame by frame, as a clip is built. */
+interface Posed {
+  readonly part: BodyPart;
+  readonly bone: Object3D;
+  readonly values: Float32Array;
+}
+
+/** One leg, for swinging the shin until the sole is down. */
+interface SeatLeg {
+  readonly shin: Object3D;
+  readonly foot: Object3D;
+  readonly shinPart: BodyPart;
+  readonly footPart: BodyPart;
+  readonly contacts: readonly Object3D[];
+}
+
+/**
+ * A body measured standing at rest, in the model's own space, the way the
+ * game scales and centres it (`measureNormalisation`): the skinned box.
+ */
+interface SeatRig {
+  /** Metres in one model unit. */
+  readonly metres: number;
+  /** His soles, and his middle over them (x and z). */
+  readonly floorY: number;
+  readonly middle: Vector3;
+  /** His own hip bone over his soles, standing, in metres. */
+  readonly standHipM: number;
+  /** Level, the way he faces. */
+  readonly forward: Vector3;
+  /** Where his ankle and toe joints rest when he stands. */
+  readonly contactFloor: number;
+  readonly legs: readonly SeatLeg[];
+  /** His mouth in his head bone's own space, for `fitReach`; null without a head. */
+  readonly mouth: { readonly head: Object3D; readonly at: Vector3 } | null;
 }
 
 function strip(name: string): string {
@@ -129,7 +178,7 @@ function strip(name: string): string {
 }
 
 /** Reads the rest pose off a model that no mixer has touched. */
-export function readRest(root: Object3D): RigRest | null {
+export function readRest(root: Object3D, idle: AnimationClip | null = null): RigRest | null {
   let mesh: SkinnedMesh | null = null;
   root.traverse((child) => {
     if (mesh === null && child instanceof SkinnedMesh) mesh = child;
@@ -190,7 +239,15 @@ export function readRest(root: Object3D): RigRest | null {
   const contacts = CONTACT_JOINTS.map((name) =>
     bones.find((b) => strip(b.name) === strip(name)),
   ).filter((bone): bone is (typeof bones)[number] => bone !== undefined);
-  return { parts, others, hips, height, root, contacts };
+  return {
+    parts,
+    others,
+    hips,
+    height,
+    root,
+    contacts,
+    seat: readSeatRig(root, parts, contacts, idle),
+  };
 }
 
 /** Joints that rest on the floor: the ankles and the balls of the feet. */
@@ -337,7 +394,8 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
   const times = new Float32Array(frames);
   for (let f = 0; f < frames; f += 1) times[f] = Math.min(def.seconds, f / FPS);
   const tracks: KeyframeTrack[] = [];
-  const posed: { readonly bone: Object3D; readonly values: Float32Array }[] = [];
+  const posed: Posed[] = [];
+  let hipValues: Float32Array | null = null;
   const q = new Quaternion();
   for (const part of BODY_PARTS) {
     const rest = rig.parts[part];
@@ -371,14 +429,7 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
       }
       values.set([q.x, q.y, q.z, q.w], f * 4);
     }
-    posed.push({ bone: rest.bone, values });
-    tracks.push(
-      new QuaternionKeyframeTrack(
-        `${rest.bone.name}.quaternion`,
-        Array.from(times),
-        Array.from(values),
-      ),
-    );
+    posed.push({ part, bone: rest.bone, values });
   }
   for (const other of rig.others) {
     const r = other.rest;
@@ -411,8 +462,42 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
       values.set([hips.rest.x + offset.x, hips.rest.y + offset.y, hips.rest.z + offset.z], f * 3);
     }
     if (def.free !== true) ground(rig, hips, posed, values, frames);
+    else if (def.seat === true && rig.seat !== null) {
+      const intended = Array.from({ length: frames }, (_, f) => {
+        const { i0, i1, i2, i3, u } = bracket(def, wrap(def, times[f] ?? 0));
+        const axis = (n: 1 | 2): number =>
+          catmull(
+            keyAt[i0]?.[n] ?? 0,
+            keyAt[i1]?.[n] ?? 0,
+            keyAt[i2]?.[n] ?? 0,
+            keyAt[i3]?.[n] ?? 0,
+            u,
+          );
+        return { up: STAND_HIP_M + axis(1) * AT_UNIT_M, forward: axis(2) * AT_UNIT_M };
+      });
+      fitSeat(rig, rig.seat, hips, posed, values, intended);
+    }
+    hipValues = values;
     tracks.push(
       new VectorKeyframeTrack(`${hips.bone.name}.position`, Array.from(times), Array.from(values)),
+    );
+  }
+  for (const side of ['r', 'l'] as const) {
+    const field = side === 'r' ? 'rPawToMouth' : 'lPawToMouth';
+    if (rig.seat === null || !def.keys.some((key) => (key.pose[field] ?? 0) > 0)) continue;
+    const weights = Array.from({ length: frames }, (_, f) => {
+      const { i0, i1, i2, i3, u } = bracket(
+        def,
+        wrap(def, (times[f] ?? 0) - CLIP_FOLLOW[`${side}Fore`]),
+      );
+      const w = (i: number): number => def.keys[i]?.pose[field] ?? 0;
+      return Math.min(1, Math.max(0, catmull(w(i0), w(i1), w(i2), w(i3), u)));
+    });
+    fitReach(rig, rig.seat, side, posed, hipValues, weights);
+  }
+  for (const { bone, values } of posed) {
+    tracks.push(
+      new QuaternionKeyframeTrack(`${bone.name}.quaternion`, Array.from(times), Array.from(values)),
     );
   }
   return new AnimationClip(name, def.seconds, tracks);
@@ -439,7 +524,7 @@ const lifted = new Vector3();
 function ground(
   rig: RigRest,
   hips: NonNullable<RigRest['hips']>,
-  posed: readonly { readonly bone: Object3D; readonly values: Float32Array }[],
+  posed: readonly Posed[],
   values: Float32Array,
   frames: number,
 ): void {
@@ -473,13 +558,419 @@ function scaleOf(m: Matrix4): number {
   return new Vector3().setFromMatrixColumn(m, 0).length();
 }
 
+/** In the model's own space: the root's frame, whatever it is parented to. */
+function intoRoot(root: Object3D, world: Vector3): Vector3 {
+  return world.applyMatrix4(rootInverse.copy(root.matrixWorld).invert());
+}
+const rootInverse = new Matrix4();
+
+/** Measures the body standing at rest for `fitSeat`, before any clip has posed it. */
+function readSeatRig(
+  root: Object3D,
+  parts: Partial<Record<BodyPart, RestPart>>,
+  contacts: readonly Object3D[],
+  idle: AnimationClip | null,
+): SeatRig | null {
+  const hips = parts.hips?.bone;
+  if (hips === undefined || contacts.length === 0) return null;
+  /*
+   * In the idle's first frame where the file has one: the pose the game
+   * scales and centres him in. Stopping the mixer puts the rest back.
+   */
+  const mixer = idle === null ? null : new AnimationMixer(root);
+  if (mixer !== null && idle !== null) {
+    mixer.clipAction(idle).play();
+    mixer.setTime(0);
+  }
+  const measured = measureSeatRig(root, hips, parts, contacts);
+  mixer?.stopAllAction();
+  mixer?.uncacheRoot(root);
+  root.updateMatrixWorld(true);
+  return measured;
+}
+
+function measureSeatRig(
+  root: Object3D,
+  hips: Object3D,
+  parts: Partial<Record<BodyPart, RestPart>>,
+  contacts: readonly Object3D[],
+): SeatRig | null {
+  root.updateMatrixWorld(true);
+  const box = new Box3();
+  root.traverse((child) => {
+    if (!(child instanceof SkinnedMesh)) return;
+    const { geometry } = child as SkinnedMesh;
+    if (geometry.getAttribute('position') === undefined) return;
+    child.computeBoundingBox();
+    if (child.boundingBox === null) return;
+    const toRoot = new Matrix4().copy(root.matrixWorld).invert().multiply(child.matrixWorld);
+    box.union(child.boundingBox.clone().applyMatrix4(toRoot));
+  });
+  const height = box.max.y - box.min.y;
+  if (box.isEmpty() || !(height > 0)) return null;
+  const metres = CAMERA_READABILITY.characterHeight / height;
+  const hipAt = intoRoot(root, hips.getWorldPosition(new Vector3()));
+  const contactFloor = Math.min(
+    ...contacts.map((joint) => intoRoot(root, joint.getWorldPosition(new Vector3())).y),
+  );
+  const legs: SeatLeg[] = [];
+  for (const side of ['l', 'r'] as const) {
+    const shinPart: BodyPart = side === 'l' ? 'lShin' : 'rShin';
+    const footPart: BodyPart = side === 'l' ? 'lFoot' : 'rFoot';
+    const shin = parts[shinPart]?.bone;
+    const foot = parts[footPart]?.bone;
+    const name = side === 'l' ? 'Left' : 'Right';
+    if (shin === undefined || foot === undefined) continue;
+    legs.push({
+      shin,
+      foot,
+      shinPart,
+      footPart,
+      contacts: contacts.filter((joint) => strip(joint.name).startsWith(`mixamorig${name}`)),
+    });
+  }
+  return {
+    metres,
+    floorY: box.min.y,
+    middle: box.getCenter(new Vector3()),
+    standHipM: (hipAt.y - box.min.y) * metres,
+    /* The way every authored clip is keyed to face (`keys.ts`); the idle stands turned. */
+    forward: new Vector3(0, 0, 1),
+    contactFloor,
+    legs,
+    mouth: measureMouth(root, parts.head?.bone, metres),
+  };
+}
+
+/** How far either side of his middle, under and over his skull joint, his mouth is looked for. */
+const MOUTH_HALF_WIDTH_M = 0.03;
+const MOUTH_BELOW_SKULL_M = 0.04;
+const MOUTH_ABOVE_SKULL_M = 0.06;
+
+/**
+ * His mouth: under the tip of his nose (`MOUTH_UNDER_NOSE_M`), the nose
+ * being the furthest-forward fur level with his skull joint, down his
+ * middle. Higher up a cap's peak or a pair of shades can stick out
+ * further, so the band is kept to the snout.
+ */
+function measureMouth(
+  root: Object3D,
+  head: Object3D | undefined,
+  metres: number,
+): SeatRig['mouth'] {
+  if (head === undefined) return null;
+  const skull = intoRoot(root, head.getWorldPosition(new Vector3())).clone();
+  const v = new Vector3();
+  let best = null as Vector3 | null;
+  root.traverse((child) => {
+    if (!(child instanceof SkinnedMesh)) return;
+    const mesh = child as SkinnedMesh;
+    const position = mesh.geometry.getAttribute('position');
+    if (position === undefined) return;
+    for (let i = 0; i < position.count; i += 1) {
+      intoRoot(root, mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
+      if (Math.abs(v.x - skull.x) * metres > MOUTH_HALF_WIDTH_M) continue;
+      const up = (v.y - skull.y) * metres;
+      if (up < -MOUTH_BELOW_SKULL_M || up > MOUTH_ABOVE_SKULL_M) continue;
+      if (best === null || v.z > best.z) best = v.clone();
+    }
+  });
+  if (best === null) return null;
+  const [down, back] = MOUTH_UNDER_NOSE_M;
+  best.y -= down / metres;
+  best.z -= back / metres;
+  return { head, at: head.worldToLocal(best.applyMatrix4(root.matrixWorld)) };
+}
+
+const swing = new Quaternion();
+const shinWorld = new Quaternion();
+const footWorld = new Quaternion();
+const parentWorld = new Quaternion();
+const sideways = new Vector3();
+const LEVEL_UP = new Vector3(0, 1, 0);
+
+/** The lowest of these joints, in the model's own space. */
+function lowestOf(root: Object3D, joints: readonly Object3D[]): number {
+  root.updateMatrixWorld(true);
+  return Math.min(...joints.map((joint) => intoRoot(root, joint.getWorldPosition(at)).y));
+}
+
+/**
+ * Swings one shin forward about the knee by `angle` (radians) from its
+ * local rotation `shinLocal`, the foot kept level as it was.
+ */
+function swingShin(
+  leg: SeatLeg,
+  shinLocal: Quaternion,
+  footLocal: Quaternion,
+  angle: number,
+): void {
+  leg.shin.quaternion.copy(shinLocal);
+  leg.foot.quaternion.copy(footLocal);
+  leg.shin.updateWorldMatrix(true, true);
+  leg.foot.getWorldQuaternion(footWorld);
+  leg.shin.getWorldQuaternion(shinWorld);
+  const parent = leg.shin.parent;
+  if (parent === null) return;
+  parent.getWorldQuaternion(parentWorld);
+  swing.setFromAxisAngle(sideways, angle);
+  shinWorld.premultiply(swing);
+  leg.shin.quaternion.copy(parentWorld.invert().multiply(shinWorld));
+  leg.foot.quaternion.copy(shinWorld.clone().invert().multiply(footWorld));
+}
+
+/**
+ * Fits a seated clip to this body (`AuthoredClipDef.seat`). Frame by frame:
+ * the hips go to the height the keys mean on the reference body, the same
+ * for everyone on the seat itself and eased up to his own standing height
+ * as he rises, over his own middle; then each shin swings forward, the foot
+ * kept level, until the sole is on the floor. The model is posed to measure
+ * it and put back at rest after, as `ground` does.
+ */
+function fitSeat(
+  rig: RigRest,
+  seat: SeatRig,
+  hips: NonNullable<RigRest['hips']>,
+  posed: readonly Posed[],
+  values: Float32Array,
+  intended: readonly { readonly up: number; readonly forward: number }[],
+): void {
+  const parent = hips.bone.parent;
+  if (parent === null || intended.length === 0) return;
+  const root = rig.root;
+  const restLocal = posed.map(({ bone }) => bone.quaternion.clone());
+  const restPosition = hips.bone.position.clone();
+  const byPart = new Map(posed.map((p) => [p.part, p]));
+  const seatM = Math.min(...intended.map((i) => i.up));
+  const rise = (seat.standHipM - seatM) / Math.max(1e-6, STAND_HIP_M - seatM);
+  sideways.crossVectors(seat.forward, LEVEL_UP).normalize();
+  /* Into world space for the swing: the model's own space may sit under a turned parent. */
+  sideways.transformDirection(root.matrixWorld);
+  const target = new Vector3();
+  const now = new Vector3();
+  intended.forEach((want, f) => {
+    posed.forEach(({ bone, values: v }) => {
+      bone.quaternion.set(v[f * 4] ?? 0, v[f * 4 + 1] ?? 0, v[f * 4 + 2] ?? 0, v[f * 4 + 3] ?? 1);
+    });
+    hips.bone.position.set(values[f * 3] ?? 0, values[f * 3 + 1] ?? 0, values[f * 3 + 2] ?? 0);
+    const upM = want.up <= seatM ? want.up : seatM + (want.up - seatM) * rise;
+    const aheadM = HIP_AHEAD_OF_MIDDLE_M + want.forward;
+    target
+      .copy(seat.middle)
+      .setY(seat.floorY + upM / seat.metres)
+      .addScaledVector(seat.forward, aheadM / seat.metres);
+    root.updateMatrixWorld(true);
+    hips.bone.getWorldPosition(now);
+    target.applyMatrix4(root.matrixWorld);
+    parent.worldToLocal(now);
+    parent.worldToLocal(target);
+    hips.bone.position.add(target.sub(now));
+    values.set([hips.bone.position.x, hips.bone.position.y, hips.bone.position.z], f * 3);
+    for (const leg of seat.legs) {
+      const shinTrack = byPart.get(leg.shinPart);
+      const footTrack = byPart.get(leg.footPart);
+      if (shinTrack === undefined || footTrack === undefined || leg.contacts.length === 0) continue;
+      if (lowestOf(root, leg.contacts) >= seat.contactFloor) continue;
+      const shinLocal = leg.shin.quaternion.clone();
+      const footLocal = leg.foot.quaternion.clone();
+      /* Bisect the swing: through the floor at nought, clear of it at the far end. */
+      let low = 0;
+      let high = SHIN_SWING_MAX;
+      for (let i = 0; i < 18; i += 1) {
+        const mid = (low + high) / 2;
+        swingShin(leg, shinLocal, footLocal, mid);
+        if (lowestOf(root, leg.contacts) < seat.contactFloor) low = mid;
+        else high = mid;
+      }
+      swingShin(leg, shinLocal, footLocal, high);
+      const s = leg.shin.quaternion;
+      const t = leg.foot.quaternion;
+      shinTrack.values.set([s.x, s.y, s.z, s.w], f * 4);
+      footTrack.values.set([t.x, t.y, t.z, t.w], f * 4);
+    }
+  });
+  posed.forEach(({ bone }, i) => {
+    const rest = restLocal[i];
+    if (rest !== undefined) bone.quaternion.copy(rest);
+  });
+  hips.bone.position.copy(restPosition);
+  root.updateMatrixWorld(true);
+}
+
+/** The furthest a shin swings forward to put a sole down: knee nearly straight. */
+const SHIN_SWING_MAX = 1.45;
+
+const reachAt = new Vector3();
+const shoulderAt = new Vector3();
+const elbowAt = new Vector3();
+const wristAt = new Vector3();
+const toward = new Vector3();
+const bendOut = new Vector3();
+const elbowTo = new Vector3();
+const boneWorld = new Quaternion();
+const reachTurn = new Quaternion();
+
+/** Turns a bone in world space by `by`, keeping it on its parent. */
+function turnInWorld(bone: Object3D, by: Quaternion): void {
+  const parent = bone.parent;
+  if (parent === null) return;
+  bone.getWorldQuaternion(boneWorld).premultiply(by);
+  parent.getWorldQuaternion(parentWorld);
+  bone.quaternion.copy(parentWorld.invert().multiply(boneWorld));
+  bone.updateWorldMatrix(false, true);
+}
+
+/** Passes of reach and re-aim that settle a held rim on the lips. */
+const REACH_SETTLE = 4;
+const lipsAt = new Vector3();
+const rimAt = new Vector3();
+const wristGoal = new Vector3();
+
+/**
+ * Where a paw holds a can's rim, metres in the paw's own frame: the right
+ * paw's socket (`wearSockets.ts`) and the can across the knuckles
+ * (`pawGrip.ts`), its top end. A cup or a can is what goes to a mouth.
+ */
+const HELD = heldPlacement('fizz-can');
+const RIM_IN_PAW_M: readonly [number, number, number] = rimInPaw();
+/** The can's length, base to rim, in the paw's own frame: its up turned by the grip's roll. */
+const CAN_IN_PAW = new Vector3(0, 1, 0).applyAxisAngle(new Vector3(0, 0, 1), HELD?.roll ?? 0);
+
+function rimInPaw(): [number, number, number] {
+  const [sx, sy, sz] = socketDef('hand-right').offset;
+  if (HELD === null) return [sx, sy, sz];
+  return [sx + HELD.base[0] + HELD.length, sy + HELD.base[1], sz + HELD.base[2]];
+}
+
+const canNow = new Vector3();
+const canWant = new Vector3();
+const tipTurn = new Quaternion();
+const NO_TURN = new Quaternion();
+
+/** Turns the paw so the can points `want` (world), by `weight` of the way. */
+function tipCan(hand: Object3D, want: Vector3, weight: number): void {
+  hand.getWorldQuaternion(boneWorld);
+  canNow.copy(CAN_IN_PAW).applyQuaternion(boneWorld);
+  tipTurn.setFromUnitVectors(canNow, want).slerp(NO_TURN, 1 - weight);
+  turnInWorld(hand, tipTurn);
+}
+
+/** The rim's place in the world, for a paw posed as it is now. */
+function rimOf(hand: Object3D, inPaw: Vector3, out: Vector3): Vector3 {
+  hand.getWorldQuaternion(boneWorld);
+  return hand.getWorldPosition(out).add(reachAt.copy(inPaw).applyQuaternion(boneWorld));
+}
+
+/** Two bones: turns the upper arm and forearm so the wrist meets `goal`, the elbow bent as it was. */
+function reachWrist(armBone: Object3D, foreBone: Object3D, hand: Object3D, goal: Vector3): void {
+  armBone.getWorldPosition(shoulderAt);
+  foreBone.getWorldPosition(elbowAt);
+  hand.getWorldPosition(wristAt);
+  const upper = shoulderAt.distanceTo(elbowAt);
+  const lower = elbowAt.distanceTo(wristAt);
+  const span = Math.min(
+    upper + lower - 1e-4,
+    Math.max(Math.abs(upper - lower) + 1e-4, shoulderAt.distanceTo(goal)),
+  );
+  toward.subVectors(goal, shoulderAt).normalize();
+  bendOut.subVectors(elbowAt, shoulderAt);
+  bendOut.addScaledVector(toward, -bendOut.dot(toward));
+  if (bendOut.lengthSq() < 1e-12) return;
+  bendOut.normalize();
+  const along = (upper * upper + span * span - lower * lower) / (2 * span);
+  const out = Math.sqrt(Math.max(0, upper * upper - along * along));
+  elbowTo.copy(shoulderAt).addScaledVector(toward, along).addScaledVector(bendOut, out);
+  reachTurn.setFromUnitVectors(
+    reachAt.subVectors(elbowAt, shoulderAt).normalize(),
+    toward.subVectors(elbowTo, shoulderAt).normalize(),
+  );
+  turnInWorld(armBone, reachTurn);
+  foreBone.getWorldPosition(elbowAt);
+  hand.getWorldPosition(wristAt);
+  reachTurn.setFromUnitVectors(
+    reachAt.subVectors(wristAt, elbowAt).normalize(),
+    toward.subVectors(goal, elbowAt).normalize(),
+  );
+  turnInWorld(foreBone, reachTurn);
+}
+
+/**
+ * Carries a paw to this body's own mouth (`KeyPose.rPawToMouth`). Frame by
+ * frame, as the clip has posed him: the rim of what the paw holds (a can,
+ * placed as `CarriedThing` places it) goes to the front of his mouth,
+ * blended in by the keys' weight. The upper arm and forearm are turned to
+ * reach it (two bones, the elbow kept on the side it was bent to) and the
+ * paw is turned so the can tips to his lips (`CAN_AT_LIPS_TILT`), base up.
+ * A short arm under a big head reaches as far as it can.
+ */
+function fitReach(
+  rig: RigRest,
+  seat: SeatRig,
+  side: 'l' | 'r',
+  posed: readonly Posed[],
+  hipValues: Float32Array | null,
+  weights: readonly number[],
+): void {
+  const arm = posed.find((p) => p.part === `${side}Arm`);
+  const fore = posed.find((p) => p.part === `${side}Fore`);
+  const paw = posed.find((p) => p.part === `${side}Hand`);
+  const mouth = seat.mouth;
+  if (arm === undefined || fore === undefined || paw === undefined || mouth === null) return;
+  const hand = paw.bone;
+  const root = rig.root;
+  const hips = rig.hips;
+  const restLocal = posed.map(({ bone }) => bone.quaternion.clone());
+  const restPosition = hips?.bone.position.clone() ?? null;
+  const rimInPaw = new Vector3(...RIM_IN_PAW_M);
+  if (side === 'l') rimInPaw.x = -rimInPaw.x;
+  rimInPaw.multiplyScalar(scaleOf(root.matrixWorld) / seat.metres);
+  const [tx, ty, tz] = CAN_AT_LIPS_TILT;
+  const tilt = new Vector3(side === 'r' ? tx : -tx, ty, tz).normalize();
+  weights.forEach((weight, f) => {
+    if (weight <= 0) return;
+    posed.forEach(({ bone, values: v }) => {
+      bone.quaternion.set(v[f * 4] ?? 0, v[f * 4 + 1] ?? 0, v[f * 4 + 2] ?? 0, v[f * 4 + 3] ?? 1);
+    });
+    if (hips !== null && hipValues !== null) {
+      const v = hipValues;
+      hips.bone.position.set(v[f * 3] ?? 0, v[f * 3 + 1] ?? 0, v[f * 3 + 2] ?? 0);
+    }
+    root.updateMatrixWorld(true);
+    mouth.head.localToWorld(lipsAt.copy(mouth.at));
+    rimOf(hand, rimInPaw, rimAt);
+    lipsAt.lerpVectors(rimAt, lipsAt, weight);
+    hand.getWorldPosition(wristGoal).add(lipsAt).sub(rimAt);
+    /* The rim sits off the wrist at the paw's turn, which the reach changes: settle it. */
+    canWant.copy(tilt).transformDirection(root.matrixWorld);
+    for (let i = 0; i < REACH_SETTLE; i += 1) {
+      reachWrist(arm.bone, fore.bone, hand, wristGoal);
+      tipCan(hand, canWant, weight);
+      rimOf(hand, rimInPaw, rimAt);
+      wristGoal.add(lipsAt).sub(rimAt);
+    }
+    for (const track of [arm, fore, paw]) {
+      const b = track.bone.quaternion;
+      track.values.set([b.x, b.y, b.z, b.w], f * 4);
+    }
+  });
+  posed.forEach(({ bone }, i) => {
+    const rest = restLocal[i];
+    if (rest !== undefined) bone.quaternion.copy(rest);
+  });
+  if (hips !== null && restPosition !== null) hips.bone.position.copy(restPosition);
+  root.updateMatrixWorld(true);
+}
+
 const built = new WeakMap<Object3D, readonly AnimationClip[]>();
 
 /** Every authored clip, built for this model once and shared. */
-export function authoredClips(source: Object3D): readonly AnimationClip[] {
+export function authoredClips(
+  source: Object3D,
+  fileClips: readonly AnimationClip[] = [],
+): readonly AnimationClip[] {
   const known = built.get(source);
   if (known !== undefined) return known;
-  const rig = readRest(source);
+  const rig = readRest(source, fileClips.find((clip) => clip.name === 'idle') ?? null);
   const clips =
     rig === null
       ? []

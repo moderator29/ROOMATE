@@ -36,7 +36,8 @@ const CENTRE_Y = C.floorBelowCentre;
 const R = C.innerRadius;
 /** Bin underside, the bins' aisle face, and the ceiling between them. */
 const BIN_FOOT_Y = 1.62;
-const BIN_FACE_X = 0.78;
+/* Over the aisle seat's outer half, as a seat is wide. */
+const BIN_FACE_X = C.aisle / 2 + C.seatWidth * 1.05;
 const CEILING_Y = 2.14;
 /** The armrests' middle: their top is `armrestAbove` over the cushion. */
 const ARM_Y = C.cushionY + C.armrestAbove - 0.03;
@@ -56,15 +57,25 @@ export function wallX(y: number): number {
   return Math.sqrt(Math.max(0, R * R - up * up));
 }
 
+/** A seat's parts across: the cushion and back between the armrests, the shell a little wider. */
+const W = C.seatWidth;
+const CUSHION_W = W - 0.03;
+const CUSHION_DEPTH = C.cushionFrontAhead - C.cushionBackAhead;
+
 /** One seat, its back at `z`, facing the nose. */
 function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
   const cloth = accent ? K.seatAccent : K.seat;
   add(
     parts,
     'cloth',
-    tint(put(softBox(0.43, 0.11, 0.46, 10), { at: [x, C.cushionY - 0.05, z + 0.26] }), cloth),
     tint(
-      put(softBox(0.43, 0.66, 0.1, 10), {
+      put(softBox(CUSHION_W, 0.11, CUSHION_DEPTH, 10), {
+        at: [x, C.cushionY - 0.05, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
+      }),
+      cloth,
+    ),
+    tint(
+      put(softBox(CUSHION_W, 0.66, 0.1, 10), {
         at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, z],
         turn: [-0.12, 0, 0],
       }),
@@ -76,7 +87,7 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
     parts,
     'cover',
     tint(
-      put(softBox(0.34, 0.17, 0.02, 6), {
+      put(softBox(W * 0.62, 0.17, 0.02, 6), {
         at: [x, C.backTopY - 0.1, z + 0.065],
         turn: [-0.12, 0, 0],
       }),
@@ -89,24 +100,35 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
     parts,
     'plastic',
     tint(
-      put(softBox(0.45, 0.72, 0.05, 8), {
+      put(softBox(W - 0.01, 0.72, 0.05, 8), {
         at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, backZ],
         turn: [-0.12, 0, 0],
       }),
       K.plastic,
     ),
-    tint(put(softBox(0.38, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), K.plastic),
-    tint(put(softBox(0.44, 0.05, 0.4, 6), { at: [x, C.cushionY - 0.13, z + 0.24] }), K.dark),
+    tint(put(softBox(W * 0.6, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), K.plastic),
+    tint(
+      put(softBox(W - 0.02, 0.05, CUSHION_DEPTH - 0.06, 6), {
+        at: [x, C.cushionY - 0.13, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
+      }),
+      K.dark,
+    ),
   );
   add(
     parts,
     'dark',
     /* The screen's bezel, and the seat pocket. */
     tint(put(box(0.25, 0.17, 0.012), { at: [x, 0.97, backZ - 0.03], turn: [-0.12, 0, 0] }), K.dark),
-    tint(put(softBox(0.36, 0.17, 0.025, 4), { at: [x, 0.36, backZ - 0.035] }), K.dark),
+    tint(put(softBox(W * 0.6, 0.17, 0.025, 4), { at: [x, 0.36, backZ - 0.035] }), K.dark),
     /* The two belt halves lying on the cushion. */
-    tint(put(box(0.05, 0.006, 0.2), { at: [x - 0.08, C.cushionY + 0.006, z + 0.3] }), '#3a3f46'),
-    tint(put(box(0.05, 0.006, 0.2), { at: [x + 0.08, C.cushionY + 0.006, z + 0.3] }), '#3a3f46'),
+    tint(
+      put(box(0.05, 0.006, 0.2), { at: [x - W * 0.18, C.cushionY + 0.006, z + 0.3] }),
+      '#3a3f46',
+    ),
+    tint(
+      put(box(0.05, 0.006, 0.2), { at: [x + W * 0.18, C.cushionY + 0.006, z + 0.3] }),
+      '#3a3f46',
+    ),
   );
   add(
     parts,
@@ -119,8 +141,8 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
     /* The tray's latch, the belt's buckle, and the legs. */
     tint(put(box(0.05, 0.016, 0.012), { at: [x, 0.8, backZ - 0.05] }), K.metal),
     tint(put(softBox(0.07, 0.012, 0.05, 4), { at: [x, C.cushionY + 0.012, z + 0.3] }), K.metal),
-    rod([x - 0.14, 0, z + 0.36], [x - 0.14, C.cushionY - 0.14, z + 0.32], 0.016, 8),
-    rod([x + 0.14, 0, z + 0.06], [x + 0.14, C.cushionY - 0.14, z + 0.08], 0.016, 8),
+    rod([x - W * 0.3, 0, z + 0.36], [x - W * 0.3, C.cushionY - 0.14, z + 0.32], 0.016, 8),
+    rod([x + W * 0.3, 0, z + 0.06], [x + W * 0.3, C.cushionY - 0.14, z + 0.08], 0.016, 8),
   );
   /* The card and the magazine standing up out of the pocket. */
   add(
@@ -167,12 +189,14 @@ function row(parts: CabinParts): void {
   const mid = z + 0.3;
   for (const side of [1, -1]) {
     /* The bin's body and the service panel under it: lights, gaspers, a call button. */
-    const binX = side * (BIN_FACE_X + 0.4);
+    /* From the bin's face out to the wall. */
+    const binSpan = wallX(BIN_FOOT_Y) - BIN_FACE_X;
+    const binX = side * (BIN_FACE_X + binSpan / 2);
     add(
       parts,
       'shell',
-      tint(put(box(0.8, 0.03, len), { at: [binX, BIN_FOOT_Y, mid] }), K.shell),
-      tint(put(box(0.8, 0.02, len), { at: [binX, C.binHingeY + 0.01, mid] }), K.shell),
+      tint(put(box(binSpan, 0.03, len), { at: [binX, BIN_FOOT_Y, mid] }), K.shell),
+      tint(put(box(binSpan, 0.02, len), { at: [binX, C.binHingeY + 0.01, mid] }), K.shell),
     );
     for (let s = 0; s < 3; s += 1) {
       const x = side * (BIN_FACE_X + 0.12 + s * 0.2);
@@ -348,7 +372,12 @@ export function binCases(side: 1 | -1, rowIndex: number, stuck: boolean): Buffer
   const [hx, , hz] = binHinge(side, rowIndex);
   const colours = ['#8a3b2e', '#33506b', '#5c6166', '#c9a046'];
   const pieces: BufferGeometry[] = [
-    tint(put(box(0.78, 0.34, C.pitch - 0.02), { at: [hx + side * 0.4, 1.8, hz] }), '#3b3f44'),
+    tint(
+      put(box(wallX(BIN_FOOT_Y) - BIN_FACE_X - 0.02, 0.34, C.pitch - 0.02), {
+        at: [hx + (side * (wallX(BIN_FOOT_Y) - BIN_FACE_X)) / 2, 1.8, hz],
+      }),
+      '#3b3f44',
+    ),
   ];
   for (let k = 0; k < 2; k += 1) {
     pieces.push(

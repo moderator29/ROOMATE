@@ -28,11 +28,18 @@ const R_CAN_CHEST: KeyPose = {
   rHand: { x: 0 },
 };
 
-/** The can at the mouth: elbow out and up, the forearm folded back to the face. */
+/**
+ * The can at the mouth: the shoulder rolled forward (a raccoon's arm is
+ * short under a big head), elbow out, forearm up, the paw turned so the
+ * can's rim tips back to his lips. The arm is fitted to each
+ * body's own mouth as the clip is built (`rPawToMouth`).
+ */
 const R_CAN_MOUTH: KeyPose = {
-  rArm: { dir: [-0.3, -0.42, 0.86] },
-  rFore: { dir: [0.42, 0.86, 0.28] },
-  rHand: { x: -18 },
+  rShoulder: { dir: [-0.56, 0.55, 0.62] },
+  rArm: { dir: [0.2, 0.0, 0.98] },
+  rFore: { dir: [0.2, 0.8, 0.55] },
+  rHand: { x: -50, z: -35 },
+  rPawToMouth: 1,
 };
 
 /** A phone in the right paw, low at the chest, read with the head down. */
@@ -101,6 +108,7 @@ const BELT_JOIN: KeyPose = {
 function belt(base: KeyPose): AuthoredClipDef {
   return {
     free: true,
+    seat: true,
     seconds: 2.6,
     loop: false,
     keys: [
@@ -119,6 +127,7 @@ function belt(base: KeyPose): AuthoredClipDef {
 function unbelt(base: KeyPose): AuthoredClipDef {
   return {
     free: true,
+    seat: true,
     seconds: 1.6,
     loop: false,
     keys: [
@@ -135,6 +144,7 @@ function unbelt(base: KeyPose): AuthoredClipDef {
 function carSeated(legs: KeyPose): AuthoredClipDef {
   return {
     free: true,
+    seat: true,
     seconds: 6,
     loop: true,
     breath: { degrees: 2.5, seconds: 3 },
@@ -154,6 +164,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* Talking across to the one beside him: easy gestures, a lean in. */
   'seated-talk': {
     free: true,
+    seat: true,
     seconds: 3.6,
     loop: true,
     breath: { degrees: 2, seconds: 3.6 },
@@ -169,6 +180,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* Listening to the one beside him: turned in, slow nods, a small laugh. */
   'seated-listen': {
     free: true,
+    seat: true,
     seconds: 4,
     loop: true,
     breath: { degrees: 2, seconds: 4 },
@@ -185,6 +197,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* A row from the seat: both paws up, a jab across, a fold of the arms. */
   'seated-argue': {
     free: true,
+    seat: true,
     seconds: 2.8,
     loop: true,
     keys: [
@@ -196,19 +209,20 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
       k(2.8, SEATED, ROW_BOTH),
     ],
   },
-  /* Lift, tilt, sip, lower, and a breath before the next one. */
+  /* Lift, snout down to the rim, tip back to swallow, lower, and a breath. */
   'seated-sip': {
     free: true,
+    seat: true,
     seconds: 5.2,
     loop: true,
     breath: { degrees: 2, seconds: 2.6 },
     keys: [
       k(0, SEATED, R_CAN_CHEST),
       k(0.7, SEATED, R_CAN_CHEST, { head: { x: 4, y: 8 } }),
-      k(1.4, SEATED, R_CAN_MOUTH, { head: { x: -4 } }),
-      k(1.9, SEATED, R_CAN_MOUTH, { head: { x: -16 }, neck: { x: -6 }, spine: { x: -4 } }),
-      k(2.7, SEATED, R_CAN_MOUTH, { head: { x: -18 }, neck: { x: -6 }, spine: { x: -4 } }),
-      k(3.2, SEATED, R_CAN_MOUTH, { head: { x: -2 } }),
+      k(1.4, SEATED, R_CAN_MOUTH, { head: { x: 0 } }),
+      k(1.9, SEATED, R_CAN_MOUTH, { head: { x: 10 }, neck: { x: 6 } }),
+      k(2.7, SEATED, R_CAN_MOUTH, { head: { x: 2 }, neck: { x: 2 }, spine: { x: -2 } }),
+      k(3.2, SEATED, R_CAN_MOUTH, { head: { x: 0 } }),
       k(3.8, SEATED, R_CAN_CHEST, { head: { x: 2, y: -10 } }),
       k(5.2, SEATED, R_CAN_CHEST),
     ],
@@ -216,6 +230,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* Head down to a phone: a thumb scrolling, a little smile now and then. */
   'seated-phone': {
     free: true,
+    seat: true,
     seconds: 3.4,
     loop: true,
     breath: { degrees: 1.6, seconds: 3.4 },
@@ -232,6 +247,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* Asleep upright: chin on the chest, a slow breath, one jerk awake. */
   'seated-doze': {
     free: true,
+    seat: true,
     seconds: 7,
     loop: true,
     breath: { degrees: 3.5, seconds: 3.5 },
@@ -256,6 +272,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* Out of a car: a leg out, a paw on the frame, up and out, standing. */
   'car-exit': {
     free: true,
+    seat: true,
     seconds: 2.0,
     loop: false,
     keys: [

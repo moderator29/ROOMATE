@@ -13,6 +13,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { type Group, PerspectiveCamera, Vector3 } from 'three';
 import {
   FLIGHT_RIDE_LENS as L,
+  cabinSitForward,
   type CharacterBuild,
   type CharacterClip,
   type CharacterId,
@@ -24,9 +25,11 @@ import { loopSound, playSound, setSoundGain, stopSound } from '../../../../audio
 import { CharacterRig, type MotionRef } from '../../../../scene/CharacterRig.tsx';
 import { AirlinerCabin } from '../AirlinerCabin.tsx';
 import { LapBelt, cabinSeatOrigin, type CabinSeat } from '../CabinPeople.tsx';
-import { flightLens, flightShot } from './flightDirector.ts';
+import { flightLens, flightShot, type FlightLens } from './flightDirector.ts';
 
 const X_AXIS = new Vector3(1, 0, 0);
+/** Steps the belt is drawn in as he pulls it across. */
+const BELT_DRAW_STEPS = 12;
 
 /** The clip each pose plays; walking with no clip is the rig's own walk. */
 function clipFor(pose: FlightRidePose, aboard: boolean): CharacterClip | null {
@@ -120,19 +123,21 @@ function Lens({
   secondsRef,
   seat,
   shot,
+  eye,
 }: {
   readonly frameRef: { readonly current: FlightRideFrame };
   readonly secondsRef: { readonly current: number };
   readonly seat: CabinSeat;
   readonly shot: FlightRideShotId | null;
+  readonly eye: FlightLens | null;
 }): null {
   const camera = useThree((state) => state.camera);
   const scratch = useMemo(() => ({ eye: new Vector3(), at: new Vector3() }), []);
   useFrame(() => {
     const f = frameRef.current;
     const t = secondsRef.current;
-    const id = shot ?? flightShot(f, t, seat.row, seat.seat);
-    const lens = flightLens(id, f, seat.row, seat.seat);
+    const lens =
+      eye ?? flightLens(shot ?? flightShot(f, t, seat.row, seat.seat), f, seat.row, seat.seat);
     /* He sits in the tilted cabin; the lens looks a little less tilted than the cabin is. */
     const shake = f.rumble * L.shakeM;
     scratch.at.set(...lens.at).sub(scratch.eye.set(...lens.eye));
@@ -159,6 +164,8 @@ export interface FlightRideSceneProps {
   readonly worn?: Outfit | undefined;
   /** Hold one framing (the harness, for stills); the director cuts otherwise. */
   readonly shot?: FlightRideShotId | null;
+  /** A lens placed by hand, in the cabin's frame (the harness's `?eye=`): wins over `shot`. */
+  readonly eye?: FlightLens | null;
   /** Play the cabin's sounds (off in the harness, which has no tap to unlock them). */
   readonly sound?: boolean;
 }
@@ -170,19 +177,24 @@ export function FlightRideScene({
   build,
   worn,
   shot = null,
+  eye = null,
   sound = true,
 }: FlightRideSceneProps): React.JSX.Element {
-  const frameRef = useRef<FlightRideFrame>(flightRideAt(secondsRef.current, seat.row, seat.seat));
+  /* How far onto the cushion his build sits him (`cabinSitForward`). */
+  const sitAhead = cabinSitForward(characterId);
+  const frameRef = useRef<FlightRideFrame>(
+    flightRideAt(secondsRef.current, seat.row, seat.seat, sitAhead),
+  );
   const signRef = useRef(frameRef.current.sign);
   const cabin = useRef<Group | null>(null);
-  /* What changes the cabin's own drawing: the windows, the trolley, his belt. */
+  /* What changes the cabin's own drawing: the windows, the trolley, how far his belt is drawn. */
   const [look, setLook] = useState(() => ({
     airborne: frameRef.current.airborne,
     service: frameRef.current.service,
-    belted: frameRef.current.belted,
+    belt: frameRef.current.beltDrawn,
   }));
   useFrame(() => {
-    const f = flightRideAt(secondsRef.current, seat.row, seat.seat);
+    const f = flightRideAt(secondsRef.current, seat.row, seat.seat, sitAhead);
     frameRef.current = f;
     signRef.current = f.sign;
     const g = cabin.current;
@@ -190,14 +202,17 @@ export function FlightRideScene({
       g.rotation.x = -f.pitch;
       g.position.y = Math.sin(secondsRef.current * 61) * f.rumble * L.shakeM * 0.5;
     }
-    if (f.airborne !== look.airborne || f.service !== look.service || f.belted !== look.belted) {
-      setLook({ airborne: f.airborne, service: f.service, belted: f.belted });
+    /* The belt's draw in steps, so pulling it across does not re-render every frame. */
+    const belt =
+      f.beltDrawn === null ? null : Math.round(f.beltDrawn * BELT_DRAW_STEPS) / BELT_DRAW_STEPS;
+    if (f.airborne !== look.airborne || f.service !== look.service || belt !== look.belt) {
+      setLook({ airborne: f.airborne, service: f.service, belt });
     }
   });
-  const [sx, sz] = cabinSeatOrigin(seat.row, seat.seat);
+  const [sx, sz] = cabinSeatOrigin(seat.row, seat.seat, characterId);
   return (
     <>
-      <Lens frameRef={frameRef} secondsRef={secondsRef} seat={seat} shot={shot} />
+      <Lens frameRef={frameRef} secondsRef={secondsRef} seat={seat} shot={shot} eye={eye} />
       {sound && <Sounds frameRef={frameRef} />}
       <hemisphereLight args={['#f6f3ee', '#8a8f96', 1.4]} />
       <directionalLight position={[2, 6, 3]} intensity={0.8} color="#eef4ff" />
@@ -211,7 +226,7 @@ export function FlightRideScene({
           entry
         />
         <Flyer frameRef={frameRef} characterId={characterId} build={build} worn={worn} />
-        {look.belted && <LapBelt x={sx} z={sz} />}
+        {look.belt !== null && <LapBelt x={sx} z={sz} who={characterId} closed={look.belt} />}
       </group>
     </>
   );

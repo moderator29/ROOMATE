@@ -95,6 +95,67 @@ function awaySpot(seat: HeroSeat): { x: number; z: number } {
   return { x: w.x + side * R.walkFromM * 0.6, z: w.z - R.walkFromM * 0.8 };
 }
 
+/** A raccoon's half width at the shoulders and belly, the widest of the cast. */
+const BODY_HALF_M = 0.27;
+/** Room kept between his fur and a door's leaf as it swings past him. */
+const DOOR_CLEAR_M = 0.05;
+
+/**
+ * A door's leaf at `open` (0 shut, 1 fully open), in the car's frame in
+ * metres: from its hinge to its trailing edge. Shut, it runs back along the
+ * car's side; it swings out about the hinge (`HERO_CAR.door.sweep`).
+ */
+export function doorLeaf(
+  door: HeroDoor,
+  open: number,
+): { readonly hinge: { x: number; z: number }; readonly edge: { x: number; z: number } } {
+  const sweep = door.startsWith('f') ? HERO_CAR.door.sweep.front : HERO_CAR.door.sweep.rear;
+  const side = door.endsWith('l') ? 1 : -1;
+  const f = HERO_CAR.fit;
+  const hinge = { x: side * sweep.hinge[0] * f, z: sweep.hinge[1] * f };
+  const a = (HERO_CAR.door.openDeg[door] * Math.PI * clamp01(open)) / 180;
+  const reach = sweep.reachM * f;
+  return {
+    hinge,
+    edge: { x: hinge.x + side * reach * Math.sin(a), z: hinge.z - reach * Math.cos(a) },
+  };
+}
+
+/**
+ * Metres back from his door's spot, on his walk up, where he stands while
+ * the door swings open: just outside the arc its trailing edge sweeps, so
+ * the leaf never passes through him. Once it is open he steps up into the
+ * space between the open door and the car.
+ */
+function handleBack(seat: HeroSeat): number {
+  const w = waitSpot(seat);
+  const a = awaySpot(seat);
+  const { hinge } = doorLeaf(HERO_CAR.seats[seat].door, 0);
+  const sweep = HERO_CAR.seats[seat].door.startsWith('f')
+    ? HERO_CAR.door.sweep.front
+    : HERO_CAR.door.sweep.rear;
+  const clear = sweep.reachM * HERO_CAR.fit + BODY_HALF_M + DOOR_CLEAR_M;
+  const run = Math.hypot(a.x - w.x, a.z - w.z);
+  for (let back = 0; back < run; back += 0.01) {
+    const k = back / run;
+    const x = w.x + (a.x - w.x) * k;
+    const z = w.z + (a.z - w.z) * k;
+    if (Math.hypot(x - hinge.x, z - hinge.z) >= clear) return back;
+  }
+  return run;
+}
+
+/** Where he waits for his door to swing open, on the line he walks up. */
+function handleSpot(seat: HeroSeat): { x: number; z: number } {
+  const w = waitSpot(seat);
+  const a = awaySpot(seat);
+  const k = handleBack(seat) / Math.hypot(a.x - w.x, a.z - w.z);
+  return { x: w.x + (a.x - w.x) * k, z: w.z + (a.z - w.z) * k };
+}
+
+/** Seconds every rider takes to step between his door's spot and the open door, either way. */
+const STEP_S = Math.max(...HERO_SEATS.map(handleBack)) / R.walkMps;
+
 /** The clips each row plays: sat, belting, unbelting. */
 function seatClips(seat: HeroSeat): {
   readonly sat: CharacterClip;
@@ -114,7 +175,10 @@ function clamp01(v: number): number {
 /** Seconds of each rider's own beats, in boarding order. */
 interface RiderBeats {
   readonly setOff: number;
+  /** At the handle spot, outside the door's swing, as it opens. */
   readonly atDoor: number;
+  /** The door open: he steps up into it. */
+  readonly stepIn: number;
   readonly climb: number;
   readonly sat: number;
   readonly belt: number;
@@ -124,6 +188,8 @@ interface RiderBeats {
   readonly out: number;
   readonly offSeat: number;
   readonly stood: number;
+  /** Stepped back out of the door's swing: it may shut. */
+  readonly clear: number;
   readonly gone: number;
 }
 
@@ -139,18 +205,22 @@ export interface TripBeats {
   readonly end: number;
 }
 
+/** The walk up to the door's spot, at his pace (the handle spot is on the way). */
 const WALK_S = R.walkFromM / R.walkMps;
 const TO_CRUISE_S = R.cruiseMps / R.accel;
 const TO_STOP_S = R.cruiseMps / R.brake;
 
-/** Seconds at which each beat happens, for a crew of this size. */
-export function tripBeats(crew: number): TripBeats {
-  const n = Math.max(1, crew);
+/** Seconds at which each beat happens, for this crew; `riders` in boarding order. */
+export function tripBeats(crew: readonly Passenger[]): TripBeats {
+  const seats = [...crew].sort((a, b) => a.order - b.order).map((p) => p.seat);
+  const n = Math.max(1, seats.length);
   const boarding = Array.from({ length: n }, (_, i) => {
     const setOff = i * R.boardEvery;
-    const atDoor = setOff + WALK_S;
-    const climb = atDoor + R.climbAfter;
-    return { setOff, atDoor, climb, sat: climb + R.climbSeconds };
+    /* At the handle, outside the door's swing; in to the open door, then the climb. */
+    const atDoor = setOff + WALK_S - STEP_S;
+    const stepIn = atDoor + R.climbAfter;
+    const climb = stepIn + STEP_S;
+    return { setOff, atDoor, stepIn, climb, sat: climb + R.climbSeconds };
   });
   const lastSat = Math.max(...boarding.map((b) => b.sat));
   const allShut = lastSat + R.shutAfterIn + HERO_CAR.door.seconds;
@@ -161,11 +231,39 @@ export function tripBeats(crew: number): TripBeats {
   const brake = away + TO_CRUISE_S + R.cruiseSeconds;
   const stopped = brake + TO_STOP_S;
   const engineOff = stopped + R.engineOffAfterStop;
+  /*
+   * Out, the back row first: a rear door swung open sweeps the spot a front
+   * rider stands in and walks off past, so the front row stays sat until
+   * every rear door is shut again.
+   */
+  const rear = (i: number): boolean => {
+    const seat = seats[i];
+    return seat !== undefined && carSeatRow(seat) !== 'front';
+  };
+  const order = [...boarding.keys()].sort((a, b) => Number(rear(b)) - Number(rear(a)) || a - b);
+  const rearOut = order.filter(rear).length;
+  const firstOut = engineOff + R.unbeltAfterOff + (n - 1) * R.beltEvery + R.unbeltSeconds;
+  const rearOutAt = (j: number): number => firstOut + R.outAfterUnbelt + j * R.boardEvery;
+  /* The last rear door shut, less the moment a front rider leaves his seat. */
+  const rearShut =
+    rearOut === 0
+      ? -Infinity
+      : rearOutAt(rearOut - 1) +
+        R.exitSeconds +
+        STEP_S +
+        R.shutAfterOut +
+        HERO_CAR.door.seconds -
+        R.offSeatAt;
   const riders = boarding.map((b, i): RiderBeats => {
     const belt = beltsFrom + i * R.beltEvery;
     const unbelt = engineOff + R.unbeltAfterOff + i * R.beltEvery;
-    const out = unbelt + R.unbeltSeconds + R.outAfterUnbelt + i * R.boardEvery;
+    const j = order.indexOf(i);
+    const out =
+      j < rearOut
+        ? rearOutAt(j)
+        : Math.max(rearOutAt(j), rearShut + R.outAfterUnbelt + (j - rearOut) * R.boardEvery);
     const stood = out + R.exitSeconds;
+    const clear = stood + STEP_S;
     return {
       ...b,
       belt,
@@ -175,7 +273,8 @@ export function tripBeats(crew: number): TripBeats {
       out,
       offSeat: out + R.offSeatAt,
       stood,
-      gone: stood + R.shutAfterOut + R.walkAwayM / R.walkMps,
+      clear,
+      gone: clear + R.shutAfterOut + R.walkAwayM / R.walkMps,
     };
   });
   const end = Math.max(...riders.map((r) => r.gone));
@@ -230,19 +329,25 @@ function walkBetween(
 
 function riderAt(p: Passenger, r: RiderBeats, b: TripBeats, t: number): PassengerPose {
   const wait = waitSpot(p.seat);
+  const handle = handleSpot(p.seat);
   const away = awaySpot(p.seat);
   const clips = seatClips(p.seat);
   const belted = t >= r.clicked && t < r.unclicked;
   const still = { x: wait.x, z: wait.z, facing: wait.facing, speed: 0, expression: null, belted };
+  const atHandle = { ...still, x: handle.x, z: handle.z };
   if (t < r.setOff) {
-    const toCar = walkBetween(away, wait, 0);
+    const toCar = walkBetween(away, handle, 0);
     return { ...still, ...toCar, rest: null, clip: null };
   }
   if (t < r.atDoor) {
-    const at = walkBetween(away, wait, (t - r.setOff) / WALK_S);
+    const at = walkBetween(away, handle, (t - r.setOff) / (r.atDoor - r.setOff));
     return { ...at, speed: R.walkMps, rest: null, clip: null, expression: null, belted };
   }
-  if (t < r.climb) return { ...still, rest: null, clip: null };
+  if (t < r.stepIn) return { ...atHandle, rest: null, clip: null };
+  if (t < r.climb) {
+    const at = walkBetween(handle, wait, (t - r.stepIn) / STEP_S);
+    return { ...at, speed: R.walkMps, rest: null, clip: null, expression: null, belted };
+  }
   if (t < r.offSeat) {
     const seated = seatRest(p.seat);
     let clip: CharacterClip = clips.sat;
@@ -254,9 +359,13 @@ function riderAt(p: Passenger, r: RiderBeats, b: TripBeats, t: number): Passenge
     return { ...still, rest: seated, clip, expression: smiling ? 'happy' : null };
   }
   if (t < r.stood) return { ...still, rest: null, clip: 'car-exit' };
-  const walked = t - r.stood - R.shutAfterOut;
-  if (walked <= 0) return { ...still, facing: -wait.facing, rest: null, clip: null };
-  const at = walkBetween(wait, away, walked / (R.walkAwayM / R.walkMps));
+  if (t < r.clear) {
+    const at = walkBetween(wait, handle, (t - r.stood) / STEP_S);
+    return { ...at, speed: R.walkMps, rest: null, clip: null, expression: null, belted };
+  }
+  const walked = t - r.clear - R.shutAfterOut;
+  if (walked <= 0) return { ...atHandle, facing: -wait.facing, rest: null, clip: null };
+  const at = walkBetween(handle, away, walked / (R.walkAwayM / R.walkMps));
   const moving = walked < R.walkAwayM / R.walkMps;
   return {
     ...at,
@@ -271,7 +380,7 @@ function riderAt(p: Passenger, r: RiderBeats, b: TripBeats, t: number): Passenge
 /** The whole trip at `seconds`. */
 export function tripAt(seconds: number, crew: readonly Passenger[]): RideFrame {
   const ordered = [...crew].sort((a, b) => a.order - b.order);
-  const b = tripBeats(ordered.length);
+  const b = tripBeats(ordered);
   const doors: Record<HeroDoor, number> = { fl: 0, fr: 0, rl: 0, rr: 0 };
   const poses = new Map<Passenger, PassengerPose>();
   for (const door of HERO_DOORS) {
@@ -289,7 +398,7 @@ export function tripAt(seconds: number, crew: readonly Passenger[]): RideFrame {
     const getOut = swing(
       seconds,
       Math.min(...by.map((r) => r.out)) - R.doorAhead,
-      Math.max(...by.map((r) => r.stood)) + R.shutAfterOut,
+      Math.max(...by.map((r) => r.clear)) + R.shutAfterOut,
     );
     doors[door] = Math.max(getIn, getOut);
   }

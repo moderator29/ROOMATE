@@ -33,6 +33,7 @@ import {
 import { CARRY_SOCKET, carryStyleFor, catalogueItem } from '@roomate/content';
 import { characterFit, followJoint, mountFor, type SocketMount } from './wearSockets.ts';
 import { geometryFor } from './props/shapes.tsx';
+import { heldPlacement } from './things/pawGrip.ts';
 import { thingParts } from './things/thingParts.ts';
 
 /** One material per colour, shared by every raccoon carrying that thing. */
@@ -92,6 +93,8 @@ function CarriedPiece({
     [itemId],
   );
   useEffect(() => () => built.forEach((piece) => piece.geometry.dispose()), [built]);
+  /* Only a paw closes round a thing; on the chest it rides as built. */
+  const held = style === 'one-hand' ? heldPlacement(itemId) : null;
 
   /*
    * Looked up again until a joint answers, for the same reason the worn
@@ -132,15 +135,20 @@ function CarriedPiece({
 
   return (
     <group ref={holder} name={`carried-${itemId}`}>
-      {built.map((piece, index) => (
-        <mesh
-          key={`${itemId}-${index}`}
-          geometry={piece.geometry}
-          material={matte(piece.colour)}
-          position={[piece.at[0], piece.at[1], piece.at[2]]}
-          castShadow
-        />
-      ))}
+      <group
+        position={held === null ? [0, 0, 0] : [held.base[0], held.base[1], held.base[2]]}
+        rotation={[0, 0, held?.roll ?? 0]}
+      >
+        {built.map((piece, index) => (
+          <mesh
+            key={`${itemId}-${index}`}
+            geometry={piece.geometry}
+            material={matte(piece.colour)}
+            position={[piece.at[0], piece.at[1], piece.at[2]]}
+            castShadow
+          />
+        ))}
+      </group>
     </group>
   );
 }

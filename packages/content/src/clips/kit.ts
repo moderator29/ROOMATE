@@ -15,6 +15,11 @@ export function mirrorPose(pose: KeyPose): KeyPose {
       out['at'] = [-at[0], at[1], at[2]];
       continue;
     }
+    if (typeof turn === 'number') {
+      out[name === 'rPawToMouth' ? 'lPawToMouth' : name === 'lPawToMouth' ? 'rPawToMouth' : name] =
+        turn;
+      continue;
+    }
     const other = name.startsWith('l')
       ? `r${name.slice(1)}`
       : name.startsWith('r')
@@ -96,12 +101,28 @@ export const KNEE_OVER_SOLE_M = 0.2;
 export const HIP_OVER_JOINT_M = 0.04;
 export const AT_UNIT_M = 1.3;
 
+/**
+ * How far ahead of his middle (the box the game centres him on) a seated
+ * raccoon's hip bone goes before a clip's own forward shift: the reference
+ * body's, so every body sits where he does (`AuthoredClipDef.seat`).
+ */
+export const HIP_AHEAD_OF_MIDDLE_M = 0.06;
+
+/** How far a seated clip shifts the hips forward of standing (`hipAt`): back onto the cushion. */
+export const SEAT_HIP_FORWARD_M = -0.05;
+
+/** So a seated raccoon's hip bone is this far ahead of his origin. */
+export const SEATED_HIP_AHEAD_M = HIP_AHEAD_OF_MIDDLE_M + SEAT_HIP_FORWARD_M;
+
 /** Sat square on a seat at his knee: his hip bone over his soles, and the cushion under him. */
 export const SEAT_HIP_M = 0.2;
 export const SEAT_CUSHION_M = 0.15;
 
 /** The `at` that puts his hip bone `hipOverFloorM` over his soles. */
-export function hipAt(hipOverFloorM: number, forwardM = -0.05): readonly [number, number, number] {
+export function hipAt(
+  hipOverFloorM: number,
+  forwardM = SEAT_HIP_FORWARD_M,
+): readonly [number, number, number] {
   return [0, (hipOverFloorM - STAND_HIP_M) / AT_UNIT_M, forwardM / AT_UNIT_M];
 }
 
@@ -138,3 +159,18 @@ export const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({
 export function mirrorClip(def: AuthoredClipDef): AuthoredClipDef {
   return { ...def, keys: def.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
 }
+
+/**
+ * His mouth, from the tip of his nose (the furthest-forward fur on his
+ * snout): metres down, and back. A can's rim goes here (`rPawToMouth`);
+ * aimed at the nose, the can looked like a second snout.
+ */
+export const MOUTH_UNDER_NOSE_M: readonly [number, number] = [0.045, 0.005];
+
+/**
+ * Which way a can points at his lips (`rPawToMouth`), base to rim, in his
+ * own frame (x to his left, y up, z the way he faces): in toward his
+ * middle from the right paw, rim down and back to the mouth, base tipped
+ * up. Written for the right paw; the left is its mirror.
+ */
+export const CAN_AT_LIPS_TILT: readonly [number, number, number] = [0.42, -0.42, -0.8];

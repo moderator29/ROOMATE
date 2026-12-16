@@ -127,17 +127,28 @@ export function flightLens(
         at: [x, L.seat.aimY, z],
         fov: L.seat.fov,
       };
-    case 'belt':
-      return {
-        /* In the aisle, and further ahead for a seat beside it, so the lens is never in his head. */
-        eye: [
-          side * L.belt.aisleX,
-          L.belt.y,
-          z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - side * L.belt.aisleX)),
-        ],
-        at: [x, L.belt.aimY, z + L.belt.aimAhead],
-        fov: L.belt.fov,
-      };
+    case 'belt': {
+      /*
+       * In the aisle: on his side of it for a seat further in, across it for
+       * the seat beside it, and further ahead if still too close, so the lens
+       * is never in his head.
+       */
+      const beside = isAisleSeat(seat);
+      const eyeX = beside ? -side * (C.aisle / 2) * L.belt.across : side * L.belt.aisleX;
+      const eye: readonly [number, number, number] = [
+        eyeX,
+        beside ? L.belt.acrossY : L.belt.y,
+        z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - eyeX)),
+      ];
+      const at: readonly [number, number, number] = [
+        x,
+        beside ? L.belt.acrossAimY : L.belt.aimY,
+        z + L.belt.aimAhead,
+      ];
+      const far = Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]);
+      const fov = (2 * Math.atan(L.belt.frameM / 2 / far) * 180) / Math.PI;
+      return { eye, at, fov: Math.min(L.belt.fov, Math.max(L.belt.minFov, fov)) };
+    }
     case 'sign': {
       /* From his seat, up at the sign over the row ahead. */
       const at: readonly [number, number, number] =

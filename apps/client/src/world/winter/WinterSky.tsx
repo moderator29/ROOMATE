@@ -43,6 +43,16 @@ function paint(
   g.fillStyle = grad;
   g.fillRect(0, 0, WIDTH, HEIGHT);
   if (sky.glowStrength <= 0.01) return;
+  /* All round the horizon, a thin warm band under the blue: the city's own
+     light in the low cloud at dusk, so every bearing has a lit horizon and
+     not only the one the sun went down on (16 December, "looks dry"). */
+  const band = g.createLinearGradient(0, HEIGHT * 0.42, 0, HEIGHT * 0.5);
+  const tint = (a: number): string =>
+    `rgba(${String(Math.round(sky.glow.r * 255))},${String(Math.round(sky.glow.g * 255))},${String(Math.round(sky.glow.b * 255))},${String(a)})`;
+  band.addColorStop(0, tint(0));
+  band.addColorStop(1, tint(WINTER.sky.bandShare * sky.glowStrength));
+  g.fillStyle = band;
+  g.fillRect(0, HEIGHT * 0.42, WIDTH, HEIGHT * 0.08);
   /* The glow: an ellipse low on the horizon, soft at every edge. */
   const centre = (WINTER.sky.glowAzimuthDeg / 360) * WIDTH;
   const across = (WINTER.sky.glowWidthDeg / 360) * WIDTH;

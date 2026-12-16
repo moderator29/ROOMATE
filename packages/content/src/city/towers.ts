@@ -556,8 +556,8 @@ export const TOWER_ROOMS = {
     /** Share of the other flats with nobody home. */
     darkFlat: 0.42,
     /** Share of the lit flats in cool light (a screen, a daylight bulb). */
-    cool: 0.2,
-    warm: '#ffc98e',
+    cool: 0.14,
+    warm: '#ffbf7a',
     coolLight: '#cfe0ff',
     /** Brightness of a lit flat, from the dimmest to the brightest. */
     level: [0.55, 1.45],

@@ -33,11 +33,17 @@ export const WINTER = {
   /** How much lying snow there is, 0 to 1. */
   cover: 0.9,
   /** A surface tipped further than this from up gets none (cosine). */
-  coverFacing: 0.55,
+  coverFacing: 0.45,
   /** Noise scale on lying snow, per metre: drifts, not a sheet. */
   coverNoise: 0.9,
   /** The lying snow's colour: blue-white, never paper white. */
   coverColour: '#e9eef6',
+  /**
+   * The light lying snow gives back on its own (16 December, follow-up 3:
+   * "snow settles visibly"): enough that a cap on a roof, a sill or a car
+   * reads white at dusk, never so much that it glows at night.
+   */
+  capGlow: '#20242c',
   /** What lifts a heap of snow out of the dusk: snow throws light back even in shade. */
   pileGlow: '#3b3d42',
   /** Below this height (metres) the ground is the street's, and gets slush instead. */
@@ -50,8 +56,10 @@ export const WINTER = {
   slushColour: '#b9bec4',
   /** The wet the street takes in winter (`STREET_WET`), 0 to 1. */
   wet: 0.85,
+  /** And on a bright day: melt in the tracks, the rest dry and crisp. */
+  wetClear: 0.35,
   /** The pavement's trodden snow, 0 to 1. */
-  pavement: 0.7,
+  pavement: 0.85,
 
   /**
    * The cold over the hour's own look (`HOUR_LOOKS`): a cooler, slightly
@@ -68,7 +76,8 @@ export const WINTER = {
   fog: '#8ea0bd',
   /** How far the fog's own colour moves to the cold one, 0 to 1. */
   fogMix: 0.75,
-  fogDensityScale: 2.2,
+  /* 2.2 until 16 December: the skyline went to milk behind the first block ("looks dry"). */
+  fogDensityScale: 1.6,
   /**
    * The winter sky, a gradient from the fog's own colour at the horizon up
    * through `mid` to `zenith`, so the far city melts into it and the
@@ -115,7 +124,7 @@ export const WINTER = {
 
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
-    dusk: { zenith: '#16223f', mid: '#3a4b78', glow: '#c39a93' },
+    dusk: { zenith: '#1a2448', mid: '#4a4c86', glow: '#e3a08e' },
     night: { zenith: '#060a17', mid: '#141c35', glow: '#2a2c3a' },
     /** Hours: day holds until `duskFrom`, dusk is deepest at `duskAt`, night from `nightFrom`. */
     duskFrom: 16,
@@ -126,6 +135,8 @@ export const WINTER = {
     dayFrom: 8.5,
     /** Where the glow sits, degrees round from north, and how wide, degrees. */
     glowAzimuthDeg: 250,
-    glowWidthDeg: 70,
+    glowWidthDeg: 120,
+    /** How strongly the warm band all round the horizon shows at deepest dusk, 0 to 1. */
+    bandShare: 0.45,
   },
 } as const;

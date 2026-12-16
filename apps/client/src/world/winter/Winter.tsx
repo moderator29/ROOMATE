@@ -27,12 +27,15 @@ const COLD = new Color(WINTER.fog);
 export function Winter({
   falling = true,
   sleet = false,
+  clear = false,
 }: {
   readonly falling?: boolean;
   /** Rain falling with the snow, and the street soaked. */
   readonly sleet?: boolean;
+  /** A bright day: nothing falls, the snow lies, the air is clean. */
+  readonly clear?: boolean;
 }): React.JSX.Element | null {
-  const wetTo = sleet ? SLEET.wet : WINTER.wet;
+  const wetTo = sleet ? SLEET.wet : clear ? WINTER.wetClear : WINTER.wet;
   const scene = useThree((state) => state.scene);
   const since = useRef(RECOVER_S);
 
@@ -75,7 +78,7 @@ export function Winter({
         own.current = { fog, colour: fog.color.clone(), density: fog.density };
       }
       coldFog(own.current.colour, COLD, WINTER.fogMix, fog.color);
-      fog.density = own.current.density * WINTER.fogDensityScale;
+      fog.density = own.current.density * (clear ? 1 : WINTER.fogDensityScale);
       wrote.current.colour.copy(fog.color);
       wrote.current.density = fog.density;
     }
@@ -92,7 +95,7 @@ export function Winter({
     }
   });
 
-  if (!falling) return null;
+  if (!falling || clear) return null;
   return sleet ? (
     <>
       <Snowfall amount={SLEET.flakeShare} fallScale={SLEET.flakeFallScale} />

@@ -192,12 +192,12 @@ dark), the short-screen camera tipped down to drop the canopy, and the
 character rail sliding in. Shoot 1440, 844 and 390 first and tune from there.
 
 1. Verify the background fix above against image 1 (bright, sharp, alive).
-Done in code, waiting for stills: the early access list (`packages/waitlist`,
-`api/waitlist.ts`, migration file only; needs `RESEND_API_KEY` and
-`WAITLIST_FROM`), "Move in as" on a playable raccoon's card (saved with
-lane 7's `auth/pendingRaccoon.ts`, carried by sign-up), the city sound key
-in the top bar (off until pressed), and the Film 4 slot (`heroLoop.ts`:
-fill in the three files and the loop replaces the live street).
+   Done in code, waiting for stills: the early access list (`packages/waitlist`,
+   `api/waitlist.ts`, migration file only; needs `RESEND_API_KEY` and
+   `WAITLIST_FROM`), "Move in as" on a playable raccoon's card (saved with
+   lane 7's `auth/pendingRaccoon.ts`, carried by sign-up), the city sound key
+   in the top bar (off until pressed), and the Film 4 slot (`heroLoop.ts`:
+   fill in the three files and the loop replaces the live street).
 
 2. Restyle the account card to the website brand, once lane 7's new card
    is merged (restyling the old one would only conflict with it).

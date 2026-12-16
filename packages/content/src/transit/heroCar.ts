@@ -223,3 +223,10 @@ export function carHipOverFloor(row: 'front' | 'rear'): number {
 export function carSeatRow(seat: HeroSeat): 'front' | 'rear' {
   return seat === 'driver' || seat === 'front' ? 'front' : 'rear';
 }
+
+/**
+ * How far forward of the plain seat the driver sits, metres: a raccoon's
+ * arms are short, so he perches forward for the whole ride, getting in
+ * included, to hold the wheel (`pawGrip`) without a jump between clips.
+ */
+export const HERO_DRIVER_FORWARD_M = 0.14;

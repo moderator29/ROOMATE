@@ -13,7 +13,15 @@
  * and written in the same move as the money, so the two can never disagree.
  */
 
-import { credit, WALLET_REFUSAL, type Txn, type Wallet, type WalletClock } from './wallet.js';
+import {
+  credit,
+  openWallet,
+  transfer,
+  WALLET_REFUSAL,
+  type Txn,
+  type Wallet,
+  type WalletClock,
+} from './wallet.js';
 
 /**
  * How many keys are kept. Each one names a single earning, so this is a
@@ -50,6 +58,34 @@ export function creditOnce(
     wallet: moved.wallet,
     keys: [...keys, key].slice(-EARNING_KEYS_KEPT),
     txn: moved.txn,
+  };
+}
+
+/**
+ * Coins out to another wallet, at most once per key: a second press of the
+ * same Send (a double tap, a retry after a slow screen) moves nothing.
+ * Only the sender's side is returned; the receiving wallet is the sim's to
+ * hold, and for now the only reachable ones are the flat's roommates.
+ */
+export function transferOnce(
+  wallet: Wallet,
+  keys: readonly string[],
+  key: string,
+  to: string,
+  amountMinor: number,
+  note: string,
+  at: WalletClock,
+): CreditOnceResult {
+  if (key.length === 0) return { ok: false, reason: WALLET_REFUSAL.noKey };
+  if (keys.includes(key)) return { ok: true, wallet, keys, txn: null };
+  const moved = transfer(wallet, openWallet(to), amountMinor, note, at);
+  if (!moved.ok) return moved;
+  const txn = moved.from.ledger.at(-1) ?? null;
+  return {
+    ok: true,
+    wallet: moved.from,
+    keys: [...keys, key].slice(-EARNING_KEYS_KEPT),
+    txn,
   };
 }
 

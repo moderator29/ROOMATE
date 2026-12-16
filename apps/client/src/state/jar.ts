@@ -35,12 +35,14 @@ import {
   normaliseUsername,
   canSend,
   creditOnce,
+  EARNING_KEYS_KEPT,
+  roommateAskToday,
+  transferOnce,
   openGoal,
   reachGoal,
   reviewSend,
   openWallet,
   payRequest,
-  transfer,
   withdraw,
   type Goal,
   type MoneyRequest,
@@ -50,7 +52,7 @@ import {
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
-import { PURSE, t, type HeldDocument } from '@roomate/content';
+import { PURSE, ROOMMATE_ASKS, ROOMMATES, t, type HeldDocument } from '@roomate/content';
 import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useGameStore } from '../game/store.ts';
@@ -159,10 +161,11 @@ const persistedSchema = z.object({
   stashMoves: z.array(stashMoveSchema).catch([]).default([]),
   papers: z.array(paperSchema).catch([FIRST_PAPER]),
   /**
-   * The keys of earnings already paid (`creditOnce`): a story reward paid
-   * here is never paid again, even if the story's own save lost the claim.
+   * The keys of one-off movements already made (`creditOnce`,
+   * `transferOnce`): a story reward paid here is never paid again, even if
+   * the story's own save lost the claim, and one Send leaves only once.
    */
-  earnedKeys: z.array(z.string().min(1).max(120)).catch([]).default([]),
+  settledKeys: z.array(z.string().min(1).max(120)).catch([]).default([]),
 });
 export type PersistedJar = z.infer<typeof persistedSchema>;
 
@@ -175,7 +178,7 @@ const DEFAULTS: PersistedJar = {
   nextRequestId: 1,
   stashMoves: [],
   papers: [FIRST_PAPER],
-  earnedKeys: [],
+  settledKeys: [],
 };
 
 /** Read one stored jar. Exported so the save rules are testable without a browser. */
@@ -222,6 +225,15 @@ export function handleFor(handle: string, name: string): string {
   if (isUsername(handle)) return normaliseUsername(handle);
   const stripped = normaliseUsername(name).replace(/[^a-z0-9_-]/g, '');
   return isUsername(stripped) ? normaliseUsername(stripped) : DEFAULT_HANDLE;
+}
+
+/**
+ * The handles a Send can reach: the flat's roommates, by id, never the
+ * player's own raccoon. Until a server-backed transfer to a known player
+ * exists, these are the only wallets the game holds for anyone else.
+ */
+export function housemateHandles(player: string): readonly string[] {
+  return ROOMMATES.filter((mate) => mate.id !== player).map((mate) => mate.id);
 }
 
 /** The player's own handle, live. */
@@ -290,10 +302,31 @@ export interface JarStore extends PersistedJar {
    * that cannot cover it is refused and nothing moves.
    */
   readonly spend: (amountMinor: number, note: string, at: WalletClock) => Earned;
-  readonly send: (to: string, amountMinor: number, note: string, at: WalletClock) => Sent;
+  /**
+   * Coins to a roommate in the flat, once per `key` (one key per Send form).
+   * Any other handle is refused: no wallet outside the flat can receive yet.
+   */
+  readonly send: (
+    to: string,
+    amountMinor: number,
+    note: string,
+    at: WalletClock,
+    key: string,
+  ) => Sent;
   readonly ask: (to: string, amountMinor: number, note: string, at: WalletClock) => Asked;
   readonly pay: (requestId: number, at: WalletClock) => Settled;
   readonly decline: (requestId: number) => void;
+  /**
+   * A new day in the flat: a roommate may ask for money (`roommateAskToday`,
+   * seeded, at most once per day), and their asks left unanswered past
+   * `ROOMMATE_ASKS.lapseDays` lapse.
+   */
+  readonly hearRoommates: (
+    seed: string,
+    cast: readonly string[],
+    player: string,
+    at: WalletClock,
+  ) => void;
   readonly cancel: (requestId: number) => void;
   readonly putBy: (amountMinor: number, at: WalletClock) => Moved;
   readonly takeOut: (amountMinor: number, at: WalletClock) => Moved;
@@ -384,16 +417,18 @@ export const useJar = create<JarStore>((set, get) => {
       const moved = credit(get().wallet, amountMinor, 'earn', note, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
       land(moved.wallet, amountMinor);
+      useProfile.getState().addStats({ coinsEarnedMinor: amountMinor });
       return { ok: true, txn: moved.txn };
     },
 
     earnOnce: (key, amountMinor, note, at) => {
-      const moved = creditOnce(get().wallet, get().earnedKeys, key, amountMinor, note, at);
+      const moved = creditOnce(get().wallet, get().settledKeys, key, amountMinor, note, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
       if (moved.txn === null) return { ok: true, txn: null };
       /* The key is stored in the same write as the coins. */
-      set({ earnedKeys: [...moved.keys] });
+      set({ settledKeys: [...moved.keys] });
       land(moved.wallet, amountMinor);
+      useProfile.getState().addStats({ coinsEarnedMinor: amountMinor });
       return { ok: true, txn: moved.txn };
     },
 
@@ -405,21 +440,36 @@ export const useJar = create<JarStore>((set, get) => {
       return { ok: true, txn: moved.txn };
     },
 
-    send: (to, amountMinor, note, at) => {
-      const wallet = get().wallet;
-      /*
-       * The other side of the transfer is a wallet we do not hold: the
-       * server owns every other player's ledger. `transfer` is still the
-       * only way the coins move, so conservation and the refusals are the
-       * simulation's, and only the sender's half is kept.
-       */
-      const moved = transfer(wallet, openWallet(normaliseUsername(to)), amountMinor, note, at);
+    send: (to, amountMinor, note, at, key) => {
+      const { wallet, settledKeys } = get();
+      const review = reviewSend(
+        wallet,
+        to,
+        amountMinor,
+        note,
+        at.day,
+        [],
+        housemateHandles(useProfile.getState().characterId),
+      );
+      if (!canSend(review)) {
+        const stop = review.findings.find((finding) => finding.level === 'stop');
+        return { ok: false, reason: stop?.reason ?? t('send.failed') };
+      }
+      const moved = transferOnce(
+        wallet,
+        settledKeys,
+        key,
+        normaliseUsername(to),
+        amountMinor,
+        note,
+        at,
+      );
       if (!moved.ok) return { ok: false, reason: moved.reason };
-      const txn = moved.from.ledger.at(-1);
-      if (txn === undefined) return { ok: false, reason: t('send.failed') };
-      land(moved.from, -amountMinor);
+      if (moved.txn === null) return { ok: false, reason: t('send.already') };
+      set({ settledKeys: [...moved.keys] });
+      land(moved.wallet, -amountMinor);
       tellStory({ type: 'paid', payment: 'transfer', amountMinor, note });
-      return { ok: true, txn };
+      return { ok: true, txn: moved.txn };
     },
 
     ask: (to, amountMinor, note, at) => {
@@ -462,6 +512,37 @@ export const useJar = create<JarStore>((set, get) => {
       });
       land(settled.payer, -request.amountMinor);
       return { ok: true };
+    },
+
+    hearRoommates: (seed, cast, player, at) => {
+      const { requests, nextRequestId, settledKeys, wallet } = get();
+      const lapsed = requests.map((request) =>
+        request.status === 'pending' &&
+        cast.includes(request.from) &&
+        at.day - request.day > ROOMMATE_ASKS.lapseDays
+          ? { ...request, status: 'expired' as const }
+          : request,
+      );
+      const key = `ask:${String(at.day)}`;
+      const drawn = settledKeys.includes(key)
+        ? null
+        : roommateAskToday(seed, at.day, cast, player, lapsed);
+      const made =
+        drawn === null
+          ? null
+          : askFor(nextRequestId, drawn.from, wallet.username, drawn.amountMinor, drawn.note, at);
+      const changed = lapsed.some((request, i) => request !== requests[i]);
+      if (made === null || !made.ok) {
+        if (!changed) return;
+        set({ requests: lapsed });
+      } else {
+        set({
+          requests: [...lapsed, made.request],
+          nextRequestId: nextRequestId + 1,
+          settledKeys: [...settledKeys, key].slice(-EARNING_KEYS_KEPT),
+        });
+      }
+      write(snapshot(get()));
     },
 
     decline: (requestId) => {
@@ -593,7 +674,7 @@ function snapshot(store: JarStore): PersistedJar {
     nextRequestId: store.nextRequestId,
     stashMoves: store.stashMoves,
     papers: store.papers,
-    earnedKeys: store.earnedKeys,
+    settledKeys: store.settledKeys,
   };
 }
 

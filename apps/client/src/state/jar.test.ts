@@ -16,7 +16,15 @@ import {
   type Wallet,
 } from '@roomate/sim';
 import { coins } from '@roomate/content';
-import { DEFAULT_HANDLE, handleFor, parseJar, reconcile, savedPerDay, useJar } from './jar.ts';
+import {
+  DEFAULT_HANDLE,
+  handleFor,
+  housemateHandles,
+  parseJar,
+  reconcile,
+  savedPerDay,
+  useJar,
+} from './jar.ts';
 import { useProfile } from './profile.ts';
 
 const AT = { day: 3, minuteOfDay: 540 };
@@ -312,8 +320,8 @@ describe('a keyed earning is paid once, across reloads', () => {
 
     for (let reload = 0; reload < 2; reload += 1) {
       const saved = parseJar(JSON.parse(JSON.stringify(useJar.getState())) as unknown);
-      expect(saved.earnedKeys).toEqual(['story:m1']);
-      useJar.setState({ earnedKeys: saved.earnedKeys });
+      expect(saved.settledKeys).toEqual(['story:m1']);
+      useJar.setState({ settledKeys: saved.settledKeys });
       const again = useJar.getState().earnOnce('story:m1', coins(25), 'Story', AT);
       expect(again).toEqual({ ok: true, txn: null });
     }
@@ -322,6 +330,58 @@ describe('a keyed earning is paid once, across reloads', () => {
   });
 
   it('reads an older save with no keys as none paid', () => {
-    expect(parseJar({ ledger: [] }).earnedKeys).toEqual([]);
+    expect(parseJar({ ledger: [] }).settledKeys).toEqual([]);
+  });
+});
+
+describe('roommates ask for money', () => {
+  const CAST = ['boss', 'billpayer', 'freeloader', 'bosslady'];
+
+  it('adds at most one ask a day, the same one on a second call, and lapses old ones', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: 0 });
+    useJar.getState().reset();
+    let asked = 0;
+    for (let day = 1; day <= 40; day += 1) {
+      const before = useJar.getState().requests.length;
+      useJar.getState().hearRoommates('flat-3b', CAST, 'boss', { day, minuteOfDay: 0 });
+      useJar.getState().hearRoommates('flat-3b', CAST, 'boss', { day, minuteOfDay: 5 });
+      const added = useJar.getState().requests.length - before;
+      expect(added).toBeLessThanOrEqual(1);
+      asked += added;
+    }
+    expect(asked).toBeGreaterThan(0);
+    const requests = useJar.getState().requests;
+    expect(requests.every((r) => r.to === 'scrapper' && r.from !== 'boss')).toBe(true);
+    const stale = requests.filter((r) => r.status === 'pending' && 40 - r.day > 3);
+    expect(stale).toEqual([]);
+  });
+});
+
+describe('Send reaches only the flat', () => {
+  it('refuses a handle outside the flat and moves nothing', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(500) });
+    useJar.getState().reset();
+    const opened = reconcile(openWallet('scrapper'), coins(500), AT);
+    useJar.setState({ wallet: opened, ledger: [...opened.ledger] });
+    const sent = useJar.getState().send('tinroof', coins(10), 'Pizza', AT, 'send:t1');
+    expect(sent.ok).toBe(false);
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(500));
+  });
+
+  it('sends to a roommate once per key', () => {
+    useProfile.setState({
+      name: 'Scrapper',
+      handle: 'scrapper',
+      characterId: 'boss',
+      coinsMinor: coins(500),
+    });
+    useJar.getState().reset();
+    const opened = reconcile(openWallet('scrapper'), coins(500), AT);
+    useJar.setState({ wallet: opened, ledger: [...opened.ledger] });
+    const mate = housemateHandles('boss')[0] ?? '';
+    expect(useJar.getState().send(mate, coins(10), 'Pizza', AT, 'send:t3').ok).toBe(true);
+    expect(useJar.getState().send(mate, coins(10), 'Pizza', AT, 'send:t3').ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBeLessThan(coins(500));
+    expect(ledgerBalances(useJar.getState().wallet)).toBe(true);
   });
 });

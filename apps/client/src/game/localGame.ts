@@ -161,6 +161,7 @@ import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
+import { useJar } from '../state/jar.ts';
 import { useNetStore } from '../net/store.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
@@ -1331,6 +1332,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
      * him at the door.
      */
     if (nextClock.day > previous.day) knockForRent();
+
+    /* A new day: a roommate may ask the player to chip in (seeded, once a day). */
+    if (nextClock.day > previous.day) {
+      useJar.getState().hearRoommates(
+        comedySeed,
+        state.agents.agents.map((agent) => agent.id),
+        options.playerId ?? 'boss',
+        wholeMinute(nextClock),
+      );
+    }
 
     stepComedy();
 

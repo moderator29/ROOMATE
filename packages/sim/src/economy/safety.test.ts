@@ -180,3 +180,18 @@ describe('the level the screen reacts to', () => {
     expect(reviewSend(known(), 'hatch', 9_000, 'Hello', AT.day).level).toBe('care');
   });
 });
+
+describe('coins go only to a roommate in the flat', () => {
+  const wallet = openWallet('scrapper', 50_000, AT);
+
+  it('stops a handle that is not one of the flat', () => {
+    const review = reviewSend(wallet, 'stranger', 1_000, 'Pizza', AT.day, [], ['gymbro']);
+    expect(canSend(review)).toBe(false);
+    expect(review.findings.map((f) => f.code)).toContain('not-housemate');
+  });
+
+  it('lets a roommate through', () => {
+    const review = reviewSend(wallet, 'GymBro', 1_000, 'Pizza', AT.day, [], ['gymbro']);
+    expect(canSend(review)).toBe(true);
+  });
+});

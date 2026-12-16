@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '@roomate/content';
-import { creditOnce, EARNING_KEYS_KEPT, storyRewardKey } from './earnings.js';
+import { creditOnce, EARNING_KEYS_KEPT, storyRewardKey, transferOnce } from './earnings.js';
 import { ledgerBalances, openWallet, type Wallet } from './wallet.js';
 import { allMissions, claimReward, createStoryState, type StoryState } from '../story/missions.js';
 
@@ -104,5 +104,31 @@ describe('a story reward survives a reload between paying and claiming', () => {
     expect(second.wallet.balanceMinor).toBe(mission.rewardMinor);
     expect(second.wallet.ledger).toHaveLength(1);
     expect(ledgerBalances(second.wallet)).toBe(true);
+  });
+});
+
+describe('a send with a key leaves once', () => {
+  it('moves the coins on the first press and nothing on the second', () => {
+    const from = openWallet('scrapper', 5000, AT);
+    const first = transferOnce(from, [], 'send:1', 'gymbro', 1000, 'Pizza', AT);
+    if (!first.ok) throw new Error(first.reason);
+    expect(first.wallet.balanceMinor).toBe(4000);
+    expect(first.txn?.counterparty).toBe('gymbro');
+    const again = transferOnce(first.wallet, first.keys, 'send:1', 'gymbro', 1000, 'Pizza', AT);
+    expect(again.ok && again.txn === null).toBe(true);
+    expect(again.ok ? again.wallet.balanceMinor : -1).toBe(4000);
+  });
+
+  it('refuses a send the purse cannot cover, and keeps the key unspent', () => {
+    const short = transferOnce(
+      openWallet('scrapper', 10, AT),
+      [],
+      'send:2',
+      'gymbro',
+      1000,
+      '',
+      AT,
+    );
+    expect(short.ok).toBe(false);
   });
 });

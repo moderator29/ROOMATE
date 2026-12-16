@@ -2698,3 +2698,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **A per-model retry** (S). A `ModelBoundary` that failed retries once after 20 s, then stays quiet; a dropped chair on a flaky train comes back without a reload.
 4. **A clip preview on the Clip sheet** (M). Play the recorded file in the sheet with the end card, before Share, so the player sees what goes out.
 5. **The raccoon gag of the first-run beat, in 3D** (M). One of the title's cast trips on the kerb on the twist line, in place of the portrait popping up.
+
+## Lane H, 16 December
+
+1. **A quest-moment still in e2e** (S). Force a quest win through `?debug` and shoot the gold moment at four sizes, so the pill's best beat is never untested.
+2. **Short labels for the hotbar at Larger text** (S). Give each Home key an optional short label ("Kerb" for "The Kerb") used only when the full word does not fit, measured, never guessed.
+3. **One "fits the screen" helper for every shot spec** (S). The page-never-scrolls check from `larger-text-shots.spec.ts` as a shared helper, run at all four sizes in every screenshot spec.
+4. **A light-finish pass for the remaining dark sheets** (M). Settings and Home still wear the night glass while the order, recap and trip sheets are paper; one finish across all of them.
+5. **Saved quest record on the server** (M). `roomate.quests.v1` moves to the room state once rooms persist, so a quest paid on one device is not paid again on another.

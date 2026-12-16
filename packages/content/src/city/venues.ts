@@ -173,8 +173,11 @@ export const VENUES: readonly VenueDef[] = [
     shelves: [
       { category: 'clothing', depth: 16, end: 'cheap' },
       { category: 'footwear', depth: 8, end: 'cheap' },
-      { category: 'headwear', depth: 6, end: 'cheap' },
-      { category: 'accessory', depth: 6, end: 'cheap' },
+      /* Until tops and trousers are drawn on the raccoon they are not sold
+         (DECISIONS, 15 December), so the stall carries every drawn hat and
+         accessory; the clothing rail refills as each garment is skinned. */
+      { category: 'headwear', depth: 12, end: 'cheap' },
+      { category: 'accessory', depth: 12, end: 'cheap' },
     ],
     /*
      * The bags and the frames, always on the stall.

@@ -7,7 +7,7 @@
   padding: calc(var(--s-4) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
     calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
 .panel {
@@ -15,7 +15,7 @@
   width: min(420px, 100%);
   padding: var(--s-5);
   outline: none;
-  animation: pop var(--dur-base) var(--ease);
+  animation: pop var(--motion-smooth) var(--ease-smooth);
 }
 
 .title {
@@ -73,11 +73,11 @@
 }
 
 .scrimOut {
-  animation: fade var(--dur-fast) var(--ease-in) reverse forwards;
+  animation: fade var(--dur-fast) var(--ease-smooth) reverse forwards;
 }
 
 .panelOut {
-  animation: sink var(--dur-fast) var(--ease-in) forwards;
+  animation: sink var(--dur-fast) var(--ease-smooth) forwards;
 }
 
 @keyframes sink {

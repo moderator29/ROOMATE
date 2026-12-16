@@ -34,7 +34,8 @@
  * somebody wearing it comes near.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3, type InstancedMesh } from 'three';
@@ -77,9 +78,9 @@ export function Crowd(props: CrowdProps): React.JSX.Element | null {
   const go = usePlayerFirst();
   if (!go) return null;
   return (
-    <Suspense fallback={null}>
+    <ModelBoundary name="crowd">
       <CrowdDrawn {...props} />
-    </Suspense>
+    </ModelBoundary>
   );
 }
 
@@ -417,9 +418,9 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
       />
       {models.map((model, index) =>
         model === null ? null : (
-          <Suspense key={`${index}-${model}`} fallback={null}>
+          <ModelBoundary key={`${index}-${model}`} name={model}>
             <CrowdNear model={model} index={index} near={near} />
-          </Suspense>
+          </ModelBoundary>
         ),
       )}
     </group>

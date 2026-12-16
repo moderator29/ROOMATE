@@ -34,6 +34,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
+import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
 
 export interface Part {
   readonly geometry: BufferGeometry;
@@ -64,7 +65,7 @@ const BLOB = new IcosahedronGeometry(1, 1);
 const BIN = new CylinderGeometry(Math.SQRT2, Math.SQRT2 * 0.86, 1, 4, 1).rotateY(Math.PI / 4);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 6, 16, Math.PI);
 
-const steel = new MeshStandardMaterial({ color: '#2e3235', roughness: 0.45, metalness: 0.6 });
+const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
 /** The kit's shared steel and painted materials, for parts merged in from elsewhere. */
 export const KIT_STEEL: Material = steel;
 /*

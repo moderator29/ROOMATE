@@ -16,6 +16,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { z } from 'zod';
 import { buyTicket, type NightEvent, type NightTicket, type SimClock } from '@roomate/sim';
 import type { TicketBoughtMessage, TicketRefusedMessage } from '@roomate/shared';
@@ -132,7 +133,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
     }
     /* A repeat moved nothing: the coins came off the first time. */
     if (!sale.repeat) {
-      settleTill(sale.wallet, -sale.ticket.paidMinor);
+      settleTill(sale.wallet, -sale.ticket.paidMinor, t('jar.note.ticket'));
       write(sale.tickets);
     }
     set({

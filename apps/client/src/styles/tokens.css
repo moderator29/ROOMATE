@@ -10,34 +10,36 @@
 
 :root {
   /*
-   * The map (Lane 15, `docs/design/MAP.md`): design system v2's neutral base,
-   * with place colour as the accent layer only. Read by `map/ui/*.module.css`;
+   * The map (Lane 15, `docs/design/MAP.md`): the phone's paper and ink since
+   * 15 Dec (wave 90: the dark console cards are gone), with place colour as
+   * the accent layer only. Read by `map/ui/*.module.css`;
    * they move onto Lane 5's v2 tokens when those land.
    */
-  --m-ground: #15171b;
-  --m-land: #1c1f24;
-  --m-district: #23272d;
-  --m-block: #2a2e35;
-  --m-road: #393e46;
-  --m-lane: #5b616b;
-  --m-building: #353a42;
-  --m-building-edge: #454b55;
-  --m-building-place: #40464f;
-  --m-park: #22382b;
-  --m-surface: rgb(22 24 28 / 94%);
-  --m-surface-raise: #22252b;
-  --m-surface-hover: #2b2f36;
-  --m-line: rgb(255 255 255 / 8%);
-  --m-text: #f3f4f6;
-  --m-text-soft: #a9afb8;
-  --m-text-faint: #7d848e;
-  --m-primary: #f3f4f6;
-  --m-primary-ink: #111316;
-  --m-route: #8ab8ff;
-  --m-you: #5aa2ff;
-  --m-open: #5fcf8f;
-  --m-shut: #f08a6b;
-  --m-earned: #e8b84a;
+  --m-ground: #e9e4da;
+  --m-land: #f1ece3;
+  --m-district: #ebe5da;
+  --m-block: #e3dccf;
+  --m-road: #ffffff;
+  --m-lane: #cfc6b6;
+  --m-building: #ddd5c7;
+  --m-building-edge: #c9bfae;
+  --m-building-place: #d4cab9;
+  --m-park: #cfe3c4;
+  --m-surface: rgb(247 244 238 / 96%);
+  --m-surface-raise: #ffffff;
+  --m-surface-hover: #efe9de;
+  --m-line: rgb(28 26 23 / 10%);
+  --m-shadow: rgb(28 26 23 / 18%);
+  --m-text: #1c1a17;
+  --m-text-soft: #5f5a51;
+  --m-text-faint: #6a655c;
+  --m-primary: #1c1a17;
+  --m-primary-ink: #ffffff;
+  --m-route: #2f6fd0;
+  --m-you: #2f6fd0;
+  --m-open: #2b8a57;
+  --m-shut: #c2402c;
+  --m-earned: #e8b54a;
   --m-control: 40px;
   --m-touch: 44px;
   --m-chip: 28px;
@@ -60,14 +62,14 @@
   --m-accent-housing: #d8c7a5;
   --m-accent-services: #a3adb9;
   --m-accent-area: #a3adb9;
-  --m-listed-edge: #4a505a;
-  --m-listed-fill: #1f2227;
-  --m-listed-hatch: #2a2e34;
-  --m-building-place-edge: #57606c;
-  --m-station: #e6e8eb;
-  --m-station-listed: #6b717b;
-  --m-route-casing: #0b1a33;
-  --m-on-accent: #121417;
+  --m-listed-edge: #b9ae9b;
+  --m-listed-fill: #e6dfd2;
+  --m-listed-hatch: #d8cfbf;
+  --m-building-place-edge: #b3a792;
+  --m-station: #ffffff;
+  --m-station-listed: #8d867a;
+  --m-route-casing: #ffffff;
+  --m-on-accent: #1c1a17;
 
   /* World palette, sampled from reference 04. Owned by the scene work. */
   --c-wall-green: #7ba169;
@@ -284,6 +286,26 @@
   --c-base-10: #ffffff;
   /* The night quarter's accent, as content names it (NIGHTLIFE_ACCENT). */
   --c-accent-nightlife: #d13c8f;
+
+  /*
+   * The phone in the hand (recommendations UI-081, 15 December): the game's
+   * light, polished finish rather than a dark console panel. A warm paper
+   * screen in a slim graphite body, ink type, and the accents taken a step
+   * deeper so they still read on a light screen.
+   */
+  --c-device-body: #23211e;
+  --c-device-screen: #f7f4ee;
+  --c-device-raised: #ffffff;
+  --c-device-sunken: #ece7dd;
+  --c-device-hover: #efe9de;
+  --c-device-line: #e0d9cc;
+  --c-device-line-strong: #c9c0b0;
+  --c-device-ink: #1c1a17;
+  --c-device-muted: #6a655c;
+  --c-device-warn: #b55400;
+  --c-device-earned: #8a5d0e;
+  --c-device-alert: #c2402c;
+  --c-device-nightlife: #a8286f;
 
   /*
    * Names the scene, viewer and joystick already use. Kept as aliases so the

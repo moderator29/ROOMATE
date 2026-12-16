@@ -178,6 +178,10 @@ test('a ticket for tonight is the box office answer, never a guess', async ({ br
   }
   await expect(buy).toBeEnabled({ timeout: SLOW });
   await buy.click();
+  // One tap only asks: no coins move until the price is confirmed.
+  await expect(ada.getByTestId('phone-tonight-confirm')).toBeVisible();
+  await expect(ada.getByTestId('phone-tonight-paid')).toHaveCount(0);
+  await ada.getByTestId('phone-tonight-pay').click();
   // Either the server sold it (and says what it charged) or it said why not.
   await expect(
     ada.getByTestId('phone-tonight-paid').or(ada.getByTestId('phone-tonight-refused')),

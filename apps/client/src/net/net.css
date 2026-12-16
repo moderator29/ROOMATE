@@ -146,7 +146,7 @@ html:has([data-testid='confrontation']) .nameplate {
   height: 8px;
   border-radius: 50%;
   background: var(--c-cream);
-  animation: net-pulse var(--dur-pulse) ease-in-out infinite;
+  animation: net-pulse var(--dur-pulse) var(--ease-io) infinite;
 }
 
 @keyframes net-pulse {

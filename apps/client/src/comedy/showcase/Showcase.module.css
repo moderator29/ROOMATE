@@ -1,0 +1,57 @@
+/*
+ * The night showcase's own layer: letterbox bars that ease in while the
+ * scene plays (it is a scene, and the edges say so), and the dip that hands
+ * control back. Nothing here sits in the middle of the screen.
+ */
+
+.bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7vh;
+  background: var(--c-night-deep);
+  transition: transform 520ms var(--ease-out);
+}
+
+.top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.bars[data-on] .top,
+.bars[data-on] .bottom {
+  transform: translateY(0);
+}
+
+.dip {
+  position: absolute;
+  inset: 0;
+  background: var(--c-night-deep);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 300ms var(--ease-io);
+}
+
+.dip[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .dip {
+    transition-duration: 1ms;
+  }
+}

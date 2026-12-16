@@ -42,6 +42,7 @@ import {
   type Outfit,
   type RoomId,
   type WearSlot,
+  t,
 } from '@roomate/content';
 import { buyAtVenue } from '@roomate/world';
 import {
@@ -319,7 +320,7 @@ export const useThings = create<ThingsStore>((set, get) => {
       const done = buyItem({ wallet, inventory }, itemId, at, count);
       if (!done.ok) return { ok: false, reason: done.reason };
       land(done.holdings.inventory, placements);
-      settleTill(done.holdings.wallet, -done.paidMinor);
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
       return {
         ok: true,
         line: done.item,
@@ -356,7 +357,7 @@ export const useThings = create<ThingsStore>((set, get) => {
         return { ok: false, reason: done.line ?? VENUE_REFUSAL[done.code] };
       }
       land(done.holdings.inventory, placements);
-      settleTill(done.holdings.wallet, -done.paidMinor);
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
       return {
         ok: true,
         line: done.item,
@@ -374,7 +375,7 @@ export const useThings = create<ThingsStore>((set, get) => {
       if (!done.ok) return { ok: false, reason: done.reason };
       // Sold, so it is not standing in the flat any more either.
       land(done.holdings.inventory, liftPlacement(placements, lineId));
-      settleTill(done.holdings.wallet, done.paidMinor);
+      settleTill(done.holdings.wallet, done.paidMinor, t('jar.note.sold'), true);
       return { ok: true, paidMinor: done.paidMinor, leftMinor: done.leftMinor };
     },
 

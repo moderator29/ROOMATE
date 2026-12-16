@@ -81,6 +81,27 @@ describe('catching up with the purse', () => {
     expect(ledgerBalances(spent)).toBe(true);
   });
 
+  it('writes each explained movement as its own line, not one lump', () => {
+    const opened = reconcile(empty, coins(320), AT);
+    const day = reconcile(opened, coins(330), AT, [
+      { amountMinor: coins(-12), note: 'At the counter' },
+      { amountMinor: coins(22), note: 'Your cut of the day' },
+    ]);
+    expect(day.ledger.slice(1).map((txn) => txn.note)).toEqual([
+      'Your cut of the day',
+      'At the counter',
+    ]);
+    expect(day.balanceMinor).toBe(coins(330));
+    expect(ledgerBalances(day)).toBe(true);
+  });
+
+  it('falls back to one honest lump when the notes do not add up', () => {
+    const opened = reconcile(empty, coins(320), AT);
+    const day = reconcile(opened, coins(330), AT, [{ amountMinor: coins(4), note: 'Odd' }]);
+    expect(day.ledger).toHaveLength(2);
+    expect(day.ledger[1]?.amountMinor).toBe(coins(10));
+  });
+
   it('writes nothing at all when the two already agree', () => {
     const opened = reconcile(empty, coins(320), AT);
     expect(reconcile(opened, coins(320), AT)).toBe(opened);

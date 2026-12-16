@@ -17,6 +17,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { orderAtCounter, type CounterReceipt, type SimClock } from '@roomate/sim';
 import type { CounterRefusal, OrderAtCounterIntent } from '@roomate/shared';
 import { settleTill, tillWallet } from './jar.ts';
@@ -94,7 +95,7 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
       return requestId;
     }
     // A repeat moved nothing: the coins came off the first time.
-    if (!done.repeat) settleTill(done.wallet, -done.receipt.paidMinor);
+    if (!done.repeat) settleTill(done.wallet, -done.receipt.paidMinor, t('jar.note.order'));
     set({
       receipts: done.receipts,
       answer: {

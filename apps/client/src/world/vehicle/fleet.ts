@@ -35,6 +35,7 @@ import {
   VEHICLE_LOOK,
   VEHICLE_MODELS,
   vehicleKind,
+  vehicleShape,
   type VehicleKindId,
 } from '@roomate/content';
 import type { BuiltVehicle, WheelMount } from './geometry/carBody.ts';
@@ -128,6 +129,8 @@ const shadowScale = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
 const driverLocal = new Matrix4();
+/** From a seated raccoon's hip to the middle of its head, metres. */
+const DRIVER_HEAD_ABOVE_HIP = 0.47;
 const driverMatrix = new Matrix4();
 
 export interface FleetViewer {
@@ -165,7 +168,7 @@ export class VehicleFleet {
     const lamps = lampMaterial();
     const wheel = wheelMaterial();
     const shadow = shadowMaterial();
-    const driver = new MeshStandardMaterial({ color: '#23272c', roughness: 1 });
+    const driver = new MeshStandardMaterial({ color: '#7a7c80', roughness: 0.9 });
     this.materials = [body, glass, lamps, wheel, shadow, driver];
     this.drivers = new InstancedMesh(driverSilhouette(), driver, capacity);
     this.drivers.frustumCulled = false;
@@ -290,14 +293,18 @@ export class VehicleFleet {
    */
   private writeDriver(slot: number, vehicle: DrawnVehicle): void {
     const kind = vehicleKind(vehicle.kindId);
-    if (vehicle.lamps === undefined || kind.wheels !== 4) {
+    const seat =
+      vehicle.lamps === undefined || kind.wheels !== 4
+        ? undefined
+        : vehicleShape(kind.id).seats.find((place) => place.id === 'driver');
+    if (seat === undefined) {
       driverMatrix.makeScale(0, 0, 0);
     } else {
-      const upFront = kind.id === 'city-bus' || kind.id === 'coach';
+      /* Sat on the data shape's own driver's seat, the head over the hip. */
       driverLocal.makeTranslation(
-        kind.width * 0.22,
-        kind.height + kind.cabinHeight * 0.45,
-        upFront ? kind.length * 0.4 : kind.length * 0.02,
+        seat.hip.x,
+        seat.hip.y + DRIVER_HEAD_ABOVE_HIP,
+        seat.hip.z - 0.06,
       );
       driverMatrix.multiplyMatrices(vehicleMatrix, driverLocal);
     }
@@ -360,7 +367,6 @@ export class VehicleFleet {
         this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
-        this.writeDriver(slot, vehicle);
         this.writeDriver(slot, vehicle);
         continue;
       }

@@ -65,7 +65,8 @@ export function CatchCam(): React.JSX.Element | null {
       canvas.style.transformOrigin = `${String(x - box.left)}px ${String(y - box.top)}px`;
       canvas.style.transition = prefersReducedMotion()
         ? 'none'
-        : 'transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2)';
+        : /* The catch is a comedy beat: it snaps in on the chaos curve. */
+          'transform 180ms var(--ease-chaos)';
       canvas.style.transform = `scale(${String(CATCH_ZOOM)})`;
     };
 
@@ -90,7 +91,8 @@ export function CatchCam(): React.JSX.Element | null {
       delete root.dataset['comedy'];
       canvas.style.transition = prefersReducedMotion()
         ? 'none'
-        : 'transform 380ms cubic-bezier(0.4, 0, 0.2, 1)';
+        : /* And the calm comes back on the smooth one. */
+          'transform var(--motion-smooth) var(--ease-smooth)';
       canvas.style.transform = '';
     };
   }, [actorId]);

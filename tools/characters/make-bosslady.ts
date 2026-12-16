@@ -19,6 +19,11 @@
  * from the wardrobe and the face rig, not from this file.
  *
  *   pnpm tsx tools/characters/make-bosslady.ts
+ *   pnpm tsx tools/characters/slim-glb.ts apps/client/public/assets/raccoon/bosslady.glb apps/client/public/assets/raccoon/bosslady.glb 75
+ *
+ * The second step brings her under the late-load budget (16 December:
+ * 609 KB to 334 KB, faces checked before and after in
+ * `docs/screens/bosslady-slim/`).
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -218,7 +218,7 @@ export const useActivity = create<ActivityStore>((set, get) => {
         const name = activityById(activityId)?.name ?? '';
         const moved = debit(tillWallet(at), done.chargeMinor, 'spend', name, at);
         if (!moved.ok) return { ok: false, line: moved.reason };
-        settleTill(moved.wallet, -done.chargeMinor);
+        settleTill(moved.wallet, -done.chargeMinor, name);
         session = markPaid(session);
       }
       keep({ ...saved(), session });
@@ -253,7 +253,7 @@ export const useActivity = create<ActivityStore>((set, get) => {
         const name = activityById(session.activityId)?.name ?? '';
         const moved = credit(tillWallet(at), done.reward.prizeMinor, 'earn', name, at);
         if (moved.ok) {
-          settleTill(moved.wallet, done.reward.prizeMinor);
+          settleTill(moved.wallet, done.reward.prizeMinor, name);
           prizePaidMinor = done.reward.prizeMinor;
         }
       }
@@ -283,7 +283,7 @@ export const useActivity = create<ActivityStore>((set, get) => {
           at,
         );
         if (!moved.ok) return { ok: false, line: moved.reason };
-        settleTill(moved.wallet, done.refundMinor);
+        settleTill(moved.wallet, done.refundMinor, ACTIVITY_COPY.refunded);
         refundedMinor = done.refundMinor;
       }
       if (done.way !== 'free' || get().session !== null)

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW, DOWNTOWN_TOWERS, SKYLINE_TOWERS } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { districtTowers, skylineRing, towerBoxes, towerObstacles } from './towers.js';
+import {
+  districtTowers,
+  skylineRing,
+  streetRunOuts,
+  towerBoxes,
+  towerObstacles,
+} from './towers.js';
 
 const layout = generateDistrict(MARKET_ROW);
 
@@ -120,5 +126,30 @@ describe('the tower rebuild (15 December)', () => {
       const boxes = towerBoxes(tower);
       expect(boxes.some((box) => box.facade === 'shopfront' && box.base === 0)).toBe(true);
     }
+  });
+});
+
+describe('the roads out of the district', () => {
+  const roads = streetRunOuts(layout, 170);
+  const ring = skylineRing(layout.bounds, undefined, roads);
+
+  it('runs every street on past the edge, both ends', () => {
+    expect(roads).toHaveLength(layout.streets.length * 2);
+  });
+
+  it('keeps the skyline off them, so a street ends between towers and not in one', () => {
+    for (const tower of ring) {
+      for (const tier of tower.tiers) {
+        for (const road of roads) {
+          const apart =
+            tier.maxX <= road.minX ||
+            road.maxX <= tier.minX ||
+            tier.maxZ <= road.minZ ||
+            road.maxZ <= tier.minZ;
+          expect(apart).toBe(true);
+        }
+      }
+    }
+    expect(ring.length).toBeGreaterThan(SKYLINE_TOWERS.count * 0.6);
   });
 });

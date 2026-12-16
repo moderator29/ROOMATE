@@ -40,7 +40,7 @@
 
 .district {
   fill: var(--m-district);
-  stroke: rgb(255 255 255 / 10%);
+  stroke: var(--m-line);
   stroke-width: 1;
 }
 
@@ -179,7 +179,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
   transition: transform var(--m-fast) var(--m-ease);
 }
 
@@ -213,7 +213,7 @@
   box-shadow:
     0 0 0 3px var(--m-ground),
     0 0 0 5px var(--accent),
-    0 6px 14px rgb(0 0 0 / 55%);
+    0 6px 14px var(--m-shadow);
 }
 
 .markerLabel {
@@ -282,7 +282,7 @@
   background: var(--m-you);
   box-shadow:
     0 0 0 3px rgb(255 255 255 / 100%),
-    0 3px 8px rgb(0 0 0 / 50%);
+    0 3px 8px var(--m-shadow);
 }
 
 .playerPulse {
@@ -330,7 +330,7 @@
   padding: 3px;
   border-radius: var(--m-radius);
   background: var(--m-surface);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  box-shadow: 0 6px 18px var(--m-shadow);
   backdrop-filter: blur(10px);
 }
 
@@ -398,7 +398,7 @@
   overflow: hidden;
   border-radius: 16px;
   background: var(--m-surface);
-  box-shadow: 0 14px 40px rgb(0 0 0 / 50%);
+  box-shadow: 0 14px 40px var(--m-shadow);
   backdrop-filter: blur(14px);
   touch-action: pan-y;
   user-select: text;
@@ -680,7 +680,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 3px var(--m-ground),
-    0 6px 14px rgb(0 0 0 / 50%);
+    0 6px 14px var(--m-shadow);
   transform: translate(-50%, -50%);
 }
 
@@ -1153,7 +1153,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
 }
 
 .playerMode svg {
@@ -1186,7 +1186,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
 }
 
 .pinKey > button::before {
@@ -1204,7 +1204,7 @@
   box-shadow:
     0 0 0 3px var(--m-ground),
     0 0 0 5px var(--accent),
-    0 6px 14px rgb(0 0 0 / 55%);
+    0 6px 14px var(--m-shadow);
 }
 
 /* A row: the quiet worded control, laid out left to right. */

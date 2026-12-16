@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { t } from '@roomate/content';
 import { Button, IconButton } from '../ui/index.ts';
+import { MottoSignOff } from '../motto/MottoSignOff.tsx';
 import { Clapperboard, Download, RotateCcw, Share2, X } from '../ui/icons/index.ts';
 import { replayLast } from './stage.ts';
 import { canRecordClips, recordClip } from './clip/recordClip.ts';
@@ -117,19 +118,20 @@ export function ClipIt(): React.JSX.Element | null {
             </Button>
           </>
         )}
+        <MottoSignOff />
       </section>
     );
   }
 
-  if (!offer) return null;
-  const supported = canRecordClips();
+  /* Where this browser cannot record, there is no chip at all: a key that
+     can only ever be grey is a promise the game cannot keep. */
+  if (!offer || !canRecordClips()) return null;
   return (
     <div className={styles.clipChip}>
       <button
         type="button"
         className={styles.clipKey}
-        aria-label={supported ? t('comedy.clip.label') : t('comedy.clip.unsupported')}
-        disabled={!supported}
+        aria-label={t('comedy.clip.label')}
         onClick={() => {
           void makeClip();
         }}

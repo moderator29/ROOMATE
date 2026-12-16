@@ -21,7 +21,7 @@ import {
   type Group,
   type InstancedMesh,
 } from 'three';
-import { RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, tailwayLine, type GraphicsTier } from '@roomate/content';
 import { tailwayPlatformShow, type TailwayDirection } from '@roomate/sim';
 import { Many, UNIT_BOX, type Piece } from './parts.tsx';
 import { CarriageKit } from './carriage/CarriageKit.tsx';
@@ -172,6 +172,8 @@ interface TrainProps {
   readonly materials: StationMaterials;
   /** Hold the train at the platform with its doors open (the interior view). */
   readonly parked?: boolean;
+  /** The graphics tier for the carriage kit's detail; the device's own when not given. */
+  readonly tier?: GraphicsTier | undefined;
 }
 
 export function Train({
@@ -183,6 +185,7 @@ export function Train({
   minuteRef,
   materials: m,
   parked = false,
+  tier,
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);
@@ -277,7 +280,7 @@ export function Train({
       <Many pieces={parts.frames} material={m.rubber} castShadow={false} />
       <Many pieces={parts.stripe} material={stripeMaterial} castShadow={false} />
       {/* Seats, poles, straps, the lit ceiling, route strips, buttons, bogies (TR-01, TR-02). */}
-      <CarriageKit lineId={lineId} centres={centres} travelRef={travel} />
+      <CarriageKit lineId={lineId} centres={centres} travelRef={travel} tier={tier} />
       <Many pieces={parts.floor} material={m.trainFloor} castShadow={false} />
       <Many pieces={parts.lamps} material={m.lampHead} castShadow={false} />
       <instancedMesh

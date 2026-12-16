@@ -20,6 +20,10 @@
   composes: secondary from './family.module.css';
 }
 
+.gold {
+  composes: gold from './family.module.css';
+}
+
 .ghost {
   composes: ghost from './family.module.css';
 }

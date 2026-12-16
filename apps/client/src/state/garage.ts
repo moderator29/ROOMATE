@@ -26,6 +26,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { z } from 'zod';
 import {
   EMPTY_GARAGE,
@@ -129,7 +130,7 @@ export const useGarage = create<GarageStore>((set, get) => ({
     /* A repeat moved nothing: the coins came off the first time, and taking
        them again is exactly the bug the request id exists to stop. */
     if (!done.repeat) {
-      settleTill(done.holdings.wallet, -done.paidMinor);
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.garage'));
       write(done.garage);
       set({ garage: done.garage });
     }
@@ -142,7 +143,7 @@ export const useGarage = create<GarageStore>((set, get) => ({
     if (!done.ok) return done;
     /* `paidMinor` is what the dealer paid *you*, so it goes on rather than
        off: the sim worked out the share, this only applies it. */
-    settleTill(done.holdings.wallet, done.paidMinor);
+    settleTill(done.holdings.wallet, done.paidMinor, t('jar.note.garage'));
     write(done.garage);
     set({ garage: done.garage });
     return done;

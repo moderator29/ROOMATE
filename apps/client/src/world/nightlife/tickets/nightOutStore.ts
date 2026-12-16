@@ -19,7 +19,7 @@
  */
 
 import { create } from 'zustand';
-import { nightMenuLine, nightVenueById, type NightVenue } from '@roomate/content';
+import { nightMenuLine, nightVenueById, type NightVenue, t } from '@roomate/content';
 import {
   admitGuest,
   applyNeedDeltas,
@@ -136,7 +136,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
       });
       return;
     }
-    if (result.paidMinor > 0) settleTill(result.wallet, -result.paidMinor);
+    if (result.paidMinor > 0) settleTill(result.wallet, -result.paidMinor, t('jar.note.door'));
     set({
       admissions: result.admissions,
       door: {
@@ -165,7 +165,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
       });
       return;
     }
-    settleTill(result.wallet, -result.line.priceMinor);
+    settleTill(result.wallet, -result.line.priceMinor, t('jar.note.bar'));
     drink(lineId);
     set({
       bar: {

@@ -8,7 +8,8 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import {
@@ -79,7 +80,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
+import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
@@ -102,6 +103,7 @@ import { fitRestFrame, lieStage } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const onScreen = new Vector3();
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -352,7 +354,15 @@ function GlbRig({
      * a body lying across the bed the camera is watching is the subject.
      */
     const inBed = (lie?.current.tip ?? 0) > 0.01;
-    const wantedSolid = player || inBed ? 1 : occlusionFade(camera.position, nearPoint, focus);
+    /* And nobody near the lens stands behind a thumb (`cornerFade`). */
+    onScreen.copy(nearPoint).project(camera);
+    const wantedSolid =
+      player || inBed
+        ? 1
+        : Math.min(
+            occlusionFade(camera.position, nearPoint, focus),
+            cornerFade(onScreen, fromCamera),
+          );
     solid.current += (wantedSolid - solid.current) * ease;
     applyFade(fading.current, solid.current);
     group.visible = solid.current > 0.02;
@@ -1053,7 +1063,7 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <Suspense fallback={<ArrivingShadow />}>
+        <ModelBoundary name={model} fallback={<ArrivingShadow />} broken={<ArrivingShadow />}>
           <GlbRig
             url={model}
             motion={motion}
@@ -1064,7 +1074,7 @@ export function CharacterRig({
             player={player}
             sitHip={sitHip}
           />
-        </Suspense>
+        </ModelBoundary>
         {/*
           Inside the build wrapper, beside the model rather than parented to
           its bones: a metre here is a metre on the raccoon, and the piece

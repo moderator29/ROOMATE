@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOND } from '@roomate/content';
-import { household } from './household.ts';
+import { flatCast, household } from './household.ts';
 import type { DaySummary } from './dayRecap.ts';
 import type { PlayerStats } from './profile.ts';
 
@@ -40,9 +40,20 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
 
 describe('the household', () => {
   it('holds every roommate and leaves the player out of it', () => {
-    const folk = household([], NO_STATS, 'boss');
+    const cast = ['boss', 'billpayer', 'freeloader', 'bosslady'] as const;
+    const folk = household([], NO_STATS, 'boss', cast);
     expect(folk.map((f) => f.id)).toEqual(['billpayer', 'freeloader', 'bosslady']);
-    expect(household([], NO_STATS, 'landlord')).toHaveLength(4);
+    expect(household([], NO_STATS, 'landlord', cast)).toHaveLength(4);
+  });
+
+  it("names only the flat's own cast, never every roommate the game knows", () => {
+    const folk = household(
+      [],
+      NO_STATS,
+      'boss',
+      flatCast([{ id: 'boss' }, { id: 'freeloader' }], 'boss'),
+    );
+    expect(folk.map((f) => f.id)).toEqual(['freeloader']);
   });
 
   it('starts everybody civil with nothing played', () => {

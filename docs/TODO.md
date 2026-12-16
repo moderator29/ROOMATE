@@ -106,7 +106,8 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
-- [ ] **Shop kit, round two (G):** ten more shop and food court props to reach about 30 (trolley, fitting booth, shoe display, menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, bust, cash wrap).
+- [x] **Shop kit, round two (G):** ten more shop and food court props, 30 in all, shortlisted for review (`docs/screens/prop-kit/shop.jpg`): trolley, fitting booth, shoe display, pictogram menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, mannequin bust, cash wrap.
+- [ ] **Rank taxis (G):** the station rank's procedural taxi renders white; give it a fleet colour from the material library, no emblems, readable from the air.
 - [ ] **Material boards (G):** re-render after the fabric sheen change (`pnpm props materials`).
 - [x] **Late budget (G, B, C):** late measured 3.67 MB against 4 MB with Tuesday and the Boss Lady counted; it now fails the run. Lane G slimmed eleven late kit files (`docs/screens/perf/late-dressing-slim-2.jpg`) and fixed the cutoff race (browser clock; the dressing waits for the first-playable moment).
 - [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.

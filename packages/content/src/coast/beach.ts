@@ -48,9 +48,19 @@ export const COAST_BEACH = {
   /** The words on the bar and the tower: our own, no brands. */
   copy: {
     bar: 'The Salty Gull',
-    menu: ['Ice lollies', 'Cold drinks', 'Chips', 'Iced coffee'],
     tower: 'Lifeguard',
   },
+  /**
+   * The bar's menu, as pictures and no words (coordinator, 16 December): what
+   * each board panel shows, drawn in `BeachBar.tsx`, and its price in the
+   * game's own coin marks, one to three.
+   */
+  menu: [
+    { item: 'lolly', price: 1 },
+    { item: 'bottle', price: 1 },
+    { item: 'chips', price: 2 },
+    { item: 'coffee', price: 2 },
+  ],
   /** The sand's grade and the sea at the shore. */
   sand: { dry: '#e6d2ac', wet: '#9a8262', film: '#6e6150' },
 } as const;

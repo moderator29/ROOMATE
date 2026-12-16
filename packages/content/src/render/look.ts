@@ -341,6 +341,17 @@ export const PBR_SETS = {
     source: 'WoodFloor051',
     tileMetres: 2,
   },
+  /**
+   * The one oak (`MATERIAL_LIBRARY.oak`): the prop kit's Poly Haven veneer
+   * laid as 20 cm by 1 m boards, baked by `tools/textures/bake-oak-boards.ts`
+   * rather than from an ambientCG set, so the flat's floor and the kit's
+   * furniture are the same wood.
+   */
+  'oak-boards': {
+    baker: 'tools/textures/bake-oak-boards.ts',
+    source: 'oak_veneer_01',
+    tileMetres: 2,
+  },
   /** Warm oak boards: bedrooms. */
   'oak-warm': {
     gallery: 'acg-woodfloor064',

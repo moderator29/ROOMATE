@@ -23,6 +23,7 @@
  */
 
 import type { VerticalDef } from './vertical.js';
+import { MATERIAL_LIBRARY } from '../materials/library.js';
 
 /** What a storey is for. It sets the storey's height and what is seen through its glass. */
 export type StoreyUse =
@@ -204,7 +205,7 @@ export const FINISHES = {
   'metal-graphite': { family: 'metal', tint: '#3a3d42' },
   'metal-bronze': { family: 'metal', tint: '#4b3f33' },
   'garage-door': { family: 'metal', tint: '#3b3e42' },
-  steel: { family: 'steel', tint: '#b9bcbf' },
+  steel: { family: 'steel', tint: MATERIAL_LIBRARY['brushed-steel'].colour },
   'metal-pale': { family: 'steel', tint: '#cdd2d6' },
   glass: { family: 'glass', tint: '#9fb4c0' },
   'glass-dark': { family: 'glass', tint: '#4f6572' },

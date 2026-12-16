@@ -2779,3 +2779,7 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - A waitlist on the landing page: email sign-up for early access, confirmed through Resend. Builds a launch list. Small.
 - The landing hero plays a looping muted clip from Film 4. Small.
 - A "pick your raccoon" teaser on the landing page that saves your choice for when the game opens. Medium.
+- Invite rewards: invite a friend who joins and you both get a cosmetic (never money). Small.
+- A shareable raccoon card: your raccoon, username and flat, as an image to post. Small.
+- A press and creators page: trailer, stills, logos and a short fact sheet. Small.
+- A launch-night event in the city: fireworks over the skyline, everyone online gathered at the crown. Medium.

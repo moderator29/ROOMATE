@@ -114,7 +114,7 @@ export const KERB_SNOW = {
   /** One ridge every so many metres, broken where the kerb drops. */
   pieceM: 2.4,
   widthM: 0.75,
-  heightM: 0.3,
+  heightM: 0.38,
   /** How far into the road from the kerb face. */
   outM: 0.32,
   colour: '#eef2f6',

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2474 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1822 film, 652 later. Done 161, in progress 75, assigned 338, open 1894, parked 6.
+**2477 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1825 film, 652 later. Done 161, in progress 75, assigned 338, open 1897, parked 6.
 
 ## How to read an item
 
@@ -98,7 +98,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
 | [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 343   | 260  | 83    | 1    | 1           | 71       | 269  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 4           | 5        | 23   | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 38    | 33   | 5     | 2    | 4           | 5        | 26   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 10       | 34   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 106   | 75   | 31    | 3    | 0           | 19       | 83   | 1      |
@@ -242,3 +242,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 123, 16 December:** Friends and Messages as played: 9 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 124, 16 December:** the beats of a shift as played: 6 items in [systems.md](systems.md), top three with file and line.
 - **Wave 125, 16 December:** the Den's handle and line sheets: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 126, 16 December:** voice-over subtitles in the game: 3 items in [sound.md](sound.md), each with file and line.

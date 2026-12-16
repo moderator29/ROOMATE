@@ -60,12 +60,30 @@ export class TriangleSink {
 
   /** One triangle, its own normals per corner, one colour and one extra value. */
   triangle(a: Vec, b: Vec, c: Vec, na: Vec, nb: Vec, nc: Vec, colour: string, extra: number): void {
+    /* A fold in the skin (a window line run onto the roof edge) leaves faces
+       with no area: nothing to draw, and they would only cost the budget. */
+    if (degenerate(a, b, c)) return;
     this.positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     this.normals.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
     if (this.withColour) {
       scratch.set(colour);
       for (let i = 0; i < 3; i += 1) this.colours.push(scratch.r, scratch.g, scratch.b);
     }
+    if (this.extraName !== null) this.extra.push(extra, extra, extra);
+  }
+
+  /** One triangle with a colour at each corner, for a lens that is brighter in the middle. */
+  shaded(
+    corners: readonly [Vec, Vec, Vec],
+    normals: readonly [Vec, Vec, Vec],
+    colours: readonly [Color, Color, Color],
+    extra: number,
+  ): void {
+    const [a, b, c] = corners;
+    if (degenerate(a, b, c)) return;
+    for (const p of corners) this.positions.push(p[0], p[1], p[2]);
+    for (const n of normals) this.normals.push(n[0], n[1], n[2]);
+    if (this.withColour) for (const k of colours) this.colours.push(k.r, k.g, k.b);
     if (this.extraName !== null) this.extra.push(extra, extra, extra);
   }
 
@@ -196,6 +214,20 @@ function weld(
     out.index.push(found);
   }
   return out;
+}
+
+function degenerate(a: Vec, b: Vec, c: Vec): boolean {
+  const ux = b[0] - a[0];
+  const uy = b[1] - a[1];
+  const uz = b[2] - a[2];
+  const vx = c[0] - a[0];
+  const vy = c[1] - a[1];
+  const vz = c[2] - a[2];
+  const cx = uy * vz - uz * vy;
+  const cy = uz * vx - ux * vz;
+  const cz = ux * vy - uy * vx;
+  /* Twice the area, squared: under a square millimetre is nothing. */
+  return cx * cx + cy * cy + cz * cz < 4e-12;
 }
 
 function faceNormal(a: Vec, b: Vec, c: Vec): Vec {

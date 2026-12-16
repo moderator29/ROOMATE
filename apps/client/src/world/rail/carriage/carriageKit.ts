@@ -722,7 +722,7 @@ export function buildCarriageKit(adCount: number): {
     ['far', far],
     ['near', near],
   ]);
-  return { bands, straps: join(straps.map((g) => g.toNonIndexed())) };
+  return { bands, straps: join(straps.map((g) => (g.index === null ? g : g.toNonIndexed()))) };
 }
 
 /** One slot's parts as one geometry, or null if the slot is empty. */

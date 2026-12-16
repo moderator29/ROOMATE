@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2362 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1744 film, 618 later. Done 155, in progress 72, assigned 278, open 1851, parked 6.
+**2363 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1745 film, 618 later. Done 156, in progress 73, assigned 278, open 1850, parked 6.
 
 ## How to read an item
 
@@ -80,9 +80,9 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 7    | 17          | 58       | 184  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 102   | 80   | 22    | 1    | 0           | 4        | 95   | 2      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 1    | 1           | 4        | 95   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 4           | 20       | 74   | 0      |
-| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 5    | 1           | 27       | 106  | 0      |
+| [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 2        | 78   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
@@ -219,3 +219,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 102, 16 December:** phone messages as played: 4 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Re-check 11, 16 December:** after the merge of efba197e: the bigger plan (702be11b) closes FLAT-197, 224, 258 and 263 and advances FLAT-209 and 210; Tuesday in the flat (6b60f96c) closes PET-017, 018 and 020; the 7.15 MB first load (78ba272a) closes SYS-029; the hood (df882f5c) advances FLAT-103. Waves 91 to 95 routed in TODO c632018e. The clothes ruling (c632018e) is not in the code yet (CHAR-099).
 - **Wave 103, 16 December:** time at work and on the road as played: 2 items in [systems.md](systems.md), with file and line.
+- **Wave 104, 16 December:** corner-shop food as played: 1 item in [flat-actions.md](flat-actions.md); COM-088 done (f983479d: a bought lock is a real purchase and changes the next raid), ACT-025 in progress.

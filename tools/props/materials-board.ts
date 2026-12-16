@@ -37,6 +37,7 @@ export const KIT_KEY: Readonly<Record<LibraryMaterialId, string>> = {
   brass: 'p:brass',
   'brushed-steel': 's:brushed',
   'black-steel': 'p:powder-black',
+  'taxi-paint': 'p:taxi-paint',
   'glass-clear': 'glass:clear',
   'glass-shop': 'glass:shop',
   'glass-frosted': 'glass:frosted',

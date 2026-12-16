@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-118 items: 81 film, 37 later. Done 3, in progress 0, assigned 25, open 89, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+120 items: 83 film, 37 later. Done 3, in progress 0, assigned 25, open 91, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -211,3 +211,12 @@ A perfect week and a lazy week worked out from the content numbers on integratio
 | SYS-116 | Laundry costs more than it pays. | S    | M      | S    | film  | open   | Make washing free at home, or pay the laundry chore 30, so every chore leaves the jar better off. Add a test that each chore's steps cost less than its reward.                                                                                                                                              | new      |
 | SYS-117 | Food comes out of the rent jar.  | S    | M      | S    | film  | open   | A cooked meal and a meal at the table take 45 from the jar (`interactions.ts:571,611`), about 270 a week. With the jar empty, cooking is refused (`packages/sim/src/interact/interact.ts:147`) while the purse is full. Pay food from the purse or the larder, or offer "Pay from my pocket" on the refusal. | new      |
 | SYS-118 | No test holds the week's money.  | S    | M      | S    | later | open   | Two sim tests built on these numbers: a perfect week pays rent with room to spare but not five rents, and a lazy week misses it and charges one late fee. Both print each coin in and out, as SYS-096 asks.                                                                                                  | new      |
+
+## Wave 140 (16 December): stills that prove nothing
+
+The newest stills under `docs/screens/`, checked for frames that prove nothing, on integration at 2b3abad0. The map stills from de3b6801 are already covered (UI-229, UI-230, UI-348), and the Mend has no stills newer than 14 December (wave 60 stands). The two items, each with file and line: (1) The main phone still of the HUD in the flat is blank. `docs/screens/hud-landscape/flat-play-844x390.jpg` (de3b6801) is one flat navy frame of 8.5 KB, down from 129 KB; the other three sizes are fine. The test still passed: it waits for the clock (`tests/e2e/hud-landscape.spec.ts:120`), shoots, and audits the DOM, not the picture (`:131-132`) (SYS-119). (2) Nothing stops a blank still from being committed: `tests/e2e/helpers/jpegShot.ts` writes whatever the page shows (SYS-120).
+
+| Id      | Item                                    | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                    | Replaces |
+| ------- | --------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-119 | The HUD flat still at 844x390 is blank. | S    | H      | H    | film  | open   | Re-run `hud-landscape.spec.ts` at 844x390, look at the frame, and commit it. It is the still wave 53 and the founder's phone-first rule read first.                                                             | new      |
+| SYS-120 | A blank frame passes as a still.        | S    | M      | G    | film  | open   | In `jpegShot.ts`, sample the canvas area before writing. If nearly every pixel is one colour, wait a second and try again, then fail with "blank frame". Mark element crops and planned plain frames as exempt. | new      |

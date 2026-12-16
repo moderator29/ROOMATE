@@ -54,6 +54,9 @@ import {
   type SpeechTone,
   HOME_COMFORT,
   HOME_COPY,
+  PICKED_UP,
+  bodyClipAt,
+  type InteractionDef,
   INSULATION,
   weeklyRentForHome,
   QUEST_COPY,
@@ -402,6 +405,29 @@ function agentAnim(
 }
 
 /** An object in the place being played, by id. */
+/** The interaction a roommate is in the middle of, for the body it calls for. */
+function agentInteraction(
+  home: InteriorDef,
+  agent: { readonly targetObjectId: string | null; readonly verb: InteractionVerb | null },
+): InteractionDef | undefined {
+  if (agent.targetObjectId === null || agent.verb === null) return undefined;
+  const object = objectOf(home, agent.targetObjectId);
+  return object === undefined ? undefined : findInteraction(object.kind, agent.verb);
+}
+
+/** What the flat says when a switch is worked by hand. */
+function switchLine(interactionId: string): string | undefined {
+  const lines: Readonly<Record<string, string>> = {
+    'tv-plug-in': HOME_COPY.plugIn,
+    'tv-unplug': HOME_COPY.unplug,
+    'fan-on': HOME_COPY.fanOn,
+    'fan-off': HOME_COPY.fanOff,
+    'ac-on': HOME_COPY.acOn,
+    'ac-off': HOME_COPY.acOff,
+  };
+  return lines[interactionId];
+}
+
 function objectOf(home: InteriorDef, objectId: string): InteriorObjectDef | undefined {
   return home.objects.find((o) => o.id === objectId);
 }
@@ -609,6 +635,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function world(): InteractWorld {
     return {
       apartment: home,
+      devices: state.home.devices,
       clock: state.clock,
       household: state.household,
       /* What the player buys for himself comes out of his own coins (SYS-117). */
@@ -1016,6 +1043,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             verbLabel: state.action.verbLabel,
             objectName: state.action.objectName,
             anim: state.action.effects.anim,
+            clip: bodyClipAt(
+              state.action.effects.interactionId,
+              1 - state.action.remainingMinutes / Math.max(1e-6, state.action.totalMinutes),
+            ),
+            held: PICKED_UP[state.action.effects.interactionId] ?? null,
+            sweptPatch: state.action.effects.sweptPatch ?? null,
             rest: state.action.rest,
             showRing: showsRing(state.action.effects.verb, state.action.totalMinutes),
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
@@ -1078,6 +1111,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       }),
       agents: state.agents.agents.map((agent): AgentView => {
         const anim = agentAnim(home, agent.targetObjectId, agent.verb, agent.activity);
+        const using = agent.activity === 'using' ? agentInteraction(home, agent) : undefined;
         return {
           id: agent.id,
           x: agent.mover.x,
@@ -1085,6 +1119,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           facing: agent.mover.facing,
           speed: agent.mover.speed,
           anim,
+          clip:
+            using === undefined
+              ? null
+              : bodyClipAt(
+                  using.id,
+                  1 - agent.remainingMinutes / Math.max(1e-6, using.durationMinutes),
+                ),
+          held: using === undefined ? null : (PICKED_UP[using.id] ?? null),
           rest: restOf(home, agent.targetObjectId, anim, agent.seat),
           /*
            * One gesture system, three sources, in order of how much they
@@ -1307,6 +1349,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const effects = inFlight.effects;
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
+    /* The plug is home, the fan is on: the device answers as the body finishes. */
+    if (effects.setsDevice !== undefined) {
+      const switched = setDevice(state.home, effects.objectId, effects.setsDevice);
+      if (switched.ok) {
+        state.home = switched.home;
+        const line = switchLine(effects.interactionId);
+        if (line !== undefined) say(line, nowMs);
+      }
+    }
 
     // Cooking and raiding the fridge leave something behind. Somebody will
     // notice, and what they do about it is their business.

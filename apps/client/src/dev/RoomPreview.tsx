@@ -69,6 +69,8 @@ function Guest({ x, z }: { readonly x: number; readonly z: number }): React.JSX.
           facing: 0,
           speed: 0,
           anim: null,
+          clip: null,
+          held: null,
           rest: null,
           gesture: null,
           objectId: null,

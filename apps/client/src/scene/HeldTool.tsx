@@ -1,0 +1,380 @@
+/**
+ * The tool in a raccoon's paws while he plays a chore clip: the broom on
+ * the boards while he sweeps, the pan and brush at the dustpan, the cloth
+ * and the spray at the counter, the basket at his hips.
+ *
+ * What is held, in which paw and when, is content (`CLIP_TOOLS`,
+ * `PICKED_UP`); this only draws it. Each frame the paws are read off the
+ * rig's own bones and the tool is placed in the world from them:
+ *
+ * - a paw tool sits in that paw, upright and facing the way he faces, so a
+ *   mug never tips over in his hand however the wrist is keyed;
+ * - a broom lies along the line from the upper paw through the lower one,
+ *   carried on to the floor, so the bristles are on the boards whatever the
+ *   arms do (a strummed broom keeps to the paws instead);
+ * - a basket or a rug hangs between the two paws;
+ * - the dustpan lies flat on the floor in front of the left paw.
+ *
+ * Drawn in world space through a portal, so the body's build scale (girth
+ * wider than height) never squashes the tool; it is sized by his height.
+ */
+
+import { useMemo, useRef, useState } from 'react';
+import { createPortal, useFrame, useThree } from '@react-three/fiber';
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  type Group,
+  type Material,
+  MeshStandardMaterial,
+  type Object3D,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import {
+  PICK_UP_FROM,
+  TOOL_LOOK,
+  isAuthoredClip,
+  toolsAt,
+  type HandTool,
+  type HeldToolDef,
+} from '@roomate/content';
+import type { MotionRef } from './motion.ts';
+
+/** What the rig is playing, written by the rig every frame. */
+export interface PlayingClip {
+  name: string;
+  /** Seconds into it, and its length. */
+  time: number;
+  duration: number;
+}
+
+const C = TOOL_LOOK.colours;
+const materials = new Map<string, Material>();
+function matte(colour: string): Material {
+  const found = materials.get(colour);
+  if (found) return found;
+  const made = new MeshStandardMaterial({ color: colour, roughness: 0.72, metalness: 0 });
+  materials.set(colour, made);
+  return made;
+}
+
+const box = new BoxGeometry(1, 1, 1);
+const tube = new CylinderGeometry(1, 1, 1, 14);
+const ball = new SphereGeometry(1, 14, 10);
+
+interface PieceProps {
+  readonly geometry: 'box' | 'tube' | 'ball';
+  readonly colour: string;
+  readonly at: readonly [number, number, number];
+  readonly size: readonly [number, number, number];
+  readonly turn?: readonly [number, number, number];
+}
+
+function Piece({ geometry, colour, at, size, turn = [0, 0, 0] }: PieceProps): React.JSX.Element {
+  const shape = geometry === 'box' ? box : geometry === 'tube' ? tube : ball;
+  return (
+    <mesh
+      geometry={shape}
+      material={matte(colour)}
+      position={[at[0], at[1], at[2]]}
+      scale={[size[0], size[1], size[2]]}
+      rotation={[turn[0], turn[1], turn[2]]}
+      castShadow
+    />
+  );
+}
+
+/** One tool, in its own frame: see the header for where its origin is. */
+function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
+  const b = TOOL_LOOK.broom;
+  switch (tool) {
+    case 'broom':
+      return (
+        <>
+          <Piece
+            geometry="tube"
+            colour={C.handle}
+            at={[0, b.bristle + b.handle / 2, 0]}
+            size={[b.handleRadius, b.handle, b.handleRadius]}
+          />
+          <Piece
+            geometry="box"
+            colour={C.broomHead}
+            at={[0, b.bristle + 0.02, 0]}
+            size={[b.headWidth, 0.04, b.headDepth]}
+          />
+          <Piece
+            geometry="box"
+            colour={C.bristle}
+            at={[0, b.bristle / 2, 0]}
+            size={[b.headWidth * 0.94, b.bristle, b.headDepth * 0.8]}
+          />
+        </>
+      );
+    case 'dustpan': {
+      const d = TOOL_LOOK.dustpan;
+      return (
+        <>
+          <Piece geometry="box" colour={C.dustpan} at={[0, 0.006, 0]} size={[d.width, 0.008, d.depth]} />
+          <Piece
+            geometry="box"
+            colour={C.dustpan}
+            at={[0, d.lip / 2, -d.depth / 2]}
+            size={[d.width, d.lip, 0.012]}
+          />
+          <Piece geometry="box" colour={C.dustpan} at={[-d.width / 2, d.lip / 4, 0]} size={[0.01, d.lip / 2, d.depth]} />
+          <Piece geometry="box" colour={C.dustpan} at={[d.width / 2, d.lip / 4, 0]} size={[0.01, d.lip / 2, d.depth]} />
+          <Piece
+            geometry="tube"
+            colour={C.dustpan}
+            at={[0, d.lip * 0.7, -d.depth / 2 - 0.07]}
+            size={[0.014, 0.16, 0.014]}
+            turn={[Math.PI / 2.4, 0, 0]}
+          />
+        </>
+      );
+    }
+    case 'brush': {
+      const r = TOOL_LOOK.brush;
+      return (
+        <>
+          <Piece geometry="box" colour={C.handle} at={[0, 0, 0]} size={[r.width, 0.03, r.length]} />
+          <Piece geometry="box" colour={C.bristle} at={[0, -0.025, 0]} size={[r.width * 0.9, 0.03, r.length * 0.9]} />
+        </>
+      );
+    }
+    case 'cloth':
+      return <Piece geometry="box" colour={C.cloth} at={[0, -0.02, 0.03]} size={[0.13, 0.025, 0.11]} />;
+    case 'spray':
+      return (
+        <>
+          <Piece geometry="tube" colour={C.spray} at={[0, 0.02, 0]} size={[0.035, 0.13, 0.035]} />
+          <Piece geometry="box" colour={C.sprayCap} at={[0, 0.11, 0.02]} size={[0.03, 0.05, 0.06]} />
+        </>
+      );
+    case 'basket': {
+      const k = TOOL_LOOK.basket;
+      return (
+        <>
+          <Piece geometry="box" colour={C.basket} at={[0, -k.height / 2, 0]} size={[k.width, k.height, k.depth]} />
+          <Piece geometry="ball" colour={C.cloth} at={[0.05, -0.01, 0]} size={[0.14, 0.06, 0.1]} />
+          <Piece geometry="ball" colour={C.sock} at={[-0.08, 0.0, 0.03]} size={[0.12, 0.05, 0.09]} />
+        </>
+      );
+    }
+    case 'watering-can':
+      return (
+        <>
+          <Piece geometry="tube" colour={C.can} at={[0, -0.06, 0.04]} size={[0.07, 0.14, 0.07]} />
+          <Piece
+            geometry="tube"
+            colour={C.can}
+            at={[0, -0.02, 0.15]}
+            size={[0.012, 0.18, 0.012]}
+            turn={[Math.PI / 3, 0, 0]}
+          />
+        </>
+      );
+    case 'rug': {
+      const g = TOOL_LOOK.rug;
+      return (
+        <>
+          <Piece geometry="box" colour={C.rug} at={[0, -g.drop / 2, 0.03]} size={[g.width, g.drop, 0.015]} />
+          <Piece
+            geometry="box"
+            colour={C.rugStripe}
+            at={[0, -g.drop * 0.6, 0.039]}
+            size={[g.width, 0.05, 0.004]}
+          />
+        </>
+      );
+    }
+    case 'pot':
+      return (
+        <>
+          <Piece geometry="tube" colour={C.pot} at={[0, -0.03, 0.05]} size={[0.1, 0.09, 0.1]} />
+          <Piece geometry="box" colour={C.pot} at={[0.13, 0.0, 0.05]} size={[0.1, 0.015, 0.025]} />
+        </>
+      );
+    case 'sponge':
+      return <Piece geometry="box" colour={C.sponge} at={[0, 0, 0.02]} size={[0.07, 0.035, 0.05]} />;
+    case 'sock':
+      return (
+        <>
+          <Piece geometry="box" colour={C.sock} at={[0, -0.06, 0]} size={[0.06, 0.14, 0.03]} />
+          <Piece geometry="box" colour={C.sockStripe} at={[0, -0.01, 0]} size={[0.062, 0.02, 0.032]} />
+          <Piece geometry="box" colour={C.sock} at={[0, -0.13, 0.04]} size={[0.06, 0.03, 0.09]} />
+        </>
+      );
+    case 'letters':
+      return (
+        <>
+          <Piece geometry="box" colour={C.letters} at={[0, 0, 0.03]} size={[0.16, 0.01, 0.11]} turn={[0.3, 0, 0]} />
+          <Piece geometry="box" colour={C.cloth} at={[0.01, 0.012, 0.03]} size={[0.15, 0.006, 0.1]} turn={[0.3, 0.2, 0]} />
+        </>
+      );
+    case 'mug':
+      return <Piece geometry="tube" colour={C.mug} at={[0, 0, 0.03]} size={[0.04, 0.09, 0.04]} />;
+    case 'bin-bag':
+      return <Piece geometry="ball" colour={C.binBag} at={[0, -0.2, 0.02]} size={[0.18, 0.24, 0.16]} />;
+    case 'plug':
+      return <Piece geometry="box" colour={C.plug} at={[0, 0, 0.03]} size={[0.045, 0.035, 0.06]} />;
+    case 'remote':
+      return (
+        <Piece geometry="box" colour={C.remote} at={[0, 0, 0.04]} size={[0.04, 0.02, 0.14]} turn={[-0.5, 0, 0]} />
+      );
+  }
+}
+
+/** The paw's middle, from the hand bone and its first knuckle where the rig has one. */
+function palm(hand: Object3D | null, knuckle: Object3D | null, out: Vector3): boolean {
+  if (hand === null) return false;
+  hand.getWorldPosition(out);
+  if (knuckle !== null) {
+    const k = knuckle.getWorldPosition(new Vector3());
+    out.lerp(k, 0.6);
+  }
+  return true;
+}
+
+interface Bones {
+  readonly rHand: Object3D | null;
+  readonly rKnuckle: Object3D | null;
+  readonly lHand: Object3D | null;
+  readonly lKnuckle: Object3D | null;
+}
+
+function findBones(root: Object3D): Bones {
+  const find = (name: string): Object3D | null => {
+    let found: Object3D | null = null;
+    root.traverse((o) => {
+      if (found === null && o.name.replace(/[^A-Za-z0-9]/g, '').endsWith(name)) found = o;
+    });
+    return found;
+  };
+  return {
+    rHand: find('mixamorigRightHand'),
+    rKnuckle: find('mixamorigRightHandMiddle1'),
+    lHand: find('mixamorigLeftHand'),
+    lKnuckle: find('mixamorigLeftHandMiddle1'),
+  };
+}
+
+/** Which tools to draw now, from the clip playing and what he picked up. */
+export function toolsNow(
+  clip: string,
+  share: number,
+  pickedUp: HandTool | null,
+): readonly HeldToolDef[] {
+  if (!isAuthoredClip(clip)) return [];
+  const listed = toolsAt(clip, share);
+  if (clip === 'pick-up' && pickedUp !== null && share >= PICK_UP_FROM) {
+    return [...listed, { tool: pickedUp, grip: { kind: 'right' } }];
+  }
+  return listed;
+}
+
+const UP = new Vector3(0, 1, 0);
+const ahead = new Vector3();
+const upper = new Vector3();
+const lower = new Vector3();
+const axis = new Vector3();
+const yaw = new Quaternion();
+const tilt = new Quaternion();
+const floorAt = new Vector3();
+
+export interface HeldToolsProps {
+  /** The rig's own model, its bones inside. */
+  readonly rig: Object3D | null;
+  /** The group whose world origin is the floor under his feet. */
+  readonly feet: { readonly current: Object3D | null };
+  readonly motion: MotionRef;
+  readonly playing: { readonly current: PlayingClip };
+}
+
+/** The tools a clip puts in his paws, mounted while in use. */
+export function HeldTools({ rig, feet, motion, playing }: HeldToolsProps): React.JSX.Element | null {
+  const scene = useThree((s) => s.scene);
+  const bones = useMemo(() => (rig === null ? null : findBones(rig)), [rig]);
+  const groups = useRef(new Map<HandTool, Group>());
+  /* Only the tools in use are mounted: one re-render as a chore starts or ends. */
+  const [mounted, setMounted] = useState<readonly HandTool[]>([]);
+  const right = useRef(new Vector3());
+  const left = useRef(new Vector3());
+
+  useFrame(() => {
+    const shown = new Set<HandTool>();
+    const base = feet.current;
+    if (bones !== null && base !== null) {
+      const now = playing.current;
+      const share = now.duration > 0 ? (now.time % now.duration) / now.duration : 0;
+      const defs = toolsNow(now.name, share, motion.current.held ?? null);
+      const hasR = palm(bones.rHand, bones.rKnuckle, right.current);
+      const hasL = palm(bones.lHand, bones.lKnuckle, left.current);
+      const floorY = base.getWorldPosition(floorAt).y;
+      const size = base.getWorldScale(axis).y;
+      const facing = motion.current.facing;
+      yaw.setFromAxisAngle(UP, facing);
+      for (const def of defs) {
+        const group = groups.current.get(def.tool);
+        if (group === undefined) continue;
+        shown.add(def.tool);
+        group.scale.setScalar(size);
+        const grip = def.grip;
+        if (grip.kind === 'line' && hasR && hasL) {
+          upper.copy(grip.upper === 'left' ? left.current : right.current);
+          lower.copy(grip.upper === 'left' ? right.current : left.current);
+          axis.subVectors(upper, lower).normalize();
+          if (grip.floor && axis.y > 0.2) {
+            /* On down the handle to the floor: the bristles rest on the boards. */
+            const down = (lower.y - floorY) / axis.y;
+            group.position.copy(lower).addScaledVector(axis, -down);
+            group.position.y = floorY;
+          } else {
+            group.position.copy(lower).addScaledVector(axis, -0.35 * size);
+          }
+          tilt.setFromUnitVectors(UP, axis);
+          group.quaternion.copy(tilt).multiply(yaw);
+        } else if (grip.kind === 'between' && hasR && hasL) {
+          group.position.copy(right.current).add(left.current).multiplyScalar(0.5);
+          group.quaternion.copy(yaw);
+        } else if (grip.kind === 'right' || grip.kind === 'left') {
+          const paw = grip.kind === 'right' ? right.current : left.current;
+          if (!(grip.kind === 'right' ? hasR : hasL)) continue;
+          group.position.copy(paw);
+          if (def.tool === 'dustpan') {
+            ahead.set(Math.sin(facing), 0, Math.cos(facing));
+            group.position.addScaledVector(ahead, 0.08 * size);
+            group.position.y = floorY;
+          }
+          group.quaternion.copy(yaw);
+        }
+      }
+    }
+    for (const [tool, group] of groups.current) group.visible = shown.has(tool);
+    const missing = [...shown].some((tool) => !mounted.includes(tool));
+    if (missing) setMounted([...new Set([...mounted, ...shown])]);
+    else if (shown.size === 0 && mounted.length > 0) setMounted([]);
+  });
+
+  if (mounted.length === 0) return null;
+  return createPortal(
+    <>
+      {mounted.map((tool) => (
+        <group
+          key={tool}
+          visible={false}
+          ref={(g) => {
+            if (g === null) groups.current.delete(tool);
+            else groups.current.set(tool, g);
+          }}
+        >
+          <ToolShape tool={tool} />
+        </group>
+      ))}
+    </>,
+    scene,
+  );
+}

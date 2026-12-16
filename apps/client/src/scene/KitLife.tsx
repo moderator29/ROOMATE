@@ -70,6 +70,11 @@ const PROGRAMME_FRAGMENT = `
   }
 `;
 
+/** The name a set's picture goes by, so a socket can switch it (`DeviceAnimator`). */
+export function tvPictureName(objectId: string): string {
+  return `tv-picture:${objectId}`;
+}
+
 export interface KitLifeProps {
   readonly objects: readonly InteriorObjectDef[];
 }
@@ -144,6 +149,7 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
         return (
           <group
             key={set.id}
+            name={tvPictureName(set.id)}
             position={[set.x, set.elevation ?? 0, set.z]}
             rotation={[0, set.rotation * DEG, 0]}
           >

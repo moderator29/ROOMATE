@@ -82,6 +82,7 @@ import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
+import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
@@ -179,6 +180,8 @@ function GlbRig({
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
+  /** What is playing and how far in, for the tool in his paws (`HeldTool.tsx`). */
+  const nowPlaying = useRef<PlayingClip>({ name: 'idle', time: 0, duration: 0 });
   /** Seconds into the authored clip playing, for the face it wears by default. */
   const clipSeconds = useRef(0);
   const lastFacing = useRef(motion.current.facing);
@@ -560,6 +563,9 @@ function GlbRig({
     // Match the clip's pace to the real speed so the feet do not skate.
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
+    nowPlaying.current.name = current.current;
+    nowPlaying.current.time = playing?.time ?? 0;
+    nowPlaying.current.duration = playing?.getClip().duration ?? 0;
     if (playing) {
       const pacedDef = isAuthoredClip(current.current) ? AUTHORED_CLIP_DEFS[current.current] : null;
       const pacedClip = pacedDef?.moving === true;
@@ -653,6 +659,7 @@ function GlbRig({
   return (
     <group ref={lean}>
       <primitive ref={wrapper} object={scene} />
+      <HeldTools rig={scene} feet={lean} motion={motion} playing={nowPlaying} />
     </group>
   );
 }

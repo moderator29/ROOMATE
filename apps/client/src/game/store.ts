@@ -11,6 +11,8 @@ import { create } from 'zustand';
 import type { EmoteMark } from '@roomate/shared';
 import type {
   AnimHint,
+  CharacterClip,
+  HandTool,
   SpeechTone,
   CharacterId,
   DayPhase,
@@ -73,6 +75,12 @@ export interface RunningAction {
   readonly objectName: string | null;
   /** The clip the player's own rig should hold while this runs. */
   readonly anim: AnimHint | null;
+  /** The body's real clip for this chore at this moment (`BODY_WORK`), over the hint. */
+  readonly clip: CharacterClip | null;
+  /** What a pick-up closes the paw on (`PICKED_UP`). */
+  readonly held: HandTool | null;
+  /** The floor patch a sweep is cleaning, for the crumbs to move on. */
+  readonly sweptPatch: string | null;
   /**
    * The cushion, mattress or stool this action puts the raccoon *on*, when
    * it is one you do off your feet. Null for everything you do standing up.
@@ -137,6 +145,9 @@ export interface AgentView {
   readonly speed: number;
   /** The clip the rig should blend to while they use something. */
   readonly anim: AnimHint | null;
+  /** The body's real clip for the chore in hand (`BODY_WORK`), over the hint. */
+  readonly clip: CharacterClip | null;
+  readonly held: HandTool | null;
   /** Where they are settling onto, when that clip is a sit or a lie. */
   readonly rest: RestFrame | null;
   /** The small idle motion they are in the middle of, or null. */

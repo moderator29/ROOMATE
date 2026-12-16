@@ -56,6 +56,8 @@ const saveSchema = z.object({
     rentMinor: z.number().int().positive().default(ECONOMY.rentAmount),
     /* Kept, so a reload does not open the day's paid flat work again. */
     flatWork: z.object({ day: z.number().int().min(0), paid: z.number().int().min(0) }).optional(),
+    /* Each floor patch's dirt; a save from before the floor had any reads as new. */
+    floorDirt: z.record(z.string(), z.number().finite().min(0).max(100)).optional(),
   }),
   needs: z.object(
     Object.fromEntries(NEED_KEYS.map((key) => [key, needValue])) as Record<

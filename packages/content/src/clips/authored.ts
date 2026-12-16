@@ -53,6 +53,28 @@ export const ACTING_CLIPS = [
 ] as const;
 export type ActingClip = (typeof ACTING_CLIPS)[number];
 
+/**
+ * The chore clips (`chores.ts`, 16 December): the body doing real physical
+ * work, with the tool in its paws (`handTools.ts`).
+ */
+export const CHORE_CLIP_NAMES = [
+  'pick-up',
+  'sweep-floor',
+  'dustpan',
+  'wipe-counter',
+  'fold-laundry',
+  'carry-basket',
+  'water-plant',
+  'shake-rug',
+  'scrub-pot',
+  'broom-guitar',
+  'basket-squat',
+  'sock-sniff',
+  'crouch-hide',
+  'plug-in',
+  'press-remote',
+] as const;
+
 /** Keyframed on the rig in code: every raccoon has every one. */
 export const AUTHORED_CLIPS = [
   /* Rest. */
@@ -90,6 +112,7 @@ export const AUTHORED_CLIPS = [
   'marshal',
   'load-bag',
   ...ACTING_CLIPS,
+  ...CHORE_CLIP_NAMES,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

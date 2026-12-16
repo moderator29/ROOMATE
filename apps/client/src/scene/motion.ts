@@ -9,6 +9,7 @@ import {
   type AnimHint,
   type CharacterClip,
   type Expression,
+  type HandTool,
 } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 
@@ -60,6 +61,11 @@ export interface Motion {
   clip?: CharacterClip | null;
   /** Played in place of `clip` when the model has no such clip. Null for none. */
   clipFallback?: CharacterClip | null;
+  /**
+   * What a pick-up closes the paw on (`PICKED_UP`): the post, a mug, a sock.
+   * The tools a chore clip holds are the clip's own (`CLIP_TOOLS`).
+   */
+  held?: HandTool | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
   /**

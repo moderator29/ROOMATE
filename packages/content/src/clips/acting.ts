@@ -76,7 +76,7 @@ const HANDLE: KeyPose = {
 };
 
 /** A stride at walking height, one side forward: `side` 1 the left leg. */
-function stride(side: 1 | -1, reach = 1): KeyPose {
+export function stride(side: 1 | -1, reach = 1): KeyPose {
   const front = { x: -28 * reach };
   const back = { x: 14 * reach };
   return side === 1
@@ -99,7 +99,7 @@ function stride(side: 1 | -1, reach = 1): KeyPose {
 }
 
 /** The passing moment: one knee lifted, the other leg under him. */
-function passing(side: 1 | -1): KeyPose {
+export function passing(side: 1 | -1): KeyPose {
   return side === 1
     ? { lThigh: { x: -18 }, lShin: { x: 46 }, lFoot: { x: 12 }, rThigh: { x: 0 }, rShin: { x: 6 } }
     : { rThigh: { x: -18 }, rShin: { x: 46 }, rFoot: { x: 12 }, lThigh: { x: 0 }, lShin: { x: 6 } };
@@ -133,7 +133,7 @@ const R_POINT_AT_CAMERA: KeyPose = {
 };
 
 /** A broom held across him: left paw high on the handle, right paw low. */
-function broom(side: 1 | -1): KeyPose {
+export function broom(side: 1 | -1): KeyPose {
   return {
     spine: { x: 14, y: 12 * side },
     head: { x: 8, y: -6 * side },

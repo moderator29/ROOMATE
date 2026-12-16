@@ -4,9 +4,17 @@ import { PITCH2_SHOTS, pitch2Starts } from './pitch2.js';
 const total = PITCH2_SHOTS.reduce((sum, shot) => sum + shot.seconds, 0);
 
 describe('film 2, The City Never Sleeps', () => {
-  it('runs between 2:20 and 3:20', () => {
-    expect(total).toBeGreaterThanOrEqual(140);
-    expect(total).toBeLessThanOrEqual(200);
+  it('shoots enough for a three-minute cut, and not twice that', () => {
+    expect(total).toBeGreaterThanOrEqual(165);
+    expect(total).toBeLessThanOrEqual(230);
+  });
+
+  it('ends the night in Number 14’s lift, its presses in order and inside the shot', () => {
+    const lift = PITCH2_SHOTS.at(-2);
+    expect(lift?.stage).toBe('lift');
+    const at = (lift?.lift ?? []).map((press) => press.atS);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at.every((s) => s >= 0 && s <= (lift?.seconds ?? 0))).toBe(true);
   });
 
   it('opens on the hook, then the motto, and closes on the end card', () => {

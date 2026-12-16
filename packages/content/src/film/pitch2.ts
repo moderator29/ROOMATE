@@ -60,7 +60,8 @@ export * from './pitch2Lines.js';
 export * from './pitch2Takes.js';
 
 /** Which world a shot is played in. */
-export type Pitch2Stage = 'card' | 'street' | 'station' | 'airport' | 'quarter' | 'club' | 'play';
+export type Pitch2Stage =
+  'card' | 'street' | 'station' | 'airport' | 'quarter' | 'club' | 'play' | 'lift';
 
 /** A scene the film directs: the comedy library's beats on marks of its own. */
 export interface Pitch2Scene extends Pick<SceneScriptDef, 'cast' | 'marks' | 'entrances'> {
@@ -110,6 +111,19 @@ export interface Pitch2Prop {
 }
 
 /** A thumb on the screen in a gameplay shot: where, and the stick's lean. */
+/**
+ * One press in Number 14's lift, at a moment of the shot. Each is the
+ * game's own call on the car (`cabinCar.ts`): the car's machine does the
+ * rest, so the doors, the lit buttons and the indicator are the game's.
+ */
+export interface Pitch2LiftPress {
+  readonly atS: number;
+  /** The landing button, a floor button, the close button, or a tail in the doors. */
+  readonly press: 'call' | 'floor' | 'close' | 'tail';
+  /** The floor, as a stop index from the ground up, for a floor button. */
+  readonly stop?: number;
+}
+
 export interface Pitch2Touch {
   readonly fromS: number;
   readonly toS: number;
@@ -142,6 +156,8 @@ export interface Pitch2Shot {
   readonly card?: readonly string[];
   /** A gameplay shot's thumbs. */
   readonly touches?: readonly Pitch2Touch[];
+  /** Number 14's lift, pressed on cue: the landing button, a floor, the close button, a tail. */
+  readonly lift?: readonly Pitch2LiftPress[];
   /**
    * The punchlines the lens cuts in to the speaker's face for, by their
    * words: from just before the line until just after it, then back to the
@@ -871,6 +887,129 @@ const LATE_AERIAL: Pitch2Shot = {
   ],
 };
 
+/* ------------------------------------------------------------ the lift */
+
+/** Number 14's lift, in its own frame: the door sill's middle is the origin, the car behind it. */
+const IN_CAR = {
+  boss: { x: -0.45, z: -1.15, facingDeg: 8 },
+  gymbro: { x: 0.4, z: -1.15, facingDeg: 352 },
+  nightowl: { x: 0.05, z: -0.98, facingDeg: 0 },
+  billpayer: { x: 0.45, z: -0.6, facingDeg: 70 },
+  freeloader: { x: -0.3, z: -0.2, facingDeg: 168 },
+} as const;
+
+/**
+ * Up to the flat in Number 14's lift: five raccoons in a car for four, a
+ * tail in the doors, the ride, the ding on three, and the Freeloader
+ * pressing every button on his way out. Ends on the rent.
+ */
+const LIFT_RIDE: Pitch2Shot = {
+  id: 'lift-ride',
+  stage: 'lift',
+  page: 'lift.html',
+  seconds: 22.8,
+  query: 'view=landing',
+  camera: [
+    { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8] },
+    { t: 4.6, pos: [-0.55, 1.75, 2.55], look: [0.05, 0.95, -0.8] },
+    { t: 6.2, pos: [-0.35, 1.72, 2.05], look: [0.0, 0.92, -0.75] },
+    { t: 8.45, pos: [-0.3, 1.7, 1.95], look: [0.0, 0.92, -0.75] },
+    { t: 8.5, pos: [-1.55, 1.95, 3.9], look: [0.2, 0.95, -0.6] },
+    { t: 19.6, pos: [-1.4, 1.9, 3.75], look: [0.35, 0.95, -0.2] },
+    { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0] },
+  ],
+  /* No cut-ins: five raccoons in one car leave no clear side; the lens pushes in on the row instead. */
+  lift: [
+    { atS: 0.2, press: 'call' },
+    { atS: 4.4, press: 'floor', stop: 3 },
+    { atS: 5.35, press: 'tail' },
+    { atS: 7.05, press: 'close' },
+    { atS: 16.6, press: 'floor', stop: 0 },
+    { atS: 16.85, press: 'floor', stop: 1 },
+    { atS: 17.1, press: 'floor', stop: 2 },
+    { atS: 17.35, press: 'floor', stop: 4 },
+    { atS: 17.6, press: 'floor', stop: 5 },
+  ],
+  scene: {
+    fromS: 0.2,
+    roles: ROLES,
+    cast: [
+      { character: 'boss', start: { x: 0.3, z: 0.6, facingDeg: 180 } },
+      { character: 'gymbro', start: { x: 0.3, z: 1.15, facingDeg: 180 } },
+      { character: 'nightowl', start: { x: 0.25, z: 1.7, facingDeg: 180 } },
+      { character: 'billpayer', start: { x: 0.35, z: 2.25, facingDeg: 180 } },
+      { character: 'freeloader', start: { x: 0.25, z: 2.8, facingDeg: 180 } },
+    ],
+    marks: {
+      'room:car#boss': IN_CAR.boss,
+      'room:car#gymbro': IN_CAR.gymbro,
+      'room:car#nightowl': IN_CAR.nightowl,
+      'room:car#billpayer': IN_CAR.billpayer,
+      'room:car#freeloader': IN_CAR.freeloader,
+      'room:tucked#freeloader': { x: -0.38, z: -0.64, facingDeg: 20 },
+      'room:press#freeloader': { x: 0.3, z: -0.14, facingDeg: 90 },
+      'room:sill#billpayer': { x: 0.32, z: 0.4, facingDeg: 0 },
+      'room:sill#boss': { x: -0.1, z: 0.5, facingDeg: 20 },
+      'room:sill#nightowl': { x: 0.1, z: 0.95, facingDeg: 40 },
+      'room:sill#gymbro': { x: 0.3, z: 1.2, facingDeg: 50 },
+      'room:out#billpayer': { x: 0.25, z: 0.85, facingDeg: 322 },
+      'room:out#freeloader': { x: 0.75, z: 1.1, facingDeg: 320 },
+      'room:out#boss': { x: 1.25, z: 1.3, facingDeg: 318 },
+      'room:out#gymbro': { x: 1.75, z: 1.5, facingDeg: 316 },
+      'room:out#nightowl': { x: 2.2, z: 1.75, facingDeg: 314 },
+    },
+    entrances: {},
+    beats: voiced([
+      pause(1000),
+      { ...go('authority', at.room('car')), ms: 2700 },
+      withPrev({ ...go('culprit', at.room('car')), ms: 2700 }),
+      withPrev({ ...go('owner', at.room('car')), ms: 2700 }),
+      withPrev({ ...go('witness', at.room('car')), ms: 2700 }),
+      withPrev({ ...go('bystander', at.room('car')), ms: 2700 }),
+      withPrev(face('culprit', 'cross')),
+      face('bystander', 'happy'),
+      pause(1150),
+      face('bystander', 'shock'),
+      withPrev(look('authority', 'bystander')),
+      withPrev(look('witness', 'bystander')),
+      withPrev(look('culprit', 'bystander')),
+      withPrev(look('owner', 'bystander')),
+      pause(900),
+      face('witness', 'cross'),
+      withPrev(face('authority', 'cross')),
+      { ...go('bystander', at.room('tucked')), ms: 700 },
+      withPrev(face('bystander', 'guilty')),
+      pause(7900),
+      face('bystander', 'smug'),
+      { ...go('bystander', at.room('press')), ms: 500 },
+      { ...go('witness', at.room('sill')), ms: 800 },
+      withPrev({ ...go('culprit', at.room('sill')), ms: 800 }),
+      withPrev({ ...go('authority', at.room('sill')), ms: 800 }),
+      withPrev({ ...go('owner', at.room('sill')), ms: 800 }),
+      { ...go('witness', at.room('out')), ms: 800 },
+      withPrev({ ...go('culprit', at.room('out')), ms: 1000 }),
+      withPrev({ ...go('authority', at.room('out')), ms: 900 }),
+      withPrev({ ...go('owner', at.room('out')), ms: 1000 }),
+      withPrev(face('witness', 'cross')),
+      { ...go('bystander', at.room('out')), ms: 900 },
+      pause(1700),
+      face('authority', 'shock'),
+      withPrev(face('witness', 'shock')),
+      withPrev(face('culprit', 'shock')),
+      withPrev(face('owner', 'shock')),
+      withPrev(face('bystander', 'guilty')),
+      pause(1700),
+    ]),
+  },
+  acting: [
+    { who: 'billpayer', fromS: 3.95, toS: 4.95, clip: 'press-button' },
+    { who: 'freeloader', fromS: 5.4, toS: 6.2, clip: 'react-jump' },
+    { who: 'billpayer', fromS: 6.55, toS: 7.55, clip: 'press-button' },
+    { who: 'gymbro', fromS: 9.0, toS: 15.6, clip: 'pose-arms-folded' },
+    { who: 'freeloader', fromS: 16.45, toS: 17.85, clip: 'button-mash' },
+  ],
+};
+
 /* ---------------------------------------------------- cards and gameplay */
 
 const MOTTO = [
@@ -928,6 +1067,7 @@ export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   CLUB_INSIDE,
   LATE_AERIAL,
   WALK_HOME,
+  LIFT_RIDE,
   CLOSE_CARD,
 ];
 

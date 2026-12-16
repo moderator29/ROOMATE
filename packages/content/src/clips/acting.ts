@@ -499,6 +499,70 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
       }),
     ],
   },
+  /*
+   * A button pressed: the paw comes up and forward to it, the finger goes
+   * in with a little lean of the body behind it, holds, and comes back.
+   */
+  'press-button': {
+    seconds: 1,
+    loop: false,
+    keys: [
+      k(0, STAND, L_HAND_ON_HIP, { head: { x: 4 } }),
+      k(0.4, STAND, L_HAND_ON_HIP, {
+        spine: { x: 6 },
+        head: { x: 8, y: -4 },
+        rArm: { dir: [-0.12, -0.2, 0.97] },
+        rFore: { dir: [-0.05, 0.12, 0.99] },
+        rHand: { x: -8 },
+      }),
+      k(0.5, STAND, L_HAND_ON_HIP, {
+        spine: { x: 10 },
+        head: { x: 10, y: -4 },
+        rArm: { dir: [-0.1, -0.12, 0.99] },
+        rFore: { dir: [-0.04, 0.16, 0.99] },
+        rHand: { x: -14 },
+        at: [0, 0, 0.03],
+      }),
+      k(0.66, STAND, L_HAND_ON_HIP, {
+        spine: { x: 7 },
+        head: { x: 8, y: -4 },
+        rArm: { dir: [-0.12, -0.2, 0.97] },
+        rFore: { dir: [-0.05, 0.12, 0.99] },
+        rHand: { x: -8 },
+      }),
+      k(1, STAND, L_HAND_ON_HIP, { head: { x: 4 } }),
+    ],
+  },
+  /* Every button on the panel, fast, the paw hopping up the column. */
+  'button-mash': {
+    seconds: 0.4,
+    loop: true,
+    keys: [
+      k(0, STAND, {
+        spine: { x: 8 },
+        head: { x: 6, y: -6 },
+        rArm: { dir: [-0.12, -0.24, 0.96] },
+        rFore: { dir: [-0.05, 0.06, 0.99] },
+        lArm: { dir: [0.25, -0.9, 0.3] },
+      }),
+      k(0.12, STAND, {
+        spine: { x: 11 },
+        head: { x: 8, y: -6 },
+        rArm: { dir: [-0.1, -0.14, 0.98] },
+        rFore: { dir: [-0.04, 0.12, 0.99] },
+        rHand: { x: -14 },
+        lArm: { dir: [0.25, -0.9, 0.3] },
+        at: [0, 0, 0.025],
+      }),
+      k(0.4, STAND, {
+        spine: { x: 8 },
+        head: { x: 6, y: -6 },
+        rArm: { dir: [-0.12, -0.24, 0.96] },
+        rFore: { dir: [-0.05, 0.06, 0.99] },
+        lArm: { dir: [0.25, -0.9, 0.3] },
+      }),
+    ],
+  },
   /* Sweeping: the broom goes side to side, the weight with it. */
   sweep: {
     seconds: 1.6,

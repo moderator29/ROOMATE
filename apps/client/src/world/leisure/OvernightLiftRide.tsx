@@ -1,5 +1,5 @@
 /**
- * Inside the Overnight's lift car while it moves: the floor indicator over
+ * Inside a lift car while it moves (the Overnight's, and Number 14's): the floor indicator over
  * the doors counting, the arrow, and the chime as it comes level.
  *
  * The car is the shared lift machine (`liftRide.ts`, `packages/sim/src/

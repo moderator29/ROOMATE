@@ -1,8 +1,11 @@
 /**
- * A ride in the Overnight's lift, on the one shared lift machine.
+ * A ride in a building's lift, on the one shared lift machine: Number 14's
+ * and the Overnight's.
  *
  * `packages/sim/src/lift` is every lift in the game (docs/LANES.md, "Every
- * building works"); this only maps the hotel's plate onto it. The car
+ * building works"); this only maps each building's plate onto it. Number
+ * 14's lift used to be a jump cut from the panel to the landing; it now
+ * rides like the hotel's. The car
  * starts at the floor the raccoon called it from, the floor he chose is a
  * car call, and `liftStep` moves it: doors shut, accelerate, cruise, brake,
  * chime, level, doors open. The ride is over when the doors open at his
@@ -10,6 +13,8 @@
  */
 
 import {
+  LIFT,
+  NUMBER_14_STOPS,
   OVERNIGHT_LIFT_TUNING,
   OVERNIGHT_STOPS,
   OVERNIGHT_STOREY,
@@ -25,28 +30,49 @@ import {
   type LiftEvent,
   type LiftSpec,
   type LiftState,
+  type LiftTuning,
 } from '@roomate/sim';
 
-/** The plate bottom first: the machine counts stops from the ground up. */
-const BOTTOM_UP: readonly LiftStopDef[] = [...OVERNIGHT_STOPS].sort((a, b) => a.level - b.level);
+/** One building's car: its plate bottom first (the machine counts stops from the ground up) and its spec. */
+export interface LiftCar {
+  readonly stops: readonly LiftStopDef[];
+  readonly spec: LiftSpec;
+}
 
-export const OVERNIGHT_LIFT_SPEC: LiftSpec = liftSpec(
-  BOTTOM_UP.map((stop) => stop.level * OVERNIGHT_STOREY),
-  OVERNIGHT_LIFT_TUNING,
-);
+function car(plate: readonly LiftStopDef[], storey: number, tuning: LiftTuning): LiftCar {
+  const stops = [...plate].sort((a, b) => a.level - b.level);
+  const { speed, accel, doorTime, dwell, chimeLead } = tuning;
+  return {
+    stops,
+    spec: liftSpec(
+      stops.map((stop) => stop.level * storey),
+      { speed, accel, doorTime, dwell, chimeLead },
+    ),
+  };
+}
 
-/** The machine's stop index for a served place, or null. */
-export function stopIndexOf(place: string): number | null {
-  const index = BOTTOM_UP.findIndex((stop) => stop.place === place);
+/** Number 14's storey, floor to floor, metres: the street's own (`SURROUND.storeyHeight`). */
+const NUMBER_14_STOREY = 3;
+
+export const OVERNIGHT_CAR: LiftCar = car(OVERNIGHT_STOPS, OVERNIGHT_STOREY, OVERNIGHT_LIFT_TUNING);
+/** Number 14's own car: it rides and counts like the Overnight's, never a jump cut. */
+export const NUMBER_14_CAR: LiftCar = car(NUMBER_14_STOPS, NUMBER_14_STOREY, LIFT);
+
+const CARS: readonly LiftCar[] = [NUMBER_14_CAR, OVERNIGHT_CAR];
+
+/** The machine's stop index for a served place on this car, or null. */
+export function stopIndexOf(lift: LiftCar, place: string): number | null {
+  const index = lift.stops.findIndex((stop) => stop.place === place);
   return index < 0 ? null : index;
 }
 
-/** What the indicator in the car reads at a stop index: G, 1 … 11, R. */
-export function plateAt(index: number): string {
-  return BOTTOM_UP[index]?.plate ?? '';
+/** What the indicator in the car reads at a stop index: G, 1, 2 … */
+export function plateAt(lift: LiftCar, index: number): string {
+  return lift.stops[index]?.plate ?? '';
 }
 
 export interface Ride {
+  readonly lift: LiftCar;
   readonly portal: PortalDef;
   readonly to: number;
   readonly state: LiftState;
@@ -54,14 +80,17 @@ export interface Ride {
   readonly elapsed: number;
 }
 
-/** A ride for a lift portal at the Overnight, or null when it is not one. */
+/** A ride for a lift portal in a building with a riding car, or null when it is not one. */
 export function startRide(portal: PortalDef): Ride | null {
   if (portal.kind !== 'lift' || portal.to === null) return null;
-  const from = stopIndexOf(portal.from);
-  const to = stopIndexOf(portal.to);
-  if (from === null || to === null || from === to) return null;
-  const state = liftCarCall(OVERNIGHT_LIFT_SPEC, liftInit(OVERNIGHT_LIFT_SPEC, from), to);
-  return { portal, to, state, elapsed: 0 };
+  for (const lift of CARS) {
+    const from = stopIndexOf(lift, portal.from);
+    const to = stopIndexOf(lift, portal.to);
+    if (from === null || to === null || from === to) continue;
+    const state = liftCarCall(lift.spec, liftInit(lift.spec, from), to);
+    return { lift, portal, to, state, elapsed: 0 };
+  }
+  return null;
 }
 
 export interface RideStep {
@@ -73,7 +102,7 @@ export interface RideStep {
 
 /** Move the car on by `dt` seconds. */
 export function stepRide(ride: Ride, dt: number): RideStep {
-  const done = liftStep(OVERNIGHT_LIFT_SPEC, ride.state, dt);
+  const done = liftStep(ride.lift.spec, ride.state, dt);
   const arrived = done.events.some(
     (event) => event.kind === 'doors-open' && event.stop === ride.to,
   );
@@ -86,7 +115,7 @@ export function stepRide(ride: Ride, dt: number): RideStep {
 
 /** The indicator's number now. */
 export function rideDisplay(ride: Ride): string {
-  return plateAt(liftDisplayStop(OVERNIGHT_LIFT_SPEC, ride.state));
+  return plateAt(ride.lift, liftDisplayStop(ride.lift.spec, ride.state));
 }
 
 /** Which way the arrow points: up, down, or none once level. */

@@ -149,6 +149,11 @@ export function liftHoldDoors(spec: LiftSpec, state: LiftState): LiftState {
   return answerHere(spec, state);
 }
 
+/** The close-doors button: open doors start to shut now instead of waiting out the dwell. */
+export function liftCloseDoors(state: LiftState): LiftState {
+  return state.doors === 'open' ? { ...state, hold: 0, doors: 'closing' } : state;
+}
+
 function standingAt(state: LiftState, stop: number): boolean {
   return state.v === 0 && state.target === null && state.stop === stop;
 }

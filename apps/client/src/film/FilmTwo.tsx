@@ -30,6 +30,7 @@ import { levelAt, voiceTakeLips, type VoiceEnvelope } from '../scene/face/lipFla
 import { LOOK_HEIGHT_M } from '../scene/motion.ts';
 import { splineAt } from '../world/winter/FilmCamera.tsx';
 import { FilmProps, type ActorSpots } from './FilmProps.tsx';
+import { LiftCues } from './LiftCues.tsx';
 import { closeUpsOf, shotLines, type CloseUp, type ShotLine } from './lines.ts';
 import { SHOT_CLOCK } from './shotClock.ts';
 
@@ -300,6 +301,7 @@ export default function FilmTwo({
       <ShotScene shot={shot} spots={spots} />
       <FilmProps shot={shot} spots={spots} clock={SHOT_CLOCK} />
       <ShotCamera shot={shot} spots={spots} />
+      {shot.lift === undefined ? null : <LiftCues presses={shot.lift} clock={SHOT_CLOCK} />}
     </>
   );
 }

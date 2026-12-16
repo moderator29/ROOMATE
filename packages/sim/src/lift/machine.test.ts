@@ -3,8 +3,10 @@ import { MALL_LIFT, MALL_LIFT_TUNING } from '@roomate/content';
 import {
   liftBankAssign,
   liftCarCall,
+  liftCloseDoors,
   liftDisplayStop,
   liftHallCall,
+  liftHoldDoors,
   liftInit,
   liftSpec,
   liftStep,
@@ -94,6 +96,42 @@ describe('the lift machine', () => {
     expect(slow.stop).toBe(3);
     expect(fast.stop).toBe(3);
     expect(slow.y).toBeCloseTo(fast.y, 6);
+  });
+
+  it('sends closing doors back open from where they were when a tail is caught, then goes', () => {
+    let s = run(liftHallCall(SPEC, liftInit(SPEC), 0, 1), 1.6).state;
+    s = liftCarCall(SPEC, s, 3);
+    while (s.doors !== 'closing' || s.openness > 0.5) s = liftStep(SPEC, s, 1 / 60).state;
+    const caught = s.openness;
+    s = liftHoldDoors(SPEC, s);
+    expect(s.doors).toBe('opening');
+    expect(s.openness).toBe(caught);
+    const bounced = run(s, 0.5).state;
+    expect(bounced.openness).toBeGreaterThan(caught);
+    expect(bounced.y).toBe(0);
+    const { state, events } = run(bounced, 20);
+    expect(state.stop).toBe(3);
+    expect(events.filter((e) => e.kind === 'doors-open').map((e) => e.stop)).toEqual([0, 3]);
+  });
+
+  it('shuts open doors at once on the close button, and only open ones', () => {
+    const open = run(liftHallCall(SPEC, liftInit(SPEC), 0, 1), 1.6).state;
+    expect(open.doors).toBe('open');
+    const closing = liftCloseDoors(open);
+    expect(closing.doors).toBe('closing');
+    expect(run(closing, SPEC.doorTime + 0.1).state.doors).toBe('shut');
+    const shut = liftInit(SPEC);
+    expect(liftCloseDoors(shut)).toBe(shut);
+  });
+
+  it('stops at every floor, in order, when every button is pressed', () => {
+    let s = liftInit(SPEC);
+    for (const stop of [5, 2, 4, 1, 3]) s = liftCarCall(SPEC, s, stop);
+    expect(s.carCalls).toHaveLength(5);
+    const { events } = run(s, 60);
+    expect(events.filter((e) => e.kind === 'doors-open').map((e) => e.stop)).toEqual([
+      1, 2, 3, 4, 5,
+    ]);
   });
 
   it('shows the nearest floor on the display while moving', () => {

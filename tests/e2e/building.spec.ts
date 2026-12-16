@@ -218,8 +218,13 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
    * timeout waiting for an element that has already done its job.
    */
   await page.getByTestId('lift-floor-G').dispatchEvent('click');
+  /* The car rides: doors, the indicator counting down, the ding, doors. */
+  await expect(page.getByTestId('overnight-lift-ride')).toBeVisible();
+  await expect
+    .poll(async () => page.getByTestId('overnight-lift-floor').innerText(), { timeout: 30_000 })
+    .toBe('1');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', GROUND_FLOOR, {
-    timeout: 10_000,
+    timeout: 30_000,
   });
   await expectNamed(page, 'Ground floor');
   await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 10_000 });

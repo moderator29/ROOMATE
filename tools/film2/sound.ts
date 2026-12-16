@@ -103,6 +103,7 @@ const BEDS: Readonly<Record<string, readonly Bed[]>> = {
     { file: 'tone-row-night', gain: 0.5 },
     { file: 'wind-light', gain: 0.35 },
   ],
+  'lift-ride': [{ file: 'tone-room', gain: 0.35 }],
   'card-close': [],
 };
 
@@ -124,7 +125,26 @@ const HITS: readonly Hit[] = [
   { shot: 'walk-home', s: 17.1, file: 'billpayer-sigh', gain: 0.8, voice: true },
   { shot: 'walk-home', s: 17.9, file: 'keys', gain: 0.7 },
   { shot: 'walk-home', s: 18.4, file: 'door-unlock', gain: 0.7 },
-  { shot: 'walk-home', s: 21.85, file: 'phone-buzz', gain: 0.8 },
+  /* Number 14's lift, on the machine's own times (`_lifttimes` printed them). */
+  { shot: 'lift-ride', s: 0.2, file: 'lift-door-open', gain: 0.7 },
+  { shot: 'lift-ride', s: 4.45, file: 'switch', gain: 0.5 },
+  { shot: 'lift-ride', s: 4.78, file: 'lift-door-close', gain: 0.6 },
+  { shot: 'lift-ride', s: 5.37, file: 'knock', gain: 0.55 },
+  { shot: 'lift-ride', s: 5.4, file: 'freeloader-hiss', gain: 0.9, voice: true },
+  { shot: 'lift-ride', s: 5.4, file: 'lift-door-open', gain: 0.6 },
+  { shot: 'lift-ride', s: 7.1, file: 'switch', gain: 0.5 },
+  { shot: 'lift-ride', s: 7.1, file: 'lift-door-close', gain: 0.65 },
+  { shot: 'lift-ride', s: 12.8, file: 'lift-ride', gain: 0.45 },
+  { shot: 'lift-ride', s: 13.2, file: 'lift-ding', gain: 0.85 },
+  { shot: 'lift-ride', s: 14.45, file: 'lift-door-open', gain: 0.7 },
+  { shot: 'lift-ride', s: 16.6, file: 'switch', gain: 0.45 },
+  { shot: 'lift-ride', s: 16.85, file: 'switch', gain: 0.45 },
+  { shot: 'lift-ride', s: 17.1, file: 'switch', gain: 0.45 },
+  { shot: 'lift-ride', s: 17.35, file: 'switch', gain: 0.45 },
+  { shot: 'lift-ride', s: 17.6, file: 'switch', gain: 0.45 },
+  { shot: 'lift-ride', s: 17.9, file: 'billpayer-sigh', gain: 0.8, voice: true },
+  { shot: 'lift-ride', s: 19.07, file: 'lift-door-close', gain: 0.6 },
+  { shot: 'lift-ride', s: 20.3, file: 'phone-buzz', gain: 0.85 },
   { shot: 'hero-corner', s: 5.2, file: 'front-door-knob', gain: 0.7 },
   { shot: 'hero-corner', s: 5.5, file: 'door-open', gain: 0.6 },
   { shot: 'market-row', s: 0.4, file: 'stall-call-1', gain: 0.45 },
@@ -151,13 +171,13 @@ const HITS: readonly Hit[] = [
 /** Which music plays under which pieces: the music box, then the club, then the piano. */
 function musicOf(shot: string): MusicKind | 'club' | null {
   if (shot === 'club-street' || shot === 'club-inside') return 'club';
-  if (shot === 'late-aerial' || shot === 'walk-home') return 'night';
+  if (shot === 'late-aerial' || shot === 'walk-home' || shot === 'lift-ride') return 'night';
   if (shot === 'card-close') return 'night';
   return 'winter';
 }
 
 /** Where the music cuts out on a gag, seconds into the shot. */
-const MUSIC_STOPS: Readonly<Record<string, number>> = { 'walk-home': 21.85 };
+const MUSIC_STOPS: Readonly<Record<string, number>> = { 'lift-ride': 20.3 };
 
 const VOICE_GAIN = 1.0;
 const MUSIC_GAIN = 0.55;

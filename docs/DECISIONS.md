@@ -3935,3 +3935,15 @@ The founder asked for Film 1, "Meet the Roommates", at about 5 minutes, with Fil
 ## 16 December 2026: real physical actions in the game, with Meshy approved for them
 
 The founder wants raccoons and townsfolk to do real physical things: bend down and pick items up, and sweep or clean the floor with the dirt really moving and going. These are built as game actions, with clips, props and effects, and used in play, not only in the films. The films then recapture them. Where a prop or model is missing, Meshy may be used: up to a further 500 credits for this work, spent only where it is worth it, with the credits used reported. A second agent joins Film 1 to build these actions and film the new places.
+
+## 16 December 2026: Film 2's cut, and Number 14's lift
+
+- **Film 2 opens on the hook, not the card.** Three seconds of calm blue dusk on the Row, then a snowball on the lens and the Boss laughing off screen, then the motto. The quality bar asks for a hook in the first three seconds.
+- **Gameplay comes early.** The play shot ("Your turn / Same street. Your thumbs.") sits about thirty seconds in, straight after the hero corner, so investors see that it is a game before the tour.
+- **Delivered at 1280x720, 16:9, 30 fps.** 1080p frame-stepped through swiftshader would double a three-hour render. The bar allows 720p as the floor.
+- **The rent gag moves into the lift.** The walk home ends on the hug; the lift carries them up, and "Rent due tomorrow" lands as the doors close on an empty car with every button lit, the music stopping dead.
+- **Number 14's lift rides.** It used to cut straight from the panel to the landing. It now rides on the shared lift machine like the Overnight's: doors, the indicator counting, the ding, doors (`world/leisure/liftRide.ts`). The ride overlay mounts wherever a ride is running, not only in the Overnight, or a Number 14 ride would never have finished.
+- **The lift machine gains the close-doors button** (`liftCloseDoors`). A tail in the closing doors uses the door reopen it already had (`liftHoldDoors`). Both are tested.
+- **Two new acting clips: `press-button` and `button-mash`.** A real reach and press, for lifts and doorbells, keyed on the shared rig so every raccoon has them.
+- **The finished cabin is a game component** (`world/building/cabin/LiftCabin.tsx`): mirror, handrail, oak panels, stone floor, soft ceiling light, a lit button panel at raccoon reach, and a landing dressed for its floor. Film 2 films it in the lift studio (`/lift.html`). Drawing it as the in-play ride view is next.
+- **No new voice lines for the lift.** The ElevenLabs key was refused (401) when the lift lines were asked for, so the gag plays on the Freeloader's hiss and the Bill-Payer's sigh, which already exist. 2,471 of the 3,000 characters approved for Film 2 were used.

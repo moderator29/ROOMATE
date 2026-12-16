@@ -105,6 +105,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (Larger text):** "The Kerb" shows as "The K…" on the Home hotbar at 780x360. The quest pill title cuts off ("Say hello to bo…").
 - [ ] **Cast count (S + H):** the sim's `createAgents` uses every roommate, but the store's cast is trimmed to the flat's beds, so the two can disagree. Use one source.
 - [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
+- [ ] **Film 2, "The City Never Sleeps" (16 December, film 2 agent):** the cut is laid (`tools/film2/edit.ts`, 3:19.7), rendered shot by shot (`tools/film2/render.ts`), joined (`join.ts`) and mixed (`sound.ts`).
+  - [x] Hook (snowball on the lens), motto card, aerials, hero corner, gameplay with a thumb, market, square, station, train, club, walk home, end card.
+  - [x] Number 14's lift, inside and out (founder, 16 December): finished cabin, the sim's door reopen and close button, the press clips, the ride in play.
+  - [x] HUD clock said "Afternoon · Clear" under falling snow: says Snow, with the snow cloud.
+  - [ ] Re-film the train as the full real flow when the flows-builder's commit lands.
+  - [ ] Re-film the street, station and market in the sleet when the world-life commit lands.
+  - [ ] Number 14's ride in play draws the 3D cabin, not only the floor indicator (the cabin is built: `world/building/cabin/`).
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
 - [x] **Shop kit, round two (G):** ten more shop and food court props, 30 in all, shortlisted for review (`docs/screens/prop-kit/shop.jpg`): trolley, fitting booth, shoe display, pictogram menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, mannequin bust, cash wrap.

@@ -22,6 +22,7 @@ const TITLES: Readonly<Record<string, Omit<ShotTitle, 'at' | 'seconds'> & Partia
   'club-street': { place: 'The Deep End', detail: '21:30. The old baths.' },
   'play-street': { place: 'Your turn', detail: 'Same street. Your thumbs.' },
   'walk-home': { place: 'Number 14', detail: 'Home by one. Roughly.' },
+  'lift-ride': { place: 'The lift', detail: 'Capacity: four.' },
 };
 
 export function titleOf(shotId: string): ShotTitle | null {
@@ -41,8 +42,8 @@ export interface ShotMoment {
 
 const MOMENTS: Readonly<Record<string, readonly ShotMoment[]>> = {
   snowball: [{ kind: 'splat', fromS: 1.5, toS: 3.4 }],
-  'walk-home': [
-    { kind: 'toast', fromS: 21.9, toS: 24, title: 'Flat 14 · now', text: 'Rent due tomorrow.' },
+  'lift-ride': [
+    { kind: 'toast', fromS: 20.35, toS: 22.8, title: 'Flat 3B · now', text: 'Rent due tomorrow.' },
   ],
 };
 

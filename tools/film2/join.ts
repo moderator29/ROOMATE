@@ -33,10 +33,23 @@ function main(): void {
     const file = join(dir, `${piece.shot}.mp4`);
     if (!existsSync(file)) throw new Error(`no segment for ${piece.shot}: ${file}`);
     inputs.push('-i', file);
+    const fit = `scale=${String(w)}:${String(h)}:flags=lanczos,setsar=1,format=yuv420p`;
+    if (piece.photo === true) {
+      /* One frame held, printed: a cream border, a slight tilt, on the club's own dark. */
+      const hold = (piece.to - piece.from).toFixed(4);
+      graph.push(
+        `[${String(i)}:v]trim=start=${piece.from.toFixed(4)}:duration=0.034,setpts=PTS-STARTPTS,fps=30,` +
+          `tpad=stop_mode=clone:stop_duration=${hold},trim=duration=${hold},${fit},split[f${String(i)}][g${String(i)}];` +
+          `[g${String(i)}]boxblur=24:2,eq=brightness=-0.18[bg${String(i)}];` +
+          `[f${String(i)}]scale=iw*0.78:ih*0.78,pad=iw+28:ih+76:14:14:color=0xf2f0eb,` +
+          `rotate=-0.035:c=none:ow=rotw(-0.035):oh=roth(-0.035)[ph${String(i)}];` +
+          `[bg${String(i)}][ph${String(i)}]overlay=(W-w)/2:(H-h)/2-6,format=yuv420p[p${String(i)}]`,
+      );
+      return;
+    }
     graph.push(
       `[${String(i)}:v]trim=start=${piece.from.toFixed(4)}:end=${piece.to.toFixed(4)},` +
-        `setpts=PTS-STARTPTS,fps=30,scale=${String(w)}:${String(h)}:flags=lanczos,` +
-        `setsar=1,format=yuv420p[p${String(i)}]`,
+        `setpts=PTS-STARTPTS,fps=30,${fit}[p${String(i)}]`,
     );
   });
   let acc = 'p0';

@@ -11,7 +11,16 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CatmullRomCurve3, PerspectiveCamera, Raycaster, Vector3, type Object3D } from 'three';
+import {
+  CatmullRomCurve3,
+  PerspectiveCamera,
+  Points,
+  Raycaster,
+  Sprite,
+  Vector3,
+  type Camera,
+  type Object3D,
+} from 'three';
 import { pitch2Shot, type Pitch2Shot, type Pitch2Stage } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
 import { blockScene, type StagePose } from '../comedy/gate/blocking.ts';
@@ -55,6 +64,7 @@ function closeLens(
  */
 function clearSide(
   scene: Object3D,
+  camera: Camera,
   spot: { readonly x: number; readonly y: number; readonly z: number; readonly facing: number },
   side: number,
 ): number {
@@ -69,7 +79,18 @@ function clearSide(
     ray.set(eyes, dir.normalize());
     ray.near = 0.3;
     ray.far = far;
-    const hit = ray.intersectObject(scene, true).find((h) => h.object.visible);
+    /* Sprites and billboards need the lens to be hit at all. */
+    ray.camera = camera;
+    let hits: ReturnType<Raycaster['intersectObject']>;
+    try {
+      hits = ray.intersectObject(scene, true);
+    } catch {
+      /* Something on the stage that cannot be ray-tested: take this side unproven. */
+      return s;
+    }
+    const hit = hits.find(
+      (h) => h.object.visible && !(h.object instanceof Sprite) && !(h.object instanceof Points),
+    );
     if (hit === undefined) return s;
   }
   return side;
@@ -128,7 +149,7 @@ function ShotCamera({
     if (up !== undefined && face !== undefined) {
       let side = chosen.current.get(up);
       if (side === undefined) {
-        side = clearSide(scene, face, up.side);
+        side = clearSide(scene, camera, face, up.side);
         chosen.current.set(up, side);
       }
       /* A slow push in on the face across the line, eased at both ends. */

@@ -148,6 +148,12 @@ export interface Pitch2Shot {
    * shot's own keys.
    */
   readonly closeUps?: readonly string[];
+  /** Reaction cut-ins: a face for a beat after a gag, in the shot's seconds. */
+  readonly cutIns?: readonly {
+    readonly who: CharacterId;
+    readonly fromS: number;
+    readonly toS: number;
+  }[];
 }
 
 /** A breath after each voiced line before the next beat, seconds. */
@@ -266,6 +272,7 @@ const MARKET: Pitch2Shot = {
   page: 'index.html',
   seconds: 17,
   closeUps: ['That is a whole coffee.', 'Put it on my tab. Like everything.'],
+  cutIns: [{ who: 'freeloader', fromS: 7.1, toS: 7.9 }],
   query: 'at=home-kerb&debug=1&hour=17.8&season=winter',
   keepOut: { minX: CART_X - 10, maxX: CART_X + 12, minZ: CART_Z - 1, maxZ: CART_Z + 4 },
   camera: [
@@ -459,6 +466,7 @@ const TRAIN_DOOR: Pitch2Shot = {
   page: 'rail.html',
   seconds: 14.8,
   closeUps: ['I am in. Mostly.', 'Your bag is in. You are not.'],
+  cutIns: [{ who: 'gymbro', fromS: 13.95, toS: 14.8 }],
   query: DOOR_QUERY,
   camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 10.8)],
   scene: {
@@ -719,29 +727,39 @@ const CLUB_INSIDE: Pitch2Shot = {
 
 /* ------------------------------------------------------------- home again */
 
+/**
+ * Home in the snow, the running gag paid off ("Home by one"), nobody with
+ * the key but the one who always pays, a hug on the step, and the phone.
+ */
 const WALK_HOME: Pitch2Shot = {
   id: 'walk-home',
   stage: 'street',
   page: 'index.html',
-  seconds: 17.4,
-  closeUps: ['It is four.', 'Same time tomorrow?'],
+  seconds: 24,
+  closeUps: ['It is four.', 'We had a plan. Not a key.', 'Same time tomorrow?'],
+  cutIns: [
+    { who: 'billpayer', fromS: 16.9, toS: 18.3 },
+    { who: 'boss', fromS: 22.3, toS: 23.1 },
+    { who: 'billpayer', fromS: 23.1, toS: 24 },
+  ],
   query: 'at=home-kerb&debug=1&hour=0.9&season=winter',
   keepOut: HOME_STAGE,
   camera: [
-    { t: 0, pos: [-12.5, 1.5, 22.6], look: [-17.2, 1.0, 18.6] },
-    { t: 7, pos: [-15.4, 1.25, 21.6], look: [-18.3, 1.0, 18.2] },
-    { t: 11, pos: [-16.6, 1.35, 21.2], look: [-18.3, 1.05, 18.0] },
-    { t: 17.4, pos: [-14.0, 6.5, 27.0], look: [-18.3, 4.2, 16.0] },
+    { t: 0, pos: [-11.5, 1.5, 22.6], look: [-16.6, 1.0, 18.6] },
+    { t: 6, pos: [-15.4, 1.25, 21.6], look: [-18.3, 1.0, 18.2] },
+    { t: 14, pos: [-16.6, 1.35, 21.2], look: [-18.3, 1.05, 18.0] },
+    { t: 20, pos: [-16.2, 1.7, 22.4], look: [-18.4, 1.1, 18.1] },
+    { t: 24, pos: [-16.0, 1.6, 22.0], look: [-18.4, 1.0, 18.1] },
   ],
   scene: {
     fromS: 0.3,
     roles: ROLES,
     cast: [
-      { character: 'boss', start: { x: -10.6, z: PAVE_Z - 0.2, facingDeg: 270 } },
-      { character: 'billpayer', start: { x: -10.0, z: PAVE_Z + 0.5, facingDeg: 270 } },
-      { character: 'gymbro', start: { x: -9.4, z: PAVE_Z - 0.1, facingDeg: 270 } },
-      { character: 'nightowl', start: { x: -8.8, z: PAVE_Z + 0.4, facingDeg: 270 } },
-      { character: 'freeloader', start: { x: -8.0, z: PAVE_Z, facingDeg: 270 } },
+      { character: 'boss', start: { x: -13.4, z: PAVE_Z - 0.2, facingDeg: 270 } },
+      { character: 'billpayer', start: { x: -12.8, z: PAVE_Z + 0.5, facingDeg: 270 } },
+      { character: 'gymbro', start: { x: -12.2, z: PAVE_Z - 0.1, facingDeg: 270 } },
+      { character: 'nightowl', start: { x: -11.6, z: PAVE_Z + 0.4, facingDeg: 270 } },
+      { character: 'freeloader', start: { x: -10.8, z: PAVE_Z, facingDeg: 270 } },
     ],
     marks: {
       'room:home#boss': { x: DOOR_X + 0.4, z: PAVE_Z - 0.8, facingDeg: 160 },
@@ -752,33 +770,60 @@ const WALK_HOME: Pitch2Shot = {
     },
     entrances: {},
     beats: voiced([
-      { ...go('authority', at.room('home')), ms: 6200 },
-      withPrev({ ...go('witness', at.room('home')), ms: 6400 }),
-      withPrev({ ...go('culprit', at.room('home')), ms: 6000 }),
-      withPrev({ ...go('owner', at.room('home')), ms: 6600 }),
-      withPrev({ ...go('bystander', at.room('home')), ms: 6800 }),
+      { ...go('authority', at.room('home')), ms: 4400 },
+      withPrev({ ...go('witness', at.room('home')), ms: 4600 }),
+      withPrev({ ...go('culprit', at.room('home')), ms: 4200 }),
+      withPrev({ ...go('owner', at.room('home')), ms: 4800 }),
+      withPrev({ ...go('bystander', at.room('home')), ms: 5000 }),
       withPrev(face('witness', 'sleepy')),
       withPrev(face('authority', 'sleepy')),
       say('authority', 'Home by one. As planned.'),
       face('culprit', 'smug'),
       say('culprit', 'It is four.'),
-      pause(500),
+      pause(400),
+      face('authority', 'cross'),
+      say('authority', 'Right. Who has the key?'),
+      look('culprit', 'bystander'),
+      withPrev(look('authority', 'bystander')),
+      withPrev(look('owner', 'bystander')),
+      face('bystander', 'happy'),
+      say('bystander', 'We had a plan. Not a key.'),
+      look('authority', 'witness'),
+      withPrev(look('culprit', 'witness')),
+      withPrev(look('bystander', 'witness')),
+      withPrev(look('owner', 'witness')),
+      withPrev(face('witness', 'cross')),
+      { ...does('witness', 'facepalm'), ms: 1400 },
       face('bystander', 'happy'),
       say('bystander', 'Same time tomorrow?'),
-      look('authority', 'bystander'),
-      withPrev(look('culprit', 'bystander')),
-      withPrev(look('witness', 'bystander')),
-      withPrev(look('owner', 'bystander')),
-      pause(700),
-      { ...does('authority', 'slow-clap'), ms: 1600 },
+      pause(2200),
+      face('authority', 'shock'),
+      withPrev(face('witness', 'shock')),
+      withPrev(face('culprit', 'shock')),
+      withPrev(face('owner', 'shock')),
+      withPrev(face('bystander', 'guilty')),
+      pause(1600),
     ]),
   },
   acting: [
-    { who: 'boss', fromS: 15.2, toS: 17.4, clip: 'hug' },
-    { who: 'billpayer', fromS: 15.2, toS: 17.4, clip: 'hug' },
-    { who: 'gymbro', fromS: 15.2, toS: 17.4, clip: 'hug' },
-    { who: 'nightowl', fromS: 15.2, toS: 17.4, clip: 'hug' },
-    { who: 'freeloader', fromS: 15.2, toS: 17.4, clip: 'hug' },
+    { who: 'boss', fromS: 20.2, toS: 22.3, clip: 'hug' },
+    { who: 'billpayer', fromS: 20.2, toS: 22.3, clip: 'hug' },
+    { who: 'gymbro', fromS: 20.2, toS: 22.3, clip: 'hug' },
+    { who: 'nightowl', fromS: 20.2, toS: 22.3, clip: 'hug' },
+    { who: 'freeloader', fromS: 20.2, toS: 22.3, clip: 'hug' },
+  ],
+};
+
+/** The opening hook: the hero corner at blue dusk, calm, until a snowball hits the lens. */
+const SNOWBALL: Pitch2Shot = {
+  id: 'snowball',
+  stage: 'street',
+  page: 'index.html',
+  seconds: 3.4,
+  query: 'at=home-kerb&debug=1&hour=17.3&season=winter',
+  camera: [
+    { t: 0, pos: [-4.5, 1.45, 25.2], look: [-18, 1.7, 17.4] },
+    { t: 3.4, pos: [-5.1, 1.42, 24.8], look: [-18, 1.6, 17.4] },
   ],
 };
 
@@ -837,7 +882,7 @@ const OPEN_CARD: Pitch2Shot = {
   id: 'card-open',
   stage: 'card',
   page: 'film2-card.html',
-  seconds: 6,
+  seconds: 5.5,
   query: 'card=open',
   card: MOTTO,
 };
@@ -846,29 +891,31 @@ const CLOSE_CARD: Pitch2Shot = {
   id: 'card-close',
   stage: 'card',
   page: 'film2-card.html',
-  seconds: 6,
+  seconds: 5.5,
   query: 'card=close',
-  card: ['ROOMATE', 'Life in the Trenches', MOTTO[1]],
+  card: ['ROOMATE', MOTTO[0], MOTTO[1]],
 };
 
-/** The player on the snowy pavement after the club, with the HUD and a thumb on the stick. */
+/** The player on the snowy Row at dusk, with the HUD and a thumb on the stick. */
 const PLAY_STREET: Pitch2Shot = {
   id: 'play-street',
   stage: 'play',
   page: 'index.html',
-  seconds: 8,
-  query: 'at=home-kerb&debug=1&hour=23&season=winter',
+  seconds: 7,
+  query: 'at=home-kerb&debug=1&hour=17.7&season=winter',
   touches: [
     { fromS: 0.6, toS: 5.0, stick: [-0.95, -0.1] },
-    { fromS: 5.0, toS: 7.4, stick: [-0.6, -0.75] },
+    { fromS: 5.0, toS: 6.6, stick: [-0.6, -0.75] },
   ],
 };
 
 /** The film in order. */
 export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
+  SNOWBALL,
   OPEN_CARD,
   CITY_AERIAL,
   HERO_CORNER,
+  PLAY_STREET,
   MARKET,
   DUSK_AERIAL,
   SQUARE,
@@ -880,7 +927,6 @@ export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   CLUB_STREET,
   CLUB_INSIDE,
   LATE_AERIAL,
-  PLAY_STREET,
   WALK_HOME,
   CLOSE_CARD,
 ];

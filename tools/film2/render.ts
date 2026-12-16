@@ -30,7 +30,7 @@ import { pitch2Shot, type Pitch2Shot } from '../../packages/content/src/index.ts
 import { shotLines } from '../../apps/client/src/film/lines.ts';
 import { takeClock } from './pageClock.ts';
 import { drawOverlay, overlayScript } from './overlay.ts';
-import { titleOf } from './titles.ts';
+import { momentsOf, titleOf } from './titles.ts';
 
 const FPS = 30;
 const FFMPEG = '/usr/bin/ffmpeg';
@@ -58,7 +58,7 @@ function readOptions(args: readonly string[]): Options {
   if (out === undefined || shot === undefined) {
     throw new Error('--shot <id from PITCH2_SHOTS> --out <file.mp4> are required');
   }
-  const [width = 1280, height = 592] = (option(args, 'size') ?? '1280x592').split('x').map(Number);
+  const [width = 1280, height = 592] = (option(args, 'size') ?? '1280x720').split('x').map(Number);
   return {
     url: option(args, 'url') ?? 'http://127.0.0.1:5173',
     shot,
@@ -176,7 +176,7 @@ async function main(): Promise<void> {
     let shotCount = 0;
     for (let frame = 0; frame < total; frame += 1) {
       const t = (frame + 1) / FPS;
-      await drawOverlay(page, shot, title, lines, t, options.height);
+      await drawOverlay(page, shot, title, lines, momentsOf(shot.id), t, options.height);
       await step(page);
       if (inFlight.count > 0) await quiet(page, inFlight, 300);
       const still = wanted.get(frame);

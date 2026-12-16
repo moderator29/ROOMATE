@@ -554,5 +554,13 @@
   "F2-35": {
     "take": 2,
     "why": "Nearest a natural reading (1.0 s): 1.04 s."
+  },
+  "F2-36": {
+    "take": 2,
+    "why": "Nearest a natural reading (2.0 s): 1.92 s."
+  },
+  "F2-37": {
+    "take": 2,
+    "why": "Nearest a natural reading (2.6 s): 2.48 s."
   }
 }

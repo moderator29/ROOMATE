@@ -22,6 +22,8 @@ export interface Piece {
   /** How it arrives, and over how long. */
   readonly join: Join;
   readonly joinS: number;
+  /** A held frame (`from`), framed as a photo print: the group selfie's flash. */
+  readonly photo?: boolean;
 }
 
 const whole = (shot: string, join: Join, joinS: number): Piece => ({
@@ -33,11 +35,13 @@ const whole = (shot: string, join: Join, joinS: number): Piece => ({
 });
 
 export const EDIT: readonly Piece[] = [
-  /* The hook: the group photo's flash, before anything is explained. */
-  { shot: 'club-inside', from: 13.9, to: 17.0, join: 'cut', joinS: 0 },
+  /* The hook: calm blue dusk on the Row, then a snowball on the lens. */
+  whole('snowball', 'cut', 0),
   whole('card-open', 'fadewhite', 0.5),
   whole('city-aerial', 'fade', 0.7),
   whole('hero-corner', 'fade', 0.5),
+  /* The same street, now in the player's hands. */
+  whole('play-street', 'cut', 0),
   whole('market-row', 'smoothleft', 0.4),
   whole('dusk-aerial', 'fade', 0.6),
   whole('square', 'fade', 0.5),
@@ -49,10 +53,12 @@ export const EDIT: readonly Piece[] = [
   whole('club-aerial', 'fade', 0.7),
   whole('club-street', 'fade', 0.5),
   /* Through the door: a dip to black and into the noise. */
-  whole('club-inside', 'fadeblack', 0.4),
+  { shot: 'club-inside', from: 0, to: 16.8, join: 'fadeblack', joinS: 0.4 },
+  /* The flash freezes into the photo they will never post. */
+  { shot: 'club-inside', from: 16.8, to: 17.9, join: 'fadewhite', joinS: 0.15, photo: true },
+  { shot: 'club-inside', from: 16.8, to: 23.2, join: 'fadewhite', joinS: 0.15 },
   whole('late-aerial', 'fadeblack', 0.8),
-  whole('play-street', 'fade', 0.5),
-  whole('walk-home', 'smoothright', 0.4),
+  whole('walk-home', 'fade', 0.5),
   whole('card-close', 'fade', 0.8),
 ];
 

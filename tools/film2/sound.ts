@@ -29,6 +29,7 @@ import { renderMusic, type MusicKind } from '../../apps/client/src/audio/synth/m
 import { CLEAN } from '../audio/voiceover.ts';
 import { writeWav } from '../audio/wav.ts';
 import { placed, type Placed } from './edit.ts';
+import { titleOf } from './titles.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SFX = join(ROOT, 'apps/client/public/assets/audio');
@@ -45,6 +46,10 @@ interface Bed {
 }
 
 const BEDS: Readonly<Record<string, readonly Bed[]>> = {
+  snowball: [
+    { file: 'tone-row-night', gain: 0.55 },
+    { file: 'wind-light', gain: 0.35 },
+  ],
   'card-open': [],
   'city-aerial': [
     { file: 'wind-light', gain: 0.5 },
@@ -109,9 +114,17 @@ interface Hit {
   readonly gain: number;
   /** Voices are in their own folder; everything else is the game's library. */
   readonly voice?: boolean;
+  /** Heard through the station's speakers. */
+  readonly pa?: boolean;
 }
 
 const HITS: readonly Hit[] = [
+  { shot: 'snowball', s: 1.45, file: 'cloth', gain: 0.9 },
+  { shot: 'snowball', s: 1.75, file: 'boss-laugh', gain: 0.8, voice: true },
+  { shot: 'walk-home', s: 17.1, file: 'billpayer-sigh', gain: 0.8, voice: true },
+  { shot: 'walk-home', s: 17.9, file: 'keys', gain: 0.7 },
+  { shot: 'walk-home', s: 18.4, file: 'door-unlock', gain: 0.7 },
+  { shot: 'walk-home', s: 21.85, file: 'phone-buzz', gain: 0.8 },
   { shot: 'hero-corner', s: 5.2, file: 'front-door-knob', gain: 0.7 },
   { shot: 'hero-corner', s: 5.5, file: 'door-open', gain: 0.6 },
   { shot: 'market-row', s: 0.4, file: 'stall-call-1', gain: 0.45 },
@@ -122,28 +135,29 @@ const HITS: readonly Hit[] = [
   { shot: 'square', s: 7.3, file: 'step-run-2', gain: 0.5 },
   { shot: 'square', s: 7.6, file: 'step-run-3', gain: 0.5 },
   { shot: 'square', s: 7.9, file: 'step-run-1', gain: 0.45 },
-  { shot: 'station-aerial', s: 0.8, file: 'STN-01', gain: 0.55, voice: true },
+  { shot: 'station-aerial', s: 0.8, file: 'STN-01', gain: 0.55, voice: true, pa: true },
   { shot: 'station-hall', s: 1.6, file: 'ticket-print', gain: 0.7 },
   { shot: 'station-hall', s: 5.6, file: 'gate-paddle', gain: 0.8 },
   { shot: 'train-door', s: 0.2, file: 'train-brakes', gain: 0.6 },
-  { shot: 'train-door', s: 1.0, file: 'STN-04', gain: 0.5, voice: true },
+  { shot: 'train-door', s: 0.1, file: 'STN-05', gain: 0.5, voice: true, pa: true },
   { shot: 'train-door', s: 3.6, file: 'train-door-chime', gain: 0.6 },
   { shot: 'train-door', s: 7.0, file: 'train-warning', gain: 0.5 },
   { shot: 'train-door', s: 11.2, file: 'slide-close', gain: 0.55 },
   { shot: 'train-seat', s: 0.2, file: 'train-run', gain: 0.5 },
   { shot: 'club-inside', s: 9.6, file: 'glass', gain: 0.8 },
   { shot: 'club-inside', s: 16.75, file: 'confetti', gain: 0.55 },
-  { shot: 'walk-home', s: 6.4, file: 'keys', gain: 0.6 },
-  { shot: 'walk-home', s: 16.2, file: 'applause', gain: 0.25 },
 ];
 
 /** Which music plays under which pieces: the music box, then the club, then the piano. */
 function musicOf(shot: string): MusicKind | 'club' | null {
   if (shot === 'club-street' || shot === 'club-inside') return 'club';
-  if (shot === 'late-aerial' || shot === 'play-street' || shot === 'walk-home') return 'night';
+  if (shot === 'late-aerial' || shot === 'walk-home') return 'night';
   if (shot === 'card-close') return 'night';
   return 'winter';
 }
+
+/** Where the music cuts out on a gag, seconds into the shot. */
+const MUSIC_STOPS: Readonly<Record<string, number>> = { 'walk-home': 21.85 };
 
 const VOICE_GAIN = 1.0;
 const MUSIC_GAIN = 0.55;
@@ -191,7 +205,12 @@ function main(): void {
       const spans = pieces
         .map((p, k) => ({ p, next: pieces[k + 1] }))
         .filter(({ p }) => musicOf(p.shot) === kind)
-        .map(({ p, next }) => heard(p, next));
+        .map(({ p, next }) => {
+          const span = heard(p, next);
+          const stop = MUSIC_STOPS[p.shot];
+          /* The music stops dead the moment they are caught. */
+          return stop === undefined ? span : { ...span, to: p.at + stop - p.from, outS: 0.04 };
+        });
       const gate = spans
         .map(
           (s) =>
@@ -217,9 +236,9 @@ function main(): void {
         graph.push(
           `[${String(i)}:a]aformat=sample_rates=${String(RATE)}:channel_layouts=stereo,` +
             `atrim=start=${(p.from % 15.5).toFixed(3)}:duration=${length.toFixed(3)},asetpts=PTS-STARTPTS,` +
-            (bed.muffle === undefined
+            (bed.muffle === undefined && p.photo !== true
               ? ''
-              : `lowpass=f=${String(bed.muffle)},lowpass=f=${String(bed.muffle)},`) +
+              : `lowpass=f=${String(bed.muffle ?? 420)},lowpass=f=${String(bed.muffle ?? 420)},`) +
             `volume=${String(bed.gain)},afade=t=in:d=${span.inS.toFixed(3)},` +
             `afade=t=out:st=${(length - span.outS).toFixed(3)}:d=${span.outS.toFixed(3)},` +
             `adelay=${String(Math.round(span.from * 1000))}:all=1[${label}]`,
@@ -231,12 +250,12 @@ function main(): void {
     /* Voices and foley, on their frames in every piece that shows them. */
     const place = (shot: string, s: number): number[] =>
       placed()
-        .filter((p) => p.shot === shot && s >= p.from && s < p.to)
+        .filter((p) => p.photo !== true && p.shot === shot && s >= p.from && s < p.to)
         .map((p) => p.at + (s - p.from));
     let v = 0;
     for (const p of pieces) {
       const shot = pitch2Shot(p.shot);
-      if (shot === undefined) continue;
+      if (shot === undefined || p.photo === true) continue;
       for (const line of shotLines(shot)) {
         if (line.fromS < p.from || line.fromS >= p.to) continue;
         const at = p.at + (line.fromS - p.from);
@@ -260,12 +279,24 @@ function main(): void {
         const i = input(file);
         const label = `h${String(h)}_${String(Math.round(at * 10))}`;
         graph.push(
-          `[${String(i)}:a]${hit.voice === true ? 'highpass=f=300,lowpass=f=4200,aecho=0.8:0.5:60:0.25,' : ''}` +
+          `[${String(i)}:a]${hit.pa === true ? 'highpass=f=300,lowpass=f=4200,aecho=0.8:0.5:60:0.25,' : ''}` +
             `aformat=sample_rates=${String(RATE)}:channel_layouts=stereo,volume=${String(hit.gain)},` +
             `adelay=${String(Math.round(at * 1000))}:all=1[${label}]`,
         );
         beds.push(label);
       }
+    });
+
+    /* The key-turn click on every title: the sound of coming home, in all three films. */
+    pieces.forEach((p, k) => {
+      const title = titleOf(p.shot);
+      if (title === null || p.photo === true || p.from > title.at) return;
+      const i = input(join(SFX, 'door-unlock.mp3'));
+      graph.push(
+        `[${String(i)}:a]aformat=sample_rates=${String(RATE)}:channel_layouts=stereo,volume=0.5,` +
+          `adelay=${String(Math.round((p.at + title.at - p.from) * 1000))}:all=1[click${String(k)}]`,
+      );
+      beds.push(`click${String(k)}`);
     });
 
     /* The voices duck everything else, then the whole is levelled. */

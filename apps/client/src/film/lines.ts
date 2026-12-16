@@ -47,17 +47,24 @@ const LEAD_S = 0.25;
 const HOLD_S = 0.45;
 
 export function closeUpsOf(shot: Pitch2Shot): readonly CloseUp[] {
-  const lines = shotLines(shot);
   const wanted = shot.closeUps ?? [];
+  const faces = [
+    ...shotLines(shot)
+      .filter((line) => wanted.includes(line.text))
+      .map((line) => ({
+        who: line.who,
+        fromS: Math.max(0.1, line.fromS - LEAD_S),
+        toS: Math.min(shot.seconds, line.toS + HOLD_S),
+      })),
+    ...(shot.cutIns ?? []),
+  ].sort((a, b) => a.fromS - b.fromS);
   const ups: CloseUp[] = [];
-  for (const line of lines) {
-    if (!wanted.includes(line.text)) continue;
-    const fromS = Math.max(0.1, line.fromS - LEAD_S);
-    const toS = Math.min(shot.seconds, line.toS + HOLD_S);
+  for (const face of faces) {
     const prev = ups[ups.length - 1];
     /* Back to back: the next face takes over from the last one, with no wide between. */
-    if (prev !== undefined && fromS < prev.toS) ups[ups.length - 1] = { ...prev, toS: fromS };
-    ups.push({ who: line.who, fromS, toS, side: ups.length % 2 === 0 ? 1 : -1 });
+    if (prev !== undefined && face.fromS < prev.toS)
+      ups[ups.length - 1] = { ...prev, toS: face.fromS };
+    ups.push({ ...face, side: ups.length % 2 === 0 ? 1 : -1 });
   }
-  return ups;
+  return ups.filter((up) => up.toS - up.fromS > 0.3);
 }

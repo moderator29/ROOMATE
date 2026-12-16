@@ -57,4 +57,6 @@ export const FILM2_LINES: readonly VoiceJob[] = [
   line('F2-33', 'boss', 'Home by one. As planned.', 1.8, ['[proud] [yawning]', '[proudly]']),
   line('F2-34', 'gymbro', 'It is four.', 1, ['[smug]', '[dry]']),
   line('F2-35', 'freeloader', 'Same time tomorrow?', 1.4, ['[bright]', '[eager]']),
+  line('F2-36', 'boss', 'Right. Who has the key?', 1.8, ['[tired]', '[suspicious]']),
+  line('F2-37', 'freeloader', 'We had a plan. Not a key.', 1.8, ['[innocent]', '[cheerful]']),
 ];

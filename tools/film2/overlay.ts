@@ -17,7 +17,7 @@
 import type { Page } from '@playwright/test';
 import { CHARACTERS, type Pitch2Shot } from '../../packages/content/src/index.ts';
 import type { ShotLine } from '../../apps/client/src/film/lines.ts';
-import type { ShotTitle } from './titles.ts';
+import type { ShotMoment, ShotTitle } from './titles.ts';
 
 interface Drawn {
   readonly place: string;
@@ -30,6 +30,12 @@ interface Drawn {
   readonly ink: string;
   readonly caption: number;
   readonly thumb: { readonly x: number; readonly y: number; readonly ring: number } | null;
+  /** The snowball on the lens: seconds since it hit, or -1. */
+  readonly splat: number;
+  /** The phone's message, 0 to 1 shown. */
+  readonly toast: number;
+  readonly toastTitle: string;
+  readonly toastText: string;
 }
 
 /** Serialised into the page with `toString()`: it may use nothing from outside its own body. */
@@ -39,12 +45,12 @@ export function overlayScript(): void {
   const css = `
 #film2-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483000;--u:calc(100vh/592);
   font-family:var(--font-text,'Nunito',system-ui,sans-serif);color:var(--c-cream,#f2f0eb)}
-#film2-title{position:absolute;top:calc(var(--u)*34);left:calc(var(--u)*40);display:flex;
-  gap:calc(var(--u)*14);padding:calc(var(--u)*14) calc(var(--u)*24) calc(var(--u)*14) calc(var(--u)*14);
+#film2-title{position:absolute;bottom:calc(var(--u)*104);left:calc(var(--u)*40);
+  padding:calc(var(--u)*14) calc(var(--u)*24) calc(var(--u)*16) calc(var(--u)*22);
   border-radius:calc(var(--u)*14);background:rgb(15 16 18 / 58%);backdrop-filter:blur(6px);
   box-shadow:0 calc(var(--u)*6) calc(var(--u)*24) rgb(0 0 0 / 22%)}
-#film2-bar{width:calc(var(--u)*5);border-radius:calc(var(--u)*3);background:var(--c-identity-gold,#f5b427);
-  transform-origin:top}
+#film2-bar{display:block;width:calc(var(--u)*44);height:calc(var(--u)*4);margin-bottom:calc(var(--u)*10);
+  border-radius:calc(var(--u)*2);background:var(--c-identity-gold,#f5b427);transform-origin:left}
 #film2-place{margin:0;font-family:var(--font-display,'Baloo 2',system-ui,sans-serif);font-weight:600;
   font-size:calc(var(--u)*34);line-height:1.05}
 #film2-detail{margin:calc(var(--u)*4) 0 0;font-weight:700;font-size:calc(var(--u)*17);
@@ -59,7 +65,29 @@ export function overlayScript(): void {
   background:radial-gradient(circle at 40% 35%,rgb(255 236 222 / 55%),rgb(214 170 150 / 42%));
   border:2px solid rgb(255 255 255 / 70%);box-shadow:0 3px 14px rgb(0 0 0 / 28%)}
 #film2-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgb(255 255 255 / 60%)}
-.film-keep:has([data-tone]){display:none !important}`;
+#film2-splat{position:absolute;left:58%;top:30%;width:46vh;height:40vh;margin:-20vh 0 0 -23vh;
+  filter:blur(1.2px) drop-shadow(0 0 1.2vh rgb(255 255 255 / 35%));
+  background:
+    radial-gradient(closest-side at 50% 50%,rgb(250 252 255 / 96%) 62%,rgb(235 242 250 / 0%) 100%) 50% 50%/56% 60% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 92%) 55%,transparent 100%) 18% 30%/30% 30% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 90%) 55%,transparent 100%) 82% 34%/26% 28% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 88%) 55%,transparent 100%) 30% 82%/22% 24% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 85%) 55%,transparent 100%) 74% 80%/18% 20% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 80%) 50%,transparent 100%) 4% 62%/10% 11% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 80%) 50%,transparent 100%) 96% 58%/9% 10% no-repeat,
+    radial-gradient(closest-side,rgb(246 250 255 / 75%) 50%,transparent 100%) 56% 6%/8% 9% no-repeat}
+#film2-toast{position:absolute;top:calc(var(--u)*26);left:50%;display:flex;gap:calc(var(--u)*12);align-items:center;
+  min-width:calc(var(--u)*360);padding:calc(var(--u)*12) calc(var(--u)*20) calc(var(--u)*12) calc(var(--u)*12);
+  border-radius:calc(var(--u)*18);background:var(--m-surface,rgb(247 244 238 / 96%));color:var(--m-text,#1c1a17);
+  box-shadow:0 calc(var(--u)*10) calc(var(--u)*30) rgb(0 0 0 / 30%)}
+#film2-toast-icon{display:grid;place-items:center;flex:none;width:calc(var(--u)*44);height:calc(var(--u)*44);
+  border-radius:calc(var(--u)*12);background:var(--c-identity-gold,#f5b427);color:#1c1a17}
+#film2-toast-icon svg{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+#film2-toast-title{margin:0;font-weight:700;font-size:calc(var(--u)*14);color:var(--m-text-soft,#5f5a51)}
+#film2-toast-text{margin:calc(var(--u)*2) 0 0;font-family:var(--font-display,'Baloo 2',system-ui,sans-serif);
+  font-weight:600;font-size:calc(var(--u)*24);line-height:1.1}
+.film-keep:has([data-tone]){display:none !important}
+html[data-hud='hidden'] button[aria-pressed='true']{visibility:hidden}`;
   const make = (): HTMLDivElement => {
     const style = document.createElement('style');
     style.textContent = css;
@@ -67,10 +95,16 @@ export function overlayScript(): void {
     const root = document.createElement('div');
     root.id = 'film2-layer';
     root.innerHTML =
-      '<div id="film2-title"><span id="film2-bar"></span><div><p id="film2-place"></p>' +
-      '<p id="film2-detail"></p></div></div>' +
+      '<div id="film2-title"><span id="film2-bar"></span><p id="film2-place"></p>' +
+      '<p id="film2-detail"></p></div>' +
       '<div id="film2-caption"><span id="film2-name"></span><span id="film2-text"></span></div>' +
-      '<span id="film2-thumb"><span id="film2-ring"></span></span>';
+      '<span id="film2-thumb"><span id="film2-ring"></span></span>' +
+      '<div id="film2-splat"></div>' +
+      '<div id="film2-toast"><span id="film2-toast-icon"><svg viewBox="0 0 24 24" fill="none" ' +
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 ' +
+      '2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>' +
+      '<div><p id="film2-toast-title"></p><p id="film2-toast-text"></p></div></div>';
     document.body.append(root);
     return root;
   };
@@ -86,8 +120,8 @@ export function overlayScript(): void {
     el(layer, 'film2-detail').textContent = d.detail;
     title.style.opacity = String(d.title);
     title.style.transform = `translateX(${String((1 - d.title) * -18)}px)`;
-    title.style.display = d.title > 0 ? 'flex' : 'none';
-    el(layer, 'film2-bar').style.transform = `scaleY(${String(d.title)})`;
+    title.style.display = d.title > 0 ? 'block' : 'none';
+    el(layer, 'film2-bar').style.transform = `scaleX(${String(d.title)})`;
     const caption = el(layer, 'film2-caption');
     caption.style.display = d.caption > 0 ? 'flex' : 'none';
     caption.style.opacity = String(d.caption);
@@ -97,6 +131,20 @@ export function overlayScript(): void {
     name.style.background = d.accent;
     name.style.color = d.ink;
     el(layer, 'film2-text').textContent = d.text;
+    const splat = el(layer, 'film2-splat');
+    splat.style.display = d.splat < 0 ? 'none' : 'block';
+    if (d.splat >= 0) {
+      /* It lands whole, squashes a touch, then slides and melts off the glass. */
+      const land = Math.min(1, d.splat / 0.08);
+      splat.style.transform = `translateY(${String(d.splat * d.splat * 2.2)}vh) scale(${String(0.7 + 0.3 * land)}, ${String(0.7 + 0.32 * land)})`;
+      splat.style.opacity = String(Math.max(0, Math.min(1, 1.9 - d.splat * 0.55)));
+    }
+    const toast = el(layer, 'film2-toast');
+    toast.style.display = d.toast > 0 ? 'flex' : 'none';
+    toast.style.opacity = String(d.toast);
+    toast.style.transform = `translate(-50%, ${String((1 - d.toast) * -24)}px)`;
+    el(layer, 'film2-toast-title').textContent = d.toastTitle;
+    el(layer, 'film2-toast-text').textContent = d.toastText;
     const thumb = el(layer, 'film2-thumb');
     thumb.style.display = d.thumb === null ? 'none' : 'block';
     if (d.thumb !== null) {
@@ -152,6 +200,7 @@ export async function drawOverlay(
   shot: Pitch2Shot,
   title: ShotTitle | null,
   lines: readonly ShotLine[],
+  moments: readonly ShotMoment[],
   t: number,
   height: number,
 ): Promise<void> {
@@ -187,6 +236,16 @@ export async function drawOverlay(
     ink: who.ink,
     caption: line === undefined ? 0 : windowed(t, line.fromS - 0.1, line.toS + 0.35, 0.14),
     thumb,
+    splat: (() => {
+      const m = moments.find((x) => x.kind === 'splat' && t >= x.fromS && t < x.toS);
+      return m === undefined ? -1 : t - m.fromS;
+    })(),
+    toast: (() => {
+      const m = moments.find((x) => x.kind === 'toast' && t >= x.fromS && t < x.toS);
+      return m === undefined ? 0 : windowed(t, m.fromS, m.toS + 1, 0.3);
+    })(),
+    toastTitle: moments.find((x) => x.kind === 'toast')?.title ?? '',
+    toastText: moments.find((x) => x.kind === 'toast')?.text ?? '',
   };
   await page.evaluate((d) => {
     (globalThis as unknown as { __film2Draw?: (x: typeof d) => void }).__film2Draw?.(d);

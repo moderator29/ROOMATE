@@ -9,8 +9,9 @@ describe('film 2, The City Never Sleeps', () => {
     expect(total).toBeLessThanOrEqual(200);
   });
 
-  it('opens on the motto and closes on the end card', () => {
-    expect(PITCH2_SHOTS[0]?.id).toBe('card-open');
+  it('opens on the hook, then the motto, and closes on the end card', () => {
+    expect(PITCH2_SHOTS[0]?.id).toBe('snowball');
+    expect(PITCH2_SHOTS[1]?.id).toBe('card-open');
     expect(PITCH2_SHOTS.at(-1)?.id).toBe('card-close');
   });
 

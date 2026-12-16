@@ -181,6 +181,7 @@ export const AIRPORT_SIGN_COPY = {
   selfCheckIn: 'Self check-in',
   security: 'Security',
   gates: 'Gates',
+  gate: 'Gate',
   zone: 'Zone',
   boardingZone: 'Boarding zone',
   noStopping: 'No waiting',

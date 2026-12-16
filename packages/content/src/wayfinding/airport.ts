@@ -170,7 +170,7 @@ function gateZones(): PlacedSign[] {
       face: {
         tone: 'platform',
         rows: BOARDING_ZONES.map((zone) => ({ badge: zone, label: `${S.zone} ${zone}` })),
-        label: `${S.gates} ${gate}`,
+        label: `${S.gate} ${gate}`,
       },
     });
   }

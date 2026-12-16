@@ -16,7 +16,7 @@ import type { Shot } from '../../film3/ShotCamera.tsx';
 import { WinterRow } from '../../film3/sets/WinterRow.tsx';
 import { HeroCar } from '../../world/vehicles/hero/HeroCar.tsx';
 import { PARKED, type HeroCarState } from '../../world/vehicles/hero/heroCar.ts';
-import { rideAt, type Passenger } from '../../world/vehicles/hero/ride.ts';
+import { tripAt, type Passenger } from '../../world/vehicles/hero/ride.ts';
 import { filmSeconds, smooth } from '../clock.ts';
 import { talkAt, useFilmLips } from '../lips.ts';
 
@@ -124,7 +124,7 @@ function Ride(): React.JSX.Element {
   const freeloader = useMemo(() => newMotion(), []);
   useFrame(({ camera }) => {
     const s = filmSeconds() - SET.from;
-    const frame = rideAt(s + RIDE_LEAD, PASSENGERS);
+    const frame = tripAt(s + RIDE_LEAD, PASSENGERS);
     state.current = { ...frame.car };
     if (car.current !== null) car.current.position.x = KERB.x + frame.along;
     frame.passengers.forEach((p, i) => {

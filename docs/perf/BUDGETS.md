@@ -22,7 +22,7 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-16T00:43:57.893Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-16T01:09:24.606Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
 **PASS**: 6.3 MB as served, against 8.0 MB (6.6 MB uncompressed).
 
@@ -30,14 +30,14 @@ Script for the first screen: 984 KB as served, against 450 KB (over).
 
 The first load ends at a defined moment, not when the network goes quiet: the `roomate:first-playable` mark, set once the player's raccoon has loaded and the flat has drawn it, plus 1 s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.
 
-**Arrives late: FAIL**: 5.4 MB as served, against 3.0 MB.
+**Arrives late: FAIL**: 5.2 MB as served, against 4.0 MB.
 
 | Step | What happens | Counts toward | Files | As served | Uncompressed |
 | --- | --- | --- | ---: | ---: | ---: |
 | Title | A new player opens the game: the title screen. | first load | 54 | 3.6 MB | 3.8 MB |
 | Character studio | They go on to make their raccoon. | first load | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 56 | 2.4 MB | 2.5 MB |
-| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 56 | 5.4 MB | 5.4 MB |
+| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 55 | 2.4 MB | 2.5 MB |
+| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 56 | 5.2 MB | 5.2 MB |
 
 Arrives late, largest first:
 
@@ -45,7 +45,6 @@ Arrives late, largest first:
 | --- | ---: |
 | `/assets/pets/tuesday.glb` | 873 KB |
 | `/assets/raccoon/bosslady.glb` | 624 KB |
-| `/assets/sky/hdri/urban_courtyard_02_512.hdr` | 355 KB |
 | `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 352 KB |
 | `/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb` | 236 KB |
 | `/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb` | 225 KB |
@@ -55,6 +54,7 @@ Arrives late, largest first:
 | `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 179 KB |
 | `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 168 KB |
 | `/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb` | 114 KB |
+| `/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb` | 111 KB |
 
 | Kind | As served |
 | --- | ---: |
@@ -74,9 +74,9 @@ The twelve largest files:
 | `/assets/raccoon/billpayer.glb` | 808 KB |
 | `/assets/raccoon/boss.glb` | 775 KB |
 | `/assets/content-C17hQ9PA.js` | 307 KB |
-| `/assets/HouseScene--X6v5zxM.js` | 248 KB |
+| `/assets/HouseScene-DdXUhYhI.js` | 248 KB |
 | `/assets/three-f1Zy36ZF.js` | 201 KB |
-| `/assets/FlatGame-BMJKuEAX.js` | 166 KB |
+| `/assets/FlatGame-BKEHnJgW.js` | 166 KB |
 | `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
 | `/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb` | 118 KB |
 | `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 110 KB |
@@ -158,7 +158,7 @@ From `packages/content/src/perf/budgets.ts`. A change is a dated line in `docs/D
 | high | outdoor | 300 | 700,000 | 320 | 128 | 450 |
 | high | interior | 220 | 450,000 | 220 | 96 | 450 |
 
-First load: 8.0 MB in all, 450 KB of script for the first screen; arrives late: 3.0 MB. Main-thread time above 12 ms a frame is flagged, never failed.
+First load: 8.0 MB in all, 450 KB of script for the first screen; arrives late: 4.0 MB. Main-thread time above 12 ms a frame is flagged, never failed.
 
 ## Vehicles
 

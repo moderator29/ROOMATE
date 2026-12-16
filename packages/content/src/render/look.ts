@@ -29,12 +29,13 @@ export const HDRIS = {
 export type HdriId = keyof typeof HDRIS;
 
 /**
- * The sizes a sky is served at. A sky that only lights a scene is blurred
- * into 256 px cube faces by PMREM, so it loads the 512 file (a quarter of the
- * bytes, the same light: `tools/render/downsize-hdri.py`); a sky shown as the
- * backdrop loads the 1k file.
+ * The sizes a sky is served at. A sky that only lights a scene is blurred by
+ * PMREM, so it loads the 256 file: the same light in the flat, at about a
+ * quarter of the 512's bytes (`tools/render/downsize-hdri.py`,
+ * `docs/screens/perf/hdri-256-before-after.jpg`). A sky shown as the
+ * backdrop loads the 1k file. The 512 file is kept for anything that wants it.
  */
-export type HdriSize = '512' | '1k';
+export type HdriSize = '256' | '512' | '1k';
 
 /** Where a sky is served from, by its id and size. */
 export function hdriUrl(id: HdriId, size: HdriSize = '1k'): string {

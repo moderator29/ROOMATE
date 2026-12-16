@@ -6,7 +6,7 @@
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session, whatever mounts it. Until it arrives, and if it
  * never does, the scene keeps whatever light it already had. A sky that
- * only lights the scene loads the 512 file; a sky shown as the backdrop loads
+ * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
@@ -78,7 +78,7 @@ export function HdriEnvironment({
   useEffect(() => {
     if (!wanted) return;
     let live = true;
-    loadSky(gl, hdri, background ? '1k' : '512')
+    loadSky(gl, hdri, background ? '1k' : '256')
       .then((loaded) => {
         if (live) setSky(loaded);
       })

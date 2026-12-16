@@ -838,8 +838,8 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
   { id: 'agent-4', model: 'student', x: 11.4, z: 16.55, facing: 0, busy: false },
   /* Being served at desk three; desk one serves the queue (`AIRPORT_QUEUES`). */
   { id: 'pax-desk-3', model: 'techbro', x: 8.8, z: 18.35, facing: 180, busy: false },
-  /* Ada at the information desk. */
-  { id: 'ada', model: 'billpayer', x: 9.6, z: 27.1, facing: 0, busy: true },
+  /* Ada behind the information desk (its back edge is at z 26.95), facing the doors. */
+  { id: 'ada', model: 'billpayer', x: 9.6, z: 26.45, facing: 0, busy: true },
   /* At a kiosk. */
   { id: 'pax-kiosk', model: 'cryptodegen', x: 15.5, z: 24.8, facing: 90, busy: true },
   /* Security: Officer Pike at the pass gates, a hand on the reader. */

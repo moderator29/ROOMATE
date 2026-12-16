@@ -58,13 +58,20 @@ function seatZ(row: number): number {
 /*
  * Over the seat backs of the row ahead, looking down at a seat's face. A
  * raccoon sat at his true size has his face below those seat backs, so the
- * lens is high and close enough that its line to his face clears them.
+ * lens is high and close enough that its line to his face clears them; 1.6 m
+ * keeps it under the overhead bins.
  */
-function faceCam(row: number, seat: number, dx = 0, lean = 0): readonly [number, number, number] {
-  return [cabinSeatX(seat) + dx, 1.62 + lean, seatZ(row) + 1.0];
+function faceCam(
+  row: number,
+  seat: number,
+  dx = 0,
+  lean = 0,
+  ahead = 0.9,
+): readonly [number, number, number] {
+  return [cabinSeatX(seat) + dx, 1.6 + lean, seatZ(row) + ahead];
 }
 function face(row: number, seat: number): readonly [number, number, number] {
-  return [cabinSeatX(seat), 0.8, seatZ(row)];
+  return [cabinSeatX(seat), 0.9, seatZ(row)];
 }
 
 const GROUND_SHOTS: readonly Shot[] = [
@@ -73,8 +80,8 @@ const GROUND_SHOTS: readonly Shot[] = [
     to: 108.98,
     drift: 0.006,
     keys: [
-      { t: 106.0, pos: faceCam(FRONT, 1, 0.1), look: face(FRONT, 0.6), fov: 52 },
-      { t: 108.98, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.6), fov: 46 },
+      { t: 106.0, pos: faceCam(FRONT, 1, 0.1, 0, 0.76), look: face(FRONT, 0.65), fov: 54 },
+      { t: 108.98, pos: faceCam(FRONT, 1, 0.05, 0, 0.76), look: face(FRONT, 0.65), fov: 48 },
     ],
   },
   {

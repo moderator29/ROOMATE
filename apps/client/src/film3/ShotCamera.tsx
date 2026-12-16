@@ -5,9 +5,10 @@
  * shot breathe like a hand-held camera without ever shaking.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { filmSeconds, smooth } from './clock.ts';
 
 export type Vec3 = readonly [number, number, number];
@@ -82,6 +83,8 @@ export function ShotCamera({
   /** The clock the shots are timed on; film 3's own unless a film passes its own. */
   readonly seconds?: () => number;
 }): null {
+  /* The film's lens is a director's: no raccoon fades for it. */
+  useEffect(() => registerDirectorCamera(), []);
   const built = useMemo<readonly Built[]>(
     () =>
       shots.map((shot) =>

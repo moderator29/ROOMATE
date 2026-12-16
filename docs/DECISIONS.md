@@ -4118,3 +4118,12 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
 - **Pictures are painted, never copied**: landscapes, still lifes, cut-out shapes, botanical prints, a dusk skyline, bold bands, posters, and the house raccoon's portrait.
 - **Softer furniture**: seat cushions, booth backs, banquettes and table tops use rounded boxes (`RoundedBoxGeometry`, already part of three's examples; no new dependency), one segment per curve, about a hundred triangles each.
 - Drinks on more tables (water carafes in the cafe, coffee and tea in the bakery, fizz at the burger grill) and a tall plant in each back corner.
+
+## 16 December 2026 — Lane 2: street life (traffic lights, crossings, markings, cyclists)
+
+- **Every interior crossroads of a district grid is signalled; edge junctions give way.** The founder asked for lights that really work; one signalled crossing per district read as decoration.
+- **One 60 s signal cycle** (red-amber, green, amber, all-red per street, then an all-walk stage with a countdown). 60 s divides the sim day, so a light is a pure function of the clock. The poles, the cars, the bikes and the walkers all read one running signal clock written by `CityLife`; the old clock stepped every quarter sim-hour and froze the lights.
+- **Cars stop on the painted line** (`SignalNode.stopM` from the road kit), not 8 m into the junction.
+- **Market Row's road section carries painted cycle lanes** (parking, cycle, two running, cycle, parking; still 13.2 m) with bicycle symbols.
+- **Cyclists are a traffic fleet of their own** on lanes down the cycle bands, under the same rules and lights (`TrafficFleet`). A vehicle ignores a character that keeps its own lane alongside (has a `facing` parallel to it); anyone crossing its path still stops it.
+- **Riders are drawn by the far crowd's flipbook**, not a new skinned tier: six cast raccoons carry a baked pedal stroke (two-bone IK to pedals and grips) and a foot-down stop. Bikes are built in the rider's leg lengths so every raccoon fits their bike. The bell uses the bus-bell sample until a bike bell is recorded (placeholder).

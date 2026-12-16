@@ -95,6 +95,11 @@ export const MARKINGS = {
   bay: { length: 5.6, width: 0.1, tick: 0.5 },
   /** An arrow on an approach lane, nose to tail. */
   arrow: { length: 5.0, width: 1.2, back: 6 },
+  /**
+   * The bicycle painted on a cycle lane: wheel radius and ring, hub to hub,
+   * stroke width; one this far after each junction, then every `pitch`.
+   */
+  cycleSymbol: { wheel: 0.3, ring: 0.06, base: 1.05, stroke: 0.06, pitch: 22, fromEnd: 9 },
   /** Box hatching: the stripes' width and their spacing. */
   hatch: { width: 0.12, pitch: 3.0, border: 0.2 },
   /** Double yellow lines along a kerb, and their gap. */
@@ -269,7 +274,7 @@ export const STREET_KIT = {
   pattern: {
     main: ['tree', 'bench', 'tree', 'utility'],
     commercial: ['tree', 'bench', 'tree', 'hoops', 'tree', 'utility'],
-    market: ['tree', 'bench', 'tree', 'hoops', 'tree', 'utility'],
+    market: ['tree', 'bench', 'tree', 'hoops', 'tree', 'utility', 'tree', 'hoops'],
     residential: ['tree', 'tree', 'utility'],
     side: ['tree', 'utility'],
     gated: ['tree', 'tree'],

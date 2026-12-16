@@ -4,6 +4,7 @@ export * from './vehicles.js';
 export * from './fares.js';
 export * from './routes.js';
 export * from './traffic.js';
+export * from './cycling.js';
 export * from './copy.js';
 export * from './vehicleModels.js';
 export * from './heroCar.js';

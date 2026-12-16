@@ -10085,3 +10085,15 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
 3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
    `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
 4. [ ] Film 4 (world showcase flythrough), when main sends the brief.
+
+## Lane 2 — street life (16 December, afternoon)
+
+- [x] Traffic lights that work: running signal clock, painted stop lines, every interior crossroads signalled, red-amber, countdown digits on the walk heads (582032f0)
+- [x] Pedestrian phases: passers wait at the kerb, cross on the walk, townsfolk route over the zebras (e12598c4)
+- [x] Road markings: Market Row cycle lanes with painted bicycles, more cycle hoops (19bc14d8)
+- [x] Raccoon cyclists: bike fleet on the cycle lanes obeying the lights, three bike types, riders pedalling with feet on the pedals, foot down when stopped, bell at walkers (817361b1, ce055afd)
+- [ ] Cyclists: verify in the running game at four sizes (first browser run hit a shader bug, fixed in ce055afd; reshoot pending memory)
+- [ ] Parked bikes at the cycle hoops
+- [ ] A recorded bike bell (bus bell is the placeholder)
+- [ ] Crowd: walking pairs, phone checkers, shopping bags, window shoppers
+- [ ] Snow crew polish and comedy moments (too many bags, rushing for the bus)

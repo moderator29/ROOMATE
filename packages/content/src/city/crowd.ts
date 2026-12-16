@@ -11,6 +11,7 @@
  */
 
 import type { VenueKind } from './venues.js';
+import type { VehicleKindId } from '../transit/vehicles.js';
 import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
 import { MALL_CASTING } from '../mall/people.js';
 
@@ -1418,6 +1419,53 @@ export const CITY_PASSERS = {
   windowStepM: 0.9,
   /** A group the hour keeps in asks again after this many seconds. */
   outSeconds: 20,
+  /**
+   * In the rain: hurrying in close under the shop awnings, out of the wet,
+   * metres in from the pavement's middle towards the fronts, both ways. No
+   * window shopping in the rain.
+   */
+  rainInM: 1.1,
+  /** Each way keeps this much of its own side, even tucked in. */
+  rainLaneShare: 0.35,
+} as const;
+
+/**
+ * Passers-by crossing the road (the founder, 16 December: "the pedestrian
+ * area too ... pedestrians roads and crosses"): at a zebra's kerb some of
+ * the groups walking past cross there (`world/life/passers.ts`). At a
+ * signalled junction they wait for the walking figure; at a plain zebra
+ * they look each way first. Seconds and metres.
+ */
+export const PASSER_CROSSING = {
+  /** Chance a group walking past a zebra's kerb crosses there. */
+  chance: 0.4,
+  /** A kerb end this close to a pavement ring is on it. */
+  reachM: 3.5,
+  /** At a plain zebra, a look each way before stepping out. */
+  lookSeconds: { min: 0.8, max: 2.2 },
+  /** Pace on the road once the walking figure flashes. */
+  hurry: 1.4,
+  /** How far along the kerb a group's own lane spreads where it waits, per metre of lane. */
+  spreadM: 1.1,
+} as const;
+
+/**
+ * Sitting out on a good day (the founder, 16 December, follow-up 3): the
+ * terrace stools fill with people with a coffee, chatting at the table
+ * (`world/life/terrace.ts`). How many of the stools by weather; nobody in
+ * the rain.
+ */
+export const TERRACE_SITTERS = {
+  shareByWeather: { bright: 0.75, overcast: 0.3, rain: 0, sleet: 0 } as Readonly<
+    Record<WeatherId, number>
+  >,
+  /** Out between these hours. */
+  hours: { from: 8, to: 21.5 },
+  /** Stools this close share a table and a conversation, metres. */
+  tableM: 1.7,
+  /** A stool somebody from the crowd is on, within this, is left to them. */
+  takenM: 0.45,
+  drawWithinM: 60,
 } as const;
 
 /**
@@ -1439,6 +1487,37 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+} as const;
+
+/**
+ * The plough: on a snow day some of the pickups on the road wear a blade
+ * and a roof beacon (`world/life/Ploughs.tsx`). Only the look changes: it
+ * drives, yields and stops like every other pickup.
+ */
+export const SNOW_PLOUGH = {
+  kinds: ['pickup'] as readonly VehicleKindId[],
+  /** The share of those that are ploughs, picked by vehicle id. */
+  share: 0.5,
+  blade: {
+    /** Across the road, as a multiple of the vehicle's width. */
+    widthOfVehicle: 1.18,
+    heightM: 0.5,
+    thickM: 0.07,
+    /** In front of the bumper, metres. */
+    aheadM: 0.32,
+    /** Off the road, metres, to the blade's bottom edge. */
+    liftM: 0.08,
+    /** Angled across the road so it throws the snow to the kerb, radians. */
+    angle: 0.3,
+    colour: '#e59a1c',
+  },
+  beacon: {
+    radiusM: 0.09,
+    heightM: 0.12,
+    colour: '#ffb21e',
+    /** Flashes a second. */
+    hz: 1.6,
+  },
 } as const;
 
 /**

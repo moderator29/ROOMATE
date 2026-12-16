@@ -28,9 +28,14 @@ describe('Market Row through the road kit', () => {
     expect(network.segments).toHaveLength(nx * (nz - 1) + nz * (nx - 1) + runOuts);
   });
 
-  it('signals one junction, with working heads, and gives way at the rest', () => {
-    expect(network.nodes.filter((n) => n.control === 'signals')).toHaveLength(1);
-    expect(signalPoles(layout).length).toBe(8);
+  it('signals every interior crossroads, with working heads, and gives way at the edge', () => {
+    const nx = MARKET_ROW_LAYOUT.def.grid.blocksX + 1;
+    const nz = MARKET_ROW_LAYOUT.def.grid.blocksZ + 1;
+    const interior = (nx - 2) * (nz - 2);
+    const signalled = network.nodes.filter((n) => n.control === 'signals');
+    expect(signalled).toHaveLength(interior);
+    expect(signalPoles(layout).length).toBe(8 * interior);
+    expect(network.nodes.filter((n) => n.box === true)).toHaveLength(1);
   });
 
   it('lays out every stretch with a positive length and a zebra in the middle', () => {

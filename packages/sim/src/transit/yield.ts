@@ -30,6 +30,13 @@ export interface CorridorVehicle {
 export interface CorridorCharacter {
   readonly x: number;
   readonly z: number;
+  /**
+   * Radians about Y, for a character that travels a lane of its own (a
+   * raccoon on a bike, a car to a bike). One going the same way or the
+   * opposite way, beside the body rather than in front of it, is keeping
+   * to its lane and is not in the way.
+   */
+  readonly facing?: number;
 }
 
 /**
@@ -37,6 +44,9 @@ export interface CorridorCharacter {
  * distance it takes to stop from it, plus the road covered while the driver
  * reacts, plus a fixed margin, so a faster vehicle always sees further.
  */
+/** Within about fifteen degrees of the same line counts as keeping a lane alongside. */
+const PARALLEL_COS = 0.966;
+
 export function corridorReach(speedMps: number): number {
   const c = TRAFFIC.yieldCorridor;
   const speed = Math.abs(speedMps);
@@ -66,6 +76,13 @@ export function corridorGap(
     const along = dx * fx + dz * fz;
     const lateral = Math.abs(dx * fz - dz * fx);
     if (lateral > half) continue;
+    if (
+      character.facing !== undefined &&
+      Math.abs(Math.cos(character.facing - vehicle.facing)) > PARALLEL_COS &&
+      lateral > vehicle.width / 2 + c.characterRadiusM
+    ) {
+      continue;
+    }
     /* Anyone inside the body's own footprint is gap 0, whichever half. */
     const touching =
       lateral <= vehicle.width / 2 + c.characterRadiusM &&

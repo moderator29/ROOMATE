@@ -9,9 +9,12 @@
  * (`ROAD_SECTION_OF_DISTRICT`), so the kerb stands where the district's own
  * pavement edge already was and nothing built on the blocks moves.
  *
- * Junction control: the interior crossroads nearest the district's middle is
- * signalled (the district card's "one signalled junction"); every other
- * crossroads gives way.
+ * Junction control: every interior crossroads is signalled (the founder,
+ * 16 December: "make traffic light work clean and real", which one set of
+ * lights in the middle of the district never showed from most streets).
+ * Each runs its own offset (`signalAt`), so they never change in step. The
+ * one nearest the district's middle keeps its yellow box. The edge
+ * junctions, where the streets run out of the district, give way.
  * Every stretch between junctions long enough for one has a zebra at its
  * middle.
  *
@@ -52,7 +55,7 @@ export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
   const midX = (layout.bounds.minX + layout.bounds.maxX) / 2;
   const midZ = (layout.bounds.minZ + layout.bounds.maxZ) / 2;
 
-  let signalled = '';
+  let boxed = '';
   let best = Infinity;
   xs.forEach((x, i) =>
     zs.forEach((z, j) => {
@@ -60,7 +63,7 @@ export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
       const d = Math.hypot(x - midX, z - midZ);
       if (interior && d < best) {
         best = d;
-        signalled = id(i, j);
+        boxed = id(i, j);
       }
     }),
   );
@@ -68,8 +71,9 @@ export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
   const nodes: RoadNode[] = [];
   xs.forEach((x, i) =>
     zs.forEach((z, j) => {
-      const control: RoadNode['control'] = id(i, j) === signalled ? 'signals' : 'give-way';
-      nodes.push({ id: id(i, j), x, z, control, ...(control === 'signals' ? { box: true } : {}) });
+      const interior = i > 0 && i < xs.length - 1 && j > 0 && j < zs.length - 1;
+      const control: RoadNode['control'] = interior ? 'signals' : 'give-way';
+      nodes.push({ id: id(i, j), x, z, control, ...(id(i, j) === boxed ? { box: true } : {}) });
     }),
   );
 

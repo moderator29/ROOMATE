@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK, SIGNAL_TIMING } from '@roomate/content';
+import { CLOCK, SIGNAL_CYCLE_SECONDS, SIGNAL_TIMING } from '@roomate/content';
 import {
   approachGroups,
   crossingSignalAt,
   junctionCycle,
+  secondsUntilWalk,
   signalAt,
   signalSeconds,
+  type Aspect,
 } from './signal.js';
 
 describe('junction signals', () => {
@@ -40,6 +42,58 @@ describe('junction signals', () => {
       (s) => JSON.stringify(signalAt('north', s)) !== JSON.stringify(signalAt('south', s)),
     );
     expect(differ).toBe(true);
+  });
+
+  it('shows red and amber before every green, and amber after it', () => {
+    for (const group of [0, 1] as const) {
+      let last: Aspect | null = null;
+      const order: Aspect[] = [];
+      for (let s = 0; s < junctionCycle() * 2; s += 0.1) {
+        const head = signalAt('jn-order', s).groups[group];
+        if (head !== last) order.push(head);
+        last = head;
+      }
+      for (let i = 0; i < order.length; i += 1) {
+        if (order[i] === 'green') {
+          if (i > 0) expect(order[i - 1]).toBe('redAmber');
+          if (i + 1 < order.length) expect(order[i + 1]).toBe('amber');
+        }
+        if (order[i] === 'redAmber' && i + 1 < order.length) expect(order[i + 1]).toBe('green');
+      }
+    }
+  });
+
+  it('counts the flashing walk down to the red figure', () => {
+    const seen = new Set<number>();
+    for (let s = 0; s < junctionCycle(); s += 0.1) {
+      const state = signalAt('jn-count', s);
+      if (state.walk === 'flash') {
+        expect(state.countdown).toBeGreaterThan(0);
+        expect(state.countdown).toBeLessThanOrEqual(SIGNAL_TIMING.walkFlash);
+        seen.add(state.countdown);
+      } else {
+        expect(state.countdown).toBe(0);
+      }
+    }
+    expect(seen.size).toBe(SIGNAL_TIMING.walkFlash);
+  });
+
+  it('says how long a person at the kerb waits for the walk', () => {
+    for (let s = 0; s < junctionCycle() * 2; s += 0.5) {
+      const wait = secondsUntilWalk('jn-kerb', s);
+      expect(wait).toBeGreaterThanOrEqual(0);
+      expect(wait).toBeLessThan(junctionCycle());
+      expect(signalAt('jn-kerb', s + wait + 0.01).walk).toBe('walk');
+      if (wait === 0) expect(signalAt('jn-kerb', s).walk).toBe('walk');
+    }
+  });
+
+  it('runs a minute a loop, which divides the sim day, so a minute of the day is a phase', () => {
+    expect(junctionCycle()).toBe(SIGNAL_CYCLE_SECONDS);
+    expect((24 * CLOCK.secondsPerSimHour) % junctionCycle()).toBe(0);
+    expect(signalAt('jn-day', signalSeconds(1, 611.5))).toEqual(
+      signalAt('jn-day', signalSeconds(4, 611.5)),
+    );
   });
 
   it('turns the sim clock into signal seconds at the sim speed', () => {

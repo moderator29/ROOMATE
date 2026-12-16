@@ -185,7 +185,6 @@ import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
-import { useProfile } from '../state/profile.ts';
 import { nextFlatStep } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';

@@ -59,6 +59,9 @@ const E = KITCHEN_3AM_FREEZE;
 
 /** Seconds a bubble takes to fade once its line ends (`BUBBLE_OUT` on the stage), so the accusation is gone before the answers slide in. */
 const BUBBLE_GONE = 0.25;
+/** Where the owner watches breakfast from: beside the hob, west of it, clear of the camera's line. */
+const BESIDE_HOB: PlanPoint = [9.35, 2.0];
+
 /** Reading time for a line: 60 ms a letter, never under 1.6 s (COM-145). */
 export function readSeconds(text: string): number {
   return Math.max(1.6, text.length * 0.06);
@@ -617,18 +620,43 @@ function amends(voice: OwnerVoice): Ending {
         sauce: 0.6,
       },
     ],
+    /*
+     * The owner steps round to the island's end, beside the hob rather than
+     * between it and the room, so the shot has both faces and the pan.
+     */
     owner: [
       {
         from: E,
-        to: E + 2.2,
+        to: E + 1.4,
         at: CATCH,
         look: 'thief',
         clip: 'hands-hips',
         expression: 'surprised',
       },
-      { from: E + 2.2, to: E + 6, at: CATCH, look: 'thief', clip: 'listen', expression: 'hungry' },
-      { from: E + 6, to: E + 8, at: CATCH, look: 'thief', clip: 'talk', expression: 'happy' },
-      { from: E + 8, to: E + 10, at: CATCH, look: 'thief', clip: 'laugh', expression: 'happy' },
+      {
+        from: E + 1.4,
+        to: E + 2.2,
+        path: [CATCH, BESIDE_HOB],
+        look: 'thief',
+        expression: 'surprised',
+      },
+      {
+        from: E + 2.2,
+        to: E + 6,
+        at: BESIDE_HOB,
+        look: 'thief',
+        clip: 'listen',
+        expression: 'hungry',
+      },
+      { from: E + 6, to: E + 8, at: BESIDE_HOB, look: 'thief', clip: 'talk', expression: 'happy' },
+      {
+        from: E + 8,
+        to: E + 10,
+        at: BESIDE_HOB,
+        look: 'thief',
+        clip: 'laugh',
+        expression: 'happy',
+      },
     ],
     third: THIRD_ASLEEP,
     lines: [
@@ -644,9 +672,8 @@ function amends(voice: OwnerVoice): Ending {
     ],
     camera: [
       { t: E + 1, target: [9.8, 0.95, 1.8], azimuth: 12, pitch: 30, distance: 4.8 },
-      /* From the dining side: the owner stands between the room and the hob, so a shot from the room has only his back. */
-      { t: E + 6, target: [10.2, 1.0, 1.8], azimuth: -38, pitch: 26, distance: 3.9 },
-      { t: E + 10, target: [10.1, 0.95, 1.9], azimuth: -34, pitch: 30, distance: 4.6 },
+      { t: E + 6, target: [9.9, 1.0, 1.6], azimuth: 14, pitch: 26, distance: 3.9 },
+      { t: E + 10, target: [9.85, 0.95, 1.7], azimuth: 16, pitch: 30, distance: 4.6 },
     ],
   };
 }

@@ -753,12 +753,18 @@ Game first (4ef702d4, cbeaec4b): Gull Point is upgraded in the game, then shot.
 - [x] Arrival: boarding a flight to Saltmere Coast plays a landing card and puts him on the Gull Point halt (`state/trip.ts`, `world/coast/play/`); he walks the coast (halt, ramp, crossing, steps, sand, water's edge) and flies home from the halt to Number 14
 - [x] Takes fitted: `pnpm film3:takes` writes the take table from lengths.json; film 183.2 s
 - [x] e2e `tests/e2e/coast-trip.spec.ts`: book, scan, board, land, stand, fly home (green twice on phone)
-- [ ] Coast stills approved by the coordinator (four sizes, plus shore, above, promenade)
+- [x] Coast stills approved by the coordinator at 54bb147a (four sizes, plus shore, above, promenade)
+- [x] Coordinator's coast fixes (15 to 16 December): beige fur out of doors (the room light at 1.15 under a sky; `characterEnv.ts`, outdoor 0.45, now on the street too); budget steps a to d (near-only shadows on layer 5, far block cards from 120 m, the lite far crowd, wires thinned past 110 m) and tier thinning of the rentals
+- [x] Polish send-backs (16 December): halt waiters clear of the arrival spot and of each other (`coastPeople.ts` `spaced`, tested); the tram's rounded eaves, window and door seals, brass waist strip and cantrail, framed door leaves; the Salty Gull's scalloped awning, counter flap, picture menus (no words), cool box, crates and stool foot rings
+- [ ] Coast budget held to high ≤350k / 200 calls, low ≤150k / 120 calls in every sample: beach high reads 344k to 532k between runs (load timing), beach low 153k to 173k / 127 to 130 calls, promenade high about 550k / 347 calls since the 16 December integration merge
 - [x] Snow on the flight home: `SEASON` in packages/content (winter), `?season=` overrides in dev only
 - [x] Phone budget: COAST_DETAIL tiers, MergeLocal strips, lean blocks (numbers in the Lane E report)
 - [x] The Salty Gull's name board as painted planks
 - [ ] SMALL-DETAILS §17 rest: footprints, café terrace, fish-and-chips window, moored boats, pier lamps, sand on the steps, towels on balconies, the gull that steals chips, timetable and bench at the halt
-- [ ] Film beats (wave 49): a HUD-and-thumb gameplay shot; the overweight bag at check-in; the jet bridge (Lane D AP-15, when it lands); a sunburn beat on the way home
+- [x] Film beat, sunburn, in the game first: flying home leaves him sunburnt (`trip.sunburnt`, `SUNBURN_TINT`), red in the flat and on the street
+- [x] Film beat, HUD and thumb: the play moments at check-in, boarding and the photo (`film3/overlay/overlayScript.ts`)
+- [ ] Film beat, the overweight bag: needs the game to weigh the hold bag at check-in (`holdBagMaxKg` 23 is in content and nothing reads it; Lane 1's flight code; the fee is a money event, so it must be real)
+- [ ] Film beat, the jet bridge: waits for Lane D's AP-15
 - [ ] Film sets after approval: airport (AIRPORT_FILM_ANCHORS, take-off seen from the window, radio and PA), cabin, coast, snow; lips from voiceTakeLips; the take-off sound bed
 - [ ] Preview render at 640x296, stills, then the final render
 

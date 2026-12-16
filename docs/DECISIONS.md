@@ -3913,3 +3913,15 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Laundry is free at home (SYS-116).** The wash and the dry cost nothing now, so every chore leaves the jar better off than its steps cost. This is tested.
 - **What a raccoon buys for himself comes out of his own pocket (SYS-117).** Meals, coffee and the long shower are paid from the purse when the action starts. They are never paid from the rent jar, and an empty jar no longer refuses a meal while the purse is full. Roommates never touched the jar, and they still do not. Sim: `InteractWorld.pocketMinor` and `InteractionEffects.pocketDelta`.
 - Why: before this, a player who worked in the city still missed rent with a full purse, and fifteen real minutes at the laptop paid the week. Now the week has to be worked, in the flat or in the city, and either one can pay the rent.
+
+## 2026-12-16 — Gull Point to budget, fur out of doors, sunburn (Lane E)
+
+- **A raccoon out of doors takes the room's light at 0.45, not 1.15.** The cream room environment at full strength under a sky washed his fur to beige (the arrival still). `CharacterEnvIntensity` in `scene/lighting/characterEnv.ts`; the coast and the street set the outdoor value; the flat keeps the room's.
+- **Only near things cast shadows at the coast (40 m).** Merged strips cast through positions-only copies on layer 5, which only the sun's shadow camera draws (`MergeLocal` `oneShadow`, `ShadowOnlyLayer`).
+- **Far hotel and town blocks are cards past 120 m** (`blockCard.ts`, a three `LOD` per strip): a balcony bay drawn once on canvas, repeated.
+- **Crowd gets an optional lite far body** (`Crowd` `lite`, off by default; the coast turns it on at 45 m, about 410 triangles a figure instead of 1100). Other scenes are unchanged.
+- **Overhead wires thin out past 110 m** (`userData.thin`, `MergeLocal` `thinFrom`).
+- **The rentals thin by tier** (`rentalShare`: high 1, mid 0.8, low 0.6), the same seeded layout at every tier.
+- **The girl in the blue skirt at the halt stays.** She is one of the four approved townsfolk (2026-12-10, from `docs/refs/sheets/batch-2B-townsfolk.png`), not a stand-in.
+- **Home from the coast, he is sunburnt in the game first** (`trip.sunburnt`, `SUNBURN_TINT`: his own materials multiplied past white in red), so the film's tomato line is a state of play, not a film fake. It clears when the game is next opened.
+- **The Salty Gull's menu is pictures, no words** (`COAST_BEACH.menu`: lolly, bottle, chips, coffee, priced in coin marks), so it reads in any language.

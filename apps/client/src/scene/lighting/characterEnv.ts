@@ -17,3 +17,9 @@ import { ROOM_ENV_INTENSITY } from './roomEnvironment.ts';
 export const OUTDOOR_ENV_INTENSITY = 0.45;
 
 export const CharacterEnvIntensity = createContext<number>(ROOM_ENV_INTENSITY);
+
+/**
+ * How sunburnt a raccoon is, 0 to 1: his own copies of his materials take
+ * that share of `SUNBURN_TINT`'s red (`CharacterRig.tsx`). Nobody else's.
+ */
+export const CharacterSunburn = createContext<number>(0);

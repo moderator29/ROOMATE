@@ -38,6 +38,7 @@ import {
   CITY_LIGHT,
   MARKET_ROW_MARKET,
   pitch2Shot,
+  SUNBURN_TINT,
   type CharacterId,
 } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
@@ -103,6 +104,12 @@ import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import {
+  CharacterEnvIntensity,
+  CharacterSunburn,
+  OUTDOOR_ENV_INTENSITY,
+} from '../scene/lighting/characterEnv.ts';
+import { useTrip } from '../state/trip.ts';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
@@ -160,6 +167,7 @@ export function StreetScene({
    * sim day. Behind the same flag as the performance read-out and read
    * nowhere else: a player never reaches it.
    */
+  const sunburnt = useTrip((s) => s.sunburnt);
   const asked = useMemo(() => (typeof window === 'undefined' ? null : debugHour()), []);
   /*
    * The hour the street opens on, read once.
@@ -579,15 +587,20 @@ export function StreetScene({
         {/* The ear, at the raccoon's head, facing the way the camera faces. */}
         <SoundListener motion={motionRef} />
         {filming || filmShot !== null ? null : (
-          <LocalPlayer
-            characterId={characterId}
-            start={start}
-            arrivals={arrivals}
-            obstacles={MARKET_ROW_OBSTACLES}
-            input={walking}
-            onMove={onMove}
-            rideRef={ride}
-          />
+          /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
+          <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
+            <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+              <LocalPlayer
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                obstacles={MARKET_ROW_OBSTACLES}
+                input={walking}
+                onMove={onMove}
+                rideRef={ride}
+              />
+            </CharacterSunburn>
+          </CharacterEnvIntensity>
         )}
         {/*
         The drive. Mounted only while the player is in something, so a

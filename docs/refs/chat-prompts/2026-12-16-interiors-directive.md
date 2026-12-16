@@ -2810,3 +2810,29 @@ Images: `yacht-refs-superyacht-aerials-1.png`, `yacht-refs-superyacht-aerials-2.
 ````text
 Some options to give to the yatch agents to upgrade small from this views you get the looks and should not only be 1 few mores okay same as that riverside terminal more areas like that but different name and looks you get those would make it a whole city vibes you get make it clean and vibrant
 ````
+
+## Follow-up 12 (16 Dec), word for word: Film 4 may run to 8 minutes; Film 1 gets neighbour and friend visits
+
+````text
+Bro if the film 4 can go over 5 mins that would make it get everywhere in the entire game I prefer it does pass the 5 mins even if it would get to 8 mins you get I want that big serious work have gone down also make it possible you go from a flat and enter Neigbour room too you get you know and they open it should be done by film 1 I guess it part contain flat so that action should happen and like friends Neigbour or next door or also one too that going shopping with a friend or going to visit a friend in another area you get the flow from my flat to road to cab to his place to the lift to enter and to get to his room and knock button when Knock it come and open it and you know and so on.. this are stuffs I need in film 1 too quick sharp and they friends Neigbour should show they talking you get what I mean when i get there to come open door and my knocking sound it should not be too loud you get and make it unique clean sharp and lovely!!! Clean easy additions please let's get this done asap all this works okay ?!  Use more Meshy for this if need be you get make all this clean sharp and lovely okay ?!
+````
+
+## Follow-up 13 (16 Dec), word for word: ElevenLabs, high quality, real video only, inside every place
+
+````text
+And elevenlabs too bro make the videos quality and very good bro not some quick rubbish please okay same as the film 4 very very clean high quality entering every areas inside cars views airport inside planes views etc many many everywhere that can be caught and videos and make sure non of it is images but videos of all this stuffs videos capturing flows etc
+````
+
+## Follow-up 14 (16 Dec), word for word: character quality, addictive play, then main, Railway and Resend
+
+Image: `advisor-notes-character-quality-addictive.jpg` (the founder's notes after seeing screenshots: 1 don't over-promise, 2 character quality must match the environment — expressive faces, detailed fur, good clothing, natural movement, personality, 3 make the first gameplay experience addictive).
+
+````text
+This for the film and can please update in game too and recapture if needs be I haven't shown founder the game but just some SS so he said no 2 and 3 is important so the expression etc also the game play addictiveness is important too you get me and also good clothing if we do have does screenshots let me show him some expressions and some good clothing that we have you get and once the video don't get on the 2-3 quality he said he want more clean you get I think he haven't seen the game that's why he's saying this after the video is ready we push all works to main okay and then connect it to railway host it connect to resend but does sim games needs logins ? Or ?
+````
+
+## Follow-up 15 (16 Dec), word for word: login first, email and password, 4-digit code, usernames, 10-day sessions, getroomate.app
+
+````text
+Fucking love you I like the 1-5 you suggest add few more and let round up and 5 they pick and can start playing brother you get yes when film 4 is done you do the landing page stuffs and other stuffs I think all users should be need to login first and that's why we using the easy step email and password and then when they get it they select a username type if it's available they get it or they try other username available and we give options down the areas you get how instagram Facebook etc does it but let make it easy clean and fast so it won't stress them and they also login back with their username and password and one thing when on another phone option to sign up and sign in but when sign up on your browser it should not be asking for password or login back only after 10 days of not logging in okay you get me or in another browser you get the flow let get that done too now asap okay ?! You can do this ones asap okay and the code should be 4 digits what do you say I get from resend the domain is bought already you would see it check vercel it's getroomate.app that's the one situatable that's available I want everyone to be able to start playing the game immediately we done with the video and all work push to main you get me ?
+````

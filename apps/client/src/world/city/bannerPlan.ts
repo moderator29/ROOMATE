@@ -11,7 +11,7 @@ import type { BuildingRecord, Fascia, TowerBox } from '@roomate/world';
 import type { StreetlightSpot } from '../road/streetlights.ts';
 
 /** The shape of a banner's face, which is also its cell in the atlas. */
-export type BannerFormat = 'pole' | 'hang' | 'facade' | 'board';
+export type BannerFormat = 'pole' | 'hang' | 'facade' | 'board' | 'crown';
 
 export interface BannerFace {
   readonly art: string;
@@ -42,6 +42,8 @@ export interface BannerPiece {
   readonly sz: number;
   readonly rotationY: number;
   readonly lit: boolean;
+  /** A lit piece's colour; the edge light when left out. */
+  readonly colour?: string;
 }
 
 /** A wire across the street, sagging between two columns. */
@@ -184,8 +186,8 @@ function overheadBanners(
     wires.push({ from, to, sag: k.sag });
     const span = toZ - fromZ;
     for (let p = 0; p < k.perSpan; p += 1) {
-      /* Over the carriageway, clear of the pavements. */
-      const t = 0.22 + (0.56 * (p + 0.5)) / k.perSpan;
+      /* Across the street, front to front, clear of the walls. */
+      const t = (1 - k.spread) / 2 + (k.spread * (p + 0.5)) / k.perSpan;
       const wireY = k.height - k.sag * 4 * t * (1 - t);
       faces.push({
         art: pick(k.sequence, panel + i),
@@ -195,7 +197,7 @@ function overheadBanners(
         z: fromZ + span * t,
         /* The faces look down the street. */
         rotationY: Math.PI / 2,
-        width: Math.min(k.width, (span * 0.56) / k.perSpan - 0.3),
+        width: Math.min(k.width, (span * k.spread) / k.perSpan - 0.4),
         height: k.tall,
         finish: 'fabric',
         sway: k.sway,

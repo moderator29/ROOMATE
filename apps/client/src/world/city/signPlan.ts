@@ -1,6 +1,7 @@
 /**
  * Where the city's names go: a fascia over every rolled shopfront, and a
- * name near the top of every downtown tower.
+ * name on the kit's own shop boards. The towers' names are their tenants'
+ * now (`towerSignage.ts`).
  *
  * The street's shop boards were coloured boxes with nothing on them; the
  * founder's references have a lit name over every door and logo crowns on
@@ -10,7 +11,7 @@
  */
 
 import { NEW_BRANDS, type Brand } from '@roomate/content';
-import { rotationOf, type BuildingRecord, type CityTower } from '@roomate/world';
+import { rotationOf, type BuildingRecord } from '@roomate/world';
 
 export interface SignQuad {
   readonly brandId: string;
@@ -23,20 +24,6 @@ export interface SignQuad {
   readonly width: number;
   readonly height: number;
 }
-
-/** Brands that put their names on a tower rather than over a shop door. */
-const CROWN_CATEGORIES = new Set([
-  'bank',
-  'hotel',
-  'tech',
-  'electronics',
-  'cinema',
-  'gym',
-  'travel',
-  'fashion',
-  'club',
-  'lounge',
-]);
 
 /** Nobody puts a petrol station or a car showroom over a high-street door. */
 const NOT_ON_A_SHOP = new Set(['fuel', 'car-dealer', 'bank', 'hotel']);
@@ -52,7 +39,6 @@ function pick(brands: readonly Brand[], key: string): Brand | undefined {
 }
 
 const SHOP_BRANDS = NEW_BRANDS.filter((brand) => !NOT_ON_A_SHOP.has(brand.category));
-const CROWN_BRANDS = NEW_BRANDS.filter((brand) => CROWN_CATEGORIES.has(brand.category));
 
 /** A sign face is four times as wide as it is tall: `SIGN_FACE` in the bible. */
 const ASPECT = 4;
@@ -83,41 +69,6 @@ export function shopSigns(
       width,
       height: width / ASPECT,
     });
-  }
-  return out;
-}
-
-export function crownSigns(towers: readonly CityTower[]): readonly SignQuad[] {
-  const out: SignQuad[] = [];
-  for (const tower of towers) {
-    if (!tower.near) continue;
-    const top = tower.tiers[tower.tiers.length - 1];
-    if (top === undefined) continue;
-    const brand = pick(CROWN_BRANDS.length > 0 ? CROWN_BRANDS : NEW_BRANDS, tower.id);
-    if (brand === undefined) continue;
-    const cx = (top.minX + top.maxX) / 2;
-    const cz = (top.minZ + top.maxZ) / 2;
-    const alongX = top.maxX - top.minX;
-    const alongZ = top.maxZ - top.minZ;
-    const faces = [
-      { rotationY: 0, x: cx, z: top.maxZ + 0.15, span: alongX },
-      { rotationY: Math.PI, x: cx, z: top.minZ - 0.15, span: alongX },
-      { rotationY: Math.PI / 2, x: top.maxX + 0.15, z: cz, span: alongZ },
-      { rotationY: -Math.PI / 2, x: top.minX - 0.15, z: cz, span: alongZ },
-    ];
-    for (const face of faces) {
-      const width = Math.min(16, face.span * 0.62);
-      const height = width / ASPECT;
-      out.push({
-        brandId: brand.id,
-        x: face.x,
-        y: top.top - 2.4 - height / 2,
-        z: face.z,
-        rotationY: face.rotationY,
-        width,
-        height,
-      });
-    }
   }
   return out;
 }

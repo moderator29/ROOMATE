@@ -4127,3 +4127,24 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
 - **Market Row's road section carries painted cycle lanes** (parking, cycle, two running, cycle, parking; still 13.2 m) with bicycle symbols.
 - **Cyclists are a traffic fleet of their own** on lanes down the cycle bands, under the same rules and lights (`TrafficFleet`). A vehicle ignores a character that keeps its own lane alongside (has a `facing` parallel to it); anyone crossing its path still stops it.
 - **Riders are drawn by the far crowd's flipbook**, not a new skinned tier: six cast raccoons carry a baked pedal stroke (two-bone IK to pedals and grips) and a foot-down stop. Bikes are built in the rider's leg lengths so every raccoon fits their bike. The bell uses the bus-bell sample until a bike bell is recorded (placeholder).
+
+## 16 December 2026: accounts are email and password (superseded the same day, see the next entry)
+
+The user chose email sign-up so players can invite friends, message and talk by voice. Decided:
+
+- Anyone can play at once as a guest (Supabase anonymous auth). No wall before the game.
+- Sign up with email and password, from the guest account, so progress carries over. Needed for invites, friends, messages and voice.
+- Forgot password sends a reset link by email through Resend (Supabase custom SMTP). The confirm-your-email link is sent too, but play is never blocked on it; only messaging and voice wait for a confirmed address, to keep spam out.
+- Google and Apple sign-in can be added later on the same accounts.
+- Needs from the founder, when we get there: the Resend key and a sending domain, entered by him through the secure form. No hosted Supabase changes without his word.
+
+## 16 December 2026: login first, 4-digit email code, usernames, 10-day sessions
+
+The user's later word the same day replaces the guest-first entry above. Every player signs in before playing, because invites, friends, messages and voice all need a real account.
+
+- Sign up: email and password, then a 4-digit code sent by email through Resend from getroomate.app (domain on the team's Vercel DNS). Codes last 10 minutes, five wrong tries then a new code, resend after 30 seconds, stored hashed, never logged.
+- Then pick a username: live availability check as you type, and suggestions offered when it is taken.
+- Sign in with username or email, plus password. Forgot password sends a 4-digit code the same way.
+- A browser stays signed in until 10 days without playing; then, or in a new browser or phone, the player signs in again.
+- Pick-your-raccoon on the landing page carries straight into the game after sign-up.
+- Hosted Supabase changes (tables for codes and usernames) are written as migrations in the repo and applied only with the founder's word.

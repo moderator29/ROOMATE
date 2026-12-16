@@ -37,6 +37,23 @@ Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-dire
 - [ ] Shop names generator in content for the street wall (fascias still use the brand bible).
 - [ ] The flat: lamp shades glowing at night, throws and cushions, labelled kitchen products (not reached this push).
 
+## Lane 1, 16 Dec: city brands, banners, towers (branch `lane1-city-brands`)
+
+The founder: big banners in the streets and on the skyscrapers, lit shop signs, clean branding on the towers, not every tower (some are homes), the kerb snow lumpy and settled. Stills: `docs/screens/lane1-city-2026-12-16/` (844x390).
+
+- [x] HD look merged; kerb snow rebuilt as a lumpy bank with grain, sparkle, blue-grey hollows, dirty road edge and patchy slush (`world/winter/kerbSnow.ts`, `snowGrain.ts`, `KERB_SNOW`).
+- [x] Street banners (`STREET_BANNERS`, `world/city/bannerPlan.ts`, `StreetBanners.tsx`): lamp-post pairs in district sequences, overhead spans across the Row (bigger, 3.4 x 4 m), tall lit facade banners, roof signs on lower buildings, three roadside billboards.
+- [x] Tower tenants (`TOWER_TENANTS`, `TOWER_SIGNAGE`, `world/city/towerSignage.ts`): every tower is office, hotel, mall or home. Commercial towers get lit crown names (near and far tiers), tall lit banners and roof signs; homes get a lobby name plate only. The towers closing the Row's view are always branded (`row-end-day`).
+- [x] Keyhole Tower: the hero diagrid is the landlord's head office, with a gold crown name, gold ring and gold corner lines.
+- [x] Banners and tower signs in the winter film set (`film3/sets/WinterRow.tsx`).
+- [ ] Curved corner screen at the avenue and e1 (`CORNER_SCREEN` tuning is in content; no component yet).
+- [ ] Check how far the overhead spans should sit from the Row's end so the far towers still read from mid-street.
+- [ ] Item 4, the premium boulevard: glazed lit shopfronts, long dark awnings with serif names, heaters, pale paving, granite kerbs, cycle lanes, autumn trees, bollards, A-boards, lit planters, shelters; lights coming on in groups. Terraces placed with lane 3 through content.
+- [ ] Banners on the other main streets, each with its own district sequence.
+- [ ] Trees library by district; the public plaza; district identities (Market Row, Lampside, The Green, Saltmere).
+- [ ] Stills still missing: row-end at night, a clear Keyhole close-up, tablet and desktop sets.
+- [ ] Footprints in the pavement snow.
+
 ## Epic look 16 Dec (city look and presentation lead; branch `worktree-agent-a289576fdfc88575b`)
 
 The founder: the city "looks dry", "the whole game needs some epic looks", and follow-up 3 (weather on the ground). Stills: `docs/screens/epic-look-2026-12-16/` (before-* and after-*, 844x390).

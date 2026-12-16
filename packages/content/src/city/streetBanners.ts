@@ -213,18 +213,26 @@ export const STREET_BANNERS = {
   overhead: {
     /** The Row's centre line, z: the spans cross it between the fronts either side. */
     streetZ: 26,
-    /** Spans across the street, between these x positions (district metres). */
-    fromX: 6,
-    toX: 56,
+    /**
+     * Spans across the street, between these x positions (district metres):
+     * the Row's block east of the avenue, so four spans line up down it.
+     */
+    fromX: 14,
+    toX: 47,
     spans: 4,
     /** The wire's height at its ends, and its sag in the middle. */
-    height: 8.1,
-    sag: 0.35,
-    /** Panels per span: their size, and the gap from the wire. */
+    height: 8.4,
+    sag: 0.3,
+    /**
+     * Panels per span: big enough to frame the street from the pavement
+     * (the reference's street of banners), their feet well over a bus.
+     */
     perSpan: 4,
-    width: 1.35,
-    tall: 1.7,
-    drop: 0.18,
+    width: 2.1,
+    tall: 2.6,
+    drop: 0.12,
+    /** The share of the span, front to front, the panels spread across. */
+    spread: 0.8,
     sway: 0.07,
     sequence: [
       'winter-market',

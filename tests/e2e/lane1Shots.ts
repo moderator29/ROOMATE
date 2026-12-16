@@ -24,11 +24,12 @@ export const LANE1_SHOTS: readonly Lane1Shot[] = [
   /* Snow on the kerb and the tops, along the Row's north pavement. */
   { name: 'snow-kerb-day', at: ROW, hour: 11, eye: '22,1.5,30.5', look: '-8,0.4,34' },
   { name: 'snow-kerb-high', at: ROW, hour: 11, eye: '14,4.5,28', look: '2,0,34' },
+  { name: 'snow-close', at: ROW, hour: 11, eye: '32,1.1,30.4', look: '25,0.1,33.2' },
   { name: 'snow-kerb-dusk', at: ROW, hour: 15.6, eye: '22,1.5,30.5', look: '-8,0.4,34' },
   /* The Row west from the middle of the carriageway, by day, at dusk and at night. */
-  { name: 'row-day', at: ROW, hour: 11, eye: '40,2.2,26', look: '-20,5,26' },
-  { name: 'row-dusk', at: ROW, hour: 15.9, eye: '40,2.2,26', look: '-20,5,26' },
-  { name: 'row-night', at: ROW, hour: 21.5, eye: '40,2.2,26', look: '-20,5,26' },
+  { name: 'row-day', at: ROW, hour: 11, eye: '58,2.2,26', look: '-10,5,26' },
+  { name: 'row-dusk', at: ROW, hour: 15.9, eye: '58,2.2,26', look: '-10,5,26' },
+  { name: 'row-night', at: ROW, hour: 21.5, eye: '58,2.2,26', look: '-10,5,26' },
   /* Up at the Row's north fronts: the tall banners and the roof signs. */
   { name: 'fronts-day', at: ROW, hour: 11, eye: '34,1.7,19.5', look: '8,13,40' },
   { name: 'fronts-night', at: ROW, hour: 21.5, eye: '34,1.7,19.5', look: '8,13,40' },

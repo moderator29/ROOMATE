@@ -41,7 +41,7 @@ export interface BannerAtlas {
   readonly rects: ReadonlyMap<string, AtlasRect>;
 }
 
-interface Cell {
+export interface Cell {
   readonly x: number;
   readonly y: number;
   readonly w: number;
@@ -457,6 +457,30 @@ function paintBrand(
   context.fillRect(c.x, c.y + c.h - unit * 0.28, c.w, unit * 0.28);
 }
 
+/**
+ * One art in one format into a cell of any canvas: the atlas, or a screen's
+ * pane. `done` runs when a brand's mark has loaded and been drawn. False if
+ * there is no such art.
+ */
+export function paintArt(
+  context: CanvasRenderingContext2D,
+  id: string,
+  format: BannerFormat,
+  cell: Cell,
+  done: () => void,
+): boolean {
+  const art = bannerArt(id);
+  if (art === undefined) return false;
+  if (art.kind === 'event') {
+    paintEvent(context, art, format, cell);
+    return true;
+  }
+  const brand = brandById(art.brandId);
+  if (brand === undefined) return false;
+  paintBrand(context, brand, art.line ?? brand.tagline, format, cell, done);
+  return true;
+}
+
 /** Paints every wanted face into one texture. Marks arrive a moment later. */
 export function paintBanners(
   wanted: readonly { readonly art: string; readonly format: BannerFormat }[],
@@ -476,16 +500,7 @@ export function paintBanners(
   };
   for (const [key, cell] of cells) {
     const [format, id] = key.split(':') as [BannerFormat, string];
-    const art = bannerArt(id);
-    if (art === undefined) continue;
-    if (art.kind === 'event') {
-      paintEvent(context, art, format, cell);
-    } else {
-      const brand = brandById(art.brandId);
-      if (brand === undefined) continue;
-      paintBrand(context, brand, art.line ?? brand.tagline, format, cell, done);
-    }
-    rects.set(key, uv(cell));
+    if (paintArt(context, id, format, cell, done)) rects.set(key, uv(cell));
   }
   texture.needsUpdate = true;
   return { texture, rects };

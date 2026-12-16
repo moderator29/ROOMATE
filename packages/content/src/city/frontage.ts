@@ -148,7 +148,15 @@ export const KERB_SNOW = {
     opacity: 0.7,
   },
   colour: '#eef2f6',
-  dirty: '#8d949b',
+  dirty: '#7f868d',
+  /** The cold blue-grey that sits in the hollows of the snow. */
+  hollow: '#aebccd',
+  /**
+   * The skin up close: a fine noise bump (metres of wavelength, strength)
+   * so it reads as packed crystals, not plaster, and the sparkle of the odd
+   * crystal catching the light (share of the surface, brightness).
+   */
+  grain: { scale: 0.045, bump: 0.16, sparkle: 0.02, glint: 1.2 },
   /** How high the tyre-grey foot reaches, metres. */
   dirtyToM: 0.12,
   /** A bank's light of its own, so it reads white in the shade and at dusk. */

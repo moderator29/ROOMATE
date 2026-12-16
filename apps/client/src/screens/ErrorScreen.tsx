@@ -1,10 +1,10 @@
 import { t } from '@roomate/content';
-import { DoorClosed, PlugZap, Users } from '../ui/icons/index.ts';
+import { DoorClosed, PlugZap, Users, Wrench } from '../ui/icons/index.ts';
 import type { ReactNode } from 'react';
 import { Button, NightCity } from '../ui/index.ts';
 import styles from './ErrorScreen.module.css';
 
-export type ErrorKind = 'roomNotFound' | 'roomFull' | 'offline';
+export type ErrorKind = 'roomNotFound' | 'roomFull' | 'offline' | 'crash';
 
 interface Copy {
   readonly title: string;
@@ -31,6 +31,12 @@ const COPY: Record<ErrorKind, Copy> = {
     line: t('error.offline.line'),
     icon: <PlugZap size={28} strokeWidth={2} className="art" />,
     retry: t('error.action.reconnect'),
+  },
+  crash: {
+    title: t('error.crash.title'),
+    line: t('error.crash.line'),
+    icon: <Wrench size={28} strokeWidth={2} className="art" />,
+    retry: t('error.action.reload'),
   },
 };
 

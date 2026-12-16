@@ -3768,3 +3768,28 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   - Before and after: `docs/screens/materials/oak-floor-before-after.jpg`.
 - **Kit furniture loads through `useAssetGLTF`.** `FurnitureModel` used plain `useGLTF`, so a kit model whose intake wrote KTX2 textures threw "setKTX2Loader must be called" and took the flat canvas down. It now uses the same KTX2-wired loader as the mall.
 - **Nothing the flat loads on its first visit uses KTX2.** Once the loader was wired, the four KTX2 kit models in the flat pulled in the 262 KB Basis transcoder. These are coffee-mug-rings, dumbbell-stray, print-blocks and print-landscape. They are re-taken in with `--no-ktx2` (WebP), and each file is smaller. First load: 7.80 MB as served.
+- **2026-12-15: The motto's two curves, and where it is said (Lane H).** Built on the plan above:
+  - **Smooth** is `cubic-bezier(0.45, 0, 0.2, 1)` over 380 ms for arrivals: calm and long, never a snap. Screen changes, side sheets, modals, the screen sheet and end-of-day cards move on it. Exits stay shorter than entrances.
+  - **Chaos** is a quick overshoot with a small bounce back, 420 ms, and only comedy (`comedy/`, `motto/`) may use it; the guard fails the build otherwise. A menu that bounces stops being calm, and the joke only works against calm.
+  - **The full motto is fourteen words**, past the twelve a line may carry, so it is always set as its two halves on two lines.
+  - **The stamp is rare:** the first comedy sting of a visit, then at most one in four minutes, three a visit. Silent; the sting that set it off is the scene's sound.
+  - **Signed off once a night, not twice:** Lights Out carries the sign-off, the day recap and the week card before it do not. The shared clip carries it in its frame.
+  - **Loading keeps the founder's own brand lines** (10 December) as the first seven calm lines; the boot card's old joke lines gave way to them, because loading is the calm half.
+
+- 2026-12-15 — **Lane H, the night's decisions (motto branch).**
+  - **Kept outfits start barefoot.** Keeping an outfit leaves the feet out, and slippers worn on the day never change which outfit reads as on. Why: barefoot is the default and no outfit puts footwear on by itself (10 December); shoes are the day's choice, not the look.
+  - **A caught model failure is not an uncaught error.** React Three Fiber reports every error a boundary catches through `reportError`, which the browser shows as "Uncaught". `ModelBoundary` marks what it caught and stops only that report. Why: the room already did without the chair; the console must not cry wolf.
+  - **Late models fade on cloned materials, not shared ones.** Materials are shared between copies of a model, so the 250 ms fade works on clones and restores the originals after. Room-sized boundaries (the flat, the jump scene) do not fade: fading every material at once costs more than the pop it hides.
+  - **On a phone held sideways the top edge is three things:** clock and coins, the phone, pause. Hide-HUD and Ask Nosy live in the pause sheet. Why: wave 53 counted nine controls at 844 wide.
+  - **The coin chip shows the coin and the figure, no "Yours".** This replaces the 14 December ruling that the bar says "yours" at every size. Why: wave 53, "Yours 320" read as a riddle; the screen reader still hears "Your coins".
+  - **Greyed pair chips are left out on short screens.** This replaces "dimmed, never removed" there. Why: four rows beside the scene; only what can be done.
+  - **The title's overhead wires are gone.** Why: they crossed the wordmark at every size and no camera move cleared all four; masts and arms still read as a tram line.
+  - **Clips record MP4 (H.264) first and end on a 1.5 s motto card.** Why: MP4 plays in every chat app a clip gets sent to; the card is the sign-off.
+
+- 2026-12-15 — **Lane H, money, pause and the light sheets (motto branch).**
+  - **The phone speaks for the Jar, the HUD for you.** The phone's status bar reads "Jar 250" under a piggy bank, and the Wallet app is named Jar with the same icon; the HUD coin pill keeps the crown coin and your own figure. Why: two figures with one icon read as one purse (coordinator, money item 1).
+  - **A ticket asks before it spends.** Tonight's buy key opens "Not now / Pay 32"; a refusal shows the reason and Try again, sent as a new request id. Why: one tap moved coins with no confirmation.
+  - **One icon per activity, keyed by every ActivityId** (`world/activity/activityIcons.ts`), so a new activity does not compile without its glyph.
+  - **Gold is the key that spends or sets you off.** A new `gold` Button variant (real `--c-earned`, graphite type) carries "Confirm and go", the till's Pay and the recap's Continue. This narrows the 19:00 ruling that every primary key is off-white. Why: coordinator waves 52, 90 and 91.
+  - **Pause holds the solo flat, and so does the day recap.** The solo loop does not step while the pause sheet or recap is up and nobody else is connected; online, the room keeps going and only the local view waits. Why: "Paused" paused nothing and rent day crept closer under the recap.
+  - **The light finish is one shared class** (`ui/finish.module.css`) worn by the wardrobe, the order sheet, the activity card and the day recap, and `Sheet` takes `finish="light"`. The map moves to paper and ink in its own tokens. Why: the dark console panels did not match the phone or the benchmark.

@@ -26,6 +26,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { z } from 'zod';
 import {
   EMPTY_GARAGE,
@@ -131,7 +132,7 @@ export const useGarage = create<GarageStore>((set, get) => ({
     /* A repeat moved nothing: the coins came off the first time, and taking
        them again is exactly the bug the request id exists to stop. */
     if (!done.repeat) {
-      profile.addCoins(-done.paidMinor);
+      profile.addCoins(-done.paidMinor, t('jar.note.garage'));
       write(done.garage);
       set({ garage: done.garage });
     }

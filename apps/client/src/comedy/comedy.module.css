@@ -333,6 +333,11 @@
   animation: chipIn var(--motion-enter) var(--ease-out) both;
 }
 
+/* The first tour hint owns the space above the stick while it shows. */
+:global(:root:has([data-testid='flat-coach'])) .clipChip {
+  display: none;
+}
+
 .clipKey {
   composes: plate;
   composes: own from '../ui/family.module.css';

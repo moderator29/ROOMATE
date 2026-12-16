@@ -26,9 +26,11 @@
  */
 
 import { useActivity } from './activity.ts';
+import { useBadges } from './badges.ts';
 import { useCloudSave } from './cloudSave.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
+import { useFlatLog } from './flatLog.ts';
 import { useFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
 import { useFlight } from './flight.ts';
@@ -41,6 +43,7 @@ import { usePhone } from './phone.ts';
 import { usePhoneBook } from './phoneBook.ts';
 import { useNosy } from './nosy.ts';
 import { useProfile } from './profile.ts';
+import { useQuestsDone } from './questsDone.ts';
 import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
@@ -69,4 +72,7 @@ export function wipeSave(): void {
   useHelp.getState().reset();
   useCloudSave.getState().reset();
   useActivity.getState().reset();
+  useQuestsDone.getState().reset();
+  useBadges.getState().reset();
+  useFlatLog.getState().reset();
 }

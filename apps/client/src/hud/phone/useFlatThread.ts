@@ -6,9 +6,10 @@
  * decided — that is `flatThread.ts`, which is pure and tested.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useGameStore } from '../../game/store.ts';
-import { CHARACTERS } from '@roomate/content';
+import { CHARACTERS, type CharacterId } from '@roomate/content';
+import { keepLines, useFlatLog, type FlatLogLine } from '../../state/flatLog.ts';
 import { flatThread, type FlatMessage } from './flatThread.ts';
 import { useComedyView, type ChatPost } from '../../comedy/useComedyView.ts';
 
@@ -30,7 +31,7 @@ export function useFlatThread(): readonly FlatMessage[] {
         daysUntilRent,
         cleanliness: household.cleanliness,
         choresDone: household.choresDone,
-        questCondition: quest?.condition ?? null,
+        quest: quest === null ? null : { id: quest.id, nudge: quest.nudge },
         roommates: roommates.map((mate) => mate.id),
       }),
     [
@@ -44,7 +45,24 @@ export function useFlatThread(): readonly FlatMessage[] {
     ],
   );
 
-  return useMemo(() => withBits(own, posts), [own, posts]);
+  /* What was sent stays sent: the log keeps it after the fact stops holding. */
+  const kept = useFlatLog((s) => s.lines);
+  useEffect(() => {
+    useFlatLog.getState().keep(own);
+  }, [own]);
+  const all = useMemo(() => fromLog(keepLines(kept, own)), [kept, own]);
+
+  return useMemo(() => withBits(all, posts), [all, posts]);
+}
+
+/** Kept lines back as messages; a line from nobody the game knows is dropped. */
+function fromLog(lines: readonly FlatLogLine[]): readonly FlatMessage[] {
+  const out: FlatMessage[] = [];
+  for (const line of lines) {
+    const from: CharacterId | undefined = CHARACTERS.find((one) => one.id === line.from)?.id;
+    if (from !== undefined) out.push({ ...line, from });
+  }
+  return out;
 }
 
 /** The thread with the bits' posts in it, in the order they were sent. */

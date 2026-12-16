@@ -231,7 +231,8 @@ export const useStoryRunner = create<StoryRunner>((set, get) => {
       const started = startMission(story(), chapters(), offered.id, storyHour());
       if (!started.ok) return;
       commit(started.state);
-      playSound('storyBeat');
+      /* Silent: this is the player pressing begin, and controls make no
+         sound. The story's own beats sound as they land. */
       set({ queue: [...get().queue, ...openingOf(started.mission)], refusal: null });
     },
 

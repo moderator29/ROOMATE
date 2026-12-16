@@ -7,6 +7,7 @@ import { Button, Modal, tap } from '../ui/index.ts';
 import { FlatCoach } from './FlatCoach.tsx';
 import { FlatTips } from './FlatTips.tsx';
 import { PauseSheet } from './pause/index.ts';
+import { usePause } from '../state/pause.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { useProfile } from '../state/profile.ts';
 import { DayRecap } from './parts/DayRecap.tsx';
@@ -35,7 +36,15 @@ export function FlatScreen({
   onSettings,
   onLeave,
 }: FlatScreenProps): React.JSX.Element {
-  const [paused, setPaused] = useState(false);
+  const paused = usePause((s) => s.paused);
+  const setPaused = usePause((s) => s.setPaused);
+  // Leaving the flat never leaves the next visit paused.
+  useEffect(
+    () => () => {
+      setPaused(false);
+    },
+    [setPaused],
+  );
   const [leaving, setLeaving] = useState(false);
   // The tour teaches the same two things while it is running. One at a time.
   const tourInFlat = useFlatCoachStep() !== null;

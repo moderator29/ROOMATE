@@ -30,6 +30,8 @@ import {
   Brush,
   CircleHelp,
   Compass,
+  Ear,
+  EyeOff,
   Gamepad2,
   Heart,
   House,
@@ -42,9 +44,12 @@ import { t, tp } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
+import { useHudHidden } from '../../hud/hudHidden.ts';
+import { useNosy } from '../../copilot/nosyStore.ts';
 import { Pockets } from '../parts/Pockets.tsx';
 import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
 import { WayMap } from './WayMap.tsx';
+import { MottoSignOff } from '../../motto/MottoSignOff.tsx';
 import styles from './pause.module.css';
 
 /** The four things a new player has to be told, in the order they need them. */
@@ -159,6 +164,33 @@ export function PauseSheet({
           >
             {tp('pause.resume')}
           </Button>
+          {/* The two ways out sit at the top, not under seven cards (wave 90). */}
+          <div className={styles.topRow}>
+            <Button
+              variant="secondary"
+              block
+              icon={<Settings size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                onResume();
+                onSettings();
+              }}
+              testId="pause-settings"
+            >
+              {tp('pause.settings')}
+            </Button>
+            <Button
+              variant="secondary"
+              block
+              icon={<House size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                onResume();
+                onLeave();
+              }}
+              testId="pause-leave"
+            >
+              {tp('pause.leave')}
+            </Button>
+          </div>
 
           <p className={styles.lead}>{tp('pause.lead')}</p>
 
@@ -177,17 +209,34 @@ export function PauseSheet({
             <WayMap onLeave={onResume} />
           </section>
 
+          {/*
+            On a phone held sideways the top edge keeps three things: the
+            hour and the purse, the phone, and this menu (wave 53). The hide
+            key and Nosy's ear live here instead, one tap behind pause.
+          */}
           <Button
             variant="secondary"
             block
-            icon={<Settings size={18} strokeWidth={2.6} />}
+            icon={<EyeOff size={18} strokeWidth={2.6} />}
             onClick={() => {
               onResume();
-              onSettings();
+              if (!useHudHidden.getState().hidden) useHudHidden.getState().toggle();
             }}
-            testId="pause-settings"
+            testId="pause-hide"
           >
-            {tp('pause.settings')}
+            {tp('pause.hide')}
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            icon={<Ear size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              useNosy.getState().setOpen(true, true);
+            }}
+            testId="pause-nosy"
+          >
+            {tp('pause.nosy')}
           </Button>
           <Button
             variant="secondary"
@@ -200,20 +249,10 @@ export function PauseSheet({
           >
             {tp('pause.help')}
           </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<House size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              onLeave();
-            }}
-            testId="pause-leave"
-          >
-            {tp('pause.leave')}
-          </Button>
 
           <p className={styles.note}>{tp('pause.note')}</p>
+          {/* Pause is the calm; the motto signs it off in small type. */}
+          <MottoSignOff size="foot" />
         </div>
       )}
     </Sheet>

@@ -222,7 +222,7 @@ export function deposit(
 ): SavingsResult {
   const bad = badAmount(amountMinor);
   if (bad) return bad;
-  const out = debit(wallet, amountMinor, 'spend', 'Into savings', at);
+  const out = debit(wallet, amountMinor, 'save', 'Into savings', at);
   if (!out.ok) return out;
   return {
     ok: true,
@@ -243,7 +243,7 @@ export function withdraw(
   if (savings.potMinor < amountMinor) {
     return { ok: false, reason: BANK_REFUSAL.potShort };
   }
-  const back = credit(wallet, amountMinor, 'earn', 'Out of savings', at);
+  const back = credit(wallet, amountMinor, 'unsave', 'Out of savings', at);
   if (!back.ok) return back;
   return {
     ok: true,

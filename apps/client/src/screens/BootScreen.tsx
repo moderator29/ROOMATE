@@ -1,22 +1,9 @@
-import { useEffect, useState } from 'react';
-import { formatPercent, t, type CopyId } from '@roomate/content';
+import { useEffect } from 'react';
+import { MOTTO, formatPercent, t } from '@roomate/content';
 import { NightCity, Wordmark } from '../ui/index.ts';
+import { CalmLine } from '../motto/CalmLine.tsx';
 import { useBootProgress } from './useBootProgress.ts';
 import styles from './BootScreen.module.css';
-
-/** Rotated under the bar so a slow connection never shows one line twice. */
-const BOOT_LINES: readonly CopyId[] = [
-  'boot.line.1',
-  'boot.line.2',
-  'boot.line.3',
-  'boot.line.4',
-  'boot.line.5',
-  'boot.line.6',
-  'boot.line.7',
-  'boot.line.8',
-];
-
-const LINE_MS = 1400;
 
 export interface BootScreenProps {
   /** Called once everything the boot bar measures has finished. */
@@ -26,22 +13,14 @@ export interface BootScreenProps {
 /**
  * The first thing a player sees, and the one screen besides the wordmark
  * that wears the ROOMATE identity colours (DECISIONS, 14 December 19:00):
- * the night under the flat's own evening light, the mark, the slogan once,
- * and a hairline that fills as the real work finishes. The page background
+ * the night under the flat's own evening light, the mark, the calm half of
+ * the motto once, a hairline that fills as the real work finishes, and a
+ * calm line turning under it. Loading is the motto's calm; the raccoons get
+ * their say once the game is up. The page background
  * is already night deep, so there is no white flash before this paints.
  */
 export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
   const { fraction, ready, label } = useBootProgress();
-  const [line, setLine] = useState(() => Math.floor(Math.random() * BOOT_LINES.length));
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setLine((current) => (current + 1) % BOOT_LINES.length);
-    }, LINE_MS);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -60,7 +39,7 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
         <div className={styles.mark}>
           <Wordmark width={300} />
         </div>
-        <p className={styles.slogan}>{t('home.slogan')}</p>
+        <p className={styles.slogan}>{MOTTO.calm}</p>
         <div
           className={styles.bar}
           role="progressbar"
@@ -75,8 +54,8 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
           <span className={styles.label}>{label}</span>
           <span className={styles.percent}>{formatPercent(percent)}</span>
         </div>
-        <span key={line} className={styles.flavour}>
-          {t(BOOT_LINES[line] ?? 'boot.line.1')}
+        <span className={styles.flavour}>
+          <CalmLine />
         </span>
       </div>
     </div>

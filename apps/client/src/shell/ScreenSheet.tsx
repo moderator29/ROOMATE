@@ -22,6 +22,8 @@ export interface ScreenSheetProps {
   readonly size?: 'regular' | 'wide';
   /** A bar under the scrolling content, for this screen's one action. */
   readonly footer?: ReactNode;
+  /** The sheet's finish: the night kit, or the phone's light paper. */
+  readonly finish?: 'night' | 'light';
   readonly testId?: string;
 }
 
@@ -47,6 +49,7 @@ export function ScreenSheet({
   rail,
   size = 'regular',
   footer,
+  finish = 'night',
   testId,
 }: ScreenSheetProps): React.JSX.Element {
   const phase = useWorldPhase();
@@ -57,7 +60,14 @@ export function ScreenSheet({
       {/* The world itself is the way back: a tap on it closes the sheet. */}
       <Press className={styles.scrim} onClick={onBack} decorative testId="sheet-scrim" />
       {rail === undefined ? null : <nav className={styles.rail}>{rail}</nav>}
-      <section className={cx(styles.sheet, size === 'wide' && styles.wide)} aria-label={title}>
+      <section
+        className={cx(
+          styles.sheet,
+          size === 'wide' && styles.wide,
+          finish === 'light' && styles.light,
+        )}
+        aria-label={title}
+      >
         <SubHeader title={title} onBack={onBack} right={right} />
         <div className={styles.body}>
           <div className={styles.inner}>{children}</div>

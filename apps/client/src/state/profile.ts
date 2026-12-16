@@ -13,6 +13,7 @@
  */
 
 import { create } from 'zustand';
+import { notePurse } from './purseNotes.ts';
 import { z } from 'zod';
 import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import {
@@ -481,7 +482,8 @@ export interface ProfileStore extends PersistedProfile {
    */
   readonly beginAsDefault: () => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
-  readonly addCoins: (amountMinor: number) => void;
+  /** `note` names the movement on the Trail (`state/purseNotes.ts`); left out, it joins the lump line. */
+  readonly addCoins: (amountMinor: number, note?: string) => void;
   /** What is owned, by item id: a mirror of the lines in `state/things.ts`. */
   readonly owned: Owned;
   /** Called by the things store whenever a line moves. Nothing else may call it. */
@@ -559,7 +561,8 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
-  addCoins: (amountMinor) => {
+  addCoins: (amountMinor, note) => {
+    if (note !== undefined) notePurse(Math.round(amountMinor), note);
     set({ coinsMinor: Math.max(0, Math.round(get().coinsMinor + amountMinor)) });
     write(snapshot(get()));
   },

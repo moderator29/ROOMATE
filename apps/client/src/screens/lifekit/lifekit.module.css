@@ -150,6 +150,33 @@
   }
 }
 
+/*
+ * A phone held sideways is 390 tall: stacked, the summary card pushed the
+ * list itself under the fold (Lane F, wave 90). Short screens have width to
+ * spare, so they take the two columns sooner, with a narrower summary.
+ */
+@media (max-height: 560px) {
+  @container life (min-width: 420px) {
+    .layout {
+      grid-template-columns: minmax(180px, 36%) minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+
+    .summary {
+      position: sticky;
+      top: 0;
+    }
+
+    .end {
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 36%);
+    }
+
+    .end .summary {
+      order: 2;
+    }
+  }
+}
+
 .figure {
   display: flex;
   flex-direction: column;

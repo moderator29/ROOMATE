@@ -2690,3 +2690,19 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Charge the cat's costs in the game loop.** The pet sim already returns drain, mess, money and larder deltas. Wire them into `localGame` beside the household step, and add a phone line for a raid. Medium; needs a DECISIONS line because it changes the economy.
 - **A splashback and shaker fronts as kit pieces.** The kitchen unit model's diamond-pattern fronts read as a placeholder. A kit run with shaker fronts and slim pulls (plus a tiled splashback panel) would let every home's kitchen use it. Medium (Lane G intake).
 - **Window views with real duplex fronts.** The duplex-row view is still boxes. Pull two or three kit house fronts (roof, windows, a tree) into the view ring, within the 20k-triangle phone budget. Medium to large.
+
+## 15 December 2026: Lane H (frontend identity), after the motto
+
+1. **The stamp on the clip.** When a shared clip contains the sting that earned a "Never smooth." stamp, stamp the same frame in the video, so the brand moment travels with the joke. Small; `recordClip.ts` already draws a frame per tick.
+2. **A calm-to-chaos camera grammar.** Interface-driven camera moves (entering a room, opening the phone) ease on the smooth curve; comedy catches cut or snap on chaos. One easing helper shared by the UI and the camera rig. Medium; needs Lane A to agree on the rig's side.
+3. **Personality-specific stamps.** The Freeloader's bits stamp "Never smooth." in a lazy slant, the Boss Lady's in a hard upright: one stamp, five inks. Small, but only if the founder wants more than one stamp voice.
+4. **Haptic signature for the motto (no sound).** A long soft pulse for smooth transitions on Android, a quick double tap for a chaos beat. Small; respects the silent-controls rule because it is touch, not sound.
+5. **A loading line that knows the flat.** One calm line in four picked from the save ("The sink can wait. It has waited since Tuesday.") using real flat state, never invented. Medium; reads `flatSave` the way the front door's glance does.
+
+## Lane H, 15 December night
+
+1. **Nameplates that fade after two seconds** (S). Show a roommate's name only when you meet them or come near, then let it go; clears faces in the middle of the screen (UI-186).
+2. **A "safe zones" overlay in dev** (S). `?debug=1&zones` draws the thumb arcs, the middle ninth and the top strip, so every lane can see the HUD rules while it works.
+3. **A per-model retry** (S). A `ModelBoundary` that failed retries once after 20 s, then stays quiet; a dropped chair on a flaky train comes back without a reload.
+4. **A clip preview on the Clip sheet** (M). Play the recorded file in the sheet with the end card, before Share, so the player sees what goes out.
+5. **The raccoon gag of the first-run beat, in 3D** (M). One of the title's cast trips on the kerb on the twist line, in place of the portrait popping up.

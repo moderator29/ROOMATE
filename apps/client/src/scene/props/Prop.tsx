@@ -11,7 +11,8 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   DEVICE_OF_KIND,
@@ -257,9 +258,9 @@ export function Scenery({
       {modelled
         .filter(({ object }) => !arrivesLate(object))
         .map(({ object, model }) => (
-          <Suspense key={object.id} fallback={null}>
+          <ModelBoundary key={object.id} name={object.id}>
             <FurnitureModelView object={object} model={model} />
-          </Suspense>
+          </ModelBoundary>
         ))}
       <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
       {moving.map((object) => (
@@ -335,13 +336,13 @@ function LateDressing({
   return (
     <>
       {modelled.map(({ object, model }) => (
-        <Suspense key={object.id} fallback={null}>
+        <ModelBoundary key={object.id} name={object.id} fade={false}>
           <FurnitureModelView
             object={object}
             model={model}
             fadeSeconds={LATE_DRESSING.fadeSeconds}
           />
-        </Suspense>
+        </ModelBoundary>
       ))}
     </>
   );

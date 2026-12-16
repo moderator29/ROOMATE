@@ -27,6 +27,7 @@ import {
   PURSE,
   type DayGrade,
   type NeedKey,
+  t,
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
 import { useProfile } from './profile.ts';
@@ -540,7 +541,7 @@ export function useDayWatch(): void {
       });
 
       record(summary);
-      if (summary.purseEarned > 0) addCoins(summary.purseEarned);
+      if (summary.purseEarned > 0) addCoins(summary.purseEarned, t('jar.note.cut'));
       addStats({
         daysSurvived: 1,
         choresDone: summary.choresDone,

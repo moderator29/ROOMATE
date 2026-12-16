@@ -16,6 +16,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { z } from 'zod';
 import {
   buyTicket,
@@ -139,7 +140,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
     }
     /* A repeat moved nothing: the coins came off the first time. */
     if (!sale.repeat) {
-      profile.addCoins(-sale.ticket.paidMinor);
+      profile.addCoins(-sale.ticket.paidMinor, t('jar.note.ticket'));
       write(sale.tickets);
     }
     set({

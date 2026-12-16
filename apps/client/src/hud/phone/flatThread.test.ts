@@ -15,7 +15,7 @@ const FACTS: FlatFacts = {
   daysUntilRent: 6,
   cleanliness: 90,
   choresDone: 0,
-  questCondition: null,
+  quest: null,
   roommates: ['boss', 'freeloader'],
 };
 
@@ -67,7 +67,12 @@ describe('the flat thread', () => {
 
   it('keeps the thread in the order it was sent', () => {
     const busy = flatThread(
-      facts({ daysUntilRent: 2, cleanliness: 10, choresDone: 12, questCondition: 'Say hello' }),
+      facts({
+        daysUntilRent: 2,
+        cleanliness: 10,
+        choresDone: 12,
+        quest: { id: 'meet', nudge: 'Come and say hello.' },
+      }),
     );
     const minutes = busy.map((message) => message.minute);
     expect([...minutes].sort((a, b) => a - b)).toEqual(minutes);
@@ -78,5 +83,17 @@ describe('the flat thread', () => {
     expect(both).toHaveLength(2);
     expect(both[0]?.from).toBe('boss');
     expect(both[1]?.from).toBe('freeloader');
+  });
+
+  it('has the Bill-Payer chase the rent whenever he lives here', () => {
+    const rent = flatThread(
+      facts({ daysUntilRent: 1, roommates: ['boss', 'billpayer', 'freeloader'] }),
+    );
+    expect(rent[0]?.from).toBe('billpayer');
+  });
+
+  it("texts the open job in a flatmate's voice, never as its rule", () => {
+    const nudge = flatThread(facts({ quest: { id: 'pay-the-rent', nudge: 'Feed the jar.' } }));
+    expect(nudge.map((message) => message.text)).toEqual(['Feed the jar.']);
   });
 });

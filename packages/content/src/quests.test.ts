@@ -56,3 +56,12 @@ describe('quest copy fits the card it is shown in', () => {
     });
   }
 });
+
+describe('quest nudges', () => {
+  for (const quest of QUESTS) {
+    it(`${quest.id} is texted in a flatmate's voice, not as its rule`, () => {
+      expect(quest.nudge).not.toContain(quest.condition);
+      expect(quest.nudge.split(/\s+/).length).toBeLessThanOrEqual(12);
+    });
+  }
+});

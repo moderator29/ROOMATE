@@ -13,7 +13,9 @@ export type MotionToken =
   | '--motion-enter'
   | '--motion-exit'
   | '--motion-flow'
-  | '--motion-reveal';
+  | '--motion-reveal'
+  | '--motion-smooth'
+  | '--motion-chaos';
 
 /** Parses a CSS time (`260ms`, `0.26s`) into milliseconds; NaN if it is not one. */
 export function parseCssTime(value: string): number {

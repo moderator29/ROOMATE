@@ -278,7 +278,7 @@ function Recap({
           as a screen that had finished when it had not.
         */}
         <footer className={cx(styles.foot, stage > 3 && styles.visible)}>
-          <Button block onClick={onContinue} testId="recap-continue">
+          <Button block variant="gold" onClick={onContinue} testId="recap-continue">
             {t('recap.continue')}
           </Button>
           <Button

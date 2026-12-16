@@ -146,25 +146,28 @@ export function OrderPanel({
   };
 
   return (
-    <Sheet open title={brand.name} onClose={onClose} testId="order-panel">
+    <Sheet open title={brand.name} onClose={onClose} testId="order-panel" finish="light">
       <div
         className={styles.counter}
         style={{ '--brand': brand.palette.primary } as React.CSSProperties}
       >
-        <div className={styles.keeper}>
-          <MarkTile brand={brand} />
-          <div className={styles.who}>
-            <p className={styles.name}>{brand.tagline}</p>
-            <p className={styles.said} data-testid="order-line">
-              {line ??
-                (open
-                  ? `Open until ${clockLabel(brand.hours.closes)}.`
-                  : `Opens at ${clockLabel(brand.hours.opens)}.`)}
-            </p>
+        {/* The head row stays put while the menu scrolls under it (wave 90). */}
+        <div className={orderStyles.head}>
+          <div className={styles.keeper}>
+            <MarkTile brand={brand} />
+            <div className={styles.who}>
+              <p className={styles.name}>{brand.tagline}</p>
+              <p className={styles.said} data-testid="order-line">
+                {line ??
+                  (open
+                    ? `Open until ${clockLabel(brand.hours.closes)}.`
+                    : `Opens at ${clockLabel(brand.hours.opens)}.`)}
+              </p>
+            </div>
+            <CoinChip amountMinor={balanceMinor} testId="order-purse" />
           </div>
-          <CoinChip amountMinor={balanceMinor} testId="order-purse" />
+          <div className={orderStyles.stripe} aria-hidden />
         </div>
-        <div className={orderStyles.stripe} aria-hidden />
 
         {open ? (
           <ul className={styles.stock} data-testid="order-menu">
@@ -228,7 +231,7 @@ export function OrderPanel({
               </button>
             </div>
             <Button
-              variant="primary"
+              variant="gold"
               size="m"
               disabled={!afford || busy}
               loading={busy}

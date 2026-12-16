@@ -50,6 +50,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { PURSE, t, type HeldDocument } from '@roomate/content';
+import { takePurseNotes, type PurseNote } from './purseNotes.ts';
 import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useGameStore } from '../game/store.ts';
@@ -71,6 +72,8 @@ const TXN_KINDS = [
   'refund',
   'rent',
   'bill',
+  'save',
+  'unsave',
 ] as const satisfies readonly TxnKind[];
 
 const txnSchema: z.ZodType<Txn> = z.object({
@@ -236,9 +239,39 @@ function ownHandle(): string {
  * cannot be written — a fraction arriving from a corrupt save — leaves the
  * wallet exactly as it was rather than inventing an entry.
  */
-export function reconcile(wallet: Wallet, purseMinor: number, at: WalletClock): Wallet {
+export function reconcile(
+  wallet: Wallet,
+  purseMinor: number,
+  at: WalletClock,
+  notes: readonly PurseNote[] = [],
+): Wallet {
   const gap = purseMinor - wallet.balanceMinor;
   if (gap === 0) return wallet;
+  /*
+   * Each explained movement gets its own line, money in first so the
+   * spending after it can always be met (Lane F, wave 90). Only when the
+   * notes account for the whole gap: notes that do not add up are a sync
+   * that raced a movement, and one honest lump beats lines that overshoot.
+   */
+  const explained = notes.reduce((sum, one) => sum + one.amountMinor, 0);
+  if (wallet.ledger.length > 0 && notes.length > 0 && explained === gap) {
+    let book = wallet;
+    const ordered = [...notes].sort((a, b) => b.amountMinor - a.amountMinor);
+    for (const one of ordered) {
+      const moved =
+        one.amountMinor > 0
+          ? credit(book, one.amountMinor, 'earn', one.note, at)
+          : debit(book, -one.amountMinor, 'spend', one.note, at);
+      if (!moved.ok) return lump(wallet, gap, at);
+      book = moved.wallet;
+    }
+    return book;
+  }
+  return lump(wallet, gap, at);
+}
+
+/** The whole gap as one line: what the flat moved without saying why. */
+function lump(wallet: Wallet, gap: number, at: WalletClock): Wallet {
   if (gap > 0) {
     const note = wallet.ledger.length === 0 ? t('jar.note.opening') : t('jar.note.earned');
     const moved = credit(wallet, gap, 'earn', note, at);
@@ -348,7 +381,7 @@ export const useJar = create<JarStore>((set, get) => {
 
     sync: (purseMinor, at) => {
       const wallet = get().wallet;
-      const next = reconcile(wallet, purseMinor, at);
+      const next = reconcile(wallet, purseMinor, at, takePurseNotes());
       if (next === wallet) return;
       set({ ledger: [...next.ledger], wallet: next });
       write(snapshot(get()));

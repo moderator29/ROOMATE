@@ -107,7 +107,7 @@ export const TOWER_TENANTS: readonly TenantArt[] = [
     ground: '#0d3b44',
     ink: '#ffffff',
     accent: '#5ee0d0',
-    motif: 'bolt',
+    motif: 'spark',
     serif: false,
   },
   {

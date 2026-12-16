@@ -218,7 +218,7 @@ function drawMotif(
       context.lineWidth = Math.max(2, r * 0.14);
       context.stroke();
       break;
-    case 'bolt':
+    case 'spark':
       context.moveTo(r * 0.2, -r);
       context.lineTo(-r * 0.55, r * 0.1);
       context.lineTo(-r * 0.05, r * 0.1);

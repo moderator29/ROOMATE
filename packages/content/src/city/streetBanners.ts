@@ -27,7 +27,7 @@ export type BannerMotif =
   | 'lantern'
   | 'snowflake'
   | 'note'
-  | 'bolt'
+  | 'spark'
   | 'keyhole'
   | 'arch'
   | 'diamond'
@@ -139,7 +139,7 @@ export const BANNER_ART: readonly BannerArt[] = [
     ground: '#e4572e',
     ink: '#ffffff',
     accent: '#ffd23f',
-    motif: 'bolt',
+    motif: 'spark',
   },
   {
     kind: 'event',

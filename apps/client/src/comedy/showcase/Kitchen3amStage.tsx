@@ -14,6 +14,7 @@ import { useFrame } from '@react-three/fiber';
 import { KITCHEN_3AM_FREEZE, kitchen3amPlay, type InteriorObjectDef } from '@roomate/content';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { useShowcase } from './useShowcase.ts';
+import { simHeldNow } from '../../state/pause.ts';
 
 declare global {
   interface Window {
@@ -45,8 +46,8 @@ export function Kitchen3amStage({
   useFrame((_, delta) => {
     const show = useShowcase.getState();
     if (play === null || show.phase === 'choosing' || show.phase === 'handback') return;
-    /* Nothing moves until every raccoon in it has loaded (`Ready`). */
-    if (!sceneClock.ready) return;
+    /* Nothing moves until every raccoon in it has loaded (`Ready`), nor while paused. */
+    if (!sceneClock.ready || simHeldNow()) return;
     const next = sceneClock.time + Math.min(delta, MAX_STEP_S);
     if (show.phase === 'intro' && next >= KITCHEN_3AM_FREEZE) {
       sceneClock.time = KITCHEN_3AM_FREEZE;

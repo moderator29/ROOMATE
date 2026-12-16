@@ -65,6 +65,7 @@ export const FLAT_SHOWCASE: { readonly night: ShowcaseNight; readonly opening: S
     bitIds: ['inspection', 'fake-chore', 'invisible-cleaner'],
     day: 1,
     afterMinutes: 75,
-    lateMinutes: 240,
+    /* Up to just before midnight: it waits for the coach's first two steps. */
+    lateMinutes: 590,
   },
 };

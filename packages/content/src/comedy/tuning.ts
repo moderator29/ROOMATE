@@ -26,6 +26,12 @@ export const COMEDY_TUNING = {
   alreadyHappening: 3,
   /** Sim minutes a choice waits before the engine answers in character. */
   choiceTimeoutMinutes: 8,
+  /**
+   * Alone, real seconds the flat's clock holds once the choice sheet is up
+   * (COM-150). The clock also holds while the setup is read, so the timeout
+   * above only starts to run once the player has had this long to read.
+   */
+  choiceReadSeconds: 20,
   /** An excuse lands at this chance before the room is read. */
   excuseBase: 0.45,
   /** Each time this culprit did it before, the room believes them this much less. */

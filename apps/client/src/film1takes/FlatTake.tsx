@@ -175,7 +175,14 @@ function FlatLife({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
   );
 }
 
-export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
+type IndoorTake = MeetSlotTake & { readonly interior: Exclude<TakeInterior, 'market-row'> };
+
+/** True for a take shot inside a home, which this stage can build. */
+export function isIndoorTake(take: MeetSlotTake): take is IndoorTake {
+  return take.interior !== 'market-row';
+}
+
+export function FlatTake({ take }: { readonly take: IndoorTake }): React.JSX.Element {
   const clock = useMemo(ownClock, []);
   const lips = useFilmLips();
   const acting = useMemo(() => actTake(lips, take.voices), [lips, take.voices]);
@@ -184,7 +191,7 @@ export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.E
     return waitFor(() => !sceneClock.ready);
   }, []);
   useEffect(() => () => useGameStore.setState({ devices: [] }), []);
-  const interior = take.interior === 'market-row' ? FLAT_3B : INTERIORS[take.interior];
+  const interior = INTERIORS[take.interior];
   return (
     <FlatReel
       scene={take.scene}

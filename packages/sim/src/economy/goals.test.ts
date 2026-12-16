@@ -5,6 +5,7 @@ import {
   goalProgress,
   nearestGoal,
   openGoal,
+  potShares,
   reachGoal,
   unreached,
   type Goal,
@@ -136,5 +137,35 @@ describe('the one worth showing on the Jar', () => {
 
   it('has nothing to show when nothing is being saved for', () => {
     expect(nearestGoal([], 10_000)).toBeUndefined();
+  });
+});
+
+describe('one pot, shared between the goals', () => {
+  const goals: readonly Goal[] = [
+    { id: 1, label: 'A better chair', targetMinor: 140_000, openedDay: 1 },
+    { id: 2, label: 'A rug', targetMinor: 20_000, openedDay: 2 },
+    { id: 3, label: 'Another rug', targetMinor: 20_000, openedDay: 3 },
+    { id: 4, label: 'Done already', targetMinor: 100, openedDay: 1, reachedDay: 2 },
+  ];
+
+  it('never counts the same coins twice', () => {
+    /* The reached goal keeps its 100 in the pot; the rest is shared once. */
+    const shares = potShares(goals, 30_100);
+    expect(shares.get(2)).toBe(20_000);
+    expect(shares.get(3)).toBe(10_000);
+    expect(shares.get(1)).toBe(0);
+    expect([...shares.values()].reduce((a, b) => a + b, 0)).toBe(30_000);
+    expect(shares.has(4)).toBe(false);
+  });
+
+  it('fills the cheapest goal first, and only reaches what the pot covers', () => {
+    const shares = potShares(goals, 20_100);
+    expect(goalProgress(goals[1] as Goal, shares.get(2) ?? 0).reached).toBe(true);
+    expect(goalProgress(goals[2] as Goal, shares.get(3) ?? 0).reached).toBe(false);
+  });
+
+  it('shows the closest goal on its own share of the pot', () => {
+    expect(nearestGoal(goals, 30_100)?.goal.id).toBe(2);
+    expect(nearestGoal(goals.slice(0, 1).concat(goals.slice(2, 3)), 25_000)?.fraction).toBe(1);
   });
 });

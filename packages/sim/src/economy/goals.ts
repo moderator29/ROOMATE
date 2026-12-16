@@ -7,9 +7,9 @@
  * Coins, two thirds of the way there" is a thing a player will skip a taxi
  * for.
  *
- * A goal holds no coins of its own. It is a label and a target over the
- * Stash, so there is exactly one pot of money and no way for the sum of the
- * goals to disagree with what the player actually has.
+ * A goal holds no coins of its own. It is a label and a target over its
+ * share of the Stash (`potShares`), so there is exactly one pot of money and
+ * the goals can never add up to more than the player actually has.
  */
 
 /** Something being saved for. */
@@ -125,11 +125,36 @@ export function reachGoal(goal: Goal, potMinor: number, today: number): Goal {
   return { ...goal, reachedDay: today };
 }
 
+/**
+ * The pot, shared between the open goals: each coin counts towards one goal.
+ *
+ * Every goal used to be measured against the whole pot, so 200 Coins in the
+ * Stash showed two 200-Coin goals as both reached. The cheapest goal fills
+ * first, so the next thing reached is the next thing the pot can buy. A
+ * reached goal holds on to its coins until they leave the Stash.
+ */
+export function potShares(goals: readonly Goal[], potMinor: number): ReadonlyMap<number, number> {
+  const shares = new Map<number, number>();
+  /* A reached goal keeps its coins in the pot until they are taken out. */
+  const kept = goals
+    .filter((goal) => goal.reachedDay !== undefined)
+    .reduce((sum, goal) => sum + goal.targetMinor, 0);
+  let left = Math.max(0, potMinor - kept);
+  const order = [...unreached(goals)].sort((a, b) => a.targetMinor - b.targetMinor || a.id - b.id);
+  for (const goal of order) {
+    const share = Math.min(goal.targetMinor, left);
+    shares.set(goal.id, share);
+    left -= share;
+  }
+  return shares;
+}
+
 /** The goal closest to being reached: the one worth showing on the Jar. */
 export function nearestGoal(goals: readonly Goal[], potMinor: number): GoalProgress | undefined {
   const open = unreached(goals);
   if (open.length === 0) return undefined;
+  const shares = potShares(goals, potMinor);
   return open
-    .map((goal) => goalProgress(goal, potMinor))
+    .map((goal) => goalProgress(goal, shares.get(goal.id) ?? 0))
     .sort((a, b) => b.fraction - a.fraction || a.goal.id - b.goal.id)[0];
 }

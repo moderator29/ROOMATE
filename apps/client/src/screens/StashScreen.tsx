@@ -4,13 +4,13 @@
  * A goal holds no coins of its own — `packages/sim/src/economy/goals.ts` is
  * explicit about that. It is a label and a target over the one pot, so the
  * bar, the shortfall and the "n days at this rate" line all come from
- * `goalProgress` and the pot, and the sum of the goals can never disagree
- * with what the player actually has.
+ * `goalProgress` and each goal's share of the pot (`potShares`), so the
+ * goals can never add up to more than the player actually has.
  */
 
 import { useMemo, useState } from 'react';
 import { formatCoins, formatNumber, t } from '@roomate/content';
-import { goalProgress, unreached } from '@roomate/sim';
+import { goalProgress, potShares, unreached } from '@roomate/sim';
 import { Button, Field, Meter } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
@@ -52,6 +52,7 @@ export function StashScreen(): React.JSX.Element {
   const amountMinor = amountFromText(amountText);
   const targetMinor = amountFromText(targetText);
   const open = useMemo(() => unreached(goals), [goals]);
+  const shares = useMemo(() => potShares(goals, potMinor), [goals, potMinor]);
 
   /*
    * The rate the pot is filling at, measured from the Stash's own movements
@@ -170,7 +171,7 @@ export function StashScreen(): React.JSX.Element {
           ) : (
             <ul className={styles.goals}>
               {open.map((goal) => {
-                const progress = goalProgress(goal, potMinor, perDay);
+                const progress = goalProgress(goal, shares.get(goal.id) ?? 0, perDay);
                 return (
                   <li
                     key={goal.id}

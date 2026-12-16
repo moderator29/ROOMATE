@@ -13,6 +13,39 @@ While you film, you are also the game's toughest tester. When you find an in-gam
 
 If a fix is too big for you (a new system, or another lane's large feature), write it in `docs/TODO.md` and choose a different angle or moment that is honestly clean. Never fake it.
 
+## 0b. The founder's latest calls (16 December, late)
+
+- **Lengths:**
+  - Film 1, "Meet the Roommates", runs **about 5 minutes** (4:40 to 5:20). This overrides the 2:20 to 3:20 in `THREE-FILMS.md` for Film 1 only.
+  - Films 2 and 3 run **about 3 minutes** (2:45 to 3:20).
+- **Hold the viewer.** Every scene must make the viewer need the next one:
+  - end each sequence on a hook, a cliffhanger or a question ("...and then the landlord knocked");
+  - change place, mood or pace every 20 to 30 seconds;
+  - never let two calm shots sit back to back without a gag coming.
+- **More chaos, more places.** Film 1 at 5 minutes gets more chaos beats and more areas, not slower shots. Add places such as:
+  - the stairwell and the neighbours;
+  - the laundry;
+  - the roof or balcony;
+  - the corner shop;
+  - the street outside Number 14;
+  - a roommate's bedroom mess;
+  - the bathroom queue;
+  - the landlord's visit.
+- **A world where everyone is doing their own thing, like real life:**
+  - Townsfolk and raccoons should hold conversations with each other: two or three standing face to face, turning to each other, gesturing, nodding and laughing, with short speech bubbles or murmurs.
+  - Background characters are never idle statues. They walk dogs, carry shopping, sweep, sit on benches, check their phones, wait for the tram, argue over a parking spot.
+  - If the game does not do conversations yet, **build it in the game**, as a crowd behaviour with a test. It then lives in the real game, not only in the film.
+- **Motion everywhere:** more animation in the game and in the films:
+  - idle fidgets, tail flicks, ears twitching;
+  - steam, falling flakes, flags, trees in the wind;
+  - doors that swing, curtains, the cat.
+    Add any that are missing to the game.
+- **Weather: rain mixed with snow (sleet).** The founder wants rain and snow falling together in the city and outside the flat windows, with wet pavements that reflect lights, puddles with ripples, and umbrellas on some townsfolk. If the game has no mixed precipitation yet, build it in the game's weather system (content tuning, a test, and the sound of rain on windows mixed with the soft hush of snow), then film it.
+- **Sound:** every sound clean and high quality. No clipped, thin, looping-obviously or mismatched sounds; replace any weak one with a better licensed one (CC0 or CC-BY, logged in `ASSETS.csv` and `CREDITS.md`).
+- **Edges:** sharp and clean. Check aliasing on thin lines (railings, cables, window frames) and fix it with the game's anti-aliasing or the render size. No shimmering edges.
+- **Sell the project.** These films are the best sales tool ROOMATE has. Every scene should make an investor think: "people will play this every day."
+- **Be creative in every little thing.** Each agent should surprise the founder: a clever transition, a hidden background gag, a running joke, a lovely detail in a corner of the frame. Add at least ten small creative touches per film that nobody asked for, and list them in the hand-back.
+
 ## 1. What the three films say together
 
 ROOMATE in one line: **you share a flat with raccoon roommates, and life together is never smooth.**

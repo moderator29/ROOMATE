@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2637 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1938 film, 699 later. Done 243, in progress 95, assigned 363, open 1930, parked 6.
+**2640 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1940 film, 700 later. Done 243, in progress 95, assigned 363, open 1933, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 3    | 4           | 10       | 26   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 65    | 32   | 33    | 2    | 4           | 12       | 47   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 132   | 91   | 41    | 10   | 1           | 24       | 96   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 135   | 93   | 42    | 10   | 1           | 24       | 99   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 27    | 19   | 8     | 3    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 5    | 2           | 3        | 23   | 0      |
@@ -303,3 +303,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 175, 16 December:** prop sheets that hide scale: 1 item in [systems.md](systems.md), with file and line.
 - **Re-check 22, 16 December:** after merging integration at 5521bc31. Done: CITY-131 (6b89685d, 66a30be4: the market hall has an interior, and the other five shops serve from the door), CITY-134 and CITY-135 (c8602ae7), UI-328, UI-354 and UI-361 (9a903488: one purse), SYS-093 and SYS-114 to SYS-118 (7d2829bb: the week's money), UI-265 (4fdc3f5e) and UI-267 (e8532b9d: Saving), LORD-026 and LORD-027 (f6162f17), SND-041 (32842f6d), COM-142 and COM-145 (f58ba6c2), COM-152 to COM-154 (761d566d), STORY-034 (fc6e0094) and CITY-094 (40054391, 7d3d3601: the rank taxis). In progress: CITY-108 (07509fc2: the far plane no longer cuts the middle distance), LORD-025 (he stands inside the door; the door, the camera turn and the hide are left), COM-144 (phone stills only), RAIL-008 and RAIL-055 (rank and cycle rack), FILM-027 (6f407eba: sunburn in play, not yet in the film). The coast polish (05e4999e: the tram's eaves and seals; 0f42cbcd: the Salty Gull's awning and picture menu; 0c647a74: halt waiters spaced) and the Moss Line check (5482df09) had no open item.
 - **Wave 176, 16 December:** the market hall, inside: 4 items in [market.md](market.md), each with file and line.
+- **Wave 177, 16 December:** a month of money after the cap: 3 items in [systems.md](systems.md), each with file and line.

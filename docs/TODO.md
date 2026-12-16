@@ -133,6 +133,14 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Name tags (H):** 11 px name text and a 12 px ping (`net/net.css:61,334`, MP-053).
 - [ ] **Stills on old builds (G + H):** shots must stamp and check the build they show (SYS-123, SYS-120); `jpegShot` can still write a blank frame.
 
+- [ ] **Database rules (security lane, LIVE on the hosted project):** a player can mint items (MP-055), forge friendships (MP-056), read any event by inviting himself (MP-057), join any household as owner (MP-058) and write his own level and xp (MP-059). Check the temp money test harness migration too. Fix as one local migration with tests; applying it to the hosted project waits for the founder.
+- [ ] **Saves (S):** the landlord's patience, grace and notice reset on every reload (`localGame.ts:516`, SYS-124); the roommates and their needs start over (`:493`, SYS-125); the eating and meeting quests lose their count (`:527-528`, SYS-126).
+- [ ] **Comedy truth (B):** online chores never clean the flat the desk reads (`hold.ts:211-223`, COM-152); the bins do not empty the comedy bin (COM-153); a coffee sets off the delivery argument (`HouseRoom.ts:1998-2003`, COM-154). Later: COM-155, 156; SYS-127.
+- [ ] **Next eight bits (B, MAP-131):** #9, #2, #125, #119, #12 with #8, #35 with #36, #54, #43, cheapest first, on existing facts and props. A clip beat for `pose-flex` and `dance` (MAP-132, with C). Desk bits need world sounds (SND-042).
+- [ ] **HUD at other sizes (H):** the touch stick shows on desktop with a mouse (`FlatGame.tsx:868`, UI-363); an empty card in the street HUD's top-left (`StreetHud.tsx:38-43`, UI-364); "The Late Shelf" label cut off under the stick (UI-365, with A); the side list and the gold button name different roommates (UI-366); tablet and desktop stills show the capsule (UI-367).
+- [ ] **Cooking sound (C):** cooking loops the kettle (`verbVoice.ts:45`); use `griddleSizzle` (SND-041).
+- [ ] **Go fare (S):** "Paid 20" for a short trip from Flat 3B to the Market hall; check which way `ways.ts:225-234` recommends.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

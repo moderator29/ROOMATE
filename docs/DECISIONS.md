@@ -4148,3 +4148,7 @@ The user's later word the same day replaces the guest-first entry above. Every p
 - A browser stays signed in until 10 days without playing; then, or in a new browser or phone, the player signs in again.
 - Pick-your-raccoon on the landing page carries straight into the game after sign-up.
 - Hosted Supabase changes (tables for codes and usernames) are written as migrations in the repo and applied only with the founder's word.
+
+## 16 December 2026: the user approves technical changes directly
+
+The user said, in the main chat: "I'm the one don't be referring to founder for technical stuffs I'm the one doing it all". The user, in the main session, gives the word for technical steps (database migrations, environment settings, deploys). The accounts migration (usernames and email codes) is approved: apply it to the hosted Supabase project once lane 7's migration is reviewed and tested.

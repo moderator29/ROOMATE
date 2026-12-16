@@ -18,7 +18,7 @@
 
 import { createPortal } from 'react-dom';
 import { ScrollText } from '../../ui/icons/index.ts';
-import { formatCoinsFull, formatPercent, j, type ConfrontationDef } from '@roomate/content';
+import { formatCoinsFull, j, ODDS_HINT, type ConfrontationDef } from '@roomate/content';
 import type { ChoiceOffer } from '@roomate/sim';
 import { Button, ChoiceButton, RaccoonMark, vars } from '../../ui/index.ts';
 import styles from './confrontation.module.css';
@@ -31,7 +31,9 @@ function hintFor(offer: ChoiceOffer): string | undefined {
       : j('confront.short', { amount: offer.hint });
   }
   if (offer.choice.chance !== undefined) {
-    return j('confront.odds', { chance: formatPercent(offer.choice.chance * 100) });
+    const chance = offer.choice.chance;
+    if (chance >= ODDS_HINT.good) return j('confront.odds.good');
+    return chance < ODDS_HINT.long ? j('confront.odds.long') : j('confront.odds.even');
   }
   return undefined;
 }

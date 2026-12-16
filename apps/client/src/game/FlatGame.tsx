@@ -95,6 +95,7 @@ import { COMMERCE_PLACES, CommercePlace } from '../world/commerce/CommercePlace.
 import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
 import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
+import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
@@ -642,6 +643,7 @@ export function FlatGame({
             {inFlat ? (
               <>
                 <Roommates />
+                <LandlordAtDoor />
                 <DeviceAnimator objects={interior.objects} motion={motion} />
                 <TagProjector />
                 <PropAnimator objects={interior.objects} />

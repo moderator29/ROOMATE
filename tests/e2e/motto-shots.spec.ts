@@ -64,7 +64,7 @@ test.describe('the motto', () => {
     test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
     await seed(page);
     const at = size(page);
-    await page.goto('/');
+    await page.goto('/play');
     await expect(page.getByTestId('boot-screen')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('calm-line')).toBeVisible();
     await jpegShot(page, `${OUT}/boot-${at}.jpg`);
@@ -103,7 +103,7 @@ test.describe('the motto', () => {
        window.localStorage.removeItem('roomate.front.intro.v1');`,
     );
     const at = size(page);
-    await page.goto('/');
+    await page.goto('/play');
     const beat = page.getByTestId('motto-intro');
     await expect(beat).toBeVisible({ timeout: 120_000 });
     /* The calm, the twist landing, and the raccoon up from under it. */

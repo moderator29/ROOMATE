@@ -71,7 +71,8 @@ test.describe('the page itself', () => {
   test.setTimeout(120_000);
 
   test('is sized for a phone, cannot be zoomed and covers the notch', async ({ page }) => {
-    await page.goto('/');
+    /* The game, not the website: the website lets a reader zoom on purpose. */
+    await page.goto('/play');
     const content = await page
       .locator('meta[name="viewport"]')
       .getAttribute('content', { timeout: 10_000 });

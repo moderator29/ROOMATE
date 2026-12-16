@@ -35,6 +35,9 @@ const AIM = new Vector3(5.8, 1.9, -50);
 /** Held upright the frame is narrow: step back, widen, and look at the raccoons. */
 const EYE_TALL = new Vector3(9.4, 1.2, -11.0);
 const AIM_TALL = new Vector3(10.2, -2.6, -28);
+/* A phone held sideways: two metres nearer, so the star reads at 390 px tall. */
+const EYE_SHORT = new Vector3(8.9, 1.25, -12.1);
+const AIM_SHORT = new Vector3(6.2, 1.9, -50);
 
 /** Metres the camera sways, and the seconds one sway takes. */
 const SWAY = 0.35;
@@ -110,33 +113,53 @@ function LaneLights(): React.JSX.Element {
   );
 }
 
-/** The neon on his back and a warm door light on his face, so he sits in the street. */
+/**
+ * A lit portrait in a night street: a cyan rim and a pink kicker behind him
+ * cut his outline from the dark, and a warm key from the camera side, high
+ * and to the left, models his face and shirt.
+ */
 function StarLight(): React.JSX.Element {
   return (
     <>
       <pointLight
-        position={[STAR.x - 1.4, 2.3, STAR.z - 1.6]}
+        position={[STAR.x - 1.2, 2.6, STAR.z - 1.4]}
         color="#4fd8ff"
-        intensity={9}
-        distance={5}
-        decay={1.6}
-      />
-      <pointLight
-        position={[STAR.x + 1.6, 2.0, STAR.z - 1.2]}
-        color="#ff5fa8"
-        intensity={6}
+        intensity={18}
         distance={4.5}
         decay={1.6}
       />
       <pointLight
-        position={[STAR.x - 0.6, 1.6, STAR.z + 2.4]}
-        color="#ffcf8a"
-        intensity={3.2}
-        distance={5}
+        position={[STAR.x + 1.4, 2.2, STAR.z - 1.0]}
+        color="#ff5fa8"
+        intensity={10}
+        distance={4}
+        decay={1.6}
+      />
+      <pointLight
+        position={[STAR.x - 1.8, 2.8, STAR.z + 2.4]}
+        color="#ffd6a0"
+        intensity={11}
+        distance={6}
+        decay={1.6}
+      />
+      <pointLight
+        position={[STAR.x + 0.8, 0.9, STAR.z + 1.6]}
+        color="#ffb877"
+        intensity={2.5}
+        distance={3}
         decay={1.6}
       />
     </>
   );
+}
+
+/**
+ * The low tier drops the quarter's glow pass and most of its door lights, so
+ * it gets a night sky fill and a touch more exposure in their place: the same
+ * street, as bright as on a desktop.
+ */
+function PhoneFill(): React.JSX.Element {
+  return <hemisphereLight args={['#8a7cff', '#ffb070', 0.55]} />;
 }
 
 /** The one crossing the lane: from kerb to kerb and back, in no hurry. */
@@ -200,8 +223,9 @@ function Drift(): null {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const tall = size.height > size.width;
-  const eye = tall ? EYE_TALL : EYE;
-  const aim = tall ? AIM_TALL : AIM;
+  const short = !tall && size.height <= 480;
+  const eye = tall ? EYE_TALL : short ? EYE_SHORT : EYE;
+  const aim = tall ? AIM_TALL : short ? AIM_SHORT : AIM;
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     camera.fov = tall ? 58 : 44;
@@ -280,14 +304,15 @@ export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
     <div ref={setHost} style={{ position: 'absolute', inset: 0 }}>
       <Canvas
         frameloop={drawing ? 'always' : 'never'}
-        dpr={[1, 1.5]}
+        dpr={[1, 2]}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
           toneMapping: NeutralToneMapping,
         }}
         camera={{ fov: 44, near: 0.3, far: 1400, position: [EYE.x, EYE.y, EYE.z] }}
-        onCreated={() => {
+        onCreated={({ gl }) => {
+          gl.toneMappingExposure = tier === 'low' ? 1.3 : 1.1;
           onReady();
         }}
       >
@@ -301,7 +326,12 @@ export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
           viewer={viewer}
         />
         <StarLight />
-        {tier === 'low' ? <LaneLights /> : null}
+        {tier === 'low' ? (
+          <>
+            <LaneLights />
+            <PhoneFill />
+          </>
+        ) : null}
         <PassingCar />
         <Suspense fallback={null}>
           <HeroRaccoon characterId={STAR.id} position={[STAR.x, 0, STAR.z]} turn={STAR.turn} />

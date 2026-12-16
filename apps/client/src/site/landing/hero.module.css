@@ -525,6 +525,20 @@
   .readout {
     bottom: 16px;
   }
+
+  /* A short screen: shade only behind the words, and let the street shine. */
+  .shadeSide {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-night-0) 82%, transparent) 0%,
+      color-mix(in srgb, var(--site-night-0) 46%, transparent) 34%,
+      transparent 56%
+    );
+  }
+
+  .shadeTop {
+    opacity: 0.7;
+  }
 }
 
 /* Held upright: the street fills the top, the words sit under the raccoons. */

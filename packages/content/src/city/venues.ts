@@ -28,6 +28,7 @@ import {
   type CatalogueCategory,
   type CatalogueItem,
 } from '../catalogue/index.js';
+import { forSale } from '../missingWearables.js';
 import { INDEPENDENT_BRANDS } from '../brands/independents.js';
 import { KEEPERS, type KeeperDef } from './keepers.js';
 import {
@@ -282,9 +283,9 @@ export function venueAt(place: string): VenueDef | undefined {
  * market stall share their staples without either being told to.
  */
 export function shelfStock(rule: ShelfRule): readonly CatalogueItem[] {
-  const all = [...itemsInCategory(rule.category)].sort(
-    (a, b) => a.price - b.price || a.id.localeCompare(b.id),
-  );
+  const all = itemsInCategory(rule.category)
+    .filter((item) => forSale(item.id))
+    .sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
   const depth = Math.max(0, Math.min(Math.floor(rule.depth), all.length));
   if (depth === 0) return [];
   if (rule.end === 'cheap') return all.slice(0, depth);
@@ -310,6 +311,7 @@ export function shelfStock(rule: ShelfRule): readonly CatalogueItem[] {
  */
 export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
   const staples = (venue.staples ?? [])
+    .filter(forSale)
     .map((id) => catalogueItem(id))
     .filter((item): item is CatalogueItem => item !== undefined);
   const shelved = venue.shelves.flatMap((shelf) => shelfStock(shelf));

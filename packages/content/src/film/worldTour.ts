@@ -175,81 +175,24 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-square-night',
     'walla-out-sparse',
   ]),
-  shot('dusk-corner', 'districts.html', 'district=corner&view=corner&panel=off', 5, push(5, 0.3), [
-    'tone-street',
-    'car-pass',
-  ]),
-  shot('dusk-above', 'districts.html', 'district=corner&view=above&panel=off', 5, push(18, -5, 8), [
-    'tone-night-city',
-    'wind-light',
-  ]),
   /* Home: the flat, the plaza below, a showroom of homes. */
   shot('flat', 'index.html', 'play&debug=1&hour=9', 5, walk(1.4, 8), ['tone-room', 'kettle']),
-  shot('flat-window', 'index.html', 'play&debug=1&hour=9.2', 4.5, walk(0.6, -24, 1.3), [
-    'tone-room',
-    'bird-1',
-  ]),
   shot('showroom', 'index.html', 'play&at=keyturn&debug=1&hour=10', 5, walk(2, 10), [
     'tone-room',
     'shop-bell',
   ]),
-  shot(
-    'lease',
-    'index.html',
-    'play&at=short-lease-glasswharf&debug=1&hour=10',
-    4.5,
-    walk(1.5, -8),
-    ['tone-room', 'typing'],
-  ),
-  /* Out by day: the traffic and the lights, the crossings, the park and the river. */
   shot('crossing', 'index.html', `${CITY}&hour=12.5`, 5, keys(ROW_DOWN), [
     'tone-ring-road',
     'car-pass',
-  ]),
-  shot('traffic', 'transit.html', 'view=street&hours=12&panel=off', 5, push(4, 0.3), [
-    'tone-ring-road',
-    'bus-pass',
-  ]),
-  shot('junction', 'transit.html', 'view=block&hours=8.5&panel=off', 5, push(10, 2), [
-    'tone-ring-road',
-    'horn-car',
-  ]),
-  shot('park-street', 'districts.html', 'district=park&view=street&panel=off', 5, push(6, 0.6), [
-    'tone-garden',
-    'walla-out-sparse',
-  ]),
-  shot('park', 'districts.html', 'district=park&view=deck&panel=off', 5, push(7, 0.5, 6), [
-    'tone-garden',
-    'bird-2',
-  ]),
-  shot('park-above', 'districts.html', 'district=park&view=above&panel=off', 5, push(20, -6), [
-    'wind-light',
-    'tone-birdsong',
   ]),
   shot('river', 'districts.html', 'district=lake&view=lake&panel=off', 5.5, push(8, 0.8), [
     'tone-river',
     'bird-3',
   ]),
-  shot('lake-street', 'districts.html', 'district=lake&view=street&panel=off', 5, push(6), [
-    'tone-street',
-    'tone-river',
-  ]),
-  shot('lake-above', 'districts.html', 'district=lake&view=above&panel=off', 5, push(22, -4, -8), [
-    'tone-river',
-    'wind-light',
-  ]),
   /* The station and the trains. */
   shot('rail-aerial', 'rail.html', 'view=aerial&panel=off', 5, push(30, -8), [
     'train-run',
     'wind-light',
-  ]),
-  shot('station-quarter', 'districts.html', 'district=station&view=edge&panel=off', 5, push(6), [
-    'train-run',
-    'tone-street',
-  ]),
-  shot('station-below', 'districts.html', 'district=station&view=below&panel=off', 5, push(8, 1), [
-    'train-run',
-    'tone-street',
   ]),
   shot('rail-forecourt', 'rail.html', 'view=forecourt&panel=off', 5, push(7, 1), [
     'walla-out-busy',
@@ -285,25 +228,9 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-in-sparse',
   ]),
   shot('fashion', 'mall.html', 'view=fashion&panel=off', 4.5, push(3), ['tone-atrium', 'cloth']),
-  shot('phones', 'mall.html', 'view=phones&panel=off', 4.5, push(3), [
-    'tone-atrium',
-    'notice-chime',
-  ]),
-  shot('toys', 'mall.html', 'view=toys&panel=off', 4.5, push(3), [
-    'tone-atrium',
-    'walla-in-sparse',
-  ]),
   shot('supermarket', 'mall.html', 'view=supermarket&panel=off', 5, push(3), [
     'tone-supermarket',
     'till',
-  ]),
-  shot('cinema', 'mall.html', 'view=cinema&panel=off', 4.5, push(4), [
-    'tone-atrium',
-    'walla-in-sparse',
-  ]),
-  shot('mall-parking', 'mall.html', 'view=parking&panel=off', 4.5, push(5), [
-    'engine-car',
-    'tone-pipes',
   ]),
   /* The restaurants: the food court, Forkyard's counters, the plaza's cafes. */
   shot('food-court', 'mall.html', 'view=dining&panel=off', 5, push(4), [
@@ -319,18 +246,9 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'griddle-sizzle',
     'walla-in-busy',
   ]),
-  shot('counter', 'index.html', 'play&at=forkyard-counter-0&debug=1&hour=13', 4.5, walk(0.8, -6), [
-    'tone-restaurant-kitchen',
-    'wok-flame',
-    'till',
-  ]),
   shot('plaza', 'index.html', 'play&at=glasswharf-fronts&debug=1&hour=16', 5, walk(3, 10, 1.7), [
     'tone-cafe',
     'espresso-machine',
-  ]),
-  shot('glasswharf', 'index.html', 'play&at=glasswharf&debug=1&hour=16.5', 5, walk(3.5, -10, 1.7), [
-    'tone-cafe',
-    'walla-out-busy',
   ]),
   /* The hospital: the front, the desk, the ward and a bed. */
   shot('hospital', 'index.html', 'play&at=the-mend-front&debug=1&hour=11', 5, walk(3, 6, 1.6), [
@@ -350,53 +268,49 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'monitor-beep',
   ]),
   /* The airport and the flight. */
-  shot('airport-aerial', 'airport.html', 'view=aerial&panel=off&hour=16', 5.5, push(40, -6), [
+  shot('airport-aerial', 'airport.html', 'view=aerial&panel=off&people=1&hour=16', 5.5, push(40, -6), [
     'tone-runway',
     'wind-light',
   ]),
-  shot('airport-drone', 'airport.html', 'view=drone&panel=off&hour=16.2', 5, push(25, -3, 10), [
+  shot('airport-drone', 'airport.html', 'view=drone&panel=off&people=1&hour=16.2', 5, push(25, -3, 10), [
     'tone-runway',
     'radio/ATC-01',
   ]),
-  shot('airport-kerb', 'airport.html', 'view=kerb&panel=off&hour=16.5', 5, push(5), [
+  shot('airport-kerb', 'airport.html', 'view=kerb&panel=off&people=1&hour=16.5', 5, push(5), [
     'tone-runway',
     'car-pull-away',
   ]),
-  shot('airport-front', 'airport.html', 'view=front&panel=off&hour=17.8', 5, push(9, 1.2), [
+  shot('airport-front', 'airport.html', 'view=front&panel=off&people=1&hour=17.8', 5, push(9, 1.2), [
     'tone-runway',
     'walla-out-busy',
   ]),
-  shot('airport-doors', 'airport.html', 'view=doors&panel=off&hour=14', 4.5, push(4), [
-    'glass-door-open',
-    'walla-in-busy',
-  ]),
-  shot('airport-hall', 'airport.html', 'view=hall&panel=off&hour=14', 5, push(6, 0.5, -6), [
+  shot('airport-hall', 'airport.html', 'view=hall&panel=off&people=1&hour=14', 5, push(6, 0.5, -6), [
     'tone-atrium',
     'walla-in-busy',
     'radio/ANN-05',
   ]),
-  shot('check-in', 'airport.html', 'view=checkin&panel=off&hour=14', 5, push(4), [
+  shot('check-in', 'airport.html', 'view=checkin&panel=off&people=1&hour=14', 5, push(4), [
     'tone-atrium',
     'walla-in-busy',
     'radio/ANN-06',
   ]),
-  shot('security', 'airport.html', 'view=security&panel=off&hour=14', 4.5, push(3), [
+  shot('security', 'airport.html', 'view=security&panel=off&people=1&hour=14', 4.5, push(3), [
     'tone-atrium',
     'radio/ANN-07',
   ]),
-  shot('boards', 'airport.html', 'view=boards&panel=off&hour=14', 4.5, push(2), [
+  shot('boards', 'airport.html', 'view=boards&panel=off&people=1&hour=14', 4.5, push(2), [
     'board-flap',
     'radio/ANN-03',
   ]),
-  shot('gate', 'airport.html', 'view=gate&panel=off&hour=14.5', 5, push(3.5, 0, -8), [
+  shot('gate', 'airport.html', 'view=gate&panel=off&people=1&hour=14.5', 5, push(3.5, 0, -8), [
     'tone-atrium',
     'radio/ANN-01',
   ]),
-  shot('apron', 'airport.html', 'view=apron&panel=off&hour=15', 5, push(10, 1), [
+  shot('apron', 'airport.html', 'view=apron&panel=off&people=1&hour=15', 5, push(10, 1), [
     'tone-runway',
     'engine-diesel',
   ]),
-  shot('window', 'airport.html', 'view=window&panel=off&hour=15', 4.5, push(2), [
+  shot('window', 'airport.html', 'view=window&panel=off&people=1&hour=15', 4.5, push(2), [
     'tone-atrium',
     'radio/ANN-02',
   ]),
@@ -404,7 +318,6 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'train-cabin',
     'call-chime',
   ]),
-  shot('economy', 'cabin.html', 'view=economy&panel=off', 4.5, push(1.5, 0, 6), ['train-cabin']),
   shot('business', 'cabin.html', 'view=business&panel=off', 4.5, push(1.5), [
     'train-cabin',
     'glass',
@@ -414,16 +327,13 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     ...shot('take-off', 'film3.html', '', 6, HOLD, ['tone-runway', 'wind-strong', 'radio/ATC-09']),
     film3: { from: 118, to: 124 },
   },
-  shot('runway', 'airport.html', 'view=runway&panel=off&hour=16', 5, push(12, 2), [
+  shot('runway', 'airport.html', 'view=runway&panel=off&people=1&hour=16', 5, push(12, 2), [
     'tone-runway',
     'wind-strong',
   ]),
   /* On the road to the coast. */
   shot('car-doors', 'car.html', 'lens=doors&play=1', 5, HOLD, ['car-door-open', 'tone-street']),
   shot('car', 'car.html', 'lens=dash&beat=away&play=1', 5, HOLD, ['car-drive', 'tone-street']),
-  shot('car-passenger', 'car.html', 'lens=passenger&beat=away&after=3&play=1', 5, HOLD, [
-    'car-drive',
-  ]),
   shot('car-follow', 'car.html', 'lens=follow&beat=away&play=1', 5, HOLD, [
     'car-drive',
     'tone-street',
@@ -439,7 +349,6 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
   ]),
   /* The sea: the beach, the harbour, Yacht Row, the speedboat, the granite. */
   shot('beach', 'coast.html', `${COAST}&view=beach`, 5.5, push(6, -0.6), ['tone-waves', 'gulls']),
-  shot('shore', 'coast.html', `${COAST}&view=shore`, 4.5, push(3, 0.4), ['tone-waves', 'splash']),
   shot('beach-bar', 'coast.html', `${COAST}&view=bar`, 4.5, push(2), [
     'tone-waves',
     'bottle',
@@ -458,10 +367,6 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-lapping',
     'hull-creak',
   ]),
-  shot('helm', 'coast.html', `${COAST}&view=helm`, 4.5, push(1, 0.1), [
-    'tone-lapping',
-    'engine-small',
-  ]),
   shot('speedboat', 'coast.html', `${COAST}&view=drive`, 5, HOLD, ['engine-small', 'tone-waves']),
   shot('yachts', 'coast.html', `${COAST}&view=yachts`, 5.5, push(10, 0, -10), [
     'tone-lapping',
@@ -476,10 +381,6 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-waves',
     'gulls',
     'wind-gust',
-  ]),
-  shot('rain', 'coast.html', `${COAST}&view=rain&weather=rain`, 4.5, push(3), [
-    'tone-rain',
-    'tone-lapping',
   ]),
   shot('sunset', 'coast.html', `${COAST}&view=sunset`, 5.5, push(6, 0.5), [
     'tone-waves',
@@ -501,10 +402,6 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
   shot('lampside', 'nightlife.html', 'view=corner&time=night&panel=off', 5, push(6, 0.4), [
     'tone-lampside-night',
     'walla-out-busy',
-  ]),
-  shot('lane', 'nightlife.html', 'view=lane&time=night&panel=off', 5, push(8), [
-    'tone-lampside-night',
-    'neighbour-laugh',
   ]),
   shot('parade', 'nightlife.html', 'view=parade&time=night&panel=off', 5, push(6), [
     'tone-lampside-night',

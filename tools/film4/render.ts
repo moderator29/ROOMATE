@@ -6,7 +6,7 @@
  *     [--url http://127.0.0.1:5377] [--size 1280x720] [--again] [--stills-only]
  *
  * Each shot runs in its own process under the machine's one render lock
- * (`flock /tmp/roomate-render.lock`), its browser opened and closed inside.
+ * (`flock /tmp/roomate-render-film4.lock`, film 4's own slot), its browser opened and closed inside.
  *
  * Takes land in `docs/films/takes/film4/<id>.mp4` and are kept: a take on
  * disk is skipped unless `--again`. `--stills-only` writes three frames a
@@ -27,14 +27,15 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
 import { WORLD_SHOTS, worldShot, type WorldShot } from '../../packages/content/src/index.ts';
-import { takeClock } from '../film2/pageClock.ts';
+import { takeClock } from './pageClock.ts';
 
-const FPS = 30;
+/** Cinematic, natively drawn: every frame rendered, none made up between. */
+const FPS = 24;
 const FFMPEG = '/usr/bin/ffmpeg';
 export const TAKES = resolve('docs/films/takes/film4');
 
 type Stepped = typeof globalThis & {
-  __filmStep?: () => void;
+  __filmStep?: (ms?: number) => void;
   roomateWorldStart?: (atSeconds?: number) => void;
 };
 
@@ -47,8 +48,8 @@ export function worldUrl(base: string, shot: WorldShot): string {
   return `${base}/${shot.page}?${shot.query}&film=world&shot=${shot.id}`;
 }
 
-async function step(page: Page): Promise<void> {
-  await page.evaluate(() => (globalThis as Stepped).__filmStep?.());
+async function step(page: Page, ms = 1000 / FPS): Promise<void> {
+  await page.evaluate((m) => (globalThis as Stepped).__filmStep?.(m), ms);
 }
 
 async function quiet(page: Page, inFlight: { count: number }, forMs: number): Promise<void> {
@@ -150,7 +151,7 @@ async function take(
       await step(page);
       if (inFlight.count > 0) await quiet(page, inFlight, 300);
       await page.screenshot({ path: join(frames, `${String(frame).padStart(5, '0')}.png`) });
-      if (frame % 60 === 0) console.log(`${shot.id}: frame ${String(frame)} of ${String(total)}`);
+      if (frame % 48 === 0) console.log(`${shot.id}: frame ${String(frame)} of ${String(total)}`);
     }
     for (const p of [...new Set(problems)].slice(0, 6))
       console.log(`${shot.id} page:`, p.slice(0, 200));
@@ -169,8 +170,34 @@ async function take(
   }
 }
 
-/** Every browser on this machine takes its turn under one lock (`/tmp/roomate-render.lock`). */
-const LOCK = '/tmp/roomate-render.lock';
+/** `--all` renders these first, so a film cut short still has its best places. */
+const STRONGEST = [
+  'harbour',
+  'yachts',
+  'mall-atrium',
+  'airport-hall',
+  'check-in',
+  'gate',
+  'cabin',
+  'mall-atrium',
+  'platform',
+  'train',
+  'saloon',
+  'beach',
+  'airport-front',
+  'club',
+  'concourse',
+  'mall-entrance',
+  'skyline',
+  'market-row',
+  'ward',
+  'restaurant',
+  'flat',
+  'car',
+];
+
+/** Film 4's browser slot: one browser at a time, opened and closed inside the lock. */
+const LOCK = '/tmp/roomate-render-film4.lock';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -188,8 +215,8 @@ async function main(): Promise<void> {
         'npx',
         [
           ...['tsx', 'tools/film3/render.ts', '--url', base, '--size', sizeAsked],
-          ...['--from', String(Math.round(shot.film3.from * FPS))],
-          ...['--to', String(Math.round(shot.film3.to * FPS))],
+          ...['--from', String(Math.round(shot.film3.from * 30))],
+          ...['--to', String(Math.round(shot.film3.to * 30))],
           ...['--out', join(TAKES, `${one}.mp4`)],
         ],
         { stdio: 'inherit' },
@@ -201,7 +228,7 @@ async function main(): Promise<void> {
   }
   const again = args.includes('--again');
   const ids = args.includes('--all')
-    ? WORLD_SHOTS.map((s) => s.id)
+    ? [...new Set([...STRONGEST, ...WORLD_SHOTS.map((s) => s.id)])]
     : (option(args, 'shots') ?? '').split(',').filter((s) => s !== '');
   for (const id of ids) {
     const shot = worldShot(id);

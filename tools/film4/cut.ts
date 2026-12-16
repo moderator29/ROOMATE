@@ -26,7 +26,7 @@ import { readMono, writeWav } from '../audio/wav.ts';
 const FFMPEG = '/usr/bin/ffmpeg';
 const FFPROBE = '/usr/bin/ffprobe';
 const RATE = 48_000;
-const FPS = 30;
+const FPS = 24;
 /** The dissolve between shots, seconds: quick, never a hard jump. */
 const DISSOLVE = 0.4;
 const TAKES = resolve('docs/films/takes/film4');
@@ -45,7 +45,7 @@ function seconds(path: string): number {
   );
 }
 
-/** The opening's crown and wordmark (transparent) and the end card, in the game's type. */
+/** The opening's wordmark (its own crown on it) (transparent) and the end card, in the game's type. */
 async function drawCards(
   dir: string,
   width: number,
@@ -60,21 +60,18 @@ html, body { margin: 0; width: ${String(width)}px; height: ${String(height)}px; 
 .line { font-family: Nunito; font-weight: 600; color: #f4efe6; letter-spacing: 0.04em; }
 .tease { font-family: Baloo; font-weight: 700; color: #f5b427; letter-spacing: 0.32em; text-transform: uppercase; }
 </style></head><body>${body}</body></html>`;
-  const crown = `file://${join(PUBLIC, 'brand/crown.svg')}`;
   const mark = `file://${join(PUBLIC, 'brand/wordmark.svg')}`;
   const unit = height / 720;
   const open = page(
     `<div class="stack" style="background: radial-gradient(ellipse at center, rgba(8,10,24,0.42) 0%, rgba(8,10,24,0) 62%);">
-<img src="${crown}" style="height:${String(78 * unit)}px; margin-bottom:${String(10 * unit)}px" />
-<img src="${mark}" style="height:${String(118 * unit)}px" /></div>`,
+<img src="${mark}" style="height:${String(150 * unit)}px" /></div>`,
     'transparent',
   );
   const card = page(
     `<div class="stack" style="background: radial-gradient(ellipse at 50% 42%, #1b2142 0%, #0b0d1c 70%);">
-<img src="${crown}" style="height:${String(86 * unit)}px; margin-bottom:${String(12 * unit)}px" />
-<img src="${mark}" style="height:${String(132 * unit)}px" />
-<div class="line" style="font-size:${String(30 * unit)}px; margin-top:${String(26 * unit)}px">${WORLD_CARD.line}</div>
-<div class="tease" style="font-size:${String(20 * unit)}px; margin-top:${String(34 * unit)}px">${WORLD_CARD.tease}</div></div>`,
+<img src="${mark}" style="height:${String(160 * unit)}px" />
+<div class="line" style="font-size:${String(34 * unit)}px; margin-top:${String(26 * unit)}px">${WORLD_CARD.line}</div>
+<div class="tease" style="font-size:${String(22 * unit)}px; margin-top:${String(34 * unit)}px">${WORLD_CARD.tease}</div></div>`,
     '#0b0d1c',
   );
   const browser = await chromium.launch({

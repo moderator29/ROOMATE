@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2581 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1890 film, 691 later. Done 217, in progress 81, assigned 373, open 1904, parked 6.
+**2582 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1891 film, 691 later. Done 217, in progress 81, assigned 373, open 1905, parked 6.
 
 ## How to read an item
 
@@ -105,7 +105,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
-| [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 4        | 29   | 0      |
+| [story.md](story.md)                     | Story mode hooks                                         | 34    | 20   | 14    | 0    | 0           | 4        | 30   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
@@ -278,3 +278,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 154, 16 December:** install and offline: 2 items in [ui-flows.md](ui-flows.md), each with file and line.
 - **Re-check 18, 16 December:** after merging integration at 67441f8f: UI-350 in progress (7f1e22f3, b21a533d: the deal runs on the device and is kept with the save; the gallery is next).
 - **Wave 155, 16 December:** the Loop stop on foot: 2 items in [city-streets.md](city-streets.md), each with file and line.
+- **Wave 156, 16 December:** the knock that is not rent day: 1 item in [story.md](story.md), with file and line.

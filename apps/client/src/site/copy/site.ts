@@ -1,0 +1,20 @@
+/** The site's shared words: page titles, the curtain, the failure card. */
+
+import type { SitePage } from '../siteRoute.ts';
+
+export const PAGE_TITLES: Readonly<Record<SitePage | 'landing', string>> = {
+  landing: 'ROOMATE: a raccoon life sim in your browser',
+  guide: 'How to play ROOMATE',
+  privacy: 'Privacy policy · ROOMATE',
+  terms: 'Terms of service · ROOMATE',
+  rules: 'Community rules · ROOMATE',
+};
+
+export const SITE_TEXT = {
+  entering: 'Opening the game',
+  failedTitle: 'This page tripped over the rug.',
+  failedLine: 'Something broke while drawing it. A reload usually sorts it.',
+  failedRetry: 'Reload the page',
+  failedPlay: 'Go to the game',
+  pageWait: 'Loading the page',
+} as const;

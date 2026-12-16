@@ -1,0 +1,68 @@
+/*
+ * The public site as a web page (`useSiteDocument.ts`). The game's global
+ * rules lock the page; while `data-surface="site"` is on the root, the page
+ * scrolls, text can be selected and the browser's own gestures come back.
+ */
+
+html[data-surface='site'],
+html[data-surface='site'] body,
+html[data-surface='site'] #root {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+
+html[data-surface='site'] {
+  background: var(--site-night-1);
+  scroll-padding-top: 72px;
+  color-scheme: dark;
+}
+
+html[data-surface='site'] body {
+  background: var(--site-night-1);
+  color: var(--site-text);
+  font-family: var(--site-font-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  touch-action: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-x: hidden;
+}
+
+html[data-surface='site'] ::selection {
+  background: color-mix(in srgb, var(--site-gold) 40%, transparent);
+  color: var(--site-text);
+}
+
+html[data-surface='site'] a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html[data-surface='site'] a:focus-visible,
+html[data-surface='site'] button:focus-visible,
+html[data-surface='site'] [tabindex]:focus-visible {
+  outline: 2px solid var(--site-gold);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+html[data-surface='site'] h1,
+html[data-surface='site'] h2,
+html[data-surface='site'] h3 {
+  font-family: var(--site-font-display);
+}
+
+.site-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

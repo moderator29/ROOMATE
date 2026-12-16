@@ -1,0 +1,301 @@
+/*
+ * The site bar. Clear over the hero, night glass once the page moves, a
+ * gold rent meter under it. Links in the middle from 960 px; below that a
+ * menu key opens a side sheet from the right (CLAUDE.md §3: sheets come in
+ * from a side).
+ */
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--site-gold);
+  color: var(--site-on-gold);
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform var(--motion-enter) var(--ease-enter);
+}
+
+.skip:focus-visible {
+  transform: translateY(0);
+}
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--motion-smooth) var(--ease-smooth),
+    border-color var(--motion-smooth) var(--ease-smooth),
+    backdrop-filter var(--motion-smooth) var(--ease-smooth);
+  animation: drop var(--motion-cinema) var(--ease-enter) 900ms both;
+}
+
+.solid {
+  background: color-mix(in srgb, var(--site-night-0) 72%, transparent);
+  border-color: var(--site-line);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  max-width: var(--site-max);
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--site-gutter), env(safe-area-inset-left, 0px));
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--site-text);
+}
+
+.links {
+  display: none;
+  gap: var(--s-1);
+  margin: 0 auto;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--site-text-soft);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+  font-weight: 500;
+  transition: color var(--motion-state) var(--ease-standard);
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 1px;
+  background: var(--site-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-enter) var(--ease-enter);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--site-text);
+  }
+
+  .link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.current {
+  color: var(--site-text);
+}
+
+.current::after {
+  transform: scaleX(1);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+
+.wide {
+  display: none;
+}
+
+.signIn,
+.sheetKey {
+  composes: control ghost from '../../ui/family.module.css';
+}
+
+.signIn.signIn {
+  border: 1px solid transparent;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+  font-weight: 600;
+  color: var(--site-text-soft);
+  border-radius: 999px;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+  font-weight: 600;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--site-night-3);
+  border: 1px solid var(--site-gold);
+  color: var(--site-gold);
+}
+
+.whoName {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuKey {
+  composes: iconKey from '../../ui/family.module.css';
+}
+
+.menuKey.menuKey {
+  border-radius: 999px;
+  color: var(--site-text);
+}
+
+.meter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--site-gold-deep), var(--site-gold-light));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .links {
+    display: flex;
+  }
+
+  .wide {
+    display: inline-flex;
+  }
+
+  .menuKey.menuKey {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .play {
+    display: none;
+  }
+}
+
+/* ---------- The side sheet ---------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: color-mix(in srgb, var(--site-scrim) 60%, transparent);
+  animation: fade var(--motion-enter) var(--ease-enter);
+}
+
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(360px, 86vw);
+  padding: calc(80px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px))
+    max(28px, env(safe-area-inset-bottom, 0px)) 28px;
+  background: var(--site-night-0);
+  border-left: 1px solid var(--site-line);
+  overflow-y: auto;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform var(--motion-smooth) var(--ease-smooth),
+    visibility 0s linear var(--motion-smooth);
+}
+
+.sheetOpen {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform var(--motion-smooth) var(--ease-smooth),
+    visibility 0s linear 0s;
+}
+
+.sheetLinks {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetLink {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  min-height: 52px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--site-line);
+  font-family: var(--site-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sheetIndex {
+  color: var(--site-gold);
+  font-size: var(--site-t-caption);
+  letter-spacing: 0.14em;
+}
+
+.sheetFoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-6);
+}
+
+.sheetKey.sheetKey {
+  justify-content: flex-start;
+  min-height: 48px;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 999px;
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-weight: 600;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

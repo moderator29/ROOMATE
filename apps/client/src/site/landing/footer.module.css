@@ -1,0 +1,132 @@
+.footer {
+  position: relative;
+  margin-top: var(--site-section);
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  background: var(--site-night-0);
+}
+
+.skyline {
+  height: clamp(90px, 16vw, 200px);
+  background: linear-gradient(0deg, var(--site-night-0), var(--site-night-1));
+}
+
+.skyline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tower {
+  fill: var(--site-night-0);
+}
+
+.window,
+.stillUp {
+  fill: var(--site-gold-light);
+  opacity: 0.85;
+}
+
+.out .window {
+  animation: off var(--motion-smooth) var(--ease-smooth) var(--at) forwards;
+}
+
+.stillUp {
+  filter: drop-shadow(0 0 4px var(--site-gold));
+}
+
+@keyframes off {
+  to {
+    opacity: 0.06;
+  }
+}
+
+.inner {
+  display: grid;
+  gap: var(--s-7);
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--s-7) var(--site-gutter);
+  border-top: 1px solid var(--site-line);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 40ch;
+}
+
+.blurb {
+  color: var(--site-text-soft);
+}
+
+.motto {
+  color: var(--site-text-faint);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+}
+
+.motto span {
+  color: var(--site-gold);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s-6);
+}
+
+.column ul {
+  list-style: none;
+}
+
+.columnTitle {
+  margin-bottom: var(--s-3);
+  color: var(--site-text-faint);
+  font-size: var(--site-t-caption);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--site-text-soft);
+  transition: color var(--motion-state) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--site-gold-light);
+  }
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--s-4) var(--site-gutter) 0;
+  border-top: 1px solid var(--site-line);
+  color: var(--site-text-faint);
+  font-size: var(--site-t-small);
+}
+
+.top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--site-text-soft);
+}
+
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr 1.4fr;
+  }
+}

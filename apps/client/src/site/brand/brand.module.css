@@ -1,0 +1,153 @@
+/*
+ * The mark in motion (docs/LANDING-BRIEF.md §3 and §6). The opening runs
+ * once: the crown strokes on and drops onto its O, the letters rise, and a
+ * single light pass crosses the gold. Hovering the mark runs the light pass
+ * again. Nothing loops and nothing spins; reduced motion shows the mark
+ * finished.
+ */
+
+.mark,
+.crown {
+  display: block;
+  overflow: visible;
+}
+
+.light {
+  color: var(--site-text);
+}
+
+.dark {
+  color: var(--site-night-1);
+}
+
+/* ---------- The wordmark ---------- */
+
+.markCrown {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.letters {
+  transform-box: fill-box;
+}
+
+.markShine {
+  transform: translateX(0);
+}
+
+.mark:hover .markShine {
+  animation: pass var(--motion-film) var(--ease-cinema) both;
+}
+
+.reveal .letters {
+  animation: rise var(--motion-cinema) var(--ease-enter) 260ms both;
+}
+
+.reveal .markCrown {
+  animation: perch var(--motion-film) var(--ease-enter) 120ms both;
+}
+
+.reveal .markShine {
+  animation: pass var(--motion-film) var(--ease-cinema) 1250ms both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes perch {
+  0% {
+    opacity: 0;
+    transform: translateY(-70%) rotate(-14deg) scale(0.8);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(4%) rotate(3deg) scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes pass {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(6800px);
+  }
+}
+
+/* ---------- The crown alone ---------- */
+
+.shine {
+  transform: translateX(0);
+}
+
+.crown:hover .shine {
+  animation: crownPass var(--motion-film) var(--ease-cinema) both;
+}
+
+.reveal .crownLine path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--motion-film) var(--ease-cinema) both;
+}
+
+.reveal .crownFill {
+  animation: fillIn var(--motion-cinema) var(--ease-enter) 700ms both;
+}
+
+.reveal .crownLine {
+  animation: lineOut var(--motion-cinema) var(--ease-exit) 1300ms both;
+}
+
+.reveal .shine {
+  animation: crownPass var(--motion-film) var(--ease-cinema) 1500ms both;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fillIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lineOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes crownPass {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(48px);
+  }
+}

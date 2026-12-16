@@ -69,6 +69,8 @@ function faceShot(
   facing: number,
   dist = 2.4,
   side = 0.35,
+  eye = 1.3,
+  aim = 1.14,
 ): Shot {
   const dx = Math.sin(facing);
   const dz = Math.cos(facing);
@@ -77,10 +79,10 @@ function faceShot(
   const y = coastGroundY(at.x, at.z);
   const cam = (d: number): readonly [number, number, number] => [
     at.x + dx * d + lx * side,
-    y + 1.3,
+    y + eye,
     at.z + dz * d + lz * side,
   ];
-  const look: readonly [number, number, number] = [at.x, y + 1.14, at.z];
+  const look: readonly [number, number, number] = [at.x, y + aim, at.z];
   return {
     from,
     to,
@@ -162,7 +164,7 @@ const SHOTS: readonly Shot[] = [
     ],
   },
   faceShot(152.2, 154.52, SPOT.gymbro, toward(SPOT.gymbro, FL_UP), 2.6, 0.55),
-  faceShot(154.52, 158.0, FL_UP, toward(FL_UP, SPOT.gymbro), 2.0, -0.25),
+  faceShot(154.52, 158.0, FL_UP, toward(FL_UP, SPOT.gymbro), 2.5, -0.3, 0.95, 0.82),
   {
     from: 158.0,
     to: 161.2,

@@ -11,7 +11,7 @@
  *   and a radio, in gaps between the lines.
  * - The raccoons' extras: the strain, the tail, the munch, the snore, the
  *   whoop, the hiss of a tomato landing in snow.
- * - Ambience for each place and foley on the picture's moments, from the
+ * - Ambience for each place (the home city in sleet: rain with the hush of snow) and foley on the picture's moments, from the
  *   game's own sound library (`apps/client/public/assets/audio`).
  * - The music, built here in code: one sunny, plucked theme with a light
  *   kit, quiet at home, lifting once at the cut from snow to sunlight, and
@@ -322,6 +322,12 @@ function music(left: Track, right: Track): void {
 function ambience(amb: Track): void {
   bed(amb, 'tone-room', 0, 26.2, 0.5);
   bed(amb, 'fridge-hum', 6, 26.2, 0.25);
+  /* Sleet: rain on the flat's glass, then rain and the hush of snow on the Row. */
+  bed(amb, 'tone-rain-glass', 0, 26.2, 0.35);
+  bed(amb, 'tone-rain', 25.8, 59.4, 0.4);
+  bed(amb, 'tone-snow-hush', 25.8, 41.6, 0.4);
+  bed(amb, 'tone-rain', 166.0, 178.8, 0.45);
+  bed(amb, 'tone-snow-hush', 166.0, 178.8, 0.4);
   bed(amb, 'tone-street', 25.8, 41.6, 0.55);
   bed(amb, 'wind-light', 25.8, 41.6, 0.35);
   bed(amb, 'car-drive', 41.0, 59.4, 0.45);

@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-388 items: 291 film, 97 later. Done 45, in progress 3, assigned 86, open 253, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+389 items: 292 film, 97 later. Done 45, in progress 3, assigned 86, open 254, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -771,3 +771,11 @@ The rent sheet as the first rent comes, after the cap on paid flat work (7d2829b
 | UI-386 | The rent sheet says "Take a freelance gig" when there are none left. | S    | M      | UI, H | film  | open   | The lines at `AlertCard.tsx:30` and `:56-63` are written in the screen, not in copy, and the advice never changes. Move them to `copy.ts`. Pick the advice by state: gigs left ("One gig left today, 130."), gigs used ("Pay in, or work a shift in town."), covered ("Covered. Relax."). Drop the "Rent day. The jar just got a lot lighter." opener before rent day (see LORD-030).                                    | new      |
 | UI-387 | Pay in takes the whole purse in one tap.                             | S    | M      | UI    | film  | open   | The button pays the lesser of the gap and the purse (`AlertCard.tsx:33`, `:65-74`), with no choice and no confirm. Food now comes from the purse, so the next meal is refused: "Not enough coins on you" (`localGame.ts:1169-1180`). Offer two amounts ("Pay 200", "Pay all 950") and keep a food float of one meal, named under the button.                                                                             | new      |
 | UI-388 | Digging in the sofa uses up a paid gig.                              | S    | M      | S     | film  | open   | Any action with money in counts against the cap (`household.ts:226`), and the cushions pay 15 (`interactions.ts:1064-1076`). Dig twice and the laptop says "No more gigs today. The clients have gone quiet." Count only work (a `work: true` flag on the laptop, the table and the counter). Fix the laptop comment that still says 260 (`interactions.ts:838-842`). Add a test: cushions twice, the laptop still pays. | new      |
+
+## Wave 182 (16 December): the Wallet without your coins
+
+The phone's Wallet after one purse and Pay in (9a903488, 7d2829bb), read in `apps/client/src/hud/phone/Wallet.tsx` on integration at 5521bc31. It shows the rent jar and the days to rent, and links to the Jar. It never shows the player's own coins, the ones that now pay for food and Pay in, and it has no Pay in (UI-389).
+
+| Id     | Item                                           | Size | Impact | Lane  | Round | Status | How to build                                                                                                                                                                                                                                                                                                                                                   | Replaces |
+| ------ | ---------------------------------------------- | ---- | ------ | ----- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-389 | The phone's Wallet never shows your own coins. | S    | M      | UI, H | film  | open   | Wallet reads only `household.balance` and the days to rent (`Wallet.tsx:23-43`). Show two rows: "Yours" (the purse, with the coin icon the HUD pill uses) and "In the jar", then the gap to rent. Put Pay in here as well as on the rent card, which appears only two days out (`quests.ts:144`). Test that both numbers move after a meal and after a Pay in. | new      |

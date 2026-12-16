@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2651 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1950 film, 701 later. Done 243, in progress 95, assigned 363, open 1944, parked 6.
+**2654 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1953 film, 701 later. Done 243, in progress 95, assigned 363, open 1947, parked 6.
 
 ## How to read an item
 
@@ -80,7 +80,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 105   | 83   | 22    | 2    | 1           | 11       | 89   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 111   | 98   | 13    | 7    | 7           | 26       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 161   | 129  | 32    | 18   | 2           | 21       | 120  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 31    | 31   | 0     | 3    | 3           | 0        | 25   | 0      |
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 64    | 53   | 11    | 12   | 3           | 4        | 45   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 83    | 62   | 21    | 10   | 0           | 3        | 70   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 388   | 291  | 97    | 45   | 3           | 86       | 253  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 389   | 292  | 97    | 45   | 3           | 86       | 254  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 3    | 4           | 10       | 26   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 65    | 32   | 33    | 2    | 4           | 12       | 47   | 0      |
@@ -308,3 +308,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 179, 16 December:** two skies in one flat: 2 items in [seasons-weather.md](seasons-weather.md), each with file and line.
 - **Wave 180, 16 December:** the night has no door: 3 items in [club.md](club.md), each with file and line.
 - **Wave 181, 16 December:** a street that does not see you: 2 items in [city-streets.md](city-streets.md), each with file and line.
+- **Wave 182, 16 December:** roommates who work for nothing, and the Wallet without your coins: 2 items in [flat-actions.md](flat-actions.md) and 1 in [ui-flows.md](ui-flows.md), each with file and line.

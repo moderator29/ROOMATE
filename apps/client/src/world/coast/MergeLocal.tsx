@@ -26,8 +26,9 @@ import {
   MeshStandardMaterial,
   BufferGeometry,
   type Group,
-  type Material,
+  Material,
   type Object3D,
+  Vector3,
 } from 'three';
 import { fuseGeometry } from '../../scene/mergeParts.ts';
 
@@ -38,6 +39,8 @@ interface Batch {
   readonly receiveShadow: boolean;
   /** 0, seen; or `SHADOW_ONLY_LAYER`, drawn by the sun's shadow pass alone. */
   readonly layer: number;
+  /** Made only of thin parts (`userData.thin`): hidden past `thinFrom`. */
+  readonly thin: boolean;
 }
 
 /**
@@ -46,6 +49,8 @@ interface Batch {
  * and three's shadow pass then draws by the shadow camera's layers.
  */
 export const SHADOW_ONLY_LAYER = 5;
+
+const centre = new Vector3();
 
 /* The shadow pass draws depth with its own material; these only carry the side to cull by. */
 const SHADOW_FRONT = new MeshBasicMaterial({ side: FrontSide });
@@ -176,10 +181,13 @@ function byCell(geometry: BufferGeometry, cell: number): Map<string, BufferGeome
   return out;
 }
 
-/** True if this part, or a group it is in, moves on its own. */
-function live(object: Object3D, root: Object3D): boolean {
+/**
+ * True if this part, or a group it is in, carries the flag: `live` for a
+ * part that moves on its own, `thin` for a wire.
+ */
+function flagged(object: Object3D, root: Object3D, flag: 'live' | 'thin'): boolean {
   for (let o: Object3D | null = object; o !== null && o !== root; o = o.parent) {
-    if (o.userData['live'] === true) return true;
+    if (o.userData[flag] === true) return true;
   }
   return false;
 }
@@ -189,6 +197,7 @@ export function MergeLocal({
   cell,
   instances = false,
   oneShadow = false,
+  thinFrom,
 }: {
   readonly children: ReactNode;
   /**
@@ -212,6 +221,12 @@ export function MergeLocal({
    * `ShadowOnlyLayer` in the scene.
    */
   readonly oneShadow?: boolean;
+  /**
+   * Past this many metres from the camera, a strip's thin parts (anything
+   * under `userData.thin`: the overhead wires, the droppers) are not drawn.
+   * A wire a centimetre thick is under a pixel there, and only flickers.
+   */
+  readonly thinFrom?: number;
 }): React.JSX.Element {
   const source = useRef<Group>(null);
   const [batches, setBatches] = useState<readonly Batch[]>([]);
@@ -231,6 +246,7 @@ export function MergeLocal({
         cast: boolean;
         receive: boolean;
         strip: string;
+        thin: boolean;
       }
     >();
     const relative = new Matrix4();
@@ -247,23 +263,34 @@ export function MergeLocal({
      * then one draw call per strip, not three.
      */
     const plain = new Map<string, Material>();
+    /* Only a material that is its settings alone: one with a shader patch of its own
+       (`surfaceMaterial`, whose maps arrive later) must stay itself. */
     const folds = (material: Material): material is MeshStandardMaterial =>
       material instanceof MeshStandardMaterial &&
       material.type === 'MeshStandardMaterial' &&
-      material.map === null;
+      material.map === null &&
+      material.onBeforeCompile === Material.prototype.onBeforeCompile;
     const plainFor = (material: MeshStandardMaterial): Material => {
-      const key = look(material, false);
-      const known = plain.get(key);
-      if (known !== undefined) return known;
+      /* Finishes a step apart that no eye tells apart are one finish: roughness
+         to a fifth, metalness to a half. */
       const copy = material.clone();
       copy.color.set(1, 1, 1);
       copy.vertexColors = true;
+      copy.roughness = Math.round(copy.roughness * 5) / 5;
+      copy.metalness = Math.round(copy.metalness * 2) / 2;
+      const key = look(copy);
+      const known = plain.get(key);
+      if (known !== undefined) {
+        copy.dispose();
+        return known;
+      }
       plain.set(key, copy);
       return copy;
     };
     /* A textured instanced material, copied once to read the instances' colours off its vertices. */
     const painted = new Map<Material, Material>();
     const paint = (material: Material): Material => {
+      if (material.onBeforeCompile !== Material.prototype.onBeforeCompile) return material;
       const known = painted.get(material);
       if (known !== undefined) return known;
       const copy = material.clone();
@@ -278,6 +305,7 @@ export function MergeLocal({
       instance: Color | null,
       cast: boolean,
       receive: boolean,
+      thin: boolean,
     ): void => {
       const geometry = source.clone();
       geometry.applyMatrix4(relative.multiplyMatrices(toLocal, matrix));
@@ -310,13 +338,14 @@ export function MergeLocal({
           : byCell(flat, cellAtMount.current);
       for (const [strip, piece] of pieces) {
         /* Casters and non-casters apart, so the shadow pass draws only what casts. */
-        const key = `${look(used)}|${String(cast)}|${strip}`;
+        const key = `${look(used)}|${String(cast)}|${String(thin)}|${strip}`;
         const entry = parts.get(key) ?? {
           material: used,
           geometries: [],
           cast: false,
           receive: false,
           strip,
+          thin,
         };
         entry.geometries.push(uniform(piece, used.vertexColors));
         entry.cast ||= cast;
@@ -326,11 +355,12 @@ export function MergeLocal({
     };
     root.traverse((child) => {
       if (!(child instanceof Mesh)) return;
-      if (!child.visible || live(child, root)) return;
+      if (!child.visible || flagged(child, root, 'live')) return;
       /* `instanceof Mesh` narrows to the untyped default; this is the shape every Mesh has. */
       const mesh = child as Mesh<BufferGeometry, Material | Material[]>;
       const material = mesh.material;
       if (Array.isArray(material)) return;
+      const thin = flagged(child, root, 'thin');
       if (child instanceof InstancedMesh) {
         if (!instances) return;
         const coloured = child.instanceColor !== null;
@@ -344,6 +374,7 @@ export function MergeLocal({
             coloured ? tint : null,
             child.castShadow,
             child.receiveShadow,
+            thin,
           );
         }
       } else {
@@ -354,6 +385,7 @@ export function MergeLocal({
           null,
           child.castShadow,
           child.receiveShadow,
+          thin,
         );
       }
       child.visible = false;
@@ -369,6 +401,7 @@ export function MergeLocal({
         castShadow: entry.cast && !oneShadow,
         receiveShadow: entry.receive,
         layer: 0,
+        thin: entry.thin,
       });
       if (!oneShadow || !entry.cast) continue;
       const side = entry.material.side === DoubleSide ? DoubleSide : FrontSide;
@@ -386,6 +419,7 @@ export function MergeLocal({
         castShadow: true,
         receiveShadow: false,
         layer: SHADOW_ONLY_LAYER,
+        thin: false,
       });
     }
     setBatches(made);
@@ -396,11 +430,28 @@ export function MergeLocal({
     };
   }, []);
 
+  const drawn = useRef<(Mesh | null)[]>([]);
+  const camera = useThree((state) => state.camera);
+  useFrame(() => {
+    if (thinFrom === undefined) return;
+    batches.forEach((batch, i) => {
+      const mesh = drawn.current[i];
+      if (!batch.thin || mesh === undefined || mesh === null) return;
+      const sphere = batch.geometry.boundingSphere;
+      if (sphere === null) return;
+      centre.copy(sphere.center).applyMatrix4(mesh.matrixWorld);
+      mesh.visible = centre.distanceTo(camera.position) - sphere.radius < thinFrom;
+    });
+  });
+
   return (
     <>
       <group ref={source}>{children}</group>
       {batches.map((batch, i) => (
         <mesh
+          ref={(mesh) => {
+            drawn.current[i] = mesh;
+          }}
           key={`merged-${String(i)}`}
           geometry={batch.geometry}
           material={batch.material}

@@ -28,7 +28,10 @@ import { useCoastMaterials } from './coastMaterials.ts';
 import { coastPlanting } from './coastPlanting.ts';
 
 /** The town's fixed parts are batched in strips this long, so the camera culls what is behind it. */
-const COAST_STRIP_METRES = 90;
+const COAST_STRIP_METRES = 180;
+
+/** Past this far off the camera, metres, a strip's overhead wires are left off. */
+const COAST_WIRES_TO_M = 110;
 
 interface CoastPlaceProps {
   /** What this tier draws (`COAST_DETAIL`). */
@@ -57,7 +60,13 @@ export function CoastPlace({
       <Landforms specs={COAST_TOWN_LAND} crowns={crowns} />
       <Ground />
       {/* The fixed town drawn one mesh per material; remade when night swaps the materials. */}
-      <MergeLocal key={night ? 'night' : 'day'} cell={COAST_STRIP_METRES} oneShadow>
+      <MergeLocal
+        key={night ? 'night' : 'day'}
+        cell={COAST_STRIP_METRES}
+        instances
+        oneShadow
+        thinFrom={COAST_WIRES_TO_M}
+      >
         <Track materials={m} clips={detail.railClips} />
         <Roads materials={m} crossingRef={crossingRef} />
         <Crossing materials={m} crossingRef={crossingRef} night={night} />

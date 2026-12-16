@@ -1251,6 +1251,27 @@
       "charactersBefore": 14139,
       "charactersAfter": 14139,
       "note": "takes 2: 49 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:47:55.309Z",
+      "what": "takes F1-32",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:47:58.189Z",
+      "what": "takes F1-33",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 36 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:48:01.621Z",
+      "what": "takes F1-34",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 49 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

@@ -141,4 +141,6 @@ export interface SceneWitness {
   readonly clip: CatClip;
   /** Whom she stares at, wherever his blocking takes him. */
   readonly watches: CharacterId;
+  /** Seconds she jumps up onto her perch, off camera; left out, she is there all along. */
+  readonly from?: number;
 }

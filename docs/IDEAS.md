@@ -2757,3 +2757,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **The AC remote as a thing in the flat.** One remote, on the coffee table, that someone has to hold to use: two raccoons reaching for it is the gag, and the game gets a reason to argue about the temperature. Medium.
 4. **Dust under the rug.** If a raccoon sweeps on the rug and the dustpan phase is interrupted, the pile goes "under the rug" and comes back as a smell bubble a day later. Small, and very on-brand.
 5. **Hold-to-sweep on touch.** On phones a long press on Sweep plays the strokes for as long as the thumb is down, so you feel the crumbs move. Small.
+
+## 16 December 2026: places lead
+
+1. **The restaurant takes your order.** A seat mark becomes a sit-down: tap a free table, a waiter raccoon brings that restaurant's own tableware (the pizza board, the noodle bowl and its steam) and the bill lands in the shared expenses. Medium; the seats, tables and tableware are already there.
+2. **The supermarket shelf runs out.** Once the shop flows are declared, a price strip under an empty facing shows a gap until the restocker's trolley comes by, and a roommate sent for milk can find none. Small on top of the flows.
+3. **Market-hall closing time.** After 18:00 the stall awnings roll up, crates stack on the counters and the fishmonger hoses the tile. The same props, a second pose. Small.
+4. **Receipts as comedy.** The corner shop's till prints a receipt prop that the roommates can leave on the fridge ("who bought 4 energy drinks at 2 am"). Small, and it ties to the shared-money gags.
+5. **A lighting probe for the mall's units.** A debug view (`?glow=1`) that tints each unit by its fake-light coverage (pools, glow, dusk), so a dark or flat shop shows at a glance before a still is shot. Small, and it is a tool for the team.

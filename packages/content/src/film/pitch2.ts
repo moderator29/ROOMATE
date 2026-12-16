@@ -914,23 +914,22 @@ const LIFT_RIDE: Pitch2Shot = {
   seconds: 22.8,
   query: 'view=landing',
   /*
-   * The landing as they pile in; then inside, high in the corner over the
-   * door, the whole ride: the press and its light, the tail, the doors
-   * shutting in the mirror, the hum, the count on the panel, the ding, the
-   * doors opening behind them and every button. Out on the landing for the
-   * rent.
+   * The landing as they pile in; then inside for the whole ride; then out
+   * on the landing for the rent.
    */
   camera: [
     { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8], fov: 46 },
     { t: 2.9, pos: [-0.62, 1.74, 2.6], look: [0.05, 0.95, -0.8], fov: 46 },
     /*
-     * The car's own corner lens, up under the ceiling: wide enough for five in
-     * a car for four. Key times are eased over the shot (`keyTimeAt`): these
-     * cut in at 3.6 s and out at 17.4 s of the shot.
+     * The car's own corner lens, up under the ceiling at the back, over
+     * their heads to the doors: the press and its light on the panel, the
+     * doors shutting on the tail and bouncing back, the count, the doors
+     * opening on three. Key times are eased over the shot (`keyTimeAt`):
+     * these cut in at 3.6 s and out at 17.4 s of the shot.
      */
-    { t: 2.95, pos: [-0.7, 2.3, -0.12], look: [0.28, 0.5, -1.08], fov: 74 },
-    { t: 10, pos: [-0.69, 2.29, -0.13], look: [0.27, 0.55, -1.08], fov: 72 },
-    { t: 17.9, pos: [-0.67, 2.28, -0.15], look: [0.3, 0.58, -1.05], fov: 70 },
+    { t: 2.95, pos: [-0.7, 2.27, -1.4], look: [0.22, 0.98, 0.05], fov: 68 },
+    { t: 10, pos: [-0.69, 2.26, -1.38], look: [0.24, 0.98, 0.05], fov: 66 },
+    { t: 17.9, pos: [-0.67, 2.25, -1.34], look: [0.26, 0.96, 0.1], fov: 64 },
     { t: 17.95, pos: [-1.45, 1.9, 3.75], look: [0.3, 0.95, -0.3], fov: 46 },
     { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0], fov: 46 },
   ],

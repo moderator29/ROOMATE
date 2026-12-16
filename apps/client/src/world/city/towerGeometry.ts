@@ -10,7 +10,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { TOWER_FACADES, type TowerFacade } from '@roomate/content';
+import { TOWER_FACADES, TOWER_NIGHT, type TowerFacade } from '@roomate/content';
 import { outlineOf, type TowerBox } from '@roomate/world';
 import { paintHash } from './paintHash.ts';
 
@@ -371,6 +371,8 @@ export interface TowerGeometries {
 
 /** Crown lights: warm white, the city's gold, and a cool cyan, by tower. */
 const CROWN_LIGHTS = ['#fff1d6', '#ffcf6a', '#9fe8ff', '#ffe2b0'] as const;
+/** The widest a lit box is and still a beacon, metres: the mast and needle tips are 0.8 and 0.9. */
+const BEACON_MOST = 1;
 
 export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
   const facades = new Map<TowerFacade, Arrays>();
@@ -417,7 +419,13 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
       lid(metal, box, shade);
       continue;
     }
-    shade.set(CROWN_LIGHTS[box.shift % CROWN_LIGHTS.length] ?? CROWN_LIGHTS[0]);
+    /* A light no wider than a hand span is a beacon (a roof corner, a mast or needle tip): red. */
+    const beacon = Math.max(box.maxX - box.minX, box.maxZ - box.minZ) <= BEACON_MOST;
+    shade.set(
+      beacon
+        ? TOWER_NIGHT.beacon.colour
+        : (CROWN_LIGHTS[box.shift % CROWN_LIGHTS.length] ?? CROWN_LIGHTS[0]),
+    );
     sides(glow, box, 0, 0, 0, 0, shade);
     lid(glow, box, shade);
   }

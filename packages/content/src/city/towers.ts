@@ -357,6 +357,13 @@ export const TOWER_NIGHT = {
   /** A shop is lit all day; brighter once the street is dark. */
   shopsByDay: 0.55,
   shops: 1.6,
+  /**
+   * Aviation lights (16 December, "the city looks dry"): every tower this
+   * tall carries a small red light on each roof corner, and every mast and
+   * needle tip burns red. Over a dark skyline they are what says city at a
+   * glance. Metres; `size` is the light's side.
+   */
+  beacon: { colour: '#ff3b2e', fromHeight: 95, size: 0.9, inset: 0.6 },
 } as const;
 
 /**

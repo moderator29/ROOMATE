@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CITY_FILM, HOUR_LOOKS, WINTER } from '@roomate/content';
 import { splineAt } from './FilmCamera.tsx';
-import { winterGrade, winterSkyWeights } from './winterLook.ts';
+import { Color } from 'three';
+import { coldFog, winterGrade, winterSkyWeights } from './winterLook.ts';
 
 describe('winterGrade', () => {
   it('turns any hour colder and keeps the rest of its look', () => {
@@ -50,5 +51,22 @@ describe('winterSkyWeights', () => {
       expect(dusk).toBeGreaterThanOrEqual(0);
       expect(dusk + night).toBeLessThanOrEqual(1.0001);
     }
+  });
+});
+
+describe('coldFog', () => {
+  const cold = new Color(WINTER.fog);
+  const lum = (c: Color): number => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+
+  it('keeps the night air dark: never brighter than the hour made it', () => {
+    const night = new Color(HOUR_LOOKS[0]?.fog ?? '#000000');
+    const out = coldFog(night, cold, WINTER.fogMix, new Color());
+    expect(lum(out)).toBeLessThanOrEqual(lum(night) + 1e-6);
+  });
+
+  it('turns the air toward the cold hue', () => {
+    const warm = new Color('#c9b3a6');
+    const out = coldFog(warm, cold, WINTER.fogMix, new Color());
+    expect(out.b / out.r).toBeGreaterThan(warm.b / warm.r);
   });
 });

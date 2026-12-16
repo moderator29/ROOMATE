@@ -13,6 +13,7 @@ import {
   BufferGeometry,
   Skeleton,
   Color,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   SkinnedMesh,
   Vector4,
@@ -45,6 +46,9 @@ export interface FaceSlots {
 }
 
 const ATTRIBUTE = 'roomateFace';
+
+/** The two dials a standard material has and a Lambert one does not (the crowd's near figures). */
+const LAMBERT_DIALS = 'float roughnessFactor = 1.0;\nfloat metalnessFactor = 0.0;\n';
 const STYLE_CODE = { open: 0, tinted: 1, hidden: 2 } as const;
 
 /**
@@ -229,7 +233,10 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
   root.traverse((child) => {
     if (slots !== null || !(child instanceof SkinnedMesh)) return;
     const material: unknown = child.material;
-    if (!(material instanceof MeshStandardMaterial)) return;
+    if (!(material instanceof MeshStandardMaterial) && !(material instanceof MeshLambertMaterial))
+      return;
+    /* Lambert has no roughness or metalness: the face's writes to them land on locals. */
+    const lambert = material instanceof MeshLambertMaterial ? LAMBERT_DIALS : '';
     const skeleton: unknown = child.skeleton;
     const geometry: unknown = child.geometry;
     if (!(skeleton instanceof Skeleton) || !isGeometry(geometry)) return;
@@ -251,7 +258,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
         .replace('#include <common>', `#include <common>\n${FACE_FRAGMENT_HEAD}`)
         .replace(
           '#include <normal_fragment_begin>',
-          `${FACE_FRAGMENT_BODY}\n#include <normal_fragment_begin>`,
+          `${lambert}${FACE_FRAGMENT_BODY}\n#include <normal_fragment_begin>`,
         )
         .replace(
           '#include <emissivemap_fragment>',

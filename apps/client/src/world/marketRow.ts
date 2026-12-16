@@ -10,6 +10,7 @@
 
 import { DEEP_END_LOT, MARKET_ROW, REGION_CLIMATE, TRAFFIC, squareObjects } from '@roomate/content';
 import {
+  cameraBlockersOf,
   districtPlanting,
   districtTowers,
   facingRadians,
@@ -22,6 +23,7 @@ import {
   towerObstacles,
   type BuildingRecord,
   type Bounds,
+  type CameraBlocker,
   type CityTower,
   type TowerBox,
 } from '@roomate/world';
@@ -131,6 +133,27 @@ export const MARKET_ROW_KIT_LAYOUT = {
 export const MARKET_ROW_CITY_BOXES: readonly TowerBox[] = [
   ...MARKET_ROW_WALL.boxes,
   ...MARKET_ROW_TOWERS.flatMap(towerBoxes),
+];
+
+/**
+ * What the street camera must stay out of: every building of the layout,
+ * and the towers and street wall the city kit draws over and beside them
+ * (CITY-135: the camera knew only the low buildings, and slid inside a
+ * tower the raccoon could not walk through). The skyline ring is left
+ * out: the camera is never within a block of it.
+ */
+export const MARKET_ROW_CAMERA_BLOCKERS: readonly CameraBlocker[] = [
+  ...cameraBlockersOf(MARKET_ROW_LAYOUT),
+  ...[
+    ...MARKET_ROW_WALL.boxes,
+    ...MARKET_ROW_TOWERS.filter((tower) => tower.near).flatMap(towerBoxes),
+  ].map((box) => ({
+    minX: box.minX,
+    maxX: box.maxX,
+    minZ: box.minZ,
+    maxZ: box.maxZ,
+    top: box.top,
+  })),
 ];
 
 /** Every name on the Row: the shop fascias and the towers' crowns. */

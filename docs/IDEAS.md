@@ -2718,3 +2718,10 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 7. **A camera glance to the door when the landlord knocks.** Half a second towards the hall, then back: the knock lands. Small.
 8. **soften-fur on the rest of the cast's backs.** The same tuft calming at a lower strength wherever a back reads scaly in the flat light. Small.
 9. **A save fixture switch for proofs** (`?fixture=rent-owed`), so screenshots of late-game states need no save surgery. Small.
+
+## Lane A, 16 December (station aerial and city detail)
+
+- **A shared street-light kit.** The station's lamp columns, warm pools and lit tree bases are now one small pattern in `rail/Surroundings.tsx`; lifted into the road kit, every district gets the same lit streets at night from its road network. Medium.
+- **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
+- **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
+- **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.

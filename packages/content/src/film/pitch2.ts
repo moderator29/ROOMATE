@@ -253,7 +253,7 @@ const MARKET: Pitch2Shot = {
       { character: 'nightowl', start: { x: CART_X - 1.0, z: SHOP_Z + 0.3, facingDeg: 150 } },
       { character: 'billpayer', start: { x: CART_X + 1.1, z: SHOP_Z + 0.4, facingDeg: 210 } },
       { character: 'gymbro', start: { x: CART_X + 2.3, z: SHOP_Z + 0.2, facingDeg: 240 } },
-      { character: 'boss', start: { x: CART_X + 3.3, z: SHOP_Z + 0.6, facingDeg: 260 } },
+      { character: 'boss', start: { x: CART_X - 2.1, z: SHOP_Z + 0.5, facingDeg: 110 } },
     ],
     marks: {
       'room:on#boss': { x: CART_X - 6, z: SHOP_Z + 0.6, facingDeg: 270 },

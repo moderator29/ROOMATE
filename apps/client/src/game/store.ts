@@ -206,6 +206,8 @@ export interface QuestEvent {
   /** The quest's own done line, or the missed line. */
   readonly line: string;
   readonly at: number;
+  /** How long the moment holds, when not the card's own default: the debug hook's stills. */
+  readonly holdMs?: number;
 }
 
 export interface GameState {

@@ -33,5 +33,13 @@ test('the recap is paper, and Continue is gold and never below the fold', async 
   await expect(onward).toHaveCSS('background-color', 'rgb(232, 181, 74)');
   await expect(page.getByTestId('recap-leave')).toBeInViewport({ ratio: 1 });
   await jpegShot(page, `${OUT}/recap-${size}.jpg`);
+
+  /* The receipts scroll inside the jar's own column, and the header stays. */
+  const last = page.getByTestId('recap-ledger').locator('li').last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('recap-grade')).toBeInViewport({ ratio: 1 });
+  await expect(onward).toBeInViewport({ ratio: 1 });
+  await jpegShot(page, `${OUT}/receipts-${size}.jpg`);
   expect(errors).toEqual([]);
 });

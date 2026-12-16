@@ -44,6 +44,44 @@ function axisSamples(half: number, radius: number, k: number): number[] {
 }
 
 /**
+ * A box with sharp edges and one normal per face (24 vertices, 12
+ * triangles): what a slab of radius 0 is. Shared vertices would have no
+ * edge band to push their normals out from, and would render black.
+ */
+function hardBox(half: Vec3, material: string, grain?: Part['grain']): Part {
+  const position: number[] = [];
+  const normal: number[] = [];
+  const index: number[] = [];
+  for (let axis = 0; axis < 3; axis += 1) {
+    for (const sign of [-1, 1]) {
+      const u = (axis + 1) % 3;
+      const v = (axis + 2) % 3;
+      const base = position.length / 3;
+      for (const [su, sv] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ] as const) {
+        const p = [0, 0, 0];
+        p[axis] = sign * (half[axis] ?? 0);
+        p[u] = su * (half[u] ?? 0);
+        p[v] = sv * (half[v] ?? 0);
+        position.push(...p);
+        const n = [0, 0, 0];
+        n[axis] = sign;
+        normal.push(...n);
+      }
+      if (sign > 0) index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      else index.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    }
+  }
+  return grain === undefined
+    ? { position, normal, index, material }
+    : { position, normal, index, material, grain };
+}
+
+/**
  * A slab with every edge and corner rounded to `radius`: the kit's cabinet,
  * shelf, door and panel. `k` arc steps per 45 degrees (1 = a two-step soft
  * chamfer for small parts, 2 or 3 for edges the camera sees close).
@@ -57,6 +95,7 @@ export function slab(
 ): Part {
   const half = [size[0] / 2, size[1] / 2, size[2] / 2] as const;
   const r = Math.max(0, Math.min(radius, half[0], half[1], half[2]));
+  if (r === 0) return hardBox(half, material, grain);
   const inner = [half[0] - r, half[1] - r, half[2] - r] as const;
   const samples = [
     axisSamples(half[0], r, k),

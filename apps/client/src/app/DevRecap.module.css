@@ -1,7 +1,13 @@
-/* A dark stage for the recap to sit on, standing in for the flat behind it. */
+/*
+ * A warm room for the recap to sit on, standing in for the lit flat behind
+ * it: the recap's veil is soft, and a black stage made it read as a
+ * black-out in every still (coordinator, 16 December).
+ */
 .stage {
   position: relative;
   height: 100%;
   width: 100%;
-  background: radial-gradient(120% 90% at 50% 0%, var(--c-night) 0%, var(--c-night-deep) 70%);
+  background:
+    radial-gradient(70% 60% at 30% 35%, var(--c-device-raised) 0%, transparent 70%),
+    linear-gradient(180deg, var(--c-device-hover) 0%, var(--c-device-line-strong) 100%);
 }

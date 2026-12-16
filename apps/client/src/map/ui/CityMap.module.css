@@ -316,7 +316,13 @@
 
 /* ---------- Edge controls ---------- */
 
+/*
+ * The map's own keys wear the light finish: the kit draws them in night
+ * glass, which on the paper map left the unchosen levels near-invisible
+ * and the squares as dark tiles (coordinator, 16 December).
+ */
 .topRight {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   top: calc(8px + var(--safe-top));
   right: calc(8px + var(--safe-right));
@@ -369,12 +375,20 @@
 }
 
 .zoomStack {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   right: calc(8px + var(--safe-right));
   bottom: calc(8px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Pressed reads as pressed: the key sinks into the paper. */
+.topRight button:active:not(:disabled),
+.zoomStack button:active:not(:disabled) {
+  background: var(--c-device-line);
+  border-color: var(--c-device-line-strong);
 }
 
 .levelButton:focus-visible,
@@ -387,7 +401,9 @@
 
 /* ---------- The side sheet ---------- */
 
+/* Paper, like the map under it: the kit's keys inside read as ink on light. */
 .sheet {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   top: calc(8px + var(--safe-top));
   bottom: calc(8px + var(--safe-bottom));
@@ -1217,12 +1233,26 @@
   height: auto;
   min-height: 52px;
   padding: 6px 8px;
+  border-color: transparent;
   border-radius: var(--m-radius);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
   justify-content: flex-start;
   color: var(--m-text);
   font-family: var(--font-text);
   font-weight: 400;
   text-align: left;
+}
+
+@media (hover: hover) {
+  .rowKey > button:hover:not(:disabled) {
+    background: var(--m-surface-hover);
+  }
+}
+
+.rowKey > button:active:not(:disabled) {
+  background: var(--c-device-line);
 }
 
 .rowKey > button > span {

@@ -1,0 +1,35 @@
+{
+  "bytes": 231840,
+  "triangles": 3696,
+  "vertices": 2880,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "oak"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 662
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 857
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 }
+  ],
+  "textureBytes": 114791,
+  "sizeMetres": [1.22, 1.08, 0.482],
+  "min": [-0.61, 0, -0.241],
+  "max": [0.61, 1.08, 0.241],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

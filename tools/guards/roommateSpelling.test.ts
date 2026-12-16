@@ -25,7 +25,8 @@ function sources(dir: string): string[] {
 /** Quoted text with a space in it: a line somebody reads. */
 const QUOTED = /'([^'\n]*)'|"([^"\n]*)"|`([^`\n]*)`/g;
 /** Not a key: `roomate-clip.webm`, `roomate:retry` and `roomate.profile` are names, not words. */
-const MISSPELT = /\broomates?\b(?![-:._])/;
+/* "roomate" and "Roomate" are misspellings; ROOMATE in capitals is the game's own name. */
+const MISSPELT = /\b[Rr]oomates?\b(?![-:._])/;
 
 describe('roommate is spelt with two Ms in player lines', () => {
   it('has no "roomate" in any line a player reads', () => {

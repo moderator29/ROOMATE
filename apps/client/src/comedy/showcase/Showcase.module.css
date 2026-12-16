@@ -16,8 +16,8 @@
   left: 0;
   right: 0;
   height: 7vh;
-  background: #0d0f14;
-  transition: transform 520ms cubic-bezier(0.33, 0, 0.2, 1);
+  background: var(--c-night-deep);
+  transition: transform 520ms var(--ease-out);
 }
 
 .top {
@@ -38,11 +38,11 @@
 .dip {
   position: absolute;
   inset: 0;
-  background: #0d0f14;
+  background: var(--c-night-deep);
   opacity: 0;
   pointer-events: none;
   z-index: 40;
-  transition: opacity 300ms ease-in-out;
+  transition: opacity 300ms var(--ease-io);
 }
 
 .dip[data-on] {

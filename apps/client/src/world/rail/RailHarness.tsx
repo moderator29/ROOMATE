@@ -31,6 +31,8 @@ import { Platforms, TRACKS } from './Platforms.tsx';
 import { StaticBatch } from './StaticBatch.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
+import { STATION_CITY_BOXES } from './stationCity.ts';
+import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
 import { useStationMaterials } from './stationMaterials.ts';
@@ -324,6 +326,12 @@ function Station({
         <Platforms materials={materials} minuteRef={minuteRef} />
         <Surroundings materials={materials} night={night} />
       </StaticBatch>
+      <CityTowers
+        boxes={STATION_CITY_BOXES}
+        night={night ? 1 : 0}
+        shadows={false}
+        hour={minuteOfDay / 60}
+      />
       {TRACKS.map((track, i) => (
         <Train
           key={track.platform}

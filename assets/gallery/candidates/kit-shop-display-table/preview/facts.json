@@ -1,0 +1,44 @@
+{
+  "bytes": 490188,
+  "triangles": 3508,
+  "vertices": 2976,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": [
+    "oak",
+    "knit-oatmeal",
+    "knit-sage",
+    "knit-terracotta",
+    "knit-charcoal",
+    "knit-cream",
+    "knit-ink-blue"
+  ],
+  "textures": [
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    { "name": "knit-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 83758 },
+    {
+      "name": "knit-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 66240
+    },
+    {
+      "name": "knit-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 102424
+    }
+  ],
+  "textureBytes": 365694,
+  "sizeMetres": [1.4, 0.994, 0.8],
+  "min": [-0.7, 0, -0.4],
+  "max": [0.7, 0.994, 0.4],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["KHR_materials_sheen"],
+  "generator": "glTF-Transform v4.5.1"
+}

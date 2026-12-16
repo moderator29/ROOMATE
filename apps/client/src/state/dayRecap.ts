@@ -469,7 +469,7 @@ function ledgerLabel(
 const LEDGER_LABEL = {
   rent: 'Rent',
   chore: 'A chore, done',
-  event: 'Something that happened',
+  event: 'Something happened',
   household: 'Somebody in the flat',
 } as const;
 

@@ -3,12 +3,10 @@
  * forecourt (stone slabs, a dropped kerb with tactile paving at the
  * crossing, bollards, planters with young trees, benches, bins in threes, a
  * cycle rack, lamp columns, a lit signage pillar, the taxi rank), the road
- * with its markings and a zebra, the bus station canopy to the east, the
- * blocks across the road and behind the tracks, and a skyline of towers.
+ * with its markings and a zebra, and the bus station canopy to the east.
+ * The blocks and the skyline are the city's tower kit (`stationCity.ts`).
  *
- * The buildings are stand-ins at true height (BUILD-FLOW ruling 2) until
- * Lane 10's kit and Lane 2's layout place the real blocks; the forecourt
- * furniture is this lane's until Lane 21's road kit lands.
+ * The forecourt furniture is this lane's until Lane 21's road kit lands.
  */
 
 import { useMemo } from 'react';
@@ -24,101 +22,6 @@ const ROAD_FRONT = F.depth;
 const ROAD_BACK = F.depth + F.road;
 const CUT_FRONT = P.tracks[0] + 1.8;
 const CUT_BACK = P.tracks[3] - 1.9;
-/** Width of the square across the road from the doors. */
-const OPPOSITE_SQUARE = 60;
-
-interface Block {
-  readonly x: number;
-  readonly z: number;
-  readonly w: number;
-  readonly d: number;
-  readonly h: number;
-  readonly look: number;
-}
-
-/** The blocks round the station, at real storey heights. */
-function blocks(): Block[] {
-  const out: Block[] = [];
-  /* Across the road: a continuous street wall of 5 to 12 storeys. */
-  let x = -150;
-  let i = 0;
-  while (x < 150) {
-    const w = 18 + Math.round(hash2(i, 1, 3) * 16);
-    /* A square opens opposite the station's doors: the view of the hall from across the road. */
-    if (Math.abs(x + w / 2) > OPPOSITE_SQUARE / 2 + w / 2) {
-      out.push({
-        x: x + w / 2,
-        z: ROAD_BACK + 3 + 12,
-        w,
-        d: 24,
-        h: 3.5 * (5 + Math.round(hash2(i, 2, 3) * 7)),
-        look: i % 5,
-      });
-    }
-    x += w + 1;
-    i += 1;
-  }
-  /* Either side of the forecourt and the hall. */
-  /* West of the forecourt a block; east of it the bus station keeps its ground. */
-  out.push({ x: -70, z: 4, w: 36, d: 40, h: 3.5 * 8, look: 3 });
-  for (const side of [-1, 1]) {
-    out.push({ x: side * 104, z: 8, w: 28, d: 30, h: 3.5 * 11, look: side > 0 ? 4 : 0 });
-  }
-  /* Behind the cutting. */
-  x = -150;
-  i = 20;
-  while (x < 150) {
-    const w = 22 + Math.round(hash2(i, 1, 5) * 14);
-    out.push({
-      x: x + w / 2,
-      z: CUT_BACK - 16,
-      w,
-      d: 26,
-      h: 3.5 * (6 + Math.round(hash2(i, 2, 5) * 8)),
-      look: i % 5,
-    });
-    x += w + 2;
-    i += 1;
-  }
-  return out;
-}
-
-/** Glass towers at 60 to 160 m, far off on every side: the skyline, over a ring of mid-rise blocks. */
-function towers(): Block[] {
-  const out: Block[] = [];
-  for (let i = 0; i < 40; i += 1) {
-    const angle = (i / 40) * Math.PI * 2;
-    const r = 175 + hash2(i, 12, 6) * 50;
-    out.push({
-      x: Math.cos(angle) * r,
-      z: Math.sin(angle) * r - 20,
-      w: 26 + hash2(i, 13, 6) * 14,
-      d: 24 + hash2(i, 14, 6) * 10,
-      h: 3.5 * (6 + Math.round(hash2(i, 15, 6) * 10)),
-      look: i % 3,
-    });
-  }
-  for (let i = 0; i < 22; i += 1) {
-    const angle = (i / 22) * Math.PI * 2 + hash2(i, 9, 2);
-    const r = 260 + hash2(i, 3, 2) * 260;
-    out.push({
-      x: Math.cos(angle) * r,
-      z: Math.sin(angle) * r - 20,
-      w: 24 + hash2(i, 4, 2) * 22,
-      d: 24 + hash2(i, 5, 2) * 22,
-      h: 60 + hash2(i, 6, 2) * 100,
-      look: i % 3,
-    });
-  }
-  return out;
-}
-
-/** The blocks of one facade look, as box pieces standing on the ground. */
-function piecesOf(list: readonly Block[], look: number): Piece[] {
-  return list
-    .filter((b) => b.look === look)
-    .map((b): Piece => ({ at: [b.x, b.h / 2, b.z], size: [b.w, b.h, b.d] }));
-}
 
 function furniture(): {
   bollards: Piece[];
@@ -243,20 +146,8 @@ interface SurroundingsProps {
 }
 
 export function Surroundings({ materials: m, night }: SurroundingsProps): React.JSX.Element {
-  const all = useMemo(blocks, []);
-  const far = useMemo(towers, []);
   const f = useMemo(furniture, []);
   const pillar = useMemo(() => platformSignTexture('1–8', RIVERSIDE_CENTRAL.colours.signBlue), []);
-  const roofs = all.map((b): Piece => ({
-    at: [b.x, b.h + 0.6, b.z],
-    size: [b.w + 0.4, 1.2, b.d + 0.4],
-  }));
-  const plant = all
-    .filter((_, i) => i % 2 === 0)
-    .map((b, i): Piece => ({
-      at: [b.x + (hash2(i, 0, 4) - 0.5) * b.w * 0.4, b.h + 1.8, b.z],
-      size: [4, 2.4, 3],
-    }));
 
   return (
     <group>
@@ -352,14 +243,6 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
           </mesh>
         ))}
       </group>
-      {m.facades.map((material, look) => (
-        <Many key={look} pieces={piecesOf(all, look)} material={material} />
-      ))}
-      <Many pieces={roofs} material={m.fascia} />
-      <Many pieces={plant} material={m.stainless} />
-      {m.towers.map((material, look) => (
-        <Many key={look} pieces={piecesOf(far, look)} material={material} castShadow={false} />
-      ))}
     </group>
   );
 }

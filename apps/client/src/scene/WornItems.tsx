@@ -45,7 +45,10 @@ import {
   PROPS,
   SLOT_SOCKET,
   garmentFor,
+  isReleasedSkinned,
+  isSkinnedGarment,
   showsOn,
+  slotFor,
   workKitFor,
   worn,
   type CharacterId,
@@ -67,6 +70,7 @@ import { garmentGeometry } from './garmentShapes.ts';
 import { fuseGeometry } from './mergeParts.ts';
 import { matte } from './wornMaterials.ts';
 import { KitPiece } from './WornKit.tsx';
+import { SkinnedGarment } from './SkinnedGarment.tsx';
 
 /**
  * The colours worn things are made of.
@@ -291,6 +295,17 @@ export function hasWornModel(itemId: string): boolean {
   return itemId in PIECES || garmentFor(itemId) !== undefined;
 }
 
+/**
+ * Whether this item actually appears on a raccoon: it has a model, and its
+ * slot is drawn (a top or trousers only as skinned cloth or issued kit).
+ * What the shop may sell (15 December: only what is drawn).
+ */
+export function isDrawnWear(itemId: string): boolean {
+  const slot = slotFor(itemId);
+  if (slot === undefined || !hasWornModel(itemId)) return false;
+  return !UNDRAWN.has(slot) || workKitFor(itemId) !== undefined || isReleasedSkinned(itemId);
+}
+
 interface PieceProps {
   readonly itemId: string;
   readonly slot: WearSlot;
@@ -403,6 +418,7 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
  * a tabard or a belt on the measured body, and a boot on each foot.
  */
 function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
+  if (isSkinnedGarment(itemId)) return <SkinnedGarment itemId={itemId} root={root} />;
   const kit = workKitFor(itemId);
   if (kit === undefined || kit.rides === 'head') {
     return <WornPiece itemId={itemId} slot={slot} root={root} />;
@@ -441,7 +457,9 @@ export function drawnWear(
 ): readonly { readonly slot: WearSlot; readonly itemId: string }[] {
   return worn(outfit).filter(
     (entry) =>
-      (!UNDRAWN.has(entry.slot) || workKitFor(entry.itemId) !== undefined) &&
+      (!UNDRAWN.has(entry.slot) ||
+        workKitFor(entry.itemId) !== undefined ||
+        isSkinnedGarment(entry.itemId)) &&
       showsOn(characterId, entry.slot),
   );
 }

@@ -548,7 +548,8 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     if (get().created) return;
     const character = CHARACTERS.find((one) => one.id === get().characterId);
     if (character === undefined) return;
-    set({ name: character.name, created: true });
+    /* His own build too: the player's rig is drawn at the profile's build. */
+    set({ name: character.name, build: clampBuild(character.build), created: true });
     write(snapshot(get()));
   },
 

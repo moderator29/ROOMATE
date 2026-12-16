@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOND } from '@roomate/content';
+import { BOND, ROOMMATES } from '@roomate/content';
 import { household } from './household.ts';
 import type { DaySummary } from './dayRecap.ts';
 import type { PlayerStats } from './profile.ts';
@@ -30,6 +30,7 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
       { id: 'boss', name: 'The Boss', doing: 'Working' },
       { id: 'billpayer', name: 'The Bill-Payer', doing: 'Tidying' },
       { id: 'freeloader', name: 'The Freeloader', doing: 'Asleep' },
+      { id: 'bosslady', name: 'The Boss Lady', doing: 'On a call' },
     ],
     ledger: [],
     ...overrides,
@@ -37,10 +38,12 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
 }
 
 describe('the household', () => {
-  it('holds the three roommates and leaves the player out of it', () => {
+  it('holds every roommate and leaves the player out of it', () => {
     const folk = household([], NO_STATS, 'boss');
-    expect(folk.map((f) => f.id)).toEqual(['billpayer', 'freeloader']);
-    expect(household([], NO_STATS, 'landlord')).toHaveLength(3);
+    expect(folk.map((f) => f.id)).toEqual(
+      ROOMMATES.map((mate) => mate.id).filter((id) => id !== 'boss'),
+    );
+    expect(household([], NO_STATS, 'landlord')).toHaveLength(ROOMMATES.length);
   });
 
   it('starts everybody civil with nothing played', () => {

@@ -16,12 +16,13 @@ import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
 import {
   GRAPHICS_TIERS,
+  tailwayLine,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   RIVERSIDE_CENTRAL,
   STATION_CITY,
   type GraphicsTier,
 } from '@roomate/content';
-import { clockAt } from '@roomate/sim';
+import { clockAt, tailwayPlatformShow, type CrowdPerson } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../film/asked.ts';
 import { SHOT_CLOCK } from '../../film/shotClock.ts';
@@ -37,6 +38,8 @@ import { RankTaxis } from './RankTaxis.tsx';
 import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
+import { trainRiders, type Rider } from './trainRiders.ts';
+import { STOP_X } from './Platforms.tsx';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
@@ -126,6 +129,43 @@ function Clock({
   return null;
 }
 
+/**
+ * Moves the people riding each train with it, every frame, and leaves out
+ * those whose train is not in. Filming, the trains carry nobody but the cast.
+ */
+function RiderSync({
+  peopleRef,
+  base,
+  riders,
+  minuteRef,
+  parkedTrack,
+}: {
+  readonly peopleRef: { current: readonly CrowdPerson[] };
+  readonly base: readonly CrowdPerson[];
+  readonly riders: readonly Rider[];
+  readonly minuteRef: { readonly current: number };
+  readonly parkedTrack: number | undefined;
+}): null {
+  const lines = useMemo(() => TRACKS.map((t) => tailwayLine(t.line)), []);
+  useFrame(() => {
+    const at = TRACKS.map((track, t) => {
+      if (t === parkedTrack) return track.heading * STOP_X;
+      const line = lines[t];
+      if (line === undefined) return null;
+      const show = tailwayPlatformShow(line, 'central', track.direction, minuteRef.current);
+      return show.phase === 'empty' ? null : track.heading * (STOP_X + show.offsetMetres);
+    });
+    const out = base.slice();
+    for (const rider of riders) {
+      const x = at[rider.track];
+      if (x === null || x === undefined) continue;
+      out.push({ ...rider.person, x: x + rider.dx });
+    }
+    peopleRef.current = out;
+  });
+  return null;
+}
+
 /** Day: a sun with soft shadows, sky fill and a studio of light shapes for reflections. Night: lamps. */
 function Light({
   night,
@@ -155,6 +195,18 @@ function Light({
         shadow-camera-bottom={-110}
         shadow-camera-far={300}
       />
+      {/* A warm wash under each platform canopy, day and night. */}
+      {RIVERSIDE_CENTRAL.platforms.islands.flatMap((z) =>
+        [-30, 10].map((x) => (
+          <pointLight
+            key={`canopy${x}:${z}`}
+            position={[x, RIVERSIDE_CENTRAL.platforms.canopyHeight - 0.5, z]}
+            intensity={night ? 0 : 90}
+            distance={30}
+            color={STATION_CITY.lamps.pool}
+          />
+        )),
+      )}
       {night && (
         <>
           {[-20, 0, 20].map((x) => (
@@ -229,8 +281,10 @@ export function RailHarness(): React.JSX.Element {
   const minuteRef = useRef(DAY + hour * 60 + minute);
   const [cost, setCost] = useState<RenderCost | null>(null);
   const people = useMemo(() => stationPeople(view === 'interior'), [view]);
-  const peopleRef = useRef(people);
+  const peopleRef = useRef<readonly CrowdPerson[]>(people);
   peopleRef.current = people;
+  const filming = useMemo(() => pitch2ShotAsked() !== null, []);
+  const riders = useMemo(() => (filming ? [] : trainRiders(view === 'interior')), [filming, view]);
   const viewerRef = useRef({ x: SHOTS[view].eye[0], z: SHOTS[view].eye[2] });
   const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
   const background = night ? '#0b1220' : '#bcd4e6';
@@ -273,7 +327,14 @@ export function RailHarness(): React.JSX.Element {
           interior={view === 'interior'}
           tier={tier}
         />
-        <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <RiderSync
+          peopleRef={peopleRef}
+          base={people}
+          riders={riders}
+          minuteRef={minuteRef}
+          parkedTrack={view === 'interior' ? 0 : undefined}
+        />
+        <Crowd peopleRef={peopleRef} capacity={160} viewerRef={viewerRef} rolesRef={rolesRef} />
         {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
         <FilmSlot stage="station" />
         <Measure onSample={setCost} />
@@ -334,7 +395,11 @@ function Station({
       <StaticBatch key={night ? 'night' : 'day'}>
         <StationHall materials={materials} night={night} />
         <Concourse materials={materials} minuteRef={minuteRef} minuteOfDay={minuteOfDay} />
-        <Platforms materials={materials} minuteRef={minuteRef} />
+        <Platforms
+          materials={materials}
+          minuteRef={minuteRef}
+          parkedTrack={interior ? 0 : undefined}
+        />
         <Surroundings materials={materials} night={night} />
       </StaticBatch>
       <CityTowers

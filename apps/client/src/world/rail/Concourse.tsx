@@ -9,7 +9,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MeshBasicMaterial, type CanvasTexture } from 'three';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, riversideHallSigns, riversideTactile } from '@roomate/content';
 import { clockAt, tailwayDeparturesAt } from '@roomate/sim';
 import { Many, Slab, UNIT_PLANE, addBench, type BenchParts, type Piece } from './parts.tsx';
 import { TicketMachines } from './TicketMachines.tsx';
@@ -21,12 +21,16 @@ import {
   clockTexture,
   drawBoard,
   gateFaceTexture,
-  platformSignTexture,
 } from './signTextures.ts';
+import { SignKit } from '../wayfinding/SignKit.tsx';
+import { Tactile } from '../wayfinding/Tactile.tsx';
 
 const H = RIVERSIDE_CENTRAL.hall;
 const Q = RIVERSIDE_CENTRAL.concourse;
-const C = RIVERSIDE_CENTRAL.colours;
+const HALL_SIGNS = riversideHallSigns();
+const HALL_TACTILE = riversideTactile();
+/** The hall's hanging signs go up to the roof's soffit. */
+const hallCeiling = (_x: number, z: number): number => roofY(z) - 0.2;
 
 /** Stairwells down to the subway: centre x, and the platforms they serve. */
 export const STAIRWELLS = [
@@ -200,10 +204,6 @@ export function Concourse({
     return map === null ? null : new MeshBasicMaterial({ map, toneMapped: false });
   }, []);
   const clock = useMemo(() => clockTexture(minuteOfDay), [minuteOfDay]);
-  const signs = useMemo(
-    () => STAIRWELLS.map((well) => platformSignTexture(well.label, C.signBlue)),
-    [],
-  );
   const bins = useMemo<Piece[]>(
     () =>
       [-24, 24, -6].flatMap((x) =>
@@ -358,38 +358,33 @@ export function Concourse({
       <mesh position={[0, 3.3, -23]} material={m.darkMetal}>
         <boxGeometry args={[2.3, 0.2, 2.3]} />
       </mesh>
-      {/* Hanging platform signs over the two stairwells. */}
-      {STAIRWELLS.map((well, i) => {
-        const map = signs[i];
-        if (map === undefined || map === null) return null;
-        return (
-          <group key={well.x} position={[well.x, 3.6, -19.6]}>
-            <mesh>
-              <planeGeometry args={[2.4, 0.75]} />
-              <meshStandardMaterial
-                map={map}
-                emissive="#ffffff"
-                emissiveMap={map}
-                emissiveIntensity={0.5}
-              />
-            </mesh>
-            <mesh position={[0, 0, -0.03]} rotation={[0, Math.PI, 0]}>
-              <planeGeometry args={[2.4, 0.75]} />
-              <meshStandardMaterial
-                map={map}
-                emissive="#ffffff"
-                emissiveMap={map}
-                emissiveIntensity={0.5}
-              />
-            </mesh>
-            {[-1, 1].map((s) => (
-              <mesh key={s} position={[s * 1, (roofY(-19.6) - 3.6) / 2, 0]} material={m.darkMetal}>
-                <boxGeometry args={[0.03, roofY(-19.6) - 4, 0.03]} />
-              </mesh>
-            ))}
-          </group>
-        );
-      })}
+      {/* Exits, platforms, facilities and the directory, from the sign kit. */}
+      <SignKit signs={HALL_SIGNS} ceilingAt={hallCeiling} />
+      <Tactile runs={HALL_TACTILE} material={m.tactile} />
+      {/* The snack kiosk opposite the coffee: counter, lit shelves, canopy. */}
+      <group position={[-21, 0, -7]}>
+        <mesh position={[0, 0.55, 0.3]} material={m.timber} castShadow receiveShadow>
+          <boxGeometry args={[3.2, 1.1, 0.8]} />
+        </mesh>
+        <mesh position={[0, 1.12, 0.3]} material={m.stainless}>
+          <boxGeometry args={[3.3, 0.05, 0.9]} />
+        </mesh>
+        <mesh position={[0, 1.2, -0.9]} material={m.darkMetal} castShadow>
+          <boxGeometry args={[3.2, 2.4, 0.5]} />
+        </mesh>
+        {[0.75, 1.25, 1.75].map((y) => (
+          <mesh key={y} position={[0, y, -0.62]} material={m.lightPanel}>
+            <boxGeometry args={[3.0, 0.04, 0.06]} />
+          </mesh>
+        ))}
+        <mesh position={[0, 2.62, -0.4]} material={m.darkMetal} castShadow>
+          <boxGeometry args={[3.6, 0.1, 1.9]} />
+        </mesh>
+      </group>
+      {/* The toilets' door, past the gates on the east wall. */}
+      <mesh position={[31.85, 1.1, -23.4]} material={m.paint}>
+        <boxGeometry args={[0.1, 2.2, 1.2]} />
+      </mesh>
     </group>
   );
 }

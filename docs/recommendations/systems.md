@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-120 items: 83 film, 37 later. Done 3, in progress 0, assigned 25, open 91, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+122 items: 84 film, 38 later. Done 3, in progress 0, assigned 25, open 93, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -220,3 +220,12 @@ The newest stills under `docs/screens/`, checked for frames that prove nothing, 
 | ------- | --------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SYS-119 | The HUD flat still at 844x390 is blank. | S    | H      | H    | film  | open   | Re-run `hud-landscape.spec.ts` at 844x390, look at the frame, and commit it. It is the still wave 53 and the founder's phone-first rule read first.                                                             | new      |
 | SYS-120 | A blank frame passes as a still.        | S    | M      | G    | film  | open   | In `jpegShot.ts`, sample the canvas area before writing. If nearly every pixel is one colour, wait a second and try again, then fail with "blank frame". Mark element crops and planned plain frames as exempt. | new      |
+
+## Wave 141 (16 December): the Jar's Trail grows without end
+
+Arrays that only grow, read in `packages/sim/src/economy/wallet.ts` and `apps/client/src/state/jar.ts` on integration at 2b3abad0. Most stores already keep a cap: the day recap keeps its last days and lines (`state/dayRecap.ts:115-117`, `:413`), earnings keep 500 keys (`economy/earnings.ts:31`), and the bubbles keep a few (`game/localGame.ts:597`). The Jar does not. The two items, each with file and line: (1) The Trail grows for ever. Every coin movement copies the whole ledger and adds one line (`wallet.ts:199`), and the whole ledger is written to localStorage each time. A player who works and shops every day adds dozens of lines a day (SYS-121). (2) One bad line loses the whole Trail. The saved ledger is read with `z.array(txnSchema).catch([])` (`jar.ts:150`), so a single line an older build wrote wipes every line, and the next reconcile writes one "opening" line in their place (`jar.ts:296`) (SYS-122).
+
+| Id      | Item                                | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                      | Replaces |
+| ------- | ----------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-121 | The Trail grows for ever.           | S    | M      | S    | later | open   | Keep the last few hundred lines and fold the older ones into one dated "Before this" line per week, so the balance still adds up. Add a test that a year of play keeps the save under a set size. | new      |
+| SYS-122 | One bad line loses the whole Trail. | S    | M      | S    | film  | open   | Parse the ledger line by line and drop only the lines that fail, as `parseHistory` does for the day recap (`dayRecap.ts:110-117`). Tell the player once if any were dropped.                      | new      |

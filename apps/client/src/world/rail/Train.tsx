@@ -68,6 +68,20 @@ function roofGeometry(): ExtrudeGeometry {
   return geometry;
 }
 
+/** The runs of a car's side between its doorways, end to end along x. */
+function doorSpans(): [number, number][] {
+  const len = T.carLength;
+  const doorEdges = DOOR_X.flatMap((x) => [x - T.doorWidth / 2, x + T.doorWidth / 2]);
+  const spans: [number, number][] = [];
+  let from = -len / 2;
+  for (let i = 0; i < doorEdges.length; i += 2) {
+    spans.push([from, doorEdges[i] ?? from]);
+    from = doorEdges[i + 1] ?? from;
+  }
+  spans.push([from, len / 2]);
+  return spans;
+}
+
 /** Everything on one car that does not move, in the car's own frame (x along it). */
 function carParts(colourBand: boolean): {
   shell: Piece[];
@@ -102,10 +116,15 @@ function carParts(colourBand: boolean): {
       });
     }
     if (colourBand) {
-      out.stripe.push({
-        at: [0, FLOOR + 0.62, side * (w + 0.015)],
-        size: [T.carLength - 0.4, 0.16, 0.02],
-      });
+      /* Broken at every doorway: run across an open door it read as a bar. */
+      for (const [a, b] of doorSpans()) {
+        const from = Math.max(a, -T.carLength / 2 + 0.2);
+        const to = Math.min(b, T.carLength / 2 - 0.2);
+        out.stripe.push({
+          at: [(from + to) / 2, FLOOR + 0.62, side * (w + 0.015)],
+          size: [to - from, 0.16, 0.02],
+        });
+      }
       out.stripe.push({
         at: [0, ROOF - 0.42, side * (w - 0.04)],
         size: [T.carLength - 1, 0.08, 0.02],
@@ -119,14 +138,7 @@ function carParts(colourBand: boolean): {
    * seen through the glass, and the glass is seen from the inside.
    */
   const len = T.carLength;
-  const doorEdges = DOOR_X.flatMap((x) => [x - T.doorWidth / 2, x + T.doorWidth / 2]);
-  const spans: [number, number][] = [];
-  let from = -len / 2;
-  for (let i = 0; i < doorEdges.length; i += 2) {
-    spans.push([from, doorEdges[i] ?? from]);
-    from = doorEdges[i + 1] ?? from;
-  }
-  spans.push([from, len / 2]);
+  const spans = doorSpans();
   for (const side of [-1, 1]) {
     const z = side * (w - 0.03);
     out.shell.push({ at: [0, (SKIRT + FLOOR) / 2, z], size: [len, FLOOR - SKIRT, 0.06] });

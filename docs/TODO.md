@@ -126,6 +126,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Test timeout (S):** `agentsSolid` "two days at a frame-sized step" takes about 5.4 s under full load. Give that test its own timeout, without loosening what it checks.
 - [ ] **E2E port (G):** `reuseExistingServer` silently uses another worktree's dev server on 5173 or 5191. Give each run its own port, or refuse a server whose build id does not match.
 
+- [ ] **3am thief in play (B, from wave 136):** it cancels a sleep in progress and loses the night's rest (`localGame.ts:1316-1317`, COM-141). Most players never see it: every third night, a 75-second window that shifts and trips jump past (`showcase.ts:55-57`); make it owed, not timed (COM-142). The choice sheet times out 12 s after the bit starts, not after the sheet opens (`stage.ts:43-45`, COM-150). It lands on top of the first-run tour (COM-148). Pause does not stop it (`Kitchen3amStage.tsx:117-134`, COM-143). The accusation is on screen 0.8 s (`kitchen3amPlay.ts:666`, COM-145). No stills in `docs/screens/showcase-3am/` (COM-144). Later: COM-146, 147, 149, 151; multiplayer MP-052.
+- [ ] **Week money (S, from wave 139):** city money never reaches the rent; add Pay in (SYS-114). The laptop gig makes rent trivial (SYS-115). Laundry costs more than it pays (SYS-116). Food is paid from the rent jar and cooking is refused with a full purse (SYS-117). Add a week-of-money test (SYS-118). One unreadable line wipes the Trail (`jar.ts:150`, SYS-122); cap the Trail (SYS-121).
+- [ ] **Frame cost (B, G, A):** the directed stage allocates every frame (`DirectedStage.tsx:111-117,387-393`, SYS-108); the flat recalculates cut-away walls every frame (`Apartment.tsx:435-446`, SYS-107); ticket machines leak a texture each minute (`TicketMachines.tsx:76-79`, SYS-112). Later: SYS-109 to 111, 113.
+- [ ] **Multiplayer objects (MP + S):** two players can use the same bed or seat; the server only claims the fridge (`HouseRoom.ts:1534-1543`, MP-051). A fridge someone has open says nothing (MP-054).
+- [ ] **Name tags (H):** 11 px name text and a 12 px ping (`net/net.css:61,334`, MP-053).
+- [ ] **Stills on old builds (G + H):** shots must stamp and check the build they show (SYS-123, SYS-120); `jpegShot` can still write a blank frame.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

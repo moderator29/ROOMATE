@@ -5,7 +5,6 @@ import { ShieldCheck } from '../ui/icons/index.ts';
 import { Wordmark, cx } from '../ui/index.ts';
 import { useDismissable } from '../ui/useDismissable.ts';
 import { usePresence } from '../ui/usePresence.ts';
-import { accountsConfigured } from '../lib/supabase.ts';
 import { useFlow, type FlowStep } from './flow.ts';
 import { CodeStep } from './steps/CodeStep.tsx';
 import { ForgotStep } from './steps/ForgotStep.tsx';
@@ -173,13 +172,7 @@ export function AccountCard({
         </aside>
 
         <div className={styles.body} key={shown}>
-          {accountsConfigured ? (
-            <Step step={shown} />
-          ) : (
-            <p className={styles.refusal} role="alert" data-testid="account-refusal">
-              {t('account.error.unconfigured')}
-            </p>
-          )}
+          <Step step={shown} />
         </div>
       </div>
     </div>,

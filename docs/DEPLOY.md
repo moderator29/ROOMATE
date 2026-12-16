@@ -74,7 +74,10 @@ missing, add it to `ALLOWED_ORIGINS`; a pattern will not cover it.
 Two things not to do: do not import the extra `apps/server` and
 `apps/client` directories Vercel offers when it detects them (the `roomate`
 project already builds everything), and never paste the Supabase
-service_role key anywhere in Railway or Vercel.
+service_role key into Railway, or into any Vercel variable starting with
+`VITE_`. The one exception is the account routes' own server-side
+`SUPABASE_SERVICE_ROLE_KEY` (see "Accounts" below and `docs/DECISIONS.md`,
+16 December, lane 7).
 
 ### What is already proved, here
 
@@ -390,3 +393,32 @@ source is not published; `pnpm build` on its own leaves them and measures
 Checked on the built output served locally, not only in development: the
 title screen renders with The Boss facing the camera and **zero console
 errors**.
+
+## Accounts (login first, 4-digit email code)
+
+The account routes are `api/auth/[action].ts` in the same Vercel project.
+Until all of the following are done the game plays as before, without the
+sign-in gate; once they are, the gate stands on the next page load.
+
+1. **Apply the migration** `supabase/migrations/20261216200000_roomate_accounts.sql`
+   (founder's word first).
+2. **Resend:** verify `getroomate.app` as a sending domain (Resend gives DNS
+   records; add them in Vercel > Domains > getroomate.app > DNS). Create an
+   API key with "sending access" only.
+3. **Vercel > Settings > Environment Variables** (Production and Preview),
+   server only, never with a `VITE_` prefix:
+
+   | Name                        | Value                                                                  |
+   | --------------------------- | ---------------------------------------------------------------------- |
+   | `SUPABASE_URL`              | Supabase > Settings > API > Project URL.                               |
+   | `SUPABASE_ANON_KEY`         | The anon / publishable key.                                            |
+   | `SUPABASE_SERVICE_ROLE_KEY` | The service_role key. Read only by the account routes.                 |
+   | `RESEND_API_KEY`            | The Resend key from step 2.                                            |
+   | `AUTH_CODE_PEPPER`          | A long random string: `openssl rand -hex 32`. Keep it; never share it. |
+
+4. **Supabase dashboard:** Authentication > Sign In / Providers: turn off
+   "Allow new users to sign up". Authentication > Sessions: inactivity
+   timeout 10 days if the plan offers it.
+5. Redeploy, then one live test: sign up with a real address, check the
+   4-digit email arrives from `hello@getroomate.app`, pick a username, sign
+   out, sign in with the username, reset the password with a code.

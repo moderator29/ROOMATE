@@ -536,6 +536,7 @@ export function StreetScene({
           hour={sky.hour}
           extra={kit}
           wetness={wetness}
+          cold={winter || isWetWeather(weather.id)}
         />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
         <Traffic

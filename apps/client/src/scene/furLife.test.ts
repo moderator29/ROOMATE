@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { BoxGeometry, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { FUR_LIFE } from '@roomate/content';
+import { FurDriver, markFur, type FurUniforms } from './furLife.ts';
+
+/** A stand-in raccoon, 1.3 tall, facing +z: a body, a tail out behind the hips, two ears on top. */
+function standIn(): ReturnType<typeof mergeGeometries> {
+  const body = new BoxGeometry(0.5, 1.2, 0.4, 2, 24, 2).translate(0, 0.6, 0);
+  const tail = new BoxGeometry(0.1, 0.1, 0.4, 1, 1, 4).translate(0, 0.45, -0.4);
+  const earL = new BoxGeometry(0.06, 0.1, 0.04).translate(-0.15, 1.25, 0);
+  const earR = new BoxGeometry(0.06, 0.1, 0.04).translate(0.15, 1.25, 0);
+  return mergeGeometries([body, tail, earL, earR].map((g) => g.toNonIndexed()));
+}
+
+describe('a raccoon’s tail and ears', () => {
+  it('finds the tail behind the hips and the ears either side of the head', () => {
+    const geometry = standIn();
+    const shape = markFur(geometry, new Vector3(0, 0.45, 0), new Vector3(0, 1.0, 0));
+    expect(shape.pivot).not.toBeNull();
+    expect(shape.hasEars).toBe(true);
+    const fur = geometry.getAttribute('roomateFur');
+    const position = geometry.getAttribute('position');
+    let tailTip = 0;
+    let frontTail = 0;
+    let left = 0;
+    let right = 0;
+    for (let i = 0; i < position.count; i += 1) {
+      const z = position.getZ(i);
+      const y = position.getY(i);
+      if (z < -0.55) tailTip = Math.max(tailTip, fur.getX(i));
+      if (z > 0.1) frontTail = Math.max(frontTail, fur.getX(i));
+      if (y > 1.28 && position.getX(i) < -0.1) left = Math.min(left, fur.getY(i));
+      if (y > 1.28 && position.getX(i) > 0.1) right = Math.max(right, fur.getY(i));
+    }
+    expect(tailTip).toBeGreaterThan(0.9);
+    expect(frontTail).toBe(0);
+    expect(left).toBeLessThan(-0.5);
+    expect(right).toBeGreaterThan(0.5);
+  });
+
+  it('leaves a body with no tail alone', () => {
+    const body = new BoxGeometry(0.5, 1.2, 0.4, 2, 24, 2).translate(0, 0.6, 0);
+    expect(markFur(body, new Vector3(0, 0.45, 0), null).pivot).toBeNull();
+  });
+
+  it('sways, flicks now and then, and twitches each ear, within its limits', () => {
+    const uniforms: FurUniforms = {
+      roomateFurTail: { value: 0 },
+      roomateFurLift: { value: 0 },
+      roomateFurEarL: { value: 0 },
+      roomateFurEarR: { value: 0 },
+      roomateFurPivot: { value: new Vector3() },
+      roomateFurEarY: { value: 0 },
+      roomateFurEarX: { value: 0 },
+    };
+    const driver = new FurDriver(7);
+    let widest = 0;
+    let twitched = 0;
+    const trace: number[] = [];
+    for (let i = 0; i < 60 * 20; i += 1) {
+      driver.step(uniforms, 1 / 60, 0);
+      widest = Math.max(widest, Math.abs(uniforms.roomateFurTail.value));
+      twitched = Math.max(twitched, uniforms.roomateFurEarL.value, uniforms.roomateFurEarR.value);
+      trace.push(uniforms.roomateFurTail.value);
+    }
+    expect(widest).toBeGreaterThan(FUR_LIFE.sway);
+    expect(widest).toBeLessThanOrEqual(FUR_LIFE.sway + FUR_LIFE.flick + 1e-6);
+    expect(twitched).toBeGreaterThan(FUR_LIFE.twitch * 0.5);
+    const again = new FurDriver(7);
+    const replay: number[] = [];
+    for (let i = 0; i < 60 * 20; i += 1) {
+      again.step(uniforms, 1 / 60, 0);
+      replay.push(uniforms.roomateFurTail.value);
+    }
+    expect(replay).toEqual(trace);
+  });
+});

@@ -31,6 +31,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BODY_FEEL,
   CROWD,
+  CROWD_MODEL_SPECIES,
   MOVEMENT,
   LOOK_SCALE,
   PASTIMES,
@@ -53,6 +54,7 @@ import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
+import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts';
 
 /** What `Crowd.tsx` writes into a slot each frame. */
 export interface NearSlot {
@@ -112,6 +114,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const person = useRef<string | null>(null);
   const still = useRef(1);
   const sat = useRef(0);
+  /* The tail and ears (`furLife.ts`), on this slot's own material. */
+  const fur = useRef<FurUniforms | null>(null);
+  const furDriver = useMemo(
+    () => new FurDriver(index * CROWD.near.seedStride + CROWD.near.seedOffset + 101),
+    [index],
+  );
 
   useEffect(() => {
     scene.traverse((child) => {
@@ -119,13 +127,16 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       child.material = material;
       child.frustumCulled = false;
     });
+    /* Townsfolk have no tail, and their hair is not ears. */
+    fur.current =
+      CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene, `crowd-${model}`) : null;
     return () => {
       material.dispose();
       mixer.stopAllAction();
       near.ready[index] = null;
       person.current = null;
     };
-  }, [scene, material, mixer, near, index]);
+  }, [scene, material, mixer, near, index, model]);
 
   /* Far levels on this person's own bones (`perf/characterLod.ts`), wearing copies of the material above. */
   useCharacterLods(scene, nearUrl(model), material);
@@ -232,6 +243,14 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       hold: slot.pastime === 'phone' ? PASTIMES.phoneHold : 0,
     });
     group.position.y += lift;
+    if (fur.current !== null) {
+      furDriver.step(
+        fur.current,
+        delta,
+        MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+        act === 'speak' || act === 'laugh',
+      );
+    }
     if (act === 'laugh') {
       group.position.y +=
         TALK_FEEL.laughBounceM * Math.abs(Math.sin(beat * TALK_FEEL.laughHz * Math.PI));

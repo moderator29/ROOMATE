@@ -49,6 +49,10 @@ function TakeLens({ scene }: { readonly scene: DirectedScene }): null {
   return null;
 }
 
+function newMotion(): Motion {
+  return { x: 0, z: 0, facing: 0, speed: 0, action: null };
+}
+
 function Cast({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
   const lips = useFilmLips();
   const acting = useMemo(() => actTake(lips, take.voices), [lips, take.voices]);
@@ -57,7 +61,7 @@ function Cast({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
       take.scene.cast.map((member) => ({
         id: member.id,
         blocking: member.blocking,
-        ref: { current: { x: 0, z: 0, facing: 0, speed: 0, action: null } as Motion },
+        ref: { current: newMotion() },
       })),
     [take.scene.cast],
   );

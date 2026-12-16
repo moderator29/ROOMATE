@@ -4152,3 +4152,16 @@ The user's later word the same day replaces the guest-first entry above. Every p
 ## 16 December 2026: the user approves technical changes directly
 
 The user said, in the main chat: "I'm the one don't be referring to founder for technical stuffs I'm the one doing it all". The user, in the main session, gives the word for technical steps (database migrations, environment settings, deploys). The accounts migration (usernames and email codes) is approved: apply it to the hosted Supabase project once lane 7's migration is reviewed and tested.
+
+## 16 December 2026: the website in front of the game (landing lane)
+
+- **`/` is a website for a browser visitor; the game lives at `/play`.** `site/siteRoute.ts` picks the surface from the path before the hash router mounts. `/guide`, `/faq`, `/rules`, `/privacy` and `/terms` are reading pages. Any `#route`, the installed app and dev queries still go straight to the game, so no in-game link changes meaning. `vercel.json` rewrites those paths to `index.html`. Why: the founder asked for a premium landing with real pages, and the game's title screen stays the game's own first screen.
+- **The landing works held upright on a phone.** It scrolls and reflows in portrait; only the game asks to be turned. Why: people arrive at a website from a link in portrait, and asking them to turn before they have read a word loses them.
+- **Two website faces: Sora for display, Manrope for reading.** Both SIL OFL 1.1, self-hosted variable woff2 (no npm dependency). The game keeps Baloo 2 and Nunito. Why: the founder's "clean, sharp, futuristic" asks for a more engineered face than the game's rounded one; logged in `ASSETS.csv` and `CREDITS.md`.
+- **Website words live in `site/copy/*`**, not in `packages/content`. The landing's first paint must not pull the 311 KB content chunk; the lazy parts below the hero may read content (characters, flatmate tuning, controls).
+- **Website media lives at `/media/`, not `/assets/`.** `/assets/*` is cached as immutable for a year, and stills and clips on a website get recut.
+- **The character trait bars read the real flatmate tuning** (`FLATMATES`: tidiness, temper, eat, work, fun). Raccoons that are not flatmates show no bars rather than invented numbers.
+- **The FAQ is back** (coordinator, 16 Dec, overriding the earlier "no FAQ"). It is written only from confirmed facts: a page at `/faq` and four questions on the landing.
+- **Legal pages are drafts until a lawyer signs them.** Privacy, Terms and Community Rules say so at the top and carry review markers where a fact needs legal confirmation. No address, company number, contact or compliance claim is invented.
+- **Website headlines are set in Bricolage Grotesque** (founder's follow-up 4, "fonts too ... high end ... next gen"). SIL OFL 1.1, self-hosted variable woff2, used only through `--site-font-headline`; Sora stays for captions and UI, Manrope for reading. Why: the founder found the thin first line weak against the busy street; Bricolage has the character and heavy weight a display line needs, at 108 KB for both subsets.
+- **The hero frame has two cut corners and a light that runs round its edge.** A signature shape for the brand surface; the in-game interface keeps its own rounded panels.

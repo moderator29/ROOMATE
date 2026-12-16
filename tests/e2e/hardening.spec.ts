@@ -40,7 +40,7 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   watch(page, errors);
   await page.addInitScript(`window.localStorage.clear()`);
 
-  await page.goto('/');
+  await page.goto('/play');
   await expect(page.getByTestId('boot-screen')).toBeVisible();
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 20_000 });
   /*

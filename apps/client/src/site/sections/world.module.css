@@ -1,0 +1,227 @@
+.explorer {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 960px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: stretch;
+  }
+}
+
+.stage {
+  position: relative;
+  min-height: clamp(380px, 62vh, 620px);
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: clamp(18px, 2.4vw, 28px);
+  background: var(--site-night-1);
+  isolation: isolate;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.08);
+  transition:
+    opacity var(--motion-film) var(--ease-smooth),
+    transform 9s var(--ease-smooth);
+}
+
+.pictureOn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.stageShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--site-night-0) 94%, transparent) 0%,
+    color-mix(in srgb, var(--site-night-0) 50%, transparent) 38%,
+    transparent 64%
+  );
+}
+
+.detail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 3vw, 36px);
+  animation: arrive var(--motion-cinema) var(--ease-cinema) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.name {
+  margin: 4px 0 0;
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-title);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--site-text);
+}
+
+.line {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-body);
+  line-height: 1.5;
+}
+
+.things {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.thing {
+  padding: 6px 12px;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-night-0) 55%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--site-text);
+  font-size: var(--site-t-caption);
+}
+
+.buildingNote {
+  margin: 0;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-small);
+  font-style: italic;
+}
+
+/* The list of places. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pickLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--site-text-faint);
+  font-size: var(--site-t-caption);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pickLabel svg {
+  color: var(--site-gold);
+}
+
+.list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (min-width: 960px) {
+  .list {
+    flex-direction: column;
+    overflow: visible;
+  }
+}
+
+.place {
+  composes: chipPressable from '../../ui/family.module.css';
+}
+
+.place.place {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--site-text-soft);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+  font-weight: 600;
+  text-align: left;
+  transition:
+    color var(--motion-state) var(--ease-smooth),
+    border-color var(--motion-state) var(--ease-smooth),
+    background var(--motion-state) var(--ease-smooth);
+}
+
+.place.place:hover {
+  color: var(--site-text);
+  border-color: var(--site-line-strong);
+}
+
+.place.placeOn {
+  border-color: var(--site-gold);
+  background: color-mix(in srgb, var(--site-gold) 10%, transparent);
+  color: var(--site-text);
+}
+
+.placeIndex {
+  color: var(--site-text-faint);
+  font-size: var(--site-t-caption);
+}
+
+.placeOn .placeIndex {
+  color: var(--site-gold);
+}
+
+.placeName {
+  flex: 1;
+}
+
+.placeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.available {
+  background: var(--site-gold);
+}
+
+.building {
+  background: var(--site-violet);
+}
+
+.planned {
+  border: 1px solid var(--site-text-soft);
+}
+
+@media (max-width: 959px) {
+  .side {
+    order: -1;
+  }
+}

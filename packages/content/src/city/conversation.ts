@@ -101,3 +101,34 @@ export const PASTIMES = {
   sweepSwing: 0.5,
   sweepHz: 0.9,
 } as const;
+
+/**
+ * A raccoon's tail and ears (`scene/furLife.ts`): where on the model they
+ * are found, as shares of its height, and how they move, in radians and
+ * seconds. The rigs carry no tail or ear bones, so this is drawn in the
+ * vertex shader.
+ */
+export const FUR_LIFE = {
+  /** The tail is looked for in this band round the hips: below, above. */
+  tailBand: [0.14, 0.1] as const,
+  /** It counts as a tail when it reaches this far past the small of the back. */
+  tailMinReach: 0.08,
+  /** Its hinge sits this share of its reach inside the back. */
+  tailRootShare: 0.15,
+  /** The ears are the top of the head down this far. */
+  earDepth: 0.08,
+  /** A slow sway, radians either side, over this many seconds. */
+  sway: 0.14,
+  swaySeconds: 3.4,
+  /** Now and then a flick: how far, how quick, and how often (seconds). */
+  flick: 0.5,
+  flickSeconds: 0.55,
+  flickEvery: [3, 8] as const,
+  /** The tail's lift, at rest and on the move. */
+  lift: 0.06,
+  walkLift: 0.1,
+  /** An ear's twitch: how far, how quick, and how often each ear goes. */
+  twitch: 0.45,
+  twitchSeconds: 0.22,
+  twitchEvery: [2.5, 7] as const,
+} as const;

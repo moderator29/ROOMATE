@@ -45,6 +45,7 @@ import { streetPieces } from './road/furnish.ts';
 import { StreetFurniture } from './road/StreetFurniture.tsx';
 import { roadLightsOf } from './road/Streetlights.tsx';
 import { streetlightSpots } from './road/streetlights.ts';
+import { StreetMotion, stallVents } from './life/StreetMotion.tsx';
 import { signalBodyParts, TrafficSignals } from './road/TrafficSignals.tsx';
 
 interface DistrictViewProps {
@@ -69,6 +70,8 @@ interface DistrictViewProps {
   readonly extra?: readonly KitInstance[];
   /** 0 dry to 1 soaked: the road kit's surfaces, from the weather. */
   readonly wetness?: number;
+  /** Cold or wet: the market stalls steam (`StreetMotion`). */
+  readonly cold?: boolean;
 }
 
 export function DistrictView({
@@ -81,6 +84,7 @@ export function DistrictView({
   onPlan,
   extra,
   wetness = 0,
+  cold = false,
 }: DistrictViewProps): React.JSX.Element {
   /*
    * The ground and everything standing on it that does not stream: the
@@ -130,6 +134,7 @@ export function DistrictView({
   const lamps = useMemo(() => streetlightSpots(roads, doors), [roads, doors]);
   const pieces = useMemo(() => streetPieces(roads, doors), [roads, doors]);
   const lampLights = useMemo(() => roadLightsOf(lamps), [lamps]);
+  const vents = useMemo(() => stallVents(layout, extra), [layout, extra]);
   /* Lit shopfronts throw their own pools on the footway. */
   const pools = useMemo(
     (): readonly RoadLight[] =>
@@ -238,6 +243,7 @@ export function DistrictView({
         seconds={() => hour * CLOCK.secondsPerSimHour}
         lightsOut={signalLights}
       />
+      <StreetMotion vents={vents} lamps={lamps} cold={cold} />
       {draw(parts)}
     </group>
   );

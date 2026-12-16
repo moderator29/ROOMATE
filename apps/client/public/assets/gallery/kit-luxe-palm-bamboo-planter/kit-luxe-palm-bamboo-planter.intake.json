@@ -14,7 +14,7 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 11621,
+        "triangles": 5332,
         "materials": 12,
         "meshes": 11,
         "textures": 24,
@@ -26,7 +26,7 @@
         "triangles": 20000,
         "textureSize": 2048
       },
-      "bytes": 452032,
+      "bytes": 352000,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.lod2.glb"
     }
   ],
-  "totalBytes": 1080388,
+  "totalBytes": 980356,
   "downloadBudget": 2000000,
   "pass": true,
   "date": "2026-12-15"

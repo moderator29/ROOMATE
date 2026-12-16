@@ -12,12 +12,14 @@
   z-index: 40;
   display: grid;
   place-items: end stretch;
-  background: var(--c-overlay);
+  /* A soft veil, not a black-out: the flat is still there behind the night's figures. */
+  background: color-mix(in srgb, var(--c-device-body) 32%, transparent);
   backdrop-filter: blur(3px);
   animation: fade var(--dur-base) var(--ease);
 }
 
 .card {
+  composes: light from '../../ui/finish.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -29,8 +31,9 @@
   padding-bottom: calc(var(--safe-bottom) + var(--s-4));
   padding-left: calc(var(--safe-left) + var(--s-4));
   padding-right: calc(var(--safe-right) + var(--s-4));
-  background: var(--c-night);
-  border-top: var(--outline-w) solid var(--c-night-edge);
+  background: var(--c-device-screen);
+  color: var(--c-device-ink);
+  border-top: var(--outline-w) solid var(--c-device-line);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--shadow-lift);
   animation: rise var(--dur-slow) var(--ease-back) both;
@@ -181,10 +184,20 @@
 }
 
 .foot {
+  /*
+   * Pinned to the card's floor: a busy day scrolls under it, and Continue
+   * is never below the fold on a phone held sideways (wave 91).
+   */
+  position: sticky;
+  bottom: calc(-1 * (var(--safe-bottom) + var(--s-4)));
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  margin-top: var(--s-1);
+  margin: var(--s-1) calc(-1 * var(--s-4)) calc(-1 * (var(--safe-bottom) + var(--s-4)));
+  padding: var(--s-2) var(--s-4) calc(var(--safe-bottom) + var(--s-3));
+  background: var(--c-device-screen);
+  border-top: 1px solid var(--c-device-line);
   /* Comes up with the last band: see the note in DayRecap.tsx. */
   opacity: 0;
   /*
@@ -239,7 +252,7 @@
   .card {
     width: min(560px, 100%);
     max-height: min(88%, 760px);
-    border: var(--outline-w) solid var(--c-night-edge);
+    border: var(--outline-w) solid var(--c-device-line);
     border-radius: var(--radius-xl);
   }
 

@@ -17,7 +17,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_CHARACTER_ID,
   FRONT_DOOR,
-  LOADING_LINES,
+  MOTTO,
+  MOTTO_TIMING,
   frontLine,
   type CharacterId,
   type WelcomeCopyId,
@@ -35,6 +36,9 @@ import { NightCity, Wordmark, cx, tap, vars } from '../ui/index.ts';
 import { readFlatSave } from '../state/flatSave.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { useProfile } from '../state/profile.ts';
+import { CalmLine } from '../motto/CalmLine.tsx';
+import { MottoIntro } from '../motto/MottoIntro.tsx';
+import { MottoLine } from '../motto/MottoLine.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
 import { TitleScene } from './TitleScene.tsx';
@@ -67,25 +71,36 @@ function useOnline(): boolean {
   return online;
 }
 
+/** The intro's beats: three captions, then the motto with its twist. */
+const BEATS: readonly (WelcomeCopyId | 'motto')[] = [...INTRO, 'motto'];
+
 /** Steps through the intro's captions, then hands on to the reveal. */
 function Intro(): React.JSX.Element {
   const endIntro = useFrontDoor((s) => s.endIntro);
+  const characterId = useProfile((s) => s.characterId);
   const [index, setIndex] = useState(0);
+  const beat = BEATS[index] ?? 'motto';
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (index + 1 < INTRO.length) setIndex(index + 1);
-      else endIntro();
-    }, FRONT_DOOR.introBeatMs);
+    const timer = window.setTimeout(
+      () => {
+        if (index + 1 < BEATS.length) setIndex(index + 1);
+        else endIntro();
+      },
+      beat === 'motto' ? MOTTO_TIMING.introMottoMs : FRONT_DOOR.introBeatMs,
+    );
     return () => {
       window.clearTimeout(timer);
     };
-  }, [index, endIntro]);
-  const id = INTRO[index] ?? 'front.intro.1';
+  }, [index, beat, endIntro]);
   return (
     <div className={styles.intro} data-testid="front-intro">
-      <p key={id} className={styles.caption} aria-live="polite">
-        {frontLine(id)}
-      </p>
+      {beat === 'motto' ? (
+        <MottoIntro characterId={characterId} />
+      ) : (
+        <p key={beat} className={styles.caption} aria-live="polite">
+          {frontLine(beat)}
+        </p>
+      )}
       <button
         type="button"
         className={styles.skip}
@@ -264,7 +279,10 @@ function Menu({
   );
 }
 
-/** Over the dimmed scene while the flat is on its way: where, and a line to read. */
+/**
+ * Over the dimmed scene while the flat is on its way. Loading is the calm
+ * half of the motto: it heads the card, and calm lines turn under it.
+ */
 function Loading({ onPlay }: { readonly onPlay: () => void }): React.JSX.Element {
   const name = useProfile((s) => s.name);
   const created = useProfile((s) => s.created);
@@ -273,15 +291,10 @@ function Loading({ onPlay }: { readonly onPlay: () => void }): React.JSX.Element
     () => frontGlance({ name, created, save: readFlatSave(), streak }).line,
     [name, created, streak],
   );
-  const [tip, setTip] = useState(() => Math.floor(Date.now() / 1000) % LOADING_LINES.length);
   useEffect(() => {
     const go = window.setTimeout(onPlay, FRONT_DOOR.loadingFloorMs);
-    const next = window.setInterval(() => {
-      setTip((at) => (at + 1) % LOADING_LINES.length);
-    }, FRONT_DOOR.loadingLineMs);
     return () => {
       window.clearTimeout(go);
-      window.clearInterval(next);
     };
   }, [onPlay]);
   return (
@@ -291,10 +304,10 @@ function Loading({ onPlay }: { readonly onPlay: () => void }): React.JSX.Element
       aria-label={frontLine('front.loading.aria')}
       data-testid="front-loading"
     >
-      <span className={styles.kicker}>{frontLine('front.loading.heading')}</span>
+      <span className={styles.kicker}>{MOTTO.calm}</span>
       <p className={styles.loadingLine}>{line}</p>
-      <p key={tip} className={styles.tip}>
-        {LOADING_LINES[tip]}
+      <p className={styles.tip}>
+        <CalmLine />
       </p>
       <span className={styles.hairline} aria-hidden />
     </div>
@@ -339,7 +352,13 @@ export function FrontDoor(props: FrontDoorProps): React.JSX.Element {
 
       <div className={styles.mark} data-testid="front-mark">
         <Wordmark width={300} idle={false} />
-        <p className={styles.slogan}>{frontLine('front.slogan')}</p>
+        {/* The motto arrives once the mark has resolved, and stays mounted
+            after so it can fade with the mark instead of popping out. */}
+        {beat === 'intro' || beat === 'reveal' ? null : (
+          <div className={styles.slogan}>
+            <MottoLine />
+          </div>
+        )}
       </div>
 
       {beat === 'intro' ? <Intro /> : null}

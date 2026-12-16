@@ -10,12 +10,12 @@
   pointer-events: auto;
   width: min(320px, calc(100vw - 2 * var(--s-4)));
   padding: var(--s-4);
-  background: var(--c-night-lift);
-  border: var(--outline-w) solid var(--c-gold);
+  background: var(--c-device-raised);
+  border: 1px solid var(--c-device-line);
   border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
-  color: var(--c-cream);
-  animation: rise var(--dur-base) var(--ease) both;
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--c-device-body) 55%, transparent);
+  color: var(--c-device-ink);
+  animation: rise var(--motion-smooth) var(--ease-smooth) both;
 }
 
 @keyframes rise {
@@ -29,23 +29,23 @@
   position: absolute;
   width: 14px;
   height: 14px;
-  background: var(--c-night-lift);
-  border-right: var(--outline-w) solid var(--c-gold);
-  border-bottom: var(--outline-w) solid var(--c-gold);
+  background: var(--c-device-raised);
+  border-right: 1px solid var(--c-device-line);
+  border-bottom: 1px solid var(--c-device-line);
 }
 
 .heading {
   font-family: var(--font-display);
   font-size: var(--t-heading);
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-device-ink);
 }
 
 .line {
   margin-top: var(--s-2);
   font-size: var(--t-body);
   line-height: 1.4;
-  color: var(--c-cream);
+  color: var(--c-device-muted);
 }
 
 .foot {
@@ -66,13 +66,13 @@
   width: 7px;
   height: 7px;
   border-radius: var(--radius-pill);
-  background: var(--c-night-line);
-  border: 1px solid var(--c-night-edge);
+  background: var(--c-device-sunken);
+  border: 1px solid var(--c-device-line-strong);
 }
 
 .filled {
-  background: var(--c-gold);
-  border-color: var(--c-gold-deep);
+  background: var(--c-device-ink);
+  border-color: var(--c-device-ink);
 }
 
 .skip {
@@ -83,6 +83,20 @@
   font-size: var(--t-small);
   text-decoration: underline;
 }
+
+/* Written against the card, so the glass the skip key composes cannot win. */
+.card .skip {
+  color: var(--c-device-muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/*
+ * The light finish (wave 53, UI-181): the tour's cards are the phone's
+ * paper, not the near-black console panel UI-081 retired.
+ */
 
 /*
  * Above the joystick, bottom left, clear of the thumb.
@@ -202,4 +216,41 @@
   .actions {
     bottom: calc(var(--safe-bottom) + 150px);
   }
+}
+
+/*
+ * "Learn to move" is a small hint, not a card (wave 53, UI-180): about
+ * 210 px wide, just above the stick inside the left thumb arc, with its
+ * pointer on the stick. It used to be a 260 by 170 card over the left
+ * middle of the room, pointing at a chip. The step clears itself when the
+ * player walks, so it has no key and no dots, only the way out of the tour.
+ */
+.joystick .card {
+  width: 210px;
+  padding: var(--s-2) var(--s-3);
+}
+
+.joystick .heading {
+  font-size: var(--t-small);
+}
+
+.joystick .line {
+  margin-top: 2px;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+
+.joystick .foot {
+  display: none;
+}
+
+.joystick .card .skip {
+  width: auto;
+  min-height: 0;
+  margin-top: 2px;
+  padding: 0;
+}
+
+.joystick .pointer {
+  left: 52px;
 }

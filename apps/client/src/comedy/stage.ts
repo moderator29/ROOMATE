@@ -17,6 +17,7 @@
  */
 
 import {
+  MOTTO_TIMING,
   bitById,
   t,
   type ChoiceKind,
@@ -27,6 +28,7 @@ import {
 import type { ComedyStage } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useComedy as useComedyFeed } from '../state/comedy.ts';
+import { breakTheCalm, clearStamp, markClipSting } from '../motto/stamp.ts';
 import { actorName, isSelf } from './names.ts';
 import { playSting } from './stings.ts';
 import { useComedyView } from './useComedyView.ts';
@@ -148,6 +150,10 @@ function direct(direction: StageDirection, stage: ComedyStage, mode: Mode): void
     }
     case 'sting':
       playSting(direction.sting);
+      /* The sting is the calm breaking: now and then it earns the stamp.
+         Not in a replay, where the clip is the point. */
+      if (!mode.replay) breakTheCalm(held(MOTTO_TIMING.stampHoldMs));
+      else markClipSting();
       return;
     case 'choice':
       if (!mode.replay && stage.choice !== undefined && isSelf(direction.chooserId)) {
@@ -320,6 +326,7 @@ export function stopComedy(): void {
   queue.length = 0;
   played.clear();
   pumping = false;
+  clearStamp();
   useComedyView.getState().set({
     bubbles: [],
     catchCam: null,

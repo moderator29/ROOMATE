@@ -35,6 +35,11 @@ describe('film 2, The City Never Sleeps', () => {
     }
   });
 
+  it('opens every street shot out in the street, not in the flat', () => {
+    for (const shot of PITCH2_SHOTS.filter((s) => s.stage === 'street' || s.stage === 'play'))
+      expect(shot.query, shot.id).toMatch(/^at=[a-z-]+&/);
+  });
+
   it('lays the shots end to end', () => {
     const starts = pitch2Starts();
     expect(starts[0]?.fromS).toBe(0);

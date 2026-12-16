@@ -7,7 +7,9 @@ import {
   judgeScene,
   kindOf,
   renderBudgets,
+  splitAtCutoff,
   type FirstLoadFile,
+  type TimedFile,
   type MeasuredScene,
   type SceneResult,
 } from './report.ts';
@@ -128,6 +130,55 @@ describe('the first-load check', () => {
   it('holds the total as served against 8 MB', () => {
     expect(judgeFirstLoad(load(1_000_000)).pass).toBe(true);
     expect(judgeFirstLoad(load(FIRST_LOAD_BUDGET.totalBytes)).pass).toBe(false);
+  });
+
+  it('ends the first load at the playable mark, not when the network goes quiet', () => {
+    // The old race: the step waited for the network to go quiet, so a roommate
+    // asked for 13 s after the player was in was counted on a slow run and
+    // missed on a fast one. The cutoff is now when a file was asked for.
+    const cutoff = 10_000;
+    const files: TimedFile[] = [
+      { url: 'http://x/flat.js', wireBytes: 9, servedBytes: 9, kind: 'script', requestedAt: 2_000 },
+      // Asked for before the cutoff and finished after it: still first load.
+      {
+        url: 'http://x/floor.webp',
+        wireBytes: 5,
+        servedBytes: 5,
+        kind: 'image',
+        requestedAt: 9_900,
+      },
+      // Asked for after: late, however soon it finished.
+      {
+        url: 'http://x/assets/raccoon/bosslady.glb',
+        wireBytes: 624_000,
+        servedBytes: 624_000,
+        kind: 'model',
+        requestedAt: 23_000,
+      },
+    ];
+    const { first, late } = splitAtCutoff(files, cutoff);
+    expect(first.map((file) => file.url)).toEqual(['http://x/flat.js', 'http://x/floor.webp']);
+    expect(late.map((file) => file.url)).toEqual(['http://x/assets/raccoon/bosslady.glb']);
+    expect(late[0]).not.toHaveProperty('requestedAt');
+  });
+
+  it('holds what arrives late to its own budget, apart from the first load', () => {
+    const lateFile = (bytes: number): FirstLoadFile => ({
+      ...load(1_000_000),
+      late: {
+        name: 'Arrives late',
+        description: '',
+        files: [{ url: 'http://x/late.glb', wireBytes: bytes, servedBytes: bytes, kind: 'model' }],
+      },
+    });
+    const small = judgeFirstLoad(lateFile(600_000));
+    expect(small.totalServedBytes).toBe(judgeFirstLoad(load(1_000_000)).totalServedBytes);
+    expect(small.lateServedBytes).toBe(600_000);
+    expect(small.pass && small.latePass).toBe(true);
+    const big = judgeFirstLoad(lateFile(FIRST_LOAD_BUDGET.lateBytes + 1));
+    expect(big.pass).toBe(true);
+    expect(big.latePass).toBe(false);
+    expect(renderBudgets(null, lateFile(600_000))).toContain('arrives late');
   });
 
   it('counts only the first step as the first screen’s script', () => {

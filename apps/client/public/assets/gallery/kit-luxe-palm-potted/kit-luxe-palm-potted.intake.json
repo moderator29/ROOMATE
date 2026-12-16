@@ -14,7 +14,7 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 7758,
+        "triangles": 4356,
         "materials": 2,
         "meshes": 2,
         "textures": 7,
@@ -26,7 +26,7 @@
         "triangles": 8000,
         "textureSize": 1024
       },
-      "bytes": 321688,
+      "bytes": 235704,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.lod2.glb"
     }
   ],
-  "totalBytes": 571668,
+  "totalBytes": 485684,
   "downloadBudget": 900000,
   "pass": true,
   "date": "2026-12-15"

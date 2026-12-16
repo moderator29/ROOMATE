@@ -20,3 +20,17 @@
   border-radius: 2px;
   background: var(--brand, var(--c-night-line));
 }
+
+/*
+ * The keeper, the purse and the brand stripe: pinned to the top of the
+ * sheet, so the price you can pay stays in view while the menu scrolls.
+ */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: var(--s-3);
+  padding-bottom: var(--s-1);
+  background: var(--c-device-screen);
+}

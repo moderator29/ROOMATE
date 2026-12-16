@@ -31,16 +31,18 @@ html[data-text='larger'] {
 
 /*
  * High contrast. Borders go from hairline to structural, text goes to full
- * cream, and the raised surface steps further away from the page behind it.
+ * white, and the raised surface steps further away from the page behind it.
+ * The same neutral charcoal as the 19:00 base, pushed apart: the old purple
+ * night came back here and nowhere else (Lane F, wave 90).
  */
 html[data-contrast='high'] {
-  --c-cream: #fffdf7;
-  --c-cream-soft: #e4dcff;
-  --c-night-edge: #a797ff;
-  --c-night-line: #7d6bcd;
-  --c-night-deep: #0d0a21;
-  --c-night: #1b1440;
-  --c-night-lift: #2b2162;
+  --c-cream: #ffffff;
+  --c-cream-soft: #dcdfe5;
+  --c-night-edge: #c2c6ce;
+  --c-night-line: #80858f;
+  --c-night-deep: #050506;
+  --c-night: #0c0d0f;
+  --c-night-lift: #24262b;
   --c-coral-text: #ff9686;
   --outline-w: 3px;
 }

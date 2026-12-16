@@ -9,12 +9,13 @@
  * (`docs/design/COMEDY.md` §4).
  */
 
-import { t } from '@roomate/content';
+import { MOTTO, MOTTO_TIMING, t } from '@roomate/content';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { sceneCanvas } from '../CatchCam.tsx';
 import { actorName, isSelf } from '../names.ts';
 import { useComedyView } from '../useComedyView.ts';
+import { lastClipSting } from '../../motto/stamp.ts';
 
 /** The clip's width at most, in pixels: small enough to send in a chat. */
 const CLIP_WIDTH = 1280;
@@ -22,7 +23,22 @@ const FPS = 30;
 /** A beat of the room after the bit ends, so the clip does not cut on a line. */
 const TAIL_MS = 500;
 
-const TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+/**
+ * MP4 (H.264) first: it plays everywhere a clip gets sent, phones and chat
+ * apps included, where WebM often does not. WebM only where MP4 cannot be
+ * recorded.
+ */
+const TYPES = [
+  'video/mp4;codecs=avc1.42E01E',
+  'video/mp4;codecs=avc1',
+  'video/mp4',
+  'video/webm;codecs=vp9',
+  'video/webm;codecs=vp8',
+  'video/webm',
+];
+
+/** How long the cut from the room to the end card takes. */
+const END_FADE_MS = 300;
 
 /** Whether this browser can record a clip at all. */
 export function canRecordClips(): boolean {
@@ -80,16 +96,25 @@ export async function recordClip(stage: () => Promise<void>, title: string): Pro
     night: token('--c-night-deep', '#14121c'),
     cream: token('--c-cream', '#f6efe2'),
     soft: token('--c-cream-soft', '#cfc6b6'),
-    gold: token('--c-gold', '#f2b43c'),
+    gold: token('--c-earned', '#e8b54a'),
+    coral: token('--c-coral-text', '#ff8a7a'),
     display: token('--font-display', 'sans-serif'),
     text: token('--font-text', 'sans-serif'),
   };
 
   let frame = 0;
+  /** When the end card began, once the bit and its tail are over. */
+  let endAt: number | null = null;
+  const started = performance.now();
   const draw = (): void => {
+    const now = performance.now();
     drawScene(ctx, video, scene, box, out);
     drawCaption(ctx, out, look);
+    /* The stamp, only after a chaos beat of this replay. */
+    const sting = lastClipSting();
+    if (sting >= started && now - sting < MOTTO_TIMING.stampHoldMs) drawStamp(ctx, out, look);
     drawFrame(ctx, out, title, look);
+    if (endAt !== null) drawEndCard(ctx, out, look, Math.min(1, (now - endAt) / END_FADE_MS));
     frame = requestAnimationFrame(draw);
   };
   draw();
@@ -111,6 +136,9 @@ export async function recordClip(stage: () => Promise<void>, title: string): Pro
     recorder.start(250);
     await stage();
     await new Promise((resolve) => window.setTimeout(resolve, TAIL_MS));
+    /* Every clip signs off on the motto, held a beat and a half. */
+    endAt = performance.now();
+    await new Promise((resolve) => window.setTimeout(resolve, MOTTO_TIMING.clipEndCardMs));
   } finally {
     if (recorder.state !== 'inactive') recorder.stop();
     await stopped;
@@ -152,6 +180,7 @@ interface Look {
   readonly cream: string;
   readonly soft: string;
   readonly gold: string;
+  readonly coral: string;
   readonly display: string;
   readonly text: string;
 }
@@ -167,7 +196,8 @@ function drawCaption(ctx: CanvasRenderingContext2D, out: HTMLCanvasElement, look
   const text = who === '' ? line.text : `${who}: ${line.text}`;
   const width = Math.min(out.width * 0.86, ctx.measureText(text).width + size * 1.4);
   const x = (out.width - width) / 2;
-  const y = out.height * 0.8;
+  /* High enough to clear the sign-off in the bottom corner. */
+  const y = out.height * 0.76;
   ctx.fillStyle = look.night;
   ctx.globalAlpha = 0.86;
   ctx.beginPath();
@@ -181,7 +211,10 @@ function drawCaption(ctx: CanvasRenderingContext2D, out: HTMLCanvasElement, look
   ctx.restore();
 }
 
-/** The ROOMATE frame: the wordmark, the episode and the tag line. */
+/**
+ * The ROOMATE frame: the wordmark and the tag line, the episode, and the
+ * motto signing the clip off in the bottom corner, in its two halves.
+ */
 function drawFrame(
   ctx: CanvasRenderingContext2D,
   out: HTMLCanvasElement,
@@ -207,8 +240,80 @@ function drawFrame(
   ctx.fillStyle = look.cream;
   const day = useGameStore.getState().clock.day;
   ctx.fillText(t('recap.episode', { day, title }), out.width - pad - border, pad + border);
-  ctx.textBaseline = 'bottom';
+
+  const tag = Math.round(out.height * 0.03);
+  ctx.textAlign = 'left';
+  ctx.font = `700 ${String(tag)}px ${look.display}`;
   ctx.fillStyle = look.soft;
-  ctx.fillText(t('comedy.frame.tag'), out.width - pad - border, out.height - pad - border);
+  ctx.fillText(t('comedy.frame.tag'), pad + border, pad + border + mark * 1.1);
+
+  /* The sign-off: the calm half small and soft, the raccoons' answer under it. */
+  const right = out.width - pad - border;
+  const foot = out.height - pad - border;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.font = `800 ${String(small)}px ${look.display}`;
+  ctx.fillStyle = look.cream;
+  ctx.fillText(MOTTO.chaos, right, foot);
+  ctx.font = `600 ${String(tag)}px ${look.text}`;
+  ctx.fillStyle = look.soft;
+  ctx.fillText(MOTTO.calm, right, foot - small * 1.25);
+  ctx.restore();
+}
+
+/** "Never smooth.", stamped in the top middle the way the game stamps it. */
+function drawStamp(ctx: CanvasRenderingContext2D, out: HTMLCanvasElement, look: Look): void {
+  const size = Math.round(out.height * 0.05);
+  ctx.save();
+  ctx.translate(out.width / 2, out.height * 0.16);
+  ctx.rotate((-6 * Math.PI) / 180);
+  ctx.font = `800 ${String(size)}px ${look.display}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const text = MOTTO.stamp.toUpperCase();
+  const width = ctx.measureText(text).width + size * 1.2;
+  const height = size * 1.7;
+  ctx.fillStyle = look.night;
+  ctx.globalAlpha = 0.82;
+  ctx.beginPath();
+  ctx.roundRect(-width / 2, -height / 2, width, height, size * 0.3);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = look.coral;
+  ctx.lineWidth = Math.max(2, size * 0.08);
+  ctx.stroke();
+  ctx.fillStyle = look.coral;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+/**
+ * The end card: the room fades under the night, the wordmark, and the
+ * motto in its two halves, the calm and then the raccoons' answer.
+ */
+function drawEndCard(
+  ctx: CanvasRenderingContext2D,
+  out: HTMLCanvasElement,
+  look: Look,
+  shown: number,
+): void {
+  const mid = out.width / 2;
+  ctx.save();
+  ctx.globalAlpha = shown;
+  ctx.fillStyle = look.night;
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const mark = Math.round(out.height * 0.11);
+  ctx.font = `800 ${String(mark)}px ${look.display}`;
+  ctx.fillStyle = look.gold;
+  ctx.fillText('ROOMATE', mid, out.height * 0.38);
+  const calm = Math.round(out.height * 0.045);
+  ctx.font = `600 ${String(calm)}px ${look.text}`;
+  ctx.fillStyle = look.soft;
+  ctx.fillText(MOTTO.calm, mid, out.height * 0.55, out.width * 0.86);
+  ctx.font = `800 ${String(calm)}px ${look.display}`;
+  ctx.fillStyle = look.cream;
+  ctx.fillText(MOTTO.chaos, mid, out.height * 0.55 + calm * 1.6, out.width * 0.86);
   ctx.restore();
 }

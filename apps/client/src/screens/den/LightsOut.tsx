@@ -40,6 +40,7 @@ import {
 } from '@roomate/content';
 import type { DayMood, DayWrap, WrapLine } from '@roomate/sim';
 import { Button, vars } from '../../ui/index.ts';
+import { MottoSignOff } from '../../motto/MottoSignOff.tsx';
 import { dayXp, useDayRecap } from '../../state/dayRecap.ts';
 import { wrapFor } from '../../state/lightsOut.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -191,6 +192,8 @@ export function LightsOut(): React.JSX.Element | null {
             {t('lightsout.off')}
           </Button>
         </div>
+        {/* The day signs off on the motto: the calm, and the raccoons. */}
+        <MottoSignOff />
       </div>
     </div>
   );

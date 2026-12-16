@@ -71,7 +71,13 @@ let openedThisVisit = false;
 export function startFrontDoor(): void {
   const door = useFrontDoor.getState();
   if (openedThisVisit) {
-    door.returnToMenu();
+    /*
+     * Back from the flat, the door was left on its loading card: the menu.
+     * Anywhere else it is already where it should be. A second call while
+     * the opening is still playing (React's development double effect)
+     * must not skip the reveal and the motto with it.
+     */
+    if (door.beat === 'leaving') door.returnToMenu();
     return;
   }
   openedThisVisit = true;

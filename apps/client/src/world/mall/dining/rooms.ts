@@ -11,10 +11,11 @@
 
 import type { DiningFloorKind, DiningWallKind } from '@roomate/content';
 import type { MallMaterialKey } from '../mallMaterials.ts';
-import { rgb, type Fitter, type Rgb } from '../fitKit.ts';
+import { rgb, type Fitter, type Rgb, type UvRect } from '../fitKit.ts';
 import { N, type Cols } from './cols.ts';
+import type { RoomPrint } from './print/roomPrint.ts';
 
-export type RoomPiece = (f: Fitter, c: Cols, top: number) => void;
+export type RoomPiece = (f: Fitter, c: Cols, top: number, print: RoomPrint) => void;
 
 /** One wall of the room, addressed by `along` its face from its middle and `y` up. */
 interface Wall {
@@ -29,6 +30,8 @@ interface Wall {
     inset?: number,
     key?: MallMaterialKey,
   ): void;
+  /** A printed cell of the dining print atlas on the wall, `inset` off it: a picture, a line. */
+  print(along: number, y: number, len: number, h: number, rect: UvRect, inset?: number): void;
   /** Something standing proud of the wall, `depth` deep from `inset`: a shelf, a crate, a cup. */
   block(
     along: number,
@@ -48,6 +51,9 @@ function walls(f: Fitter): readonly Wall[] {
     card(along, y, len, h, colour, inset = 0, key = 'goods') {
       f.card(key, along, y, backD - inset - 0.004, len, h, 0, -1, colour);
     },
+    print(along, y, len, h, rect, inset = 0) {
+      f.print(along, y, backD - inset - 0.006, len, h, 0, -1, rect);
+    },
     block(along, y, len, h, depth, colour, inset = 0) {
       f.put('goods', along, y, backD - inset - depth / 2, len, h, depth, colour);
     },
@@ -59,6 +65,9 @@ function walls(f: Fitter): readonly Wall[] {
       length: f.depth - 1.2,
       card(along, y, len, h, colour, inset = 0, key = 'goods') {
         f.card(key, u - s * (inset + 0.004), y, mid + along, len, h, -s, 0, colour);
+      },
+      print(along, y, len, h, rect, inset = 0) {
+        f.print(u - s * (inset + 0.006), y, mid + along, len, h, -s, 0, rect);
       },
       block(along, y, len, h, depth, colour, inset = 0) {
         f.put('goods', u - s * (inset + depth / 2), y, mid + along, depth, h, len, colour);
@@ -101,7 +110,8 @@ function tiles(
 }
 
 /** The diner: white subway tile to the dado, a red band, a chrome rail, cream above. */
-const subwayTile: RoomPiece = (f, c, top) => {
+const subwayTile: RoomPiece = (f, c, top, print) => {
+  let picture = 0;
   walls(f).forEach((w, i) => {
     tiles(w, 0, 1.35, 0.3, 0.15, c.wall, rgb('#c9c4ba'), true);
     w.block(0, 1.42, w.length, 0.14, 0.02, c.wallTrim);
@@ -120,8 +130,8 @@ const subwayTile: RoomPiece = (f, c, top) => {
         continue;
       }
       w.block(along, 2.35, 0.62, 0.48, 0.03, rgb('#cfd3d6'));
-      w.card(along, 2.35, 0.54, 0.4, (k + i) % 2 === 0 ? c.top : c.wallTrim, 0.032);
-      w.card(along, 2.32, 0.3, 0.22, (k + i) % 3 === 0 ? N.bread : N.white, 0.034);
+      w.print(along, 2.35, 0.54, 0.4, print.art(picture, 0.54, 0.4), 0.032);
+      picture += 1;
     }
   });
 };
@@ -171,14 +181,8 @@ const brickAndTile: RoomPiece = (f, c, top) => {
 };
 
 /** The cafe: painted plaster, a green dado, frames hung salon-style. */
-const galleryPlaster: RoomPiece = (f, c, top) => {
-  const frames: readonly Rgb[] = [
-    rgb('#c8743c'),
-    rgb('#8fa8a0'),
-    rgb('#e0c48a'),
-    rgb('#6d7f5a'),
-    rgb('#b9a48a'),
-  ];
+const galleryPlaster: RoomPiece = (f, c, top, print) => {
+  let picture = 0;
   walls(f).forEach((w, i) => {
     w.card(0, top / 2, w.length, top, c.wall);
     w.card(0, 0.5, w.length, 1.0, c.wallTrim, 0.002);
@@ -189,13 +193,16 @@ const galleryPlaster: RoomPiece = (f, c, top) => {
       const fw = 0.34 + ((k * 3 + i) % 3) * 0.12;
       const fh = 0.28 + ((k + i * 2) % 3) * 0.1;
       w.block(along, y, fw, fh, 0.025, N.black);
-      w.card(along, y, fw - 0.06, fh - 0.06, frames[(k + i) % frames.length] ?? N.linen, 0.026);
+      w.card(along, y, fw - 0.06, fh - 0.06, N.linen, 0.026);
+      w.print(along, y, fw - 0.1, fh - 0.1, print.art(picture, fw - 0.1, fh - 0.1), 0.027);
+      picture += 1;
     }
   });
 };
 
 /** The bistro: dark panelled walls with brass beading, tall mirrors on the sides. */
-const darkPanelling: RoomPiece = (f, c, top) => {
+const darkPanelling: RoomPiece = (f, c, top, print) => {
+  let picture = 0;
   walls(f).forEach((w, i) => {
     w.card(0, top / 2, w.length, top, c.wall);
     const n = Math.max(2, Math.floor(w.length / 0.9));
@@ -204,7 +211,16 @@ const darkPanelling: RoomPiece = (f, c, top) => {
       w.block(along, 0.55, w.length / n - 0.12, 0.8, 0.015, c.wood);
       if (i > 0 && k % 2 === 1)
         w.card(along, 2.1, w.length / n - 0.25, 1.9, rgb('#9aa6ae'), 0.01, 'steel');
-      else w.block(along, 2.1, w.length / n - 0.12, 1.9, 0.015, c.wood);
+      else {
+        w.block(along, 2.1, w.length / n - 0.12, 1.9, 0.015, c.wood);
+        if (i === 0) continue;
+        /* A picture in a brass frame on the panel, lit from a brass bar above it. */
+        w.block(along, 2.2, 0.56, 0.72, 0.03, c.wallTrim, 0.015);
+        w.print(along, 2.2, 0.46, 0.62, print.art(picture, 0.46, 0.62), 0.046);
+        w.block(along, 2.66, 0.32, 0.03, 0.06, c.wallTrim, 0.015);
+        w.card(along, 2.635, 0.28, 0.012, c.glow, 0.08, 'goodsGlow');
+        picture += 1;
+      }
     }
     w.block(0, 1.02, w.length, 0.03, 0.03, c.wallTrim);
     w.block(0, top - 0.25, w.length, 0.04, 0.03, c.wallTrim);

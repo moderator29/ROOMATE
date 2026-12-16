@@ -28,6 +28,7 @@ import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
+import * as market from './kinds/market.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -297,4 +298,11 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'pool-edge': home.poolEdge,
   'glass-balustrade': home.glassBalustrade,
   'towel-rail': modern.towelRail,
+  'produce-stall': market.produceStall,
+  'fish-stall': market.fishStall,
+  'bread-stall': market.breadStall,
+  'flower-stall': market.flowerStall,
+  'spice-stall': market.spiceStall,
+  'cheese-stall': market.cheeseStall,
+  'crate-stack': market.crateStack,
 };

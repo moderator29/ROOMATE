@@ -18,12 +18,16 @@ import { buildShopFronts } from './ShopFronts.tsx';
 
 /** Glass and light lines neither cast shadows nor catch them. */
 const NO_SHADOW: ReadonlySet<MallMaterialKey> = new Set([
+  'warmPool',
+  'dusk',
   'glass',
   'skyGlass',
   'lightLine',
   'leafCard',
   'goods',
   'goodsGlow',
+  'print',
+  'printGlow',
 ]);
 
 interface MallShellProps {
@@ -60,7 +64,17 @@ export function MallShell({ hour }: MallShellProps): React.JSX.Element {
           material={materials.byKey[key]}
           castShadow={!NO_SHADOW.has(key)}
           receiveShadow={!NO_SHADOW.has(key)}
-          renderOrder={key === 'glass' || key === 'skyGlass' ? 1 : 0}
+          renderOrder={
+            key === 'printGlow'
+              ? 2
+              : key === 'glass' ||
+                  key === 'skyGlass' ||
+                  key === 'warmPool' ||
+                  key === 'dusk' ||
+                  key === 'print'
+                ? 1
+                : 0
+          }
         />
       ))}
       {[...rails.entries()].map(([key, geometry]) => (

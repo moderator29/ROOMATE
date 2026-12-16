@@ -418,6 +418,14 @@ export type ObjectKind =
   | 'floor-inlay'
   | 'hanging-sign'
   | 'waste-bin'
+  /** The market hall's stalls, each its own build, and the crates stacked between them. */
+  | 'produce-stall'
+  | 'fish-stall'
+  | 'bread-stall'
+  | 'flower-stall'
+  | 'spice-stall'
+  | 'cheese-stall'
+  | 'crate-stack'
   /**
    * A brand's own fitting: a food-court counter, a shopfront, a showroom
    * plinth. Collision and data only: the prop registry draws nothing for it,

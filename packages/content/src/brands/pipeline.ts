@@ -170,7 +170,7 @@ export type SignTime = 'day' | 'night';
 export const SIGN_FACE = { width: 512, height: 128 } as const;
 
 /** Lettering styles in the platform's generic families. Never a font file. */
-const LETTERING: Readonly<
+export const LETTERING: Readonly<
   Record<
     Lettering,
     {

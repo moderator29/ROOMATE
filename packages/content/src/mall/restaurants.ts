@@ -126,6 +126,33 @@ export type TablewareKind =
   | 'fruit-bowls'
   | 'sundae-glasses';
 
+/** A picture on a restaurant's wall, painted into the print atlas by the client. */
+export type WallArtKind =
+  | 'landscape'
+  | 'still-life'
+  | 'shapes'
+  | 'botanical'
+  | 'poster'
+  | 'skyline'
+  | 'portrait'
+  | 'stripes';
+
+/**
+ * The writing a room carries besides its menu: one lit line on a wall, in
+ * the house's own voice (twelve words or fewer), one small notice by the
+ * counter, and the pictures it hangs, in its own taste.
+ */
+export interface RestaurantPrint {
+  /** Lit on the wall: neon, a lightbox or a brass plaque, by the room. */
+  readonly neon: string;
+  /** A small printed notice by the counter, where people queue and read. */
+  readonly notice: string;
+  /** What its frames hold, first to last. */
+  readonly art: readonly WallArtKind[];
+  /** A poster's headline, where the room hangs one. Short, it is read across the room. */
+  readonly poster: string;
+}
+
 /** The room's colours, linear-free hex: the brand's palette carried into its materials. */
 export interface RestaurantColours {
   /** The seats' cloth, vinyl or paint. */
@@ -160,6 +187,7 @@ export interface RestaurantLook {
   readonly menu: DiningMenuKind;
   readonly tableware: TablewareKind;
   readonly colours: RestaurantColours;
+  readonly print: RestaurantPrint;
 }
 
 export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
@@ -186,6 +214,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#ffe2a8',
       shade: '#c8322b',
     },
+    print: {
+      neon: "Pie o'clock is any o'clock",
+      notice: 'Paws off the pie case, please',
+      art: ['poster', 'portrait', 'still-life', 'stripes'],
+      poster: 'Bottomless fries. Within reason.',
+    },
   },
   {
     brandId: 'long-pull',
@@ -209,6 +243,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       floorAlt: '#2a2d33',
       glow: '#ffd59a',
       shade: '#f4f1e8',
+    },
+    print: {
+      neon: 'Slurping is a compliment',
+      notice: 'Order at the machine, then sit',
+      art: ['botanical', 'shapes', 'landscape'],
+      poster: 'Hand-pulled every morning',
     },
   },
   {
@@ -234,6 +274,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#ffbf6a',
       shade: '#2a2a2c',
     },
+    print: {
+      neon: 'Fired at four hundred degrees',
+      notice: 'No pineapple debates at the table',
+      art: ['poster', 'still-life', 'landscape'],
+      poster: 'Fresh dough. Daily.',
+    },
   },
   {
     brandId: 'slow-pour',
@@ -258,6 +304,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#ffcf8a',
       shade: '#3a2c22',
     },
+    print: {
+      neon: 'Good things take four minutes',
+      notice: 'Laptops welcome until noon',
+      art: ['botanical', 'landscape', 'shapes', 'still-life', 'portrait'],
+      poster: 'Slow is a flavour',
+    },
   },
   {
     brandId: 'ninth-course',
@@ -281,6 +333,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       floorAlt: '#3a262b',
       glow: '#ffd8a0',
       shade: '#c5a880',
+    },
+    print: {
+      neon: 'Elbows off. Napkins on.',
+      notice: 'Please wait to be seated',
+      art: ['portrait', 'landscape', 'still-life'],
+      poster: 'Nine courses. No hurry.',
     },
   },
   {
@@ -307,6 +365,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#fff1d8',
       shade: '#1d1d1f',
     },
+    print: {
+      neon: 'Awake since the first shot',
+      notice: 'Cups back on the counter, thanks',
+      art: ['stripes', 'skyline', 'shapes'],
+      poster: 'Strong. Short. Now.',
+    },
   },
   {
     brandId: 'proof-hour',
@@ -331,6 +395,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#fff0cc',
       shade: '#3e6e8e',
     },
+    print: {
+      neon: 'Baked before you woke',
+      notice: 'Bread is ready at seven',
+      art: ['still-life', 'botanical', 'landscape'],
+      poster: 'Proofed overnight',
+    },
   },
   {
     brandId: 'crumbcoat',
@@ -354,6 +424,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       floorAlt: '#2b1e16',
       glow: '#fff4e2',
       shade: '#2b1e16',
+    },
+    print: {
+      neon: 'Napkins: take three',
+      notice: 'Order on the screen, collect here',
+      art: ['poster', 'stripes'],
+      poster: 'Crunch you can hear',
     },
   },
   {
@@ -380,6 +456,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#ffd9a0',
       shade: '#1f7a7a',
     },
+    print: {
+      neon: 'Smashed flat. Priced flatter.',
+      notice: 'Queue here. The grill is fast.',
+      art: ['poster', 'skyline', 'stripes'],
+      poster: 'Two patties. Zero regrets.',
+    },
   },
   {
     brandId: 'pearlwell',
@@ -403,6 +485,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       floorAlt: '#cdb592',
       glow: '#fff6ea',
       shade: '#fff9f0',
+    },
+    print: {
+      neon: 'Chew your tea',
+      notice: 'Straws in the green bin, please',
+      art: ['shapes', 'botanical'],
+      poster: 'Pearls made hourly',
     },
   },
   {
@@ -428,6 +516,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       glow: '#fff4c8',
       shade: '#f28c28',
     },
+    print: {
+      neon: 'Squeezed this morning',
+      notice: 'Cups back in the crate',
+      art: ['still-life', 'landscape', 'shapes'],
+      poster: 'Fruit, pressed',
+    },
   },
   {
     brandId: 'drip-theory',
@@ -452,6 +546,12 @@ export const RESTAURANT_LOOKS: readonly RestaurantLook[] = [
       floorAlt: '#9ed9cf',
       glow: '#fff3f6',
       shade: '#f7a8b8',
+    },
+    print: {
+      neon: 'Lick fast, it is melting',
+      notice: 'One spoon per scoop, please',
+      art: ['shapes', 'poster', 'portrait'],
+      poster: 'Scoops of the week',
     },
   },
 ];

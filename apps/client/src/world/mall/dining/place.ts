@@ -9,7 +9,7 @@
  */
 
 import type { MallMaterialKey } from '../mallMaterials.ts';
-import type { Fitter, Rgb } from '../fitKit.ts';
+import type { Fitter, Rgb, UvRect } from '../fitKit.ts';
 
 /** A facing in the unit's frame: `(du, dd)`, one of the four ways. */
 export type Facing = readonly [du: number, dd: number];
@@ -64,6 +64,23 @@ export class Place {
     const [u, d] = this.at(x, z);
     if (this.across()) this.f.put(key, u, y, d, sx, sy, sz, colour);
     else this.f.put(key, u, y, d, sz, sy, sx, colour);
+  }
+
+  /** A box with its edges rounded off: a cushion, a padded back, a softened top. */
+  soft(
+    key: MallMaterialKey,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    radius: number,
+    colour?: Rgb,
+  ): void {
+    const [u, d] = this.at(x, z);
+    if (this.across()) this.f.soft(key, u, y, d, sx, sy, sz, radius, colour);
+    else this.f.soft(key, u, y, d, sz, sy, sx, radius, colour);
   }
 
   cyl(
@@ -122,6 +139,21 @@ export class Place {
     const [u, d] = this.at(x, z);
     const [du, dd] = this.dir(0, 1);
     this.f.card(key, u, y, d, width, height, du, dd, colour);
+  }
+
+  /** A printed card facing the piece's forward way: a cell of the dining print atlas. */
+  print(
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    rect: UvRect,
+    lit = false,
+  ): void {
+    const [u, d] = this.at(x, z);
+    const [du, dd] = this.dir(0, 1);
+    this.f.print(u, y, d, width, height, du, dd, rect, lit);
   }
 
   /** A flat card lying face up: a liner, a tray mat, a printed top. */

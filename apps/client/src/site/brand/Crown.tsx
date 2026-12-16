@@ -68,7 +68,14 @@ export function Crown({
       ) : null}
       {tone === 'gold' ? (
         <g clipPath={`url(#${id}-clip)`}>
-          <rect className={styles.shine} x="-24" y="-2" width="24" height="26" fill={`url(#${id}-shine)`} />
+          <rect
+            className={styles.shine}
+            x="-24"
+            y="-2"
+            width="24"
+            height="26"
+            fill={`url(#${id}-shine)`}
+          />
         </g>
       ) : null}
     </svg>

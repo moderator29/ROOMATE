@@ -9,16 +9,16 @@ lovely**, with more motion ideas than the brief lists.
 
 ## 1. What exists today (the audit)
 
-| Area | Where | What it is | What we do with it |
-| --- | --- | --- | --- |
-| First screen | `welcome/FrontDoor.tsx`, `welcome/TitleScene.tsx` | The game's title: a live seafront at golden hour with three real raccoons, intro captions, "tap to start", a landscape menu. | Kept. It is the game's own title and stays the first screen of the game. The landing sits in front of it for web visitors. |
-| Routing | `state/router.ts`, `app/Router.tsx` | A hash router (`#home`, `#play`, ...) mounted at `/`. | Kept. The site decides on the *path* before the hash router mounts. |
-| Wordmark | `ui/Wordmark.tsx`, `public/brand/*.svg` | Rounded gold caps with an ink outline and a carved wood banner. | Replaced across the brand by a refined mark (section 3). |
-| Fonts | `styles/fonts.css` | Baloo 2 (display), Nunito (text), system face (v2 body). | The site adds one display face and one text face (section 4). The game keeps its own. |
-| Tokens | `styles/tokens.css`, `styles/identity.css` | Neutral charcoal interface, identity night violet and identity gold for the logo and loading only, earned gold for money. | The site is a brand surface, so it is drawn in the identity colours. New `--site-*` tokens live in `identity.css`. |
-| Accounts | `auth/session.ts`, `auth/AccountCard.tsx` | Supabase email and password: sign up, sign in, reset, confirm. Guests play without an account. | Reused as is. Sign in and Create account on the landing open the real card. |
-| Characters | `packages/content/src/characters.ts`, `public/assets/raccoon/*.glb`, `public/assets/portraits/*` | 22 approved raccoons, 0.3 to 0.6 MB each, idle and gesture clips, rendered portraits. | The showcase uses the real GLBs and clips; portraits are the instant still and the fallback. |
-| Docs and legal | none player-facing | `screens/help/HelpScreen.tsx` is in-game help and support tickets. | New pages: How to Play, Privacy, Terms, Community Rules. Support routes to the real in-game help. |
+| Area           | Where                                                                                            | What it is                                                                                                                   | What we do with it                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| First screen   | `welcome/FrontDoor.tsx`, `welcome/TitleScene.tsx`                                                | The game's title: a live seafront at golden hour with three real raccoons, intro captions, "tap to start", a landscape menu. | Kept. It is the game's own title and stays the first screen of the game. The landing sits in front of it for web visitors. |
+| Routing        | `state/router.ts`, `app/Router.tsx`                                                              | A hash router (`#home`, `#play`, ...) mounted at `/`.                                                                        | Kept. The site decides on the _path_ before the hash router mounts.                                                        |
+| Wordmark       | `ui/Wordmark.tsx`, `public/brand/*.svg`                                                          | Rounded gold caps with an ink outline and a carved wood banner.                                                              | Replaced across the brand by a refined mark (section 3).                                                                   |
+| Fonts          | `styles/fonts.css`                                                                               | Baloo 2 (display), Nunito (text), system face (v2 body).                                                                     | The site adds one display face and one text face (section 4). The game keeps its own.                                      |
+| Tokens         | `styles/tokens.css`, `styles/identity.css`                                                       | Neutral charcoal interface, identity night violet and identity gold for the logo and loading only, earned gold for money.    | The site is a brand surface, so it is drawn in the identity colours. New `--site-*` tokens live in `identity.css`.         |
+| Accounts       | `auth/session.ts`, `auth/AccountCard.tsx`                                                        | Supabase email and password: sign up, sign in, reset, confirm. Guests play without an account.                               | Reused as is. Sign in and Create account on the landing open the real card.                                                |
+| Characters     | `packages/content/src/characters.ts`, `public/assets/raccoon/*.glb`, `public/assets/portraits/*` | 22 approved raccoons, 0.3 to 0.6 MB each, idle and gesture clips, rendered portraits.                                        | The showcase uses the real GLBs and clips; portraits are the instant still and the fallback.                               |
+| Docs and legal | none player-facing                                                                               | `screens/help/HelpScreen.tsx` is in-game help and support tickets.                                                           | New pages: How to Play, Privacy, Terms, Community Rules. Support routes to the real in-game help.                          |
 
 ## 2. The idea: the front door to a city that is already up
 
@@ -35,7 +35,7 @@ player passes through into the game.
 gold key); the copy and the raccoons supply the chaos. "Slow is smooth.
 Smooth is fast." is in the motion, said once in words near the end.
 
-**Headline.** *A whole city of roommate problems.* Chosen from the founder's
+**Headline.** _A whole city of roommate problems._ Chosen from the founder's
 four directions because it says the genre (life sim), the scale (a city) and
 the joke (roommates) in six words, and it reads anywhere in the world.
 
@@ -74,14 +74,14 @@ weight.
 standalone`), any `#route`, and any dev query go straight to the game, so no
 existing link or test changes meaning. `/play` is the game's own address.
 
-| Path | Page |
-| --- | --- |
-| `/` | The landing (sections below) |
-| `/guide` | How to Play: the detailed guide |
-| `/privacy` | Privacy Policy (marked for legal review) |
-| `/terms` | Terms of Service (marked for legal review) |
-| `/rules` | Community Rules |
-| `/play` | The game |
+| Path       | Page                                       |
+| ---------- | ------------------------------------------ |
+| `/`        | The landing (sections below)               |
+| `/guide`   | How to Play: the detailed guide            |
+| `/privacy` | Privacy Policy (marked for legal review)   |
+| `/terms`   | Terms of Service (marked for legal review) |
+| `/rules`   | Community Rules                            |
+| `/play`    | The game                                   |
 
 Landing sections, in scroll order:
 

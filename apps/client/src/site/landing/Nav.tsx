@@ -1,15 +1,17 @@
 /**
- * The bar across the top of every site page: the mark, four links, the
- * account key and the gold key. Clear over the hero, it gathers a night
- * glass once the page moves, and a gold hairline under it fills as you
- * read: the rent meter. On a phone the links fold into a side sheet.
+ * The bar across the top of every site page: the menu key and the mark on
+ * the left, four links in the middle, the account key and the gold key on
+ * the right. Over the hero it sits inside the card's top edge on a hairline;
+ * once the page moves it gathers into a compact floating glass bar, and a
+ * gold hairline under it fills as you read: the rent meter. The menu key
+ * opens a side sheet with every destination, on every screen size.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { LogIn, Menu, UserPlus, X } from '../../ui/icons/site.ts';
 import { RoomateMark } from '../brand/RoomateMark.tsx';
-import { BRAND, HERO, NAV } from '../copy/landing.ts';
+import { BRAND, NAV } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink } from '../SiteLink.tsx';
@@ -48,6 +50,7 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
     };
   }, [open]);
 
+  const barLinks = NAV.links.filter((link) => (NAV.bar as readonly string[]).includes(link.id));
   const signedIn = status === 'signedIn';
   const playLabel = signedIn || returning ? NAV.continue : NAV.play;
 
@@ -79,16 +82,35 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
         {NAV.skip}
       </a>
       <header
-        className={cx(styles.bar, (away || !overHero) && styles.solid)}
+        className={cx(
+          styles.bar,
+          overHero && !away && styles.inCard,
+          (away || !overHero) && styles.solid,
+        )}
         data-testid="site-nav"
       >
         <div className={styles.inner}>
+          <button
+            ref={menuKey}
+            type="button"
+            className={styles.menuKey}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? NAV.menuClose : NAV.menuOpen}
+            onClick={() => {
+              setOpen(!open);
+            }}
+            data-testid="site-menu-key"
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+            <span className={styles.menuWord}>{NAV.menu}</span>
+          </button>
           <SiteLink href="/" className={styles.home} ariaLabel={BRAND.homeLabel}>
-            <RoomateMark height={24} label={BRAND.markLabel} />
+            <RoomateMark height={26} reveal={overHero} label={BRAND.markLabel} />
           </SiteLink>
 
           <nav className={styles.links} aria-label={NAV.label}>
-            {NAV.links.map((link) => (
+            {barLinks.map((link) => (
               <SiteLink
                 key={link.id}
                 href={link.href.startsWith('#') ? `/${link.href}` : link.href}
@@ -108,20 +130,6 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
               className={styles.play}
               testId="site-nav-play"
             />
-            <button
-              ref={menuKey}
-              type="button"
-              className={styles.menuKey}
-              aria-expanded={open}
-              aria-controls="site-menu"
-              aria-label={open ? NAV.menuClose : NAV.menuOpen}
-              onClick={() => {
-                setOpen(!open);
-              }}
-              data-testid="site-menu-key"
-            >
-              {open ? <X size={20} /> : <Menu size={20} />}
-            </button>
           </div>
         </div>
         <span
@@ -155,6 +163,20 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
             </SiteLink>
           ))}
         </nav>
+        <nav className={styles.sheetPages} aria-label={NAV.pagesLabel}>
+          {NAV.pages.map((link) => (
+            <SiteLink
+              key={link.id}
+              href={link.href}
+              className={styles.sheetPage}
+              onNavigate={() => {
+                setOpen(false);
+              }}
+            >
+              {link.label}
+            </SiteLink>
+          ))}
+        </nav>
         <div className={styles.sheetFoot}>
           {signedIn ? (
             account
@@ -169,7 +191,7 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
                 }}
               >
                 <UserPlus size={18} />
-                {HERO.create}
+                {NAV.create}
               </button>
               <button
                 type="button"

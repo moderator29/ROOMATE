@@ -59,7 +59,10 @@ export function startSurfaceSync(): () => void {
       useSurface.setState({ surface: next });
       return;
     }
-    if (next.kind !== now.kind || (next.kind === 'page' && now.kind === 'page' && next.page !== now.page)) {
+    if (
+      next.kind !== now.kind ||
+      (next.kind === 'page' && now.kind === 'page' && next.page !== now.page)
+    ) {
       useSurface.setState({ surface: next });
     }
   };

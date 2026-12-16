@@ -73,7 +73,14 @@ export function RoomateMark({
           <stop offset="0.6" stopColor="var(--site-text)" stopOpacity="0" />
         </linearGradient>
         {/* White keeps, black cuts: the crown with a thick edge cuts the O. */}
-        <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-200" y="-1500" width="5800" height="1700">
+        <mask
+          id={`${id}-cut`}
+          maskUnits="userSpaceOnUse"
+          x="-200"
+          y="-1500"
+          width="5800"
+          height="1700"
+        >
           <rect x="-200" y="-1500" width="5800" height="1700" fill="white" />
           <g
             transform={CROWN_ON_WORDMARK}

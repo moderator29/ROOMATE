@@ -23,13 +23,28 @@ export const BRAND = {
 export const NAV = {
   label: 'Main',
   skip: 'Skip to content',
+  /** Every destination, in page order. The menu sheet lists them all. */
   links: [
-    { id: 'raccoons', label: 'Raccoons', href: '#s-raccoons' },
-    { id: 'world', label: 'The world', href: '#s-world' },
-    { id: 'plays', label: 'How it plays', href: '#s-plays' },
-    { id: 'guide', label: 'Guide', href: '/guide' },
+    { id: 'home', label: 'Home', href: '#top' },
+    { id: 'game', label: 'The Game', href: '#s-game' },
+    { id: 'world', label: 'The World', href: '#s-world' },
+    { id: 'characters', label: 'Characters', href: '#s-characters' },
+    { id: 'gameplay', label: 'Gameplay', href: '#s-gameplay' },
+    { id: 'coming', label: "What's Coming", href: '#s-coming' },
+    { id: 'news', label: 'News', href: '#s-news' },
+    { id: 'community', label: 'Community', href: '#s-community' },
   ],
+  /** The few that stay in the bar on a wide screen. */
+  bar: ['world', 'characters', 'coming', 'news'],
+  pages: [
+    { id: 'guide', label: 'How to play', href: '/guide' },
+    { id: 'privacy', label: 'Privacy', href: '/privacy' },
+    { id: 'terms', label: 'Terms', href: '/terms' },
+  ],
+  pagesLabel: 'Guide and policies',
+  menu: 'Menu',
   signIn: 'Sign in',
+  create: 'Create account',
   play: 'Play now',
   continue: 'Continue',
   menuOpen: 'Open menu',
@@ -38,25 +53,22 @@ export const NAV = {
 } as const;
 
 export const HERO = {
-  kicker: 'Raccoon life sim · Early access · Free in your browser',
+  eyebrow: 'Raccoon life sim · Free in your browser',
   headline: ['A whole city of', 'roommate problems.'],
-  lede: 'Share a flat with raccoons who have opinions. Split the rent, raid the fridge, survive each other, then go out into a city that never sleeps.',
+  lede: 'Share a flat with raccoons who have opinions. Split the rent, raid the fridge, then go out into a city that never sleeps.',
   play: 'Play now',
   playLine: 'No download. Starts in your browser.',
   continue: 'Continue playing',
   continueLine: 'Your flat is where you left it.',
+  explore: 'Explore the world',
   create: 'Create account',
   signIn: 'Sign in',
   signedInAs: 'Signed in as',
-  scroll: 'Scroll to explore',
-  sceneLabel: 'Raccoon roommates on a city street at dusk, from the game',
-  stillLabel: 'Three raccoon roommates outside their flat',
-  hours: {
-    morning: 'Morning in the city',
-    day: 'Afternoon in the city',
-    dusk: 'Dusk in the city',
-    night: 'Night in the city',
-  },
+  scroll: 'Scroll',
+  place: 'Late Lane, Lampside',
+  sceneLabel: 'Raccoon roommates on a city street at night, from the game',
+  live: 'Live from the game',
+  still: 'A still from the game',
 } as const;
 
 /** Real lines the raccoons say in the game. */
@@ -211,9 +223,21 @@ export const TOGETHER = {
   title: 'Better with real roommates.',
   lede: 'Bring friends into your flat. Everyone sees the same mess.',
   points: [
-    { id: 'household', title: 'One household', body: 'Invite friends to share your flat and your bills.' },
-    { id: 'friends', title: 'Friends and chat', body: 'Add friends, send coins, talk in the flat.' },
-    { id: 'saves', title: 'Your flat, saved', body: 'Sign in and your flat follows you to any device.' },
+    {
+      id: 'household',
+      title: 'One household',
+      body: 'Invite friends to share your flat and your bills.',
+    },
+    {
+      id: 'friends',
+      title: 'Friends and chat',
+      body: 'Add friends, send coins, talk in the flat.',
+    },
+    {
+      id: 'saves',
+      title: 'Your flat, saved',
+      body: 'Sign in and your flat follows you to any device.',
+    },
   ],
 } as const;
 

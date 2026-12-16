@@ -1,32 +1,226 @@
 /**
- * The live street behind the hero: the game's own title scene (the
- * seafront at golden hour, the tram crossing, the city across the bay and
- * three of the approved raccoons on the promenade), so the landing opens on
- * the world the player is about to enter rather than a picture of one.
- * The camera turns toward the cast so they stand in the right half, clear
- * of the headline. Loaded only after the hero's first paint (`Hero.tsx`).
+ * The live world behind the hero (docs/LANDING-BRIEF.md §5.1): Late Lane in
+ * Lampside's nightlife quarter at eleven at night, the game's own street
+ * with its lit windows, signs, parked cars and people, and three of the
+ * approved raccoons in front of it. One is having dinner on the pavement,
+ * one leans on the night, one crosses the road and back.
+ *
+ * The camera breathes slowly and leans toward the pointer, so the street
+ * has depth behind the headline. Loaded only after the hero's first paint
+ * (`Hero.tsx`), only where WebGL 2 is and nobody asked for stillness.
  */
 
-import { Vector3 } from 'three';
-import { DEFAULT_CHARACTER_ID } from '@roomate/content';
-import { TitleScene } from '../../welcome/TitleScene.tsx';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { NeutralToneMapping, PerspectiveCamera, Vector3 } from 'three';
+import type { CharacterId } from '@roomate/content';
+import { seedFromString } from '@roomate/sim';
+import { CharacterRig } from '../../scene/CharacterRig.tsx';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
+import type { Motion } from '../../scene/motion.ts';
+import { QuarterScene } from '../../world/nightlife/QuarterScene.tsx';
 
-const FRAMING = {
-  eye: new Vector3(0.2, 1.55, 12.6),
-  aim: new Vector3(2.6, 1.25, 0.5),
-} as const;
+const SEED = seedFromString('lampside');
+/** Saturday night, eleven o'clock: the headline night, every venue busy. */
+const DAY = 2;
+const MINUTE = 23 * 60;
+
+/** Down Late Lane toward the big board, a little lower than a person. */
+const EYE = new Vector3(8.6, 1.45, -9.6);
+const AIM = new Vector3(5.6, 3.4, -50);
+/** Held upright the frame is narrow: step back, widen, and look at the raccoons. */
+const EYE_TALL = new Vector3(9.0, 1.25, -12.0);
+const AIM_TALL = new Vector3(10.6, -3.4, -30);
+
+/** Metres the camera sways, and the seconds one sway takes. */
+const SWAY = 0.35;
+const SWAY_SECONDS = 26;
+/** Metres the camera leans toward the pointer at the screen's edge. */
+const LEAN = 0.45;
+
+interface Placed {
+  readonly id: CharacterId;
+  readonly x: number;
+  readonly z: number;
+  /** Degrees, 0 toward +Z (the camera). */
+  readonly facing: number;
+  readonly action: Motion['action'];
+}
+
+/** Dinner on the kerb in front, and a neighbour leaning by the door. */
+const STANDING: readonly Placed[] = [
+  { id: 'freeloader', x: 10.0, z: -15.4, facing: -26, action: 'eat' },
+  { id: 'nightowl', x: 10.9, z: -21.5, facing: -70, action: 'lean' },
+];
+
+/** The one crossing the lane: from kerb to kerb and back, in no hurry. */
+const CROSSER = { id: 'gymbro' as CharacterId, fromX: 1.2, toX: 9.4, z: -27, speed: 1.1 };
+
+function Still({ who }: { readonly who: Placed }): React.JSX.Element {
+  const motion = useRef<Motion>({
+    x: who.x,
+    z: who.z,
+    facing: (who.facing * Math.PI) / 180,
+    speed: 0,
+    action: who.action,
+  });
+  return (
+    <ModelBoundary name={who.id}>
+      <CharacterRig characterId={who.id} motion={motion} framed />
+    </ModelBoundary>
+  );
+}
+
+function Crosser(): React.JSX.Element {
+  const motion = useRef<Motion>({
+    x: CROSSER.fromX,
+    z: CROSSER.z,
+    facing: Math.PI / 2,
+    speed: CROSSER.speed,
+    action: null,
+  });
+  useFrame((state) => {
+    const span = CROSSER.toX - CROSSER.fromX;
+    const leg = span / CROSSER.speed;
+    /* Walk over, stand a beat, walk back, stand a beat. */
+    const cycle = leg * 2 + 6;
+    const t = state.clock.elapsedTime % cycle;
+    const m = motion.current;
+    if (t < leg) {
+      m.x = CROSSER.fromX + t * CROSSER.speed;
+      m.facing = Math.PI / 2;
+      m.speed = CROSSER.speed;
+    } else if (t < leg + 3) {
+      m.x = CROSSER.toX;
+      m.speed = 0;
+    } else if (t < leg * 2 + 3) {
+      m.x = CROSSER.toX - (t - leg - 3) * CROSSER.speed;
+      m.facing = -Math.PI / 2;
+      m.speed = CROSSER.speed;
+    } else {
+      m.x = CROSSER.fromX;
+      m.speed = 0;
+    }
+  });
+  return (
+    <ModelBoundary name={CROSSER.id}>
+      <CharacterRig characterId={CROSSER.id} motion={motion} framed />
+    </ModelBoundary>
+  );
+}
+
+/** The slow breath of the camera, and its lean toward the pointer. */
+function Drift(): null {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const tall = size.height > size.width;
+  const eye = tall ? EYE_TALL : EYE;
+  const aim = tall ? AIM_TALL : AIM;
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    camera.fov = tall ? 58 : 44;
+    camera.updateProjectionMatrix();
+  }, [camera, tall]);
+  const pointer = useRef({ x: 0, y: 0 });
+  const eased = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const move = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse') return;
+      pointer.current = {
+        x: (event.clientX / window.innerWidth) * 2 - 1,
+        y: (event.clientY / window.innerHeight) * 2 - 1,
+      };
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', move);
+    };
+  }, []);
+  useFrame((state, delta) => {
+    const follow = 1 - Math.exp(-delta * 2.2);
+    eased.current.x += (pointer.current.x - eased.current.x) * follow;
+    eased.current.y += (pointer.current.y - eased.current.y) * follow;
+    const phase = (state.clock.elapsedTime / SWAY_SECONDS) * Math.PI * 2;
+    camera.position.set(
+      eye.x + Math.sin(phase) * SWAY + eased.current.x * LEAN,
+      eye.y + Math.sin(phase * 2) * 0.05 - eased.current.y * LEAN * 0.4,
+      eye.z,
+    );
+    camera.lookAt(aim);
+  });
+  return null;
+}
+
+/** Draws only while the tab is shown and the hero is on screen (CLAUDE.md §3). */
+function useDrawing(host: HTMLElement | null): boolean {
+  const [shown, setShown] = useState(() => document.visibilityState !== 'hidden');
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const update = (): void => {
+      setShown(document.visibilityState !== 'hidden');
+    };
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+  useEffect(() => {
+    if (host === null) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      setInView(entry?.isIntersecting ?? true);
+    });
+    watch.observe(host);
+    return () => {
+      watch.disconnect();
+    };
+  }, [host]);
+  return shown && inView;
+}
 
 export interface HeroSceneProps {
   readonly onReady: () => void;
 }
 
 export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const drawing = useDrawing(host);
+  /* Phones get the street without the glow pass: same picture, lighter. */
+  const tier = useMemo(
+    () => (window.matchMedia('(max-width: 900px), (max-height: 480px)').matches ? 'low' : 'mid'),
+    [],
+  );
+  const viewer = useMemo(() => ({ x: EYE.x, z: EYE.z }), []);
   return (
-    <TitleScene
-      player={DEFAULT_CHARACTER_ID}
-      fallback={null}
-      onReady={onReady}
-      framing={FRAMING}
-    />
+    <div ref={setHost} style={{ position: 'absolute', inset: 0 }}>
+      <Canvas
+        frameloop={drawing ? 'always' : 'never'}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: NeutralToneMapping,
+        }}
+        camera={{ fov: 44, near: 0.3, far: 1400, position: [EYE.x, EYE.y, EYE.z] }}
+        onCreated={() => {
+          onReady();
+        }}
+      >
+        <Drift />
+        <QuarterScene
+          time="night"
+          tier={tier}
+          day={DAY}
+          minute={MINUTE}
+          seed={SEED}
+          viewer={viewer}
+        />
+        <Suspense fallback={null}>
+          {STANDING.map((who) => (
+            <Still key={who.id} who={who} />
+          ))}
+          <Crosser />
+        </Suspense>
+      </Canvas>
+    </div>
   );
 }

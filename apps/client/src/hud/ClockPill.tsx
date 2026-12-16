@@ -11,8 +11,9 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatNumber, MARKET_ROW, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
-import { formatClock, weatherOnDay } from '@roomate/sim';
+import { formatNumber, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
+import { formatClock } from '@roomate/sim';
+import { weatherToday } from '../world/weatherNow.ts';
 import { cx } from '../ui/cx.ts';
 import { haptic, prefersReducedMotion } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';
@@ -35,7 +36,7 @@ export function ClockPill(): React.JSX.Element {
   const clock = useGameStore((s) => s.clock);
   const phase = useGameStore((s) => s.phase);
   /* The city's sky, the one the street and its sound are under. */
-  const weather = useMemo(() => weatherOnDay(MARKET_ROW.seed, clock.day), [clock.day]);
+  const weather = useMemo(() => weatherToday(clock.day), [clock.day]);
   const Icon = skyIcon(phase, weather.id);
   const sky = t('hud.clock.sky', { phase: PHASE_LABEL[phase], weather: weather.name });
   const [turning, setTurning] = useState(false);

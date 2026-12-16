@@ -15,8 +15,9 @@
  */
 
 import { useEffect } from 'react';
-import { MARKET_ROW, SOUND_ZONE_IDS, type SoundZoneId } from '@roomate/content';
-import { clockHour, weatherOnDay } from '@roomate/sim';
+import { SOUND_ZONE_IDS, type SoundZoneId } from '@roomate/content';
+import { clockHour } from '@roomate/sim';
+import { weatherToday } from '../world/weatherNow.ts';
 import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { CROSSING_SOUNDS } from './crossing.ts';
@@ -27,7 +28,7 @@ function sample(): SceneSample {
   const { place, crossing } = usePlace.getState();
   const clock = useGameStore.getState().clock;
   const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
-  const sky = weatherOnDay(MARKET_ROW.seed, clock.day);
+  const sky = weatherToday(clock.day);
   return {
     place,
     hour,

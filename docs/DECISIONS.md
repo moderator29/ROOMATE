@@ -3931,3 +3931,11 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 ## 16 December 2026: film lengths, and sleet in the city
 
 The founder asked for Film 1, "Meet the Roommates", at about 5 minutes, with Films 2 and 3 at about 3 minutes. This replaces the 2:20 to 3:20 in `docs/pitch/THREE-FILMS.md` for Film 1. He also asked for rain mixed with snow, and for townsfolk holding conversations like real life. Both go into the game itself, with tests, not only into the films, so the films show the real game. The details are in `docs/pitch/FILM-CREATIVE-NOTES.md` §0b.
+
+## 2026-12-16 — Sleet in the game: rain and snow falling together (films lane)
+
+- **In winter a rain day falls as sleet.** `weatherOnDay(seed, day, season)` rolls the same dice in every season and turns `rain` into `sleet` when the season is `SLEET.season` (winter). `sleet` has weight 0, so it is never rolled on its own and the wet days stay the same days. Tested in `packages/sim/src/ai/crowd/weather.test.ts`.
+- **Films and stills can ask for it:** `&weather=sleet` (or `rain`, `overcast`, `bright`) in development builds (`apps/client/src/world/weatherNow.ts`), read by the street, the clock, the sound and the flat's windows alike.
+- **What sleet draws, and what it costs on a phone:** 3,200 rain streaks (one line-segment draw call, all motion in the vertex shader), the snowfall thinned to half (4,500 flakes, one draw call, falling 1.9 times faster), one instanced umbrella mesh for the whole crowd (one draw call, 45% of people out of doors, about 300 triangles each), and in the flat one merged sheet of water over every window (one draw call) plus the same rain and snow falling in a box round the home with the home's plan cut out (two draw calls). Ripples on the puddles, the wider standing water and the brighter lamp reflections are terms in the road shader the street already draws: no new pass.
+- **Sound:** the rain bed at 0.55 under a new `tone-snow-hush` bed (synthesised by `tools/audio/make-sounds.ts`, owned by ROOMATE), and the rain on the flat's glass, which sleet counts as wet.
+- **Dogs on leads are still held back** (11 December): there is no dog model to walk yet.

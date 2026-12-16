@@ -9914,3 +9914,19 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [ ] "The Kerb" still cuts to "The K..." on the Home hotbar at Larger, 780x360.
 - [ ] No e2e for the quest won/missed moment yet.
 - [ ] Pause e2e at tablet and desktop is blocked by renderer load on this machine (2 frames in 3 s); it passes at both phone sizes.
+
+## Film 1 second unit: physical actions and the slot takes (16 December)
+
+### Done
+- [x] Chore clips with tools in the paws: pick-up, sweep, dustpan, wipe, fold, basket squat and carry, water plant, shake rug, scrub pot, broom guitar, sock sniff, crouch-hide, plug-in, press remote (`clips/chores.ts`, `handTools.ts`)
+- [x] Floor dirt in the household sim, crumbs that really move and get binned, sweeping that raises cleanliness, for the player and the roommates (`sim/clean/floorDirt.ts`)
+- [x] TV socket (plug in, TV comes on; it will not play unplugged), standing fan (blows the bills off the table), living-room AC on a remote, curtains in the air
+- [x] Takes page `/film1takes.html` and staged takes: bedroom, laundry, landlord, stairwell, street, roof; cue sheets in `docs/films/takes/film1/*.json`
+
+### In progress
+- [ ] Approval stills of the four actions at 844x390 (`docs/screens/chores/`)
+- [ ] Preview renders of the six takes, one browser at a time, then full renders after Film 2's preview
+
+### Next
+- [ ] Tune the chore keyframes against the stills (paws on the broom handle, the pick-up's reach)
+- [ ] The AC remote tug-of-war between two roommates (`docs/IDEAS.md`)

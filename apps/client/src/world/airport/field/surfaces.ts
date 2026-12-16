@@ -53,19 +53,20 @@ function map(set: SurfaceSet, which: 'color' | 'normal' | 'rough', tile: number)
 
 /**
  * The material for a set at a tile size in metres, tinted. `polish` lowers
- * the roughness (a polished floor reflects the sky's light).
+ * the roughness (a polished floor reflects the sky's light); `lift` brightens a
+ * scan that is darker than the surface should read.
  */
 export function surfaceMaterial(
   set: SurfaceSet,
   tile: number,
-  options: { readonly tint?: string; readonly polish?: number } = {},
+  options: { readonly tint?: string; readonly polish?: number; readonly lift?: number } = {},
 ): MeshStandardMaterial {
-  const key = `${set}:${tile}:${options.tint ?? ''}:${options.polish ?? 0}`;
+  const key = `${set}:${tile}:${options.tint ?? ''}:${options.polish ?? 0}:${options.lift ?? 1}`;
   const found = materials.get(key);
   if (found !== undefined) return found;
   const look = LOOK[set];
   const material = new MeshStandardMaterial({
-    color: new Color(options.tint ?? '#ffffff'),
+    color: new Color(options.tint ?? '#ffffff').multiplyScalar(options.lift ?? 1),
     map: map(set, 'color', tile),
     normalMap: map(set, 'normal', tile),
     normalScale: new Vector2(look.normal, look.normal),

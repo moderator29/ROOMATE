@@ -129,7 +129,11 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ['mown', surfaceMaterial('grass', 3, { tint: '#e4dfc4' })],
     ['foliage', new MeshStandardMaterial({ color: '#4d6b39', roughness: 0.9 })],
     ['bark', new MeshStandardMaterial({ color: '#6a563f', roughness: 0.95 })],
-    ['road', surfaceMaterial('asphalt', 4, { tint: '#8d8d8d' })],
+    /*
+     * A mid asphalt grey. The scanned asphalt is nearly black on its own, so
+     * it is lifted past white: the kerb road reads as road, not a void.
+     */
+    ['road', surfaceMaterial('asphalt', 4, { lift: 2.2 })],
     /* The hall's inner ceiling, seen from below: warm and matte. */
     [
       'ceiling',

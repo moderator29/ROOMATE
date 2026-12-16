@@ -379,16 +379,19 @@ function foley(fx: Track): void {
   /* Packing: the zip that will not. */
   lay(fx, sound('zip'), 17.2, 0.45);
   lay(fx, sound('zip'), 18.7, 0.45);
-  /* The kerb: doors, the tail, the engine. */
-  lay(fx, sound('car-door-open'), 29.5, 0.6);
-  lay(fx, sound('car-door-open'), 29.7, 0.45);
-  lay(fx, sound('car-door'), 32.2, 0.6);
-  lay(fx, sound('car-door'), 32.45, 0.5);
-  lay(fx, sound('car-door'), 34.45, 0.75);
+  /*
+   * The kerb, on the game's trip (`tripAt`, laid so the last door shuts at
+   * 34.45 s): each door as its rider reaches it, each shut behind him, the
+   * tail, five belt clicks, the key.
+   */
+  for (const at of [27.37, 28.07, 28.77, 29.47]) lay(fx, sound('car-door-open'), at, 0.5);
+  for (const at of [31.62, 32.32, 33.02]) lay(fx, sound('car-door'), at, 0.55);
+  lay(fx, sound('car-door'), 34.42, 0.75);
   lay(fx, sound('car-door-open'), 36.05, 0.4);
   lay(fx, sound('car-door'), 36.5, 0.6);
-  lay(fx, sound('car-start'), 39.6, 0.5);
-  lay(fx, sound('car-pull-away'), 40.6, 0.45);
+  for (const at of [36.7, 36.95, 37.2, 37.45, 37.7]) lay(fx, sound('latch'), at, 0.4);
+  lay(fx, sound('car-start'), 38.95, 0.5);
+  lay(fx, sound('car-pull-away'), 41.3, 0.45);
   /* The satnav gives up. */
   lay(fx, sound('notice-chime'), 51.7, 0.35);
   /* The airport: the boards, the desk, the X-ray, the gate. */

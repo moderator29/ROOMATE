@@ -9,28 +9,24 @@
  */
 
 import { useMemo, useRef } from 'react';
-import type { HeroDoor, HeroSeat } from '@roomate/content';
+import type { HeroDoor } from '@roomate/content';
+import { CarBelt } from '../../world/vehicles/hero/CarBelt.tsx';
 import type { HeroCarRig } from '../../world/vehicles/hero/heroCar.ts';
-import { Actors, act, motionAt, type Cast } from '../cast.tsx';
+import { tripAt } from '../../world/vehicles/hero/ride.ts';
+import { Actors, motionAt, type Cast } from '../cast.tsx';
 import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
 import type { Shot } from '../ShotCamera.tsx';
-import { FilmCar, seatIn, useCarAnchor, type CarPose } from '../props/FilmCar.tsx';
-import { KERB_CAR } from './KerbSet.tsx';
+import { FilmCar, ridePose, useCarAnchor, type CarPose } from '../props/FilmCar.tsx';
+import { CREW_LIST, KERB_CAR, PULL_AWAY, TRIP } from './KerbSet.tsx';
 import { WinterRow } from './WinterRow.tsx';
 
 type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
 
-const SEATS: Readonly<Record<Who, HeroSeat>> = {
-  boss: 'driver',
-  gymbro: 'front',
-  billpayer: 'rearRight',
-  nightowl: 'rearMiddle',
-  freeloader: 'rearLeft',
-};
+/** Everyone as the game's trip has them on the move: sat, belted, legs in the footwell. */
+const RIDING = tripAt(TRIP.away + 2, CREW_LIST).passengers;
+const ORDER: readonly Who[] = ['boss', 'gymbro', 'billpayer', 'nightowl', 'freeloader'];
 
-/** The kerb set's pull-away, continued. */
-const PULL_AWAY = 40.7;
 const ACCEL = 2.4;
 const CRUISE = 7;
 
@@ -68,6 +64,7 @@ function pose(t: number): CarPose {
     rolled: along(t) + x,
     bounce,
     pitch: Math.sin(t * 2.3) * 0.002,
+    dash: 1,
   };
 }
 
@@ -166,14 +163,17 @@ export function DriveSet(): React.JSX.Element {
   const direct = (): void => {
     const t = filmSeconds();
     viewer.current.x = pose(t).x;
-    for (const who of Object.keys(SEATS) as Who[]) seatIn(cast[who], SEATS[who], true);
+    ORDER.forEach((who, i) => {
+      const p = RIDING[i];
+      if (p !== undefined) ridePose(cast[who], p);
+    });
+    /* In the car only the faces act: the trip's own clips keep the legs in the footwell. */
     const { boss, gymbro, billpayer, nightowl, freeloader } = cast;
-    act(boss, t >= 49.8 && t < 53.1 ? 'talk' : null, t >= 49.8 && t < 53.2 ? 'smug' : 'happy');
-    boss.clip = 'drive';
-    act(nightowl, t >= 45.4 && t < 47.5 ? 'argue-point' : null, t >= 45.4 ? 'happy' : 'neutral');
-    act(billpayer, t >= 53.3 && t < 55.8 ? 'talk' : null, t >= 53 ? 'frustrated' : 'neutral');
-    act(gymbro, t >= 56.2 && t < 58.7 ? 'cheer' : null, t >= 56 ? 'happy' : 'neutral');
-    act(freeloader, null, t >= 41.2 && t < 45 ? 'frustrated' : 'sleepy');
+    boss.expression = t >= 49.8 && t < 53.2 ? 'smug' : 'happy';
+    nightowl.expression = t >= 45.4 ? 'happy' : 'neutral';
+    billpayer.expression = t >= 53 ? 'frustrated' : 'neutral';
+    gymbro.expression = t >= 56 ? 'happy' : 'neutral';
+    freeloader.expression = t >= 41.2 && t < 45 ? 'frustrated' : 'sleepy';
   };
 
   return (
@@ -182,6 +182,9 @@ export function DriveSet(): React.JSX.Element {
       <WinterRow hour={10.4} viewer={viewer.current}>
         <FilmCar pose={pose} doors={() => SHUT} rigRef={rig}>
           <Actors cast={cast} who={WHO} direct={direct} />
+          {CREW_LIST.map((c) => (
+            <CarBelt key={c.seat} seat={c.seat} />
+          ))}
         </FilmCar>
       </WinterRow>
     </FilmStage>

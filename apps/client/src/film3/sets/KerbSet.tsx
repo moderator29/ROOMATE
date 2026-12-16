@@ -1,20 +1,27 @@
 /**
  * 26 to 41.2 s: the kerb outside Number 14 under snow. The Boss claps them
  * in, five raccoons fold into a car built for four, the rear door shuts on
- * the Freeloader's tail, and the Boss, in sunglasses, says tails grow back.
+ * the Freeloader's tail, and the Boss, in sunglasses, says tails grow back
+ * while the belts click, the key turns and the dials sweep.
  *
  * The street is the game's winter Row (`WinterRow`), the car Lane D's hero
- * car (`FilmCar`); the crew ride in the car's frame.
+ * car (`FilmCar`), and getting in is the game's own trip (`tripAt`, the
+ * flows builder's): each door opens as its rider reaches it, he climbs in
+ * with his legs into the footwell, the door shuts, the belts go on, the
+ * engine starts, all on the film's clock.
  */
 
-import { useMemo, useRef } from 'react';
-import type { HeroDoor, HeroSeat } from '@roomate/content';
+import { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { HeroDoor } from '@roomate/content';
+import { CarBelt } from '../../world/vehicles/hero/CarBelt.tsx';
 import type { HeroCarRig } from '../../world/vehicles/hero/heroCar.ts';
-import { Actors, act, motionAt, type Cast } from '../cast.tsx';
+import { tripAt, tripBeats, type Passenger } from '../../world/vehicles/hero/ride.ts';
+import { Actors, motionAt, type Cast } from '../cast.tsx';
 import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
 import type { Shot } from '../ShotCamera.tsx';
-import { FilmCar, seatIn, swing, useCarAnchor, waitAt, type CarPose } from '../props/FilmCar.tsx';
+import { FilmCar, ridePose, swing, useCarAnchor, type CarPose } from '../props/FilmCar.tsx';
 import { WinterRow } from './WinterRow.tsx';
 
 type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
@@ -27,24 +34,32 @@ function world(lx: number, y: number, lz: number): [number, number, number] {
   return [KERB_CAR.x + lz, y, KERB_CAR.z - lx];
 }
 
-const SEATS: Readonly<Record<Who, HeroSeat>> = {
-  boss: 'driver',
-  gymbro: 'front',
-  billpayer: 'rearRight',
-  nightowl: 'rearMiddle',
-  freeloader: 'rearLeft',
+/**
+ * Who sits where, in the order they get in. The Night Owl takes the middle
+ * of the back through the left door, and the Freeloader, last, folds in
+ * after him: five in a car built for four.
+ */
+const CREW: Readonly<Record<Who, Passenger>> = {
+  boss: { seat: 'driver', order: 0 },
+  gymbro: { seat: 'front', order: 1 },
+  billpayer: { seat: 'rearRight', order: 2 },
+  nightowl: { seat: 'rearMiddle', order: 3 },
+  freeloader: { seat: 'rearLeft', order: 4 },
 };
+const ORDER: readonly Who[] = ['boss', 'gymbro', 'billpayer', 'nightowl', 'freeloader'];
+export const CREW_LIST: readonly Passenger[] = ORDER.map((who) => CREW[who]);
+export const TRIP = tripBeats(CREW_LIST.length);
 
-/** When each climbs in, film seconds. */
-const BOARD: Readonly<Record<Who, number>> = {
-  gymbro: 30.0,
-  boss: 30.35,
-  billpayer: 30.75,
-  nightowl: 31.2,
-  freeloader: 33.3,
-};
+/* The last door shuts on the Freeloader's tail at 34.45 s. */
+const TRIP_LEAD = 34.45 - TRIP.allShut;
 
-const PULL_AWAY = 40.7;
+/** The handbrake off: the trip's own pull-away, on the film's clock. */
+export const PULL_AWAY = TRIP_LEAD + TRIP.away;
+
+/** Seconds into the trip at a film moment. */
+function tripSeconds(t: number): number {
+  return Math.max(0, t - TRIP_LEAD);
+}
 
 const SHOTS: readonly Shot[] = [
   {
@@ -121,18 +136,14 @@ function pose(t: number): CarPose {
     heading: KERB_CAR.heading,
     rolled: along,
     pitch: d > 0 ? -0.02 * Math.max(0, 1 - d / 2) : 0,
+    dash: tripAt(tripSeconds(t), CREW_LIST).car.dash,
   };
 }
 
 function doors(t: number): Readonly<Record<HeroDoor, number>> {
-  const front = swing(t, 29.5, 32.2);
-  return {
-    fl: front,
-    fr: front,
-    rr: swing(t, 29.6, 32.4),
-    /* Shut on his tail, opened a crack, shut properly. */
-    rl: Math.max(swing(t, 29.6, 34.45, 0.55), swing(t, 36.05, 36.5, 0.3) * 0.45),
-  };
+  const d = tripAt(tripSeconds(t), CREW_LIST).car.doors;
+  /* Shut on his tail, opened a crack to free it, shut properly. */
+  return { ...d, rl: Math.max(d.rl, swing(t, 36.05, 36.5, 0.3) * 0.45) };
 }
 
 function newCast(): Cast<Who> {
@@ -153,6 +164,20 @@ const WHO: Readonly<Record<Who, Who>> = {
   boss: 'boss',
 };
 
+/** The belts each rider has done up, drawn in the car's frame. */
+function Belts(): React.JSX.Element {
+  const [on, setOn] = useState<readonly boolean[]>([]);
+  useFrame(() => {
+    const now = tripAt(tripSeconds(filmSeconds()), CREW_LIST).passengers.map((p) => p.belted);
+    if (now.some((b, i) => b !== on[i])) setOn(now);
+  });
+  return (
+    <>
+      {CREW_LIST.map((c, i) => (on[i] === true ? <CarBelt key={c.seat} seat={c.seat} /> : null))}
+    </>
+  );
+}
+
 const VIEWER = { x: KERB_CAR.x, z: KERB_CAR.z - 2 } as const;
 
 export function KerbSet(): React.JSX.Element {
@@ -162,27 +187,17 @@ export function KerbSet(): React.JSX.Element {
 
   const direct = (): void => {
     const t = filmSeconds();
-    for (const who of Object.keys(SEATS) as Who[]) {
-      const m = cast[who];
-      if (t >= BOARD[who]) seatIn(m, SEATS[who], false);
-      else waitAt(m, SEATS[who], who === 'boss' ? Math.PI / 2 : undefined);
-    }
-    const { boss, gymbro, billpayer, nightowl, freeloader } = cast;
-    if (t < BOARD.boss) act(boss, t >= 27.6 && t < 30 ? 'cheer' : 'listen', 'happy');
-    else act(boss, t >= 37.4 && t < 40 ? 'talk' : null, t >= 37.4 ? 'smug' : 'neutral');
-    if (t >= PULL_AWAY - 0.4) boss.clip = 'drive';
-    act(gymbro, t < BOARD.gymbro ? 'hands-hips' : null, 'happy');
-    act(
-      billpayer,
-      t < BOARD.billpayer ? 'eye-roll' : null,
-      t >= 39.9 ? 'neutral' : t >= 31.3 ? 'frustrated' : 'neutral',
-    );
-    act(nightowl, t < BOARD.nightowl ? 'look-around' : null, t >= 34.8 ? 'surprised' : 'happy');
-    act(
-      freeloader,
-      t < BOARD.freeloader ? 'carry' : null,
-      t >= 34.5 && t < 37.4 ? 'angry' : t >= 37.4 ? 'frustrated' : 'smug',
-    );
+    const frame = tripAt(tripSeconds(t), CREW_LIST);
+    ORDER.forEach((who, i) => {
+      const p = frame.passengers[i];
+      if (p !== undefined) ridePose(cast[who], p);
+    });
+    const { boss, billpayer, nightowl, freeloader } = cast;
+    /* Only the faces act: the trip's own clips keep the legs in the footwell. */
+    boss.expression = t >= 37.4 ? 'smug' : 'happy';
+    billpayer.expression = t >= 39.9 ? 'neutral' : t >= 31.3 ? 'frustrated' : (billpayer.expression ?? null);
+    nightowl.expression = t >= 34.8 ? 'surprised' : 'happy';
+    freeloader.expression = t >= 34.5 && t < 37.4 ? 'angry' : t >= 37.4 ? 'frustrated' : 'smug';
   };
 
   return (
@@ -190,6 +205,7 @@ export function KerbSet(): React.JSX.Element {
       <WinterRow hour={10.4} viewer={VIEWER}>
         <FilmCar pose={pose} doors={doors} rigRef={rig}>
           <Actors cast={cast} who={WHO} direct={direct} />
+          <Belts />
         </FilmCar>
       </WinterRow>
     </FilmStage>

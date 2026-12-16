@@ -98,7 +98,7 @@
 
 .title {
   margin: 0;
-  font-family: var(--site-font-display);
+  font-family: var(--site-font-headline);
   font-size: var(--site-t-title);
   font-weight: 800;
   letter-spacing: -0.035em;

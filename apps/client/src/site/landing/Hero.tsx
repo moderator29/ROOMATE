@@ -11,14 +11,17 @@
  * the rule and the motto, and a beat later one light pass crosses the gold.
  */
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { cx } from '../../ui/cx.ts';
 import { ArrowRight, ChevronDown, MapPin } from '../../ui/icons/site.ts';
+import { Crown } from '../brand/Crown.tsx';
 import { Flourish } from '../brand/Flourish.tsx';
 import { BRAND, HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { Decode } from '../Decode.tsx';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink, scrollToSection } from '../SiteLink.tsx';
+import { useClock, useParallax } from './heroMotion.ts';
 import styles from './hero.module.css';
 
 const HeroScene = lazy(async () => {
@@ -37,7 +40,10 @@ function canLive(): boolean {
 }
 
 /** Milliseconds into the opening each beat lands. */
-const BEAT = { eyebrow: 500, title: 760, line: 140, lede: 1250, keys: 1400, rule: 1600 } as const;
+const BEAT = { eyebrow: 500, title: 760, word: 90, lede: 1350, keys: 1500, rule: 1700 } as const;
+
+/** Light motes drifting through the street: positions are set in CSS. */
+const MOTES = 16;
 
 export function Hero(): React.JSX.Element {
   const status = useSiteAccount((s) => s.status);
@@ -46,6 +52,9 @@ export function Hero(): React.JSX.Element {
   const openCard = useSiteAccount((s) => s.openCard);
   const [live, setLive] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  useParallax(card);
+  const clock = useClock();
 
   /* The scene is asked for after the first paint, never before it. */
   useEffect(() => {
@@ -67,7 +76,7 @@ export function Hero(): React.JSX.Element {
 
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title" data-testid="site-hero">
-      <div className={styles.card}>
+      <div className={styles.card} ref={card}>
         <div className={styles.stage} role="img" aria-label={HERO.sceneLabel}>
           <picture>
             <source
@@ -100,21 +109,46 @@ export function Hero(): React.JSX.Element {
         <span className={styles.shadeSide} aria-hidden="true" />
         <span className={styles.shadeLow} aria-hidden="true" />
         <span className={styles.shadeTop} aria-hidden="true" />
+        <span className={styles.vignette} aria-hidden="true" />
+        <span className={styles.motes} aria-hidden="true">
+          {Array.from({ length: MOTES }, (_, index) => (
+            <i key={index} />
+          ))}
+        </span>
+        <span className={styles.grain} aria-hidden="true" />
         <span className={styles.glint} aria-hidden="true" />
+        <span className={styles.edge} aria-hidden="true" />
 
         <div className={styles.content}>
           <p className={styles.eyebrow} style={delay(BEAT.eyebrow)}>
+            <Crown size={16} className={styles.eyebrowCrown} />
             <Decode text={HERO.eyebrow} delay={BEAT.eyebrow} />
           </p>
-          <Flourish kind="line" delay={BEAT.eyebrow + 200} className={styles.flourish} />
           <h1 id="hero-title" className={styles.title}>
-            {HERO.headline.map((line, index) => (
-              <span key={line} className={styles.line}>
-                <span className={styles.lineInner} style={delay(BEAT.title + index * BEAT.line)}>
-                  {line}
+            {HERO.headline.map((line, lineIndex) => {
+              const words = line.split(' ');
+              const before = HERO.headline
+                .slice(0, lineIndex)
+                .reduce((sum, earlier) => sum + earlier.split(' ').length, 0);
+              const last = lineIndex === HERO.headline.length - 1;
+              return (
+                <span key={line} className={cx(styles.line, last && styles.lineBig)}>
+                  {words.map((word, wordIndex) => (
+                    <span key={`${word}-${String(wordIndex)}`} className={styles.word}>
+                      <span
+                        className={cx(
+                          styles.wordInner,
+                          last && wordIndex === words.length - 1 && styles.sheen,
+                        )}
+                        style={delay(BEAT.title + (before + wordIndex) * BEAT.word)}
+                      >
+                        {word}
+                      </span>
+                    </span>
+                  ))}
                 </span>
-              </span>
-            ))}
+              );
+            })}
           </h1>
           <p className={styles.lede} style={delay(BEAT.lede)}>
             {HERO.lede}
@@ -171,6 +205,15 @@ export function Hero(): React.JSX.Element {
         </div>
 
         <div className={styles.readout} aria-hidden="true">
+          <span className={styles.awake}>
+            <span className={styles.awakeDot} />
+            {HERO.awake}
+            <time className={styles.clock}>
+              {clock.hours}
+              <span className={styles.colon}>:</span>
+              {clock.minutes}
+            </time>
+          </span>
           <span className={styles.place}>
             <MapPin size={14} />
             {HERO.place}

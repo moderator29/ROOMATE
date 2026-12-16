@@ -123,15 +123,16 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: -2;
-  height: 150px;
+  height: 48%;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--site-night-0) 78%, transparent) 0%,
-    color-mix(in srgb, var(--site-night-0) 40%, transparent) 55%,
+    color-mix(in srgb, var(--site-night-0) 70%, transparent) 0%,
+    color-mix(in srgb, var(--site-night-0) 25%, transparent) 40%,
     transparent 100%
   );
-  backdrop-filter: blur(10px);
-  mask-image: linear-gradient(180deg, black 0%, black 45%, transparent 100%);
+  /* A tilt-shift: the far street above the raccoons goes soft, like a lens. */
+  backdrop-filter: blur(9px);
+  mask-image: linear-gradient(180deg, black 0%, black 55%, transparent 100%);
   pointer-events: none;
 }
 
@@ -168,7 +169,15 @@
 }
 
 .eyebrow {
-  margin: 0 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--site-gold) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-night-0) 55%, transparent);
+  backdrop-filter: blur(10px);
   font-family: var(--site-font-display);
   font-size: var(--site-t-caption);
   font-weight: 500;
@@ -182,40 +191,40 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-family: var(--site-font-display);
+  font-family: var(--site-font-headline);
   font-size: var(--site-t-hero);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
   color: var(--site-text);
-  text-wrap: balance;
+  text-shadow: 0 2px 30px color-mix(in srgb, var(--site-scrim) 70%, transparent);
 }
 
+/* The set-up line, a step smaller; the punchline carries the weight. */
 .line {
   display: flex;
-  align-items: center;
-  gap: 0.3em;
-  padding-bottom: 0.06em;
+  flex-wrap: nowrap;
+  gap: 0 0.24em;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.lineBig {
+  font-size: 1em;
+  font-weight: 800;
+}
+
+/* Each word rises out of its own mask, one after another. */
+.word {
+  display: block;
+  padding: 0 0.04em 0.1em;
+  margin: 0 -0.04em;
   overflow: hidden;
 }
 
-.line:first-child {
-  font-weight: 300;
-  letter-spacing: -0.02em;
-}
-
-.line:last-child .lineInner {
-  background: linear-gradient(
-    90deg,
-    var(--site-text) 0%,
-    var(--site-gold-light) 75%,
-    var(--site-gold) 100%
-  );
-  background-clip: text;
-  color: transparent;
-}
-
-.lineInner {
+.wordInner {
   display: block;
   white-space: nowrap;
   animation: rise var(--motion-cinema) var(--ease-cinema) both;
@@ -223,14 +232,48 @@
 
 @keyframes rise {
   from {
-    transform: translateY(105%);
+    transform: translateY(110%) rotate(4deg);
     opacity: 0;
   }
 }
 
-.flourish {
-  display: flex;
-  margin: 0 0 10px;
+/* The last word is gold, with a light that runs across it now and then. */
+.sheen {
+  background:
+    linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in srgb, var(--site-text) 85%, transparent) 46%,
+        transparent 62%
+      )
+      0 0 / 260% 100% no-repeat,
+    linear-gradient(
+      180deg,
+      var(--site-gold-light) 10%,
+      var(--site-gold) 60%,
+      var(--site-gold-deep) 100%
+    );
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation:
+    rise var(--motion-cinema) var(--ease-cinema) both,
+    wordSheen 7s var(--ease-smooth) 2.4s infinite;
+}
+
+@keyframes wordSheen {
+  0% {
+    background-position:
+      160% 0,
+      0 0;
+  }
+
+  30%,
+  100% {
+    background-position:
+      -60% 0,
+      0 0;
+  }
 }
 
 .lede {
@@ -543,6 +586,11 @@
 
 /* Held upright: the street fills the top, the words sit under the raccoons. */
 @media (orientation: portrait) and (max-width: 760px) {
+  /* Upright, the raccoons stand at the top: only the nav band goes soft. */
+  .shadeTop {
+    height: 16%;
+  }
+
   .card {
     padding: 0 20px 28px;
   }
@@ -576,12 +624,8 @@
       );
   }
 
-  .flourish {
-    display: none;
-  }
-
-  .lineInner {
-    white-space: normal;
+  .line {
+    flex-wrap: wrap;
   }
 
   .readout,
@@ -604,5 +648,374 @@
   .liveDot,
   .cue svg {
     animation: none;
+  }
+}
+
+/* ---------- The signature frame and the living layers ---------- */
+
+/* Two corners cut on the diagonal: the card reads as ours from across a room. */
+.card {
+  --cut: clamp(18px, 2.6vw, 34px);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  border-radius: 0;
+}
+
+/* A light that runs round the frame, slowly, like a car's lamps along a wall. */
+@property --edge-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.edge {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--edge-angle),
+    transparent 0deg,
+    transparent 250deg,
+    color-mix(in srgb, var(--site-gold) 80%, transparent) 300deg,
+    var(--site-gold-light) 320deg,
+    color-mix(in srgb, var(--site-violet) 70%, transparent) 345deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
+  mask-composite: exclude;
+  animation: orbit 9s linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+
+/* The cut corners carry a gold hairline of their own. */
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--cut) * 1.42);
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--site-gold), var(--site-gold-light));
+  pointer-events: none;
+}
+
+.card::before {
+  top: 0;
+  right: 0;
+  transform-origin: top right;
+  transform: translateX(0) rotate(45deg);
+}
+
+.card::after {
+  bottom: 0;
+  left: 0;
+  transform-origin: bottom left;
+  transform: rotate(45deg);
+}
+
+/* A grade over the street: the corners fall away, the words always read. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 90% at 68% 42%,
+      transparent 45%,
+      color-mix(in srgb, var(--site-scrim) 70%, transparent) 100%
+    ),
+    radial-gradient(
+      60% 55% at 18% 72%,
+      color-mix(in srgb, var(--site-scrim) 55%, transparent),
+      transparent 70%
+    );
+}
+
+/* Film grain, drawn once as noise and left still: texture, not static. */
+.grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(4) infinite;
+}
+
+@keyframes grain {
+  25% {
+    transform: translate(-2%, 1%);
+  }
+
+  50% {
+    transform: translate(1%, -2%);
+  }
+
+  75% {
+    transform: translate(2%, 2%);
+  }
+}
+
+/* Light motes: dust in the lamplight, nearer ones lean further with you. */
+.motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -10px), 0);
+}
+
+.motes i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--site-gold-light), transparent 70%);
+  opacity: 0;
+  animation: mote 11s var(--ease-smooth) infinite;
+}
+
+.motes i:nth-child(3n) {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-violet) 80%, transparent),
+    transparent 70%
+  );
+  filter: blur(2px);
+}
+
+.motes i:nth-child(4n + 1) {
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-gold) 45%, transparent),
+    transparent 70%
+  );
+  filter: blur(4px);
+}
+
+.motes i:nth-child(1) {
+  left: 71%;
+  top: 31%;
+  animation-delay: -3.9s;
+  animation-duration: 9s;
+}
+
+.motes i:nth-child(2) {
+  left: 39%;
+  top: 80%;
+  animation-delay: -0.9s;
+  animation-duration: 9s;
+}
+
+.motes i:nth-child(3) {
+  left: 94%;
+  top: 39%;
+  animation-delay: -0.4s;
+  animation-duration: 15s;
+}
+
+.motes i:nth-child(4) {
+  left: 83%;
+  top: 20%;
+  animation-delay: -2.4s;
+  animation-duration: 15s;
+}
+
+.motes i:nth-child(5) {
+  left: 37%;
+  top: 84%;
+  animation-delay: -1.2s;
+  animation-duration: 12s;
+}
+
+.motes i:nth-child(6) {
+  left: 37%;
+  top: 85%;
+  animation-delay: -5.9s;
+  animation-duration: 9s;
+}
+
+.motes i:nth-child(7) {
+  left: 58%;
+  top: 17%;
+  animation-delay: -5.6s;
+  animation-duration: 11s;
+}
+
+.motes i:nth-child(8) {
+  left: 67%;
+  top: 65%;
+  animation-delay: -1.4s;
+  animation-duration: 10s;
+}
+
+.motes i:nth-child(9) {
+  left: 69%;
+  top: 83%;
+  animation-delay: -8.2s;
+  animation-duration: 11s;
+}
+
+.motes i:nth-child(10) {
+  left: 43%;
+  top: 86%;
+  animation-delay: -5.7s;
+  animation-duration: 12s;
+}
+
+.motes i:nth-child(11) {
+  left: 77%;
+  top: 24%;
+  animation-delay: -5.5s;
+  animation-duration: 10s;
+}
+
+.motes i:nth-child(12) {
+  left: 37%;
+  top: 38%;
+  animation-delay: -5s;
+  animation-duration: 15s;
+}
+
+.motes i:nth-child(13) {
+  left: 70%;
+  top: 71%;
+  animation-delay: -5.9s;
+  animation-duration: 16s;
+}
+
+.motes i:nth-child(14) {
+  left: 76%;
+  top: 50%;
+  animation-delay: -2.5s;
+  animation-duration: 11s;
+}
+
+.motes i:nth-child(15) {
+  left: 61%;
+  top: 22%;
+  animation-delay: -5.7s;
+  animation-duration: 16s;
+}
+
+.motes i:nth-child(16) {
+  left: 73%;
+  top: 69%;
+  animation-delay: -2.9s;
+  animation-duration: 10s;
+}
+
+@keyframes mote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+
+  20%,
+  70% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -60px, 0);
+  }
+}
+
+/* The words sit a touch forward of the street and lean the other way. */
+.content {
+  transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px), 0);
+}
+
+.stage {
+  transform: scale(1.03) translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0);
+}
+
+/* "The city is awake" and the visitor's own clock. */
+.awake {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-night-0) 55%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--site-text);
+  font-size: var(--site-t-caption);
+}
+
+.awakeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--site-gold);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--site-gold) 60%, transparent);
+  animation: beacon 2.4s var(--ease-smooth) infinite;
+}
+
+.clock {
+  padding-left: 8px;
+  border-left: 1px solid var(--site-line-strong);
+  font-family: var(--site-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.colon {
+  animation: blink 2s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.eyebrowCrown {
+  flex: none;
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .awake {
+    display: none;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+    padding: 5px 12px 5px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .grain,
+  .motes i,
+  .colon,
+  .awakeDot,
+  .sheen {
+    animation: none;
+  }
+
+  .motes {
+    display: none;
   }
 }

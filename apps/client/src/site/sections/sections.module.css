@@ -10,6 +10,39 @@
   scroll-margin-top: 72px;
 }
 
+/* Between sections a gold hairline draws itself out from the middle as it scrolls in. */
+.section + .section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(var(--site-max), 88%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--site-gold) 70%, transparent),
+    transparent
+  );
+  transform: translateX(-50%) scaleX(1);
+  animation: divide linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 80%;
+}
+
+@keyframes divide {
+  from {
+    transform: translateX(-50%) scaleX(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section + .section::before {
+    animation: none;
+  }
+}
+
 .inner {
   max-width: var(--site-max);
   margin: 0 auto;
@@ -63,7 +96,7 @@
 .title {
   margin: 0;
   overflow: hidden;
-  font-family: var(--site-font-display);
+  font-family: var(--site-font-headline);
   font-size: var(--site-t-title);
   font-weight: 700;
   line-height: 1.08;

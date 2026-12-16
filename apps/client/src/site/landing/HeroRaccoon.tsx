@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { CanvasTexture, type Group } from 'three';
+import { CanvasTexture, type Group, type Mesh } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getCharacter, type CharacterId } from '@roomate/content';
 import {
@@ -65,6 +65,7 @@ export interface HeroRaccoonProps {
 export function HeroRaccoon({ characterId, position, turn }: HeroRaccoonProps): React.JSX.Element {
   const url = getCharacter(characterId).model ?? '';
   const wrapper = useRef<Group>(null);
+  const ground = useRef<Mesh>(null);
   const gltf = useGLTF(url);
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const { actions } = useAnimations(gltf.animations, wrapper);
@@ -111,6 +112,7 @@ export function HeroRaccoon({ characterId, position, turn }: HeroRaccoonProps): 
         applyNormalisation(group, tallest.current ?? n);
         seated.current = true;
         group.visible = true;
+        if (ground.current !== null) ground.current.visible = true;
       }
       return;
     }
@@ -133,7 +135,13 @@ export function HeroRaccoon({ characterId, position, turn }: HeroRaccoonProps): 
       <group ref={wrapper} visible={false}>
         <primitive object={scene} />
       </group>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]} renderOrder={1}>
+      <mesh
+        ref={ground}
+        visible={false}
+        rotation-x={-Math.PI / 2}
+        position={[0, 0.02, 0]}
+        renderOrder={1}
+      >
         <planeGeometry args={[1.1, 0.8]} />
         <meshBasicMaterial map={shadow} transparent depthWrite={false} />
       </mesh>

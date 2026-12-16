@@ -71,6 +71,7 @@ export const HERO = {
   place: 'Late Lane, Lampside',
   sceneLabel: 'Raccoon roommates on a city street at night, from the game',
   live: 'Live from the game',
+  awake: 'The city is awake',
   still: 'A still from the game',
 } as const;
 

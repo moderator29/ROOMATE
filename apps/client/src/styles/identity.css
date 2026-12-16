@@ -135,6 +135,7 @@
   --site-scrim: #07050f;
   --site-font-display: 'Sora', 'Baloo 2', system-ui, sans-serif;
   --site-font-text: 'Manrope', system-ui, sans-serif;
+  --site-font-headline: 'Bricolage Grotesque', 'Sora', system-ui, sans-serif;
   /*
    * The site's type scale, fluid between a phone held sideways (390 px
    * tall, so the hero headline follows the height as well as the width)

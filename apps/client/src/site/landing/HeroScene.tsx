@@ -29,15 +29,15 @@ const SEED = seedFromString('lampside');
 const DAY = 2;
 const MINUTE = 23 * 60;
 
-/** Down Late Lane toward the big board, a little lower than a person. */
-const EYE = new Vector3(8.7, 1.3, -10.2);
-const AIM = new Vector3(5.8, 1.9, -50);
+/** Straight down Late Lane from its left kerb, so the club canopy is seen edge on. */
+const EYE = new Vector3(6.8, 1.25, -10.4);
+const AIM = new Vector3(7.4, 1.4, -50);
 /** Held upright the frame is narrow: step back, widen, and look at the raccoons. */
 const EYE_TALL = new Vector3(9.4, 1.2, -11.0);
 const AIM_TALL = new Vector3(10.2, -2.6, -28);
 /* A phone held sideways: two metres nearer, so the star reads at 390 px tall. */
-const EYE_SHORT = new Vector3(8.9, 1.25, -12.1);
-const AIM_SHORT = new Vector3(6.2, 1.9, -50);
+const EYE_SHORT = new Vector3(7.1, 1.2, -12.3);
+const AIM_SHORT = new Vector3(7.6, 1.35, -50);
 
 /** Metres the camera sways, and the seconds one sway takes. */
 const SWAY = 0.35;
@@ -55,7 +55,7 @@ interface Placed {
 }
 
 /** The one in front, with his phone and his moves (`HeroRaccoon.tsx`). */
-const STAR = { id: 'freeloader' as CharacterId, x: 10.0, z: -15.2, turn: -0.26 };
+const STAR = { id: 'freeloader' as CharacterId, x: 8.95, z: -15.4, turn: -0.44 };
 
 /** Behind him: a neighbour leaning by the door, the Boss eating a takeaway. */
 const STANDING: readonly Placed[] = [

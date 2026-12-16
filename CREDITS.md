@@ -12,8 +12,10 @@ Third-party assets that need a credit are listed here.
   Used for the website's display type and captions.
 - **Manrope** by Mikhail Sharanda — SIL Open Font License 1.1 — https://fonts.google.com/specimen/Manrope
   Used for the website's reading text.
+- **Bricolage Grotesque** by Mathieu Triay — SIL Open Font License 1.1 — https://fonts.google.com/specimen/Bricolage+Grotesque
+  Used for the website's headlines.
 
-All four are self-hosted in `apps/client/public/fonts/` as latin and latin-ext woff2
+All five are self-hosted in `apps/client/public/fonts/` as latin and latin-ext woff2
 subsets, so no player request leaves for a third party.
 
 ## Sound

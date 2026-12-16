@@ -25,7 +25,9 @@ export function meetLengths(): Record<string, number> {
 
 export function meetTable(lengths: Record<string, number>): string {
   const rows = Object.entries(lengths)
-    .map(([id, seconds]) => `  '${id}': ${String(seconds)},`)
+    .map(
+      ([id, seconds]) => `  ${/^[A-Za-z_$][\w$]*$/.test(id) ? id : `'${id}'`}: ${String(seconds)},`,
+    )
     .join('\n');
   return `/**
  * How long each of film 1's voiced takes runs, seconds, trimmed as the film

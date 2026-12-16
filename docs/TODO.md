@@ -168,6 +168,16 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Time away (systems):** a shift moves only the clock, with no need cost (`workStore.ts:284-288`); the flat stands still during travel and work (`travelStore.ts:232-236`).
 - [ ] **Food (B):** the corner shop's five foods are not kitchen items (`larder.ts:69-71`), and nothing-to-eat ignores them (`localGame.ts:627-630`).
 - [ ] **Accessibility (H):** high contrast brings back the old purple (`accessibility.css:37-46`). Shoot "Larger" text at 780x360.
+- [ ] **Papers (systems, top):** a work permit cannot be had, so 8 of 13 jobs can never be worked. The board says "Papers sells one" (`work/copy.ts:54`), but Papers has no apply button (`PapersScreen.tsx:106-132`), and nothing adds a paper after the first (`jar.ts:64,170`).
+- [ ] **Rent day (H + systems):** rent day passes in silence (`localGame.ts:653`, `remarks.ts:81`); make it an event. The log reads "Rent week, day 12" (`EventsScreen.tsx:264`), and "Pay the Rent" shows done before any rent is paid.
+- [ ] **Small copy and logic (H):**
+  - "Spends his days" is used for the Boss Lady (`copy.ts:970`).
+  - "You left the flat" shows on a dropped connection (`connection.ts:742-747`), and nothing listens for going offline.
+  - "Food 82%" sits over "No food in" (`LarderScreen.tsx:195`).
+  - A failed cook still says "Lovely" (`CookSheet.tsx:97-99`).
+  - Every garment shows a tee icon (`itemIcons.tsx:119-122`).
+- [ ] **Wardrobe (C):** "Get Changed" changes nothing (`interactions.ts:658-683`). AI meals drain the Jar with no food bought (systems).
+- [ ] **Number 14 (B):** the landing floats in grey past the low walls (`number-14.ts:42-43`).
 - [ ] Polish (no blocker): the bun as hair, with fur strands and texture, not a smooth ball on two rings.
 - [ ] **Lane B:** build the fourth room in the bigger Flat 3B plan with a bed `bed-c` and a spawn point. Until then she sleeps on the sofa.
 - [x] Shaded faces (high priority, founder), done 15 December (0e0362a5; sheets in `docs/screens/faces-shaded/`): brows and mouth 1.4x on shaded rigs with soft edges; a half-second peer-over-the-shades move for punchlines; blush and sweat outside the frame line; sleepy and asleep shown by head tilt and breathing; per-roommate mouths (Freeloader lazy half-smile, Bill-Payer worried smile, Boss calm smirk-anger, Gym Bro all teeth); surprised and guilty driven from state. Faces sheet per roommate at 1:1 and at 844x390.

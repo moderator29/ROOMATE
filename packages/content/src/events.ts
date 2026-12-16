@@ -137,7 +137,7 @@ export const HOUSE_EVENTS: readonly HouseEventDef[] = [
         effects: { moneyDelta: coins(60), needDeltas: { sanity: -4, social: -6 } },
         chance: 0.55,
         failure: {
-          outcome: 'Wrong roomate. Everyone saw.',
+          outcome: 'Wrong roommate. Everyone saw.',
           effects: { needDeltas: { sanity: -8, social: -10 } },
         },
       },

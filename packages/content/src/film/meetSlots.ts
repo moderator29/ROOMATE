@@ -265,3 +265,22 @@ export const CHORES_LOOK: MeetSlotTake = {
     things: [{ kind: 'sock', at: SOCK_AT, turn: 0.6, until: PICK + 0.95 }],
   },
 };
+
+/**
+ * The words of the lines the slot takes voice (F1-40 to F1-50), for their
+ * captions. The voiced script is `tools/voiceover/film1.ts`; these must
+ * read the same, word for word.
+ */
+export const MEET_SLOT_WORDS: Readonly<Record<string, string>> = {
+  'F1-40': 'Whose sock is this? Why is it warm?',
+  'F1-41': 'It is noon. Why is there pizza in your bed?',
+  'F1-42': 'Five more minutes. Or days.',
+  'F1-43': 'Laundry day is leg day!',
+  'F1-44': 'That was the lamp.',
+  'F1-45': 'Landlord! Everybody hide!',
+  'F1-46': 'In my defence, the tail has a mind of its own.',
+  'F1-47': 'Right. New lamp. Then rent. Mostly lamp.',
+  'F1-48': 'Is it raining or snowing?',
+  'F1-49': 'Yes.',
+  'F1-50': 'I meant to do that.',
+};

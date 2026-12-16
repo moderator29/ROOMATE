@@ -22,6 +22,7 @@ import { pendingStarted } from '../film3/loading.ts';
 import { filmBusy } from './loading.ts';
 import { Overlays } from './overlay/Overlays.tsx';
 import { SlotCard } from './sets/SlotCard.tsx';
+import { registerDirectorCamera } from '../scene/nearFade.ts';
 
 type SetModule = Promise<{ default: ComponentType }>;
 
@@ -78,6 +79,9 @@ function Pending(): null {
 export function FilmPage(): React.JSX.Element {
   const frames = Math.round(MEET_SECONDS * MEET_FPS);
   const stepped = useMemo(() => query().has('step'), []);
+
+  /* A film's camera is placed on purpose: every body drawn solid, none faded. */
+  useEffect(() => registerDirectorCamera(), []);
 
   useEffect(() => {
     const control: FilmControl = {

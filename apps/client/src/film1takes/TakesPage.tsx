@@ -13,6 +13,8 @@ import { filmFrame, setFilmFrame } from '../film1/clock.ts';
 import { filmBusy } from '../film1/loading.ts';
 import { FlatTake, isIndoorTake } from './FlatTake.tsx';
 import { StreetTake } from './StreetTake.tsx';
+import { TakeOverlay } from './TakeOverlay.tsx';
+import { registerDirectorCamera } from '../scene/nearFade.ts';
 
 function query(): URLSearchParams {
   return new URLSearchParams(window.location.search);
@@ -27,6 +29,9 @@ export function TakesPage(): React.JSX.Element {
     const at = Number(query().get('at') ?? '0');
     setFilmFrame(Number.isFinite(at) ? Math.min(frames - 1, Math.max(0, Math.round(at))) : 0);
   }, [frames]);
+
+  /* A film's camera is placed on purpose: every body drawn solid, none faded. */
+  useEffect(() => registerDirectorCamera(), []);
 
   useEffect(() => {
     const control = {
@@ -60,6 +65,7 @@ export function TakesPage(): React.JSX.Element {
       ) : (
         <StreetTake take={take} />
       )}
+      {take === undefined || query().has('bare') ? null : <TakeOverlay take={take} />}
     </div>
   );
 }

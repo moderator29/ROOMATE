@@ -42,6 +42,7 @@ import {
   type HeldToolDef,
 } from '@roomate/content';
 import type { MotionRef } from './motion.ts';
+import { BasketShape } from './BasketShape.tsx';
 import { SockShape } from './SockShape.tsx';
 
 /** What the rig is playing, written by the rig every frame. */
@@ -183,26 +184,8 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
           />
         </>
       );
-    case 'basket': {
-      const k = TOOL_LOOK.basket;
-      return (
-        <>
-          <Piece
-            geometry="box"
-            colour={C.basket}
-            at={[0, -k.height / 2, 0]}
-            size={[k.width, k.height, k.depth]}
-          />
-          <Piece geometry="ball" colour={C.cloth} at={[0.05, -0.01, 0]} size={[0.14, 0.06, 0.1]} />
-          <Piece
-            geometry="ball"
-            colour={C.sock}
-            at={[-0.08, 0.0, 0.03]}
-            size={[0.12, 0.05, 0.09]}
-          />
-        </>
-      );
-    }
+    case 'basket':
+      return <BasketShape />;
     case 'watering-can':
       return (
         <>

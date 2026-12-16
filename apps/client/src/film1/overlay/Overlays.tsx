@@ -42,11 +42,25 @@ const NAMES: Readonly<Record<VoicedRaccoon, string>> = {
 };
 
 function accent(who: VoicedRaccoon): string {
+  return accentOf(who);
+}
+
+/** A raccoon's caption colour, by character id. */
+export function accentOf(who: string): string {
   return CHARACTERS.find((c) => c.id === who)?.accentColour ?? '#f5b427';
 }
 
+/** The name a caption gives a raccoon, by character id. */
+export function captionName(who: string): string {
+  return (
+    (NAMES as Readonly<Record<string, string>>)[who] ??
+    CHARACTERS.find((c) => c.id === who)?.name ??
+    ''
+  );
+}
+
 /** Dark ink on a light accent, cream on a dark one. */
-function inkOn(hex: string): string {
+export function inkOn(hex: string): string {
   const n = Number.parseInt(hex.slice(1), 16);
   const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
   return lum > 140 ? '#0f1012' : '#f2f0eb';

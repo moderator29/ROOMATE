@@ -33,6 +33,7 @@ import {
   Vector3,
 } from 'three';
 import {
+  FLOOR_DIRT,
   PICK_UP_FROM,
   TOOL_LOOK,
   isAuthoredClip,
@@ -284,6 +285,9 @@ const axis = new Vector3();
 const yaw = new Quaternion();
 const tilt = new Quaternion();
 const floorAt = new Vector3();
+const feetAt = new Vector3();
+const side = new Vector3();
+const reach = new Vector3();
 
 export interface HeldToolsProps {
   /** The rig's own model, its bones inside. */
@@ -318,20 +322,36 @@ export function HeldTools({ rig, feet, motion, playing }: HeldToolsProps): React
       const facing = motion.current.facing;
       yaw.setFromAxisAngle(UP, facing);
       for (const def of defs) {
+        /* Counted before it exists, so a tool not yet mounted gets mounted. */
+        shown.add(def.tool);
         const group = groups.current.get(def.tool);
         if (group === undefined) continue;
-        shown.add(def.tool);
         group.scale.setScalar(size);
         const grip = def.grip;
         if (grip.kind === 'line' && hasR && hasL) {
           upper.copy(grip.upper === 'left' ? left.current : right.current);
           lower.copy(grip.upper === 'left' ? right.current : left.current);
           axis.subVectors(upper, lower).normalize();
-          if (grip.floor && axis.y > 0.2) {
-            /* On down the handle to the floor: the bristles rest on the boards. */
-            const down = (lower.y - floorY) / axis.y;
-            group.position.copy(lower).addScaledVector(axis, -down);
+          if (grip.floor) {
+            /*
+             * The head rests on the boards a broom's reach ahead of his feet,
+             * swung side to side with his lower paw; the handle runs from it
+             * up through his paws. Led by the paws alone, a handle held level
+             * met the floor metres away.
+             */
+            ahead.set(Math.sin(facing), 0, Math.cos(facing));
+            side.set(ahead.z, 0, -ahead.x);
+            base.getWorldPosition(feetAt);
+            const swing = Math.max(
+              -FLOOR_DIRT.broomSwingM,
+              Math.min(FLOOR_DIRT.broomSwingM, side.dot(reach.subVectors(lower, feetAt)) / size),
+            );
+            group.position
+              .copy(feetAt)
+              .addScaledVector(ahead, FLOOR_DIRT.broomAheadM * size)
+              .addScaledVector(side, swing * size);
             group.position.y = floorY;
+            axis.copy(upper).add(lower).multiplyScalar(0.5).sub(group.position).normalize();
           } else {
             group.position.copy(lower).addScaledVector(axis, -0.35 * size);
           }

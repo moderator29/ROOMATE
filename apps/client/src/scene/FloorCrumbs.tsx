@@ -31,8 +31,8 @@ export interface SweepNow {
   readonly progress: number;
 }
 
-const DUST = new Color('#a89a86');
-const CRUMB = new Color('#c99a5e');
+const DUST = new Color(FLOOR_DIRT.colours.dust);
+const CRUMB = new Color(FLOOR_DIRT.colours.crumb);
 const geometry = new DodecahedronGeometry(0.5, 0);
 const material = new MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
 

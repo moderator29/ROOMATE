@@ -161,6 +161,9 @@ export function DeviceAnimator({ objects, motion }: DeviceAnimatorProps): null {
     if (powers !== undefined) {
       const picture = scene.getObjectByName(tvPictureName(powers));
       if (picture) picture.visible = device.setting > 0;
+      /* The set's own glass glows only with power behind it. */
+      const glass = node(powers, DEVICE_NODE.screen);
+      if (glass !== null) glass.visible = device.setting > 0;
     }
   }
 

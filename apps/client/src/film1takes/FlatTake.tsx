@@ -1,0 +1,185 @@
+/**
+ * A slot take in Flat 3B: the game's directed stage on the game's flat,
+ * with the flat's working things played from the take's cue sheet. The
+ * socket, the fan and the AC are set through the sim's own `setDevice` and
+ * shown by the game's own `DeviceAnimator`; the floor's crumbs are the
+ * sim's, swept by the sim's own stroke maths. Everything is a function of
+ * the film's frame.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { BoxGeometry, type Group, MeshStandardMaterial } from 'three';
+import {
+  BREEZE,
+  FLAT_3B,
+  TOOL_LOOK,
+  type MeetSlotTake,
+  type SlotStage,
+} from '@roomate/content';
+import {
+  createHomeState,
+  seedFromString,
+  setDevice,
+  type DeviceState,
+  type FloorDirt,
+} from '@roomate/sim';
+import { sceneClock } from '../comedy/directed/DirectedStage.tsx';
+import { FlatReel } from '../dev/film/FlatReel.tsx';
+import { ownClock } from '../dev/film/filmClock.ts';
+import { DeviceAnimator } from '../game/devices/DeviceAnimator.tsx';
+import { useGameStore } from '../game/store.ts';
+import { Breeze } from '../scene/Breeze.tsx';
+import { FloorCrumbs } from '../scene/FloorCrumbs.tsx';
+import type { Motion } from '../scene/motion.ts';
+import { filmSeconds, useFilmFrame } from '../film1/clock.ts';
+import { waitFor } from '../film1/loading.ts';
+import { actWithLips, useFilmLips } from '../film1/lips.ts';
+
+type Clock = ReturnType<typeof ownClock>;
+
+const FLOOR_SEED = seedFromString(FLAT_3B.id);
+const HOME = createHomeState(FLAT_3B, 0.6);
+
+/** The devices as the cue sheet has them at a moment. */
+export function devicesAt(stage: SlotStage, t: number): readonly DeviceState[] {
+  let home = HOME;
+  for (const cue of stage.devices) {
+    if (cue.at > t) continue;
+    const set = setDevice(home, cue.objectId, cue.setting);
+    if (set.ok) home = set.home;
+  }
+  return home.devices;
+}
+
+function deviceKey(devices: readonly DeviceState[]): string {
+  return devices.map((d) => `${d.objectId}:${String(d.setting)}`).join(',');
+}
+
+/** When the bills' fan last came on at or before a moment, or null. */
+function fanOnAt(stage: SlotStage, t: number): number | null {
+  let on: number | null = null;
+  for (const cue of stage.devices) {
+    if (cue.objectId !== BREEZE.billsFan || cue.at > t) continue;
+    on = cue.setting > 0 ? (on ?? cue.at) : null;
+  }
+  return on;
+}
+
+/** Both clocks from the film's frame, and the devices into the store the animator reads. */
+function Driver({ stage, clock }: { readonly stage: SlotStage; readonly clock: Clock }): null {
+  const shown = useRef('');
+  useFrame(() => {
+    const t = filmSeconds();
+    clock.ready = sceneClock.ready;
+    clock.time = t;
+    sceneClock.time = t;
+    const devices = devicesAt(stage, t);
+    const key = deviceKey(devices);
+    if (key === shown.current) return;
+    shown.current = key;
+    useGameStore.setState({ devices });
+  }, -10);
+  return null;
+}
+
+/** The floor's crumbs: the take's levels, a swept patch clean once its sweep is done. */
+function Crumbs({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
+  const frame = useFilmFrame();
+  const done = stage.sweeps
+    .filter((sweep) => frame / 30 >= sweep.to)
+    .map((sweep) => sweep.patch)
+    .join(',');
+  const floor = useMemo<FloorDirt>(() => {
+    const cleaned = new Set(done.split(','));
+    return Object.fromEntries(
+      Object.entries(stage.floor).map(([patch, level]) => [patch, cleaned.has(patch) ? 0 : level]),
+    );
+  }, [stage.floor, done]);
+  return (
+    <FloorCrumbs
+      floor={floor}
+      seed={FLOOR_SEED}
+      sweep={() => {
+        const t = filmSeconds();
+        const now = stage.sweeps.find((sweep) => t >= sweep.from && t < sweep.to);
+        return now === undefined
+          ? null
+          : { patchId: now.patch, progress: (t - now.from) / (now.to - now.from) };
+      }}
+    />
+  );
+}
+
+const sockGeometry = new BoxGeometry(0.16, 0.025, 0.07);
+const sockMaterial = new MeshStandardMaterial({
+  color: TOOL_LOOK.colours.sock,
+  roughness: 0.95,
+});
+
+/** What lies on the floor until a paw closes on it. */
+function FloorThings({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
+  const groups = useRef<(Group | null)[]>([]);
+  useFrame(() => {
+    const t = filmSeconds();
+    stage.things.forEach((thing, i) => {
+      const group = groups.current[i];
+      if (group) group.visible = thing.until === undefined || t < thing.until;
+    });
+  });
+  return (
+    <group>
+      {stage.things.map((thing, i) => (
+        <group
+          key={`${thing.kind}-${String(i)}`}
+          ref={(g) => {
+            groups.current[i] = g;
+          }}
+          position={[thing.at[0], 0.013, thing.at[1]]}
+          rotation={[0, thing.turn, 0]}
+        >
+          <mesh geometry={sockGeometry} material={sockMaterial} castShadow receiveShadow />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
+  const clock = useMemo(ownClock, []);
+  const lips = useFilmLips();
+  const acting = useMemo(() => actWithLips(lips), [lips]);
+  const listener = useRef<Motion>({ x: 4.2, z: 3, facing: 0, speed: 0, action: null });
+  useEffect(() => {
+    sceneClock.ready = false;
+    return waitFor(() => !sceneClock.ready);
+  }, []);
+  useEffect(() => () => useGameStore.setState({ devices: [] }), []);
+  const objects = FLAT_3B.objects;
+  return (
+    <FlatReel
+      scene={take.scene}
+      script={take.script}
+      seconds={take.scene.seconds}
+      night={take.night}
+      clock={clock}
+      inStage={
+        <>
+          <Driver stage={take.stage} clock={clock} />
+          <DeviceAnimator objects={objects} motion={listener} />
+          <Crumbs stage={take.stage} />
+          <FloorThings stage={take.stage} />
+          <Breeze
+            objects={objects}
+            devices={() => useGameStore.getState().devices}
+            seconds={filmSeconds}
+            clearing={() => false}
+            fanOnAt={() => fanOnAt(take.stage, filmSeconds())}
+          />
+        </>
+      }
+      bubbles={false}
+      acting={acting}
+    />
+  );
+}

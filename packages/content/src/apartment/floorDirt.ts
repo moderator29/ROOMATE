@@ -36,12 +36,12 @@ export const FLOOR_DIRT = {
   startLevel: 22,
   maxLevel: 100,
   /** Crumbs drawn on a patch at the full level; fewer as it is cleaner. */
-  crumbsAtFull: 64,
+  crumbsAtFull: 110,
   /** Below this level nothing is drawn: a few specks are not dirt. */
   visibleFrom: 4,
   /** Crumb sizes, metres across. */
-  crumbMinM: 0.012,
-  crumbMaxM: 0.034,
+  crumbMinM: 0.016,
+  crumbMaxM: 0.042,
   /** Cleanliness gained per point of dirt swept up: a full patch is worth 14. */
   cleanlinessPerDirt: 0.14,
   /**
@@ -55,8 +55,12 @@ export const FLOOR_DIRT = {
   strokePush: 0.34,
   /** Crumbs this close to the pile are in it, metres. */
   pileRadiusM: 0.16,
-  /** How far the broom head reaches either side of its line, metres. */
-  broomReachM: 0.55,
+  /** How far ahead of his feet the head rests on the floor, metres. */
+  broomAheadM: 0.5,
+  /** Grey dust to toast-brown crumb, by each crumb's tone: dark enough to read on a pale rug. */
+  colours: { dust: '#7d6f5e', crumb: '#a8743c' },
+  /** How far the head swings either side of straight ahead with the lower paw, metres. */
+  broomSwingM: 0.32,
 } as const;
 
 /** The swept floors of Flat 3B: the kitchen, the living room and the hall. */

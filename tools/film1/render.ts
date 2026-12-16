@@ -7,6 +7,8 @@
  *
  *   nice npx tsx tools/film1/render.ts --peek 120,900,2400 --out stills/peek.jpg
  *
+ *   nice npx tsx tools/film1/render.ts --page 'film1takes.html?take=laundry' --from 0 --to 540 ...
+ *
  * `--from` and `--to` are frames at 30 a second, `--to` not included. The
  * page is opened at the first frame of the set `--from` falls in and stepped
  * from there, so a segment is the same frame for frame however the film is
@@ -36,6 +38,8 @@ const FFMPEG = '/usr/bin/ffmpeg';
 
 interface Options {
   readonly url: string;
+  /** The page and its query, without `step` and `at`: the main cut, or a slot take. */
+  readonly page: string;
   readonly from: number;
   readonly to: number;
   readonly out: string;
@@ -44,6 +48,8 @@ interface Options {
   readonly dpr: number;
   readonly every: number;
   readonly peek: readonly number[];
+  /** Frames a peek steps through before its still: enough for a once-clip to reach its pose. */
+  readonly lead: number;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -65,6 +71,7 @@ function readOptions(args: readonly string[]): Options {
   const [width = 1280, height = 720] = (option(args, 'size') ?? '1280x720').split('x').map(Number);
   return {
     url: option(args, 'url') ?? 'http://127.0.0.1:5341',
+    page: option(args, 'page') ?? 'film1.html',
     from,
     to,
     out: resolve(out),
@@ -73,6 +80,7 @@ function readOptions(args: readonly string[]): Options {
     dpr: Number(option(args, 'dpr') ?? 1),
     every: Math.max(1, Number(option(args, 'every') ?? 1)),
     peek,
+    lead: Math.max(1, Number(option(args, 'lead') ?? 6)),
   };
 }
 
@@ -218,7 +226,8 @@ async function main(): Promise<void> {
     page.on('requestfailed', () => (inFlight.count -= 1));
 
     const startAt = options.peek.length > 0 ? (options.peek[0] ?? 0) : options.from;
-    await page.goto(`${options.url}/film1.html?step&at=${String(startAt)}`);
+    const joiner = options.page.includes('?') ? '&' : '?';
+    await page.goto(`${options.url}/${options.page}${joiner}step&at=${String(startAt)}`);
     await page.waitForFunction(() => (globalThis as Stepped).roomateFilm !== undefined, null, {
       timeout: 120_000,
     });
@@ -227,7 +236,7 @@ async function main(): Promise<void> {
     if (options.peek.length > 0) {
       mkdirSync(dirname(options.out), { recursive: true });
       for (const frame of options.peek) {
-        const lead = 6;
+        const lead = options.lead;
         await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), Math.max(0, frame - lead));
         await settle(page, inFlight);
         for (let f = Math.max(0, frame - lead); f <= frame; f += 1) {

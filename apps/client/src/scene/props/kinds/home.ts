@@ -120,7 +120,8 @@ export function standingFan(o: InteriorObjectDef): Part[] {
     cylinder(HOME_PROPS.acBody, [0, 0.03, 0], [w * 0.36, w * 0.4, 0.06]),
     cylinder(PROPS.steel, [0, (h - r * 1.2) / 2, 0], [0.018, 0.022, h - r * 1.2]),
     box(PROPS.charcoal, [0, neck[1], -0.04], [0.1, 0.1, 0.14], { node: head, pivot: neck }),
-    cylinder(HOME_PROPS.acBody, centre, [r, r, 0.025], {
+    // The back of the cage dark, so the pale blades read turning against it.
+    cylinder(PROPS.charcoal, centre, [r, r, 0.025], {
       node: head,
       pivot: neck,
       turn: [Math.PI / 2, 0, 0],

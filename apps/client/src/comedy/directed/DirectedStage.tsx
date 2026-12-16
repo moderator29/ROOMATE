@@ -224,6 +224,7 @@ function Actor({
     m.action = state.action;
     m.clip = state.clip;
     m.clipFallback = state.fallback;
+    m.held = state.held;
     m.expression = state.expression;
     m.sauce = state.sauce;
     m.gesture =

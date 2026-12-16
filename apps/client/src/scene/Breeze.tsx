@@ -34,6 +34,11 @@ export interface BreezeProps {
   readonly seconds: () => number;
   /** True on the frames the table is being cleared: the bills go back. */
   readonly clearing: () => boolean;
+  /**
+   * When the bills' fan came on, on `seconds`' clock, for a film that knows
+   * its cue sheet: a frame reached by a jump then matches one played to.
+   */
+  readonly fanOnAt?: () => number | null;
 }
 
 /** One bill's place: on the table, or part way to its spot on the floor. */
@@ -55,7 +60,13 @@ function billAt(
   out.rotation.set(flutter, bill.turn + (bill.floorTurn - bill.turn) * u, flutter * 0.5);
 }
 
-export function Breeze({ objects, devices, seconds, clearing }: BreezeProps): React.JSX.Element {
+export function Breeze({
+  objects,
+  devices,
+  seconds,
+  clearing,
+  fanOnAt,
+}: BreezeProps): React.JSX.Element {
   const scene = useThree((s) => s.scene);
   const bills = useRef<(Group | null)[]>([]);
   /** When the bills' fan came on, and whether they are on the floor. */
@@ -109,6 +120,10 @@ export function Breeze({ objects, devices, seconds, clearing }: BreezeProps): Re
       fanSince.current = null;
     }
     else if (fanSince.current === null && !onFloor.current) fanSince.current = t;
+    if (fanOnAt !== undefined) {
+      fanSince.current = fanOnAt();
+      onFloor.current = false;
+    }
     BREEZE.bills.forEach((bill, i) => {
       const group = bills.current[i];
       if (!group) return;

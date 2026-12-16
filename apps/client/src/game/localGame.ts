@@ -21,6 +21,7 @@ import {
   bitById,
   CLOCK,
   type CulpritChoice,
+  DOOR_KNOCK,
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
   confrontation,
@@ -597,6 +598,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     writeFlatSave(comedy === null ? day : { ...day, comedy });
   }
   let running = false;
+  /** Seconds of the flat on screen left before the arrival knock, or null when it is not waiting. */
+  let knockIn: number | null = null;
 
   function world(): InteractWorld {
     return {
@@ -1599,6 +1602,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
     if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
+    if (knockIn !== null) {
+      knockIn -= dt;
+      if (knockIn <= 0) {
+        knockIn = null;
+        knockForRent();
+      }
+    }
 
     if (nowMs - lastPushMs >= PUSH_INTERVAL_MS) {
       lastPushMs = nowMs;
@@ -1622,9 +1632,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       /*
        * He is already there when you get in. A tenant who walked out of a
        * flat with rent outstanding and walked back into silence would have
-       * learned that leaving the room is how you avoid the landlord.
+       * learned that leaving the room is how you avoid the landlord. He
+       * knocks once the flat has been on screen a moment, not before its
+       * first frame.
        */
-      knockForRent();
+      knockIn = DOOR_KNOCK.afterArrivalSeconds;
       /*
        * Where the comedy layer has now seen him. Written here rather than
        * when the flat is built, because building it happens inside a React

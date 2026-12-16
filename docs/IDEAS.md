@@ -2714,3 +2714,7 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **One "fits the screen" helper for every shot spec** (S). The page-never-scrolls check from `larger-text-shots.spec.ts` as a shared helper, run at all four sizes in every screenshot spec.
 4. **A light-finish pass for the remaining dark sheets** (M). Settings and Home still wear the night glass while the order, recap and trip sheets are paper; one finish across all of them.
 5. **Saved quest record on the server** (M). `roomate.quests.v1` moves to the room state once rooms persist, so a quest paid on one device is not paid again on another.
+6. **A helmet-off rider for nights out.** A model variant (or a texture swap plus a head) so the delivery rider can dance. Medium.
+7. **A camera glance to the door when the landlord knocks.** Half a second towards the hall, then back: the knock lands. Small.
+8. **soften-fur on the rest of the cast's backs.** The same tuft calming at a lower strength wherever a back reads scaly in the flat light. Small.
+9. **A save fixture switch for proofs** (`?fixture=rent-owed`), so screenshots of late-game states need no save surgery. Small.

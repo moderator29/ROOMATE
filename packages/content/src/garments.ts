@@ -587,10 +587,14 @@ export interface SkinnedCutDef {
    * on `MISSING_WEARABLES`.
    */
   readonly released: boolean;
-  /** Joints whose vertices the garment covers, without the rig prefix. */
+  /** Joints whose vertices the garment may cover, without the rig prefix. */
   readonly covers: readonly string[];
-  /** The hips also cover, down to this share of the body's height below the hip joint. */
-  readonly hemBelowHips: number;
+  /**
+   * Where it ends: each a plane across the bone from one joint to the next,
+   * `at` of the way along (past 1 is beyond the second), cutting away the
+   * side toward `to`. Clean lines for a hem, cuffs and a collar.
+   */
+  readonly edges: readonly { readonly from: string; readonly to: string; readonly at: number }[];
   /** How far the cloth stands off the fur, as a share of the body's height. */
   readonly thickness: number;
   /** Relaxing passes that turn fur spikes into cloth. */
@@ -609,10 +613,30 @@ export const SKINNED_CUTS: Partial<Readonly<Record<GarmentCut, SkinnedCutDef>>> 
   /* The template: a heavy knit, long sleeves to the wrist, a hem over the hips. */
   jumper: {
     released: false,
-    covers: [...TRUNK, 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
-    hemBelowHips: 0.05,
+    covers: [
+      ...TRUNK,
+      'Neck',
+      'Hips',
+      'LeftUpLeg',
+      'RightUpLeg',
+      'LeftArm',
+      'RightArm',
+      'LeftForeArm',
+      'RightForeArm',
+      'LeftHand',
+      'RightHand',
+    ],
+    edges: [
+      /* The hem, a little below the hip joint and above the crotch. */
+      { from: 'Spine1', to: 'Hips', at: 1.25 },
+      /* The collar, at the base of the neck. */
+      { from: 'Spine1', to: 'Neck', at: 0.95 },
+      /* The cuffs, at the wrist. */
+      { from: 'LeftArm', to: 'LeftHand', at: 0.97 },
+      { from: 'RightArm', to: 'RightHand', at: 0.97 },
+    ],
     thickness: 0.014,
-    smooth: 6,
+    smooth: 24,
     trimWidth: 0.022,
     furCover: 0.05,
     roughness: 0.95,

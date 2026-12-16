@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { WORLD_CARD, WORLD_SHOTS, worldShot } from './worldTour.ts';
+import { WORLD_CARD, WORLD_SHOTS, worldShot } from './worldTour.js';
 
 const CLIENT = join(__dirname, '../../../../apps/client');
 

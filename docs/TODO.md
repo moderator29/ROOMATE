@@ -206,6 +206,34 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **MP-062 (server):** leaving and rejoining resets the gift caps and refills the purse. `HouseRoom.ts:1276,1280,1366`.
 - [ ] **MP-065 (MP, H):** the host crown passes on, but nothing reads `isHost`. `net/store.ts:18`.
 
+### Routed from Lane F, waves 176 to 187 (16 December)
+
+- [ ] **SYS-133 (S):** chores pay every time they repeat (bins 15 min = 30 to the jar + 45 to the purse; the bed is ungated), which gets round the gig cap. `household.ts:211-227`, `interactions.ts:805,1203-1214`.
+- [ ] **ACT-106 (S, H):** the action list checks the rent jar for food the purse now pays, so Cook is refused after rent day. `targets.ts:92-94`.
+- [ ] **STORY-035 (B, S):** chapter one's market errand starts at 14:00, and the hall shuts at 16:00, about three real minutes later. `chapterOne.ts:62-96`.
+- [ ] **CLUB-062 (A, H, S):** the street portal walks anyone into The Deep End free, at any hour, in pyjamas; mount `admitGuest` and DoorSheet in play. `building/index.ts:403-411`, `entry.ts:172`.
+- [ ] **CLUB-063 (A, C):** the club is in full swing at 2pm. `DeepEndHall.tsx:406-430`.
+- [ ] **SYS-134 (S, B):** the roommates never pay any rent; the player carries 1,200 alone. `household.ts:180-188`.
+- [ ] **ACT-104, ACT-107 (B, S):** roommates "work" at the flat's laptop for nothing, and stop eating when the jar is low. `decide.ts:82-88,142`.
+- [ ] **MP-066 (MP, S):** no reconnection token, so a reload never reclaims the held raccoon. `connection.ts:535`.
+- [ ] **MKT-063 (G):** nobody is in the market hall, not even Pell. Lane G is mounting MarketHallPeople.
+- [ ] **CITY-138, CITY-139 (A, C):** townsfolk walk through the player, and nobody looks at him. `spacing.ts:238-241`, `crowd.ts:656-674,953`.
+- [ ] **FLAT-280, FLAT-281 (S, B):** bought furniture works exactly like the flat's own, and a new bed goes beside the old one. `interact.ts:150`, `placement.ts:209-222`.
+- [ ] **SYS-136, SYS-137 (S):** e2e coverage for a rent day (paid, missed, late fee, the door) and for paid flat work up to the refusal.
+- [ ] **MP-067, MP-068 (MP, H):** a shared flat forgets everything five minutes after it empties; a server restart says "You left the flat" and never rejoins. `HouseRoom.ts:398-410`, `connection.ts:730-748`.
+- [ ] **UI-386 to UI-389 (H, S):**
+  - Pay in takes the whole purse in one tap.
+  - The rent sheet says "freelance gig" after the cap, in lines outside the copy table.
+  - The sofa dig counts as a paid gig.
+  - The Wallet shows neither your own coins nor Pay in.
+  - `AlertCard.tsx:30-74`, `Wallet.tsx:23-43`.
+- [ ] **WX-059, WX-060 (B, A, S):** the flat rolls the weather from the house seed, not the Row's; rain stops on one frame at midnight. `hold.ts:295`, `StreetScene.tsx:250`.
+- [ ] **MKT-064, MKT-065, MKT-066 (A, G, S):** the doors ignore opening hours; one counter sells the whole hall; no dairy chiller and no cafe corner.
+- [ ] **CLUB-064 (H, A):** the phone sells nights at four venues that have no door in the city. `programme.ts:148-239`.
+- [ ] **SYS-135 (S):** a perfect first week leaves 1,150, so the second rent needs about 50 coins.
+- [ ] **ACT-105 (B):** the player can sit in a chair a roommate is using.
+- [ ] **UI-390 (B, H):** an argument and cooking leave floor marks told apart by colour alone.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

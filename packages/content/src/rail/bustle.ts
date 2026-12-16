@@ -12,13 +12,13 @@
 
 export const STATION_BUSTLE = {
   /** The most people the station draws at once, the calm few included: the crowd's instance count. */
-  capacity: 240,
+  capacity: 340,
   /** Walkers through the hall at the busiest hour. */
   hallWalkers: 48,
   /** Waiting for each train on each face of a platform, at the busiest. */
-  boarders: 12,
+  boarders: 20,
   /** Stepping off each train, at the busiest. */
-  alighters: 10,
+  alighters: 16,
   /** Walking pace, metres a second, picked per person between these. */
   pace: { min: 1.05, max: 1.45 },
   /** Of the hall walkers, the share who stop at a ticket machine on the way in. */

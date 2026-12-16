@@ -1319,12 +1319,26 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
 };
 
 /**
- * For anybody whose role is not listed above: the whole roster, evenly,
- * filtered to their own species at the point of casting.
+ * For anybody whose role is not listed above (passers-by, commuters,
+ * travellers, shoppers): mostly the raccoons in their own clothes, and the
+ * trades in their uniforms only now and then. Evenly, a platform at the
+ * rush was a third chefs and shopkeepers in hats (16 December).
  */
+const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
+  billpayer: 3,
+  freeloader: 3,
+  boss: 2,
+  rider: 2,
+  server: 1.5,
+  meterreader: 1,
+  caretaker: 0.6,
+  cook: 0.4,
+  shopkeeper: 0.4,
+};
+
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
   model,
-  weight: 1,
+  weight: OFF_DUTY[model] ?? 1,
 }));
 
 /**

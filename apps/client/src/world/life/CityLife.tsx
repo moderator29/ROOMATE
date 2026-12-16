@@ -44,6 +44,7 @@ import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { createSnowCrew } from './snowCrew.ts';
 import {
   reportCharacters,
   spotsOfKind,
@@ -85,6 +86,8 @@ interface CityLifeProps {
    */
   /** Breath clouds in the cold, for everybody near the lens (`WINTER.breath`). */
   readonly breathe?: boolean;
+  /** Snow on the ground: the crew is out clearing the steps and gritting (`SNOW_CREW`). */
+  readonly snowCrew?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -123,6 +126,7 @@ export function CityLife({
   weather,
   onSky,
   breathe = false,
+  snowCrew = false,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
@@ -131,6 +135,9 @@ export function CityLife({
   /* The people simply out, kept round the camera (`passers.ts`). */
   const passers = useMemo(() => createPassers(layout.def.seed, ground), [layout.def.seed, ground]);
   const everyone = useRef<CrowdPerson[]>([]);
+  /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
+  const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
+  const crewNear = useRef<CrowdPerson[]>([]);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
@@ -182,11 +189,19 @@ export function CityLife({
       viewer: viewerRef.current,
       vehicles: vehicles.current,
       cast: cast.current,
+      weather: stepped.snapshot.weather,
+      snow: snowCrew,
     });
+    if (snowCrew) {
+      crew.near(viewerRef.current, crewNear.current);
+    } else {
+      crewNear.current.length = 0;
+    }
     const all = everyone.current;
     all.length = 0;
     for (const person of stepped.snapshot.people) all.push(person);
     for (const person of passers.people) all.push(person);
+    for (const person of crewNear.current) all.push(person);
     people.current = all;
     reportCharacters(presence, people.current);
 
@@ -215,7 +230,7 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population + passers.capacity}
+        capacity={CROWD.population + passers.capacity + crew.capacity}
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={CITY_CROWD_LITE}

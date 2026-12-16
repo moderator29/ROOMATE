@@ -1382,6 +1382,27 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * The snow crew (the founder, 16 December, follow-up 3): when it snows,
+ * raccoon workers in hi-vis clear the pavements. Some shop doors have a
+ * worker out front clearing the step, and a gritter or two walks the
+ * pavements near the player pushing a grit bin. Drawn by `snowCrew.ts` and
+ * `passers.ts`; the ground under them is the city look's.
+ */
+export const SNOW_CREW = {
+  /** The share of shop, cafe and market doors with somebody clearing the step. */
+  doorShare: 0.3,
+  /** Out from the door, metres, where the step is being cleared. */
+  doorStepM: 1.4,
+  /** Drawn within this of the player; further off a figure is a dot. */
+  drawWithinM: 60,
+  /** Of the passers' groups, this many are gritters when it snows. */
+  gritters: 2,
+  /** A gritter's pace, metres a second: pushing a full bin. */
+  gritPace: 0.55,
+  workwear: 'hi-vis',
+} as const;
+
+/**
  * The busy city's people furthest off, drawn as the welded far figure
  * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
  * hundred, where a figure is a dozen pixels. The coast has done this since

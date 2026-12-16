@@ -19,7 +19,7 @@
  * Seeded: the same district, the same street.
  */
 
-import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR } from '@roomate/content';
+import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, SNOW_CREW } from '@roomate/content';
 import {
   clearOfCast,
   clearOfVehicles,
@@ -64,6 +64,8 @@ interface Group {
   out: boolean;
   /** Bumped each time the group comes back, so its people are new people. */
   visit: number;
+  /** In the snow, one of the crew pushing a grit bin along the pavement. */
+  gritter: boolean;
 }
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
@@ -79,6 +81,10 @@ export interface Passers {
     readonly viewer: { readonly x: number; readonly z: number };
     readonly vehicles: readonly CrowdVehicle[];
     readonly cast: readonly CrowdCastSpot[];
+    /** The weather's share of the hour's people, and its pace: fewer and quicker in the rain. */
+    readonly weather: { readonly density: number; readonly pace: number };
+    /** Snow on the ground: the grit crew is out. */
+    readonly snow: boolean;
   }): void;
 }
 
@@ -168,13 +174,27 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
     return false;
   };
 
-  const renew = (group: Group, hour: number): void => {
-    const share = (CROWD_DENSITY_BY_HOUR[((Math.floor(hour) % 24) + 24) % 24] ?? 0) / DENSIEST;
-    group.out = roll() > share;
+  let density = 1;
+  let paceScale = 1;
+  let snowing = false;
+
+  const renew = (group: Group, index: number, hour: number): void => {
+    const share =
+      ((CROWD_DENSITY_BY_HOUR[((Math.floor(hour) % 24) + 24) % 24] ?? 0) / DENSIEST) * density;
+    group.gritter = snowing && index < SNOW_CREW.gritters;
+    group.out = !group.gritter && roll() > share;
     group.dir = roll() < 0.5 ? 1 : -1;
-    group.pace = P.pace.min + (P.pace.max - P.pace.min) * roll();
+    group.pace = group.gritter
+      ? SNOW_CREW.gritPace
+      : (P.pace.min + (P.pace.max - P.pace.min) * roll()) * paceScale;
     const r = roll();
-    group.size = r < (P.sizes[0] ?? 1) ? 1 : r < (P.sizes[0] ?? 1) + (P.sizes[1] ?? 0) ? 2 : 3;
+    group.size = group.gritter
+      ? 1
+      : r < (P.sizes[0] ?? 1)
+        ? 1
+        : r < (P.sizes[0] ?? 1) + (P.sizes[1] ?? 0)
+          ? 2
+          : 3;
     group.lane = group.dir * P.laneM + (roll() - 0.5) * 2 * P.laneJitterM;
     /* While out, `stopped` counts down to asking again. */
     group.stopped = group.out ? P.outSeconds : 0;
@@ -208,8 +228,11 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
   return {
     people,
     capacity: most,
-    step({ dt, hour, viewer, vehicles, cast }) {
+    step({ dt, hour, viewer, vehicles, cast, weather, snow }) {
       if (rings.length === 0) return;
+      density = weather.density;
+      paceScale = weather.pace;
+      snowing = snow;
       if (!started) {
         started = true;
         for (let g = 0; g < P.groups; g += 1) {
@@ -223,8 +246,9 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
             stopped: 0,
             out: false,
             visit: 0,
+            gritter: false,
           };
-          renew(group, hour);
+          renew(group, g, hour);
           if (!placeAt(group, viewer, 0, P.releaseM)) group.out = true;
           groups.push(group);
         }
@@ -239,12 +263,12 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           /* Not out this hour: ask again in a while, not every frame. */
           group.stopped -= dt;
           if (group.stopped > 0) return;
-          renew(group, hour);
+          renew(group, g, hour);
           if (!placeAt(group, viewer, P.spawnM.min, P.spawnM.max)) group.out = true;
           return;
         }
         if (Math.hypot(at.x - viewer.x, at.z - viewer.z) > P.releaseM) {
-          renew(group, hour);
+          renew(group, g, hour);
           if (!placeAt(group, viewer, P.spawnM.min, P.spawnM.max)) group.out = true;
           return;
         }
@@ -252,7 +276,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           group.stopped = Math.max(0, group.stopped - dt);
         } else {
           group.s += group.dir * group.pace * dt;
-          if (roll() < P.windowPerSecond * dt) {
+          if (!group.gritter && roll() < P.windowPerSecond * dt) {
             group.stopped =
               P.windowSeconds.min + (P.windowSeconds.max - P.windowSeconds.min) * roll();
           }
@@ -289,6 +313,9 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           person.x = x;
           person.z = z;
           person.speed = stopped ? 0 : group.pace;
+          person.workwear = group.gritter ? SNOW_CREW.workwear : null;
+          if (group.gritter) person.carry = 'grit';
+          else delete person.carry;
           person.activity =
             stopped && group.size > 1 ? 'talking' : stopped ? 'standing' : 'walking';
           person.reason = stopped ? 'window' : null;

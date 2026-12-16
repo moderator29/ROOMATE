@@ -15,6 +15,11 @@ export function mirrorPose(pose: KeyPose): KeyPose {
       out['at'] = [-at[0], at[1], at[2]];
       continue;
     }
+    if (typeof turn === 'number') {
+      out[name === 'rPawToMouth' ? 'lPawToMouth' : name === 'lPawToMouth' ? 'rPawToMouth' : name] =
+        turn;
+      continue;
+    }
     const other = name.startsWith('l')
       ? `r${name.slice(1)}`
       : name.startsWith('r')
@@ -154,3 +159,18 @@ export const k = (t: number, ...poses: readonly KeyPose[]): ClipKey => ({
 export function mirrorClip(def: AuthoredClipDef): AuthoredClipDef {
   return { ...def, keys: def.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
 }
+
+/**
+ * His mouth, from the tip of his nose (the furthest-forward fur on his
+ * snout): metres down, and back. A can's rim goes here (`rPawToMouth`);
+ * aimed at the nose, the can looked like a second snout.
+ */
+export const MOUTH_UNDER_NOSE_M: readonly [number, number] = [0.045, 0.005];
+
+/**
+ * Which way a can points at his lips (`rPawToMouth`), base to rim, in his
+ * own frame (x to his left, y up, z the way he faces): in toward his
+ * middle from the right paw, rim down and back to the mouth, base tipped
+ * up. Written for the right paw; the left is its mirror.
+ */
+export const CAN_AT_LIPS_TILT: readonly [number, number, number] = [0.42, -0.42, -0.8];

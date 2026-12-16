@@ -180,14 +180,18 @@ and a read-next footer.
 
 ## Next
 
-1. Collections pages: Characters, Outfits and accessories, Places with
-   status, Vehicles, Media gallery. Reachable from the nav sheet and footer.
-2. Restyle the account card to the website's brand when opened from the
+Done since the list was first written: collections page; e2e game specs
+moved to `/play`; tablet stills; the hero's next-gen pass (cut-corner frame,
+running light edge, Bricolage headline, grade, grain, motes, parallax,
+awake chip with clock, counters, scroll dividers).
+
+1. Restyle the account card to the website's brand when opened from the
    landing.
-3. End-to-end specs that `goto('/')` expecting the game now need `/play`
-   (platform, laneJ-flows, hardening, shell-shots, motto-shots).
-4. Optional ambient audio with a visible mute, off by default.
-5. Swap the game's own wordmark for the new mark.
-6. Tablet (1180x820) stills, and a fresh full-page set at all four sizes.
+2. Optional ambient audio with a visible mute, off by default.
+3. Swap the game's own wordmark for the new mark.
+4. Hero intro: city windows switching on one by one as the veil lifts.
+5. Character carousel sliding in on scroll; card micro-interactions audit.
+6. Refresh the hero stills (`/media/hero-still*`) from the new framing.
 7. Legal review of Privacy, Terms and Community Rules before launch.
 8. `docs/TODO.md` and `docs/IDEAS.md` entries, then a fresh re-audit.
+9. e2e: hardening timed out on a loaded machine; rerun on a quiet one.

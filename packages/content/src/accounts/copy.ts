@@ -66,7 +66,7 @@ export const ACCOUNT_COPY = {
   'account.action.save': 'Save and sign in',
   'account.action.back': 'Back',
   'account.action.close': 'Not now',
-  'account.action.changeEmail': 'Use a different email',
+  'account.action.changeEmail': 'Change email',
   'account.switch.signup': 'New here? Make an account',
   'account.switch.signin': 'Got one already? Sign in',
 

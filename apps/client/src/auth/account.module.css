@@ -40,6 +40,15 @@
   animation: cardIn var(--dur-base) var(--ease);
 }
 
+/*
+ * The card takes focus only so Tab starts inside it; it is not a control, so
+ * it draws no ring. Its buttons and boxes keep theirs.
+ */
+.card[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-lift);
+}
+
 .cardOut {
   animation: cardIn var(--dur-fast) var(--ease-in) reverse forwards;
 }
@@ -209,6 +218,7 @@
 
 .link {
   composes: control ghost from '../ui/family.module.css';
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);

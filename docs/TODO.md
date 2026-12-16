@@ -24,6 +24,7 @@ Founder's follow-up 15 (`docs/refs/chat-prompts/2026-12-16-interiors-directive.m
 - [x] Code review fixes: per-address daily tries cap across codes; code used up only after the account or password is saved; weak-password answer; 72-byte limit; login limit keyed on name and address; player address forwarded to the auth server; gate falls open only on a definite "not set up".
 - [ ] **Founder:** apply the migration; set `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `AUTH_CODE_PEPPER` (and `SUPABASE_URL`, `SUPABASE_ANON_KEY` if not already) in Vercel (a `sb_secret_` key is best); verify getroomate.app in Resend; dashboard settings, including IP address forwarding (`docs/DEPLOY.md`, "Accounts").
 - [ ] **Coordinator:** one live test after review (a real email).
+- [ ] Stills: phone (844x390) taken in `docs/screens/accounts-16dec/`; phone-small, tablet, desktop and the upright rotate card still to take (`E2E_ACCOUNTS=1 E2E_BASE_URL=<dev url> flock /tmp/roomate-render.lock npx playwright test tests/e2e/accounts-gate.spec.ts`), and re-take phone for the welcome focus-ring and "Change email" fixes.
 - [ ] Lane 6: call `rememberRaccoonChoice(id)` from the landing picker, and restyle the card to the site brand when opened from the landing page.
 - [ ] Later: change username from the Den (the route already allows re-claiming); Google and Apple sign-in on the same accounts; server-side "last active" stamp so staff can see idle accounts.
 

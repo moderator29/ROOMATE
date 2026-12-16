@@ -14,6 +14,7 @@ import {
   holdScene,
   playerLeft,
   playerUsed,
+  emptiesBin,
   stepFlatHold,
   type FlatHold,
 } from './hold.js';
@@ -190,6 +191,20 @@ describe('the players in the held flat', () => {
     expect(playerUsed(hungry, 'p1', 'bed', 'sleep')).toBe(hungry);
     // A verb with nothing behind it changes nothing.
     expect(playerUsed(hungry, 'p1', 'fridge', 'close')).toBe(hungry);
+  });
+
+  it('cleans the flat the desk reads when a player does a chore, and empties the bin', () => {
+    const grubby = {
+      ...createFlatHold(1),
+      household: { ...createFlatHold(1).household, cleanliness: 40 },
+      binHours: 150,
+      needs: { p1: createNeeds() },
+    };
+    const binned = playerUsed(grubby, 'p1', 'bin-bag', 'tidy');
+    expect(binned.household.cleanliness).toBeGreaterThan(40);
+    expect(binned.binHours).toBe(0);
+    expect(emptiesBin('bins-out')).toBe(true);
+    expect(emptiesBin('table-eat')).toBe(false);
   });
 
   it('forgets a player who has left', () => {

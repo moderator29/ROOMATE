@@ -75,6 +75,7 @@ import {
   applyInteractionToHousehold,
   applyNeedDeltas,
   paidSoFar,
+  emptiesBin,
   treatmentGain,
   activityGain,
   type ActivityReward,
@@ -1259,6 +1260,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
+    const solo = useComedy.getState().soloFlat;
+    if (solo !== null && emptiesBin(effects.interactionId)) {
+      useComedy.getState().keepSolo({ ...solo, binHours: 0 });
+    }
     tellStory({ type: 'did', verb: effects.verb, target: effects.objectId });
     // What the comedy layer may remark on once this step is finished. The
     // player's own line below is the flat's answer; the aside is a

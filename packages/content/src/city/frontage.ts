@@ -19,6 +19,8 @@
  * Nothing carries a word, a logo or a brand.
  */
 
+import { MATERIAL_LIBRARY } from '../materials/library.js';
+
 /** Real metres to the city's metres: 1.31 m townsperson over a 1.70 m adult. */
 export const FRONTAGE_SCALE = 1.31 / 1.7;
 
@@ -178,7 +180,14 @@ export const DEEP_END_FRONT = {
   blade: { heightM: 2.9, widthM: 0.7, tallM: 2.2, out: 0.5 },
   neon: '#41e0e8',
   neonWarm: '#ff5aa8',
-  rope: { posts: 6, pitchM: 0.9, heightM: 0.78, outM: 1.3, colour: '#7a1a2a', brass: '#c8a050' },
+  rope: {
+    posts: 6,
+    pitchM: 0.9,
+    heightM: 0.78,
+    outM: 1.3,
+    colour: '#7a1a2a',
+    brass: MATERIAL_LIBRARY.brass.colour,
+  },
   /** The queue: how many, how far apart, starting from the rope's end. */
   queue: { count: 9, pitchM: 0.78 },
   /** Open from this hour; the queue stands from then until closing. */

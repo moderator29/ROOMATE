@@ -3740,3 +3740,15 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Late Corner and Block Gate move to the south kerb of `street-e2` (z 33).** On the north kerb they sat over the player's own row outside Number 14. The coordinator ruled that the door matters more than where a stop sits. The player's vehicles keep their spots.
 - **The district's 4 KB data guard measures the rules only.** The kerb zones are copied from the stop table rather than typed in as rules, so they have their own 1 KB limit.
 - **2026-12-15: The Boss Lady comes home a little after the player (`LATE_HOME`).** Her model is asked for only once the player's raccoon has loaded, the page has had an idle moment and twelve seconds have passed; she then fades up on her soft shadow where her day has put her, never a capsule and never a lower-detail body. Why: her 609 KB file took the first load to 8.44 MB against the 8 MB budget; deferred, it measures 7.81 MB. The opening quest now asks for the live cast ("Say hello to all.": "everyone" ran past the pill's eighteen characters), not a fixed two.
+
+## 2026-12-15: one brass, one steel, one oak (Lane G, material library)
+
+- **Each finish is defined once, in `MATERIAL_LIBRARY` (`packages/content/src/materials/library.ts`).** Brass is `#c9a46a` (roughness 0.3, metal). Brushed steel is `#bcbebf` (0.35). Black steel is `#2c2d2e`. The world, the flat and the kit all read these values, which replace 17 separate hex values.
+  - The before and after swatches are in `docs/screens/materials/brass-steel-before-after.png`.
+  - The Overnight's "brass" is kept, because it is the hotel brand's palette colour (`overnight.test.ts`), not a metal finish.
+- **The flat's oak floor is now the kit's oak.** `oak-boards` is a new `PBR_SETS` entry. It is baked by `pnpm textures:oak-boards` from the same Poly Haven `oak_veneer_01` (CC0) as the kit's furniture, laid as 20 cm by 1 m staggered boards. `FLOOR_SURFACES.oak` takes its colour and roughness from the library.
+  - The old ambientCG `oak-light` set stays for anything else that names it.
+  - The roughness is blurred and the WebP quality tuned, so the 1k set is 209 KB, 24 KB more than `oak-light`. First load stays under 8 MB.
+  - Before and after: `docs/screens/materials/oak-floor-before-after.jpg`.
+- **Kit furniture loads through `useAssetGLTF`.** `FurnitureModel` used plain `useGLTF`, so a kit model whose intake wrote KTX2 textures threw "setKTX2Loader must be called" and took the flat canvas down. It now uses the same KTX2-wired loader as the mall.
+- **Nothing the flat loads on its first visit uses KTX2.** Once the loader was wired, the four KTX2 kit models in the flat pulled in the 262 KB Basis transcoder. These are coffee-mug-rings, dumbbell-stray, print-blocks and print-landscape. They are re-taken in with `--no-ktx2` (WebP), and each file is smaller. First load: 7.80 MB as served.

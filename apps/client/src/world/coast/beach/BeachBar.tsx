@@ -19,6 +19,7 @@ import {
 } from 'three';
 import { COAST_BEACH } from '@roomate/content';
 import { sandY } from './beachLayout.ts';
+import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
 const BAR = COAST_BEACH.bar;
 const COPY = COAST_BEACH.copy;
@@ -122,7 +123,7 @@ export function BeachBar(): React.JSX.Element {
       dark: new MeshStandardMaterial({ color: '#6e4a2e', roughness: 0.75 }),
       roof: new MeshStandardMaterial({ color: '#d7c08e', roughness: 0.95 }),
       top: new MeshStandardMaterial({ color: '#f2efe8', roughness: 0.35 }),
-      steel: new MeshStandardMaterial({ color: '#d8dcdf', roughness: 0.3, metalness: 0.7 }),
+      steel: new MeshStandardMaterial(libraryParameters('brushed-steel')),
       fridge: new MeshStandardMaterial({
         color: '#eaf6fa',
         emissive: '#bfe6f2',

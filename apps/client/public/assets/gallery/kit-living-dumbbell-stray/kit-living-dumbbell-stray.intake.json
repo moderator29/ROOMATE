@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 54612,
+      "bytes": 17992,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb"
@@ -46,7 +46,7 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 26964,
+      "bytes": 10916,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.lod1.glb"
@@ -66,14 +66,14 @@
         "triangles": 120,
         "textureSize": 128
       },
-      "bytes": 16396,
+      "bytes": 7380,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.lod2.glb"
     }
   ],
-  "totalBytes": 97972,
+  "totalBytes": 36288,
   "downloadBudget": 250000,
   "pass": true,
-  "date": "2026-12-15"
+  "date": "2026-12-16"
 }

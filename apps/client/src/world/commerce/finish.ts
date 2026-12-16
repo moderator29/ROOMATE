@@ -7,7 +7,7 @@
  * brass one never come out the same grey.
  */
 
-import type { Brand, FrontFinish } from '@roomate/content';
+import { type Brand, type FrontFinish, MATERIAL_LIBRARY } from '@roomate/content';
 
 export interface FinishLook {
   readonly colour: string;
@@ -15,10 +15,16 @@ export interface FinishLook {
   readonly metalness: number;
 }
 
+/** A finish the shared material library already defines, so the world, the flat and the kit agree. */
+const library = (id: 'brass' | 'black-steel' | 'oak'): FinishLook => {
+  const material = MATERIAL_LIBRARY[id];
+  return { colour: material.colour, roughness: material.roughness, metalness: material.metalness };
+};
+
 const FINISHES: Readonly<Record<Exclude<FrontFinish, 'painted'>, FinishLook>> = {
   timber: { colour: '#8a5a35', roughness: 0.7, metalness: 0 },
-  brass: { colour: '#b08d57', roughness: 0.35, metalness: 0.75 },
-  'black-steel': { colour: '#1d1f22', roughness: 0.45, metalness: 0.6 },
+  brass: library('brass'),
+  'black-steel': library('black-steel'),
   'white-stone': { colour: '#e9e5dc', roughness: 0.8, metalness: 0 },
   'dark-stone': { colour: '#3b3a3c', roughness: 0.65, metalness: 0 },
   brick: { colour: '#9a4f3a', roughness: 0.9, metalness: 0 },

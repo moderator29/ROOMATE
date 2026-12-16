@@ -19,6 +19,7 @@
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
+import { MATERIAL_LIBRARY } from '../materials/library.js';
 
 export const DEEP_END_HALL = {
   /** The room. */
@@ -54,7 +55,7 @@ export const DEEP_END_HALL = {
     vault: '#101a30',
     stripe: '#00e5ff',
     accent: '#ff2e93',
-    brass: '#c9a24a',
+    brass: MATERIAL_LIBRARY.brass.colour,
     barTop: '#2b1d17',
     barFront: '#3b2a22',
     velvet: '#7a1f4f',

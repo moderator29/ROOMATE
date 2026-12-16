@@ -21,7 +21,7 @@ import { BeachFurniture } from './BeachFurniture.tsx';
 import { BeachStaff } from './BeachStaff.tsx';
 import { BeachSteps } from './BeachSteps.tsx';
 import { LifeguardTower } from './LifeguardTower.tsx';
-import { BEACH_SHORE, SEA_LEVEL, beachLayout } from './beachLayout.ts';
+import { BEACH_SHORE, BEACH_STRIP_METRES, SEA_LEVEL, beachLayout } from './beachLayout.ts';
 import { beachPeople } from './beachPeople.ts';
 
 interface GullBeachProps {
@@ -58,12 +58,13 @@ export function GullBeach({
         landward={COAST_BEACH.landward}
         coarse={detail.coarseSand}
       />
-      <MergeLocal>
+      {/* Laid out once and never moved: one mesh per look per strip of beach. */}
+      <MergeLocal instances cell={BEACH_STRIP_METRES} oneShadow>
         <BeachSteps />
         <BeachBar />
         <LifeguardTower />
+        <BeachFurniture layout={layout} />
       </MergeLocal>
-      <BeachFurniture layout={layout} />
       <BeachDetails layout={layout} smallThings={detail.smallThings} />
       <Crowd
         peopleRef={peopleRef}

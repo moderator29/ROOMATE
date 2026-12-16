@@ -89,6 +89,13 @@ export const COAST_TRIP_COPY = {
   home: { place: 'Number 14', line: 'Home. The sunburn stays.' },
 } as const;
 
+/**
+ * Half the width of the sun's shadow box at Gull Point, metres: things
+ * about this far from where the camera looks cast shadows, nothing past it
+ * does (coordinator, 15 December: "about 40 m on high, none past that").
+ */
+export const COAST_SHADOW_REACH_M = 40;
+
 /** What Gull Point draws at each graphics tier: the phone budget (coordinator, 15 December). */
 export interface CoastDetail {
   /** Share of the hills' tree crowns drawn, and their subdivision. */

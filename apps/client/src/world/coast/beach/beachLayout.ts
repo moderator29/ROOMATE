@@ -123,3 +123,6 @@ export function beachLayout(): BeachLayout {
 
   return { umbrellas, loungers, towels, windbreaks, coolers, walkways };
 }
+
+/** How long a strip of the beach's fixed things is, metres: one merged mesh per look per strip (`../MergeLocal.tsx`). */
+export const BEACH_STRIP_METRES = 80;

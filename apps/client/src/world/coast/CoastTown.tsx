@@ -11,7 +11,11 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { COAST_LAYOUT, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
+import {
+  COAST_LAYOUT,
+  COAST_SHADOW_REACH_M,
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+} from '@roomate/content';
 import {
   coastCrossingState,
   type CoastTramPose,
@@ -22,6 +26,7 @@ import { Crowd } from '../life/Crowd.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
+import { ShadowOnlyLayer } from './MergeLocal.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { CoastPlace } from './CoastPlace.tsx';
@@ -73,7 +78,8 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
     <>
       <SkyDome hours={hours} tier="mid" />
       <SeaEnvironment hours={hours} />
-      <DistrictLight hours={hours} />
+      <DistrictLight hours={hours} reach={COAST_SHADOW_REACH_M} />
+      <ShadowOnlyLayer />
       <CoastPlace
         detail={detail}
         night={night}

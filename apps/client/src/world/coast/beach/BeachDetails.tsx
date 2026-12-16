@@ -26,8 +26,9 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { COAST_BEACH } from '@roomate/content';
-import type { BeachLayout, Placed } from './beachLayout.ts';
+import { BEACH_STRIP_METRES, type BeachLayout, type Placed } from './beachLayout.ts';
 import { beachDetails } from './beachDetails.ts';
+import { MergeLocal } from '../MergeLocal.tsx';
 
 const PAILS = ['#e0533f', '#2f8f9c', '#f5b427'] as const;
 /** The tubs under the cart's glass: strawberry, vanilla, chocolate, pistachio. */
@@ -520,11 +521,14 @@ export function BeachDetails({
   );
   return (
     <group name="coast-beach-details">
-      {sets
-        .filter((set) => smallThings || !SMALL.has(set.key))
-        .map((set) => (
-          <Instanced key={set.key} set={set} />
-        ))}
+      {/* Laid out once and never moved: one mesh per look per strip of beach. */}
+      <MergeLocal key={smallThings ? 'all' : 'lean'} instances cell={BEACH_STRIP_METRES} oneShadow>
+        {sets
+          .filter((set) => smallThings || !SMALL.has(set.key))
+          .map((set) => (
+            <Instanced key={set.key} set={set} />
+          ))}
+      </MergeLocal>
       <Bunting strings={d.bunting} material={pennant} />
       <BeachBall from={d.ball.from} to={d.ball.to} />
       <IceCreamCart at={d.iceCream} />

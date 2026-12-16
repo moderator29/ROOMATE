@@ -57,7 +57,7 @@ export function CoastPlace({
       <Landforms specs={COAST_TOWN_LAND} crowns={crowns} />
       <Ground />
       {/* The fixed town drawn one mesh per material; remade when night swaps the materials. */}
-      <MergeLocal key={night ? 'night' : 'day'} cell={COAST_STRIP_METRES}>
+      <MergeLocal key={night ? 'night' : 'day'} cell={COAST_STRIP_METRES} oneShadow>
         <Track materials={m} clips={detail.railClips} />
         <Roads materials={m} crossingRef={crossingRef} />
         <Crossing materials={m} crossingRef={crossingRef} night={night} />

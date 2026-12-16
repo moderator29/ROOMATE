@@ -62,11 +62,11 @@ const OUT_CUT: Cut = {
     inside: false,
   },
 };
-/* Down the car to the row by the far door, close enough to read their bubbles. */
+/* Square on to the row by the far door: both faces in profile, the bubbles over them. */
 const ROW: TrainRideShot = {
-  eye: [DOOR_X + 2.6, 1.5, TRACK_Z + 0.55],
-  at: [DOOR_X + 6.2, 1.25, TRACK_Z + 0.1],
-  fov: 46,
+  eye: [DOOR_X + 6.2, 1.45, TRACK_Z - 0.95],
+  at: [DOOR_X + 6.2, 1.3, TRACK_Z + 0.2],
+  fov: 52,
   inside: true,
 };
 const CUTS: readonly Cut[] = [

@@ -60,6 +60,18 @@ function refuse(code: CounterRefusal, shortMinor = 0): CounterOrderResult {
   return { ok: false, code, reason: COUNTER_LINES[code], shortMinor };
 }
 
+/** Menu kinds that make a meal worth arguing over when it comes home. */
+const MEAL_KINDS: ReadonlySet<string> = new Set(['main', 'combo']);
+
+/**
+ * Whether a receipt is a meal someone will want to know about: a main or a
+ * combo. A coffee, a side or a dessert sets off no delivery argument (COM-154).
+ */
+export function isMealReceipt(receipt: Pick<CounterReceipt, 'brandId' | 'lineId'>): boolean {
+  const line = brandById(receipt.brandId)?.menu?.find((entry) => entry.id === receipt.lineId);
+  return line !== undefined && MEAL_KINDS.has(line.kind);
+}
+
 export function orderAtCounter(input: CounterOrderInput): CounterOrderResult {
   const { wallet, receipts, brandId, lineId, count, requestId, clock } = input;
   const earlier = receipts.find((receipt) => receipt.requestId === requestId);

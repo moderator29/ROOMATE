@@ -51,6 +51,7 @@ import {
   openComedyDesk,
   playerLeft,
   playerUsed,
+  isMealReceipt,
   settleAnswered,
   stepFlatHold,
   tickComedyDesk,
@@ -1996,9 +1997,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     );
     this.#holdClock = now;
     const facts = flatFacts(this.#hold, now, this.#code ?? '', {
-      // Food ordered today is on its way: the delivery a bit argues over.
+      // A meal ordered today is on its way: the delivery a bit argues over. A coffee is not.
       deliveryDue: [...this.#receipts.values()].some((list) =>
-        list.some((receipt) => receipt.day === now.day),
+        list.some((receipt) => receipt.day === now.day && isMealReceipt(receipt)),
       ),
     });
     const turn = tickComedyDesk(

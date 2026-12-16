@@ -1,7 +1,7 @@
 import { brandById, COUNTER_ORDER } from '@roomate/content';
 import { describe, expect, it } from 'vitest';
 import { openWallet } from '../economy/wallet.js';
-import { orderAtCounter, type CounterOrderInput } from './counterOrder.js';
+import { isMealReceipt, orderAtCounter, type CounterOrderInput } from './counterOrder.js';
 
 const crumbcoat = brandById('crumbcoat');
 if (crumbcoat?.menu?.[0] === undefined) throw new Error('crumbcoat has no menu');
@@ -86,5 +86,13 @@ describe('orderAtCounter', () => {
       receipts = done.receipts;
     }
     expect(receipts).toHaveLength(COUNTER_ORDER.receiptsKept);
+  });
+});
+
+describe('which receipts count as a delivery', () => {
+  it('counts a meal, not a drink', () => {
+    expect(isMealReceipt({ brandId: 'crumbcoat', lineId: 'crumbcoat-three-piece' })).toBe(true);
+    expect(isMealReceipt({ brandId: 'crumbcoat', lineId: 'crumbcoat-fizz' })).toBe(false);
+    expect(isMealReceipt({ brandId: 'nobody', lineId: 'nothing' })).toBe(false);
   });
 });

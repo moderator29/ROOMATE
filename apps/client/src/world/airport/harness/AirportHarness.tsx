@@ -6,18 +6,20 @@
  *
  * `?view=` picks a framing (see `VIEWS`); `?hour=13.5` sets the sim time,
  * which then runs at the game's own rate; `?desk=empty|failed` lays the
- * check-in sheet over it in that state.
+ * check-in sheet over it in that state; `?people=1` puts the staff and the
+ * travellers in, as the game does.
  */
 
 import { useCallback, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { NeutralToneMapping, PCFShadowMap } from 'three';
-import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_INTL } from '@roomate/content';
+import { AIRPORT_CROWD, RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_INTL } from '@roomate/content';
 import { Apartment } from '../../../scene/Apartment.tsx';
 import { AirportShell } from '../AirportShell.tsx';
 import { AirportWorld } from '../AirportWorld.tsx';
 import { FlightBoards } from '../FlightBoards.tsx';
+import { PlacePeople } from '../../people/PlacePeople.tsx';
 import { DeskStates, type DeskState } from './DeskStates.tsx';
 
 type Vec = readonly [number, number, number];
@@ -29,6 +31,8 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   terminal: { position: [-60, 70, 150], target: [20, 4, 10] },
   /* Eye level on the forecourt: the kerb, the canopy, the wing's glass and the monorail. */
   kerb: { position: [-30, 1.7, 70], target: [30, 6, 40], fov: 60 },
+  /* The terminal's front from the kerb lanes: the lit name, the canopy, the zone signs. */
+  front: { position: [13, 2.6, 78], target: [24, 6.5, 40], fov: 64 },
   /* A drone over the whole airport, the landside in front. */
   overview: { position: [-260, 150, 330], target: [60, 0, 40], fov: 50 },
   /* Eye level on the apron beside gate 2's aircraft. */
@@ -39,6 +43,8 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   drone: { position: [40, 38, -95], target: [150, 0, -10], fov: 50 },
   /* The security line: queue lanes, trays and the scanner arches. */
   security: { position: [10.5, 2.3, 29], target: [18, 1.1, 20], fov: 58 },
+  /* The check-in hall from the queue: the four numbered desks and their carriers' signs. */
+  checkin: { position: [7.6, 1.7, 25], target: [7.6, 1.7, 15], fov: 58 },
   /* The departures and arrivals boards on the hall's west wall. */
   boards: { position: [7.5, 2.0, 26.5], target: [0.2, 1.85, 26.5], fov: 62 },
   /* Gate 2's seats: the gate screen, the desk and the aircraft on the bridge beyond. */
@@ -70,7 +76,12 @@ function deskFromQuery(): DeskState | null {
   return asked === 'empty' || asked === 'failed' ? asked : null;
 }
 
+function peopleFromQuery(): boolean {
+  return new URLSearchParams(window.location.search).get('people') === '1';
+}
+
 export function AirportHarness(): React.JSX.Element {
+  const people = peopleFromQuery();
   const view = VIEWS[viewFromQuery()] ?? { position: [140, 120, 140], target: [10, 0, -60] };
   const desk = deskFromQuery();
   const hour = hourFromQuery();
@@ -107,6 +118,7 @@ export function AirportHarness(): React.JSX.Element {
         />
         <Apartment apartment={RIVERSIDE_INTL} />
         <AirportShell hour={hour} />
+        {people ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}
         <FlightBoards minute={minute} />
         <AirportWorld minute={minute} hour={hour} />
         <OrbitControls target={[...view.target]} makeDefault />

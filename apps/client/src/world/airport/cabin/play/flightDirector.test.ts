@@ -105,4 +105,15 @@ describe('the belt shot', () => {
       ).toBeLessThan(half);
     }
   });
+
+  it('keeps every edge of the seat-ahead shell off his face: the lens is never alongside it', () => {
+    for (let seat = 0; seat < 6; seat += 1) {
+      const row = 15;
+      const frame = flightRideAt(flightRideBeats(row, seat).clicked, row, seat);
+      const ez = flightLens('belt', frame, row, seat).eye[2] ?? 0;
+      /* The shell of the seat ahead: its back's plane, a little either side for its lean. */
+      const shellZ = cabinRowZ(row - 1) - 0.07;
+      expect(Math.abs(ez - shellZ), `seat ${seat}`).toBeGreaterThan(0.12);
+    }
+  });
 });

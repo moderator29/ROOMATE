@@ -6,8 +6,21 @@
  */
 
 import { useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { MeshStandardMaterial } from 'three';
 import { TRAFFIC_DESIGNS, makerLook } from '@roomate/content';
 import { buildVehicle } from '../vehicle/design/build.ts';
+import { setVehicleLamps } from '../vehicle/design/lights.ts';
+
+/**
+ * Every this-many-th parked car has somebody in it with the hazards on
+ * (a delivery, a wait for a friend): the indicators blink, the dash is lit.
+ */
+const HAZARD_EVERY = 7;
+/** The hazards' blink, seconds a period, on for half. */
+const BLINK_S = 0.8;
+/** The dash and screen of an occupied car, against a parked one's 0.35. */
+const OCCUPIED_DASH_GLOW = 1.4;
 
 export interface KerbSpot {
   readonly x: number;
@@ -38,7 +51,10 @@ export function KerbCars({ spots, near = 6, seed = 0 }: KerbCarsProps): React.JS
           object.castShadow = index < near;
           object.receiveShadow = true;
         });
-        return [{ key: `${index}`, built, spot }];
+        const hazards = index % HAZARD_EVERY === HAZARD_EVERY - 4;
+        if (hazards && built.materials.screen instanceof MeshStandardMaterial)
+          built.materials.screen.emissiveIntensity = OCCUPIED_DASH_GLOW;
+        return [{ key: `${index}`, built, spot, hazards }];
       }),
     [spots, near, seed],
   );
@@ -53,6 +69,19 @@ export function KerbCars({ spots, near = 6, seed = 0 }: KerbCarsProps): React.JS
     },
     [cars],
   );
+  useFrame(({ clock }) => {
+    const blinkOn = clock.getElapsedTime() % BLINK_S < BLINK_S / 2;
+    for (const car of cars) {
+      if (!car.hazards) continue;
+      setVehicleLamps(car.built, {
+        lights: false,
+        brake: false,
+        reverse: false,
+        indicator: 'hazard',
+        blinkOn,
+      });
+    }
+  });
   return (
     <group name="kerb-cars">
       {cars.map((car) => (

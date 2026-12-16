@@ -1126,6 +1126,13 @@ export function CharacterRig({
             framed={framed}
             sitHip={sitHip}
           />
+          {/*
+            What is in his paws waits for the paws: inside the boundary, so a
+            can or a jar never hangs in the air while the body is loading.
+          */}
+          {carrying === undefined || carrying.length === 0 || !mounted ? null : (
+            <CarriedThing root={buildGroup.current} lines={carrying} />
+          )}
         </ModelBoundary>
         {/*
           Inside the build wrapper, beside the model rather than parented to
@@ -1140,9 +1147,6 @@ export function CharacterRig({
         )}
         {trimmings === undefined || !mounted ? null : (
           <Trimmings pieces={trimmings} root={buildGroup.current} handsBusy={handsBusy} />
-        )}
-        {carrying === undefined || carrying.length === 0 || !mounted ? null : (
-          <CarriedThing root={buildGroup.current} lines={carrying} />
         )}
       </group>
     </group>

@@ -117,7 +117,56 @@ function pane(
   }
 }
 
+/** A steady roll in [0, 1) for the seat behind a window. */
+function seat(m: number, side: number): number {
+  let h = (Math.round(m * 100) * 374761393 + Math.round(side * 100) * 668265263) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * A passenger window lit from inside: the warm cabin light, its alpha below
+ * one so the paint material lets it glow (`aircraftMaterials.ts`), and, at
+ * four windows in five, the dark head and ears of the raccoon in that seat,
+ * low in the pane. `up` is which way the aircraft's up runs down the canvas
+ * on this side (the band is unrolled round the body, so the sides mirror).
+ */
+function litWindow(
+  b: Band,
+  frame: AirframeDef,
+  s: number,
+  v: number,
+  up: 1 | -1,
+  roll: number,
+): void {
+  const g = b.g;
+  g.save();
+  g.globalCompositeOperation = 'destination-out';
+  pane(b, frame, s, v, 0.24, 0.34, '#000000');
+  g.globalCompositeOperation = 'source-over';
+  pane(b, frame, s, v, 0.24, 0.34, roll < 0.12 ? LIT_WINDOW.dim : LIT_WINDOW.lit);
+  g.restore();
+  if (roll > 0.8) return;
+  const w = (0.24 / frame.length) * FIN_U * b.width;
+  const h = (0.34 / (2 * Math.PI * frame.radius)) * b.band;
+  const x = xOf(b, s) + (roll - 0.4) * w * 0.3;
+  const y = yOf(b, v) - up * h * 0.22;
+  g.fillStyle = LIT_WINDOW.head;
+  g.beginPath();
+  g.arc(x, y, w * 0.3, 0, Math.PI * 2);
+  g.arc(x - w * 0.2, y + up * w * 0.26, w * 0.11, 0, Math.PI * 2);
+  g.arc(x + w * 0.2, y + up * w * 0.26, w * 0.11, 0, Math.PI * 2);
+  g.fill();
+}
+
 /** Where on the band the left and right sides are: θ from the crown, as v. */
+/** A cabin window at night or day: the warm light inside (alpha marks it as glowing), a blind half down, and a passenger's head. */
+const LIT_WINDOW = {
+  lit: 'rgba(255, 214, 150, 0.4)',
+  dim: 'rgba(214, 170, 120, 0.7)',
+  head: '#2f2826',
+} as const;
+
 const LEFT = 0.25;
 const RIGHT = 0.75;
 
@@ -209,7 +258,9 @@ function paintBody(b: Band, frame: AirframeDef, look: RoomateLineLook, lettered:
       const s = m / frame.length;
       if (doors.some((d) => Math.abs(d - s) * frame.length < 1.1)) continue;
       for (const side of [LEFT, RIGHT]) {
-        pane(b, frame, s, side - 0.035 * (side === LEFT ? 1 : -1), 0.24, 0.34, '#222a33');
+        const v = side - 0.035 * (side === LEFT ? 1 : -1);
+        if (lettered) litWindow(b, frame, s, v, side === LEFT ? 1 : -1, seat(m, side));
+        else pane(b, frame, s, v, 0.24, 0.34, '#222a33');
       }
     }
   }

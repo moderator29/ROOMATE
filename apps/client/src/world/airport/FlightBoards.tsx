@@ -17,15 +17,13 @@ import {
   AIRPORT_COLOURS,
   AIRPORT_COPY,
   AIRPORT_GATES,
-  CUTAWAY,
   FLIGHTS,
   RIVERSIDE_INTL,
   clockLabel,
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useFlight } from '../../state/flight.ts';
-import { cutaway } from '../../scene/props/materials.ts';
-import { inCutaway } from './inCutaway.ts';
+import { useCutaway } from './useCutaway.ts';
 import {
   ARRIVAL_COLUMNS,
   DEPARTURE_COLUMNS,
@@ -82,26 +80,6 @@ function useScreen(
   return made;
 }
 
-/** Hide a screen while it stands between the camera and the player, as its board prop does. */
-function useCutaway(
-  points: readonly { x: number; y: number; z: number }[],
-): React.RefObject<Mesh | null> {
-  const screen = useRef<Mesh>(null);
-  useFrame(() => {
-    const mesh = screen.current;
-    if (mesh === null) return;
-    const cone = {
-      camera: cutaway.uCutCamera.value,
-      focus: cutaway.uCutFocus.value,
-      radius: cutaway.uCutRadius.value,
-      clearance: cutaway.uCutClearance.value,
-      flare: CUTAWAY.nearFlare,
-    };
-    mesh.visible = !points.some((p) => inCutaway(p.x, p.y, p.z, cone));
-  });
-  return screen;
-}
-
 function Board({
   board,
   minute,
@@ -140,7 +118,7 @@ function Board({
     if (flaps.draw(seconds)) texture.needsUpdate = true;
   });
 
-  const screen = useCutaway(
+  const screen = useCutaway<Mesh>(
     useMemo(() => {
       const turn = board.rotation * DEG;
       const y = (board.elevation ?? 0) + board.height / 2;
@@ -244,7 +222,7 @@ function GateScreenMesh({
   });
   const x = desk.x;
   const z = desk.z - GATE_SCREEN.back;
-  const screen = useCutaway(useMemo(() => [{ x, y: GATE_SCREEN.y, z }], [x, z]));
+  const screen = useCutaway<Mesh>(useMemo(() => [{ x, y: GATE_SCREEN.y, z }], [x, z]));
   const W = GATE_SCREEN.width;
   const H = GATE_SCREEN.height;
   return (

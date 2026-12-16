@@ -1027,7 +1027,7 @@ export const AIRPORT_COPY = {
   gateScreen: {
     gate: 'Gate',
     next: 'Next from this gate',
-    none: 'No departures yet',
+    none: 'Closed until morning',
     group: 'Now boarding group',
     yours: 'Your flight',
   },

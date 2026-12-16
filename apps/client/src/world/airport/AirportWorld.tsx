@@ -16,6 +16,7 @@ import { Fog, PerspectiveCamera } from 'three';
 import { FarGround } from '../../render/foundation/FarGround.tsx';
 import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
 import { AirportAircraft } from './aircraft/AirportAircraft.tsx';
+import { AirportBrand } from './brand/AirportBrand.tsx';
 import { GroundVehicles } from './apron/GroundVehicles.tsx';
 import { JetBridges } from './apron/JetBridges.tsx';
 import { HallCeiling } from './buildings/HallCeiling.tsx';
@@ -115,6 +116,7 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       <HallFittings />
       <HallDressing />
       <LandsideTraffic />
+      <AirportBrand hour={hour} />
     </group>
   );
 }

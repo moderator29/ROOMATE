@@ -2790,3 +2790,9 @@ Now you are taking looking at the interiors and quality being going well keep th
 ````text
 I like the banner works good stuffs but one thing you see that skyscrapers that's back back I circled and tall in middle there those ones put in them too it might not be visible from this view you get me but when moving close to that area it should show and it should be in all streets majors streets also I need street with stuffs like this in image 2 to 4 you get really premium looking and high end and make the banners be in skyscraper roofs like mall not all skyscrapers should have it you know some might be apartments you get the flow vibes you get that's important okay ?! But good work bro keep going high level quality you see last image that riverside international I need views like that okay for terminals and outer flow view okay other areas like this but different and does different things you get clean high quality glow and flow you get what I mean ?!
 ````
+
+## Follow-up 9 (16 Dec, about 15:05), word for word. Images: `bug-hand-through-vending.jpg`, `bug-diner-see-through.jpg`, `skyscraper-circled-far.jpg`.
+
+````text
+Some bugs Brother and the skyscraper I told you I would circle I forget to I did now and also make more flows areas please do this and round up that's okay all the bugs fixes and current quick works that's not don't that can be done my limit is very close and I need this videos done too before it's gone or reset for a new  you get me ?! Because we need it today all the stuffs I said do rn as important quick additions is okay ?! Stop all the agents for this part once that's done like where you think it's good solid to stop building parts you get you feel me asap okay ?!
+````

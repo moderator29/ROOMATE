@@ -1,8 +1,8 @@
 /**
  * The hero's film loop (docs/LANDING-BRIEF.md, Next 6): a short, silent,
  * seamless clip cut from Film 4 that can stand behind the headline in place
- * of the live street. Null until the clip is delivered and approved; then
- * fill in its files here and nothing else changes.
+ * of the live street. Cut from Film 4's opening drone, played forward then back so it
+ * never jumps.
  *
  * Kept under `/media/` (not `/assets/`) so a re-cut is never stuck behind an
  * immutable cache. Each file is meant to be under 2.5 MB.
@@ -17,4 +17,8 @@ export interface HeroLoopClip {
   readonly tall: string;
 }
 
-export const HERO_LOOP: HeroLoopClip | null = null;
+export const HERO_LOOP: HeroLoopClip | null = {
+  webm: '/media/hero-loop.webm',
+  mp4: '/media/hero-loop.mp4',
+  tall: '/media/hero-loop-tall.mp4',
+};

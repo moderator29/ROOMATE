@@ -70,6 +70,7 @@ export * from './city/streetMotion.js';
 export * from './city/film.js';
 export * from './film/pitch2.js';
 export * from './film/takeOff.js';
+export * from './film/worldTour.js';
 export * from './city/heroCorner.js';
 export * from './city/crowd.js';
 export * from './city/crowdMotion.js';

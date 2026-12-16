@@ -33,6 +33,7 @@ import { Traffic, type TrafficSample } from './Traffic.tsx';
 import { lanesOfDistrict } from './lanes.ts';
 import { VehicleStudio, isStudioAngle } from './VehicleStudio.tsx';
 import './harness.css';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 function query(name: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -176,6 +177,7 @@ export function TrafficHarness(): React.JSX.Element {
             <meshLambertMaterial color="#6b5a46" flatShading />
           </mesh>
         ) : null}
+        <WorldLens />
         <Measure onSample={setCost} />
       </Canvas>
 

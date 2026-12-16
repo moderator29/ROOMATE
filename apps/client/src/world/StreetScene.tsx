@@ -123,6 +123,7 @@ import { SquareTone } from '../audio/SquareTone.tsx';
 import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
+import { WorldLens } from '../film4/WorldLens.tsx';
 
 /* The street's fog lies on the ground: installed before anything compiles. */
 installHeightFog();
@@ -654,6 +655,7 @@ export function StreetScene({
         />
         {filming ? <FilmCamera /> : null}
         <FilmSlot stage="street" />
+        <WorldLens />
         {children}
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />

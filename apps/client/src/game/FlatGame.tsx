@@ -174,6 +174,7 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
+import { worldShotAsked } from '../film4/asked.ts';
 
 /* The Deep End's hall is fetched when somebody walks in, not on first load. */
 const DeepEndHall = lazy(async () => ({
@@ -258,7 +259,7 @@ export function FlatGame({
   const inAirport = place === AIRPORT;
   const inDeepEnd = place === DEEP_END_PLACE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
-  const filmShot = useMemo(() => pitch2ShotAsked(), []);
+  const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
   /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
   const away = useTrip((s) => s.away);
   const sunburnt = useTrip((s) => s.sunburnt);

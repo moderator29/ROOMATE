@@ -28,6 +28,7 @@ import { useTickets } from './tickets/ticketStore.ts';
 import { Button } from '../../ui/index.ts';
 import '../transit/harness.css';
 import './harness.css';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 declare global {
   interface Window {
@@ -94,6 +95,7 @@ export function NightlifeHarness(): React.JSX.Element {
           />
         )}
         <FilmSlot stage={inside ? 'club' : 'quarter'} />
+        <WorldLens />
         <Measure onSample={record} />
       </Canvas>
       {viewAsked === 'door' && (

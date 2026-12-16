@@ -44,6 +44,7 @@ import { CarLens } from '../CarLens.tsx';
 import { HeroCar } from '../HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
 import { FULL_CAR, tripAt, tripBeats, type Passenger, type TripBeats } from '../ride.ts';
+import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -264,6 +265,7 @@ export function CarStudio(): React.JSX.Element {
       scene={{ background: new Color('#cdd9df') }}
     >
       <Scene />
+      <WorldLens />
     </Canvas>
   );
 }

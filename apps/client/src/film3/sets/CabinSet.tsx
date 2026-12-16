@@ -190,21 +190,29 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     if (home) {
       act(fl, null, t > 179.0 ? 'angry' : 'frustrated');
-      act(gb, t > 177.4 ? 'argue-point' : null, 'happy');
+      act(gb, t > 177.4 ? 'argue-point' : null, t > 177.4 ? 'proud' : 'happy');
       act(boss, null, 'smug');
       act(bp, null, 'asleep');
-      act(no, 'phone', 'happy');
+      act(no, 'phone', t > 179.0 ? 'crying-laughing' : 'happy');
       return;
     }
     act(
       fl,
       t >= 106.0 && t < 108.98 ? 'pose-arms-folded' : null,
-      t >= 108.98 ? 'frustrated' : 'smug',
+      t >= 110.4 ? 'sulking' : t >= 108.98 ? 'frustrated' : 'smug',
     );
     act(gb, t >= 108.98 && t < 112.1 ? 'pose-flex' : null, t >= 108.98 ? 'smug' : 'happy');
-    act(boss, null, 'happy');
-    act(bp, null, t >= 112.15 && t < 114.2 ? 'sleepy' : t >= 114.2 ? 'angry' : 'neutral');
-    act(no, t >= 114.2 && t < 115.5 ? 'argue-point' : null, t >= 114.2 ? 'happy' : 'neutral');
+    act(boss, null, t >= 110.0 ? 'giggle' : 'happy');
+    act(
+      bp,
+      null,
+      t >= 114.2 ? 'angry' : t >= 113.2 ? 'yawn' : t >= 112.15 ? 'sleepy' : 'nervous',
+    );
+    act(
+      no,
+      t >= 114.2 && t < 115.5 ? 'argue-point' : null,
+      t >= 114.2 ? 'cheeky' : t >= 107.5 ? 'starstruck' : 'neutral',
+    );
   };
   return (
     <FilmStage shots={home ? HOME_SHOTS : GROUND_SHOTS} tone="agx" exposure={1.1} far={120}>

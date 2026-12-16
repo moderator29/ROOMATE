@@ -268,7 +268,7 @@ export function TerminalSet(): React.JSX.Element {
         act(
           bp,
           t >= 73.3 && t < 74.6 ? 'load-bag' : t >= 74.6 ? 'double-take' : null,
-          t >= 74.6 ? 'surprised' : 'neutral',
+          t >= 76.4 ? 'frustrated' : t >= 74.6 ? 'gasp' : 'neutral',
         );
       }
       if (t >= 68.6) {
@@ -282,37 +282,45 @@ export function TerminalSet(): React.JSX.Element {
       if (t >= 72.2) {
         /* He holds the case while the bag goes in, then will not let go. */
         stand(fl, 10.45, 18.8, toward(10.45, 18.8, 11.25, 19.85));
-        act(fl, t >= 77.8 ? 'hug' : 'listen', t >= 77.8 ? 'sad' : 'smug');
+        act(fl, t >= 77.8 ? 'hug' : 'listen', t >= 78.5 ? 'pleading' : t >= 77.8 ? 'sad' : 'cheeky');
         stand(boss, 9.0, 21.2, toward(9.0, 21.2, DESK.x, DESK.z));
         act(boss, 'phone', 'happy');
         stand(gb, 13.4, 20.8, toward(13.4, 20.8, DESK.x, DESK.z));
-        act(gb, 'pose-arms-folded', 'neutral');
+        act(gb, 'pose-arms-folded', t >= 75.4 ? 'side-eye' : 'neutral');
         stand(no, 8.2, 20.4, toward(8.2, 20.4, DESK.x, DESK.z));
         act(no, 'phone', 'sleepy');
       }
     } else if (t < 86.0) {
       /* Security. */
       stand(gb, 23.2, 18.9, toward(23.2, 18.9, 21.9, 17.1));
-      act(gb, t >= 81.0 ? 'double-take' : 'listen', t >= 81.0 ? 'angry' : 'neutral');
+      act(
+        gb,
+        t >= 81.0 ? 'double-take' : 'listen',
+        t >= 82.0 ? 'suspicious' : t >= 81.0 ? 'gasp' : 'nervous',
+      );
       if (t >= 83.0) faceTo(gb, 23.7, 18.3);
       stand(fl, 23.7, 18.3, toward(23.7, 18.3, 25.1, 19.5));
-      act(fl, t >= 83.2 ? 'talk' : 'hide-behind-back', t >= 83.2 ? 'smug' : 'guilty');
+      act(
+        fl,
+        t >= 83.2 ? 'talk' : 'hide-behind-back',
+        t >= 84.8 ? 'smug' : t >= 83.2 ? 'cheeky' : 'nervous',
+      );
       stand(bp, 19.6, 19.4, Math.PI / 2);
-      act(bp, 'facepalm', 'frustrated');
+      act(bp, 'facepalm', t >= 82.6 ? 'deadpan' : 'frustrated');
       stand(boss, 18.2, 20.6, Math.PI / 2);
       act(boss, 'phone', 'neutral');
       stand(no, 17.0, 21.4, Math.PI / 2);
-      act(no, 'look-around', 'sleepy');
+      act(no, 'look-around', t >= 82.0 ? 'yawn' : 'sleepy');
     } else {
       /* Gate 2. */
       lie(no, NAP.x, GATE_SEAT_Y, NAP.z, Math.PI / 2);
       act(no, null, 'asleep');
       sit(bp, 39.4, GATE_SEAT_Y, 18.4, Math.PI);
-      act(bp, null, 'sleepy');
+      act(bp, null, t >= 89.4 && t < 90.8 ? 'yawn' : 'sleepy');
       sit(fl, 37.6, GATE_SEAT_Y, 20.7, 0);
-      act(fl, null, 'happy');
+      act(fl, null, t >= 88.6 ? 'giggle' : 'happy');
       stand(boss, 38.3, 19.75, toward(38.3, 19.75, 39.75, 20.55));
-      act(boss, t >= 92.26 && t < 94.8 ? 'talk' : 'listen', 'happy');
+      act(boss, t >= 92.26 && t < 94.8 ? 'talk' : 'listen', t >= 92.26 ? 'proud' : 'happy');
       if (t < 94.8) {
         stand(gb, 40.6, 19.6, toward(40.6, 19.6, 36.0, 18.4));
         act(gb, 'pose-arms-folded', 'neutral');
@@ -330,7 +338,7 @@ export function TerminalSet(): React.JSX.Element {
         );
         if (t >= 96.9)
           stand(gb, GATE_DESK.x, GATE_DESK.z, toward(GATE_DESK.x, GATE_DESK.z, 42.7, 19.15));
-        act(gb, t >= 96.8 && t < 99.1 ? 'talk' : 'hands-hips', 'smug');
+        act(gb, t >= 96.8 && t < 99.1 ? 'talk' : 'hands-hips', t >= 99.1 ? 'starstruck' : 'smug');
       } else {
         walk(gb, t, 99.6, 101.2, [
           [GATE_DESK.x, GATE_DESK.z],

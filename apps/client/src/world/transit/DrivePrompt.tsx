@@ -22,6 +22,7 @@ import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
 import styles from './drive.module.css';
+import { isTyping } from '../../input/typing.ts';
 
 export interface DrivePromptProps {
   /** Whether the car has stopped. The street reads the drive; this asks it. */
@@ -56,7 +57,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   useEffect(() => {
     if (riding === null) return;
     const down = (e: KeyboardEvent): void => {
-      if (e.code !== 'Space' || e.repeat) return;
+      if (e.code !== 'Space' || e.repeat || isTyping(e.target)) return;
       e.preventDefault();
       setBraking(true);
     };

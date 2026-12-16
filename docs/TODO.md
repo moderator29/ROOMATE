@@ -2246,7 +2246,14 @@ Implemented, Tested, Needs improvement, each with an owner and evidence.
       same merge (Lane 14).
 - [ ] Q2. Riding the train: board at the doors, an interior with seats and windows
       that show the city passing, the next-stop diagram, arrive and step off —
-      **Not started** (Lane 14, with Lane 3 for sit and hold).
+      **In progress** (flows builder, 16 Dec): the ride is in the game. A metro, glide
+      or intercity way on the Go sheet plays `TrainRide` (sim `trainRideAt`, content
+      `TRAIN_RIDE`): wait, train arrives, doors open, walk in, sit with feet on the
+      floor, doors close, lineside slides past with sway, stops at the chosen
+      station's name boards, doors open, stand, step out. Carriage cast: two arguing
+      with bubbles, two calm across the aisle, a sipper with a can, a phone, a dozer.
+      Harness `/rail.html?view=ride`. Next: stills at the four sizes, an e2e at phone
+      size, the next-stop diagram, the carriage sound bed.
 - [ ] Q3. A ticket screen on the v2 kit and Lane 25's parts, paid through the Jar
       (`quoteTailwayTicket`, `buyTailwayTicket`), reachable at the machines in normal
       play, with the server intents `rail.quote` and `rail.buy` — **Not started**.

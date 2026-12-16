@@ -135,6 +135,7 @@ export const DRINK: readonly CatalogueItem[] = [
   item('water-crate', 'Crate of water', 'drink', 42, 'Heavy now, clever later.'),
   item('cola-bottle', 'Cola', 'drink', 11, 'Cold, fizzy, bad for you.'),
   item('orange-fizz', 'Orange fizz', 'drink', 11, 'Brighter than any real orange.'),
+  item('fizz-can', 'Can of fizz', 'drink', 8, 'Opened with a hiss everyone hears.'),
   item('ginger-drink', 'Ginger drink', 'drink', 13, 'Catches the back of your throat.'),
   item('fresh-juice', 'Fresh juice', 'drink', 22, 'Pressed while you waited.'),
   item('malt-drink', 'Malt drink', 'drink', 15, 'Thick, sweet, strangely filling.'),

@@ -498,7 +498,8 @@ export const CROWD = {
   /** Two people who know each other, stopping on the pavement. */
   talk: {
     metres: 2.6,
-    minutes: 6,
+    /* Fifteen seconds of a real chat at 1.5 s a sim minute: long enough to see the turns. */
+    minutes: 10,
     /** Warmth a chat is worth, so the same two stop again another day. */
     warmth: 3,
   },

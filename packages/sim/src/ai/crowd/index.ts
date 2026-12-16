@@ -7,3 +7,5 @@ export * from './routine.js';
 export * from './weather.js';
 export * from './crowd.js';
 export type { CrowdPost } from './posts.js';
+export * from './conversation.js';
+export * from './pastime.js';

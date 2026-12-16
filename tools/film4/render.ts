@@ -112,6 +112,8 @@ async function take(
       });`,
     });
     const page = await context.newPage();
+    /* The heaviest pages (the city, the hospital) can take a while over one frame when both slots run. */
+    page.setDefaultTimeout(120_000);
     const problems: string[] = [];
     page.on('pageerror', (e) => problems.push(e.message));
     page.on('console', (m) => {

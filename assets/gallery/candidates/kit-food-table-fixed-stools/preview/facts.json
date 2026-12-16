@@ -1,0 +1,53 @@
+{
+  "bytes": 186836,
+  "triangles": 2776,
+  "vertices": 1726,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["terrazzo", "kit-palette"],
+  "textures": [
+    {
+      "name": "terrazzo-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 3496
+    },
+    {
+      "name": "terrazzo-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 106594
+    },
+    {
+      "name": "terrazzo-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 620
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 662
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 857
+    }
+  ],
+  "textureBytes": 112229,
+  "sizeMetres": [1.146, 0.75, 1.152],
+  "min": [-0.573, 0, -0.576],
+  "max": [0.573, 0.75, 0.576],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

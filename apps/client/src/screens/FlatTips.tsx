@@ -4,6 +4,7 @@ import { cx } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import styles from './FlatTips.module.css';
+import { isTyping } from '../input/typing.ts';
 
 /** A drag has to go somewhere before it counts as steering. */
 const DRAG_PX = 14;
@@ -69,7 +70,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
       from = null;
     };
     const key = (e: KeyboardEvent): void => {
-      if (MOVE_KEYS.has(e.code)) setMoved(true);
+      if (MOVE_KEYS.has(e.code) && !isTyping(e.target)) setMoved(true);
     };
     window.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);

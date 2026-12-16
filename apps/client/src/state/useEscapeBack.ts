@@ -28,20 +28,13 @@ import { useEffect } from 'react';
 import { dismissHeld } from '../ui/dismissStack.ts';
 import { hasBack } from './returnTo.ts';
 import { useRouter } from './router.ts';
-
-/** True while the keystroke belongs to something the player is writing in. */
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  const tag = target.tagName;
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-}
+import { isTyping } from '../input/typing.ts';
 
 export function useEscapeBack(): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      if (dismissHeld() || typing(event.target)) return;
+      if (dismissHeld() || isTyping(event.target)) return;
       const { route, back } = useRouter.getState();
       if (!hasBack(route)) return;
       event.preventDefault();

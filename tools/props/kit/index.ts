@@ -10,6 +10,7 @@ import { STREET } from './street.ts';
 import { STREET_MORE_RECIPES, STREET_MORE_SOURCED } from './street-more.ts';
 import { SHOP } from './shop.ts';
 import { FOOD } from './food.ts';
+import { SHOP_MORE } from './shop-more.ts';
 import { FLAT_SOURCED } from './flat-sourced.ts';
 import type { KitProp } from './types.ts';
 
@@ -26,6 +27,7 @@ export const KIT: readonly KitProp[] = [
   ...STREET_MORE_SOURCED,
   ...SHOP,
   ...FOOD,
+  ...SHOP_MORE,
 ];
 
 export function kitById(id: string): KitProp {

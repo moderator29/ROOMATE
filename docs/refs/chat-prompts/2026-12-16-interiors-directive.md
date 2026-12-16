@@ -2784,3 +2784,9 @@ Images: `street-dusk-before-after-founder.png` (the epic-look before/after), `ha
 ````text
 Now you are taking looking at the interiors and quality being going well keep the clean work but needs more upgrades and in image I don't like only this ones I need more options like yatches I need many yatches clean living flows etc add yatch clean high quality looks ones with clean interior and flow keep going the clean work and the interior I see you almost done or still lots of work the rocks works too ? And how landing page agent's doing ?
 ````
+
+## Follow-up 8 (16 Dec, about 14:55), word for word. Images: `row-banners-towers-circled.png`, `riverside-terminal-liked.png`, plus the earlier refs `restaurant-frontage-terrace.png`, `airport-terminal-night-sign.png`, `intersection-cycle-lanes.png` (in the landing-and-city folder) sent again.
+
+````text
+I like the banner works good stuffs but one thing you see that skyscrapers that's back back I circled and tall in middle there those ones put in them too it might not be visible from this view you get me but when moving close to that area it should show and it should be in all streets majors streets also I need street with stuffs like this in image 2 to 4 you get really premium looking and high end and make the banners be in skyscraper roofs like mall not all skyscrapers should have it you know some might be apartments you get the flow vibes you get that's important okay ?! But good work bro keep going high level quality you see last image that riverside international I need views like that okay for terminals and outer flow view okay other areas like this but different and does different things you get clean high quality glow and flow you get what I mean ?!
+````

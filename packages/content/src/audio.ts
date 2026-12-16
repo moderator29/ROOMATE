@@ -285,6 +285,10 @@ export const AUDIO_LEVELS = {
   busKneel: 0.3,
   busBell: 0.28,
   ferryHorn: 0.4,
+  /* --- The harbour and the river (sea lead, 16 December). Ours, synthesised. */
+  hullCreak: 0.42,
+  halyardTick: 0.22,
+  toneRiver: 0.4,
 
   liftRide: 0.22,
   /** A world notice (rent due, a shop closing): ours, synthesised. */

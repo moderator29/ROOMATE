@@ -169,23 +169,23 @@ describe('resolveInteraction', () => {
   });
 
   it("pays for a meal from the raccoon's own pocket, never the rent jar (SYS-117)", () => {
-    const cooker = object('cooker');
-    const spot = interactSpot(cooker);
-    const cost = -(findInteraction('cooker', 'cook')?.moneyDelta ?? 0);
+    const table = object('table');
+    const spot = interactSpot(table);
+    const cost = -(findInteraction('table', 'eat')?.moneyDelta ?? 0);
     expect(cost).toBeGreaterThan(0);
     const emptyJar: InteractWorld = {
       ...world({ x: spot.x, z: spot.z }),
       household: { ...createHousehold(), balance: 0 },
       pocketMinor: cost,
     };
-    const paid = resolveInteraction(emptyJar, 'p1', 'cooker', 'cook');
+    const paid = resolveInteraction(emptyJar, 'p1', 'table', 'eat');
     expect(paid.ok).toBe(true);
     if (paid.ok) {
       expect(paid.effects.pocketDelta).toBe(-cost);
       expect(paid.effects.moneyDelta).toBe(0);
     }
     const short = { ...emptyJar, pocketMinor: cost - 1 };
-    expect(resolveInteraction(short, 'p1', 'cooker', 'cook')).toEqual({
+    expect(resolveInteraction(short, 'p1', 'table', 'eat')).toEqual({
       ok: false,
       reason: REFUSAL.brokePocket,
     });

@@ -8,10 +8,8 @@
 
 import { useMemo, useState, type PointerEvent } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ArrowRight } from '../../ui/icons/site.ts';
 import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
-import { SiteLink } from '../SiteLink.tsx';
 import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -159,10 +157,6 @@ export function Characters(): React.JSX.Element {
                   <p className={styles.traitsNote}>{CHARACTERS.traitsNote}</p>
                 </div>
               )}
-              <SiteLink href="/characters" className={shared.ghostKey} testId="site-characters-all">
-                {CHARACTERS.all}
-                <ArrowRight size={16} />
-              </SiteLink>
             </div>
           </article>
         </Reveal>

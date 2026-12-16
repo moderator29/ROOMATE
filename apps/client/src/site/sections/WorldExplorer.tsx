@@ -7,10 +7,9 @@
 
 import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ArrowRight, MapPin } from '../../ui/icons/site.ts';
+import { MapPin } from '../../ui/icons/site.ts';
 import { WORLD } from '../copy/sections.ts';
 import { PlayKey } from '../PlayKey.tsx';
-import { SiteLink } from '../SiteLink.tsx';
 import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
@@ -95,10 +94,6 @@ export function WorldExplorer(): React.JSX.Element {
                 </button>
               ))}
             </div>
-            <SiteLink href="/places" className={shared.ghostKey} testId="site-world-all">
-              {WORLD.allPlaces}
-              <ArrowRight size={16} />
-            </SiteLink>
           </div>
         </Reveal>
       </div>

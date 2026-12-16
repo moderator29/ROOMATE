@@ -14,7 +14,7 @@ import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './gameplay.module.css';
 
-const CLIPS = '/assets/site/clips';
+const CLIPS = '/media/clips';
 
 function stillWanted(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

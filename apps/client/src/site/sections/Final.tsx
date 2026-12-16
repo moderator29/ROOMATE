@@ -20,7 +20,7 @@ export function Final(): React.JSX.Element {
   return (
     <section className={styles.final} aria-labelledby="final-title">
       <div ref={ref} className={cx(styles.card, seen && styles.shown)}>
-        <img className={styles.picture} src="/assets/site/hero-still.webp" alt="" loading="lazy" />
+        <img className={styles.picture} src="/media/hero-still.webp" alt="" loading="lazy" />
         <span className={styles.shade} aria-hidden="true" />
         <Crown size={44} reveal={seen} className={styles.crown} />
         <p className={styles.kicker}>{FINAL.kicker}</p>

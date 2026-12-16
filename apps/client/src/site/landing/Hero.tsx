@@ -72,13 +72,13 @@ export function Hero(): React.JSX.Element {
           <picture>
             <source
               media="(orientation: portrait)"
-              srcSet="/assets/site/hero-still-tall.webp"
+              srcSet="/media/hero-still-tall.webp"
               type="image/webp"
             />
-            <source srcSet="/assets/site/hero-still.webp" type="image/webp" />
+            <source srcSet="/media/hero-still.webp" type="image/webp" />
             <img
               className={styles.still}
-              src="/assets/site/hero-still.jpg"
+              src="/media/hero-still.jpg"
               alt=""
               fetchPriority="high"
               decoding="async"

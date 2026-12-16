@@ -42,6 +42,7 @@ describe('surfaceFor', () => {
   it('serves the site pages by path, with or without a trailing slash', () => {
     expect(surfaceFor(at('/privacy'))).toEqual({ kind: 'page', page: 'privacy' });
     expect(surfaceFor(at('/guide/'))).toEqual({ kind: 'page', page: 'guide' });
+    expect(surfaceFor(at('/faq'))).toEqual({ kind: 'page', page: 'faq' });
     expect(surfaceFor(at('/terms', { standalone: true }))).toEqual({ kind: 'page', page: 'terms' });
   });
 

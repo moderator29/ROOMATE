@@ -2725,3 +2725,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
 - **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
 - **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.
+
+## Film 3, 16 December (Take Off)
+
+1. **A coastal lineside for the ride to Gull Point** (M). `Lineside` draws the city either side of every line; a lineside chosen by destination (sea wall, beach huts, the water at the window) would make the Gull Point ride the postcard the founder asked for, in the game and in the films.
+2. **A film cut list as data** (S). Each film set's shots, extras and sound cues keyed to one list of cuts, so inserting a beat moves everything after it without shifting numbers by hand in six files.
+3. **Glass the coast tram's windows** (S). The tram draws its windows opaque, so nobody can be seen riding it; real glass makes every tram in every district read as full of people.
+4. **Steam off sunburn in the cold, in the game** (S). The film's steam sprite on any sunburnt raccoon who walks into snow or sleet: a free, readable gag the street can play on its own.
+5. **A "find your seat" highlight on trains and planes** (S). A soft gold outline on the seat the ride walks you to, so the player always knows the seat is theirs before they sit.

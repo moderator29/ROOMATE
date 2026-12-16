@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2625 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1928 film, 697 later. Done 218, in progress 86, assigned 372, open 1943, parked 6.
+**2627 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1930 film, 697 later. Done 219, in progress 89, assigned 372, open 1941, parked 6.
 
 ## How to read an item
 
@@ -90,8 +90,8 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
 | [mall.md](mall.md)                       | The Glasswharf mall, supermarket and food court          | 113   | 85   | 28    | 0    | 6           | 8        | 99   | 0      |
-| [station-train.md](station-train.md)     | The station and the train                                | 73    | 56   | 17    | 3    | 3           | 4        | 63   | 0      |
-| [airport.md](airport.md)                 | The airport hall                                         | 76    | 62   | 14    | 5    | 0           | 6        | 65   | 0      |
+| [station-train.md](station-train.md)     | The station and the train                                | 74    | 57   | 17    | 4    | 6           | 4        | 60   | 0      |
+| [airport.md](airport.md)                 | The airport hall                                         | 77    | 63   | 14    | 5    | 0           | 6        | 66   | 0      |
 | [cabin-airfield.md](cabin-airfield.md)   | The airfield, the airliner cabin and the jet bridge      | 46    | 41   | 5     | 7    | 4           | 6        | 29   | 0      |
 | [car-bike.md](car-bike.md)               | The car and the bike                                     | 51    | 43   | 8     | 7    | 0           | 0        | 44   | 0      |
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
@@ -296,3 +296,5 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 170, 16 December:** small switches the game forgets: 1 item each in [ui-flows.md](ui-flows.md), [sound.md](sound.md) and [activities.md](activities.md), each with file and line.
 - **Wave 171, 16 December:** a month's streak worth one shift, and film lines from speakers the shot cannot show: 1 item in [systems.md](systems.md) and 1 in [films.md](films.md), each with file and line.
 - **Re-check 20, 16 December:** integration is still at 67b84110. The shop kit's second round (6db340bb) built a trolley, a fitting booth, a mannequin bust, napkin dispensers and menu boards, so MALL-017, MALL-036, MALL-037, MALL-053 and MALL-075 are in progress until they are placed. PET-017 stays done; what it left (the cat's events) is PET-025.
+- **Wave 172, 16 December:** toilets the public places forgot: 1 item in [station-train.md](station-train.md) and 1 in [airport.md](airport.md), each with file and line.
+- **Re-check 21, 16 December:** the station hall built in the rail harness (49d6e93b, 0862f379), which film 2 is shot in: RAIL-015 done (benches with armrests); RAIL-010, RAIL-012 and RAIL-013 in progress (machines with screens but no queue, a clock with no second hand, a kiosk with no barista).

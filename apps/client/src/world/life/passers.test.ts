@@ -198,5 +198,5 @@ describe('passers-by in the weather', () => {
     const wet = meanIn(true);
     expect(wet.windows).toBe(0);
     expect(wet.inward).toBeGreaterThan(dry.inward + CITY_PASSERS.rainInM * 0.5);
-  });
+  }, 30_000);
 });

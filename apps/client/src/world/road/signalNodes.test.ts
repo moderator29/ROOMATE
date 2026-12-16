@@ -12,6 +12,7 @@ import { lanesOfDistrict } from '../transit/lanes.ts';
 import { districtRoadNetwork } from './districtNetwork.ts';
 import { layoutRoads } from './layout.ts';
 import { signalNodesOf } from './signalNodes.ts';
+import { pedCrossings } from './pedCrossings.ts';
 import { signalPoles } from './signalPoles.ts';
 
 const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
@@ -19,6 +20,7 @@ const nodes = signalNodesOf(roads);
 const lanes = drivableLanes(lanesOfDistrict(MARKET_ROW_LAYOUT));
 const junctions = trafficJunctions(lanes, nodes);
 const poles = signalPoles(roads);
+const pedCrossingsOf = () => pedCrossings(roads);
 
 describe('signal nodes off the road kit', () => {
   it('names every signalled junction, and the traffic finds each one', () => {
@@ -55,6 +57,39 @@ describe('signal nodes off the road kit', () => {
         });
         expect(mine.length).toBeGreaterThan(0);
         for (const pole of mine) expect(pole.group, pole.id).toBe(approach.axis);
+      }
+    }
+  });
+});
+
+describe('the cycle lanes on Market Row', () => {
+  it('runs a cycle lane each side, between the parked cars and the traffic', () => {
+    const bands = roads.segments[0]?.cls.bands ?? [];
+    const kinds = bands.map((b) => b.kind);
+    expect(kinds).toEqual(['parking', 'cycle', 'running', 'running', 'cycle', 'parking']);
+  });
+
+  it('paints bicycles on them, off every zebra', () => {
+    const white = roads.paint.filter((p) => p.colour === 'white');
+    /* A bicycle is the one white mark of many triangles inside a couple of metres. */
+    const bikes = white.filter((p) => {
+      const xs = p.tris.map((t) => t.x);
+      const zs = p.tris.map((t) => t.z);
+      const extent = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+      return p.tris.length > 14 * 6 * 2 && extent < 2;
+    });
+    expect(bikes.length).toBeGreaterThan(40);
+    const zebras = pedCrossingsOf();
+    for (const bike of bikes) {
+      const cx = bike.tris.reduce((sum, t) => sum + t.x, 0) / bike.tris.length;
+      const cz = bike.tris.reduce((sum, t) => sum + t.z, 0) / bike.tris.length;
+      for (const z of zebras) {
+        const mx = (z.a.x + z.b.x) / 2;
+        const mz = (z.a.z + z.b.z) / 2;
+        const across = Math.hypot(z.a.x - z.b.x, z.a.z - z.b.z) / 2;
+        const inX = Math.abs(cx - mx) < (Math.abs(z.a.x - z.b.x) > 1 ? across : 1.5 + 1);
+        const inZ = Math.abs(cz - mz) < (Math.abs(z.a.z - z.b.z) > 1 ? across : 1.5 + 1);
+        expect(inX && inZ, `bike at ${cx.toFixed(1)},${cz.toFixed(1)}`).toBe(false);
       }
     }
   });

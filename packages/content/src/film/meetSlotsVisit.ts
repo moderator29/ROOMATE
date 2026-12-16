@@ -78,11 +78,19 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
           { from: 0.5, to: KNOCK, path: [DOOR_3B, [12.1, 1.7], AT_3C] },
           {
             from: KNOCK,
-            to: OPENS,
+            to: 3.4,
             at: AT_3C,
             facing: 180,
             clip: 'press-button',
-            expression: 'embarrassed',
+            expression: 'neutral',
+          },
+          {
+            from: 3.4,
+            to: OPENS,
+            at: AT_3C,
+            facing: 180,
+            clip: 'look-around',
+            expression: 'side-eye',
           },
           { from: OPENS, to: 4.6, path: [AT_3C, ASIDE_3C] },
           {
@@ -93,7 +101,7 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
             clip: 'talk',
             expression: 'embarrassed',
           },
-          { from: 8.0, to: 9.7, at: ASIDE_3C, look: 'nurse', clip: 'shrug', expression: 'guilty' },
+          { from: 8.0, to: 9.7, at: ASIDE_3C, look: 'nurse', clip: 'laugh', expression: 'happy' },
           {
             from: 9.7,
             to: NEXT_END,
@@ -143,8 +151,8 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
       { t: 0, target: [11.8, 0.7, 1.7], azimuth: 28, pitch: 22, distance: 4.6 },
       { t: 4.15, target: [11.2, 0.7, 1.4], azimuth: 34, pitch: 20, distance: 3.9 },
       /* At her door, side on: the two of them and the door open between. */
-      { t: 4.2, target: [11.15, 1.12, 1.15], azimuth: -18, pitch: 4, distance: 2.55, cut: true },
-      { t: NEXT_END, target: [11.15, 1.12, 1.12], azimuth: -14, pitch: 4, distance: 2.3 },
+      { t: 4.2, target: [11.15, 0.9, 1.15], azimuth: -18, pitch: 10, distance: 3.5, cut: true },
+      { t: NEXT_END, target: [11.15, 0.9, 1.12], azimuth: -14, pitch: 10, distance: 3.15 },
     ],
   },
   script: script('billpayer', 12 * 60 + 30, NEXT_END, 'Third floor', [{ from: 0.5, to: KNOCK }]),
@@ -260,8 +268,8 @@ export const MEET_NURSEFLAT: MeetSlotTake = {
       { t: 0, target: [2.8, 0.8, 3.0], azimuth: 38, pitch: 24, distance: 4.6 },
       { t: 4.15, target: [2.2, 0.8, 3.4], azimuth: 44, pitch: 20, distance: 3.9 },
       /* The sideboard: a row of spare lamps, and the two of them by it. */
-      { t: 4.2, target: [1.4, 1.1, 4.0], azimuth: 84, pitch: 5, distance: 2.6, cut: true },
-      { t: FLAT_END, target: [1.4, 1.1, 4.0], azimuth: 88, pitch: 5, distance: 2.35 },
+      { t: 4.2, target: [1.5, 0.9, 3.9], azimuth: 28, pitch: 9, distance: 3.0, cut: true },
+      { t: FLAT_END, target: [1.5, 0.9, 3.95], azimuth: 32, pitch: 9, distance: 2.75 },
     ],
   },
   script: script('billpayer', 12 * 60 + 31, FLAT_END, 'Flat 3C', [{ from: 0.4, to: 2.8 }]),
@@ -352,6 +360,8 @@ export const MEET_LOBBY: MeetSlotTake = {
 const OUT_OF_LIFT: PlanPoint = [1.5, 1.2];
 const AT_12A: PlanPoint = [6.0, 1.3];
 const ASIDE_12A: PlanPoint = [6.45, 1.45];
+/** In for the hug. */
+const HUG_12A: PlanPoint = [6.25, 1.2];
 const IN_12A: PlanPoint = [6.0, 0.7];
 const BEHIND_12A: PlanPoint = [6.0, -0.9];
 const BELL = 3.6;
@@ -361,7 +371,7 @@ const FRIEND_END = 13.6;
 const FRIEND_FREELOADER: readonly Blocking[] = [
   { from: 0, to: BELL, path: [OUT_OF_LIFT, [3.6, 1.75], AT_12A] },
   { from: BELL, to: 4.5, at: AT_12A, facing: 180, clip: 'press-button', expression: 'smug' },
-  { from: 4.5, to: OPENS_12A, at: AT_12A, facing: 180, clip: 'look-around', expression: 'neutral' },
+  { from: 4.5, to: OPENS_12A, at: AT_12A, facing: 180, clip: 'look-around', expression: 'wink' },
   { from: OPENS_12A, to: OPENS_12A + 0.5, path: [AT_12A, ASIDE_12A] },
   {
     from: OPENS_12A + 0.5,
@@ -372,8 +382,17 @@ const FRIEND_FREELOADER: readonly Blocking[] = [
     expression: 'sad',
   },
   { from: 7.9, to: 11.3, at: ASIDE_12A, look: 'bosslady', clip: 'listen', expression: 'surprised' },
-  { from: 11.3, to: 12.4, at: ASIDE_12A, look: 'bosslady', clip: 'cheer', expression: 'happy' },
-  { from: 12.4, to: FRIEND_END, at: ASIDE_12A, look: 'bosslady', clip: 'hug', expression: 'happy' },
+  { from: 11.3, to: 12.2, at: ASIDE_12A, look: 'bosslady', clip: 'cheer', expression: 'happy' },
+  { from: 12.2, to: 12.6, path: [ASIDE_12A, HUG_12A] },
+  { from: 12.6, to: 13.2, at: HUG_12A, look: 'bosslady', clip: 'hug', expression: 'happy' },
+  {
+    from: 13.2,
+    to: FRIEND_END,
+    at: HUG_12A,
+    look: 'bosslady',
+    clip: 'laugh',
+    expression: 'happy',
+  },
 ];
 
 const FRIEND_BOSSLADY: readonly Blocking[] = [
@@ -389,7 +408,15 @@ const FRIEND_BOSSLADY: readonly Blocking[] = [
   { from: 7.9, to: 9.3, at: IN_12A, look: 'freeloader', clip: 'eye-roll', expression: 'side-eye' },
   { from: 9.3, to: 11.3, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'happy' },
   { from: 11.3, to: 12.4, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'happy' },
-  { from: 12.4, to: FRIEND_END, at: IN_12A, look: 'freeloader', clip: 'hug', expression: 'happy' },
+  { from: 12.4, to: 13.2, at: IN_12A, look: 'freeloader', clip: 'hug', expression: 'happy' },
+  {
+    from: 13.2,
+    to: FRIEND_END,
+    at: IN_12A,
+    look: 'freeloader',
+    clip: 'laugh',
+    expression: 'happy',
+  },
 ];
 
 export const MEET_FRIEND: MeetSlotTake = {
@@ -421,8 +448,8 @@ export const MEET_FRIEND: MeetSlotTake = {
       { t: 0, target: [3.4, 0.75, 1.7], azimuth: 24, pitch: 18, distance: 5.0 },
       { t: 5.75, target: [5.2, 0.75, 1.5], azimuth: 30, pitch: 16, distance: 4.2 },
       /* At her door, side on, the two of them. */
-      { t: 5.8, target: [6.25, 1.12, 1.05], azimuth: -18, pitch: 4, distance: 2.55, cut: true },
-      { t: FRIEND_END, target: [6.25, 1.12, 1.02], azimuth: -14, pitch: 4, distance: 2.3 },
+      { t: 5.8, target: [6.25, 0.9, 1.05], azimuth: -18, pitch: 10, distance: 3.5, cut: true },
+      { t: FRIEND_END, target: [6.25, 0.9, 1.02], azimuth: -14, pitch: 10, distance: 3.15 },
     ],
   },
   script: script('freeloader', 10 * 60 + 54, FRIEND_END, 'Twelfth floor', [{ from: 0, to: BELL }]),

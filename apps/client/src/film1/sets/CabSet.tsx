@@ -142,7 +142,9 @@ function Cab({ rigRef }: { readonly rigRef: { current: HeroCarRig | null } }): R
       const pose = RIDING[i];
       if (m === undefined || pose === undefined) return;
       ridePose(m, pose);
-      m.expression = c.id === 'freeloader' ? (s < 9.6 ? 'smug' : 'happy') : 'neutral';
+      /* His line, then the city out of the window: starstruck, then delighted. */
+      m.expression =
+        c.id !== 'freeloader' ? 'neutral' : s < 9.6 ? 'smug' : s < 11.8 ? 'surprised' : 'happy';
       m.talk = talkAt(lips, c.id, t);
     });
     /* On the kerb: the arm up at the cab, then a look back at us, pleased with himself. */

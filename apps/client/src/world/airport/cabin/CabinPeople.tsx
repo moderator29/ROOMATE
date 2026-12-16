@@ -8,18 +8,33 @@
  */
 
 import { useMemo } from 'react';
-import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX, type CharacterId } from '@roomate/content';
+import {
+  AIRLINER_CABIN as C,
+  cabinRowZ,
+  cabinSeatX,
+  type CharacterBuild,
+  type CharacterId,
+  type Outfit,
+} from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 
-function Passenger({
+/** A raccoon in a seat: row from the front (0 first), seat 0 to 5 across, window to window. */
+export function SeatedRaccoon({
   row,
   seat,
   who,
+  build,
+  worn,
+  player = false,
 }: {
   readonly row: number;
   readonly seat: number;
   readonly who: CharacterId;
+  /** The player's own height, build and clothes; the cast wear their own. */
+  readonly build?: CharacterBuild | undefined;
+  readonly worn?: Outfit | undefined;
+  readonly player?: boolean;
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(() => {
     const x = cabinSeatX(seat);
@@ -27,7 +42,9 @@ function Passenger({
     const frame = restFrame({ x, z, surfaceY: C.cushionY, facing: 0, pose: 'sit' });
     return { current: { x, z, facing: frame.facing, speed: 0, action: 'sit', rest: frame } };
   }, [row, seat]);
-  return <CharacterRig characterId={who} motion={motion} />;
+  return (
+    <CharacterRig characterId={who} motion={motion} build={build} worn={worn} player={player} />
+  );
 }
 
 function Crew(): React.JSX.Element {
@@ -47,11 +64,24 @@ function Crew(): React.JSX.Element {
   return <CharacterRig characterId={C.crew.who} motion={motion} />;
 }
 
-export function CabinPeople(): React.JSX.Element {
+export interface CabinSeat {
+  readonly row: number;
+  readonly seat: number;
+}
+
+/** Everyone aboard; `free` is the player's own seat, which nobody else sits in. */
+export function CabinPeople({
+  free = null,
+}: {
+  readonly free?: CabinSeat | null;
+}): React.JSX.Element {
+  const aboard = C.passengers.filter(
+    ([row, seat]) => free === null || row !== free.row || seat !== free.seat,
+  );
   return (
     <group>
-      {C.passengers.map(([row, seat, who]) => (
-        <Passenger key={`${row}-${seat}`} row={row} seat={seat} who={who} />
+      {aboard.map(([row, seat, who]) => (
+        <SeatedRaccoon key={`${row}-${seat}`} row={row} seat={seat} who={who} />
       ))}
       <Crew />
     </group>

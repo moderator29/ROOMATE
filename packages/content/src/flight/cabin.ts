@@ -77,6 +77,16 @@ export const AIRLINER_CABIN = {
   crew: { who: 'server' as CharacterId, aheadOfTrolley: 0.62 },
   /** From a row's seat back forward to where a seated passenger's origin sits. */
   sitForward: 0.24,
+  /**
+   * The flight in play: how long he sits in the cabin before the landing,
+   * and the camera, a little ahead in the aisle and turned back to his seat.
+   */
+  ride: {
+    seconds: 12,
+    camera: { ahead: 2.1, height: 1.62, towardSeat: 0.35, aimY: 0.86, fov: 56 },
+    /** A slow sway in the air: metres of drift and its period in seconds. */
+    sway: { metres: 0.025, seconds: 5.5 },
+  },
   colours: {
     seat: '#2f4a66',
     seatAccent: '#c9a046',
@@ -104,3 +114,11 @@ export function cabinSeatX(seat: number): number {
   const inBlock = seat < 3 ? 2 - seat : seat - 3;
   return block * (aisle / 2 + seatWidth / 2 + inBlock * seatWidth);
 }
+
+/** What the screen says in the cabin while the flight is in the air. */
+export const CABIN_RIDE_COPY = {
+  seat: 'Seat',
+  cruising: 'Cruising. Snacks inbound.',
+  skip: 'Skip to landing',
+  skipNote: 'Seatbelt on',
+} as const;

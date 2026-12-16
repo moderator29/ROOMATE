@@ -50,26 +50,26 @@ describe('the trip to the coast', () => {
   });
 
   it('waits for the pass to be boarded', () => {
-    useTrip.getState().onTicket(pass(TO_COAST, false));
+    useTrip.getState().onLanded(pass(TO_COAST, false));
     expect(useTrip.getState().beat).toBeNull();
   });
 
   it('lands a boarded flight once, on the halt at Gull Point', () => {
-    useTrip.getState().onTicket(pass(TO_COAST, true));
+    useTrip.getState().onLanded(pass(TO_COAST, true));
     expect(useTrip.getState().beat).toBe('landing');
-    useTrip.getState().onTicket(pass(TO_COAST, true));
+    useTrip.getState().onLanded(pass(TO_COAST, true));
     vi.advanceTimersByTime(BEAT_MS);
     expect(useTrip.getState()).toMatchObject({ away: 'gull-point', beat: null });
     expect(usePlace.getState().place).toBe(SECOND_CITY);
     expect(usePlace.getState().landing).toEqual(COAST_ARRIVAL);
     const arrivals = usePlace.getState().arrivals;
-    useTrip.getState().onTicket(pass(TO_COAST, true));
+    useTrip.getState().onLanded(pass(TO_COAST, true));
     vi.advanceTimersByTime(BEAT_MS);
     expect(usePlace.getState().arrivals).toBe(arrivals);
   });
 
   it('flies home to the doorstep of Number 14', () => {
-    useTrip.getState().onTicket(pass(TO_COAST, true, 'HOMEAA'));
+    useTrip.getState().onLanded(pass(TO_COAST, true, 'HOMEAA'));
     vi.advanceTimersByTime(BEAT_MS);
     useTrip.getState().flyHome();
     expect(useTrip.getState().beat).toBe('home');

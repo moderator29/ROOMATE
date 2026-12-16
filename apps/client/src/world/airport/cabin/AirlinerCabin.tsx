@@ -34,7 +34,7 @@ import {
   trolley,
   type CabinSlot,
 } from './cabinKit.ts';
-import { CabinPeople } from './CabinPeople.tsx';
+import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
 import { flightMapTexture, windowTexture } from './cabinTextures.ts';
 
 const SLOTS: readonly CabinSlot[] = [
@@ -57,6 +57,8 @@ const STUCK = 0.32;
 export interface AirlinerCabinProps {
   /** On the ground the windows show the field; in the air, cloud. */
   readonly airborne: boolean;
+  /** The player's own seat, left empty for him; none in the studio. */
+  readonly free?: CabinSeat | null;
 }
 
 function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
@@ -109,7 +111,7 @@ function useMaps(airborne: boolean): {
   return { map, window };
 }
 
-export function AirlinerCabin({ airborne }: AirlinerCabinProps): React.JSX.Element {
+export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): React.JSX.Element {
   const maps = useMaps(airborne);
   const kit = useMemo(() => {
     const built = buildCabinKit();
@@ -252,7 +254,7 @@ export function AirlinerCabin({ airborne }: AirlinerCabinProps): React.JSX.Eleme
         <instancedMesh ref={lids} args={[kit.lid, plain, C.rows * 2]} frustumCulled={false} />
       )}
       <Suspense fallback={null}>
-        <CabinPeople />
+        <CabinPeople free={free} />
       </Suspense>
     </group>
   );

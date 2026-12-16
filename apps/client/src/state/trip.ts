@@ -4,7 +4,8 @@
  *
  * A destination hook on the flight the player already holds
  * (`state/flight.ts`), not a travel system of its own: boarding a flight
- * whose route ends at `saltmere-coast` plays a short landing beat and puts
+ * whose route ends at `saltmere-coast` rides in the cabin
+ * (`state/cabinRide.ts`), then plays a short landing beat and puts
  * him on the halt at Gull Point (`world/coast/play/`). Nothing here buys,
  * charges or refunds anything; the fare was paid at the desk. The trip is
  * for this session only: a reload is home, the way every session starts.
@@ -46,8 +47,8 @@ export interface TripStore {
   readonly beat: TripBeat | null;
   /** The pass already flown, so a boarded ticket lands once. */
   readonly flown: string | null;
-  /** Called when a ticket changes: a boarded flight to the coast lands. */
-  readonly onTicket: (ticket: Ticket | null) => void;
+  /** Called when a flight in the cabin lands (`state/cabinRide.ts`): one to the coast puts him there. */
+  readonly onLanded: (ticket: Ticket | null) => void;
   /** Fly home from Gull Point. */
   readonly flyHome: () => void;
 }
@@ -61,7 +62,7 @@ export const useTrip = create<TripStore>((set, get) => {
     beat: null,
     flown: null,
 
-    onTicket: (ticket) => {
+    onLanded: (ticket) => {
       if (ticket === null || !ticket.boarded || get().flown === ticket.code) return;
       if (ticketDestination(ticket) !== COAST_AIRPORT) return;
       set({ beat: 'landing', flown: ticket.code });

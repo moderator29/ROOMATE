@@ -1,6 +1,7 @@
 /**
  * The holiday, end to end: buy a seat to Saltmere Coast at the desk, scan
- * the pass at security, board at the gate, land, and stand at Gull Point;
+ * the pass at security, board at the gate, sit in the cabin in the seat on
+ * the pass, land, and stand at Gull Point;
  * then fly home to Number 14.
  *
  * Every step is the game's own (`world/airport/AirportVisit.tsx`,
@@ -52,6 +53,7 @@ const PROFILE = {
 test.use({ deviceScaleFactor: 1 });
 
 interface StoredTicket {
+  readonly seat: string;
   readonly gate: string;
   readonly group: number;
   readonly boardsAt: number;
@@ -115,7 +117,9 @@ test('book a seat to the coast, land, and stand at Gull Point', async ({ page },
      clock that keeps running while a software-rendered page loads. */
   await press(page.getByTestId('air-cabin').getByText('Comfort'));
   await press(page.getByTestId('air-buy-comfort'));
-  await expect.poll(async () => (await savedTicket(page))?.toName ?? '').toContain('Saltmere');
+  await expect
+    .poll(async () => (await savedTicket(page))?.toName ?? '', { timeout: 30_000 })
+    .toContain('Saltmere');
   /* Comfort comes with a hold bag: on the belt it goes, at the same desk. */
   if ((await savedTicket(page))?.holdBag === true) {
     await press(page.getByTestId('air-drop-bag'));
@@ -156,6 +160,18 @@ test('book a seat to the coast, land, and stand at Gull Point', async ({ page },
       { timeout: 90_000, intervals: [2000] },
     )
     .toMatch(/^(boarded|landed)/);
+
+  /* In the air: his seat in the cabin, the flight along the top, the
+     gate's prompt and pass chip gone. Skipped once the still is taken. */
+  await expect(page.getByTestId('cabin-ride')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('cabin-chip')).toContainText(ticket.seat);
+  await expect(page.getByTestId('air-gate-prompt')).toBeHidden();
+  await expect(page.getByTestId('air-pass')).toBeHidden();
+  /* The flight is twelve seconds long: the still is taken well inside it. */
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${OUT}/cabin-${size}.png` });
+  const skip = page.getByTestId('cabin-skip');
+  if (await skip.isVisible()) await skip.dispatchEvent('click');
 
   /* Wheels down: the landing card, then the halt at Gull Point. */
   await expect(page.getByTestId('coast-play')).toBeVisible({ timeout: 180_000 });

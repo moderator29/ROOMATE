@@ -1,0 +1,39 @@
+.key {
+  composes: iconKey from '../../ui/family.module.css';
+}
+
+.key.key {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-night-0) 35%, transparent);
+  color: var(--site-text-soft);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-state) var(--ease-out),
+    color var(--motion-state) var(--ease-out),
+    transform var(--motion-press) var(--ease-out);
+}
+
+.key.key:hover {
+  border-color: var(--site-gold);
+  color: var(--site-text);
+}
+
+.key.key:active {
+  transform: scale(0.94);
+}
+
+.key.key:focus-visible {
+  outline: 2px solid var(--site-gold);
+  outline-offset: 3px;
+}
+
+.key.keyOn {
+  border-color: color-mix(in srgb, var(--site-gold) 60%, transparent);
+  color: var(--site-gold-light);
+}

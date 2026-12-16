@@ -40,6 +40,7 @@ import {
   roommateAskToday,
   transferOnce,
   openGoal,
+  potShares,
   reachGoal,
   reviewSend,
   openWallet,
@@ -697,8 +698,9 @@ export const useJar = create<JarStore>((set, get) => {
      */
     reachedGoal: (goalId, today) => {
       const { goals, potMinor } = get();
+      const shares = potShares(goals, potMinor);
       const next = goals.map((goal) =>
-        goal.id === goalId ? reachGoal(goal, potMinor, today) : goal,
+        goal.id === goalId ? reachGoal(goal, shares.get(goal.id) ?? 0, today) : goal,
       );
       if (next.every((goal, i) => goal === goals[i])) return;
       set({ goals: next });

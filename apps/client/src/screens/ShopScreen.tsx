@@ -29,6 +29,7 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { useSession } from '../auth/index.ts';
 import { LiveShop } from './account/LiveShop.tsx';
+import { purseSource } from '../state/purse.ts';
 import { ItemThumb } from '../thumbs/index.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { PlaceMark } from './lifekit/PlaceMark.tsx';
@@ -78,18 +79,17 @@ type Till =
     };
 
 /**
- * The corner shop: one of two, chosen by whether anybody is signed in.
+ * The corner shop, spending the one game purse (DECISIONS, 16 December).
  *
- * A signed-in player shops the real one — the server's stock, the server's
- * prices, the server's balance, every purchase an audited transaction. A
- * player with no account shops the local catalogue out of the purse their
- * own browser keeps, which is the game ROOMATE has always been playable as
- * and must stay playable as: an account is a way to keep a flat, never a
- * gate in front of one.
+ * Signed in or not, play spends the purse the HUD shows: the local
+ * catalogue, bought out of the coins the Jar keeps. An account is a way to
+ * keep a flat, never a gate in front of one, and never a second purse in
+ * the same street. The live shop, on the server's stock and the account
+ * wallet, opens only under purse B (`state/purse.ts`).
  */
 export function ShopScreen(): React.JSX.Element {
   const signedIn = useSession((s) => s.status) === 'signedIn';
-  return signedIn ? <LiveShop /> : <LocalShop />;
+  return signedIn && purseSource() === 'account' ? <LiveShop /> : <LocalShop />;
 }
 
 /**

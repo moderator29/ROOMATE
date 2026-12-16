@@ -111,6 +111,7 @@ function effectsFor(def: InteractionDef, agentId: string, objectId: string): Int
     durationMinutes: def.durationMinutes,
     needDeltas: def.needDeltas,
     moneyDelta: def.moneyDelta,
+    pocketDelta: 0,
     cleanlinessDelta: def.cleanlinessDelta,
     anim: def.anim,
     isChore: def.chore === true,

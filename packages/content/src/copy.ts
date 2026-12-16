@@ -830,7 +830,7 @@ export const SHELL_COPY = {
   'phone.tonight.buy': 'Ticket {amount}',
   'phone.tonight.with': '{act} at {venue}',
   'phone.tonight.buying': 'Asking the box office',
-  'phone.tonight.pay': 'Pay {amount}',
+  'phone.tonight.pay': 'Pay {amount} of yours',
   'phone.tonight.cancel': 'Not now',
   'phone.tonight.retry': 'Try again',
   'phone.tonight.held': 'Ticket in your name',
@@ -1201,6 +1201,9 @@ export const SHELL_COPY = {
   'jar.note.sold': 'Sold to the shop',
   'jar.note.garage': 'At the garage',
   'jar.note.cut': 'Your cut of the day',
+  'jar.note.payIn': 'Into the rent jar',
+  'rent.payIn': 'Pay in {amount} of yours',
+  'rent.paidIn': 'Paid in. The jar looks less worried.',
 
   // Send: pick a player, name an amount, and pass the guard first.
   'send.title': 'Send',
@@ -1502,10 +1505,10 @@ export const SHELL_COPY = {
    * The wallet, as the server keeps it. Nothing on this list is a joke: a
    * balance, a price and a line of the ledger are exact or they are wrong.
    */
-  'wallet.heading': 'Your wallet',
+  'wallet.heading': 'Account coins',
   'wallet.balance.label': 'Balance',
-  'wallet.loading': 'Reading your wallet',
-  'wallet.failed': 'Could not read your wallet.',
+  'wallet.loading': 'Reading your account coins',
+  'wallet.failed': 'Could not read your account coins.',
   'wallet.ledger.heading': 'Coin in and out',
   'wallet.ledger.empty.title': 'Nothing has moved yet',
   'wallet.ledger.empty.line': 'Buy a coffee. The line below will say so.',

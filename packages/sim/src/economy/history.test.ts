@@ -17,6 +17,7 @@ import {
   totals,
 } from './history.js';
 import { credit, debit, openWallet, transfer, type Wallet } from './wallet.js';
+import { deposit, openSavings } from './banking.js';
 
 /** A wallet with a week of life in it, built only through the wallet's own API. */
 function lived(): Wallet {
@@ -217,6 +218,13 @@ describe('the few insights worth showing', () => {
 
   it('works out the daily rate, never rounding it up', () => {
     expect(dailyBurn(lived().ledger, 3, 3)).toBe(Math.floor(46_700 / 3));
+  });
+
+  it('never counts coins put in the Stash as spent: saving does not shorten the runway', () => {
+    const saved = deposit(lived(), openSavings('pebble'), 20_000, { day: 3, minuteOfDay: 600 });
+    if (!saved.ok) throw new Error(saved.reason);
+    expect(dailyBurn(saved.wallet.ledger, 3, 3)).toBe(Math.floor(46_700 / 3));
+    expect(spentOnDay(saved.wallet.ledger, 3)).toBe(42_000);
   });
 
   it('turns a rate into days of runway', () => {

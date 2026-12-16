@@ -635,6 +635,39 @@ const RECIPES: readonly Recipe[] = [
       };
     })(),
   },
+  {
+    /*
+     * The hush of falling snow, for sleet (the founder, 16 December: rain
+     * and snow falling together). Snow is the sound of a city with a
+     * blanket over it: the high end gone, a soft low breath of air that
+     * swells and settles, and now and then the faint tick of a wet flake
+     * on cloth. It sits under `tone-rain`, never over it, so sleet reads
+     * as rain softened rather than as a second weather.
+     */
+    id: 'tone-snow-hush',
+    seconds: 10,
+    seed: 517,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const breath = lowPass(380);
+      const under = lowPass(90);
+      const air = lowPass(1600);
+      const body = lowPass(700);
+      const tick = lowPass(1800);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        /* Two slow swells that do not divide into each other or the loop. */
+        const swell = 0.62 + 0.38 * (0.5 + 0.5 * sine(t, 0.1));
+        const drift = 0.8 + 0.2 * (0.5 + 0.5 * sine(t, 0.3));
+        const hush = (breath(noise) - under(noise)) * 2.4 * swell;
+        const sheen = (air(noise) - body(noise)) * 0.35 * drift;
+        const flake = random() < 0.0009 ? 1 : 0;
+        const settle = tick(flake * (random() * 2 - 1)) * 0.9;
+        return (hush + sheen + settle) * 0.5;
+      };
+    })(),
+  },
 
   /*
    * --- Story mode's three accents. `docs/design/STORY-SOUND.md` layer 5.

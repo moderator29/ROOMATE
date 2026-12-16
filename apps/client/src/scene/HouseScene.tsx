@@ -43,6 +43,7 @@ import { HomeLights } from './lighting/HomeLights.tsx';
 import { Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
+import { WindowRain } from './WindowRain.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
@@ -239,6 +240,15 @@ export function HouseScene({
     };
   }, [interior, rooms]);
 
+  /* Held across renders: the water on the glass and the fall outside are built from these. */
+  const glass = useMemo(
+    () => ({
+      bounds: planBounds(interior),
+      windows: interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window'),
+    }),
+    [interior],
+  );
+
   return (
     <Canvas
       // three 0.187 dropped the soft variant R3F still asks for by default.
@@ -331,6 +341,7 @@ export function HouseScene({
           />
         )}
         {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
+        {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         {children}
       </ModelBoundary>
     </Canvas>

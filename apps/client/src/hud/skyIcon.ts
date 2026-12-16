@@ -12,6 +12,7 @@ import {
   CloudMoon,
   CloudMoonRain,
   CloudRain,
+  CloudSnow,
   Moon,
   Sun,
   Sunrise,
@@ -36,5 +37,7 @@ export function skyIcon(phase: DayPhase, weather: WeatherId): LucideIcon {
       return dark ? CloudMoon : Cloud;
     case 'rain':
       return dark ? CloudMoonRain : CloudRain;
+    case 'sleet':
+      return CloudSnow;
   }
 }

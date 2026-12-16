@@ -15,7 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CLOCK, CROWD, LAMPS, type WeatherId } from '@roomate/content';
+import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
 import {
   clockHour,
   createClock,
@@ -183,6 +183,7 @@ export function CityLife({
         capacity={CROWD.population}
         viewerRef={viewerRef}
         rolesRef={roles}
+        umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
       />
       <Lamps layout={layout} strength={glow} />
       {breathe ? (

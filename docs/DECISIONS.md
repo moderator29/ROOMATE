@@ -3943,3 +3943,11 @@ The founder wants raccoons and townsfolk to do real physical things: bend down a
 - **Eight seated travel clips** (`clips/travel.ts`: talk, listen, argue, sip, phone, doze, belt, unbelt) are authored on the shared `SEATED` pose so every seated person keeps bent knees and feet down. Belt and unbelt are for the plane and the car.
 - **A can of fizz** (`fizz-can`, 8 coins, grocery) and a phone shape for held things, so the sipper and the phone user hold real catalogue items. No brand marks.
 - **The fare is the journey's own fare** (paid by `departOn` through the Jar as before); the ride is how the journey is shown, and "Skip to stop" settles the same journey. No money is moved by the ride itself.
+
+## 16 December 2026: the flight as he lives it, and airliner seats at raccoon knee height (flows builder)
+
+- **Airliner cushions are 0.32 m, armrests 0.22 m above them** (`AIRLINER_CABIN.cushionY`, `armrestAbove`), the same reasoning as the rail seats: every seated raccoon stands on the floor under the cushion's middle and plays a seated clip, so knees bend over the edge and soles are flat. The rest-frame sit, which left feet hanging, is gone from the cabin.
+- **The flight is a timed ride in the sim** (`flightRideAt`, content `FLIGHT_RIDE`): jet bridge, door, aisle, side-step into the row, `seat-slide` down, `seat-belt` with a click, the seatbelt sign on with a chime, taxi, roll, climb (8 degrees nose up, the lens takes 70 percent of it so the floor reads as tilting), sign off with a chime, trolley out, sign on for the descent, touchdown jolt, taxi in, sign off at the gate, belt off with a click, up, and back out to the bridge. Its clock runs on the cabin's drawn frames, replacing the twelve-second timer.
+- **"Skip to landing" goes to just before the touchdown**, so the landing is always seen; once down, the same button reads "Off the plane" and hands him to the trip.
+- **The row he squeezes into is kept clear of passengers** on his side of the aisle, so he never walks through anyone's knees.
+- **A lap belt is drawn on every seated passenger, and on him once it clicks** (`LAP_BELT`). The seatbelt sign is a pictogram with no words (`seatbeltSignTexture`), so it reads in any language.

@@ -119,3 +119,45 @@ export function windowTexture(airborne: boolean): Texture | null {
   }
   return finish(g);
 }
+
+/**
+ * The seatbelt sign: a seated figure with the belt across its lap, the
+ * picture every passenger knows in any language. White on a dark pane, so
+ * the sign glows only where the figure is drawn.
+ */
+export function seatbeltSignTexture(): Texture | null {
+  const g = canvas(192, 96);
+  if (g === null) return null;
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, 192, 96);
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = '#ffffff';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  /* The head, the back, the thigh and the shin: sat down, facing right. */
+  g.beginPath();
+  g.arc(84, 22, 9, 0, Math.PI * 2);
+  g.fill();
+  g.lineWidth = 12;
+  g.beginPath();
+  g.moveTo(80, 38);
+  g.lineTo(76, 62);
+  g.lineTo(104, 62);
+  g.lineTo(108, 84);
+  g.stroke();
+  /* The seat behind him. */
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(64, 30);
+  g.lineTo(62, 72);
+  g.lineTo(100, 72);
+  g.stroke();
+  /* The belt over the lap, with its buckle. */
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(70, 50);
+  g.lineTo(98, 58);
+  g.stroke();
+  g.fillRect(84, 48, 10, 10);
+  return finish(g);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLIGHTS, ROUTES, routeById } from '@roomate/content';
+import { FLIGHTS, LANDING_PLACES, ROUTES, routeById } from '@roomate/content';
 import { createRng } from '../core/rng.js';
 import { boardAt, checkInOpen, departureStatus, flightsFrom } from './schedule.js';
 import {
@@ -10,6 +10,8 @@ import {
   groupCalledAt,
   passSecurity,
   quoteWalkUp,
+  deskDepartures,
+  soldAtDesk,
 } from './ticket.js';
 
 const SEED = 4242;
@@ -97,7 +99,7 @@ describe('fares', () => {
 });
 
 describe('buying at the desk', () => {
-  const flight = flightsFrom('riverside-intl', 3, SEED)[1];
+  const flight = flightsFrom('riverside-intl', 3, SEED).filter(soldAtDesk)[0];
   if (flight === undefined) throw new Error('no flight');
   const open = flight.departsAt - 90;
 
@@ -176,7 +178,7 @@ describe('buying at the desk', () => {
 });
 
 describe('bag drop and boarding', () => {
-  const flight = flightsFrom('riverside-intl', 3, SEED)[1];
+  const flight = flightsFrom('riverside-intl', 3, SEED).filter(soldAtDesk)[0];
   if (flight === undefined) throw new Error('no flight');
   const open = flight.departsAt - 90;
   const sold = buyAtDesk({
@@ -242,5 +244,32 @@ describe('bag drop and boarding', () => {
   it('calls group one first and the others in turn', () => {
     expect(groupCalledAt({ boardsAt: 100, group: 1 })).toBe(100);
     expect(groupCalledAt({ boardsAt: 100, group: 3 })).toBe(100 + 2 * FLIGHTS.groupCallSimMinutes);
+  });
+});
+
+describe('what the desk sells', () => {
+  const day3 = flightsFrom('riverside-intl', 3, SEED);
+  const elsewhere = day3.find((f) => !LANDING_PLACES.includes(f.to));
+
+  it('lists only flights that land somewhere he can be', () => {
+    const list = deskDepartures(3 * DAY - 1, SEED);
+    expect(list.length).toBeGreaterThan(0);
+    for (const f of list) expect(LANDING_PLACES).toContain(f.to);
+  });
+
+  it('refuses a seat on a flight with nowhere to land', () => {
+    if (elsewhere === undefined) throw new Error('every route lands somewhere now');
+    expect(soldAtDesk(elsewhere)).toBe(false);
+    const out = buyAtDesk({
+      seed: SEED,
+      departure: elsewhere,
+      cabin: 'economy',
+      holdBag: false,
+      now: elsewhere.departsAt - 90,
+      purseMinor: 1_000_000,
+      rng: createRng(1),
+      current: null,
+    });
+    expect(out).toEqual({ ok: false, reason: 'not-sold' });
   });
 });

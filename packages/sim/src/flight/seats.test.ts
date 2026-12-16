@@ -3,13 +3,15 @@ import { FLIGHTS } from '@roomate/content';
 import { createRng } from '../core/rng.js';
 import { boardAt, checkInOpen } from './schedule.js';
 import { cabinRows, freeSeats, parseSeat, seatInCabin, takenSeats } from './seats.js';
-import { buyAtDesk, quoteWalkUp } from './ticket.js';
+import { buyAtDesk, quoteWalkUp, soldAtDesk } from './ticket.js';
 
 const SEED = FLIGHTS.scheduleSeed;
 const NOON = 13 * 60;
 
 function openFlight() {
-  const found = boardAt('riverside-intl', NOON, SEED).find((d) => checkInOpen(d, NOON));
+  const found = boardAt('riverside-intl', NOON, SEED).find(
+    (d) => soldAtDesk(d) && checkInOpen(d, NOON),
+  );
   if (found === undefined) throw new Error('a flight should be checking in at 13:00');
   return found;
 }

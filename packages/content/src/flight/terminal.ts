@@ -1094,6 +1094,7 @@ export const AIRPORT_FLIGHT_COPY = {
   refusal: {
     closed: 'Check-in is closed for that flight.',
     'not-flown': 'That cabin does not fly on this route.',
+    'not-sold': 'That flight is not sold at this desk.',
     'cannot-afford': 'Not enough coins for that fare.',
     'already-booked': 'You already hold a ticket for a later flight.',
     'seat-taken': 'Someone just took that seat. Pick another.',

@@ -65,6 +65,13 @@ export const AIRPORTS: readonly AirportDef[] = [
   { id: 'whitepine', name: 'Whitepine', boardName: 'Whitepine', gates: ['1', '2'] },
 ];
 
+/**
+ * The airports a flight can land the player in: home, and each place built
+ * to arrive at. The desk sells a seat only to one of these, so every ticket
+ * flies; a destination joins the list the day its place exists.
+ */
+export const LANDING_PLACES: readonly AirportId[] = ['riverside-intl', 'saltmere-coast'];
+
 export interface RouteDef {
   readonly id: string;
   readonly from: AirportId;

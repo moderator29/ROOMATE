@@ -8,7 +8,7 @@
  * once airborne.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   type BufferGeometry,
@@ -34,6 +34,7 @@ import {
   trolley,
   type CabinSlot,
 } from './cabinKit.ts';
+import { CabinPeople } from './CabinPeople.tsx';
 import { flightMapTexture, windowTexture } from './cabinTextures.ts';
 
 const SLOTS: readonly CabinSlot[] = [
@@ -76,7 +77,7 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
         color: '#000000',
         emissive: '#ffffff',
         emissiveMap: maps.window,
-        emissiveIntensity: 1.1,
+        emissiveIntensity: 0.85,
       });
     case 'lit':
       return new MeshStandardMaterial({
@@ -250,6 +251,9 @@ export function AirlinerCabin({ airborne }: AirlinerCabinProps): React.JSX.Eleme
       {plain !== undefined && (
         <instancedMesh ref={lids} args={[kit.lid, plain, C.rows * 2]} frustumCulled={false} />
       )}
+      <Suspense fallback={null}>
+        <CabinPeople />
+      </Suspense>
     </group>
   );
 }

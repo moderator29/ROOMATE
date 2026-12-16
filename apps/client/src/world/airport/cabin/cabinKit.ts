@@ -14,7 +14,8 @@
  * along it with the nose at +z.
  */
 
-import type { BufferGeometry } from 'three';
+import { BufferGeometry } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from '@roomate/content';
 import { blob, box, hoop, join, put, rod, softBox, tint } from '../../vehicles/build/geo.ts';
 
@@ -428,5 +429,24 @@ export function trolley(rowIndex: number): BufferGeometry {
 /** One slot's parts as one geometry, or null. */
 export function joinedCabinSlot(parts: CabinParts, slot: CabinSlot): BufferGeometry | null {
   const list = parts.get(slot);
-  return list === undefined || list.length === 0 ? null : join(list);
+  if (list === undefined || list.length === 0) return null;
+  return TEXTURED.has(slot) ? joinTextured(list) : join(list);
+}
+
+/** The slots drawn with a picture on them, which must keep their texture coordinates. */
+const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky']);
+
+/**
+ * Merge pieces that carry a picture. `join` drops texture coordinates
+ * (nothing else in the kit is textured), which left every window pane and
+ * seat-back screen sampling one corner of its picture: a flat white pane.
+ */
+function joinTextured(list: readonly BufferGeometry[]): BufferGeometry {
+  const pieces = list.map((piece) => {
+    const flat = piece.index === null ? piece : piece.toNonIndexed();
+    flat.deleteAttribute('color');
+    if (flat.getAttribute('normal') === undefined) flat.computeVertexNormals();
+    return flat;
+  });
+  return mergeGeometries(pieces, false) ?? new BufferGeometry();
 }

@@ -5423,14 +5423,14 @@
         "assets/gallery/candidates/kit-food-bin-lidded/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-bin-lidded/kit-food-bin-lidded.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, floor); 936 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5442,6 +5442,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, floor); 936 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5495,14 +5501,14 @@
         "assets/gallery/candidates/kit-food-condiment-station/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-condiment-station/kit-food-condiment-station.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 4016 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5514,6 +5520,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 4016 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5567,14 +5579,14 @@
         "assets/gallery/candidates/kit-food-drinks-fridge/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-drinks-fridge/kit-food-drinks-fridge.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 4516 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5586,6 +5598,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 4516 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5639,14 +5657,14 @@
         "assets/gallery/candidates/kit-food-espresso-machine/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-espresso-machine/kit-food-espresso-machine.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, surface); 4524 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5658,6 +5676,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, surface); 4524 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5711,14 +5735,14 @@
         "assets/gallery/candidates/kit-food-high-chair/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-high-chair/kit-food-high-chair.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, floor); 1940 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5730,6 +5754,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, floor); 1940 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5783,14 +5813,14 @@
         "assets/gallery/candidates/kit-food-meal-tray/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-meal-tray/kit-food-meal-tray.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, surface); 1954 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5802,6 +5832,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, surface); 1954 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5855,14 +5891,14 @@
         "assets/gallery/candidates/kit-food-menu-boards/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-menu-boards/kit-food-menu-boards.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, wall); 4260 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5874,6 +5910,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, wall); 4260 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5927,14 +5969,14 @@
         "assets/gallery/candidates/kit-food-napkin-dispenser/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-napkin-dispenser/kit-food-napkin-dispenser.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, surface); 1164 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -5946,6 +5988,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, surface); 1164 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -5999,14 +6047,14 @@
         "assets/gallery/candidates/kit-food-pastry-case/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-pastry-case/kit-food-pastry-case.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, surface); 3376 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6018,6 +6066,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, surface); 3376 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -6071,14 +6125,14 @@
         "assets/gallery/candidates/kit-food-recycling-station/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-recycling-station/kit-food-recycling-station.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 3696 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6090,6 +6144,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 3696 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -6143,14 +6203,14 @@
         "assets/gallery/candidates/kit-food-squeeze-bottles/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-squeeze-bottles/kit-food-squeeze-bottles.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, surface); 808 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6162,6 +6222,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, surface); 808 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -6215,14 +6281,14 @@
         "assets/gallery/candidates/kit-food-table-fixed-stools/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-table-fixed-stools/kit-food-table-fixed-stools.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 2776 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6234,6 +6300,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 2776 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -6287,14 +6359,14 @@
         "assets/gallery/candidates/kit-food-tray-stack/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-food-tray-stack/kit-food-tray-stack.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, surface); 1512 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -6306,6 +6378,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, surface); 1512 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16149,14 +16227,14 @@
         "assets/gallery/candidates/kit-shop-bag-trio/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-bag-trio/kit-shop-bag-trio.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, floor); 1512 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16168,6 +16246,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, floor); 1512 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16221,14 +16305,14 @@
         "assets/gallery/candidates/kit-shop-basket/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-basket/kit-shop-basket.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, floor); 1548 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16240,6 +16324,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, floor); 1548 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16293,14 +16383,14 @@
         "assets/gallery/candidates/kit-shop-card-terminal/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-card-terminal/kit-shop-card-terminal.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, surface); 852 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16312,6 +16402,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, surface); 852 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16365,14 +16461,14 @@
         "assets/gallery/candidates/kit-shop-cash-wrap/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-cash-wrap/kit-shop-cash-wrap.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 3696 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16384,6 +16480,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 3696 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16437,14 +16539,14 @@
         "assets/gallery/candidates/kit-shop-clothes-rail/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-clothes-rail/kit-shop-clothes-rail.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 4704 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16456,6 +16558,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 4704 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16509,14 +16617,14 @@
         "assets/gallery/candidates/kit-shop-display-table/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-display-table/kit-shop-display-table.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 3508 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16528,6 +16636,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 3508 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16581,14 +16695,14 @@
         "assets/gallery/candidates/kit-shop-dress-form/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-dress-form/kit-shop-dress-form.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, floor); 1968 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16600,6 +16714,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, floor); 1968 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16653,14 +16773,14 @@
         "assets/gallery/candidates/kit-shop-fitting-booth/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-fitting-booth/kit-shop-fitting-booth.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 3576 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16672,6 +16792,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 3576 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16725,14 +16851,14 @@
         "assets/gallery/candidates/kit-shop-mannequin-bust/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-mannequin-bust/kit-shop-mannequin-bust.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, surface); 972 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16744,6 +16870,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, surface); 972 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16797,14 +16929,14 @@
         "assets/gallery/candidates/kit-shop-ottoman/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-ottoman/kit-shop-ottoman.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 1360 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16816,6 +16948,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 1360 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16869,14 +17007,14 @@
         "assets/gallery/candidates/kit-shop-price-rail/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-price-rail/kit-shop-price-rail.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop-small, surface); 1080 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16888,6 +17026,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop-small, surface); 1080 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -16941,14 +17085,14 @@
         "assets/gallery/candidates/kit-shop-queue-posts/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-queue-posts/kit-shop-queue-posts.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, floor); 1788 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -16960,6 +17104,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, floor); 1788 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -17013,14 +17163,14 @@
         "assets/gallery/candidates/kit-shop-sales-counter/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-sales-counter/kit-shop-sales-counter.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 3984 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -17032,6 +17182,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 3984 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -17085,14 +17241,14 @@
         "assets/gallery/candidates/kit-shop-security-gates/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-security-gates/kit-shop-security-gates.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 1848 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -17104,6 +17260,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 1848 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -17157,14 +17319,14 @@
         "assets/gallery/candidates/kit-shop-shoe-display/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-shoe-display/kit-shop-shoe-display.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 4100 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -17176,6 +17338,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 4100 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -17229,14 +17397,14 @@
         "assets/gallery/candidates/kit-shop-trolley/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-trolley/kit-shop-trolley.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, prop, floor); 1484 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -17248,6 +17416,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, prop, floor); 1484 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],
@@ -17301,14 +17475,14 @@
         "assets/gallery/candidates/kit-shop-wall-shelving/preview/close.webp"
       ],
       "candidateFile": "assets/gallery/candidates/kit-shop-wall-shelving/kit-shop-wall-shelving.glb",
-      "status": "shortlisted",
+      "status": "approved",
       "decision": {
-        "by": "lane-g",
+        "by": "main-coordinator",
         "on": "2026-12-16",
-        "why": "Lane G prop kit (shop, furniture, floor); 4734 triangles before the intake's LODs.",
+        "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026",
         "licenceVerifiedBy": "lane-g",
-        "approvedBy": null,
-        "approvedOn": null,
+        "approvedBy": "main-coordinator",
+        "approvedOn": "2026-12-16",
         "verdict": null,
         "conditions": null,
         "assignedLane": null,
@@ -17320,6 +17494,12 @@
           "by": "lane-g",
           "on": "2026-12-16",
           "why": "Lane G prop kit (shop, furniture, floor); 4734 triangles before the intake's LODs."
+        },
+        {
+          "status": "approved",
+          "by": "main-coordinator",
+          "on": "2026-12-16",
+          "why": "Main coordinator approved all 30 shop and food court props (docs/screens/prop-kit/shop.jpg), 16 December 2026"
         }
       ],
       "notes": [],

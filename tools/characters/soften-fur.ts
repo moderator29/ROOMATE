@@ -3,6 +3,9 @@
  *
  *   pnpm tsx tools/characters/soften-fur.ts <in.glb> <out.glb> [radius] [shade] [paint]
  *
+ * With shade and paint both 0 it only turns the front of the face forward
+ * (`faceForward`), which is safe on any raccoon.
+ *
  * Each tuft is its own little hill with its own baked shadow: pale in the
  * middle, dark along the rim. Under a bright key light every one catches a
  * highlight on top and a dark line underneath, and a back seen up close
@@ -108,6 +111,8 @@ interface Body {
   free: Uint8Array;
   /** The ball radius in mesh units. */
   r: number;
+  /** 1 where the vertex hangs from the head. */
+  onHead: Uint8Array;
 }
 
 function readBody(prim: Primitive, names: readonly string[], fwd: V3, radius: number): Body | null {
@@ -120,6 +125,7 @@ function readBody(prim: Primitive, names: readonly string[], fwd: V3, radius: nu
   const P = new Float32Array(n * 3);
   const N = new Float32Array(n * 3);
   const free = new Uint8Array(n);
+  const onHead = new Uint8Array(n);
   const e: number[] = [], j: number[] = [], w: number[] = [];
   let lo = Infinity, hi = -Infinity;
   for (let v = 0; v < n; v++) {
@@ -134,11 +140,58 @@ function readBody(prim: Primitive, names: readonly string[], fwd: V3, radius: nu
     let b = 0;
     for (let k = 1; k < 4; k++) if ((w[k] ?? 0) > (w[b] ?? 0)) b = k;
     const bone = names[j[b] ?? 0] ?? '';
+    if (FACE.has(bone)) onHead[v] = 1;
     if (KEEP.has(bone)) continue;
     if (FACE.has(bone) && (e[0] ?? 0) * fwd[0] + (e[2] ?? 0) * fwd[2] > -0.1) continue;
     free[v] = 1;
   }
-  return { P, N, free, r: radius * (hi - lo) };
+  return { P, N, free, onHead, r: radius * (hi - lo) };
+}
+
+/** How far forward of the head joint, as a share of the face's reach, the front of the face starts. */
+const FRONT_SHARE = 0.45;
+/** The least a normal on the front of the face may face forward (the cosine of its angle to straight ahead). */
+const MIN_FORWARD = 0.95;
+
+/**
+ * Turns the front of the face to face the front. A generated face carries
+ * sharp little ridges and recesses (the Student's sculpted brow tufts, the
+ * seat of his own glasses) whose sides face out sideways or backwards. The
+ * cool kicker light behind him caught one of them and painted a blue-violet
+ * smear over the Boss Lady's left brow. Every normal on the front of the
+ * face that faces the front less than `MIN_FORWARD` is turned to face it
+ * exactly that much, keeping the way it leans across the face, so the face
+ * is lit from the front and the kicker only ever finds the cheeks' edge. The ears and the
+ * crown sit behind that line and keep their own.
+ */
+function faceForward(prim: Primitive, body: Body, head: V3 | null, fwd: V3): number {
+  const nrm = prim.getAttribute('NORMAL');
+  if (!nrm || !head) return 0;
+  const { P, N, onHead } = body;
+  const ahead = (v: number): number =>
+    ((P[v * 3] ?? 0) - head[0]) * fwd[0] + ((P[v * 3 + 1] ?? 0) - head[1]) * fwd[1] + ((P[v * 3 + 2] ?? 0) - head[2]) * fwd[2];
+  let reach = 0;
+  for (let v = 0; v < onHead.length; v++) if (onHead[v]) reach = Math.max(reach, ahead(v));
+  /* By place, not by bone: the brow's fur is weighted to the neck as often as to the head. */
+  const onFace = (v: number): boolean =>
+    ahead(v) >= FRONT_SHARE * reach && Math.abs((P[v * 3 + 1] ?? 0) - head[1]) <= 1.5 * reach;
+  let count = 0;
+  for (let v = 0; v < onHead.length; v++) {
+    if (!onFace(v)) continue;
+    const n: V3 = [N[v * 3] ?? 0, N[v * 3 + 1] ?? 0, N[v * 3 + 2] ?? 1];
+    const facing = n[0] * fwd[0] + n[1] * fwd[1] + n[2] * fwd[2];
+    if (facing >= MIN_FORWARD) continue;
+    /* Keep which way it leans across the face; set how far it faces forward to exactly MIN_FORWARD. */
+    const across = n.map((x, k) => x - facing * (fwd[k] ?? 0));
+    const acrossLength = Math.hypot(...across);
+    const side = Math.sqrt(1 - MIN_FORWARD * MIN_FORWARD);
+    nrm.setElement(
+      v,
+      across.map((x, k) => (acrossLength > 1e-6 ? (x / acrossLength) * side : 0) + MIN_FORWARD * (fwd[k] ?? 0)),
+    );
+    count++;
+  }
+  return count;
 }
 
 function softenShading(prim: Primitive, body: Body, strength: number): number {
@@ -305,7 +358,8 @@ for (const node of doc.getRoot().listNodes()) {
     const texture = prim.getMaterial()?.getBaseColorTexture();
     const texels = texture ? await softenPaint(prim, texture, body, PAINT) : 0;
     const normals = softenShading(prim, body, SHADE);
-    console.log(`${node.getName()}: ${normals} normals, ${texels} texels softened`);
+    const turned = faceForward(prim, body, head, fwd);
+    console.log(`${node.getName()}: ${normals} normals, ${texels} texels softened; ${turned} face normals turned forward`);
   }
 }
 

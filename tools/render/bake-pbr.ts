@@ -58,6 +58,10 @@ async function unpack(source: string, zipSize: string, scratch: string): Promise
 
 async function bake(id: PbrSetId, scratch: string): Promise<void> {
   const set = PBR_SETS[id];
+  if (!('gallery' in set)) {
+    console.log(`${id}: baked by ${set.baker}, skipped`);
+    return;
+  }
   const entry = approvedEntry(set.gallery);
   for (const { size, px, zip } of SIZES) {
     const dir = await unpack(set.source, zip, scratch);

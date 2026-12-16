@@ -8,6 +8,8 @@
  * worth coming home to. Every number the client draws them with is here.
  */
 
+import { MATERIAL_LIBRARY } from '../materials/library.js';
+
 export interface HeroShopfront {
   /** The building it is fitted to, by id. */
   readonly building: string;
@@ -105,7 +107,7 @@ export const HERO_CORNER = {
     /** The lamp's own light: brightness at night, how far it reaches, metres. */
     lampLight: 3.5,
     lampReachM: 6,
-    brass: '#b8913f',
+    brass: MATERIAL_LIBRARY.brass.colour,
     metal: '#26272a',
     /** Two potted conifers either side of the steps. */
     shrub: { potM: 0.5, heightM: 1.25, pot: '#6c625a', leaf: '#2c4a36' },

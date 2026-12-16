@@ -15,6 +15,7 @@
 
 import type { FloorKind, FloorSurface, InteriorStyleId, WallFinish } from '../apartment/types.js';
 import { KIT_COLOURS } from './kit.js';
+import { MATERIAL_LIBRARY } from '../materials/library.js';
 import type { PbrSetId } from '../render/look.js';
 
 /** How a floor material is drawn: its colours, its pattern and its sheen. */
@@ -72,15 +73,15 @@ export function interiorTextureUrl(
 
 export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
   oak: {
-    base: '#b58b5f',
+    /* The one oak (`MATERIAL_LIBRARY.oak`): the kit's furniture wood, laid as boards. */
+    base: MATERIAL_LIBRARY.oak.colour,
     detail: '#7d5a3a',
     pattern: 'planks',
-    module: [0.19, 1.5],
+    module: [0.2, 1],
     variation: 0.14,
-    roughness: 0.55,
+    roughness: MATERIAL_LIBRARY.oak.roughness,
     pbr: 'oak-floor',
-    /* Ref 16's floor: light wide oak boards. */
-    set: 'oak-light',
+    set: 'oak-boards',
   },
   walnut: {
     base: '#6f4b34',

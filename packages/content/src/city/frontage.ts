@@ -19,6 +19,8 @@
  * Nothing carries a word, a logo or a brand.
  */
 
+import { MATERIAL_LIBRARY } from '../materials/library.js';
+
 /** Real metres to the city's metres: 1.31 m townsperson over a 1.70 m adult. */
 export const FRONTAGE_SCALE = 1.31 / 1.7;
 
@@ -232,7 +234,7 @@ export const DEEP_END_FRONT = {
     /** Along the wall from the door, metres: the rope runs off to one side of the steps. */
     fromM: 2.35,
     colour: '#7a1a2a',
-    brass: '#c8a050',
+    brass: MATERIAL_LIBRARY.brass.colour,
   },
   /**
    * The two on the door at the foot of the steps, and the queue along the

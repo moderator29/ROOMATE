@@ -38,6 +38,19 @@ export type SharedMaterial = MeshStandardMaterial | MeshPhysicalMaterial;
 
 const made = new Map<LibraryMaterialId, SharedMaterial>();
 
+/**
+ * A library finish's colour, roughness and metalness as material parameters,
+ * for a file that builds its own material but must agree with the library.
+ */
+export function libraryParameters(id: LibraryMaterialId): {
+  color: Color;
+  roughness: number;
+  metalness: number;
+} {
+  const spec: LibraryMaterial = MATERIAL_LIBRARY[id];
+  return { color: new Color(spec.colour), roughness: spec.roughness, metalness: spec.metalness };
+}
+
 /** Builds one library entry as a fresh material (for a test, or a lane that must own its copy). */
 export function buildSharedMaterial(id: LibraryMaterialId): SharedMaterial {
   const spec: LibraryMaterial = MATERIAL_LIBRARY[id];

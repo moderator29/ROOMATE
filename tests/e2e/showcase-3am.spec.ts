@@ -98,18 +98,31 @@ for (const ending of ENDINGS) {
       info.project.name !== 'phone' && ending !== 'amends',
       'the other sizes film one ending',
     );
-    test.setTimeout(720_000);
+    /* Software rendering on a shared machine: the scene's clock never skips, so it waits. */
+    test.setTimeout(1_500_000);
     const size = info.project.name;
     await openNight(page);
 
     const on = page.getByTestId('showcase-on');
     await expect(on).toHaveAttribute('data-phase', 'intro', { timeout: 60_000 });
     await page.waitForTimeout(6_000);
+    /* A staged beat hides the HUD, never the way to pause (DECISIONS, 16 December). */
+    const pause = page.getByTestId('pause-button');
+    await expect(pause).toBeVisible();
+    /* On top of the letterbox, not under it: the topmost thing at its centre is the key. */
+    const box = await pause.boundingBox();
+    expect(box).not.toBeNull();
+    const onTop = await page.evaluate(
+      ({ x, y }) =>
+        document.elementFromPoint(x, y)?.closest('[data-testid="pause-button"]') !== null,
+      { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 },
+    );
+    expect(onTop, 'the pause key sits above the letterbox').toBe(true);
     if (ending === 'amends') await jpegShot(page, `${OUT}/${size}-1-sneak.jpg`);
 
     /* Frozen on the catch: the five answers on the right edge. */
     const sheet = page.getByTestId('comedy-choice');
-    await expect(sheet).toBeVisible({ timeout: 300_000 });
+    await expect(sheet).toBeVisible({ timeout: 720_000 });
     await expect(on).toHaveAttribute('data-phase', 'choosing');
     for (const kind of ENDINGS) {
       await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
@@ -128,7 +141,7 @@ for (const ending of ENDINGS) {
     await jpegShot(page, `${OUT}/${size}-3-ending-${ending}.jpg`);
 
     /* The ending plays out and control comes back. */
-    await expect(on).toHaveCount(0, { timeout: 180_000 });
+    await expect(on).toHaveCount(0, { timeout: 420_000 });
     await expect(page.getByTestId('hud')).toBeVisible();
     /*
      * The clock held while the scene played. It ran for minutes of real

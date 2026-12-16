@@ -142,8 +142,9 @@ export const CHARACTER_ARRIVING = {
  */
 export const STAGE_CONTACT_SHADOW = {
   /** Metres: a little wider than his stance, so the feet sit inside it. */
-  radius: 0.36,
-  opacity: 0.55,
+  radius: 0.34,
+  /* Summed over the stacked discs at the centre: the night floor is dark wood. */
+  opacity: 1.2,
 } as const;
 
 /**

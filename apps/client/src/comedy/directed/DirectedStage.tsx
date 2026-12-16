@@ -16,7 +16,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
-import type { Group, Mesh } from 'three';
+import type { Group } from 'three';
 import {
   CAT_LOOK,
   CONTAINER_TIMING,
@@ -35,7 +35,6 @@ import {
 } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
-import { softDisc } from '../../scene/ArrivingShadow.tsx';
 import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
@@ -205,7 +204,7 @@ function Actor({
   const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
   const [carrying, setCarrying] = useState<readonly string[]>([]);
   const carried = useRef('');
-  const shadow = useRef<Mesh>(null);
+  const shadow = useRef<Group>(null);
 
   useFrame(() => {
     const state = stateAt(blocking, sceneClock.time, locate);
@@ -255,21 +254,22 @@ function Actor({
 /** Just over the floor, so the floor never fights it. */
 const CONTACT_LIFT_M = 0.011;
 
+/** Stacked discs, widest first: a soft falloff with no texture to load or lose. */
+const CONTACT_STEPS = [1, 0.84, 0.68, 0.52, 0.36, 0.2] as const;
+
 /** The soft dark a staged raccoon stands in: the floor knows he is on it. */
-function ContactShadow({ ref }: { readonly ref: React.Ref<Mesh> }): React.JSX.Element {
-  const map = useMemo(softDisc, []);
+function ContactShadow({ ref }: { readonly ref: React.Ref<Group> }): React.JSX.Element {
   const { radius, opacity } = STAGE_CONTACT_SHADOW;
+  const each = opacity / CONTACT_STEPS.length;
   return (
-    <mesh
-      ref={ref}
-      name="stage-contact-shadow"
-      rotation-x={-Math.PI / 2}
-      scale={[radius * 2, radius * 2, 1]}
-      renderOrder={2}
-    >
-      <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial map={map} transparent opacity={opacity} depthWrite={false} />
-    </mesh>
+    <group ref={ref} name="stage-contact-shadow">
+      {CONTACT_STEPS.map((share) => (
+        <mesh key={share} rotation-x={-Math.PI / 2} renderOrder={2}>
+          <circleGeometry args={[radius * share, 28]} />
+          <meshBasicMaterial color="black" transparent opacity={each} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 

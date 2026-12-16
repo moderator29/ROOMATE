@@ -3973,3 +3973,11 @@ The founder wants raccoons and townsfolk to do real physical things: bend down a
 - **"Skip to landing" goes to just before the touchdown**, so the landing is always seen; once down, the same button reads "Off the plane" and hands him to the trip.
 - **The row he squeezes into is kept clear of passengers** on his side of the aisle, so he never walks through anyone's knees.
 - **A lap belt is drawn on every seated passenger, and on him once it clicks** (`LAP_BELT`). The seatbelt sign is a pictogram with no words (`seatbeltSignTexture`), so it reads in any language.
+
+## 2026-12-16 — Pigeons, washing, open windows, chimney smoke and rain on the street (films lane)
+
+- **Pigeons on the square** (`world/life/pigeons.ts`, `Pigeons.tsx`, `STREET_MOTION.birds`). There are three flocks of five to nine birds each, pecking about their spot. When the player comes within 3.5 m, the flock lifts off together, climbs away and circles. It comes back down once the spot is clear. The movement is pure and seeded, tested in `pigeons.test.ts`. They are drawn as one instanced mesh of about 100 triangles per bird. The wings fold on the ground and beat in the vertex shader.
+- **Washing on lines and curtains out of open windows** (`world/life/FacadeLife.tsx`). On the street wall's first two upper storeys, 30% of buildings hang a line of washing and 35% have an open window with a curtain billowing out of it. The line, the garments, the dark opening and the curtain are all one instanced mesh. Each is a cloth hinged at its top edge and swung by the trees' wind.
+- **Chimney stacks and smoke.** Half the street-wall roofs get a stack. The stacks are kit boxes batched with the district, so they add no draw call. On cold or wet days, smoke rises from them and drifts downwind, in one instanced billboard call that is fogged like the street.
+- **Rain outside winter** (`world/winter/RainStreet.tsx`, `RAIN_STREET`). A rain day used to only wet the road. Now the sleet's rain streaks fall on their own (one draw call), the puddles ring with drops and stand a little wider, and the lamps shine longer in the wet.
+- **Cost on the street:** three new draw calls (birds, cloth, smoke), plus the rain on rain days. There are no new textures and no new dependencies.

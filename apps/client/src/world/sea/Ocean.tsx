@@ -355,7 +355,7 @@ function fragmentShader(detailLayers: number, far: boolean): string {
       vec2 across = normalize(R.xz + 1e-4) - normalize(Ld.xz + 1e-4);
       float dv = R.y - Ld.y;
       float streak = exp(-dot(across, across) * ${f(SEA_HARBOUR_WATER.streakAcross)} - dv * dv * ${f(SEA_HARBOUR_WATER.streakAlong)});
-      streak += pow(max(dot(R, Ld), 0.0), ${f(SEA_SURFACE.lampPower)});
+      streak += pow(max(dot(R, Ld), 0.0), ${f(SEA_SURFACE.lampPower * SEA_HARBOUR_WATER.lobeTighten)});
       float fall = 1.0 / (1.0 + length(lamp.xz - wp.xz) * ${f(SEA_HARBOUR_WATER.streakFalloff)});
       colour += uLampColour * streak * ${f(SEA_SURFACE.lampStrength * SEA_HARBOUR_WATER.streakStrength)} * lamp.w * fall;
     }

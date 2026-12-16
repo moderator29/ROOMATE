@@ -26,7 +26,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { COAST_TOWN_SEA, HARBOUR, PIER } from '@roomate/content';
+import { COAST_TOWN_SEA, HARBOUR, PIER, YACHT_ROW } from '@roomate/content';
 import { hash2 } from '../../districts/noise.ts';
 import type { HarbourMaterials } from './harbourMaterials.ts';
 import type { Berth } from './harbourLayout.ts';
@@ -489,6 +489,57 @@ function Pontoon({
         material={m.timberDark}
       />,
     );
+  }
+  /*
+   * Yacht Row: a wider pontoon on its floats, west from the breakwater's
+   * east arm, piles along both edges, cleats for the yachts' lines, and a
+   * short ramp up to the breakwater's crown where it starts.
+   */
+  const Y = YACHT_ROW;
+  const rowLen = Y.toX - Y.fromX;
+  parts.push(
+    <Slab
+      key="yr"
+      at={[(Y.fromX + Y.toX) / 2, y - 0.1, Y.z]}
+      size={[rowLen, 0.22, Y.width]}
+      geometry={s.box}
+      material={m.planks}
+    />,
+    <Slab
+      key="yr-f"
+      at={[(Y.fromX + Y.toX) / 2, y - 0.42, Y.z]}
+      size={[rowLen, 0.48, Y.width * 0.88]}
+      geometry={s.box}
+      material={m.float}
+    />,
+    <mesh
+      key="yr-ramp"
+      position={[Y.toX + 1.5, y + 0.7, Y.z]}
+      rotation-z={0.45}
+      scale={[3.6, 0.12, 1.8]}
+      geometry={s.box}
+      material={m.planks}
+    />,
+  );
+  for (let x = Y.fromX + 2; x < Y.toX; x += 8) {
+    for (const side of [-1, 1]) {
+      parts.push(
+        <Slab
+          key={`yrp${x}${side}`}
+          at={[x, y + 1.2, Y.z + side * (Y.width / 2 + 0.15)]}
+          size={[0.22, 5, 0.22]}
+          geometry={s.post}
+          material={m.timberDark}
+        />,
+        <Slab
+          key={`yrc${x}${side}`}
+          at={[x + 3, y + 0.06, Y.z + side * (Y.width / 2 - 0.2)]}
+          size={[0.4, 0.1, 0.12]}
+          geometry={s.box}
+          material={m.metal}
+        />,
+      );
+    }
   }
   /* The gangway from the quay down to the spine, with its rails. */
   const fromZ = A.quayZ;

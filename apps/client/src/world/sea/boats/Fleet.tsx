@@ -22,7 +22,7 @@ import {
   SHIPPING_LINES,
 } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
-import { buildBoat, fishingBoat, helmSeat } from './boatKit.ts';
+import { HELM_SEAT_HEIGHT, buildBoat, fishingBoat, helmSeat } from './boatKit.ts';
 import { BoatBody } from './BoatBody.tsx';
 import { Livery } from './Livery.tsx';
 import { isDark } from '../harbour/harbourLayout.ts';
@@ -112,15 +112,17 @@ export function Fleet({
           ? (() => {
               const h = helmSeat(spec);
               return [
-                { x: h.x - 0.7, z: h.z, y: h.y },
-                { x: h.x - 0.7, z: -h.z, y: h.y },
+                { x: h.x, z: h.z, y: h.y },
+                { x: h.x, z: -h.z, y: h.y },
               ];
             })()
           : [
               { x: -0.05, z: 0, y: 0.32 },
               { x: -0.75, z: 0, y: 0.32 },
             ];
-      return seats.map((seat, k) => ({ seat, look: looks[i * 2 + k]?.look }));
+      /* On a speedboat they sit in the bucket seats; on a jet ski, astride its saddle. */
+      const seatY = c.kind === 'speed' ? HELM_SEAT_HEIGHT : 0.4;
+      return seats.map((seat, k) => ({ seat, seatY, look: looks[i * 2 + k]?.look }));
     });
   }, []);
   const fishingRefs = useRef<(Group | null)[]>([]);
@@ -221,7 +223,7 @@ export function Fleet({
       });
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
-      couples[i]?.forEach(({ seat, look }, k) => {
+      couples[i]?.forEach(({ seat, seatY, look }, k) => {
         if (look === undefined) return;
         aboard.push({
           id: `gull-couple-${String(i)}-${String(k)}`,
@@ -234,7 +236,7 @@ export function Fleet({
           activity: 'sitting',
           look,
           workwear: null,
-          seatY: 0.4,
+          seatY,
           reason: null,
           floorY: level + seat.y,
         });

@@ -37,7 +37,7 @@ const scratch = new Matrix4();
 const q = new Quaternion();
 const euler = new Euler();
 
-function placed(
+export function placed(
   geometry: BufferGeometry,
   at: readonly [number, number, number],
   turn: readonly [number, number, number] = [0, 0, 0],
@@ -299,9 +299,16 @@ export function fishingBoat(spec: BoatSpec): BoatParts {
   };
 }
 
-/** Where the helm seat is on a speedboat, in its own frame: the driver sits here. */
+/** A speedboat's bucket seat cushion, above the cockpit sole, metres. */
+export const HELM_SEAT_HEIGHT = 0.56;
+
+/**
+ * The driver's bucket seat on a speedboat, in its own frame: its cushion's
+ * centre over the cockpit sole (`y` is the sole; the cushion is
+ * `HELM_SEAT_HEIGHT` above it). The passenger's is the mirror, at -z.
+ */
 export function helmSeat(spec: BoatSpec): { x: number; y: number; z: number } {
-  return { x: -spec.length * 0.02, y: sheerAt(spec, 0.5) - 0.5, z: spec.beam * 0.2 };
+  return { x: spec.length * 0.08 - 0.78, y: sheerAt(spec, 0.5) - 0.5, z: spec.beam * 0.2 };
 }
 
 export function speedBoat(spec: BoatSpec): BoatParts {
@@ -319,36 +326,111 @@ export function speedBoat(spec: BoatSpec): BoatParts {
   deck.deleteAttribute('uv');
   deckParts.push(box([L * 0.95, 0.04, W * 0.84], [0, sole, 0]));
   white.push(box([L * 0.3, 0.12, W * 0.8], [L * 0.3, sheerAt(spec, 0.8) - 0.1, 0]));
-  /* The console with its wheel, the raked screen, two bucket seats and the bench aft. */
+  const accent: BufferGeometry[] = [];
+  /*
+   * The cockpit, seen into from the pontoon and from over the driver's
+   * shoulder (founder, 16 December: "show inside it"): two consoles with
+   * the screen framed across them, the helm's dark dash with its gauges and
+   * chart screen, the wheel and the throttle, two bucket seats with
+   * bolsters and headrests, padded sides, the bench aft, a rail round the bow.
+   */
   const consoleX = L * 0.08;
-  white.push(box([0.7, 0.75, 0.75], [consoleX, sole + 0.38, W * 0.2]));
-  white.push(box([0.7, 0.75, 0.75], [consoleX, sole + 0.38, -W * 0.2]));
+  const helmZ = helmSeat(spec).z;
+  for (const side of [-1, 1]) {
+    white.push(box([0.7, 0.75, 0.72], [consoleX, sole + 0.38, side * helmZ]));
+    /* The dash: a dark panel raked toward whoever sits behind it. */
+    glass.push(box([0.46, 0.05, 0.66], [consoleX - 0.12, sole + 0.8, side * helmZ], [0, 0, 0.45]));
+  }
   glass.push(box([0.05, 0.42, W * 0.8], [consoleX + 0.42, sole + 0.95, 0], [0, 0, -0.55]));
   metal.push(
-    placed(
-      new TorusGeometry(0.19, 0.025, 6, 18),
-      [consoleX - 0.3, sole + 0.9, W * 0.2],
-      [0, Math.PI / 2, -0.5],
-    ),
-  );
-  metal.push(
-    rod([consoleX - 0.3, sole + 0.9, W * 0.2], [consoleX - 0.05, sole + 0.75, W * 0.2], 0.03),
+    rod([consoleX + 0.53, sole + 1.14, -W * 0.4], [consoleX + 0.53, sole + 1.14, W * 0.4], 0.025),
   );
   for (const side of [-1, 1]) {
-    canvas.push(box([0.5, 0.12, 0.5], [consoleX - 0.75, sole + 0.5, side * W * 0.2]));
-    canvas.push(box([0.12, 0.5, 0.5], [consoleX - 1.0, sole + 0.75, side * W * 0.2]));
     metal.push(
       rod(
-        [consoleX - 0.75, sole, side * W * 0.2],
-        [consoleX - 0.75, sole + 0.44, side * W * 0.2],
-        0.04,
+        [consoleX + 0.3, sole + 0.76, side * W * 0.4],
+        [consoleX + 0.53, sole + 1.14, side * W * 0.4],
+        0.02,
       ),
     );
   }
+  /* Two gauges and the chart screen on the helm's dash. */
+  for (const dz of [-0.17, 0.17]) {
+    metal.push(
+      placed(
+        new TorusGeometry(0.065, 0.012, 5, 14),
+        [consoleX - 0.15, sole + 0.86, helmZ + dz],
+        [0, Math.PI / 2, 0.45],
+      ),
+    );
+  }
+  glass.push(box([0.03, 0.17, 0.26], [consoleX + 0.02, sole + 0.93, helmZ], [0, 0, 0.3]));
+  metal.push(box([0.04, 0.2, 0.3], [consoleX + 0.035, sole + 0.93, helmZ], [0, 0, 0.3]));
+  /* The wheel on its column, and the throttle by the driver's right hand. */
+  metal.push(
+    placed(
+      new TorusGeometry(0.19, 0.025, 6, 18),
+      [consoleX - 0.3, sole + 0.9, helmZ],
+      [0, Math.PI / 2, -0.5],
+    ),
+  );
+  metal.push(rod([consoleX - 0.3, sole + 0.9, helmZ], [consoleX - 0.05, sole + 0.75, helmZ], 0.03));
+  metal.push(
+    rod(
+      [consoleX - 0.2, sole + 0.72, helmZ + 0.42],
+      [consoleX - 0.32, sole + 0.92, helmZ + 0.42],
+      0.018,
+    ),
+  );
+  accent.push(ball(0.045, [consoleX - 0.32, sole + 0.94, helmZ + 0.42]));
+  for (const side of [-1, 1]) {
+    const z = side * helmZ;
+    /* A bucket seat: cushion, back, two bolsters, a headrest, piped in the accent. */
+    canvas.push(box([0.5, 0.12, 0.5], [consoleX - 0.75, sole + 0.5, z]));
+    canvas.push(box([0.12, 0.55, 0.5], [consoleX - 1.0, sole + 0.78, z], [0, 0, 0.12]));
+    canvas.push(box([0.13, 0.2, 0.18], [consoleX - 1.03, sole + 1.14, z], [0, 0, 0.12]));
+    for (const edge of [-1, 1]) {
+      canvas.push(box([0.42, 0.2, 0.08], [consoleX - 0.78, sole + 0.6, z + edge * 0.24]));
+    }
+    accent.push(box([0.52, 0.03, 0.52], [consoleX - 0.75, sole + 0.43, z]));
+    metal.push(rod([consoleX - 0.75, sole, z], [consoleX - 0.75, sole + 0.44, z], 0.04));
+    /* The cockpit's padded sides, from the bench to the consoles. */
+    canvas.push(
+      box([L * 0.5, 0.36, 0.08], [-L * 0.17, sheerAt(spec, 0.33) - 0.28, side * W * 0.41]),
+    );
+    accent.push(
+      box([L * 0.5, 0.03, 0.09], [-L * 0.17, sheerAt(spec, 0.33) - 0.08, side * W * 0.41]),
+    );
+  }
+  /* The bench across the stern, its back, and the stripe along it. */
   canvas.push(box([0.55, 0.42, W * 0.8], [-L * 0.38, sole + 0.21, 0]));
   canvas.push(box([0.14, 0.4, W * 0.8], [-L * 0.44, sole + 0.6, 0]));
-  /* The outboard on the transom. */
-  white.push(box([0.55, 0.8, 0.5], [-L * 0.5 - 0.25, sheerAt(spec, 0) + 0.1, 0]));
+  accent.push(box([0.57, 0.04, W * 0.81], [-L * 0.38, sole + 0.4, 0]));
+  /* A rail round the bow, on stanchions. */
+  const railY = sheerAt(spec, 0.8) + 0.28;
+  for (const side of [-1, 1]) {
+    const pts: [number, number, number][] = [0.55, 0.7, 0.85, 0.95].map((t) => [
+      (t - 0.5) * L,
+      railY,
+      side * halfBeamAt(spec, t) * 0.88,
+    ]);
+    for (let i = 1; i < pts.length; i += 1) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      if (p0 && p1) metal.push(rod(p0, p1, 0.018));
+    }
+    for (const p of pts) metal.push(rod([p[0], railY - 0.3, p[2]], p, 0.015));
+  }
+  /* The outboard on the transom: a rounded cowl with a band of the accent, the leg below. */
+  white.push(box([0.55, 0.62, 0.5], [-L * 0.5 - 0.25, sheerAt(spec, 0) + 0.02, 0]));
+  white.push(
+    placed(new SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 0.85), [
+      -L * 0.5 - 0.25,
+      sheerAt(spec, 0) + 0.32,
+      0,
+    ]),
+  );
+  accent.push(box([0.57, 0.08, 0.52], [-L * 0.5 - 0.25, sheerAt(spec, 0) + 0.12, 0]));
   metal.push(box([0.2, 0.9, 0.16], [-L * 0.5 - 0.3, -0.25, 0]));
   return {
     hull,
@@ -357,7 +439,7 @@ export function speedBoat(spec: BoatSpec): BoatParts {
     glass: merge(glass),
     metal: merge(metal),
     canvas: merge(canvas),
-    accent: null,
+    accent: merge(accent),
   };
 }
 

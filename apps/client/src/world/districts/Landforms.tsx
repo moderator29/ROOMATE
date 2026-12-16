@@ -86,12 +86,12 @@ function graniteColour(
   n: number,
   vein: number,
 ): boolean {
-  const top = granite * (0.7 + n * 0.6);
-  if (h > top + 3 && slope < 0.6) return false;
+  const top = granite * (0.8 + n * 0.4);
+  if (h > top + 1.5 && slope < 0.45) return false;
   out.copy(GRANITE).lerp(GRANITE_DARK, smooth(0.35, 0.75, vein) * 0.8 + n * 0.2);
   out.lerp(GRANITE_WET, 1 - smooth(0.1, 1.8, h));
   /* Above the bare rock, a short fringe of scrub into the grass. */
-  if (h > top && slope < 0.6) out.lerp(SCRUB, smooth(top, top + 3, h));
+  if (h > top && slope < 0.45) out.lerp(SCRUB, smooth(top, top + 1.5, h));
   return true;
 }
 
@@ -129,8 +129,24 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
     let r = 0.55;
     while (r < 1.35 && landformHeight(spec, dx * r, dz * r) > 0.4) r += 0.01;
     if (r >= 1.35) continue;
-    for (let k = 0; k < 2; k++) {
-      const out1 = r + (rand() - 0.35) * (6 / Math.max(spec.rx, spec.rz));
+    /* Now and then a sea stack stands off the shore, tall and narrow. */
+    if (rand() < 0.07) {
+      const off = r + (8 + rand() * 22) / Math.max(spec.rx, spec.rz);
+      const lx = dx * off;
+      const lz = dz * off;
+      const width = 3 + rand() * 4;
+      q.setFromAxisAngle(axis.set(0, 1, 0), rand() * Math.PI);
+      out.push(
+        new Matrix4().compose(
+          new Vector3(spec.x + lx * cos + lz * sin, spec.level - 1, spec.z - lx * sin + lz * cos),
+          q,
+          new Vector3(width, 6 + rand() * granite * 0.45, width * (0.7 + rand() * 0.5)),
+        ),
+      );
+      colours.push(GRANITE.clone().lerp(GRANITE_DARK, 0.3 + rand() * 0.4));
+    }
+    for (let k = 0; k < 3; k++) {
+      const out1 = r + (rand() - 0.2) * (12 / Math.max(spec.rx, spec.rz));
       const lx = dx * out1;
       const lz = dz * out1;
       const size = 1.1 + rand() * rand() * 4.6;

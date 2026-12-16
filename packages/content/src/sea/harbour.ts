@@ -477,11 +477,13 @@ export const SEA_HARBOUR_WATER = {
   /** How much of the open sea's ripple the basin keeps out: glassy, with the lamps drawn long in it. */
   basinStill: 0.76,
   /** A lamp streak: how tight across, how long along, and how it fades with distance. */
-  streakAcross: 4200,
-  streakAlong: 9,
+  streakAcross: 14000,
+  streakAlong: 5,
   streakFalloff: 0.045,
   /** A lamp's share of light in the water: enough to draw it out, never a blown sheet. */
-  streakStrength: 0.5,
+  streakStrength: 0.9,
+  /** How much tighter a lamp's round glow in the water is than the open sea's: columns, not a pool. */
+  lobeTighten: 6,
 } as const;
 
 /** Rain on the water: rings, their size and rate. */

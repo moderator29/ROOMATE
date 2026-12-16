@@ -18,7 +18,7 @@ import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import type { Group } from 'three';
 import { Crowd } from '../../life/Crowd.tsx';
 import { BoatBody } from '../boats/BoatBody.tsx';
-import { buildBoat } from '../boats/boatKit.ts';
+import { HELM_SEAT_HEIGHT, buildBoat } from '../boats/boatKit.ts';
 import type { BoatMaterials } from '../boats/boatMaterials.ts';
 import { isDark } from './harbourLayout.ts';
 import type { Wake } from '../Ocean.tsx';
@@ -111,7 +111,7 @@ export function Boarding({
               : ('standing' as const),
           look,
           workwear: null,
-          seatY: p.sitting ? 0.42 : null,
+          seatY: p.sitting ? HELM_SEAT_HEIGHT : null,
           reason: null,
           floorY: p.y,
         },

@@ -66,6 +66,8 @@ export interface RailDoorAnchor {
   readonly wait: V3;
   /** One step inside, in the vestibule, facing the platform. */
   readonly inside: V3;
+  /** The doorway's middle over the gap, halfway from the platform edge to the car's side. */
+  readonly sill: V3;
 }
 
 export interface RailSeatAnchor {
@@ -91,9 +93,32 @@ export const HERO_TRAIN_DOORS: readonly RailDoorAnchor[] = Array.from(
         at: [x, 0, TRAIN_SIDE_Z],
         wait: [x + 1.1, 0, PLATFORM_EDGE_Z - P.tactileWidth - 1.1],
         inside: [x, 0, TRAIN_SIDE_Z + 0.9],
+        sill: [x, 0, (TRAIN_SIDE_Z + PLATFORM_EDGE_Z) / 2],
       };
     }),
 ).flat();
+
+/**
+ * Where a rider lines up on the platform to board straight to `to`: on the
+ * line from `to` through the doorway's sill, `back` metres short of the sill.
+ * Walked from there to `to` in one straight leg, he crosses the gap square
+ * through the doorway's middle, never through a leaf or the frame; riders
+ * lined up at different `back`s and walked at one pace pass the sill in turn.
+ */
+export function boardingLineUp(
+  door: RailDoorAnchor,
+  to: { readonly x: number; readonly z: number },
+  back: number,
+): { x: number; z: number; facingDeg: number } {
+  const dx = to.x - door.sill[0];
+  const dz = to.z - door.sill[2];
+  const run = Math.hypot(dx, dz) || 1;
+  return {
+    x: door.sill[0] - (dx / run) * back,
+    z: door.sill[2] - (dz / run) * back,
+    facingDeg: (Math.atan2(dx, dz) * 180) / Math.PI,
+  };
+}
 
 /**
  * The carriage's seats: long benches along both sides between the doors

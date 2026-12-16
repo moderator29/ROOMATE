@@ -66,6 +66,16 @@ export const HERO_CAR = {
   door: {
     openDeg: { fl: 64, fr: 64, rl: 68, rr: 68 } satisfies Readonly<Record<HeroDoor, number>>,
     seconds: 0.8,
+    /**
+     * What a door sweeps as it swings (design frame, left side; the right
+     * mirrors it): the hinge line, and the leaf's reach from it to its
+     * trailing edge, handle and all. Measured on `hero-car.glb` (its hinge
+     * extras, and each door's panel from hinge to back edge), 16 December.
+     */
+    sweep: {
+      front: { hinge: [0.924, 0.759] as const, reachM: 1.14 },
+      rear: { hinge: [0.946, -0.33] as const, reachM: 1.1 },
+    },
   },
   /** Steering: the wheel's turns lock to lock, as a share of the road wheels' angle. */
   steeringRatio: 14,

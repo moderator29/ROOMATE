@@ -48,7 +48,7 @@ const CREW: Readonly<Record<Who, Passenger>> = {
 };
 const ORDER: readonly Who[] = ['boss', 'gymbro', 'billpayer', 'nightowl', 'freeloader'];
 export const CREW_LIST: readonly Passenger[] = ORDER.map((who) => CREW[who]);
-export const TRIP = tripBeats(CREW_LIST.length);
+export const TRIP = tripBeats(CREW_LIST);
 
 /* The last door shuts on the Freeloader's tail at 34.45 s. */
 const TRIP_LEAD = 34.45 - TRIP.allShut;

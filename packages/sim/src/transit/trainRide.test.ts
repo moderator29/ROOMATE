@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRAIN_RIDE } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, TRAIN_RIDE } from '@roomate/content';
 import { alongPath, trainRideAt, trainRideBeats, trainRideSeconds } from './trainRide.js';
 
 const STEP = 0.05;
@@ -116,5 +116,35 @@ describe('the train ride', () => {
     expect(at.x).toBeCloseTo(1, 6);
     expect(at.z).toBeCloseTo(2, 6);
     expect(at.facing).toBeCloseTo(Math.PI / 2, 6);
+  });
+});
+
+describe('through the train door', () => {
+  /** A raccoon's half width at the shoulders and belly, the widest of the cast. */
+  const BODY_HALF_M = 0.27;
+  const T = RIVERSIDE_CENTRAL.train;
+  const P = RIVERSIDE_CENTRAL.platforms;
+  const [doorX, trainSideZ] = TRAIN_RIDE.places.doorway;
+  const platformEdgeZ = P.islands[0] + P.width / 2;
+  /** The gap he crosses, from the platform edge to inside the car's side. */
+  const inBand = (z: number): boolean =>
+    z > Math.min(platformEdgeZ, trainSideZ) - BODY_HALF_M &&
+    z < Math.max(platformEdgeZ, trainSideZ) + BODY_HALF_M;
+
+  it('steps across only with the doors fully open', () => {
+    for (const f of frames()) if (inBand(f.player.z)) expect(f.doors).toBe(1);
+  });
+
+  it('crosses square through the clear doorway, clear of the leaves and the frame', () => {
+    /* Each leaf slides back to 5 cm short of the frame (the train draws it so). */
+    const clear = T.doorWidth / 2 - 0.05 - BODY_HALF_M;
+    let crossing = 0;
+    for (const f of frames()) {
+      if (inBand(f.player.z)) {
+        crossing += 1;
+        expect(Math.abs(f.player.x - doorX)).toBeLessThanOrEqual(clear);
+      }
+    }
+    expect(crossing).toBeGreaterThan(0);
   });
 });

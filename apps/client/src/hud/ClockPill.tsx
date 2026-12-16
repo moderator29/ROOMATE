@@ -11,12 +11,13 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatNumber, MARKET_ROW, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
+import { formatNumber, MARKET_ROW, PHASE_LABEL, t, WINTER, type DayPhase } from '@roomate/content';
 import { formatClock, weatherOnDay } from '@roomate/sim';
 import { cx } from '../ui/cx.ts';
 import { haptic, prefersReducedMotion } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
+import { winterAsked } from '../world/winter/season.ts';
 import { skyIcon } from './skyIcon.ts';
 import styles from './hud.module.css';
 
@@ -36,8 +37,13 @@ export function ClockPill(): React.JSX.Element {
   const phase = useGameStore((s) => s.phase);
   /* The city's sky, the one the street and its sound are under. */
   const weather = useMemo(() => weatherOnDay(MARKET_ROW.seed, clock.day), [clock.day]);
-  const Icon = skyIcon(phase, weather.id);
-  const sky = t('hud.clock.sky', { phase: PHASE_LABEL[phase], weather: weather.name });
+  /* A winter city is snowing whatever the day's roll: the pill says so, never "Clear". */
+  const snowing = useMemo(() => winterAsked(), []);
+  const Icon = skyIcon(phase, weather.id, snowing);
+  const sky = t('hud.clock.sky', {
+    phase: PHASE_LABEL[phase],
+    weather: snowing ? WINTER.skyName : weather.name,
+  });
   const [turning, setTurning] = useState(false);
   const was = useRef<DayPhase | null>(null);
 

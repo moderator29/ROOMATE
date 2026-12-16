@@ -6,6 +6,8 @@
  */
 
 export const WINTER = {
+  /** The sky in a word on the HUD clock while snow is falling: never "Clear" in a snowfall. */
+  skyName: 'Snow',
   /** Flakes in the box that travels with the camera. One draw call. */
   flakes: 9000,
   /** The box round the camera the flakes wrap in, metres: across and up. */

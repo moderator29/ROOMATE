@@ -2816,3 +2816,9 @@ Some options to give to the yatch agents to upgrade small from this views you ge
 ````text
 Bro if the film 4 can go over 5 mins that would make it get everywhere in the entire game I prefer it does pass the 5 mins even if it would get to 8 mins you get I want that big serious work have gone down also make it possible you go from a flat and enter Neigbour room too you get you know and they open it should be done by film 1 I guess it part contain flat so that action should happen and like friends Neigbour or next door or also one too that going shopping with a friend or going to visit a friend in another area you get the flow from my flat to road to cab to his place to the lift to enter and to get to his room and knock button when Knock it come and open it and you know and so on.. this are stuffs I need in film 1 too quick sharp and they friends Neigbour should show they talking you get what I mean when i get there to come open door and my knocking sound it should not be too loud you get and make it unique clean sharp and lovely!!! Clean easy additions please let's get this done asap all this works okay ?!  Use more Meshy for this if need be you get make all this clean sharp and lovely okay ?!
 ````
+
+## Follow-up 13 (16 Dec), word for word: ElevenLabs, high quality, real video only, inside every place
+
+````text
+And elevenlabs too bro make the videos quality and very good bro not some quick rubbish please okay same as the film 4 very very clean high quality entering every areas inside cars views airport inside planes views etc many many everywhere that can be caught and videos and make sure non of it is images but videos of all this stuffs videos capturing flows etc
+````

@@ -34,9 +34,12 @@ function bladeGeometry(): ReturnType<typeof mergeGeometries> {
 }
 
 /**
- * A programme, drawn rather than streamed: a sky that drifts from day to
- * dusk, hills rolling past, a sun, and a ticker along the bottom. Nothing
- * on it is a word or a mark, so nothing on it is anybody's channel.
+ * A programme, drawn rather than streamed, that cuts between two shots
+ * like a real evening's television: a sitcom set (two raccoons on a studio
+ * sofa under a warm lamp, a window behind them, a lower-third bar sliding
+ * in) and a nature film (a sky that drifts from day to dusk, hills rolling
+ * past). Nothing on it is a word or a mark, so nothing on it is anybody's
+ * channel.
  */
 const PROGRAMME_VERTEX = `
   varying vec2 vUv;
@@ -49,23 +52,63 @@ const PROGRAMME_VERTEX = `
 const PROGRAMME_FRAGMENT = `
   uniform float uTime;
   varying vec2 vUv;
-  void main() {
-    float t = uTime * 0.05;
-    float dusk = 0.5 + 0.5 * sin(t * 0.6);
+
+  float raccoon(vec2 uv, vec2 at, float size, float bob) {
+    vec2 p = (uv - at - vec2(0.0, bob)) / size;
+    float head = step(length(p * vec2(1.0, 1.15)), 0.5);
+    float ears = step(length(vec2(abs(p.x) - 0.34, p.y - 0.42)), 0.16);
+    float body = step(abs(p.x), 0.62 - p.y * 0.2) * step(p.y, -0.35) * step(-1.6, p.y);
+    return max(max(head, ears), body);
+  }
+
+  vec3 sitcom(vec2 uv, float t) {
+    vec3 wall = mix(vec3(0.86, 0.66, 0.46), vec3(0.95, 0.8, 0.6), uv.y);
+    float window = step(abs(uv.x - 0.5), 0.16) * step(abs(uv.y - 0.68), 0.16);
+    float bars = step(abs(uv.x - 0.5), 0.006) + step(abs(uv.y - 0.68), 0.006);
+    vec3 colour = mix(wall, vec3(0.42, 0.56, 0.86), window * (1.0 - min(bars, 1.0)));
+    float lamp = smoothstep(0.2, 0.0, distance(uv, vec2(0.86, 0.62)));
+    colour += vec3(0.25, 0.18, 0.08) * lamp;
+    float floorLine = step(uv.y, 0.22);
+    colour = mix(colour, vec3(0.42, 0.28, 0.2), floorLine);
+    float sofa = step(abs(uv.x - 0.5), 0.36) * step(0.18, uv.y) * step(uv.y, 0.4);
+    colour = mix(colour, vec3(0.74, 0.24, 0.18), sofa);
+    float talk = sin(t * 7.0);
+    float left = raccoon(uv, vec2(0.36, 0.5), 0.14, 0.008 * max(talk, 0.0));
+    float right = raccoon(uv, vec2(0.64, 0.5), 0.15, 0.008 * max(-talk, 0.0));
+    colour = mix(colour, vec3(0.46, 0.43, 0.42), max(left, right));
+    vec2 maskL = (uv - vec2(0.36, 0.505)) / 0.14;
+    vec2 maskR = (uv - vec2(0.64, 0.505)) / 0.15;
+    float masks = step(abs(maskL.y), 0.08) * step(abs(maskL.x), 0.36) + step(abs(maskR.y), 0.08) * step(abs(maskR.x), 0.36);
+    colour = mix(colour, vec3(0.12, 0.12, 0.13), min(masks, 1.0));
+    float third = smoothstep(0.0, 0.6, fract(t / 9.0) * 9.0 - 2.0);
+    float bar = step(uv.y, 0.17) * step(0.07, uv.y) * step(uv.x, 0.08 + 0.5 * third);
+    colour = mix(colour, vec3(0.14, 0.15, 0.22), bar);
+    colour = mix(colour, vec3(0.95, 0.74, 0.25), bar * step(uv.x, 0.1));
+    float lines = bar * step(0.14, uv.x) * step(0.5, fract(uv.y * 20.0)) * step(uv.x, 0.06 + 0.46 * third);
+    colour = mix(colour, vec3(0.9), lines * 0.8);
+    return colour;
+  }
+
+  vec3 nature(vec2 uv, float t) {
+    float dusk = 0.5 + 0.5 * sin(t * 0.03);
     vec3 skyTop = mix(vec3(0.33, 0.58, 0.86), vec3(0.42, 0.28, 0.55), dusk);
     vec3 skyLow = mix(vec3(0.78, 0.88, 0.95), vec3(0.98, 0.62, 0.42), dusk);
-    vec3 colour = mix(skyLow, skyTop, smoothstep(0.35, 1.0, vUv.y));
+    vec3 colour = mix(skyLow, skyTop, smoothstep(0.35, 1.0, uv.y));
     vec2 sun = vec2(0.72, mix(0.78, 0.48, dusk));
-    float glow = smoothstep(0.11, 0.06, distance(vUv * vec2(1.6, 1.0), sun * vec2(1.6, 1.0)));
+    float glow = smoothstep(0.11, 0.06, distance(uv * vec2(1.6, 1.0), sun * vec2(1.6, 1.0)));
     colour = mix(colour, vec3(1.0, 0.92, 0.7), glow);
-    float far = 0.42 + 0.06 * sin(vUv.x * 7.0 + t * 2.0) + 0.03 * sin(vUv.x * 17.0 - t);
-    colour = mix(colour, vec3(0.36, 0.52, 0.48), step(vUv.y, far));
-    float near = 0.3 + 0.07 * sin(vUv.x * 4.0 + t * 5.0 + 1.3);
-    colour = mix(colour, vec3(0.24, 0.42, 0.3), step(vUv.y, near));
-    float band = step(vUv.y, 0.12);
-    float ticks = step(0.5, fract(vUv.x * 9.0 - uTime * 0.35));
-    vec3 ticker = mix(vec3(0.12, 0.13, 0.16), vec3(0.85, 0.86, 0.88), ticks * step(0.04, vUv.y) * step(vUv.y, 0.08) * 0.8);
-    colour = mix(colour, ticker, band);
+    float far = 0.42 + 0.06 * sin(uv.x * 7.0 + t * 0.1) + 0.03 * sin(uv.x * 17.0 - t * 0.05);
+    colour = mix(colour, vec3(0.36, 0.52, 0.48), step(uv.y, far));
+    float near = 0.3 + 0.07 * sin(uv.x * 4.0 + t * 0.25 + 1.3);
+    colour = mix(colour, vec3(0.24, 0.42, 0.3), step(uv.y, near));
+    return colour;
+  }
+
+  void main() {
+    float shot = floor(uTime / 12.0);
+    vec3 colour = mod(shot, 3.0) < 2.0 ? sitcom(vUv, uTime) : nature(vUv, uTime);
+    /* A soft vignette and scan of light, so it reads as a lit panel, not a sticker. */
+    colour *= 0.82 + 0.18 * smoothstep(0.75, 0.2, distance(vUv, vec2(0.5)));
     gl_FragColor = vec4(colour, 1.0);
   }
 `;

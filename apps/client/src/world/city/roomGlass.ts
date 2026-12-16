@@ -143,6 +143,68 @@ const ROOM = /* glsl */ `
       }
       /* Deeper is darker; a little contact shade into the corners. */
       room *= mix( 1.0, 0.45, clamp( h.z, 0.0, 1.0 ) );
+      /*
+       * Furnished (16 December, the founder's order: lit rooms with things
+       * in them). Offices have a desk row with screens, and someone at a
+       * desk; homes have a sofa facing a television, a lamp in the corner.
+       * Each piece is a card standing at its own depth, so it slides
+       * against the back wall as the camera moves, like the real thing.
+       */
+      float isHome = step( 0.5, roomHash( id + 5.3 ) );
+      vec3 glowAdd = vec3( 0.0 );
+      float cardD = mix( 0.42, 0.62, isHome );
+      float tc = cardD / max( r.z, 1e-4 );
+      vec2 q = p + r.xy * tc;
+      bool onCard = false;
+      if ( tc < th && q.x > 0.0 && q.x < 1.0 ) {
+        if ( isHome < 0.5 ) {
+          /* The desk: a lit top edge over a dark front panel. */
+          if ( q.y < 0.3 && q.x > 0.08 && q.x < 0.92 ) {
+            room = q.y > 0.26 ? vec3( 0.66, 0.6, 0.52 ) : vec3( 0.2, 0.21, 0.23 );
+            onCard = true;
+          }
+          /* Two screens on it, glowing. */
+          float sx = abs( fract( q.x * 2.0 ) - 0.5 );
+          if ( q.y > 0.3 && q.y < 0.45 && sx < 0.14 ) {
+            room = vec3( 0.08 );
+            onCard = true;
+            if ( q.y > 0.315 && q.y < 0.435 && sx < 0.125 ) {
+              glowAdd = mix( vec3( 0.55, 0.8, 1.0 ), vec3( 0.95, 0.95, 1.0 ), roomHash( id + 2.9 ) );
+            }
+          }
+          /* Someone at the first desk in some offices: a raccoon's head and shoulders. */
+          vec2 who = q - vec2( 0.3, 0.38 );
+          float sat = step( 0.55, roomHash( id + 12.7 ) );
+          if ( sat > 0.5 && ( length( who * vec2( 1.0, 1.1 ) ) < 0.07
+              || ( abs( who.x ) < 0.11 && who.y < -0.03 && who.y > -0.16 )
+              || length( vec2( abs( who.x ) - 0.05, who.y - 0.065 ) ) < 0.025 ) ) {
+            room = vec3( 0.32, 0.31, 0.3 );
+            onCard = true;
+          }
+        } else {
+          /* The sofa: arms, a back and a seat, in the flat's own fabric. */
+          vec3 sofa = mix( vec3( 0.5, 0.36, 0.3 ), vec3( 0.32, 0.4, 0.5 ), roomHash( id + 21.4 ) );
+          float arm = step( q.x, 0.24 ) + step( 0.76, q.x );
+          if ( q.x > 0.16 && q.x < 0.84 && ( q.y < 0.17 || ( q.y < 0.28 && arm < 0.5 ) || ( q.y < 0.21 && arm > 0.5 ) ) ) {
+            room = sofa * ( q.y < 0.17 ? 0.8 : 1.0 );
+            onCard = true;
+          }
+        }
+      }
+      if ( !onCard && isHome > 0.5 && th == tz ) {
+        /* The television on the back wall, on; a lamp's shade glowing in the corner. */
+        if ( abs( h.x - 0.5 ) < 0.14 && h.y > 0.34 && h.y < 0.52 ) {
+          room = vec3( 0.05 );
+          if ( abs( h.x - 0.5 ) < 0.13 && h.y > 0.35 && h.y < 0.51 ) {
+            glowAdd = mix( vec3( 0.35, 0.55, 1.0 ), vec3( 1.0, 0.55, 0.4 ), roomHash( id + 30.2 ) ) * 0.8;
+          }
+        }
+        if ( length( ( h.xy - vec2( 0.12, 0.6 ) ) * vec2( 1.0, 1.6 ) ) < 0.07 ) glowAdd = vec3( 1.0, 0.8, 0.5 );
+        /* A picture over the sofa. */
+        if ( abs( h.x - 0.5 ) < 0.1 && h.y > 0.62 && h.y < 0.76 && roomHash( id + 33.3 ) > 0.4 ) {
+          room = mix( vec3( 0.7, 0.5, 0.3 ), vec3( 0.3, 0.5, 0.6 ), roomHash( id + 34.1 ) );
+        }
+      }
       /* Blinds, drawn down by a share that differs room to room. */
       float blind = roomHash( id + 9.9 );
       float drawn = blind > 0.55 ? ( blind - 0.55 ) * 1.6 : 0.0;
@@ -161,7 +223,9 @@ const ROOM = /* glsl */ `
         lit = emissive * light * level * on;
       }
       float day = uRoomDay * ( 0.55 + 0.9 * seed );
-      vec3 inside = room * ( lit * 1.4 + vec3( day ) );
+      /* Screens and shades give their own light, more of it when the room is lit. */
+      float litLevel = dot( lit, vec3( 0.333 ) );
+      vec3 inside = room * ( lit * 1.4 + vec3( day ) ) + glowAdd * ( 0.25 + litLevel * 1.6 ) * step( 0.02, litLevel + uRoomDay );
       vec3 blindLight = vec3( 0.7, 0.68, 0.64 ) * slats * ( dot( lit, vec3( 0.33 ) ) * 1.2 + uRoomDay * 1.3 );
       /* Grazing views see the sky in the glass, not the room. */
       float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );

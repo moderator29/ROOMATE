@@ -103,7 +103,10 @@ export interface LarderScreenProps {
   readonly onClose?: () => void;
 }
 
-export function LarderScreen({ startOn = 'stock', onClose }: LarderScreenProps = {}): React.JSX.Element {
+export function LarderScreen({
+  startOn = 'stock',
+  onClose,
+}: LarderScreenProps = {}): React.JSX.Element {
   useSavedDay();
   const routerBack = useRouter((s) => s.back);
   const back = onClose ?? routerBack;

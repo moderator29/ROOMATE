@@ -91,7 +91,7 @@ describe('what the player is offered (ACT-095)', () => {
     }
   });
 
-  it('keeps the roommates\' own Cook off the cooker for the player', () => {
+  it("keeps the roommates' own Cook off the cooker for the player", () => {
     const cooker = FLAT_3B.objects.find((o) => o.kind === 'cooker');
     expect(cooker).toBeDefined();
     if (cooker === undefined) return;

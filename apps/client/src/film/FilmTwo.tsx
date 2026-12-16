@@ -18,9 +18,7 @@ import { blockScene, type StagePose } from '../comedy/gate/blocking.ts';
 import { StagedCast, type StagedActor } from '../comedy/gate/StagedCast.tsx';
 import { splineAt } from '../world/winter/FilmCamera.tsx';
 import { FilmProps, type ActorSpots } from './FilmProps.tsx';
-
-/** The shot's clock, in milliseconds. */
-export const SHOT_CLOCK = { current: 0 };
+import { SHOT_CLOCK } from './shotClock.ts';
 
 function query(): URLSearchParams {
   return new URLSearchParams(window.location.search);

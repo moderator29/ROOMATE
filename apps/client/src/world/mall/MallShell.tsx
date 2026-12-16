@@ -26,6 +26,8 @@ const NO_SHADOW: ReadonlySet<MallMaterialKey> = new Set([
   'leafCard',
   'goods',
   'goodsGlow',
+  'print',
+  'printGlow',
 ]);
 
 interface MallShellProps {
@@ -63,7 +65,15 @@ export function MallShell({ hour }: MallShellProps): React.JSX.Element {
           castShadow={!NO_SHADOW.has(key)}
           receiveShadow={!NO_SHADOW.has(key)}
           renderOrder={
-            key === 'glass' || key === 'skyGlass' || key === 'warmPool' || key === 'dusk' ? 1 : 0
+            key === 'printGlow'
+              ? 2
+              : key === 'glass' ||
+                  key === 'skyGlass' ||
+                  key === 'warmPool' ||
+                  key === 'dusk' ||
+                  key === 'print'
+                ? 1
+                : 0
           }
         />
       ))}

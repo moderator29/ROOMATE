@@ -49,4 +49,17 @@ describe('every restaurant is its own place (founder, 16 December)', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(brandById(id), id).toBeDefined();
   });
+
+  it('writes its own lines on its walls, short and never shared (founder: visible text)', () => {
+    const words = (line: string): number => line.split(/\s+/).length;
+    for (const look of RESTAURANT_LOOKS) {
+      const { neon, notice, poster, art } = look.print;
+      for (const line of [neon, notice, poster]) expect(words(line), line).toBeLessThanOrEqual(12);
+      expect(art.length, look.brandId).toBeGreaterThanOrEqual(2);
+    }
+    for (const key of ['neon', 'notice', 'poster'] as const) {
+      const lines = RESTAURANT_LOOKS.map((look) => look.print[key]);
+      expect(new Set(lines).size, key).toBe(lines.length);
+    }
+  });
 });

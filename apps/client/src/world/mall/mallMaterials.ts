@@ -29,6 +29,7 @@ import {
   terrazzoTexture,
   timberSlatTexture,
 } from './mallTextures.ts';
+import { diningPrint } from './dining/print/atlas.ts';
 
 export type MallMaterialKey =
   | 'floor'
@@ -67,7 +68,11 @@ export type MallMaterialKey =
   /** Painted light: a lamp's warm pool on a table, a floor or a menu board, added on top. */
   | 'warmPool'
   /** Painted dimness: a soft dark band where a room's walls go up into shadow. */
-  | 'dusk';
+  | 'dusk'
+  /** The restaurants' printed writing and pictures (`dining/print/`): menus, art, notices. */
+  | 'print'
+  /** The same atlas self-lit: a lightbox menu, a neon line, a screen. */
+  | 'printGlow';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -93,6 +98,7 @@ export function mallMaterials(): MallMaterials {
   const leaves = leafSprayTexture();
   const pool = poolTexture();
   const dusk = duskTexture();
+  const print = diningPrint().texture;
   const unitTerrazzo = terrazzo.clone();
   unitTerrazzo.repeat.set(1 / 1.8, 1 / 1.8);
   const standard = (
@@ -178,6 +184,26 @@ export function mallMaterials(): MallMaterials {
       polygonOffset: true,
       polygonOffsetFactor: -2,
     }),
+    print: standard({
+      map: print,
+      vertexColors: true,
+      roughness: 0.6,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }),
+    /* Held a little under full white, so a lit board glows and is never blown out. */
+    printGlow: new MeshBasicMaterial({
+      map: print,
+      vertexColors: true,
+      color: new Color(0.92, 0.9, 0.86),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }),
     dusk: new MeshBasicMaterial({
       map: dusk,
       color: new Color('#000000'),
@@ -208,6 +234,7 @@ export function mallMaterials(): MallMaterials {
       brushed,
       pool,
       dusk,
+      print,
     ],
   };
   return shared;

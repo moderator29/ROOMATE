@@ -4103,3 +4103,11 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
 - **The corner shop ('still-open') has its own fit** (`convenienceFit`), not the supermarket's in miniature: a lit fridge wall, two snack gondolas, a counter with a hot cabinet and a coffee machine, a paper stand and an ice chest.
 - **The market hall's six stalls are six builds** (`scene/props/kinds/market.ts`): greens under a striped awning, cheese under glass, bread on shelves with baskets, fish on ice over white tile, flowers in tiered buckets, and spice in open sacks. Each has chalk price tags. They are laid out as two along the back and two back-to-back islands, so the walk from the door to the counter stays clear.
 - **The shopper who stood in a gondola end** now browses the aisle side of it.
+
+## 16 December 2026: restaurants carry real writing and pictures (lane 3, founder: "make some visible texting in the restaurants")
+
+- **One dining print atlas** (`world/mall/dining/print/`): a 2048 px canvas the twelve restaurants' menus, dish tags, screens, neon lines, door notices, posters and pictures are painted into at build time, drawn through two shared materials (`print`, `printGlow`). Menus show each brand's real dishes and prices from the brand bible (`formatCoins`), in the brand's own lettering family. Two draw calls for the whole mall; about 22 MB of GPU memory with mipmaps. `restaurantFits.test.ts` fails if the atlas ever runs out of room.
+- **Every room's own copy** lives in content (`RESTAURANT_LOOKS[].print`): a lit line, a door notice, a poster headline and the kinds of pictures it hangs. The tests hold every line to twelve words and unique to its room.
+- **Pictures are painted, never copied**: landscapes, still lifes, cut-out shapes, botanical prints, a dusk skyline, bold bands, posters, and the house raccoon's portrait.
+- **Softer furniture**: seat cushions, booth backs, banquettes and table tops use rounded boxes (`RoundedBoxGeometry`, already part of three's examples; no new dependency), one segment per curve, about a hundred triangles each.
+- Drinks on more tables (water carafes in the cafe, coffee and tea in the bakery, fizz at the burger grill) and a tall plant in each back corner.

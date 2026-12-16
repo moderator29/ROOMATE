@@ -3,7 +3,8 @@
  * is placed in Tower Quay. A developer tool, like `world.html`, left out of
  * the published build. `?view=` picks a framing (`views.ts`), `?hour=` the
  * time of day, `?t=` the sim second the moving parts start from, and
- * `?panel=off` hides the measurements for a clean shot.
+ * `?panel=off` hides the measurements for a clean shot; `?cam=x,y,z,tx,ty,tz[,fov]`
+ * stands the camera anywhere.
  *
  * `?flows=<unit id>` runs that shop's day of flows (`ShopFlowPeople`):
  * shoppers picking up and putting back, the queue and the till, the staff
@@ -70,6 +71,18 @@ function CameraSensor({
   return null;
 }
 
+/** `?cam=x,y,z,tx,ty,tz[,fov]`: a framing of one's own, for a close still. */
+function camParam(): {
+  position: readonly [number, number, number];
+  target: readonly [number, number, number];
+  fov: number;
+} | null {
+  const v = (query('cam') ?? '').split(',').map(Number);
+  if (v.length < 6 || v.some((n) => !Number.isFinite(n))) return null;
+  const [x = 0, y = 0, z = 0, tx = 0, ty = 0, tz = 0, fov = 55] = v;
+  return { position: [x, y, z], target: [tx, ty, tz], fov };
+}
+
 /** A shop's day of flows, run at the harness: one shopper in every 7 s a till, one stocker. */
 const FLOW_DAY = {
   shoppersPerTill: 60,
@@ -111,7 +124,9 @@ export function MallHarness(): React.JSX.Element {
   const flowUnit = query('flows');
   const flowSpots = useMemo(() => (flowUnit === null ? null : mallUnitSpots(flowUnit)), [flowUnit]);
   const framing =
-    (flowUnit === null || flowSpots === null ? null : flowFraming(flowUnit)) ?? MALL_VIEWS[view];
+    camParam() ??
+    (flowUnit === null || flowSpots === null ? null : flowFraming(flowUnit)) ??
+    MALL_VIEWS[view];
   const ownFlows = useMemo(() => (flowSpots === null ? [] : [flowSpots.placeId]), [flowSpots]);
   const flowOptions = useMemo(() => {
     const tills = Math.max(1, flowSpots?.tills.length ?? 1);

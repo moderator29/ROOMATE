@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MALL_UNITS, RESTAURANT_LOOKS, mallTenantById, unitContract } from '@roomate/content';
 import { fitMarks } from '../shopFit.ts';
+import { diningPrint } from './print/atlas.ts';
 
 const RESTAURANT_UNITS = MALL_UNITS.filter(
   (unit) => unit.brandId !== null && RESTAURANT_LOOKS.some((look) => look.brandId === unit.brandId),
@@ -42,4 +43,10 @@ describe('restaurant fit-outs', () => {
       }
     },
   );
+
+  it('prints every restaurant writing and pictures into the one atlas without running out', () => {
+    for (const unit of RESTAURANT_UNITS) marksOf(unit);
+    const atlas = diningPrint();
+    expect(atlas.overflowed()).toBe(false);
+  });
 });

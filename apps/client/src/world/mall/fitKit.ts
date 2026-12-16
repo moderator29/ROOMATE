@@ -15,6 +15,8 @@ import type { MallMaterialKey } from './mallMaterials.ts';
 
 export type Builder = MallBuilder<MallMaterialKey>;
 export type Rgb = readonly [number, number, number];
+/** A cell of a texture atlas: `[u0, v0, u1, v1]`. */
+export type UvRect = readonly [number, number, number, number];
 
 export function rgb(hex: string): Rgb {
   const colour = new Color(hex);
@@ -114,6 +116,34 @@ export interface Fitter {
     sd: number,
     colour?: Rgb,
   ): void;
+  /** A box with rounded edges, `radius` metres: a cushion, a padded back, a softened top. */
+  soft(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    su: number,
+    sy: number,
+    sd: number,
+    radius: number,
+    colour?: Rgb,
+  ): void;
+  /**
+   * A printed card facing `(du, dd)`: a cell of the dining print atlas
+   * (`dining/print/`), so writing and pictures are real, readable images.
+   * `lit` draws it self-lit, for a menu lightbox or a neon line.
+   */
+  print(
+    u: number,
+    y: number,
+    d: number,
+    width: number,
+    height: number,
+    du: number,
+    dd: number,
+    rect: UvRect,
+    lit?: boolean,
+  ): void;
   /** A colour from the brand, cycling through its palette and the neutrals. */
   tone(index: number): Rgb;
   /** Leave a spot for a person. */
@@ -195,6 +225,13 @@ export function fitter(
     brand === undefined
       ? []
       : [brand.palette.primary, brand.palette.secondary, brand.palette.accent].map(rgb);
+  /** A piece that stands on the floor in the way, recorded for the people who walk round it. */
+  const standing = (x: number, y: number, z: number, su: number, sy: number, sd: number): void => {
+    if (footprints === undefined || y - sy / 2 >= STANDS_BELOW_M || y + sy / 2 <= STEP_OVER_M)
+      return;
+    const [ax, az] = alongX ? [su, sd] : [sd, su];
+    footprints.push({ x, z, halfX: ax / 2, halfZ: az / 2 });
+  };
   return {
     w: frontage,
     depth,
@@ -202,14 +239,32 @@ export function fitter(
     put(key, u, y, d, su, sy, sd, colour) {
       const x = front.x + (alongX ? u : 0) - front.nx * d;
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
-      if (footprints !== undefined && y - sy / 2 < STANDS_BELOW_M && y + sy / 2 > STEP_OVER_M) {
-        const [ax, az] = alongX ? [su, sd] : [sd, su];
-        footprints.push({ x, z, halfX: ax / 2, halfZ: az / 2 });
-      }
+      standing(x, y, z, su, sy, sd);
       if (b === null) return;
       const options = colour === undefined ? {} : { colour };
       if (alongX) b.box(key, x, floorY + y, z, su, sy, sd, options);
       else b.box(key, x, floorY + y, z, sd, sy, su, options);
+    },
+    soft(key, u, y, d, su, sy, sd, radius, colour) {
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      standing(x, y, z, su, sy, sd);
+      if (b === null) return;
+      const options = colour === undefined ? {} : { colour };
+      if (alongX) b.softBox(key, x, floorY + y, z, su, sy, sd, radius, options);
+      else b.softBox(key, x, floorY + y, z, sd, sy, su, radius, options);
+    },
+    print(u, y, d, width, height, du, dd, rect, lit = false) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      const wx = (alongX ? du : 0) - front.nx * dd;
+      const wz = (alongX ? 0 : du) - front.nz * dd;
+      /* Always a colour, so every piece under the key carries one and they merge. */
+      b.card(lit ? 'printGlow' : 'print', x, floorY + y, z, width, height, Math.atan2(wx, wz), 0, {
+        colour: [1, 1, 1],
+        uvRect: rect,
+      });
     },
     cyl(key, u, y, d, radius, height, colour, top, segments = 16) {
       if (b === null) return;
@@ -251,8 +306,8 @@ export function fitter(
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
       const wx = (alongX ? du : 0) - front.nx * dd;
       const wz = (alongX ? 0 : du) - front.nz * dd;
-      /* Painted light and shade stretch their picture over the card; every other surface tiles in metres. */
-      const metric = key !== 'warmPool' && key !== 'dusk';
+      /* Painted light, shade and leaves stretch their picture over the card; every other surface tiles in metres. */
+      const metric = key !== 'warmPool' && key !== 'dusk' && key !== 'leafCard';
       const options = colour === undefined ? { metric } : { colour, metric };
       b.card(key, x, floorY + y, z, width, height, Math.atan2(wx, wz), 0, options);
     },

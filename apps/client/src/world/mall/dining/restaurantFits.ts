@@ -12,13 +12,15 @@
  */
 
 import { MALL_FRONT, type RestaurantLook, type SeatingKind } from '@roomate/content';
-import { rgb, type Fit, type Fitter } from '../fitKit.ts';
+import { rgb, type Fit, type Fitter, type Rgb } from '../fitKit.ts';
 import { colsOf, N, type Cols } from './cols.ts';
 import { COUNTERS } from './counters.ts';
+import { doorBoard, gallery, neonLine, plant, type FrameStyle } from './dressing.ts';
 import { dusk, floorPool, menuWash, tablePool } from './glow.ts';
 import { LIGHTS } from './lights.ts';
 import { MENUS, TABLEWARE } from './menus.ts';
 import { ALONG_MINUS, ALONG_PLUS, INTO, OUT, Place, type Facing } from './place.ts';
+import { roomPrint, type RoomPrint } from './print/roomPrint.ts';
 import { FLOORS, WALLS } from './rooms.ts';
 import { SEATING } from './seating.ts';
 import { TABLE_LENGTH, TABLE_TOP, TABLES } from './tables.ts';
@@ -38,12 +40,16 @@ interface Room {
   readonly counterLength: number;
   /** The middle of each side's dining strip, across the front (negative, positive). */
   readonly side: number;
+  /** The room's printed menu lines, pictures and notices. */
+  readonly print: RoomPrint;
 }
 
 function room(f: Fitter, look: RestaurantLook): Room {
+  const c = colsOf(look.colours);
   return {
     f,
-    c: colsOf(look.colours),
+    c,
+    print: roomPrint(look, c),
     look,
     top: MALL_FRONT.clearHeight - 0.05,
     counterD: f.depth - 1.55,
@@ -166,14 +172,24 @@ function noodleBarExtras(r: Room, wallU: number): void {
   f.cyl('goods', -mu, 0.9, md - 0.15, 0.075, 0.2, rgb('#cfe6ea'));
   for (let k = 0; k < 6; k += 1)
     f.cyl('goods', -mu, 0.9 + k * 0.03, md + 0.15, 0.04, 0.03, N.white, 0.045);
-  /* Long cloth banners hung on the slats above the ledges, a dish brushed on each. */
+  /* Long cloth banners hung on the slats above the ledges, a picture and two dishes on each. */
+  let banner = 0;
   for (const s of [-1, 1])
     for (const d of [1.6, 3.3, 5.0]) {
       const u = s * (f.w / 2 - 0.3);
       f.card('goods', u, 2.7, d, 0.5, 1.2, -s, 0, N.linen);
-      f.card('goods', u - s * 0.002, 2.95, d, 0.3, 0.3, -s, 0, c.seatTrim);
-      for (let k = 0; k < 4; k += 1)
-        f.card('goods', u - s * 0.002, 2.6 - k * 0.12, d, 0.06, 0.08, -s, 0, N.black);
+      f.print(u - s * 0.004, 2.85, d, 0.42, 0.62, -s, 0, r.print.art(banner, 0.42, 0.62));
+      f.print(
+        u - s * 0.004,
+        2.32,
+        d,
+        0.42,
+        0.28,
+        -s,
+        0,
+        r.print.menu(2, banner * 2, 0.42, 0.28, c.seatTrim),
+      );
+      banner += 1;
     }
 }
 
@@ -346,19 +362,60 @@ const LAYOUTS: Readonly<Record<string, Layout>> = {
   'drip-theory': parlour,
 };
 
+/**
+ * How each room hangs its pictures: rooms whose walls already carry frames,
+ * banners or shelves (the diner, the noodle bar, the cafe, the bistro, the
+ * bakery) print into those (`rooms.ts`) and hang nothing more here.
+ */
+const GALLERIES: Readonly<Record<string, (c: Cols) => { style: FrameStyle; y: number }>> = {
+  doughwheel: (c) => ({ style: { key: 'goods', colour: c.wood, lit: true }, y: 2.25 }),
+  grindshift: () => ({ style: { key: 'darkMetal', lit: false }, y: 2.3 }),
+  crumbcoat: () => ({ style: { key: 'darkMetal', lit: false }, y: 2.3 }),
+  bunline: (c) => ({ style: { key: 'goods', colour: c.wood, lit: false }, y: 2.25 }),
+  pearlwell: (c) => ({ style: { key: 'goods', colour: c.wallTrim, lit: false }, y: 2.2 }),
+  'pulp-mill': (c) => ({ style: { key: 'goods', colour: c.wood, lit: false }, y: 2.0 }),
+  'drip-theory': (c) => ({ style: { key: 'goods', colour: c.wood, lit: false }, y: 2.25 }),
+};
+
+/** The neon's colour: the room's most saturated colour that is not too dark to glow. */
+function tubeColour(c: Cols): Rgb {
+  const glow = (x: Rgb): number => {
+    const max = Math.max(...x);
+    return max < 0.12 ? -1 : max - Math.min(...x);
+  };
+  return [c.seat, c.wallTrim, c.shade, c.seatTrim].reduce((best, x) =>
+    glow(x) > glow(best) ? x : best,
+  );
+}
+
+/** The things every room has beyond its furniture: pictures, its lit line, the door board, plants. */
+function dress(r: Room): void {
+  const { f, c } = r;
+  const hang = GALLERIES[r.look.brandId];
+  if (hang !== undefined) {
+    const { style, y } = hang(c);
+    gallery(f, r.print, c, style, 1.0, r.counterD - 0.4, y);
+  }
+  neonLine(f, r.print, tubeColour(c), r.top);
+  doorBoard(f, r.print, c, AISLE + 0.2, 0.75);
+  /* A tall plant in each back corner, beside the counter's ends. */
+  for (const s of [-1, 1]) plant(f, s * (f.w / 2 - 0.55), r.counterD + 0.35, 1.5, s > 0 ? 1 : 0);
+}
+
 /** The restaurant's own fit-out: its walls and floor, its counter and menu, its room. */
 export function restaurantFit(look: RestaurantLook): Fit {
   return (f) => {
     const r = room(f, look);
-    WALLS[look.wall](f, r.c, r.top);
+    WALLS[look.wall](f, r.c, r.top, r.print);
     FLOORS[look.floor](f, r.c);
     /* A lit cove where the back wall meets the ceiling, in the room's own lamp colour. */
     f.put('goodsGlow', 0, r.top - 0.06, f.depth - 0.18, f.w - 0.6, 0.04, 0.02, r.c.glow);
     const menuWidth = Math.min(f.w - 1.6, 4.6);
-    MENUS[look.menu](new Place(f, 0, f.depth - 0.16, OUT), r.c, menuWidth);
+    MENUS[look.menu](new Place(f, 0, f.depth - 0.16, OUT), r.c, menuWidth, r.print);
     menuWash(f, r.c, menuWidth, 2.75);
     dusk(f, r.top);
     COUNTERS[look.counter](new Place(f, 0, r.counterD, OUT), r.c, r.counterLength);
     (LAYOUTS[look.brandId] ?? pizzeria)(r);
+    dress(r);
   };
 }

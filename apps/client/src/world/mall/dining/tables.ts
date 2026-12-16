@@ -39,7 +39,7 @@ export const TABLE_LENGTH: Readonly<Record<TableKind, number>> = {
 
 /** Yellow laminate with a ribbed chrome edge, on one chrome pedestal. */
 const dinerLaminate: Piece = (p, c) => {
-  p.box('goods', 0, 0.75, 0, 1.2, 0.03, 0.7, c.top);
+  p.soft('goods', 0, 0.752, 0, 1.2, 0.035, 0.7, 0.015, c.top);
   p.box('steel', 0, 0.735, 0, 1.22, 0.035, 0.72);
   p.cyl('steel', 0, 0, 0, 0.26, 0.03, undefined, 0.22, 16);
   p.cyl('steel', 0, 0.03, 0, 0.045, 0.7);
@@ -132,14 +132,14 @@ const marbleRound: Piece = (p) => {
 
 /** A dark rounded table on one stem, its edge in the brand's ochre. */
 const podTable: Piece = (p, c) => {
-  p.box('goods', 0, 0.725, 0, 0.8, 0.03, 0.7, c.top);
+  p.soft('goods', 0, 0.725, 0, 0.8, 0.035, 0.7, 0.016, c.top);
   p.box('goods', 0, 0.705, 0, 0.82, 0.015, 0.72, c.seat);
   p.cyl('darkMetal', 0, 0, 0, 0.07, 0.7);
 };
 
 /** A thick timber slab on two black trestles, for strangers to share. */
 const communalTable: Piece = (p, c) => {
-  p.box('goods', 0, 0.74, 0, 2.6, 0.07, 0.85, c.top);
+  p.soft('goods', 0, 0.74, 0, 2.6, 0.07, 0.85, 0.025, c.top);
   for (const x of [-1.05, 1.05]) {
     p.box('darkMetal', x, 0.36, 0, 0.06, 0.7, 0.7);
     p.box('darkMetal', x, 0.02, 0, 0.1, 0.04, 0.8);

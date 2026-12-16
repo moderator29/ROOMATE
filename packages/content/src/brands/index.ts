@@ -34,6 +34,7 @@ export {
   signText,
   SIGN_CONTRAST_FLOOR,
   SIGN_FACE,
+  LETTERING,
   type AtlasCell,
   type FlatUse,
   type SignAtlas,

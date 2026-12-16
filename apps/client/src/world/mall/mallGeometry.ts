@@ -20,6 +20,7 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface PieceOptions {
@@ -33,6 +34,8 @@ export interface PieceOptions {
   readonly colour?: readonly [number, number, number];
   /** A card's UVs in metres, like a box's, so a tiling material keeps its scale (`card` only). */
   readonly metric?: boolean;
+  /** A card's picture as a cell of an atlas, `[u0, v0, u1, v1]` (`card` only): printed writing and art. */
+  readonly uvRect?: readonly [number, number, number, number];
 }
 
 /**
@@ -137,6 +140,13 @@ export class MallBuilder<Key extends string> {
       const uv = geometry.getAttribute('uv');
       for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
     }
+    const rect = options?.uvRect;
+    if (rect !== undefined) {
+      const uv = geometry.getAttribute('uv');
+      const [u0, v0, u1, v1] = rect;
+      for (let i = 0; i < uv.count; i += 1)
+        uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    }
     geometry.rotateX(tilt);
     this.add(key, geometry, x, y, z, { ...options, rotY, rotZ: 0 });
   }
@@ -154,6 +164,27 @@ export class MallBuilder<Key extends string> {
   ): void {
     if (sx <= 0 || sy <= 0 || sz <= 0) return;
     this.add(key, meteredBox(sx, sy, sz, options?.uOffset ?? 0), x, y, z, options);
+  }
+
+  /**
+   * A box with its edges rounded off, `radius` metres: a cushion, a padded
+   * back, a table top with a softened edge. One segment per curve keeps it
+   * near a hundred triangles; it reads soft under the light, not boxy.
+   */
+  softBox(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    radius: number,
+    options?: PieceOptions,
+  ): void {
+    if (sx <= 0 || sy <= 0 || sz <= 0) return;
+    const r = Math.min(radius, sx / 2, sy / 2, sz / 2) * 0.999;
+    this.add(key, new RoundedBoxGeometry(sx, sy, sz, 1, r), x, y, z, options);
   }
 
   /** A box by its corners: the plain way to lay a slab or a wall. */

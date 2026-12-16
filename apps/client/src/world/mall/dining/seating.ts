@@ -15,10 +15,13 @@ const STOOL_Y = 0.74;
 const dinerBooth: Piece = (p, c) => {
   const w = 1.3;
   p.box('goods', 0, 0.22, 0, w, 0.44, 0.5, c.seatTrim);
-  p.box('goods', 0, 0.48, 0.02, w, 0.1, 0.52, c.seat);
-  p.box('goods', 0, 0.86, -0.27, w, 0.8, 0.14, c.seat);
+  p.soft('goods', 0, 0.49, 0.02, w - 0.02, 0.12, 0.52, 0.05, c.seat);
+  /* Two padded back cushions, channel-stitched down the middle of each. */
+  for (const x of [-0.33, 0.33])
+    p.soft('goods', x, 0.86, -0.25, w / 2 - 0.03, 0.74, 0.16, 0.06, c.seat);
+  p.box('goods', 0, 0.86, -0.29, w, 0.8, 0.1, c.seat);
   /* Rolled top and the pale piping that makes it a booth and not a sofa. */
-  p.box('goods', 0, 1.28, -0.27, w + 0.02, 0.06, 0.18, c.seatTrim);
+  p.soft('goods', 0, 1.28, -0.27, w + 0.02, 0.07, 0.18, 0.03, c.seatTrim);
   for (const x of [-0.33, 0.33]) p.box('goods', x, 0.86, -0.19, 0.03, 0.7, 0.02, c.seatTrim);
   p.box('steel', 0, 0.05, 0.25, w, 0.1, 0.02);
   for (const x of [-0.33, 0.33]) p.seat(x, 0.02, CHAIR_Y);
@@ -36,12 +39,12 @@ const swivelStool: Piece = (p, c) => {
 
 /** A square timber stool, four splayed legs and a low rail: the noodle bar's. */
 const timberStool: Piece = (p, c) => {
-  p.box('goods', 0, 0.71, 0, 0.36, 0.04, 0.36, c.seat);
+  p.soft('goods', 0, 0.71, 0, 0.36, 0.045, 0.36, 0.02, c.seat);
   for (const x of [-0.14, 0.14])
     for (const z of [-0.14, 0.14]) p.box('goods', x, 0.35, z, 0.04, 0.7, 0.04, c.seat);
   p.box('goods', 0, 0.22, 0.14, 0.28, 0.03, 0.03, c.seat);
   p.box('goods', 0, 0.22, -0.14, 0.28, 0.03, 0.03, c.seat);
-  p.box('goods', 0, 0.74, 0, 0.3, 0.012, 0.3, c.seatTrim);
+  p.soft('goods', 0, 0.745, 0, 0.3, 0.03, 0.3, 0.014, c.seatTrim);
   p.seat(0, 0, STOOL_Y);
 };
 
@@ -96,9 +99,9 @@ const mismatchedChairs: Piece = (p, c) => {
     p.panel('goods', 0, 0.82, -0.19, 0.32, 0.13, 0.02, rgb('#c9a86b'));
   } else {
     /* Fat upholstered tub in rust. */
-    p.box('goods', 0, 0.22, 0, 0.5, 0.44, 0.48, c.seatTrim);
-    p.box('goods', 0, 0.72, -0.21, 0.5, 0.56, 0.1, c.seatTrim);
-    for (const x of [-0.23, 0.23]) p.box('goods', x, 0.58, 0, 0.06, 0.3, 0.46, c.seatTrim);
+    p.soft('goods', 0, 0.22, 0, 0.5, 0.44, 0.48, 0.07, c.seatTrim);
+    p.soft('goods', 0, 0.72, -0.21, 0.5, 0.56, 0.12, 0.05, c.seatTrim);
+    for (const x of [-0.23, 0.23]) p.soft('goods', x, 0.58, 0, 0.08, 0.3, 0.46, 0.035, c.seatTrim);
   }
   p.seat(0, 0, CHAIR_Y);
 };
@@ -107,9 +110,9 @@ const mismatchedChairs: Piece = (p, c) => {
 const velvetBanquette: Piece = (p, c) => {
   const w = 2.4;
   p.box('goods', 0, 0.08, 0, w, 0.16, 0.56, c.wood);
-  p.box('goods', 0, 0.32, 0.02, w, 0.3, 0.56, c.seat);
+  p.soft('goods', 0, 0.33, 0.02, w, 0.3, 0.56, 0.06, c.seat);
   for (let i = 0; i < 4; i += 1) {
-    p.box('goods', -w / 2 + 0.3 + i * 0.6, 0.82, -0.25, 0.56, 0.7, 0.14, c.seat);
+    p.soft('goods', -w / 2 + 0.3 + i * 0.6, 0.82, -0.25, 0.57, 0.7, 0.16, 0.07, c.seat);
     p.ball('brass', -w / 2 + 0.3 + i * 0.6, 0.84, -0.17, 0.012);
   }
   p.box('brass', 0, 1.2, -0.28, w, 0.03, 0.06);
@@ -120,9 +123,9 @@ const velvetBanquette: Piece = (p, c) => {
 const diningArmchair: Piece = (p, c) => {
   for (const x of [-0.2, 0.2])
     for (const z of [-0.18, 0.18]) p.cyl('goods', x, 0, z, 0.02, 0.4, c.wood, 0.014, 6);
-  p.box('goods', 0, 0.44, 0, 0.5, 0.1, 0.48, c.seat);
-  p.box('goods', 0, 0.72, -0.22, 0.52, 0.5, 0.08, c.seat);
-  for (const x of [-0.25, 0.25]) p.box('goods', x, 0.62, -0.04, 0.07, 0.26, 0.4, c.seat);
+  p.soft('goods', 0, 0.44, 0, 0.5, 0.12, 0.48, 0.05, c.seat);
+  p.soft('goods', 0, 0.72, -0.22, 0.54, 0.52, 0.1, 0.045, c.seat);
+  for (const x of [-0.25, 0.25]) p.soft('goods', x, 0.62, -0.04, 0.08, 0.26, 0.42, 0.035, c.seat);
   p.box('brass', 0, 0.39, 0.24, 0.46, 0.015, 0.01);
   p.seat(0, 0, CHAIR_Y);
 };
@@ -133,8 +136,8 @@ const steelHighStool: Piece = (p, c) => {
     for (const z of [-0.15, 0.15]) p.box('darkMetal', x, 0.37, z, 0.025, 0.74, 0.025);
   p.box('darkMetal', 0, 0.26, 0.15, 0.3, 0.025, 0.025);
   p.box('darkMetal', 0.15, 0.26, 0, 0.025, 0.025, 0.3);
-  p.box('goods', 0, 0.76, 0, 0.38, 0.045, 0.34, c.seat);
-  p.box('goods', 0, 0.79, -0.04, 0.3, 0.02, 0.22, c.seatTrim);
+  p.soft('goods', 0, 0.76, 0, 0.38, 0.05, 0.34, 0.022, c.seat);
+  p.soft('goods', 0, 0.795, -0.03, 0.3, 0.025, 0.24, 0.012, c.seatTrim);
   p.seat(0, 0, STOOL_Y + 0.04);
 };
 
@@ -159,15 +162,15 @@ const bucketPod: Piece = (p, c) => {
   p.cyl('darkMetal', 0, 0, 0, 0.12, 0.02, undefined, 0.12, 10);
   p.cyl('darkMetal', 0, 0.02, 0, 0.03, 0.4);
   p.ball('goods', 0, 0.46, 0, 0.24, 0.32, c.seat);
-  p.box('goods', 0, 0.66, -0.17, 0.42, 0.42, 0.07, c.seat);
-  p.box('goods', 0, 0.88, -0.17, 0.3, 0.06, 0.07, c.seatTrim);
+  p.soft('goods', 0, 0.66, -0.17, 0.44, 0.42, 0.08, 0.04, c.seat);
+  p.soft('goods', 0, 0.88, -0.17, 0.32, 0.07, 0.08, 0.03, c.seatTrim);
   p.seat(0, 0, CHAIR_Y);
 };
 
 /** A long timber bench for three, on black steel trestles. */
 const communalBench: Piece = (p, c) => {
   const w = 2.4;
-  p.box('goods', 0, 0.44, 0, w, 0.06, 0.34, c.seat);
+  p.soft('goods', 0, 0.44, 0, w, 0.06, 0.34, 0.02, c.seat);
   for (const x of [-w / 2 + 0.2, w / 2 - 0.2]) {
     p.box('darkMetal', x, 0.21, 0, 0.04, 0.42, 0.3);
     p.box('darkMetal', x, 0.02, 0, 0.06, 0.04, 0.34);
@@ -179,8 +182,8 @@ const communalBench: Piece = (p, c) => {
 const cubeStool: Piece = (p, c) => {
   const which = Math.abs(Math.round(p.u * 5 + p.d * 3)) % 2;
   const colour = which === 0 ? c.seat : c.seatTrim;
-  p.box('goods', 0, 0.22, 0, 0.42, 0.42, 0.42, colour);
-  p.box('goods', 0, 0.44, 0, 0.44, 0.03, 0.44, which === 0 ? c.seatTrim : c.seat);
+  p.soft('goods', 0, 0.22, 0, 0.42, 0.42, 0.42, 0.07, colour);
+  p.soft('goods', 0, 0.425, 0, 0.43, 0.035, 0.43, 0.016, which === 0 ? c.seatTrim : c.seat);
   p.seat(0, 0, CHAIR_Y - 0.02);
 };
 
@@ -192,7 +195,7 @@ const crateStool: Piece = (p, c) => {
     p.box('goods', 0, y, -0.16, 0.38, 0.08, 0.02, c.seat);
   }
   p.box('goods', 0, 0.47, 0, 0.42, 0.03, 0.36, c.seat);
-  p.box('goods', 0, 0.5, 0, 0.36, 0.04, 0.3, c.seatTrim);
+  p.soft('goods', 0, 0.51, 0, 0.38, 0.06, 0.32, 0.028, c.seatTrim);
   p.seat(0, 0, CHAIR_Y + 0.04);
 };
 

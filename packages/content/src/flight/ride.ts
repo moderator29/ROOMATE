@@ -202,9 +202,14 @@ export const FLIGHT_RIDE_LENS = {
   /** Down the aisle behind him (boarding) or ahead of him (leaving), turned to his face. */
   aisle: { y: 1.55, back: 2.1, aimY: 1.05, fov: 54 },
   /** In the aisle a row ahead, looking back at him in his seat. */
-  seat: { ahead: 2.1, y: 1.62, towardSeat: 0.35, aimY: 0.86, fov: 56 },
-  /** Over his knees, down at the lap and the buckle. */
-  belt: { towardSeat: 0.55, y: 1.22, ahead: 0.42, aimY: 0.44, aimAhead: 0.1, fov: 44 },
+  seat: { ahead: 1.3, y: 1.45, towardSeat: 0.6, aimY: 0.9, fov: 50 },
+  /**
+   * From the aisle beside his row, down across his lap to the buckle: never
+   * over his head, where a big raccoon's head and shoulders fill the lens.
+   * `aisleX` is metres out from the aisle's middle toward his side; `clearM`
+   * the least sideways distance kept to his seat's middle.
+   */
+  belt: { aisleX: 0.08, clearM: 0.8, y: 1.12, ahead: 0.42, aimY: 0.46, aimAhead: 0.14, fov: 48 },
   /** From his seat, up at the sign over the row ahead. */
   sign: { y: 0.98, ahead: 0.1, fov: 50 },
   /** Over his shoulder, out of his window. */

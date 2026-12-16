@@ -15,16 +15,18 @@ export interface Dip {
 }
 
 export const DIPS: readonly Dip[] = [
-  { at: 6, half: 0.6, colour: '#0f1012' },
+  { at: 6, half: 0.4, colour: '#0f1012' },
   { at: 26, half: 0.35, colour: '#0f1012' },
   { at: 59.2, half: 0.4, colour: '#fbfaf7' },
   { at: 66.2, half: 0.35, colour: '#0f1012' },
   { at: 101.2, half: 0.35, colour: '#0f1012' },
   /* The match cut: the window's cloud whites the frame out and opens on the coast. */
-  { at: 123.2, half: 0.7, colour: '#fbfaf7' },
-  { at: 161.2, half: 0.45, colour: '#0f1012' },
-  { at: 166.2, half: 0.35, colour: '#fbfaf7' },
-  { at: 177.2, half: 0.6, colour: '#0f1012' },
+  { at: 126.4, half: 0.7, colour: '#fbfaf7' },
+  /* Off the train into the sun: the coast opens from above. */
+  { at: 138.6, half: 0.35, colour: '#fbfaf7' },
+  { at: 176.6, half: 0.45, colour: '#0f1012' },
+  { at: 181.6, half: 0.35, colour: '#fbfaf7' },
+  { at: 194.0, half: 0.6, colour: '#0f1012' },
 ];
 
 /** A route drawn on a map card, from one place to the next. */
@@ -39,7 +41,7 @@ export interface RouteMap {
 
 export const ROUTE_MAPS: readonly RouteMap[] = [
   {
-    from: 55.8,
+    from: 57.4,
     to: 59.2,
     kind: 'road',
     start: 'Number 14',
@@ -47,16 +49,16 @@ export const ROUTE_MAPS: readonly RouteMap[] = [
     detail: '24 min · the long way',
   },
   {
-    from: 119.8,
-    to: 123.2,
+    from: 123.0,
+    to: 126.4,
     kind: 'air',
     start: 'Riverside',
     end: 'Gull Point',
     detail: 'Flight 3B · 2 h 10',
   },
   {
-    from: 158.0,
-    to: 161.2,
+    from: 173.4,
+    to: 176.6,
     kind: 'air',
     start: 'Gull Point',
     end: 'Riverside',
@@ -68,12 +70,14 @@ export const ROUTE_MAPS: readonly RouteMap[] = [
 export interface Insert {
   readonly from: number;
   readonly to: number;
-  readonly kind: 'satnav' | 'xray';
+  readonly kind: 'satnav' | 'xray' | 'window';
 }
 
 export const INSERTS: readonly Insert[] = [
   { from: 51.6, to: 53.2, kind: 'satnav' },
-  { from: 79.6, to: 81.8, kind: 'xray' },
+  { from: 79.4, to: 81.0, kind: 'xray' },
+  /* The take-off, seen through the cabin window: the frame round the picture. */
+  { from: 116.2, to: 118.8, kind: 'window' },
 ];
 
 /** A stretch of play shown with the game's HUD and the player's thumb. */
@@ -100,7 +104,7 @@ export interface PlayMoment {
 export const PLAY_MOMENTS: readonly PlayMoment[] = [
   {
     from: 72.2,
-    to: 78.8,
+    to: 77.8,
     action: 'Check in bag',
     icon: 'luggage',
     presses: [73.4],
@@ -109,22 +113,22 @@ export const PLAY_MOMENTS: readonly PlayMoment[] = [
     place: 'Check-in · Desk 4',
   },
   {
-    from: 93.6,
-    to: 96.6,
+    from: 94.8,
+    to: 97.0,
     action: 'Board',
     icon: 'plane',
-    presses: [94.8],
-    stick: { from: 93.6, to: 94.5, angle: -0.1 },
+    presses: [95.9],
+    stick: { from: 94.85, to: 95.7, angle: -0.1 },
     clock: '10:55',
     place: 'Gate 2 · Boarding',
   },
   {
-    from: 137.6,
-    to: 143.2,
+    from: 153.0,
+    to: 158.6,
     action: 'Photo',
     icon: 'camera',
-    presses: [138.4, 139.3, 140.1, 140.9, 141.7, 142.4],
-    clock: '13:20',
+    presses: [153.8, 154.7, 155.5, 156.3, 157.1, 157.8],
+    clock: '13:00',
     place: 'Gull Point · Beach',
     counter: { label: 'Photos', from: 411, perPress: 1 },
     viewfinder: true,

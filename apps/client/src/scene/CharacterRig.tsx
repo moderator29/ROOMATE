@@ -139,10 +139,13 @@ function GlbRig({
   young = false,
   lie,
   player = false,
+  framed = false,
   sitHip,
 }: {
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
+  /** Never faded either, but not the player: a film's actors, framed on purpose. */
+  readonly framed?: boolean;
   /**
    * Written each frame he is in the `sit` clip: how far his hip bone is
    * held above his own origin, in metres, as this body and this clip draw
@@ -378,7 +381,7 @@ function GlbRig({
     /* And nobody near the lens stands behind a thumb (`cornerFade`). */
     onScreen.copy(nearPoint).project(camera);
     const wantedSolid =
-      player || inBed
+      player || framed || inBed
         ? 1
         : Math.min(
             occlusionFade(camera.position, nearPoint, focus),
@@ -846,6 +849,8 @@ export interface CharacterRigProps {
   readonly carrying?: readonly string[] | undefined;
   /** The player's own raccoon, which the near fade never touches. */
   readonly player?: boolean;
+  /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
+  readonly framed?: boolean;
 }
 
 export function CharacterRig({
@@ -856,6 +861,7 @@ export function CharacterRig({
   body,
   carrying,
   player = false,
+  framed = false,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
@@ -1105,6 +1111,7 @@ export function CharacterRig({
             young={(build ?? character?.build)?.young === true}
             lie={lie}
             player={player}
+            framed={framed}
             sitHip={sitHip}
           />
         </ModelBoundary>

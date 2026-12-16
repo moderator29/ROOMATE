@@ -2,11 +2,14 @@
  * The Row under snow, outside Number 14, as the film needs it: the same
  * pieces the game's street is built from (`world/StreetScene.tsx`), with
  * its winter look, its crowd and its signs, but no player, no camera rig
- * and no controls. The film's lens and cast are the children.
+ * and no controls. The film's lens and cast are the children. The home city
+ * is filmed in sleet (`SLEET`): rain and snow falling together, the street
+ * soaked, umbrellas up.
  */
 
 import { useMemo, useRef, useState } from 'react';
-import { GRAPHICS_TIERS, MARKET_ROW_MARKET } from '@roomate/content';
+import { useFrame } from '@react-three/fiber';
+import { GRAPHICS_TIERS, MARKET_ROW_MARKET, SLEET } from '@roomate/content';
 import {
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
@@ -45,12 +48,17 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
   const viewerRef = useRef(viewer);
   const focusRef = useRef<[number, number, number]>([viewer.x, 0.6, viewer.z]);
   const tier = useMemo(() => 'high' as const, []);
+  /* The light's shadow follows the viewer, so a moving car is lit wherever it drives. */
+  useFrame(() => {
+    focusRef.current[0] = viewer.x;
+    focusRef.current[2] = viewer.z;
+  });
   return (
     <>
       <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
       <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewerRef} />
       <RowPaving />
-      <Winter />
+      <Winter sleet />
       <CityTowers boxes={MARKET_ROW_CITY_BOXES} night={sky.night} shadows hour={sky.hour} />
       <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
       <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
@@ -61,7 +69,7 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
         viewerRef={viewerRef}
         night={sky.night}
         hour={sky.hour}
-        wetness={0.4}
+        wetness={SLEET.wet}
       />
       <Planting plants={MARKET_ROW_PLANTING.plants} weather="overcast" />
       <CityLife
@@ -70,7 +78,7 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
         viewerRef={viewerRef}
         hours={hour}
         day={3}
-        weather="overcast"
+        weather="sleet"
         onSky={setSky}
       />
       <CityPost settings={SETTINGS} hour={sky.hour} night={sky.night} winter />

@@ -17,14 +17,7 @@
  * sim wallet when the player confirms.
  */
 
-import {
-  CLOCK,
-  WAY_CHOICE,
-  clockLabel,
-  t,
-  tailwayLine,
-  type TailwayLine,
-} from '@roomate/content';
+import { CLOCK, WAY_CHOICE, clockLabel, t, tailwayLine, type TailwayLine } from '@roomate/content';
 import {
   minutesAtSpeed,
   planJourneys,

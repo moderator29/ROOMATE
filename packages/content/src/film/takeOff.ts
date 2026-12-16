@@ -32,7 +32,10 @@ export type TakeOffSetId =
   | 'drive'
   | 'airfield'
   | 'terminal'
+  | 'boarding'
   | 'cabin'
+  | 'takeoff'
+  | 'train'
   | 'coast'
   | 'homeward'
   | 'snow'
@@ -53,14 +56,17 @@ export const TAKE_OFF_SETS: readonly TakeOffSet[] = [
   { id: 'drive', from: 41.2, to: 59.2 },
   { id: 'airfield', from: 59.2, to: 66.2 },
   { id: 'terminal', from: 66.2, to: 101.2 },
-  { id: 'cabin', from: 101.2, to: 123.2 },
-  { id: 'coast', from: 123.2, to: 161.2 },
-  { id: 'homeward', from: 161.2, to: 166.2 },
-  { id: 'snow', from: 166.2, to: 177.2 },
-  { id: 'endcard', from: 177.2, to: 183.2 },
+  { id: 'boarding', from: 101.2, to: 106.0 },
+  { id: 'cabin', from: 106.0, to: 116.2 },
+  { id: 'takeoff', from: 116.2, to: 126.4 },
+  { id: 'train', from: 126.4, to: 138.6 },
+  { id: 'coast', from: 138.6, to: 176.6 },
+  { id: 'homeward', from: 176.6, to: 181.6 },
+  { id: 'snow', from: 181.6, to: 194.0 },
+  { id: 'endcard', from: 194.0, to: 200.0 },
 ];
 
-export const TAKE_OFF_SECONDS = 183.2;
+export const TAKE_OFF_SECONDS = 200.0;
 
 /** A location title in the game's own interface, over the first seconds of a place. */
 export interface TakeOffTitle {
@@ -76,9 +82,9 @@ export const TAKE_OFF_TITLES: readonly TakeOffTitle[] = [
   { at: 6.6, seconds: 3.4, place: 'Flat 3B', detail: '07:02 · Departure day' },
   { at: 26.4, seconds: 3.2, place: 'Number 14', detail: 'Minus 4 · Snow' },
   { at: 60.2, seconds: 4.4, place: 'Riverside International', detail: 'Departures' },
-  { at: 101.6, seconds: 3.2, place: 'Flight 3B', detail: 'Seat 23A · Window' },
-  { at: 124.2, seconds: 4.6, place: 'Gull Point', detail: '31° · Sunny' },
-  { at: 166.6, seconds: 3.2, place: 'Number 14', detail: 'Minus 6 · Welcome home' },
+  { at: 101.6, seconds: 3.2, place: 'Flight 3B', detail: 'Seat 15A · Window' },
+  { at: 139.6, seconds: 4.6, place: 'Gull Point', detail: '31° · Sunny' },
+  { at: 182.0, seconds: 3.2, place: 'Number 14', detail: 'Minus 6 · Welcome home' },
 ];
 
 /**
@@ -291,7 +297,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-25',
-    at: 102.8,
+    at: 106.0,
     who: 'freeloader',
     text: 'The armrest is mine. I sat on it first.',
     delivery: 'Elbow out, unbothered',
@@ -299,7 +305,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-26',
-    at: 105.78,
+    at: 108.98,
     who: 'gymbro',
     text: 'Armrests belong to the shoulders. Science.',
     delivery: 'Flexing, very sure',
@@ -307,7 +313,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-27',
-    at: 108.95,
+    at: 112.15,
     who: 'billpayer',
     text: 'Blind down. I am sleeping.',
     delivery: 'Eyes shut, pulling it down',
@@ -315,7 +321,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-28',
-    at: 111.01,
+    at: 114.21,
     who: 'nightowl',
     text: 'Blind up. I am narrating.',
     delivery: 'Bright, pushing it up',
@@ -323,7 +329,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-29',
-    at: 115.6,
+    at: 118.8,
     who: 'boss',
     text: 'Ladies and gentleraccoons, we have lift-off!',
     delivery: 'Captain voice, both arms up',
@@ -331,7 +337,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-30',
-    at: 131.4,
+    at: 146.8,
     who: 'billpayer',
     text: 'That is my towel zone. There are borders.',
     delivery: 'Pointing at the sand, dry',
@@ -339,7 +345,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-31',
-    at: 134.55,
+    at: 149.95,
     who: 'gymbro',
     text: 'This towel has been here since six.',
     delivery: 'Hands on hips, defending',
@@ -347,7 +353,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-32',
-    at: 138.8,
+    at: 154.2,
     who: 'nightowl',
     text: 'Photo four hundred and twelve. The sand. Again.',
     delivery: 'Whispering like a nature film',
@@ -355,7 +361,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-33',
-    at: 145.4,
+    at: 160.8,
     who: 'boss',
     text: 'Sea air. No chores. This is the life.',
     delivery: 'Arm out of the tram window, blissful',
@@ -363,7 +369,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-34',
-    at: 152.2,
+    at: 167.6,
     who: 'gymbro',
     text: 'Bro. You are a tomato.',
     delivery: 'Pointing, trying not to laugh',
@@ -371,7 +377,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-35',
-    at: 154.52,
+    at: 169.92,
     who: 'freeloader',
     text: 'It is a tan. A very keen tan.',
     delivery: 'Sunglasses on, wincing',
@@ -379,7 +385,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-36',
-    at: 162.2,
+    at: 177.6,
     who: 'freeloader',
     text: 'Do not touch the arm. Or the face. Or me.',
     delivery: 'Stiff in the seat, hissing',
@@ -387,7 +393,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-37',
-    at: 169.0,
+    at: 184.4,
     who: 'freeloader',
     text: 'Snow. Nature’s after-sun.',
     delivery: 'Falling backwards into it, blissful',
@@ -395,7 +401,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-38',
-    at: 171.8,
+    at: 187.2,
     who: 'billpayer',
     text: 'Same time next year?',
     delivery: 'Almost smiling',
@@ -403,7 +409,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-39',
-    at: 173.6,
+    at: 189.0,
     who: 'boss',
     text: 'Next year, we pack the toaster first.',
     delivery: 'Arm round everybody',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FUR_LIFE } from '@roomate/content';
-import { FurDriver, markFur, type FurUniforms } from './furLife.ts';
+import { FurDriver, injectFur, markFur, type FurUniforms } from './furLife.ts';
 
 /** A stand-in raccoon, 1.3 tall, facing +z: a body, a tail out behind the hips, two ears on top. */
 function standIn(): ReturnType<typeof mergeGeometries> {
@@ -74,5 +74,28 @@ describe('a raccoon’s tail and ears', () => {
       replay.push(uniforms.roomateFurTail.value);
     }
     expect(replay).toEqual(trace);
+  });
+
+  it('goes into a shader once, however many times the rig installs it', () => {
+    /* Found filming Film 3: a sunburn change installed it twice and the shader would not compile. */
+    const uniforms = (tail: number): FurUniforms => ({
+      roomateFurTail: { value: tail },
+      roomateFurLift: { value: 0 },
+      roomateFurEarL: { value: 0 },
+      roomateFurEarR: { value: 0 },
+      roomateFurPivot: { value: new Vector3() },
+      roomateFurEarY: { value: 1 },
+      roomateFurEarX: { value: 0 },
+    });
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n}',
+    };
+    const second = uniforms(2);
+    injectFur(shader, uniforms(1));
+    injectFur(shader, second);
+    expect(shader.vertexShader.split('uniform float roomateFurTail;').length - 1).toBe(1);
+    expect(shader.vertexShader.split('float tailW').length - 1).toBe(1);
+    expect(shader.uniforms['roomateFurTail']).toBe(second.roomateFurTail);
   });
 });

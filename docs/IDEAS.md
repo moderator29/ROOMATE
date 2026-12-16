@@ -2733,3 +2733,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **A camera rail checker for the films.** Ray-test every film camera key and the path between keys against the street's buildings at build time, so an aerial can never skim a roof (the first city aerial did). Small.
 - **Render farm for the films.** Frame-stepped swiftshader renders take 1.5 s a frame on a shared machine and crash when three films render at once. A cloud sandbox per shot would cut a three-hour film to twenty minutes. Medium, needs an account.
 - **Landing dressing per floor from data.** The lift landing knows G and 3; read the building's floors (`NUMBER_14_STOPS` and their places) so every landing is dressed from what is behind it, taped-over first floor included. Small.
+
+## Film 3, 16 December (Take Off)
+
+1. **A coastal lineside for the ride to Gull Point** (M). `Lineside` draws the city either side of every line; a lineside chosen by destination (sea wall, beach huts, the water at the window) would make the Gull Point ride the postcard the founder asked for, in the game and in the films.
+2. **A film cut list as data** (S). Each film set's shots, extras and sound cues keyed to one list of cuts, so inserting a beat moves everything after it without shifting numbers by hand in six files.
+3. **Glass the coast tram's windows** (S). The tram draws its windows opaque, so nobody can be seen riding it; real glass makes every tram in every district read as full of people.
+4. **Steam off sunburn in the cold, in the game** (S). The film's steam sprite on any sunburnt raccoon who walks into snow or sleet: a free, readable gag the street can play on its own.
+5. **A "find your seat" highlight on trains and planes** (S). A soft gold outline on the seat the ride walks you to, so the player always knows the seat is theirs before they sit.

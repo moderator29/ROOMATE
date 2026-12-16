@@ -82,8 +82,8 @@ const SHOTS: readonly Shot[] = [
     from: 77.8,
     to: 79.4,
     keys: [
-      { t: 77.8, pos: [11.25, 1.2, 19.85], look: [10.45, 1.02, 18.8], fov: 40 },
-      { t: 79.4, pos: [11.2, 1.18, 19.75], look: [10.45, 1.02, 18.8], fov: 36 },
+      { t: 77.8, pos: [12.0, 1.5, 21.0], look: [10.5, 0.95, 18.8], fov: 42 },
+      { t: 79.4, pos: [11.9, 1.46, 20.85], look: [10.5, 0.95, 18.8], fov: 39 },
     ],
   },
   /* Security: the lanes, the trays, the officers; the X-ray screen insert lies over it. */

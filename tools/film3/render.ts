@@ -129,6 +129,22 @@ function takeClock(): void {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  /*
+   * The pre-roll before a stretch only has to run the scene, not draw it:
+   * while `__skipDraw` is set, WebGL's draw calls do nothing, so stepping
+   * from the set's start to a late chunk costs the logic and not the pixels.
+   */
+  const gl2 = (page as unknown as { WebGL2RenderingContext?: { prototype: Record<string, unknown> } })
+    .WebGL2RenderingContext;
+  if (gl2 !== undefined) {
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      const real = gl2.prototype[name] as (...a: unknown[]) => void;
+      gl2.prototype[name] = function (this: unknown, ...a: unknown[]): void {
+        if ((page as unknown as { __skipDraw?: boolean }).__skipDraw === true) return;
+        real.apply(this, a);
+      };
+    }
+  }
   page.__filmStep = () => {
     now += 1000 / 30;
     const due = queue;
@@ -238,6 +254,11 @@ async function main(): Promise<void> {
         await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
         await settle(page, inFlight);
       }
+      /* Draw the set's first frames (lazy maps are made then) and the last second before the stretch. */
+      const skip = frame > first + 15 && frame < options.from - 30;
+      await page.evaluate((v) => {
+        (globalThis as { __skipDraw?: boolean }).__skipDraw = v;
+      }, skip);
       await step(page, frame);
       if (frame < options.from) continue;
       if (wanted.has(frame)) {

@@ -286,4 +286,29 @@ export const FILM3_EXTRAS: readonly VoiceJob[] = [
     maxSeconds: 1,
     takes: ['[hissing in pain] Ssss!', '[sharp intake of breath] Sss-ah!', '[wincing] Tsss!'],
   },
+  /*
+   * The film's own announcer, through the tannoy: the gate calling Flight 3B
+   * (the film's flight, so not one of the game's hall calls), and the
+   * cabin crew before the take-off, in the gaps between the raccoons' lines.
+   */
+  {
+    id: 'F3-PA-gate',
+    who: 'announcer',
+    words: 'ROOMATE flight three-B to Gull Point is now boarding at gate two.',
+    maxSeconds: 4.4,
+    takes: [
+      '[warm] [polished] ROOMATE flight three-B to Gull Point is now boarding at gate two.',
+      '[friendly] ROOMATE flight three-B to Gull Point is now boarding at gate two.',
+    ],
+  },
+  {
+    id: 'F3-PA-crew',
+    who: 'announcer',
+    words: 'Cabin crew, seats for take-off. Armrests are shared.',
+    maxSeconds: 3.2,
+    takes: [
+      '[warm] [polished] Cabin crew, seats for take-off. Armrests are shared.',
+      '[friendly] [dry] Cabin crew, seats for take-off. Armrests are shared.',
+    ],
+  },
 ];

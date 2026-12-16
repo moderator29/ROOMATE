@@ -561,6 +561,9 @@ function main(): void {
   tryAt('ANN-05', 66.25, TANNOY, 0.2);
   /* After the X-ray found the sandwich. */
   tryAt('ANN-07', 86.05, TANNOY, 0.24);
+  /* The film's own calls: the gate boarding Flight 3B, then the cabin crew before take-off. */
+  tryAt('F3-PA-gate', 101.4, TANNOY, 0.24);
+  tryAt('F3-PA-crew', 116.0, TANNOY, 0.22);
   tryAt('ATC-07', 123.25, RADIO, 0.3);
   const paHeard = envelope(pa);
 

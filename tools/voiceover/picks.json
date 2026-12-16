@@ -722,5 +722,13 @@
   "F1-50": {
     "take": 1,
     "why": "Take 1 transcribes to the words and sits in character; the only take made."
+  },
+  "F3-PA-gate": {
+    "take": 1,
+    "why": "Level and unhurried, no pause mid-call; fits the gap before the cabin."
+  },
+  "F3-PA-crew": {
+    "take": 2,
+    "why": "The quicker of two, with a dry beat before the armrests."
   }
 }

@@ -207,6 +207,8 @@
 }
 
 .satnav {
+  /* Lifted clear of the caption bar, so its last line is never under a bubble. */
+  margin-bottom: calc(var(--u) * 120);
   width: calc(var(--u) * 640);
   padding: calc(var(--u) * 22);
   border-radius: calc(var(--u) * 26);

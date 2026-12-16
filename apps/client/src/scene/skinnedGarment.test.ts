@@ -46,13 +46,14 @@ function body(): SkinSource {
     skinWeight,
     index,
     joints: ['Hips', 'Spine'],
-    jointHeight: [0.5, 0.7],
+    jointPosition: [0, 0.5, 0, 0, 0.7, 0],
   };
 }
 
 const SPEC: GarmentCutSpec = {
-  covers: ['Spine'],
-  hemBelowHips: 0.05,
+  covers: ['Spine', 'Hips'],
+  /* The hem 0.05 below the hips: at 0.45, through the middle of the ring band from 0.3875 to 0.475. */
+  edges: [{ from: 'Spine', to: 'Hips', at: 1.25 }],
   thickness: 0.01,
   smooth: 2,
   trimWidth: 0.05,
@@ -68,15 +69,21 @@ describe('a garment cut from his own body', () => {
     for (const value of cut?.normal ?? []) expect(Number.isFinite(value)).toBe(true);
   });
 
-  it('keeps the tube above the hem and drops the foot and the shingle', () => {
+  it('cuts the hem as a clean line and drops the foot and the shingle', () => {
     const count = (cut?.position.length ?? 0) / 3;
     /*
-     * Rings from 0.475 up: the hips ring at 0.475 and the six Spine rings
-     * above it, 112 points, then split once through the middle of each of
-     * its 304 edges.
+     * Before the split: the seven rings from 0.475 up, and the hem cut
+     * across the band below at 0.45 through 32 edges, 144 points; 528 once
+     * every edge is split through its middle, and 784 once the line where
+     * the trim starts is cut through as well (its points are shared by the
+     * trim and the body, so each is there twice). The cloth also stands off
+     * the body, so the hem sits a touch out from 0.45, never below it.
      */
-    expect(count).toBe(16 * 7 + 304);
-    for (let v = 0; v < count; v += 1) expect(cut?.position[v * 3 + 1]).toBeGreaterThan(0.4);
+    expect(count).toBe(784);
+    let lowest = Infinity;
+    for (let v = 0; v < count; v += 1) lowest = Math.min(lowest, cut?.position[v * 3 + 1] ?? 0);
+    expect(lowest).toBeGreaterThan(0.44);
+    expect(lowest).toBeLessThan(0.46);
   });
 
   it('stands out over the shingle rather than letting it poke through', () => {
@@ -109,12 +116,23 @@ describe('a garment cut from his own body', () => {
     expect(middle).toBe(0);
   });
 
+  it('ends the trim in a clean line: no triangle is half trim and half cloth', () => {
+    const index = cut?.index ?? new Uint32Array();
+    let mixed = 0;
+    for (let t = 0; t < index.length; t += 3) {
+      const flags = [0, 1, 2].map((c) => cut?.trim[index[t + c] ?? 0] ?? 0);
+      if (Math.min(...flags) !== Math.max(...flags)) mixed += 1;
+    }
+    expect(mixed).toBe(0);
+  });
+
   it('moves with the joints the body moves with', () => {
     expect(new Set(cut?.skinIndex)).toEqual(new Set([0, 1]));
-    expect(cut?.index.length).toBe(16 * 6 * 2 * 4 * 3);
+    /* Six whole bands of 32 triangles and the cut band at three a quad, each split in four, then cut along the trim line. */
+    expect(cut?.index.length).toBe(3648);
   });
 
   it('is nothing when the body has none of what it covers', () => {
-    expect(cutGarment(body(), { ...SPEC, covers: ['LeftArm'], hemBelowHips: -1 })).toBeNull();
+    expect(cutGarment(body(), { ...SPEC, covers: ['LeftArm'] })).toBeNull();
   });
 });

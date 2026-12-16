@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DISCOVERY_REWARD,
   HOME_UNIT,
+  CORNER_SHOP,
   MARKET_BUILDING,
   SEED_DISTRICT,
   TOP_FLOOR,
@@ -96,12 +97,19 @@ describe('setting off', () => {
 
     const arrival = useTravel.getState().arrival;
     expect(arrival?.name).toBe('Market hall');
-    expect(arrival?.inside).toBe(false);
+    expect(arrival?.inside).toBe(true);
     expect(arrival?.coins).toBe(cab.fareMinor);
-    // The market hall has no interior yet, so the street outside it answers.
-    expect(usePlace.getState().place).toBe(SEED_DISTRICT);
+    // The market hall has an interior (CITY-131), so the cab sets down inside it.
+    expect(usePlace.getState().place).toBe(MARKET_BUILDING);
     const clock = useGameStore.getState().clock;
     expect(clock.minuteOfDay).toBeCloseTo(9 * 60 + cab.minutes, 6);
+  });
+
+  it('sets down on the street outside a place with no interior', () => {
+    setOff(CORNER_SHOP, 'taxi');
+    useTravel.getState().tick(60);
+    expect(useTravel.getState().arrival?.inside).toBe(false);
+    expect(usePlace.getState().place).toBe(SEED_DISTRICT);
   });
 
   it('refuses a fare the purse cannot take, and charges nothing', () => {

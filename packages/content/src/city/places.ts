@@ -510,7 +510,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Cheapest food in the city. Bring your own bag.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 24, depth: 14 },
-    arrival: { x: 0, z: 9, facing: NORTH },
+    /* Just inside the street door, looking up the hall (`marketHall.ts`). */
+    arrival: { x: 12, z: 12.2, facing: NORTH },
     status: 'open',
     venue: { kind: 'market', ref: 'market-row-market' },
   },

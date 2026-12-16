@@ -44,6 +44,7 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'number-14-third': { storey: 3, landmark: 'number-14', street: 'north' },
   'number-14-fifth': { storey: 5, landmark: 'number-14', street: 'north' },
   'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
+  'market-hall': { storey: 0, landmark: 'market-hall', street: 'south' },
   'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
   'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
   /* The Overnight faces south onto the north street, like the Mend. */

@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-16T00:08:35.044Z",
+  "measuredAt": "2026-12-16T00:43:57.893Z",
   "viewport": "844x390",
   "steps": [
     {
@@ -8,8 +8,8 @@
       "files": [
         {
           "url": "http://localhost:51823/",
-          "wireBytes": 1768,
-          "servedBytes": 1195,
+          "wireBytes": 1810,
+          "servedBytes": 1234,
           "kind": "document"
         },
         {
@@ -19,33 +19,15 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/SpeechBubble-D2nioWy7.js",
-          "wireBytes": 1047,
-          "servedBytes": 600,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/SpeechBubble-D8GTnOe4.css",
-          "wireBytes": 1623,
-          "servedBytes": 1072,
+          "url": "http://localhost:51823/assets/SpeechBubble-p7iyztd4.css",
+          "wireBytes": 1636,
+          "servedBytes": 1087,
           "kind": "style"
-        },
-        {
-          "url": "http://localhost:51823/assets/main-CJzmAD9M.js",
-          "wireBytes": 87630,
-          "servedBytes": 72952,
-          "kind": "script"
         },
         {
           "url": "http://localhost:51823/assets/ui-BVs6z0Dr.css",
           "wireBytes": 10983,
           "servedBytes": 9073,
-          "kind": "style"
-        },
-        {
-          "url": "http://localhost:51823/assets/motion-CC-oibWa.css",
-          "wireBytes": 7778,
-          "servedBytes": 6582,
           "kind": "style"
         },
         {
@@ -55,21 +37,33 @@
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/backdrops/flat-evening.webp",
-          "wireBytes": 36400,
-          "servedBytes": 36400,
-          "kind": "image"
+          "url": "http://localhost:51823/assets/SpeechBubble-BOZ5ByrM.js",
+          "wireBytes": 1046,
+          "servedBytes": 601,
+          "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/DayRecap-CfAdbaF9.css",
-          "wireBytes": 2085,
-          "servedBytes": 1493,
-          "kind": "style"
+          "url": "http://localhost:51823/assets/react-b9vXRZYF.js",
+          "wireBytes": 67840,
+          "servedBytes": 57977,
+          "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/SubHeader-DbPDkZrB.css",
-          "wireBytes": 1210,
-          "servedBytes": 723,
+          "url": "http://localhost:51823/assets/main-BM7pqs60.js",
+          "wireBytes": 87690,
+          "servedBytes": 72974,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/engine-B3tvMgJg.js",
+          "wireBytes": 21492,
+          "servedBytes": 18958,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/motion-CC-oibWa.css",
+          "wireBytes": 7778,
+          "servedBytes": 6582,
           "kind": "style"
         },
         {
@@ -85,63 +79,21 @@
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/engine-DsQWVjZ9.js",
-          "wireBytes": 21482,
-          "servedBytes": 18972,
-          "kind": "script"
+          "url": "http://localhost:51823/assets/DayRecap-CfAdbaF9.css",
+          "wireBytes": 2085,
+          "servedBytes": 1493,
+          "kind": "style"
         },
         {
-          "url": "http://localhost:51823/fonts/baloo-2-600-latin.woff2",
-          "wireBytes": 33509,
-          "servedBytes": 33509,
-          "kind": "font"
-        },
-        {
-          "url": "http://localhost:51823/fonts/baloo-2-700-latin.woff2",
-          "wireBytes": 33509,
-          "servedBytes": 33509,
-          "kind": "font"
-        },
-        {
-          "url": "http://localhost:51823/fonts/nunito-400-latin.woff2",
-          "wireBytes": 39449,
-          "servedBytes": 39449,
-          "kind": "font"
-        },
-        {
-          "url": "http://localhost:51823/assets/react-b9vXRZYF.js",
-          "wireBytes": 67840,
-          "servedBytes": 57977,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/audio-BkwVwBou.js",
-          "wireBytes": 3582,
-          "servedBytes": 2953,
-          "kind": "script"
+          "url": "http://localhost:51823/assets/SubHeader-DbPDkZrB.css",
+          "wireBytes": 1210,
+          "servedBytes": 723,
+          "kind": "style"
         },
         {
           "url": "http://localhost:51823/assets/vanilla-DZJGj1NY.js",
           "wireBytes": 642,
           "servedBytes": 202,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/session-cgmXfw7j.js",
-          "wireBytes": 58460,
-          "servedBytes": 49095,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/ui-Dim4HTQR.js",
-          "wireBytes": 40615,
-          "servedBytes": 32886,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/HelpRequests-CFAsLYLD.js",
-          "wireBytes": 6260,
-          "servedBytes": 5343,
           "kind": "script"
         },
         {
@@ -151,15 +103,33 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/store-DVy6kFut.js",
-          "wireBytes": 3715,
+          "url": "http://localhost:51823/assets/audio-DIdgNon7.js",
+          "wireBytes": 3586,
+          "servedBytes": 2963,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/store-CAGbmOrw.js",
+          "wireBytes": 3719,
           "servedBytes": 3044,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/three-B7hM090M.js",
-          "wireBytes": 259346,
-          "servedBytes": 200788,
+          "url": "http://localhost:51823/assets/HelpRequests-i3xfa7Wh.js",
+          "wireBytes": 6263,
+          "servedBytes": 5336,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/session-Dhi04wKr.js",
+          "wireBytes": 58460,
+          "servedBytes": 49064,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/ui-Br9_9lrh.js",
+          "wireBytes": 40614,
+          "servedBytes": 32964,
           "kind": "script"
         },
         {
@@ -175,39 +145,51 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/jar-DFsylxdd.js",
-          "wireBytes": 4568,
-          "servedBytes": 3839,
+          "url": "http://localhost:51823/assets/jar-EVz1MhUC.js",
+          "wireBytes": 4566,
+          "servedBytes": 3834,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/larderStore-DXgQdoSL.js",
-          "wireBytes": 3881,
-          "servedBytes": 3217,
+          "url": "http://localhost:51823/assets/sim-CEFareBE.js",
+          "wireBytes": 112202,
+          "servedBytes": 96222,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/useComedyView-C_BnUld7.js",
-          "wireBytes": 2559,
-          "servedBytes": 2030,
+          "url": "http://localhost:51823/assets/larderStore-ObqN5zYp.js",
+          "wireBytes": 3887,
+          "servedBytes": 3231,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/registry-BR7RO_wI.js",
-          "wireBytes": 10647,
-          "servedBytes": 9288,
+          "url": "http://localhost:51823/assets/registry-BuVsJJ4r.js",
+          "wireBytes": 10697,
+          "servedBytes": 9317,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/motion-CLvIMkLp.js",
-          "wireBytes": 13771,
-          "servedBytes": 12077,
+          "url": "http://localhost:51823/assets/motion-CHF984cD.js",
+          "wireBytes": 13760,
+          "servedBytes": 12089,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/SubHeader-CeOxTnfs.js",
+          "url": "http://localhost:51823/assets/DayRecap-DRs3JGnA.js",
+          "wireBytes": 6600,
+          "servedBytes": 5656,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/useComedyView-JvTSLUQc.js",
+          "wireBytes": 2561,
+          "servedBytes": 2039,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/SubHeader-SFGV460H.js",
           "wireBytes": 945,
-          "servedBytes": 327,
+          "servedBytes": 326,
           "kind": "script"
         },
         {
@@ -217,69 +199,99 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/DayRecap-BqkdjPYS.js",
-          "wireBytes": 6619,
-          "servedBytes": 5653,
+          "url": "http://localhost:51823/assets/three-f1Zy36ZF.js",
+          "wireBytes": 259355,
+          "servedBytes": 200935,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/materials-BC96zdRK.js",
-          "wireBytes": 5251,
-          "servedBytes": 4421,
+          "url": "http://localhost:51823/assets/flatSave-C47mUCL2.js",
+          "wireBytes": 1441,
+          "servedBytes": 962,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/flatSave-DiUGvHJG.js",
-          "wireBytes": 1437,
-          "servedBytes": 968,
+          "url": "http://localhost:51823/assets/Coins-DgvjODmu.js",
+          "wireBytes": 2088,
+          "servedBytes": 1549,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/Coins-C8wurKAS.js",
-          "wireBytes": 2089,
-          "servedBytes": 1544,
+          "url": "http://localhost:51823/assets/registry-BWtqQLNX.js",
+          "wireBytes": 34774,
+          "servedBytes": 29875,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/detailMap-HeNtzjKa.js",
-          "wireBytes": 8734,
-          "servedBytes": 7538,
+          "url": "http://localhost:51823/assets/gradientEnvironment-C2ch0Ht_.js",
+          "wireBytes": 1281,
+          "servedBytes": 549,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/sim-ZZ5Z21Bp.js",
-          "wireBytes": 110577,
-          "servedBytes": 94936,
+          "url": "http://localhost:51823/assets/materials-CCW5PVbM.js",
+          "wireBytes": 5246,
+          "servedBytes": 4417,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/registry-Bjgyh-vx.js",
-          "wireBytes": 34820,
-          "servedBytes": 29941,
+          "url": "http://localhost:51823/assets/detailMap-BH_ZjQH1.js",
+          "wireBytes": 8749,
+          "servedBytes": 7585,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/react-three-fiber.esm-BkRi--Qw.js",
-          "wireBytes": 2543,
-          "servedBytes": 1937,
+          "url": "http://localhost:51823/assets/useAnimations-DGvcX1rK.js",
+          "wireBytes": 1102,
+          "servedBytes": 652,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/characterMaterial-aq4mjb9A.js",
-          "wireBytes": 2819,
-          "servedBytes": 2250,
+          "url": "http://localhost:51823/assets/characterMaterial-D_0YWcKC.js",
+          "wireBytes": 2227,
+          "servedBytes": 1707,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/content-lciBI-ej.js",
-          "wireBytes": 375667,
-          "servedBytes": 304650,
+          "url": "http://localhost:51823/assets/react-three-fiber.esm-CqIsX-gF.js",
+          "wireBytes": 2544,
+          "servedBytes": 1950,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/gradientEnvironment-DLQ6tKLv.js",
-          "wireBytes": 55100,
-          "servedBytes": 47960,
+          "url": "http://localhost:51823/assets/events-e51d7528.esm-BU0xDRU0.js",
+          "wireBytes": 54668,
+          "servedBytes": 47562,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/backdrops/flat-evening.webp",
+          "wireBytes": 36400,
+          "servedBytes": 36400,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/fonts/baloo-2-700-latin.woff2",
+          "wireBytes": 33509,
+          "servedBytes": 33509,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/fonts/baloo-2-600-latin.woff2",
+          "wireBytes": 33509,
+          "servedBytes": 33509,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/fonts/nunito-400-latin.woff2",
+          "wireBytes": 39449,
+          "servedBytes": 39449,
+          "kind": "font"
+        },
+        {
+          "url": "http://localhost:51823/assets/content-C17hQ9PA.js",
+          "wireBytes": 378542,
+          "servedBytes": 307224,
           "kind": "script"
         },
         {
@@ -291,6 +303,12 @@
         {
           "url": "http://localhost:51823/icon.svg",
           "wireBytes": 915,
+          "servedBytes": 515,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 127,
           "servedBytes": 515,
           "kind": "image"
         },
@@ -311,12 +329,6 @@
           "wireBytes": 829745,
           "servedBytes": 829745,
           "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/icon.svg",
-          "wireBytes": 127,
-          "servedBytes": 515,
-          "kind": "image"
         }
       ]
     },
@@ -325,27 +337,27 @@
       "description": "They go on to make their raccoon.",
       "files": [
         {
-          "url": "http://localhost:51823/assets/portraits/boss-body.png",
-          "wireBytes": 69439,
-          "servedBytes": 69439,
-          "kind": "image"
-        },
-        {
           "url": "http://localhost:51823/assets/portraits/boss-head.png",
           "wireBytes": 16717,
           "servedBytes": 16717,
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/portraits/freeloader-head.png",
-          "wireBytes": 15641,
-          "servedBytes": 15641,
+          "url": "http://localhost:51823/assets/portraits/boss-body.png",
+          "wireBytes": 69439,
+          "servedBytes": 69439,
           "kind": "image"
         },
         {
           "url": "http://localhost:51823/assets/portraits/billpayer-head.png",
           "wireBytes": 16298,
           "servedBytes": 16298,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/freeloader-head.png",
+          "wireBytes": 15641,
+          "servedBytes": 15641,
           "kind": "image"
         },
         {
@@ -367,15 +379,15 @@
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/portraits/shopkeeper-head.png",
-          "wireBytes": 12710,
-          "servedBytes": 12710,
+          "url": "http://localhost:51823/assets/portraits/rider-head.png",
+          "wireBytes": 13110,
+          "servedBytes": 13110,
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/portraits/server-head.png",
-          "wireBytes": 14572,
-          "servedBytes": 14572,
+          "url": "http://localhost:51823/assets/portraits/shopkeeper-head.png",
+          "wireBytes": 12710,
+          "servedBytes": 12710,
           "kind": "image"
         },
         {
@@ -385,9 +397,9 @@
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/portraits/rider-head.png",
-          "wireBytes": 13110,
-          "servedBytes": 13110,
+          "url": "http://localhost:51823/assets/portraits/caretaker-head.png",
+          "wireBytes": 13936,
+          "servedBytes": 13936,
           "kind": "image"
         },
         {
@@ -397,21 +409,21 @@
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/portraits/caretaker-head.png",
-          "wireBytes": 13936,
-          "servedBytes": 13936,
+          "url": "http://localhost:51823/assets/portraits/server-head.png",
+          "wireBytes": 14572,
+          "servedBytes": 14572,
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/PauseWhenHidden-CuauQ5zH.js",
-          "wireBytes": 807,
-          "servedBytes": 266,
+          "url": "http://localhost:51823/assets/RaccoonStage-BRs6lHpO.js",
+          "wireBytes": 3617,
+          "servedBytes": 2991,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/RaccoonStage-BrbeBSPV.js",
-          "wireBytes": 3598,
-          "servedBytes": 2954,
+          "url": "http://localhost:51823/assets/PauseWhenHidden-BXc3w8Di.js",
+          "wireBytes": 807,
+          "servedBytes": 268,
           "kind": "script"
         },
         {
@@ -421,15 +433,15 @@
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/StudioLights--BBKUla6.js",
+          "url": "http://localhost:51823/assets/StudioLights-DB0c68T_.js",
           "wireBytes": 847,
-          "servedBytes": 236,
+          "servedBytes": 233,
           "kind": "script"
         },
         {
-          "url": "http://localhost:51823/assets/WornItems-D9W0mP0Z.js",
-          "wireBytes": 9644,
-          "servedBytes": 8390,
+          "url": "http://localhost:51823/assets/WornItems-Dudk0lon.js",
+          "wireBytes": 9640,
+          "servedBytes": 8389,
           "kind": "script"
         },
         {
@@ -442,44 +454,8 @@
     },
     {
       "name": "The flat",
-      "description": "Made, they arrive in Flat 3B and the game draws.",
+      "description": "Made, they arrive in Flat 3B: up to the player in and the flat drawn.",
       "files": [
-        {
-          "url": "http://localhost:51823/assets/portraits/nurse-head.png",
-          "wireBytes": 14090,
-          "servedBytes": 14090,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/influencer-head.png",
-          "wireBytes": 13263,
-          "servedBytes": 13263,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/student-head.png",
-          "wireBytes": 13799,
-          "servedBytes": 13799,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/musician-head.png",
-          "wireBytes": 13806,
-          "servedBytes": 13806,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/banker-head.png",
-          "wireBytes": 14028,
-          "servedBytes": 14028,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/portraits/techbro-head.png",
-          "wireBytes": 16630,
-          "servedBytes": 16630,
-          "kind": "image"
-        },
         {
           "url": "http://localhost:51823/assets/HouseScene-Bvbccmz7.css",
           "wireBytes": 521,
@@ -505,82 +481,106 @@
           "kind": "style"
         },
         {
-          "url": "http://localhost:51823/assets/FlatScreen-CkNeU_kn.js",
-          "wireBytes": 12803,
-          "servedBytes": 11217,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/FilmCamera-D1b6YQr6.js",
-          "wireBytes": 2393,
-          "servedBytes": 1873,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/blocking-EorsnsxK.js",
-          "wireBytes": 6454,
-          "servedBytes": 5531,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/CharacterRig-D9bbPO4x.js",
-          "wireBytes": 24281,
-          "servedBytes": 21426,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/FlatGame-BvnMlQaY.js",
-          "wireBytes": 195447,
-          "servedBytes": 162398,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/player-CKLnRHQP.js",
-          "wireBytes": 5820,
-          "servedBytes": 4948,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/stage-BRmouitw.js",
-          "wireBytes": 1985,
-          "servedBytes": 1487,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/HouseScene-CakbYejw.js",
-          "wireBytes": 280031,
-          "servedBytes": 247603,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/useSceneSound-C4mqeSpv.js",
-          "wireBytes": 2302,
-          "servedBytes": 1835,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/structure-5LTwzpCw.js",
-          "wireBytes": 1187,
-          "servedBytes": 748,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/Joystick-CaKq9BeP.js",
-          "wireBytes": 97906,
-          "servedBytes": 84888,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/assets/VehicleFleet-CVY-A04q.js",
-          "wireBytes": 13625,
-          "servedBytes": 12021,
-          "kind": "script"
-        },
-        {
-          "url": "http://localhost:51823/icon.svg",
-          "wireBytes": 127,
-          "servedBytes": 515,
+          "url": "http://localhost:51823/assets/portraits/nurse-head.png",
+          "wireBytes": 14090,
+          "servedBytes": 14090,
           "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/student-head.png",
+          "wireBytes": 13799,
+          "servedBytes": 13799,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/influencer-head.png",
+          "wireBytes": 13263,
+          "servedBytes": 13263,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/musician-head.png",
+          "wireBytes": 13806,
+          "servedBytes": 13806,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/banker-head.png",
+          "wireBytes": 14028,
+          "servedBytes": 14028,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/techbro-head.png",
+          "wireBytes": 16630,
+          "servedBytes": 16630,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/portraits/boss-body.png",
+          "wireBytes": 127,
+          "servedBytes": 127,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/CharacterRig-C7VpH7bn.js",
+          "wireBytes": 25139,
+          "servedBytes": 22220,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/FilmCamera-CtgZp81E.js",
+          "wireBytes": 2397,
+          "servedBytes": 1883,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/FlatScreen-DKw-5M3G.js",
+          "wireBytes": 12805,
+          "servedBytes": 11197,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/blocking-xlQmwHVx.js",
+          "wireBytes": 6461,
+          "servedBytes": 5542,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/player-CJPLBo_P.js",
+          "wireBytes": 5844,
+          "servedBytes": 4974,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/Joystick-DEqYxXr8.js",
+          "wireBytes": 98172,
+          "servedBytes": 84955,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/stage-BGYToJag.js",
+          "wireBytes": 1985,
+          "servedBytes": 1489,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/useSceneSound-BE933FaW.js",
+          "wireBytes": 2472,
+          "servedBytes": 1996,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/VehicleFleet-B3hm6Nae.js",
+          "wireBytes": 13651,
+          "servedBytes": 12058,
+          "kind": "script"
+        },
+        {
+          "url": "http://localhost:51823/assets/structure-DXlUqx-K.js",
+          "wireBytes": 1187,
+          "servedBytes": 751,
+          "kind": "script"
         },
         {
           "url": "http://localhost:51823/fonts/nunito-700-latin.woff2",
@@ -589,39 +589,45 @@
           "kind": "font"
         },
         {
+          "url": "http://localhost:51823/icon.svg",
+          "wireBytes": 127,
+          "servedBytes": 515,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/HouseScene--X6v5zxM.js",
+          "wireBytes": 280589,
+          "servedBytes": 248115,
+          "kind": "script"
+        },
+        {
           "url": "http://localhost:51823/fonts/nunito-600-latin.woff2",
           "wireBytes": 39449,
           "servedBytes": 39449,
           "kind": "font"
         },
         {
-          "url": "http://localhost:51823/assets/textures/interior/plaster/normal.webp",
-          "wireBytes": 171635,
-          "servedBytes": 171635,
-          "kind": "image"
+          "url": "http://localhost:51823/assets/FlatGame-BMJKuEAX.js",
+          "wireBytes": 199699,
+          "servedBytes": 165728,
+          "kind": "script"
         },
         {
           "url": "http://localhost:51823/assets/textures/interior/plaster/color.webp",
-          "wireBytes": 164847,
-          "servedBytes": 164847,
+          "wireBytes": 27045,
+          "servedBytes": 27045,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/textures/interior/plaster/normal.webp",
+          "wireBytes": 19047,
+          "servedBytes": 19047,
           "kind": "image"
         },
         {
           "url": "http://localhost:51823/assets/textures/interior/plaster/rough.webp",
-          "wireBytes": 2319,
-          "servedBytes": 2319,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/interior/oak-slats/rough.webp",
-          "wireBytes": 7477,
-          "servedBytes": 7477,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/interior/oak-slats/normal.webp",
-          "wireBytes": 28019,
-          "servedBytes": 28019,
+          "wireBytes": 899,
+          "servedBytes": 899,
           "kind": "image"
         },
         {
@@ -631,21 +637,21 @@
           "kind": "image"
         },
         {
+          "url": "http://localhost:51823/assets/textures/interior/oak-slats/normal.webp",
+          "wireBytes": 28019,
+          "servedBytes": 28019,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/textures/interior/oak-slats/rough.webp",
+          "wireBytes": 7477,
+          "servedBytes": 7477,
+          "kind": "image"
+        },
+        {
           "url": "http://localhost:51823/assets/textures/pbr/oak-boards/1k/color.webp",
           "wireBytes": 107669,
           "servedBytes": 107669,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/pbr/oak-boards/1k/orm.webp",
-          "wireBytes": 72163,
-          "servedBytes": 72163,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/color.webp",
-          "wireBytes": 72007,
-          "servedBytes": 72007,
           "kind": "image"
         },
         {
@@ -655,21 +661,9 @@
           "kind": "image"
         },
         {
-          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/normal.webp",
-          "wireBytes": 3029,
-          "servedBytes": 3029,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/orm.webp",
-          "wireBytes": 9941,
-          "servedBytes": 9941,
-          "kind": "image"
-        },
-        {
-          "url": "http://localhost:51823/assets/textures/pbr/oak-warm/1k/normal.webp",
-          "wireBytes": 7987,
-          "servedBytes": 7987,
+          "url": "http://localhost:51823/assets/textures/pbr/oak-boards/1k/orm.webp",
+          "wireBytes": 72163,
+          "servedBytes": 72163,
           "kind": "image"
         },
         {
@@ -685,6 +679,30 @@
           "kind": "image"
         },
         {
+          "url": "http://localhost:51823/assets/textures/pbr/oak-warm/1k/normal.webp",
+          "wireBytes": 7987,
+          "servedBytes": 7987,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/color.webp",
+          "wireBytes": 72007,
+          "servedBytes": 72007,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/normal.webp",
+          "wireBytes": 3029,
+          "servedBytes": 3029,
+          "kind": "image"
+        },
+        {
+          "url": "http://localhost:51823/assets/textures/pbr/travertine/1k/orm.webp",
+          "wireBytes": 9941,
+          "servedBytes": 9941,
+          "kind": "image"
+        },
+        {
           "url": "http://localhost:51823/brand/coin.svg",
           "wireBytes": 1016,
           "servedBytes": 372,
@@ -697,57 +715,15 @@
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/gallery/rm-sink-unit-dark/rm-sink-unit-dark.glb",
-          "wireBytes": 82395,
-          "servedBytes": 82395,
-          "kind": "model"
-        },
-        {
           "url": "http://localhost:51823/assets/gallery/rm-kitchen-unit-dark/rm-kitchen-unit-dark.glb",
           "wireBytes": 43375,
           "servedBytes": 43375,
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
-          "wireBytes": 20171,
-          "servedBytes": 20171,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
-          "wireBytes": 26991,
-          "servedBytes": 26991,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.glb",
-          "wireBytes": 28951,
-          "servedBytes": 28951,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
-          "wireBytes": 113777,
-          "servedBytes": 113777,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb",
-          "wireBytes": 18267,
-          "servedBytes": 18267,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
-          "wireBytes": 10331,
-          "servedBytes": 10331,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.glb",
-          "wireBytes": 41447,
-          "servedBytes": 41447,
+          "url": "http://localhost:51823/assets/gallery/rm-sink-unit-dark/rm-sink-unit-dark.glb",
+          "wireBytes": 82395,
+          "servedBytes": 82395,
           "kind": "model"
         },
         {
@@ -757,45 +733,15 @@
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
-          "wireBytes": 10743,
-          "servedBytes": 10743,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
-          "wireBytes": 110381,
-          "servedBytes": 110381,
-          "kind": "model"
-        },
-        {
           "url": "http://localhost:51823/assets/gallery/rm-coffee-table-round/rm-coffee-table-round.glb",
           "wireBytes": 57827,
           "servedBytes": 57827,
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb",
-          "wireBytes": 167709,
-          "servedBytes": 167709,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
-          "wireBytes": 196333,
-          "servedBytes": 196333,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/rm-floor-lamp-linen/rm-floor-lamp-linen.glb",
-          "wireBytes": 43515,
-          "servedBytes": 43515,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb",
-          "wireBytes": 178641,
-          "servedBytes": 178641,
+          "url": "http://localhost:51823/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb",
+          "wireBytes": 110381,
+          "servedBytes": 110381,
           "kind": "model"
         },
         {
@@ -811,51 +757,9 @@
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/gallery/kit-living-print-arches/kit-living-print-arches.glb",
-          "wireBytes": 42695,
-          "servedBytes": 42695,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.glb",
-          "wireBytes": 42703,
-          "servedBytes": 42703,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.glb",
-          "wireBytes": 25491,
-          "servedBytes": 25491,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
-          "wireBytes": 58563,
-          "servedBytes": 58563,
-          "kind": "model"
-        },
-        {
           "url": "http://localhost:51823/assets/gallery/rm-bed-double-oak/rm-bed-double-oak.glb",
           "wireBytes": 61595,
           "servedBytes": 61595,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.glb",
-          "wireBytes": 25515,
-          "servedBytes": 25515,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/rm-pendant-ring/rm-pendant-ring.glb",
-          "wireBytes": 93147,
-          "servedBytes": 93147,
-          "kind": "model"
-        },
-        {
-          "url": "http://localhost:51823/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb",
-          "wireBytes": 105701,
-          "servedBytes": 105701,
           "kind": "model"
         },
         {
@@ -865,12 +769,372 @@
           "kind": "model"
         },
         {
-          "url": "http://localhost:51823/assets/sky/hdri/urban_courtyard_02_512.hdr",
-          "wireBytes": 355197,
-          "servedBytes": 355197,
-          "kind": "image"
+          "url": "http://localhost:51823/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb",
+          "wireBytes": 117573,
+          "servedBytes": 117573,
+          "kind": "model"
+        },
+        {
+          "url": "http://localhost:51823/assets/gallery/rm-armchair-boucle/rm-armchair-boucle.glb",
+          "wireBytes": 70899,
+          "servedBytes": 70899,
+          "kind": "model"
+        },
+        {
+          "url": "http://localhost:51823/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb",
+          "wireBytes": 117613,
+          "servedBytes": 117613,
+          "kind": "model"
+        },
+        {
+          "url": "http://localhost:51823/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.glb",
+          "wireBytes": 76679,
+          "servedBytes": 76679,
+          "kind": "model"
         }
       ]
     }
-  ]
+  ],
+  "late": {
+    "name": "Arrives late",
+    "description": "What the game asks for once the player can play: late roommates, dressing.",
+    "files": [
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-extractor-hood/kit-kitchen-extractor-hood.glb",
+        "wireBytes": 24375,
+        "servedBytes": 24375,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
+        "wireBytes": 20171,
+        "servedBytes": 20171,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
+        "wireBytes": 113777,
+        "servedBytes": 113777,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-open-book/kit-living-open-book.glb",
+        "wireBytes": 7665,
+        "servedBytes": 7665,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb",
+        "wireBytes": 76739,
+        "servedBytes": 76739,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-knife-block/kit-kitchen-knife-block.glb",
+        "wireBytes": 28951,
+        "servedBytes": 28951,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
+        "wireBytes": 26991,
+        "servedBytes": 26991,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-dumbbell-stray/kit-living-dumbbell-stray.glb",
+        "wireBytes": 18267,
+        "servedBytes": 18267,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
+        "wireBytes": 10331,
+        "servedBytes": 10331,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-plant-calathea/kit-living-plant-calathea.glb",
+        "wireBytes": 41447,
+        "servedBytes": 41447,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/rm-floor-lamp-linen/rm-floor-lamp-linen.glb",
+        "wireBytes": 43515,
+        "servedBytes": 43515,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
+        "wireBytes": 10743,
+        "servedBytes": 10743,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-snack-bowl/kit-living-snack-bowl.glb",
+        "wireBytes": 15795,
+        "servedBytes": 15795,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb",
+        "wireBytes": 196333,
+        "servedBytes": 196333,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb",
+        "wireBytes": 167709,
+        "servedBytes": 167709,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb",
+        "wireBytes": 178641,
+        "servedBytes": 178641,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-print-arches/kit-living-print-arches.glb",
+        "wireBytes": 42695,
+        "servedBytes": 42695,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-print-leaf/kit-living-print-leaf.glb",
+        "wireBytes": 42703,
+        "servedBytes": 42703,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/ph-desk-lamp-arm-01/ph-desk-lamp-arm-01.glb",
+        "wireBytes": 58563,
+        "servedBytes": 58563,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-print-blocks/kit-living-print-blocks.glb",
+        "wireBytes": 25491,
+        "servedBytes": 25491,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/ph-ceiling-fan/ph-ceiling-fan.glb",
+        "wireBytes": 105701,
+        "servedBytes": 105701,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb",
+        "wireBytes": 38611,
+        "servedBytes": 38611,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-cove-2m/kit-luxe-cove-2m.glb",
+        "wireBytes": 6873,
+        "servedBytes": 6873,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-downlight/kit-luxe-downlight.glb",
+        "wireBytes": 10715,
+        "servedBytes": 10715,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.glb",
+        "wireBytes": 25515,
+        "servedBytes": 25515,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb",
+        "wireBytes": 110685,
+        "servedBytes": 110685,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-executive-desk/kit-luxe-executive-desk.glb",
+        "wireBytes": 62383,
+        "servedBytes": 62383,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-bankers-lamp/kit-luxe-bankers-lamp.glb",
+        "wireBytes": 11867,
+        "servedBytes": 11867,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-glazed-cabinet/kit-luxe-glazed-cabinet.glb",
+        "wireBytes": 39143,
+        "servedBytes": 39143,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-relief-pair/kit-luxe-relief-pair.glb",
+        "wireBytes": 22095,
+        "servedBytes": 22095,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb",
+        "wireBytes": 183041,
+        "servedBytes": 183041,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.glb",
+        "wireBytes": 58059,
+        "servedBytes": 58059,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-pendant-rattan-drum/kit-luxe-pendant-rattan-drum.glb",
+        "wireBytes": 23547,
+        "servedBytes": 23547,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb",
+        "wireBytes": 87563,
+        "servedBytes": 87563,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb",
+        "wireBytes": 224929,
+        "servedBytes": 224929,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb",
+        "wireBytes": 219385,
+        "servedBytes": 219385,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.glb",
+        "wireBytes": 8985,
+        "servedBytes": 8985,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb",
+        "wireBytes": 235981,
+        "servedBytes": 235981,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
+        "wireBytes": 352277,
+        "servedBytes": 352277,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-bedroom-bedside-oak/kit-bedroom-bedside-oak.glb",
+        "wireBytes": 76859,
+        "servedBytes": 76859,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb",
+        "wireBytes": 76503,
+        "servedBytes": 76503,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-relief-set/kit-luxe-relief-set.glb",
+        "wireBytes": 32159,
+        "servedBytes": 32159,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-sconce-pair/kit-luxe-sconce-pair.glb",
+        "wireBytes": 12931,
+        "servedBytes": 12931,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb",
+        "wireBytes": 19463,
+        "servedBytes": 19463,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-living-slippers-pair/kit-living-slippers-pair.glb",
+        "wireBytes": 68303,
+        "servedBytes": 68303,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.glb",
+        "wireBytes": 96111,
+        "servedBytes": 96111,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb",
+        "wireBytes": 74163,
+        "servedBytes": 74163,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb",
+        "wireBytes": 33171,
+        "servedBytes": 33171,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb",
+        "wireBytes": 78179,
+        "servedBytes": 78179,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-bedroom-alarm-clock/kit-bedroom-alarm-clock.glb",
+        "wireBytes": 12327,
+        "servedBytes": 12327,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/gallery/kit-luxe-pendant-rattan-bell/kit-luxe-pendant-rattan-bell.glb",
+        "wireBytes": 23631,
+        "servedBytes": 23631,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/sky/hdri/urban_courtyard_02_512.hdr",
+        "wireBytes": 355197,
+        "servedBytes": 355197,
+        "kind": "image"
+      },
+      {
+        "url": "http://localhost:51823/assets/CatRig-BxRyd37U.js",
+        "wireBytes": 1280,
+        "servedBytes": 539,
+        "kind": "script"
+      },
+      {
+        "url": "http://localhost:51823/assets/CatRig-DUW1asX5.js",
+        "wireBytes": 366,
+        "servedBytes": 46,
+        "kind": "script"
+      },
+      {
+        "url": "http://localhost:51823/assets/raccoon/bosslady.glb",
+        "wireBytes": 624113,
+        "servedBytes": 624113,
+        "kind": "model"
+      },
+      {
+        "url": "http://localhost:51823/assets/pets/tuesday.glb",
+        "wireBytes": 873121,
+        "servedBytes": 873121,
+        "kind": "model"
+      }
+    ]
+  }
 }

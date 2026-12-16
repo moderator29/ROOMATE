@@ -3793,3 +3793,20 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   - **Gold is the key that spends or sets you off.** A new `gold` Button variant (real `--c-earned`, graphite type) carries "Confirm and go", the till's Pay and the recap's Continue. This narrows the 19:00 ruling that every primary key is off-white. Why: coordinator waves 52, 90 and 91.
   - **Pause holds the solo flat, and so does the day recap.** The solo loop does not step while the pause sheet or recap is up and nobody else is connected; online, the room keeps going and only the local view waits. Why: "Paused" paused nothing and rent day crept closer under the recap.
   - **The light finish is one shared class** (`ui/finish.module.css`) worn by the wardrobe, the order sheet, the activity card and the day recap, and `Sheet` takes `finish="light"`. The map moves to paper and ink in its own tokens. Why: the dark console panels did not match the phone or the benchmark.
+
+## 2026-12-16: the first load ends at a defined moment (Lane G, perf)
+
+- **The first load ends when the player can play, not when the network goes quiet.**
+  - The client sets `performance.mark('roomate:first-playable')` two frames after the player's raccoon model is in (`perf/playerFirst.ts`). It is a standard API, so the production build carries no debug global.
+  - `perf:first-load` counts every file asked for up to that mark plus 1 s (`FIRST_PLAYABLE_SETTLE_MS`). The 8 MB budget is unchanged.
+- **Late files are measured and budgeted, never hidden.**
+  - Anything asked for after that moment is listed as "arrives late" in its own column of `docs/perf/BUDGETS.md`, with its own budget (`FIRST_LOAD_BUDGET.lateBytes`, 3 MB, the coordinator's figure). It fails when over.
+  - Files are sorted by when they were asked for, not when they finished. `report.test.ts` holds this with the case that used to race: the Boss Lady.
+- **What the game holds back waits for the player, with no timer.**
+  - `useArriveLate` used `usePlayerFirst`, whose 6 s fallback let the dressing and the late roommates start before the player was in on a slow machine. Here the player appeared 33 s after the flat opened, so the same build measured 7.77 MB one run and 2.44 MB the next.
+  - It now uses `usePlayerIn`: the player's model is in, or no rig is loading. A rig that fails unmounts and frees it. The crowd keeps its 6 s fallback.
+- **For now a late overrun is reported but does not fail the run.**
+  - Measured 16 December: first load 6.29 MB (pass); arrives late 5.44 MB against 3 MB.
+  - The largest late files belong to other lanes: Tuesday the cat 852 KB, the Boss Lady 609 KB, the HDR 346 KB.
+  - Lane G slimmed its own late kit pieces, from 6.46 MB to 5.44 MB (`docs/screens/perf/late-dressing-slim.jpg`).
+  - The run prints FAIL for late and BUDGETS.md shows it, but only the first load sets the exit code, so CI does not go red on other lanes' files. The main coordinator decides the late budget or asks the owners to slim.

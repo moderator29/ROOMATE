@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 12360,
+      "bytes": 8712,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.glb"
@@ -46,7 +46,7 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 12284,
+      "bytes": 8636,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod1.glb"
@@ -66,14 +66,14 @@
         "triangles": 120,
         "textureSize": 128
       },
-      "bytes": 9696,
+      "bytes": 6044,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-candle-jar/kit-living-candle-jar.lod2.glb"
     }
   ],
-  "totalBytes": 34340,
+  "totalBytes": 23392,
   "downloadBudget": 250000,
   "pass": true,
-  "date": "2026-12-15"
+  "date": "2026-12-16"
 }

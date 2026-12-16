@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-351 items: 263 film, 88 later. Done 30, in progress 2, assigned 48, open 270, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+353 items: 264 film, 89 later. Done 30, in progress 2, assigned 48, open 272, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -636,3 +636,12 @@ The character spin as shipped, read in `apps/client/src/screens/spin/` (`SpinScr
 | UI-349 | "Who you were dealt" opens a shut office.  | S    | H      | UI, Server        | film  | open   | Hide the row (`den.ts:97-101`) until the server route answers, or open the cast gallery alone; never ship a screen whose only state is a retry that cannot succeed.                                                               | new      |
 | UI-350 | The spin and the creator tell two stories. | S    | H      | new (coordinator) | film  | open   | Decide which one the game is: the creator as the look of the raccoon you were dealt, or the spin parked behind the founder's later direction. Record it in DECISIONS and make the title, the Den and the spin say the same thing. | new      |
 | UI-351 | A lost spin says "Nothing was drawn".      | S    | M      | UI, Server        | later | open   | Tell a failed commit from a failed reveal: after a commit, ask `standing()` again and show the result if the server holds one, so the line is only ever true.                                                                     | new      |
+
+## Wave 131 (16 December): Help as played
+
+The Help screen as played, read in `apps/client/src/screens/help/` (`HelpScreen.tsx`, `HelpCompose.tsx`), `state/help.ts` and `screens/pause/PauseSheet.tsx` on integration. Sending, the refusal, the ticket number and the reply badge are drawn with care. The two items, each with file and line: (1) For a guest, Help is a wall. The pause sheet sends every stuck player there (`PauseSheet.tsx:130-142`), and a guest meets "Reports need an account" for every kind, "I am stuck" and "Report a player" included (`HelpScreen.tsx:66-84`) (UI-352). (2) Help is the old full-screen shell with a sub-header (`HelpScreen.tsx:97-108`), where the screens beside it are side sheets (UI-353).
+
+| Id     | Item                               | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                                                  | Replaces |
+| ------ | ---------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-352 | For a guest, Help is a wall.       | S    | M      | UI   | film  | open   | Give a guest what works without an account: "Report a player" opens the person panel's report, which already mutes and tells the server; "I am stuck" offers the tips and "Take me home"; the rest say why an account helps. Once anonymous accounts exist, let a guest send. | new      |
+| UI-353 | Help is the old full-screen shell. | S    | L      | UI   | later | open   | Move it into `ScreenSheet` with the side rail, as Friends, the Den and the shop do, so the flat stays in view behind a report.                                                                                                                                                | new      |

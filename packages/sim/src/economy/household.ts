@@ -17,6 +17,7 @@ import {
 } from '@roomate/content';
 import type { SimClock } from '../clock/clock.js';
 import type { HouseholdState, InteractionEffects } from '../interact/interact.js';
+import { createFloorDirt, dirtyFloor, sweepFloor } from '../clean/floorDirt.js';
 
 export type HouseholdEventKind =
   'rent-due' | 'rent-paid' | 'rent-missed' | 'flat-messy' | 'flat-grimy';
@@ -35,6 +36,7 @@ export function createHousehold(rentMinor: number = ECONOMY.rentAmount): Househo
     rentMinor,
     balance: ECONOMY.startBalance,
     cleanliness: ECONOMY.startCleanliness,
+    floorDirt: createFloorDirt(),
     rentPaidThroughDay: 0,
     choresDone: 0,
     lateFeesMinor: 0,
@@ -127,7 +129,11 @@ export function stepHousehold(
       ECONOMY.cleanlinessDropPerOccupantHour * Math.max(0, occupants) * Math.max(0, dtHours),
   );
 
-  let next: HouseholdState = { ...household, cleanliness: dirtied };
+  let next: HouseholdState = {
+    ...household,
+    cleanliness: dirtied,
+    floorDirt: dirtyFloor(household.floorDirt, occupants, dtHours),
+  };
   const events: HouseholdEvent[] = [];
 
   if (clock.day > previousDay) {
@@ -181,10 +187,24 @@ export function applyAgentInteractionToHousehold(
   household: HouseholdState,
   effects: InteractionEffects,
 ): HouseholdState {
+  const sweep = sweptBy(household, effects);
   return {
     ...household,
-    cleanliness: clampCleanliness(household.cleanliness + effects.cleanlinessDelta),
+    cleanliness: clampCleanliness(
+      household.cleanliness + effects.cleanlinessDelta + sweep.cleanlinessGain,
+    ),
+    ...(sweep.floor === undefined ? {} : { floorDirt: sweep.floor }),
   };
+}
+
+/** What a finished sweep did to the floor and the flat; nothing for any other action. */
+function sweptBy(
+  household: HouseholdState,
+  effects: InteractionEffects,
+): { readonly floor: HouseholdState['floorDirt']; readonly cleanlinessGain: number } {
+  if (effects.sweptPatch === undefined) return { floor: undefined, cleanlinessGain: 0 };
+  const result = sweepFloor(household.floorDirt, effects.sweptPatch);
+  return { floor: result.floor, cleanlinessGain: result.cleanlinessGain };
 }
 
 /**
@@ -216,10 +236,14 @@ export function applyInteractionToHousehold(
   const chore = effects.isChore ? choreForInteraction(effects.interactionId) : undefined;
   const work = household.flatWork;
   const paidToday = work !== undefined && work.day === day ? work.paid : 0;
+  const sweep = sweptBy(household, effects);
   return {
     ...household,
     balance: household.balance + effects.moneyDelta + (chore?.reward ?? 0),
-    cleanliness: clampCleanliness(household.cleanliness + effects.cleanlinessDelta),
+    cleanliness: clampCleanliness(
+      household.cleanliness + effects.cleanlinessDelta + sweep.cleanlinessGain,
+    ),
+    ...(sweep.floor === undefined ? {} : { floorDirt: sweep.floor }),
     choresDone: household.choresDone + (effects.isChore ? 1 : 0),
     ...(effects.moneyDelta > 0 ? { flatWork: { day, paid: paidToday + 1 } } : {}),
   };

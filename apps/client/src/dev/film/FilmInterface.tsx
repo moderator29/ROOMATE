@@ -19,6 +19,7 @@ import { usePhoneBook } from '../../state/phoneBook.ts';
 import { useProfile } from '../../state/profile.ts';
 import type { GameApi } from '../../game/types.ts';
 import { castAsRoommates, interfaceAt } from './filmClock.ts';
+import { ThumbMarks } from './ThumbMarks.tsx';
 import { forgivePointerCapture, thumbsFor, type ThumbMark, type Tilt } from './thumbs.ts';
 import styles from './film.module.css';
 
@@ -126,19 +127,7 @@ export function FilmInterface({
         {hud ? <Hud game={STILL_GAME} /> : null}
         {children}
       </div>
-      <div className={styles.thumbs} aria-hidden>
-        {marks.map((mark, i) => (
-          <span
-            key={i}
-            className={mark.down ? styles.thumbDown : styles.thumbHover}
-            style={{
-              left: mark.x,
-              top: mark.y,
-              ['--ring' as string]: String(mark.ring),
-            }}
-          />
-        ))}
-      </div>
+      <ThumbMarks marks={marks} />
     </NetProvider>
   );
 }

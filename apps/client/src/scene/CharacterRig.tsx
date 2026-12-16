@@ -82,10 +82,12 @@ import { authoredClips } from './clips/authorClips.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
+import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, cornerFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
@@ -179,6 +181,8 @@ function GlbRig({
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
+  /** What is playing and how far in, for the tool in his paws (`HeldTool.tsx`). */
+  const nowPlaying = useRef<PlayingClip>({ name: 'idle', time: 0, duration: 0 });
   /** Seconds into the authored clip playing, for the face it wears by default. */
   const clipSeconds = useRef(0);
   const lastFacing = useRef(motion.current.facing);
@@ -229,6 +233,9 @@ function GlbRig({
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
+  /* His tail and ears (`furLife.ts`): installed with his own materials, timed per raccoon. */
+  const fur = useRef<FurUniforms | null>(null);
+  const furDriver = useRef(new FurDriver(characterId.length * 104729 + 17));
   /*
    * The two bones the debug read-out's spine angle is measured between, or
    * null for every raccoon but the player's and whenever the read-out is
@@ -302,11 +309,13 @@ function GlbRig({
     /* His face, in his own material: see `face/faceShader.ts`. */
     const rig = FACE_RIGS[characterId];
     face.current = rig === undefined ? null : installFace(scene, rig, characterId);
+    fur.current = installFur(scene, characterId);
     faceDriver.current =
       rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
     return () => {
       fading.current = [];
       face.current = null;
+      fur.current = null;
       for (const material of own) material.dispose();
     };
   }, [scene, renderer, characterId, envIntensity, sunburn]);
@@ -488,6 +497,14 @@ function GlbRig({
           delta,
         ),
       });
+      if (fur.current !== null) {
+        furDriver.current.step(
+          fur.current,
+          delta,
+          MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+          (motion.current.talk ?? 0) > 0.05,
+        );
+      }
       seatedBend.current = MathUtils.damp(
         seatedBend.current,
         current.current === 'sit' ? 1 : 0,
@@ -560,6 +577,9 @@ function GlbRig({
     // Match the clip's pace to the real speed so the feet do not skate.
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
+    nowPlaying.current.name = current.current;
+    nowPlaying.current.time = playing?.time ?? 0;
+    nowPlaying.current.duration = playing?.getClip().duration ?? 0;
     if (playing) {
       const pacedDef = isAuthoredClip(current.current) ? AUTHORED_CLIP_DEFS[current.current] : null;
       const pacedClip = pacedDef?.moving === true;
@@ -653,6 +673,7 @@ function GlbRig({
   return (
     <group ref={lean}>
       <primitive ref={wrapper} object={scene} />
+      <HeldTools rig={scene} feet={lean} motion={motion} playing={nowPlaying} />
     </group>
   );
 }

@@ -13,6 +13,7 @@
 import type { InteriorObjectDef } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
+import type { HandTool } from '../clips/handTools.js';
 import type { Expression } from '../face/expressions.js';
 import type { AnimHint, GestureKind } from '../interactions.js';
 import type { SpeechTone } from '../speech.js';
@@ -50,6 +51,8 @@ export interface Blocking {
   readonly seat?: number;
   /** Catalogue lines in his hands. */
   readonly carry?: readonly string[];
+  /** What a pick-up closes his paw on (`PICKED_UP`): the sock, the post. */
+  readonly held?: HandTool;
   /** Sauce round his mouth, 0 to 1 (`FaceDials.sauce`): the evidence. */
   readonly sauce?: number;
 }
@@ -141,4 +144,6 @@ export interface SceneWitness {
   readonly clip: CatClip;
   /** Whom she stares at, wherever his blocking takes him. */
   readonly watches: CharacterId;
+  /** Seconds she jumps up onto her perch, off camera; left out, she is there all along. */
+  readonly from?: number;
 }

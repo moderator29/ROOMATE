@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
 import { MOVEMENT } from '@roomate/content';
-import type { CharacterClip, CharacterId } from '@roomate/content';
+import type { CharacterClip, CharacterId, HandTool } from '@roomate/content';
 import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
@@ -104,6 +104,8 @@ export interface LocalPlayerProps {
    * pot is on. Null hands the body back to his action and his walk.
    */
   readonly clip?: CharacterClip | null;
+  /** What a pick-up has put in his paw (`PICKED_UP`). */
+  readonly held?: HandTool | null;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -126,6 +128,7 @@ export function LocalPlayer({
   carrying,
   rideRef,
   clip = null,
+  held = null,
 }: LocalPlayerProps): React.JSX.Element {
   /* The height and build picked in the creator: his rig, not the cast member's. */
   const build = useProfile((profile) => profile.build);
@@ -227,6 +230,7 @@ export function LocalPlayer({
       shownClip.current = clip;
     }
     motion.current.gesture = gesture;
+    motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
     perfStats.bodyX = body.x;

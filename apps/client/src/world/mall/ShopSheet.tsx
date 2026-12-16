@@ -30,7 +30,7 @@ export function ShopSheet({
   const [note, setNote] = useState<string | null>(null);
   const lines = brand === null ? [] : unitLines(brand);
   const menu = lines.filter((line) => line.kind === 'menu');
-  const shelf = lines.filter((line) => line.kind === 'shelf').slice(0, 12);
+  const shelf = lines.filter((line) => line.kind === 'shelf');
   const buy = (lineId: string): void => {
     if (brand === null) return;
     const result = buyInUnit(holdings, brand, lineId, at);
@@ -53,7 +53,13 @@ export function ShopSheet({
                 <span className={styles.line}>{line.line}</span>
               </div>
               <span className={styles.price}>{formatCoins(line.priceMinor)}</span>
-              <Button size="s" variant="secondary" onClick={() => buy(line.id)} feedback="confirm">
+              <Button
+                size="s"
+                variant="secondary"
+                onClick={() => buy(line.id)}
+                feedback="confirm"
+                testId={`shop-buy-${line.id}`}
+              >
                 {MALL_COPY.buy}
               </Button>
             </li>

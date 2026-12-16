@@ -18,6 +18,7 @@ export * from './interact/targets.js';
 export * from './interact/feet.js';
 export * from './interact/pair.js';
 export * from './economy/household.js';
+export * from './clean/floorDirt.js';
 export * from './economy/wallet.js';
 export * from './economy/banking.js';
 export * from './economy/history.js';

@@ -1,0 +1,62 @@
+/* Film 1's end card: the wordmark settles, the motto's turn under it, and
+   the Freeloader leaning in from the right edge with the last yoghurt. */
+
+.card {
+  --u: calc(100vh / 720);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 46% 44%, var(--c-night-lift) 0%, var(--c-ink) 74%);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 26);
+  pointer-events: none;
+}
+
+.mark {
+  height: calc(var(--u) * 118);
+}
+
+.turn {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--u) * 32);
+  color: var(--c-identity-gold);
+  text-align: center;
+}
+
+.underline {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(var(--u) * -10);
+  height: calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 2);
+  background: var(--c-identity-gold);
+  transform-origin: left center;
+}
+
+.sub {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: calc(var(--u) * 18);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}

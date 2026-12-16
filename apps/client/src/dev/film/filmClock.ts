@@ -30,13 +30,36 @@ function lerp(pair: readonly [number, number], k: number): number {
   return pair[0] + (pair[1] - pair[0]) * k;
 }
 
+/** The clock between its keys: held before the first and after the last. */
+function keyed(
+  keys: readonly { readonly t: number; readonly minute: number }[],
+  time: number,
+): number {
+  const first = keys[0];
+  if (first === undefined) return 0;
+  let at = first.minute;
+  for (let i = 0; i < keys.length; i += 1) {
+    const a = keys[i];
+    const b = keys[i + 1];
+    if (a === undefined) continue;
+    if (time < a.t) break;
+    at =
+      b === undefined || time >= b.t
+        ? a.minute
+        : a.minute + (b.minute - a.minute) * ((time - a.t) / (b.t - a.t));
+  }
+  return at;
+}
+
 /**
  * The household the interface reads: the clock, the meters and the room,
  * patched in only when something a player would see has changed.
  */
 export function interfaceAt(script: ReelScript, seconds: number, time: number): () => void {
   const k = Math.min(1, Math.max(0, time / seconds));
-  const minuteOfDay = Math.floor(lerp(script.minutes, k));
+  const minuteOfDay = Math.floor(
+    script.clockKeys === undefined ? lerp(script.minutes, k) : keyed(script.clockKeys, time),
+  );
   const clock = { day: script.day, minuteOfDay };
   const room = [...script.rooms].reverse().find((one) => one.t <= time)?.name ?? null;
   const meters = {

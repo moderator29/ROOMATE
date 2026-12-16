@@ -149,6 +149,8 @@ export interface HeroCarState {
   readonly bounce: number;
   readonly headlamps: number;
   readonly braking: boolean;
+  /** The dials and the screen: 0 dark (engine off), 1 lit, more while they sweep at the key. */
+  readonly dash: number;
 }
 
 export const PARKED: HeroCarState = {
@@ -160,6 +162,7 @@ export const PARKED: HeroCarState = {
   bounce: 0,
   headlamps: 0,
   braking: false,
+  dash: 0,
 };
 
 export interface HeroCarRig {
@@ -182,6 +185,8 @@ export interface HeroCarRig {
     readonly head: MeshStandardMaterial | null;
     readonly tail: MeshStandardMaterial | null;
   };
+  /** The dials and the screen, lit with the engine. */
+  readonly dash: readonly { readonly material: MeshStandardMaterial; readonly glow: number }[];
   readonly radius: number;
   readonly dispose: () => void;
 }
@@ -440,6 +445,11 @@ export function buildHeroCar(
   screen.position.set(...SCREEN_MOUNT.at);
   screen.rotation.x = SCREEN_MOUNT.tilt;
   cabin.add(screen);
+  const dash = [dials, screen].flatMap((mesh, i) =>
+    mesh.material instanceof MeshStandardMaterial
+      ? [{ material: mesh.material, glow: i === 0 ? HERO_CAR.dash.litGlow : 0.75 }]
+      : [],
+  );
   owned.push(dials.material as Material, screen.material as Material);
   sprung.add(cabin);
 
@@ -490,6 +500,7 @@ export function buildHeroCar(
     wheels,
     paint,
     lamps: { head, tail },
+    dash,
     radius: w.radius * scale * HERO_CAR.fit,
     dispose: () => {
       for (const thing of owned) thing.dispose();
@@ -529,6 +540,11 @@ export function poseHeroCar(rig: HeroCarRig, state: HeroCarState): void {
   rig.riders.rotation.set(state.pitch, 0, state.roll);
   rig.riders.position.y = state.bounce * HERO_CAR.fit;
   if (rig.lamps.head !== null) rig.lamps.head.emissiveIntensity = state.headlamps * 2.2;
+  /* Off, the dials are dark glass with their print just readable; on, they glow. */
+  for (const { material, glow } of rig.dash) {
+    material.emissiveIntensity = glow * state.dash;
+    material.color.setScalar(0.22 + 0.78 * Math.min(1, state.dash));
+  }
   if (rig.lamps.tail !== null) {
     rig.lamps.tail.emissiveIntensity = (state.braking ? 2.6 : 0) + state.headlamps * 0.8;
   }

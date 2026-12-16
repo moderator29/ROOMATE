@@ -1302,6 +1302,202 @@
       "note": "takes 1, 2: 55 characters of text"
     },
     {
+      "at": "2026-12-16T04:26:04.863Z",
+      "what": "takes F1-00",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 26 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:08.805Z",
+      "what": "takes F1-01",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 67 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:11.848Z",
+      "what": "takes F1-02",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 54 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:15.134Z",
+      "what": "takes F1-03",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 39 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:18.306Z",
+      "what": "takes F1-04",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 58 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:21.219Z",
+      "what": "takes F1-05",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 39 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:29.672Z",
+      "what": "takes F1-06",
+      "charactersBefore": 13733,
+      "charactersAfter": 13733,
+      "note": "takes 1: 51 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:43.385Z",
+      "what": "takes F1-07",
+      "charactersBefore": 13867,
+      "charactersAfter": 13867,
+      "note": "takes 1: 40 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:26:51.874Z",
+      "what": "takes F1-08",
+      "charactersBefore": 13867,
+      "charactersAfter": 13867,
+      "note": "takes 1: 54 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:27:05.394Z",
+      "what": "takes F1-09",
+      "charactersBefore": 13867,
+      "charactersAfter": 13867,
+      "note": "takes 1: 50 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:27:18.892Z",
+      "what": "takes F1-10",
+      "charactersBefore": 13867,
+      "charactersAfter": 13867,
+      "note": "takes 1: 47 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:27:27.172Z",
+      "what": "takes F1-11",
+      "charactersBefore": 13867,
+      "charactersAfter": 13867,
+      "note": "takes 1: 53 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:27:40.714Z",
+      "what": "takes F1-16",
+      "charactersBefore": 13867,
+      "charactersAfter": 13965,
+      "note": "takes 1: 47 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:27:54.631Z",
+      "what": "takes F1-17",
+      "charactersBefore": 13965,
+      "charactersAfter": 13965,
+      "note": "takes 1: 42 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:28:07.968Z",
+      "what": "takes F1-18",
+      "charactersBefore": 13965,
+      "charactersAfter": 13965,
+      "note": "takes 1: 42 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:28:16.405Z",
+      "what": "takes F1-19",
+      "charactersBefore": 13965,
+      "charactersAfter": 13965,
+      "note": "takes 1: 54 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:28:30.135Z",
+      "what": "takes F1-20",
+      "charactersBefore": 13965,
+      "charactersAfter": 13965,
+      "note": "takes 1: 36 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:28:43.521Z",
+      "what": "takes F1-21",
+      "charactersBefore": 14054,
+      "charactersAfter": 14054,
+      "note": "takes 1: 40 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:28:52.076Z",
+      "what": "takes F1-23",
+      "charactersBefore": 14054,
+      "charactersAfter": 14054,
+      "note": "takes 1: 51 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:29:05.593Z",
+      "what": "takes F1-24",
+      "charactersBefore": 14054,
+      "charactersAfter": 14054,
+      "note": "takes 1: 53 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:29:18.843Z",
+      "what": "takes F1-25",
+      "charactersBefore": 14054,
+      "charactersAfter": 14054,
+      "note": "takes 1: 25 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:29:27.483Z",
+      "what": "takes F1-26",
+      "charactersBefore": 14054,
+      "charactersAfter": 14054,
+      "note": "takes 1: 45 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:29:40.582Z",
+      "what": "takes F1-27",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 1: 36 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:29:53.923Z",
+      "what": "takes F1-28",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 1: 41 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:30:07.433Z",
+      "what": "takes F1-29",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 1: 37 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:30:16.102Z",
+      "what": "takes F1-30",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 1: 55 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:30:29.759Z",
+      "what": "takes F1-31",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 1: 54 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:30:57.609Z",
+      "what": "takes F1-26",
+      "charactersBefore": 14139,
+      "charactersAfter": 14139,
+      "note": "takes 2: 49 characters of text"
+    },
+    {
       "at": "2026-12-16T04:32:34.852Z",
       "what": "takes F2-36",
       "charactersBefore": 14277,
@@ -1314,6 +1510,104 @@
       "charactersBefore": 14277,
       "charactersAfter": 14277,
       "note": "takes 1, 2: 72 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:47:55.309Z",
+      "what": "takes F1-32",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:47:58.189Z",
+      "what": "takes F1-33",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 36 characters of text"
+    },
+    {
+      "at": "2026-12-16T04:48:01.621Z",
+      "what": "takes F1-34",
+      "charactersBefore": 14331,
+      "charactersAfter": 14331,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:11.300Z",
+      "what": "takes F1-40",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 47 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:15.095Z",
+      "what": "takes F1-41",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 54 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:18.266Z",
+      "what": "takes F1-42",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 38 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:21.691Z",
+      "what": "takes F1-43",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 32 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:24.323Z",
+      "what": "takes F1-44",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 28 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:27.460Z",
+      "what": "takes F1-45",
+      "charactersBefore": 14388,
+      "charactersAfter": 14388,
+      "note": "takes 1: 38 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:36.226Z",
+      "what": "takes F1-46",
+      "charactersBefore": 14483,
+      "charactersAfter": 14483,
+      "note": "takes 1: 57 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:50.137Z",
+      "what": "takes F1-47",
+      "charactersBefore": 14483,
+      "charactersAfter": 14483,
+      "note": "takes 1: 53 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:09:59.075Z",
+      "what": "takes F1-48",
+      "charactersBefore": 14483,
+      "charactersAfter": 14483,
+      "note": "takes 1: 35 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:10:12.930Z",
+      "what": "takes F1-49",
+      "charactersBefore": 14483,
+      "charactersAfter": 14483,
+      "note": "takes 1: 14 characters of text"
+    },
+    {
+      "at": "2026-12-16T05:10:22.460Z",
+      "what": "takes F1-50",
+      "charactersBefore": 14483,
+      "charactersAfter": 14483,
+      "note": "takes 1: 29 characters of text"
     },
     {
       "at": "2026-12-16T06:18:02.536Z",

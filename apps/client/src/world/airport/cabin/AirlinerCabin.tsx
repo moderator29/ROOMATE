@@ -20,7 +20,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { AIRLINER_CABIN as C } from '@roomate/content';
+import { AIRLINER_CABIN as C, SEATBELT_SIGN } from '@roomate/content';
 import { join } from '../../vehicles/build/geo.ts';
 import {
   binCases,
@@ -28,14 +28,16 @@ import {
   binLid,
   blind,
   buildCabinKit,
+  buildEntryKit,
   joinedCabinSlot,
   readingLight,
+  seatbeltSigns,
   trayDown,
   trolley,
   type CabinSlot,
 } from './cabinKit.ts';
 import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
-import { flightMapTexture, windowTexture } from './cabinTextures.ts';
+import { flightMapTexture, seatbeltSignTexture, windowTexture } from './cabinTextures.ts';
 
 const SLOTS: readonly CabinSlot[] = [
   'cloth',
@@ -59,6 +61,12 @@ export interface AirlinerCabinProps {
   readonly airborne: boolean;
   /** The player's own seat, left empty for him; none in the studio. */
   readonly free?: CabinSeat | null;
+  /** The trolley and the crew out serving in the aisle; otherwise the crew greets at the door. */
+  readonly service?: boolean;
+  /** The entry, the galley and the jet bridge ahead of the forward bulkhead. */
+  readonly entry?: boolean;
+  /** Whether the seatbelt signs are lit, read every frame; unlit without it. */
+  readonly signRef?: { readonly current: boolean };
 }
 
 function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
@@ -111,7 +119,13 @@ function useMaps(airborne: boolean): {
   return { map, window };
 }
 
-export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): React.JSX.Element {
+export function AirlinerCabin({
+  airborne,
+  free = null,
+  service = true,
+  entry = false,
+  signRef,
+}: AirlinerCabinProps): React.JSX.Element {
   const maps = useMaps(airborne);
   const kit = useMemo(() => {
     const built = buildCabinKit();
@@ -139,9 +153,22 @@ export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): Re
         if (piece !== null) life.push(piece);
       }
     }
-    life.push(trolley(C.trolleyRow));
     const lights = join(C.readingLights.map(([r, s]) => readingLight(r, s)));
-    return { rows, shell, life: join(life), lights, lid: binLid() };
+    const entryParts = buildEntryKit();
+    const way = SLOTS.flatMap((slot) => {
+      const geometry = joinedCabinSlot(entryParts, slot);
+      return geometry === null ? [] : [{ slot, geometry }];
+    });
+    return {
+      rows,
+      shell,
+      way,
+      life: join(life),
+      trolley: trolley(C.trolleyRow),
+      lights,
+      lid: binLid(),
+      signs: seatbeltSigns(),
+    };
   }, []);
 
   const materials = useMemo(() => {
@@ -152,8 +179,10 @@ export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): Re
 
   useEffect(
     () => () => {
-      for (const { geometry } of [...kit.rows, ...kit.shell]) geometry.dispose();
+      for (const { geometry } of [...kit.rows, ...kit.shell, ...kit.way]) geometry.dispose();
       kit.life.dispose();
+      kit.trolley.dispose();
+      kit.signs.dispose();
       kit.lights.dispose();
       kit.lid.dispose();
     },
@@ -165,6 +194,32 @@ export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): Re
     },
     [materials],
   );
+
+  /* The seatbelt signs: one material, its glow eased towards lit or dark. */
+  const sign = useMemo(() => {
+    const map = seatbeltSignTexture();
+    return new MeshStandardMaterial({
+      color: '#15181c',
+      emissive: SEATBELT_SIGN.colour,
+      emissiveMap: map,
+      emissiveIntensity: SEATBELT_SIGN.offGlow,
+    });
+  }, []);
+  useEffect(
+    () => () => {
+      sign.emissiveMap?.dispose();
+      sign.dispose();
+    },
+    [sign],
+  );
+  useFrame((_, delta) => {
+    const lit = signRef?.current === true;
+    const target = lit ? SEATBELT_SIGN.litGlow : SEATBELT_SIGN.offGlow;
+    const step = (SEATBELT_SIGN.litGlow * delta) / SEATBELT_SIGN.fadeSeconds;
+    const now = sign.emissiveIntensity;
+    sign.emissiveIntensity =
+      now < target ? Math.min(target, now + step) : Math.max(target, now - step);
+  });
 
   /* Every row's instance: the row kit moved back a pitch at a time. */
   const rowMeshes = useRef(new Map<CabinSlot, InstancedMesh>());
@@ -248,13 +303,22 @@ export function AirlinerCabin({ airborne, free = null }: AirlinerCabinProps): Re
           <mesh key={`shell-${slot}`} geometry={geometry} material={mat} />
         );
       })}
+      {entry &&
+        kit.way.map(({ slot, geometry }) => {
+          const mat = materials.get(slot);
+          return mat === undefined ? null : (
+            <mesh key={`way-${slot}`} geometry={geometry} material={mat} />
+          );
+        })}
       {plain !== undefined && <mesh geometry={kit.life} material={plain} />}
+      {plain !== undefined && service && <mesh geometry={kit.trolley} material={plain} />}
+      <mesh geometry={kit.signs} material={sign} />
       {lit !== undefined && <mesh geometry={kit.lights} material={lit} />}
       {plain !== undefined && (
         <instancedMesh ref={lids} args={[kit.lid, plain, C.rows * 2]} frustumCulled={false} />
       )}
       <Suspense fallback={null}>
-        <CabinPeople free={free} />
+        <CabinPeople free={free} service={service} />
       </Suspense>
     </group>
   );

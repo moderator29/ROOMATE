@@ -2112,6 +2112,54 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
     },
+    /*
+     * The living room's real-life things (16 December): the socket the TV
+     * is plugged into, a standing fan by the table, and a wall unit over the
+     * TV worked from the sofa with its remote. Each is a device with a body
+     * action (`BODY_WORK`).
+     */
+    {
+      id: 'socket-tv',
+      kind: 'socket',
+      room: 'living',
+      x: 3.3,
+      z: 0.03,
+      width: 0.11,
+      depth: 0.03,
+      height: 0.08,
+      elevation: 0.26,
+      rotation: 0,
+      solid: false,
+      interactAt: { x: 3.3, z: 0.62, facing: 180 },
+      powers: 'tv',
+    },
+    {
+      id: 'fan-standing',
+      kind: 'standing-fan',
+      room: 'living',
+      x: 7.0,
+      z: 2.2,
+      width: 0.42,
+      depth: 0.42,
+      height: 1.25,
+      rotation: 0,
+      solid: true,
+      interactAt: { x: 7.0, z: 1.6, facing: 0 },
+    },
+    {
+      id: 'aircon-living',
+      kind: 'ac-split',
+      room: 'living',
+      x: 4.2,
+      z: 0.13,
+      width: 0.85,
+      depth: 0.22,
+      height: 0.28,
+      elevation: INTERIOR_KIT.ceiling - INTERIOR_KIT.airCon.belowCeiling - 0.28,
+      rotation: 0,
+      solid: false,
+      interactAt: { x: 3.1, z: 1.05, facing: 145 },
+    },
     {
       id: 'aircon-bedroom-a',
       kind: 'air-con',

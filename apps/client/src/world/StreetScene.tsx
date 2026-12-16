@@ -19,6 +19,9 @@
  */
 
 import { Winter } from './winter/Winter.tsx';
+import { RainStreet } from './winter/RainStreet.tsx';
+import { FacadeLife, chimneyParts } from './life/FacadeLife.tsx';
+import { Pigeons } from './life/Pigeons.tsx';
 import { winterAsked } from './winter/season.ts';
 import { winterSky } from './winter/light.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
@@ -316,7 +319,7 @@ export function StreetScene({
   const ride = useRef<Ride | null>(null);
   const stopped = useRef(true);
   const setNearby = useDriving((s) => s.setNearby);
-  const getOut = useDriving((s) => s.getOut);
+  const stepOut = useDriving((s) => s.stepOut);
 
   const onMove = (state: MoverState): void => {
     /* Driving, the camera, the streaming viewer and the thing the traffic
@@ -397,9 +400,9 @@ export function StreetScene({
      where it was parked: `DriveSeat` records that as it goes. */
   useEffect(
     () => () => {
-      getOut(true);
+      stepOut();
     },
-    [getOut],
+    [stepOut],
   );
 
   /*
@@ -444,6 +447,7 @@ export function StreetScene({
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
       ...overnightFrontInstances(MARKET_ROW_LAYOUT),
+      ...chimneyParts(MARKET_ROW_LAYOUT),
     ],
     [],
   );
@@ -479,6 +483,7 @@ export function StreetScene({
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
         {winter ? <Winter sleet={weather.id === 'sleet'} /> : null}
+        {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
@@ -536,7 +541,10 @@ export function StreetScene({
           hour={sky.hour}
           extra={kit}
           wetness={wetness}
+          cold={winter || isWetWeather(weather.id)}
         />
+        <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
+        <Pigeons square={MARKET_ROW_LAYOUT.square} viewerRef={viewer} />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
         <Traffic
           drivenRef={fleetDriven}

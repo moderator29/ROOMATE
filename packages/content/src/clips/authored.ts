@@ -56,6 +56,28 @@ export const ACTING_CLIPS = [
 ] as const;
 export type ActingClip = (typeof ACTING_CLIPS)[number];
 
+/**
+ * The chore clips (`chores.ts`, 16 December): the body doing real physical
+ * work, with the tool in its paws (`handTools.ts`).
+ */
+export const CHORE_CLIP_NAMES = [
+  'pick-up',
+  'sweep-floor',
+  'dustpan',
+  'wipe-counter',
+  'fold-laundry',
+  'carry-basket',
+  'water-plant',
+  'shake-rug',
+  'scrub-pot',
+  'broom-guitar',
+  'basket-squat',
+  'sock-sniff',
+  'crouch-hide',
+  'plug-in',
+  'press-remote',
+] as const;
+
 /** Life in a seat (`travel.ts`): the train, the plane and the car. */
 export const TRAVEL_CLIPS = [
   'seated-talk',
@@ -66,6 +88,13 @@ export const TRAVEL_CLIPS = [
   'seated-doze',
   'seat-belt',
   'seat-unbelt',
+  'car-seated',
+  'car-seated-rear',
+  'car-belt',
+  'car-belt-rear',
+  'car-unbelt',
+  'car-unbelt-rear',
+  'car-exit',
 ] as const;
 export type TravelClip = (typeof TRAVEL_CLIPS)[number];
 
@@ -106,6 +135,7 @@ export const AUTHORED_CLIPS = [
   'marshal',
   'load-bag',
   ...ACTING_CLIPS,
+  ...CHORE_CLIP_NAMES,
   ...TRAVEL_CLIPS,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];

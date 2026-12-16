@@ -14,9 +14,15 @@
  * along it with the nose at +z.
  */
 
-import { BufferGeometry } from 'three';
+import { BufferGeometry, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from '@roomate/content';
+import {
+  AIRLINER_CABIN as C,
+  CABIN_ENTRY as E,
+  SEATBELT_SIGN,
+  cabinRowZ,
+  cabinSeatX,
+} from '@roomate/content';
 import { blob, box, hoop, join, put, rod, softBox, tint } from '../../vehicles/build/geo.ts';
 
 export type CabinSlot =
@@ -32,6 +38,8 @@ const R = C.innerRadius;
 const BIN_FOOT_Y = 1.62;
 const BIN_FACE_X = 0.78;
 const CEILING_Y = 2.14;
+/** The armrests' middle: their top is `armrestAbove` over the cushion. */
+const ARM_Y = C.cushionY + C.armrestAbove - 0.03;
 /** The cabin's ends: just ahead of the first row, just behind the last. */
 export const CABIN_FRONT_Z = cabinRowZ(0) + 1.1;
 export const CABIN_BACK_Z = cabinRowZ(C.rows - 1) - 0.7;
@@ -134,15 +142,23 @@ function row(parts: CabinParts): void {
       add(
         parts,
         'plastic',
-        tint(put(softBox(0.05, 0.06, 0.42, 6), { at: [x, 0.66, z + 0.22] }), K.plastic),
-        tint(put(softBox(0.04, 0.2, 0.06, 4), { at: [x, 0.55, z + 0.06] }), K.plastic),
+        tint(put(softBox(0.05, 0.06, 0.42, 6), { at: [x, ARM_Y, z + 0.22] }), K.plastic),
+        tint(
+          put(softBox(0.04, ARM_Y - C.cushionY + 0.05, 0.06, 4), {
+            at: [x, (ARM_Y + C.cushionY - 0.05) / 2, z + 0.06],
+          }),
+          K.plastic,
+        ),
       );
       if (k === 0) {
         add(
           parts,
           'metal',
-          tint(put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, 0.695, z + 0.34] }), K.metal),
-          tint(put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, 0.695, z + 0.29] }), '#7fd0c8'),
+          tint(put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, ARM_Y + 0.035, z + 0.34] }), K.metal),
+          tint(
+            put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, ARM_Y + 0.035, z + 0.29] }),
+            '#7fd0c8',
+          ),
         );
       }
     }
@@ -448,5 +464,186 @@ function joinTextured(list: readonly BufferGeometry[]): BufferGeometry {
     if (flat.getAttribute('normal') === undefined) flat.computeVertexNormals();
     return flat;
   });
+  return mergeGeometries(pieces, false) ?? new BufferGeometry();
+}
+
+/**
+ * The way aboard: the entry ahead of the forward bulkhead, with the galley
+ * across its front and the boarding door on the left, and the jet bridge
+ * running out of the door. Plain shell, carpet and lit strips, like the cabin.
+ */
+export function buildEntryKit(): CabinParts {
+  const parts: CabinParts = new Map();
+  const z0 = CABIN_FRONT_Z;
+  const z1 = z0 + E.lengthM;
+  const midZ = (z0 + z1) / 2;
+  const wall = wallX(1);
+  const height = CEILING_Y;
+  /* Floor, ceiling and the right-hand wall. */
+  add(
+    parts,
+    'carpet',
+    tint(put(box(2 * wall, 0.02, E.lengthM), { at: [0, -0.01, midZ] }), K.carpet),
+  );
+  add(
+    parts,
+    'shell',
+    tint(put(box(2 * wall, 0.03, E.lengthM), { at: [0, height, midZ] }), K.shell),
+    tint(put(box(0.04, height, E.lengthM), { at: [-wall, height / 2, midZ] }), K.shell),
+  );
+  /* The left wall, cut for the door, and the lintel over it. */
+  const doorFront = E.doorZ + E.doorWidthM / 2;
+  const doorBack = E.doorZ - E.doorWidthM / 2;
+  add(
+    parts,
+    'shell',
+    tint(
+      put(box(0.04, height, doorBack - z0), { at: [wall, height / 2, (z0 + doorBack) / 2] }),
+      K.shell,
+    ),
+    tint(
+      put(box(0.04, height, z1 - doorFront), { at: [wall, height / 2, (doorFront + z1) / 2] }),
+      K.shell,
+    ),
+    tint(
+      put(box(0.04, height - E.doorHeightM, E.doorWidthM), {
+        at: [wall, (height + E.doorHeightM) / 2, E.doorZ],
+      }),
+      K.shell,
+    ),
+  );
+  /* The door's thick frame, and the door itself swung open against the fuselage, outside. */
+  for (const dz of [-1, 1]) {
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(box(0.12, E.doorHeightM, 0.05), {
+          at: [wall + 0.02, E.doorHeightM / 2, E.doorZ + dz * (E.doorWidthM / 2 + 0.02)],
+        }),
+        K.plastic,
+      ),
+    );
+  }
+  add(
+    parts,
+    'metal',
+    tint(put(box(0.12, 0.012, E.doorWidthM), { at: [wall + 0.02, 0.006, E.doorZ] }), K.metal),
+  );
+  /* The galley across the front: cupboards, a worktop, the oven doors. */
+  add(
+    parts,
+    'shell',
+    tint(put(box(2 * wall, height, 0.05), { at: [0, height / 2, z1] }), E.galleyColour),
+  );
+  add(parts, 'metal', tint(put(box(1.6, 0.04, 0.5), { at: [-0.4, 1.0, z1 - 0.27] }), K.metal));
+  for (let k = 0; k < 4; k += 1) {
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(softBox(0.38, 0.96, 0.46, 6), { at: [-1.05 + k * 0.4, 0.49, z1 - 0.26] }),
+        K.trolley,
+      ),
+      tint(put(softBox(0.36, 0.5, 0.36, 6), { at: [-1.05 + k * 0.4, 1.55, z1 - 0.2] }), K.plastic),
+      tint(put(box(0.12, 0.02, 0.02), { at: [-1.05 + k * 0.4, 0.9, z1 - 0.5] }), K.dark),
+    );
+  }
+  add(parts, 'lit', put(box(2 * wall - 0.4, 0.01, 0.06), { at: [0, height - 0.04, midZ] }));
+  /* The jet bridge: floor, walls and roof out from the door, lit along the roof. */
+  const x0 = wall + 0.08;
+  const x1 = x0 + E.bridgeLengthM;
+  const bx = (x0 + x1) / 2;
+  const half = E.bridgeWidthM / 2;
+  add(
+    parts,
+    'carpet',
+    tint(
+      put(box(E.bridgeLengthM, 0.04, E.bridgeWidthM), { at: [bx, -0.02, E.doorZ] }),
+      E.bridgeFloor,
+    ),
+  );
+  add(
+    parts,
+    'shell',
+    tint(
+      put(box(E.bridgeLengthM, E.bridgeHeightM, 0.05), {
+        at: [bx, E.bridgeHeightM / 2, E.doorZ + half],
+      }),
+      E.bridgeColour,
+    ),
+    tint(
+      put(box(E.bridgeLengthM, E.bridgeHeightM, 0.05), {
+        at: [bx, E.bridgeHeightM / 2, E.doorZ - half],
+      }),
+      E.bridgeColour,
+    ),
+    tint(
+      put(box(E.bridgeLengthM, 0.05, E.bridgeWidthM), { at: [bx, E.bridgeHeightM, E.doorZ] }),
+      E.bridgeColour,
+    ),
+    tint(
+      put(box(0.05, E.bridgeHeightM, E.bridgeWidthM), { at: [x1, E.bridgeHeightM / 2, E.doorZ] }),
+      E.bridgeColour,
+    ),
+  );
+  for (let k = 0; k < 3; k += 1) {
+    add(
+      parts,
+      'lit',
+      put(box(0.9, 0.01, 0.12), {
+        at: [x0 + 0.8 + k * 1.4, E.bridgeHeightM - 0.03, E.doorZ],
+      }),
+    );
+  }
+  /* The rubber bellows where the bridge meets the fuselage: a frame round the door. */
+  const side = (E.bridgeWidthM - E.doorWidthM) / 2 + 0.06;
+  for (const dz of [-1, 1]) {
+    add(
+      parts,
+      'dark',
+      tint(
+        put(box(0.16, E.bridgeHeightM + 0.1, side), {
+          at: [x0 + 0.02, E.bridgeHeightM / 2, E.doorZ + dz * (E.doorWidthM / 2 + side / 2)],
+        }),
+        '#3a3f46',
+      ),
+    );
+  }
+  add(
+    parts,
+    'dark',
+    tint(
+      put(box(0.16, E.bridgeHeightM + 0.1 - E.doorHeightM, E.doorWidthM), {
+        at: [x0 + 0.02, (E.bridgeHeightM + 0.1 + E.doorHeightM) / 2, E.doorZ],
+      }),
+      '#3a3f46',
+    ),
+  );
+  return parts;
+}
+
+/**
+ * The seatbelt signs, as one geometry with picture coordinates: one over
+ * the forward bulkhead door, facing down the cabin, and one under every
+ * row's service panel each side, facing down at the seats.
+ */
+export function seatbeltSigns(): BufferGeometry {
+  const [bw, bh] = SEATBELT_SIGN.bulkheadSize;
+  const [rw, rh] = SEATBELT_SIGN.rowSize;
+  const pieces: BufferGeometry[] = [];
+  const over = new PlaneGeometry(bw, bh);
+  over.rotateY(Math.PI);
+  over.translate(0, 2.04, CABIN_FRONT_Z - 0.03);
+  pieces.push(over);
+  for (let r = 0; r < C.rows; r += 1) {
+    for (const side of [1, -1]) {
+      const sign = new PlaneGeometry(rw, rh);
+      /* Face down, the figure reading the right way for the seat under it. */
+      sign.rotateX(Math.PI / 2);
+      sign.translate(side * (BIN_FACE_X + 0.5), BIN_FOOT_Y - 0.018, cabinRowZ(r) + 0.3);
+      pieces.push(sign);
+    }
+  }
   return mergeGeometries(pieces, false) ?? new BufferGeometry();
 }

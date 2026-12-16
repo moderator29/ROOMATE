@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FLAT_3B,
+  HOME_PROPS,
   KIT_COLOURS,
   PALETTE,
   PROPS,
@@ -74,6 +75,8 @@ describe('prop builders', () => {
       ...Object.values(PROPS),
       // The interior kit's own fittings: `interior/kit.ts`.
       ...Object.values(KIT_COLOURS),
+      // The home devices' own finishes (fans, wall units): `homes/styles.ts`.
+      ...Object.values(HOME_PROPS).flat(),
       FLOOR.boardJoint,
       FLOOR.tileJoint,
       FLOOR.slabSide,

@@ -22,8 +22,12 @@ import type { DeviceState } from '@roomate/sim';
 import { loopSound, playSound, setSoundGain, stopSound } from '../../audio/bus.ts';
 import type { MotionRef } from '../../scene/CharacterRig.tsx';
 import { DEVICE_NODE } from '../../scene/props/kinds/home.ts';
+import { tvPictureName } from '../../scene/KitLife.tsx';
 import { useGameStore } from '../store.ts';
 import { easeTowards, heardGain, sweepAngle, targetSpin } from './deviceMotion.ts';
+
+/** How far a pulled plug hangs out of its socket, metres. */
+const PLUG_OUT_M = 0.07;
 
 /** Seconds between sound mixes: four a second is under the ear's notice. */
 const MIX_INTERVAL = 0.25;
@@ -142,6 +146,30 @@ export function DeviceAnimator({ objects, motion }: DeviceAnimatorProps): null {
     }
     const screen = node(device.objectId, DEVICE_NODE.screen);
     if (screen !== null) screen.visible = device.setting > 0;
+    /* A socket: the plug pushed home or pulled out, and the set it powers on or off. */
+    const plug = node(device.objectId, DEVICE_NODE.plug);
+    if (plug !== null) {
+      state.flap = easeTowards(
+        state.flap,
+        device.setting > 0 ? 0 : 1,
+        DEVICE_FEEL.flapEase * 2,
+        dt,
+      );
+      /* The node stands at its pivot; remember where, and move from there. */
+      const base: unknown = plug.userData['restZ'];
+      const restZ = typeof base === 'number' ? base : plug.position.z;
+      plug.userData['restZ'] = restZ;
+      plug.position.z = restZ + state.flap * PLUG_OUT_M;
+      plug.rotation.x = state.flap * 0.5;
+    }
+    const powers = objects.find((o) => o.id === device.objectId)?.powers;
+    if (powers !== undefined) {
+      const picture = scene.getObjectByName(tvPictureName(powers));
+      if (picture) picture.visible = device.setting > 0;
+      /* The set's own glass glows only with power behind it. */
+      const glass = node(powers, DEVICE_NODE.screen);
+      if (glass !== null) glass.visible = device.setting > 0;
+    }
   }
 
   return null;

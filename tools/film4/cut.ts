@@ -53,7 +53,14 @@ const TRIM: Readonly<Record<string, number>> = {
   platform: 3.8,
   beach: 3.4,
   saloon: 3.8,
+  restaurant: 3.6,
+  showroom: 3.6,
 };
+/**
+ * Takes that do not make the film: the walk ran into a wall or a coat rack
+ * (the flat, the reception, the bed), or the page is a bare studio (car-follow).
+ */
+const LEFT_OUT: ReadonlySet<string> = new Set(['flat', 'reception', 'bed', 'car-follow']);
 const PUBLIC = resolve('apps/client/public');
 const AUDIO = join(PUBLIC, 'assets/audio');
 const VOICEOVER = resolve('assets/library/voiceover');
@@ -138,6 +145,7 @@ function placeTakes(): Placed[] {
   let at = 0;
   for (const shot of WORLD_SHOTS) {
     const file = join(TAKES, `${shot.id}.mp4`);
+    if (LEFT_OUT.has(shot.id)) continue;
     if (!existsSync(file)) {
       console.log(`no take for ${shot.id}: left out`);
       continue;

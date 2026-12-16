@@ -111,12 +111,11 @@ function Crumbs({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
     <FloorCrumbs
       floor={floor}
       seed={FLOOR_SEED}
-      sweep={() => {
+      sweeps={() => {
         const t = filmSeconds();
-        const now = stage.sweeps.find((sweep) => t >= sweep.from && t < sweep.to);
-        return now === undefined
-          ? null
-          : { patchId: now.patch, progress: (t - now.from) / (now.to - now.from) };
+        return stage.sweeps
+          .filter((sweep) => t >= sweep.from && t < sweep.to)
+          .map((sweep) => ({ patchId: sweep.patch, progress: (t - sweep.from) / (sweep.to - sweep.from) }));
       }}
     />
   );

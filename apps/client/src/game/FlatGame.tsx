@@ -128,6 +128,8 @@ import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
+import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';
+import { CabinRideHud } from '../world/airport/cabin/play/CabinRideHud.tsx';
 import { useFlight } from '../state/flight.ts';
 import { TripBeat } from '../world/coast/play/TripBeat.tsx';
 import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
@@ -177,6 +179,11 @@ const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED,
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
+
+/* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
+const CabinRide = lazy(() =>
+  import('../world/airport/cabin/play/CabinRide.tsx').then((m) => ({ default: m.CabinRide })),
+);
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
 const CoastPlay = lazy(() =>
@@ -236,13 +243,15 @@ export function FlatGame({
   const inDeepEnd = place === DEEP_END_PLACE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked(), []);
-  /* On holiday: a boarded flight to the coast lands him at Gull Point. */
+  /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
   const away = useTrip((s) => s.away);
   const sunburnt = useTrip((s) => s.sunburnt);
+  const riding = useCabinRide((s) => s.riding);
+  const seat = useMemo(() => (riding === null ? null : cabinSeatOf(riding)), [riding]);
   useEffect(() => {
-    useTrip.getState().onTicket(useFlight.getState().ticket);
+    useCabinRide.getState().onTicket(useFlight.getState().ticket);
     return useFlight.subscribe((s) => {
-      useTrip.getState().onTicket(s.ticket);
+      useCabinRide.getState().onTicket(s.ticket);
     });
   }, []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
@@ -653,7 +662,11 @@ export function FlatGame({
          */
         data-place={place}
       >
-        {away !== null ? (
+        {riding !== null && seat !== null ? (
+          <Suspense fallback={null}>
+            <CabinRide characterId={characterId} seat={seat} worn={outfit} />
+          </Suspense>
+        ) : away !== null ? (
           <Suspense fallback={null}>
             <CoastPlay
               characterId={characterId}
@@ -809,6 +822,8 @@ export function FlatGame({
               heads it happened to. `hud/ReactionLayer.tsx` says why. */}
             <ReactionLayer focusRef={focus} />
           </>
+        ) : riding !== null ? (
+          <CabinRideHud ticket={riding} />
         ) : away !== null ? (
           <CoastTripHud at={motion} />
         ) : (
@@ -876,7 +891,7 @@ export function FlatGame({
             characterId={characterId}
           />
         ) : null}
-        {inAirport && !driving ? (
+        {inAirport && !driving && riding === null ? (
           <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />
         ) : null}
         {inOvernight && !driving ? (
@@ -905,7 +920,10 @@ export function FlatGame({
             setOrdering(null);
           }}
         />
-        {showcaseOn ? null : <Joystick onChange={input.setStick} side={stickSide} />}
+        {/* Seated on a flight there is nowhere to walk. */}
+        {showcaseOn || riding !== null ? null : (
+          <Joystick onChange={input.setStick} side={stickSide} />
+        )}
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />

@@ -1,0 +1,21 @@
+/*
+ * The flight's chip and its one action, on a phone first.
+ *
+ * The chip sits under the top bar rather than in it: in the air the bar
+ * keeps its keys, and a 390 px screen has no room for a third thing beside
+ * them. The skip pill is the venue prompt in the action corner.
+ */
+
+.chip.chip {
+  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2));
+}
+
+/*
+ * The prompt composes `surface.module.css`'s `.reach` (position: relative);
+ * with the cabin loaded lazily that sheet can land last and drop the pill
+ * into the page flow off the bottom-left, as at Gull Point
+ * (`coast/play/trip.module.css`). Doubled class, so this holds in any order.
+ */
+.skip.skip {
+  position: absolute;
+}

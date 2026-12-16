@@ -12,6 +12,7 @@ import { useFlatCoachStep } from '../state/welcome.ts';
 import { useProfile } from '../state/profile.ts';
 import { DayRecap } from './parts/DayRecap.tsx';
 import { useDayWatch } from '../state/dayRecap.ts';
+import { useCabinRide } from '../state/cabinRide.ts';
 import styles from './FlatScreen.module.css';
 
 export interface FlatScreenProps {
@@ -48,6 +49,8 @@ export function FlatScreen({
   const [leaving, setLeaving] = useState(false);
   // The tour teaches the same two things while it is running. One at a time.
   const tourInFlat = useFlatCoachStep() !== null;
+  /* Seated on a flight: no walking lesson. */
+  const seated = useCabinRide((s) => s.riding !== null);
   useDayWatch();
 
   /*
@@ -70,7 +73,7 @@ export function FlatScreen({
       >
         <FlatCoach paused={paused} />
 
-        <FlatTips hidden={paused || tourInFlat} />
+        <FlatTips hidden={paused || tourInFlat || seated} />
 
         <DayRecap onLeave={onLeave} />
 

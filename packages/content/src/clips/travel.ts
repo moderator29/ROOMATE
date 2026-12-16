@@ -28,11 +28,18 @@ const R_CAN_CHEST: KeyPose = {
   rHand: { x: 0 },
 };
 
-/** The can at the mouth: elbow out and up, the forearm folded back to the face. */
+/**
+ * The can at the mouth: the shoulder rolled forward (a raccoon's arm is
+ * short under a big head), elbow out, forearm up, the paw turned so the
+ * can's rim tips back to his lips. The arm is fitted to each
+ * body's own mouth as the clip is built (`rPawToMouth`).
+ */
 const R_CAN_MOUTH: KeyPose = {
-  rArm: { dir: [-0.3, -0.42, 0.86] },
-  rFore: { dir: [0.42, 0.86, 0.28] },
-  rHand: { x: -18 },
+  rShoulder: { dir: [-0.56, 0.55, 0.62] },
+  rArm: { dir: [0.2, 0.0, 0.98] },
+  rFore: { dir: [0.2, 0.8, 0.55] },
+  rHand: { x: -50, z: -35 },
+  rPawToMouth: 1,
 };
 
 /** A phone in the right paw, low at the chest, read with the head down. */
@@ -202,7 +209,7 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
       k(2.8, SEATED, ROW_BOTH),
     ],
   },
-  /* Lift, tilt, sip, lower, and a breath before the next one. */
+  /* Lift, snout down to the rim, tip back to swallow, lower, and a breath. */
   'seated-sip': {
     free: true,
     seat: true,
@@ -212,10 +219,10 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
     keys: [
       k(0, SEATED, R_CAN_CHEST),
       k(0.7, SEATED, R_CAN_CHEST, { head: { x: 4, y: 8 } }),
-      k(1.4, SEATED, R_CAN_MOUTH, { head: { x: -4 } }),
-      k(1.9, SEATED, R_CAN_MOUTH, { head: { x: -16 }, neck: { x: -6 }, spine: { x: -4 } }),
-      k(2.7, SEATED, R_CAN_MOUTH, { head: { x: -18 }, neck: { x: -6 }, spine: { x: -4 } }),
-      k(3.2, SEATED, R_CAN_MOUTH, { head: { x: -2 } }),
+      k(1.4, SEATED, R_CAN_MOUTH, { head: { x: 0 } }),
+      k(1.9, SEATED, R_CAN_MOUTH, { head: { x: 10 }, neck: { x: 6 } }),
+      k(2.7, SEATED, R_CAN_MOUTH, { head: { x: 2 }, neck: { x: 2 }, spine: { x: -2 } }),
+      k(3.2, SEATED, R_CAN_MOUTH, { head: { x: 0 } }),
       k(3.8, SEATED, R_CAN_CHEST, { head: { x: 2, y: -10 } }),
       k(5.2, SEATED, R_CAN_CHEST),
     ],

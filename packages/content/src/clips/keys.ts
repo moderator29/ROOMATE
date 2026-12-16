@@ -51,7 +51,9 @@ import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
 
 export {
   AT_UNIT_M,
+  CAN_AT_LIPS_TILT,
   HIP_AHEAD_OF_MIDDLE_M,
+  MOUTH_UNDER_NOSE_M,
   SEAT_CUSHION_M,
   SEAT_HIP_M,
   SEATED_HIP_AHEAD_M,
@@ -93,6 +95,15 @@ export type PartTurn =
 export type KeyPose = Partial<Record<BodyPart, PartTurn>> & {
   /** Hips moved by this, in fractions of his height: across, up, forward. */
   readonly at?: readonly [number, number, number];
+  /**
+   * How far his right (or left) paw is carried to his own mouth, nought to
+   * one, over what the arm turns give: a can's rim to his lips. Every
+   * body's mouth is somewhere else (a big head puts it a hand higher and
+   * further out), so the arm is fitted to each body as the clip is built,
+   * as far as his arm reaches.
+   */
+  readonly rPawToMouth?: number;
+  readonly lPawToMouth?: number;
 };
 
 export interface ClipKey {

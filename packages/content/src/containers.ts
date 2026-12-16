@@ -225,3 +225,25 @@ export const THING_COLOURS: Readonly<Record<ThingShape, readonly string[]>> = {
   can: ['#d8473b', '#2f7fc1', '#f0b429'],
   phone: ['#22262b', '#2b2f36', '#1d2a3a'],
 };
+
+/**
+ * How a round thing sits in one paw. A paw closes round a can: its length
+ * runs across the knuckles, top up past the thumb, and its middle is a
+ * paw's thickness in front of the palm. Hung straight off the hand instead,
+ * a can pointed out along the fingers like a stick. Metres, in the hand's
+ * own frame: `palm` out in front of the palm, `fingers` along them toward
+ * the tips; `below` is the share of its length under the paw, held low so
+ * the rim clears the paw on its way to the lips. Shapes not listed (a
+ * phone, a bundle) hang as they are.
+ */
+export interface PawGrip {
+  readonly palm: number;
+  readonly fingers: number;
+  readonly below: number;
+}
+
+export const PAW_GRIP: Partial<Readonly<Record<ThingShape, PawGrip>>> = {
+  can: { palm: 0.03, fingers: 0.035, below: 0.45 },
+  tin: { palm: 0.048, fingers: 0.035, below: 0.45 },
+  bottle: { palm: 0.045, fingers: 0.035, below: 0.35 },
+};

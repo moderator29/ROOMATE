@@ -21,7 +21,7 @@ import type { MeetSlotTake } from './meetSlots.js';
 import { sweepBeats } from './sweepBlocking.js';
 
 /** A close-up from in front of whoever is at `at`, facing `facing` degrees. */
-function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.3): ShotKey {
+function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.9): ShotKey {
   return { t, target: [at[0], height, at[1]], azimuth: facing, pitch: 7, distance, cut: true };
 }
 
@@ -547,8 +547,14 @@ export const MEET_LANDLORD: MeetSlotTake = {
     struck: [...CEILING_FIXTURES, 'lamp-floor'],
     camera: [
       /* The whisper, close. */
-      face(0, HALL_BOSS, 90, 0.86, 1.25),
-      { t: 1.95, target: [HALL_BOSS[0], 0.86, HALL_BOSS[1]], azimuth: 94, pitch: 7, distance: 1.2 },
+      face(0, HALL_BOSS, 90, 0.86, 1.8),
+      {
+        t: 1.95,
+        target: [HALL_BOSS[0], 0.86, HALL_BOSS[1]],
+        azimuth: 94,
+        pitch: 8,
+        distance: 1.75,
+      },
       /* Everybody finds a place: wide, from the window wall. */
       { t: 2.0, target: [3.6, 0.6, 2.7], azimuth: 205, pitch: 32, distance: 5.2, cut: true },
       { t: CARD - 0.05, target: [3.4, 0.6, 2.7], azimuth: 208, pitch: 32, distance: 5.0 },
@@ -563,21 +569,21 @@ export const MEET_LANDLORD: MeetSlotTake = {
       },
       { t: DONE - 0.05, target: [ON_MAT[0], 0.9, ON_MAT[1]], azimuth: 84, pitch: 6, distance: 1.8 },
       /* What he saw. */
-      { t: DONE, target: [5.4, 0.25, 4.6], azimuth: 135, pitch: 18, distance: 1.6, cut: true },
-      { t: STANDS - 0.05, target: [5.4, 0.25, 4.6], azimuth: 132, pitch: 18, distance: 1.4 },
-      face(STANDS, TAIL_HIDE, 250, 0.8, 1.6),
+      { t: DONE, target: [5.4, 0.3, 4.6], azimuth: 135, pitch: 18, distance: 2.1, cut: true },
+      { t: STANDS - 0.05, target: [5.4, 0.3, 4.6], azimuth: 132, pitch: 18, distance: 1.95 },
+      face(STANDS, TAIL_HIDE, 250, 0.8, 2.0),
       {
         t: LEAVES - 0.05,
         target: [TAIL_HIDE[0], 0.8, TAIL_HIDE[1]],
         azimuth: 246,
         pitch: 8,
-        distance: 1.5,
+        distance: 1.9,
       },
       /* He goes; the room comes out. */
       { t: LEAVES, target: [2.6, 0.7, 2.6], azimuth: 200, pitch: 26, distance: 4.4, cut: true },
       { t: LAMP_LINE - 0.05, target: [2.6, 0.7, 2.4], azimuth: 204, pitch: 26, distance: 4.2 },
-      face(LAMP_LINE, [2.6, 1.6], 330, 0.86, 1.4),
-      { t: LANDLORD_END, target: [2.6, 0.86, 1.6], azimuth: 334, pitch: 7, distance: 1.25 },
+      face(LAMP_LINE, [2.6, 1.6], 330, 0.86, 1.9),
+      { t: LANDLORD_END, target: [2.6, 0.86, 1.6], azimuth: 334, pitch: 8, distance: 1.8 },
     ],
   },
   script: {

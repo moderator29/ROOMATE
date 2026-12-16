@@ -241,4 +241,26 @@ describe('the 3am gate scene', () => {
       }
     }
   });
+
+  it('edges along a working path at an even pace, playing the clip, facing as told', () => {
+    const sweep: readonly Blocking[] = [
+      {
+        from: 0,
+        to: 4,
+        path: [
+          [0, 0],
+          [2, 0],
+        ],
+        working: true,
+        clip: 'sweep-floor',
+        facing: 270,
+      },
+    ];
+    const half = stateAt(sweep, 2, nobody);
+    expect(half.x).toBeCloseTo(1);
+    expect(half.speed).toBe(0);
+    expect(half.clip).toBe('sweep-floor');
+    expect((half.facing * 180) / Math.PI).toBeCloseTo(270);
+    expect(stateAt(sweep, 1, nobody).x).toBeCloseTo(0.5);
+  });
 });

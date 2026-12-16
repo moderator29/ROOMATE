@@ -18,6 +18,7 @@ import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
 import type { MeetSlotTake } from './meetSlots.js';
+import { sweepBeats } from './sweepBlocking.js';
 
 /** A close-up from in front of whoever is at `at`, facing `facing` degrees. */
 function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.3): ShotKey {
@@ -33,10 +34,9 @@ function panAt(from: number, to: number): number {
 
 const BED_DOOR: PlanPoint = [6.0, 6.25];
 const BOSS_MARK: PlanPoint = [5.85, 6.95];
-const BROOM_MARK: PlanPoint = [5.8, 7.75];
-const PAN_MARK: PlanPoint = [5.5, 7.15];
-const BED_SOCK: PlanPoint = [5.15, 7.55];
+const BED_SOCK: PlanPoint = [5.65, 7.3];
 const BED_SWEEP = { from: 10.6, to: 17.2 } as const;
+const BED_SWEEPING = sweepBeats('bedroom-b', BED_SWEEP.from, BED_SWEEP.to, 'frustrated');
 const BED_END = 20.0;
 
 const BEDROOM_BOSS: readonly Blocking[] = [
@@ -65,27 +65,12 @@ const BEDROOM_BOSS: readonly Blocking[] = [
     clip: 'facepalm',
     expression: 'frustrated',
   },
-  { from: 10.0, to: BED_SWEEP.from, path: [BOSS_MARK, BROOM_MARK] },
-  {
-    from: BED_SWEEP.from,
-    to: panAt(BED_SWEEP.from, BED_SWEEP.to),
-    at: BROOM_MARK,
-    facing: 205,
-    clip: 'sweep-floor',
-    expression: 'frustrated',
-  },
-  {
-    from: panAt(BED_SWEEP.from, BED_SWEEP.to),
-    to: BED_SWEEP.to,
-    at: PAN_MARK,
-    look: [5.3, 6.75],
-    clip: 'dustpan',
-    expression: 'neutral',
-  },
+  { from: 10.0, to: BED_SWEEP.from, path: [BOSS_MARK, [5.9, 7.6], BED_SWEEPING.start] },
+  ...BED_SWEEPING.beats,
   {
     from: BED_SWEEP.to,
     to: BED_END,
-    at: PAN_MARK,
+    at: BED_SWEEPING.end,
     look: BED_SOCK,
     clip: 'pick-up',
     held: 'sock',

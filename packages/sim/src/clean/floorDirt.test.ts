@@ -9,6 +9,7 @@ import {
   patchForObject,
   sweepFloor,
   sweptCrumbs,
+  sweepStand,
 } from './floorDirt.js';
 import {
   createHousehold,
@@ -73,18 +74,58 @@ describe('the crumbs', () => {
     expect(crumbsOn(living, 0, 7)).toHaveLength(0);
   });
 
-  it('really move: stroke by stroke into the pile, then into the dustpan', () => {
+  it('really move: still until the broom reaches them, then in front of it into the pile', () => {
     const lying = crumbsOn(living, 90, 3);
     const spread = (cs: readonly { x: number; z: number }[]): number =>
       cs.reduce((sum, c) => sum + Math.hypot(c.x - living.pileX, c.z - living.pileZ), 0) /
       cs.length;
-    const before = spread(sweptCrumbs(lying, living, 0));
-    const halfway = spread(sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare / 2));
+    const halfway = sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare / 2);
     const swept = sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare);
-    expect(halfway).toBeLessThan(before);
+    expect(spread(halfway)).toBeLessThan(spread(lying));
     expect(spread(swept)).toBeLessThan(FLOOR_DIRT.pileRadiusM * 1.5);
     expect(swept.every((c) => c.binned === 0)).toBe(true);
     expect(sweptCrumbs(lying, living, 1).every((c) => c.binned === 1)).toBe(true);
+  });
+
+  it('moves only the crumbs the broom has reached, and they travel with its head', () => {
+    const lying = crumbsOn(living, 90, 3);
+    const p = FLOOR_DIRT.sweepShare / 2;
+    const stand = sweepStand(living, p);
+    /* The head is broomAheadM in front of his feet, the way he faces. */
+    const headX = stand.x + Math.sin((stand.facing * Math.PI) / 180) * FLOOR_DIRT.broomAheadM;
+    const headZ = stand.z + Math.cos((stand.facing * Math.PI) / 180) * FLOOR_DIRT.broomAheadM;
+    const now = sweptCrumbs(lying, living, p);
+    let moved = 0;
+    now.forEach((crumb, i) => {
+      const was = lying[i];
+      if (was === undefined) return;
+      const shift = Math.hypot(crumb.x - was.x, crumb.z - was.z);
+      /* Between the broom and the pile, nothing has been touched yet. */
+      const ahead =
+        (was.x - headX) * (living.pileX - headX) + (was.z - headZ) * (living.pileZ - headZ);
+      if (ahead > FLOOR_DIRT.catchM) expect(shift).toBe(0);
+      if (shift > 0.05) {
+        moved += 1;
+        /* What has moved is in the broom's line, a broom's width across. */
+        expect(Math.hypot(crumb.x - headX, crumb.z - headZ)).toBeLessThan(
+          FLOOR_DIRT.gatherHalfM + FLOOR_DIRT.gatherDepthM + 0.05,
+        );
+      }
+    });
+    expect(moved).toBeGreaterThan(5);
+  });
+
+  it('stands the sweeper behind the broom, facing the pile, from the far end to the pile', () => {
+    const start = sweepStand(living, 0);
+    const end = sweepStand(living, FLOOR_DIRT.sweepShare);
+    expect(Math.hypot(start.x - living.pileX, start.z - living.pileZ)).toBeGreaterThan(
+      Math.hypot(end.x - living.pileX, end.z - living.pileZ),
+    );
+    expect(Math.hypot(end.x - living.pileX, end.z - living.pileZ)).toBeCloseTo(
+      FLOOR_DIRT.broomAheadM,
+    );
+    const toPile = (Math.atan2(living.pileX - start.x, living.pileZ - start.z) * 180) / Math.PI;
+    expect(Math.abs(Math.sin(((start.facing - toPile) * Math.PI) / 180))).toBeLessThan(1e-6);
   });
 });
 
@@ -163,5 +204,17 @@ describe('the switches in the flat', () => {
     expect(resolveInteraction(plugged, 'local', 'socket-tv', 'switch-on').ok).toBe(false);
     const plugIn = resolveInteraction(pulled, 'local', 'socket-tv', 'switch-on');
     expect(plugIn.ok && plugIn.effects.setsDevice).toBe(1);
+  });
+
+  it('a TV that is not plugged in will not play, and says why', () => {
+    const tv = FLAT_3B.objects.find((o) => o.id === 'tv');
+    if (tv?.interactAt === undefined) throw new Error('no tv');
+    const near = worldAt(tv.interactAt.x, tv.interactAt.z, 60, 20);
+    const pulled: InteractWorld = { ...near, devices: [{ objectId: 'socket-tv', setting: 0 }] };
+    const plugged: InteractWorld = { ...near, devices: [{ objectId: 'socket-tv', setting: 1 }] };
+    const watch = resolveInteraction(pulled, 'local', 'tv', 'watch');
+    expect(watch.ok).toBe(false);
+    if (!watch.ok) expect(watch.reason).toMatch(/plugged/);
+    expect(resolveInteraction(plugged, 'local', 'tv', 'watch').ok).toBe(true);
   });
 });

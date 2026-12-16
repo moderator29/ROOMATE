@@ -13,6 +13,7 @@ import type { DirectedScene, PlanPoint } from '../comedy/directed.js';
 import type { ReelScript } from '../comedy/film.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
+import { sweepBeats } from './sweepBlocking.js';
 
 /** A device switched at a moment of the take (`setDevice`). */
 export interface DeviceCue {
@@ -106,21 +107,21 @@ export interface MeetSlotTake {
  * slot of the film.
  */
 
-const SWEEP_A: PlanPoint = [5.05, 3.2];
-const SWEEP_B: PlanPoint = [3.75, 2.95];
-const PILE_AT: PlanPoint = [3.35, 2.45];
-const SOCK_AT: PlanPoint = [5.3, 2.55];
+const SOCK_AT: PlanPoint = [5.3, 3.3];
+const PICK_MARK: PlanPoint = [5.3, 2.9];
 const SOCKET_AT: PlanPoint = [3.3, 0.62];
 const FAN_AT: PlanPoint = [7.0, 1.6];
+const FAN_SEES: PlanPoint = [6.45, 1.85];
 
 const SWEEP_FROM = 0;
 const SWEEP_TO = 8.0;
 /** The strokes end and the dustpan starts here (`FLOOR_DIRT.sweepShare`). */
 const PAN_AT = SWEEP_FROM + (SWEEP_TO - SWEEP_FROM) * FLOOR_DIRT.sweepShare;
+const SWEEP = sweepBeats('living', SWEEP_FROM, SWEEP_TO, 'neutral');
 const PICK = 9.4;
-const PLUG = 13.2;
-const FAN = 17.6;
-const LOOK_END = 23.0;
+const PLUG = 15.2;
+const FAN = 21.4;
+const LOOK_END = 27.0;
 
 export const CHORES_LOOK: MeetSlotTake = {
   id: 'chores',
@@ -137,49 +138,22 @@ export const CHORES_LOOK: MeetSlotTake = {
       {
         id: 'billpayer',
         blocking: [
-          {
-            from: 0,
-            to: 3.2,
-            at: SWEEP_A,
-            facing: 245,
-            clip: 'sweep-floor',
-            expression: 'neutral',
-          },
-          { from: 3.2, to: 3.9, path: [SWEEP_A, SWEEP_B] },
-          {
-            from: 3.9,
-            to: PAN_AT,
-            at: SWEEP_B,
-            facing: 235,
-            clip: 'sweep-floor',
-            expression: 'neutral',
-          },
-          {
-            from: PAN_AT,
-            to: SWEEP_TO,
-            at: [3.7, 2.8],
-            look: PILE_AT,
-            clip: 'dustpan',
-            expression: 'neutral',
-          },
-          {
-            from: SWEEP_TO,
-            to: PICK,
-            path: [
-              [3.7, 2.8],
-              [5.0, 2.85],
-            ],
-          },
+          ...SWEEP.beats,
+          { from: SWEEP_TO, to: PICK, path: [SWEEP.end, PICK_MARK] },
           {
             from: PICK,
             to: PICK + 2.4,
-            at: [5.0, 2.85],
+            at: PICK_MARK,
             look: SOCK_AT,
             clip: 'pick-up',
             held: 'sock',
             expression: 'side-eye',
           },
-          { from: PICK + 2.4, to: PLUG - 0.4, path: [[5.0, 2.85], [4.0, 0.75], SOCKET_AT] },
+          {
+            from: PICK + 2.4,
+            to: PLUG - 0.4,
+            path: [PICK_MARK, [5.0, 1.75], [3.3, 1.75], SOCKET_AT],
+          },
           {
             from: PLUG - 0.4,
             to: PLUG + 2.6,
@@ -188,20 +162,22 @@ export const CHORES_LOOK: MeetSlotTake = {
             clip: 'plug-in',
             expression: 'neutral',
           },
-          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [5.3, 1.3], FAN_AT] },
+          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [3.3, 1.75], [6.0, 1.75], FAN_AT] },
           {
             from: FAN - 0.6,
-            to: FAN + 2.6,
+            to: FAN + 1.3,
             at: FAN_AT,
             facing: 0,
             clip: 'plug-in',
             expression: 'neutral',
           },
+          /* A step back out from behind the fan, to see what it has done. */
+          { from: FAN + 1.3, to: FAN + 1.9, path: [FAN_AT, FAN_SEES] },
           {
-            from: FAN + 2.6,
+            from: FAN + 1.9,
             to: LOOK_END,
-            at: FAN_AT,
-            look: [7.0, 3.6],
+            at: FAN_SEES,
+            look: [6.5, 4.5],
             clip: 'double-take',
             expression: 'surprised',
           },
@@ -215,35 +191,45 @@ export const CHORES_LOOK: MeetSlotTake = {
     dressing: [],
     struck: CEILING_FIXTURES,
     camera: [
-      /* Over the TV, down on the rug: the crumbs and the broom. */
-      { t: 0, target: [4.3, 0.3, 2.75], azimuth: 200, pitch: 40, distance: 2.5 },
-      { t: SWEEP_TO, target: [3.8, 0.25, 2.6], azimuth: 205, pitch: 42, distance: 2.2 },
-      /* The sock, from the dining side. */
+      /* Hip height, three-quarter on: he sweeps towards us, the crumbs coming with the broom. */
+      { t: 0, target: [3.7, 0.4, 1.76], azimuth: 102, pitch: 11, distance: 3.1 },
+      { t: PAN_AT - 0.6, target: [5.2, 0.35, 1.76], azimuth: 108, pitch: 13, distance: 2.3 },
+      /* The pile into the pan. */
+      {
+        t: PAN_AT - 0.1,
+        target: [5.7, 0.22, 1.8],
+        azimuth: 132,
+        pitch: 26,
+        distance: 1.7,
+        cut: true,
+      },
+      { t: SWEEP_TO, target: [5.7, 0.22, 1.8], azimuth: 136, pitch: 26, distance: 1.6 },
+      /* The sock, side on and low: the knees, the back and the paw on the floor. */
       {
         t: SWEEP_TO + 0.05,
-        target: [5.15, 0.4, 2.7],
-        azimuth: 40,
-        pitch: 24,
-        distance: 2.1,
+        target: [5.3, 0.35, 3.12],
+        azimuth: 255,
+        pitch: 12,
+        distance: 1.7,
         cut: true,
       },
-      { t: PICK + 2.6, target: [5.1, 0.45, 2.7], azimuth: 46, pitch: 22, distance: 2.0 },
-      /* Down by the socket, side on. */
-      {
-        t: PLUG - 0.6,
-        target: [3.45, 0.4, 0.75],
-        azimuth: 82,
-        pitch: 14,
-        distance: 2.2,
-        cut: true,
-      },
-      { t: PLUG + 0.95, target: [3.45, 0.4, 0.75], azimuth: 86, pitch: 14, distance: 2.0 },
+      { t: PICK + 2.6, target: [5.3, 0.4, 3.12], azimuth: 259, pitch: 12, distance: 1.65 },
+      /* Side on and low at the socket: the plug, the paw and the socket together. */
+      { t: PLUG - 0.6, target: [3.3, 0.32, 0.42], azimuth: 92, pitch: 7, distance: 2.0, cut: true },
+      { t: PLUG + 0.95, target: [3.3, 0.3, 0.42], azimuth: 94, pitch: 7, distance: 1.85 },
       /* And the telly comes on, from the sofa. */
       { t: PLUG + 1.0, target: [3.9, 0.6, 1.1], azimuth: 15, pitch: 14, distance: 2.6, cut: true },
       { t: PLUG + 2.8, target: [3.9, 0.6, 1.1], azimuth: 18, pitch: 14, distance: 2.5 },
-      /* The fan, and the bills going. */
-      { t: FAN - 0.7, target: [6.7, 0.6, 2.9], azimuth: 300, pitch: 26, distance: 3.2, cut: true },
-      { t: LOOK_END, target: [6.7, 0.5, 3.3], azimuth: 296, pitch: 26, distance: 3.4 },
+      /* From the dining end, low: his face, the fan's face, and the bills coming at us. */
+      {
+        t: FAN - 0.7,
+        target: [6.65, 0.85, 2.3],
+        azimuth: 356,
+        pitch: 21,
+        distance: 2.3,
+        cut: true,
+      },
+      { t: LOOK_END, target: [6.6, 0.85, 2.3], azimuth: 358, pitch: 21, distance: 2.2 },
     ],
   },
   script: {

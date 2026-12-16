@@ -9,12 +9,11 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BoxGeometry, type Group, MeshStandardMaterial } from 'three';
+import type { Group } from 'three';
 import {
   BREEZE,
   FLAT_3B,
   NUMBER_14_THIRD,
-  TOOL_LOOK,
   type InteriorDef,
   type MeetSlotTake,
   type SlotStage,
@@ -34,6 +33,7 @@ import { DeviceAnimator } from '../game/devices/DeviceAnimator.tsx';
 import { useGameStore } from '../game/store.ts';
 import { Breeze } from '../scene/Breeze.tsx';
 import { FloorCrumbs } from '../scene/FloorCrumbs.tsx';
+import { SockOnFloor } from '../scene/SockShape.tsx';
 import type { Motion } from '../scene/motion.ts';
 import { filmSeconds, useFilmFrame } from '../film1/clock.ts';
 import { waitFor } from '../film1/loading.ts';
@@ -111,22 +111,18 @@ function Crumbs({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
     <FloorCrumbs
       floor={floor}
       seed={FLOOR_SEED}
-      sweep={() => {
+      sweeps={() => {
         const t = filmSeconds();
-        const now = stage.sweeps.find((sweep) => t >= sweep.from && t < sweep.to);
-        return now === undefined
-          ? null
-          : { patchId: now.patch, progress: (t - now.from) / (now.to - now.from) };
+        return stage.sweeps
+          .filter((sweep) => t >= sweep.from && t < sweep.to)
+          .map((sweep) => ({
+            patchId: sweep.patch,
+            progress: (t - sweep.from) / (sweep.to - sweep.from),
+          }));
       }}
     />
   );
 }
-
-const sockGeometry = new BoxGeometry(0.16, 0.025, 0.07);
-const sockMaterial = new MeshStandardMaterial({
-  color: TOOL_LOOK.colours.sock,
-  roughness: 0.95,
-});
 
 /** What lies on the floor until a paw closes on it. */
 function FloorThings({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
@@ -146,10 +142,10 @@ function FloorThings({ stage }: { readonly stage: SlotStage }): React.JSX.Elemen
           ref={(g) => {
             groups.current[i] = g;
           }}
-          position={[thing.at[0], 0.013, thing.at[1]]}
+          position={[thing.at[0], 0, thing.at[1]]}
           rotation={[0, thing.turn, 0]}
         >
-          <mesh geometry={sockGeometry} material={sockMaterial} castShadow receiveShadow />
+          <SockOnFloor />
         </group>
       ))}
     </group>
@@ -176,7 +172,14 @@ function FlatLife({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
   );
 }
 
-export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
+type IndoorTake = MeetSlotTake & { readonly interior: Exclude<TakeInterior, 'market-row'> };
+
+/** True for a take shot inside a home, which this stage can build. */
+export function isIndoorTake(take: MeetSlotTake): take is IndoorTake {
+  return take.interior !== 'market-row';
+}
+
+export function FlatTake({ take }: { readonly take: IndoorTake }): React.JSX.Element {
   const clock = useMemo(ownClock, []);
   const lips = useFilmLips();
   const acting = useMemo(() => actTake(lips, take.voices), [lips, take.voices]);
@@ -185,7 +188,7 @@ export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.E
     return waitFor(() => !sceneClock.ready);
   }, []);
   useEffect(() => () => useGameStore.setState({ devices: [] }), []);
-  const interior = take.interior === 'market-row' ? FLAT_3B : INTERIORS[take.interior];
+  const interior = INTERIORS[take.interior];
   return (
     <FlatReel
       scene={take.scene}

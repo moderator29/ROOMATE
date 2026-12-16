@@ -5,8 +5,9 @@
  *
  * Each patch keeps a dirt level, 0 to 100, in the household
  * (`HouseholdState.floorDirt`). It rises as the flat is lived in, alongside
- * the cleanliness that falls; a sweep pushes every crumb on the patch into a
- * pile, the dustpan takes the pile, and the flat's cleanliness rises by what
+ * the cleanliness that falls; a sweep runs the broom from the patch's far
+ * end to its pile, the crumbs move only once the broom reaches them and
+ * travel in front of it, the dustpan takes the pile, and the flat's cleanliness rises by what
  * was swept. The crumbs drawn are a pure function of the patch, its level
  * and the house seed (`packages/sim/src/clean/floorDirt.ts`), so every
  * client sees the same crumbs in the same places.
@@ -22,9 +23,15 @@ export interface FloorPatchDef {
   readonly z: number;
   readonly halfX: number;
   readonly halfZ: number;
-  /** Where the pile is swept to: a corner out of the way. */
+  /**
+   * Where the pile is swept to: a corner out of the way. With `from` at the
+   * opposite corner, every crumb on the patch lies ahead of the broom.
+   */
   readonly pileX: number;
   readonly pileZ: number;
+  /** Where the broom starts: the far end, so every stroke heads for the pile. */
+  readonly fromX: number;
+  readonly fromZ: number;
   /** Share of the flat's dirt that lands here: the kitchen gets the most. */
   readonly share: number;
 }
@@ -45,14 +52,18 @@ export const FLOOR_DIRT = {
   /** Cleanliness gained per point of dirt swept up: a full patch is worth 14. */
   cleanlinessPerDirt: 0.14,
   /**
-   * The sweep, as the action runs: strokes over the first share of the
-   * action, the dustpan after it. Each stroke moves every crumb within reach
-   * of the broom's head a step towards the pile.
+   * The sweep, as the action runs: the broom over the first share of the
+   * action, the dustpan after it. The broom's head travels from the patch's
+   * far end to the pile at an even pace; a crumb stays where it lies until
+   * the head reaches it, then travels in front of the head.
    */
   sweepShare: 0.78,
-  strokes: 12,
-  /** How far each stroke pushes a crumb, as a share of its way to the pile. */
-  strokePush: 0.34,
+  /** How far in front of the head a crumb starts to move, metres: it is caught over this. */
+  catchM: 0.22,
+  /** Half the width of the line of crumbs the head pushes, metres: a broom's width. */
+  gatherHalfM: 0.17,
+  /** How deep the line of crumbs in front of the head is, metres. */
+  gatherDepthM: 0.1,
   /** Crumbs this close to the pile are in it, metres. */
   pileRadiusM: 0.16,
   /** How far ahead of his feet the head rests on the floor, metres. */
@@ -75,19 +86,24 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
     z: 2.3,
     halfX: 1.2,
     halfZ: 1.1,
-    pileX: 8.95,
-    pileZ: 1.55,
+    pileX: 8.7,
+    pileZ: 1.2,
+    fromX: 11.1,
+    fromZ: 3.4,
     share: 0.4,
   },
   {
     id: 'living',
     room: 'living',
-    x: 4.4,
-    z: 2.9,
-    halfX: 1.5,
-    halfZ: 0.95,
-    pileX: 3.05,
-    pileZ: 2.15,
+    /* The walkway between the TV stand and the coffee table, where feet and snacks go. */
+    x: 4.5,
+    z: 1.76,
+    halfX: 1.15,
+    halfZ: 0.3,
+    pileX: 5.8,
+    pileZ: 1.76,
+    fromX: 3.35,
+    fromZ: 1.76,
     share: 0.3,
   },
   {
@@ -97,19 +113,24 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
     z: 2.6,
     halfX: 0.8,
     halfZ: 1.2,
-    pileX: 1.9,
-    pileZ: 1.6,
+    pileX: 2.1,
+    pileZ: 1.4,
+    fromX: 0.5,
+    fromZ: 3.8,
     share: 0.15,
   },
   {
     id: 'bedroom-b',
     room: 'bedroom-b',
     x: 5.65,
-    z: 7.45,
+    z: 7.3,
     halfX: 0.5,
-    halfZ: 0.8,
-    pileX: 5.3,
-    pileZ: 6.75,
+    halfZ: 0.75,
+    /* Down the gap between the desk and the bed, and out of the door: where she wants it. */
+    pileX: 5.9,
+    pileZ: 6.5,
+    fromX: 5.9,
+    fromZ: 8.05,
     share: 0.15,
   },
 ];

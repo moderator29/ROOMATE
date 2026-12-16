@@ -133,6 +133,15 @@ function placeIn(
   t: number,
 ): { x: number; z: number; speed: number; heading: number | null } {
   if (beat.path !== undefined && beat.path.length > 1) {
+    if (beat.working === true) {
+      /*
+       * A working move: he edges along the path at an even pace while the
+       * clip plays (a sweeper following his broom), facing as the beat says.
+       */
+      const span = Math.max(beat.to - beat.from, 1e-6);
+      const where = alongPath(beat.path, Math.min(1, Math.max(0, (t - beat.from) / span)));
+      return { x: where.x, z: where.z, speed: 0, heading: null };
+    }
     const walk = walkProgress(pathLength(beat.path), beat.to - beat.from, t - beat.from);
     const where = alongPath(beat.path, walk.fraction);
     return { x: where.x, z: where.z, speed: walk.speed, heading: where.heading };

@@ -128,9 +128,10 @@ describe('the eviction ladder', () => {
     expect(EVICTION.finalAt).toBeGreaterThan(EVICTION.patienceMin);
   });
 
-  it('serves the notice on the first missed rent day', () => {
-    const after = EVICTION.startPatience - EVICTION.patiencePerMissedDay;
-    expect(after).toBeLessThanOrEqual(EVICTION.noticeAt);
+  it('warns on the first missed rent day and serves the notice on the second', () => {
+    const once = EVICTION.startPatience - EVICTION.patiencePerMissedDay;
+    expect(once).toBeGreaterThan(EVICTION.noticeAt);
+    expect(once - EVICTION.patiencePerMissedDay).toBeLessThanOrEqual(EVICTION.noticeAt);
   });
 });
 

@@ -16,7 +16,7 @@ import {
   unreached,
   type Wallet,
 } from '@roomate/sim';
-import { coins, ROOMMATE_ASKS } from '@roomate/content';
+import { coins, documentById, PAPER_REFUSAL, ROOMMATE_ASKS } from '@roomate/content';
 import {
   DEFAULT_HANDLE,
   handleFor,
@@ -443,5 +443,31 @@ describe("a roommate's ask is answered", () => {
       paid: 1,
       turnedDown: 1,
     });
+  });
+});
+
+describe('applying for a paper', () => {
+  it('takes the fee once and issues the paper in the same write', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(500) });
+    useJar.getState().reset();
+    const fee = documentById('work-permit')?.feeMinor ?? 0;
+
+    const first = useJar.getState().applyFor('work-permit', AT);
+    expect(first.ok).toBe(true);
+    expect(useJar.getState().papers).toContainEqual({ id: 'work-permit', issuedDay: AT.day });
+    expect(useProfile.getState().coinsMinor).toBe(coins(500) - fee);
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(500) - fee);
+
+    const again = useJar.getState().applyFor('work-permit', AT);
+    expect(again).toEqual({ ok: false, reason: PAPER_REFUSAL.held });
+    expect(useProfile.getState().coinsMinor).toBe(coins(500) - fee);
+  });
+
+  it('issues nothing when the purse cannot pay', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(10) });
+    useJar.getState().reset();
+    expect(useJar.getState().applyFor('work-permit', AT).ok).toBe(false);
+    expect(useJar.getState().papers.some((paper) => paper.id === 'work-permit')).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(coins(10));
   });
 });

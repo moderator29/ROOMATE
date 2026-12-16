@@ -9,7 +9,7 @@
  * `lapsed` in the simulation. The screen decides nothing about paperwork.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   DOCUMENTS,
   PAPER_WARNING_DAYS,
@@ -21,7 +21,8 @@ import {
 } from '@roomate/content';
 import { daysLeft, documentValid, expiringSoon, lapsed } from '@roomate/sim';
 import type { DocumentDef, HeldDocument, Permission } from '@roomate/content';
-import { Badge, EmptyState, cx } from '../ui/index.ts';
+import { Badge, Button, EmptyState, cx } from '../ui/index.ts';
+import { useToasts } from '../state/toasts.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
@@ -52,6 +53,49 @@ function unlockLine(def: DocumentDef): string {
   return t('papers.unlocks', {
     what: formatList(def.unlocks.map((permission) => t(PERMISSION_COPY[permission]))),
   });
+}
+
+/**
+ * Apply at the office: the fee leaves the purse and the paper is issued in
+ * one step (`useJar.applyFor`, over `applyForPaper` in the sim). A refusal
+ * is the office's own sentence, under the button.
+ */
+function ApplyButton({
+  def,
+  label,
+}: {
+  readonly def: DocumentDef;
+  readonly label: string;
+}): React.JSX.Element {
+  const applyFor = useJar((s) => s.applyFor);
+  const at = useJarClock();
+  const push = useToasts((s) => s.push);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  return (
+    <span className={styles.apply}>
+      <Button
+        size="s"
+        variant="secondary"
+        onClick={() => {
+          const done = applyFor(def.id, at);
+          if (done.ok) {
+            setRefusal(null);
+            push(t('papers.issued', { name: def.name }), 'success');
+          } else {
+            setRefusal(done.reason);
+          }
+        }}
+        testId={`paper-apply-${def.id}`}
+      >
+        {label}
+      </Button>
+      {refusal === null ? null : (
+        <span className={styles.trouble} role="alert" data-testid={`paper-refusal-${def.id}`}>
+          {refusal}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** One paper the player holds: its office, what it opens, and how long it has. */
@@ -98,6 +142,7 @@ function HeldRow({
         <span className={styles.line}>{def.line}</span>
         <span className={styles.quiet}>{t('papers.office', { office: def.office })}</span>
         <span className={styles.quiet}>{unlockLine(def)}</span>
+        {!valid || soon ? <ApplyButton def={def} label={t('papers.renew')} /> : null}
       </span>
     </li>
   );
@@ -128,6 +173,7 @@ function MissingRow({ def }: { readonly def: DocumentDef }): React.JSX.Element {
         {needs === undefined ? null : (
           <span className={styles.quiet}>{t('papers.needs', { name: needs.name })}</span>
         )}
+        <ApplyButton def={def} label={t('papers.apply')} />
       </span>
     </li>
   );

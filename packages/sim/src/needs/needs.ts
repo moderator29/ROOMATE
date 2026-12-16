@@ -70,6 +70,24 @@ export function stepNeeds(needs: Needs, dtHours: number, modifiers: NeedModifier
 }
 
 /** Applies an interaction's or an event's deltas, clamped. */
+/**
+ * What an action has given so far, `fraction` of the way through: a night cut
+ * short still paid the rest it got. Clamped to nought and one.
+ */
+export function partialNeedDeltas(
+  deltas: Partial<Record<NeedKey, number>>,
+  fraction: number,
+): Partial<Record<NeedKey, number>> {
+  const share = Math.min(1, Math.max(0, fraction));
+  if (share === 0) return {};
+  const out: Partial<Record<NeedKey, number>> = {};
+  for (const key of NEED_KEYS) {
+    const delta = deltas[key];
+    if (delta !== undefined) out[key] = delta * share;
+  }
+  return out;
+}
+
 export function applyNeedDeltas(needs: Needs, deltas: Partial<Record<NeedKey, number>>): Needs {
   const out: Record<NeedKey, number> = { ...needs };
   for (const key of NEED_KEYS) {

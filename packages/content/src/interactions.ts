@@ -648,7 +648,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     label: 'Sleep properly. Eight hours, no excuses.',
     kinds: ['bed'],
     durationMinutes: 420,
-    needDeltas: { energy: 100, sanity: 20, hunger: -25, hygiene: -8 },
+    /* Hunger and hygiene fall by the hour while he sleeps; not again on waking. */
+    needDeltas: { energy: 100, sanity: 20 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
     requires: [{ need: 'energy', max: 85, refusal: 'Wide awake. Try again tonight.' }],

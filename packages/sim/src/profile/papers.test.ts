@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allowed, daysLeft, documentValid, expiringSoon, lapsed } from './papers.js';
+import { PAPER_REFUSAL, PAPER_WARNING_DAYS, documentById } from '@roomate/content';
+import { allowed, applyForPaper, daysLeft, documentValid, expiringSoon, lapsed } from './papers.js';
 
 const HELD = { id: 'transit-pass', issuedDay: 10 };
 
@@ -83,5 +84,41 @@ describe('what has run out', () => {
 
   it('ignores a paper the game no longer has at all', () => {
     expect(expiringSoon([{ id: 'gone', issuedDay: 1 }], 5)).toEqual([]);
+  });
+});
+
+describe('applying for a paper', () => {
+  const RESIDENT = { id: 'resident-card', issuedDay: 1 };
+
+  it('issues one on the day, at its fee, when what it needs is held', () => {
+    const done = applyForPaper([RESIDENT], 'work-permit', 4);
+    expect(done.ok).toBe(true);
+    if (!done.ok) return;
+    expect(done.feeMinor).toBe(documentById('work-permit')?.feeMinor);
+    expect(done.papers).toContainEqual({ id: 'work-permit', issuedDay: 4 });
+    expect(allowed(done.papers, 'take-a-job', 4)).toBe(true);
+  });
+
+  it('refuses without the paper it needs', () => {
+    expect(applyForPaper([], 'work-permit', 4)).toEqual({ ok: false, reason: PAPER_REFUSAL.needs });
+  });
+
+  it('refuses one already held and in date, and renews it near the end', () => {
+    const permit = { id: 'work-permit', issuedDay: 4 };
+    expect(applyForPaper([RESIDENT, permit], 'work-permit', 10)).toEqual({
+      ok: false,
+      reason: PAPER_REFUSAL.held,
+    });
+    const run = documentById('work-permit')?.validDays ?? 0;
+    const renewed = applyForPaper([RESIDENT, permit], 'work-permit', 4 + run - PAPER_WARNING_DAYS);
+    expect(renewed.ok).toBe(true);
+    if (renewed.ok) expect(renewed.papers.filter((p) => p.id === 'work-permit')).toHaveLength(1);
+  });
+
+  it('refuses a paper nobody issues', () => {
+    expect(applyForPaper([RESIDENT], 'moon-visa', 4)).toEqual({
+      ok: false,
+      reason: PAPER_REFUSAL.unknown,
+    });
   });
 });

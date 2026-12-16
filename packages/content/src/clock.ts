@@ -35,6 +35,12 @@ export const CLOCK = {
    */
   maxFrameSeconds: 0.25,
   /**
+   * How much faster the clock runs while the player sleeps. A night in bed
+   * was ten and a half real minutes of watching a raccoon lie down; at 12 it
+   * is under a minute, and the morning still arrives on the clock chip.
+   */
+  sleepTimeScale: 12,
+  /**
    * A new raccoon moves in after lunch.
    *
    * It used to be nine in the morning, which looked right on the clock chip

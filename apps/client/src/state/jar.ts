@@ -39,6 +39,7 @@ import {
   askReply,
   roommateAskToday,
   transferOnce,
+  applyForPaper,
   openGoal,
   potShares,
   reachGoal,
@@ -56,6 +57,7 @@ import {
 } from '@roomate/sim';
 import {
   CHARACTERS,
+  documentById,
   PURSE,
   ROOMMATE_ASKS,
   ROOMMATES,
@@ -388,6 +390,11 @@ export interface JarStore extends PersistedJar {
   readonly saveFor: (label: string, targetMinor: number, today: number) => Opened;
   /** Mark a goal reached. The coins stay in the Stash; this closes the goal. */
   readonly reachedGoal: (goalId: number, today: number) => void;
+  /**
+   * Apply for a paper at its office (`applyForPaper`): the fee leaves the
+   * purse and the paper is issued in the same write, or neither happens.
+   */
+  readonly applyFor: (paperId: string, at: WalletClock) => Settled;
   readonly reset: () => void;
 }
 
@@ -696,6 +703,24 @@ export const useJar = create<JarStore>((set, get) => {
      * coins are deliberately left in the pot: reaching a goal and spending
      * it are two different days in the Trail.
      */
+    applyFor: (paperId, at) => {
+      const done = applyForPaper(get().papers, paperId, at.day);
+      if (!done.ok) return done;
+      const name = documentById(paperId)?.name ?? paperId;
+      const wallet = get().tillWallet(at);
+      if (done.feeMinor === 0) {
+        set({ papers: [...done.papers] });
+        write(snapshot(get()));
+        return { ok: true };
+      }
+      const moved = debit(wallet, done.feeMinor, 'bill', name, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      set({ papers: [...done.papers] });
+      land(moved.wallet, -done.feeMinor);
+      tellStory({ type: 'paid', payment: 'bill', amountMinor: done.feeMinor, note: name });
+      return { ok: true };
+    },
+
     reachedGoal: (goalId, today) => {
       const { goals, potMinor } = get();
       const shares = potShares(goals, potMinor);

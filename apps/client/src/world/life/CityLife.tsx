@@ -42,6 +42,7 @@ import {
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
+import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
@@ -100,6 +101,8 @@ interface CityLifeProps {
    * moves in quarter hours, which held a light for twenty real seconds.
    */
   readonly signalClockRef?: { current: number };
+  /** Raccoons on bikes, drawn by the crowd (`rideLink.ts`). */
+  readonly ride?: RideLink;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -138,6 +141,7 @@ export function CityLife({
   weather,
   onSky,
   signalClockRef,
+  ride,
   breathe = false,
   snowCrew = false,
   onSample,
@@ -285,6 +289,7 @@ export function CityLife({
         rolesRef={roles}
         lite={CITY_CROWD_LITE}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
+        ride={ride}
       />
       <Lamps layout={layout} strength={glow} />
       {breathe ? (

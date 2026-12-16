@@ -96,7 +96,9 @@ import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
-import { lanesOfDistrict } from './transit/lanes.ts';
+import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
+import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
+import { createRideLink } from './life/rideLink.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { layoutRoads } from './road/layout.ts';
 import { signalNodesOf } from './road/signalNodes.ts';
@@ -209,6 +211,9 @@ export function StreetScene({
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
   const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
+  /* The cycle lanes, and the slots the far crowd keeps for their riders. */
+  const cycleLanes = useMemo(() => cycleLanesOfDistrict(MARKET_ROW_LAYOUT), []);
+  const bikeRide = useMemo(() => createRideLink(bikeCapacity(cycleLanes)), [cycleLanes]);
   /* The junctions the road kit signals, so the cars obey the same poles
      and stop on the same painted lines. */
   const signals = useMemo(
@@ -575,6 +580,14 @@ export function StreetScene({
           snow={winter}
           {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
         />
+        <Cyclists
+          lanes={cycleLanes}
+          seed={MARKET_ROW_LAYOUT.def.seed}
+          hours={clockSky.hour}
+          signals={signals}
+          clockRef={signalClock}
+          link={bikeRide}
+        />
         <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
@@ -592,6 +605,7 @@ export function StreetScene({
           weather={weather.id}
           onSky={setSky}
           signalClockRef={signalClock}
+          ride={bikeRide}
           breathe={winter}
           snowCrew={winter}
         />

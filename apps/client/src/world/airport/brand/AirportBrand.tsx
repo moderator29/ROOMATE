@@ -24,7 +24,9 @@ import {
   RIVERSIDE_INTL,
   airportSigns,
   brandById,
+  AIRPORT_PLACES,
   type InteriorObjectDef,
+  type LandsidePlace,
 } from '@roomate/content';
 import { SignKit } from '../../wayfinding/SignKit.tsx';
 import { signCell, signSheet } from '../../commerce/brandTextures.ts';
@@ -32,7 +34,12 @@ import { useCutaway } from '../useCutaway.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
 import { HALL, heightAt } from '../buildings/hallCeilingShape.ts';
 import { whenBrandFaceLoads } from './roomateMark.ts';
-import { paintDeskHeader, paintFascia, paintTerminalLetters } from './airportSigns.ts';
+import {
+  paintDeskHeader,
+  paintFascia,
+  paintPlaceLetters,
+  paintTerminalLetters,
+} from './airportSigns.ts';
 
 /** Canvas pixels per metre of a lightbox; lit letters are drawn coarser, they are big. */
 const PX = 420;
@@ -43,7 +50,21 @@ const ROOF_EDGE = LANDSIDE.wingZ[1] + 6;
 const LETTERS = {
   west: { x: -30, width: 26, height: 3 },
   canopy: { x: 22, width: 30, height: 2.1 },
+  /* Arrivals on the east wing's edge, the twin of departures on the west. */
+  east: { x: 87, width: 24, height: 3 },
+  /* The rail link on the station's roof edge, read from the forecourt (it faces the terminal). */
+  rail: { x: 32, width: 22, height: 2.2 },
+  /* The car park's name over its entry, read from the through road and the kerb. */
+  parking: { x: 130, width: 18, height: 2.6 },
 } as const;
+
+/** One painter per place, made once: the canvas repaints when night falls. */
+function usePlacePaint(place: LandsidePlace, night: boolean): (canvas: HTMLCanvasElement) => void {
+  return useMemo(
+    () => (canvas: HTMLCanvasElement) => paintPlaceLetters(canvas, place, night),
+    [place, night],
+  );
+}
 
 /** The canopy sign's band: how far it stands up off the canopy, its depth and margin round the letters. */
 const SIGN_FRAME = { legs: 0.55, depth: 0.35, margin: 0.6 } as const;
@@ -77,80 +98,64 @@ function useCanvas(
 }
 
 /**
- * A run of lit letters standing on an edge, facing the road (+z). With
- * `frame`, they are mounted on a charcoal sign band that stands clear of
- * the edge on two legs, so every letter is whole against a dark ground.
+ * A run of lit letters standing on an edge, facing the road (+z, or turned
+ * by `turn`). With `frame`, they are mounted on a charcoal sign band that
+ * stands clear of the edge on three legs, so every letter is whole against
+ * a dark ground, with a thin lit line under it.
  */
 function LitLetters({
-  lead,
-  rest,
+  paint,
   at,
+  turn = 0,
   width,
   height,
   night,
   frame = false,
 }: {
-  readonly lead: string;
-  readonly rest: string;
+  readonly paint: (canvas: HTMLCanvasElement) => void;
   readonly at: readonly [number, number, number];
+  readonly turn?: number;
   readonly width: number;
   readonly height: number;
   readonly night: boolean;
   readonly frame?: boolean;
 }): React.JSX.Element {
-  const paint = useMemo(
-    () => (canvas: HTMLCanvasElement) => paintTerminalLetters(canvas, lead, rest, night),
-    [lead, rest, night],
-  );
   const texture = useCanvas(width * LETTER_PX, height * LETTER_PX, paint);
   const lift = frame ? SIGN_FRAME.legs : 0;
-  const letters = (
-    <mesh
-      position={[
-        at[0],
-        at[1] + lift + height / 2,
-        at[2] + (frame ? SIGN_FRAME.depth / 2 + 0.02 : 0),
-      ]}
-    >
-      <planeGeometry args={[width, height]} />
-      <meshBasicMaterial
-        map={texture}
-        transparent
-        alphaTest={0.08}
-        toneMapped={false}
-        color={night ? '#ffffff' : '#e9e6de'}
-      />
-    </mesh>
-  );
-  if (!frame) return letters;
   const band: readonly [number, number] = [
     width + SIGN_FRAME.margin * 2,
     height + SIGN_FRAME.margin,
   ];
   return (
-    <group>
-      <mesh position={[at[0], at[1] + lift + height / 2, at[2]]} castShadow>
-        <boxGeometry args={[band[0], band[1], SIGN_FRAME.depth]} />
-        <meshStandardMaterial color="#202327" metalness={0.5} roughness={0.45} />
+    <group position={[at[0], at[1], at[2]]} rotation-y={turn}>
+      <mesh position={[0, lift + height / 2, frame ? SIGN_FRAME.depth / 2 + 0.02 : 0]}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial
+          map={texture}
+          transparent
+          alphaTest={0.08}
+          toneMapped={false}
+          color={night ? '#ffffff' : '#e9e6de'}
+        />
       </mesh>
-      {/* A thin lit line under the band, the way a terminal fascia is washed from below. */}
-      <mesh
-        position={[
-          at[0],
-          at[1] + lift - band[1] / 2 + height / 2 + 0.03,
-          at[2] + SIGN_FRAME.depth / 2 + 0.01,
-        ]}
-      >
-        <boxGeometry args={[band[0], 0.05, 0.02]} />
-        <meshBasicMaterial color={night ? '#ffd99a' : '#c9c3b6'} toneMapped={false} />
-      </mesh>
-      {[-0.42, 0, 0.42].map((k) => (
-        <mesh key={k} position={[at[0] + k * width, at[1] + lift / 2, at[2]]}>
-          <boxGeometry args={[0.3, lift, 0.3]} />
-          <meshStandardMaterial color="#2a2d31" metalness={0.5} roughness={0.45} />
-        </mesh>
-      ))}
-      {letters}
+      {frame ? (
+        <>
+          <mesh position={[0, lift + height / 2, 0]} castShadow>
+            <boxGeometry args={[band[0], band[1], SIGN_FRAME.depth]} />
+            <meshStandardMaterial color="#202327" metalness={0.5} roughness={0.45} />
+          </mesh>
+          <mesh position={[0, lift - band[1] / 2 + height / 2 + 0.03, SIGN_FRAME.depth / 2 + 0.01]}>
+            <boxGeometry args={[band[0], 0.05, 0.02]} />
+            <meshBasicMaterial color={night ? '#ffd99a' : '#c9c3b6'} toneMapped={false} />
+          </mesh>
+          {[-0.42, 0, 0.42].map((k) => (
+            <mesh key={k} position={[k * width, lift / 2, 0]}>
+              <boxGeometry args={[0.3, lift, 0.3]} />
+              <meshStandardMaterial color="#2a2d31" metalness={0.5} roughness={0.45} />
+            </mesh>
+          ))}
+        </>
+      ) : null}
     </group>
   );
 }
@@ -296,19 +301,56 @@ export function AirportBrand({ hour }: { readonly hour: number }): React.JSX.Ele
   const shopTexture = useCanvas(2.4 * PX, 0.56 * PX, shopPaint);
   const cafeTexture = useCafeSign(night);
   const id = AIRPORT_IDENTITY;
+  const departuresPaint = useMemo(
+    () => (canvas: HTMLCanvasElement) =>
+      paintTerminalLetters(canvas, id.terminal, `  ${AIRPORT_SIGN_COPY.departures}`, night),
+    [id.terminal, night],
+  );
+  const namePaint = useMemo(
+    () => (canvas: HTMLCanvasElement) =>
+      paintTerminalLetters(canvas, id.short, '  International', night),
+    [id.short, night],
+  );
+  const arrivalsPaint = usePlacePaint(AIRPORT_PLACES.arrivals, night);
+  const railPaint = usePlacePaint(AIRPORT_PLACES.rail, night);
+  const parkingPaint = usePlacePaint(AIRPORT_PLACES.parking, night);
+  const garage = LANDSIDE.garage;
   return (
     <group name="airport-brand">
       <LitLetters
-        lead={id.terminal}
-        rest={`  ${AIRPORT_SIGN_COPY.departures}`}
+        paint={departuresPaint}
         at={[LETTERS.west.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
         width={LETTERS.west.width}
         height={LETTERS.west.height}
         night={night}
       />
       <LitLetters
-        lead={id.short}
-        rest="  International"
+        paint={arrivalsPaint}
+        at={[LETTERS.east.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
+        width={LETTERS.east.width}
+        height={LETTERS.east.height}
+        night={night}
+      />
+      <LitLetters
+        paint={railPaint}
+        frame
+        turn={Math.PI}
+        at={[LETTERS.rail.x, LANDSIDE.monorailDeck + 4.95, LANDSIDE.monorailZ - 7.8]}
+        width={LETTERS.rail.width}
+        height={LETTERS.rail.height}
+        night={night}
+      />
+      <LitLetters
+        paint={parkingPaint}
+        frame
+        turn={Math.PI}
+        at={[LETTERS.parking.x, (garage.decks - 1) * garage.storey + 1.2, garage.z0 - 0.4]}
+        width={LETTERS.parking.width}
+        height={LETTERS.parking.height}
+        night={night}
+      />
+      <LitLetters
+        paint={namePaint}
         frame
         at={[LETTERS.canopy.x, LANDSIDE.canopy.y + 0.25, LANDSIDE.canopy.z1 - 0.6]}
         width={LETTERS.canopy.width}

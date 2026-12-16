@@ -15,6 +15,8 @@
  * Every name here is invented. No real airport, airline, code or emblem.
  */
 
+import type { PictoId } from '../wayfinding/kit.js';
+
 /** The airport's own name, code and mark colours. */
 export const AIRPORT_IDENTITY = {
   name: 'Riverside International',
@@ -186,4 +188,45 @@ export const AIRPORT_SIGN_COPY = {
   boardingZone: 'Boarding zone',
   noStopping: 'No waiting',
   welcome: 'Welcome to Riverside',
+  pickUp: 'Pick-up',
+  railLink: 'Rail link',
+  railSub: 'Glide to the city',
+  parkingP1: 'P1',
+  parkingSub: 'Parking  Short stay',
 } as const;
+
+/**
+ * The landside's other places, each with its own lit name and its own job,
+ * so the road reads as a journey and never as one long departures sign:
+ * arrivals in river blue with a bag, the rail link in green with a train,
+ * the car park in parking blue with its big P. Departures keeps the gold.
+ */
+export interface LandsidePlace {
+  readonly lead: string;
+  readonly rest: string;
+  /** The colour of the lead word, lit. */
+  readonly accent: string;
+  /** The badge before the words: a pictogram or a letter, on a coloured ground. */
+  readonly badge: { readonly picto?: PictoId; readonly text?: string; readonly ground: string };
+}
+
+export const AIRPORT_PLACES = {
+  arrivals: {
+    lead: AIRPORT_SIGN_COPY.arrivals,
+    rest: `  ${AIRPORT_SIGN_COPY.pickUp}`,
+    accent: '#7cc4d8',
+    badge: { picto: 'baggage', ground: '#1f6f8b' },
+  },
+  rail: {
+    lead: AIRPORT_SIGN_COPY.railLink,
+    rest: `  ${AIRPORT_SIGN_COPY.railSub}`,
+    accent: '#6fd6a6',
+    badge: { picto: 'train', ground: '#11684f' },
+  },
+  parking: {
+    lead: AIRPORT_SIGN_COPY.parkingP1,
+    rest: `  ${AIRPORT_SIGN_COPY.parkingSub}`,
+    accent: '#7fb2ff',
+    badge: { text: 'P', ground: '#1d4fa8' },
+  },
+} as const satisfies Record<string, LandsidePlace>;

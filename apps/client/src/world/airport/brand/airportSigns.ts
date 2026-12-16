@@ -13,7 +13,9 @@ import {
   ROOMATE_LIVERY_COLOURS,
   SIGN_TYPE,
   type AirlineIdentity,
+  type LandsidePlace,
 } from '@roomate/content';
+import { drawPicto } from '../../wayfinding/pictograms.ts';
 import { paintRingMark, paintWordmark, wordmarkWidth } from './roomateMark.ts';
 
 const ID = AIRPORT_IDENTITY;
@@ -94,6 +96,115 @@ export function paintTerminalLetters(
   g.fillStyle = ID.colours.letters;
   g.fillText(rest, markW + gap + leadW, base);
   g.restore();
+}
+
+/**
+ * Lit letters for one of the landside's other places (arrivals, the rail
+ * link, the car park): its badge, then its name in its own accent and what
+ * it does in white. Same build as the terminal's letters, different colour
+ * and job, so the road reads place by place.
+ */
+export function paintPlaceLetters(
+  canvas: HTMLCanvasElement,
+  place: LandsidePlace,
+  night: boolean,
+): void {
+  const g = canvas.getContext('2d');
+  if (g === null) return;
+  const { width: w, height: h } = canvas;
+  g.clearRect(0, 0, w, h);
+  const cap = h * 0.56;
+  g.font = `600 ${Math.round(cap / 0.72).toString()}px ${SANS}`;
+  g.textBaseline = 'alphabetic';
+  const leadW = g.measureText(place.lead).width;
+  const restW = g.measureText(place.rest).width;
+  const badge = h * 0.86;
+  const gap = h * 0.22;
+  const total = badge + gap + leadW + restW;
+  const scale = Math.min(1, (w * 0.98) / total);
+  g.save();
+  g.translate((w - total * scale) / 2, 0);
+  g.scale(scale, scale);
+  if (night) {
+    g.shadowColor = place.accent;
+    g.shadowBlur = h * 0.08;
+  }
+  const top = (h - badge) / 2;
+  g.fillStyle = place.badge.ground;
+  g.beginPath();
+  g.roundRect(0, top, badge, badge, badge * 0.16);
+  g.fill();
+  g.shadowBlur = 0;
+  if (place.badge.picto !== undefined) {
+    drawPicto(
+      g,
+      place.badge.picto,
+      badge * 0.14,
+      top + badge * 0.14,
+      badge * 0.72,
+      ID.colours.letters,
+    );
+  } else if (place.badge.text !== undefined) {
+    g.fillStyle = ID.colours.letters;
+    g.textAlign = 'center';
+    g.fillText(place.badge.text, badge / 2, h * 0.5 + cap / 2);
+    g.textAlign = 'start';
+  }
+  if (night) g.shadowBlur = h * 0.08;
+  const base = h * 0.5 + cap / 2;
+  g.fillStyle = place.accent;
+  g.fillText(place.lead, badge + gap, base);
+  g.fillStyle = ID.colours.letters;
+  g.fillText(place.rest, badge + gap + leadW, base);
+  g.restore();
+}
+
+/** A station clock's face at the given minute of the day: twelve bars, two hands, no numerals. */
+export function paintClockFace(
+  canvas: HTMLCanvasElement,
+  minuteOfDay: number,
+  face: string,
+  ink: string,
+): void {
+  const g = canvas.getContext('2d');
+  if (g === null) return;
+  const { width: w } = canvas;
+  const r = w / 2;
+  g.clearRect(0, 0, w, w);
+  g.fillStyle = face;
+  g.beginPath();
+  g.arc(r, r, r * 0.98, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = ink;
+  g.lineCap = 'butt';
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2;
+    const long = i % 3 === 0;
+    g.lineWidth = r * (long ? 0.09 : 0.05);
+    g.beginPath();
+    g.moveTo(
+      r + Math.sin(a) * r * (long ? 0.66 : 0.74),
+      r - Math.cos(a) * r * (long ? 0.66 : 0.74),
+    );
+    g.lineTo(r + Math.sin(a) * r * 0.88, r - Math.cos(a) * r * 0.88);
+    g.stroke();
+  }
+  const minutes = ((minuteOfDay % 1440) + 1440) % 1440;
+  const hand = (turn: number, length: number, width: number): void => {
+    const a = turn * Math.PI * 2;
+    g.lineWidth = width;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(r - Math.sin(a) * r * 0.12, r + Math.cos(a) * r * 0.12);
+    g.lineTo(r + Math.sin(a) * r * length, r - Math.cos(a) * r * length);
+    g.stroke();
+  };
+  hand((minutes % 720) / 720, 0.5, r * 0.1);
+  hand((minutes % 60) / 60, 0.78, r * 0.07);
+  g.fillStyle = ink;
+  g.beginPath();
+  g.arc(r, r, r * 0.07, 0, Math.PI * 2);
+  g.fill();
 }
 
 /** An airline's mark, centred on (x, y), `size` across, in its accent on its ground. */

@@ -2802,3 +2802,11 @@ Some bugs Brother and the skyscraper I told you I would circle I forget to I did
 ````text
 Bro the film 4 should be 5mins  no much work there just drone and human view of the entire game areas flows places etc so it would take more than 1.5 mins okay but they should be quick and it's every where every area you get inside restirsnts inside airplanes airplane takeoffs beach rivers flats skyscraper closer view hospital I repeat everywhere and sounds of each planes airports sounds train sounds or train station 🚉 sounds every where just like someone catching up doing things and just you know recording it all flow etc quick sharp clean and not too rushed clean and worth it make it start well clean you feel me!! And all the other 3 films please all recaptures clean and this time supposed  to be fast right the 3 film because it was almost done before just new recaptures and the bugs I said you fix them or am I wrong I want this film 4 to make people know that big work have been done in the game please okay and make it tease like teaser flow FOMO!! And unique flow okay also the landing page agents should not stop it should be doing his work his works not needed for the film you get me bro this film 4 is very important you heard what I say want people to see that serious work have gone down here and it would be easy for you to get it ready right ? Because no much editing flows etc okay ?
 ````
+
+## Follow-up 11 (16 Dec, about 15:50), word for word: more superyachts, more Riverside-style hubs
+
+Images: `yacht-refs-superyacht-aerials-1.png`, `yacht-refs-superyacht-aerials-2.png` (superyacht aerials: three to four white decks, teak aft decks, sun-deck pools and loungers, swim platforms with tenders and jet skis, radar masts, dark glazing bands). Real yacht names and builders in the screenshots are reference only, never used.
+
+````text
+Some options to give to the yatch agents to upgrade small from this views you get the looks and should not only be 1 few mores okay same as that riverside terminal more areas like that but different name and looks you get those would make it a whole city vibes you get make it clean and vibrant
+````

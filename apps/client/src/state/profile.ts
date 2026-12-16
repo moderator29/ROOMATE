@@ -218,8 +218,14 @@ const statsSchema = z
     choresDone: countSchema,
     rentPaid: countSchema,
     snacksStolen: countSchema,
+    /**
+     * Every coin earned, ever, in minor units: wages, chore pay, story
+     * rewards. Never refunds or coins taken back out of the Stash. A lifetime
+     * total, so the Stats tile can only go up.
+     */
+    coinsEarnedMinor: countSchema,
   })
-  .catch({ daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 });
+  .catch({ daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0, coinsEarnedMinor: 0 });
 export type PlayerStats = z.infer<typeof statsSchema>;
 
 /**
@@ -364,7 +370,7 @@ const DEFAULTS: PersistedProfile = {
     nosySmarter: false,
     nosyHistory: true,
   },
-  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0, coinsEarnedMinor: 0 },
   welcome: WELCOME_FRESH,
   coached: false,
   build: DEFAULT_BUILD,
@@ -610,6 +616,7 @@ export const useProfile = create<ProfileStore>((set, get) => ({
         choresDone: stats.choresDone + (delta.choresDone ?? 0),
         rentPaid: stats.rentPaid + (delta.rentPaid ?? 0),
         snacksStolen: stats.snacksStolen + (delta.snacksStolen ?? 0),
+        coinsEarnedMinor: stats.coinsEarnedMinor + Math.max(0, delta.coinsEarnedMinor ?? 0),
       },
     });
     write(snapshot(get()));

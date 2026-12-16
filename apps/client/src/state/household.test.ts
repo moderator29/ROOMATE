@@ -9,6 +9,7 @@ const NO_STATS: PlayerStats = {
   choresDone: 0,
   rentPaid: 0,
   snacksStolen: 0,
+  coinsEarnedMinor: 0,
 };
 
 function day(overrides: Partial<DaySummary> = {}): DaySummary {

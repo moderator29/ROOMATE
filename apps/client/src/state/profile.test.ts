@@ -20,9 +20,16 @@ describe('the purse and the shop', () => {
    */
   it('adds up the lifetime counters the stats screen reads', () => {
     useProfile.getState().addStats({ daysSurvived: 1, choresDone: 3 });
-    useProfile.getState().addStats({ daysSurvived: 1, rentPaid: 1 });
+    useProfile.getState().addStats({ daysSurvived: 1, rentPaid: 1, coinsEarnedMinor: 4500 });
+    useProfile.getState().addStats({ coinsEarnedMinor: 500 });
     const stats = useProfile.getState().stats;
-    expect(stats).toEqual({ daysSurvived: 2, choresDone: 3, rentPaid: 1, snacksStolen: 0 });
+    expect(stats).toEqual({
+      daysSurvived: 2,
+      choresDone: 3,
+      rentPaid: 1,
+      snacksStolen: 0,
+      coinsEarnedMinor: 5000,
+    });
   });
 
   it('never lets the purse go negative', () => {

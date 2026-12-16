@@ -61,7 +61,7 @@ const ACTIONS: readonly JarAction[] = [
     route: 'send',
     label: t('jar.action.send'),
     icon: <Send size={18} />,
-    lead: true,
+    lead: false,
   },
   {
     route: 'ask',
@@ -73,7 +73,7 @@ const ACTIONS: readonly JarAction[] = [
     route: 'stash',
     label: t('jar.action.stash'),
     icon: <PiggyBank size={18} />,
-    lead: false,
+    lead: true,
   },
   {
     route: 'trail',

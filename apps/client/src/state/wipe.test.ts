@@ -55,7 +55,13 @@ function livedALife(): void {
     handle: 'nightowl',
     coinsMinor: coins(799),
     xp: 4_000,
-    stats: { daysSurvived: 200, choresDone: 90, rentPaid: 28, snacksStolen: 11 },
+    stats: {
+      daysSurvived: 200,
+      choresDone: 90,
+      rentPaid: 28,
+      snacksStolen: 11,
+      coinsEarnedMinor: 0,
+    },
   });
   const wallet = reconcile(openWallet('nightowl'), coins(799), AT);
   useJar.setState({

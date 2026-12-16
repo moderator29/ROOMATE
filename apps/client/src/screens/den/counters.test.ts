@@ -22,7 +22,7 @@ import {
 } from './counters.ts';
 
 const FRESH: CounterSource = {
-  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0, coinsEarnedMinor: 0 },
   counters: {},
   owned: {},
   xp: 0,
@@ -69,7 +69,13 @@ describe('the counters behind the Mileposts', () => {
       milepostCounters(
         {
           ...FRESH,
-          stats: { daysSurvived: 1, choresDone: 1, rentPaid: 0, snacksStolen: 0 },
+          stats: {
+            daysSurvived: 1,
+            choresDone: 1,
+            rentPaid: 0,
+            snacksStolen: 0,
+            coinsEarnedMinor: 0,
+          },
         },
         EMPTY_JAR,
       ),

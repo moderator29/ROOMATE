@@ -3810,3 +3810,10 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   - The largest late files belong to other lanes: Tuesday the cat 852 KB, the Boss Lady 609 KB, the HDR 346 KB.
   - Lane G slimmed its own late kit pieces, from 6.46 MB to 5.44 MB (`docs/screens/perf/late-dressing-slim.jpg`).
   - The run prints FAIL for late and BUDGETS.md shows it, but only the first load sets the exit code, so CI does not go red on other lanes' files. The main coordinator decides the late budget or asks the owners to slim.
+
+## 16 December 2026: money you can trust (Lane S, systems and economy)
+
+- **Every one-off earning carries a key, and a key is paid once.** Story rewards are paid under `story:<mission id>` (`creditOnce`, `packages/sim/src/economy/earnings.ts`). The key is saved in the Jar with the coins, and the Jar is written before the purse moves. A claim lost between two saves closes the debt on the next load, and nothing is paid again. Why: a reload could pay a reward twice (STORY-023).
+- **Send reaches only the flat's roommates, once per press (UI-299).** No server-backed transfer to another player exists yet. Coins typed out to any other handle left the purse and arrived nowhere. `reviewSend` now takes the flat's handles and stops any other one ("For now, coins go only to your roommates."). A send is keyed per form (`transferOnce`), so a double tap leaves once. The Jar's gold lead action is the Stash, not Send. Why: no button may destroy coins.
+- **Roommates ask you for money, in character (UI-300).** At most one ask a day, drawn from the house seed and the day (`roommateAskToday`). The Freeloader asks most and for the least defensible things. Asks lapse after three days, and no more than two are open at once. Tuning is in `ROOMMATE_ASKS`.
+- **"Coins earned" is a lifetime total (UI-308).** `stats.coinsEarnedMinor` counts wages, chore pay and story rewards, never refunds or coins taken out of the Stash. The tile can only go up.

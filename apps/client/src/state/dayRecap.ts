@@ -546,6 +546,7 @@ export function useDayWatch(): void {
         daysSurvived: 1,
         choresDone: summary.choresDone,
         ...(summary.rentPaid ? { rentPaid: 1 } : {}),
+        coinsEarnedMinor: summary.purseEarned,
       });
 
       start.current = now;

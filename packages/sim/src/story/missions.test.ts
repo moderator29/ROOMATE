@@ -256,3 +256,46 @@ describe('chapter one, end to end', () => {
     expect(nextMission(state, CHAPTERS, NOON)).toBeNull();
   });
 });
+
+describe('the story hears the flat: did and paid', () => {
+  const base = CHAPTERS[0]?.missions[0];
+  if (base === undefined) throw new Error('chapter one has no mission');
+  const chores: ChapterDef = {
+    number: 9,
+    title: 'Chores',
+    line: '',
+    missions: [
+      {
+        ...base,
+        id: 'c9-chores',
+        chapter: 9,
+        order: 1,
+        trigger: { after: null },
+        objectives: [
+          { kind: 'do', id: 'wash', verb: 'wash', targets: ['sink'], label: 'Wash up' },
+          { kind: 'pay', id: 'rent', payments: ['rent'], label: 'Pay the rent' },
+        ],
+      },
+    ],
+  };
+  const start = (): StoryState => begin(createStoryState(), [chores]);
+  const hear = (state: StoryState, event: StoryEvent): StoryState =>
+    reportStory(state, [chores], event, 'gymbro').state;
+
+  it('counts a verb only on the object it asks for', () => {
+    const wrong = hear(start(), { type: 'did', verb: 'wash', target: 'bath' });
+    expect(wrong.active?.step).toBe(0);
+    const right = hear(start(), { type: 'did', verb: 'wash', target: 'sink' });
+    expect(right.active?.step).toBe(1);
+  });
+
+  it('counts only a real payment of the kind it asks for', () => {
+    const washed = hear(start(), { type: 'did', verb: 'wash', target: 'sink' });
+    const bill = hear(washed, { type: 'paid', payment: 'bill', amountMinor: 500, note: 'Power' });
+    expect(bill.done).toEqual([]);
+    const nothing = hear(washed, { type: 'paid', payment: 'rent', amountMinor: 0, note: 'Rent' });
+    expect(nothing.done).toEqual([]);
+    const paid = hear(washed, { type: 'paid', payment: 'rent', amountMinor: 1200, note: 'Rent' });
+    expect(paid.done).toEqual(['c9-chores']);
+  });
+});

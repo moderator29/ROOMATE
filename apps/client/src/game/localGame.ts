@@ -164,6 +164,7 @@ import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
+import { useJar } from '../state/jar.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
@@ -1198,6 +1199,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    tellStory({ type: 'did', verb: effects.verb, target: effects.objectId });
     // What the comedy layer may remark on once this step is finished. The
     // player's own line below is the flat's answer; the aside is a
     // roommate's, and `remark` lets at most one of them land.
@@ -1343,6 +1345,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
      * him at the door.
      */
     if (nextClock.day > previous.day) knockForRent();
+
+    /* A new day: a roommate may ask the player to chip in (seeded, once a day). */
+    if (nextClock.day > previous.day) {
+      useJar.getState().hearRoommates(
+        comedySeed,
+        state.agents.agents.map((agent) => agent.id),
+        options.playerId ?? 'boss',
+        wholeMinute(nextClock),
+      );
+    }
 
     stepComedy();
 

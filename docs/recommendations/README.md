@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2515 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1846 film, 669 later. Done 215, in progress 79, assigned 374, open 1841, parked 6.
+**2522 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1848 film, 674 later. Done 215, in progress 79, assigned 374, open 1848, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 10       | 23   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 12       | 32   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 106   | 75   | 31    | 3    | 0           | 25       | 77   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 113   | 77   | 36    | 3    | 0           | 25       | 84   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
@@ -257,3 +257,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Re-check 15, 16 December:** CHAR-104 in progress (646bf3f2: wardrobe stills in the light finish at the two phone sizes; the creator not re-shot); CHAR-009 in progress (4709a288: hips on the seat, no pose yet).
 - **Re-check 16, 16 December:** after merging integration at 2b3abad0: the night showcase landed (e4e3a436), so COM-070, COM-071, COM-072, COM-109, COM-136 and COM-137 are done; waves 122 to 135 routed in TODO 2b3abad0, 64 items marked assigned (UI-317 to UI-362, SYS-101 to SYS-106, SND-036 to SND-040, FLOW-036 to FLOW-039, CHAR-105 to CHAR-107).
 - **Wave 136, 16 December:** the night showcase as played: 10 items in [comedy.md](comedy.md), top three with file and line.
+- **Wave 137, 16 December:** per-frame work and textures in code: 7 items in [systems.md](systems.md), top three with file and line.

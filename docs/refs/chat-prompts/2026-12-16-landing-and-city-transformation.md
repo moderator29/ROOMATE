@@ -3206,3 +3206,9 @@ Make these experiences a defining part of ROOMATE.
 </pasted_content id="008a">
 
 ````
+
+## Follow-up 1 (16 Dec, about 13:55), word for word
+
+````text
+Should have some areas in landing page without featuritic buttons flows motions animations around the entire flow of the landing page something out of the world I want the serious work on that!! Like serious quality work on there okay and let's be done asap with this okay most important areas done clean okay and we start videos so round up with all this enhancements flows etc okay ?! Let's go harder quick one and flow in game I want you to add I'm sending the prompt and images references after this msg okay ?!
+````

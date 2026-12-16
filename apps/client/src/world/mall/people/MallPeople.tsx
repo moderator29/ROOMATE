@@ -38,6 +38,8 @@ interface MallPeopleProps {
   readonly viewerRef: {
     readonly current: { readonly x: number; readonly z: number; readonly floorY?: number };
   };
+  /** Shops that run their own flows: their own people are drawn there. */
+  readonly ownFlows?: readonly string[];
 }
 
 const GROUND = {
@@ -45,8 +47,13 @@ const GROUND = {
   stations: [{ id: 'home', kind: 'home' as const, x: 0, z: 0, facing: 0, way: 0, at: 0 }],
 };
 
-export function MallPeople({ hour, seconds, viewerRef }: MallPeopleProps): React.JSX.Element {
-  const cast = useMemo(() => mallCast(hour), [hour]);
+export function MallPeople({
+  hour,
+  seconds,
+  viewerRef,
+  ownFlows,
+}: MallPeopleProps): React.JSX.Element {
+  const cast = useMemo(() => mallCast(hour, ownFlows), [hour, ownFlows]);
   const { people, roles, movers } = useMemo(() => {
     const total = cast.still.length + cast.moving.length;
     const looks = makeCitizens('glasswharf', GROUND, total);

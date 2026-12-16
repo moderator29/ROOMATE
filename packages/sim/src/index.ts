@@ -75,6 +75,7 @@ export * from './wardrobe/outfit.js';
 export * from './phone/index.js';
 export * from './homes/devices.js';
 export * from './mall/index.js';
+export * from './shopflow/index.js';
 export * from './road/index.js';
 export * from './activity/index.js';
 export * from './story/missions.js';

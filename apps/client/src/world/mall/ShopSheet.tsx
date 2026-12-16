@@ -1,14 +1,18 @@
 /**
  * A shop's sheet: the brand, its menu or shelves with honest prices, and a
- * Buy on each line that goes through the one wallet (`buyInUnit`). Nothing
- * is announced until the purchase returns `ok`; a refusal is shown in its
- * own words and no money moves. Built on the design system's sheet, button
+ * Buy on each line. In a live flat the purchase is the room's: it goes up as
+ * a till intent (`useCounterOrder`, names and a count, never a price) and the
+ * server's `orderAtCounter` debits the room's wallet; the sheet says so only
+ * when the room answers. Solo it goes through the one wallet (`buyInUnit`),
+ * which fills the bag too. Nothing is announced until the purchase returns
+ * `ok`; a refusal is shown in its own words and no money moves. Built on the design system's sheet, button
  * and coin chip, so it follows Lane 5 and Lane 25 as they land.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MALL_COPY, formatCoins, type Brand } from '@roomate/content';
 import { buyInUnit, unitLines, type Holdings, type WalletClock } from '@roomate/sim';
+import { useCounterOrder } from '../../state/counterOrder.ts';
 import { Button, CoinChip, Sheet } from '../../ui/index.ts';
 import styles from './shopSheet.module.css';
 
@@ -31,8 +35,20 @@ export function ShopSheet({
   const lines = brand === null ? [] : unitLines(brand);
   const menu = lines.filter((line) => line.kind === 'menu');
   const shelf = lines.filter((line) => line.kind === 'shelf');
+  const live = useCounterOrder((s) => s.sender !== null);
+  const waiting = useCounterOrder((s) => s.waiting);
+  const answer = useCounterOrder((s) => s.answer);
+  useEffect(() => {
+    if (answer === null || brand === null || answer.brandId !== brand.id) return;
+    setNote(answer.ok ? `${MALL_COPY.bought} ${formatCoins(answer.paidMinor)}.` : answer.reason);
+    useCounterOrder.getState().clear();
+  }, [answer, brand]);
   const buy = (lineId: string): void => {
     if (brand === null) return;
+    if (live) {
+      useCounterOrder.getState().place({ brandId: brand.id, lineId, count: 1 }, at);
+      return;
+    }
     const result = buyInUnit(holdings, brand, lineId, at);
     if (!result.ok) {
       setNote(result.reason);
@@ -58,6 +74,7 @@ export function ShopSheet({
                 variant="secondary"
                 onClick={() => buy(line.id)}
                 feedback="confirm"
+                disabled={waiting !== null}
                 testId={`shop-buy-${line.id}`}
               >
                 {MALL_COPY.buy}

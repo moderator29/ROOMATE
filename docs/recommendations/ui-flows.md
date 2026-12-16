@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-389 items: 292 film, 97 later. Done 45, in progress 3, assigned 86, open 254, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+390 items: 293 film, 97 later. Done 45, in progress 3, assigned 86, open 255, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -779,3 +779,11 @@ The phone's Wallet after one purse and Pay in (9a903488, 7d2829bb), read in `app
 | Id     | Item                                           | Size | Impact | Lane  | Round | Status | How to build                                                                                                                                                                                                                                                                                                                                                   | Replaces |
 | ------ | ---------------------------------------------- | ---- | ------ | ----- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-389 | The phone's Wallet never shows your own coins. | S    | M      | UI, H | film  | open   | Wallet reads only `household.balance` and the days to rent (`Wallet.tsx:23-43`). Show two rows: "Yours" (the purse, with the coin icon the HUD pill uses) and "In the jar", then the gap to rent. Put Pay in here as well as on the rent card, which appears only two days out (`quests.ts:144`). Test that both numbers move after a meal and after a Pay in. | new      |
+
+## Wave 184 (16 December): floor marks told apart by colour alone
+
+Colour cues in the world, read in `packages/content/src/floorMarks.ts` and `palette.ts` on integration at 5521bc31. The HUD's need bars already pair colour with a mark and a word (`ui/NeedBar.tsx`). The floor marks under a busy raccoon do not: each activity is one ring that differs only by colour and opacity (`floorMarks.ts:70-77`). An argument is `fabric` #cf5a44 at 0.44 and cooking is `pot` #c2614a at 0.38 (`palette.ts:26`, `:54`), so the two read the same to anyone. Dancing's amber and the argument's red merge for a red-green colour-blind player (UI-390).
+
+| Id     | Item                                               | Size | Impact | Lane  | Round | Status | How to build                                                                                                                                                                                                                                                                                                                       | Replaces |
+| ------ | -------------------------------------------------- | ---- | ------ | ----- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-390 | An argument and cooking leave the same floor mark. | S    | M      | B, UI | film  | open   | Give each mark a shape as well as a colour: a broken ring for an argument, a dotted one for music, a solid one for work and cooking. Move the argument off `fabric` to a colour at least 30 degrees of hue from `pot`. Check the seven marks in a deuteranopia and a protanopia filter, and save the sheet beside `docs/screens/`. | new      |

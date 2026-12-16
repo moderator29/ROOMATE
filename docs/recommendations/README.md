@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2656 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1954 film, 702 later. Done 243, in progress 95, assigned 363, open 1949, parked 6.
+**2662 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1959 film, 703 later. Done 243, in progress 95, assigned 363, open 1955, parked 6.
 
 ## How to read an item
 
@@ -97,11 +97,11 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 64    | 53   | 11    | 12   | 3           | 4        | 45   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 83    | 62   | 21    | 10   | 0           | 3        | 70   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 389   | 292  | 97    | 45   | 3           | 86       | 254  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 390   | 293  | 97    | 45   | 3           | 86       | 255  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 3    | 4           | 10       | 26   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
-| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 65    | 32   | 33    | 2    | 4           | 12       | 47   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 135   | 93   | 42    | 10   | 1           | 24       | 99   | 1      |
+| [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 68    | 34   | 34    | 2    | 4           | 12       | 50   | 0      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 137   | 95   | 42    | 10   | 1           | 24       | 101  | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 60    | 20   | 40    | 2    | 2           | 7        | 49   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 27    | 19   | 8     | 3    | 5           | 0        | 19   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 5    | 2           | 3        | 23   | 0      |
@@ -310,3 +310,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 181, 16 December:** a street that does not see you: 2 items in [city-streets.md](city-streets.md), each with file and line.
 - **Wave 182, 16 December:** roommates who work for nothing, and the Wallet without your coins: 2 items in [flat-actions.md](flat-actions.md) and 1 in [ui-flows.md](ui-flows.md), each with file and line.
 - **Wave 183, 16 December:** upgrades that change nothing: 2 items in [flat-3b.md](flat-3b.md), each with file and line.
+- **Wave 184 to 186, 16 December:** floor marks told apart by colour alone, a flat that forgets when it empties, and the core loop the e2e suite never plays: 1 item in [ui-flows.md](ui-flows.md), 3 in [multiplayer.md](multiplayer.md) and 2 in [systems.md](systems.md), each with file and line.

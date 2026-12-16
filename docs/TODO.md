@@ -142,6 +142,17 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Cooking sound (C):** cooking loops the kettle (`verbVoice.ts:45`); use `griddleSizzle` (SND-041).
 - [ ] **Go fare (S):** "Paid 20" for a short trip from Flat 3B to the Market hall; check which way `ways.ts:225-234` recommends.
 
+- [ ] **Rent day (S, from wave 152):** the late fee is charged again every day rent stays unpaid (`household.ts:78-97`, LORD-029); the two-day warning says it is rent day (`economy.ts:86`, LORD-030); the last eviction rung does nothing: build the night locked out (ruling 16 December, LORD-031); patience never recovers after paying (LORD-032); late fees clear only in the confrontation (LORD-033). Chapter one says rent is due today on day one (`chapterOne.ts:186`, STORY-034, B).
+- [ ] **Pause key in beats (B):** a staged beat keeps the pause key on screen (ruling 16 December).
+- [ ] **Doors that do nothing (A):** six named shops have dead doors; the street has 106 buildings and 6 portals (CITY-131). At corners the street camera sits inside a facade for a quarter second, eased twice (`CameraRig.tsx:584-601`, CITY-134), and it ignores the towers (`StreetScene.tsx:414`, CITY-135). The Loop stop does nothing on foot, and its board is unreadable at 844x390 (CITY-136, 137, with H).
+- [ ] **Walking into walls (S + C):** the walk plays on the spot, because speed stays at walking pace after a collision (`movement.ts:89-98`, CHAR-108). The net test page drops stick input (CHAR-110).
+- [ ] **Desktop and words (H):** the action button has no key on desktop (UI-369); desktop players are told to "Drag the stick" (`copy.ts:298,339`, UI-368); the pause help says "Rent is due on Day 7" forever (UI-370); "Walk in" shows on a doorstep with nothing behind it (`GoPanel.tsx:111-117`, CITY-132).
+- [ ] **Offline cache (H):** a failed `cache.put` fails a download that worked (`sw.js:103-110`, UI-371); the cache grows without limit and its name never changes (UI-372).
+- [ ] **Silent moments (C):** car doors are silent; `carDoorOpen` is loaded but unused (`DrivePrompt.tsx:94,142`, CHAR-109). A pavement counter purchase plays only the tap, not the till (`CounterPanel.tsx:126-131`, SND-043).
+- [ ] **Short taxi (S + H):** no taxi offer for short trips (UI-227); `map.spec.ts:222-227` must walk instead (CITY-133).
+- [x] **Database rules:** MP-055 to 059, the notification rewrite and the test harness drop are fixed in one local migration with tests (`20261216120000_roomate_rules_lockdown.sql`). Applying it to the hosted project waits for the founder.
+- [ ] **Join code rate limit (S):** `join_household` has no attempts-per-hour limit on its 6-character codes.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

@@ -3927,3 +3927,7 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **The girl in the blue skirt at the halt stays.** She is one of the four approved townsfolk (2026-12-10, from `docs/refs/sheets/batch-2B-townsfolk.png`), not a stand-in.
 - **Home from the coast, he is sunburnt in the game first** (`trip.sunburnt`, `SUNBURN_TINT`: his own materials multiplied past white in red), so the film's tomato line is a state of play, not a film fake. It clears when the game is next opened.
 - **The Salty Gull's menu is pictures, no words** (`COAST_BEACH.menu`: lolly, bottle, chips, coffee, priced in coin marks), so it reads in any language.
+
+## 16 December 2026: film lengths, and sleet in the city
+
+The founder asked for Film 1, "Meet the Roommates", at about 5 minutes, with Films 2 and 3 at about 3 minutes. This replaces the 2:20 to 3:20 in `docs/pitch/THREE-FILMS.md` for Film 1. He also asked for rain mixed with snow, and for townsfolk holding conversations like real life. Both go into the game itself, with tests, not only into the films, so the films show the real game. The details are in `docs/pitch/FILM-CREATIVE-NOTES.md` §0b.

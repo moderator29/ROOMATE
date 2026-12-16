@@ -202,7 +202,8 @@ async function main(): Promise<void> {
     page.on('requestfailed', () => (inFlight.count -= 1));
 
     /* Open the page at the first frame of the set the stretch starts in. */
-    const probe = `${options.url}/film3.html?step&at=${String(options.from)}`;
+    /* The home city in sleet (`weatherNow.ts`): the flat's windows and the Row. */
+    const probe = `${options.url}/film3.html?step&weather=sleet&at=${String(options.from)}`;
     await page.goto(probe);
     await page.waitForFunction(() => (globalThis as Stepped).roomateFilm !== undefined, null, {
       timeout: 120_000,

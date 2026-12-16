@@ -384,14 +384,16 @@ function paintedMaterial(): MeshLambertMaterial {
       .replace('#include <common>', '#include <common>\nattribute float paint;')
       .replace(
         '#include <color_vertex>',
-        `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
-  vColor = vec3( 1.0 );
+        `#if defined( USE_COLOR_ALPHA )
+  vColor = vec4( 1.0 );
+#elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+  vColor.xyz = vec3( 1.0 );
 #endif
 #ifdef USE_COLOR
-  vColor *= color;
+  vColor.xyz *= color.xyz;
 #endif
 #ifdef USE_INSTANCING_COLOR
-  vColor = mix( vColor, vColor * instanceColor.xyz, paint );
+  vColor.xyz = mix( vColor.xyz, vColor.xyz * instanceColor.xyz, paint );
 #endif`,
       );
   };

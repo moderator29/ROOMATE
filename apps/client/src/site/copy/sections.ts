@@ -486,3 +486,21 @@ export const FINAL = {
   create: 'Create account',
   guide: 'Read how to play',
 } as const;
+
+export const EARLY = {
+  number: '10',
+  kicker: 'Early access',
+  title: 'Get in before the city fills up.',
+  lede: 'Leave an email. We write when new places and features open, and never more than that.',
+  label: 'Email address',
+  placeholder: 'you@example.com',
+  join: 'Get early access',
+  sending: 'Sending',
+  sent: 'Check your inbox. One tap on the link and you are on the list.',
+  confirmed: 'You are on the list. See you in the city.',
+  expired: 'That link has expired. Leave your email again for a fresh one.',
+  bad: 'That email does not look right.',
+  failed: 'Could not reach the list just now.',
+  retry: 'Try again',
+  privacy: 'We only use it for early access. Read the privacy policy.',
+} as const;

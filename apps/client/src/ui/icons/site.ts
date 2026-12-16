@@ -17,6 +17,8 @@ import {
   Hand as LucideHand,
   Keyboard as LucideKeyboard,
   LogIn as LucideLogIn,
+  Check as LucideCheck,
+  Mail as LucideMail,
   MapPin as LucideMapPin,
   Menu as LucideMenu,
   MessageCircle as LucideMessageCircle,
@@ -69,6 +71,8 @@ export const Plane = familyIcon(LucidePlane);
 export const Play = familyIcon(LucidePlay);
 export const ScrollText = familyIcon(LucideScrollText);
 export const ShieldCheck = familyIcon(LucideShieldCheck);
+export const Check = familyIcon(LucideCheck);
+export const Mail = familyIcon(LucideMail);
 export const Smartphone = familyIcon(LucideSmartphone);
 export const Sofa = familyIcon(LucideSofa);
 export const Sparkles = familyIcon(LucideSparkles);

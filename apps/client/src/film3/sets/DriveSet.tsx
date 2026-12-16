@@ -154,15 +154,19 @@ const WHO: Readonly<Record<Who, Who>> = {
   boss: 'boss',
 };
 
+/*
+ * Held at the kerb: the car only drives the stretch by Number 14. Moving the
+ * Row's viewer with the car turned the street night-dark (docs/TODO.md).
+ */
+const VIEWER = { x: KERB_CAR.x, z: KERB_CAR.z - 2 } as const;
+
 export function DriveSet(): React.JSX.Element {
   const cast = useMemo(newCast, []);
   const rig = useRef<HeroCarRig | null>(null);
   const anchor = useCarAnchor(rig);
-  const viewer = useRef<{ x: number; z: number }>({ x: KERB_CAR.x, z: KERB_CAR.z - 2 });
 
   const direct = (): void => {
     const t = filmSeconds();
-    viewer.current.x = pose(t).x;
     ORDER.forEach((who, i) => {
       const p = RIDING[i];
       if (p !== undefined) ridePose(cast[who], p);
@@ -179,7 +183,7 @@ export function DriveSet(): React.JSX.Element {
   return (
     <FilmStage shots={SHOTS} anchor={anchor} tone="agx" exposure={1.0}>
       {/* 10.4, the kerb's hour: at 10.6 this set rendered with the car unlit (see docs/TODO.md). */}
-      <WinterRow hour={10.4} viewer={viewer.current}>
+      <WinterRow hour={10.4} viewer={VIEWER}>
         <FilmCar pose={pose} doors={() => SHUT} rigRef={rig}>
           <Actors cast={cast} who={WHO} direct={direct} />
           {CREW_LIST.map((c) => (

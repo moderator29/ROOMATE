@@ -521,6 +521,7 @@ The founder called the round-up at about 04:30 UTC: every agent committed, repor
 - [ ] The low interior camera sits very close to the raccoon in small rooms (Systems' rig).
 - [ ] Shot runs get OOM-killed on this machine when several agents shoot at once: one Playwright worker, one vantage per run.
 - [ ] Winter Row lit at hour 10.6 (film 3's drive set, `WinterRow` with `CityLife` and `RenderFoundation`): the car and the street go night-dark, while 10.4 is daylight. Both hours use the same day HDRI, so the cause is elsewhere in the street's hour chain. Not isolated; the film uses 10.4. Found filming Film 3, 16 December. Owner: City.
+- [ ] Winter Row goes night-dark when its `viewer` moves (film 3's drive set, 16 December): with the viewer following the car the street and the car render unlit; held at the kerb, lit. Probably the same fault as the hour 10.6 darkness above. Not isolated; the film holds the viewer. Owner: City.
 
 ### Done today, by lane (all merged)
 

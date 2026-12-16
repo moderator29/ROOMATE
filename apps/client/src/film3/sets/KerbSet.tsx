@@ -71,13 +71,14 @@ const SHOTS: readonly Shot[] = [
       { t: 27.6, pos: [-10.8, 3.6, 28.2], look: [-17.2, 1.0, 20.0], fov: 40 },
     ],
   },
+  /* From inside, out of the open driver's door at the Boss as he calls them in and climbs in. */
   {
     from: 27.6,
     to: 30,
-    drift: 0.015,
+    rel: true,
     keys: [
-      { t: 27.6, pos: world(3.15, 1.3, 0.25), look: world(1.48, 1.12, -0.34), fov: 36 },
-      { t: 30, pos: world(2.9, 1.28, 0.05), look: world(1.48, 1.1, -0.34), fov: 32 },
+      { t: 27.6, pos: [-0.2, 1.35, 0.25], look: [1.6, 1.1, -0.4], fov: 52 },
+      { t: 30, pos: [-0.22, 1.33, 0.2], look: [1.2, 1.05, -0.35], fov: 50 },
     ],
   },
   {
@@ -116,13 +117,14 @@ const SHOTS: readonly Shot[] = [
       { t: 39.95, pos: [0.08, 1.24, 0.62], look: [0.42, 1.1, -0.2], fov: 46 },
     ],
   },
+  /* The mirror's view back down the car, the dials lit: "They do not." */
   {
     from: 39.95,
     to: 41.2,
     rel: true,
     keys: [
-      { t: 39.95, pos: [-0.08, 1.42, -0.4], look: [-0.46, 1.05, -1.07], fov: 44 },
-      { t: 41.2, pos: [-0.1, 1.41, -0.44], look: [-0.46, 1.05, -1.07], fov: 40 },
+      { t: 39.95, pos: [-0.04, 1.36, 0.28], look: [0.02, 1.04, -0.9], fov: 64 },
+      { t: 41.2, pos: [-0.04, 1.35, 0.24], look: [0.02, 1.04, -0.9], fov: 60 },
     ],
   },
 ];

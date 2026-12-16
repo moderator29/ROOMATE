@@ -19,7 +19,13 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
-import { WORLD_CARD, WORLD_SHOTS } from '../../packages/content/src/index.ts';
+import {
+  TAKE_OFF_LINES,
+  WORLD_CARD,
+  WORLD_SHOTS,
+  type WorldShot,
+} from '../../packages/content/src/index.ts';
+import { VOICEOVER_LEAD, cleanTake } from '../audio/voiceover.ts';
 import { renderMusic } from '../../apps/client/src/audio/synth/music.ts';
 import { readMono, writeWav } from '../audio/wav.ts';
 
@@ -32,6 +38,7 @@ const DISSOLVE = 0.4;
 const TAKES = resolve('docs/films/takes/film4');
 const PUBLIC = resolve('apps/client/public');
 const AUDIO = join(PUBLIC, 'assets/audio');
+const VOICEOVER = resolve('assets/library/voiceover');
 
 function seconds(path: string): number {
   return Number(
@@ -104,6 +111,7 @@ interface Placed {
   readonly start: number;
   readonly length: number;
   readonly sound: readonly string[];
+  readonly film3: WorldShot['film3'];
 }
 
 /** The takes in order, where each starts on the film's clock once the dissolves overlap them. */
@@ -117,7 +125,7 @@ function placeTakes(): Placed[] {
       continue;
     }
     const length = seconds(file);
-    placed.push({ id: shot.id, file, start: at, length, sound: shot.sound });
+    placed.push({ id: shot.id, file, start: at, length, sound: shot.sound, film3: shot.film3 });
     at += length - DISSOLVE;
   }
   return placed;
@@ -240,6 +248,17 @@ function sound(placed: readonly Placed[], total: number, wav: string): void {
         right[j] = (right[j] ?? 0) + v * (layer % 2 === 0 ? 0.8 : 1);
       }
     });
+  }
+  /* A film 3 moment keeps its own lines, said where its picture says them. */
+  for (const p of placed) {
+    const stretch = p.film3;
+    if (stretch === undefined) continue;
+    for (const line of TAKE_OFF_LINES) {
+      if (line.at < stretch.from || line.at + line.maxSeconds > stretch.to + 0.3) continue;
+      const take = cleanTake(VOICEOVER, line.id, RATE, FFMPEG);
+      if (take === null) continue;
+      layOnce(take, Math.round((p.start + line.at - stretch.from + VOICEOVER_LEAD) * RATE), 1);
+    }
   }
   const music = renderMusic('night', total, RATE);
   const cardAt = total - WORLD_CARD.seconds;

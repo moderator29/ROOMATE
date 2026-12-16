@@ -17,7 +17,7 @@ describe('film 4, the world', () => {
     expect(total).toBeGreaterThanOrEqual(5 * 60);
     expect(total).toBeLessThanOrEqual(8 * 60 + 30);
     for (const shot of WORLD_SHOTS) {
-      expect(shot.seconds).toBeGreaterThanOrEqual(4);
+      expect(shot.seconds).toBeGreaterThanOrEqual(3.5);
       expect(shot.seconds).toBeLessThanOrEqual(7);
     }
   });

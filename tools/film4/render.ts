@@ -217,7 +217,7 @@ async function main(): Promise<void> {
           ...['tsx', 'tools/film3/render.ts', '--url', base, '--size', sizeAsked],
           ...['--from', String(Math.round(shot.film3.from * 30))],
           ...['--to', String(Math.round(shot.film3.to * 30))],
-          ...['--out', join(TAKES, `${one}.mp4`)],
+          ...['--out', join(TAKES, `${one}.mp4`), '--clean'],
         ],
         { stdio: 'inherit' },
       );
@@ -228,7 +228,14 @@ async function main(): Promise<void> {
   }
   const again = args.includes('--again');
   const ids = args.includes('--all')
-    ? [...new Set([...STRONGEST, ...WORLD_SHOTS.map((s) => s.id)])]
+    ? [
+        ...new Set([
+          ...STRONGEST,
+          /* The places first, then the character moments from film 3's sets. */
+          ...WORLD_SHOTS.filter((s) => s.film3 === undefined).map((s) => s.id),
+          ...WORLD_SHOTS.map((s) => s.id),
+        ]),
+      ]
     : (option(args, 'shots') ?? '').split(',').filter((s) => s !== '');
   for (const id of ids) {
     const shot = worldShot(id);

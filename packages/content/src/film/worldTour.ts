@@ -150,6 +150,19 @@ const walk = (metres: number, pan = 0, eye = 1.5): WorldMove => ({
 });
 const HOLD: WorldMove = { kind: 'hold' };
 
+/** A stretch of film 3, seconds `from` to `to`, on its own lens, its lines voiced. */
+function moment(id: string, from: number, to: number, sound: readonly string[]): WorldShot {
+  return {
+    id,
+    page: 'film3.html',
+    query: '',
+    seconds: to - from,
+    move: HOLD,
+    sound,
+    film3: { from, to },
+  };
+}
+
 /**
  * About seven minutes: drone lines and eye-level walks, day into night, so
  * it builds: the city at dusk, home, out by day (traffic, park, river,
@@ -181,6 +194,9 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-room',
     'shop-bell',
   ]),
+  /* Character moments from film 3's acted sets, with their own lines (`TAKE_OFF_LINES`). */
+  moment('packing', 11.8, 16.4, ['tone-room']),
+  moment('toaster', 21.6, 26, ['tone-room']),
   shot('crossing', 'index.html', `${CITY}&hour=12.5`, 5, keys(ROW_DOWN), [
     'tone-ring-road',
     'car-pass',
@@ -305,6 +321,8 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-in-busy',
     'radio/ANN-06',
   ]),
+  moment('passport', 70.5, 74.4, ['tone-atrium', 'walla-in-busy']),
+  moment('protein-bar', 80.8, 85.8, ['tone-atrium']),
   shot('security', 'airport.html', 'view=security&panel=off&people=1&hour=14', 4.5, push(3), [
     'tone-atrium',
     'radio/ANN-07',
@@ -317,6 +335,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-atrium',
     'radio/ANN-01',
   ]),
+  moment('window-seat', 96.5, 100.5, ['tone-atrium']),
   shot('apron', 'airport.html', 'view=apron&panel=off&people=1&hour=15', 5, push(10, 1), [
     'tone-runway',
     'engine-diesel',
@@ -333,11 +352,9 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'train-cabin',
     'glass',
   ]),
+  moment('blinds', 111.9, 116.2, ['train-cabin']),
   shot('trolley', 'cabin.html', 'view=trolley&panel=off', 4.5, push(1.2), ['train-cabin', 'cart']),
-  {
-    ...shot('take-off', 'film3.html', '', 6, HOLD, ['tone-runway', 'wind-strong', 'radio/ATC-09']),
-    film3: { from: 118, to: 124 },
-  },
+  moment('take-off', 118, 124, ['tone-runway', 'wind-strong']),
   shot('runway', 'airport.html', 'view=runway&panel=off&people=1&hour=16', 5, push(12, 2), [
     'tone-runway',
     'wind-strong',
@@ -349,6 +366,8 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'car-drive',
     'tone-street',
   ]),
+  moment('tail', 34.6, 39.4, ['tone-street']),
+  moment('the-map', 49.5, 55.9, ['car-drive']),
   shot('coast-road', 'coast.html', `${COAST}&view=road`, 5, push(10, 0.5), [
     'tone-waves',
     'car-pass',
@@ -368,6 +387,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'bottle',
     'walla-out-sparse',
   ]),
+  moment('tomato', 167.4, 172.2, ['tone-waves', 'gulls']),
   shot('coast-above', 'coast.html', `${COAST}&view=above`, 5, push(30, -8, 6), [
     'tone-waves',
     'wind-light',
@@ -434,6 +454,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-row-night',
     'tone-snow-hush',
   ]),
+  moment('next-year', 186.9, 191.6, ['tone-snow-hush', 'wind-light']),
 ];
 
 /** The end card's two lines, and how long it holds, seconds. */

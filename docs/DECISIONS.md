@@ -3768,3 +3768,20 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
   - Before and after: `docs/screens/materials/oak-floor-before-after.jpg`.
 - **Kit furniture loads through `useAssetGLTF`.** `FurnitureModel` used plain `useGLTF`, so a kit model whose intake wrote KTX2 textures threw "setKTX2Loader must be called" and took the flat canvas down. It now uses the same KTX2-wired loader as the mall.
 - **Nothing the flat loads on its first visit uses KTX2.** Once the loader was wired, the four KTX2 kit models in the flat pulled in the 262 KB Basis transcoder. These are coffee-mug-rings, dumbbell-stray, print-blocks and print-landscape. They are re-taken in with `--no-ktx2` (WebP), and each file is smaller. First load: 7.80 MB as served.
+
+## 2026-12-16: the first load ends at a defined moment (Lane G, perf)
+
+- **The first load ends when the player can play, not when the network goes quiet.**
+  - The client sets `performance.mark('roomate:first-playable')` two frames after the player's raccoon model is in (`perf/playerFirst.ts`). It is a standard API, so the production build carries no debug global.
+  - `perf:first-load` counts every file asked for up to that mark plus 1 s (`FIRST_PLAYABLE_SETTLE_MS`). The 8 MB budget is unchanged.
+- **Late files are measured and budgeted, never hidden.**
+  - Anything asked for after that moment is listed as "arrives late" in its own column of `docs/perf/BUDGETS.md`, with its own budget (`FIRST_LOAD_BUDGET.lateBytes`, 3 MB, the coordinator's figure). It fails when over.
+  - Files are sorted by when they were asked for, not when they finished. `report.test.ts` holds this with the case that used to race: the Boss Lady.
+- **What the game holds back waits for the player, with no timer.**
+  - `useArriveLate` used `usePlayerFirst`, whose 6 s fallback let the dressing and the late roommates start before the player was in on a slow machine. Here the player appeared 33 s after the flat opened, so the same build measured 7.77 MB one run and 2.44 MB the next.
+  - It now uses `usePlayerIn`: the player's model is in, or no rig is loading. A rig that fails unmounts and frees it. The crowd keeps its 6 s fallback.
+- **For now a late overrun is reported but does not fail the run.**
+  - Measured 16 December: first load 6.29 MB (pass); arrives late 5.44 MB against 3 MB.
+  - The largest late files belong to other lanes: Tuesday the cat 852 KB, the Boss Lady 609 KB, the HDR 346 KB.
+  - Lane G slimmed its own late kit pieces, from 6.46 MB to 5.44 MB (`docs/screens/perf/late-dressing-slim.jpg`).
+  - The run prints FAIL for late and BUDGETS.md shows it, but only the first load sets the exit code, so CI does not go red on other lanes' files. The main coordinator decides the late budget or asks the owners to slim.

@@ -18,7 +18,7 @@
         "materials": 3,
         "meshes": 1,
         "textures": 6,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 187020,
+      "bytes": 73888,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.lod2.glb"
     }
   ],
-  "totalBytes": 391704,
+  "totalBytes": 278572,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

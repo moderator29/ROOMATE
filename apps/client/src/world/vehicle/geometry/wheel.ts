@@ -3,7 +3,8 @@
  *
  * One unit wheel (radius 1, width 1, axle along X, outer face at +X) scaled
  * per vehicle, so every wheel in the street is one batched draw. The tyre is
- * turned on a lathe with a shoulder and a bulging sidewall; the rim is
+ * turned on a lathe: a satin sidewall with a moulded rib, and a darker
+ * tread band with grooves round it; the rim is
  * dished, with five twin spokes, a hub and a brake disc behind it, so a
  * turning wheel reads as turning. The rim is painted with the instance
  * colour (alloy, graphite or steel); the tyre stays black whatever it is.
@@ -16,7 +17,65 @@ import { LatheGeometry, Matrix4, Vector2, type BufferGeometry } from 'three';
 import { TriangleSink } from './buffer.ts';
 import { axleDisc, box } from './parts.ts';
 
-const TYRE = '#141516';
+const TYRE = '#111213';
+const SIDEWALL = '#26282b';
+
+type Profile = readonly (readonly [number, number])[];
+
+/** The whole tyre in one turning, for a wheel seen from far off. */
+const TYRE_FAR: Profile = [
+  [0.64, -0.4],
+  [0.7, -0.5],
+  [0.88, -0.52],
+  [0.96, -0.46],
+  [1, -0.36],
+  [1, 0.36],
+  [0.96, 0.46],
+  [0.88, 0.52],
+  [0.7, 0.5],
+  [0.64, 0.4],
+];
+
+/** The inner sidewall, from the bead out to the shoulder. */
+const SIDEWALL_IN: Profile = [
+  [0.64, -0.4],
+  [0.7, -0.5],
+  [0.88, -0.52],
+  [0.95, -0.47],
+];
+
+/** Groove, rib, groove: the tread from one shoulder to the other. */
+const TREAD: Profile = [
+  [0.95, -0.47],
+  [0.99, -0.4],
+  [1, -0.33],
+  [1, -0.24],
+  [0.975, -0.23],
+  [0.975, -0.19],
+  [1, -0.18],
+  [1, -0.03],
+  [0.975, -0.02],
+  [0.975, 0.02],
+  [1, 0.03],
+  [1, 0.18],
+  [0.975, 0.19],
+  [0.975, 0.23],
+  [1, 0.24],
+  [1, 0.33],
+  [0.99, 0.4],
+  [0.95, 0.47],
+];
+
+/** The outer sidewall, with a moulded rib round it, in to the rim. */
+const SIDEWALL_OUT: Profile = [
+  [0.95, 0.47],
+  [0.88, 0.52],
+  [0.84, 0.535],
+  [0.82, 0.55],
+  [0.8, 0.535],
+  [0.7, 0.5],
+  [0.64, 0.4],
+];
 const RIM = '#ffffff';
 const BARREL = '#26272a';
 const BRAKE = '#55585c';
@@ -25,7 +84,7 @@ const CALIPER = '#3a3c40';
 /** Turn a lathe made round Y into one whose axle is X. */
 const TO_X_AXLE = new Matrix4().makeRotationZ(-Math.PI / 2);
 
-function lathe(profile: readonly (readonly [number, number])[], segments: number): BufferGeometry {
+function lathe(profile: Profile, segments: number): BufferGeometry {
   const geometry = new LatheGeometry(
     profile.map(([r, y]) => new Vector2(r, y)),
     segments,
@@ -54,25 +113,15 @@ function spoke(
 export function carWheel(detail: 'near' | 'far'): BufferGeometry {
   const sink = new TriangleSink(true, 'paint');
   const segments = detail === 'near' ? 36 : 14;
-  sink.geometry(
-    lathe(
-      [
-        [0.64, -0.4],
-        [0.7, -0.5],
-        [0.88, -0.52],
-        [0.96, -0.46],
-        [1, -0.36],
-        [1, 0.36],
-        [0.96, 0.46],
-        [0.88, 0.52],
-        [0.7, 0.5],
-        [0.64, 0.4],
-      ],
-      segments,
-    ),
-    TYRE,
-    0,
-  );
+  if (detail === 'far') {
+    sink.geometry(lathe(TYRE_FAR, segments), TYRE, 0);
+  } else {
+    /* Near to, the tyre is three turnings: a satin sidewall each side with a
+       moulded rib, and between them a darker tread band cut by grooves. */
+    sink.geometry(lathe(SIDEWALL_IN, segments), SIDEWALL, 0);
+    sink.geometry(lathe(TREAD, segments), TYRE, 0);
+    sink.geometry(lathe(SIDEWALL_OUT, segments), SIDEWALL, 0);
+  }
   if (detail === 'far') {
     sink.geometry(axleDisc(0.36, 0.64, 0.02, segments), RIM, 1);
     sink.geometry(axleDisc(-0.36, 0.64, 0.02, segments), BARREL, 0);

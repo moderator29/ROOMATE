@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
 import { pitch2Shot, type Pitch2Shot } from '../../packages/content/src/index.ts';
+import { shotLines } from '../../apps/client/src/film/lines.ts';
 import { takeClock } from './pageClock.ts';
 import { drawOverlay, overlayScript } from './overlay.ts';
 import { titleOf } from './titles.ts';
@@ -76,8 +77,10 @@ function readOptions(args: readonly string[]): Options {
 /** The shot's page and query: the place, the hour, the season, held on frame one. */
 export function shotUrl(base: string, shot: Pitch2Shot): string {
   if (shot.stage === 'card') return `${base}/${shot.page}?shot=${shot.id}&${shot.query}`;
+  /* The game's own page goes straight into play (`app/App.tsx`), never the title screen. */
+  const play = shot.page === 'index.html' ? 'play&' : '';
   const film = shot.stage === 'play' ? '' : `film=pitch2&shot=${shot.id}&filmhold=1&`;
-  return `${base}/${shot.page}?${film}${shot.query}`;
+  return `${base}/${shot.page}?${play}${film}${shot.query}`;
 }
 
 type Stepped = typeof globalThis & {
@@ -130,7 +133,12 @@ async function main(): Promise<void> {
   const bundled = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch({
     ...(existsSync(bundled) ? { executablePath: bundled } : {}),
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: [
+      '--no-sandbox',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+    ],
   });
   try {
     const context = await browser.newContext({
@@ -140,7 +148,9 @@ async function main(): Promise<void> {
     });
     /* tsx names functions with a helper the page does not have: give it one. */
     await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
-    await context.addInitScript({ content: `var __name = (f) => f; (${overlayScript.toString()})();` });
+    await context.addInitScript({
+      content: `var __name = (f) => f; (${overlayScript.toString()})();`,
+    });
     const page = await context.newPage();
     const problems: string[] = [];
     page.on('pageerror', (e) => problems.push(e.message));
@@ -153,17 +163,20 @@ async function main(): Promise<void> {
     page.on('requestfailed', () => (inFlight.count -= 1));
 
     await page.goto(shotUrl(options.url, shot));
-    await warm(page, inFlight);
+    /* A card's clock starts when it mounts: it is not stepped until its first frame. */
+    if (shot.stage === 'card') await quiet(page, inFlight, 3000);
+    else await warm(page, inFlight);
     await page.evaluate(() => (globalThis as Stepped).roomateFilmStart?.(0));
 
     const total = Math.round(shot.seconds * FPS);
     const wanted = new Map(options.stills.map((s) => [Math.round(s * FPS), s]));
     const last = Math.max(...wanted.keys(), 0);
     const title = titleOf(shot.id);
+    const lines = shotLines(shot);
     let shotCount = 0;
     for (let frame = 0; frame < total; frame += 1) {
       const t = (frame + 1) / FPS;
-      await drawOverlay(page, shot, title, t, options.width, options.height);
+      await drawOverlay(page, shot, title, lines, t, options.height);
       await step(page);
       if (inFlight.count > 0) await quiet(page, inFlight, 300);
       const still = wanted.get(frame);
@@ -177,7 +190,8 @@ async function main(): Promise<void> {
       if (frame % options.every !== 0) continue;
       await page.screenshot({ path: join(frames, `${String(shotCount).padStart(5, '0')}.png`) });
       shotCount += 1;
-      if (shotCount % 60 === 0) console.log(`${shot.id}: frame ${String(frame)} of ${String(total)}`);
+      if (shotCount % 60 === 0)
+        console.log(`${shot.id}: frame ${String(frame)} of ${String(total)}`);
     }
     for (const p of [...new Set(problems)].slice(0, 10)) console.log('page:', p.slice(0, 300));
     if (options.stillsOnly) return;

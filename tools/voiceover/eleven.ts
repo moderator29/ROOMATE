@@ -22,6 +22,7 @@ import {
   type VoiceoverSettings,
 } from '../../packages/content/src/index.ts';
 import { AIRPORT_JOBS } from './airport.ts';
+import { FILM2_LINES } from './film2.ts';
 import { FILM3_EXTRAS, FILM3_LINES } from './film3.ts';
 import { EXTRAS, LINES, takeOf } from './script.ts';
 
@@ -204,9 +205,14 @@ function settings(who: VoiceoverVoiceName, take: number, speed?: number): Voiceo
 /** Makes every take not already in `out`, so a line can gain takes without paying for its old ones. */
 async function takes(out: string, only: readonly string[]): Promise<void> {
   mkdirSync(out, { recursive: true });
-  const jobs = [...LINES, ...EXTRAS, ...FILM3_LINES, ...FILM3_EXTRAS, ...AIRPORT_JOBS].filter(
-    (job) => only.length === 0 || only.includes(job.id),
-  );
+  const jobs = [
+    ...LINES,
+    ...EXTRAS,
+    ...FILM2_LINES,
+    ...FILM3_LINES,
+    ...FILM3_EXTRAS,
+    ...AIRPORT_JOBS,
+  ].filter((job) => only.length === 0 || only.includes(job.id));
   for (const job of jobs) {
     const voice = VOICEOVER_VOICES[job.who];
     const fileOf = (take: number): string => join(out, `${job.id}-take${String(take + 1)}.mp3`);

@@ -1,8 +1,13 @@
+/// <reference lib="dom" />
 /**
- * What film 2 draws over the game's picture: the location title in the
- * game's panel (gold bar, display type, the night scrim; the same look as
- * film 3's titles) and, in a gameplay shot, a thumb on the stick that
- * really drives it.
+ * What film 2 draws over the game's picture, in the game's own type,
+ * colours and radii (the same look as film 3's overlays):
+ *
+ * - the location title: the gold bar, the place, the hour;
+ * - the caption of each voiced line at the bottom third, the speaker's
+ *   name on their own accent colour, for the investor watching muted (the
+ *   world's speech bubbles step aside, so a line is never on screen twice);
+ * - in a gameplay shot, a thumb on the stick that really drives it.
  *
  * `overlayScript` runs in the page before its own scripts and gives it
  * `__film2Draw`; `drawOverlay` sets every value for one frame, so nothing
@@ -10,7 +15,8 @@
  */
 
 import type { Page } from '@playwright/test';
-import type { Pitch2Shot } from '../../packages/content/src/index.ts';
+import { CHARACTERS, type Pitch2Shot } from '../../packages/content/src/index.ts';
+import type { ShotLine } from '../../apps/client/src/film/lines.ts';
 import type { ShotTitle } from './titles.ts';
 
 interface Drawn {
@@ -18,6 +24,11 @@ interface Drawn {
   readonly detail: string;
   /** 0 hidden to 1 shown. */
   readonly title: number;
+  readonly name: string;
+  readonly text: string;
+  readonly accent: string;
+  readonly ink: string;
+  readonly caption: number;
   readonly thumb: { readonly x: number; readonly y: number; readonly ring: number } | null;
 }
 
@@ -38,10 +49,17 @@ export function overlayScript(): void {
   font-size:calc(var(--u)*34);line-height:1.05}
 #film2-detail{margin:calc(var(--u)*4) 0 0;font-weight:700;font-size:calc(var(--u)*17);
   color:var(--c-cream-soft,#b2b4ba);letter-spacing:.02em}
+#film2-caption{position:absolute;bottom:calc(var(--u)*30);left:50%;display:flex;align-items:center;
+  gap:calc(var(--u)*12);max-width:70%;padding:calc(var(--u)*9) calc(var(--u)*18) calc(var(--u)*9) calc(var(--u)*9);
+  border-radius:calc(var(--u)*14);background:rgb(15 16 18 / 66%);backdrop-filter:blur(6px)}
+#film2-name{flex:none;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8);
+  font-family:var(--font-display,'Baloo 2',system-ui,sans-serif);font-weight:600;font-size:calc(var(--u)*16);line-height:1.2}
+#film2-text{font-weight:700;font-size:calc(var(--u)*22);line-height:1.25}
 #film2-thumb{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
   background:radial-gradient(circle at 40% 35%,rgb(255 236 222 / 55%),rgb(214 170 150 / 42%));
   border:2px solid rgb(255 255 255 / 70%);box-shadow:0 3px 14px rgb(0 0 0 / 28%)}
-#film2-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgb(255 255 255 / 60%)}`;
+#film2-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgb(255 255 255 / 60%)}
+.film-keep:has([data-tone]){display:none !important}`;
   const make = (): HTMLDivElement => {
     const style = document.createElement('style');
     style.textContent = css;
@@ -50,29 +68,41 @@ export function overlayScript(): void {
     root.id = 'film2-layer';
     root.innerHTML =
       '<div id="film2-title"><span id="film2-bar"></span><div><p id="film2-place"></p>' +
-      '<p id="film2-detail"></p></div></div><span id="film2-thumb"><span id="film2-ring"></span></span>';
+      '<p id="film2-detail"></p></div></div>' +
+      '<div id="film2-caption"><span id="film2-name"></span><span id="film2-text"></span></div>' +
+      '<span id="film2-thumb"><span id="film2-ring"></span></span>';
     document.body.append(root);
     return root;
   };
+  const el = (root: HTMLElement, id: string): HTMLElement => {
+    const found = root.querySelector<HTMLElement>(`#${id}`);
+    if (found === null) throw new Error(`film 2 overlay: no #${id}`);
+    return found;
+  };
   g.__film2Draw = (d) => {
     layer ??= make();
-    const title = layer.querySelector<HTMLElement>('#film2-title');
-    const bar = layer.querySelector<HTMLElement>('#film2-bar');
-    const place = layer.querySelector<HTMLElement>('#film2-place');
-    const detail = layer.querySelector<HTMLElement>('#film2-detail');
-    const thumb = layer.querySelector<HTMLElement>('#film2-thumb');
-    const ring = layer.querySelector<HTMLElement>('#film2-ring');
-    if (!title || !bar || !place || !detail || !thumb || !ring) return;
-    place.textContent = d.place;
-    detail.textContent = d.detail;
+    const title = el(layer, 'film2-title');
+    el(layer, 'film2-place').textContent = d.place;
+    el(layer, 'film2-detail').textContent = d.detail;
     title.style.opacity = String(d.title);
     title.style.transform = `translateX(${String((1 - d.title) * -18)}px)`;
-    bar.style.transform = `scaleY(${String(d.title)})`;
     title.style.display = d.title > 0 ? 'flex' : 'none';
+    el(layer, 'film2-bar').style.transform = `scaleY(${String(d.title)})`;
+    const caption = el(layer, 'film2-caption');
+    caption.style.display = d.caption > 0 ? 'flex' : 'none';
+    caption.style.opacity = String(d.caption);
+    caption.style.transform = `translate(-50%, ${String((1 - d.caption) * 8)}px)`;
+    const name = el(layer, 'film2-name');
+    name.textContent = d.name;
+    name.style.background = d.accent;
+    name.style.color = d.ink;
+    el(layer, 'film2-text').textContent = d.text;
+    const thumb = el(layer, 'film2-thumb');
     thumb.style.display = d.thumb === null ? 'none' : 'block';
     if (d.thumb !== null) {
       thumb.style.left = `${String(d.thumb.x)}px`;
       thumb.style.top = `${String(d.thumb.y)}px`;
+      const ring = el(layer, 'film2-ring');
       ring.style.opacity = String(1 - d.thumb.ring);
       ring.style.transform = `scale(${String(1 + d.thumb.ring * 0.9)})`;
     }
@@ -82,23 +112,32 @@ export function overlayScript(): void {
 const ease = (k: number): number => k * k * (3 - 2 * k);
 const clamp01 = (k: number): number => Math.min(1, Math.max(0, k));
 
-/** The title's showing, 0 to 1: in and out over 0.45 s. */
-function shown(title: ShotTitle | null, t: number): number {
-  if (title === null) return 0;
-  const into = clamp01((t - title.at) / 0.45);
-  const out = clamp01((title.at + title.seconds - t) / 0.45);
-  return ease(Math.min(into, out));
+/** In and out over `fade` seconds, 0 to 1. */
+function windowed(t: number, from: number, to: number, fade: number): number {
+  return ease(Math.min(clamp01((t - from) / fade), clamp01((to - t) / fade)));
+}
+
+/** A speaker's name and colour, as the roster has them: "The Boss" is "Boss". */
+function speaker(who: string): { name: string; accent: string; ink: string } {
+  const c = CHARACTERS.find((x) => x.id === who);
+  const accent = c?.accentColour ?? '#f5b427';
+  const n = Number.parseInt(accent.slice(1), 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return {
+    name: (c?.name ?? who).replace(/^The /, ''),
+    accent,
+    ink: lum > 140 ? '#0f1012' : '#f2f0eb',
+  };
 }
 
 /** Travel of the stick's knob from its centre, pixels (`input/Joystick.tsx`). */
 const STICK_RADIUS = 38;
 
-interface StickHold {
-  down: boolean;
-  centre: { x: number; y: number } | null;
-  since: number;
-}
-const hold: StickHold = { down: false, centre: null, since: 0 };
+const hold: { down: boolean; centre: { x: number; y: number }; since: number } = {
+  down: false,
+  centre: { x: 150, y: 460 },
+  since: 0,
+};
 
 /** Where the thumb lands on the stick's zone: low in the left corner, inside a thumb's reach. */
 async function stickCentre(page: Page, height: number): Promise<{ x: number; y: number }> {
@@ -112,8 +151,8 @@ export async function drawOverlay(
   page: Page,
   shot: Pitch2Shot,
   title: ShotTitle | null,
+  lines: readonly ShotLine[],
   t: number,
-  _width: number,
   height: number,
 ): Promise<void> {
   let thumb: Drawn['thumb'] = null;
@@ -126,21 +165,27 @@ export async function drawOverlay(
       hold.down = true;
       hold.since = t;
     }
-    const centre = hold.centre ?? { x: 150, y: height - 130 };
     /* The thumb leans over a quarter second, the way a real one rolls onto the stick. */
     const k = ease(clamp01((t - touch.fromS) / 0.25));
-    const x = centre.x + touch.stick[0] * STICK_RADIUS * 1.2 * k;
-    const y = centre.y + touch.stick[1] * STICK_RADIUS * 1.2 * k;
+    const x = hold.centre.x + touch.stick[0] * STICK_RADIUS * 1.2 * k;
+    const y = hold.centre.y + touch.stick[1] * STICK_RADIUS * 1.2 * k;
     await page.mouse.move(x, y);
     thumb = { x, y, ring: clamp01((t - hold.since) / 0.4) };
   } else if (hold.down) {
     await page.mouse.up();
     hold.down = false;
   }
+  const line = lines.find((l) => t >= l.fromS - 0.1 && t < l.toS + 0.35);
+  const who = speaker(line?.who ?? '');
   const drawn: Drawn = {
     place: title?.place ?? '',
     detail: title?.detail ?? '',
-    title: shown(title, t),
+    title: title === null ? 0 : windowed(t, title.at, title.at + title.seconds, 0.45),
+    name: who.name,
+    text: line?.text ?? '',
+    accent: who.accent,
+    ink: who.ink,
+    caption: line === undefined ? 0 : windowed(t, line.fromS - 0.1, line.toS + 0.35, 0.14),
     thumb,
   };
   await page.evaluate((d) => {

@@ -45,7 +45,13 @@ function recast<T>(value: T, turn: { n: number }): T {
   return out as T;
 }
 
-export const FILM_AIRPORT_CROWD: PlaceCrowdDef = recast(AIRPORT_CROWD, { n: 0 });
+/** The film's crowd: the arrival and the cleaner walk the doors' lens line, so they keep off camera. */
+const OFF_LENS = new Set(['walk-arrival', 'walk-cleaner']);
+const RECAST: PlaceCrowdDef = recast(AIRPORT_CROWD, { n: 0 });
+export const FILM_AIRPORT_CROWD: PlaceCrowdDef = {
+  ...RECAST,
+  walkers: RECAST.walkers.filter((w) => !OFF_LENS.has(w.id)),
+};
 
 interface AirportStageProps {
   /** The sim minute the airfield shows at a film second. */

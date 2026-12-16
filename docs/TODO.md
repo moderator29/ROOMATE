@@ -20,6 +20,23 @@ first. After the videos, a brief round-up.
 - [ ] 3. The four hero cabins from `docs/drafts/hero-cabins/`, one at a time.
 - [ ] 4. Flows: the belt lens, the train sip reshoot, the car belt check.
 - [ ] Airport at night in the game's own light (the harness lights by day); arrivals hall and toilets still missing (AIR-077).
+- [x] Riverside's night front: orange canopy line, yellow zone signs, a lit clock, a wet road with light streaks, blue glazing; Arrivals, Rail link and P1 lit letters (`37d80208`).
+- [ ] **Film 3 "Take Off", final cut (16 Dec):** merged `claude/audit-2026-12-09` and `worktree-agent-a5577b4b3c8d47b47`.
+  - [x] Film cameras register as director cameras, so no raccoon fades in the film.
+  - [x] Cabin lens under the bins, with no seat-back bar across a face.
+  - [x] Ada out of the information desk.
+  - [x] The satnav insert clears the caption.
+  - [x] Gate and crew announcements voiced (298 characters).
+  - [x] The arrival and the cleaner walkers kept off the doors' lens line; the "Define passport" close-up widened.
+  - [ ] Full 30 fps re-render of segments 01 to 12, in chunks of 330 frames under the shared render lock.
+  - [ ] Join, mix and contact sheet.
+- [ ] **City hero hubs (founder, 16 Dec, follow-up 11):** three more front doors at Riverside's standard (`content/hubs/hubs.ts`, `world/hubs/`, harness `hubs.html`):
+  - Harbourlight Ferry and Cruise: a wave roof, a quay with three boarding bridges and a ship alongside, teal light.
+  - Central Rail and Coach: one great arch with a glazed lunette and a clock, platforms and tracks behind, ember light.
+  - Fernhollow Regional Airport: a timber and glass front under a low pitch, an apron and a little tower, spring-green light.
+  - [x] Data and the first geometry, signs and scene.
+  - [ ] Stills at 844x390 by day and by night, then the other three sizes.
+  - [ ] Place them in the city with the station and marina code (lane 3 owns the station's interior entrance).
 
 ## Interiors push 16 Dec: buildings and streets (branch `interiors-push-16dec`)
 

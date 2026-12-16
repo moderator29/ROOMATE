@@ -4118,3 +4118,13 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
 - **Pictures are painted, never copied**: landscapes, still lifes, cut-out shapes, botanical prints, a dusk skyline, bold bands, posters, and the house raccoon's portrait.
 - **Softer furniture**: seat cushions, booth backs, banquettes and table tops use rounded boxes (`RoundedBoxGeometry`, already part of three's examples; no new dependency), one segment per curve, about a hundred triangles each.
 - Drinks on more tables (water carafes in the cafe, coffee and tea in the bakery, fizz at the burger grill) and a tall plant in each back corner.
+
+## 16 December 2026: Film 3 final cut and the city's hero hubs (lane 4)
+
+- **Every film lens is a director's** (`film3/ShotCamera.tsx` registers itself with `registerDirectorCamera`): no raccoon fades for a film camera, however close it is.
+- **The film's airport crowd leaves out the arrival walker and the cleaner.** Their rounds cross the doors' camera line at 66 to 72 s and put a cap across the lens. The game's crowd is unchanged.
+- **Three more front doors for the city, each with its own name, roof and light** (founder, follow-up 11):
+  - **Harbourlight Ferry and Cruise**: a wave roof and teal light.
+  - **Central Rail and Coach**: one great arch with a clock in its glazed lunette, and ember light.
+  - **Fernhollow Regional Airport**: timber under a low pitch, and spring-green light.
+  - Each is told apart by its silhouette and the colour of its glow before its sign can be read. Every name is invented. They reuse Riverside's materials, fleet and raccoons, so they cost no new textures or dependencies. The ferry's badge is a ship pictogram painted in `world/hubs/hubSigns.ts`, since the wayfinding kit has none.

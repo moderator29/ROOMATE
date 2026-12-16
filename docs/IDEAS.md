@@ -2765,3 +2765,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Market-hall closing time.** After 18:00 the stall awnings roll up, crates stack on the counters and the fishmonger hoses the tile. The same props, a second pose. Small.
 4. **Receipts as comedy.** The corner shop's till prints a receipt prop that the roommates can leave on the fridge ("who bought 4 energy drinks at 2 am"). Small, and it ties to the shared-money gags.
 5. **A lighting probe for the mall's units.** A debug view (`?glow=1`) that tints each unit by its fake-light coverage (pools, glow, dusk), so a dark or flat shop shows at a glance before a still is shot. Small, and it is a tool for the team.
+
+## 16 December 2026: lane 4, Film 3 and the hubs
+
+- **A fair render queue.** Swap the shared `flock` for a small ticket queue (`tools/render-queue.sh`) so lanes take turns in order, rather than whoever wakes first. Small.
+- **Hub arrivals as fast travel.** Each hub's doors open a "Where to?" side sheet: the ferry to the coast, a coach to the snow, a regional hop. Medium.
+- **A ferry crossing set for a later film:** Harbourlight's bridges, the ship's deck and a wake, with the ferry and cruise tannoy voiced. Medium.
+- **The departures wall in Central's hall**, a split-flap board like Riverside's that runs on the sim clock. Small, and it reuses `flapBoard.ts`.
+- **Each hub's night line on the city map**: its glow colour as the pin's colour, so a player learns teal means the sea. Small.

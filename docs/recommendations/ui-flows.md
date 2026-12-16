@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-311 items: 241 film, 70 later. Done 1, in progress 1, assigned 66, open 242, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+314 items: 244 film, 70 later. Done 1, in progress 1, assigned 66, open 245, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -547,3 +547,13 @@ Home and Stats as played, read in `apps/client/src/screens/HomeScreen.tsx`, `scr
 | UI-309 | The Home rows speak like a stock web app.     | S    | M      | UI          | film  | open   | Rewrite the four subtitles in the game's voice, twelve words or fewer: "Fur, face and the good shirt", "Sound, text and how it looks", "Who is winning at rent". Drop `home.row.play.subtitle` if it is not shown. | new      |
 | UI-310 | One screen, two names: Leaderboard and Ranks. | S    | L      | UI          | film  | open   | Call the Home row "Ranks" to match the tab and the screen.                                                                                                                                                         | new      |
 | UI-311 | The week rows show an unlabelled balance.     | S    | L      | UI          | later | open   | "3 / 4 · 1,200" puts the day's closing balance where earnings would be expected (`StatsScreen.tsx:116-124`). Say it: "3 of 4 chores · ended on 1,200", or show the day's takings instead.                          | new      |
+
+## Wave 120 (16 December): the pause sheet as played
+
+The pause sheet as played, read in `apps/client/src/screens/pause/PauseSheet.tsx`, `screens/parts/Pockets.tsx`, `screens/InventoryScreen.tsx`, `state/profile.ts` and `packages/content/src/needs.ts` on integration. The three most player-visible items, with file and line: (1) Things say they fill needs the HUD does not show. The Pockets and the Bag name the sim's five needs ("Fills Energy", "Fills Clean", "Fills Social", from `NEED_DISPLAY`; `InventoryScreen.tsx:48`, `Pockets.tsx` `fills`), while the HUD shows three meters, Health, Hunger and Sanity (`needs.ts:108-109`) (UI-312). (2) Asking for the tour again starts at card one: `resetWelcome` clears every step (`profile.ts:676`), so the replay walks through hello, account and character before it reaches the flat (`welcomeSteps.ts:45-74`) (UI-313). (3) The sheet is a long scroll: Resume, a lead line, three cards, the Pockets, the flat card, the way map, then Settings, Help and Leave (`PauseSheet.tsx:153-216`). At 390 px tall the Pockets are the fifth block and Leave is several screens down (UI-314).
+
+| Id     | Item                                     | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                 | Replaces |
+| ------ | ---------------------------------------- | ---- | ------ | ---- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-312 | Things fill needs the HUD does not show. | S    | H      | UI   | film  | open   | Say what an item does in the HUD's three words: coffee "Health", noodles "Hunger", a book "Sanity", mapped through `HUD_METERS.from`. Keep the five sim needs inside the sim. Use the same words on the Bag, the Pockets and the shop tiles. | new      |
+| UI-313 | The tour replay starts at card one.      | S    | M      | UI   | film  | open   | Give the pause sheet's tour button its own reset that clears only the flat steps (`phase: 'flat'`) and stays in the flat, so the replay starts at "Learn to move".                                                                           | new      |
+| UI-314 | The pause sheet is a long scroll.        | S    | M      | UI   | film  | open   | Split it in two on a short screen: "Now" (rent, today, next, the Pockets) and "Go" (the way map, Settings, Help, Leave), as two tabs at the top of the side sheet. Keep Resume pinned at the top.                                            | new      |

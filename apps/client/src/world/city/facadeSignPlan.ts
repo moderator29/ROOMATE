@@ -8,7 +8,13 @@
  * (`signPlan.ts`); these carry plain trades and level numbers.
  */
 
-import { FACADE_SIGNS, FACADE_TRADES, SHOP_BRANDS, STREET_WALL } from '@roomate/content';
+import {
+  DINING_FRONTAGE,
+  FACADE_SIGNS,
+  FACADE_TRADES,
+  SHOP_BRANDS,
+  STREET_WALL,
+} from '@roomate/content';
 import type { Fascia } from '@roomate/world';
 
 /** Which atlas cell a face shows. */
@@ -76,6 +82,21 @@ function roll(id: string, salt: number): number {
   let h = 2_166_136_261 ^ salt;
   for (let i = 0; i < id.length; i += 1) h = Math.imul(h ^ id.charCodeAt(i), 16_777_619);
   return ((h >>> 0) % 10_000) / 10_000;
+}
+
+/** Whether a street brand (`SHOP_BRANDS` index) serves food at tables. */
+export function servesFood(brand: number): boolean {
+  const trade = SHOP_BRANDS[brand]?.trade;
+  return trade !== undefined && (DINING_FRONTAGE.trades as readonly string[]).includes(trade);
+}
+
+/** The buildings whose own brand serves food: they put out a terrace. */
+export function diningFronts(signs: readonly FacadeSign[]): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const sign of signs)
+    if (sign.cell.kind === 'brand' && sign.cell.part === 'fascia' && servesFood(sign.cell.brand))
+      out.add(sign.buildingId);
+  return out;
 }
 
 /** The blades, upstairs trades and awnings over every redrawn shop on a street wall. */
@@ -170,8 +191,25 @@ export function facadeSigns(fascias: readonly Fascia[]): readonly FacadeSign[] {
         });
       });
     }
-    /* An awning over part of the shop glass, striped or plain. */
-    if (roll(id, 23) < awning.share) {
+    /*
+     * An awning over part of the shop glass, striped or plain. A place that
+     * serves food runs its awning across the front and out over its terrace
+     * (`DINING_FRONTAGE`, `frontage/plan.ts`).
+     */
+    if (servesFood(brand)) {
+      const d = DINING_FRONTAGE;
+      out.push({
+        buildingId: id,
+        cell: { kind: 'brand', part: 'awning', brand },
+        ...at(0, 0, awning.top),
+        rotationY: fascia.rotationY,
+        width: Math.min(awning.widest, front * d.awningShare),
+        height: d.awningDrop,
+        thick: d.awningReach,
+        twoSided: false,
+        awning: true,
+      });
+    } else if (roll(id, 23) < awning.share) {
       const width = Math.min(awning.widest, front * 0.5);
       const u = -side * front * 0.18;
       out.push({

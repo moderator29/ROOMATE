@@ -18,7 +18,7 @@ import type { AuthoredClipDef, KeyPose } from './keys.js';
 const SEAT_AT: KeyPose = { at: [0, -0.2, -0.04] };
 
 /** Sitting back, paws on the knees. */
-const SEATED: KeyPose = {
+export const SEATED: KeyPose = {
   ...SIT_LEGS,
   ...SEAT_AT,
   spine: { x: -6 },

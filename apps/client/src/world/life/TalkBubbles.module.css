@@ -1,0 +1,36 @@
+/*
+ * A bubble over somebody talking on the pavement hangs by its tail: the
+ * anchor is its bottom centre, so the tail points at the speaker's head.
+ * It eases up and in, so nothing pops.
+ */
+.anchor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, 0);
+  width: max-content;
+  max-width: 220px;
+  pointer-events: none;
+}
+
+.card {
+  transform-origin: 50% 100%;
+  animation: rise var(--motion-enter) var(--ease-enter) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

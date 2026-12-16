@@ -33,10 +33,12 @@ import {
   CROWD,
   MOVEMENT,
   LOOK_SCALE,
+  PASTIMES,
   STAGE_FACING,
+  TALK_FEEL,
   type CrowdModelId,
 } from '@roomate/content';
-import type { CrowdActivity } from '@roomate/sim';
+import type { CrowdActivity, Pastime, TalkAct } from '@roomate/sim';
 import { applyPose, resolvePose } from '../../scene/studio/idlePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from '../../scene/gait.ts';
 import {
@@ -68,6 +70,12 @@ export interface NearSlot {
   /** A child: drawn with a child's proportions (`youngBody.ts`). */
   young: boolean;
   tint: Color;
+  /** In a conversation: what they are doing in it this moment, or null (`conversationBeat`). */
+  talk: TalkAct | null;
+  /** Where to look, as a turn from the body's facing (positive to the left), or null. */
+  lookYaw: number | null;
+  /** What is in their hands (`pastimeOf`): a phone is held up and read. */
+  pastime: Pastime | null;
 }
 
 export interface NearCrowd {
@@ -204,13 +212,30 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       delta,
     );
     applySit(lifeRig.current, sat.current);
+    /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
+    const beat = life.current.elapsed;
+    const act = slot.talk;
+    const nod =
+      act === 'nod'
+        ? TALK_FEEL.nod * Math.max(0, Math.sin(beat * TALK_FEEL.nodHz * Math.PI * 2))
+        : act === 'laugh'
+          ? -TALK_FEEL.laughBack +
+            TALK_FEEL.laughShake * Math.sin(beat * TALK_FEEL.laughHz * Math.PI * 2)
+          : 0;
     const lift = applyLife(lifeRig.current, life.current, {
       delta,
       speed,
       moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
-      talking: slot.activity === 'talking',
+      talking: act === 'speak' || act === 'laugh' || (act === null && slot.activity === 'talking'),
+      lookAt: slot.lookYaw === null ? null : { yaw: slot.lookYaw, pitch: 0 },
+      nod: nod + (slot.pastime === 'phone' ? PASTIMES.phoneBow : 0),
+      hold: slot.pastime === 'phone' ? PASTIMES.phoneHold : 0,
     });
     group.position.y += lift;
+    if (act === 'laugh') {
+      group.position.y +=
+        TALK_FEEL.laughBounceM * Math.abs(Math.sin(beat * TALK_FEEL.laughHz * Math.PI));
+    }
     clipPose.keep();
 
     material.color.copy(slot.tint);

@@ -63,6 +63,7 @@ import {
   simMinute,
   staffCrowd,
   stayStage,
+  trainRideAt,
   type MoverState,
 } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
@@ -131,6 +132,8 @@ import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
 import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';
 import { CabinRideHud } from '../world/airport/cabin/play/CabinRideHud.tsx';
+import { useTrainRide } from '../state/trainRide.ts';
+import { TrainRideHud } from '../world/rail/ride/TrainRideHud.tsx';
 import { useFlight } from '../state/flight.ts';
 import { TripBeat } from '../world/coast/play/TripBeat.tsx';
 import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
@@ -184,6 +187,11 @@ const CAMERA_AIM_HEIGHT = 0.6;
 /* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
 const CabinRide = lazy(() =>
   import('../world/airport/cabin/play/CabinRide.tsx').then((m) => ({ default: m.CabinRide })),
+);
+
+/* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
+const TrainRide = lazy(() =>
+  import('../world/rail/ride/TrainRide.tsx').then((m) => ({ default: m.TrainRide })),
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
@@ -248,6 +256,10 @@ export function FlatGame({
   const away = useTrip((s) => s.away);
   const sunburnt = useTrip((s) => s.sunburnt);
   const riding = useCabinRide((s) => s.riding);
+  const onTrain = useTrainRide((s) => s.riding);
+  const trainPhase = useTrainRide((s) =>
+    s.riding === null ? null : trainRideAt(s.seconds, s.riding.cruiseSeconds).phase,
+  );
   const seat = useMemo(() => (riding === null ? null : cabinSeatOf(riding)), [riding]);
   useEffect(() => {
     useCabinRide.getState().onTicket(useFlight.getState().ticket);
@@ -665,7 +677,11 @@ export function FlatGame({
          */
         data-place={place}
       >
-        {riding !== null && seat !== null ? (
+        {onTrain !== null ? (
+          <Suspense fallback={null}>
+            <TrainRide characterId={characterId} worn={outfit} />
+          </Suspense>
+        ) : riding !== null && seat !== null ? (
           <Suspense fallback={null}>
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
@@ -826,6 +842,13 @@ export function FlatGame({
               heads it happened to. `hud/ReactionLayer.tsx` says why. */}
             <ReactionLayer focusRef={focus} />
           </>
+        ) : onTrain !== null && trainPhase !== null ? (
+          <TrainRideHud
+            label={onTrain.label}
+            toName={onTrain.toName}
+            phase={trainPhase}
+            onSkip={useTrainRide.getState().skip}
+          />
         ) : riding !== null ? (
           <CabinRideHud ticket={riding} />
         ) : away !== null ? (

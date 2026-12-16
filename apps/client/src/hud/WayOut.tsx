@@ -39,6 +39,7 @@ import {
   t,
   type InteriorObjectDef,
   type PortalDef,
+  TRAIN_RIDE,
 } from '@roomate/content';
 import { placeId } from '@roomate/world';
 import { HotKey, Sheet } from '../ui/index.ts';
@@ -56,6 +57,7 @@ import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
 import { mapMinute } from '../map/format.ts';
 import { playerPoint } from '../map/registry.ts';
 import { useJarClock } from '../state/jar.ts';
+import { ridesTheTrain, useTrainRide } from '../state/trainRide.ts';
 import styles from './wayOut.module.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
@@ -129,8 +131,10 @@ function useOwnJourney(mine: boolean, landed: () => void): void {
   const travelling = useTravel((s) => s.journey?.phase === 'travelling');
   const arrived = useTravel((s) => s.arrival !== null);
 
+  /* On the train, the carriage's own frames spend the journey (`state/trainRide.ts`). */
+  const onTrain = useTrainRide((s) => s.riding !== null);
   useEffect(() => {
-    if (!travelling || !mine) return;
+    if (!travelling || !mine || onTrain) return;
     let last = performance.now();
     let frame = requestAnimationFrame(function step(now: number) {
       useTravel.getState().tick(Math.min(LONGEST_FRAME_S, (now - last) / 1000));
@@ -140,7 +144,7 @@ function useOwnJourney(mine: boolean, landed: () => void): void {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [travelling, mine]);
+  }, [travelling, mine, onTrain]);
 
   useEffect(() => {
     if (!arrived || !mine) return;
@@ -189,6 +193,7 @@ export function WayOut({
     });
   }, [open, place, landing, clock, coinsMinor]);
   const travelling = journey?.phase === 'travelling';
+  const onTrainNow = useTrainRide((s) => s.riding !== null);
   const run = useStoryRun();
   const busy = crossing !== null || travelling;
 
@@ -220,6 +225,12 @@ export function WayOut({
     }
     setTrip(to);
     setOpen(false);
+    /* A rail way is ridden, not skipped over: the platform, the carriage, the far platform. */
+    if (ridesTheTrain(to.way.kind)) {
+      useTrainRide
+        .getState()
+        .begin({ fromName: TRAIN_RIDE.fromStation, toName: to.name, label: to.way.label });
+    }
   };
 
   return (
@@ -232,7 +243,7 @@ export function WayOut({
        * bar is now the stretch the raccoon is actually on, with one line
        * about it. The slot and its place on the edge are unchanged.
        */}
-      {trip !== null && run !== null && travelling ? (
+      {trip !== null && run !== null && travelling && !onTrainNow ? (
         <div className={styles.trip} data-testid="go-trip">
           <StoryChip
             place={trip.name}

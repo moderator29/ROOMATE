@@ -90,7 +90,7 @@ function spots(interior: boolean): Spot[] {
         z: P.tracks[0] + side * (w - 0.38),
         facing: side > 0 ? NORTH : 0,
         activity: 'sitting',
-        seatY: 0.56,
+        seatY: 0.42,
       });
     }
   }

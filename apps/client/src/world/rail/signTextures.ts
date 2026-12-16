@@ -125,6 +125,30 @@ export function platformSignTexture(numbers: string, background: string): Textur
   return texture(c);
 }
 
+/**
+ * A station's running-in board: its name in white on the sign colour, with
+ * a white rule under it, as read from a train window coming in.
+ */
+export function nameBoardTexture(name: string, background: string): Texture | null {
+  const made = make(1024, 192);
+  if (made === null) return null;
+  const { c, g } = made;
+  g.fillStyle = background;
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = 'white';
+  g.fillRect(0, c.height - 26, c.width, 8);
+  g.font = `700 96px ${SANS}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  let size = 96;
+  while (size > 40 && g.measureText(name).width > c.width - 80) {
+    size -= 4;
+    g.font = `700 ${String(size)}px ${SANS}`;
+  }
+  g.fillText(name, c.width / 2, c.height / 2 - 8);
+  return texture(c);
+}
+
 /** The header over a ticket machine: the pictogram and a ticket glyph, on the sign colour. */
 export function machineHeaderTexture(background: string): Texture | null {
   const made = make(512, 96);

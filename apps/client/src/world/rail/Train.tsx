@@ -174,6 +174,19 @@ interface TrainProps {
   readonly parked?: boolean;
   /** The graphics tier for the carriage kit's detail; the device's own when not given. */
   readonly tier?: GraphicsTier | undefined;
+  /**
+   * Driven from outside instead of by the timetable (the ride,
+   * `ride/TrainRide.tsx`): metres from the stop, doors 0 to 1, and how far
+   * it has run, for the straps to swing by.
+   */
+  readonly drive?: { readonly current: TrainDrive } | undefined;
+}
+
+/** A train held by its caller: where it is, its doors, how far it has run. */
+export interface TrainDrive {
+  readonly offsetM: number;
+  readonly doors: number;
+  readonly travelM: number;
 }
 
 export function Train({
@@ -186,6 +199,7 @@ export function Train({
   materials: m,
   parked = false,
   tier,
+  drive,
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);
@@ -251,13 +265,17 @@ export function Train({
     const g = group.current;
     const doors = leafMesh.current;
     if (g === null || doors === null || line === undefined) return;
-    const show = parked
-      ? { phase: 'board' as const, offsetMetres: 0, doors: 1 }
-      : tailwayPlatformShow(line, 'central', direction, minuteRef.current);
+    const held = drive?.current;
+    const show =
+      held !== undefined
+        ? { phase: 'board' as const, offsetMetres: held.offsetM, doors: held.doors }
+        : parked
+          ? { phase: 'board' as const, offsetMetres: 0, doors: 1 }
+          : tailwayPlatformShow(line, 'central', direction, minuteRef.current);
     g.visible = show.phase !== 'empty';
     if (!g.visible) return;
     g.position.x = heading * (STOP_X + show.offsetMetres);
-    travel.current = g.position.x;
+    travel.current = held !== undefined ? held.travelM + g.position.x : g.position.x;
     const opening = show.doors * (T.doorWidth / 2 - 0.05);
     leaves.forEach((leaf, i) => {
       leafAt.set(

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2369 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1749 film, 620 later. Done 156, in progress 73, assigned 278, open 1856, parked 6.
+**2369 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1749 film, 620 later. Done 156, in progress 75, assigned 301, open 1831, parked 6.
 
 ## How to read an item
 
@@ -80,11 +80,11 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 7    | 17          | 58       | 184  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 1    | 1           | 4        | 95   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 4           | 20       | 74   | 0      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 1    | 2           | 8        | 90   | 2      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 5           | 22       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
-| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 2        | 78   | 0      |
+| [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 5        | 75   | 0      |
 | [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 130   | 115  | 15    | 19   | 4           | 3        | 104  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
@@ -97,11 +97,11 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 263   | 209  | 54    | 1    | 1           | 35       | 225  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 263   | 209  | 54    | 1    | 1           | 47       | 213  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 100   | 70   | 30    | 3    | 0           | 16       | 80   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 100   | 70   | 30    | 3    | 0           | 18       | 78   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
@@ -223,3 +223,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 105, 16 December:** the accessibility settings as played: 2 items in [ui-flows.md](ui-flows.md), with file and line.
 - **Wave 106, 16 December:** papers and the work permit as played: 2 items in [systems.md](systems.md), with file and line.
 - **Wave 107, 16 December:** earned moments and small truths as played: 2 items in [ui-flows.md](ui-flows.md), with file and line; UI-245 corrected (`snacksStolen` is never counted).
+- **Re-check 12, 16 December:** after the merge of 06b5eb15: the wearables ratchet (09cefabe) advances CHAR-099; the spelling fix (4746d8ef) advances ACT-101 ("Wrong roomate." remains at `events.ts:140`). Waves 96 to 105 routed in TODO 4746d8ef and a2822284: 25 items marked assigned.

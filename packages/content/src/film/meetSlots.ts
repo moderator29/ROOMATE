@@ -151,7 +151,7 @@ export const CHORES_LOOK: MeetSlotTake = {
           {
             from: PICK + 2.4,
             to: PLUG - 0.4,
-            path: [PICK_MARK, [5.2, 1.75], [5.2, 0.66], SOCKET_AT],
+            path: [PICK_MARK, [5.0, 1.75], [3.3, 1.75], SOCKET_AT],
           },
           {
             from: PLUG - 0.4,
@@ -161,7 +161,7 @@ export const CHORES_LOOK: MeetSlotTake = {
             clip: 'plug-in',
             expression: 'neutral',
           },
-          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [5.2, 0.66], [6.0, 1.3], FAN_AT] },
+          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [3.3, 1.75], [6.0, 1.75], FAN_AT] },
           {
             from: FAN - 0.6,
             to: FAN + 2.6,

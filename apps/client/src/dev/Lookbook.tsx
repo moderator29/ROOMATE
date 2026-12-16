@@ -168,8 +168,9 @@ function Lens({
         at.copy(head).lerp(top, 0.3);
         /* A wide cell is framed on the head's height, a tall one on its width. */
         const fit = Math.max(1, 1.1 / camera.aspect);
-        const distance = (span * 1.5 * fit) / Math.tan((FOV * Math.PI) / 360);
-        camera.position.set(at.x, at.y + span * 0.15, at.z + distance);
+        const distance = (span * 1.3 * fit) / Math.tan((FOV * Math.PI) / 360);
+        /* From a touch above, so a head thrown back still shows its face, not its chin. */
+        camera.position.set(at.x, at.y + span * 0.45, at.z + distance);
         /* Three.js has 32 layers: past 31 sitters a layer is shared by heads far apart. */
         const layer = (i % 31) + 1;
         camera.layers.set(0);

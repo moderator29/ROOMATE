@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-382 items: 285 film, 97 later. Done 40, in progress 3, assigned 91, open 247, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+383 items: 286 film, 97 later. Done 40, in progress 3, assigned 91, open 248, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -744,3 +744,11 @@ The deal and the cloud save, read in `apps/client/src/lib/cloudSave.ts` and `sta
 | Id     | Item                                                     | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                  | Replaces |
 | ------ | -------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-382 | Restoring an older cloud save brings back an older deal. | S    | M      | H, S | film  | open   | Keep the re-spin time device-only (beside `roomate.cloud.v1` in `DEVICE_ONLY`), and on a restore keep the later of the two deals' times. The raccoon can travel; the wait never moves back. One unit test with two snapshots. | new      |
+
+## Wave 170 (16 December): two motions that ignore the Reduce motion switch
+
+The game's own Reduce motion switch, read in `apps/client/src/ui/useReducedMotion.ts` and every `matchMedia` call on integration at 67b84110. The switch sets `data-motion` on the page (`state/settings.ts:51`), and `prefersReducedMotion()` reads both it and the phone's setting (`useReducedMotion.ts:16-20`). Two places ask only the phone: the late-model fade (`scene/ModelBoundary.tsx:136-138`) and the counting numbers (`ui/useCountUp.ts:16`). A player who turns motion off in the game still sees both move (UI-383).
+
+| Id     | Item                                                   | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                    | Replaces |
+| ------ | ------------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-383 | Two animations ignore the game's Reduce motion switch. | S    | M      | H    | film  | open   | Replace both `matchMedia` calls with `prefersReducedMotion()`. Add a guard test: no file outside `useReducedMotion.ts` reads `prefers-reduced-motion` directly. | new      |

@@ -1,6 +1,6 @@
 # Sound
 
-43 items: 37 film, 6 later. Done 2, in progress 4, assigned 10, open 26, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+44 items: 38 film, 6 later. Done 2, in progress 4, assigned 10, open 27, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Sound
 
@@ -96,3 +96,11 @@ Buying at a pavement counter, the first thing chapter one asks a player to do, r
 | Id      | Item                                        | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                  | Replaces |
 | ------- | ------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SND-043 | Buying at a counter does not ring the till. | S    | M      | C    | film  | open   | On `done.ok` play `till`, placed at the counter, and give the jar chip in the HUD the same small coin pulse the Mend uses. A refused buy keeps the plain tap. | new      |
+
+## Wave 170 (16 December): a friend's voice under the music
+
+Friends' voices against the music, read in `apps/client/src/hud/chat/voicePlayer.ts`, `liveVoice.ts` and `audio/engine/` on integration at 67b84110. The music ducks for a coin and for an announcement (`engine.ts:1371`, `:1388`). A voice note plays through a bare `Audio` element (`voicePlayer.ts:70`), and live voice through its own sink (`liveVoice.ts:324`). Neither touches the bus graph, so a friend's ten-second note is spoken under a full music bed (SND-044).
+
+| Id      | Item                                              | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                       | Replaces |
+| ------- | ------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SND-044 | Voice notes and live voice do not duck the music. | S    | M      | C    | film  | open   | Hold a duck on the music and beds (the `announce` levels in `AUDIO_DUCKING`) from a note's play to its end. For live voice, duck while the remote level on an analyser stays over a threshold, with a short release. Never duck the interface bus. | new      |

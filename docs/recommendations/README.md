@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2620 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1924 film, 696 later. Done 218, in progress 81, assigned 372, open 1943, parked 6.
+**2623 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1927 film, 696 later. Done 218, in progress 81, assigned 372, open 1946, parked 6.
 
 ## How to read an item
 
@@ -97,8 +97,8 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 83    | 62   | 21    | 10   | 0           | 3        | 70   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 382   | 285  | 97    | 40   | 3           | 91       | 247  | 1      |
-| [sound.md](sound.md)                     | Sound                                                    | 43    | 37   | 6     | 2    | 4           | 10       | 26   | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 383   | 286  | 97    | 40   | 3           | 91       | 248  | 1      |
+| [sound.md](sound.md)                     | Sound                                                    | 44    | 38   | 6     | 2    | 4           | 10       | 27   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 62    | 30   | 32    | 2    | 4           | 12       | 44   | 0      |
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 130   | 90   | 40    | 4    | 1           | 25       | 99   | 1      |
@@ -108,7 +108,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [story.md](story.md)                     | Story mode hooks                                         | 34    | 20   | 14    | 0    | 0           | 4        | 30   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 28    | 17   | 11    | 10   | 2           | 1        | 15   | 0      |
-| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
+| [activities.md](activities.md)           | Activities: the gym, the park and days out               | 39    | 24   | 15    | 0    | 1           | 14       | 24   | 0      |
 | [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 132   | 51   | 81    | 21   | 0           | 0        | 111  | 0      |
 | [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 9    | 4           | 0        | 6    | 0      |
 | [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 6        | 0    | 0      |
@@ -293,3 +293,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 167, 16 December:** Tuesday's mischief costs nothing: 3 items in [pets.md](pets.md), each with file and line.
 - **Wave 168, 16 December:** the room's money paths nobody walks: 3 items in [multiplayer.md](multiplayer.md), each with file and line.
 - **Wave 169, 16 December:** a clothes stall with no clothes, and richer homes where the chores cannot be done: 1 item in [characters.md](characters.md) and 1 in [home-tiers.md](home-tiers.md), each with file and line.
+- **Wave 170, 16 December:** small switches the game forgets: 1 item each in [ui-flows.md](ui-flows.md), [sound.md](sound.md) and [activities.md](activities.md), each with file and line.

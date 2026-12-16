@@ -354,7 +354,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
 export const TOWER_NIGHT = {
   /* 1.15 until 16 December: under the cold grade the brightest rooms burned out to blue-white. */
   rooms: 0.9,
-  crown: 2.4,
+  crown: 3,
   /** The rooms are not dark by day: a hint of interior behind the glass. */
   roomsByDay: 0.0,
   /** A shop is lit all day; brighter once the street is dark. */

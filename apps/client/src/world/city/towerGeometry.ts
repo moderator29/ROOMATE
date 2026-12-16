@@ -370,7 +370,8 @@ export interface TowerGeometries {
 }
 
 /** Crown lights: warm white, the city's gold, and a cool cyan, by tower. */
-const CROWN_LIGHTS = ['#fff1d6', '#ffcf6a', '#9fe8ff', '#ffe2b0'] as const;
+/* Colour at night as well as white (16 December, follow-up 6): gold, cyan, a violet and a teal among the warm whites. */
+const CROWN_LIGHTS = ['#fff1d6', '#ffc24a', '#7fe0ff', '#ffe2b0', '#b48cff', '#5fe3c8'] as const;
 /** The widest a lit box is and still a beacon, metres: the mast and needle tips are 0.8 and 0.9. */
 const BEACON_MOST = 1;
 

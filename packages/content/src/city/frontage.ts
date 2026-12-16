@@ -284,3 +284,32 @@ export const DEEP_END_FRONT = {
   openHour: 21,
   closeHour: 4,
 } as const;
+
+/**
+ * Festoon lights strung across the street (16 December, follow-up 6: "the
+ * city is dry"; strings of bulbs over a few streets and cafes). Each run
+ * hangs from one side of the street to the other at `height`, sagging
+ * `sag` metres in the middle, with a bulb every `spacing` metres. They burn
+ * softly by day and come up with the lamps. District metres.
+ */
+export const FESTOONS = {
+  runs: [
+    /* Across the middle avenue, through the hero corner. */
+    { from: [-9.5, 4] as const, to: [9.5, 7] as const },
+    { from: [-9.5, 12] as const, to: [9.5, 9] as const },
+    /* Zig-zag over the Row west of the avenue. */
+    { from: [-14, 17.5] as const, to: [-20, 34.5] as const },
+    { from: [-20, 34.5] as const, to: [-27, 17.5] as const },
+    { from: [-27, 17.5] as const, to: [-34, 34.5] as const },
+    { from: [-34, 34.5] as const, to: [-41, 17.5] as const },
+  ],
+  height: 6.2,
+  sag: 0.9,
+  spacing: 0.75,
+  bulbM: 0.11,
+  bulb: '#ffd08a',
+  wire: '#2a2622',
+  /** Light of a bulb by day and at full night (bloom catches above about one). */
+  byDay: 0.6,
+  atNight: 3.2,
+} as const;

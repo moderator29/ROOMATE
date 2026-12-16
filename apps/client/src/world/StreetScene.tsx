@@ -76,6 +76,7 @@ import {
 } from './marketRow.ts';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
+import { Festoons } from './city/Festoons.tsx';
 import { SquareView } from './SquareView.tsx';
 import { KerbBoards } from './rail/KerbBoards.tsx';
 import { Planting } from './landscape/Planting.tsx';
@@ -522,6 +523,7 @@ export function StreetScene({
         />
         <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
         <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
+        <Festoons night={sky.night} />
         <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />

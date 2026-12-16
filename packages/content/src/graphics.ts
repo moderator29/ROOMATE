@@ -113,7 +113,8 @@ export const CITY_LIGHT = {
    */
   nightLightsByTier: { low: 0, mid: 2, high: 4 },
   nightLightReach: 14,
-  nightLightIntensity: 4,
+  /* 4 until 16 December: the pools under the lamps barely read at dusk. */
+  nightLightIntensity: 6,
   /** How wet the street is: always a little, more at night, soaked in rain. */
   wetByDay: 0.12,
   wetByNight: 0.75,

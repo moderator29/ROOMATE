@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2436 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1798 film, 638 later. Done 160, in progress 75, assigned 334, open 1861, parked 6.
+**2436 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1798 film, 638 later. Done 161, in progress 75, assigned 333, open 1861, parked 6.
 
 ## How to read an item
 
@@ -81,7 +81,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 65       | 190  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 5           | 24       | 69   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 7    | 5           | 23       | 69   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |

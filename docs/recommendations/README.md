@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2566 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1877 film, 689 later. Done 217, in progress 80, assigned 374, open 1889, parked 6.
+**2569 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1879 film, 690 later. Done 217, in progress 80, assigned 374, open 1892, parked 6.
 
 ## How to read an item
 
@@ -81,7 +81,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 7           | 26       | 67   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 110   | 97   | 13    | 7    | 7           | 26       | 70   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 156   | 124  | 32    | 13   | 1           | 21       | 121  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
@@ -272,3 +272,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 148, 16 December:** row rules that trust the whole row: 5 items in [multiplayer.md](multiplayer.md), top three with file and line. Read only; no migration was applied.
 - **Wave 149, 16 December:** the HUD beyond the phone: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 150, 16 December:** the city on foot: 5 items in [city-streets.md](city-streets.md), top three with file and line, and the Go fare explained (the walk is recommended; the map spec taps the taxi).
+- **Wave 151, 16 December:** game feel on foot: 3 items in [characters.md](characters.md), each with file and line.

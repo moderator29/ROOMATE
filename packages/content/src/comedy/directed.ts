@@ -31,6 +31,12 @@ export interface Blocking {
   /** Where he stands, or the path he walks over the beat at an even pace. */
   readonly at?: PlanPoint;
   readonly path?: readonly PlanPoint[];
+  /**
+   * The path is a working move, not a walk: he edges along it at an even
+   * pace while `clip` plays (a sweeper following his broom), facing as
+   * `facing` or `look` says.
+   */
+  readonly working?: true;
   /** Degrees, 0 is +z, while standing. A walk faces its own way. */
   readonly facing?: number;
   /** Stand facing another raccoon (by id) or a point, in place of `facing`. */

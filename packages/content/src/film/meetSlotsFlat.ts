@@ -18,6 +18,7 @@ import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
 import type { MeetSlotTake } from './meetSlots.js';
+import { sweepBeats } from './sweepBlocking.js';
 
 /** A close-up from in front of whoever is at `at`, facing `facing` degrees. */
 function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.3): ShotKey {
@@ -33,35 +34,48 @@ function panAt(from: number, to: number): number {
 
 const BED_DOOR: PlanPoint = [6.0, 6.25];
 const BOSS_MARK: PlanPoint = [5.85, 6.95];
-const BROOM_MARK: PlanPoint = [5.8, 7.75];
-const PAN_MARK: PlanPoint = [5.5, 7.15];
-const BED_SOCK: PlanPoint = [5.15, 7.55];
+const BED_SOCK: PlanPoint = [5.65, 7.3];
 const BED_SWEEP = { from: 10.6, to: 17.2 } as const;
+const BED_SWEEPING = sweepBeats('bedroom-b', BED_SWEEP.from, BED_SWEEP.to, 'frustrated');
 const BED_END = 20.0;
 
 const BEDROOM_BOSS: readonly Blocking[] = [
   { from: 0, to: 2.4, path: [[6.0, 5.35], BED_DOOR, BOSS_MARK], expression: 'neutral' },
-  { from: 2.4, to: 3.3, at: BOSS_MARK, look: 'freeloader', clip: 'hands-hips', expression: 'angry' },
-  { from: 3.3, to: 6.8, at: BOSS_MARK, look: 'freeloader', clip: 'argue-point', expression: 'angry' },
-  { from: 6.8, to: 10.0, at: BOSS_MARK, look: 'freeloader', clip: 'facepalm', expression: 'frustrated' },
-  { from: 10.0, to: BED_SWEEP.from, path: [BOSS_MARK, BROOM_MARK] },
   {
-    from: BED_SWEEP.from,
-    to: panAt(BED_SWEEP.from, BED_SWEEP.to),
-    at: BROOM_MARK,
-    facing: 205,
-    clip: 'sweep-floor',
+    from: 2.4,
+    to: 3.3,
+    at: BOSS_MARK,
+    look: 'freeloader',
+    clip: 'hands-hips',
+    expression: 'angry',
+  },
+  {
+    from: 3.3,
+    to: 6.8,
+    at: BOSS_MARK,
+    look: 'freeloader',
+    clip: 'argue-point',
+    expression: 'angry',
+  },
+  {
+    from: 6.8,
+    to: 10.0,
+    at: BOSS_MARK,
+    look: 'freeloader',
+    clip: 'facepalm',
     expression: 'frustrated',
   },
+  { from: 10.0, to: BED_SWEEP.from, path: [BOSS_MARK, [5.9, 7.6], BED_SWEEPING.start] },
+  ...BED_SWEEPING.beats,
   {
-    from: panAt(BED_SWEEP.from, BED_SWEEP.to),
-    to: BED_SWEEP.to,
-    at: PAN_MARK,
-    look: [5.3, 6.75],
-    clip: 'dustpan',
-    expression: 'neutral',
+    from: BED_SWEEP.to,
+    to: BED_END,
+    at: BED_SWEEPING.end,
+    look: BED_SOCK,
+    clip: 'pick-up',
+    held: 'sock',
+    expression: 'side-eye',
   },
-  { from: BED_SWEEP.to, to: BED_END, at: PAN_MARK, look: BED_SOCK, clip: 'pick-up', held: 'sock', expression: 'side-eye' },
 ];
 
 const IN_BED = { rest: 'bed-b', restPose: 'lie' } as const;
@@ -69,7 +83,15 @@ const IN_BED = { rest: 'bed-b', restPose: 'lie' } as const;
 const BEDROOM_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 6.6, at: [6.8, 7.5], ...IN_BED, expression: 'asleep' },
   { from: 6.6, to: 10.4, at: [6.8, 7.5], ...IN_BED, expression: 'sleepy' },
-  { from: 10.4, to: 15.0, at: [6.8, 7.5], ...IN_BED, action: 'eat', expression: 'smug', sauce: 0.6 },
+  {
+    from: 10.4,
+    to: 15.0,
+    at: [6.8, 7.5],
+    ...IN_BED,
+    action: 'eat',
+    expression: 'smug',
+    sauce: 0.6,
+  },
   { from: 15.0, to: BED_END, at: [6.8, 7.5], ...IN_BED, expression: 'asleep', sauce: 0.6 },
 ];
 
@@ -108,7 +130,14 @@ export const MEET_BEDROOM: MeetSlotTake = {
       { t: 10.4, target: [5.9, 0.35, 7.35], azimuth: 15, pitch: 38, distance: 2.7, cut: true },
       { t: BED_SWEEP.to - 0.05, target: [5.7, 0.3, 7.25], azimuth: 20, pitch: 40, distance: 2.4 },
       /* And the last thing on his floor. */
-      { t: BED_SWEEP.to, target: [5.35, 0.4, 7.3], azimuth: 30, pitch: 22, distance: 1.8, cut: true },
+      {
+        t: BED_SWEEP.to,
+        target: [5.35, 0.4, 7.3],
+        azimuth: 30,
+        pitch: 22,
+        distance: 1.8,
+        cut: true,
+      },
       { t: BED_END, target: [5.35, 0.45, 7.3], azimuth: 34, pitch: 20, distance: 1.6 },
     ],
   },
@@ -119,7 +148,10 @@ export const MEET_BEDROOM: MeetSlotTake = {
     purseMinor: 4_200,
     meters: { health: [82, 82], hunger: [58, 56], sanity: [61, 52] },
     rooms: [{ t: 0, name: 'Bedroom B' }],
-    closeUps: [{ from: 3.3, to: 10.4 }, { from: BED_SWEEP.to, to: BED_END + 1 }],
+    closeUps: [
+      { from: 3.3, to: 10.4 },
+      { from: BED_SWEEP.to, to: BED_END + 1 },
+    ],
     stick: [{ from: 0, to: 2.4 }],
     taps: [],
     typing: [],
@@ -154,31 +186,104 @@ const KNOCK = 16.9;
 const LAUNDRY_END = 18.0;
 
 const LAUNDRY_BILL: readonly Blocking[] = [
-  { from: 0, to: 2.0, at: WASHER_MARK, look: LAUNDRY_SOCK, clip: 'pick-up', held: 'sock', expression: 'neutral' },
+  {
+    from: 0,
+    to: 2.0,
+    at: WASHER_MARK,
+    look: LAUNDRY_SOCK,
+    clip: 'pick-up',
+    held: 'sock',
+    expression: 'neutral',
+  },
   { from: 2.0, to: 4.9, at: WASHER_MARK, facing: 20, clip: 'sock-sniff', expression: 'frustrated' },
-  { from: 4.9, to: 7.4, at: WASHER_MARK, look: 'gymbro', clip: 'eye-roll', expression: 'frustrated' },
-  { from: 7.4, to: CRASH, at: WASHER_MARK, facing: 60, clip: 'fold-laundry', expression: 'neutral' },
-  { from: CRASH, to: 12.1, at: WASHER_MARK, facing: 270, clip: 'double-take', expression: 'surprised' },
+  {
+    from: 4.9,
+    to: 7.4,
+    at: WASHER_MARK,
+    look: 'gymbro',
+    clip: 'eye-roll',
+    expression: 'frustrated',
+  },
+  {
+    from: 7.4,
+    to: CRASH,
+    at: WASHER_MARK,
+    facing: 60,
+    clip: 'fold-laundry',
+    expression: 'neutral',
+  },
+  {
+    from: CRASH,
+    to: 12.1,
+    at: WASHER_MARK,
+    facing: 270,
+    clip: 'double-take',
+    expression: 'surprised',
+  },
   { from: 12.1, to: 13.4, at: WASHER_MARK, facing: 330, clip: 'talk', expression: 'neutral' },
-  { from: 13.4, to: KNOCK, at: WASHER_MARK, look: 'gymbro', clip: 'facepalm', expression: 'frustrated' },
-  { from: KNOCK, to: LAUNDRY_END, at: WASHER_MARK, facing: 270, clip: 'caught-freeze', expression: 'surprised' },
+  {
+    from: 13.4,
+    to: KNOCK,
+    at: WASHER_MARK,
+    look: 'gymbro',
+    clip: 'facepalm',
+    expression: 'frustrated',
+  },
+  {
+    from: KNOCK,
+    to: LAUNDRY_END,
+    at: WASHER_MARK,
+    facing: 270,
+    clip: 'caught-freeze',
+    expression: 'surprised',
+  },
 ];
 
 const LAUNDRY_GYM: readonly Blocking[] = [
   { from: 0, to: 4.8, at: GYM_MARK, facing: 20, clip: 'basket-squat', expression: 'happy' },
   { from: 4.8, to: 8.4, at: GYM_MARK, facing: 15, clip: 'basket-squat', expression: 'smug' },
   { from: 8.4, to: CRASH, at: GYM_MARK, facing: 15, clip: 'pose-flex', expression: 'smug' },
-  { from: CRASH, to: 13.2, at: GYM_MARK, facing: 270, clip: 'double-take', expression: 'surprised' },
+  {
+    from: CRASH,
+    to: 13.2,
+    at: GYM_MARK,
+    facing: 270,
+    clip: 'double-take',
+    expression: 'surprised',
+  },
   { from: 13.2, to: KNOCK, at: GYM_MARK, facing: 20, clip: 'broom-guitar', expression: 'happy' },
-  { from: KNOCK, to: LAUNDRY_END, at: GYM_MARK, facing: 270, clip: 'caught-freeze', expression: 'surprised' },
+  {
+    from: KNOCK,
+    to: LAUNDRY_END,
+    at: GYM_MARK,
+    facing: 270,
+    clip: 'caught-freeze',
+    expression: 'surprised',
+  },
 ];
 
 /* The running joke, in the back of the shot: the Freeloader, eating. */
 const LAUNDRY_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 5.8, at: [9.9, 5.4], facing: 270, expression: 'neutral' },
   { from: 5.8, to: 7.4, path: [[9.9, 5.4], OWL_SNACK] },
-  { from: 7.4, to: CRASH, at: OWL_SNACK, facing: 20, action: 'eat', expression: 'happy', sauce: 0.7 },
-  { from: CRASH, to: LAUNDRY_END, at: OWL_SNACK, facing: 270, clip: 'double-take', expression: 'guilty', sauce: 0.7 },
+  {
+    from: 7.4,
+    to: CRASH,
+    at: OWL_SNACK,
+    facing: 20,
+    action: 'eat',
+    expression: 'happy',
+    sauce: 0.7,
+  },
+  {
+    from: CRASH,
+    to: LAUNDRY_END,
+    at: OWL_SNACK,
+    facing: 270,
+    clip: 'double-take',
+    expression: 'guilty',
+    sauce: 0.7,
+  },
 ];
 
 export const MEET_LAUNDRY: MeetSlotTake = {
@@ -205,14 +310,26 @@ export const MEET_LAUNDRY: MeetSlotTake = {
       /* The nook from Bedroom C's side: the washer, the two of them. */
       { t: 0, target: [13.1, 0.55, 5.55], azimuth: 345, pitch: 22, distance: 3.0 },
       face(2.0, WASHER_MARK, 20, 0.86, 1.2),
-      { t: 4.85, target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]], azimuth: 24, pitch: 7, distance: 1.1 },
+      {
+        t: 4.85,
+        target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
+        azimuth: 24,
+        pitch: 7,
+        distance: 1.1,
+      },
       face(4.9, GYM_MARK, 15, 0.8, 1.6),
       { t: 7.35, target: [GYM_MARK[0], 0.78, GYM_MARK[1]], azimuth: 18, pitch: 7, distance: 1.5 },
       /* Wide down the corridor: the Freeloader eating at the far end. */
       { t: 7.4, target: [12.3, 0.6, 5.5], azimuth: 330, pitch: 20, distance: 3.6, cut: true },
       { t: 12.05, target: [12.3, 0.6, 5.5], azimuth: 334, pitch: 20, distance: 3.4 },
       face(12.1, WASHER_MARK, 330, 0.86, 1.2),
-      { t: 13.35, target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]], azimuth: 332, pitch: 7, distance: 1.15 },
+      {
+        t: 13.35,
+        target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
+        azimuth: 332,
+        pitch: 7,
+        distance: 1.15,
+      },
       /* Broom guitar, then the knock. */
       { t: 13.4, target: [12.9, 0.6, 5.5], azimuth: 350, pitch: 18, distance: 2.6, cut: true },
       { t: LAUNDRY_END, target: [12.9, 0.6, 5.5], azimuth: 352, pitch: 18, distance: 2.3 },
@@ -225,7 +342,10 @@ export const MEET_LAUNDRY: MeetSlotTake = {
     purseMinor: 4_200,
     meters: { health: [80, 80], hunger: [55, 54], sanity: [58, 50] },
     rooms: [{ t: 0, name: 'Laundry nook' }],
-    closeUps: [{ from: 2.0, to: 7.4 }, { from: 12.1, to: 13.4 }],
+    closeUps: [
+      { from: 2.0, to: 7.4 },
+      { from: 12.1, to: 13.4 },
+    ],
     stick: [],
     taps: [],
     typing: [],
@@ -274,40 +394,130 @@ const LANDLORD_END = 24.0;
 const LANDLORD_BOSS: readonly Blocking[] = [
   { from: 0, to: HIDDEN - 0.6, at: HALL_BOSS, facing: 90, clip: 'talk', expression: 'surprised' },
   { from: HIDDEN - 0.6, to: HIDDEN, path: [HALL_BOSS, BOSS_HIDE] },
-  { from: HIDDEN, to: STANDS + 0.4, at: BOSS_HIDE, facing: 270, clip: 'crouch-hide', expression: 'embarrassed' },
-  { from: STANDS + 0.4, to: SHUT, at: BOSS_HIDE, look: 'landlord', clip: 'caught-freeze', expression: 'embarrassed' },
+  {
+    from: HIDDEN,
+    to: STANDS + 0.4,
+    at: BOSS_HIDE,
+    facing: 270,
+    clip: 'crouch-hide',
+    expression: 'embarrassed',
+  },
+  {
+    from: STANDS + 0.4,
+    to: SHUT,
+    at: BOSS_HIDE,
+    look: 'landlord',
+    clip: 'caught-freeze',
+    expression: 'embarrassed',
+  },
   { from: SHUT, to: SHUT + 0.8, path: [BOSS_HIDE, [2.6, 1.6]] },
-  { from: SHUT + 0.8, to: LANDLORD_END, at: [2.6, 1.6], look: [2.9, 1.1], clip: 'talk', expression: 'frustrated' },
+  {
+    from: SHUT + 0.8,
+    to: LANDLORD_END,
+    at: [2.6, 1.6],
+    look: [2.9, 1.1],
+    clip: 'talk',
+    expression: 'frustrated',
+  },
 ];
 
 const LANDLORD_FREELOADER: readonly Blocking[] = [
   { from: 0, to: 0.9, at: [4.6, 3.0], facing: 270, expression: 'surprised', sauce: 0.6 },
   { from: 0.9, to: HIDDEN, path: [[4.6, 3.0], [5.6, 3.4], [5.6, 4.6], TAIL_HIDE], sauce: 0.6 },
-  { from: HIDDEN, to: STANDS, at: TAIL_HIDE, facing: 270, clip: 'crouch-hide', expression: 'guilty', sauce: 0.6 },
-  { from: STANDS, to: LEAVES, at: TAIL_HIDE, look: 'landlord', clip: 'shrug', expression: 'embarrassed', sauce: 0.6 },
-  { from: LEAVES, to: LANDLORD_END, at: TAIL_HIDE, look: 'boss', clip: 'listen', expression: 'guilty', sauce: 0.6 },
+  {
+    from: HIDDEN,
+    to: STANDS,
+    at: TAIL_HIDE,
+    facing: 270,
+    clip: 'crouch-hide',
+    expression: 'guilty',
+    sauce: 0.6,
+  },
+  {
+    from: STANDS,
+    to: LEAVES,
+    at: TAIL_HIDE,
+    look: 'landlord',
+    clip: 'shrug',
+    expression: 'embarrassed',
+    sauce: 0.6,
+  },
+  {
+    from: LEAVES,
+    to: LANDLORD_END,
+    at: TAIL_HIDE,
+    look: 'boss',
+    clip: 'listen',
+    expression: 'guilty',
+    sauce: 0.6,
+  },
 ];
 
 const LANDLORD_GYM: readonly Blocking[] = [
   { from: 0, to: 1.0, at: [6.3, 1.7], facing: 270, expression: 'surprised' },
   { from: 1.0, to: HIDDEN, path: [[6.3, 1.7], [6.5, 2.9], FAN_HIDE] },
-  { from: HIDDEN, to: SHUT, at: FAN_HIDE, facing: 180, clip: 'hide-behind-back', expression: 'smug' },
+  {
+    from: HIDDEN,
+    to: SHUT,
+    at: FAN_HIDE,
+    facing: 180,
+    clip: 'hide-behind-back',
+    expression: 'smug',
+  },
   { from: SHUT, to: LANDLORD_END, at: FAN_HIDE, look: 'boss', clip: 'listen', expression: 'happy' },
 ];
 
 const LANDLORD_BILL: readonly Blocking[] = [
   { from: 0, to: 0.8, at: [3.2, 1.75], facing: 270, expression: 'surprised' },
   { from: 0.8, to: HIDDEN, path: [[3.2, 1.75], STAND_HIDE] },
-  { from: HIDDEN, to: SHUT, at: STAND_HIDE, facing: 270, clip: 'crouch-hide', expression: 'embarrassed' },
-  { from: SHUT, to: LANDLORD_END, at: STAND_HIDE, look: 'boss', clip: 'eye-roll', expression: 'frustrated' },
+  {
+    from: HIDDEN,
+    to: SHUT,
+    at: STAND_HIDE,
+    facing: 270,
+    clip: 'crouch-hide',
+    expression: 'embarrassed',
+  },
+  {
+    from: SHUT,
+    to: LANDLORD_END,
+    at: STAND_HIDE,
+    look: 'boss',
+    clip: 'eye-roll',
+    expression: 'frustrated',
+  },
 ];
 
 const LANDLORD_LANDLORD: readonly Blocking[] = [
   { from: 0, to: DOOR_OPENS, at: OUTSIDE, facing: 90, expression: 'neutral' },
   { from: DOOR_OPENS, to: CARD, path: [OUTSIDE, ON_MAT], expression: 'neutral' },
-  { from: CARD, to: ANSWER + 0.6, at: ON_MAT, facing: 90, clip: 'talk', expression: 'neutral', carry: ['paper-ream'] },
-  { from: ANSWER + 0.6, to: STANDS, at: ON_MAT, look: [5.3, 4.6], clip: 'double-take', expression: 'surprised', carry: ['paper-ream'] },
-  { from: STANDS, to: LEAVES, at: ON_MAT, look: 'freeloader', clip: 'hands-hips', expression: 'angry', carry: ['paper-ream'] },
+  {
+    from: CARD,
+    to: ANSWER + 0.6,
+    at: ON_MAT,
+    facing: 90,
+    clip: 'talk',
+    expression: 'neutral',
+    carry: ['paper-ream'],
+  },
+  {
+    from: ANSWER + 0.6,
+    to: STANDS,
+    at: ON_MAT,
+    look: [5.3, 4.6],
+    clip: 'double-take',
+    expression: 'surprised',
+    carry: ['paper-ream'],
+  },
+  {
+    from: STANDS,
+    to: LEAVES,
+    at: ON_MAT,
+    look: 'freeloader',
+    clip: 'hands-hips',
+    expression: 'angry',
+    carry: ['paper-ream'],
+  },
   { from: LEAVES, to: SHUT - 0.4, path: [ON_MAT, OUTSIDE] },
   { from: SHUT - 0.4, to: LANDLORD_END, at: [-1.6, 2.7], facing: 270, expression: 'neutral' },
 ];
@@ -343,13 +553,26 @@ export const MEET_LANDLORD: MeetSlotTake = {
       { t: 2.0, target: [3.6, 0.6, 2.7], azimuth: 205, pitch: 32, distance: 5.2, cut: true },
       { t: CARD - 0.05, target: [3.4, 0.6, 2.7], azimuth: 208, pitch: 32, distance: 5.0 },
       /* He is in, with the paper. */
-      { t: CARD, target: [ON_MAT[0], 0.9, ON_MAT[1]], azimuth: 80, pitch: 6, distance: 2.0, cut: true },
+      {
+        t: CARD,
+        target: [ON_MAT[0], 0.9, ON_MAT[1]],
+        azimuth: 80,
+        pitch: 6,
+        distance: 2.0,
+        cut: true,
+      },
       { t: DONE - 0.05, target: [ON_MAT[0], 0.9, ON_MAT[1]], azimuth: 84, pitch: 6, distance: 1.8 },
       /* What he saw. */
       { t: DONE, target: [5.4, 0.25, 4.6], azimuth: 135, pitch: 18, distance: 1.6, cut: true },
       { t: STANDS - 0.05, target: [5.4, 0.25, 4.6], azimuth: 132, pitch: 18, distance: 1.4 },
       face(STANDS, TAIL_HIDE, 250, 0.8, 1.6),
-      { t: LEAVES - 0.05, target: [TAIL_HIDE[0], 0.8, TAIL_HIDE[1]], azimuth: 246, pitch: 8, distance: 1.5 },
+      {
+        t: LEAVES - 0.05,
+        target: [TAIL_HIDE[0], 0.8, TAIL_HIDE[1]],
+        azimuth: 246,
+        pitch: 8,
+        distance: 1.5,
+      },
       /* He goes; the room comes out. */
       { t: LEAVES, target: [2.6, 0.7, 2.6], azimuth: 200, pitch: 26, distance: 4.4, cut: true },
       { t: LAMP_LINE - 0.05, target: [2.6, 0.7, 2.4], azimuth: 204, pitch: 26, distance: 4.2 },
@@ -364,7 +587,11 @@ export const MEET_LANDLORD: MeetSlotTake = {
     purseMinor: 4_200,
     meters: { health: [80, 80], hunger: [55, 54], sanity: [50, 36] },
     rooms: [{ t: 0, name: 'Entrance hall' }],
-    closeUps: [{ from: 0, to: 2.0 }, { from: DONE, to: LEAVES }, { from: LAMP_LINE, to: LANDLORD_END + 1 }],
+    closeUps: [
+      { from: 0, to: 2.0 },
+      { from: DONE, to: LEAVES },
+      { from: LAMP_LINE, to: LANDLORD_END + 1 },
+    ],
     stick: [{ from: HIDDEN - 0.6, to: HIDDEN }],
     taps: [
       { t: ANSWER, target: 'confrontation-choice-hide' },

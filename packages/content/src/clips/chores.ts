@@ -117,13 +117,20 @@ export const CHORE_CLIP_DEFS: Readonly<Record<ChoreClip, AuthoredClipDef>> = {
     loop: false,
     keys: [
       k(0, STAND),
-      k(0.55, STAND, squat(0.62), bentOver(1), L_ON_KNEE, R_REACH_FLOOR, { head: { x: 4 } }),
-      k(0.95, STAND, squat(0.7), bentOver(1.1), L_ON_KNEE, R_REACH_FLOOR, {
-        rArm: { dir: [-0.1, -0.92, 0.38] },
-        rHand: { x: 34 },
-        head: { x: 6 },
+      k(0.55, STAND, squat(0.82), bentOver(1.45), L_ON_KNEE, R_REACH_FLOOR, { head: { x: -2 } }),
+      /* Down: knees and hips folded, the back well over, the paw flat on the floor at the sock. */
+      k(0.95, STAND, squat(0.95), bentOver(1.75), L_ON_KNEE, {
+        rArm: { dir: [-0.06, -0.97, 0.24] },
+        rFore: { dir: [-0.02, -0.99, 0.1] },
+        rHand: { x: 42 },
+        head: { x: -6 },
       }),
-      k(1.25, STAND, squat(0.66), bentOver(1.0), L_ON_KNEE, R_REACH_FLOOR, { rHand: { x: 34 } }),
+      k(1.25, STAND, squat(0.9), bentOver(1.6), L_ON_KNEE, {
+        rArm: { dir: [-0.07, -0.95, 0.3] },
+        rFore: { dir: [-0.03, -0.96, 0.27] },
+        rHand: { x: 36 },
+        head: { x: -4 },
+      }),
       k(1.85, STAND, squat(0.12), bentOver(0.2), {
         rArm: { dir: [-0.22, -0.74, 0.64] },
         rFore: { dir: [0.2, 0.05, 0.98] },

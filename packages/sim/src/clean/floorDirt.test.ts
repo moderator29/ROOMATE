@@ -9,8 +9,14 @@ import {
   patchForObject,
   sweepFloor,
   sweptCrumbs,
+  sweepStand,
 } from './floorDirt.js';
-import { createHousehold, applyInteractionToHousehold, stepHousehold, applyAgentInteractionToHousehold } from '../economy/household.js';
+import {
+  createHousehold,
+  applyInteractionToHousehold,
+  stepHousehold,
+  applyAgentInteractionToHousehold,
+} from '../economy/household.js';
 import {
   resolveInteraction,
   interactablesInRange,
@@ -42,7 +48,8 @@ describe('the floor gathers dirt', () => {
     const start = createFloorDirt();
     expect(dirtOn(start, 'kitchen')).toBe(FLOOR_DIRT.startLevel);
     const later = dirtyFloor(start, 3, 4);
-    for (const patch of FLOOR_PATCHES) expect(dirtOn(later, patch.id)).toBeGreaterThan(dirtOn(start, patch.id));
+    for (const patch of FLOOR_PATCHES)
+      expect(dirtOn(later, patch.id)).toBeGreaterThan(dirtOn(start, patch.id));
     expect(dirtOn(later, 'kitchen') - FLOOR_DIRT.startLevel).toBeGreaterThan(
       dirtOn(later, 'hall') - FLOOR_DIRT.startLevel,
     );
@@ -67,17 +74,58 @@ describe('the crumbs', () => {
     expect(crumbsOn(living, 0, 7)).toHaveLength(0);
   });
 
-  it('really move: stroke by stroke into the pile, then into the dustpan', () => {
+  it('really move: still until the broom reaches them, then in front of it into the pile', () => {
     const lying = crumbsOn(living, 90, 3);
     const spread = (cs: readonly { x: number; z: number }[]): number =>
-      cs.reduce((sum, c) => sum + Math.hypot(c.x - living.pileX, c.z - living.pileZ), 0) / cs.length;
-    const before = spread(sweptCrumbs(lying, living, 0));
-    const halfway = spread(sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare / 2));
+      cs.reduce((sum, c) => sum + Math.hypot(c.x - living.pileX, c.z - living.pileZ), 0) /
+      cs.length;
+    const halfway = sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare / 2);
     const swept = sweptCrumbs(lying, living, FLOOR_DIRT.sweepShare);
-    expect(halfway).toBeLessThan(before);
+    expect(spread(halfway)).toBeLessThan(spread(lying));
     expect(spread(swept)).toBeLessThan(FLOOR_DIRT.pileRadiusM * 1.5);
     expect(swept.every((c) => c.binned === 0)).toBe(true);
     expect(sweptCrumbs(lying, living, 1).every((c) => c.binned === 1)).toBe(true);
+  });
+
+  it('moves only the crumbs the broom has reached, and they travel with its head', () => {
+    const lying = crumbsOn(living, 90, 3);
+    const p = FLOOR_DIRT.sweepShare / 2;
+    const stand = sweepStand(living, p);
+    /* The head is broomAheadM in front of his feet, the way he faces. */
+    const headX = stand.x + Math.sin((stand.facing * Math.PI) / 180) * FLOOR_DIRT.broomAheadM;
+    const headZ = stand.z + Math.cos((stand.facing * Math.PI) / 180) * FLOOR_DIRT.broomAheadM;
+    const now = sweptCrumbs(lying, living, p);
+    let moved = 0;
+    now.forEach((crumb, i) => {
+      const was = lying[i];
+      if (was === undefined) return;
+      const shift = Math.hypot(crumb.x - was.x, crumb.z - was.z);
+      /* Between the broom and the pile, nothing has been touched yet. */
+      const ahead =
+        (was.x - headX) * (living.pileX - headX) + (was.z - headZ) * (living.pileZ - headZ);
+      if (ahead > FLOOR_DIRT.catchM) expect(shift).toBe(0);
+      if (shift > 0.05) {
+        moved += 1;
+        /* What has moved is in the broom's line, a broom's width across. */
+        expect(Math.hypot(crumb.x - headX, crumb.z - headZ)).toBeLessThan(
+          FLOOR_DIRT.gatherHalfM + FLOOR_DIRT.gatherDepthM + 0.05,
+        );
+      }
+    });
+    expect(moved).toBeGreaterThan(5);
+  });
+
+  it('stands the sweeper behind the broom, facing the pile, from the far end to the pile', () => {
+    const start = sweepStand(living, 0);
+    const end = sweepStand(living, FLOOR_DIRT.sweepShare);
+    expect(Math.hypot(start.x - living.pileX, start.z - living.pileZ)).toBeGreaterThan(
+      Math.hypot(end.x - living.pileX, end.z - living.pileZ),
+    );
+    expect(Math.hypot(end.x - living.pileX, end.z - living.pileZ)).toBeCloseTo(
+      FLOOR_DIRT.broomAheadM,
+    );
+    const toPile = (Math.atan2(living.pileX - start.x, living.pileZ - start.z) * 180) / Math.PI;
+    expect(Math.abs(Math.sin(((start.facing - toPile) * Math.PI) / 180))).toBeLessThan(1e-6);
   });
 });
 
@@ -91,7 +139,9 @@ describe('sweeping changes the game', () => {
     const result = sweepFloor(createFloorDirt(), 'living');
     expect(dirtOn(result.floor, 'living')).toBe(0);
     expect(dirtOn(result.floor, 'kitchen')).toBe(FLOOR_DIRT.startLevel);
-    expect(result.cleanlinessGain).toBeCloseTo(FLOOR_DIRT.startLevel * FLOOR_DIRT.cleanlinessPerDirt);
+    expect(result.cleanlinessGain).toBeCloseTo(
+      FLOOR_DIRT.startLevel * FLOOR_DIRT.cleanlinessPerDirt,
+    );
   });
 
   it('is a real chore: Sweep Floor at the rug cleans the living floor and raises cleanliness', () => {
@@ -146,7 +196,9 @@ describe('the switches in the flat', () => {
     const plugged: InteractWorld = { ...base, devices: [{ objectId: 'socket-tv', setting: 1 }] };
     const pulled: InteractWorld = { ...base, devices: [{ objectId: 'socket-tv', setting: 0 }] };
     const verbs = (w: InteractWorld): readonly string[] =>
-      interactablesInRange(w, 'local').find((i) => i.objectId === 'socket-tv')?.interactions.map((d) => d.id) ?? [];
+      interactablesInRange(w, 'local')
+        .find((i) => i.objectId === 'socket-tv')
+        ?.interactions.map((d) => d.id) ?? [];
     expect(verbs(plugged)).toEqual(['tv-unplug']);
     expect(verbs(pulled)).toEqual(['tv-plug-in']);
     expect(resolveInteraction(plugged, 'local', 'socket-tv', 'switch-on').ok).toBe(false);

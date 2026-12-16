@@ -54,10 +54,15 @@ describe('what the body does for each chore', () => {
 
   it('puts the right thing in the paw', () => {
     expect(toolsAt('sweep-floor', 0.5).map((t) => t.tool)).toEqual(['broom']);
-    expect(toolsAt('dustpan', 0.5).map((t) => t.tool).sort()).toEqual(['brush', 'dustpan']);
+    expect(
+      toolsAt('dustpan', 0.5)
+        .map((t) => t.tool)
+        .sort(),
+    ).toEqual(['brush', 'dustpan']);
     expect(toolsAt('plug-in', 0.2).map((t) => t.tool)).toEqual(['plug']);
     expect(toolsAt('plug-in', 0.9)).toHaveLength(0);
-    for (const clip of Object.keys(CLIP_TOOLS)) expect(AUTHORED_CLIP_DEFS[clip as keyof typeof AUTHORED_CLIP_DEFS]).toBeDefined();
+    for (const clip of Object.keys(CLIP_TOOLS))
+      expect(AUTHORED_CLIP_DEFS[clip as keyof typeof AUTHORED_CLIP_DEFS]).toBeDefined();
   });
 });
 
@@ -65,9 +70,13 @@ describe('the floor and the things that blow about', () => {
   it('floor patches sit inside the flat and their shares add to one', () => {
     const total = FLOOR_PATCHES.reduce((sum, p) => sum + p.share, 0);
     expect(total).toBeCloseTo(1);
+    /* The pile and the broom's start are on the patch or just off its edge. */
+    const edge = 0.2;
     for (const p of FLOOR_PATCHES) {
-      expect(Math.abs(p.pileX - p.x)).toBeLessThanOrEqual(p.halfX);
-      expect(Math.abs(p.pileZ - p.z)).toBeLessThanOrEqual(p.halfZ);
+      expect(Math.abs(p.pileX - p.x)).toBeLessThanOrEqual(p.halfX + edge);
+      expect(Math.abs(p.pileZ - p.z)).toBeLessThanOrEqual(p.halfZ + edge);
+      expect(Math.abs(p.fromX - p.x)).toBeLessThanOrEqual(p.halfX + edge);
+      expect(Math.abs(p.fromZ - p.z)).toBeLessThanOrEqual(p.halfZ + edge);
     }
   });
 
@@ -79,7 +88,11 @@ describe('the floor and the things that blow about', () => {
     }
     expect(FLAT_3B.objects.find((o) => o.id === 'socket-tv')?.powers).toBe('tv');
     expect(FLAT_3B.objects.some((o) => o.id === BREEZE.billsFan)).toBe(true);
-    for (const id of BREEZE.swaying) expect(FLAT_3B.objects.some((o) => o.id === id), id).toBe(true);
+    for (const id of BREEZE.swaying)
+      expect(
+        FLAT_3B.objects.some((o) => o.id === id),
+        id,
+      ).toBe(true);
     expect(ids.has(BREEZE.billsBackOn)).toBe(true);
   });
 });

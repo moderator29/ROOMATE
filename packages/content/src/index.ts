@@ -165,3 +165,4 @@ export * from './film/meetFlat.js';
 export * from './film/meetTakes.js';
 export * from './film/meetSlots.js';
 export * from './film/meetSlotTakes.js';
+export * from './film/sweepBlocking.js';

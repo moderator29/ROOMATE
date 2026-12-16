@@ -10,17 +10,13 @@
  * house seed: crumb `i` lies in the same spot every time and appears once
  * the level passes its own threshold, so a floor fills up crumb by crumb
  * rather than reshuffling. During a sweep, where each crumb is is a pure
- * function of how far through the action it is (`sweptCrumbs`): stroke by
- * stroke every crumb is pushed towards the pile, then the pile goes into
- * the dustpan. No clock, no timer, no `Math.random`.
+ * function of how far through the action it is (`sweptCrumbs`): the broom
+ * runs from the patch's far end to the pile, each crumb moves once the
+ * broom reaches it and travels in front of it, then the pile goes into the
+ * dustpan. No clock, no timer, no `Math.random`.
  */
 
-import {
-  FLOOR_DIRT,
-  FLOOR_PATCHES,
-  type FloorPatchDef,
-  type InteriorDef,
-} from '@roomate/content';
+import { FLOOR_DIRT, FLOOR_PATCHES, type FloorPatchDef, type InteriorDef } from '@roomate/content';
 import { createRng, nextRandom, seedFromString, type RngState } from '../core/rng.js';
 
 /** Each patch's dirt, by patch id. */
@@ -124,8 +120,7 @@ export function crumbsOn(patch: FloorPatchDef, level: number, houseSeed: number)
     /* Rolled whether or not it shows, so crumb i is always in the same place. */
     const u = roll(rng) * 2 - 1;
     const v = roll(rng) * 2 - 1;
-    const size =
-      FLOOR_DIRT.crumbMinM + roll(rng) * (FLOOR_DIRT.crumbMaxM - FLOOR_DIRT.crumbMinM);
+    const size = FLOOR_DIRT.crumbMinM + roll(rng) * (FLOOR_DIRT.crumbMaxM - FLOOR_DIRT.crumbMinM);
     const turn = roll(rng) * Math.PI * 2;
     const tone = roll(rng);
     if (level < crumbThreshold(i)) continue;
@@ -142,17 +137,64 @@ export function crumbsOn(patch: FloorPatchDef, level: number, houseSeed: number)
   return crumbs;
 }
 
-/** 0 to 1 over a stroke: still, then a quick push, then still, as a broom moves dirt. */
-function strokeEase(u: number): number {
-  const t = Math.min(1, Math.max(0, (u - 0.25) / 0.5));
-  return t * t * (3 - 2 * t);
+/** The way along a patch's sweep, from its pile towards where the broom starts. */
+interface SweepAxis {
+  /** Unit vector from the pile to the start. */
+  readonly ux: number;
+  readonly uz: number;
+  /** Metres from the pile to the start. */
+  readonly length: number;
+}
+
+function sweepAxis(patch: FloorPatchDef): SweepAxis {
+  const dx = patch.fromX - patch.pileX;
+  const dz = patch.fromZ - patch.pileZ;
+  const length = Math.max(Math.hypot(dx, dz), 1e-6);
+  return { ux: dx / length, uz: dz / length, length };
+}
+
+/**
+ * How far from the pile the broom's head is, `progress` of the way through
+ * a sweep, in metres along the axis. It runs at an even pace from the start
+ * to a little past the pile, so the last crumbs are caught too, then waits
+ * at the pile while the dustpan works.
+ */
+function frontAt(axis: SweepAxis, progress: number): number {
+  const strokes = Math.min(1, Math.max(0, progress) / FLOOR_DIRT.sweepShare);
+  return axis.length - (axis.length + FLOOR_DIRT.catchM) * strokes;
+}
+
+/** Where the sweeper stands and faces, `progress` of the way through a sweep. */
+export interface SweepStand {
+  readonly x: number;
+  readonly z: number;
+  /** Degrees, 0 is +z: towards the pile. */
+  readonly facing: number;
+}
+
+/**
+ * Where a sweeper stands so the broom's head is on the line of crumbs:
+ * `broomAheadM` behind the head, facing the pile. The film blocks a
+ * sweeper to this, so the broom and the crumbs it moves are never apart.
+ */
+export function sweepStand(patch: FloorPatchDef, progress: number): SweepStand {
+  const axis = sweepAxis(patch);
+  const head = Math.max(0, frontAt(axis, progress));
+  const behind = head + FLOOR_DIRT.broomAheadM;
+  return {
+    x: patch.pileX + axis.ux * behind,
+    z: patch.pileZ + axis.uz * behind,
+    facing: (Math.atan2(-axis.ux, -axis.uz) * 180) / Math.PI,
+  };
 }
 
 /**
  * The crumbs as they lie `progress` of the way through a sweep (0 to 1).
- * The first `sweepShare` is the strokes: each one moves every crumb a share
- * of its way to the pile, and a crumb close enough is in the pile. After
- * that the dustpan takes the pile, crumb by crumb, until none is left.
+ * Over the first `sweepShare` the broom's head runs from the patch's far
+ * end to the pile: a crumb lies still until the head reaches it, is caught
+ * over `catchM`, then travels in a broom-wide line just in front of the
+ * head, so the pile grows as it goes and arrives with it. After that the
+ * dustpan takes the pile, crumb by crumb, until none is left.
  */
 export function sweptCrumbs(
   crumbs: readonly Crumb[],
@@ -160,26 +202,33 @@ export function sweptCrumbs(
   progress: number,
 ): Crumb[] {
   const p = Math.min(1, Math.max(0, progress));
-  const strokesDone = (Math.min(p, FLOOR_DIRT.sweepShare) / FLOOR_DIRT.sweepShare) * FLOOR_DIRT.strokes;
-  const whole = Math.floor(strokesDone);
-  const part = strokeEase(strokesDone - whole);
-  /* Left after n strokes, as a share of the way to the pile. */
-  const left = (1 - FLOOR_DIRT.strokePush) ** (whole + part);
+  const axis = sweepAxis(patch);
+  const front = frontAt(axis, p);
+  const head = Math.max(0, front);
   const pan =
     p <= FLOOR_DIRT.sweepShare ? 0 : (p - FLOOR_DIRT.sweepShare) / (1 - FLOOR_DIRT.sweepShare);
   return crumbs.map((crumb, i) => {
     const dx = crumb.x - patch.pileX;
     const dz = crumb.z - patch.pileZ;
-    const far = Math.hypot(dx, dz);
-    /* Inside the pile they bunch up rather than all landing on one point. */
-    const pileShare = Math.max(left, Math.min(1, FLOOR_DIRT.pileRadiusM / Math.max(far, 1e-6)) * 0.6);
+    /* Along the sweep (0 at the pile) and across it. */
+    const along = dx * axis.ux + dz * axis.uz;
+    const across = dx * -axis.uz + dz * axis.ux;
+    const caught = Math.min(1, Math.max(0, (along - front) / FLOOR_DIRT.catchM));
+    const eased = caught * caught * (3 - 2 * caught);
+    /* Each crumb keeps its own place in the line, so the line has depth. */
+    const place = (i * 0.618034) % 1;
+    const lineAlong = head - place * FLOOR_DIRT.gatherDepthM;
+    const lineAcross =
+      Math.sign(across) * Math.min(Math.abs(across) * 0.35, FLOOR_DIRT.gatherHalfM);
+    const nowAlong = along + (lineAlong - along) * eased;
+    const nowAcross = across + (lineAcross - across) * eased;
     const into = crumbs.length <= 1 ? 0 : i / (crumbs.length - 1);
     const binned = Math.min(1, Math.max(0, (pan - into * 0.7) / 0.3));
     return {
       ...crumb,
-      x: patch.pileX + dx * pileShare,
-      z: patch.pileZ + dz * pileShare,
-      turn: crumb.turn + (1 - left) * 2.4,
+      x: patch.pileX + axis.ux * nowAlong - axis.uz * nowAcross,
+      z: patch.pileZ + axis.uz * nowAlong + axis.ux * nowAcross,
+      turn: crumb.turn + eased * (along - nowAlong) * 3,
       binned,
     };
   });

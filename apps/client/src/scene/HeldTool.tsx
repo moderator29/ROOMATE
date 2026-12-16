@@ -42,6 +42,7 @@ import {
   type HeldToolDef,
 } from '@roomate/content';
 import type { MotionRef } from './motion.ts';
+import { SockShape } from './SockShape.tsx';
 
 /** What the rig is playing, written by the rig every frame. */
 export interface PlayingClip {
@@ -118,15 +119,30 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
       const d = TOOL_LOOK.dustpan;
       return (
         <>
-          <Piece geometry="box" colour={C.dustpan} at={[0, 0.006, 0]} size={[d.width, 0.008, d.depth]} />
+          <Piece
+            geometry="box"
+            colour={C.dustpan}
+            at={[0, 0.006, 0]}
+            size={[d.width, 0.008, d.depth]}
+          />
           <Piece
             geometry="box"
             colour={C.dustpan}
             at={[0, d.lip / 2, -d.depth / 2]}
             size={[d.width, d.lip, 0.012]}
           />
-          <Piece geometry="box" colour={C.dustpan} at={[-d.width / 2, d.lip / 4, 0]} size={[0.01, d.lip / 2, d.depth]} />
-          <Piece geometry="box" colour={C.dustpan} at={[d.width / 2, d.lip / 4, 0]} size={[0.01, d.lip / 2, d.depth]} />
+          <Piece
+            geometry="box"
+            colour={C.dustpan}
+            at={[-d.width / 2, d.lip / 4, 0]}
+            size={[0.01, d.lip / 2, d.depth]}
+          />
+          <Piece
+            geometry="box"
+            colour={C.dustpan}
+            at={[d.width / 2, d.lip / 4, 0]}
+            size={[0.01, d.lip / 2, d.depth]}
+          />
           <Piece
             geometry="tube"
             colour={C.dustpan}
@@ -142,26 +158,48 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
       return (
         <>
           <Piece geometry="box" colour={C.handle} at={[0, 0, 0]} size={[r.width, 0.03, r.length]} />
-          <Piece geometry="box" colour={C.bristle} at={[0, -0.025, 0]} size={[r.width * 0.9, 0.03, r.length * 0.9]} />
+          <Piece
+            geometry="box"
+            colour={C.bristle}
+            at={[0, -0.025, 0]}
+            size={[r.width * 0.9, 0.03, r.length * 0.9]}
+          />
         </>
       );
     }
     case 'cloth':
-      return <Piece geometry="box" colour={C.cloth} at={[0, -0.02, 0.03]} size={[0.13, 0.025, 0.11]} />;
+      return (
+        <Piece geometry="box" colour={C.cloth} at={[0, -0.02, 0.03]} size={[0.13, 0.025, 0.11]} />
+      );
     case 'spray':
       return (
         <>
           <Piece geometry="tube" colour={C.spray} at={[0, 0.02, 0]} size={[0.035, 0.13, 0.035]} />
-          <Piece geometry="box" colour={C.sprayCap} at={[0, 0.11, 0.02]} size={[0.03, 0.05, 0.06]} />
+          <Piece
+            geometry="box"
+            colour={C.sprayCap}
+            at={[0, 0.11, 0.02]}
+            size={[0.03, 0.05, 0.06]}
+          />
         </>
       );
     case 'basket': {
       const k = TOOL_LOOK.basket;
       return (
         <>
-          <Piece geometry="box" colour={C.basket} at={[0, -k.height / 2, 0]} size={[k.width, k.height, k.depth]} />
+          <Piece
+            geometry="box"
+            colour={C.basket}
+            at={[0, -k.height / 2, 0]}
+            size={[k.width, k.height, k.depth]}
+          />
           <Piece geometry="ball" colour={C.cloth} at={[0.05, -0.01, 0]} size={[0.14, 0.06, 0.1]} />
-          <Piece geometry="ball" colour={C.sock} at={[-0.08, 0.0, 0.03]} size={[0.12, 0.05, 0.09]} />
+          <Piece
+            geometry="ball"
+            colour={C.sock}
+            at={[-0.08, 0.0, 0.03]}
+            size={[0.12, 0.05, 0.09]}
+          />
         </>
       );
     }
@@ -182,7 +220,12 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
       const g = TOOL_LOOK.rug;
       return (
         <>
-          <Piece geometry="box" colour={C.rug} at={[0, -g.drop / 2, 0.03]} size={[g.width, g.drop, 0.015]} />
+          <Piece
+            geometry="box"
+            colour={C.rug}
+            at={[0, -g.drop / 2, 0.03]}
+            size={[g.width, g.drop, 0.015]}
+          />
           <Piece
             geometry="box"
             colour={C.rugStripe}
@@ -200,31 +243,47 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
         </>
       );
     case 'sponge':
-      return <Piece geometry="box" colour={C.sponge} at={[0, 0, 0.02]} size={[0.07, 0.035, 0.05]} />;
-    case 'sock':
       return (
-        <>
-          <Piece geometry="box" colour={C.sock} at={[0, -0.06, 0]} size={[0.06, 0.14, 0.03]} />
-          <Piece geometry="box" colour={C.sockStripe} at={[0, -0.01, 0]} size={[0.062, 0.02, 0.032]} />
-          <Piece geometry="box" colour={C.sock} at={[0, -0.13, 0.04]} size={[0.06, 0.03, 0.09]} />
-        </>
+        <Piece geometry="box" colour={C.sponge} at={[0, 0, 0.02]} size={[0.07, 0.035, 0.05]} />
       );
+    case 'sock':
+      return <SockShape />;
     case 'letters':
       return (
         <>
-          <Piece geometry="box" colour={C.letters} at={[0, 0, 0.03]} size={[0.16, 0.01, 0.11]} turn={[0.3, 0, 0]} />
-          <Piece geometry="box" colour={C.cloth} at={[0.01, 0.012, 0.03]} size={[0.15, 0.006, 0.1]} turn={[0.3, 0.2, 0]} />
+          <Piece
+            geometry="box"
+            colour={C.letters}
+            at={[0, 0, 0.03]}
+            size={[0.16, 0.01, 0.11]}
+            turn={[0.3, 0, 0]}
+          />
+          <Piece
+            geometry="box"
+            colour={C.cloth}
+            at={[0.01, 0.012, 0.03]}
+            size={[0.15, 0.006, 0.1]}
+            turn={[0.3, 0.2, 0]}
+          />
         </>
       );
     case 'mug':
       return <Piece geometry="tube" colour={C.mug} at={[0, 0, 0.03]} size={[0.04, 0.09, 0.04]} />;
     case 'bin-bag':
-      return <Piece geometry="ball" colour={C.binBag} at={[0, -0.2, 0.02]} size={[0.18, 0.24, 0.16]} />;
+      return (
+        <Piece geometry="ball" colour={C.binBag} at={[0, -0.2, 0.02]} size={[0.18, 0.24, 0.16]} />
+      );
     case 'plug':
       return <Piece geometry="box" colour={C.plug} at={[0, 0, 0.03]} size={[0.045, 0.035, 0.06]} />;
     case 'remote':
       return (
-        <Piece geometry="box" colour={C.remote} at={[0, 0, 0.04]} size={[0.04, 0.02, 0.14]} turn={[-0.5, 0, 0]} />
+        <Piece
+          geometry="box"
+          colour={C.remote}
+          at={[0, 0, 0.04]}
+          size={[0.04, 0.02, 0.14]}
+          turn={[-0.5, 0, 0]}
+        />
       );
   }
 }
@@ -299,7 +358,12 @@ export interface HeldToolsProps {
 }
 
 /** The tools a clip puts in his paws, mounted while in use. */
-export function HeldTools({ rig, feet, motion, playing }: HeldToolsProps): React.JSX.Element | null {
+export function HeldTools({
+  rig,
+  feet,
+  motion,
+  playing,
+}: HeldToolsProps): React.JSX.Element | null {
   const scene = useThree((s) => s.scene);
   const bones = useMemo(() => (rig === null ? null : findBones(rig)), [rig]);
   const groups = useRef(new Map<HandTool, Group>());

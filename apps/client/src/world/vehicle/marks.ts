@@ -16,7 +16,7 @@
  */
 
 import {
-  BufferGeometry,
+  type BufferGeometry,
   CanvasTexture,
   InstancedBufferAttribute,
   InstancedMesh,

@@ -26,6 +26,8 @@ export interface DistrictLightProps {
   /** Where the fog starts and closes, metres: the district's own air. */
   readonly fogNear?: number;
   readonly fogFar?: number;
+  /** Rain over the coast, 0 to 1: the sun dims behind cloud (`SEA_WET`). */
+  readonly wet?: number;
 }
 
 const DISTANCE = 160;
@@ -36,8 +38,9 @@ export function DistrictLight({
   shadowMapSize = 2048,
   fogNear = DISTRICT_LIGHT.fogNear,
   fogFar = DISTRICT_LIGHT.fogFar,
+  wet = 0,
 }: DistrictLightProps): React.JSX.Element {
-  const sky = useMemo(() => seaSkyAt(hours), [hours]);
+  const sky = useMemo(() => seaSkyAt(hours, wet), [hours, wet]);
   const scene = useThree((state) => state.scene);
   const light = useRef<DirectionalLight>(null);
   const aim = useMemo(() => new Object3D(), []);

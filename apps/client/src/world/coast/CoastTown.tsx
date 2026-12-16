@@ -14,6 +14,9 @@ import { useFrame } from '@react-three/fiber';
 import {
   COAST_LAYOUT,
   COAST_CROWD_LITE,
+  HARBOUR,
+  PIER,
+  isWetWeather,
   COAST_SHADOW_REACH_M,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
 } from '@roomate/content';
@@ -26,6 +29,11 @@ import {
 import { Crowd } from '../life/Crowd.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
+import { seaSkyAt } from '../sea/seaSkyState.ts';
+import type { Wake } from '../sea/Ocean.tsx';
+import { Harbour } from '../sea/harbour/Harbour.tsx';
+import { Rainfall } from '../winter/Rainfall.tsx';
+import { weatherAsked } from '../weatherNow.ts';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
 import { ShadowOnlyLayer } from './MergeLocal.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
@@ -52,10 +60,17 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
   const ridersRef = useRef<readonly CrowdPerson[]>(people.riders.map((r) => r.person));
   const viewerRef = useRef(viewer);
   const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
+  /* The sky the review page asks for (`&weather=rain`); the game's own roll is the street's. */
+  const asked = useMemo(weatherAsked, []);
+  const wet = asked !== null && isWetWeather(asked.id) ? 1 : 0;
+  const nightShare = useMemo(() => seaSkyAt(hours, wet).night, [hours, wet]);
+  const secondsRef = useRef(0);
+  const wakesRef = useRef<Wake[]>([]);
 
   useFrame((_, delta) => {
     if (!frozen) minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
     crossingRef.current = coastCrossingState(minuteRef.current);
+    secondsRef.current = minuteRef.current * RAIL_REAL_SECONDS_PER_SIM_MINUTE;
     /* The riders move with whichever tram is on the visible track. */
     const pose = posesRef.current.find((p) => p.phase !== 'away');
     ridersRef.current = people.riders.map((r) => {
@@ -77,9 +92,10 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
 
   return (
     <>
-      <SkyDome hours={hours} tier="mid" />
-      <SeaEnvironment hours={hours} />
-      <DistrictLight hours={hours} reach={COAST_SHADOW_REACH_M} />
+      <SkyDome hours={hours} tier="mid" wet={wet} />
+      <SeaEnvironment hours={hours} wet={wet} />
+      <DistrictLight hours={hours} reach={COAST_SHADOW_REACH_M} wet={wet} />
+      {wet > 0 ? <Rainfall /> : null}
       <ShadowOnlyLayer />
       <CoastPlace
         detail={detail}
@@ -94,6 +110,17 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
         viewerRef={viewerRef}
         rolesRef={rolesRef}
         posesRef={posesRef}
+        wet={wet}
+        wakesRef={wakesRef}
+      />
+      <Harbour
+        night={nightShare}
+        wet={wet}
+        peopleShare={Math.min(1, detail.peopleShare * 2.2)}
+        secondsRef={secondsRef}
+        wakesRef={wakesRef}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
       />
       <Crowd
         peopleRef={groundRef}
@@ -162,6 +189,40 @@ export const coastTown: DistrictModule = {
     /* On the sand in front of the Salty Gull: the counter, its flap, the awning and the menu. */
     bar: { eye: [-16.5, 1.55, -29.5], at: [-22.5, 1.5, -21], fov: 54, minute: 14 * 60 },
     above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
+    /* The harbour by day: from the quay over the pontoons, the boats, the mole and its lighthouse. */
+    harbour: {
+      eye: [176, 3.2, HARBOUR.apron.quayZ + 2.5],
+      at: [110, -0.5, -92],
+      fov: 52,
+      minute: 11 * 60 + 20,
+    },
+    /* Sunset from the pier's head, out over the sea to the ship on the horizon. */
+    sunset: {
+      eye: [PIER.x + 3, 2.4, PIER.toZ + 2],
+      at: [PIER.x - 260, 4, PIER.toZ - 900],
+      fov: 50,
+      minute: 19 * 60 + 25,
+    },
+    /* Night on the harbour front: the cafes lit, the lamps drawn out across the basin. */
+    night: {
+      eye: [96, 2.1, -104],
+      at: [150, -0.4, -48],
+      fov: 54,
+      minute: 22 * 60 + 10,
+    },
+    /* The boarding: the couple coming down the gangway to the speedboat (`BOARDING`). */
+    boarding: { eye: [152, 0.5, -59.4], at: [138, -0.9, -61.5], fov: 54, minute: 590 },
+    /* Into the speedboat's cockpit: the two at the wheel, about to cast off. */
+    helm: { eye: [142.9, 1.0, -60.4], at: [140.6, -1.4, -67], fov: 56, minute: 598.6 },
+    /* From the mole's head, out over the bay: yachts, speedboats, the ferry and the ships. */
+    bay: { eye: [90, 3.4, -126], at: [-20, -1, -330], fov: 54, minute: 12 * 60 + 10 },
+    /* Rain on the basin, down from the gangway (with `&weather=rain`). */
+    rain: {
+      eye: [146, 2.4, HARBOUR.apron.quayZ + 1],
+      at: [128, -1.6, -66],
+      fov: 54,
+      minute: 15 * 60,
+    },
   },
   Scene,
 };

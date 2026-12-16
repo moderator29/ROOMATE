@@ -144,6 +144,7 @@ export * from './vehicle/collection.js';
 export * from './furniture/models.js';
 export * from './recs/index.js';
 export * from './sea/seaSky.js';
+export * from './sea/harbour.js';
 export * from './homes/index.js';
 export * from './homes/windowViews.js';
 export * from './welcome.js';

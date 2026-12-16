@@ -24,6 +24,7 @@ import type { SimClock } from '../clock/clock.js';
 import { findInteraction, interactionsForKind } from './catalogue.js';
 import { flatWorkRefusal } from '../economy/household.js';
 import { offeredWithFeet, withFeetTag } from './feet.js';
+import { patchForObject, type FloorDirt } from '../clean/floorDirt.js';
 
 export interface ActorState {
   readonly id: string;
@@ -62,10 +63,21 @@ export interface HouseholdState {
    * jobs. Absent until the first one.
    */
   readonly flatWork?: { readonly day: number; readonly paid: number } | undefined;
+  /**
+   * Each floor patch's dirt, 0 to 100 (`clean/floorDirt.ts`). Absent in a
+   * household saved before the floor had dirt of its own: it reads as new.
+   */
+  readonly floorDirt?: FloorDirt | undefined;
 }
 
 export interface InteractWorld {
   readonly apartment: InteriorDef;
+  /**
+   * What each device is set to, by object id (`homes/devices.ts`). A verb
+   * that sets a device is only offered while the device is somewhere else.
+   * Absent, every such verb is offered.
+   */
+  readonly devices?: readonly { readonly objectId: string; readonly setting: number }[];
   readonly actors: readonly ActorState[];
   readonly household: HouseholdState;
   readonly clock: SimClock;
@@ -91,6 +103,10 @@ export interface InteractionEffects {
   readonly cleanlinessDelta: number;
   readonly anim: InteractionDef['anim'];
   readonly isChore: boolean;
+  /** The floor patch a sweep cleans, by id; absent for anything that is not a sweep. */
+  readonly sweptPatch?: string;
+  /** The setting the object's device goes to when the action starts. */
+  readonly setsDevice?: number;
 }
 
 /**
@@ -150,6 +166,7 @@ export function resolveInteraction(
   const def = findInteraction(object.kind, verb);
   /* The player's resolver: a roommates' own verb is not his to ask for. */
   if (!def || def.roommatesOnly === true) return { ok: false, reason: REFUSAL.noSuchVerb };
+  if (!deviceAllows(world, object.id, def)) return { ok: false, reason: REFUSAL.alreadySet };
 
   if (actor.busy) return { ok: false, reason: REFUSAL.busy };
 
@@ -193,7 +210,28 @@ export function resolveInteraction(
       cleanlinessDelta: def.cleanlinessDelta,
       anim: def.anim,
       isChore: def.chore === true,
+      ...bodyExtras(world.apartment, object.id, def),
     },
+  };
+}
+
+/** False when the verb would set a device to what it is already set to. */
+export function deviceAllows(world: InteractWorld, objectId: string, def: InteractionDef): boolean {
+  if (def.setsDevice === undefined || world.devices === undefined) return true;
+  const device = world.devices.find((d) => d.objectId === objectId);
+  return device === undefined || device.setting !== def.setsDevice;
+}
+
+/** What a sweep or a switch carries beyond the common effects. */
+export function bodyExtras(
+  apartment: InteriorDef,
+  objectId: string,
+  def: InteractionDef,
+): Pick<InteractionEffects, 'sweptPatch' | 'setsDevice'> {
+  const patch = def.sweeps === true ? patchForObject(apartment, objectId) : undefined;
+  return {
+    ...(patch === undefined ? {} : { sweptPatch: patch.id }),
+    ...(def.setsDevice === undefined ? {} : { setsDevice: def.setsDevice }),
   };
 }
 
@@ -235,7 +273,12 @@ export function interactablesInRange(
   const found: Interactable[] = [];
   for (const object of world.apartment.objects) {
     const interactions = interactionsForKind(object.kind)
-      .filter((def) => def.roommatesOnly !== true && offeredWithFeet(def, actor.feet))
+      .filter(
+        (def) =>
+          def.roommatesOnly !== true &&
+          offeredWithFeet(def, actor.feet) &&
+          deviceAllows(world, object.id, def),
+      )
       .map((def) => withFeetTag(def, actor.feet));
     if (interactions.length === 0) continue;
     const distance = distanceToObject(actor, object);

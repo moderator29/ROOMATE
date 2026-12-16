@@ -32,10 +32,13 @@ function run(home: HomeState, outsideC: number, minutes: number): HomeState {
 }
 
 describe('the devices in Flat 3B', () => {
-  it('finds the fan and the two ACs the flat now has, all off', () => {
+  it('finds the fans, the TV socket and the three ACs the flat now has, all off', () => {
     const home = flat();
     expect(home.devices.map((d) => [d.objectId, d.kind, d.setting])).toEqual([
       ['fan-living', 'ceiling-fan', 0],
+      ['socket-tv', 'tv', 0],
+      ['fan-standing', 'standing-fan', 0],
+      ['aircon-living', 'ac-split', 0],
       ['aircon-bedroom-a', 'ac-split', 0],
       ['aircon-bedroom-b', 'ac-split', 0],
     ]);

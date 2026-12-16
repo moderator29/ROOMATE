@@ -44,6 +44,11 @@ export type InteractionVerb =
   | 'read'
   | 'work'
   | 'water'
+  /** The broom and the dustpan: the floor's own dirt (`FLOOR_DIRT`). */
+  | 'sweep'
+  /** A device on or off by hand: a plug pushed home, a remote pressed. */
+  | 'switch-on'
+  | 'switch-off'
   /** Open the kitchen at an appliance you are standing at. */
   | 'prepare';
 
@@ -402,6 +407,7 @@ const RINGED_VERBS: readonly InteractionVerb[] = [
   'fold',
   'dry',
   'tidy',
+  'sweep',
   'work',
   'shower',
   'sleep',
@@ -422,6 +428,13 @@ export const INTERACTION_TIMING = {
    * enough that nothing is ever waiting on it.
    */
   quickMinutes: 0.45,
+  /**
+   * A switch worked with the whole body: down to the socket or the fan's
+   * foot switch and back up (2.6 s of clip), or the remote held up at the
+   * wall (1.8 s). Long enough for the clip to land, never a wait.
+   */
+  bendMinutes: 1.8,
+  remoteMinutes: 1.3,
 } as const;
 
 /**
@@ -475,6 +488,18 @@ export interface InteractionDef {
    * they already have slippers on.
    */
   readonly feet?: FeetRule;
+  /**
+   * Sweeps the floor: the dirt on the patch nearest the object is pushed
+   * into a pile and binned, and the flat's cleanliness rises by what was
+   * swept (`FLOOR_DIRT.cleanlinessPerDirt`), on top of `cleanlinessDelta`.
+   */
+  readonly sweeps?: true;
+  /**
+   * Sets the object's device (`homes/devices.ts`) to this setting when the
+   * action starts. Offered only while the device is not already there, so a
+   * fan that is on offers Fan Off and never Fan On.
+   */
+  readonly setsDevice?: number;
 }
 
 export interface FeetRule {
@@ -876,6 +901,103 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     moneyDelta: 0,
     cleanlinessDelta: 2,
     anim: 'reach',
+  },
+  /*
+   * The real physical chores and the real-life things (16 December). Each
+   * one has a body (`BODY_WORK`): the broom on the boards, the bend to the
+   * socket, the remote held up at the wall.
+   */
+  {
+    id: 'sweep-floor',
+    tag: 'Sweep Floor',
+    verb: 'sweep',
+    label: 'Sweep the crumbs into a pile. Bin the pile.',
+    kinds: ['rug', 'counter'],
+    durationMinutes: 15,
+    needDeltas: { energy: -4, sanity: 3 },
+    moneyDelta: 0,
+    cleanlinessDelta: 1,
+    anim: 'scrub',
+    chore: true,
+    sweeps: true,
+  },
+  {
+    id: 'tv-plug-in',
+    tag: 'Plug In TV',
+    verb: 'switch-on',
+    label: 'Push the plug home. Civilisation returns.',
+    kinds: ['socket'],
+    durationMinutes: INTERACTION_TIMING.bendMinutes,
+    needDeltas: { sanity: 2 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'reach',
+    setsDevice: 1,
+  },
+  {
+    id: 'tv-unplug',
+    tag: 'Unplug TV',
+    verb: 'switch-off',
+    label: 'Pull the plug. Somebody has to.',
+    kinds: ['socket'],
+    durationMinutes: INTERACTION_TIMING.bendMinutes,
+    needDeltas: { sanity: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'reach',
+    setsDevice: 0,
+  },
+  {
+    id: 'fan-on',
+    tag: 'Fan On',
+    verb: 'switch-on',
+    label: 'Turn the fan on. Watch the paperwork leave.',
+    kinds: ['standing-fan'],
+    durationMinutes: INTERACTION_TIMING.bendMinutes,
+    needDeltas: { sanity: 3 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'reach',
+    setsDevice: 2,
+  },
+  {
+    id: 'fan-off',
+    tag: 'Fan Off',
+    verb: 'switch-off',
+    label: 'Turn the fan off. The papers settle.',
+    kinds: ['standing-fan'],
+    durationMinutes: INTERACTION_TIMING.bendMinutes,
+    needDeltas: { sanity: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'reach',
+    setsDevice: 0,
+  },
+  {
+    id: 'ac-on',
+    tag: 'AC On',
+    verb: 'switch-on',
+    label: 'Point the remote. Press. Press harder.',
+    kinds: ['air-con', 'ac-split'],
+    durationMinutes: INTERACTION_TIMING.remoteMinutes,
+    needDeltas: { sanity: 4 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'stand-use',
+    setsDevice: 1,
+  },
+  {
+    id: 'ac-off',
+    tag: 'AC Off',
+    verb: 'switch-off',
+    label: 'Off. Someone checked the bill.',
+    kinds: ['air-con', 'ac-split'],
+    durationMinutes: INTERACTION_TIMING.remoteMinutes,
+    needDeltas: { sanity: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'stand-use',
+    setsDevice: 0,
   },
   /*
    * Everything below is the depth pass: a second, third and fourth thing to
@@ -1547,6 +1669,9 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   read: 'Read',
   work: 'Work',
   water: 'Water',
+  sweep: 'Sweep',
+  'switch-on': 'On',
+  'switch-off': 'Off',
   prepare: 'Cook',
 };
 
@@ -1594,6 +1719,10 @@ export const OBJECT_LABEL: Partial<Record<ObjectKind, string>> = {
    */
   rug: 'the rug',
   lamp: 'the lamp',
+  socket: 'the socket',
+  'standing-fan': 'the fan',
+  'air-con': 'the air-con',
+  'ac-split': 'the air-con',
   window: 'the window',
   glazing: 'the window',
   'floor-lamp': 'the lamp',
@@ -1645,6 +1774,7 @@ export const REFUSAL = {
   brokePocket: 'Not enough coins on you.',
   guest: 'Not yours to touch. You are a guest here.',
   alreadyWearing: 'Already on your feet.',
+  alreadySet: 'Already done. Look at it.',
 } as const;
 
 /**

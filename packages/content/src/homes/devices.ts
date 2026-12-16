@@ -72,6 +72,8 @@ export const DEVICE_OF_KIND: Readonly<Partial<Record<ObjectKind, DeviceKind>>> =
   /* The interior kit's wall unit (Lane 7), which Flat 3B now hangs. */
   'air-con': 'ac-split',
   'tv-wall': 'tv',
+  /* The socket the living-room TV is plugged into: plugged in is on. */
+  socket: 'tv',
 };
 
 /** The comfort bands, coolest first, and the word a player reads for each. */
@@ -130,6 +132,11 @@ export const HOME_COPY = {
   billPaid: 'Electricity paid. The meter is quiet again.',
   billWaiting: 'The electricity bill is waiting. So is the meter.',
   acOn: 'The AC hums into life.',
+  plugIn: 'Plugged in. The TV wakes up.',
+  unplug: 'Unplugged. The TV goes dark. Peace.',
+  fanOn: 'The fan spins up. Papers everywhere.',
+  fanOff: 'The fan winds down.',
+  acOff: 'The AC sighs and stops.',
   tooFar: 'Walk over to it first.',
 } as const;
 
@@ -153,4 +160,33 @@ export const DEVICE_FEEL = {
   /** The fan's loudness at each setting, at the device. */
   fanGain: [0, 0.22, 0.34, 0.48],
   acGain: 0.4,
+} as const;
+
+/**
+ * Moving air you can see (16 December): curtains that swing while a fan or
+ * an AC in their room runs, and the bills on the living-room table, which
+ * a fan on full blows clean off it. Tuning for `scene/Breeze.tsx`.
+ */
+export const BREEZE = {
+  /** Curtains hung as moving parts, so the air can swing them. */
+  swaying: ['curtains-living', 'curtains-living-east'],
+  /** How far a curtain swings at the most, radians, and how fast it breathes. */
+  curtainSwayRad: 0.16,
+  curtainHz: 0.55,
+  /** Past this many metres from the device, nothing moves. */
+  reachM: 4.5,
+  /** The bills on the table: where they lie, and where the fan sends them. */
+  bills: [
+    { x: 6.8, z: 3.05, turn: 0.2, floorX: 6.1, floorZ: 4.3, floorTurn: 1.3 },
+    { x: 7.05, z: 3.35, turn: -0.35, floorX: 6.45, floorZ: 4.7, floorTurn: -0.6 },
+    { x: 7.3, z: 3.1, turn: 0.6, floorX: 6.9, floorZ: 4.55, floorTurn: 2.2 },
+  ],
+  billTableY: 0.755,
+  /** Seconds the fan has to run before the first bill goes, and each one's flight. */
+  billsAfterS: 0.8,
+  billFlightS: 1.5,
+  billStaggerS: 0.35,
+  /** Which device blows them, and the clear-up that puts them back. */
+  billsFan: 'fan-standing',
+  billsBackOn: 'table-clear',
 } as const;

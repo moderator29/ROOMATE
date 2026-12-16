@@ -69,7 +69,14 @@ function fovAt(keys: readonly CamKey[], t: number): number {
   return keys[keys.length - 1]?.fov ?? keys[0]?.fov ?? DEFAULT_FOV;
 }
 
-export function ShotCamera({ shots }: { readonly shots: readonly Shot[] }): null {
+export function ShotCamera({
+  shots,
+  seconds = filmSeconds,
+}: {
+  readonly shots: readonly Shot[];
+  /** The clock the shots are timed on; film 3's own unless a film passes its own. */
+  readonly seconds?: () => number;
+}): null {
   const built = useMemo<readonly Built[]>(
     () =>
       shots.map((shot) =>
@@ -93,7 +100,7 @@ export function ShotCamera({ shots }: { readonly shots: readonly Shot[] }): null
   );
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
-    const t = filmSeconds();
+    const t = seconds();
     const current =
       built.find((b) => t >= b.shot.from && t < b.shot.to) ??
       (t < (built[0]?.shot.from ?? 0) ? built[0] : built[built.length - 1]);

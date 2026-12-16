@@ -194,12 +194,14 @@ function Actor({
   lines,
   objects,
   locate,
+  acting,
 }: {
   readonly id: CharacterId;
   readonly blocking: readonly Blocking[];
   readonly lines: readonly DirectedLine[];
   readonly objects: readonly InteriorObjectDef[];
   readonly locate: Locate;
+  readonly acting?: StageActing | undefined;
 }): React.JSX.Element {
   const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
   const [carrying, setCarrying] = useState<readonly string[]>([]);
@@ -222,6 +224,7 @@ function Actor({
     m.action = state.action;
     m.clip = state.clip;
     m.clipFallback = state.fallback;
+    m.held = state.held;
     m.expression = state.expression;
     m.sauce = state.sauce;
     m.gesture =
@@ -236,6 +239,7 @@ function Actor({
       ground.position.set(state.x, CONTACT_LIFT_M, state.z);
       ground.visible = m.rest === null;
     }
+    acting?.(id, m);
     const key = state.carry.join(',');
     if (key !== carried.current) {
       carried.current = key;
@@ -285,6 +289,7 @@ function Witness({
   const [x, y, z] = witness.at;
   useFrame((_, delta) => {
     const g = body.current;
+    if (g !== null) g.visible = sceneClock.time >= (witness.from ?? -Infinity);
     const target = locate(witness.watches);
     if (g === null || target === undefined) return;
     const want = yawTowards({ x, z }, { x: target[0], z: target[1] });
@@ -522,7 +527,14 @@ export interface DirectedStageProps {
   readonly objects: readonly InteriorObjectDef[];
   /** What the feet land on, for the footsteps. Wood unless the home says otherwise. */
   readonly floor?: SceneFloor;
+  /** Lines as bubbles over heads; a film with captions and real voices leaves them out. */
+  readonly bubbles?: boolean;
+  /** Runs on each raccoon's motion every frame after the blocking: a film's lip flap. */
+  readonly acting?: StageActing;
 }
+
+/** A last word on a staged raccoon's motion each frame, by id. */
+export type StageActing = (id: CharacterId, motion: Motion) => void;
 
 /** Everything a directed scene puts in the home, to be mounted inside `HouseScene`. */
 export function DirectedStage({
@@ -530,6 +542,8 @@ export function DirectedStage({
   objects,
   floor = 'wood',
   driven = false,
+  bubbles = true,
+  acting,
 }: DirectedStageProps): React.JSX.Element {
   useEffect(() => {
     if (!driven) sceneClock.time = 0;
@@ -565,6 +579,7 @@ export function DirectedStage({
           lines={scene.lines}
           objects={objects}
           locate={locate}
+          acting={acting}
         />
       ))}
       <Props scene={scene} />
@@ -573,7 +588,7 @@ export function DirectedStage({
           <Witness witness={scene.witness} locate={locate} />
         </Suspense>
       )}
-      <Bubbles scene={scene} locate={locate} />
+      {bubbles ? <Bubbles scene={scene} locate={locate} /> : null}
     </>
   );
 }

@@ -139,6 +139,12 @@ import { TripBeat } from '../world/coast/play/TripBeat.tsx';
 import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
 import { ActionFeedback } from './ActionFeedback.tsx';
 import { DeviceAnimator } from './devices/DeviceAnimator.tsx';
+import { FlatFloorCrumbs } from '../scene/FloorCrumbs.tsx';
+import { FlatBreeze } from '../scene/Breeze.tsx';
+import { seedFromString } from '@roomate/sim';
+
+/** The flat's crumbs lie where this seed puts them, the same on every visit. */
+const FLOOR_SEED = seedFromString(FLAT_3B.id);
 import { DevicePanel } from './devices/DevicePanel.tsx';
 import { VerbSounds } from '../audio/VerbSounds.tsx';
 import { StandSpot } from './StandSpot.tsx';
@@ -417,6 +423,9 @@ export function FlatGame({
    * when it ends, rather than one per progress tick.
    */
   const flatAction = useGameStore((s) => s.action?.anim ?? null);
+  /* The chore's real body (`BODY_WORK`), phase by phase: one render per phase. */
+  const actionClip = useGameStore((s) => s.action?.clip ?? null);
+  const actionHeld = useGameStore((s) => s.action?.held ?? null);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
@@ -737,7 +746,8 @@ export function FlatGame({
                     gesture={playerGesture}
                     worn={outfit}
                     carrying={carrying}
-                    clip={cooking ? 'cook' : null}
+                    clip={cooking ? 'cook' : actionClip}
+                    held={actionHeld}
                   />
                 </CharacterSunburn>
               ) : null}
@@ -757,6 +767,9 @@ export function FlatGame({
                     <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />
                   ) : null}
                   <DeviceAnimator objects={interior.objects} motion={motion} />
+                  {/* The floor's own dirt, which the broom really moves (`clean/floorDirt.ts`). */}
+                  {interior.id === FLAT_3B.id ? <FlatFloorCrumbs seed={FLOOR_SEED} /> : null}
+                  {interior.id === FLAT_3B.id ? <FlatBreeze objects={interior.objects} /> : null}
                   <TagProjector />
                   <PropAnimator objects={interior.objects} />
                   <FocusRing />

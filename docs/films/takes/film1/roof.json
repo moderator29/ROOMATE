@@ -1,0 +1,11 @@
+{
+  "slot": "roof",
+  "seconds": 12,
+  "lines": [],
+  "cues": [
+    {
+      "at": 0,
+      "sound": "tone-snow-hush"
+    }
+  ]
+}

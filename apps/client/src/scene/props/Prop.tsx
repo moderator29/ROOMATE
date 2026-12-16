@@ -15,6 +15,7 @@ import { useEffect, useMemo } from 'react';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
+  BREEZE,
   DEVICE_OF_KIND,
   arrivesLate,
   furnitureModelFor,
@@ -180,7 +181,9 @@ export function Scenery({
       // Only a prop a player can act on keeps its moving parts out of the
       // merge. A bedside lamp nobody can switch on is a mesh like any other.
       const animatable =
-        (object.verbs?.length ?? 0) > 0 || DEVICE_OF_KIND[object.kind] !== undefined;
+        (object.verbs?.length ?? 0) > 0 ||
+        DEVICE_OF_KIND[object.kind] !== undefined ||
+        (BREEZE.swaying as readonly string[]).includes(object.id);
       const built = build(object);
       /*
        * A kind with an approved model is drawn from it, keeping only its

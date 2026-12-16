@@ -1,0 +1,315 @@
+/*
+ * Film 1's overlays, in the game's own type, palette and radii
+ * (`styles/tokens.css`). Every size is a multiple of `--u`, one 720th of
+ * the frame's height, so a preview at any size is the film scaled. Nothing
+ * here animates on its own: the frame sets every value.
+ */
+
+.layer {
+  --u: calc(100vh / 720);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-text);
+  color: var(--c-cream);
+  z-index: 100;
+}
+
+.black {
+  position: absolute;
+  inset: 0;
+  background: var(--c-scrim-deep);
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: var(--c-gold-light);
+}
+
+/* The hook's freeze: the frame held, a cool vignette drawn in. */
+.freeze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    transparent 52%,
+    color-mix(in srgb, var(--c-scrim-deep) 55%, transparent) 100%
+  );
+}
+
+/* ------------------------------------------------------------- motto */
+
+.motto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 8);
+  background: radial-gradient(ellipse at 50% 42%, var(--c-night-lift) 0%, var(--c-ink) 72%);
+}
+
+.mottoLine,
+.mottoTurn {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.mottoLine {
+  font-size: calc(var(--u) * 50);
+  line-height: 1.1;
+  color: var(--c-cream);
+}
+
+.mottoTurn {
+  margin-top: calc(var(--u) * 18);
+  font-size: calc(var(--u) * 38);
+  color: var(--c-identity-gold);
+}
+
+/* The family's soft gold underline, drawn in from the left. */
+.underline {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(var(--u) * -10);
+  height: calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-identity-gold) 18%,
+    var(--c-identity-gold) 82%,
+    transparent
+  );
+  opacity: 0.7;
+  transform-origin: left center;
+}
+
+.mottoMark {
+  position: absolute;
+  bottom: calc(var(--u) * 52);
+  height: calc(var(--u) * 48);
+}
+
+/* ------------------------------------------------------------- line-up */
+
+.bug {
+  position: absolute;
+  top: calc(var(--u) * 28);
+  right: calc(var(--u) * 36);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 8) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 12);
+  background: color-mix(in srgb, var(--c-scrim) 62%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: calc(var(--u) * 17);
+  font-weight: 700;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 3) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 8);
+  background: var(--c-identity-gold);
+  color: var(--c-ink);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: calc(var(--u) * 14);
+}
+
+.liveDot {
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  border-radius: 50%;
+  background: var(--c-ink);
+}
+
+.bugText {
+  letter-spacing: 0.02em;
+}
+
+.star {
+  position: absolute;
+  left: calc(var(--u) * 48);
+  bottom: calc(var(--u) * 116);
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-radius: calc(var(--u) * 16);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-scrim) 74%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 30) rgb(0 0 0 / 30%);
+}
+
+.starNumber {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--u) * 78);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--u) * 52);
+}
+
+.starBody {
+  padding: calc(var(--u) * 14) calc(var(--u) * 24) calc(var(--u) * 14) calc(var(--u) * 20);
+}
+
+.starName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 34);
+  line-height: 1.05;
+}
+
+.starRole {
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * 10);
+  font-size: calc(var(--u) * 17);
+  color: var(--c-cream-soft);
+}
+
+.stats {
+  display: grid;
+  gap: calc(var(--u) * 4);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  gap: calc(var(--u) * 12);
+  justify-content: space-between;
+  font-size: calc(var(--u) * 17);
+}
+
+.stat dt {
+  color: var(--c-cream-soft);
+}
+
+.stat dd {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 800;
+  color: var(--c-identity-gold);
+}
+
+.rosterTag {
+  position: absolute;
+  left: calc(var(--u) * 48);
+  bottom: calc(var(--u) * 60);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 32);
+  text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 12) rgb(0 0 0 / 60%);
+}
+
+.rosterBar {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 34);
+  border-radius: calc(var(--u) * 3);
+  background: var(--c-identity-gold);
+}
+
+/* ------------------------------------------------------------- titles */
+
+/* The family's location card: lower left, a small gold rule above it. */
+.title {
+  position: absolute;
+  left: calc(var(--u) * 48);
+  bottom: calc(var(--u) * 150);
+  padding: calc(var(--u) * 14) calc(var(--u) * 24) calc(var(--u) * 14) calc(var(--u) * 20);
+  border-radius: calc(var(--u) * 14);
+  background: color-mix(in srgb, var(--c-scrim) 58%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 24) rgb(0 0 0 / 22%);
+}
+
+.titleRule {
+  display: block;
+  width: calc(var(--u) * 54);
+  height: calc(var(--u) * 4);
+  margin-bottom: calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 2);
+  background: var(--c-identity-gold);
+  transform-origin: left center;
+}
+
+.titlePlace {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 36);
+  line-height: 1.05;
+}
+
+.titleDetail {
+  margin: calc(var(--u) * 4) 0 0;
+  font-size: calc(var(--u) * 18);
+  color: var(--c-cream-soft);
+}
+
+/* ------------------------------------------------------------- captions */
+
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 40);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  max-width: 58%;
+  padding: calc(var(--u) * 9) calc(var(--u) * 18) calc(var(--u) * 9) calc(var(--u) * 9);
+  border-radius: calc(var(--u) * 14);
+  background: color-mix(in srgb, var(--c-scrim) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.captionName {
+  flex: none;
+  padding: calc(var(--u) * 4) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 9);
+  font-weight: 800;
+  font-size: calc(var(--u) * 15);
+  letter-spacing: 0.02em;
+}
+
+.captionText {
+  font-weight: 700;
+  font-size: calc(var(--u) * 23);
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------- time-lapse */
+
+.lapse {
+  position: absolute;
+  top: calc(var(--u) * 92);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 6) calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 12);
+  background: color-mix(in srgb, var(--c-scrim) 66%, transparent);
+  font-weight: 800;
+  font-size: calc(var(--u) * 18);
+  color: var(--c-identity-gold);
+}

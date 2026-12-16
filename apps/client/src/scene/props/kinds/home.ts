@@ -34,6 +34,11 @@ export const DEVICE_NODE = {
   flap: 'flap',
   light: 'light',
   screen: 'screen',
+  /** A socket's plug: pushed home while its device is on, pulled out while off. */
+  plug: 'plug',
+  /** A curtain's two sides, hung from the track: the air from a fan or an AC moves them. */
+  drapeLeft: 'drape-left',
+  drapeRight: 'drape-right',
 } as const;
 
 /** A whole number of blades round a hub, each one a flat paddle. */
@@ -115,7 +120,8 @@ export function standingFan(o: InteriorObjectDef): Part[] {
     cylinder(HOME_PROPS.acBody, [0, 0.03, 0], [w * 0.36, w * 0.4, 0.06]),
     cylinder(PROPS.steel, [0, (h - r * 1.2) / 2, 0], [0.018, 0.022, h - r * 1.2]),
     box(PROPS.charcoal, [0, neck[1], -0.04], [0.1, 0.1, 0.14], { node: head, pivot: neck }),
-    cylinder(HOME_PROPS.acBody, centre, [r, r, 0.025], {
+    // The back of the cage dark, so the pale blades read turning against it.
+    cylinder(PROPS.charcoal, centre, [r, r, 0.025], {
       node: head,
       pivot: neck,
       turn: [Math.PI / 2, 0, 0],
@@ -492,7 +498,13 @@ export function curtains(o: InteriorObjectDef): Part[] {
       // Alternate folds stand forward and back, which is what a gathered
       // curtain looks like from the room.
       const z = i % 2 === 0 ? 0.015 : -0.015;
-      parts.push(cylinder(C.curtain, [x, h / 2, z], [FOLD * 0.42, FOLD * 0.5, h]));
+      /* Each side hangs from the track as one node, so moving air can swing it (`Breeze.tsx`). */
+      parts.push(
+        cylinder(C.curtain, [x, h / 2, z], [FOLD * 0.42, FOLD * 0.5, h], {
+          node: side < 0 ? DEVICE_NODE.drapeLeft : DEVICE_NODE.drapeRight,
+          pivot: [inner + side * stack * 0.5, h, 0],
+        }),
+      );
     }
   }
   return parts;
@@ -653,5 +665,31 @@ export function glassBalustrade(o: InteriorObjectDef): Part[] {
     box(C.frame, [0, 0.04, 0], [w, 0.08, 0.07]),
     box(C.glass, [0, h / 2, 0], [w, h - 0.06, 0.015], { surface: 'soft', opacity: 0.3 }),
     box(C.frame, [0, h - 0.015, 0], [w, 0.03, 0.04]),
+  ];
+}
+
+/**
+ * A wall socket at skirting height, with the TV's lead plugged into it: a
+ * rounded white plate, two dark slots, and the plug, which is its own node
+ * so the device animator can pull it out and push it home. The lead drops
+ * from the plug to the floor and runs off towards the set. The object's
+ * underside is the socket's, so the floor is `elevation` below it.
+ */
+export function socket(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const floor = -(o.elevation ?? 0);
+  const face = d / 2;
+  const plugAt: [number, number, number] = [0, h / 2, face + 0.018];
+  const lead = Math.abs(floor) + h / 2;
+  return [
+    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
+    box(PROPS.charcoal, [-w * 0.16, h * 0.55, face + 0.001], [0.008, 0.02, 0.003]),
+    box(PROPS.charcoal, [w * 0.16, h * 0.55, face + 0.001], [0.008, 0.02, 0.003]),
+    round(PROPS.charcoal, plugAt, [w * 0.42, h * 0.5, 0.036], { node: DEVICE_NODE.plug, pivot: plugAt }),
+    box(PROPS.charcoal, [0, h / 2 - lead / 2, face + 0.03], [0.01, lead, 0.01], {
+      node: DEVICE_NODE.plug,
+      pivot: plugAt,
+    }),
+    box(PROPS.charcoal, [0.25, floor + 0.005, face + 0.03], [0.5, 0.01, 0.01]),
   ];
 }

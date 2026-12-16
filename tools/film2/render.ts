@@ -4,7 +4,11 @@
  *
  *   nice npx tsx tools/film2/render.ts --shot hero-corner --out seg/hero-corner.mp4 \
  *     [--url http://127.0.0.1:5173] [--size 1280x592] [--every 1] [--stills 2,7.5]
- *     [--stills-only] [--cut-only]
+ *     [--stills-only] [--cut-only] [--frames 330:660]
+ *
+ * `--frames a:b` draws only frames a to b - 1 into the segment, running the
+ * page on unseen up to a: a long shot is rendered in chunks, one short
+ * browser run each, and the chunks joined (`chunks.ts`).
  *
  * `--cut-only` draws every frame only where the cut (`edit.ts`) uses the
  * shot, with a little to spare; elsewhere the page runs on in steps of seven
@@ -51,6 +55,8 @@ interface Options {
   readonly stills: readonly number[];
   readonly stillsOnly: boolean;
   readonly cutOnly: boolean;
+  /** The frames drawn, `[from, to)`; the whole shot when not asked. */
+  readonly frames: readonly [number, number] | null;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -79,7 +85,16 @@ function readOptions(args: readonly string[]): Options {
       .map(Number),
     stillsOnly: args.includes('--stills-only'),
     cutOnly: args.includes('--cut-only'),
+    frames: framesOption(option(args, 'frames')),
   };
+}
+
+function framesOption(text: string | undefined): readonly [number, number] | null {
+  if (text === undefined) return null;
+  const [a, b] = text.split(':').map(Number);
+  if (a === undefined || b === undefined || !Number.isInteger(a) || !Number.isInteger(b) || b <= a)
+    throw new Error('--frames wants from:to, whole frames, to after from');
+  return [a, b];
 }
 
 /** The shot's page and query: the place, the hour, the season, held on frame one. */
@@ -200,9 +215,18 @@ async function main(): Promise<void> {
     const lines = shotLines(shot);
     let shotCount = 0;
     let held: string | null = null;
-    for (let frame = 0; frame < total; frame += 1) {
+    const [first, end] = options.frames ?? [0, total];
+    /* Up to the chunk: the page runs on unseen, in steps under a ride clock's quarter second. */
+    let start = 0;
+    while (start < first) {
+      const ahead = Math.min(RUN_ON, first - start);
+      await step(page, ahead);
+      start += ahead;
+    }
+    if (inFlight.count > 0) await quiet(page, inFlight, 1000);
+    for (let frame = first; frame < Math.min(total, end); frame += 1) {
       const t = (frame + 1) / FPS;
-      const ahead = Math.min(RUN_ON, total - frame);
+      const ahead = Math.min(RUN_ON, Math.min(total, end) - frame);
       if (
         held !== null &&
         !wanted.has(frame) &&

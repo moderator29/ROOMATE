@@ -30,7 +30,7 @@ import type { StationMaterials } from './stationMaterials.ts';
 
 const T = RIVERSIDE_CENTRAL.train;
 /** Car floor, level with the platform. */
-const FLOOR = 0.02;
+export const FLOOR = 0.02;
 const ROOF = RAIL_TOP + T.carHeight;
 const SKIRT = RAIL_TOP + 0.55;
 const DOOR_X = [-6.2, 0, 6.2] as const;

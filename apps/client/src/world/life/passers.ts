@@ -85,6 +85,8 @@ export interface Passers {
     readonly weather: { readonly density: number; readonly pace: number };
     /** Snow on the ground: the grit crew is out. */
     readonly snow: boolean;
+    /** Raining: everybody hurries in close under the awnings, and nobody stops. */
+    readonly wet?: boolean;
   }): void;
 }
 
@@ -177,6 +179,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
   let density = 1;
   let paceScale = 1;
   let snowing = false;
+  let raining = false;
 
   const renew = (group: Group, index: number, hour: number): void => {
     const share =
@@ -228,7 +231,8 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
   return {
     people,
     capacity: most,
-    step({ dt, hour, viewer, vehicles, cast, weather, snow }) {
+    step({ dt, hour, viewer, vehicles, cast, weather, snow, wet = false }) {
+      raining = wet;
       if (rings.length === 0) return;
       density = weather.density;
       paceScale = weather.pace;
@@ -276,7 +280,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           group.stopped = Math.max(0, group.stopped - dt);
         } else {
           group.s += group.dir * group.pace * dt;
-          if (!group.gritter && roll() < P.windowPerSecond * dt) {
+          if (!group.gritter && !raining && roll() < P.windowPerSecond * dt) {
             group.stopped =
               P.windowSeconds.min + (P.windowSeconds.max - P.windowSeconds.min) * roll();
           }
@@ -300,6 +304,9 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
           const back = m === 2 ? P.behindM : 0;
           let lateral = group.lane + side * P.besideM;
+          if (raining && !group.gritter) {
+            lateral = inward * P.rainInM + group.lane * P.rainLaneShare + side * P.besideM;
+          }
           if (stopped) lateral += inward * P.windowStepM;
           let x = at.x + nx * lateral - tx * back;
           let z = at.z + nz * lateral - tz * back;

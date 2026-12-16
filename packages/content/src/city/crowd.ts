@@ -1418,6 +1418,33 @@ export const CITY_PASSERS = {
   windowStepM: 0.9,
   /** A group the hour keeps in asks again after this many seconds. */
   outSeconds: 20,
+  /**
+   * In the rain: hurrying in close under the shop awnings, out of the wet,
+   * metres in from the pavement's middle towards the fronts, both ways. No
+   * window shopping in the rain.
+   */
+  rainInM: 1.1,
+  /** Each way keeps this much of its own side, even tucked in. */
+  rainLaneShare: 0.35,
+} as const;
+
+/**
+ * Sitting out on a good day (the founder, 16 December, follow-up 3): the
+ * terrace stools fill with people with a coffee, chatting at the table
+ * (`world/life/terrace.ts`). How many of the stools by weather; nobody in
+ * the rain.
+ */
+export const TERRACE_SITTERS = {
+  shareByWeather: { bright: 0.75, overcast: 0.3, rain: 0, sleet: 0 } as Readonly<
+    Record<WeatherId, number>
+  >,
+  /** Out between these hours. */
+  hours: { from: 8, to: 21.5 },
+  /** Stools this close share a table and a conversation, metres. */
+  tableM: 1.7,
+  /** A stool somebody from the crowd is on, within this, is left to them. */
+  takenM: 0.45,
+  drawWithinM: 60,
 } as const;
 
 /**

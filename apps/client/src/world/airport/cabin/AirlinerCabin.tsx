@@ -37,11 +37,17 @@ import {
   type CabinSlot,
 } from './cabinKit.ts';
 import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
-import { flightMapTexture, seatbeltSignTexture, windowTexture } from './cabinTextures.ts';
+import {
+  cabinBrandTexture,
+  flightMapTexture,
+  seatbeltSignTexture,
+  windowTexture,
+} from './cabinTextures.ts';
 
 const SLOTS: readonly CabinSlot[] = [
   'cloth',
   'cover',
+  'brand',
   'plastic',
   'shell',
   'metal',
@@ -82,6 +88,8 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
         emissiveMap: maps.map,
         emissiveIntensity: 1,
       });
+    case 'brand':
+      return new MeshStandardMaterial({ map: maps.brand, roughness: 0.85 });
     case 'sky':
       return new MeshStandardMaterial({
         color: '#000000',
@@ -111,12 +119,15 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
 function useMaps(airborne: boolean): {
   readonly map: ReturnType<typeof flightMapTexture>;
   readonly window: ReturnType<typeof windowTexture>;
+  readonly brand: ReturnType<typeof cabinBrandTexture>;
 } {
   const map = useMemo(() => flightMapTexture(), []);
   const window = useMemo(() => windowTexture(airborne), [airborne]);
+  const brand = useMemo(() => cabinBrandTexture(), []);
   useEffect(() => () => map?.dispose(), [map]);
   useEffect(() => () => window?.dispose(), [window]);
-  return { map, window };
+  useEffect(() => () => brand?.dispose(), [brand]);
+  return { map, window, brand };
 }
 
 export function AirlinerCabin({

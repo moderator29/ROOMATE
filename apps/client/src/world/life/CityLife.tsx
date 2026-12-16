@@ -15,7 +15,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
+import {
+  CITY_CROWD_LITE,
+  CLOCK,
+  CROWD,
+  LAMPS,
+  SLEET,
+  isWetWeather,
+  type WeatherId,
+} from '@roomate/content';
 import {
   clockHour,
   createClock,
@@ -24,8 +32,10 @@ import {
   stepCrowd,
   tickClock,
   type CrowdPerson,
+  type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdVehicle,
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
@@ -33,7 +43,13 @@ import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
-import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
+import {
+  reportCharacters,
+  spotsOfKind,
+  useCharacterSource,
+  type CharacterSpot,
+} from '../presence/characterSpots.ts';
+import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -70,23 +86,26 @@ interface CityLifeProps {
   readonly breathe?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
-  /**
-   * A stretch of street the crowd is not drawn in, district metres: the
-   * street story's stage, so nobody wanders through a comedy beat. They
-   * still walk there in the simulation; they are only not drawn.
-   */
-  readonly keepOut?: KeepOut;
 }
 
-export interface KeepOut {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minZ: number;
-  readonly maxZ: number;
-}
-
-function outside(keepOut: KeepOut, at: { readonly x: number; readonly z: number }): boolean {
-  return at.x < keepOut.minX || at.x > keepOut.maxX || at.z < keepOut.minZ || at.z > keepOut.maxZ;
+/**
+ * The scene's vehicles as the crowd steps round them. The footprints are
+ * already the square that holds each body at its heading, so they go in
+ * square to the axes; written into `out`, so a frame allocates nothing new
+ * once the street is full.
+ */
+function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVehicle[] {
+  out.length = 0;
+  for (const box of boxes) {
+    out.push({
+      x: (box.minX + box.maxX) / 2,
+      z: (box.minZ + box.maxZ) / 2,
+      facing: 0,
+      length: box.maxZ - box.minZ,
+      width: box.maxX - box.minX,
+    });
+  }
+  return out;
 }
 
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
@@ -104,13 +123,14 @@ export function CityLife({
   onSky,
   breathe = false,
   onSample,
-  keepOut,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  const vehicles = useRef<CrowdVehicle[]>([]);
+  const cast = useRef<CharacterSpot[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -143,15 +163,15 @@ export function CityLife({
       viewer: viewerRef.current,
       dtSeconds: dt,
       weather,
+      vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
+      /* The roommates playing a scene here: walked round, never through, never hidden. */
+      cast: spotsOfKind('staged', cast.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
     cost.current.ticks += 1;
     crowd.current = stepped.state;
-    people.current =
-      keepOut === undefined
-        ? stepped.snapshot.people
-        : stepped.snapshot.people.filter((person) => outside(keepOut, person));
+    people.current = stepped.snapshot.people;
     reportCharacters(presence, people.current);
 
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
@@ -183,6 +203,7 @@ export function CityLife({
         capacity={CROWD.population}
         viewerRef={viewerRef}
         rolesRef={roles}
+        lite={CITY_CROWD_LITE}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
       />
       <Lamps layout={layout} strength={glow} />

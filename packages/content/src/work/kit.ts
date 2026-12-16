@@ -19,12 +19,15 @@
  * The colours are `city/crowd.ts`'s `WORKWEAR` colours, so a raccoon in a
  * porter's tabard and the porter in the crowd are wearing one green, not
  * two that nearly match. No print, no badge, no insignia, no lettering: a
- * reflective band is a shape, and a staff card is a plain card.
+ * reflective band is a shape, and a staff card is a plain card. The one
+ * exception is ROOMATE's own: the cabin crew's gold wings, because the
+ * airline is ours (DECISIONS, 16 December).
  */
 
 import { PALETTE, PROPS } from '../palette.js';
 import { WORKWEAR, type WorkwearId } from '../city/crowd.js';
 import { MEND_COLOURS } from '../city/hospital.js';
+import { ROOMATE_LIVERY_COLOURS } from '../flight/livery.js';
 import type { GarmentDef } from '../garments.js';
 import type { Outfit } from '../wearables.js';
 
@@ -141,6 +144,15 @@ export const WORK_KIT: readonly WorkKitDef[] = [
     trim: PROPS.linenBlue,
     rides: 'trunk',
   },
+  /* ROOMATE cabin crew: gold wings and crown on an indigo bar, pinned on the chest. */
+  {
+    itemId: 'kit-crew-wings',
+    cut: 'wingPin',
+    slot: 'neck',
+    colour: ROOMATE_LIVERY_COLOURS.indigo,
+    trim: ROOMATE_LIVERY_COLOURS.gold,
+    rides: 'trunk',
+  },
   /* A staff card on a cord. A plain card: no name, no photo, no mark. */
   {
     itemId: 'kit-lanyard',
@@ -247,7 +259,8 @@ export type CostumeId =
   | 'court-counsel'
   | 'court-clerk'
   | 'caretaker-belt'
-  | 'staff-pass';
+  | 'staff-pass'
+  | 'cabin-crew';
 
 /**
  * The work costumes, as outfits.
@@ -297,6 +310,8 @@ export const WORK_COSTUMES: Readonly<Record<CostumeId, Outfit>> = {
    * co-working floor and the bank.
    */
   'staff-pass': { neck: 'kit-lanyard' },
+  /* ROOMATE's cabin crew: the airline's wings over the crew member's own look. */
+  'cabin-crew': { neck: 'kit-crew-wings' },
 };
 
 /**

@@ -41,6 +41,7 @@ export * from './quests/quests.js';
 export * from './speech/speech.js';
 export * from './humour/humour.js';
 export * from './ai/types.js';
+export { findPath, navGridFor, type NavGrid } from './ai/navigate.js';
 export * from './ai/schedule.js';
 export * from './ai/reservations.js';
 export * from './ai/memory.js';

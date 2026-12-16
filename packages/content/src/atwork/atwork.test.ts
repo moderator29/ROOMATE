@@ -253,8 +253,9 @@ describe('costumes', () => {
       for (const shift of worker.rota) if (shift.costume !== null) worn.add(shift.costume);
     }
     const unworn = (Object.keys(WORK_COSTUMES) as CostumeId[]).filter((id) => !worn.has(id));
-    /* The crowd's workwear is worn by the crowd (`city/crowd.ts`), not the rota. */
-    expect(unworn.sort()).toEqual(['hi-vis', 'night-vest']);
+    /* The crowd's workwear is worn by the crowd (`city/crowd.ts`) and the cabin
+       crew's uniform by the crew on board (`airport/cabin/CabinPeople.tsx`), not the rota. */
+    expect(unworn.sort()).toEqual(['cabin-crew', 'hi-vis', 'night-vest']);
   });
 });
 

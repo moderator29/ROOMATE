@@ -1,9 +1,21 @@
 /**
- * The cabin's two painted surfaces: the seat-back flight map (FLY-013) and
- * what a window shows, the field on the ground or cloud in the air.
+ * The cabin's painted surfaces: the seat-back flight map (FLY-013), what a
+ * window shows (the field on the ground or cloud in the air), the seatbelt
+ * sign, and ROOMATE's own brand on the headrest covers and the bulkheads.
  */
 
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
+import {
+  ROOMATE_AIRLINE_NAME,
+  ROOMATE_CABIN_BRAND as CABIN_BRAND,
+  ROOMATE_LIVERY_COLOURS,
+} from '@roomate/content';
+import {
+  paintRingMark,
+  paintWordmark,
+  whenBrandFaceLoads,
+  wordmarkWidth,
+} from '../brand/roomateMark.ts';
 
 const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
@@ -160,4 +172,100 @@ export function seatbeltSignTexture(): Texture | null {
   g.stroke();
   g.fillRect(84, 48, 10, 10);
   return finish(g);
+}
+
+/** The brand sheet's size, and where its two pictures sit in it, as texture coordinates. */
+const BRAND_W = 512;
+const BRAND_H = 640;
+const COVER_PX = { top: 0, bottom: 204 } as const;
+const BULKHEAD_PX = { top: 224, bottom: 630 } as const;
+
+/** A picture's rectangle in the brand sheet: u across, v up (the canvas is flipped). */
+export interface UvRect {
+  readonly u0: number;
+  readonly u1: number;
+  readonly v0: number;
+  readonly v1: number;
+}
+
+const rectOf = (px: { top: number; bottom: number }): UvRect => ({
+  u0: 0,
+  u1: 1,
+  v0: 1 - px.bottom / BRAND_H,
+  v1: 1 - px.top / BRAND_H,
+});
+
+export const COVER_UV = rectOf(COVER_PX);
+export const BULKHEAD_UV = rectOf(BULKHEAD_PX);
+
+/** The headrest cover: cream cloth, an indigo foot with a gold rule, the name with its crown. */
+function paintCover(g: CanvasRenderingContext2D): void {
+  const { top, bottom } = COVER_PX;
+  const h = bottom - top;
+  g.fillStyle = CABIN_BRAND.coverCloth;
+  g.fillRect(0, top, BRAND_W, h);
+  /* A faint weave, so it reads as cloth and not as card. */
+  g.globalAlpha = 0.05;
+  g.fillStyle = '#5b5040';
+  for (let y = top; y < bottom; y += 3) g.fillRect(0, y, BRAND_W, 1);
+  g.globalAlpha = 1;
+  const foot = h * 0.22;
+  g.fillStyle = CABIN_BRAND.coverBand;
+  g.fillRect(0, bottom - foot, BRAND_W, foot);
+  g.fillStyle = CABIN_BRAND.coverGold;
+  g.fillRect(0, bottom - foot - 7, BRAND_W, 4);
+  const paint = { height: h * 0.27, fill: CABIN_BRAND.coverBand, crown: CABIN_BRAND.coverGold };
+  const width = wordmarkWidth(g, ROOMATE_AIRLINE_NAME, paint);
+  paintWordmark(g, ROOMATE_AIRLINE_NAME, (BRAND_W - width) / 2, top + h * 0.46, paint);
+}
+
+/** The bulkhead panel: night indigo, a gold rule round it, the ring mark over the name in gold. */
+function paintBulkhead(g: CanvasRenderingContext2D): void {
+  const { top, bottom } = BULKHEAD_PX;
+  const h = bottom - top;
+  const shade = g.createLinearGradient(0, top, 0, bottom);
+  shade.addColorStop(0, ROOMATE_LIVERY_COLOURS.indigo);
+  shade.addColorStop(1, ROOMATE_LIVERY_COLOURS.indigoDeep);
+  g.fillStyle = shade;
+  g.fillRect(0, top, BRAND_W, h);
+  g.strokeStyle = CABIN_BRAND.bulkheadGold;
+  g.lineWidth = 4;
+  g.strokeRect(18, top + 18, BRAND_W - 36, h - 36);
+  paintRingMark(
+    g,
+    BRAND_W / 2,
+    top + h * 0.46,
+    h * 0.36,
+    CABIN_BRAND.bulkheadGold,
+    ROOMATE_LIVERY_COLOURS.indigo,
+    ROOMATE_LIVERY_COLOURS.pearl,
+  );
+  const paint = {
+    height: h * 0.12,
+    fill: CABIN_BRAND.bulkheadGold,
+    deep: ROOMATE_LIVERY_COLOURS.goldDeep,
+  };
+  const width = wordmarkWidth(g, ROOMATE_AIRLINE_NAME, paint);
+  paintWordmark(g, ROOMATE_AIRLINE_NAME, (BRAND_W - width) / 2, top + h * 0.8, paint);
+}
+
+/**
+ * ROOMATE's cabin sheet: the headrest cover and the bulkhead panel on one
+ * texture, so the whole cabin's brand is one material. Repainted once the
+ * brand face loads.
+ */
+export function cabinBrandTexture(): Texture | null {
+  const g = canvas(BRAND_W, BRAND_H);
+  if (g === null) return null;
+  const made = finish(g);
+  made.anisotropy = 4;
+  const paint = (): void => {
+    g.clearRect(0, 0, BRAND_W, BRAND_H);
+    paintCover(g);
+    paintBulkhead(g);
+    made.needsUpdate = true;
+  };
+  paint();
+  whenBrandFaceLoads(paint);
+  return made;
 }

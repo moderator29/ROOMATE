@@ -293,7 +293,8 @@ export const FACE_DRAW = {
    * edge so a bigger brow still reads as fur and not paint.
    */
   shaded: {
-    mouth: 1.4,
+    /* Was 1.4: a talking Gym Bro opened right across his muzzle (16 December). */
+    mouth: 1.22,
     browThickness: 1.4,
     browLength: 1.15,
     browMove: 1.4,
@@ -317,8 +318,19 @@ export const FACE_DRAW = {
   /** Mouth line thickness and the depth of a full smile, in mouth half-widths. Pushed for a phone held sideways. */
   mouthLine: 0.2,
   mouthBend: 0.66,
-  /** A wide-open jaw against the half-width. */
-  mouthDrop: 1.35,
+  /**
+   * The open mouth, against the half-width (16 December: it was a flat oval
+   * 1.5 half-widths tall and the full width of the mouth line). A full jaw
+   * drops `mouthDrop` and lifts the upper lip `mouthLift`; the opening spans
+   * `mouthSpan` of the line, so its corners stay closed inside the muzzle.
+   */
+  mouthDrop: 0.82,
+  mouthLift: 0.12,
+  mouthSpan: 0.6,
+  /** The deepest a jaw drops, against the opening's half-width. */
+  mouthDeepest: 1.2,
+  /** Teeth past this on a barely open mouth are a grimace, filling it; below it, a hint under the lip. */
+  grittedTeeth: 0.55,
   /** How much of the eye a dark lens lets through, 0 to 1. */
   lensShow: 0.5,
   /** The patch of muzzle laid over the painted mouth, in half-widths. */
@@ -326,9 +338,11 @@ export const FACE_DRAW = {
   eraseTall: 0.75,
   /** Cheek colour at full blush. */
   blush: 0xff6f7d,
-  mouthInside: 0x5a1820,
-  tongue: 0xe2707c,
-  teeth: 0xf4f1ea,
+  /** The inside of the mouth: lit near the lips, deep at the back. */
+  mouthInside: 0x4a1a1c,
+  mouthDeep: 0x170708,
+  tongue: 0xb85a5e,
+  teeth: 0xf1ece2,
   sauce: 0xa8321c,
   sweat: 0xbfe6ff,
 } as const;

@@ -1,10 +1,17 @@
 /**
  * Flying: the carriers, the airports, the routes and every price.
  *
- * Built from `docs/design/AIRPORT.md` §6 and §11. Every carrier, airport and
- * place is invented; no real airline, airline code, airport or country is
- * named anywhere, and flights are called by the carrier's full name and a
- * number, never a two-letter code. All money is whole coins in minor units.
+ * Built from `docs/design/AIRPORT.md` §6 and §11. Every airport and place is
+ * invented; no real airline, airline code, airport or country is named
+ * anywhere, and flights are called by the carrier's full name and a number,
+ * never a two-letter code. All money is whole coins in minor units.
+ *
+ * The airline is ROOMATE's own (founder, 16 December). Its three lines are
+ * the carriers below, all flying as ROOMATE: the board says "ROOMATE 214"
+ * and "ROOMATE 502", and the number says which line it is. Each id is the
+ * line's radio callsign, the way an airline's callsign can differ from its
+ * name, so the tower still says "Bandit two-one-four". Their paint is
+ * `livery.ts`: the Hop and North lines carry their small word after the name.
  */
 
 import { coins } from '../money.js';
@@ -26,21 +33,21 @@ export interface CarrierDef {
 export const CARRIERS: readonly CarrierDef[] = [
   {
     id: 'bandit',
-    name: 'Bandit Air',
+    name: 'ROOMATE',
     numberBase: 200,
-    line: 'Bandit Air. The mask on the tail is a compliment.',
+    line: 'ROOMATE. The crown on the tail is for you.',
   },
   {
     id: 'hopscotch',
-    name: 'Hopscotch',
+    name: 'ROOMATE',
     numberBase: 500,
-    line: 'Hopscotch. Water is extra. Breathing is still included.',
+    line: 'ROOMATE Hop. Water is extra. Breathing is still included.',
   },
   {
     id: 'lumen',
-    name: 'Lumen',
+    name: 'ROOMATE',
     numberBase: 800,
-    line: 'Lumen. Hot drink, blanket, snow at the other end.',
+    line: 'ROOMATE North. Hot drink, blanket, snow at the other end.',
   },
 ];
 

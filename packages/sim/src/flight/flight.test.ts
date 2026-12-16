@@ -45,8 +45,9 @@ describe('the departures from Riverside', () => {
     }
   });
 
-  it('names a flight by carrier and number, never a two-letter code', () => {
-    for (const f of day3) expect(f.label).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)* \d{3}$/);
+  it('names a flight by the airline and a number, never a two-letter code', () => {
+    /* The airline is ROOMATE, written in capitals as the brand is (DECISIONS, 16 December). */
+    for (const f of day3) expect(f.label).toMatch(/^ROOMATE \d{3}$/);
   });
 
   it('moves a flight through its phases in order', () => {

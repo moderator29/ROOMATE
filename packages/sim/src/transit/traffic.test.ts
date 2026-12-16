@@ -63,9 +63,13 @@ describe('how much traffic is out', () => {
    * the street is meant to get. These four lanes are 720 m; Market Row's
    * eighteen are 3,388 and reach the hour's number inside thirty. Thirty
    * here would be testing the toy road's length, not the rule.
+   *
+   * Two minutes since the cap went to forty-two (16 December): forty-two
+   * on 720 m is one every seventeen metres, nearly bumper to bumper on
+   * the toy road, and finding a clear gap for the last few takes a while.
    */
   it('reaches the hour’s number, from a street that starts empty', () => {
-    const settled = run(createTraffic('market-row-01'), 60, 8);
+    const settled = run(createTraffic('market-row-01'), 120, 8);
     expect(settled.vehicles.length).toBe(targetVehicleCount(8));
   });
 

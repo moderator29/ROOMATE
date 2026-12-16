@@ -11,7 +11,8 @@ import { PASTIMES } from '@roomate/content';
 import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
 import type { CrowdPerson } from './crowd.js';
 
-export type Pastime = 'phone' | 'coffee' | 'shopping' | 'sweeping';
+/** `case`: a rolling suitcase, pulled along; only ever carried, never picked by `PASTIMES`. */
+export type Pastime = 'phone' | 'coffee' | 'shopping' | 'sweeping' | 'case';
 
 function unit(id: string, salt: string): number {
   return nextRandom(createRng(seedFromString(`${id}:${salt}`))).value;
@@ -28,8 +29,10 @@ function pick(id: string, shares: Readonly<Partial<Record<Pastime, number>>>): P
 }
 
 export function pastimeOf(
-  person: Pick<CrowdPerson, 'id' | 'activity' | 'reason' | 'workwear' | 'speed' | 'talk'>,
+  person: Pick<CrowdPerson, 'id' | 'activity' | 'reason' | 'workwear' | 'speed' | 'talk' | 'carry'>,
 ): Pastime | null {
+  /* What a place gave them to carry stays in their hand, except on a seat. */
+  if (person.carry !== undefined) return person.activity === 'sitting' ? null : person.carry;
   /* Talking is a pastime of its own: hands are for gestures. */
   if (person.talk !== undefined || person.activity === 'talking') return null;
   if (person.activity === 'queuing') return null;

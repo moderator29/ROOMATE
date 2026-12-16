@@ -49,6 +49,8 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane A / systems:** snow sits behind a dev URL flag; add `snow` to WEATHERS and drive it from the `season` value.
 - [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
 - [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
+- [x] **Flows builder (16 Dec):** the flight as he lives it (`flightRideAt`, `/cabin.html?view=ride`) and the hero car done properly (car legs in the footwell, belt, key, dash, out; `tripAt`, `/car.html?lens=auto&play=1`). Stills at the four sizes: in progress.
+- [ ] **Flows builder, next:** mall life for the films (lift riders, pick up and put back, restocking, a real till purchase from the purse), and the station and cabin sound beds.
 - [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
 - [ ] **Lane C / systems (multiplayer):** online, the AI copy of a character a real player uses still walks beside them (`RemoteRaccoons.tsx:57`). Flat verbs reach the room only from the test page (`NetGame.tsx:107`), so other players never see the fridge, eating or tidying.
 - [ ] **Lane H:** speech bubbles always hold 3.4 s (`speech.ts:247`); scale with the line's length. `DirectedStage.tsx:100-122` ignores reduced motion. `SpeechBubble.tsx:61` should be a live region so screen readers hear the flat.

@@ -2725,3 +2725,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
 - **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
 - **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.
+
+## Flows builder, 16 December (train, plane, car)
+
+- **Passengers in the hero car on the real street.** The film trip seats four, but in the game he always drives alone. Flatmates who are home could hop in on a "Lift?" prompt, using the same `tripAt` choreography for the back doors. Medium.
+- **A "next stop" strip in the carriage.** A lit line diagram over the doors, ticking along with `trainRideAt`'s `runM`, so the ride reads as going somewhere even with the window out of shot. Small.
+- **The trolley comes to his row.** In the flight's cruise the crew stops at his row, he takes a cup (`fizz-can` or tea), and it goes on the tray. This is a real purchase only if the fare did not include it. Medium.
+- **Station and cabin sound beds.** The train ride has no sound yet: add `trainRun` scaled by speed, `trainDoorChime` at both stops and `trainBrakes` on the run in. Small.
+- **Lift riders in Glasswharf.** People who ride the glass lifts with the car (floor height from the lift machine), so the lifts are never empty boxes going up and down. Medium.

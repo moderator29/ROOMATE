@@ -44,14 +44,21 @@ export interface BeachProps {
   readonly level?: number;
   /** A few rocks at the water's edge. */
   readonly rocks?: boolean;
+  /** A coarser sand grid, for a phone's tier: about a quarter of the triangles. */
+  readonly coarse?: boolean;
 }
 
 /** The sand as a grid laid along the shore and lifted to the beach's profile. */
-function sandGeometry(shore: Shore, length: number, landward: number): BufferGeometry {
+function sandGeometry(
+  shore: Shore,
+  length: number,
+  landward: number,
+  coarse: boolean,
+): BufferGeometry {
   const sea = new Vector2(shore.seaward[0], shore.seaward[1]).normalize();
   const along = new Vector2(-sea.y, sea.x);
-  const across = Math.max(8, Math.round((landward + SEA_BEACH.seaward) / 1.2));
-  const lengthwise = Math.max(8, Math.round(length / 3));
+  const across = Math.max(8, Math.round((landward + SEA_BEACH.seaward) / (coarse ? 2 : 1.2)));
+  const lengthwise = Math.max(8, Math.round(length / (coarse ? 6 : 3)));
   const positions: number[] = [];
   const index: number[] = [];
   for (let j = 0; j <= across; j += 1) {
@@ -209,8 +216,12 @@ export function Beach({
   landward = SEA_BEACH.landward,
   level = 0,
   rocks = true,
+  coarse = false,
 }: BeachProps): React.JSX.Element {
-  const geometry = useMemo(() => sandGeometry(shore, length, landward), [shore, length, landward]);
+  const geometry = useMemo(
+    () => sandGeometry(shore, length, landward, coarse),
+    [shore, length, landward, coarse],
+  );
   const { material, time } = useMemo(() => sandMaterial(shore), [shore]);
   const rockGeometries = useMemo(() => ROCKS.map((_, i) => rockGeometry(i * 3.7 + 1)), []);
   const rockMaterial = useMemo(

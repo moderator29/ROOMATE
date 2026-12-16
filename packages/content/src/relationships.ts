@@ -91,6 +91,10 @@ export const BOND = {
   familiarityCap: 6,
   /** A neighbour never knows you as well as the raccoon in the next bed. */
   neighbourReach: 0.6,
+  /** Added per ask of theirs you paid. */
+  perAskPaid: 3,
+  /** Taken off per ask of theirs you turned down or let lapse. */
+  perAskTurnedDown: 2,
 } as const;
 
 /** What a bond is scored from. Counts out of the day recaps, never guesses. */
@@ -106,6 +110,10 @@ export interface BondInput {
   readonly tidiness: number;
   /** Snacks of theirs the player has taken. */
   readonly snacksStolen: number;
+  /** Their asks for money the player paid. Left out, none. */
+  readonly asksPaid?: number;
+  /** Their asks the player turned down or let lapse. Left out, none. */
+  readonly asksTurnedDown?: number;
 }
 
 /**
@@ -117,7 +125,9 @@ export interface BondInput {
  * them feel like three people rather than one meter drawn three times.
  */
 export function bondScore(input: BondInput): number {
-  if (input.daysShared <= 0) return BOND.base;
+  const asks =
+    (input.asksPaid ?? 0) * BOND.perAskPaid - (input.asksTurnedDown ?? 0) * BOND.perAskTurnedDown;
+  if (input.daysShared <= 0) return Math.round(Math.min(100, Math.max(0, BOND.base + asks)));
   const perDay = Math.min(BOND.choreCeiling, input.choresDone / input.daysShared);
   const care = 0.5 + input.tidiness / 2;
   const clean =
@@ -130,7 +140,8 @@ export function bondScore(input: BondInput): number {
     perDay * BOND.perChorePerDay * care +
     clean +
     familiarity -
-    input.snacksStolen * BOND.perSnackStolen;
+    input.snacksStolen * BOND.perSnackStolen +
+    asks;
   const reach = input.kind === 'neighbour' ? BOND.neighbourReach : 1;
   const pulled = BOND.base + (raw - BOND.base) * reach;
   return Math.round(Math.min(100, Math.max(0, pulled)));

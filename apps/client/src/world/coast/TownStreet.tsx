@@ -295,6 +295,7 @@ export function TownStreet({ night }: { readonly night: boolean }): React.JSX.El
             geometry={g}
             material={m[key]}
             castShadow={shadows.has(key)}
+            userData={{ thin: key === 'wires' || key === 'insulators' }}
             receiveShadow={key !== 'wires'}
           />
         );

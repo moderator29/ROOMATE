@@ -22,10 +22,10 @@ interface View {
 const VIEWS: Readonly<Record<string, View>> = {
   /* Standing at the front of the aisle, looking down the cabin. */
   aisle: { at: [0, 1.55, cabinRowZ(0) + 0.9], look: [0, 1.05, cabinRowZ(10)], fov: 60 },
-  /* Seated by the window, looking at the seat ahead and out. */
+  /* Seated in the aisle seat, looking past the row to the window and out. */
   seat: {
-    at: [cabinSeatX(1), 1.12, cabinRowZ(6) + 0.3],
-    look: [cabinSeatX(0) + 0.25, 1.0, cabinRowZ(5) + 0.4],
+    at: [cabinSeatX(2) - 0.05, 1.3, cabinRowZ(8) + 0.35],
+    look: [cabinSeatX(0) + 0.2, 1.05, cabinRowZ(5)],
     fov: 62,
   },
   /* Up at the open bin and the one that will not shut. */

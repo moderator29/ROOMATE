@@ -54,7 +54,9 @@ import {
   HOME_COMFORT,
   HOME_COPY,
   INSULATION,
+  weeklyRentForHome,
   QUEST_COPY,
+  COMEDY_TUNING,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -72,6 +74,7 @@ import {
   activeQuest,
   applyInteractionToHousehold,
   applyNeedDeltas,
+  paidSoFar,
   treatmentGain,
   activityGain,
   type ActivityReward,
@@ -173,9 +176,13 @@ import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
+import { useComedyView } from '../comedy/useComedyView.ts';
+import { NO_CHOICE_HOLD, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
 import { useJar } from '../state/jar.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
+import { useProfile } from '../state/profile.ts';
+import { nextFlatStep } from '../state/welcomeSteps.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
@@ -239,6 +246,21 @@ const MEAL_VERB = 'eat';
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 /** The absolute sim minute a new raccoon arrives: the opening showcase counts from here. */
 const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
+
+/**
+ * True while the first-run coach is still teaching the stick or the action
+ * button: the opening bit waits for it rather than landing a five-answer
+ * sheet on a player who has not walked yet (COM-148).
+ */
+function stillCoaching(): boolean {
+  const welcome = useProfile.getState().welcome;
+  if (welcome.skipped) return false;
+  const step = nextFlatStep(welcome.done);
+  return step !== null && COACH_BEFORE_COMEDY.has(step.id);
+}
+
+/** The coach's steps the opening bit must not interrupt. */
+const COACH_BEFORE_COMEDY: ReadonlySet<string> = new Set(['move', 'interact']);
 
 function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
@@ -482,7 +504,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? home.id));
   const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
-  const household = resumed.household;
+  /* Rent follows the home the household is in now, by its tier. */
+  const household = { ...resumed.household, rentMinor: weeklyRentForHome(home.id) };
   /* Who else lives here: when the flat is full, one AI roommate makes way, by the house seed. */
   const cast = houseCast(options.playerId, options.seed ?? home.id);
   const state: LocalState = {
@@ -865,6 +888,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ),
       landlord: state.landlord,
     };
@@ -891,6 +915,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     state.landlord = chargeArrears(state.landlord, arrears);
     if (state.confrontationId !== null || state.pendingEvent) return;
@@ -899,6 +924,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     if (!check.due) return;
     state.landlord = serveNotice(state.landlord, state.clock.day);
@@ -999,6 +1025,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
@@ -1314,7 +1341,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     const scene = soloScene(soloFlat(), solo);
     const due = showcaseDue(solo.showcase, scene, seedFromString(comedySeed), ARRIVED_MINUTE);
-    if (due === null) return solo;
+    if (due === null || (due.kind === 'opening' && stillCoaching())) return solo;
     const begun = startShowcase(solo.desk, scene, due.bitIds);
     const run = begun.started;
     if (run === null) return { ...solo, desk: begun.desk };
@@ -1329,8 +1356,18 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return next;
     }
     const witness = run.cast.witness === undefined ? undefined : run.characters[run.cast.witness];
-    /* Whatever he was doing, he is up and at the fridge now. */
-    state.action = null;
+    /*
+     * Whatever he was doing, he is up and at the fridge now. A sleep (or
+     * anything else) cut short is paid out to the share of it he got, so
+     * the night's rest so far is not lost (COM-141).
+     */
+    const cut = state.action;
+    if (cut !== null) {
+      const done = 1 - cut.remainingMinutes / Math.max(1, cut.totalMinutes);
+      state.needs = applyNeedDeltas(state.needs, paidSoFar(cut.effects.needDeltas, done));
+      state.action = null;
+      note('cancel', performance.now());
+    }
     clearApproach();
     useShowcase.getState().open({
       runId: run.runId,
@@ -1529,6 +1566,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (!document.hidden) lastFrameMs = performance.now();
   }
 
+  /** The clock's hold while a solo bit's choice is read (`choiceHold.ts`). */
+  let choiceHold: ChoiceHold = NO_CHOICE_HOLD;
+
+  function readingChoice(nowMs: number): boolean {
+    if (useNetStore.getState().status === 'connected') return false;
+    const step = stepChoiceHold(
+      choiceHold,
+      (useComedy.getState().soloFlat?.desk.director.running ?? null) !== null,
+      useComedyView.getState().choice !== null,
+      nowMs,
+      COMEDY_TUNING.choiceReadSeconds * 1000,
+    );
+    choiceHold = step.hold;
+    return step.held;
+  }
+
   function loop(nowMs: number): void {
     if (!running) return;
     frame = requestAnimationFrame(loop);
@@ -1539,7 +1592,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (simHeldNow()) return;
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
-    if (useShowcase.getState().run === null) stepSim(dt, nowMs);
+    if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
 
     if (nowMs - lastPushMs >= PUSH_INTERVAL_MS) {
       lastPushMs = nowMs;

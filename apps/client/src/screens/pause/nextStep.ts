@@ -24,6 +24,8 @@ export interface NextStepInput {
   readonly cleanliness: number;
   /** What is in the jar, in minor units. */
   readonly balance: number;
+  /** This home's weekly rent, by its tier. Left out, the shared flat's. */
+  readonly rentMinor?: number;
 }
 
 /** The lowest meter, and how low it is. */
@@ -45,7 +47,7 @@ export function nextStep(input: NextStepInput): NextStep {
   if (worst.value < NEEDS.complainBelow) return { kind: 'need', need: worst.need };
   if (input.cleanliness < ECONOMY.grimyBelow) return { kind: 'clean' };
   if (input.cleanliness < ECONOMY.messyBelow) return { kind: 'chores' };
-  if (input.balance < ECONOMY.rentAmount) return { kind: 'rent' };
+  if (input.balance < (input.rentMinor ?? ECONOMY.rentAmount)) return { kind: 'rent' };
   return { kind: 'none' };
 }
 

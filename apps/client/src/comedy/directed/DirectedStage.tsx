@@ -104,20 +104,34 @@ function Director({
   readonly locate: Locate;
   readonly driven: boolean;
 }): null {
+  /* One reusable slot per camera key, so a frame allocates nothing (SYS-108). */
+  const pool = useMemo(
+    () => scene.camera.map(() => ({ t: 0, values: [0, 0, 0, 0, 0, 0] })),
+    [scene.camera],
+  );
+  const keys = useRef<{ t: number; values: number[] }[]>([]);
   useFrame(({ camera }, delta) => {
     if (!driven) sceneClock.time += delta;
     // A follow key's target rides the raccoon it follows, read at this moment,
     // so the glide between two follow keys keeps him in frame.
-    const keys = shotRun(scene.camera, sceneClock.time).map((key) => {
+    const run = shotRun(scene.camera, sceneClock.time);
+    const live = keys.current;
+    live.length = 0;
+    run.forEach((key, i) => {
+      const slot = pool[i];
+      if (slot === undefined) return;
       const at = key.follow === undefined ? undefined : locate(key.follow);
-      const target =
-        at === undefined
-          ? key.target
-          : ([at[0] + key.target[0], key.target[1], at[1] + key.target[2]] as const);
-      return { t: key.t, values: [...target, key.azimuth, key.pitch, key.distance] };
+      slot.t = key.t;
+      slot.values[0] = key.target[0] + (at?.[0] ?? 0);
+      slot.values[1] = key.target[1];
+      slot.values[2] = key.target[2] + (at?.[1] ?? 0);
+      slot.values[3] = key.azimuth;
+      slot.values[4] = key.pitch;
+      slot.values[5] = key.distance;
+      live.push(slot);
     });
     const [tx = 0, ty = 0, tz = 0, azimuth = 0, pitch = 45, distance = 8] = glide(
-      keys,
+      live,
       sceneClock.time,
     );
     const flat = Math.cos(pitch * DEG) * distance;
@@ -386,7 +400,8 @@ function Bubbles({
   const key = useRef('');
   useFrame(() => {
     const now = linesAt(scene.lines, sceneClock.time);
-    shown.current = new Map(now.map(({ line, shown: k }) => [line, k]));
+    shown.current.clear();
+    for (const { line, shown: k } of now) shown.current.set(line, k);
     const next = now.map(({ line }) => `${line.who}${line.from}`).join('|');
     if (next !== key.current) {
       key.current = next;

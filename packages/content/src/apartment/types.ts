@@ -524,6 +524,11 @@ export interface ObjectDef {
    */
   readonly look?: ObjectLook;
   /**
+   * Stands clear of every wall, like a kitchen island: the house counter
+   * then has doors on both long sides and no splashback behind it.
+   */
+  readonly freestanding?: boolean;
+  /**
    * A piece from the shared prop kit (`props/kit.ts`, `kit/<family>/<name>`)
    * drawn in this object's box instead of its kind's own model. The kind
    * still says what it is to the game: a `bowl` with a kit model is a bowl.

@@ -18,7 +18,7 @@ import {
   Users,
   type IconComponent,
 } from '../../ui/icons/index.ts';
-import { ECONOMY, formatCoinsFull, formatNumber, tp } from '@roomate/content';
+import { formatCoinsFull, formatNumber, tp } from '@roomate/content';
 import { Avatar, Meter, cx, feedback } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useHousehold } from '../../state/household.ts';
@@ -106,7 +106,8 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
   const daysUntilRent = useGameStore((s) => s.daysUntilRent);
   const balance = useGameStore((s) => s.household.balance);
   const rentPaidThroughDay = useGameStore((s) => s.household.rentPaidThroughDay);
-  const reading = rentStanding({ day, daysUntilRent, rentPaidThroughDay, balance });
+  const rentMinor = useGameStore((s) => s.household.rentMinor);
+  const reading = rentStanding({ day, daysUntilRent, rentPaidThroughDay, balance, rentMinor });
   const pressing = reading.late || reading.dueIn <= 1;
 
   return (
@@ -124,7 +125,7 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
           <span className={styles.figureMark}>
             <Coins size={20} strokeWidth={2.6} aria-hidden />
           </span>
-          {formatCoinsFull(ECONOMY.rentAmount)}
+          {formatCoinsFull(rentMinor)}
         </span>
         <span
           className={cx(styles.when, pressing && styles.whenSoon)}
@@ -246,7 +247,8 @@ export function NextCard(): React.JSX.Element {
   const needs = useGameStore((s) => s.needs);
   const cleanliness = useGameStore((s) => s.household.cleanliness);
   const balance = useGameStore((s) => s.household.balance);
-  const step = nextStep({ needs, cleanliness, balance });
+  const rentMinor = useGameStore((s) => s.household.rentMinor);
+  const step = nextStep({ needs, cleanliness, balance, rentMinor });
 
   const line =
     step.kind === 'need'

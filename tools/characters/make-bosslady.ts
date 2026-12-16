@@ -19,9 +19,13 @@
  * from the wardrobe and the face rig, not from this file.
  *
  *   pnpm tsx tools/characters/make-bosslady.ts
+ *   pnpm tsx tools/characters/soften-fur.ts apps/client/public/assets/raccoon/bosslady.glb apps/client/public/assets/raccoon/bosslady.glb 0.05 0 0
  *   pnpm tsx tools/characters/slim-glb.ts apps/client/public/assets/raccoon/bosslady.glb apps/client/public/assets/raccoon/bosslady.glb 75
  *
- * The second step brings her under the late-load budget (16 December:
+ * The second step turns the front of the face to face the front: the
+ * Student's sculpted brow faced sideways and caught the cool kicker as a
+ * blue-violet smear over her left brow (16 December, `docs/screens/
+ * bosslady-brow/`). The third brings her under the late-load budget (16 December:
  * 609 KB to 334 KB, faces checked before and after in
  * `docs/screens/bosslady-slim/`).
  */

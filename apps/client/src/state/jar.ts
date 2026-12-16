@@ -36,6 +36,7 @@ import {
   canSend,
   creditOnce,
   EARNING_KEYS_KEPT,
+  askReply,
   roommateAskToday,
   transferOnce,
   openGoal,
@@ -52,13 +53,21 @@ import {
   type Wallet,
   type WalletClock,
 } from '@roomate/sim';
-import { PURSE, ROOMMATE_ASKS, ROOMMATES, t, type HeldDocument } from '@roomate/content';
+import {
+  CHARACTERS,
+  PURSE,
+  ROOMMATE_ASKS,
+  ROOMMATES,
+  t,
+  type HeldDocument,
+} from '@roomate/content';
 import { takePurseNotes, type PurseNote } from './purseNotes.ts';
 import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useGameStore } from '../game/store.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 import { tellStory } from '../story/missions/bus.ts';
+import { useNotices } from './notices.ts';
 
 const STORAGE_KEY = 'roomate.jar.v1';
 
@@ -339,6 +348,18 @@ export interface JarStore extends PersistedJar {
    * Coins to a roommate in the flat, once per `key` (one key per Send form).
    * Any other handle is refused: no wallet outside the flat can receive yet.
    */
+  /**
+   * The wallet a till (the shop, a counter, a resale) debits or credits: the
+   * Jar's own, caught up with the purse first. The till's sim call writes the
+   * entry with the thing's name, and `landTill` keeps it, so a purchase reads
+   * "Instant noodles" in the Trail rather than "Spent in the flat".
+   */
+  readonly tillWallet: (at: WalletClock) => Wallet;
+  /**
+   * Keep what a till's sim call returned. Refused (nothing moves) unless it
+   * is this wallet plus exactly one entry worth `purseDelta`.
+   */
+  readonly landTill: (next: Wallet, purseDelta: number) => boolean;
   readonly send: (
     to: string,
     amountMinor: number,
@@ -473,6 +494,28 @@ export const useJar = create<JarStore>((set, get) => {
       return { ok: true, txn: moved.txn };
     },
 
+    tillWallet: (at) => {
+      get().sync(useProfile.getState().coinsMinor, at);
+      return get().wallet;
+    },
+
+    landTill: (next, purseDelta) => {
+      const wallet = get().wallet;
+      const added = next.ledger.at(-1);
+      const fits =
+        next.username === wallet.username &&
+        next.ledger.length === wallet.ledger.length + 1 &&
+        added !== undefined &&
+        next.balanceMinor === wallet.balanceMinor + purseDelta &&
+        added.balanceAfter === next.balanceMinor;
+      if (!fits) return false;
+      land(next, purseDelta);
+      if (purseDelta < 0) {
+        tellStory({ type: 'paid', payment: 'spend', amountMinor: -purseDelta, note: added.note });
+      }
+      return true;
+    },
+
     send: (to, amountMinor, note, at, key) => {
       const { wallet, settledKeys } = get();
       const review = reviewSend(
@@ -544,6 +587,7 @@ export const useJar = create<JarStore>((set, get) => {
         ),
       });
       land(settled.payer, -request.amountMinor);
+      replyFrom(request.from, request.id, true);
       return { ok: true };
     },
 
@@ -590,6 +634,7 @@ export const useJar = create<JarStore>((set, get) => {
         ),
       });
       write(snapshot(get()));
+      replyFrom(request.from, request.id, false);
     },
 
     cancel: (requestId) => {
@@ -696,6 +741,54 @@ useProfile.subscribe((state) => {
     savings: { ...savings, username },
   });
 });
+
+/**
+ * Apply what a till's sim call did to the wallet `tillWallet` handed it.
+ *
+ * The Trail line reads `label` (where the money went: "At the bar"), or,
+ * with `keepItemName`, the sim's own note (what it was: "Instant noodles").
+ * If the Jar will not take the wallet back (it moved in between), the purse
+ * still moves with the label as its note: a thing is never handed over for
+ * nothing.
+ */
+export function settleTill(
+  next: Wallet,
+  purseDelta: number,
+  label: string,
+  keepItemName = false,
+): void {
+  const last = next.ledger.at(-1);
+  const named =
+    keepItemName && last !== undefined && last.note !== ''
+      ? next
+      : {
+          ...next,
+          ledger:
+            last === undefined
+              ? next.ledger
+              : [...next.ledger.slice(0, -1), { ...last, note: label }],
+        };
+  if (!useJar.getState().landTill(named, purseDelta)) {
+    useProfile.getState().addCoins(purseDelta, label);
+  }
+}
+
+/** The wallet a till takes, already caught up with the purse. */
+export function tillWallet(at: WalletClock): Wallet {
+  return useJar.getState().tillWallet(at);
+}
+
+/**
+ * A roommate answers back when their ask is paid or turned down: one line,
+ * from their own book in `ROOMMATE_ASKS`, into the phone's notices. Anyone
+ * with no book (a player's handle) says nothing.
+ */
+function replyFrom(from: string, requestId: number, paid: boolean): void {
+  const line = askReply(from, requestId, paid);
+  if (line === null) return;
+  const name = CHARACTERS.find((character) => character.id === from)?.name ?? from;
+  useNotices.getState().add('message', `${name}: ${line}`, Date.now());
+}
 
 function snapshot(store: JarStore): PersistedJar {
   return {

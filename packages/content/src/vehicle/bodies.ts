@@ -856,6 +856,14 @@ export function vehicleBody(id: VehicleKindId): VehicleBody {
  */
 export const VEHICLE_LOOK = {
   paint: { roughness: 0.32, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.06 },
+  /**
+   * The paint darkens towards the sill, as a real body does in the shade of
+   * its own flanks: `share` of the colour at the sill, full by `fadeM` above
+   * it. Near to only.
+   */
+  lowerShade: { share: 0.78, fadeM: 0.42 },
+  /** Shut lines round the bonnet and the boot lid, as shares of the length. */
+  shutLine: { halfWidth: 0.0022, inset: 0.012 },
   /** Bumpers, grilles, mirrors' undersides: a satin plastic. */
   trim: { roughness: 0.62, metalness: 0.1 },
   glass: { colour: '#0d1418', opacity: 0.78, roughness: 0.04 },
@@ -863,7 +871,7 @@ export const VEHICLE_LOOK = {
   interior: { lining: '#2a2b2e', seat: '#1d1e21', dash: '#141518' },
   /** Lens colours, lit. Off, each is shown at its `offShare`. */
   lamps: {
-    head: '#fff6e2',
+    head: '#eef3f8',
     tail: '#ff2a1c',
     indicator: '#ffa21a',
     reverse: '#f4f6ff',

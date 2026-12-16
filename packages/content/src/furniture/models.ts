@@ -100,7 +100,6 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
      keeps its built door until the model carries a named one. */
   sink: model('rm-sink-unit-dark'),
   washer: model('rm-washer-graphite'),
-  counter: { ...model('rm-kitchen-unit-dark'), unit: 0.6 },
 };
 
 /** A single bed: the oak frame, so the two bedrooms are not twins. */

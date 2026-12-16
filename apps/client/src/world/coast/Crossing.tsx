@@ -47,6 +47,7 @@ function LampPair({
             ref={(mesh) => {
               lamps.current[first + i] = mesh;
             }}
+            userData={{ live: true }}
             rotation={[Math.PI / 2, 0, 0]}
             material={m.lampOff}
           >
@@ -135,7 +136,7 @@ function Post({
           <mesh material={m.steelDark} castShadow>
             <boxGeometry args={[0.7, 0.38, 0.14]} />
           </mesh>
-          <mesh ref={arrow} position={[0, 0, 0.075]}>
+          <mesh ref={arrow} position={[0, 0, 0.075]} userData={{ live: true }}>
             <planeGeometry args={[0.62, 0.3]} />
             <meshStandardMaterial
               map={arrowOff}
@@ -199,7 +200,7 @@ function Barrier({ at, reach, length, materials: m, pivot }: BarrierProps): Reac
         <boxGeometry args={[0.66, 0.05, 0.5]} />
       </mesh>
       {/* The arm turns about the pivot on the housing's face. */}
-      <group ref={pivot} position={[0.32, 0.95, 0]}>
+      <group ref={pivot} position={[0.32, 0.95, 0]} userData={{ live: true }}>
         <mesh geometry={arm} position={[length / 2, 0, 0]} material={m.arm} castShadow />
         <mesh position={[-0.35, 0, 0]} material={m.steelDark} castShadow>
           <boxGeometry args={[0.5, 0.16, 0.12]} />

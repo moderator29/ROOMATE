@@ -66,7 +66,21 @@ export interface ModelMeasure {
   readonly seat: number;
 }
 
+/**
+ * The far figure again with its vertices welded (`weldedCorners`): the same
+ * frames, atlas and flipbook, a few hundred triangles instead of eleven
+ * hundred. For the people furthest off, where a figure is a dozen pixels.
+ */
+export interface FarLite {
+  readonly geometry: BufferGeometry;
+  readonly material: MeshLambertMaterial;
+  readonly bakeAttribute: InstancedBufferAttribute;
+  readonly trianglesPerFigure: number;
+}
+
 export interface FarBake {
+  /** Present when asked for: see `FarLite`. */
+  readonly lite: FarLite | null;
   readonly geometry: BufferGeometry;
   readonly material: MeshLambertMaterial;
   /** Per instance: model, frame A, frame B, blend. Written every frame. */
@@ -393,13 +407,76 @@ vec2 crowdUv = texelFetch( uCrowdUv, crowdAt( uCrowdUvBase[ crowdModel ] + crowd
 `;
 
 /**
+ * A model's triangles with its vertices welded by where they stand: every
+ * vertex in the same cube, `cell` of a unit-tall figure across, and on the
+ * same patch of its texture, becomes the first of them, and the triangles
+ * that fold to a line or a point are dropped. The survivors still name
+ * vertices of the model, so they play the same baked frames.
+ */
+export function weldedCorners(
+  index: ArrayLike<number>,
+  standing: ArrayLike<number>,
+  uv: ArrayLike<number>,
+  cell: number,
+): number[] {
+  const first = new Map<string, number>();
+  const welded = (v: number): number => {
+    const key = [
+      Math.floor((standing[v * 3] ?? 0) / cell),
+      Math.floor((standing[v * 3 + 1] ?? 0) / cell),
+      Math.floor((standing[v * 3 + 2] ?? 0) / cell),
+      Math.floor((uv[v * 2] ?? 0) * 4),
+      Math.floor((uv[v * 2 + 1] ?? 0) * 4),
+    ].join(',');
+    const known = first.get(key);
+    if (known !== undefined) return known;
+    first.set(key, v);
+    return v;
+  };
+  const out: number[] = [];
+  const seen = new Set<string>();
+  for (let t = 0; t + 2 < index.length; t += 3) {
+    const a = welded(index[t] ?? 0);
+    const b = welded(index[t + 1] ?? 0);
+    const c = welded(index[t + 2] ?? 0);
+    if (a === b || b === c || a === c) continue;
+    const key = [a, b, c].sort((x, y) => x - y).join(',');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(a, b, c);
+  }
+  return out;
+}
+
+/** One figure's corners as a geometry: the corner number rides in position.x. */
+function cornerGeometry(
+  corners: number,
+  capacity: number,
+): {
+  geometry: BufferGeometry;
+  bakeAttribute: InstancedBufferAttribute;
+} {
+  const geometry = new BufferGeometry();
+  const corner = new Float32Array(corners * 3);
+  for (let c = 0; c < corners; c += 1) corner[c * 3] = c;
+  geometry.setAttribute('position', new BufferAttribute(corner, 3));
+  const bakeAttribute = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+  bakeAttribute.setUsage(DynamicDrawUsage);
+  geometry.setAttribute('aBake', bakeAttribute);
+  geometry.boundingSphere = null;
+  return { geometry, bakeAttribute };
+}
+
+/**
  * Bakes the far copies of `ids`, in that order, into one instanced
- * figure. `gltfs[i]` is the far file of `ids[i]`.
+ * figure. `gltfs[i]` is the far file of `ids[i]`. With `liteCell`, also
+ * the welded figure (`FarLite`) on the same frames.
  */
 export function bakeFar(
   gltfs: readonly GLTF[],
   ids: readonly CrowdModelId[],
   capacity: number,
+  liteCell?: number,
 ): FarBake {
   const models = gltfs.map((gltf) => framesOf(gltf));
   const frameCount = 2 + CROWD_LOD.walkFrames;
@@ -456,52 +533,80 @@ export function bakeFar(
   const atlas = atlasOf(gltfs, cells);
   const atlasBytes = Math.round(atlas.image.width * atlas.image.height * 4 * (4 / 3));
 
-  /* The corner number rides in position.x; the shader fetches the rest. */
-  const geometry = new BufferGeometry();
-  const corner = new Float32Array(corners * 3);
-  for (let c = 0; c < corners; c += 1) corner[c * 3] = c;
-  geometry.setAttribute('position', new BufferAttribute(corner, 3));
-  const bakeAttribute = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-  bakeAttribute.setUsage(DynamicDrawUsage);
-  geometry.setAttribute('aBake', bakeAttribute);
-  geometry.boundingSphere = null;
+  const { geometry, bakeAttribute } = cornerGeometry(corners, capacity);
 
-  const material = new MeshLambertMaterial({ map: atlas, color: new Color('#ffffff') });
-  material.customProgramCacheKey = () => 'roomate-crowd-far';
-  material.onBeforeCompile = (shader) => {
-    shader.defines = { ...shader.defines, CROWD_MODELS: Math.max(1, ids.length) };
-    Object.assign(shader.uniforms, {
-      uCrowdPos: { value: pos.texture },
-      uCrowdNormal: { value: nrm.texture },
-      uCrowdIndex: { value: idx.texture },
-      uCrowdUv: { value: uv.texture },
-      uCrowdBase: { value: base },
-      uCrowdVerts: { value: verts },
-      uCrowdUvBase: { value: uvBase },
-      uCrowdCorners: { value: corners },
-      uCrowdCells: { value: cells },
-    });
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
-      .replace('#include <uv_vertex>', `#include <uv_vertex>\n${VERTEX_FETCH}`)
-      .replace(
-        '#include <beginnormal_vertex>',
-        'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
-      )
-      .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
+  const materialFor = (
+    indexTexture: Texture,
+    cornerCount: number,
+    key: string,
+  ): MeshLambertMaterial => {
+    const material = new MeshLambertMaterial({ map: atlas, color: new Color('#ffffff') });
+    material.customProgramCacheKey = () => key;
+    material.onBeforeCompile = (shader) => {
+      shader.defines = { ...shader.defines, CROWD_MODELS: Math.max(1, ids.length) };
+      Object.assign(shader.uniforms, {
+        uCrowdPos: { value: pos.texture },
+        uCrowdNormal: { value: nrm.texture },
+        uCrowdIndex: { value: indexTexture },
+        uCrowdUv: { value: uv.texture },
+        uCrowdBase: { value: base },
+        uCrowdVerts: { value: verts },
+        uCrowdUvBase: { value: uvBase },
+        uCrowdCorners: { value: cornerCount },
+        uCrowdCells: { value: cells },
+      });
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+        .replace('#include <uv_vertex>', `#include <uv_vertex>\n${VERTEX_FETCH}`)
+        .replace(
+          '#include <beginnormal_vertex>',
+          'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
+        )
+        .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
+    };
+    return material;
   };
+  const material = materialFor(idx.texture, corners, 'roomate-crowd-far');
+
+  let lite: FarLite | null = null;
+  let liteIndex: { texture: Texture; bytes: number } | null = null;
+  if (liteCell !== undefined) {
+    const welded = models.map((model) =>
+      model === null || model.frames[0] === undefined
+        ? []
+        : weldedCorners(model.index, model.frames[0], model.uv, liteCell),
+    );
+    const liteCorners = Math.max(3, ...welded.map((w) => w.length));
+    const index2 = new Float32Array(ids.length * liteCorners).fill(-1);
+    welded.forEach((w, m) => {
+      for (let c = 0; c < w.length; c += 1) index2[m * liteCorners + c] = w[c] ?? 0;
+    });
+    liteIndex = dataTexture(index2, RedFormat);
+    const made = cornerGeometry(liteCorners, capacity);
+    lite = {
+      geometry: made.geometry,
+      bakeAttribute: made.bakeAttribute,
+      material: materialFor(liteIndex.texture, liteCorners, 'roomate-crowd-far-lite'),
+      trianglesPerFigure: liteCorners / 3,
+    };
+  }
 
   return {
+    lite,
     geometry,
     material,
     bakeAttribute,
     seat: models.map((model) => model?.seat ?? 0.4),
     walkSeconds: models.map((model) => model?.walkSeconds ?? 1),
     trianglesPerFigure: corners / 3,
-    textureBytes: pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes,
+    textureBytes:
+      pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes + (liteIndex?.bytes ?? 0),
     dispose() {
       geometry.dispose();
       material.dispose();
+      lite?.geometry.dispose();
+      lite?.material.dispose();
+      liteIndex?.texture.dispose();
       for (const texture of [pos.texture, nrm.texture, idx.texture, uv.texture, atlas]) {
         texture.dispose();
       }

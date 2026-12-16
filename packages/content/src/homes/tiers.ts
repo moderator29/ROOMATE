@@ -147,3 +147,21 @@ export const SHOWCASE: readonly ShowcaseHome[] = [
   },
   { id: 'luxury-compound', district: 'Hillcrest', tier: 'luxury-villa', interiorId: null },
 ];
+
+/** The shared flat every new player starts in. */
+const STARTING_HOME_ID = 'flat-3b';
+
+/**
+ * The tier a home (by interior id) is let or owned at. Flat 3B is the shared
+ * flat; a showcase interior is its showcase's tier; anything else is a
+ * shared flat until it is given a tier, so no home is ever rent-free.
+ */
+export function tierForHome(homeId: string): HomeTierId {
+  if (homeId === STARTING_HOME_ID) return 'shared-flat';
+  return SHOWCASE.find((home) => home.interiorId === homeId)?.tier ?? 'shared-flat';
+}
+
+/** The weekly rent (or an owned home's upkeep) the household pays there. */
+export function weeklyRentForHome(homeId: string): number {
+  return homeTier(tierForHome(homeId)).weeklyMinor;
+}

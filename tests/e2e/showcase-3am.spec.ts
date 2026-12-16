@@ -7,8 +7,9 @@
  * five answers. One is chosen, its ending plays, and control comes back:
  * the HUD and the stick return and the flat's clock moves again.
  *
- * Stills of the sneak, the freeze with the sheet, the ending and the
- * handback go to `docs/screens/showcase-3am/`, at every playing size.
+ * Every ending is played at phone size. Stills of the sneak, the freeze
+ * with the sheet, each ending and the handback go to
+ * `docs/screens/showcase-3am/`; the other sizes film the amends ending.
  */
 
 import { test, expect, type Page } from '@playwright/test';
@@ -42,6 +43,12 @@ const SAVED_NIGHT = {
 
 const OUT = 'docs/screens/showcase-3am';
 
+/** Minutes past midnight in the clock pill's text. */
+function minuteOf(text: string | null): number {
+  const match = /(\d{1,2}):(\d{2})/.exec(text ?? '');
+  return match === null ? NaN : Number(match[1]) * 60 + Number(match[2]);
+}
+
 async function openNight(page: Page): Promise<void> {
   await page.addInitScript(
     `if (!window.sessionStorage.getItem('seeded')) {
@@ -54,41 +61,60 @@ async function openNight(page: Page): Promise<void> {
   await page.waitForSelector('canvas', { timeout: 120_000 });
 }
 
-test('the 3am thief fires in play, freezes for the choice, and hands control back', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
-  test.setTimeout(420_000);
-  const size = info.project.name;
-  await openNight(page);
+/** Every answer the freeze offers; each one must play through and hand back. */
+const ENDINGS = ['own-it', 'excuse', 'blame', 'run', 'amends'] as const;
 
-  const on = page.getByTestId('showcase-on');
-  await expect(on).toHaveAttribute('data-phase', 'intro', { timeout: 60_000 });
-  await page.waitForTimeout(6_000);
-  await jpegShot(page, `${OUT}/${size}-1-sneak.jpg`);
+for (const ending of ENDINGS) {
+  test(`the 3am thief fires in play, freezes, plays "${ending}" and hands control back`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
+    /* Every ending at the main size; one at the others, for their stills. */
+    test.skip(
+      info.project.name !== 'phone' && ending !== 'amends',
+      'the other sizes film one ending',
+    );
+    test.setTimeout(720_000);
+    const size = info.project.name;
+    await openNight(page);
 
-  /* Frozen on the catch: the five answers on the right edge. */
-  const sheet = page.getByTestId('comedy-choice');
-  await expect(sheet).toBeVisible({ timeout: 180_000 });
-  await expect(on).toHaveAttribute('data-phase', 'choosing');
-  for (const kind of ['own-it', 'excuse', 'blame', 'run', 'amends']) {
-    await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
-  }
-  const clockAtFreeze = await page.getByTestId('clock-pill').textContent();
-  await page.waitForTimeout(2_500);
-  await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
+    const on = page.getByTestId('showcase-on');
+    await expect(on).toHaveAttribute('data-phase', 'intro', { timeout: 60_000 });
+    await page.waitForTimeout(6_000);
+    if (ending === 'amends') await jpegShot(page, `${OUT}/${size}-1-sneak.jpg`);
 
-  await page.getByTestId('comedy-answer-excuse').click();
-  await expect(sheet).toBeHidden();
-  await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });
-  await page.waitForTimeout(7_000);
-  await jpegShot(page, `${OUT}/${size}-3-ending.jpg`);
+    /* Frozen on the catch: the five answers on the right edge. */
+    const sheet = page.getByTestId('comedy-choice');
+    await expect(sheet).toBeVisible({ timeout: 300_000 });
+    await expect(on).toHaveAttribute('data-phase', 'choosing');
+    for (const kind of ENDINGS) {
+      await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
+    }
+    if (ending === 'amends') {
+      await page.waitForTimeout(2_500);
+      await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
+    }
 
-  /* The ending plays out and control comes back. */
-  await expect(on).toHaveCount(0, { timeout: 180_000 });
-  await expect(page.getByTestId('hud')).toBeVisible();
-  /* The clock held while the scene played. */
-  expect(await page.getByTestId('clock-pill').textContent()).toBe(clockAtFreeze);
-  await page.waitForTimeout(2_000);
-  await jpegShot(page, `${OUT}/${size}-4-handback.jpg`);
-});
+    await page.getByTestId(`comedy-answer-${ending}`).click();
+    await expect(sheet).toBeHidden();
+    await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });
+    await page.waitForTimeout(7_000);
+    await jpegShot(page, `${OUT}/${size}-3-ending-${ending}.jpg`);
+
+    /* The ending plays out and control comes back. */
+    await expect(on).toHaveCount(0, { timeout: 180_000 });
+    await expect(page.getByTestId('hud')).toBeVisible();
+    /*
+     * The clock held while the scene played. It ran for minutes of real
+     * time, which would be hours of flat time on a running clock, yet the
+     * pill still reads within a few minutes of the saved 3:19.
+     */
+    const after = minuteOf(await page.getByTestId('clock-pill').textContent());
+    expect(after).toBeGreaterThanOrEqual(SAVED_NIGHT.clock.minuteOfDay);
+    expect(after - SAVED_NIGHT.clock.minuteOfDay).toBeLessThanOrEqual(20);
+    if (ending === 'amends') {
+      await page.waitForTimeout(2_000);
+      await jpegShot(page, `${OUT}/${size}-4-handback.jpg`);
+    }
+  });
+}

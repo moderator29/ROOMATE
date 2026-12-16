@@ -87,6 +87,7 @@ export const SHELL_COPY = {
   'spin.reveal.start': 'You start with',
   'spin.reveal.checked': 'Checked on this phone: the draw is fair.',
   'spin.reveal.unchecked': 'This draw did not check out. Tell us in Help.',
+  'spin.reveal.device': 'Dealt on this phone. Kept with your save.',
   'spin.action.movein': 'Move in',
   'spin.action.cast': 'Meet the cast',
   'spin.action.respin': 'Re-spin',

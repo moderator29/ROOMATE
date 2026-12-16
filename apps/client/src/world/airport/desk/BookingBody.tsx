@@ -21,8 +21,8 @@ import {
   type CabinId,
 } from '@roomate/content';
 import {
-  boardAt,
   checkInOpen,
+  deskDepartures,
   departureStatus,
   quoteWalkUp,
   type FlightDeparture,
@@ -80,7 +80,8 @@ export function BookingBody({
   const [failure, setFailure] = useState<string | null>(null);
 
   /* Today's board from here: what is checking in now, and when the next one opens. */
-  const board = useMemo(() => boardAt('riverside-intl', now, FLIGHTS.scheduleSeed), [now]);
+  /* Only flights that land somewhere he can be are on sale (`soldAtDesk`). */
+  const board = useMemo(() => deskDepartures(now, FLIGHTS.scheduleSeed), [now]);
   const open = useMemo(
     () => board.filter((d) => checkInOpen(d, now) && departureStatus(d, now) !== 'departed'),
     [board, now],

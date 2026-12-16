@@ -5,7 +5,7 @@ import { flatScene } from './flatScene.js';
 import type { ComedyScene } from './scene.js';
 import {
   NO_SHOWCASE,
-  isShowcaseNight,
+  showcaseOwed,
   showcaseNightMinute,
   showcaseDone,
   showcaseDue,
@@ -58,21 +58,29 @@ describe('the flat showcase', () => {
     expect(minutes.size).toBeGreaterThan(3);
   });
 
-  it('comes round on its nights only, once a night', () => {
-    expect(isShowcaseNight(1)).toBe(false);
-    expect(isShowcaseNight(FLAT_SHOWCASE.night.firstDay)).toBe(true);
-    expect(isShowcaseNight(FLAT_SHOWCASE.night.firstDay + 1)).toBe(false);
-    expect(isShowcaseNight(FLAT_SHOWCASE.night.firstDay + FLAT_SHOWCASE.night.everyDays)).toBe(
-      true,
-    );
-    const day = FLAT_SHOWCASE.night.firstDay;
+  it('is owed from the first night, then again every few nights, until dawn', () => {
+    const { firstDay, everyDays, untilHour } = FLAT_SHOWCASE.night;
+    expect(showcaseOwed(NO_SHOWCASE, firstDay - 1)).toBe(false);
+    expect(showcaseOwed(NO_SHOWCASE, firstDay)).toBe(true);
+    const day = firstDay;
     const due = scene(day, showcaseNightMinute(9, day));
     expect(showcaseDue(NO_SHOWCASE, due, 9, ARRIVED)).toEqual({
       kind: 'night',
       bitIds: [FLAT_SHOWCASE.night.bitId],
     });
+    /* Still owed an hour later: a busy flat or a trip home does not lose it. */
+    expect(showcaseDue(NO_SHOWCASE, scene(day, due.minute + 60), 9, ARRIVED)).not.toBeNull();
+    expect(showcaseDue(NO_SHOWCASE, scene(day, untilHour * 60), 9, ARRIVED)).toBeNull();
     const after = showcaseDone(NO_SHOWCASE, 'night', day);
     expect(showcaseDue(after, due, 9, ARRIVED)).toBeNull();
+    expect(showcaseOwed(after, day + 1)).toBe(false);
+    expect(showcaseOwed(after, day + everyDays)).toBe(true);
+  });
+
+  it('stays owed past a night the player missed', () => {
+    const day = FLAT_SHOWCASE.night.firstDay + 1;
+    const due = scene(day, showcaseNightMinute(9, day));
+    expect(showcaseDue(NO_SHOWCASE, due, 9, ARRIVED)?.kind).toBe('night');
   });
 
   it('casts the player as the 3am thief, with all five endings offered', () => {

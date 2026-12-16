@@ -332,7 +332,7 @@ async function openFlat(page: Page, stickSide: 'left' | 'right'): Promise<void> 
 }
 
 test.describe('HUD layout', () => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
 
   for (const stickSide of ['left', 'right'] as const) {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
@@ -625,6 +625,7 @@ test.describe('HUD layout', () => {
      */
     test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
+    await answerAnyBeat(page);
     await page.getByTestId('play-together').click();
     const chip = page.getByTestId('net-here');
     // The chip is there at once, reading "Connecting"; what matters is
@@ -641,6 +642,23 @@ test.describe('HUD layout', () => {
     await cornerRuling(page, viewport);
   });
 });
+
+/**
+ * A comedy beat early in the sitting stages itself (the catch-cam, then
+ * "Your move") and puts every button away until it is over, Play together
+ * included: that is the beat's own rule (`ComedyLayer.tsx`), not a layout
+ * fault. A player answers it; so does this, then the buttons come back.
+ */
+async function answerAnyBeat(page: Page): Promise<void> {
+  const staged = page.locator('html[data-comedy-staged]');
+  const until = Date.now() + 120_000;
+  while ((await staged.count()) > 0 && Date.now() < until) {
+    const answer = page.getByTestId('comedy-choice').locator('[data-testid^="comedy-answer-"]').first();
+    if (await answer.isVisible()) await answer.click();
+    await page.waitForTimeout(1_000);
+  }
+  await expect(staged).toHaveCount(0);
+}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(

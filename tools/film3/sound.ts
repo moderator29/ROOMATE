@@ -33,6 +33,7 @@ import {
   takeOffLineSeconds,
 } from '../../packages/content/src/index.ts';
 import { Biquad, decay, room, seedOf, seeded } from '../../apps/client/src/audio/synth/dsp.ts';
+import { renderMusic } from '../../apps/client/src/audio/synth/music.ts';
 import { CLEAN, VOICEOVER_LEAD, cleanTake } from '../audio/voiceover.ts';
 import { readMono, writeWav } from '../audio/wav.ts';
 
@@ -170,11 +171,18 @@ function intensity(t: number): number {
   /* The stop: "Bro. You are a tomato." Nothing but the sea. */
   if (t < 156.4) return 0;
   if (t < 166.2) return 1;
-  if (t < 176.75) return 1.5;
+  /* Home: the game's own winter music box takes over (`renderMusic('winter')`). */
+  if (t < 176.75) return 0;
   /* The case bursts: the music stops a beat, then the end card's chord. */
   if (t < 178.6) return 0;
   return 1;
 }
+
+/** The return home, film seconds: the music box until the case bursts. */
+const HOME_FROM = 166.2;
+const HOME_TO = 176.75;
+/** The music box against the film's own theme: it is rendered hot. */
+const HOME_GAIN = 0.2;
 
 /** Up a whole tone for the lift. */
 const transposeAt = (t: number): number => (t >= 123.2 && t < 152.2 ? 2 : 0);
@@ -308,6 +316,18 @@ function music(left: Track, right: Track): void {
       }
     }
   }
+  /* Back in the sleet: the music box the game plays on the snowy Row, faded in on the cut. */
+  const home = renderMusic('winter', HOME_TO - HOME_FROM, RATE);
+  const homeL = new Float32Array(home.left.length);
+  const homeR = new Float32Array(home.right.length);
+  for (let i = 0; i < home.left.length; i += 1) {
+    const t = i / RATE;
+    const edge = Math.min(1, t / 0.8, (HOME_TO - HOME_FROM - t) / 0.25);
+    homeL[i] = (home.left[i] ?? 0) * edge * HOME_GAIN;
+    homeR[i] = (home.right[i] ?? 0) * edge * HOME_GAIN;
+  }
+  lay(left, homeL, HOME_FROM);
+  lay(right, homeR, HOME_FROM);
   /* Held chords: under the motto, and the end card's last word. */
   pad(left, [60, 64, 67, 72], 2.9, 3.6, 0.05);
   pad(right, [60, 64, 67, 72], 2.9, 3.6, 0.05);

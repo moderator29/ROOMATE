@@ -25,7 +25,7 @@ The finished chunks are kept in `docs/films/film1-chunks/` (gitignored), named `
 
 The cab face shot and the lift face shot were reframed and checked by peeks (6f89121e). Cab and lift chunks above were rendered after that fix.
 
-To resume: copy the chunks back into a work folder, then run `FILM1_WORK=<that folder> tools/film1/finish.sh`. The queue skips every chunk that already exists, renders the rest in `order.txt` order under `flock /tmp/roomate-render.lock`, joins each set, then joins the film, mixes the sound (`tools/film1/sound.ts`, soft knock included) and writes the contact sheet. Add `capture` as the first argument to stop after picture capture.
+To resume: copy the chunks, `tools/film1/order.txt` and `tools/film1/sets.txt` into one work folder, then run `FILM1_WORK=<that folder> tools/film1/finish.sh`. The queue skips every chunk that already exists, renders the rest in `order.txt` order under `flock /tmp/roomate-render.lock`, joins each set, then joins the film, mixes the sound (`tools/film1/sound.ts`, soft knock included) and writes the contact sheet. Add `capture` as the first argument to stop after picture capture.
 
 Not done yet: the final cut, the sound mix and the contact sheet. The voice lines F1-51 to F1-58 already exist (321 ElevenLabs characters); no further voice is needed. Meshy credits used: 0. The AC remote gag is cut.
 

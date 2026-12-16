@@ -1182,6 +1182,11 @@ export type CrowdModelId =
   | 'rider'
   | 'caretaker'
   | 'meterreader'
+  | 'student'
+  | 'influencer'
+  | 'musician'
+  | 'techbro'
+  | 'banker'
   | 'townsfolk-slim'
   | 'townsfolk-stout'
   | 'townsfolk-youth'
@@ -1190,7 +1195,8 @@ export type CrowdModelId =
 /**
  * In a fixed order: the far crowd's atlas and flipbook are laid out by it.
  * The raccoons only, since 16 December (`CROWD_KINDS`): the townsfolk are
- * neither cast nor loaded.
+ * neither cast nor loaded, and the five people-you-pass raccoons of sheet 2
+ * joined the working cast and the flatmates.
  */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'shopkeeper',
@@ -1202,6 +1208,12 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'billpayer',
   'freeloader',
   'boss',
+  /* The people he drew on sheet 2: people you pass (16 December). */
+  'student',
+  'influencer',
+  'musician',
+  'techbro',
+  'banker',
 ];
 
 /** Which body each model is, so a kind can only ever be cast as its own. */
@@ -1215,6 +1227,11 @@ export const CROWD_MODEL_SPECIES: Readonly<Record<CrowdModelId, CrowdSpecies>> =
   billpayer: 'raccoon',
   freeloader: 'raccoon',
   boss: 'raccoon',
+  student: 'raccoon',
+  influencer: 'raccoon',
+  musician: 'raccoon',
+  techbro: 'raccoon',
+  banker: 'raccoon',
   'townsfolk-slim': 'townsfolk',
   'townsfolk-stout': 'townsfolk',
   'townsfolk-youth': 'townsfolk',
@@ -1325,9 +1342,14 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
  * rush was a third chefs and shopkeepers in hats (16 December).
  */
 const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
-  billpayer: 3,
-  freeloader: 3,
-  boss: 2,
+  student: 3,
+  influencer: 3,
+  musician: 2.5,
+  techbro: 3,
+  banker: 2.5,
+  billpayer: 2,
+  freeloader: 2,
+  boss: 1.5,
   rider: 2,
   server: 1.5,
   meterreader: 1,

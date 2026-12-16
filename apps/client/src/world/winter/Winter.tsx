@@ -2,23 +2,36 @@
  * The winter look on a street: snow falling, snow lying, slush and wet on
  * the road (`WINTER` in `@roomate/content`). Mounted by the street scene
  * when the season is winter; unmounted, the street is as it always was.
+ *
+ * On a sleet day (`SLEET`) rain falls through the snow: streaks and fewer,
+ * faster, wetter flakes; the street is soaked, the puddles stand wider and
+ * ring with drops, and the lamps shine longer in the wet.
  */
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, FogExp2 } from 'three';
-import { WINTER } from '@roomate/content';
+import { SLEET, WINTER } from '@roomate/content';
 import { STREET_SNOW, STREET_WET } from '../detailMap.ts';
 import { roadUniforms } from '../road/roadMaterials.ts';
 import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
 import { Snowfall } from './Snowfall.tsx';
+import { Rainfall } from './Rainfall.tsx';
 
 /** How often the scene is walked for materials that loaded since, seconds. */
 const RECOVER_S = 1.5;
 
 const COLD = new Color(WINTER.fog);
 
-export function Winter({ falling = true }: { readonly falling?: boolean }): React.JSX.Element {
+export function Winter({
+  falling = true,
+  sleet = false,
+}: {
+  readonly falling?: boolean;
+  /** Rain falling with the snow, and the street soaked. */
+  readonly sleet?: boolean;
+}): React.JSX.Element | null {
+  const wetTo = sleet ? SLEET.wet : WINTER.wet;
   const scene = useThree((state) => state.scene);
   const since = useRef(RECOVER_S);
 
@@ -27,15 +40,21 @@ export function Winter({ falling = true }: { readonly falling?: boolean }): Reac
     STREET_SNOW.value = 1;
     const wet = STREET_WET.value;
     const roadWet = roadUniforms.uWetness.value;
-    STREET_WET.value = Math.max(wet, WINTER.wet);
+    STREET_WET.value = Math.max(wet, wetTo);
+    roadUniforms.uRoadRipple.value = sleet ? SLEET.ripple : 0;
+    roadUniforms.uRoadPuddleExtra.value = sleet ? SLEET.puddleExtra : 0;
+    roadUniforms.uRoadGlint.value = sleet ? SLEET.glint : 1;
     return () => {
+      roadUniforms.uRoadRipple.value = 0;
+      roadUniforms.uRoadPuddleExtra.value = 0;
+      roadUniforms.uRoadGlint.value = 1;
       SNOW_COVER.value = 0;
       STREET_SNOW.value = 0;
       roadUniforms.uRoadSnow.value = 0;
       roadUniforms.uWetness.value = roadWet;
       STREET_WET.value = wet;
     };
-  }, []);
+  }, [sleet, wetTo]);
 
   /* The hour's fog, as the foundation last set it, before the cold went on. */
   const own = useRef<{ fog: FogExp2; colour: Color; density: number } | null>(null);
@@ -51,9 +70,10 @@ export function Winter({ falling = true }: { readonly falling?: boolean }): Reac
     }
     SNOW_VIEW_INVERSE.value.copy(camera.matrixWorld);
     /* The street keeps writing its own wet with the hour; winter holds it up. */
-    if (STREET_WET.value < WINTER.wet) STREET_WET.value = WINTER.wet;
+    if (STREET_WET.value < wetTo) STREET_WET.value = wetTo;
     roadUniforms.uRoadSnow.value = 1;
-    if (roadUniforms.uWetness.value < WINTER.wet) roadUniforms.uWetness.value = WINTER.wet;
+    if (roadUniforms.uWetness.value < wetTo) roadUniforms.uWetness.value = wetTo;
+    roadUniforms.uRoadTime.value += Math.min(delta, 0.1);
     since.current += delta;
     if (since.current >= RECOVER_S) {
       since.current = 0;
@@ -61,5 +81,13 @@ export function Winter({ falling = true }: { readonly falling?: boolean }): Reac
     }
   });
 
-  return <>{falling ? <Snowfall /> : null}</>;
+  if (!falling) return null;
+  return sleet ? (
+    <>
+      <Snowfall amount={SLEET.flakeShare} fallScale={SLEET.flakeFallScale} />
+      <Rainfall />
+    </>
+  ) : (
+    <Snowfall />
+  );
 }

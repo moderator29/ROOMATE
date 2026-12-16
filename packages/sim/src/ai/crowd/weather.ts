@@ -7,10 +7,28 @@
  * they walk — never a particle, never a post-process over the whole screen.
  */
 
-import { FIRST_DAY_WEATHER, WEATHERS, type WeatherDef } from '@roomate/content';
+import {
+  FIRST_DAY_WEATHER,
+  SEASON,
+  SLEET,
+  WEATHERS,
+  getWeather,
+  type Season,
+  type WeatherDef,
+} from '@roomate/content';
 import { createRng, pickWeighted, seedFromString } from '../../core/rng.js';
 
-export function weatherOnDay(seed: string, day: number): WeatherDef {
+/**
+ * The day's sky in a season: in winter (`SLEET.season`) the rain falls as
+ * sleet, rain and snow together. The roll itself is the same in every
+ * season, so the same days are wet whatever the city is dressed for.
+ */
+export function weatherOnDay(seed: string, day: number, season: Season = SEASON): WeatherDef {
+  const rolled = rolledWeather(seed, day);
+  return rolled.id === 'rain' && season === SLEET.season ? getWeather('sleet') : rolled;
+}
+
+function rolledWeather(seed: string, day: number): WeatherDef {
   /* Day one is the one sky nobody rolls for: `FIRST_DAY_WEATHER` says why. */
   if (day <= 1) {
     const first = WEATHERS.find((weather) => weather.id === FIRST_DAY_WEATHER);

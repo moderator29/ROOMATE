@@ -104,7 +104,10 @@ function voiceOver(voice: Track): Spoken[] {
     if (take === null) throw new Error(`No take for ${line.id}.`);
     const at = line.at + VOICEOVER_LEAD;
     lay(voice, take, at);
-    heard.push({ from: at, to: Math.max(at + take.length / RATE, line.at + takeOffLineSeconds(line)) });
+    heard.push({
+      from: at,
+      to: Math.max(at + take.length / RATE, line.at + takeOffLineSeconds(line)),
+    });
   }
   return heard;
 }
@@ -149,8 +152,8 @@ const CHORDS: readonly (readonly number[])[] = [
 const BASS = [36, 43, 45, 41];
 /** The tune, one note a beat (0 a rest), over the four chords' eight bars. */
 const TUNE = [
-  76, 0, 74, 72, 67, 0, 72, 74, 74, 0, 72, 71, 67, 0, 0, 0, 72, 0, 71, 69, 64, 0, 69, 71, 72, 0,
-  71, 69, 65, 0, 0, 0,
+  76, 0, 74, 72, 67, 0, 72, 74, 74, 0, 72, 71, 67, 0, 0, 0, 72, 0, 71, 69, 64, 0, 69, 71, 72, 0, 71,
+  69, 65, 0, 0, 0,
 ];
 
 /**
@@ -254,7 +257,13 @@ function kick(into: Track, at: number, gain: number): void {
 }
 
 /** A soft held chord for the motto and the end card: detuned sines, slow in and out. */
-function pad(into: Track, notes: readonly number[], at: number, seconds: number, gain: number): void {
+function pad(
+  into: Track,
+  notes: readonly number[],
+  at: number,
+  seconds: number,
+  gain: number,
+): void {
   const start = Math.round(at * RATE);
   const n = Math.round(seconds * RATE);
   for (let k = 0; k < n; k += 1) {
@@ -291,8 +300,24 @@ function music(left: Track, right: Track): void {
         marimba(into, midi(pick + 12), at, 0.07 * Math.min(1, level));
         marimba(other, midi(pick + 12), at, 0.03 * Math.min(1, level));
         if (level >= 1) {
-          noiseHit(left, at, 0.025, 0.018 * (half === 1 ? 1 : 0.6), 'highpass', 7000, `sh${String(at)}`);
-          noiseHit(right, at + 0.008, 0.025, 0.018 * (half === 1 ? 1 : 0.6), 'highpass', 7000, `sr${String(at)}`);
+          noiseHit(
+            left,
+            at,
+            0.025,
+            0.018 * (half === 1 ? 1 : 0.6),
+            'highpass',
+            7000,
+            `sh${String(at)}`,
+          );
+          noiseHit(
+            right,
+            at + 0.008,
+            0.025,
+            0.018 * (half === 1 ? 1 : 0.6),
+            'highpass',
+            7000,
+            `sr${String(at)}`,
+          );
         }
         if (half === 0 && level >= 2 && (beat === 0 || beat === 2)) {
           const root = (BASS[chordAt] ?? 36) + up;

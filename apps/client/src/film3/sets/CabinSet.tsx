@@ -185,7 +185,11 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
       act(no, 'phone', 'happy');
       return;
     }
-    act(fl, t >= 106.0 && t < 108.98 ? 'pose-arms-folded' : null, t >= 108.98 ? 'frustrated' : 'smug');
+    act(
+      fl,
+      t >= 106.0 && t < 108.98 ? 'pose-arms-folded' : null,
+      t >= 108.98 ? 'frustrated' : 'smug',
+    );
     act(gb, t >= 108.98 && t < 112.1 ? 'pose-flex' : null, t >= 108.98 ? 'smug' : 'happy');
     act(boss, null, 'happy');
     act(bp, null, t >= 112.15 && t < 114.2 ? 'sleepy' : t >= 114.2 ? 'angry' : 'neutral');

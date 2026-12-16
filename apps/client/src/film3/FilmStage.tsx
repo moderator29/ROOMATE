@@ -6,7 +6,13 @@
 
 import { Suspense, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, PCFShadowMap, type Object3D } from 'three';
+import {
+  ACESFilmicToneMapping,
+  AgXToneMapping,
+  NeutralToneMapping,
+  PCFShadowMap,
+  type Object3D,
+} from 'three';
 import { ShotCamera, type Shot } from './ShotCamera.tsx';
 import { pendingStarted } from './loading.ts';
 

@@ -216,7 +216,7 @@ export const FLIGHT_RIDE_LENS = {
    * backs and heads. Instead: in the aisle beside the row ahead, on its far
    * side, turned back across to him. `across` is a share of the aisle's half.
    */
-  seatAisle: { ahead: 1.3, across: 0.9, y: 1.4, aimY: 0.62, fov: 54 },
+  seatAisle: { ahead: 0.85, across: 0.9, y: 1.4, aimY: 0.62, fov: 58 },
   /**
    * From the aisle beside his row, down across his lap to the buckle: never
    * over his head, where a big raccoon's head and shoulders fill the lens.

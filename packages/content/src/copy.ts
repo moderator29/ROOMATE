@@ -633,12 +633,20 @@ export const SHELL_COPY = {
   'place.empty.title': 'Nothing to put down',
   'place.empty.line': 'Buy a lamp or a rug and it waits here until you find it a corner.',
   'place.empty.action': 'Go to the shop',
-  'place.cell': 'Square at {x} across, {z} back',
+  'place.cell': '{where}',
   'place.nudge.left': 'Nudge it left',
   'place.nudge.right': 'Nudge it right',
   'place.nudge.up': 'Nudge it back',
   'place.nudge.down': 'Nudge it forward',
-  'place.chosen': 'Square at {x} across, {z} back is picked.',
+  'place.chosen': 'This spot: {where}.',
+  'place.where': '{depth}, {side}',
+  'place.where.centre': 'right in the middle',
+  'place.where.back': 'at the back',
+  'place.where.front': 'at the front',
+  'place.where.mid': 'halfway in',
+  'place.where.left': 'on the left',
+  'place.where.right': 'on the right',
+  'place.where.middle': 'in the middle',
 
   /*
    * The wardrobe. One slot per row, what is in it, and the raccoon wearing

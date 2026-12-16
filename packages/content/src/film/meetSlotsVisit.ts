@@ -90,7 +90,7 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
             at: AT_3C,
             facing: 180,
             clip: 'look-around',
-            expression: 'side-eye',
+            expression: 'suspicious',
           },
           { from: OPENS, to: 4.6, path: [AT_3C, ASIDE_3C] },
           {
@@ -101,7 +101,14 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
             clip: 'talk',
             expression: 'embarrassed',
           },
-          { from: 8.0, to: 9.7, at: ASIDE_3C, look: 'nurse', clip: 'laugh', expression: 'happy' },
+          {
+            from: 8.0,
+            to: 9.7,
+            at: ASIDE_3C,
+            look: 'nurse',
+            clip: 'laugh',
+            expression: 'laughing',
+          },
           {
             from: 9.7,
             to: NEXT_END,
@@ -119,7 +126,7 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
             at: IN_3C,
             look: 'billpayer',
             clip: 'double-take',
-            expression: 'surprised',
+            expression: 'gasp',
           },
           {
             from: 5.2,
@@ -129,7 +136,14 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
             clip: 'pose-arms-folded',
             expression: 'side-eye',
           },
-          { from: 8.0, to: 9.6, at: IN_3C, look: 'billpayer', clip: 'laugh', expression: 'happy' },
+          {
+            from: 8.0,
+            to: 9.6,
+            at: IN_3C,
+            look: 'billpayer',
+            clip: 'laugh',
+            expression: 'laughing',
+          },
           { from: 9.6, to: NEXT_END, path: [IN_3C, BEHIND_3C] },
         ],
       },
@@ -217,7 +231,7 @@ export const MEET_NURSEFLAT: MeetSlotTake = {
             at: NURSE_LAMPS,
             look: 'billpayer',
             clip: 'laugh',
-            expression: 'happy',
+            expression: 'laughing',
           },
         ],
       },
@@ -232,7 +246,7 @@ export const MEET_NURSEFLAT: MeetSlotTake = {
             at: BILL_LAMPS,
             look: [0.24, 4.3],
             clip: 'double-take',
-            expression: 'surprised',
+            expression: 'gasp',
           },
           {
             from: 4.2,
@@ -371,7 +385,7 @@ const FRIEND_END = 13.6;
 const FRIEND_FREELOADER: readonly Blocking[] = [
   { from: 0, to: BELL, path: [OUT_OF_LIFT, [3.6, 1.75], AT_12A] },
   { from: BELL, to: 4.5, at: AT_12A, facing: 180, clip: 'press-button', expression: 'smug' },
-  { from: 4.5, to: OPENS_12A, at: AT_12A, facing: 180, clip: 'look-around', expression: 'wink' },
+  { from: 4.5, to: OPENS_12A, at: AT_12A, facing: 180, clip: 'look-around', expression: 'cheeky' },
   { from: OPENS_12A, to: OPENS_12A + 0.5, path: [AT_12A, ASIDE_12A] },
   {
     from: OPENS_12A + 0.5,
@@ -379,7 +393,7 @@ const FRIEND_FREELOADER: readonly Blocking[] = [
     at: ASIDE_12A,
     look: 'bosslady',
     clip: 'talk',
-    expression: 'sad',
+    expression: 'sulking',
   },
   { from: 7.9, to: 11.3, at: ASIDE_12A, look: 'bosslady', clip: 'listen', expression: 'surprised' },
   { from: 11.3, to: 12.2, at: ASIDE_12A, look: 'bosslady', clip: 'cheer', expression: 'happy' },
@@ -391,7 +405,7 @@ const FRIEND_FREELOADER: readonly Blocking[] = [
     at: HUG_12A,
     look: 'bosslady',
     clip: 'laugh',
-    expression: 'happy',
+    expression: 'laughing',
   },
 ];
 
@@ -406,8 +420,8 @@ const FRIEND_BOSSLADY: readonly Blocking[] = [
     expression: 'surprised',
   },
   { from: 7.9, to: 9.3, at: IN_12A, look: 'freeloader', clip: 'eye-roll', expression: 'side-eye' },
-  { from: 9.3, to: 11.3, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'happy' },
-  { from: 11.3, to: 12.4, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'happy' },
+  { from: 9.3, to: 11.3, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'laughing' },
+  { from: 11.3, to: 12.4, at: IN_12A, look: 'freeloader', clip: 'laugh', expression: 'laughing' },
   { from: 12.4, to: 13.2, at: IN_12A, look: 'freeloader', clip: 'hug', expression: 'happy' },
   {
     from: 13.2,
@@ -415,7 +429,7 @@ const FRIEND_BOSSLADY: readonly Blocking[] = [
     at: IN_12A,
     look: 'freeloader',
     clip: 'laugh',
-    expression: 'happy',
+    expression: 'laughing',
   },
 ];
 

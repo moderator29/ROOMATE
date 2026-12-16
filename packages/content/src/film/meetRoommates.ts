@@ -392,7 +392,7 @@ export const MEET_LINES: readonly MeetLine[] = [
   },
   {
     id: 'F1-55',
-    at: at('cab', 5.6),
+    at: at('cab', 7.3),
     who: 'freeloader',
     text: 'Tower Quay, please. And step on it. Gently.',
   },

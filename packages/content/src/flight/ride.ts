@@ -98,8 +98,8 @@ export const LAP_BELT = {
   anchorY: C.cushionY + 0.03,
   anchorZ: -0.03,
   /** Over the top of the thighs to the buckle, in front of his tummy. */
-  buckleY: C.cushionY + 0.15,
-  buckleZ: 0.11,
+  buckleY: C.cushionY + 0.1,
+  buckleZ: 0.15,
   /** The strap's width and thickness. */
   strapWidthM: 0.045,
   strapThickM: 0.008,
@@ -202,14 +202,20 @@ export const FLIGHT_RIDE_LENS = {
   /** Down the aisle behind him (boarding) or ahead of him (leaving), turned to his face. */
   aisle: { y: 1.55, back: 2.1, aimY: 1.05, fov: 54 },
   /** In the aisle a row ahead, looking back at him in his seat. */
-  seat: { ahead: 1.3, y: 1.45, towardSeat: 0.6, aimY: 0.9, fov: 50 },
+  seat: { ahead: 1.3, y: 1.45, towardSeat: 0.6, aimY: 0.66, fov: 50 },
+  /**
+   * From an aisle seat the row-ahead lens looked through a crowd of seat
+   * backs and heads. Instead: in the aisle beside the row ahead, on its far
+   * side, turned back across to him. `across` is a share of the aisle's half.
+   */
+  seatAisle: { ahead: 0.7, across: 0.7, y: 1.2, aimY: 0.5, fov: 60 },
   /**
    * From the aisle beside his row, down across his lap to the buckle: never
    * over his head, where a big raccoon's head and shoulders fill the lens.
    * `aisleX` is metres out from the aisle's middle toward his side; `clearM`
    * the least sideways distance kept to his seat's middle.
    */
-  belt: { aisleX: 0.08, clearM: 0.8, y: 1.12, ahead: 0.42, aimY: 0.46, aimAhead: 0.14, fov: 48 },
+  belt: { aisleX: 0.08, clearM: 0.8, y: 1.05, ahead: 0.42, aimY: 0.28, aimAhead: 0.14, fov: 48 },
   /** From his seat, up at the sign over the row ahead. */
   sign: { y: 0.98, ahead: 0.1, fov: 50 },
   /** Over his shoulder, out of his window. */

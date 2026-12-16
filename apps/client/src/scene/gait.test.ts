@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { BODY_FEEL, MOVEMENT } from '@roomate/content';
-import { RUN_THRESHOLD, gaitForSpeed, poseGait } from './gait.ts';
+import { RUN_THRESHOLD, gaitForSpeed, poseBeforeMeasured, poseGait } from './gait.ts';
 
 describe('gaitForSpeed', () => {
   it('stands still when he is standing still', () => {
@@ -62,5 +62,16 @@ describe('poseGait', () => {
   it('leaves the two moving gaits alone', () => {
     expect(poseGait('walk')).toBe('walk');
     expect(poseGait('run')).toBe('run');
+  });
+});
+
+describe('poseBeforeMeasured', () => {
+  it('holds a seated clip back until the body has been measured standing', () => {
+    expect(poseBeforeMeasured(false, 'seated-sip', 'idle')).toBe('idle');
+    expect(poseBeforeMeasured(true, 'seated-sip', 'idle')).toBe('seated-sip');
+  });
+
+  it('lets a walk through either way', () => {
+    expect(poseBeforeMeasured(false, 'walk', 'walk')).toBe('walk');
   });
 });

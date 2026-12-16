@@ -258,8 +258,8 @@ export const TRAIN_RIDE_SHOTS = {
   },
   /** Across the aisle at him in his seat: knees, feet, face, and the window behind. */
   seat: {
-    eye: [ST[0] - 1.05, 1.08, TRACK_Z - 0.72],
-    at: [ST[0] + 0.1, 0.72, SEAT_Z],
+    eye: [ST[0] - 1.05, 0.92, TRACK_Z - 0.72],
+    at: [ST[0] + 0.1, 0.5, SEAT_Z],
     fov: 52,
     inside: true,
   },
@@ -272,8 +272,8 @@ export const TRAIN_RIDE_SHOTS = {
   },
   /** On the can: lift, tilt, sip. */
   sip: {
-    eye: [DOOR_X + 1.2, 1.2, TRACK_Z - 0.3],
-    at: [DOOR_X + 3.25, 0.9, SEAT_Z],
+    eye: [DOOR_X + 1.2, 1.0, TRACK_Z - 0.3],
+    at: [DOOR_X + 3.25, 0.62, SEAT_Z],
     fov: 44,
     inside: true,
   },

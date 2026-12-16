@@ -76,6 +76,7 @@ import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
 import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
+import type { Pastime } from './pastime.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -140,6 +141,12 @@ export interface CrowdPerson {
    * to the speaker and shows the turns (`conversationBeat`).
    */
   readonly talk?: CrowdTalk;
+  /**
+   * What a place's passing crowd has in hand for the whole visit (a case
+   * through the airport), over whatever `pastimeOf` would pick. Left out on
+   * the street.
+   */
+  readonly carry?: Pastime;
 }
 
 export interface CrowdTalk {

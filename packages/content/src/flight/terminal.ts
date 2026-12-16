@@ -29,6 +29,7 @@ import type { InteriorDef, InteriorObjectDef, WallDef, WallFinish } from '../apa
 import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
+import { AIRPORT_BUSTLE } from './airportBustle.js';
 
 const WIDTH = 44;
 const DEPTH = 34;
@@ -1157,4 +1158,5 @@ export const AIRPORT_CROWD: PlaceCrowdDef = {
   walkers: AIRPORT_WALKERS,
   visitors: AIRPORT_VISITORS,
   queues: AIRPORT_QUEUES,
+  bustle: AIRPORT_BUSTLE,
 };

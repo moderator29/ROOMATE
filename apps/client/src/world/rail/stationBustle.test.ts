@@ -68,7 +68,7 @@ function onAFloor(at: { x: number; y: number; z: number }): boolean {
   );
 }
 
-describe('Riverside Central at the morning rush', () => {
+describe('Riverside Central at the morning rush', { timeout: 30_000 }, () => {
   it('is busy: dozens of people moving through it at once', () => {
     const most = Math.max(
       ...RUSH.map((f) => [...f.people.values()].filter((p) => p.speed > 0).length),

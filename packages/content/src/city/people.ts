@@ -18,7 +18,9 @@
  *    - `visitors`: who waits, with the seats they would take, best first,
  *      and a standing spot for when those are full;
  *    - `queues`: lines at a counter that keep moving (`QueueDef`);
- *    - `escort`: which walker leads the player, and the routes they know.
+ *    - `escort`: which walker leads the player, and the routes they know;
+ *    - `bustle`: the passing crowd: doors, stops, seats and trips
+ *      (`bustle.ts`). Routes are worked out from the floor.
  * 3. Draw it: `<PlacePeople crowd={MY_CROWD} />` while the player is in the
  *    place, passing `lead={{ route, player }}` while the player needs leading.
  *
@@ -31,6 +33,7 @@ import type { CharacterId } from '../characters.js';
 import type { Outfit } from '../wearables.js';
 import type { InteriorDef } from '../apartment/types.js';
 import type { RoundsDef } from './hospital.js';
+import type { PlaceBustleDef } from './bustle.js';
 
 /** Somebody at their post: an agent, an officer, a nurse behind a desk. */
 export interface StanderDef {
@@ -124,6 +127,11 @@ export interface PlaceCrowdDef {
   /** Lines at counters, desks and tills. Left out: nobody queues here. */
   readonly queues?: readonly QueueDef[];
   readonly escort?: EscortDef;
+  /**
+   * Everyone else: people who come in, stop, sit and leave all day, more at
+   * the busy hours (`bustle.ts`). Left out: only the people above.
+   */
+  readonly bustle?: PlaceBustleDef;
 }
 
 /**

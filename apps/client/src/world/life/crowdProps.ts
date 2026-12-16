@@ -25,7 +25,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PASTIMES } from '@roomate/content';
 import type { Pastime } from '@roomate/sim';
 
-export const PROP_KINDS: readonly Pastime[] = ['phone', 'coffee', 'shopping', 'sweeping'];
+export const PROP_KINDS: readonly Pastime[] = ['phone', 'coffee', 'shopping', 'sweeping', 'case'];
 
 function painted(geometry: BufferGeometry, hex: number): BufferGeometry {
   const flat = geometry.index === null ? geometry : geometry.toNonIndexed();
@@ -87,6 +87,23 @@ export function propGeometry(kind: Pastime): BufferGeometry {
       broom.rotateX(-0.42);
       return broom;
     }
+    case 'case': {
+      /* A cabin case on its wheels, a step behind, its handle up to the hand. */
+      const body = new BoxGeometry(0.24, 0.34, 0.15);
+      body.translate(0, -0.29, -0.16);
+      const trim = new BoxGeometry(0.245, 0.03, 0.155);
+      trim.translate(0, -0.2, -0.16);
+      const handle = new BoxGeometry(0.016, 0.16, 0.016);
+      handle.rotateX(0.75);
+      handle.translate(0, -0.06, -0.07);
+      const grip = new BoxGeometry(0.07, 0.016, 0.022);
+      return joined([
+        painted(body, 0x34506b),
+        painted(trim, 0x23364a),
+        painted(handle, 0x2c2f35),
+        painted(grip, 0x1d2027),
+      ]);
+    }
   }
 }
 
@@ -132,6 +149,10 @@ export function placeProp(
   } else if (kind === 'shopping') {
     right = 0.23;
     up = 0.5;
+  } else if (kind === 'case') {
+    /* The hand hangs a little lower pulling a case: its wheels on the floor. */
+    right = 0.22;
+    up = 0.46;
   } else if (kind === 'sweeping') {
     forward = 0.16;
     right = 0.08;

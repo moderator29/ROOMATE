@@ -159,20 +159,20 @@ export const CHORES_LOOK: MeetSlotTake = {
     struck: CEILING_FIXTURES,
     camera: [
       /* Over the TV, down on the rug: the crumbs and the broom. */
-      { t: 0, target: [4.3, 0.3, 2.75], azimuth: 200, pitch: 40, distance: 2.5 },
-      { t: SWEEP_TO, target: [3.8, 0.25, 2.6], azimuth: 205, pitch: 42, distance: 2.2 },
+      { t: 0, target: [4.6, 0.45, 3.0], azimuth: 150, pitch: 40, distance: 3.2 },
+      { t: SWEEP_TO, target: [3.7, 0.4, 2.65], azimuth: 205, pitch: 40, distance: 2.8 },
       /* The sock, from the dining side. */
       { t: SWEEP_TO + 0.05, target: [5.15, 0.4, 2.7], azimuth: 40, pitch: 24, distance: 2.1, cut: true },
       { t: PICK + 2.6, target: [5.1, 0.45, 2.7], azimuth: 46, pitch: 22, distance: 2.0 },
       /* Down by the socket, side on. */
-      { t: PLUG - 0.6, target: [3.45, 0.4, 0.75], azimuth: 82, pitch: 14, distance: 2.2, cut: true },
-      { t: PLUG + 0.95, target: [3.45, 0.4, 0.75], azimuth: 86, pitch: 14, distance: 2.0 },
+      { t: PLUG - 0.6, target: [3.4, 0.3, 0.5], azimuth: 258, pitch: 46, distance: 2.3, cut: true },
+      { t: PLUG + 0.95, target: [3.4, 0.3, 0.5], azimuth: 262, pitch: 46, distance: 2.2 },
       /* And the telly comes on, from the sofa. */
       { t: PLUG + 1.0, target: [3.9, 0.6, 1.1], azimuth: 15, pitch: 14, distance: 2.6, cut: true },
       { t: PLUG + 2.8, target: [3.9, 0.6, 1.1], azimuth: 18, pitch: 14, distance: 2.5 },
       /* The fan, and the bills going. */
-      { t: FAN - 0.7, target: [6.7, 0.6, 2.9], azimuth: 300, pitch: 26, distance: 3.2, cut: true },
-      { t: LOOK_END, target: [6.7, 0.5, 3.3], azimuth: 296, pitch: 26, distance: 3.4 },
+      { t: FAN - 0.7, target: [7.0, 0.6, 2.9], azimuth: 250, pitch: 22, distance: 3.6, cut: true },
+      { t: LOOK_END, target: [7.0, 0.5, 3.2], azimuth: 254, pitch: 22, distance: 3.8 },
     ],
   },
   script: {

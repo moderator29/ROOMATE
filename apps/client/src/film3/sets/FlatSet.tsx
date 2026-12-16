@@ -81,8 +81,8 @@ const SHOTS: readonly Shot[] = [
     to: 26,
     drift: 0.02,
     keys: [
-      { t: 21.8, pos: [7.4, 1.3, 4.9], look: [5.8, 0.75, 3.0], fov: 38 },
-      { t: 26, pos: [7.0, 1.2, 4.6], look: [5.7, 0.75, 3.0], fov: 36 },
+      { t: 21.8, pos: [4.6, 1.45, 5.0], look: [6.1, 0.8, 3.4], fov: 42 },
+      { t: 26, pos: [4.85, 1.35, 4.75], look: [6.1, 0.8, 3.4], fov: 38 },
     ],
   },
 ];
@@ -224,12 +224,13 @@ export function FlatSet(): React.JSX.Element {
     if (t < 21.6) {
       walk(no, t, 19.8, 21.6, [
         [4.0, 5.6],
-        [4.9, 4.6],
-        [6.3, 4.0],
+        [5.2, 4.85],
+        [6.85, 4.5],
       ]);
       act(no, null, 'neutral');
     } else {
-      stand(no, 6.3, 4.0, -2.6);
+      /* Beside the Freeloader, not in him: half a metre and more off his shoulder. */
+      stand(no, 6.85, 4.5, -2.6);
       faceTo(no, CASE.x, CASE.z);
       act(no, t < 23.7 ? 'double-take' : 'eye-roll', t < 23.7 ? 'surprised' : 'frustrated');
     }

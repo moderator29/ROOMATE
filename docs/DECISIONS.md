@@ -3835,3 +3835,10 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **What the creator becomes:** the deal first (the tenancy reveal from `SPIN.md`), then the creator dresses and shapes the raccoon you were dealt: build, personality, wearables. The cast grid stays as a gallery to view and turn, never to pick, with "Picking your own is not available yet" and no price.
 - **Until the hosted spin migration is approved by the founder**, the deal runs on the device with the same `packages/sim/src/spin/draw.ts` and a device seed, so the screen never refuses. It is stored as a local deal and replaced by the server's committed spin once that is live. The guest is told nothing false: the screen does not claim the server proved it.
 - Why: his words decide this, and a spin that always refuses is a dead end on the first screen a new player sees.
+
+## 16 December 2026: the database rules lockdown (database-rules lane)
+
+- **A player writes only the columns that are theirs to set** (`20261216120000_roomate_rules_lockdown.sql`, proven in `tools/db/rules.test.sql`). Inventory: only `equipped`. Friendships: only `status` and `responded_at`. Invites: only `status` and `responded_at`, the guest answers yes or no, the sender withdraws. Notifications: only `read_at`. Only an event's host invites people to it, and only a host's invite opens an event.
+- **Nobody moves into a flat by writing a row.** The owner is seated by the creation trigger; everyone else comes in as a roommate through `join_household(code)` or `accept_household_invite(id)`.
+- **`save_states.level` and `.xp` are the server's.** A trigger keeps the server's values in place of a player's write, rather than refusing the whole save, so a client already out in the world keeps saving after the migration lands. The client no longer sends them and shows the level read from the save itself.
+- Not applied to the hosted project. That needs the founder's word.

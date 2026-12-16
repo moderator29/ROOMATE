@@ -24,6 +24,7 @@ import { AIRLINER_CABIN as C, SEATBELT_SIGN } from '@roomate/content';
 import { join } from '../../vehicles/build/geo.ts';
 import {
   binCases,
+  blanketAndPillow,
   binHinge,
   binLid,
   blind,
@@ -31,6 +32,7 @@ import {
   buildEntryKit,
   joinedCabinSlot,
   readingLight,
+  rowPlacards,
   seatbeltSigns,
   trayDown,
   trolley,
@@ -39,7 +41,9 @@ import {
 import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
 import {
   cabinBrandTexture,
+  exitSignTexture,
   flightMapTexture,
+  rowPlacardTexture,
   seatbeltSignTexture,
   windowTexture,
 } from './cabinTextures.ts';
@@ -56,6 +60,9 @@ const SLOTS: readonly CabinSlot[] = [
   'screen',
   'sky',
   'lit',
+  'path',
+  'placard',
+  'exit',
 ];
 
 /** How far an open bin's door swings up, radians, and the stuck one's bounce. */
@@ -97,6 +104,26 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
         emissiveMap: maps.window,
         emissiveIntensity: 0.85,
       });
+    case 'path':
+      return new MeshStandardMaterial({
+        color: '#000000',
+        emissive: C.colours.pathLight,
+        emissiveIntensity: 1.4,
+      });
+    case 'placard':
+      return new MeshStandardMaterial({
+        color: '#000000',
+        emissive: '#ffffff',
+        emissiveMap: maps.placard,
+        emissiveIntensity: 1.1,
+      });
+    case 'exit':
+      return new MeshStandardMaterial({
+        color: '#000000',
+        emissive: '#ffffff',
+        emissiveMap: maps.exit,
+        emissiveIntensity: 1.3,
+      });
     case 'lit':
       return new MeshStandardMaterial({
         color: '#ffffff',
@@ -120,14 +147,20 @@ function useMaps(airborne: boolean): {
   readonly map: ReturnType<typeof flightMapTexture>;
   readonly window: ReturnType<typeof windowTexture>;
   readonly brand: ReturnType<typeof cabinBrandTexture>;
+  readonly placard: ReturnType<typeof rowPlacardTexture>;
+  readonly exit: ReturnType<typeof exitSignTexture>;
 } {
   const map = useMemo(() => flightMapTexture(), []);
   const window = useMemo(() => windowTexture(airborne), [airborne]);
   const brand = useMemo(() => cabinBrandTexture(), []);
+  const placard = useMemo(() => rowPlacardTexture(), []);
+  const exit = useMemo(() => exitSignTexture(), []);
   useEffect(() => () => map?.dispose(), [map]);
   useEffect(() => () => window?.dispose(), [window]);
   useEffect(() => () => brand?.dispose(), [brand]);
-  return { map, window, brand };
+  useEffect(() => () => placard?.dispose(), [placard]);
+  useEffect(() => () => exit?.dispose(), [exit]);
+  return { map, window, brand, placard, exit };
 }
 
 export function AirlinerCabin({
@@ -138,12 +171,17 @@ export function AirlinerCabin({
   signRef,
 }: AirlinerCabinProps): React.JSX.Element {
   const maps = useMaps(airborne);
+  /* The player's own seat is left bare: no blanket where he sits down. */
+  const freeRow = free?.row ?? -1;
+  const freeSeat = free?.seat ?? -1;
   const kit = useMemo(() => {
     const built = buildCabinKit();
-    const rows = SLOTS.flatMap((slot) => {
-      const geometry = joinedCabinSlot(built.row, slot);
-      return geometry === null ? [] : [{ slot, geometry }];
-    });
+    const rows = built.classes.flatMap((kit) =>
+      SLOTS.flatMap((slot) => {
+        const geometry = joinedCabinSlot(kit.row, slot);
+        return geometry === null ? [] : [{ cls: kit.cls, at: kit.rows, slot, geometry }];
+      }),
+    );
     const shell = SLOTS.flatMap((slot) => {
       const geometry = joinedCabinSlot(built.shell, slot);
       return geometry === null ? [] : [{ slot, geometry }];
@@ -157,6 +195,10 @@ export function AirlinerCabin({
       }
     }
     for (const [r, s] of C.trayDown) life.push(trayDown(r, s));
+    for (const [r, s] of C.blankets) {
+      if (freeRow === r && freeSeat === s) continue;
+      life.push(blanketAndPillow(r, s));
+    }
     for (let r = 0; r < C.rows; r += 1) {
       for (const side of [1, -1] as const) {
         const share = C.blindPattern[(r * 3 + (side === 1 ? 0 : 5)) % C.blindPattern.length] ?? 0;
@@ -179,8 +221,9 @@ export function AirlinerCabin({
       lights,
       lid: binLid(),
       signs: seatbeltSigns(),
+      placards: rowPlacards(),
     };
-  }, []);
+  }, [freeRow, freeSeat]);
 
   const materials = useMemo(() => {
     const out = new Map<CabinSlot, Material>();
@@ -196,6 +239,7 @@ export function AirlinerCabin({
       kit.signs.dispose();
       kit.lights.dispose();
       kit.lid.dispose();
+      kit.placards.dispose();
     },
     [kit],
   );
@@ -232,13 +276,12 @@ export function AirlinerCabin({
       now < target ? Math.min(target, now + step) : Math.max(target, now - step);
   });
 
-  /* Every row's instance: the row kit moved back a pitch at a time. */
-  const rowMeshes = useRef(new Map<CabinSlot, InstancedMesh>());
+  /* Every row's instance: its class's row kit moved back a pitch a row. */
+  const rowMeshes = useRef(new Map<string, { mesh: InstancedMesh; at: readonly number[] }>());
   useLayoutEffect(() => {
     const m = new Matrix4();
-    for (const mesh of rowMeshes.current.values()) {
-      for (let r = 0; r < C.rows; r += 1)
-        mesh.setMatrixAt(r, m.makeTranslation(0, 0, -r * C.pitch));
+    for (const { mesh, at } of rowMeshes.current.values()) {
+      at.forEach((r, i) => mesh.setMatrixAt(i, m.makeTranslation(0, 0, -r * C.pitch)));
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
     }
@@ -291,19 +334,21 @@ export function AirlinerCabin({
 
   const plain = materials.get('plastic');
   const lit = materials.get('lit');
+  const placard = materials.get('placard');
   return (
     <group>
-      {kit.rows.map(({ slot, geometry }) => {
+      {kit.rows.map(({ cls, at, slot, geometry }) => {
         const mat = materials.get(slot);
         if (mat === undefined) return null;
+        const key = `${cls}-${slot}`;
         return (
           <instancedMesh
-            key={`row-${slot}`}
+            key={key}
             ref={(mesh: InstancedMesh | null) => {
-              if (mesh === null) rowMeshes.current.delete(slot);
-              else rowMeshes.current.set(slot, mesh);
+              if (mesh === null) rowMeshes.current.delete(key);
+              else rowMeshes.current.set(key, { mesh, at });
             }}
-            args={[geometry, mat, C.rows]}
+            args={[geometry, mat, at.length]}
             frustumCulled={false}
           />
         );
@@ -325,6 +370,7 @@ export function AirlinerCabin({
       {plain !== undefined && service && <mesh geometry={kit.trolley} material={plain} />}
       <mesh geometry={kit.signs} material={sign} />
       {lit !== undefined && <mesh geometry={kit.lights} material={lit} />}
+      {placard !== undefined && <mesh geometry={kit.placards} material={placard} />}
       {plain !== undefined && (
         <instancedMesh ref={lids} args={[kit.lid, plain, C.rows * 2]} frustumCulled={false} />
       )}

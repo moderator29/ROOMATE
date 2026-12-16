@@ -21,11 +21,13 @@ import {
   CABIN_ENTRY as E,
   ROOMATE_CABIN_BRAND as BRAND,
   SEATBELT_SIGN,
+  cabinClassOf,
   cabinRowZ,
   cabinSeatX,
+  type CabinId,
 } from '@roomate/content';
 import { blob, box, hoop, join, put, rod, softBox, tint } from '../../vehicles/build/geo.ts';
-import { BULKHEAD_UV, COVER_UV, type UvRect } from './cabinTextures.ts';
+import { BULKHEAD_UV, COVER_UV, placardCell, type UvRect } from './cabinTextures.ts';
 
 export type CabinSlot =
   | 'cloth'
@@ -38,7 +40,10 @@ export type CabinSlot =
   | 'carpet'
   | 'screen'
   | 'sky'
-  | 'lit';
+  | 'lit'
+  | 'path'
+  | 'placard'
+  | 'exit';
 
 export type CabinParts = Map<CabinSlot, BufferGeometry[]>;
 
@@ -101,44 +106,102 @@ const W = C.seatWidth;
 const CUSHION_W = W - 0.03;
 const CUSHION_DEPTH = C.cushionFrontAhead - C.cushionBackAhead;
 
-/** One seat, its back at `z`, facing the nose. */
-function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
-  const cloth = accent ? K.seatAccent : K.seat;
+/**
+ * One seat, its back at `z`, facing the nose, in its class's own design.
+ *
+ * Economy: blue cloth, a plain cloth headrest cover. Comfort: a deeper
+ * cloth, a cream cover with head wings and a footrest bar. Business: cream
+ * leather on an indigo shell, a winged headrest with the small crown on its
+ * cover (the only mark on any seat), a leg rest and a bigger screen. Seat
+ * identity is the row placard over the aisle, never the headrest.
+ */
+function seat(parts: CabinParts, x: number, z: number, cls: CabinId): void {
+  const business = cls === 'business';
+  const comfort = cls === 'comfort';
+  const cloth = business ? K.seatBusiness : comfort ? K.seatComfort : K.seat;
+  const shellColour = business ? K.businessShell : K.plastic;
+  const cushionH = business ? 0.15 : 0.11;
   add(
     parts,
     'cloth',
     tint(
-      put(softBox(CUSHION_W, 0.11, CUSHION_DEPTH, 10), {
+      put(softBox(CUSHION_W, cushionH, CUSHION_DEPTH, 10), {
         at: [x, C.cushionY - 0.05, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
       }),
       cloth,
     ),
     tint(
-      put(softBox(CUSHION_W, 0.66, 0.1, 10), {
+      put(softBox(CUSHION_W, 0.66, business ? 0.13 : 0.1, 10), {
         at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, z],
         turn: [-0.12, 0, 0],
       }),
       cloth,
     ),
   );
-  /* The headrest cover, on the front of the back. */
+  /* Seams down the back: two on economy cloth, a channel quilt on leather. */
+  for (const dx of business ? [-0.15, -0.05, 0.05, 0.15] : [-0.11, 0.11]) {
+    add(
+      parts,
+      'dark',
+      tint(
+        put(box(0.006, 0.5, 0.004), {
+          at: [x + dx, (C.cushionY + C.backTopY) / 2 - 0.02, z + (business ? 0.068 : 0.053)],
+          turn: [-0.12, 0, 0],
+        }),
+        business ? K.businessShell : K.dark,
+      ),
+    );
+  }
+  /* The headrest cover: plain cloth in the class's shade. */
+  const coverColour = business ? K.headrestBusiness : comfort ? K.headrestComfort : K.headrest;
+  const coverW = W * (business ? 0.7 : 0.62);
   add(
     parts,
     'cover',
     tint(
-      put(softBox(W * 0.62, 0.17, 0.02, 6), {
-        at: [x, C.backTopY - 0.1, z + 0.065],
+      put(softBox(coverW, business ? 0.2 : 0.17, 0.02, 6), {
+        at: [x, C.backTopY - 0.1, z + (business ? 0.08 : 0.065)],
         turn: [-0.12, 0, 0],
       }),
-      K.headrest,
+      coverColour,
     ),
   );
-  /* ROOMATE printed on the cover's face, where the passenger's head rests. */
-  add(
-    parts,
-    'brand',
-    brandDecal(W * 0.62, 0.17, COVER_UV, [x, C.backTopY - 0.1, z + 0.077], 1, -0.12),
-  );
+  if (business || comfort) {
+    /* Head wings either side, folded a little forward. */
+    for (const side of [-1, 1]) {
+      add(
+        parts,
+        'cloth',
+        tint(
+          put(softBox(0.06, 0.22, 0.1, 6), {
+            at: [x + side * (coverW / 2 + 0.02), C.backTopY - 0.1, z + 0.05],
+            turn: [-0.12, side * -0.35, 0],
+          }),
+          cloth,
+        ),
+      );
+    }
+  }
+  if (business) {
+    /* The one small crown, on the business cover only. */
+    add(
+      parts,
+      'brand',
+      brandDecal(0.07, 0.05, COVER_UV, [x, C.backTopY - 0.04, z + 0.092], 1, -0.12),
+    );
+    /* The leg rest folded under the cushion's front edge. */
+    add(
+      parts,
+      'cloth',
+      tint(
+        put(softBox(CUSHION_W - 0.06, 0.26, 0.06, 8), {
+          at: [x, C.cushionY - 0.2, z + C.cushionFrontAhead + 0.01],
+          turn: [0.25, 0, 0],
+        }),
+        cloth,
+      ),
+    );
+  }
   /* The back's moulded shell, with a screen, the stowed tray and its latch. */
   const backZ = z - 0.07;
   add(
@@ -149,9 +212,9 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
         at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, backZ],
         turn: [-0.12, 0, 0],
       }),
-      K.plastic,
+      shellColour,
     ),
-    tint(put(softBox(W * 0.6, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), K.plastic),
+    tint(put(softBox(W * 0.6, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), shellColour),
     tint(
       put(softBox(W - 0.02, 0.05, CUSHION_DEPTH - 0.06, 6), {
         at: [x, C.cushionY - 0.13, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
@@ -159,11 +222,15 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
       K.dark,
     ),
   );
+  const [sw, sh] = business ? [0.3, 0.19] : [0.22, 0.14];
   add(
     parts,
     'dark',
     /* The screen's bezel, and the seat pocket. */
-    tint(put(box(0.25, 0.17, 0.012), { at: [x, 0.97, backZ - 0.03], turn: [-0.12, 0, 0] }), K.dark),
+    tint(
+      put(box(sw + 0.03, sh + 0.03, 0.012), { at: [x, 0.97, backZ - 0.03], turn: [-0.12, 0, 0] }),
+      K.dark,
+    ),
     tint(put(softBox(W * 0.6, 0.17, 0.025, 4), { at: [x, 0.36, backZ - 0.035] }), K.dark),
     /* The two belt halves lying on the cushion. */
     tint(
@@ -178,7 +245,7 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
   add(
     parts,
     'screen',
-    put(box(0.22, 0.14, 0.004), { at: [x, 0.97, backZ - 0.037], turn: [-0.12, 0, 0] }),
+    put(box(sw, sh, 0.004), { at: [x, 0.97, backZ - 0.037], turn: [-0.12, 0, 0] }),
   );
   add(
     parts,
@@ -189,7 +256,15 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
     rod([x - W * 0.3, 0, z + 0.36], [x - W * 0.3, C.cushionY - 0.14, z + 0.32], 0.016, 8),
     rod([x + W * 0.3, 0, z + 0.06], [x + W * 0.3, C.cushionY - 0.14, z + 0.08], 0.016, 8),
   );
-  /* The card and the magazine standing up out of the pocket. */
+  if (comfort) {
+    /* The footrest bar under the seat in front. */
+    add(
+      parts,
+      'metal',
+      rod([x - 0.2, 0.14, backZ - 0.12], [x + 0.2, 0.14, backZ - 0.12], 0.012, 8),
+    );
+  }
+  /* The safety card and the magazine standing up out of the pocket. */
   add(
     parts,
     'cover',
@@ -198,10 +273,10 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
   );
 }
 
-/** One row: six seats, their armrests, and what is above and beside them. */
-function row(parts: CabinParts): void {
+/** One row of a class: six seats, their armrests, and what is above and beside them. */
+function row(parts: CabinParts, cls: CabinId): void {
   const z = cabinRowZ(0);
-  for (let s = 0; s < 6; s += 1) seat(parts, cabinSeatX(s), z, s === 1 || s === 4);
+  for (let s = 0; s < 6; s += 1) seat(parts, cabinSeatX(s), z, cls);
   /* Armrests: four to a block, with the recline and call buttons on the aisle one. */
   for (const block of [1, -1]) {
     for (let k = 0; k <= 3; k += 1) {
@@ -379,9 +454,11 @@ function shell(parts: CabinParts): void {
       );
     }
     add(parts, 'shell', tint(put(box(0.9, 0.2, 0.05), { at: [0, 2.04, z] }), K.shell));
-    /* ROOMATE's panels either side of the doorway, facing down the cabin. */
+    /* ROOMATE's panels either side of the doorway, on the forward bulkhead
+       only, facing row 1: the cabin's one strong mark. */
+    if (z !== z0) continue;
     const [pw, ph] = BRAND.bulkheadPanel;
-    const facing = z === z0 ? -1 : 1;
+    const facing = -1;
     for (const side of [1, -1]) {
       add(
         parts,
@@ -398,13 +475,227 @@ function shell(parts: CabinParts): void {
   }
 }
 
-/** The row kit (drawn once per row) and the shell (drawn once). */
-export function buildCabinKit(): { readonly row: CabinParts; readonly shell: CabinParts } {
-  const rowParts: CabinParts = new Map();
+/**
+ * Where the classes change, as row indices (0 first): the first comfort
+ * row and the first economy row.
+ */
+const CLASS_BREAKS: readonly number[] = Array.from({ length: C.rows }, (_, r) => r).filter(
+  (r) => r > 0 && cabinClassOf(r) !== cabinClassOf(r - 1),
+);
+
+/**
+ * A class break: the curtain on its rail across the aisle, drawn back in
+ * soft folds to both sides so the aisle stays clear, and, behind business,
+ * a low partition over each seat block (low enough to see the cabin over).
+ */
+function classBreak(parts: CabinParts, firstRow: number): void {
+  const z = cabinRowZ(firstRow - 1) - 0.13;
+  const inner = C.aisle / 2 + 0.03;
+  const height = 1.3;
+  const partition = cabinClassOf(firstRow - 1) === 'business';
+  for (const side of [1, -1]) {
+    if (partition) {
+      const outer = wallX(height) - 0.04;
+      const mid = side * (inner + (outer - inner) / 2);
+      add(
+        parts,
+        'shell',
+        tint(
+          put(softBox(outer - inner, height, 0.06, 8), { at: [mid, height / 2, z] }),
+          K.partition,
+        ),
+      );
+      /* An indigo capping rail along its top. */
+      add(
+        parts,
+        'plastic',
+        tint(
+          put(softBox(outer - inner + 0.02, 0.04, 0.08, 6), { at: [mid, height + 0.01, z] }),
+          K.curtain,
+        ),
+      );
+    }
+    /* The curtain, tied back at the aisle's edge: full at the rail, pinched
+       at the tie, falling loose to the floor. */
+    for (let k = 0; k < 3; k += 1) {
+      const x = side * (C.aisle / 2 - 0.02 + k * 0.035);
+      const dz = (k - 1) * 0.03;
+      const tie: [number, number, number] = [side * (C.aisle / 2 + 0.02), 1.02, z];
+      add(
+        parts,
+        'cloth',
+        tint(rod([x, CEILING_Y - 0.06, z + dz * 2], tie, 0.045, 10, 0.02), K.curtain),
+        tint(rod(tie, [x + side * 0.02, 0.04, z + dz * 2.6], 0.02, 10, 0.06), K.curtain),
+      );
+    }
+    add(
+      parts,
+      'metal',
+      tint(
+        put(hoop(0.05, 0.008, 14, 4), {
+          at: [side * (C.aisle / 2 + 0.03), 1.02, z],
+          turn: [0, 0, Math.PI / 2],
+        }),
+        K.metal,
+      ),
+    );
+  }
+  /* The pelmet across the top of the aisle. */
+  add(
+    parts,
+    'cloth',
+    tint(put(softBox(C.aisle + 0.24, 0.16, 0.05, 6), { at: [0, CEILING_Y - 0.1, z] }), K.curtain),
+  );
+  add(
+    parts,
+    'metal',
+    tint(
+      rod(
+        [-C.aisle / 2 - 0.1, CEILING_Y - 0.05, z],
+        [C.aisle / 2 + 0.1, CEILING_Y - 0.05, z],
+        0.012,
+        8,
+      ),
+      K.metal,
+    ),
+  );
+}
+
+/** The floor path light: small lit marks along both aisle edges, every half metre. */
+function pathLights(parts: CabinParts): void {
+  for (let z = CABIN_FRONT_Z - 0.3; z > CABIN_BACK_Z + 0.2; z -= 0.5) {
+    for (const side of [1, -1]) {
+      add(
+        parts,
+        'path',
+        put(box(0.02, 0.008, 0.12), { at: [side * (C.aisle / 2 - 0.04), 0.012, z] }),
+      );
+    }
+  }
+}
+
+/** An EXIT sign hung over the aisle, lit both ways, with its box. */
+function exitSign(parts: CabinParts, z: number, uv: UvRect): void {
+  add(parts, 'dark', tint(put(box(0.36, 0.13, 0.05), { at: [0, CEILING_Y - 0.1, z] }), K.dark));
+  for (const facing of [1, -1] as const) {
+    add(parts, 'exit', brandDecal(0.32, 0.1, uv, [0, CEILING_Y - 0.1, z + facing * 0.027], facing));
+  }
+}
+
+/**
+ * The cabin's wayfinding: EXIT over the aisle at the front, over the
+ * overwing exits and at the back, and a red-handled exit door in the wall
+ * at each overwing exit row.
+ */
+function exits(parts: CabinParts): void {
+  const full: UvRect = { u0: 0, u1: 1, v0: 0, v1: 1 };
+  exitSign(parts, CABIN_FRONT_Z - 0.45, full);
+  exitSign(parts, CABIN_BACK_Z + 0.45, full);
+  const first = C.exitRows[0];
+  exitSign(parts, cabinRowZ(first) + 0.62, full);
+  for (const r of C.exitRows) {
+    for (const side of [1, -1]) {
+      const wx = wallX(C.windowY) - 0.035;
+      add(
+        parts,
+        'plastic',
+        tint(
+          put(box(0.02, 1.0, 0.62), { at: [side * wx, C.windowY - 0.08, cabinRowZ(r) + 0.3] }),
+          K.partition,
+        ),
+      );
+      add(
+        parts,
+        'metal',
+        tint(
+          put(box(0.03, 0.04, 0.2), {
+            at: [side * (wx - 0.02), C.windowY + 0.32, cabinRowZ(r) + 0.3],
+          }),
+          '#c8402e',
+        ),
+      );
+    }
+  }
+}
+
+/**
+ * The row placards: one under each bin's aisle edge, its row number and its
+ * three letters lit, each picking its own cell of the placard sheet
+ * (`rowPlacardTexture`), as one geometry for the whole cabin.
+ */
+export function rowPlacards(): BufferGeometry {
+  const [pw, ph] = C.rowPlacard;
+  const pieces: BufferGeometry[] = [];
+  for (let r = 0; r < C.rows; r += 1) {
+    for (const side of [1, -1] as const) {
+      const cell = placardCell(r, side);
+      const plane = new PlaneGeometry(pw, ph);
+      const uv = plane.getAttribute('uv');
+      for (let i = 0; i < uv.count; i += 1) {
+        uv.setXY(
+          i,
+          cell.u0 + uv.getX(i) * (cell.u1 - cell.u0),
+          cell.v0 + uv.getY(i) * (cell.v1 - cell.v0),
+        );
+      }
+      /* Facing the aisle from the bin's edge, a touch down towards a passenger. */
+      plane.rotateX(0.35);
+      plane.rotateY(side === 1 ? -Math.PI / 2 : Math.PI / 2);
+      plane.translate(side * (BIN_FACE_X - 0.035), BIN_FOOT_Y - 0.05, cabinRowZ(r) + 0.42);
+      pieces.push(plane);
+    }
+  }
+  return mergeGeometries(pieces, false) ?? new BufferGeometry();
+}
+
+/** The placards' housings: a slim dark bar hung from each bin's foot. */
+function placardHousings(parts: CabinParts): void {
+  const [pw, ph] = C.rowPlacard;
+  add(
+    parts,
+    'dark',
+    tint(
+      put(softBox(0.016, ph + 0.012, pw + 0.012, 4), {
+        at: [BIN_FACE_X - 0.026, BIN_FOOT_Y - 0.05, cabinRowZ(0) + 0.42],
+        turn: [0, 0, 0.35],
+      }),
+      K.placard,
+    ),
+    tint(
+      put(softBox(0.016, ph + 0.012, pw + 0.012, 4), {
+        at: [-(BIN_FACE_X - 0.026), BIN_FOOT_Y - 0.05, cabinRowZ(0) + 0.42],
+        turn: [0, 0, -0.35],
+      }),
+      K.placard,
+    ),
+  );
+}
+
+/** The cabin's classes, each with its row kit and the rows it is drawn at. */
+export interface ClassKit {
+  readonly cls: CabinId;
+  readonly row: CabinParts;
+  readonly rows: readonly number[];
+}
+
+/** The row kits by class (each drawn once per row of its class) and the shell (drawn once). */
+export function buildCabinKit(): {
+  readonly classes: readonly ClassKit[];
+  readonly shell: CabinParts;
+} {
+  const classes = (['business', 'comfort', 'economy'] as const).map((cls): ClassKit => {
+    const parts: CabinParts = new Map();
+    row(parts, cls);
+    placardHousings(parts);
+    const rows = Array.from({ length: C.rows }, (_, r) => r).filter((r) => cabinClassOf(r) === cls);
+    return { cls, row: parts, rows };
+  });
   const shellParts: CabinParts = new Map();
-  row(rowParts);
   shell(shellParts);
-  return { row: rowParts, shell: shellParts };
+  for (const r of CLASS_BREAKS) classBreak(shellParts, r);
+  pathLights(shellParts);
+  exits(shellParts);
+  return { classes: classes.filter((k) => k.rows.length > 0), shell: shellParts };
 }
 
 /** A bin door, built with its hinge at the origin and hanging down the aisle face. */
@@ -540,7 +831,7 @@ export function joinedCabinSlot(parts: CabinParts, slot: CabinSlot): BufferGeome
 }
 
 /** The slots drawn with a picture on them, which must keep their texture coordinates. */
-const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky', 'brand']);
+const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky', 'brand', 'placard', 'exit']);
 
 /**
  * Merge pieces that carry a picture. `join` drops texture coordinates
@@ -736,4 +1027,34 @@ export function seatbeltSigns(): BufferGeometry {
     }
   }
   return mergeGeometries(pieces, false) ?? new BufferGeometry();
+}
+
+/** A folded blanket on an empty seat's cushion and a pillow against its headrest. */
+export function blanketAndPillow(rowIndex: number, seatIndex: number): BufferGeometry {
+  const x = cabinSeatX(seatIndex);
+  const z = cabinRowZ(rowIndex);
+  const warm = rowIndex % 2 === 0;
+  return join([
+    tint(
+      put(softBox(0.34, 0.05, 0.26, 8), {
+        at: [x + 0.04, C.cushionY + 0.03, z + 0.36],
+        turn: [0, 0.18, 0],
+      }),
+      warm ? K.curtain : '#8a6f5a',
+    ),
+    tint(
+      put(softBox(0.3, 0.012, 0.24, 6), {
+        at: [x + 0.04, C.cushionY + 0.058, z + 0.36],
+        turn: [0, 0.18, 0],
+      }),
+      '#d9cdb6',
+    ),
+    tint(
+      put(softBox(0.3, 0.18, 0.1, 10), {
+        at: [x - 0.02, C.backTopY - 0.2, z + 0.12],
+        turn: [-0.2, 0, 0.12],
+      }),
+      '#eeeae2',
+    ),
+  ]);
 }

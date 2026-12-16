@@ -1,5 +1,8 @@
 /**
- * The counters on the pavement, and the keepers behind them.
+ * The counters on the pavement. The keepers behind them are the crowd's own
+ * rigged raccoons (`keeper-` people in the crowd snapshot); the two-box
+ * stand-in that used to be drawn here as well is gone (16 December: a red
+ * post with a grey blob on it at the market's coffee cart).
  *
  * What the art is matching, as CLAUDE.md §5 asks:
  * - **Apartment reference 04** for the material language: flat matte Lambert
@@ -11,12 +14,10 @@
  *   every counter takes its awning colour from its own shop's facade and no
  *   two read the same from across the road.
  *
- * No mesh of its own: the counter, its awning, its signboard and the
- * keeper's body and head are all shapes the district already draws, so these
+ * No mesh of its own: the counter, its awning and its signboard
+ * are all shapes the district already draws, so these
  * go into the district's own batches and a new venue costs matrix entries
- * rather than draw calls. The keeper is two chunky
- * masses in that keeper's own colours: at this camera distance that is a
- * raccoon behind a counter, and it costs nothing to download.
+ * rather than draw calls.
  */
 
 import type { DistrictLayout, KitInstance } from '@roomate/world';
@@ -33,16 +34,6 @@ import { streetCounters } from './stands.ts';
 const COUNTER_TOP = 0.86;
 const AWNING_AT = 2.34;
 const SIGN_AT = 2.74;
-/*
- * The keeper stands, and stands behind a counter: a body centred at 0.62
- * put his shoulders level with the counter top and the camera's own angle
- * hid the rest, so a shop read as an empty slab with a name on it. He is a
- * head and shoulders clear of it now, which is what you see of anybody
- * serving you.
- */
-const BODY_AT = 0.95;
-const BODY_HIGH = 1.5;
-const HEAD_AT = 1.92;
 /** The legs that hold the canopy up, out at the kerb. */
 const LEG_HIGH = 2.2;
 
@@ -58,13 +49,11 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
   const counters: KitInstance[] = [];
   const awnings: KitInstance[] = [];
   const signs: KitInstance[] = [];
-  const bodies: KitInstance[] = [];
-  const heads: KitInstance[] = [];
 
   streetCounters(layout).forEach((counter, index) => {
     const { venue, x, z, facing, entrance, out } = counter;
     const width = venue.kind === 'market' ? 4.4 : 2.8;
-    const { fur, outfit, trim } = venue.keeper.look;
+    const { outfit, trim } = venue.keeper.look;
     /*
      * The canopy takes the district's own awning palette rather than the
      * keeper's coat: a run of shopfronts has to read from across the road,
@@ -87,9 +76,8 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
      * The market already has furniture. The market lane draws real stall
      * tables across the front of the hall, and putting a second counter,
      * canopy and board on top of them stacked two shops in one place and
-     * buried the keeper behind a tabletop. So at the market only the
-     * keeper is added: he stands at his own stall, and the stall is
-     * theirs. Everywhere else the shopfront is drawn here.
+     * buried the keeper behind a tabletop. So at the market nothing is
+     * added: the stall is theirs. Everywhere else the shopfront is drawn here.
      */
     const furnished = venue.kind !== 'market';
 
@@ -152,7 +140,7 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
       const legOut = at(1.42);
       for (const side of [-1, 1]) {
         const half = ((width + 0.5) / 2 - 0.12) * side;
-        bodies.push({
+        awnings.push({
           part: 'post',
           x: legOut.x + tangent.x * half,
           y: LEG_HIGH / 2,
@@ -166,42 +154,7 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
         });
       }
     }
-
-    /*
-     * The keeper, between the shopfront and the counter, serving out. At
-     * the market he steps to the end of his stall instead: the market
-     * lane's tabletop is a low canopy, and standing him under it left a
-     * torso with no head on it.
-     */
-    const middle = at(furnished ? 0.2 : 0.5);
-    const keeperAt = furnished
-      ? middle
-      : { x: middle.x + tangent.x * 2.7, z: middle.z + tangent.z * 2.7 };
-    bodies.push({
-      part: 'post',
-      x: keeperAt.x,
-      y: BODY_AT,
-      z: keeperAt.z,
-      rotationY: facing,
-      tiltX: 0,
-      sx: 0.58,
-      sy: BODY_HIGH,
-      sz: 0.42,
-      colour: outfit,
-    });
-    heads.push({
-      part: 'crown',
-      x: keeperAt.x,
-      y: HEAD_AT,
-      z: keeperAt.z,
-      rotationY: facing,
-      tiltX: 0,
-      sx: 0.56,
-      sy: 0.54,
-      sz: 0.54,
-      colour: fur,
-    });
   });
 
-  return [...counters, ...awnings, ...signs, ...bodies, ...heads];
+  return [...counters, ...awnings, ...signs];
 }

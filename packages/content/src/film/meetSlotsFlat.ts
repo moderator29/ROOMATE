@@ -309,26 +309,26 @@ export const MEET_LAUNDRY: MeetSlotTake = {
     camera: [
       /* The nook from Bedroom C's side: the washer, the two of them. */
       { t: 0, target: [13.1, 0.55, 5.55], azimuth: 345, pitch: 22, distance: 3.0 },
-      face(2.0, WASHER_MARK, 20, 0.86, 1.2),
+      face(2.0, WASHER_MARK, 20, 0.86, 1.8),
       {
         t: 4.85,
         target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
         azimuth: 24,
-        pitch: 7,
-        distance: 1.1,
+        pitch: 8,
+        distance: 1.7,
       },
-      face(4.9, GYM_MARK, 15, 0.8, 1.6),
-      { t: 7.35, target: [GYM_MARK[0], 0.78, GYM_MARK[1]], azimuth: 18, pitch: 7, distance: 1.5 },
-      /* Wide down the corridor: the Freeloader eating at the far end. */
-      { t: 7.4, target: [12.3, 0.6, 5.5], azimuth: 330, pitch: 20, distance: 3.6, cut: true },
-      { t: 12.05, target: [12.3, 0.6, 5.5], azimuth: 334, pitch: 20, distance: 3.4 },
-      face(12.1, WASHER_MARK, 330, 0.86, 1.2),
+      face(4.9, GYM_MARK, 15, 0.8, 2.1),
+      { t: 7.35, target: [GYM_MARK[0], 0.78, GYM_MARK[1]], azimuth: 18, pitch: 8, distance: 2.0 },
+      /* Down the corridor from the nook: the Freeloader eating at the far end. */
+      { t: 7.4, target: [11.4, 0.7, 5.5], azimuth: 90, pitch: 34, distance: 2.6, cut: true },
+      { t: 12.05, target: [11.2, 0.7, 5.5], azimuth: 90, pitch: 32, distance: 2.7 },
+      face(12.1, WASHER_MARK, 330, 0.86, 1.8),
       {
         t: 13.35,
         target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
         azimuth: 332,
-        pitch: 7,
-        distance: 1.15,
+        pitch: 8,
+        distance: 1.75,
       },
       /* Broom guitar, then the knock. */
       { t: 13.4, target: [12.9, 0.6, 5.5], azimuth: 350, pitch: 18, distance: 2.6, cut: true },

@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2367 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1748 film, 619 later. Done 156, in progress 73, assigned 278, open 1854, parked 6.
+**2369 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1749 film, 620 later. Done 156, in progress 73, assigned 278, open 1856, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 261   | 208  | 53    | 1    | 1           | 35       | 223  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 263   | 209  | 54    | 1    | 1           | 35       | 225  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 35    | 30   | 5     | 2    | 3           | 5        | 24   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 35    | 33   | 2     | 0    | 0           | 0        | 35   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 44    | 21   | 23    | 2    | 4           | 7        | 31   | 0      |
@@ -222,3 +222,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 104, 16 December:** corner-shop food as played: 1 item in [flat-actions.md](flat-actions.md); COM-088 done (f983479d: a bought lock is a real purchase and changes the next raid), ACT-025 in progress.
 - **Wave 105, 16 December:** the accessibility settings as played: 2 items in [ui-flows.md](ui-flows.md), with file and line.
 - **Wave 106, 16 December:** papers and the work permit as played: 2 items in [systems.md](systems.md), with file and line.
+- **Wave 107, 16 December:** earned moments and small truths as played: 2 items in [ui-flows.md](ui-flows.md), with file and line; UI-245 corrected (`snacksStolen` is never counted).

@@ -5,7 +5,7 @@
  * behind it is real, and the fastest way to fake a messaging app is to
  * write twenty lines of banter into a file. So nothing here is written in
  * advance: every message has a **condition that is checked against the
- * simulation**, and a message exists only while its condition holds. The
+ * simulation**, and a message is sent only while its condition holds. The
  * rent line appears because rent really is due in three days; the mess line
  * appears because `cleanliness` really has fallen under the threshold; the
  * chores line appears because the household counter really did pass ten.
@@ -18,6 +18,10 @@
  * - A message is **stable**: its id is built from the day and the fact it
  *   reports, so the same fact on the same day is the same message, however
  *   many times this runs. Marking it read means something.
+ *
+ * Once sent, a message stays: `state/flatLog.ts` keeps what the thread has
+ * shown, so yesterday's rent nag is still in the chat today (Lane F, wave
+ * 90). This file decides what is sent; the log remembers it.
  *
  * It decides nothing about the simulation and reads no clock of its own.
  */
@@ -44,11 +48,14 @@ export interface FlatFacts {
   /** 0 to 100, higher is cleaner. */
   readonly cleanliness: number;
   readonly choresDone: number;
-  /** The open quest's condition, as the player reads it, or null. */
-  readonly questCondition: string | null;
+  /** The open quest, as a flatmate texts about it, or null. */
+  readonly quest: { readonly id: string; readonly nudge: string } | null;
   /** Who is in the flat to be talking. Empty means nobody writes. */
   readonly roommates: readonly CharacterId[];
 }
+
+/** The flatmate who chases the rent, when he lives here. */
+const RENT_CHASER: CharacterId = 'billpayer';
 
 /** Under this the flat is visibly a state, and somebody says so. */
 const MESSY_BELOW = 45;
@@ -88,10 +95,13 @@ function choreMark(done: number): number | null {
 export function flatThread(facts: FlatFacts): readonly FlatMessage[] {
   const { roommates } = facts;
   if (roommates.length === 0) return [];
-  /* Whoever is first in the household is the one who chases the rent: the
-     list is stable, so the same voice keeps the same subject all game. */
-  const chaser = roommates[0] as CharacterId;
-  const other = (roommates[1] ?? roommates[0]) as CharacterId;
+  /*
+   * The Bill-Payer chases the rent: it is who he is (Lane F, wave 90). If he
+   * is not in this flat, or is the player, whoever is first does it, so the
+   * same voice keeps the same subject all game.
+   */
+  const chaser = roommates.includes(RENT_CHASER) ? RENT_CHASER : (roommates[0] as CharacterId);
+  const other = roommates.find((id) => id !== chaser) ?? chaser;
 
   const out: FlatMessage[] = [];
   const say = (id: string, from: CharacterId, text: string, minute: number, day: number): void => {
@@ -112,14 +122,8 @@ export function flatThread(facts: FlatFacts): readonly FlatMessage[] {
     say(`rent-${days}`, chaser, t('phone.msg.rent.soon', { days }), SENT_AT.rent, facts.day);
   }
 
-  if (facts.questCondition !== null) {
-    say(
-      `quest-${facts.questCondition}`,
-      other,
-      t('phone.msg.quest', { condition: facts.questCondition }),
-      SENT_AT.quest,
-      facts.day,
-    );
+  if (facts.quest !== null) {
+    say(`quest-${facts.quest.id}`, other, facts.quest.nudge, SENT_AT.quest, facts.day);
   }
 
   if (facts.cleanliness < MESSY_BELOW) {

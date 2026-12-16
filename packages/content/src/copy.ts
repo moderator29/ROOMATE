@@ -738,7 +738,6 @@ export const SHELL_COPY = {
   'phone.msg.rent.tomorrow': 'Rent tomorrow. Do not make me ask twice.',
   'phone.msg.rent.today': 'Rent is due today. Right now, ideally.',
   'phone.msg.mess': 'This place is a state. Someone do something.',
-  'phone.msg.quest': 'Still waiting on this: {condition}',
   'phone.msg.chores': 'That is {count} chores done. Noted.',
   // Messages you send. Every status here is something the server or the
   // running flat actually reported; nothing is shown to make it feel alive.

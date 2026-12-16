@@ -30,6 +30,7 @@ import { useBadges } from './badges.ts';
 import { useCloudSave } from './cloudSave.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
+import { useFlatLog } from './flatLog.ts';
 import { useFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
 import { useFlight } from './flight.ts';
@@ -73,4 +74,5 @@ export function wipeSave(): void {
   useActivity.getState().reset();
   useQuestsDone.getState().reset();
   useBadges.getState().reset();
+  useFlatLog.getState().reset();
 }

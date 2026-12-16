@@ -1184,6 +1184,14 @@ export const SHELL_COPY = {
   'jar.note.opening': 'Opening balance',
   'jar.note.earned': 'Earned in the flat',
   'jar.note.spent': 'Spent in the flat',
+  'jar.note.ticket': 'A ticket for tonight',
+  'jar.note.door': 'On the door',
+  'jar.note.bar': 'At the bar',
+  'jar.note.order': 'At the counter',
+  'jar.note.bought': 'Bought at the shop',
+  'jar.note.sold': 'Sold to the shop',
+  'jar.note.garage': 'At the garage',
+  'jar.note.cut': 'Your cut of the day',
 
   // Send: pick a player, name an amount, and pass the guard first.
   'send.title': 'Send',
@@ -1268,6 +1276,8 @@ export const SHELL_COPY = {
   'trail.kind.refund': 'Given back',
   'trail.kind.rent': 'Rent',
   'trail.kind.bill': 'Bill',
+  'trail.kind.save': 'Put by',
+  'trail.kind.unsave': 'Taken back',
 
   // The Stash: money out of reach, and what it is for.
   'stash.title': 'The Stash',

@@ -59,6 +59,8 @@ const KIND_COPY: Readonly<Record<TxnKind, CopyId>> = {
   refund: 'trail.kind.refund',
   rent: 'trail.kind.rent',
   bill: 'trail.kind.bill',
+  save: 'trail.kind.save',
+  unsave: 'trail.kind.unsave',
 };
 
 function Line({

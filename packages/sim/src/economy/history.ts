@@ -14,7 +14,7 @@
  * game's words live.
  */
 
-import { isIncoming, type Txn, type TxnKind } from './wallet.js';
+import { isIncoming, isSaving, type Txn, type TxnKind } from './wallet.js';
 
 /** The three tabs above the list. */
 export type HistoryFilter = 'all' | 'in' | 'out';
@@ -41,6 +41,8 @@ export function totals(ledger: readonly Txn[]): Totals {
   let inMinor = 0;
   let outMinor = 0;
   for (const txn of ledger) {
+    // Putting coins by, or taking them back, is neither in nor out.
+    if (isSaving(txn.kind)) continue;
     if (isIncoming(txn.kind)) inMinor += txn.amountMinor;
     else outMinor += txn.amountMinor;
   }
@@ -182,7 +184,7 @@ export function spendByKind(
 ): readonly { kind: TxnKind; amountMinor: number }[] {
   const sums = new Map<TxnKind, number>();
   for (const txn of ledger) {
-    if (isIncoming(txn.kind)) continue;
+    if (isIncoming(txn.kind) || isSaving(txn.kind)) continue;
     sums.set(txn.kind, (sums.get(txn.kind) ?? 0) + txn.amountMinor);
   }
   return [...sums.entries()]
@@ -194,7 +196,7 @@ export function spendByKind(
 export function biggestSpend(ledger: readonly Txn[]): Txn | undefined {
   let worst: Txn | undefined;
   for (const txn of ledger) {
-    if (isIncoming(txn.kind)) continue;
+    if (isIncoming(txn.kind) || isSaving(txn.kind)) continue;
     if (worst === undefined || txn.amountMinor > worst.amountMinor) worst = txn;
   }
   return worst;

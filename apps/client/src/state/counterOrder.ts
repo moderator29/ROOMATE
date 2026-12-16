@@ -17,6 +17,7 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { orderAtCounter, openWallet, type CounterReceipt, type SimClock } from '@roomate/sim';
 import type { CounterRefusal, OrderAtCounterIntent } from '@roomate/shared';
 import { useProfile } from './profile.ts';
@@ -95,7 +96,7 @@ export const useCounterOrder = create<CounterOrderStore>((set, get) => ({
       return requestId;
     }
     // A repeat moved nothing: the coins came off the first time.
-    if (!done.repeat) profile.addCoins(-done.receipt.paidMinor);
+    if (!done.repeat) profile.addCoins(-done.receipt.paidMinor, t('jar.note.order'));
     set({
       receipts: done.receipts,
       answer: {

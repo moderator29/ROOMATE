@@ -46,6 +46,12 @@ const ROOF_TOP = T.height;
 const WIN_LOW = 1.72;
 const WIN_HIGH = 2.78;
 const CONTACT = COAST_LAYOUT.catenary.contactY;
+/** Where the side wall starts to turn into the roof, and how far in the turn ends. */
+const EAVE = 2.86;
+const EAVE_IN = 0.3;
+/** Rubber round the glass and the doorways: its width and how proud of the side it stands. */
+const SEAL = 0.045;
+const SEAL_PROUD = 0.022;
 
 /** The body's cross-section: straight sides, a slight tumblehome, an arched roof. */
 function profile(): Shape {
@@ -53,11 +59,12 @@ function profile(): Shape {
   const s = new Shape();
   s.moveTo(-w, SKIRT);
   s.lineTo(w, SKIRT);
-  s.lineTo(w, 2.75);
-  s.quadraticCurveTo(w, LV.roofFrom - 0.02, w - 0.08, LV.roofFrom);
-  s.quadraticCurveTo(w * 0.55, ROOF_TOP - BEVEL, 0, ROOF_TOP - BEVEL);
-  s.quadraticCurveTo(-w * 0.55, ROOF_TOP - BEVEL, -w + 0.08, LV.roofFrom);
-  s.quadraticCurveTo(-w, LV.roofFrom - 0.02, -w, 2.75);
+  /* A generous radius at the eaves, so the roof reads rounded from the platform. */
+  s.lineTo(w, EAVE);
+  s.quadraticCurveTo(w, LV.roofFrom + 0.12, w - EAVE_IN, LV.roofFrom + 0.2);
+  s.quadraticCurveTo(w * 0.45, ROOF_TOP - BEVEL, 0, ROOF_TOP - BEVEL);
+  s.quadraticCurveTo(-w * 0.45, ROOF_TOP - BEVEL, -w + EAVE_IN, LV.roofFrom + 0.2);
+  s.quadraticCurveTo(-w, LV.roofFrom + 0.12, -w, EAVE);
   s.lineTo(-w, SKIRT);
   return s;
 }
@@ -123,12 +130,17 @@ interface CarParts {
   readonly glass: BufferGeometry;
   readonly dark: BufferGeometry;
   readonly metal: BufferGeometry;
+  /** The window and door seals. */
+  readonly rubber: BufferGeometry;
+  /** The livery's brass mouldings: the waist strip and the cantrail over the windows. */
+  readonly trim: BufferGeometry;
   readonly roofKit: BufferGeometry;
   readonly interior: BufferGeometry;
   readonly seats: BufferGeometry;
   readonly lamps: BufferGeometry;
   readonly tails: BufferGeometry;
   readonly doorLeaf: BufferGeometry;
+  readonly doorSeal: BufferGeometry;
   readonly doorGlass: BufferGeometry;
 }
 
@@ -156,7 +168,17 @@ function carParts(pantograph: boolean): CarParts {
   const seats: BufferGeometry[] = [];
   const lamps: BufferGeometry[] = [];
   const tails: BufferGeometry[] = [];
+  const rubber: BufferGeometry[] = [];
+  const trim: BufferGeometry[] = [];
   const doors = doorSpans();
+  /** A rectangle of seal, centred at (x, y) on one side, `w` by `h` inside. */
+  const seal = (x: number, y: number, w: number, h: number, side: number, top = true): void => {
+    const z = side * (HALF_W + SEAL_PROUD / 2);
+    for (const e of [-1, 1])
+      rubber.push(box(SEAL, h + SEAL, SEAL_PROUD, x + e * (w / 2 + SEAL / 2), y, z));
+    rubber.push(box(w + 2 * SEAL, SEAL, SEAL_PROUD, x, y + h / 2 + SEAL / 2, z));
+    if (top) rubber.push(box(w + 2 * SEAL, SEAL, SEAL_PROUD, x, y - h / 2 - SEAL / 2, z));
+  };
 
   /* Side windows: tall panes between cream pillars, skipping the doors. */
   const paneW = 0.86;
@@ -167,7 +189,23 @@ function carParts(pantograph: boolean): CarParts {
       glass.push(
         box(paneW, WIN_HIGH - WIN_LOW, 0.03, x, (WIN_LOW + WIN_HIGH) / 2, side * (HALF_W + 0.006)),
       );
+      seal(x, (WIN_LOW + WIN_HIGH) / 2, paneW, WIN_HIGH - WIN_LOW, side);
     }
+    /* Each doorway framed in rubber, open at the floor. */
+    for (const dx of T.doorX) {
+      const h = T.doorHeight;
+      seal(dx, T.floor + h / 2, T.doorWidth, h, side, false);
+    }
+    /* The brass waist strip, broken at the doorways, and the cantrail over the glass. */
+    const z = side * (HALF_W + 0.03);
+    const waistY = LV.bandFrom + 0.04;
+    let from = -end + 0.5;
+    for (const [a, b] of [...doors, [end - 0.5, end - 0.5] as [number, number]]) {
+      if (a - SEAL > from)
+        trim.push(box(a - SEAL - from, 0.06, 0.04, (from + a - SEAL) / 2, waistY, z));
+      from = b + SEAL;
+    }
+    trim.push(box(L - 1.0, 0.05, 0.035, 0, Math.max(WIN_HIGH, T.floor + T.doorHeight) + 0.12, z));
   }
   /* The ends: a three-pane windscreen, lamps, blind box, coupler and skirt. */
   for (const e of [-1, 1]) {
@@ -257,12 +295,34 @@ function carParts(pantograph: boolean): CarParts {
     glass: merge(glass),
     dark: merge(dark),
     metal: merge(metal),
+    rubber: merge(rubber),
+    trim: merge(trim),
     roofKit: merge(roofKit),
     interior: inner,
     seats: merge(seats),
     lamps: merge(lamps),
     tails: merge(tails),
-    doorLeaf: box(T.doorWidth / 2, 0.86, 0.04, 0, T.floor + 0.43, 0),
+    /* The leaf: a lower panel, and stiles and a head rail framing its window. */
+    doorLeaf: merge([
+      box(T.doorWidth / 2, 0.86, 0.04, 0, T.floor + 0.43, 0),
+      ...[-1, 1].map((e) =>
+        box(0.06, 1.09, 0.04, e * (T.doorWidth / 4 - 0.03), T.floor + 1.405, 0),
+      ),
+      box(T.doorWidth / 2, 0.06, 0.04, 0, T.floor + 1.92, 0),
+    ]),
+    /* A rubber nosing down both edges of each leaf, where they meet and where they seal. */
+    doorSeal: merge(
+      [-1, 1].map((e) =>
+        box(
+          0.03,
+          T.doorHeight - 0.02,
+          0.05,
+          e * (T.doorWidth / 4 - 0.015),
+          T.floor + T.doorHeight / 2,
+          0,
+        ),
+      ),
+    ),
     doorGlass: box(T.doorWidth / 2 - 0.12, 0.98, 0.045, 0, T.floor + 1.4, 0),
   };
 }
@@ -272,6 +332,8 @@ interface TramMaterials {
   readonly glass: MeshStandardMaterial;
   readonly dark: MeshStandardMaterial;
   readonly metal: MeshStandardMaterial;
+  readonly rubber: MeshStandardMaterial;
+  readonly trim: MeshStandardMaterial;
   readonly roofKit: MeshStandardMaterial;
   readonly interior: MeshStandardMaterial;
   readonly seats: MeshStandardMaterial;
@@ -297,6 +359,8 @@ function materials(night: boolean): TramMaterials {
     }),
     dark: new MeshStandardMaterial({ color: '#1f2224', roughness: 0.7, metalness: 0.4 }),
     metal: new MeshStandardMaterial({ color: '#9da3a8', roughness: 0.35, metalness: 0.85 }),
+    rubber: new MeshStandardMaterial({ color: '#141617', roughness: 0.9 }),
+    trim: new MeshStandardMaterial({ color: LV.line, roughness: 0.3, metalness: 0.7 }),
     roofKit: new MeshStandardMaterial({ color: '#4d5654', roughness: 0.55, metalness: 0.5 }),
     interior: new MeshStandardMaterial({
       color: '#e9e1cd',
@@ -362,6 +426,8 @@ function Car({
       <mesh geometry={parts.glass} material={m.glass} />
       <mesh geometry={parts.dark} material={m.dark} castShadow />
       <mesh geometry={parts.metal} material={m.metal} castShadow />
+      <mesh geometry={parts.rubber} material={m.rubber} />
+      <mesh geometry={parts.trim} material={m.trim} />
       <mesh geometry={parts.roofKit} material={m.roofKit} castShadow />
       <mesh geometry={parts.interior} material={m.interior} />
       <mesh geometry={parts.seats} material={m.seats} />
@@ -381,6 +447,7 @@ function Car({
               .map((leaf) => (
                 <group key={`${String(leaf.x)}:${String(leaf.z)}`} position={[leaf.x, 0, leaf.z]}>
                   <mesh geometry={parts.doorLeaf} material={m.door} />
+                  <mesh geometry={parts.doorSeal} material={m.rubber} />
                   <mesh geometry={parts.doorGlass} material={m.glass} />
                 </group>
               ))}

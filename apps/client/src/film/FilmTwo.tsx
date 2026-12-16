@@ -28,6 +28,7 @@ import { StagedCast, type StagedActor } from '../comedy/gate/StagedCast.tsx';
 import { useHudHidden } from '../hud/hudHidden.ts';
 import { levelAt, voiceTakeLips, type VoiceEnvelope } from '../scene/face/lipFlap.ts';
 import { LOOK_HEIGHT_M } from '../scene/motion.ts';
+import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { splineAt } from '../world/winter/FilmCamera.tsx';
 import { FilmProps, type ActorSpots } from './FilmProps.tsx';
 import { LiftCues } from './LiftCues.tsx';
@@ -126,6 +127,8 @@ function ShotCamera({
     };
   }, [keys, shot.seconds]);
   const target = useMemo(() => new Vector3(), []);
+  /* The film's lens, not the player's: nobody near it fades into a ghost (`nearFade.ts`). */
+  useEffect(() => registerDirectorCamera(), []);
   /* `&cam=x,y,z,lx,ly,lz` stands the lens still somewhere else: for scouting a frame. */
   const scout = useMemo(() => {
     const raw = query().get('cam')?.split(',').map(Number) ?? [];

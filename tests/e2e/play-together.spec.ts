@@ -216,6 +216,10 @@ const coinStates = [process.env['E2E_COIN_STATE_A'] ?? '', process.env['E2E_COIN
  * the real `send_coin`.
  */
 test('Coin goes from one player to the raccoon in front of them', async ({ browser }, info) => {
+  test.skip(
+    process.env['VITE_PURSE'] !== 'account',
+    'Coin between players spends account coins: purse B only (DECISIONS, 16 December).',
+  );
   test.skip(noServer, 'Needs a server.');
   test.skip(info.project.name !== 'phone', 'Proved once, at the main size.');
   test.skip(

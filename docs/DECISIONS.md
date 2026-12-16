@@ -3835,3 +3835,15 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **What the creator becomes:** the deal first (the tenancy reveal from `SPIN.md`), then the creator dresses and shapes the raccoon you were dealt: build, personality, wearables. The cast grid stays as a gallery to view and turn, never to pick, with "Picking your own is not available yet" and no price.
 - **Until the hosted spin migration is approved by the founder**, the deal runs on the device with the same `packages/sim/src/spin/draw.ts` and a device seed, so the screen never refuses. It is stored as a local deal and replaced by the server's committed spin once that is live. The guest is told nothing false: the screen does not claim the server proved it.
 - Why: his words decide this, and a spin that always refuses is a dead end on the first screen a new player sees.
+
+## 16 December 2026: one honest purse (Lane S, ruling "C, shipped on A")
+
+- **Play spends one purse: the game purse.** Every till, wage and reward in play moves the local purse the Jar keeps, keyed so a reload never pays twice. This is true signed in or not. The wallet port is `apps/client/src/state/purse.ts`; purse A is what ships.
+- **Signed in, the in-game shop sells from that same purse.** It no longer swaps to the server's live shop (`ShopScreen.tsx`). This ends UI-354, where the HUD, the forecourt and the shop showed and spent two different balances, and UI-328, where the guest shop flashed before the live one.
+- **The account wallet is shown only on the account screens, labelled "Account coins."** Until the server settles wages, nothing in play reads it or spends it.
+- **Coin between players waits for purse B.** It spends the account wallet, so the in-play Send Coin key is offered only under B. Its e2e is skipped unless `VITE_PURSE=account`.
+- **Purse B is local only.** B means a server till (`pay_till`) and server wage settlement. It is switched on by `VITE_PURSE=account` on a local build with B's migrations. No hosted change happens without the founder.
+- **The server still decides.** The client never tells the server "I earned X", under either purse. When B arrives, wages are settled by the server from what it saw happen.
+- **One coin scale (UI-322) waits for B.** The game purse keeps hundredths (`COIN_MINOR` 100). The account wallet keeps whole Coin. `lib/coin.ts` stays the one place that knows this.
+- **The Tonight confirm names the purse (UI-361):** "Pay 32 of yours", because the ticket comes out of the player's own coins, not the Jar.
+- Why: two purses in one street is a lie on screen. The game purse is the one every system already keys and saves, so it is the one that ships.

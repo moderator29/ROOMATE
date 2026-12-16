@@ -11,8 +11,8 @@
  *   fails; or, in the flat with nobody invited, "Play together";
  * - **the keys**, in the top-right corner under the hour — chat and the
  *   live microphone once there is a room, **invite** in the flat, which
- *   copies the link to it, and **Send Coin** while another raccoon is
- *   standing in front of you.
+ *   copies the link to it, and, under purse B only (`state/purse.ts`),
+ *   **Send Coin** while another raccoon is standing in front of you.
  *
  * Bubbles over heads, the speaking rings and the chat sheet ride along,
  * because they are all part of the same thing: other people being here.
@@ -38,6 +38,7 @@ import { NetSpeechLayer } from '../../hud/chat/NetSpeechLayer.tsx';
 import { useChatWiring } from '../../hud/chat/useChatWiring.ts';
 import { useLiveVoice } from '../../hud/chat/useLiveVoice.ts';
 import { SendCoinSheet } from './SendCoinSheet.tsx';
+import { purseSource } from '../../state/purse.ts';
 import { usePlayNet } from './playStore.ts';
 import { nearestWithin } from './nearest.ts';
 import styles from './play.module.css';
@@ -228,7 +229,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
               testId="copy-invite"
             />
           ) : null}
-          {inFront === null ? null : (
+          {inFront === null || purseSource() !== 'account' ? null : (
             <IconButton
               icon={<Coins size={20} aria-hidden />}
               label={mp('coin.prompt', { name: frontName })}

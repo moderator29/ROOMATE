@@ -26,8 +26,9 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     forest: 0.85,
     crown: 5,
     conifer: false,
-    beach: true,
+    beach: false,
     flatTop: false,
+    granite: 24,
     seed: 1.7,
   },
   /* A table-topped island off the halt, where the sun sets. */
@@ -44,8 +45,9 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     forest: 0.55,
     crown: 6,
     conifer: false,
-    beach: true,
+    beach: false,
     flatTop: true,
+    granite: 15,
     seed: 4.2,
   },
   /* A far, hazy cape across the bay. */
@@ -64,6 +66,7 @@ export const COAST_TOWN_LAND: readonly LandformSpec[] = [
     conifer: false,
     beach: true,
     flatTop: false,
+    granite: 26,
     seed: 8.9,
   },
   /* The green hills behind the town. */

@@ -108,8 +108,8 @@ const HOME_SHOTS: readonly Shot[] = [
     to: 180.2,
     drift: 0.006,
     keys: [
-      { t: 175.2, pos: faceCam(FRONT, 1, 0.08, 0.2), look: face(FRONT, 1), fov: 46 },
-      { t: 180.2, pos: faceCam(FRONT, 1, 0.04, 0.16), look: face(FRONT, 1), fov: 38 },
+      { t: 175.2, pos: faceCam(FRONT, 1, -0.24, 0.2), look: face(FRONT, 1), fov: 44 },
+      { t: 180.2, pos: faceCam(FRONT, 1, -0.2, 0.16), look: face(FRONT, 1), fov: 37 },
     ],
   },
 ];
@@ -189,7 +189,7 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     if (home) {
       act(fl, null, t > 177.6 ? 'angry' : 'frustrated');
       act(gb, t > 176 ? 'argue-point' : null, 'happy');
-      act(boss, null, 'sleepy');
+      act(boss, null, 'smug');
       act(bp, null, 'asleep');
       act(no, 'phone', 'happy');
       return;

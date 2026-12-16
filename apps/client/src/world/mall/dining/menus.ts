@@ -444,7 +444,11 @@ const candleAndWine: TablewarePiece = (p, c, top) => {
   p.cyl('glass', 0, top, 0, 0.04, 0.08);
   p.cyl('goods', 0, top, 0, 0.025, 0.06, N.linen);
   p.ball('goodsGlow', 0, top + 0.08, 0, 0.012, 1.6, c.glow);
-  p.cyl('goods', 0.18, top, -0.06, 0.04, 0.26, c.wallTrim, 0.014);
+  /* The bottle: dark green glass, a cream label, a gold foil neck. */
+  p.cyl('goods', 0.18, top, -0.06, 0.04, 0.2, rgb('#1f4a2e'), 0.04);
+  p.cyl('goods', 0.18, top + 0.2, -0.06, 0.04, 0.03, rgb('#1f4a2e'), 0.014);
+  p.cyl('goods', 0.18, top + 0.23, -0.06, 0.015, 0.06, c.wallTrim);
+  p.cyl('goods', 0.18, top + 0.06, -0.06, 0.0405, 0.07, N.linen);
   for (const [x, z] of [
     [-0.2, 0.26],
     [0.2, -0.26],
@@ -454,6 +458,7 @@ const candleAndWine: TablewarePiece = (p, c, top) => {
     p.cyl('goods', x, top, z, 0.13, 0.01, N.white);
     p.cyl('glass', x * 0.75, top, z * 0.75 + 0.08, 0.03, 0.12);
     p.ball('glass', x * 0.75, top + 0.17, z * 0.75 + 0.08, 0.045, 1.2);
+    p.ball('goods', x * 0.75, top + 0.155, z * 0.75 + 0.08, 0.034, 0.7, rgb('#7a1426'));
   }
   for (const [x, z] of [
     [-0.2, 0.26],

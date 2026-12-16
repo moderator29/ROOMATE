@@ -37,6 +37,26 @@ export const TABLE_LENGTH: Readonly<Record<TableKind, number>> = {
   'parlour-marble': 0.64,
 };
 
+/**
+ * How much larger than life a table's tableware is built, so food and drink
+ * read from the doorway; held down where the top is small or the settings sit
+ * near its edge.
+ */
+export const TABLEWARE_SCALE: Readonly<Record<TableKind, number>> = {
+  'diner-laminate': 1.35,
+  'noodle-ledge': 1.3,
+  'checked-cloth-square': 1.25,
+  'mismatched-tables': 1.35,
+  'white-cloth-round': 1.3,
+  'standing-ledge': 1.35,
+  'marble-round': 1.4,
+  'pod-table': 1.35,
+  'communal-table': 1.35,
+  'pedestal-mini': 1.4,
+  'fruit-ledge': 1.35,
+  'parlour-marble': 1.4,
+};
+
 /** Yellow laminate with a ribbed chrome edge, on one chrome pedestal. */
 const dinerLaminate: Piece = (p, c) => {
   p.soft('goods', 0, 0.752, 0, 1.2, 0.035, 0.7, 0.015, c.top);

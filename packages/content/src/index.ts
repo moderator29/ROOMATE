@@ -61,6 +61,7 @@ export * from './city/places.js';
 export * from './city/riverside-layout.js';
 export * from './city/market-row.js';
 export * from './city/towers.js';
+export * from './city/facadeSigns.js';
 export * from './city/winter.js';
 export * from './city/sleet.js';
 export * from './city/conversation.js';

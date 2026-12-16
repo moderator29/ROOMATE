@@ -324,7 +324,8 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
    */
   shopfront: {
     bay: 2.4,
-    bays: 6,
+    /* Eight bays, one per trade in `shopInterior.ts`: a row of different shops. */
+    bays: 8,
     storeys: 1,
     glassWide: 0.9,
     glassTall: 0.66,

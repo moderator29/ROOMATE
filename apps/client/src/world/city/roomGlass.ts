@@ -143,6 +143,32 @@ const ROOM = /* glsl */ `
       }
       /* Deeper is darker; a little contact shade into the corners. */
       room *= mix( 1.0, 0.45, clamp( h.z, 0.0, 1.0 ) );
+      /*
+       * Furnished (16 December, the founder's order: lit rooms with things
+       * in them). Offices have a desk row with lit screens; homes have a
+       * sofa facing a television that is on. Each piece is a card standing
+       * at its own depth, so it slides against the back wall as the camera
+       * moves. Branch-free: software renderers choke on deep branching.
+       */
+      float isHome = step( 0.5, roomHash( id + 5.3 ) );
+      float tc = mix( 0.42, 0.62, isHome ) / max( r.z, 1e-4 );
+      vec2 q = p + r.xy * tc;
+      float inCard = step( tc, th ) * step( 0.08, q.x ) * step( q.x, 0.92 );
+      float office = inCard * ( 1.0 - isHome );
+      float desk = office * step( q.y, 0.3 );
+      float sx = abs( fract( q.x * 2.0 ) - 0.5 );
+      float screen = office * step( 0.3, q.y ) * step( q.y, 0.45 ) * step( sx, 0.14 );
+      float screenLit = screen * step( 0.315, q.y ) * step( q.y, 0.435 ) * step( sx, 0.125 );
+      float sofa = inCard * isHome * step( 0.16, q.x ) * step( q.x, 0.84 ) * step( q.y, 0.27 );
+      vec3 fabric = mix( vec3( 0.5, 0.36, 0.3 ), vec3( 0.32, 0.4, 0.5 ), roomHash( id + 21.4 ) );
+      room = mix( room, mix( vec3( 0.2, 0.21, 0.23 ), vec3( 0.66, 0.6, 0.52 ), step( 0.26, q.y ) ), desk );
+      room = mix( room, vec3( 0.08 ), screen );
+      room = mix( room, fabric * mix( 0.8, 1.0, step( 0.17, q.y ) ), sofa );
+      /* In a home, the television on the back wall, on. */
+      float tv = isHome * ( 1.0 - sofa ) * step( tz, th ) * step( abs( h.x - 0.5 ), 0.13 ) * step( 0.35, h.y ) * step( h.y, 0.51 );
+      vec3 tvLight = mix( vec3( 0.35, 0.55, 1.0 ), vec3( 1.0, 0.55, 0.4 ), roomHash( id + 30.2 ) );
+      room = mix( room, vec3( 0.05 ), tv );
+      vec3 glowAdd = screenLit * vec3( 0.6, 0.82, 1.0 ) + tv * tvLight * 0.8;
       /* Blinds, drawn down by a share that differs room to room. */
       float blind = roomHash( id + 9.9 );
       float drawn = blind > 0.55 ? ( blind - 0.55 ) * 1.6 : 0.0;
@@ -161,7 +187,9 @@ const ROOM = /* glsl */ `
         lit = emissive * light * level * on;
       }
       float day = uRoomDay * ( 0.55 + 0.9 * seed );
-      vec3 inside = room * ( lit * 1.4 + vec3( day ) );
+      /* Screens and shades give their own light, more of it when the room is lit. */
+      float litLevel = dot( lit, vec3( 0.333 ) );
+      vec3 inside = room * ( lit * 1.4 + vec3( day ) ) + glowAdd * ( 0.25 + litLevel * 1.6 ) * step( 0.02, litLevel + uRoomDay );
       vec3 blindLight = vec3( 0.7, 0.68, 0.64 ) * slats * ( dot( lit, vec3( 0.33 ) ) * 1.2 + uRoomDay * 1.3 );
       /* Grazing views see the sky in the glass, not the room. */
       float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );

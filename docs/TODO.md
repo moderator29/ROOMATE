@@ -90,6 +90,16 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
   - Badges un-earn because they read 7-day history (`ProfileScreen.tsx:44,62`), and winning one is silent. Give it a gold earned moment.
   - No app-level error boundary: a crash leaves a blank page (`App.tsx:152-163`). This is already H's first item.
 
+- [ ] **Trail names (S):** buying and selling lose their names on the Trail, because both go through a throwaway wallet (`things.ts:318`, `:374`). UI-284.
+- [ ] **Needs words (H + S):** the Bag and Pockets say "Fills Energy/Clean/Social", but the HUD shows Health, Hunger and Sanity (`needs.ts:108`). Make every label name a need the player can see. UI-312.
+- [ ] **Tour replay (H):** replaying the tour restarts at card one, account and character included (`profile.ts:676`). Replay the tips only. UI-313.
+- [ ] **Nosy hints (H):** they fire mid-walk, because only pointerdown and keydown count as input (`Nosy.tsx:289-292`, `:317`). They also fire during sleep, conversations and beats (`Nosy.tsx:307`). Hold them while the player moves or anything is staged. UI-314, UI-315.
+- [ ] **Asks (S):** a roommate's ask goes nowhere. It needs an answer, an effect, and a line back. UI-301.
+- [ ] **Place screen (G):** reshoot `laneG/phone-place.jpg`; the Shop may show through it. UI-305.
+- [ ] **Doorway camera (B):** in a doorway the indoor camera arm has no limit (`indoorArm.ts:53`). FLAT-274.
+- [ ] **Stuck walks (S):** one stuck walk blocks that object for the whole day (`agents.ts:419`, `:571`). Retry after a short wait instead. FLAT-277.
+- [ ] **Join by code (H + S):** a flat code cannot be typed in the game (MP-048), and "Play together" opens your flat without a word (MP-049).
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

@@ -113,7 +113,7 @@ export const FRONTAGE = {
 export const KERB_SNOW = {
   /** One ridge every so many metres, broken where the kerb drops. */
   pieceM: 2.4,
-  widthM: 0.75,
+  widthM: 0.9,
   heightM: 0.38,
   /** How far into the road from the kerb face. */
   outM: 0.32,
@@ -138,7 +138,8 @@ export const KERB_SNOW = {
   },
   /** Lump shapes drawn (one draw call each), and the share of pieces left out so the bank breaks up. */
   shapes: 3,
-  gaps: 0.14,
+  /* A continuous ridge (16 December, main's note): broken only at crossings, driveways and junctions. */
+  gaps: 0,
   /** A lump's light of its own, so a bank reads white in the shade and at dusk. */
   glow: '#1c2028',
 } as const;

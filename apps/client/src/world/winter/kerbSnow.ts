@@ -61,17 +61,19 @@ export function kerbSnowLumps(
         const dir = dirs[0] ?? p2(1, 0);
         const r = jitter(seg.length, at, sign);
         const width = k.widthM * (0.75 + 0.5 * r);
-        const offset = seg.halfWidth - width / 2 + 0.04;
+        /* Hugging the kerb: most of the lump's width against the kerb face, its foot on the kerb line. */
+        const offset = seg.halfWidth - width * 0.32;
         const at2 = add(centre, scale(rightOf(dir), sign * offset));
         if (!within(at2.x, at2.z)) continue;
         out.push({
           x: at2.x,
           z: at2.z,
-          yaw: Math.atan2(dir.x, dir.z) + (jitter(i, sign, at) - 0.5) * 0.7,
+          yaw: Math.atan2(dir.x, dir.z) + (jitter(i, sign, at) - 0.5) * 0.22,
           shape: Math.floor(jitter(at, i, sign * 5.3) * k.shapes) % k.shapes,
-          length: k.pieceM * (0.8 + 0.7 * jitter(at, sign, i)),
+          /* Longer than the spacing, so neighbours overlap into one lumpy ridge. */
+          length: k.pieceM * (1.35 + 0.45 * jitter(at, sign, i)),
           width,
-          height: k.heightM * (0.45 + 1.15 * jitter(i, at, seg.halfWidth) ** 1.5),
+          height: k.heightM * (0.75 + 0.5 * jitter(i, at, seg.halfWidth)),
         });
       }
     }

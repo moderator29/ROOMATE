@@ -33,7 +33,8 @@ export const WINTER = {
   /** How much lying snow there is, 0 to 1. */
   cover: 0.9,
   /** A surface tipped further than this from up gets none (cosine). */
-  coverFacing: 0.45,
+  /* Low enough that awnings, bonnets and sloped shelter roofs hold snow too (16 December). */
+  coverFacing: 0.3,
   /** Noise scale on lying snow, per metre: drifts, not a sheet. */
   coverNoise: 0.9,
   /** The lying snow's colour: blue-white, never paper white. */

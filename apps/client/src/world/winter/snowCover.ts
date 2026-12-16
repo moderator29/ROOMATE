@@ -66,7 +66,7 @@ float roomateCoverMask() {
   float up = smoothstep( ${WINTER.coverFacing.toFixed(3)}, ${(WINTER.coverFacing + 0.25).toFixed(3)}, vRoomateSnowNormal.y );
   vec2 p = vRoomateSnowWorld.xz * ${WINTER.coverNoise.toFixed(3)} + vRoomateSnowWorld.y * 0.37;
   float n = roomateCoverNoise( p ) * 0.6 + roomateCoverNoise( p * 3.1 ) * 0.4;
-  float drift = smoothstep( 0.12, 0.3, n + roomateCover * 0.35 - 0.12 );
+  float drift = smoothstep( 0.05, 0.25, n + roomateCover * 0.35 - 0.12 );
   float above = step( ${WINTER.groundBelowM.toFixed(3)}, vRoomateSnowWorld.y );
   return up * drift * above * roomateCover;
 }

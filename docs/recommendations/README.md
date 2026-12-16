@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2387 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1762 film, 625 later. Done 157, in progress 74, assigned 314, open 1836, parked 6.
+**2393 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1767 film, 626 later. Done 157, in progress 74, assigned 314, open 1842, parked 6.
 
 ## How to read an item
 
@@ -79,7 +79,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 266   | 219  | 47    | 7    | 17          | 58       | 184  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 272   | 224  | 48    | 7    | 17          | 58       | 190  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 5           | 24       | 69   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
@@ -226,3 +226,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Re-check 12, 16 December:** after the merge of 06b5eb15: the wearables ratchet (09cefabe) advances CHAR-099; the spelling fix (4746d8ef) advances ACT-101 ("Wrong roomate." remains at `events.ts:140`). Waves 96 to 105 routed in TODO 4746d8ef and a2822284: 25 items marked assigned.
 - **Wave 108, 16 December:** the Jar, the Stash and the Trail as played: 11 items in [ui-flows.md](ui-flows.md), top three with file and line; wave 107's intro corrected to UI-262 and UI-263.
 - **Wave 109, 16 December:** the HUD quest pill as played: 7 items in [ui-flows.md](ui-flows.md), top three with file and line.
+- **Wave 110, 16 December:** sleep and the night as played: 6 items in [flat-3b.md](flat-3b.md), top three with file and line; FLAT-247 stays open as the look of it.

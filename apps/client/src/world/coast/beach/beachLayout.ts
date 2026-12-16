@@ -75,12 +75,18 @@ const at = (x: number, z: number, turn: number, colour: number): Placed => ({
   colour,
 });
 
-export function beachLayout(): BeachLayout {
+/**
+ * The beach as laid out. `rentalShare` is the share of the hired umbrellas,
+ * each with its pair of loungers, that are out today: a phone's tier puts
+ * fewer out (`COAST_DETAIL`), and always the same ones.
+ */
+export function beachLayout(rentalShare = 1): BeachLayout {
   const umbrellas: Placed[] = [];
   const loungers: Lounger[] = [];
   B.rentalRows.forEach((row, r) => {
     for (let x = row.from; x <= row.to; x += row.every) {
       if (!clear(x, row.z)) continue;
+      if (hash2(x, r + 3.3) >= rentalShare) continue;
       const k = hash2(x, r + 0.5);
       umbrellas.push(at(x, row.z, k * 6.28, (r + Math.round(x / row.every)) % B.umbrellas.length));
       /* Two loungers either side of the pole, feet to the sea. */

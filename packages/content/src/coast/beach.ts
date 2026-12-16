@@ -131,11 +131,13 @@ export interface CoastDetail {
   readonly sea: 'low' | 'mid' | 'high';
   /** Whether the small things on the sand (buckets, spades, bottles) are drawn. */
   readonly smallThings: boolean;
+  /** Share of the hired umbrellas (each with its two loungers) put out. */
+  readonly rentalShare: number;
 }
 
 export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>> = {
   high: {
-    crownShare: 0.25,
+    crownShare: 0.2,
     crownDetail: 0,
     hillStep: 9,
     coarseSand: false,
@@ -144,6 +146,7 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     railClips: true,
     sea: 'mid',
     smallThings: true,
+    rentalShare: 1,
   },
   mid: {
     crownShare: 0.15,
@@ -155,9 +158,10 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     railClips: true,
     sea: 'low',
     smallThings: true,
+    rentalShare: 0.8,
   },
   low: {
-    crownShare: 0.08,
+    crownShare: 0.05,
     crownDetail: 0,
     hillStep: 14,
     coarseSand: true,
@@ -166,5 +170,6 @@ export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>>
     railClips: false,
     sea: 'low',
     smallThings: false,
+    rentalShare: 0.6,
   },
 };

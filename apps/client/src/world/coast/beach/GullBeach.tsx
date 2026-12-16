@@ -40,7 +40,7 @@ export function GullBeach({
   rolesRef,
   posesRef,
 }: GullBeachProps): React.JSX.Element {
-  const layout = useMemo(beachLayout, []);
+  const layout = useMemo(() => beachLayout(detail.rentalShare), [detail.rentalShare]);
   const people = useMemo(
     () => beachPeople(layout, detail.peopleShare),
     [layout, detail.peopleShare],

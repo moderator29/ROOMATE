@@ -20,6 +20,14 @@ export function createClock(
   return { day, minuteOfDay: hour * 60 };
 }
 
+/**
+ * How fast the clock runs while the player does `verb`: sleep runs it at
+ * `CLOCK.sleepTimeScale`, anything else (or nothing) at its normal pace.
+ */
+export function timeScaleFor(verb: string | null): number {
+  return verb === 'sleep' ? CLOCK.sleepTimeScale : 1;
+}
+
 /** Sim minutes a real-time step is worth. */
 export function simMinutesFor(dtSeconds: number): number {
   return (dtSeconds / CLOCK.secondsPerSimHour) * 60;

@@ -74,6 +74,8 @@ import {
   applyInteractionToHousehold,
   payIntoRent,
   applyNeedDeltas,
+  partialNeedDeltas,
+  timeScaleFor,
   treatmentGain,
   activityGain,
   type ActivityReward,
@@ -1223,6 +1225,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (turned) push();
   }
 
+  /**
+   * Stop the action part way: the needs it has given so far are kept (a
+   * night cut short by a nudge of the stick still rested him), never its
+   * money or its chore, which are paid only on finishing.
+   */
+  function abandonAction(): void {
+    const inFlight = state.action;
+    if (!inFlight) return;
+    state.action = null;
+    const done = 1 - inFlight.remainingMinutes / Math.max(1, inFlight.totalMinutes);
+    state.needs = applyNeedDeltas(
+      state.needs,
+      partialNeedDeltas(inFlight.effects.needDeltas, done),
+    );
+  }
+
   function finishAction(nowMs: number): void {
     const inFlight = state.action;
     if (!inFlight) return;
@@ -1341,7 +1359,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     const witness = run.cast.witness === undefined ? undefined : run.characters[run.cast.witness];
     /* Whatever he was doing, he is up and at the fridge now. */
-    state.action = null;
+    abandonAction();
     clearApproach();
     useShowcase.getState().open({
       runId: run.runId,
@@ -1381,7 +1399,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const previous = state.clock;
     const previousNeeds = state.needs;
     const previousClean = state.household.cleanliness;
-    const nextClock = tickClock(previous, dtSeconds);
+    /* Asleep, the night runs fast; the roommates still walk at their own pace. */
+    const nextClock = tickClock(
+      previous,
+      dtSeconds * timeScaleFor(state.action?.effects.verb ?? null),
+    );
     const dtHours = hoursBetween(previous, nextClock);
 
     state.clock = nextClock;
@@ -1613,7 +1635,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         mover.speed > 0.1 &&
         simMinute() - state.action.startedMinute > APPROACH.settleMinutes
       ) {
-        state.action = null;
+        abandonAction();
         note('cancel', nowMs);
         push();
       }
@@ -1874,7 +1896,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     },
     cancelAction: () => {
       clearApproach();
-      state.action = null;
+      abandonAction();
       note('cancel', performance.now());
       push();
     },

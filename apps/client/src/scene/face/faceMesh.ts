@@ -14,6 +14,7 @@ import {
   Skeleton,
   Color,
   MeshLambertMaterial,
+  type Material,
   MeshStandardMaterial,
   SkinnedMesh,
   Vector4,
@@ -46,6 +47,9 @@ export interface FaceSlots {
 }
 
 const ATTRIBUTE = 'roomateFace';
+
+/** The face each material already wears, so a second install never injects the shader twice. */
+const INSTALLED = new WeakMap<Material, FaceSlots>();
 
 /** The two dials a standard material has and a Lambert one does not (the crowd's near figures). */
 const LAMBERT_DIALS = 'float roughnessFactor = 1.0;\nfloat metalnessFactor = 0.0;\n';
@@ -235,6 +239,12 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
     const material: unknown = child.material;
     if (!(material instanceof MeshStandardMaterial) && !(material instanceof MeshLambertMaterial))
       return;
+    /* Asked again for the same material (an effect run twice): the face it already wears. */
+    const worn = INSTALLED.get(material);
+    if (worn !== undefined) {
+      slots = worn;
+      return;
+    }
     /* Lambert has no roughness or metalness: the face's writes to them land on locals. */
     const lambert = material instanceof MeshLambertMaterial ? LAMBERT_DIALS : '';
     const skeleton: unknown = child.skeleton;
@@ -267,6 +277,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
     };
     material.customProgramCacheKey = () => `${beforeKey()}-face-${key}`;
     material.needsUpdate = true;
+    INSTALLED.set(material, made.slots);
     slots = made.slots;
   });
   return slots;

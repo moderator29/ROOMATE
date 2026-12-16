@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2416 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1782 film, 634 later. Done 160, in progress 74, assigned 312, open 1864, parked 6.
+**2419 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1785 film, 634 later. Done 160, in progress 74, assigned 312, open 1867, parked 6.
 
 ## How to read an item
 
@@ -79,7 +79,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
-| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 272   | 224  | 48    | 7    | 17          | 58       | 190  | 0      |
+| [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 275   | 227  | 48    | 7    | 17          | 58       | 193  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 6    | 5           | 24       | 69   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
@@ -231,3 +231,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 112, 16 December:** the first-run tour in the flat as played: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 113, 16 December:** toasts as played: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 114, 16 December:** joining and leaving as played: 6 items in [multiplayer.md](multiplayer.md), top three with file and line.
+- **Wave 115, 16 December:** the indoor camera in tight rooms: 3 items in [flat-3b.md](flat-3b.md), each with file and line.

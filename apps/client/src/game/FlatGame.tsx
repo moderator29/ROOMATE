@@ -454,6 +454,7 @@ export function FlatGame({
   const playerAction = lying ? 'lie' : flatAction;
   const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
+  const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
     (state: MoverState): void => {
       focus.current[0] = state.x;
@@ -745,6 +746,7 @@ export function FlatGame({
                     action={playerAction}
                     rest={playerRest}
                     gesture={playerGesture}
+                    expression={playerFace}
                     worn={outfit}
                     carrying={carrying}
                     clip={cooking ? 'cook' : actionClip}

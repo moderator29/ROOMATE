@@ -14,6 +14,8 @@ import {
   APPROACH,
   ECONOMY,
   FACE_CUES,
+  FACE_WITNESS_METRES,
+  type FaceEvent,
   FLAT_3B,
   type Expression,
   HOME_UNIT,
@@ -72,6 +74,9 @@ import {
   caughtOut,
   createAgents,
   cueExpression,
+  reactionCues,
+  reactionFace,
+  type FaceReactionCue,
   greetablesInRange,
   stepAgents,
   type AgentsState,
@@ -611,7 +616,33 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const roommates = startingRoommates(options.playerId, cast);
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
   const startled = new Map<CharacterId, { count: number; at: number }>();
+  /**
+   * Faces game events have put on each raccoon, 'local' being the player's
+   * own (`FACE_REACTIONS`): a chore done, the rent, a prank, food, a mess, a
+   * knock. Each plays its beats and lets his own face come back.
+   */
+  const reactions = new Map<string, FaceReactionCue>();
+  function react(event: FaceEvent, doerId: string | null): void {
+    const raccoons = [
+      { id: 'local', x: state.x, z: state.z },
+      ...state.agents.agents.map((agent) => ({ id: agent.id, x: agent.mover.x, z: agent.mover.z })),
+    ];
+    const doer = raccoons.find((one) => one.id === doerId) ?? { x: state.x, z: state.z };
+    const at = performance.now() / 1000;
+    for (const [id, cue] of reactionCues(event, doerId, doer, raccoons, FACE_WITNESS_METRES, at)) {
+      reactions.set(id, cue);
+    }
+  }
+  function reactedFace(id: string): Expression | null {
+    const cue = reactions.get(id);
+    if (cue === undefined) return null;
+    const face = reactionFace(cue, performance.now() / 1000);
+    if (face === null) reactions.delete(id);
+    return face;
+  }
   function faceCue(id: CharacterId, grievances: number): Expression | null {
+    const reacted = reactedFace(id);
+    if (reacted !== null) return reacted;
     const now = performance.now() / 1000;
     const seen = startled.get(id);
     if (seen === undefined) startled.set(id, { count: grievances, at: -Infinity });
@@ -976,6 +1007,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* The first missed rent is a note under the door, not a knock. */
     if (warningDue(before, state.landlord)) {
       useNotices.getState().add('message', t('rent.warned'), Date.now());
+      react('rent-due', 'local');
     }
     if (state.confrontationId !== null || state.pendingEvent) return;
     const check = noticeDue(
@@ -987,6 +1019,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     );
     if (!check.due) return;
     state.landlord = serveNotice(state.landlord, state.clock.day);
+    react('door-knock', 'local');
     state.confrontationId = EVICTION_NOTICE.id;
     state.confrontOutcome = null;
     state.confrontRefusal = null;
@@ -1167,6 +1200,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       gesture:
         lookAt('local', state.x, state.z) ??
         gestureFor(gestureSeed, 'local', simMinute(), playerPersonality, state.needs),
+      expression: reactedFace('local'),
     };
     useGameStore.getState().patch(next);
   }
@@ -1384,6 +1418,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         byId: 'local',
         day: state.clock.day,
       });
+      react('mess', 'local');
     }
     catchSnacker(effects.verb);
     /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
@@ -1396,9 +1431,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     // player's own line below is the flat's answer; the aside is a
     // roommate's, and `remark` lets at most one of them land.
     if (KITCHEN_VERBS.has(effects.verb)) state.moment.kitchen = true;
-    if (effects.verb === MEAL_VERB) state.moment.meal = true;
+    if (effects.verb === MEAL_VERB) {
+      state.moment.meal = true;
+      react('meal', 'local');
+    }
     if (effects.isChore) {
       state.moment.chore = true;
+      react('chore-done', 'local');
       const line = pickLine(state.rng, 'chore-done');
       state.rng = line.rng;
       say(line.line, nowMs);
@@ -1759,6 +1798,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * first frame.
        */
       knockIn = DOOR_KNOCK.afterArrivalSeconds;
+      /* Home again: the flat looks up and beams. */
+      if (state.moment.arrived) react('friend-arrives', 'local');
       /*
        * Where the comedy layer has now seen him. Written here rather than
        * when the flat is built, because building it happens inside a React
@@ -1970,6 +2011,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         result.response.tone === 'sharp' ? 'shout' : undefined,
       );
       state.reaction = { actorId: characterId, mark: result.response.mark, at: nowMs };
+      /* A prank that lands: his gasp, and the prankster's laugh. */
+      if (approach === 'prank') react('prank-landed', characterId);
       state.answerGesture = { agentId: characterId, gesture: result.gesture };
       tellStory({ type: 'talked', character: characterId });
       note('start', nowMs);

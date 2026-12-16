@@ -39,10 +39,10 @@ In the game (`apps/client/src/audio/airportRadio.ts`), the radio exchanges play 
 | ATC-17 | Tower or ground | Hopscotch five-zero-two, there is a sandwich on your left wing.                          | yes  |
 | ATC-18 | Pilot           | Copy. It is not ours. We are hungry, though.                                             | yes  |
 | ATC-19 | Tower or ground | Lumen eight-one-six, your tug driver is wearing sunglasses at night.                     | yes  |
-| ANN-01 | Announcer       | Bandit Air flight two-one-four to Saltmere Coast is now boarding at gate one.            |      |
+| ANN-01 | Announcer       | ROOMATE flight two-one-four to Saltmere Coast is now boarding at gate one.               |      |
 | ANN-02 | Announcer       | Now boarding rows twenty to thirty. Please have your boarding pass ready.                |      |
-| ANN-03 | Announcer       | This is the final call for Hopscotch flight five-zero-two to Whitepine.                  |      |
-| ANN-04 | Announcer       | Lumen flight eight-one-six is delayed by fifteen minutes. Thank you for your patience.   |      |
+| ANN-03 | Announcer       | This is the final call for ROOMATE flight five-zero-two to Whitepine.                    |      |
+| ANN-04 | Announcer       | ROOMATE flight eight-one-six is delayed by fifteen minutes. Thank you for your patience. |      |
 | ANN-05 | Announcer       | Welcome to Riverside International. Please mind the moving walkway.                      |      |
 | ANN-06 | Announcer       | Please keep your bags with you. Unattended snacks will be eaten.                         | yes  |
 | ANN-07 | Announcer       | Would the passenger with a very large sandwich please return to security.                | yes  |

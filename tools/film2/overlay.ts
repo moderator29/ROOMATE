@@ -52,8 +52,8 @@ export function overlayScript(): void {
 #film2-bar{display:block;width:calc(var(--u)*44);height:calc(var(--u)*4);margin-bottom:calc(var(--u)*10);
   border-radius:calc(var(--u)*2);background:var(--c-identity-gold,#f5b427);transform-origin:left}
 #film2-place{margin:0;font-family:var(--font-display,'Baloo 2',system-ui,sans-serif);font-weight:600;
-  font-size:calc(var(--u)*34);line-height:1.05}
-#film2-detail{margin:calc(var(--u)*4) 0 0;font-weight:700;font-size:calc(var(--u)*17);
+  font-size:calc(var(--u)*30);line-height:1.05}
+#film2-detail{margin:calc(var(--u)*4) 0 0;font-weight:700;font-size:calc(var(--u)*15);
   color:var(--c-cream-soft,#b2b4ba);letter-spacing:.02em}
 #film2-caption{position:absolute;bottom:calc(var(--u)*30);left:50%;display:flex;align-items:center;
   gap:calc(var(--u)*12);max-width:70%;padding:calc(var(--u)*9) calc(var(--u)*18) calc(var(--u)*9) calc(var(--u)*9);
@@ -65,17 +65,11 @@ export function overlayScript(): void {
   background:radial-gradient(circle at 40% 35%,rgb(255 236 222 / 55%),rgb(214 170 150 / 42%));
   border:2px solid rgb(255 255 255 / 70%);box-shadow:0 3px 14px rgb(0 0 0 / 28%)}
 #film2-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgb(255 255 255 / 60%)}
-#film2-splat{position:absolute;left:58%;top:30%;width:46vh;height:40vh;margin:-20vh 0 0 -23vh;
-  filter:blur(1.2px) drop-shadow(0 0 1.2vh rgb(255 255 255 / 35%));
-  background:
-    radial-gradient(closest-side at 50% 50%,rgb(250 252 255 / 96%) 62%,rgb(235 242 250 / 0%) 100%) 50% 50%/56% 60% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 92%) 55%,transparent 100%) 18% 30%/30% 30% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 90%) 55%,transparent 100%) 82% 34%/26% 28% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 88%) 55%,transparent 100%) 30% 82%/22% 24% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 85%) 55%,transparent 100%) 74% 80%/18% 20% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 80%) 50%,transparent 100%) 4% 62%/10% 11% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 80%) 50%,transparent 100%) 96% 58%/9% 10% no-repeat,
-    radial-gradient(closest-side,rgb(246 250 255 / 75%) 50%,transparent 100%) 56% 6%/8% 9% no-repeat}
+#film2-splat{position:absolute;left:60%;top:42%;width:92vh;height:92vh;margin:-46vh 0 0 -46vh}
+#film2-splat svg{width:100%;height:100%;overflow:visible}
+#film2-wet{position:absolute;inset:0;backdrop-filter:blur(7px) brightness(1.08);
+  -webkit-mask-image:radial-gradient(42vh 38vh at 60% 42%,#000 55%,transparent 100%);
+  mask-image:radial-gradient(42vh 38vh at 60% 42%,#000 55%,transparent 100%)}
 #film2-toast{position:absolute;top:calc(var(--u)*26);left:50%;display:flex;gap:calc(var(--u)*12);align-items:center;
   min-width:calc(var(--u)*360);padding:calc(var(--u)*12) calc(var(--u)*20) calc(var(--u)*12) calc(var(--u)*12);
   border-radius:calc(var(--u)*18);background:var(--m-surface,rgb(247 244 238 / 96%));color:var(--m-text,#1c1a17);
@@ -99,7 +93,23 @@ html[data-hud='hidden'] button[aria-pressed='true']{visibility:hidden}`;
       '<p id="film2-detail"></p></div>' +
       '<div id="film2-caption"><span id="film2-name"></span><span id="film2-text"></span></div>' +
       '<span id="film2-thumb"><span id="film2-ring"></span></span>' +
-      '<div id="film2-splat"></div>' +
+      '<div id="film2-wet"></div><div id="film2-splat"><svg viewBox="0 0 200 200">' +
+      '<defs><filter id="f2-edge" x="-30%" y="-30%" width="160%" height="160%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11"/>' +
+      '<feDisplacementMap in="SourceGraphic" scale="34"/><feGaussianBlur stdDeviation="0.6"/></filter>' +
+      '<filter id="f2-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>' +
+      '<feColorMatrix values="0 0 0 0 0.78 0 0 0 0 0.84 0 0 0 0 0.92 0 0 0 -1.6 1.1"/>' +
+      '<feComposite in2="SourceGraphic" operator="in"/></filter>' +
+      '<radialGradient id="f2-snow" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="#fdfeff"/>' +
+      '<stop offset="0.55" stop-color="#f1f5fa"/><stop offset="0.85" stop-color="#d9e2ee" stop-opacity="0.92"/>' +
+      '<stop offset="1" stop-color="#c8d3e2" stop-opacity="0.6"/></radialGradient></defs>' +
+      '<g id="f2-blob" filter="url(#f2-edge)" fill="url(#f2-snow)"><ellipse cx="100" cy="100" rx="46" ry="40"/>' +
+      '<circle cx="58" cy="74" r="14"/><circle cx="146" cy="88" r="12"/><circle cx="124" cy="146" r="11"/>' +
+      '<circle cx="66" cy="138" r="9"/><circle cx="32" cy="104" r="5"/><circle cx="170" cy="124" r="5"/>' +
+      '<circle cx="108" cy="44" r="6"/><circle cx="150" cy="48" r="3.5"/><circle cx="40" cy="160" r="3"/>' +
+      '<rect x="92" y="130" width="9" height="40" rx="4.5"/><rect x="128" y="118" width="6" height="30" rx="3"/></g>' +
+      '<g filter="url(#f2-edge)"><ellipse cx="100" cy="100" rx="46" ry="40" fill="#fff" filter="url(#f2-grain)"/></g>' +
+      '</svg></div>' +
       '<div id="film2-toast"><span id="film2-toast-icon"><svg viewBox="0 0 24 24" fill="none" ' +
       'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 ' +
@@ -132,12 +142,15 @@ html[data-hud='hidden'] button[aria-pressed='true']{visibility:hidden}`;
     name.style.color = d.ink;
     el(layer, 'film2-text').textContent = d.text;
     const splat = el(layer, 'film2-splat');
+    const wet = el(layer, 'film2-wet');
     splat.style.display = d.splat < 0 ? 'none' : 'block';
+    wet.style.display = d.splat < 0 ? 'none' : 'block';
+    wet.style.opacity = String(Math.max(0, Math.min(1, 1.6 - d.splat * 0.45)));
     if (d.splat >= 0) {
       /* It lands whole, squashes a touch, then slides and melts off the glass. */
       const land = Math.min(1, d.splat / 0.08);
-      splat.style.transform = `translateY(${String(d.splat * d.splat * 2.2)}vh) scale(${String(0.7 + 0.3 * land)}, ${String(0.7 + 0.32 * land)})`;
-      splat.style.opacity = String(Math.max(0, Math.min(1, 1.9 - d.splat * 0.55)));
+      splat.style.transform = `translateY(${String(d.splat * d.splat * 1.6)}vh) scale(${String(0.7 + 0.3 * land)}, ${String(0.7 + 0.32 * land)})`;
+      splat.style.opacity = String(Math.max(0, Math.min(1, 2.2 - d.splat * 0.6)));
     }
     const toast = el(layer, 'film2-toast');
     toast.style.display = d.toast > 0 ? 'flex' : 'none';

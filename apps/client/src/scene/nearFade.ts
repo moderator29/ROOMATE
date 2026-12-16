@@ -84,8 +84,10 @@ export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | nu
 export function cornerFade(
   ndc: { readonly x: number; readonly y: number },
   distanceM: number,
+  thumbsOnGlass = true,
 ): number {
-  if (distanceM > NEAR_FADE.cornerNearM) return 1;
+  /* With the buttons put away there is no thumb in the corner to keep clear. */
+  if (!thumbsOnGlass || distanceM > NEAR_FADE.cornerNearM) return 1;
   const inCorner = Math.abs(ndc.x) > NEAR_FADE.cornerX && ndc.y < NEAR_FADE.cornerY;
   return inCorner ? NEAR_FADE.cornerOpacity : 1;
 }

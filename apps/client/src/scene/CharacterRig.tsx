@@ -373,7 +373,7 @@ function GlbRig({
         ? 1
         : Math.min(
             occlusionFade(camera.position, nearPoint, focus),
-            cornerFade(onScreen, fromCamera),
+            cornerFade(onScreen, fromCamera, document.documentElement.dataset.hud !== 'hidden'),
           );
     solid.current += (wantedSolid - solid.current) * ease;
     applyFade(fading.current, solid.current);

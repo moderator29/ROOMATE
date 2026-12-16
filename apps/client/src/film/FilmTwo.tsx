@@ -38,7 +38,7 @@ function query(): URLSearchParams {
 }
 
 /** A face close-up's lens: metres from the eyes, the angle off the nose, the lens's field. */
-const CLOSE = { fromM: 1.35, toM: 1.08, angleDeg: 26, fov: 30, dropM: 0.04 } as const;
+const CLOSE = { fromM: 1.75, toM: 1.45, angleDeg: 24, fov: 32, dropM: 0.06 } as const;
 /** Angles tried, in turn, for a lens with nothing between it and the face. */
 const CLOSE_TRIES = [1, 1.7, 0.4, -1, -1.7] as const;
 

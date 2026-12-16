@@ -166,6 +166,12 @@ async function main(): Promise<void> {
     /* A card's clock starts when it mounts: it is not stepped until its first frame. */
     if (shot.stage === 'card') await quiet(page, inFlight, 3000);
     else await warm(page, inFlight);
+    /*
+     * A dev server that re-bundles its dependencies mid-load answers 504 and
+     * the page never mounts: a black segment. Fail, so the shot is retried.
+     */
+    const stale = problems.find((p) => p.includes('Outdated Optimize Dep'));
+    if (stale !== undefined) throw new Error(`The page did not load: ${stale}`);
     await page.evaluate(() => (globalThis as Stepped).roomateFilmStart?.(0));
 
     const total = Math.round(shot.seconds * FPS);

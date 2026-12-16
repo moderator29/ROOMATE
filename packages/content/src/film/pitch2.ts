@@ -854,9 +854,10 @@ const DUSK_AERIAL: Pitch2Shot = {
   seconds: 6.5,
   query: 'at=home-kerb&debug=1&hour=18.1&season=winter&weather=sleet',
   camera: [
-    { t: 0, pos: [96, 58, 78], look: [44, 0, 8] },
-    { t: 3.2, pos: [76, 30, 50], look: [44, 2, 10] },
-    { t: 6.5, pos: [60, 12, 30], look: [44, 3, 11] },
+    /* In over the Row's road from the east, never across a roof, down to the hall. */
+    { t: 0, pos: [118, 62, 27], look: [44, 0, 9] },
+    { t: 3.2, pos: [84, 30, 26.5], look: [44, 2, 10] },
+    { t: 6.5, pos: [60, 13, 26], look: [44, 3, 11] },
   ],
 };
 

@@ -7,7 +7,8 @@
  * - the caption of each voiced line at the bottom third, the speaker's
  *   name on their own accent colour, for the investor watching muted (the
  *   world's speech bubbles step aside, so a line is never on screen twice);
- * - in a gameplay shot, a thumb on the stick that really drives it.
+ * - in a gameplay shot, a thumb on the stick that really drives it, and a
+ *   thumb that comes in and really taps a control (the Go sheet, a row).
  *
  * `overlayScript` runs in the page before its own scripts and gives it
  * `__film2Draw`; `drawOverlay` sets every value for one frame, so nothing
@@ -29,7 +30,13 @@ interface Drawn {
   readonly accent: string;
   readonly ink: string;
   readonly caption: number;
-  readonly thumb: { readonly x: number; readonly y: number; readonly ring: number } | null;
+  readonly thumb: {
+    readonly x: number;
+    readonly y: number;
+    readonly ring: number;
+    /** The hand it comes from: a control on the right is reached by the right thumb. */
+    readonly right: boolean;
+  } | null;
   /** The snowball on the lens: seconds since it hit, or -1. */
   readonly splat: number;
   /** The phone's message, 0 to 1 shown. */
@@ -64,6 +71,7 @@ export function overlayScript(): void {
 #film2-thumb{position:absolute;width:0;height:0}
 #film2-thumb svg{position:absolute;left:-46px;top:-40px;width:150px;height:300px;overflow:visible;
   transform-origin:46px 40px;transform:rotate(38deg);filter:drop-shadow(0 6px 10px rgb(0 0 0 / 32%))}
+#film2-thumb.right svg{transform:scaleX(-1) rotate(38deg)}
 #film2-ring{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;
   border:2px solid rgb(255 255 255 / 70%)}
 #film2-splat{position:absolute;left:60%;top:42%;width:92vh;height:92vh;margin:-46vh 0 0 -46vh}
@@ -168,6 +176,7 @@ html[data-hud='hidden'] button[aria-pressed='true']{visibility:hidden}`;
     const thumb = el(layer, 'film2-thumb');
     thumb.style.display = d.thumb === null ? 'none' : 'block';
     if (d.thumb !== null) {
+      thumb.classList.toggle('right', d.thumb.right);
       thumb.style.left = `${String(d.thumb.x)}px`;
       thumb.style.top = `${String(d.thumb.y)}px`;
       const ring = el(layer, 'film2-ring');
@@ -214,6 +223,47 @@ async function stickCentre(page: Page, height: number): Promise<{ x: number; y: 
   return { x: box.x + Math.min(150, box.width / 2), y: box.y + box.height - 120 };
 }
 
+const tapping: { id: string; at: { x: number; y: number } | null; done: boolean } = {
+  id: '',
+  at: null,
+  done: false,
+};
+
+/** How long the thumb takes to come in before it presses, seconds. */
+const TAP_REACH_S = 0.28;
+
+/**
+ * A tap on a control by test id: the thumb comes in from below, presses it
+ * for real once it is there, and lifts away at the end of the touch.
+ */
+async function tapAt(
+  page: Page,
+  touch: { readonly fromS: number; readonly toS: number; readonly tap: string },
+  t: number,
+  height: number,
+): Promise<Drawn['thumb']> {
+  if (tapping.id !== `${touch.tap}@${String(touch.fromS)}`) {
+    const box = await page.locator(`[data-testid="${touch.tap}"]`).first().boundingBox();
+    tapping.id = `${touch.tap}@${String(touch.fromS)}`;
+    tapping.at = box === null ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    tapping.done = false;
+  }
+  if (tapping.at === null) return null;
+  const { x, y } = tapping.at;
+  const since = t - touch.fromS;
+  if (!tapping.done && since >= TAP_REACH_S) {
+    await page.mouse.click(x, y);
+    tapping.done = true;
+  }
+  const come = ease(clamp01(since / TAP_REACH_S));
+  const leave = ease(clamp01((touch.toS - t) / 0.2));
+  const away = (1 - Math.min(come, leave)) * (height - y + 120);
+  const width = page.viewportSize()?.width ?? 1280;
+  /* The ring is the press: none while the thumb is still on its way. */
+  const ring = since < TAP_REACH_S ? 1 : clamp01((since - TAP_REACH_S) / 0.4);
+  return { x, y: y + away, ring, right: x > width / 2 };
+}
+
 /** Sets the overlay for the frame at `t`, and in a gameplay shot moves the real stick. */
 export async function drawOverlay(
   page: Page,
@@ -239,10 +289,14 @@ export async function drawOverlay(
     const x = hold.centre.x + touch.stick[0] * STICK_RADIUS * 1.2 * k;
     const y = hold.centre.y + touch.stick[1] * STICK_RADIUS * 1.2 * k;
     await page.mouse.move(x, y);
-    thumb = { x, y, ring: clamp01((t - hold.since) / 0.4) };
+    thumb = { x, y, ring: clamp01((t - hold.since) / 0.4), right: false };
   } else if (hold.down) {
     await page.mouse.up();
     hold.down = false;
+  }
+  const tap = shot.touches?.find((x) => t >= x.fromS && t < x.toS && x.tap !== undefined);
+  if (tap?.tap !== undefined && thumb === null) {
+    thumb = await tapAt(page, { fromS: tap.fromS, toS: tap.toS, tap: tap.tap }, t, height);
   }
   const line = lines.find((l) => t >= l.fromS - 0.1 && t < l.toS + 0.35);
   const who = speaker(line?.who ?? '');

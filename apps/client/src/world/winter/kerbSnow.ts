@@ -98,6 +98,7 @@ export function kerbBankGeometry(
   const clean = new Color(KERB_SNOW.colour);
   const dirty = new Color(KERB_SNOW.dirty);
   const tone = new Color();
+  const shade = new Color(KERB_SNOW.hollow);
   const wet = new Color(KERB_SNOW.slush.colour);
   /* Across the bank: two rings on the kerb top, then the face, then out to the foot. */
   const across = b.rings;
@@ -149,7 +150,10 @@ export function kerbBankGeometry(
         const up = smooth((y - KERB_SNOW.dirtyToM * 0.3) / KERB_SNOW.dirtyToM);
         const roadSide = smooth((point.a / reach - 0.6) / 0.4);
         const fleck = snowNoise(s * 9, point.a * 9, salt, 5) > 0.8 ? 0.3 : 0;
-        tone.copy(dirty).lerp(clean, Math.max(0, up * (1 - roadSide * 0.5) - fleck));
+        tone.copy(dirty).lerp(clean, Math.max(0, up * (1 - roadSide * 0.7) - fleck));
+        /* Blue-grey in the hollows between the knobbles, where the sky lights it. */
+        const hollow = smooth(-knob / b.knobM);
+        tone.lerp(shade, hollow * 0.28 * up);
         bank.colour.push(tone.r, tone.g, tone.b);
       }
       /* The slush: from under the foot out to a ragged wet edge. */
@@ -158,7 +162,18 @@ export function kerbBankGeometry(
       const inner = add(at, scale(intoRoad, reach * 0.7));
       const outer = add(at, scale(intoRoad, reach + wetReach));
       slush.position.push(inner.x, 0.006, inner.z, outer.x, 0.006, outer.z);
-      slush.colour.push(wet.r, wet.g, wet.b, KERB_SNOW.slush.opacity, wet.r, wet.g, wet.b, 0);
+      /* Patchy: thinner where the tyres have pushed it aside. */
+      const patch = 0.55 + 0.45 * snowNoise(s / 0.9, salt, 9.5, 61);
+      slush.colour.push(
+        wet.r,
+        wet.g,
+        wet.b,
+        KERB_SNOW.slush.opacity * patch,
+        wet.r,
+        wet.g,
+        wet.b,
+        0,
+      );
     }
     for (let k = 0; k < count; k += 1) {
       for (let j = 0; j < ringWidth - 1; j += 1) {

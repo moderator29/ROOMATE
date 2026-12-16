@@ -98,6 +98,22 @@ export interface SignalNode {
   readonly id: string;
   readonly x: number;
   readonly z: number;
+  /**
+   * Metres from the junction's centre back to its painted stop line, along
+   * each approach (the road kit's own geometry: half the crossing street,
+   * the corner, the zebra and the gap before it). Given, a car's nose stops
+   * on the paint rather than just short of the crossing street's lanes,
+   * which left it standing on the zebra; and the box it must clear runs as
+   * far again past the centre. Left out, the old set-back from the first
+   * lane crossed.
+   */
+  readonly stopM?: number;
+  /**
+   * The heading (`atan2(z, x)`) of the street whose arms are the pole's
+   * approach group 0, so the heads on the poles and the cars agree which
+   * street is moving. Left out, group 0 is the first lane found.
+   */
+  readonly groupZeroHeading?: number;
 }
 
 const junctionCache = new WeakMap<
@@ -147,7 +163,19 @@ export function trafficJunctions(
     const laneIds = [...new Set(group.points.map((p) => p.laneId))];
     const first = byId.get(laneIds[0] ?? '');
     if (first === undefined) continue;
-    const reference = direction(first);
+    /* With the road's own signal list, only its signalled nodes have
+       lights, under the node's id; every other crossing gives way. */
+    const node =
+      nodes === undefined
+        ? undefined
+        : nodes.find(
+            (n) => Math.hypot(n.x - group.x, n.z - group.z) <= TRAFFIC_SIGNALS.junctionMergeM,
+          );
+    if (nodes !== undefined && node === undefined) continue;
+    const reference =
+      node?.groupZeroHeading === undefined
+        ? direction(first)
+        : { x: Math.cos(node.groupZeroHeading), z: Math.sin(node.groupZeroHeading) };
     const approaches: JunctionApproach[] = [];
     for (const laneId of laneIds) {
       const lane = byId.get(laneId);
@@ -157,6 +185,17 @@ export function trafficJunctions(
       const along = group.points.filter((p) => p.laneId === laneId).map((p) => p.alongM);
       const enter = Math.min(...along);
       const leave = Math.max(...along);
+      if (node?.stopM !== undefined) {
+        /* The painted line: the node's centre, projected on the lane, less the set-back. */
+        const centre = (node.x - lane.fromX) * dir.x + (node.z - lane.fromZ) * dir.z;
+        approaches.push({
+          laneId,
+          axis,
+          stopAlongM: Math.max(0, centre - node.stopM),
+          clearAlongM: Math.min(lane.length, centre + node.stopM),
+        });
+        continue;
+      }
       approaches.push({
         laneId,
         axis,
@@ -166,16 +205,7 @@ export function trafficJunctions(
     }
     /* Only a real meeting of two streets is signalled. */
     if (!approaches.some((a) => a.axis === 0) || !approaches.some((a) => a.axis === 1)) continue;
-    /* With the road's own signal list, only its signalled nodes have
-       lights, under the node's id; every other crossing gives way. */
-    let id = junctionId(group.x, group.z);
-    if (nodes !== undefined) {
-      const node = nodes.find(
-        (n) => Math.hypot(n.x - group.x, n.z - group.z) <= TRAFFIC_SIGNALS.junctionMergeM,
-      );
-      if (node === undefined) continue;
-      id = node.id;
-    }
+    const id = node?.id ?? junctionId(group.x, group.z);
     junctions.push({
       index: junctions.length,
       id,

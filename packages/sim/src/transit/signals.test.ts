@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { SIGNAL_TIMING, vehicleKind } from '@roomate/content';
+import { isStopAspect } from '../road/signal.js';
 import {
   signalAspect,
   signalCycleSeconds,
@@ -75,6 +76,57 @@ describe('where the lights are', () => {
   });
 });
 
+describe('the painted stop line', () => {
+  const STOP_M = 15.8;
+  const nodes = [{ id: 'jn-painted', x: 0, z: 0, stopM: STOP_M }];
+
+  it('stops a nose on the paint, the set-back from the centre, and clears as far past it', () => {
+    const lanes = [...LANES];
+    const junction = trafficJunctions(lanes, nodes)[0];
+    if (junction === undefined) throw new Error('no junction');
+    for (const approach of junction.approaches) {
+      const lane = lanes.find((l) => l.id === approach.laneId);
+      if (lane === undefined) throw new Error('lane');
+      expect(approach.stopAlongM).toBeCloseTo(lane.length / 2 - STOP_M, 5);
+      expect(approach.clearAlongM).toBeCloseTo(lane.length / 2 + STOP_M, 5);
+    }
+  });
+
+  it('holds a red queue behind the paint: no stopped nose over the line', () => {
+    const lanes = [...LANES];
+    const junction = trafficJunctions(lanes, nodes)[0];
+    if (junction === undefined) throw new Error('no junction');
+    const dt = 1 / 30;
+    let state = seedTraffic(createTraffic('painted'), lanes, 8);
+    let held = 0;
+    for (let clock = 0; clock < 120; clock += dt) {
+      state = stepTraffic(state, lanes, dt, { hour: 8, clockSeconds: clock + dt, signals: nodes });
+      for (const vehicle of state.vehicles) {
+        const approach = junction.approaches.find((a) => a.laneId === vehicle.laneId);
+        if (approach === undefined || vehicle.speedMps > 0.05) continue;
+        if (!isStopAspect(signalAspect(junction, approach.axis, clock + dt))) continue;
+        const nose = vehicle.alongM + vehicleKind(vehicle.kindId).length / 2;
+        if (nose > approach.clearAlongM) continue;
+        expect(nose, vehicle.laneId).toBeLessThanOrEqual(approach.stopAlongM + 0.05);
+        if (approach.stopAlongM - nose < 1) held += 1;
+      }
+    }
+    expect(held).toBeGreaterThan(0);
+  });
+
+  it("takes which street is group 0 from the road's poles when it is given", () => {
+    const lanes = [...LANES];
+    const along = trafficJunctions(lanes, [{ id: 'jn-x', x: 0, z: 0, groupZeroHeading: 0 }])[0];
+    const across = trafficJunctions(
+      [...LANES],
+      [{ id: 'jn-z', x: 0, z: 0, groupZeroHeading: Math.PI / 2 }],
+    )[0];
+    expect(along?.approaches.find((a) => a.laneId === 'main-east')?.axis).toBe(0);
+    expect(across?.approaches.find((a) => a.laneId === 'main-east')?.axis).toBe(1);
+    expect(across?.approaches.find((a) => a.laneId === 'cross-north')?.axis).toBe(0);
+  });
+});
+
 describe('what the lights show', () => {
   const junction = onlyJunction();
   const cycle = signalCycleSeconds();
@@ -84,7 +136,7 @@ describe('what the lights show', () => {
     for (let t = 0; t < cycle * 2; t += 0.1) {
       const a = signalAspect(junction, 0, t);
       const b = signalAspect(junction, 1, t);
-      expect(a === 'red' || b === 'red', `t=${t.toFixed(1)}`).toBe(true);
+      expect(isStopAspect(a) || isStopAspect(b), `t=${t.toFixed(1)}`).toBe(true);
       if (a === 'red' && b === 'red') allRed += 0.1;
     }
     expect(allRed).toBeGreaterThan(SIGNAL_TIMING.allRed * 2 * 2 - 0.5);
@@ -94,7 +146,7 @@ describe('what the lights show', () => {
     for (const axis of [0, 1] as const) {
       const seen = new Set<string>();
       for (let t = 0; t < cycle; t += 0.25) seen.add(signalAspect(junction, axis, t));
-      expect([...seen].sort()).toEqual(['amber', 'green', 'red']);
+      expect([...seen].sort()).toEqual(['amber', 'green', 'red', 'redAmber']);
     }
   });
 
@@ -135,10 +187,11 @@ describe('traffic obeys the lights', () => {
           vehicle.alongM > was.alongM
         ) {
           entries += 1;
+          const aspect = signalAspect(junction, approach.axis, clock);
           expect(
-            signalAspect(junction, approach.axis, clock),
+            aspect === 'red' || aspect === 'redAmber',
             `${vehicle.laneId} at ${clock.toFixed(2)}`,
-          ).not.toBe('red');
+          ).toBe(false);
         }
       }
     });
@@ -170,7 +223,7 @@ describe('traffic obeys the lights', () => {
         if (vehicle.speedMps > 0.05) continue;
         const approach = junction.approaches.find((a) => a.laneId === vehicle.laneId);
         if (approach === undefined) continue;
-        if (signalAspect(junction, approach.axis, clock) !== 'red') continue;
+        if (!isStopAspect(signalAspect(junction, approach.axis, clock))) continue;
         const lane = LANES.find((l) => l.id === vehicle.laneId);
         if (lane === undefined) continue;
         const pose = vehiclePose(lane, vehicle);

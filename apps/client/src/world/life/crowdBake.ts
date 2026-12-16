@@ -37,6 +37,7 @@ import {
   InstancedBufferAttribute,
   MeshLambertMaterial,
   NearestFilter,
+  type Quaternion,
   RGBAFormat,
   RedFormat,
   SRGBColorSpace,
@@ -49,14 +50,50 @@ import {
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { CROWD_LOD, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
+import { CROWD_LOD, CYCLING, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
 import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
+import { applyRide, hipOf, legLengthOf } from '../../scene/ridePose.ts';
 
 /** Texels a row in every data texture. 1024 is safe on every WebGL 2 device. */
 const ROW = 1024;
 
-/** Where each pose lives in a model's run of frames. */
-export const FRAME = { idle: 0, sit: 1, walk: 2 } as const;
+/**
+ * Where each pose lives in a model's run of frames. The riders (`RIDERS`)
+ * carry the pedal stroke cut into `CYCLING.rideFrames` after the walk, and
+ * one more frame stopped with a foot on the road.
+ */
+export const FRAME = {
+  idle: 0,
+  sit: 1,
+  walk: 2,
+  ride: 2 + CROWD_LOD.walkFrames,
+  footDown: 2 + CROWD_LOD.walkFrames + CYCLING.rideFrames,
+} as const;
+
+/**
+ * The models that ride bikes. A few, not all: each rider's pedal stroke is
+ * more flipbook to hold, and six faces on bikes is a street of cyclists.
+ */
+export const RIDERS: readonly CrowdModelId[] = [
+  'student',
+  'musician',
+  'techbro',
+  'influencer',
+  'caretaker',
+  'billpayer',
+];
+
+/**
+ * A rider measured on the bike, in the far figure's units (standing
+ * height 1, feet at 0): where the hips are, and the leg the bike is built
+ * to. Lowered by `drop` with a foot down.
+ */
+export interface RideFit {
+  readonly hipUp: number;
+  readonly hipForward: number;
+  readonly leg: number;
+  readonly drop: number;
+}
 
 /** A model measured standing: what makes it one unit tall with its feet at 0. */
 export interface ModelMeasure {
@@ -88,6 +125,8 @@ export interface FarBake {
   readonly seat: readonly number[];
   /** Seconds in each model's walk clip, so the flipbook plays at its pace. */
   readonly walkSeconds: readonly number[];
+  /** By model, for the riders; null for a model with no pedal stroke. */
+  readonly ride: readonly (RideFit | null)[];
   readonly trianglesPerFigure: number;
   /** GPU bytes held by the flipbook's data textures and the atlas. */
   readonly textureBytes: number;
@@ -270,6 +309,7 @@ interface ModelFrames {
   readonly index: ArrayLike<number>;
   readonly seat: number;
   readonly walkSeconds: number;
+  readonly ride: RideFit | null;
 }
 
 function normalsFor(positions: Float32Array, index: BufferAttribute | null): Float32Array {
@@ -282,7 +322,7 @@ function normalsFor(positions: Float32Array, index: BufferAttribute | null): Flo
   return Float32Array.from(normal);
 }
 
-function framesOf(gltf: GLTF): ModelFrames | null {
+function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
   const root = cloneSkeleton(gltf.scene);
   const mesh = skinnedIn(root);
   if (mesh === undefined) return null;
@@ -295,6 +335,10 @@ function framesOf(gltf: GLTF): ModelFrames | null {
   const count = geometry.getAttribute('position').count;
 
   const standing = posed(root, mesh, mixer, idle, 0);
+  /* The skeleton as it stands, so every pose below starts from the same place
+     whichever bones the clip happens to key. */
+  const rest = new Map<Object3D, Quaternion>();
+  root.traverse((bone) => rest.set(bone, bone.quaternion.clone()));
   const { centre, height } = measureOf(standing);
   const rig = resolveLifeRig(root);
   const sitting = posed(root, mesh, mixer, idle, 0, () => {
@@ -319,9 +363,42 @@ function framesOf(gltf: GLTF): ModelFrames | null {
       if (pass === 1) walking.push(frame);
     }
   }
+
+  /* On a bike: the pedal stroke, then stopped with a foot down. */
+  const riding: Float32Array[] = [];
+  let ride: RideFit | null = null;
+  if (rides) {
+    const hip = new Vector3();
+    let leg = 0;
+    for (let f = 0; f <= CYCLING.rideFrames; f += 1) {
+      const footDown = f === CYCLING.rideFrames;
+      const crank = footDown ? Math.PI * 0.2 : (f / CYCLING.rideFrames) * Math.PI * 2;
+      let drop = 0;
+      riding.push(
+        posed(root, mesh, mixer, idle, 0, () => {
+          for (const [bone, turn] of rest) bone.quaternion.copy(turn);
+          root.updateMatrixWorld(true);
+          drop = applyRide(rig, crank, footDown);
+          if (f === 0) {
+            leg = legLengthOf(rig);
+            hipOf(rig, hip);
+          }
+          return -drop * legLengthOf(rig);
+        }),
+      );
+      if (footDown) {
+        ride = {
+          hipUp: (hip.y - centre.y) / height,
+          hipForward: (hip.z - centre.z) / height,
+          leg: leg / height,
+          drop: (drop * leg) / height,
+        };
+      }
+    }
+  }
   mixer.stopAllAction();
 
-  const frames = [standing, sitting, ...walking].map((frame) => {
+  const frames = [standing, sitting, ...walking, ...riding].map((frame) => {
     for (let i = 0; i < frame.length; i += 3) {
       frame[i] = ((frame[i] ?? 0) - centre.x) / height;
       frame[i + 1] = ((frame[i + 1] ?? 0) - centre.y) / height;
@@ -342,6 +419,7 @@ function framesOf(gltf: GLTF): ModelFrames | null {
     index: corners,
     seat,
     walkSeconds,
+    ride,
   };
 }
 
@@ -478,8 +556,10 @@ export function bakeFar(
   capacity: number,
   liteCell?: number,
 ): FarBake {
-  const models = gltfs.map((gltf) => framesOf(gltf));
-  const frameCount = 2 + CROWD_LOD.walkFrames;
+  const models = gltfs.map((gltf, m) => {
+    const id = ids[m];
+    return framesOf(gltf, id !== undefined && RIDERS.includes(id));
+  });
   const corners = Math.max(3, ...models.map((model) => model?.index.length ?? 0));
   const cells = Math.ceil(Math.sqrt(Math.max(1, ids.length)));
 
@@ -494,7 +574,7 @@ export function bakeFar(
     base.push(positionTexels);
     verts.push(count);
     uvBase.push(uvTexels);
-    positionTexels += count * frameCount;
+    positionTexels += count * (model?.frames.length ?? 0);
     uvTexels += count;
   });
   const positions = new Float32Array(positionTexels * 4);
@@ -505,7 +585,7 @@ export function bakeFar(
     const count = verts[m] ?? 0;
     const start = base[m] ?? 0;
     for (let c = 0; c < model.index.length; c += 1) index[m * corners + c] = model.index[c] ?? 0;
-    for (let f = 0; f < frameCount; f += 1) {
+    for (let f = 0; f < model.frames.length; f += 1) {
       const frame = model.frames[f];
       const normal = model.normals[f];
       if (frame === undefined || normal === undefined) continue;
@@ -598,6 +678,7 @@ export function bakeFar(
     bakeAttribute,
     seat: models.map((model) => model?.seat ?? 0.4),
     walkSeconds: models.map((model) => model?.walkSeconds ?? 1),
+    ride: models.map((model) => model?.ride ?? null),
     trianglesPerFigure: corners / 3,
     textureBytes:
       pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes + (liteIndex?.bytes ?? 0),

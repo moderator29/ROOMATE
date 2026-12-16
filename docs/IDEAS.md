@@ -2725,3 +2725,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
 - **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
 - **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.
+
+## Film 2 agent, 16 December (the city at night, and the lift)
+
+- **The lift cabin as the in-play ride.** Draw `LiftCabin` full screen during Number 14's ride, the player's raccoon and whoever rode with him inside, in place of the floor-indicator card. The machine and the cabin are built; this is the camera and the cast. Medium.
+- **Lift etiquette as comedy systems.** Roommates who hold the doors for you (or do not), a Freeloader who presses every floor when he is bored, a mirror they check themselves in. Each is a small behaviour on the cabin's press calls. Small each.
+- **A camera rail checker for the films.** Ray-test every film camera key and the path between keys against the street's buildings at build time, so an aerial can never skim a roof (the first city aerial did). Small.
+- **Render farm for the films.** Frame-stepped swiftshader renders take 1.5 s a frame on a shared machine and crash when three films render at once. A cloud sandbox per shot would cut a three-hour film to twenty minutes. Medium, needs an account.
+- **Landing dressing per floor from data.** The lift landing knows G and 3; read the building's floors (`NUMBER_14_STOPS` and their places) so every landing is dressed from what is behind it, taped-over first floor included. Small.

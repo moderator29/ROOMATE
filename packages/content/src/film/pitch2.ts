@@ -216,9 +216,10 @@ const CITY_AERIAL: Pitch2Shot = {
   seconds: 7,
   query: 'at=home-kerb&debug=1&hour=17.4&season=winter',
   camera: [
-    { t: 0, pos: [-70, 95, 125], look: [-22, 0, 10] },
-    { t: 3.5, pos: [-44, 38, 66], look: [-20, 4, 16] },
-    { t: 7, pos: [-27, 9, 33], look: [-18.5, 3, 17] },
+    /* Down the Row from the east, over the middle of the road: nothing to clip. */
+    { t: 0, pos: [70, 78, 30], look: [-18, 0, 18] },
+    { t: 3.5, pos: [26, 32, 25.5], look: [-18, 3, 17.5] },
+    { t: 7, pos: [-5, 8, 25.2], look: [-18.5, 3, 17] },
   ],
 };
 
@@ -881,9 +882,10 @@ const LATE_AERIAL: Pitch2Shot = {
   seconds: 6.5,
   query: 'at=home-kerb&debug=1&hour=0.8&season=winter',
   camera: [
-    { t: 0, pos: [42, 84, 92], look: [-16, 0, 14] },
-    { t: 3.2, pos: [16, 40, 58], look: [-17, 3, 16] },
-    { t: 6.5, pos: [-6, 14, 38], look: [-18.3, 3.5, 17] },
+    /* Straight down over the Row's road, then level with the one lit window. */
+    { t: 0, pos: [-18, 95, 26.5], look: [-18, 0, 19] },
+    { t: 3.2, pos: [-16, 40, 26], look: [-18, 2, 18] },
+    { t: 6.5, pos: [-10, 9, 25.5], look: [-18.3, 4, 17.3] },
   ],
 };
 

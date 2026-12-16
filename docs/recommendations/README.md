@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2498 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1835 film, 663 later. Done 209, in progress 77, assigned 316, open 1890, parked 6.
+**2501 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1837 film, 664 later. Done 209, in progress 78, assigned 316, open 1892, parked 6.
 
 ## How to read an item
 
@@ -81,7 +81,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 279   | 231  | 48    | 7    | 17          | 67       | 188  | 0      |
 | [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 103   | 81   | 22    | 2    | 1           | 11       | 87   | 2      |
-| [characters.md](characters.md)           | Characters: models, faces and animation                  | 104   | 93   | 11    | 7    | 5           | 23       | 69   | 0      |
+| [characters.md](characters.md)           | Characters: models, faces and animation                  | 107   | 95   | 12    | 7    | 6           | 23       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 139   | 113  | 26    | 6    | 1           | 27       | 105  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
@@ -251,3 +251,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 131, 16 December:** Help as played: 2 items in [ui-flows.md](ui-flows.md), each with file and line. The same commit as wave 130 marked UI-214, UI-215, UI-216 and UI-218 done (ddd66598).
 - **Wave 132, 16 December:** the forecourt as played: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Re-check 14, 16 December:** the motto branch's earlier commits, now on integration: wave 53's HUD items UI-179 to UI-183, UI-185, UI-187, UI-189 and UI-190 done (235135d7, ccea87d8, de3b6801); FLOW-001 done (7654bb71); SOC-017 and SOC-018 done (235135d7, a4218c7e).
+- **Wave 133, 16 December:** the wardrobe in its light finish: 3 items in [characters.md](characters.md), top three with file and line.

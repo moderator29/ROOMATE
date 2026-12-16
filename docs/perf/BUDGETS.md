@@ -22,43 +22,43 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-16T01:09:24.606Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-16T02:04:46.905Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 6.3 MB as served, against 8.0 MB (6.6 MB uncompressed).
+**PASS**: 6.1 MB as served, against 8.0 MB (6.4 MB uncompressed).
 
-Script for the first screen: 984 KB as served, against 450 KB (over).
+Script for the first screen: 993 KB as served, against 450 KB (over).
 
 The first load ends at a defined moment, not when the network goes quiet: the `roomate:first-playable` mark, set once the player's raccoon has loaded and the flat has drawn it, plus 1 s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.
 
-**Arrives late: FAIL**: 5.2 MB as served, against 4.0 MB.
+**Arrives late: PASS**: 3.7 MB as served, against 4.0 MB.
 
 | Step | What happens | Counts toward | Files | As served | Uncompressed |
 | --- | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | first load | 54 | 3.6 MB | 3.8 MB |
-| Character studio | They go on to make their raccoon. | first load | 19 | 0.3 MB | 0.3 MB |
-| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 55 | 2.4 MB | 2.5 MB |
-| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 56 | 5.2 MB | 5.2 MB |
+| Title | A new player opens the game: the title screen. | first load | 55 | 3.4 MB | 3.7 MB |
+| Character studio | They go on to make their raccoon. | first load | 24 | 0.3 MB | 0.3 MB |
+| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 50 | 2.4 MB | 2.5 MB |
+| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 56 | 3.7 MB | 3.7 MB |
 
 Arrives late, largest first:
 
 | File | As served |
 | --- | ---: |
-| `/assets/pets/tuesday.glb` | 873 KB |
-| `/assets/raccoon/bosslady.glb` | 624 KB |
-| `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 352 KB |
-| `/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb` | 236 KB |
-| `/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb` | 225 KB |
-| `/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb` | 219 KB |
-| `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 196 KB |
-| `/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb` | 183 KB |
-| `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 179 KB |
-| `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 168 KB |
-| `/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb` | 114 KB |
-| `/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb` | 111 KB |
+| `/assets/pets/tuesday.glb` | 448 KB |
+| `/assets/raccoon/bosslady.glb` | 342 KB |
+| `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 245 KB |
+| `/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb` | 134 KB |
+| `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 131 KB |
+| `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 129 KB |
+| `/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb` | 126 KB |
+| `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 117 KB |
+| `/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb` | 109 KB |
+| `/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb` | 99 KB |
+| `/assets/gallery/kit-luxe-dressing-island/kit-luxe-dressing-island.glb` | 96 KB |
+| `/assets/sky/hdri/urban_courtyard_02_256.hdr` | 92 KB |
 
 | Kind | As served |
 | --- | ---: |
-| model | 3.6 MB |
+| model | 3.3 MB |
 | script | 1.6 MB |
 | image | 0.9 MB |
 | font | 0.2 MB |
@@ -72,16 +72,16 @@ The twelve largest files:
 | --- | ---: |
 | `/assets/raccoon/freeloader.glb` | 830 KB |
 | `/assets/raccoon/billpayer.glb` | 808 KB |
-| `/assets/raccoon/boss.glb` | 775 KB |
-| `/assets/content-C17hQ9PA.js` | 307 KB |
-| `/assets/HouseScene-DdXUhYhI.js` | 248 KB |
+| `/assets/raccoon/boss.glb` | 547 KB |
+| `/assets/content-Cj_EeFvg.js` | 311 KB |
+| `/assets/HouseScene-BMrmPC-K.js` | 248 KB |
 | `/assets/three-f1Zy36ZF.js` | 201 KB |
-| `/assets/FlatGame-BKEHnJgW.js` | 166 KB |
+| `/assets/FlatGame-BZF6ECI0.js` | 168 KB |
 | `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
 | `/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb` | 118 KB |
 | `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 110 KB |
 | `/assets/textures/pbr/oak-boards/1k/color.webp` | 108 KB |
-| `/assets/sim-CEFareBE.js` | 96 KB |
+| `/assets/sim-CMyS4FK7.js` | 97 KB |
 
 ## Scenes
 

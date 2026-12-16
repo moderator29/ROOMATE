@@ -1062,7 +1062,8 @@ const PLAY_TRAIN: Pitch2Shot = {
   id: 'play-train',
   stage: 'play',
   page: 'index.html',
-  seconds: 66,
+  /* The two taps, then the whole ride (`trainRideSeconds`, 72.7 s at a 16 s cruise). */
+  seconds: 77,
   query: 'at=home-kerb&debug=1&hour=19.2&season=winter&weather=sleet',
   touches: [
     { fromS: 0.7, toS: 1.5, tap: 'go-slot' },

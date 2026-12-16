@@ -37,7 +37,9 @@ import {
   type Larder,
   type LandlordState,
   type Needs,
+  type ShowcaseLog,
   type SimClock,
+  NO_SHOWCASE,
 } from '@roomate/sim';
 
 /** The player's actor id in the solo flat, the one the local game already uses. */
@@ -50,6 +52,8 @@ export interface SoloComedy {
   readonly fittings: readonly FlatFitting[];
   /** The sim time it last looked, for the bin. */
   readonly at: SimClock | null;
+  /** Which of the flat's promised bits (`FLAT_SHOWCASE`) have had their turn. */
+  readonly showcase: ShowcaseLog;
 }
 
 export function openSoloComedy(seed: string): SoloComedy {
@@ -58,6 +62,7 @@ export function openSoloComedy(seed: string): SoloComedy {
     binHours: 0,
     fittings: [],
     at: null,
+    showcase: NO_SHOWCASE,
   };
 }
 

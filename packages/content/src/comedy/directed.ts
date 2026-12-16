@@ -16,6 +16,8 @@ import type { CharacterClip } from '../clips/authored.js';
 import type { Expression } from '../face/expressions.js';
 import type { AnimHint, GestureKind } from '../interactions.js';
 import type { SpeechTone } from '../speech.js';
+import type { CueHit } from './soundCues.js';
+import type { CatClip } from '../pet/look.js';
 
 /** A point on the floor plan, in metres: x, then z. */
 export type PlanPoint = readonly [number, number];
@@ -40,8 +42,12 @@ export interface Blocking {
   readonly expression?: Expression;
   /** A small procedural gesture, played once from the start of the beat. */
   readonly gesture?: GestureKind;
-  /** The id of the flat object he is sitting on. */
+  /** The id of the flat object he is sitting on (or lying on, with `restPose`). */
   readonly rest?: string;
+  /** How he rests on `rest`: sitting unless a beat says lying. */
+  readonly restPose?: 'sit' | 'lie';
+  /** Which place on a long seat or bed, from one end (a sofa holds two). */
+  readonly seat?: number;
   /** Catalogue lines in his hands. */
   readonly carry?: readonly string[];
   /** Sauce round his mouth, 0 to 1 (`FaceDials.sauce`): the evidence. */
@@ -79,13 +85,21 @@ export interface SceneProp {
 /** Where the home camera is at a moment: what it looks at, and from where. */
 export interface ShotKey {
   readonly t: number;
+  /**
+   * What it looks at. With `follow`, this is an offset from that raccoon's
+   * feet instead, so the camera keeps him in frame wherever he walks.
+   */
   readonly target: readonly [number, number, number];
+  /** The raccoon the camera follows (the player's), by id. */
+  readonly follow?: CharacterId;
   /** Degrees round from +z. */
   readonly azimuth: number;
   /** Degrees above level. */
   readonly pitch: number;
   /** Metres from the target. */
   readonly distance: number;
+  /** A hard cut to this key: the glide before it holds, and starts again here. */
+  readonly cut?: boolean;
 }
 
 export interface DirectedScene {
@@ -114,4 +128,17 @@ export interface DirectedScene {
    */
   readonly struck: readonly string[];
   readonly camera: readonly ShotKey[];
+  /** Sounds at moments of their own, beyond what the blocking makes (an alarm, a till). */
+  readonly cues?: readonly CueHit[];
+  /** Tuesday, if she is in the scene: still, in one place, turning to watch one of the cast. */
+  readonly witness?: SceneWitness;
+}
+
+/** The cat on her perch for a whole scene, her eyes on one raccoon. */
+export interface SceneWitness {
+  /** Where she sits: x, the height of the surface under her, z. */
+  readonly at: readonly [number, number, number];
+  readonly clip: CatClip;
+  /** Whom she stares at, wherever his blocking takes him. */
+  readonly watches: CharacterId;
 }

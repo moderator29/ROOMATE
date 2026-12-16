@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-pendant-rattan-cluster",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-pendant-rattan-cluster/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Cluster of three rattan pendants",
+    "credit": null
+  },
+  "sourceTriangles": 5856,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4850,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 38336,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1796,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 19868,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 468,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 11324,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pendant-rattan-cluster/kit-luxe-pendant-rattan-cluster.lod2.glb"
+    }
+  ],
+  "totalBytes": 69528,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

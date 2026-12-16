@@ -42,6 +42,7 @@ import {
   pendingDecision,
   reportStory,
   startMission,
+  storyRewardKey,
   type StoryEvent,
   type StoryState,
 } from '@roomate/sim';
@@ -148,6 +149,10 @@ function openingOf(mission: MissionDef): readonly Stage[] {
 /**
  * Pay every reward the story owes, through the Jar, and claim each one only
  * once the Jar says it took the coins. Returns what was really paid.
+ *
+ * Each reward is paid under its own key (`storyRewardKey`). If the claim was
+ * lost after an earlier payment (a tab closed between the two saves), the
+ * Jar recognises the key, pays nothing, and the debt is simply closed.
  */
 function settleOwed(): Readonly<Record<string, number>> {
   const paid: Record<string, number> = {};
@@ -156,7 +161,12 @@ function settleOwed(): Readonly<Record<string, number>> {
     if (mission === undefined) continue;
     const earned = useJar
       .getState()
-      .earn(mission.rewardMinor, storyLine('trailNote', { title: mission.title }), clock());
+      .earnOnce(
+        storyRewardKey(id),
+        mission.rewardMinor,
+        storyLine('trailNote', { title: mission.title }),
+        clock(),
+      );
     if (!earned.ok) continue;
     const claimed = claimReward(story(), id);
     if (!claimed.ok) continue;
@@ -231,7 +241,8 @@ export const useStoryRunner = create<StoryRunner>((set, get) => {
       const started = startMission(story(), chapters(), offered.id, storyHour());
       if (!started.ok) return;
       commit(started.state);
-      playSound('storyBeat');
+      /* Silent: this is the player pressing begin, and controls make no
+         sound. The story's own beats sound as they land. */
       set({ queue: [...get().queue, ...openingOf(started.mission)], refusal: null });
     },
 

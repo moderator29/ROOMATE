@@ -7,6 +7,7 @@ import {
   hudMeters,
   needCrossings,
   needState,
+  paidSoFar,
   stepNeeds,
 } from './needs.js';
 
@@ -89,5 +90,13 @@ describe('needs', () => {
     expect(meters.health).toBe(50);
     expect(meters.hunger).toBe(30);
     expect(meters.sanity).toBe(90);
+  });
+});
+
+describe('paidSoFar', () => {
+  it('pays an interrupted action out to the share that was done', () => {
+    expect(paidSoFar({ energy: 60, hunger: -10 }, 0.5)).toEqual({ energy: 30, hunger: -5 });
+    expect(paidSoFar({ energy: 60 }, 2)).toEqual({ energy: 60 });
+    expect(paidSoFar({ energy: 60 }, -1)).toEqual({ energy: 0 });
   });
 });

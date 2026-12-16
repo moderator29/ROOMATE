@@ -1,12 +1,17 @@
-"""Halve every served 1k HDRI to a 512 version for light-only use.
+"""Shrink every served 1k HDRI to 512 and 256 versions.
 
 A sky that only lights a scene (`HdriEnvironment` with no backdrop) is
 prefiltered by PMREM into 256 px cube faces, so the 1k image's detail never
 reaches the screen; the 512 file carries the same light at about a third of
 the bytes. Skies shown as a backdrop keep the 1k file.
 
-Reads and writes Radiance RGBE with run-length scanlines. Each 512 pixel is
-the mean of a 2x2 block of 1k pixels, averaged in linear light.
+The 256 file is what light-only skies load: a 256 x 128 sky carries the
+light a room needs, and in the flat the difference against 512 does not show
+(`docs/screens/perf/hdri-256-before-after.jpg`), at about a third of the
+bytes on the first visit. The 512 file stays for anything that asks for it.
+
+Reads and writes Radiance RGBE with run-length scanlines. Each smaller pixel
+is the mean of a block of 1k pixels (2x2 or 4x4), averaged in linear light.
 
     python3 -I tools/render/downsize-hdri.py
 """
@@ -105,10 +110,11 @@ def main() -> int:
     for source in sources:
         rgb = read_rgbe(source)
         height, width = rgb.shape[:2]
-        half = rgb.reshape(height // 2, 2, width // 2, 2, 3).mean(axis=(1, 3))
-        target = source.with_name(source.name.replace("_1k.hdr", "_512.hdr"))
-        write_rgbe(target, half)
-        print(f"{target.name}: {source.stat().st_size} -> {target.stat().st_size} bytes")
+        for step, size in ((2, "512"), (4, "256")):
+            small = rgb.reshape(height // step, step, width // step, step, 3).mean(axis=(1, 3))
+            target = source.with_name(source.name.replace("_1k.hdr", f"_{size}.hdr"))
+            write_rgbe(target, small)
+            print(f"{target.name}: {source.stat().st_size} -> {target.stat().st_size} bytes")
     return 0
 
 

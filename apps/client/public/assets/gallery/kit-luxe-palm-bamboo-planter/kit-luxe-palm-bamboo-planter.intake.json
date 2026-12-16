@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-palm-bamboo-planter",
+  "kind": "building",
+  "source": "assets/gallery/candidates/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-palm-bamboo-planter/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by PlantCatalog",
+    "title": "Bamboo palm in a tall stone planter",
+    "credit": "\"Realistic HD Bamboo palm (26/30)\" (https://sketchfab.com/3d-models/395858acaf8b40d5ad72f07e645fe7ef) by PlantCatalog (https://sketchfab.com/PlantCatalog), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 11621,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 5332,
+        "materials": 12,
+        "meshes": 11,
+        "textures": 24,
+        "textureSize": 160,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 20000,
+        "textureSize": 2048
+      },
+      "bytes": 244752,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 5834,
+        "materials": 12,
+        "meshes": 11,
+        "textures": 24,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 6000,
+        "textureSize": 1024
+      },
+      "bytes": 364228,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 1117,
+        "materials": 12,
+        "meshes": 11,
+        "textures": 24,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 264128,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.lod2.glb"
+    }
+  ],
+  "totalBytes": 873108,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-15"
+}

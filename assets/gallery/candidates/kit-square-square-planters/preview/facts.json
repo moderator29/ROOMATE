@@ -1,0 +1,74 @@
+{
+  "bytes": 590168,
+  "triangles": 3668,
+  "vertices": 2335,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["concrete-stone", "kit-palette", "leaves-leaf-dark"],
+  "textures": [
+    {
+      "name": "concrete-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 47170
+    },
+    {
+      "name": "concrete-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 65230
+    },
+    {
+      "name": "concrete-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 73050
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 657
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 859
+    },
+    {
+      "name": "leaves-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 118492
+    },
+    {
+      "name": "leaves-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 70350
+    },
+    {
+      "name": "leaves-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 113478
+    }
+  ],
+  "textureBytes": 489286,
+  "sizeMetres": [0.99, 2.08, 0.98],
+  "min": [-0.495, 0, -0.49],
+  "max": [0.495, 2.08, 0.49],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,0 +1,21 @@
+{
+  "bytes": 174464,
+  "triangles": 1728,
+  "vertices": 1536,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["oak"],
+  "textures": [
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 }
+  ],
+  "textureBytes": 113272,
+  "sizeMetres": [0.6, 2.4, 0.022],
+  "min": [-0.3, 0, -0.011],
+  "max": [0.3, 2.4, 0.011],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

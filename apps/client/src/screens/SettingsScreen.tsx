@@ -36,6 +36,7 @@ import {
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { Press } from '../shell/Press.tsx';
+import { MottoSignOff } from '../motto/MottoSignOff.tsx';
 import styles from './SettingsScreen.module.css';
 
 const QUALITY_LABEL: Record<GraphicsQuality, string> = {
@@ -478,6 +479,8 @@ export function SettingsScreen(): React.JSX.Element {
               </Panel>
             </div>
           ) : null}
+          {/* The motto, small, at the foot of every section. */}
+          <MottoSignOff size="foot" />
         </div>
       </div>
 

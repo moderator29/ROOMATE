@@ -1,0 +1,61 @@
+{
+  "bytes": 319492,
+  "triangles": 1442,
+  "vertices": 964,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "knit-charcoal", "kit-labels-art"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    {
+      "name": "kit-palette-glow",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 240
+    },
+    { "name": "knit-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 83758 },
+    {
+      "name": "knit-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 66240
+    },
+    {
+      "name": "knit-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 102424
+    },
+    {
+      "name": "kit-labels-art",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21918
+    }
+  ],
+  "textureBytes": 276088,
+  "sizeMetres": [0.202, 0.02, 0.25],
+  "min": [-0.101, 0, -0.125],
+  "max": [0.101, 0.02, 0.125],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

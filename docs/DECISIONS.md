@@ -3646,8 +3646,227 @@ Every raccoon has all of these as authored clips: `AUTHORED_CLIPS` and `ACTING_C
 
 The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot sway until the rig gains them (CH-01, next in this lane).
 
+- **2026-12-15: The apartment showcase comes first: one complete Flat 3B scene with three raccoons interacting.** ROOMATE's own review, which the founder forwarded, asks to see one complete apartment scene at the agreed quality with three raccoons interacting before the full development budget is committed. Its five tests are richer textures and detail, natural lighting and shadow, distinctive and expressive characters, convincing animation (walking, running, sitting, arguing, eating, interacting), and consistency. That review is the gate, so:
+  - **The Flat 3B showcase is the top priority for Lanes B and C.** It is a playable scene that also films well: one morning in a complete, refurnished, finely lit Flat 3B. Three roommates move through it with real business together: an argument at the fridge, eating at the island, sitting on the sofa, the bathroom queue, a reaction ripple and a punchline. Film 1's morning act is this scene filmed.
+  - **The city keeps moving in parallel** (Lanes A and D), because the founder also asked in the same message for the city's buildings and roads to be clean and modern. But no lane takes a CPU or a review slot from the showcase.
+  - **The three window views follow his images 1 to 3** (`docs/refs/benchmark/2026-12-15-flat-views/`): the modern duplex lane, the golden-hour boulevard, and the dusk villas with lit soffits. Each home picks one in content data. Flat 3B gets one, and the other homes share the three out.
+    Why: the review names the apartment as "where the main gameplay happens" and says memorable characters are what make ROOMATE special. Proving that first protects the budget decision.
+- **2026-12-15: No vehicle ever passes through a character.** The founder's recording (`docs/refs/founder-bugs/2026-12-15/van-through-raccoon.mp4`) shows a van driving straight through a raccoon. Every vehicle, in traffic or driven, checks the corridor in front of it each frame. When a character is in it, the vehicle brakes smoothly to a stop and waits. After a short pause it sounds its horn and the driver gestures; that is the world's sound, not a control sound, and a comedy beat. Characters cannot walk through a vehicle either. A unit test on the yield rule and an e2e check of a stopped van guard it. Why: small physical wrongs break belief faster than any texture does.
+- **2026-12-15: City buildings and roads get a full detail pass.** Image 4 shows the hero corner from above: flat boxes with painted window squares, bare skyscrapers and plain asphalt. The standard from now on is:
+  - windows with real depth, frames, sills and lintels;
+  - cornices and parapets, balconies, rooftop plant and water tanks;
+  - brick, stone and render at the right scale, with normal maps;
+  - skyscrapers with curtain-wall mullions, spandrel panels and sky reflections;
+  - lit interiors seen through the glass;
+  - roads with worn asphalt, crisp markings, kerbs with gutters, drains and manholes, and patched joints;
+  - natural light, with soft shadows and contact shadows.
+    It is clean and modern, never gritty.
+
+- **2026-12-15: The motto lives in the frontend and in the flow.** Until now "Slow is smooth. Smooth is fast. But living with these raccoons is never smooth!" appeared only in the film-3 overlay. A new Lane H, frontend identity, carries it through the game. The plan:
+  - It is the title screen's line.
+  - It sets the easing language: one named calm curve, "smooth", used by every transition, and a sharp, bouncy "chaos" curve kept for comedy beats.
+  - It frames loading as calm.
+  - It is the sign-off on the end card and the share card.
+  - A comedy beat that breaks the calm earns a small stamp in the brand's type: "Never smooth."
+    Each line appears in one or two places on purpose, in the type scale and tokens, never as wallpaper. Why: the founder asked for it to be felt across the frontend, and the contrast between calm and chaos is the game's comic engine.
+- **2026-12-15: The showcase's centrepiece is the 3am kitchen thief, with five outcomes.** The comedy library's own example (scenario A1 and §4) becomes the heart of the Flat 3B showcase:
+  - **The scene:** a raccoon caught at the fridge at 3am, with the line "Food poisoning doesn't respect office hours."
+  - **The player picks one of five responses:** apologise, invent an excuse, blame a roommate, run with the food, or offer to cook breakfast.
+  - **The other two roommates react according to their personality** (§3): the Boss Lady calls an emergency meeting, the Freeloader denies it with his mouth full, the Gym Bro demands protein.
+    The reactive tuning that already exists in `packages/content/src/comedy/tuning.ts` drives it, and the consequences go through the sim's real needs and relationships. The Boss Lady is a Flat 3B roommate and is female, so she gets her own ElevenLabs voice, separate from the male "Boss".
+
+## 2026-12-15: No vehicle passes through anybody, and nobody walks through a vehicle (Lane D, founder bug)
+
+The founder's clip of a white van driving through a raccoon on the hero corner. Causes: the traffic only ever knew where the local player stood (roommates, remote players, the crowd and staged actors were never in its list); a raccoon beside the nose (behind the nose line) was skipped; the look-ahead was a fixed 13 m; and the winter street scene cast three raccoons in the cross street's mouth.
+
+- **One forward corridor for every vehicle, traffic or driven** (`packages/sim/src/transit/yield.ts`): the body's width plus 0.6 m a side, reaching the stopping distance at the current speed plus 1.8 s of reaction plus 5 m. Anyone inside the body's own footprint is gap 0. Someone beside the doors (not touching, not ahead) is not in the way, or a car would never leave a kerb with a pedestrian on it.
+- **Braking on a curve that always stops short** (`speedForGap`), and never moving further than the gap allows. The driven car runs the same rule through `stopShort`: a driver leaning on the throttle still stops short.
+- **The horn after 1.5 s, once a wait,** as a world sound at the vehicle, with the headlamps flashed as the driver's gesture (the fleet has no visible drivers). It creeps on only once the corridor is clear. Tuning in `TRAFFIC.yieldCorridor`.
+- **Every character reports itself** to one client registry (`world/presence/characterSpots.ts`): the player (nowhere while riding), each remote player, the crowd, each staged cast. So the preview and recommendation scenes, which mount traffic with no walkers, are covered too.
+- **Vehicles are solid to walk into** (`withVehicles`): the moving fleet, the kerb and the player's own parked cars report their footprints, and the player's mover steps against those within 3 m. A vehicle the walker is already inside is left out, so nobody is trapped. The crowd keeps its own paths: traffic stops for it, and it is not yet blocked by a stopped car's side (noted in TODO).
+- **Staging:** the street scene's boss and freeloader now start on the far corner's pavement, and the Gym Bro's walk-off stops at the kerb, not in the cross street.
+- **Proof:** unit tests for the corridor, the horn, the van at full speed, the driven car, walking into a van, and the overlap invariant on a busy grid (no moving vehicle ever closes on anyone; fails when the walkers are removed). The traffic harness reads out the closest any body has come to the raccoon, and an e2e asserts it never falls below 30 cm.
+
+- **2026-12-15: The flats get bigger, fuller and lit like a finished home.** The founder sent seven interiors (`docs/refs/benchmark/2026-12-15-flat-interiors/`) and called them "how flats should be". They are another product's work, so we take the level and never the layouts or art. What we take:
+  1. **Scale and flow.** Flat 3B grows to an open-plan living, kitchen and dining space of about 1.5 times today's floor area, plus new areas:
+     - a dressing nook with a drawer island;
+     - a study corner with a library wall;
+     - a roof terrace or wide balcony with a pergola and rattan seating;
+     - a proper entrance hall.
+       The camera and the four playing sizes are re-checked, so a bigger room never means a smaller raccoon on a phone.
+  2. **The lighting language:** dropped ceilings with warm cove light strips, recessed downlights, paired wall sconces, rattan pendant clusters and one statement light per home. That warm, even glow is what makes those rooms read as premium.
+  3. **Materials:** large-format marble or terrazzo tiles in shared areas and oak in the bedrooms, fluted joinery, thin brass trim, and relief art panels in sets.
+  4. **Fullness:** every surface has something on it, and every wall has art, shelving or a light. Flat 3B keeps a lived-in layer on top (mugs, laundry, the Gym Bro's weights), because the comedy needs mess to break the calm.
+  5. **Tiers.** Flat 3B is the shared flat at this finish. Richer homes that players unlock later go further: a chandelier, a piano, a full library. This keeps the rent-survival story honest while every home looks premium.
+     Lane G adds the lighting and luxury pieces to the prop kit, and Lane B rebuilds the flat around them for the showcase.
+- **2026-12-15: A loading raccoon is a soft shadow, never a capsule; the curtain waits for the cast (FL-01).** The capsule was `CharacterRig`'s Suspense fallback, shown while a raccoon's GLB loaded. In the flat those GLBs queue behind about fifteen prop models and arrive 26 to 43 seconds in. The Boss Lady, with no model at all, would always have been one. Now:
+  - the capsule is gone, and a raccoon still loading is only his contact shadow (`ArrivingShadow`);
+  - a raccoon with no model wears `STAND_IN_MODEL`;
+  - the flat's curtain holds until the player and every roommate are in, for at most 25 seconds;
+  - the four extra KTX2 loaders are folded into the one shared loader.
+    `tools/guards/noCapsule.test.ts` and `tests/e2e/no-capsule.spec.ts` guard it. Why: the capsule was the first raccoon an investor saw on a slow phone.
+- **2026-12-15: Window views are content, in two layers; Flat 3B gets the duplex lane and an island.** `homes/windowViews.ts` holds the founder's three views:
+  - `duplex-lane`, which Flat 3B and the third floor look out on;
+  - `golden-boulevard`, which the ground floor looks out on;
+  - `dusk-villas`, which the fifth floor looks out on.
+
+  Each view is lit in four phases by the hour. The near layer is real geometry across the street:
+  - two-storey houses with framed glass;
+  - lawns, clipped hedges and beds;
+  - street trees and lamps;
+  - at night, the same windows, soffits and porches glow every time.
+
+  The far layer is one painted horizon at eye height, in one draw call. No sign or brand is copied from the references. Flat 3B also gains a kitchen island with two stools, which the showcase needs for its "eating at the island" beat, plus the lived-in pieces the founder listed: a coat stand, books and a pouf. It also gets a warm, low morning sun and the light strip over the hob. The directed scenes' paths are re-routed round the island. Why: the review asked for one complete apartment at the agreed quality, and the founder's first image is the street outside it.
+
+## 15 December 2026: the prop kit (Lane G, `prop-kit`)
+
+- **One kit, one look.** Every flat, street and shop prop comes from `tools/props/`, which writes gallery candidates, and the list is in `packages/content/src/props/kit.ts` (`PROP_KIT`), which ids from docs/SMALL-DETAILS.md. The look is a warm palette atlas, Poly Haven CC0 surfaces (oak, walnut, linen, boucle, leather, velvet, knit, terry, concrete, marble, terrazzo) and a brushed metal we draw ourselves. Everything is in real metres, with the pivot at the floor centre.
+- **Code for hard things, sources for soft things.** Code builds the cabinets, shelving, appliances, frames and packaged goods, always with bevelled edges and turned profiles. The plants, cushions, fruit, clothes, slippers and chairs come from Poly Haven (CC0) or Sketchfab (CC0 or CC BY 4.0 only, licence checked on each model's page by `tools/sketchfab/licence.ts`), recoloured into the palette.
+- **Licence of what we make.** Recipes, and composites of several models, are registered as `ROOMATE-owned`. Each one's source page is its own `LICENCE.md`, which lists the recipe file and every third-party piece. A composite with any CC BY piece is registered as CC BY 4.0 and carries every credit line. `tools/assets/intake.ts` now maps `ROOMATE-owned` to the intake's licence of that name, which Lane 23's ledger already accepts.
+- **Nothing reaches the game unapproved.** Every candidate is registered as Shortlisted. The main coordinator approves, and `pnpm assets:intake` makes the LODs, KTX2 and meshopt files, which are lazy-loaded. Nothing goes into first load.
+
+## 15 December 2026, night: chores, bills and the Boss Lady in the house (main coordinator)
+
+- **Chores pay the Jar a small allowance, with a weekly ceiling.** This is intended in `economy.ts`: it is a real sim event the server decides, not a faked money moment. The ceiling stays in content.
+- **The power bill is charged.** `devices.ts` already computes it. It becomes a weekly bill transaction shown on the phone, so money goes out for a real reason.
+- **The flat sleeps four.** When a player joins, an AI roommate makes way, chosen by the seeded RNG, so the Boss Lady is never always the one left out.
+- **Late Corner and Block Gate stops move to the south kerb.** The player's cars keep their spots outside Number 14.
+- **Spelling: ROOMATE is the name; roommates are people.** "ROOMATE" (one M) is the game's name only: the logo, the title and the share card. Every ordinary use in the interface is "roommate" or "roommates", for example "Meet the Roommates" and "Model roommate".
+- **2026-12-15: The Boss Lady organises and tidies a little; four roommates in a flat that sleeps four.** Her schedule biases work and social with only a small tidy bias. She cares most that the flat is tidy (her weight) and does the least of it, which is the joke. While she tidied all day, the held flat stayed spotless and the mess bits never fired, so the schedule was tuned rather than weakening the flat-hold test. Flat 3B still sleeps four. When a player from outside moves in, one AI roommate makes way. Which one is drawn from the house seed (`flatCast` in `packages/sim`), so every machine agrees and no roommate is always the one left out. She has her own bed id, `bed-c`, for the fourth room in Lane B's bigger plan. Until it is built, roommates avoid each other's beds (`AI.othersBedMetres`), so she sleeps on the sofa rather than in the Bill-Payer's bed.
+
+## 2026-12-15 — Kerbs that are not for parking (Lane D, MKT-050, MKT-051)
+
+- **Bus stops and crossings are kept clear, and vans park only in a loading bay.** `DistrictDef.kerbZones` (`packages/world/src/district/types.ts`) lists the kerbs with a use. Market Row's list is built in content: one 12.2 m zone per Loop stop (the coach plus 2 m at each end) and one 7.5 m loading bay in front of the market hall. The generator parks no car in any zone, keeps cars off crossings as it already did, and stands one delivery van in each bay. Away from the bays, the parked mix no longer includes vans. The tests are in `kerbZones.test.ts` and `transit/parked.test.ts`.
+- **Late Corner and Block Gate move to the south kerb of `street-e2` (z 33).** On the north kerb they sat over the player's own row outside Number 14. The coordinator ruled that the door matters more than where a stop sits. The player's vehicles keep their spots.
+- **The district's 4 KB data guard measures the rules only.** The kerb zones are copied from the stop table rather than typed in as rules, so they have their own 1 KB limit.
+- **2026-12-15: The Boss Lady comes home a little after the player (`LATE_HOME`).** Her model is asked for only once the player's raccoon has loaded, the page has had an idle moment and twelve seconds have passed; she then fades up on her soft shadow where her day has put her, never a capsule and never a lower-detail body. Why: her 609 KB file took the first load to 8.44 MB against the 8 MB budget; deferred, it measures 7.81 MB. The opening quest now asks for the live cast ("Say hello to all.": "everyone" ran past the pill's eighteen characters), not a fixed two.
+
+### 15 December 2026, late night: clothes are sold only once they are drawn
+
+- A wearable is on sale only when a raccoon visibly wears it. Tops and trousers (29 body, 7 legs) are not yet skinned, so they join `MISSING_WEARABLES` and leave the shops. Selling a garment nobody can see takes money for nothing.
+- `wornModels.test.ts` is a ratchet: the list can only shrink. A new sold item without a drawn mesh fails, and so does a listed item that has since got one.
+- Garments are skinned to the rig, never rigid shells. The wool jumper on the 28-joint rig is the template; the most-bought tops come back first (tee, hoodie, jacket, then jeans and shorts).
+- The flat stages its dressing: shell, seats, beds, fridge and hob first; decor, the cat and the interior HDR arrive after the player's raccoon, an idle moment and 6 s (`LATE_DRESSING`). Films and stills draw everything at once. First load 7.15 MB.
+
+## 15 December 2026, late: Flat 3B's bigger plan, window views and prop materials (Lane B)
+
+- **Flat 3B grows to 18 by 9 metres and gains four rooms: a study, a terrace, Bedroom C and a dressing nook.** Bedroom C holds `bed-c`, the Boss Lady's bed. It is personal: a desk with a laptop, a wall planner, a neat shelf and one guilty laundry pile. The laundry moves east to make room for a bathroom door from the corridor. The corridor now has five doors. Every room centre stays clear of furniture by at least the raccoon's radius, so the reachability test holds without being loosened.
+- **The mirror has its own standing point.** The derived point was on the balcony side of the wall, so the toothbrusher walked out on the balcony. That cost the Bill-Payer sleep in the agents test. The fix is a standing point in front of the basin. The test was left as it was.
+- **Each home names its window view (`view` on the setting): town, boulevard, duplex-row or villas.** Flat 3B is `duplex-row`, the named exception, so its windows look onto the Larkhill lane. Views have lit windows at night, cars and walkers on the kerb, a sky for each time of day, and towers in haze plus roof clutter from high storeys. They are held to a 20,000-triangle phone budget, which a test checks. The tuning is in `VIEW_LIFE` in content.
+- **Props use MeshStandardMaterial lit by a room environment map.** There are three surfaces (matte, gloss and glass) in `PROP_SURFACES`. The old Lambert-style look went flat under the cove-lit rebalance; the environment map gives brass, glass and lacquer their highlight. It costs one PMREM texture, built once.
+- **Kit models load through the KTX2-wired loader (`useAssetGLTF`).** The FLAT-LUXE kit's GLBs carry KTX2 textures, and the plain loader threw on them.
+- **2026-12-15: The flat's dressing arrives after the player (`LATE_DRESSING`, Lane B).** In the game, the home's shell and what you sit, sleep and cook on load first. The dressing comes in after the player's raccoon has loaded, the page has idled and six more seconds have passed, and each piece fades up over 0.8 s. The dressing is every kit piece that is not a seat or a bed, plus plants, lamps, the fan, pendants, downlights, shelving and sideboards. So does Tuesday, and so does the interior's sky light, which eases in from nothing. Films, stills and harnesses draw everything at once (`DressLate` is set only by the game). The plaster's colour and normal maps are baked at 512 rather than 1024: a fine tooth tiled every 2.2 m holds at that size, and the two maps drop from 336 KB to 45 KB. KTX2 was not tried, because no encoder is installed here. Why: the LUXE kit took the first load to 9.46 MB. Staged, it measures 7.15 MB (flat step 3.31 MB).
+- **2026-12-16: KITCHEN_3AM plays in the real game as a seeded night showcase (Lane B).** Content: `FLAT_SHOWCASE`. Sim: `showcaseDue` and `startShowcase` in `packages/sim/src/comedy/showcase.ts`. The night bit fires once in a seeded minute around 3am, first on day 2 and then every three days, and only while the player is home. It loosens the desk's own facts so the founder's scene is not starved by them. A new player's first afternoon gets the strongest daytime bit (inspection, fake chore or invisible cleaner) 75 to 240 sim minutes after arriving at 14:00. The scene is cast by role: the player is the thief, the bit's owner is the owner, and the witness is the third raccoon. It freezes at 14.4 s on the desk's own five answers, and the chosen ending plays and lands through the same solo answerer the bubbles use, so grudges, bonds and the larder all move. The flat clock holds while it plays, and the player gets control back where the thief ends. The owner's accusation ends on the freeze rather than hanging under the answers sheet, and the freeze camera puts both raccoons in the left of the frame. `Answered` gained `landed`, so the scene knows whether an excuse or a blame flopped. Why: the founder's top priority; the bit existed only as a film.
+- **2026-12-16: Kitchen fronts are shaker doors built in code, not the dark kit unit (Lane B).** Before, `counter` drew `rm-kitchen-unit-dark`, whose diamond pattern the room review sent back. Now each door is a charcoal panel inside four proud rails with a slim steel bar pull. Wall runs get a 0.55 m pale tile splashback. A counter marked `freestanding` (the island) gets doors on both sides and no splashback. The GLB is no longer fetched.
+- **2026-12-16: Bedroom C's view of the toilet is fixed by moving the toilet, not the wall (Lane B).** It moves to x 10.6, away from the x 12 partition, which lets the bed and the toilet stop reading as one room through the cut-away. The basket and the plant move with it.
+- **2026-12-16: Tuesday slimmed to 437 KB (Lane B).** `tools/meshy/slim-pet.ts` drops translation and scale tracks that hold the rest pose. It resamples rotations to under a degree and moves the texture to 512 px WebP. All 16 clips are kept. Why: late-loading files now have a 4 MB budget, and she was the largest of them.
+
+## 2026-12-15: one brass, one steel, one oak (Lane G, material library)
+
+- **Each finish is defined once, in `MATERIAL_LIBRARY` (`packages/content/src/materials/library.ts`).** Brass is `#c9a46a` (roughness 0.3, metal). Brushed steel is `#bcbebf` (0.35). Black steel is `#2c2d2e`. The world, the flat and the kit all read these values, which replace 17 separate hex values.
+  - The before and after swatches are in `docs/screens/materials/brass-steel-before-after.png`.
+  - The Overnight's "brass" is kept, because it is the hotel brand's palette colour (`overnight.test.ts`), not a metal finish.
+- **The flat's oak floor is now the kit's oak.** `oak-boards` is a new `PBR_SETS` entry. It is baked by `pnpm textures:oak-boards` from the same Poly Haven `oak_veneer_01` (CC0) as the kit's furniture, laid as 20 cm by 1 m staggered boards. `FLOOR_SURFACES.oak` takes its colour and roughness from the library.
+  - The old ambientCG `oak-light` set stays for anything else that names it.
+  - The roughness is blurred and the WebP quality tuned, so the 1k set is 209 KB, 24 KB more than `oak-light`. First load stays under 8 MB.
+  - Before and after: `docs/screens/materials/oak-floor-before-after.jpg`.
+- **Kit furniture loads through `useAssetGLTF`.** `FurnitureModel` used plain `useGLTF`, so a kit model whose intake wrote KTX2 textures threw "setKTX2Loader must be called" and took the flat canvas down. It now uses the same KTX2-wired loader as the mall.
+- **Nothing the flat loads on its first visit uses KTX2.** Once the loader was wired, the four KTX2 kit models in the flat pulled in the 262 KB Basis transcoder. These are coffee-mug-rings, dumbbell-stray, print-blocks and print-landscape. They are re-taken in with `--no-ktx2` (WebP), and each file is smaller. First load: 7.80 MB as served.
+- **2026-12-15: The motto's two curves, and where it is said (Lane H).** Built on the plan above:
+  - **Smooth** is `cubic-bezier(0.45, 0, 0.2, 1)` over 380 ms for arrivals: calm and long, never a snap. Screen changes, side sheets, modals, the screen sheet and end-of-day cards move on it. Exits stay shorter than entrances.
+  - **Chaos** is a quick overshoot with a small bounce back, 420 ms, and only comedy (`comedy/`, `motto/`) may use it; the guard fails the build otherwise. A menu that bounces stops being calm, and the joke only works against calm.
+  - **The full motto is fourteen words**, past the twelve a line may carry, so it is always set as its two halves on two lines.
+  - **The stamp is rare:** the first comedy sting of a visit, then at most one in four minutes, three a visit. Silent; the sting that set it off is the scene's sound.
+  - **Signed off once a night, not twice:** Lights Out carries the sign-off, the day recap and the week card before it do not. The shared clip carries it in its frame.
+  - **Loading keeps the founder's own brand lines** (10 December) as the first seven calm lines; the boot card's old joke lines gave way to them, because loading is the calm half.
+
+- 2026-12-15 — **Lane H, the night's decisions (motto branch).**
+  - **Kept outfits start barefoot.** Keeping an outfit leaves the feet out, and slippers worn on the day never change which outfit reads as on. Why: barefoot is the default and no outfit puts footwear on by itself (10 December); shoes are the day's choice, not the look.
+  - **A caught model failure is not an uncaught error.** React Three Fiber reports every error a boundary catches through `reportError`, which the browser shows as "Uncaught". `ModelBoundary` marks what it caught and stops only that report. Why: the room already did without the chair; the console must not cry wolf.
+  - **Late models fade on cloned materials, not shared ones.** Materials are shared between copies of a model, so the 250 ms fade works on clones and restores the originals after. Room-sized boundaries (the flat, the jump scene) do not fade: fading every material at once costs more than the pop it hides.
+  - **On a phone held sideways the top edge is three things:** clock and coins, the phone, pause. Hide-HUD and Ask Nosy live in the pause sheet. Why: wave 53 counted nine controls at 844 wide.
+  - **The coin chip shows the coin and the figure, no "Yours".** This replaces the 14 December ruling that the bar says "yours" at every size. Why: wave 53, "Yours 320" read as a riddle; the screen reader still hears "Your coins".
+  - **Greyed pair chips are left out on short screens.** This replaces "dimmed, never removed" there. Why: four rows beside the scene; only what can be done.
+  - **The title's overhead wires are gone.** Why: they crossed the wordmark at every size and no camera move cleared all four; masts and arms still read as a tram line.
+  - **Clips record MP4 (H.264) first and end on a 1.5 s motto card.** Why: MP4 plays in every chat app a clip gets sent to; the card is the sign-off.
+
+- 2026-12-15 — **Lane H, money, pause and the light sheets (motto branch).**
+  - **The phone speaks for the Jar, the HUD for you.** The phone's status bar reads "Jar 250" under a piggy bank, and the Wallet app is named Jar with the same icon; the HUD coin pill keeps the crown coin and your own figure. Why: two figures with one icon read as one purse (coordinator, money item 1).
+  - **A ticket asks before it spends.** Tonight's buy key opens "Not now / Pay 32"; a refusal shows the reason and Try again, sent as a new request id. Why: one tap moved coins with no confirmation.
+  - **One icon per activity, keyed by every ActivityId** (`world/activity/activityIcons.ts`), so a new activity does not compile without its glyph.
+  - **Gold is the key that spends or sets you off.** A new `gold` Button variant (real `--c-earned`, graphite type) carries "Confirm and go", the till's Pay and the recap's Continue. This narrows the 19:00 ruling that every primary key is off-white. Why: coordinator waves 52, 90 and 91.
+  - **Pause holds the solo flat, and so does the day recap.** The solo loop does not step while the pause sheet or recap is up and nobody else is connected; online, the room keeps going and only the local view waits. Why: "Paused" paused nothing and rent day crept closer under the recap.
+  - **The light finish is one shared class** (`ui/finish.module.css`) worn by the wardrobe, the order sheet, the activity card and the day recap, and `Sheet` takes `finish="light"`. The map moves to paper and ink in its own tokens. Why: the dark console panels did not match the phone or the benchmark.
+
+## 2026-12-16: the first load ends at a defined moment (Lane G, perf)
+
+- **The first load ends when the player can play, not when the network goes quiet.**
+  - The client sets `performance.mark('roomate:first-playable')` two frames after the player's raccoon model is in (`perf/playerFirst.ts`). It is a standard API, so the production build carries no debug global.
+  - `perf:first-load` counts every file asked for up to that mark plus 1 s (`FIRST_PLAYABLE_SETTLE_MS`). The 8 MB budget is unchanged.
+- **Late files are measured and budgeted, never hidden.**
+  - Anything asked for after that moment is listed as "arrives late" in its own column of `docs/perf/BUDGETS.md`, with its own budget (`FIRST_LOAD_BUDGET.lateBytes`, 3 MB, the coordinator's figure). It fails when over.
+  - Files are sorted by when they were asked for, not when they finished. `report.test.ts` holds this with the case that used to race: the Boss Lady.
+- **What the game holds back waits for the player, with no timer.**
+  - `useArriveLate` used `usePlayerFirst`, whose 6 s fallback let the dressing and the late roommates start before the player was in on a slow machine. Here the player appeared 33 s after the flat opened, so the same build measured 7.77 MB one run and 2.44 MB the next.
+  - It now uses `usePlayerIn`: the player's model is in, or no rig is loading. A rig that fails unmounts and frees it. The crowd keeps its 6 s fallback.
+- **For now a late overrun is reported but does not fail the run.**
+  - Measured 16 December: first load 6.29 MB (pass); arrives late 5.44 MB against 3 MB.
+  - The largest late files belong to other lanes: Tuesday the cat 852 KB, the Boss Lady 609 KB, the HDR 346 KB.
+  - Lane G slimmed its own late kit pieces, from 6.46 MB to 5.44 MB (`docs/screens/perf/late-dressing-slim.jpg`).
+  - The run prints FAIL for late and BUDGETS.md shows it, but only the first load sets the exit code, so CI does not go red on other lanes' files. The main coordinator decides the late budget or asks the owners to slim.
+
+## 16 December 2026: money you can trust (Lane S, systems and economy)
+
+- **Every one-off earning carries a key, and a key is paid once.** Story rewards are paid under `story:<mission id>` (`creditOnce`, `packages/sim/src/economy/earnings.ts`). The key is saved in the Jar with the coins, and the Jar is written before the purse moves. A claim lost between two saves closes the debt on the next load, and nothing is paid again. Why: a reload could pay a reward twice (STORY-023).
+- **Send reaches only the flat's roommates, once per press (UI-299).** No server-backed transfer to another player exists yet. Coins typed out to any other handle left the purse and arrived nowhere. `reviewSend` now takes the flat's handles and stops any other one ("For now, coins go only to your roommates."). A send is keyed per form (`transferOnce`), so a double tap leaves once. The Jar's gold lead action is the Stash, not Send. Why: no button may destroy coins.
+- **Roommates ask you for money, in character (UI-300).** At most one ask a day, drawn from the house seed and the day (`roommateAskToday`). The Freeloader asks most and for the least defensible things. Asks lapse after three days, and no more than two are open at once. Tuning is in `ROOMMATE_ASKS`.
+- **"Coins earned" is a lifetime total (UI-308).** `stats.coinsEarnedMinor` counts wages, chore pay and story rewards, never refunds or coins taken out of the Stash. The tile can only go up.
+- **Ruling, 16 December (main coordinator): the late budget is 4 MB**, and it stays report-only until three big late files are slimmed. Their owners and targets:
+
+  | File          | Now    | Target         | Owner  |
+  | ------------- | ------ | -------------- | ------ |
+  | Tuesday       | 852 KB | 450 KB or less | Lane B |
+  | the Boss Lady | 609 KB | 350 KB or less | Lane C |
+  | the sky       | 346 KB | about 150 KB   | Lane G |
+
+  When late measures under 4 MB, the run fails on late too (`tools/perf/first-load.ts`), and the date goes here.
+
+- **Light-only skies load a 256 HDR.** `tools/render/downsize-hdri.py` now also writes 256 x 128 files (a 4x4 linear mean of the 1k). The flat's sky drops from 346 KB to 79 KB as served. The flat's light by day and at night is unchanged: `docs/screens/perf/hdri-256-before-after.jpg`. Backdrops keep the 1k file.
+
+## 16 December 2026, early morning: you are dealt your raccoon, the creator dresses it (main coordinator)
+
+- **The founder's 10 December ruling stands: the player does not pick a character; the game deals one, free.** `CreateCharacterScreen.tsx` currently lets the player pick from the grid (UI-350), and "Who you were dealt" opens a spin that always refuses (UI-349, `spinService.ts:55-59`). Both are wrong against his ruling.
+- **What the creator becomes:** the deal first (the tenancy reveal from `SPIN.md`), then the creator dresses and shapes the raccoon you were dealt: build, personality, wearables. The cast grid stays as a gallery to view and turn, never to pick, with "Picking your own is not available yet" and no price.
+- **Until the hosted spin migration is approved by the founder**, the deal runs on the device with the same `packages/sim/src/spin/draw.ts` and a device seed, so the screen never refuses. It is stored as a local deal and replaced by the server's committed spin once that is live. The guest is told nothing false: the screen does not claim the server proved it.
+- Why: his words decide this, and a spin that always refuses is a dead end on the first screen a new player sees.
 - **2026-12-15 (Lane E): How the coast trip is built.** A boarded pass whose flight belongs to the riverside-saltmere route lands once (by pass code): a 3.2 s landing card, the pass is spent, and the place becomes Saltmere with the player on the Gull Point halt. The coast is played in its own lazily loaded canvas (`world/coast/play/CoastPlay.tsx`) that reuses the district module, the player, the camera and the collision code; the ground height comes from `coastGroundY` (platform, ramp, promenade, steps, sand). "Fly home" at the halt returns him to the pavement outside Number 14. The trip lasts for the session: a reload starts at home, as every session does. Why: the coordinator's "destination hook, not a travel system". Nothing of Lane A's or Lane D's flight code changed.
 - **2026-12-15 (Lane E): The film's timing comes from the voiced takes.** `pnpm film3:takes` writes `TAKE_OFF_TAKES` from `tools/voiceover/lengths.json`, and a test fails if the table and the file disagree. Shots were stretched so that every line ends 0.2 s before the next one, which makes the film 183.2 s. Why: never cut a line short, and never copy numbers by hand.
 
 - **2026-12-15 (Lane E): Gull Point's phone budget.** What the coast draws at each tier lives in `COAST_DETAIL` (packages/content/src/coast/beach.ts): the share of hill crowns and their subdivision, the hills' grid step, a coarser sand grid, the share of beach people (the ice-cream queue and the ball game are always drawn), lean apartment blocks, rail clips, the sea's mesh tier and the small things on the sand. The town's fixed parts are drawn one mesh per look in 90 m strips by `world/coast/MergeLocal.tsx`, which bakes in local space so it also works inside a moving tram. It leaves out parts marked `userData.live` (the crossing's booms and lamps, the signals, the tram doors). The apartment blocks are batched per strip, so the camera culls the ones behind it, and their window frames are flat strips, not boxes. `Landforms` and `Beach` gained optional props that default to the old behaviour for the other districts. Why: the coordinator's phone budget. The beach view went from 1.54M triangles and 456 calls to the figures in the Lane E report.
 - **2026-12-15 (Lane E): The city is winter in this build.** `SEASON` in packages/content is the one source (default `'winter'`). `world/winter/season.ts` reads it, and `?season=` overrides it only in development. The flight home from the coast lands in the snowy city. Gull Point stays a mild southern beach: it is somewhere else. Lane A adopts the same field. Why: the coordinator's ruling, so the trip home reads as coming back to the cold.
+
+## 16 December 2026: the database rules lockdown (database-rules lane)
+
+- **A player writes only the columns that are theirs to set** (`20261216120000_roomate_rules_lockdown.sql`, proven in `tools/db/rules.test.sql`). Inventory: only `equipped`. Friendships: only `status` and `responded_at`. Invites: only `status` and `responded_at`, the guest answers yes or no, the sender withdraws. Notifications: only `read_at`. Only an event's host invites people to it, and only a host's invite opens an event.
+- **Nobody moves into a flat by writing a row.** The owner is seated by the creation trigger; everyone else comes in as a roommate through `join_household(code)` or `accept_household_invite(id)`.
+- **`save_states.level` and `.xp` are the server's.** A trigger keeps the server's values in place of a player's write, rather than refusing the whole save, so a client already out in the world keeps saving after the migration lands. The client no longer sends them and shows the level read from the save itself.
+- Not applied to the hosted project. That needs the founder's word.
+
+## 16 December 2026, early morning: the last rung of eviction, and a staged beat never takes the pause key (main coordinator)
+
+- **The last rung of the eviction ladder is a night locked out, not the end of the game** (LORD-031, `eviction.ts:76` is never read today). When the final notice runs out, the landlord changes the locks: the player spends that night on the landing, with a funny landlord line and a roommate who "forgot" to open the door. Next morning they are let back in on a payment plan: the debt is carried, the rent day resets, and the landlord's patience starts low. The save is never deleted and the player is never removed from the flat. Why: losing a home in a comedy should sting and be funny, not end the game, and a life sim must never wipe a player's progress over coins.
+- **A staged comedy beat hides the HUD but never the pause key, and never plays before the first-run coach is done.** Lane B already holds the opening bit until the coach has passed the move and interact steps (COM-148). The pause key stays on screen through every beat, so a player is never trapped by a choice. Why: Lane H found a choice that hid every control within about 10 seconds of a first sitting. Comedy must never feel like a broken screen.
+
+## 16 December 2026: late arrivals fail the run; e2e runs use their own port (Lane G)
+
+- **Late arrivals now fail `perf:first-load` (16 December).** Measured 3.67 MB late against 4 MB, first load 6.09 MB against 8 MB, with Tuesday (448 KB) and the Boss Lady (342 KB) both counted late. `tools/perf/first-load.ts` sets the exit code from both verdicts. The 8 MB first-load budget is unchanged.
+  - Lane G slimmed eleven late kit files with `tools/perf/slim-gallery.ts`, from 2.09 MB to 1.29 MB on disk. The rattan sofa and armchair now use 256 px maps and about 3,500 triangles. The palms, plants, fruit bowl, library wall and fan have smaller maps. The bamboo palm keeps its mesh, because thinning it dented the pot. Before and after: `docs/screens/perf/late-dressing-slim-2.jpg`.
+  - The late split had a race. The cutoff was taken when this process noticed the mark, and a request's time was taken when its event arrived here. On a loaded machine both run seconds behind, so one run counted the dressing as first load (9.31 MB). Both times are now on the browser's clock: the request's `wallTime`, and `performance.timeOrigin` plus the mark.
+  - In the game, the dressing now waits for the first-playable moment itself (`gamePlayerIn`, `perf/playerFirst.ts`). It no longer counts "no player rig yet" as "no player". Films, stills and harnesses still get everything at once.
+- **Every Playwright run uses its own dev-server port (16 December).** The port comes from a hash of the worktree's real path (20000 to 29999; `E2E_PORT` picks one), so `reuseExistingServer` can only find this worktree's own server. The client's page carries a `roomate-worktree` meta tag, a hash and never the path. The global setup (`tests/e2e/worktree-guard.ts`) refuses an `E2E_BASE_URL` whose page names another worktree; `E2E_ANY_BUILD=1` overrides that. CI has one checkout, so only the port number changes there. Why: lanes were testing a stranger's build on 5173 without knowing it.
+
+## 2026-12-16 — The desk sells only flights that land somewhere (Lane D, coordinator's ruling)
+
+- **A seat is sold only on a flight whose destination is a place the player can be.** `LANDING_PLACES` in `packages/content/src/flight/routes.ts` lists home (Riverside) and every built arrival; today that is Saltmere Coast. The desk lists only those departures (`deskDepartures` in `packages/sim/src/flight/ticket.ts`), and `buyAtDesk` refuses any other with `not-sold`. Other destinations are not listed at all: no greyed rows and no "soon". Each one joins the list the day its place exists. The departures boards in the hall still show every flight, because they are the airport's life, not a shop. Why: selling a ticket and refunding it at the gate is a broken promise in the player's hands. Every fare taken now buys a flight that flies.
+- **The cabin has the rows the desk sells.** `AIRLINER_CABIN.rows` is `FLIGHTS.jetRows`, so a seat on the pass is always a seat in the cabin.
+- **2026-12-16: A staged beat hides the HUD but never the pause key (coordinator's ruling, Lane B).** The comedy stand-down (`useStandDown`) and the night showcase hide the HUD, but neither touches the pause key, which `FlatScreen` draws outside the HUD. It now sits above the showcase's letterbox bars (z-index 19 over 18), so the bars no longer cover it, and below the hand-back dip and the sheets. Pause holds the scene clock too (COM-143). Why: a player must always be able to stop the game.

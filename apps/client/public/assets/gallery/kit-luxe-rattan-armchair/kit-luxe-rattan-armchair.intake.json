@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-rattan-armchair",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/7e6a2bd7e4f7459c9c799f3733545b8c",
+    "author": "sixonetwo",
+    "title": "Woven outdoor armchair with a cushion",
+    "credit": "\"Outdoor Chair Scan MEDPOLY\" (https://sketchfab.com/3d-models/7e6a2bd7e4f7459c9c799f3733545b8c) by sixonetwo (https://sketchfab.com/evan4129), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 15664,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 3522,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 98304,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1974,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 182636,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 52012,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.lod2.glb"
+    }
+  ],
+  "totalBytes": 332952,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

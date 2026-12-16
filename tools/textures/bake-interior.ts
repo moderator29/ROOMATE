@@ -26,17 +26,23 @@ interface Source {
   readonly from: string;
   /** Luminance only, for a surface that keeps the style's colour. */
   readonly grain: boolean;
+  /**
+   * Edge of the colour and normal maps, if not `SIZE`. The plaster is a
+   * fine tooth tiled every 2.2 m, so 512 holds it; at 1024 its two maps
+   * were a third of a megabyte of the flat's first load.
+   */
+  readonly size?: number;
 }
 
 /** Which approved set each interior surface is baked from. */
 export const INTERIOR_SOURCES = {
   'oak-floor': { from: 'ph-mat-laminate-floor-02', grain: false },
   'stone-floor': { from: 'ph-mat-marble-01', grain: false },
-  plaster: { from: 'ph-mat-painted-plaster-wall', grain: true },
+  plaster: { from: 'ph-mat-painted-plaster-wall', grain: true, size: 512 },
   'oak-slats': { from: 'ph-mat-synthetic-wood', grain: false },
 } as const satisfies Record<string, Source>;
 
-/** Edge of the colour and normal maps; roughness is half that. */
+/** Edge of the colour and normal maps by default; roughness is half the set's edge. */
 const SIZE = 1024;
 /** A grain map's mean: the plaster darkens the wall's colour this little. */
 const GRAIN_MEAN = 236;
@@ -48,9 +54,9 @@ function image(texture: Texture | null, what: string): Buffer {
   return Buffer.from(data);
 }
 
-async function grain(source: Buffer): Promise<Buffer> {
+async function grain(source: Buffer, size: number): Promise<Buffer> {
   const { data, info } = await sharp(source)
-    .resize(SIZE, SIZE)
+    .resize(size, size)
     .greyscale()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -72,16 +78,17 @@ async function bake(id: string, source: Source): Promise<void> {
   if (material === undefined) throw new Error(`${glb}: no material`);
   const dir = join(OUT, id);
   await mkdir(dir, { recursive: true });
+  const size = source.size ?? SIZE;
   const colour = image(material.getBaseColorTexture(), 'colour');
   await (source.grain
-    ? grain(colour).then((b) => sharp(b).toFile(join(dir, 'color.webp')))
-    : sharp(colour).resize(SIZE, SIZE).webp({ quality: 80 }).toFile(join(dir, 'color.webp')));
+    ? grain(colour, size).then((b) => sharp(b).toFile(join(dir, 'color.webp')))
+    : sharp(colour).resize(size, size).webp({ quality: 80 }).toFile(join(dir, 'color.webp')));
   await sharp(image(material.getNormalTexture(), 'normal'))
-    .resize(SIZE, SIZE)
+    .resize(size, size)
     .webp({ quality: 85 })
     .toFile(join(dir, 'normal.webp'));
   await sharp(image(material.getMetallicRoughnessTexture(), 'roughness'))
-    .resize(SIZE / 2, SIZE / 2)
+    .resize(size / 2, size / 2)
     .webp({ quality: 80 })
     .toFile(join(dir, 'rough.webp'));
   console.log(`${id}: baked from ${source.from}`);

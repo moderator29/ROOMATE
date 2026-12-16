@@ -1,0 +1,17 @@
+{
+  "id": "kit-square-square-planters",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/fir_sapling",
+      "title": "Fir Sapling",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 434029,
+  "size": [2.741, 2, 0.96]
+}

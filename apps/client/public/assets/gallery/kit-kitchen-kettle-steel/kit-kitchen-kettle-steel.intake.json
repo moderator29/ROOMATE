@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-kettle-steel",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-kettle-steel/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Kettle, brushed steel on its base",
+    "credit": null
+  },
+  "sourceTriangles": 1496,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1122,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 19896,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 12148,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8164,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-kettle-steel/kit-kitchen-kettle-steel.lod2.glb"
+    }
+  ],
+  "totalBytes": 40208,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

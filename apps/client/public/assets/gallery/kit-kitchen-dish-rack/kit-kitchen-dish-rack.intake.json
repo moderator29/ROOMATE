@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-dish-rack",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-dish-rack/kit-kitchen-dish-rack.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-dish-rack/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Dish rack with plates, mugs and a cup on a fork",
+    "credit": null
+  },
+  "sourceTriangles": 4144,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1938,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 18188,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 740,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 10104,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 6016,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-dish-rack/kit-kitchen-dish-rack.lod2.glb"
+    }
+  ],
+  "totalBytes": 34308,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

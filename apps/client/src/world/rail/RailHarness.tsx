@@ -5,16 +5,26 @@
  *
  * `?view=` forecourt, concourse, platform, interior or aerial; `?hour=` and
  * `?minute=` the sim time (default 08:12, a Moss Line train boarding at
- * platform 3); `?freeze=1` holds the clock for a still; `?panel=off` hides
- * the read-out of draw calls, triangles and textures.
+ * platform 3); `?freeze=1` holds the clock for a still; `?tier=` low, mid or
+ * high (default high) draws at that graphics tier; `?panel=off` hides the
+ * read-out of draw calls, triangles and textures.
  */
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
-import { RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_CENTRAL } from '@roomate/content';
+import {
+  GRAPHICS_TIERS,
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+  RIVERSIDE_CENTRAL,
+  STATION_CITY,
+  type GraphicsTier,
+} from '@roomate/content';
 import { clockAt } from '@roomate/sim';
+import { FilmSlot } from '../../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../../film/asked.ts';
+import { SHOT_CLOCK } from '../../film/shotClock.ts';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
@@ -22,12 +32,16 @@ import { Platforms, TRACKS } from './Platforms.tsx';
 import { StaticBatch } from './StaticBatch.tsx';
 import { StationHall } from './StationHall.tsx';
 import { Surroundings } from './Surroundings.tsx';
+import { STATION_CITY_BOXES } from './stationCity.ts';
+import { RankTaxis } from './RankTaxis.tsx';
+import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
 const DAY = 1440;
+const FORECOURT_LIGHT = STATION_CITY.lamps.forecourt;
 
 function query(name: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -39,6 +53,12 @@ const VIEWS: readonly View[] = ['forecourt', 'concourse', 'platform', 'interior'
 
 function isView(value: string | null): value is View {
   return VIEWS.some((view) => view === value);
+}
+
+const TIERS: readonly GraphicsTier[] = ['low', 'mid', 'high'];
+
+function isTier(value: string | null): value is GraphicsTier {
+  return TIERS.some((tier) => tier === value);
 }
 
 /** Where the camera stands and what it looks at, per view. */
@@ -80,15 +100,26 @@ function Camera({ view }: { readonly view: View }): null {
   return null;
 }
 
-/** Advances the sim minute in real time unless frozen. */
+/**
+ * Advances the sim minute in real time unless frozen. Filming, it runs with
+ * the shot's own clock from the asked minute instead, so the timetable is in
+ * step with the shot however long the page took to load.
+ */
 function Clock({
   minuteRef,
   frozen,
+  from,
 }: {
   readonly minuteRef: { current: number };
   readonly frozen: boolean;
+  readonly from: number;
 }): null {
+  const filming = useMemo(() => pitch2ShotAsked() !== null, []);
   useFrame((_, delta) => {
+    if (filming) {
+      minuteRef.current = from + SHOT_CLOCK.current / 1000 / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+      return;
+    }
     if (frozen) return;
     minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
   });
@@ -96,7 +127,14 @@ function Clock({
 }
 
 /** Day: a sun with soft shadows, sky fill and a studio of light shapes for reflections. Night: lamps. */
-function Light({ night }: { readonly night: boolean }): React.JSX.Element {
+function Light({
+  night,
+  tier,
+}: {
+  readonly night: boolean;
+  readonly tier: GraphicsTier;
+}): React.JSX.Element {
+  const { shadows, shadowMapSize } = GRAPHICS_TIERS[tier];
   return (
     <>
       <hemisphereLight
@@ -107,8 +145,8 @@ function Light({ night }: { readonly night: boolean }): React.JSX.Element {
         position={night ? [-60, 90, 40] : [-70, 95, 60]}
         intensity={night ? 0.25 : 2.6}
         color={night ? '#9fb4e0' : '#fff1dc'}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={shadows}
+        shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
         shadow-camera-left={-110}
@@ -139,7 +177,15 @@ function Light({ night }: { readonly night: boolean }): React.JSX.Element {
               />
             )),
           )}
-          <pointLight position={[0, 6, 14]} intensity={180} distance={30} color="#ffd29a" />
+          {FORECOURT_LIGHT.xs.map((x) => (
+            <pointLight
+              key={`forecourt${x}`}
+              position={[x, FORECOURT_LIGHT.yM, 14]}
+              intensity={FORECOURT_LIGHT.intensity}
+              distance={FORECOURT_LIGHT.distanceM}
+              color={FORECOURT_LIGHT.colour}
+            />
+          ))}
         </>
       )}
       <Environment resolution={128} frames={1}>
@@ -176,6 +222,8 @@ export function RailHarness(): React.JSX.Element {
   const hour = Number.isFinite(hourAsked) ? hourAsked : 8;
   const minute = Number.isFinite(minuteAsked) ? minuteAsked : 12;
   const frozen = query('freeze') === '1';
+  const tierAsked = query('tier');
+  const tier: GraphicsTier = isTier(tierAsked) ? tierAsked : 'high';
   const showPanel = query('panel') !== 'off';
   const night = hour >= 19 || hour < 6;
   const minuteRef = useRef(DAY + hour * 60 + minute);
@@ -190,7 +238,7 @@ export function RailHarness(): React.JSX.Element {
   return (
     <div className="harness">
       <Canvas
-        shadows="percentage"
+        shadows={GRAPHICS_TIERS[tier].shadows ? 'percentage' : false}
         dpr={[1, 2]}
         camera={{ near: 0.1, far: 1600 }}
         gl={{
@@ -216,15 +264,18 @@ export function RailHarness(): React.JSX.Element {
           />
         )}
         <Camera view={view} />
-        <Clock minuteRef={minuteRef} frozen={frozen} />
-        <Light night={night} />
+        <Clock minuteRef={minuteRef} frozen={frozen} from={DAY + hour * 60 + minute} />
+        <Light night={night} tier={tier} />
         <Station
           night={night}
           minuteRef={minuteRef}
           minuteOfDay={hour * 60 + minute}
           interior={view === 'interior'}
+          tier={tier}
         />
         <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
+        {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
+        <FilmSlot stage="station" />
         <Measure onSample={setCost} />
       </Canvas>
       {showPanel && (
@@ -234,6 +285,10 @@ export function RailHarness(): React.JSX.Element {
             <div>
               <dt>View</dt>
               <dd>{view}</dd>
+            </div>
+            <div>
+              <dt>Tier</dt>
+              <dd>{tier}</dd>
             </div>
             <div>
               <dt>Time</dt>
@@ -263,9 +318,16 @@ interface StationProps {
   readonly minuteRef: { readonly current: number };
   readonly minuteOfDay: number;
   readonly interior: boolean;
+  readonly tier: GraphicsTier;
 }
 
-function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): React.JSX.Element {
+function Station({
+  night,
+  minuteRef,
+  minuteOfDay,
+  interior,
+  tier,
+}: StationProps): React.JSX.Element {
   const materials = useStationMaterials(night);
   return (
     <group>
@@ -275,6 +337,13 @@ function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): Rea
         <Platforms materials={materials} minuteRef={minuteRef} />
         <Surroundings materials={materials} night={night} />
       </StaticBatch>
+      <CityTowers
+        boxes={STATION_CITY_BOXES}
+        night={night ? 1 : 0}
+        shadows={false}
+        hour={minuteOfDay / 60}
+      />
+      <RankTaxis />
       {TRACKS.map((track, i) => (
         <Train
           key={track.platform}
@@ -286,6 +355,7 @@ function Station({ night, minuteRef, minuteOfDay, interior }: StationProps): Rea
           minuteRef={minuteRef}
           materials={materials}
           parked={interior && i === 0}
+          tier={tier}
         />
       ))}
     </group>

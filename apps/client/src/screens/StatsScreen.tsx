@@ -48,8 +48,18 @@ const TILES: readonly Tile[] = [
     id: 'earned',
     name: t('stats.earned'),
     icon: <Coins size={22} strokeWidth={2.4} />,
-    value: (_stats, history) =>
-      Math.round(history.reduce((sum, day) => sum + day.purseEarned, 0) / 100),
+    /*
+     * The lifetime total. The recap history only keeps recent days, so
+     * summing it made this number fall as old days dropped off. A save from
+     * before the total existed shows at least what its history holds.
+     */
+    value: (stats, history) =>
+      Math.round(
+        Math.max(
+          stats.coinsEarnedMinor,
+          history.reduce((sum, day) => sum + day.purseEarned, 0),
+        ) / 100,
+      ),
   },
 ];
 

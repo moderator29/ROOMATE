@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   DAY_CHORE_TARGET,
-  ECONOMY,
   formatCoinsFull,
   formatList,
   formatNumber,
@@ -16,6 +15,7 @@ import { Button, Meter, cx, useCountUp, useReducedMotion, vars } from '../../ui/
 import { playDayGrade } from '../../audio/dayGrade.ts';
 import {
   endsLeaseWeek,
+  rentOf,
   summariseWeek,
   useDayRecap,
   type DaySummary,
@@ -240,7 +240,7 @@ function Recap({
             <div className={styles.rent}>
               <Meter
                 label={t('recap.rent.heading')}
-                value={summary.balanceEnd / ECONOMY.rentAmount}
+                value={summary.balanceEnd / rentOf(summary)}
                 tone="gold"
                 showValue
                 testId="recap-rent"
@@ -248,7 +248,7 @@ function Recap({
               <span className={styles.rowHint}>
                 {t('recap.rent.line', {
                   have: formatCoinsFull(summary.balanceEnd),
-                  need: formatCoinsFull(ECONOMY.rentAmount),
+                  need: formatCoinsFull(rentOf(summary)),
                 })}{' '}
                 · {summary.daysUntilRent} {t('recap.rent.days')}
               </span>
@@ -278,7 +278,7 @@ function Recap({
           as a screen that had finished when it had not.
         */}
         <footer className={cx(styles.foot, stage > 3 && styles.visible)}>
-          <Button block onClick={onContinue} testId="recap-continue">
+          <Button block variant="gold" onClick={onContinue} testId="recap-continue">
             {t('recap.continue')}
           </Button>
           <Button

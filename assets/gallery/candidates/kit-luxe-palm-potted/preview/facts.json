@@ -1,0 +1,25 @@
+{
+  "bytes": 2858488,
+  "triangles": 35202,
+  "vertices": 43741,
+  "meshes": 2,
+  "nodes": 11,
+  "materials": ["DARK_PLASTIC_POT_Mat", "DYPSIS_LUTESCENS_Mat"],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 33628 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 27772 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 94360 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 5304 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 96808 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 31346 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 1024, "height": 1024, "bytes": 42506 }
+  ],
+  "textureBytes": 331724,
+  "sizeMetres": [1.082, 1.7, 1.09],
+  "min": [-0.541, 0, -0.545],
+  "max": [0.541, 1.7, 0.545],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp", "KHR_materials_specular"],
+  "generator": "glTF-Transform v4.5.1"
+}

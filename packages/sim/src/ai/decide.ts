@@ -13,6 +13,7 @@
 import {
   AI,
   ECONOMY,
+  FLATMATES,
   GOAL_IDS,
   GOAL_NEED,
   GOAL_VERBS,
@@ -31,6 +32,7 @@ import { gateRefusal, interactSpot, type HouseholdState } from '../interact/inte
 import { restCapacity } from '../interact/rest.js';
 import { scheduleBias } from './schedule.js';
 import { isFreeFor, type Reservations } from './reservations.js';
+import { isBlocked } from './blocked.js';
 import type { Agent, Mess } from './types.js';
 
 /** Everything a scorer is allowed to look at. */
@@ -78,7 +80,8 @@ function housePressure(goal: GoalId, agent: Agent, world: AiWorld, bias: number)
     return Math.min(1, dirt * 0.8 + world.messes.length * AI.messPressure);
   }
   if (goal === 'work') {
-    const short = Math.max(0, ECONOMY.rentAmount - world.household.balance) / ECONOMY.rentAmount;
+    const short =
+      Math.max(0, world.household.rentMinor - world.household.balance) / world.household.rentMinor;
     const days = Math.max(1, daysUntilRent(world.clock));
     const urgency = 1 - (days - 1) / ECONOMY.rentEveryDays;
     return Math.min(1, short * (0.4 + 0.6 * urgency));
@@ -102,6 +105,9 @@ function distance(agent: Agent, object: InteriorObjectDef): number {
   return Math.hypot(agent.mover.x - spot.x, agent.mover.z - spot.z);
 }
 
+/** Beds a roommate calls their own: anyone else sleeps elsewhere if they can. */
+const PRIVATE_BEDS = new Set(FLATMATES.map((mate) => mate.bedObjectId));
+
 /**
  * The nearest free object that serves this goal, with the verb to use on it.
  * Undefined means the goal is not feasible right now, which scores zero.
@@ -119,9 +125,10 @@ export function targetFor(
   // this the flat spends its evenings on separate chairs in silence.
   const needsCompany = goal === 'social';
   let bestCost = Number.POSITIVE_INFINITY;
+  const nowMinute = world.clock.day * 1440 + world.clock.minuteOfDay;
 
   for (const object of world.apartment.objects) {
-    if (agent.blockedObjectIds.includes(object.id)) continue;
+    if (isBlocked(agent.blocked, object.id, nowMinute)) continue;
     for (const def of interactionsForKind(object.kind)) {
       if (!wanted.includes(def.verb)) continue;
       /*
@@ -147,6 +154,9 @@ export function targetFor(
 
       let cost = distance(agent, object);
       if (goal === 'sleep' && object.id === bedObjectId) cost -= 12;
+      else if (goal === 'sleep' && object.kind === 'bed' && PRIVATE_BEDS.has(object.id)) {
+        cost += AI.othersBedMetres;
+      }
       // Whatever they have just finished is the least interesting thing in
       // the flat: it stops a raccoon sitting on one chair all evening.
       if (object.id === agent.lastObjectId) cost += 8;

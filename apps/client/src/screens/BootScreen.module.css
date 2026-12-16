@@ -117,24 +117,11 @@
   text-align: center;
   /* Two lines of room, so a longer line never nudges the bar up the screen. */
   min-height: 2.6em;
-  animation: swap var(--motion-enter) var(--ease-enter);
 }
 
 @keyframes rise {
   from {
     transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes swap {
-  from {
-    transform: translateY(4px);
     opacity: 0;
   }
 

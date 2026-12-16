@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-fruit-bowl-real",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-fruit-bowl-real/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Oliver Harries, Kuutti Siitonen, Alexander Shulha",
+    "title": "Fruit bowl: apples, lemons and bananas",
+    "credit": null
+  },
+  "sourceTriangles": 16576,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1968,
+        "materials": 4,
+        "meshes": 4,
+        "textures": 12,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 57880,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 784,
+        "materials": 4,
+        "meshes": 4,
+        "textures": 12,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 104124,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 196,
+        "materials": 4,
+        "meshes": 4,
+        "textures": 12,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 96056,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.lod2.glb"
+    }
+  ],
+  "totalBytes": 258060,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

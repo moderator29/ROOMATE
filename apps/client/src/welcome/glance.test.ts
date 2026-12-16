@@ -12,6 +12,7 @@ function save(day: number, minute: number, paidThrough: number): FlatSave {
       rentPaidThroughDay: paidThrough,
       choresDone: 0,
       lateFeesMinor: 0,
+      rentMinor: 120_000,
     },
     needs: { hunger: 80, energy: 80, hygiene: 80, social: 80, sanity: 80 },
   };

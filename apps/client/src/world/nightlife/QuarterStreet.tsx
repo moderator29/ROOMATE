@@ -19,7 +19,12 @@ import {
   type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { QUARTER_BUILDINGS, QUARTER_PROPS, QUARTER_SKYLINE } from '@roomate/content';
+import {
+  MATERIAL_LIBRARY,
+  QUARTER_BUILDINGS,
+  QUARTER_PROPS,
+  QUARTER_SKYLINE,
+} from '@roomate/content';
 import { buildQuarterGeometry, facadeMaterial } from './facade.ts';
 import { buildPavements, buildRoad, groundMaterial } from './ground.ts';
 import { Instances, type Placement } from './Instances.tsx';
@@ -159,7 +164,7 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
   const materials = useMemo(
     () => ({
       metal: lambert('#22252b'),
-      brass: lambert('#b8893f', '#3a2810', night ? 0.6 : 0),
+      brass: lambert(MATERIAL_LIBRARY.brass.colour, '#3a2810', night ? 0.6 : 0),
       rope: lambert('#7c1424', '#3a0610', night ? 0.5 : 0),
       bark: lambert('#4a3a2e'),
       leaf: lambert(night ? '#2c3a24' : '#5b7a3c', night ? '#3a2210' : undefined, 0.35),

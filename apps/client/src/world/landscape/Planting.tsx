@@ -69,6 +69,8 @@ export interface PlantingProps {
    * cast; the soft ground discs give way to it. Off by default.
    */
   readonly castShadow?: boolean;
+  /** Winter: the broadleaf trees stand bare, with snow along their limbs. */
+  readonly winter?: boolean;
 }
 
 /** Re-tier only after the camera has moved this far. */
@@ -117,6 +119,7 @@ export function Planting({
   wind,
   windBearing = 0.65,
   castShadow = false,
+  winter = false,
 }: PlantingProps): React.JSX.Element | null {
   const gl = useThree((state) => state.gl);
 
@@ -130,7 +133,7 @@ export function Planting({
     let vertices = 0;
     let indices = 0;
     for (const id of species) {
-      const built = builtSpecies(id);
+      const built = builtSpecies(id, winter);
       for (const g of [built.near, built.mid]) {
         vertices += g.getAttribute('position').count;
         indices += g.getIndex()?.count ?? 0;
@@ -144,7 +147,7 @@ export function Planting({
     );
     const ids = new Map<SpeciesId, { near: number; mid: number }>();
     for (const id of species) {
-      const built = builtSpecies(id);
+      const built = builtSpecies(id, winter);
       ids.set(id, { near: mesh.addGeometry(built.near), mid: mesh.addGeometry(built.mid) });
     }
     const matrix = new Matrix4();
@@ -154,7 +157,7 @@ export function Planting({
       const pair = ids.get(record.species);
       if (pair === undefined) continue;
       const instance = mesh.addInstance(pair.mid);
-      mesh.setMatrixAt(instance, plantMatrix(record, builtSpecies(record.species), matrix));
+      mesh.setMatrixAt(instance, plantMatrix(record, builtSpecies(record.species, winter), matrix));
       mesh.setColorAt(instance, plantTint(record, colour));
       mesh.setVisibleAt(instance, false);
       slots.push({
@@ -181,12 +184,12 @@ export function Planting({
       });
     }
     return { mesh, slots };
-  }, [plants, species, castShadow]);
+  }, [plants, species, castShadow, winter]);
 
   /* The far cards: one per tree, filled per re-tier. */
   const far = useMemo(() => {
     const trees = plants.filter((plant) => hasImpostor(plant.species));
-    const atlas = impostorAtlas(gl, species);
+    const atlas = impostorAtlas(gl, species, winter);
     const geometry = impostorCards(Math.max(1, trees.length));
     const mesh = new InstancedMesh(geometry, atlas.material, Math.max(1, trees.length));
     mesh.count = 0;
@@ -196,7 +199,7 @@ export function Planting({
       atlas,
       cellAttribute: geometry.getAttribute('aCell') as InstancedBufferAttribute,
     };
-  }, [gl, plants, species]);
+  }, [gl, plants, species, winter]);
 
   /* Shadows and containers never change tier: written once. */
   const ground = useMemo(() => {
@@ -325,7 +328,7 @@ export function Planting({
       if (tier === 'far') {
         const cell = far.atlas.cells.get(slot.species);
         if (cell === undefined) continue;
-        const built = builtSpecies(slot.species);
+        const built = builtSpecies(slot.species, winter);
         plantMatrix(slot.record, built, scratch.matrix);
         /* The card is a unit square: scale it to the photograph's frame. */
         scratch.matrix.scale(scratch.frame.setScalar(cell.frame));

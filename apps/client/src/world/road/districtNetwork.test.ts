@@ -23,8 +23,9 @@ describe('Market Row through the road kit', () => {
   it('makes a junction of every crossing of two streets', () => {
     const nx = MARKET_ROW_LAYOUT.def.grid.blocksX + 1;
     const nz = MARKET_ROW_LAYOUT.def.grid.blocksZ + 1;
-    expect(network.nodes).toHaveLength(nx * nz);
-    expect(network.segments).toHaveLength(nx * (nz - 1) + nz * (nx - 1));
+    const runOuts = 2 * (nx + nz);
+    expect(network.nodes).toHaveLength(nx * nz + runOuts);
+    expect(network.segments).toHaveLength(nx * (nz - 1) + nz * (nx - 1) + runOuts);
   });
 
   it('signals one junction, with working heads, and gives way at the rest', () => {

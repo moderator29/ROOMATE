@@ -26,10 +26,37 @@
 
 /** Why money moved. The interface groups the ledger by these. */
 export type TxnKind =
-  'earn' | 'spend' | 'transfer-out' | 'transfer-in' | 'refund' | 'rent' | 'bill';
+  | 'earn'
+  | 'spend'
+  | 'transfer-out'
+  | 'transfer-in'
+  | 'refund'
+  | 'rent'
+  | 'bill'
+  /** Wallet to savings pot: the coins are still the player's. */
+  | 'save'
+  /** Savings pot back to the wallet. */
+  | 'unsave';
 
 /** Which kinds put coins in rather than taking them out. */
-const INCOMING: ReadonlySet<TxnKind> = new Set<TxnKind>(['earn', 'transfer-in', 'refund']);
+const INCOMING: ReadonlySet<TxnKind> = new Set<TxnKind>([
+  'earn',
+  'transfer-in',
+  'refund',
+  'unsave',
+]);
+
+/** Moves between the player's own wallet and pot: neither earned nor spent. */
+const SAVING: ReadonlySet<TxnKind> = new Set<TxnKind>(['save', 'unsave']);
+
+/**
+ * Whether this movement only shifts coins between the player's own pockets.
+ * Putting coins by is not spending them, and taking them back is not
+ * earning (Lane F, wave 90: saving read as spending on the Jar).
+ */
+export function isSaving(kind: TxnKind): boolean {
+  return SAVING.has(kind);
+}
 
 /**
  * Whether this kind of movement puts coins in.
@@ -105,6 +132,7 @@ export const WALLET_REFUSAL = {
   toSelf: 'You cannot send coins to yourself.',
   noSuchName: 'No one goes by that name.',
   short: 'Not enough coins in the jar.',
+  noKey: 'That payment could not be checked.',
 } as const;
 
 /**
@@ -177,7 +205,7 @@ function append(
 export function credit(
   wallet: Wallet,
   amountMinor: number,
-  kind: Extract<TxnKind, 'earn' | 'refund' | 'transfer-in'> = 'earn',
+  kind: Extract<TxnKind, 'earn' | 'refund' | 'transfer-in' | 'unsave'> = 'earn',
   note = '',
   at?: WalletClock,
   counterparty = '',
@@ -191,7 +219,7 @@ export function credit(
 export function debit(
   wallet: Wallet,
   amountMinor: number,
-  kind: Extract<TxnKind, 'spend' | 'rent' | 'bill' | 'transfer-out'> = 'spend',
+  kind: Extract<TxnKind, 'spend' | 'rent' | 'bill' | 'transfer-out' | 'save'> = 'spend',
   note = '',
   at?: WalletClock,
   counterparty = '',

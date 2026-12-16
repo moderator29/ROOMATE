@@ -61,6 +61,33 @@ interface Waiting {
   readonly standing: boolean;
 }
 
+/** Which third of a span a point falls in: 0, 1 or 2. */
+function third(value: number, span: readonly [number, number]): 0 | 1 | 2 {
+  const at = (value - span[0]) / Math.max(1e-6, span[1] - span[0]);
+  return at < 1 / 3 ? 0 : at < 2 / 3 ? 1 : 2;
+}
+
+/**
+ * Where a square is, in words a person would use: "at the back, on the
+ * left", not "3.4 across, -1.6 back" (Lane F, wave 90). The plan's top row
+ * is the back of the room, as the Nudge-it-back key already says.
+ */
+function spotWords(x: number, z: number, roomId: string): string {
+  const def = FLAT_3B.rooms.find((entry) => entry.id === roomId);
+  if (def === undefined) return t('place.where.centre');
+  const depth = third(z, def.z);
+  const side = third(x, def.x);
+  if (depth === 1 && side === 1) return t('place.where.centre');
+  return t('place.where', {
+    depth: t(
+      depth === 0 ? 'place.where.back' : depth === 2 ? 'place.where.front' : 'place.where.mid',
+    ),
+    side: t(
+      side === 0 ? 'place.where.left' : side === 2 ? 'place.where.right' : 'place.where.middle',
+    ),
+  });
+}
+
 export function PlaceScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
@@ -242,10 +269,7 @@ export function PlaceScreen(): React.JSX.Element {
               </p>
             ) : chosen === null ? null : (
               <p className={styles.note} data-testid="place-chosen">
-                {t('place.chosen', {
-                  x: formatNumber(Math.round(chosen.x * 10) / 10),
-                  z: formatNumber(Math.round(chosen.z * 10) / 10),
-                })}
+                {t('place.chosen', { where: spotWords(chosen.x, chosen.z, room) })}
               </p>
             )}
 
@@ -296,7 +320,7 @@ export function PlaceScreen(): React.JSX.Element {
           </div>
         </Panel>
       ) : (
-        <>
+        <div className={styles.layout}>
           <Panel title={t('place.pick')}>
             <ul className={styles.picker}>
               {waiting.map((entry, index) => (
@@ -367,10 +391,7 @@ export function PlaceScreen(): React.JSX.Element {
                       isChosen(chosen, cell) && styles.chosen,
                     )}
                     disabled={!cell.free}
-                    aria-label={t('place.cell', {
-                      x: formatNumber(Math.round(cell.x * 10) / 10),
-                      z: formatNumber(Math.round(cell.z * 10) / 10),
-                    })}
+                    aria-label={t('place.cell', { where: spotWords(cell.x, cell.z, room) })}
                     onClick={() => {
                       setChosen({ x: cell.x, z: cell.z });
                       setRefusal(null);
@@ -418,7 +439,7 @@ export function PlaceScreen(): React.JSX.Element {
               </Button>
             </div>
           </Panel>
-        </>
+        </div>
       )}
     </Screen>
   );

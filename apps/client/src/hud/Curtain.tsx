@@ -13,8 +13,11 @@
  * appearing. The beat is deliberate: a curtain that lifts the instant the
  * canvas exists shows a half-built room.
  *
- * It cannot trap anyone. Whatever happens to the scene, it is gone inside
- * `MAX_MS`.
+ * It also waits for the cast (FL-01): the player's own raccoon and every
+ * roommate in the room, so the room never fades up round a spot where one
+ * of them will be. It cannot trap anyone. Whatever
+ * happens to the scene it is gone inside `MAX_MS`, and once the room is
+ * drawn it waits no longer than `PLAYER_MAX_MS` for him.
  *
  * It is drawn in a portal on the body rather than inside the HUD, because
  * the HUD is a layer at `z-index: 2` inside the flat screen and the pause
@@ -26,10 +29,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HUD_CURTAIN } from '@roomate/content';
+import { playerLoading } from '../perf/playerFirst.ts';
+import { perfStats } from '../perf/stats.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import styles from './hud.module.css';
 
-const { minMs: MIN_MS, maxMs: MAX_MS, liftMs: LIFT_MS } = HUD_CURTAIN;
+const { minMs: MIN_MS, maxMs: MAX_MS, playerMaxMs: PLAYER_MAX_MS, liftMs: LIFT_MS } = HUD_CURTAIN;
 
 function canvasPresent(): boolean {
   return document.querySelector('canvas') !== null;
@@ -58,7 +63,12 @@ export function Curtain(): React.JSX.Element | null {
 
     const look = (): void => {
       const waited = Date.now() - began;
-      if (waited > MAX_MS || (canvasPresent() && waited >= MIN_MS)) {
+      const drawn = canvasPresent() && waited >= MIN_MS;
+      // A raccoon still loading keeps it down (FL-01): the room never fades
+      // up round a missing player or a roommate who is only a shadow yet.
+      const castIn = !playerLoading() && perfStats.raccoonsArriving === 0;
+      const playerIn = waited > PLAYER_MAX_MS || castIn;
+      if ((waited > MAX_MS && !canvasPresent()) || (drawn && playerIn)) {
         lift();
         return;
       }

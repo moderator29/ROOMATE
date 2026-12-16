@@ -15,10 +15,9 @@
  * the day it last happened for is in the save file.
  */
 
-import { ECONOMY } from '@roomate/content';
 import { levelFor, wrapDay, type DayFacts, type DayWrap, type Txn } from '@roomate/sim';
 import type { Streak } from '@roomate/sim';
-import type { DaySummary, LedgerLine } from './dayRecap.ts';
+import { rentOf, type DaySummary, type LedgerLine } from './dayRecap.ts';
 
 /**
  * What the card needs of the player: the experience they have and the run
@@ -84,7 +83,7 @@ export function factsFor(
     xpGained,
     progress: { xp: profile.xp, shownLevel: levelFor(profile.xp) },
     streak: profile.streak,
-    rentMinor: ECONOMY.rentAmount,
+    rentMinor: rentOf(summary),
     rentInDays: summary.daysUntilRent,
     levelledUp,
   };

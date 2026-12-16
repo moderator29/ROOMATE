@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-rug-bedside",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-rug-bedside/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Small bedside rug, sage",
+    "credit": null
+  },
+  "sourceTriangles": 732,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 732,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 19188,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 732,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 138536,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 182,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 16684,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-rug-bedside/kit-bedroom-rug-bedside.lod2.glb"
+    }
+  ],
+  "totalBytes": 174408,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

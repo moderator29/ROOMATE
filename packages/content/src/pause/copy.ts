@@ -55,6 +55,8 @@ export const PAUSE_COPY = {
 
   /* ------------------------------------------------------------ the rest */
   'pause.settings': 'Settings',
+  'pause.hide': 'Hide the buttons',
+  'pause.nosy': 'Ask Nosy',
   'pause.help': 'How to play',
   'pause.help.back': 'Back to the menu',
   /*

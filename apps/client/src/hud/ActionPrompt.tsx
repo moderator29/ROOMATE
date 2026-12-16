@@ -56,6 +56,9 @@ export interface ActionPromptProps {
  */
 function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
   const { name } = getCharacter(id);
+  /* "The Bill-Payer" on the key is "Bill-Payer": the button has no room for
+     an article, and the accessible name keeps it. */
+  const short = name.replace(/^The\s+/, '');
   return (
     <button
       type="button"
@@ -70,7 +73,7 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
       <UserRound size={20} aria-hidden />
       <span aria-hidden>
         <span className={own.verb}>Say Hello</span>
-        <span className={own.who}>{name}</span>
+        <span className={own.who}>{short}</span>
       </span>
     </button>
   );

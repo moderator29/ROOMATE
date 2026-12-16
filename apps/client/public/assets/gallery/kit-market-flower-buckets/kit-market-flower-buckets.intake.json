@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-flower-buckets",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-market-flower-buckets/kit-market-flower-buckets.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-flower-buckets/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by James Ray Cock, Jenelle van Heerden, Jenelle van Heerden, Rico Cilliers, Rob Tuytel, Rico Cilliers",
+    "title": "Flower buckets, water on the ground",
+    "credit": null
+  },
+  "sourceTriangles": 8534,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1938,
+        "materials": 5,
+        "meshes": 4,
+        "textures": 14,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 137440,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 773,
+        "materials": 5,
+        "meshes": 4,
+        "textures": 14,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 122620,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 191,
+        "materials": 5,
+        "meshes": 4,
+        "textures": 14,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 111668,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-flower-buckets/kit-market-flower-buckets.lod2.glb"
+    }
+  ],
+  "totalBytes": 371728,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

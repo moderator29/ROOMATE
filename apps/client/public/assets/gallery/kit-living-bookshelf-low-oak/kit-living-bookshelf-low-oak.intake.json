@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-bookshelf-low-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-bookshelf-low-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Low bookshelf, oak, with books",
+    "credit": null
+  },
+  "sourceTriangles": 5608,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4804,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 285200,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 267108,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 80204,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-bookshelf-low-oak/kit-living-bookshelf-low-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 632512,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

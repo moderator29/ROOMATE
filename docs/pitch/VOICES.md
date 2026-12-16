@@ -9,6 +9,7 @@ Five raccoons have real voices, made with ElevenLabs on 15 December 2026. They a
 | Bill-Payer | ROOMATE Bill-Payer   | Low, flat and clipped. Tired of all of you.                  |
 | Boss       | ROOMATE Boss         | Warm, booming, grand, a little pompous.                      |
 | Night Owl  | ROOMATE Night Owl    | Quick, bright, a little breathy. Tells every story at speed. |
+| Boss Lady  | ROOMATE Boss Lady    | Commanding, crisp, clipped, about 205 Hz. Speed 1.05.        |
 
 Everything about each voice is in `packages/content/src/comedy/voiceover.ts` (`VOICEOVER_VOICES`):
 

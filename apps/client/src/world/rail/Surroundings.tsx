@@ -3,20 +3,28 @@
  * forecourt (stone slabs, a dropped kerb with tactile paving at the
  * crossing, bollards, planters with young trees, benches, bins in threes, a
  * cycle rack, lamp columns, a lit signage pillar, the taxi rank), the road
- * with its markings and a zebra, the bus station canopy to the east, the
- * blocks across the road and behind the tracks, and a skyline of towers.
+ * with its markings and a zebra, and the bus station canopy to the east.
+ * The blocks and the skyline are the city's tower kit (`stationCity.ts`).
  *
- * The buildings are stand-ins at true height (BUILD-FLOW ruling 2) until
- * Lane 10's kit and Lane 2's layout place the real blocks; the forecourt
- * furniture is this lane's until Lane 21's road kit lands.
+ * The forecourt furniture is this lane's until Lane 21's road kit lands.
  */
 
 import { useMemo } from 'react';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { PlaneGeometry } from 'three';
+import { RIVERSIDE_CENTRAL, STATION_CITY } from '@roomate/content';
 import { Many, Slab, type Piece } from './parts.tsx';
 import { hash2 } from './railTextures.ts';
 import type { StationMaterials } from './stationMaterials.ts';
 import { platformSignTexture } from './signTextures.ts';
+import { STATION_BLOCK_FEET } from './stationCity.ts';
+
+const L = STATION_CITY.lamps;
+/**
+ * A pool of lamp light: a flat unit square of its own, not the unit box,
+ * so the batch keeps its 0 to 1 texture coordinates and the pool's soft
+ * round map covers it once instead of tiling every metre into dots.
+ */
+const POOL = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 const F = RIVERSIDE_CENTRAL.forecourt;
 const P = RIVERSIDE_CENTRAL.platforms;
@@ -24,101 +32,6 @@ const ROAD_FRONT = F.depth;
 const ROAD_BACK = F.depth + F.road;
 const CUT_FRONT = P.tracks[0] + 1.8;
 const CUT_BACK = P.tracks[3] - 1.9;
-/** Width of the square across the road from the doors. */
-const OPPOSITE_SQUARE = 60;
-
-interface Block {
-  readonly x: number;
-  readonly z: number;
-  readonly w: number;
-  readonly d: number;
-  readonly h: number;
-  readonly look: number;
-}
-
-/** The blocks round the station, at real storey heights. */
-function blocks(): Block[] {
-  const out: Block[] = [];
-  /* Across the road: a continuous street wall of 5 to 12 storeys. */
-  let x = -150;
-  let i = 0;
-  while (x < 150) {
-    const w = 18 + Math.round(hash2(i, 1, 3) * 16);
-    /* A square opens opposite the station's doors: the view of the hall from across the road. */
-    if (Math.abs(x + w / 2) > OPPOSITE_SQUARE / 2 + w / 2) {
-      out.push({
-        x: x + w / 2,
-        z: ROAD_BACK + 3 + 12,
-        w,
-        d: 24,
-        h: 3.5 * (5 + Math.round(hash2(i, 2, 3) * 7)),
-        look: i % 5,
-      });
-    }
-    x += w + 1;
-    i += 1;
-  }
-  /* Either side of the forecourt and the hall. */
-  /* West of the forecourt a block; east of it the bus station keeps its ground. */
-  out.push({ x: -70, z: 4, w: 36, d: 40, h: 3.5 * 8, look: 3 });
-  for (const side of [-1, 1]) {
-    out.push({ x: side * 104, z: 8, w: 28, d: 30, h: 3.5 * 11, look: side > 0 ? 4 : 0 });
-  }
-  /* Behind the cutting. */
-  x = -150;
-  i = 20;
-  while (x < 150) {
-    const w = 22 + Math.round(hash2(i, 1, 5) * 14);
-    out.push({
-      x: x + w / 2,
-      z: CUT_BACK - 16,
-      w,
-      d: 26,
-      h: 3.5 * (6 + Math.round(hash2(i, 2, 5) * 8)),
-      look: i % 5,
-    });
-    x += w + 2;
-    i += 1;
-  }
-  return out;
-}
-
-/** Glass towers at 60 to 160 m, far off on every side: the skyline, over a ring of mid-rise blocks. */
-function towers(): Block[] {
-  const out: Block[] = [];
-  for (let i = 0; i < 40; i += 1) {
-    const angle = (i / 40) * Math.PI * 2;
-    const r = 175 + hash2(i, 12, 6) * 50;
-    out.push({
-      x: Math.cos(angle) * r,
-      z: Math.sin(angle) * r - 20,
-      w: 26 + hash2(i, 13, 6) * 14,
-      d: 24 + hash2(i, 14, 6) * 10,
-      h: 3.5 * (6 + Math.round(hash2(i, 15, 6) * 10)),
-      look: i % 3,
-    });
-  }
-  for (let i = 0; i < 22; i += 1) {
-    const angle = (i / 22) * Math.PI * 2 + hash2(i, 9, 2);
-    const r = 260 + hash2(i, 3, 2) * 260;
-    out.push({
-      x: Math.cos(angle) * r,
-      z: Math.sin(angle) * r - 20,
-      w: 24 + hash2(i, 4, 2) * 22,
-      d: 24 + hash2(i, 5, 2) * 22,
-      h: 60 + hash2(i, 6, 2) * 100,
-      look: i % 3,
-    });
-  }
-  return out;
-}
-
-/** The blocks of one facade look, as box pieces standing on the ground. */
-function piecesOf(list: readonly Block[], look: number): Piece[] {
-  return list
-    .filter((b) => b.look === look)
-    .map((b): Piece => ({ at: [b.x, b.h / 2, b.z], size: [b.w, b.h, b.d] }));
-}
 
 function furniture(): {
   bollards: Piece[];
@@ -135,6 +48,8 @@ function furniture(): {
   kerbs: Piece[];
   tactile: Piece[];
   paint: Piece[];
+  bands: Piece[];
+  pavements: Piece[];
 } {
   const out = {
     bollards: [] as Piece[],
@@ -151,6 +66,8 @@ function furniture(): {
     kerbs: [] as Piece[],
     tactile: [] as Piece[],
     paint: [] as Piece[],
+    bands: [] as Piece[],
+    pavements: [] as Piece[],
   };
   /* The square across the road: planters with trees and benches, lamps. */
   for (const x of [-22, -8, 8, 22]) {
@@ -162,6 +79,7 @@ function furniture(): {
       out.crowns.push({ at: [x + 0.7, 4.2, z + 0.4], size: [1.8, 1.6, 1.8] });
       out.crowns.push({ at: [x - 0.6, 4.3, z - 0.5], size: [1.9, 1.6, 1.9] });
       out.benches.push({ at: [x + 2.6, 0.45, z], size: [0.5, 0.08, 2] });
+      out.pools.push({ at: [x, 0.62, z], size: [L.treePoolM, 0.01, L.treePoolM] });
     }
   }
   /* Bollards along the kerb, gapped at the crossing and the taxi rank. */
@@ -190,6 +108,7 @@ function furniture(): {
       });
     }
     out.crowns.push({ at: [x, 5.1, z], size: [2.2, 1.8, 2.2] });
+    out.pools.push({ at: [x, 0.62, z], size: [L.treePoolM, 0.01, L.treePoolM] });
     out.benches.push({ at: [x, 0.45, z + 2.4], size: [2.2, 0.08, 0.5] });
     out.benches.push({ at: [x, 0.8, z + 2.62], size: [2.2, 0.45, 0.06] });
   }
@@ -197,20 +116,49 @@ function furniture(): {
     for (const dx of [0, 0.55, 1.1])
       out.bins.push({ at: [x + dx, 0.5, 21], size: [0.45, 1, 0.45] });
   }
-  /* Lamp columns along the forecourt and the far pavement, with their pools of light. */
-  for (const x of [-44, -22, 0, 22, 44]) {
-    for (const z of [ROAD_FRONT - 1.6, ROAD_BACK + 1.6]) {
-      out.lampPoles.push({ at: [x, 3.5, z], size: [0.16, 7, 0.16] });
-      out.lampPoles.push({
-        at: [x, 6.95, z + (z < ROAD_BACK ? 0.7 : -0.7)],
-        size: [0.1, 0.1, 1.5],
-      });
-      out.lampHeads.push({
-        at: [x, 6.85, z + (z < ROAD_BACK ? 1.4 : -1.4)],
-        size: [0.5, 0.12, 0.3],
-      });
-      out.pools.push({ at: [x, 0.03, z + (z < ROAD_BACK ? 1.4 : -1.4)], size: [9, 0.01, 9] });
+  /* Lamp columns down both kerbs of the road, with their pools of light. */
+  const lamp = (x: number, z: number, armX: number, armZ: number, ground = 0.03): void => {
+    out.lampPoles.push({ at: [x, 3.5, z], size: [0.16, 7, 0.16] });
+    out.lampPoles.push({
+      at: [x + armX * 0.7, 6.95, z + armZ * 0.7],
+      size: [armX === 0 ? 0.1 : 1.5, 0.1, armZ === 0 ? 0.1 : 1.5],
+    });
+    out.lampHeads.push({ at: [x + armX * 1.4, 6.85, z + armZ * 1.4], size: [0.5, 0.12, 0.5] });
+    out.pools.push({
+      at: [x + armX * 1.4, ground, z + armZ * 1.4],
+      size: [L.poolM, 0.01, L.poolM],
+    });
+  };
+  for (let x = -L.reachM; x <= L.reachM; x += L.pitchM) {
+    lamp(x, ROAD_FRONT - 1.6, 0, 1);
+    lamp(x, ROAD_BACK + 1.6, 0, -1);
+  }
+  /* Every block stands on its own pavement, a lamp at each corner. */
+  const P_OUT = STATION_CITY.pavementM;
+  for (const foot of STATION_BLOCK_FEET) {
+    let z0 = foot.z - foot.d / 2 - P_OUT;
+    let z1 = foot.z + foot.d / 2 + P_OUT;
+    /* A pavement stops at the road's kerb and at the cutting's edge. */
+    if (z0 < ROAD_FRONT && z1 > ROAD_FRONT && foot.z < ROAD_FRONT) z1 = ROAD_FRONT;
+    if (z0 < ROAD_BACK && z1 > ROAD_BACK && foot.z > ROAD_BACK) z0 = ROAD_BACK;
+    if (z0 < CUT_BACK && z1 > CUT_BACK && foot.z < CUT_BACK) z1 = CUT_BACK;
+    const x0 = foot.x - foot.w / 2 - P_OUT;
+    const x1 = foot.x + foot.w / 2 + P_OUT;
+    out.pavements.push({
+      at: [(x0 + x1) / 2, 0.07, (z0 + z1) / 2],
+      size: [x1 - x0, 0.14, z1 - z0],
+    });
+    for (const [x, sx] of [
+      [x0 + 0.8, -1],
+      [x1 - 0.8, 1],
+    ] as const) {
+      for (const z of [z0 + 0.8, z1 - 0.8]) lamp(x, z, sx, 0, 0.17);
     }
+  }
+  /* Darker stone bands across the forecourt and the square, on the 6 m rhythm. */
+  for (let x = -48; x <= 48; x += 6) {
+    out.bands.push({ at: [x, 0.012, ROAD_FRONT / 2 + 1], size: [0.45, 0.02, ROAD_FRONT - 4] });
+    out.bands.push({ at: [x, 0.012, ROAD_BACK + 19], size: [0.45, 0.02, 34] });
   }
   /* A cycle rack: hoops in a row. */
   for (let k = 0; k < 6; k += 1) {
@@ -243,20 +191,8 @@ interface SurroundingsProps {
 }
 
 export function Surroundings({ materials: m, night }: SurroundingsProps): React.JSX.Element {
-  const all = useMemo(blocks, []);
-  const far = useMemo(towers, []);
   const f = useMemo(furniture, []);
   const pillar = useMemo(() => platformSignTexture('1–8', RIVERSIDE_CENTRAL.colours.signBlue), []);
-  const roofs = all.map((b): Piece => ({
-    at: [b.x, b.h + 0.6, b.z],
-    size: [b.w + 0.4, 1.2, b.d + 0.4],
-  }));
-  const plant = all
-    .filter((_, i) => i % 2 === 0)
-    .map((b, i): Piece => ({
-      at: [b.x + (hash2(i, 0, 4) - 0.5) * b.w * 0.4, b.h + 1.8, b.z],
-      size: [4, 2.4, 3],
-    }));
 
   return (
     <group>
@@ -294,6 +230,8 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
         <planeGeometry args={[1400, 1400]} />
       </mesh>
       <Many pieces={f.kerbs} material={m.kerb} />
+      <Many pieces={f.pavements} material={m.kerb} castShadow={false} receiveShadow />
+      <Many pieces={f.bands} material={m.plinth} castShadow={false} receiveShadow />
       <Many pieces={f.tactile} material={m.tactile} castShadow={false} />
       <Many pieces={f.paint} material={m.roadPaint} castShadow={false} receiveShadow />
       <Many pieces={f.bollards} material={m.darkMetal} />
@@ -306,7 +244,13 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
       <Many pieces={f.lampPoles} material={m.darkMetal} />
       <Many pieces={f.lampHeads} material={m.lampHead} castShadow={false} />
       {night && (
-        <Many pieces={f.pools} material={m.glow} castShadow={false} receiveShadow={false} />
+        <Many
+          pieces={f.pools}
+          geometry={POOL}
+          material={m.glow}
+          castShadow={false}
+          receiveShadow={false}
+        />
       )}
       <Many pieces={f.racks} material={m.stainless} />
       {/* The signage pillar at the crossing, lit. */}
@@ -352,14 +296,6 @@ export function Surroundings({ materials: m, night }: SurroundingsProps): React.
           </mesh>
         ))}
       </group>
-      {m.facades.map((material, look) => (
-        <Many key={look} pieces={piecesOf(all, look)} material={material} />
-      ))}
-      <Many pieces={roofs} material={m.fascia} />
-      <Many pieces={plant} material={m.stainless} />
-      {m.towers.map((material, look) => (
-        <Many key={look} pieces={piecesOf(far, look)} material={material} castShadow={false} />
-      ))}
     </group>
   );
 }

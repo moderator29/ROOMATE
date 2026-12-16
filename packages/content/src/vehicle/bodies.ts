@@ -236,7 +236,6 @@ function reverseLamps(heightLow: number, heightHigh: number): LampPatch {
 
 const GRILLE = '#16181b';
 const INTAKE = '#202327';
-const PLATE = '#e9e7e1';
 
 /** The grille in the middle of the nose, and the intake under it. */
 function grille(low: number, high: number, across = 0.42): TrimPatch {
@@ -257,11 +256,6 @@ function intake(low: number, high: number, across = 0.62): TrimPatch {
     across: [0, across],
     colour: INTAKE,
   };
-}
-
-/** A blank plate: a light panel with nothing written on it. */
-function plate(from: 'nose' | 'tail', low: number, high: number): TrimPatch {
-  return { from, depth: [0, 0.012], height: [low, high], across: [0, 0.26], colour: PLATE };
 }
 
 /**
@@ -318,12 +312,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.8, 0.86),
       reverseLamps(0.5, 0.56),
     ],
-    trim: [
-      plate('nose', 0.38, 0.47),
-      grille(0.48, 0.58, 0.4),
-      intake(0.31, 0.37),
-      plate('tail', 0.6, 0.72),
-    ],
+    trim: [grille(0.48, 0.58, 0.4), intake(0.31, 0.37)],
     rim: 'steel',
     tyreM: 0.19,
     extras: {},
@@ -367,12 +356,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.78, 0.84),
       reverseLamps(0.48, 0.54),
     ],
-    trim: [
-      plate('nose', 0.36, 0.44),
-      grille(0.44, 0.54, 0.46),
-      intake(0.29, 0.35),
-      plate('tail', 0.6, 0.72),
-    ],
+    trim: [grille(0.44, 0.54, 0.46), intake(0.29, 0.35)],
     rim: 'alloy',
     tyreM: 0.2,
     extras: {},
@@ -416,12 +400,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.76, 0.8),
       reverseLamps(0.47, 0.53),
     ],
-    trim: [
-      plate('nose', 0.34, 0.42),
-      grille(0.42, 0.52, 0.44),
-      intake(0.29, 0.33),
-      plate('tail', 0.6, 0.72),
-    ],
+    trim: [grille(0.42, 0.52, 0.44), intake(0.29, 0.33)],
     rim: 'alloy',
     tyreM: 0.21,
     extras: {},
@@ -468,12 +447,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.8, 0.86),
       reverseLamps(0.5, 0.56),
     ],
-    trim: [
-      plate('nose', 0.36, 0.44),
-      grille(0.44, 0.54, 0.44),
-      intake(0.3, 0.35),
-      plate('tail', 0.62, 0.74),
-    ],
+    trim: [grille(0.44, 0.54, 0.44), intake(0.3, 0.35)],
     rim: 'alloy',
     tyreM: 0.21,
     extras: { roofRails: true },
@@ -520,12 +494,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.94, 1.0),
       reverseLamps(0.6, 0.66),
     ],
-    trim: [
-      plate('nose', 0.48, 0.56),
-      grille(0.56, 0.72, 0.5),
-      intake(0.4, 0.47),
-      plate('tail', 0.74, 0.86),
-    ],
+    trim: [grille(0.56, 0.72, 0.5), intake(0.4, 0.47)],
     rim: 'graphite',
     tyreM: 0.24,
     extras: { roofRails: true },
@@ -572,12 +541,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(1.04, 1.1),
       reverseLamps(0.66, 0.72),
     ],
-    trim: [
-      plate('nose', 0.5, 0.58),
-      grille(0.58, 0.84, 0.54),
-      intake(0.44, 0.5),
-      plate('tail', 0.78, 0.9),
-    ],
+    trim: [grille(0.58, 0.84, 0.54), intake(0.44, 0.5)],
     rim: 'graphite',
     tyreM: 0.26,
     extras: { roofRails: true },
@@ -620,12 +584,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       tailLamps(0.86, 1.08, 0.84),
       reverseLamps(0.7, 0.76),
     ],
-    trim: [
-      plate('nose', 0.52, 0.6),
-      grille(0.6, 0.9, 0.56),
-      intake(0.46, 0.52),
-      plate('tail', 0.6, 0.72),
-    ],
+    trim: [grille(0.6, 0.9, 0.56), intake(0.46, 0.52)],
     rim: 'steel',
     tyreM: 0.26,
     extras: { bedCover: [0.585, 0.985] },
@@ -662,12 +621,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       tailLamps(0.6, 1.0, 0.86),
       reverseLamps(0.44, 0.52),
     ],
-    trim: [
-      plate('nose', 0.46, 0.54),
-      grille(0.54, 0.72, 0.5),
-      intake(0.4, 0.45),
-      plate('tail', 0.5, 0.62),
-    ],
+    trim: [grille(0.54, 0.72, 0.5), intake(0.4, 0.45)],
     rim: 'steel',
     tyreM: 0.22,
     extras: {},
@@ -704,7 +658,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       tailLamps(0.7, 0.9, 0.8),
       reverseLamps(0.7, 0.9),
     ],
-    trim: [plate('nose', 0.46, 0.54), grille(0.8, 1.1, 0.6), intake(0.44, 0.56, 0.8)],
+    trim: [grille(0.8, 1.1, 0.6), intake(0.44, 0.56, 0.8)],
     rim: 'steel',
     tyreM: 0.26,
     extras: { cargoFrom: 0.285 },
@@ -748,7 +702,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       tailLamps(0.62, 1.0, 0.84),
       { role: 'sign', from: 'nose', depth: [0, 0.045], height: [2.66, 2.88], across: [0, 0.7] },
     ],
-    trim: [plate('nose', 0.42, 0.5), grille(0.5, 0.86, 0.5)],
+    trim: [grille(0.5, 0.86, 0.5)],
     rim: 'steel',
     tyreM: 0.3,
     extras: { doors: [[0.035, 0.11]] },
@@ -792,12 +746,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       rearIndicators(0.76, 0.8),
       reverseLamps(0.47, 0.53),
     ],
-    trim: [
-      plate('nose', 0.36, 0.44),
-      grille(0.44, 0.54, 0.44),
-      intake(0.3, 0.35),
-      plate('tail', 0.6, 0.72),
-    ],
+    trim: [grille(0.44, 0.54, 0.44), intake(0.3, 0.35)],
     rim: 'steel',
     tyreM: 0.2,
     extras: { roofSign: true },
@@ -834,7 +783,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       { role: 'tail', from: 'tail', depth: [0, 0.03], height: [0.76, 0.83], across: [0, 1.02] },
       reverseLamps(0.42, 0.48),
     ],
-    trim: [intake(0.2, 0.36, 0.7), plate('tail', 0.5, 0.62)],
+    trim: [intake(0.2, 0.36, 0.7)],
     rim: 'graphite',
     tyreM: 0.26,
     extras: { spoiler: true },
@@ -879,7 +828,7 @@ export const VEHICLE_BODIES: Readonly<Record<VehicleKindId, VehicleBody>> = {
       tailLamps(0.6, 1.1, 0.84),
       { role: 'sign', from: 'nose', depth: [0, 0.03], height: [2.6, 2.84], across: [0, 0.76] },
     ],
-    trim: [plate('nose', 0.4, 0.48), grille(0.46, 0.8, 0.5)],
+    trim: [grille(0.46, 0.8, 0.5)],
     rim: 'steel',
     tyreM: 0.3,
     extras: {
@@ -907,6 +856,14 @@ export function vehicleBody(id: VehicleKindId): VehicleBody {
  */
 export const VEHICLE_LOOK = {
   paint: { roughness: 0.32, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.06 },
+  /**
+   * The paint darkens towards the sill, as a real body does in the shade of
+   * its own flanks: `share` of the colour at the sill, full by `fadeM` above
+   * it. Near to only.
+   */
+  lowerShade: { share: 0.78, fadeM: 0.42 },
+  /** Shut lines round the bonnet and the boot lid, as shares of the length. */
+  shutLine: { halfWidth: 0.0022, inset: 0.012 },
   /** Bumpers, grilles, mirrors' undersides: a satin plastic. */
   trim: { roughness: 0.62, metalness: 0.1 },
   glass: { colour: '#0d1418', opacity: 0.78, roughness: 0.04 },
@@ -914,7 +871,7 @@ export const VEHICLE_LOOK = {
   interior: { lining: '#2a2b2e', seat: '#1d1e21', dash: '#141518' },
   /** Lens colours, lit. Off, each is shown at its `offShare`. */
   lamps: {
-    head: '#fff6e2',
+    head: '#eef3f8',
     tail: '#ff2a1c',
     indicator: '#ffa21a',
     reverse: '#f4f6ff',

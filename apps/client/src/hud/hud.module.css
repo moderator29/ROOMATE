@@ -335,32 +335,10 @@
 }
 
 /*
- * Whose balance this is: the player's own (Lane 9's R-19, and the ruling
- * that the top bar shows "yours" at every size, phones included).
+ * The coin and the figure, nothing else (wave 53, UI-183): "Yours 320" read
+ * as a riddle. Whose it is lives in the figure's label ("Your coins: 250
+ * coins") for a screen reader, and the Jar's total lives in the phone.
  */
-.purseName {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--hud-quiet);
-}
-
-/*
- * 360 px tall or less: the crown coin says whose it is, and the word
- * stays in the figure's label ("Your coins: 250 coins") for a screen reader.
- * The HUD's 10% ruling needs the room (DECISIONS, 14 December, coin label
- * on short screens).
- */
-@media (max-height: 360px) {
-  .purseName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 
 /* The one coin: the crown coin in the gold disc. */
 .coinMark {
@@ -915,7 +893,15 @@
  * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
 @media (max-height: 560px) {
-  .settingsButton {
+  /* Two classes: the key family's own display landed later and won, so the
+     gear stayed on a phone held sideways. */
+  .iconButton.settingsButton {
+    display: none;
+  }
+
+  /* The hide key waits in the pause sheet on a phone held sideways (wave
+     53); once the buttons are away it comes back, faint, as the way back. */
+  [data-testid='hud-hide'][aria-pressed='false'] {
     display: none;
   }
 
@@ -926,20 +912,18 @@
     display: none;
   }
 
-  /* One key tall and no wider than a long name needs: the rest is ellipsis. */
+  /* One key tall and as wide as its verb: never an ellipsis (wave 53). */
   .actionButton {
     min-height: var(--bar-key);
   }
 
   .actions > button {
-    max-width: 150px;
+    max-width: 200px;
   }
 
   .actionButton > span {
     min-width: 0;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 
@@ -1153,34 +1137,91 @@
   }
 }
 
-/* --- a quest finishing --------------------------------------------------- */
+/* --- a quest ending ------------------------------------------------------ */
 
-.questDone {
-  animation: celebrate var(--dur-slower) var(--ease-pop);
+/*
+ * The card's place, for a few seconds, when a quest ends: the quest pill's
+ * shape, with the quest's own done line under its name. Won is gold, the
+ * colour of things earned; missed is the plain plate. No sound but the one
+ * earned chime the card already had.
+ */
+.questMoment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 260px;
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  border-radius: var(--hud-radius);
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
+  animation: questIn 420ms var(--ease-smooth) both;
 }
 
-@keyframes celebrate {
+.questWon {
+  border-color: var(--c-earned);
+  background: color-mix(in srgb, var(--c-earned) 92%, var(--c-device-raised));
+  color: var(--c-device-ink);
+  animation:
+    questIn 420ms var(--ease-smooth) both,
+    questShine 1400ms var(--ease-smooth) 200ms both;
+}
+
+.questMissed {
+  color: var(--c-cream);
+}
+
+.questMomentIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.questMomentWords {
+  display: grid;
+  min-width: 0;
+}
+
+.questMomentTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.questMomentLine {
+  font-size: var(--t-small);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@keyframes questIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes questShine {
   0% {
-    transform: scale(1);
-  }
-
-  35% {
-    transform: scale(1.06) rotate(-0.6deg);
-  }
-
-  70% {
-    transform: scale(0.99) rotate(0.3deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-earned) 70%, transparent);
   }
 
   100% {
-    transform: scale(1) rotate(0);
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--c-earned) 0%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .coinDelta,
   .needFell,
-  .questDone {
+  .questMoment {
     animation: none;
   }
 

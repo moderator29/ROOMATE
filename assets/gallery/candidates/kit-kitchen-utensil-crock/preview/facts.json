@@ -1,0 +1,50 @@
+{
+  "bytes": 255588,
+  "triangles": 2272,
+  "vertices": 1352,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "oak", "walnut"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    { "name": "walnut-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 22752 },
+    {
+      "name": "walnut-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 44380
+    },
+    {
+      "name": "walnut-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 12846
+    }
+  ],
+  "textureBytes": 194758,
+  "sizeMetres": [0.256, 0.388, 0.236],
+  "min": [-0.128, 0, -0.118],
+  "max": [0.128, 0.388, 0.118],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,6 +1,6 @@
 /** One of the game's own raccoons standing on the stage, for scale and for life. */
 
-import { Suspense } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import type { CharacterId } from '@roomate/shared';
 import { CharacterRig, useStaticMotion } from '../../scene/CharacterRig.tsx';
 
@@ -23,10 +23,10 @@ export function StageRaccoon({
 }: StageRaccoonProps): React.JSX.Element {
   const motion = useStaticMotion(x, z, facing);
   return (
-    <Suspense fallback={null}>
+    <ModelBoundary name={characterId}>
       <group position={[0, y, 0]}>
         <CharacterRig characterId={characterId} motion={motion} />
       </group>
-    </Suspense>
+    </ModelBoundary>
   );
 }

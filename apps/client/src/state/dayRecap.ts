@@ -27,6 +27,7 @@ import {
   PURSE,
   type DayGrade,
   type NeedKey,
+  t,
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
 import { useProfile } from './profile.ts';
@@ -88,6 +89,8 @@ const summarySchema = z.object({
   rentPaid: z.boolean(),
   /** Sim days left before the next rent falls due. */
   daysUntilRent: z.number().int().nonnegative(),
+  /** The home's weekly rent, by its tier. Older recaps left it out: the shared flat's. */
+  rentMinor: z.number().int().positive().optional(),
   /** The need that finished lowest, and where it finished. */
   lowestNeed: z.enum(['hunger', 'energy', 'hygiene', 'social', 'sanity']),
   lowestNeedValue: z.number(),
@@ -184,6 +187,8 @@ export interface DayScoreInput {
   readonly cleanliness: number;
   readonly lowestNeedValue: number;
   readonly balanceEnd: number;
+  /** The home's weekly rent. Left out, the shared flat's. */
+  readonly rentMinor?: number;
 }
 
 /**
@@ -197,7 +202,7 @@ export function scoreDay(input: DayScoreInput): number {
     share(input.choresDone, DAY_CHORE_TARGET) * DAY_SCORE_WEIGHTS.chores +
     share(input.cleanliness, ECONOMY.cleanlinessMax) * DAY_SCORE_WEIGHTS.cleanliness +
     share(input.lowestNeedValue, 100) * DAY_SCORE_WEIGHTS.needs +
-    share(input.balanceEnd, ECONOMY.rentAmount) * DAY_SCORE_WEIGHTS.rentFund;
+    share(input.balanceEnd, input.rentMinor ?? ECONOMY.rentAmount) * DAY_SCORE_WEIGHTS.rentFund;
   return Math.round(score);
 }
 
@@ -356,11 +361,16 @@ export type DayAdvice = 'chores' | 'clean' | 'need' | 'rent' | 'none';
  * order the flat punishes them: chores first, then the state of the place,
  * then the raccoon, then the money. One line, never a list.
  */
+/** The weekly rent a recap was written against. */
+export function rentOf(summary: DaySummary): number {
+  return summary.rentMinor ?? ECONOMY.rentAmount;
+}
+
 export function adviceFor(summary: DaySummary): DayAdvice {
   if (summary.choresDone < DAY_CHORE_TARGET) return 'chores';
   if (summary.cleanliness < ECONOMY.messyBelow) return 'clean';
   if (summary.lowestNeedValue < NEEDS.complainBelow) return 'need';
-  if (summary.balanceEnd < ECONOMY.rentAmount) return 'rent';
+  if (summary.balanceEnd < rentOf(summary)) return 'rent';
   return 'none';
 }
 
@@ -372,6 +382,8 @@ export interface SummariseInput {
   readonly cleanliness: number;
   readonly needs: GameState['needs'];
   readonly daysUntilRent: number;
+  /** The home's weekly rent, by its tier. Left out, the shared flat's. */
+  readonly rentMinor?: number;
   /** Whichever activity each roommate spent most of the day on. */
   readonly mates: readonly { readonly id: string; readonly name: string; readonly doing: string }[];
   /** The jar's movements, in the order they were seen. */
@@ -390,6 +402,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     cleanliness: input.cleanliness,
     lowestNeedValue: worst.value,
     balanceEnd: input.now.balance,
+    rentMinor: input.rentMinor ?? ECONOMY.rentAmount,
   });
   const { grade, line } = gradeFor(score, input.began.day);
   const bonus = input.cleanliness >= ECONOMY.grimyBelow ? PURSE.dayBonus : 0;
@@ -406,6 +419,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     purseEarned: chores * PURSE.choreWage + bonus,
     rentPaid: input.now.rentPaidThroughDay > input.began.rentPaidThroughDay,
     daysUntilRent: input.daysUntilRent,
+    rentMinor: input.rentMinor ?? ECONOMY.rentAmount,
     lowestNeed: worst.key,
     lowestNeedValue: Math.round(worst.value),
     mates: input.mates.map((mate) => ({ id: mate.id, name: mate.name, doing: mate.doing })),
@@ -468,7 +482,7 @@ function ledgerLabel(
 const LEDGER_LABEL = {
   rent: 'Rent',
   chore: 'A chore, done',
-  event: 'Something that happened',
+  event: 'Something happened',
   household: 'Somebody in the flat',
 } as const;
 
@@ -535,16 +549,18 @@ export function useDayWatch(): void {
         cleanliness: state.household.cleanliness,
         needs: state.needs,
         daysUntilRent: state.daysUntilRent,
+        rentMinor: state.household.rentMinor,
         mates: mostSeen(tally.current, state.roommates),
         ledger: ledger.current,
       });
 
       record(summary);
-      if (summary.purseEarned > 0) addCoins(summary.purseEarned);
+      if (summary.purseEarned > 0) addCoins(summary.purseEarned, t('jar.note.cut'));
       addStats({
         daysSurvived: 1,
         choresDone: summary.choresDone,
         ...(summary.rentPaid ? { rentPaid: 1 } : {}),
+        coinsEarnedMinor: summary.purseEarned,
       });
 
       start.current = now;

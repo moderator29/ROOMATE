@@ -29,6 +29,7 @@
  */
 
 import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
+import { PROP_KIT } from '../props/kit.js';
 
 export interface FurnitureModel {
   /** The gallery id; the files are under `/assets/gallery/<asset>/`. */
@@ -99,7 +100,6 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
      keeps its built door until the model carries a named one. */
   sink: model('rm-sink-unit-dark'),
   washer: model('rm-washer-graphite'),
-  counter: { ...model('rm-kitchen-unit-dark'), unit: 0.6 },
 };
 
 /** A single bed: the oak frame, so the two bedrooms are not twins. */
@@ -115,6 +115,10 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
  * kind they already share.
  */
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  if (object.kit !== undefined) {
+    const piece = PROP_KIT.find((entry) => entry.id === object.kit);
+    if (piece !== undefined) return model(piece.gallery);
+  }
   if (object.kind === 'lamp') {
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
@@ -137,4 +141,61 @@ export const FURNITURE_ASSETS: readonly string[] = [
 /** The served path of a furniture model at a level of detail. */
 export function furnitureModelUrl(asset: string, level: 0 | 1 | 2 = 0): string {
   return `/assets/gallery/${asset}/${asset}${level === 0 ? '' : `.lod${String(level)}`}.glb`;
+}
+
+/**
+ * When a home's modelled furniture is asked for.
+ *
+ * What the player needs to start (the things they sit and sleep on, the
+ * fridge and the hob, the runs of units) loads with the home. The dressing
+ * (plants, lamps, the fan, art, books, the kit's small things) is asked for
+ * after the player is in and the page has idled, and fades up as it lands,
+ * so it stays out of the first load (CLAUDE.md §9).
+ */
+export const LATE_DRESSING = {
+  /** Seconds after the player is in and the page has idled. */
+  afterSeconds: 6,
+  /** Seconds a late piece takes to fade up. */
+  fadeSeconds: 0.8,
+} as const;
+
+/** Kinds that are always there from the first frame: you sit, sleep or cook on them. */
+const FIRST_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'sofa',
+  'armchair',
+  'chair',
+  'stool',
+  'bed',
+  'table',
+  'fridge',
+  'cooker',
+  'sink',
+  'counter',
+  'washer',
+  'wardrobe',
+  'tv-stand',
+]);
+
+/** Rooms whose every piece is dressing. */
+const OUTDOOR_ROOMS: ReadonlySet<string> = new Set(['terrace', 'balcony']);
+
+/** Kinds that are dressing even without a kit piece. */
+const LATE_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'plant',
+  'potted-tree',
+  'ceiling-fan',
+  'pendant-lamp',
+  'ceiling-light',
+  'lamp',
+  'bookcase',
+  'sideboard',
+  'side-table',
+]);
+
+/** Whether this object's model waits until after the player is in. */
+export function arrivesLate(object: InteriorObjectDef): boolean {
+  /* Outdoor seating is out of sight from the door: the terrace dresses late. */
+  if (OUTDOOR_ROOMS.has(object.room)) return true;
+  if (FIRST_KINDS.has(object.kind)) return false;
+  return object.kit !== undefined || LATE_KINDS.has(object.kind);
 }

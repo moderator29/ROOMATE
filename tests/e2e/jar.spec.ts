@@ -62,7 +62,7 @@ test.describe('Send', () => {
     await seed(page);
     await open(page, '#send', 'send-screen');
 
-    await page.getByTestId('send-to').fill('tinroof');
+    await page.getByTestId('send-to').fill('freeloader');
     await page.getByTestId('send-amount').fill('5000');
 
     // The guard's own words, and the button is off while it is saying them.
@@ -77,33 +77,20 @@ test.describe('Send', () => {
     expect(errors, errors.join(' | ')).toEqual([]);
   });
 
-  test('a send to a lookalike needs a second look, and names the real one', async ({ page }) => {
+  test('a handle outside the flat is stopped: coins never leave for nowhere', async ({ page }) => {
     const errors = watchConsole(page);
     await seed(page);
     await open(page, '#send', 'send-screen');
 
-    // One character away from the player's actual contact.
-    await page.getByTestId('send-to').fill('tinr0of');
+    await page.getByTestId('send-to').fill('tinroof');
     await page.getByTestId('send-amount').fill('25');
-    await page.getByTestId('send-note').fill('the pizza');
+    await expect(page.getByTestId('send-stops')).toContainText('only to your roommates');
+    await expect(page.getByTestId('send-submit')).toBeDisabled();
 
-    // The screen offers the trusted handle before anything is pressed.
-    await expect(page.getByTestId('send-didyoumean')).toContainText('tinroof');
-
-    // Pressing Send does not send: it asks.
-    await page.getByTestId('send-submit').click();
-    await expect(page.getByTestId('send-guard')).toBeVisible();
-    await expect(page.getByTestId('care-lookalike')).toContainText('almost one you know');
-    await expect(page.getByTestId('send-receipt')).toBeHidden();
-
-    // Backing out of the sheet leaves the coins exactly where they were.
-    await page.getByTestId('send-back').click();
-    await expect(page.getByTestId('send-guard')).toBeHidden();
-
-    // Taking the suggestion swaps the handle to the one that is known.
-    await page.getByTestId('send-didyoumean').click();
-    await expect(page.getByTestId('send-to')).toHaveValue('tinroof');
-    await expect(page.getByTestId('send-didyoumean')).toBeHidden();
+    // A roommate's chip fills the name in, and the button comes alive.
+    await page.getByTestId('contact-freeloader').click();
+    await expect(page.getByTestId('send-to')).toHaveValue('freeloader');
+    await expect(page.getByTestId('send-submit')).toBeEnabled();
 
     expect(errors, errors.join(' | ')).toEqual([]);
   });
@@ -113,13 +100,13 @@ test.describe('Send', () => {
     await seed(page);
     await open(page, '#send', 'send-screen');
 
-    await page.getByTestId('send-to').fill('tinroof');
+    await page.getByTestId('send-to').fill('freeloader');
     await page.getByTestId('send-amount').fill('25');
     await page.getByTestId('send-note').fill('coffee and regret');
     await page.getByTestId('send-submit').click();
 
     await expect(page.getByTestId('send-receipt')).toBeVisible();
-    await expect(page.getByTestId('send-receipt')).toContainText('tinroof');
+    await expect(page.getByTestId('send-receipt')).toContainText('freeloader');
     // 799 less 25.
     await expect(page.getByTestId('send-receipt')).toContainText('774');
 

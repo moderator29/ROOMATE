@@ -1,5 +1,6 @@
-import { t } from '@roomate/content';
+import { MOTTO, t } from '@roomate/content';
 import { Wordmark } from '../ui/index.ts';
+import { CalmLine } from '../motto/CalmLine.tsx';
 import styles from './SceneLoading.module.css';
 
 /**
@@ -9,18 +10,29 @@ import styles from './SceneLoading.module.css';
  * from the title into the world reads as one hand-over rather than a
  * spinner on black. The hairline does not pretend to measure anything; the
  * bundle gives no progress to measure.
+ *
+ * Loading is the calm half of the motto (DECISIONS, 15 December): it is
+ * said once under the mark, and calm lines turn under the hairline. The
+ * status is named once for a screen reader; the turning lines are not read
+ * out every few seconds.
  */
 export function SceneLoading(): React.JSX.Element {
   return (
-    <div className={styles.loading} data-testid="scene-loading" role="status" aria-live="polite">
-      <div className={styles.stack}>
+    <div
+      className={styles.loading}
+      data-testid="scene-loading"
+      role="status"
+      aria-label={t('boot.label.assets')}
+    >
+      <div className={styles.stack} aria-hidden="true">
         <span className={styles.mark}>
           <Wordmark width={180} compact idle={false} />
         </span>
-        <span className={styles.track} aria-hidden="true">
+        <span className={styles.motto}>{MOTTO.calm}</span>
+        <span className={styles.track}>
           <span className={styles.run} />
         </span>
-        <span className={styles.line}>{t('boot.label.assets')}</span>
+        <CalmLine className={styles.line} />
       </div>
     </div>
   );

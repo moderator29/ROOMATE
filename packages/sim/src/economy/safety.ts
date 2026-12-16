@@ -41,7 +41,8 @@ export type SafetyCode =
   | 'most-of-it'
   | 'day-cap'
   | 'short'
-  | 'no-note';
+  | 'no-note'
+  | 'not-housemate';
 
 export interface SafetyFinding {
   readonly code: SafetyCode;
@@ -71,6 +72,7 @@ export const SAFETY_COPY = {
   stranger: 'You have never sent to this player. Coins sent do not come back.',
   mostOfIt: 'This is most of what you have. Rent still comes.',
   noNote: 'Say what it is for, so you both remember later.',
+  notHousemate: 'For now, coins go only to your roommates.',
 } as const;
 
 /**
@@ -148,6 +150,7 @@ export function reviewSend(
   note: string,
   today: number,
   blocked: readonly string[] = [],
+  housemates: readonly string[] | null = null,
 ): SendReview {
   const findings: SafetyFinding[] = [];
   const name = normaliseUsername(to);
@@ -163,6 +166,13 @@ export function reviewSend(
       reason: SAFETY_COPY.blocked,
       about: name,
     });
+  } else if (housemates !== null && !housemates.map(normaliseUsername).includes(name)) {
+    /*
+     * Until a server-backed transfer to a known player exists, the only
+     * wallets a send can reach are the flat's own. Coins typed out to any
+     * other handle would leave the purse and arrive nowhere.
+     */
+    findings.push({ code: 'not-housemate', level: 'stop', reason: SAFETY_COPY.notHousemate });
   }
 
   // An amount that is not money stops here. The guard is the gate before

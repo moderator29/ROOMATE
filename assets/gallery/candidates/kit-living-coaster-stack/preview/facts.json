@@ -1,0 +1,39 @@
+{
+  "bytes": 264620,
+  "triangles": 2400,
+  "vertices": 1968,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["concrete-wood-light"],
+  "textures": [
+    {
+      "name": "concrete-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 47170
+    },
+    {
+      "name": "concrete-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 65230
+    },
+    {
+      "name": "concrete-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 73050
+    }
+  ],
+  "textureBytes": 185450,
+  "sizeMetres": [0.186, 0.02, 0.13],
+  "min": [-0.093, 0, -0.065],
+  "max": [0.093, 0.02, 0.065],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

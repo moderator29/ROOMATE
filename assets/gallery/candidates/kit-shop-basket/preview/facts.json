@@ -1,0 +1,32 @@
+{
+  "bytes": 66176,
+  "triangles": 1548,
+  "vertices": 1684,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 662
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 857
+    }
+  ],
+  "textureBytes": 1519,
+  "sizeMetres": [0.42, 0.386, 0.3],
+  "min": [-0.21, 0, -0.15],
+  "max": [0.21, 0.386, 0.15],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

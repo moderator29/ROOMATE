@@ -17,7 +17,7 @@
  */
 
 import { Mesh, MeshStandardMaterial, type Object3D, type Texture, type WebGLRenderer } from 'three';
-import { STAGE_LIGHTS, STAGE_MATERIAL } from '@roomate/content';
+import { CHARACTER_LIGHT, STAGE_LIGHTS, STAGE_MATERIAL } from '@roomate/content';
 import { createStudioEnvironment } from './studioEnvironment.ts';
 
 const { gold, lens } = STAGE_MATERIAL;
@@ -72,6 +72,36 @@ const sort = (wearsGold: boolean, wearsShades: boolean): string => /* glsl */ `
   float metalnessFactor = 0.0;
   metalnessFactor = mix(metalnessFactor, ${n(gold.metalness)}, roomateGold);
   metalnessFactor = mix(metalnessFactor, ${n(lens.metalness)}, roomateLens);
+`;
+
+const { key, rim } = CHARACTER_LIGHT;
+const rad = Math.PI / 180;
+/** The key's direction in view space: x right, y up, z towards the camera. */
+const KEY_DIR = [
+  -Math.sin(key.azimuthDeg * rad) * Math.cos(key.elevationDeg * rad),
+  Math.sin(key.elevationDeg * rad),
+  Math.cos(key.azimuthDeg * rad) * Math.cos(key.elevationDeg * rad),
+] as const;
+const vec3 = (v: readonly number[]): string => `vec3(${v.map(n).join(', ')})`;
+
+/**
+ * The character light (CH-23, `CHARACTER_LIGHT`): a wrapped key from beside
+ * the lens and a fresnel rim, added to what the scene's own lights gave, so
+ * a raccoon never goes to silhouette against a bright background.
+ */
+const CHARACTER_LIGHT_CHUNK = /* glsl */ `
+  {
+    vec3 roomateN = normalize(normal);
+    vec3 roomateV = normalize(vViewPosition);
+    vec3 roomateKey = normalize(${vec3(KEY_DIR)});
+    float roomateWrap = ${n(key.wrap)};
+    float roomateLit = max(0.0, (dot(roomateN, roomateKey) + roomateWrap) / (1.0 + roomateWrap));
+    outgoingLight += diffuseColor.rgb * ${vec3(key.colour)} * roomateLit * ${n(key.intensity)};
+    float roomateEdge = pow(1.0 - clamp(dot(roomateN, roomateV), 0.0, 1.0), ${n(rim.power)});
+    float roomateSide = mix(1.0, clamp(dot(roomateN.xy, normalize(roomateKey.xy)) * 0.5 + 0.5, 0.0, 1.0), ${n(rim.keySide)});
+    outgoingLight += ${vec3(rim.colour)} * roomateEdge * roomateSide * ${n(rim.intensity)} * (0.35 + 0.65 * diffuseColor.rgb);
+  }
+  #include <opaque_fragment>
 `;
 
 /** One environment for the page: it is the same studio wherever a raccoon stands. */
@@ -129,7 +159,8 @@ export function tuneCharacterMaterials(
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${HSV}`)
         .replace('#include <roughnessmap_fragment>', body)
-        .replace('#include <metalnessmap_fragment>', '');
+        .replace('#include <metalnessmap_fragment>', '')
+        .replace('#include <opaque_fragment>', CHARACTER_LIGHT_CHUNK);
     };
     material.needsUpdate = true;
   });

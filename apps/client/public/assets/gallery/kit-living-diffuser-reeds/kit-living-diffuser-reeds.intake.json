@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-diffuser-reeds",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-diffuser-reeds/kit-living-diffuser-reeds.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-diffuser-reeds/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Reed diffuser",
+    "credit": null
+  },
+  "sourceTriangles": 492,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 492,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 11060,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 492,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 11060,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8596,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-diffuser-reeds/kit-living-diffuser-reeds.lod2.glb"
+    }
+  ],
+  "totalBytes": 30716,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

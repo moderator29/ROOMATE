@@ -1020,8 +1020,39 @@ export interface SkyKey {
 }
 
 export const TIME_OF_DAY: readonly SkyKey[] = [
+  /*
+   * The night holds still: midnight, two and five are the same key, so at
+   * 3am the light is midnight's and not halfway to dawn (wave 56), and the
+   * moon keeps one bearing all night, so shadows never wheel across a floor.
+   */
   {
     hour: 0,
+    sun: '#8fa6d8',
+    sunIntensity: 0.3,
+    bearing: 20,
+    elevation: 60,
+    skyColour: '#6f7c9a',
+    groundColour: '#434a4f',
+    hemisphere: 0.55,
+    backdrop: '#2f3a52',
+    backdropHigh: '#1d2438',
+    backdropLow: '#3f4a63',
+  },
+  {
+    hour: 2,
+    sun: '#8fa6d8',
+    sunIntensity: 0.3,
+    bearing: 20,
+    elevation: 60,
+    skyColour: '#6f7c9a',
+    groundColour: '#434a4f',
+    hemisphere: 0.55,
+    backdrop: '#2f3a52',
+    backdropHigh: '#1d2438',
+    backdropLow: '#3f4a63',
+  },
+  {
+    hour: 5,
     sun: '#8fa6d8',
     sunIntensity: 0.3,
     bearing: 20,
@@ -1072,12 +1103,26 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     backdropHigh: '#9f93ae',
     backdropLow: '#e8bf94',
   },
+  /* Blue hour: the sun just down, the sky still lit, every colour cooled. */
+  {
+    hour: 18.75,
+    sun: '#a9a8d6',
+    sunIntensity: 0.7,
+    bearing: 12,
+    elevation: 30,
+    skyColour: '#b4b4cc',
+    groundColour: '#5d5f66',
+    hemisphere: 0.72,
+    backdrop: '#7d86a8',
+    backdropHigh: '#4f5a82',
+    backdropLow: '#a59bab',
+  },
   {
     hour: 21,
     sun: '#9fb0e0',
     sunIntensity: 0.45,
-    bearing: 10,
-    elevation: 45,
+    bearing: 20,
+    elevation: 60,
     skyColour: '#7d88a6',
     groundColour: '#4b5157',
     hemisphere: 0.6,
@@ -1194,6 +1239,17 @@ export const SKYLINE = {
 } as const;
 
 /**
+ * How the built props take light (wave 57): physically, like the floors and
+ * the raccoons, with the room's own environment in their sheen. Roughness
+ * 0 to 1; `env` is how strongly the room shows in a surface.
+ */
+export const PROP_SURFACES = {
+  matte: { roughness: 0.82, env: 0.35 },
+  gloss: { roughness: 0.3, env: 0.85 },
+  glass: { roughness: 0.06, env: 1.1, opacity: 0.32 },
+} as const;
+
+/**
  * The painted pools of warm light under the lamps, the window and the
  * television. They are geometry, not lights, so the hour has to be told to
  * them: at noon a lamp pool is almost invisible, at night it is the only
@@ -1257,6 +1313,16 @@ export const NEAR_FADE = {
   besidePlayerM: 0.7,
   /** How long the fade takes to follow, in milliseconds. */
   easeMs: 180,
+  /**
+   * The thumbs' corners (wave 53, UI-187). A roommate close to the camera
+   * in the bottom-left or bottom-right of the frame stood behind the stick
+   * or the action keys. Nearer than `cornerNearM` and past these screen
+   * marks (normalised, -1 to 1, y up), a body fades to `cornerOpacity`.
+   */
+  cornerNearM: 4,
+  cornerX: 0.5,
+  cornerY: -0.3,
+  cornerOpacity: 0.3,
 } as const;
 
 /**

@@ -10,6 +10,8 @@
 
 import {
   FIRST_LOAD_BUDGET,
+  FIRST_PLAYABLE_MARK,
+  FIRST_PLAYABLE_SETTLE_MS,
   MAIN_THREAD_WARN_MS,
   SCENE_BUDGETS,
   type DeviceTier,
@@ -158,6 +160,32 @@ export interface FirstLoadFile {
   readonly measuredAt: string;
   readonly viewport: string;
   readonly steps: readonly LoadStep[];
+  /** Everything asked for after the first-playable mark and its settle: not first load, still counted. */
+  readonly late?: LoadStep;
+}
+
+/** A fetched file with the moment it was asked for, on the measuring script's clock. */
+export interface TimedFile extends LoadedFile {
+  readonly requestedAt: number;
+}
+
+/**
+ * Splits a step's files at the cutoff (the first-playable mark plus its
+ * settle): asked for by then is first load, even if it finished later;
+ * asked for after is late, even if it finished before the step went quiet.
+ * Deciding by the request, not by when the network went quiet, is what
+ * keeps a late roommate from being counted on a slow run and missed on a
+ * fast one.
+ */
+export function splitAtCutoff(
+  files: readonly TimedFile[],
+  cutoff: number,
+): { first: LoadedFile[]; late: LoadedFile[] } {
+  const strip = ({ requestedAt: _, ...file }: TimedFile): LoadedFile => file;
+  return {
+    first: files.filter((file) => file.requestedAt <= cutoff).map(strip),
+    late: files.filter((file) => file.requestedAt > cutoff).map(strip),
+  };
 }
 
 export interface FirstLoadVerdict {
@@ -167,6 +195,9 @@ export interface FirstLoadVerdict {
   readonly initialScriptBytes: number;
   readonly pass: boolean;
   readonly scriptPass: boolean;
+  /** What arrives after the player can play, as served, against its own budget. */
+  readonly lateServedBytes: number;
+  readonly latePass: boolean;
 }
 
 const sum = (files: readonly LoadedFile[], pick: (file: LoadedFile) => number): number =>
@@ -180,12 +211,15 @@ export function judgeFirstLoad(load: FirstLoadFile): FirstLoadVerdict {
     first.filter((file) => file.kind === 'script'),
     (file) => file.servedBytes,
   );
+  const lateServedBytes = sum(load.late?.files ?? [], (file) => file.servedBytes);
   return {
     totalServedBytes,
     totalWireBytes: sum(all, (file) => file.wireBytes),
     initialScriptBytes,
     pass: totalServedBytes <= FIRST_LOAD_BUDGET.totalBytes,
     scriptPass: initialScriptBytes <= FIRST_LOAD_BUDGET.initialScriptBytes,
+    lateServedBytes,
+    latePass: lateServedBytes <= FIRST_LOAD_BUDGET.lateBytes,
   };
 }
 
@@ -249,13 +283,27 @@ function firstLoadSection(load: FirstLoadFile | null): string[] {
     '',
     `Script for the first screen: ${kb(verdict.initialScriptBytes)} as served, against ${kb(FIRST_LOAD_BUDGET.initialScriptBytes)} (${verdict.scriptPass ? 'pass' : 'over'}).`,
     '',
-    '| Step | What happens | Files | As served | Uncompressed |',
-    '| --- | --- | ---: | ---: | ---: |',
+    `The first load ends at a defined moment, not when the network goes quiet: the \`${FIRST_PLAYABLE_MARK}\` mark, set once the player's raccoon has loaded and the flat has drawn it, plus ${String(FIRST_PLAYABLE_SETTLE_MS / 1000)} s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.`,
+    '',
+    load.late === undefined
+      ? 'Arrives late: not measured in this run.'
+      : `**Arrives late: ${verdict.latePass ? 'PASS' : 'FAIL'}**: ${mb(verdict.lateServedBytes)} as served, against ${mb(FIRST_LOAD_BUDGET.lateBytes)}.`,
+    '',
+    '| Step | What happens | Counts toward | Files | As served | Uncompressed |',
+    '| --- | --- | --- | ---: | ---: | ---: |',
   ];
-  for (const step of load.steps) {
+  for (const step of [...load.steps, ...(load.late === undefined ? [] : [load.late])]) {
+    const budget = step === load.late ? 'arrives late' : 'first load';
     lines.push(
-      `| ${step.name} | ${step.description} | ${step.files.length} | ${mb(sum(step.files, (f) => f.servedBytes))} | ${mb(sum(step.files, (f) => f.wireBytes))} |`,
+      `| ${step.name} | ${step.description} | ${budget} | ${step.files.length} | ${mb(sum(step.files, (f) => f.servedBytes))} | ${mb(sum(step.files, (f) => f.wireBytes))} |`,
     );
+  }
+  if (load.late !== undefined && load.late.files.length > 0) {
+    lines.push('', 'Arrives late, largest first:', '', '| File | As served |', '| --- | ---: |');
+    for (const file of [...load.late.files]
+      .sort((a, b) => b.servedBytes - a.servedBytes)
+      .slice(0, 12))
+      lines.push(`| \`${new URL(file.url).pathname}\` | ${kb(file.servedBytes)} |`);
   }
   const byKind = new Map<string, number>();
   for (const file of load.steps.flatMap((step) => step.files)) {
@@ -387,7 +435,7 @@ function budgetTable(): string[] {
   }
   lines.push(
     '',
-    `First load: ${mb(FIRST_LOAD_BUDGET.totalBytes)} in all, ${kb(FIRST_LOAD_BUDGET.initialScriptBytes)} of script for the first screen. Main-thread time above ${MAIN_THREAD_WARN_MS} ms a frame is flagged, never failed.`,
+    `First load: ${mb(FIRST_LOAD_BUDGET.totalBytes)} in all, ${kb(FIRST_LOAD_BUDGET.initialScriptBytes)} of script for the first screen; arrives late: ${mb(FIRST_LOAD_BUDGET.lateBytes)}. Main-thread time above ${MAIN_THREAD_WARN_MS} ms a frame is flagged, never failed.`,
     '',
   );
   return lines;

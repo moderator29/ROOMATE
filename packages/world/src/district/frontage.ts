@@ -65,6 +65,98 @@ function footprint(building: BuildingRecord): Omit<TowerTier, 'base' | 'top'> {
   };
 }
 
+/**
+ * What stands on a flat roof: the lift overrun, a row of condensers, vent
+ * stacks and sometimes a water tank up on its frame. Seeded per building,
+ * kept in from the parapet, and left off a planted roof except the overrun.
+ */
+function roofPlant(
+  foot: Omit<TowerTier, 'base' | 'top'>,
+  roof: number,
+  seed: string,
+  garden: boolean,
+): readonly TowerTier[] {
+  const r = STREET_WALL.roof;
+  const dice = new Dice(seed);
+  const out: TowerTier[] = [];
+  const x0 = foot.minX + r.inset;
+  const x1 = foot.maxX - r.inset;
+  const z0 = foot.minZ + r.inset;
+  const z1 = foot.maxZ - r.inset;
+  if (x1 - x0 < 3 || z1 - z0 < 3) return out;
+  const boxAt = (x: number, z: number, w: number, d: number, base: number, h: number): void => {
+    out.push({
+      minX: x - w / 2,
+      maxX: x + w / 2,
+      minZ: z - d / 2,
+      maxZ: z + d / 2,
+      base,
+      top: base + h,
+    });
+  };
+  /* The overrun, off-centre towards one corner. */
+  const ox = dice.between(x0 + r.overrun.width / 2, x1 - r.overrun.width / 2);
+  const oz = dice.between(z0 + r.overrun.depth / 2, z1 - r.overrun.depth / 2);
+  boxAt(ox, oz, r.overrun.width, r.overrun.depth, roof, r.overrun.height);
+  if (garden) return out;
+  /* Condensers in a row along the longer side, away from the overrun. */
+  const alongX = x1 - x0 >= z1 - z0;
+  const c = r.condenser;
+  const count = Math.min(c.most, 1 + Math.floor(dice.next() * c.most));
+  const rowZ = oz > (z0 + z1) / 2 ? z0 + c.depth : z1 - c.depth;
+  const rowX = ox > (x0 + x1) / 2 ? x0 + c.depth : x1 - c.depth;
+  for (let i = 0; i < count; i += 1) {
+    const step = (i - (count - 1) / 2) * (c.width + c.gap);
+    if (alongX) boxAt((x0 + x1) / 2 + step, rowZ, c.width, c.depth, roof, c.height);
+    else boxAt(rowX, (z0 + z1) / 2 + step, c.depth, c.width, roof, c.height);
+  }
+  /* A grid of rooflights down the middle, between the condensers and the far parapet. */
+  const sky = r.skylight;
+  const spanA = alongX ? x1 - x0 : z1 - z0;
+  const cols = Math.max(0, Math.min(sky.most, Math.floor((spanA - 2) / (sky.length + sky.gap))));
+  for (let i = 0; i < cols; i += 1) {
+    const step = (i - (cols - 1) / 2) * (sky.length + sky.gap);
+    const across =
+      (alongX ? (z0 + z1) / 2 : (x0 + x1) / 2) +
+      (alongX ? (rowZ > (z0 + z1) / 2 ? -1 : 1) : rowX > (x0 + x1) / 2 ? -1 : 1) * sky.width;
+    if (alongX) boxAt((x0 + x1) / 2 + step, across, sky.length, sky.width, roof, sky.height);
+    else boxAt(across, (z0 + z1) / 2 + step, sky.width, sky.length, roof, sky.height);
+  }
+  /* Vent stacks. */
+  const vents = 1 + Math.floor(dice.next() * r.vent.most);
+  for (let i = 0; i < vents; i += 1) {
+    boxAt(
+      dice.between(x0, x1),
+      dice.between(z0, z1),
+      r.vent.size,
+      r.vent.size,
+      roof,
+      r.vent.height,
+    );
+  }
+  /* A water tank on its frame: four legs and the tank on them. */
+  if (dice.next() < r.tank.share) {
+    const t = r.tank;
+    const tx = alongX ? (ox > (x0 + x1) / 2 ? x0 + t.size : x1 - t.size) : (x0 + x1) / 2;
+    const tz = alongX ? (z0 + z1) / 2 : oz > (z0 + z1) / 2 ? z0 + t.size : z1 - t.size;
+    const leg = 0.18;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        boxAt(
+          tx + (sx * (t.size - leg)) / 2,
+          tz + (sz * (t.size - leg)) / 2,
+          leg,
+          leg,
+          roof,
+          t.legs,
+        );
+      }
+    }
+    boxAt(tx, tz, t.size, t.size, roof + t.legs, t.height);
+  }
+  return out;
+}
+
 /** Whether a building is part of the street wall this redraws. */
 export function onStreetWall(building: BuildingRecord): boolean {
   return building.landmarkId === null && isFamily(building.archetype);
@@ -112,21 +204,125 @@ export function streetWall(layout: DistrictLayout): StreetWall {
     ): TowerBox => ({ ...tier, kind, facade: family, tint, shift, storey, floorFrom });
 
     boxes.push(box('facade', 'shopfront', { ...foot, base: 0, top: podium }, podium, 0));
-    boxes.push(box('facade', facade, { ...foot, base: podium, top }, STREET_WALL.storey, podium));
+    /*
+     * Base, middle and crown: on some buildings the top storey steps back
+     * as a glazed attic behind a terrace rail, so the roofline is not one
+     * cut-off box (15 December, the founder's aerial).
+     */
+    const attic = STREET_WALL.attic;
+    const stepped = top - podium >= STREET_WALL.storey * 4 && dice.next() < attic.share;
+    const shaftTop = stepped ? top - STREET_WALL.storey : top;
+    boxes.push(
+      box('facade', facade, { ...foot, base: podium, top: shaftTop }, STREET_WALL.storey, podium),
+    );
+    const crown = stepped
+      ? {
+          minX: foot.minX + attic.inset,
+          maxX: foot.maxX - attic.inset,
+          minZ: foot.minZ + attic.inset,
+          maxZ: foot.maxZ - attic.inset,
+        }
+      : foot;
+    if (stepped) {
+      boxes.push(
+        box('facade', attic.facade, { ...crown, base: shaftTop, top }, STREET_WALL.storey, podium),
+      );
+      /* The terrace's coping and its rail round the setback. */
+      boxes.push(
+        box(
+          'frame',
+          facade,
+          {
+            ...foot,
+            minX: foot.minX - 0.14,
+            maxX: foot.maxX + 0.14,
+            minZ: foot.minZ - 0.14,
+            maxZ: foot.maxZ + 0.14,
+            base: shaftTop,
+            top: shaftTop + 0.4,
+          },
+          STREET_WALL.storey,
+          0,
+        ),
+      );
+    }
     /* The coping, and a slab between the shops and the floors above. */
-    const lip = (base: number, height: number, out: number): TowerTier => ({
-      minX: foot.minX - out,
-      maxX: foot.maxX + out,
-      minZ: foot.minZ - out,
-      maxZ: foot.maxZ + out,
+    const lip = (base: number, height: number, out: number, of = foot): TowerTier => ({
+      minX: of.minX - out,
+      maxX: of.maxX + out,
+      minZ: of.minZ - out,
+      maxZ: of.maxZ + out,
       base,
       top: base + height,
     });
-    boxes.push(box('frame', facade, lip(top, 0.55, 0.18), STREET_WALL.storey, 0));
+    boxes.push(box('frame', facade, lip(top, 0.55, 0.18, crown), STREET_WALL.storey, 0));
     boxes.push(box('frame', facade, lip(podium - 0.05, 0.3, 0.08), STREET_WALL.storey, 0));
     /* Some roofs are planted: a roof garden behind the parapet. */
-    if (dice.next() < STREET_WALL.gardens) {
-      boxes.push(box('garden', facade, lip(top + 0.55, 0.5, -1), STREET_WALL.storey, 0));
+    const garden = dice.next() < STREET_WALL.gardens;
+    if (garden) {
+      boxes.push(box('garden', facade, lip(top + 0.55, 0.5, -1, crown), STREET_WALL.storey, 0));
+    }
+    /* String courses: a stone band standing proud every few storeys. */
+    const course = STREET_WALL.course;
+    for (let floor = course.every; ; floor += course.every) {
+      const at = podium + floor * STREET_WALL.storey;
+      if (at > shaftTop - STREET_WALL.storey) break;
+      boxes.push(
+        box(
+          'frame',
+          facade,
+          lip(at - course.height / 2, course.height, course.out),
+          STREET_WALL.storey,
+          0,
+        ),
+      );
+    }
+    /* Balconies stacked up the front: a slab and its solid rail, storey on storey. */
+    const bal = STREET_WALL.balcony;
+    const onFront = (bal.on as readonly TowerFacade[]).includes(facade);
+    if (onFront && dice.next() < bal.share) {
+      const out = frontOf(building.facing);
+      const wide = building.facing === 0 || building.facing === 2;
+      const face = building.depth / 2;
+      const spots =
+        building.width >= bal.pairFrom ? [-building.width / 4, building.width / 4] : [0];
+      for (let at = podium + STREET_WALL.storey; at < shaftTop - 0.5; at += STREET_WALL.storey) {
+        for (const u of spots) {
+          /* Along the front is the out vector turned a quarter. */
+          const cx = building.x + out.z * u + out.x * (face + bal.out / 2);
+          const cz = building.z - out.x * u + out.z * (face + bal.out / 2);
+          const hx = (wide ? bal.width : bal.out) / 2;
+          const hz = (wide ? bal.out : bal.width) / 2;
+          const slab = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
+          boxes.push(
+            box('frame', facade, { ...slab, base: at - bal.slab, top: at }, STREET_WALL.storey, 0),
+          );
+          /* The rail along the slab's outer edge. */
+          const rx = cx + out.x * (bal.out / 2 - bal.railThick / 2);
+          const rz = cz + out.z * (bal.out / 2 - bal.railThick / 2);
+          const rhx = wide ? hx : bal.railThick / 2;
+          const rhz = wide ? bal.railThick / 2 : hz;
+          boxes.push(
+            box(
+              'frame',
+              facade,
+              {
+                minX: rx - rhx,
+                maxX: rx + rhx,
+                minZ: rz - rhz,
+                maxZ: rz + rhz,
+                base: at,
+                top: at + bal.rail,
+              },
+              STREET_WALL.storey,
+              0,
+            ),
+          );
+        }
+      }
+    }
+    for (const plant of roofPlant(crown, top + 0.55, `${building.id}:roof`, garden)) {
+      boxes.push(box('frame', facade, plant, STREET_WALL.storey, 0));
     }
 
     /* The glass canopy over the shop, out over the pavement. */
@@ -158,7 +354,7 @@ export function streetWall(layout: DistrictLayout): StreetWall {
     );
 
     /* After dark: a light line under the coping and a warm strip under the canopy. */
-    boxes.push(box('glow', facade, lip(top - 0.75, 0.16, 0.06), STREET_WALL.storey, 0));
+    boxes.push(box('glow', facade, lip(top - 0.75, 0.16, 0.06, crown), STREET_WALL.storey, 0));
     boxes.push(
       box(
         'glow',

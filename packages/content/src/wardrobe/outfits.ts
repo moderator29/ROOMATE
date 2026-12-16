@@ -26,6 +26,16 @@ export const OUTFIT_TUNING = {
 } as const;
 
 /**
+ * The slots a kept outfit leaves bare, whatever was on when it was kept.
+ *
+ * Barefoot is the default and no outfit puts footwear on a raccoon by itself
+ * (DECISIONS, 10 December). Slippers worn to the kitchen are a choice made
+ * that morning, not part of the look, so a saved outfit starts barefoot and
+ * putting it back on brings the raccoon back to bare feet.
+ */
+export const OUTFIT_BARE_SLOTS = ['feet'] as const;
+
+/**
  * What an unnamed outfit is called, in the order they are offered.
  *
  * Plain descriptions of an occasion rather than numbers: "Outfit 3" is the

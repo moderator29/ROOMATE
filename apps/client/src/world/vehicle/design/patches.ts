@@ -1,5 +1,5 @@
 /**
- * Shapes laid on the skin: lamps, grilles, plates and badges' backgrounds.
+ * Shapes laid on the skin: lamps, grilles and plates.
  *
  * A 2D outline, drawn as the part looks from straight ahead (or behind, or
  * beside), is triangulated, divided until no edge is longer than the level

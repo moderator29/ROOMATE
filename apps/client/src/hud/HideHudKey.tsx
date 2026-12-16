@@ -18,12 +18,7 @@ import { cx } from '../ui/cx.ts';
 import { tap } from '../ui/index.ts';
 import { useHudHidden } from './hudHidden.ts';
 import styles from './hud.module.css';
-
-/** Typing a name or a message must not fold the HUD away. */
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
+import { isTyping } from '../input/typing.ts';
 
 export function HideHudKey(): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
@@ -39,7 +34,7 @@ export function HideHudKey(): React.JSX.Element {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (!matchesControl('hideHud', event) || event.repeat || typing(event.target)) return;
+      if (!matchesControl('hideHud', event) || event.repeat || isTyping(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       toggle();
     };

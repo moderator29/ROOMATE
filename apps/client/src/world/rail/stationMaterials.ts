@@ -4,24 +4,22 @@
  * PBR throughout (`MeshStandardMaterial`): the hall reads as stone, glass,
  * painted steel and timber because each has its own roughness and metalness
  * and the environment reflects in the glass. At night the same materials
- * carry their glow: the ceiling panels, the lit signs and the windows round
+ * carry their glow: the ceiling panels, the lit signs and the lamps round
  * the forecourt.
  */
 
 import { useEffect, useMemo } from 'react';
-import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, type Texture } from 'three';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, type Texture } from 'three';
+import { RIVERSIDE_CENTRAL, STATION_CITY } from '@roomate/content';
 import {
   asphaltTexture,
   ballastTexture,
   concreteTexture,
-  facadeTexture,
   poolTexture,
   roofTexture,
   slabTexture,
   slatTexture,
   tactileTexture,
-  windowGlowTexture,
 } from './railTextures.ts';
 
 const C = RIVERSIDE_CENTRAL.colours;
@@ -50,12 +48,6 @@ function std(
 function doubleSided(material: MeshStandardMaterial): MeshStandardMaterial {
   material.side = DoubleSide;
   return material;
-}
-
-function metres(map: Texture | null, across: number, up: number): Texture | null {
-  if (map === null) return null;
-  map.repeat.set(1 / across, 1 / up);
-  return map;
 }
 
 function tiled(map: Texture | null, metres: number): Texture | null {
@@ -98,8 +90,6 @@ export interface StationMaterials {
   readonly redLamp: MeshStandardMaterial;
   readonly lampHead: MeshStandardMaterial;
   readonly glow: MeshBasicMaterial;
-  readonly facades: readonly MeshStandardMaterial[];
-  readonly towers: readonly MeshStandardMaterial[];
   readonly roadPaint: MeshStandardMaterial;
   readonly coffee: MeshStandardMaterial;
   readonly upholstery: MeshStandardMaterial;
@@ -109,9 +99,6 @@ export interface StationMaterials {
   readonly rubber: MeshStandardMaterial;
 }
 
-/** Facade walls for the buildings round the station: cream, charcoal, stone, white. */
-const WALLS = ['#d9cfbd', '#4a4c50', '#b7aa96', '#e8e6e1', '#8f7f6d'] as const;
-
 export function useStationMaterials(night: boolean): StationMaterials {
   const made = useMemo<StationMaterials>(() => {
     const glow = night ? 1 : 0;
@@ -120,32 +107,6 @@ export function useStationMaterials(night: boolean): StationMaterials {
       emissive: C.interiorLight,
       emissiveIntensity: night ? 2.4 : 0.9,
       roughness: 0.4,
-    });
-    const facades = WALLS.map((wall, i) => {
-      /* One repeat is four bays of 4.5 m by six storeys of 3.5 m, in metres. */
-      const material = std(wall, 0.85, 0, metres(facadeTexture(rgb(wall), 4, 6, 40 + i), 18, 21));
-      if (night) {
-        material.emissiveMap = metres(windowGlowTexture(4, 6, 40 + i), 18, 21);
-        material.emissive = new Color('#ffffff');
-        material.emissiveIntensity = 1.3;
-      }
-      return material;
-    });
-    const towers = ['#7f8f9c', '#a9b2b8', '#5b6670'].map((tone, i) => {
-      /* One repeat is six bays of 4 m by twelve storeys of 3.8 m. */
-      const material = std(
-        tone,
-        0.35,
-        0.3,
-        metres(facadeTexture(rgb(tone), 6, 12, 80 + i), 24, 45.6),
-      );
-      material.envMapIntensity = 1.2;
-      if (night) {
-        material.emissiveMap = metres(windowGlowTexture(6, 12, 80 + i), 24, 45.6);
-        material.emissive = new Color('#ffffff');
-        material.emissiveIntensity = 1.1;
-      }
-      return material;
     });
     const glass = new MeshStandardMaterial({
       color: C.glass,
@@ -220,17 +181,15 @@ export function useStationMaterials(night: boolean): StationMaterials {
       lampHead: new MeshStandardMaterial({
         color: '#fff3dc',
         emissive: '#ffd9a0',
-        emissiveIntensity: night ? 3 : 0.2,
+        emissiveIntensity: night ? STATION_CITY.lamps.headGlow : 0.2,
       }),
       glow: new MeshBasicMaterial({
-        color: '#ffcf8a',
+        color: STATION_CITY.lamps.pool,
         alphaMap: poolTexture(),
         transparent: true,
-        opacity: night ? 0.55 : 0,
+        opacity: night ? STATION_CITY.lamps.poolOpacity : 0,
         depthWrite: false,
       }),
-      facades,
-      towers,
       roadPaint: std('#e9e7e0', 0.7),
       coffee: std('#6e3f22', 0.6),
       upholstery: std('#3d5a73', 0.85),

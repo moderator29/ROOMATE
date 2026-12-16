@@ -1,0 +1,452 @@
+/**
+ * The airliner cabin, modelled in code (AP-14).
+ *
+ * One row is built once, by material slot, and drawn `rows` times as
+ * instances: six seats with headrest covers, seat-back screens, stowed
+ * trays, pockets with a card and a magazine, belts lying on the cushions,
+ * armrests with buttons, and the bins, service panel and windows above and
+ * beside them. The shell (the sidewalls, ceiling, floor and bulkheads) is
+ * built once for the whole length. What differs from row to row (bins that
+ * stand open, the bin that will not shut, trays down with a cup, blinds,
+ * lit reading lights, the trolley) is built apart, at its own row.
+ *
+ * The cabin's frame (`AIRLINER_CABIN`): x across, y up from the floor, z
+ * along it with the nose at +z.
+ */
+
+import { BufferGeometry } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from '@roomate/content';
+import { blob, box, hoop, join, put, rod, softBox, tint } from '../../vehicles/build/geo.ts';
+
+export type CabinSlot =
+  'cloth' | 'cover' | 'plastic' | 'shell' | 'metal' | 'dark' | 'carpet' | 'screen' | 'sky' | 'lit';
+
+export type CabinParts = Map<CabinSlot, BufferGeometry[]>;
+
+const K = C.colours;
+/** The circle's middle above the floor, and its radius. */
+const CENTRE_Y = C.floorBelowCentre;
+const R = C.innerRadius;
+/** Bin underside, the bins' aisle face, and the ceiling between them. */
+const BIN_FOOT_Y = 1.62;
+const BIN_FACE_X = 0.78;
+const CEILING_Y = 2.14;
+/** The cabin's ends: just ahead of the first row, just behind the last. */
+export const CABIN_FRONT_Z = cabinRowZ(0) + 1.1;
+export const CABIN_BACK_Z = cabinRowZ(C.rows - 1) - 0.7;
+
+function add(parts: CabinParts, slot: CabinSlot, ...geometries: BufferGeometry[]): void {
+  const list = parts.get(slot) ?? [];
+  list.push(...geometries);
+  parts.set(slot, list);
+}
+
+/** The sidewall's distance from the middle at a height above the floor. */
+export function wallX(y: number): number {
+  const up = y - CENTRE_Y;
+  return Math.sqrt(Math.max(0, R * R - up * up));
+}
+
+/** One seat, its back at `z`, facing the nose. */
+function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
+  const cloth = accent ? K.seatAccent : K.seat;
+  add(
+    parts,
+    'cloth',
+    tint(put(softBox(0.43, 0.11, 0.46, 10), { at: [x, C.cushionY - 0.05, z + 0.26] }), cloth),
+    tint(
+      put(softBox(0.43, 0.66, 0.1, 10), {
+        at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, z],
+        turn: [-0.12, 0, 0],
+      }),
+      cloth,
+    ),
+  );
+  /* The headrest cover, on the front of the back. */
+  add(
+    parts,
+    'cover',
+    tint(
+      put(softBox(0.34, 0.17, 0.02, 6), {
+        at: [x, C.backTopY - 0.1, z + 0.065],
+        turn: [-0.12, 0, 0],
+      }),
+      K.headrest,
+    ),
+  );
+  /* The back's moulded shell, with a screen, the stowed tray and its latch. */
+  const backZ = z - 0.07;
+  add(
+    parts,
+    'plastic',
+    tint(
+      put(softBox(0.45, 0.72, 0.05, 8), {
+        at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, backZ],
+        turn: [-0.12, 0, 0],
+      }),
+      K.plastic,
+    ),
+    tint(put(softBox(0.38, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), K.plastic),
+    tint(put(softBox(0.44, 0.05, 0.4, 6), { at: [x, C.cushionY - 0.13, z + 0.24] }), K.dark),
+  );
+  add(
+    parts,
+    'dark',
+    /* The screen's bezel, and the seat pocket. */
+    tint(put(box(0.25, 0.17, 0.012), { at: [x, 0.97, backZ - 0.03], turn: [-0.12, 0, 0] }), K.dark),
+    tint(put(softBox(0.36, 0.17, 0.025, 4), { at: [x, 0.36, backZ - 0.035] }), K.dark),
+    /* The two belt halves lying on the cushion. */
+    tint(put(box(0.05, 0.006, 0.2), { at: [x - 0.08, C.cushionY + 0.006, z + 0.3] }), '#3a3f46'),
+    tint(put(box(0.05, 0.006, 0.2), { at: [x + 0.08, C.cushionY + 0.006, z + 0.3] }), '#3a3f46'),
+  );
+  add(
+    parts,
+    'screen',
+    put(box(0.22, 0.14, 0.004), { at: [x, 0.97, backZ - 0.037], turn: [-0.12, 0, 0] }),
+  );
+  add(
+    parts,
+    'metal',
+    /* The tray's latch, the belt's buckle, and the legs. */
+    tint(put(box(0.05, 0.016, 0.012), { at: [x, 0.8, backZ - 0.05] }), K.metal),
+    tint(put(softBox(0.07, 0.012, 0.05, 4), { at: [x, C.cushionY + 0.012, z + 0.3] }), K.metal),
+    rod([x - 0.14, 0, z + 0.36], [x - 0.14, C.cushionY - 0.14, z + 0.32], 0.016, 8),
+    rod([x + 0.14, 0, z + 0.06], [x + 0.14, C.cushionY - 0.14, z + 0.08], 0.016, 8),
+  );
+  /* The card and the magazine standing up out of the pocket. */
+  add(
+    parts,
+    'cover',
+    tint(put(box(0.12, 0.1, 0.004), { at: [x - 0.08, 0.47, backZ - 0.05] }), '#f2c75c'),
+    tint(put(box(0.14, 0.08, 0.004), { at: [x + 0.07, 0.46, backZ - 0.045] }), '#33506b'),
+  );
+}
+
+/** One row: six seats, their armrests, and what is above and beside them. */
+function row(parts: CabinParts): void {
+  const z = cabinRowZ(0);
+  for (let s = 0; s < 6; s += 1) seat(parts, cabinSeatX(s), z, s === 1 || s === 4);
+  /* Armrests: four to a block, with the recline and call buttons on the aisle one. */
+  for (const block of [1, -1]) {
+    for (let k = 0; k <= 3; k += 1) {
+      const x = block * (C.aisle / 2 + k * C.seatWidth);
+      add(
+        parts,
+        'plastic',
+        tint(put(softBox(0.05, 0.06, 0.42, 6), { at: [x, 0.66, z + 0.22] }), K.plastic),
+        tint(put(softBox(0.04, 0.2, 0.06, 4), { at: [x, 0.55, z + 0.06] }), K.plastic),
+      );
+      if (k === 0) {
+        add(
+          parts,
+          'metal',
+          tint(put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, 0.695, z + 0.34] }), K.metal),
+          tint(put(blob(0.018, 0.008, 0.018, 8, 4), { at: [x, 0.695, z + 0.29] }), '#7fd0c8'),
+        );
+      }
+    }
+  }
+  const len = C.pitch - 0.004;
+  const mid = z + 0.3;
+  for (const side of [1, -1]) {
+    /* The bin's body and the service panel under it: lights, gaspers, a call button. */
+    const binX = side * (BIN_FACE_X + 0.4);
+    add(
+      parts,
+      'shell',
+      tint(put(box(0.8, 0.03, len), { at: [binX, BIN_FOOT_Y, mid] }), K.shell),
+      tint(put(box(0.8, 0.02, len), { at: [binX, C.binHingeY + 0.01, mid] }), K.shell),
+    );
+    for (let s = 0; s < 3; s += 1) {
+      const x = side * (BIN_FACE_X + 0.12 + s * 0.2);
+      add(
+        parts,
+        'plastic',
+        tint(
+          put(blob(0.03, 0.012, 0.03, 10, 4), { at: [x, BIN_FOOT_Y - 0.012, mid + 0.12] }),
+          K.plastic,
+        ),
+        tint(
+          put(hoop(0.026, 0.006, 12, 4), {
+            at: [x, BIN_FOOT_Y - 0.016, mid - 0.06],
+            turn: [Math.PI / 2, 0, 0],
+          }),
+          K.metal,
+        ),
+      );
+    }
+    add(
+      parts,
+      'dark',
+      tint(
+        put(box(0.08, 0.008, 0.05), { at: [side * (BIN_FACE_X + 0.68), BIN_FOOT_Y - 0.015, mid] }),
+        K.dark,
+      ),
+    );
+    /* The window: a moulded surround, the pane of sky behind it. */
+    const wx = wallX(C.windowY) - 0.03;
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(softBox(0.05, C.windowSize[1] + 0.12, C.windowSize[0] + 0.12, 8), {
+          at: [side * wx, C.windowY, mid],
+        }),
+        K.plastic,
+      ),
+    );
+    add(
+      parts,
+      'sky',
+      put(box(0.01, C.windowSize[1], C.windowSize[0]), {
+        at: [side * (wx - 0.027), C.windowY, mid],
+      }),
+    );
+  }
+}
+
+/** A polyline swept along the cabin: the sidewalls, as one lining each side. */
+function sweep(points: readonly [number, number][], z0: number, z1: number): BufferGeometry[] {
+  const out: BufferGeometry[] = [];
+  for (let i = 0; i + 1 < points.length; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (a === undefined || b === undefined) continue;
+    const width = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    out.push(
+      put(box(width, 0.02, z0 - z1), {
+        at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + z1) / 2],
+        turn: [0, 0, angle],
+      }),
+    );
+  }
+  return out;
+}
+
+/** The shell: sidewalls up to the bins, ceiling, floor, carpet and bulkheads. */
+function shell(parts: CabinParts): void {
+  const z0 = CABIN_FRONT_Z;
+  const z1 = CABIN_BACK_Z;
+  const length = z0 - z1;
+  const midZ = (z0 + z1) / 2;
+  for (const side of [1, -1]) {
+    const points: [number, number][] = [];
+    for (let k = 0; k <= 10; k += 1) {
+      const y = (BIN_FOOT_Y * k) / 10;
+      points.push([side * wallX(y), y]);
+    }
+    for (const piece of sweep(points, z0, z1)) add(parts, 'shell', tint(piece, K.shell));
+    /* The bins' outer wall, up into the crown. */
+    add(
+      parts,
+      'shell',
+      tint(
+        put(box(0.02, C.binHingeY - BIN_FOOT_Y + 0.1, length), {
+          at: [side * wallX(BIN_FOOT_Y), (BIN_FOOT_Y + C.binHingeY) / 2, midZ],
+        }),
+        K.shell,
+      ),
+    );
+    /* A lit cove along the top of the bins, washing the ceiling. */
+    add(
+      parts,
+      'lit',
+      put(box(0.06, 0.01, length - 0.4), {
+        at: [side * (BIN_FACE_X - 0.02), C.binHingeY + 0.04, midZ],
+      }),
+    );
+  }
+  add(
+    parts,
+    'shell',
+    tint(put(box(2 * BIN_FACE_X + 0.1, 0.03, length), { at: [0, CEILING_Y, midZ] }), K.shell),
+  );
+  add(
+    parts,
+    'carpet',
+    tint(put(box(2 * wallX(0), 0.02, length), { at: [0, -0.01, midZ] }), K.carpet),
+    tint(put(box(C.aisle - 0.06, 0.024, length), { at: [0, -0.008, midZ] }), '#3e4753'),
+  );
+  for (const edge of [-1, 1]) {
+    add(
+      parts,
+      'carpet',
+      tint(
+        put(box(0.03, 0.026, length), { at: [edge * (C.aisle / 2 - 0.03), -0.007, midZ] }),
+        K.carpetStripe,
+      ),
+    );
+  }
+  /* Bulkheads at each end, each with a doorway through the middle. */
+  for (const z of [z0, z1]) {
+    for (const side of [1, -1]) {
+      add(
+        parts,
+        'shell',
+        tint(
+          put(box(wallX(1) - 0.45, 2.2, 0.05), {
+            at: [side * (0.45 + (wallX(1) - 0.45) / 2), 1.1, z],
+          }),
+          K.shell,
+        ),
+      );
+    }
+    add(parts, 'shell', tint(put(box(0.9, 0.2, 0.05), { at: [0, 2.04, z] }), K.shell));
+  }
+}
+
+/** The row kit (drawn once per row) and the shell (drawn once). */
+export function buildCabinKit(): { readonly row: CabinParts; readonly shell: CabinParts } {
+  const rowParts: CabinParts = new Map();
+  const shellParts: CabinParts = new Map();
+  row(rowParts);
+  shell(shellParts);
+  return { row: rowParts, shell: shellParts };
+}
+
+/** A bin door, built with its hinge at the origin and hanging down the aisle face. */
+export function binLid(): BufferGeometry {
+  return join([
+    tint(
+      put(softBox(0.03, C.binHingeY - BIN_FOOT_Y, C.pitch - 0.01, 8), {
+        at: [0, -(C.binHingeY - BIN_FOOT_Y) / 2, 0],
+      }),
+      K.binLid,
+    ),
+    tint(
+      put(box(0.012, 0.03, 0.18), { at: [-0.02, -(C.binHingeY - BIN_FOOT_Y) + 0.06, 0] }),
+      K.metal,
+    ),
+  ]);
+}
+
+/** Where a bin's hinge is, for one side and row. */
+export function binHinge(side: 1 | -1, rowIndex: number): [number, number, number] {
+  return [side * BIN_FACE_X, C.binHingeY, cabinRowZ(rowIndex) + 0.3];
+}
+
+/** The cases jammed in an open bin, and the one hanging out of the stuck bin. */
+export function binCases(side: 1 | -1, rowIndex: number, stuck: boolean): BufferGeometry {
+  const [hx, , hz] = binHinge(side, rowIndex);
+  const colours = ['#8a3b2e', '#33506b', '#5c6166', '#c9a046'];
+  const pieces: BufferGeometry[] = [
+    tint(put(box(0.78, 0.34, C.pitch - 0.02), { at: [hx + side * 0.4, 1.8, hz] }), '#3b3f44'),
+  ];
+  for (let k = 0; k < 2; k += 1) {
+    pieces.push(
+      tint(
+        put(softBox(0.36, 0.24, 0.34, 8), {
+          at: [hx + side * (0.25 + k * 0.03), 1.75 + k * 0.02, hz + (k === 0 ? 0.18 : -0.18)],
+          turn: [0, 0, side * 0.1 * k],
+        }),
+        colours[(rowIndex + k) % colours.length] ?? '#5c6166',
+      ),
+    );
+  }
+  if (stuck) {
+    /* The one that will not go in: a case standing half out over the aisle. */
+    pieces.push(
+      tint(
+        put(softBox(0.36, 0.24, 0.42, 8), {
+          at: [hx - side * 0.06, 1.78, hz],
+          turn: [0, 0, side * 0.35],
+        }),
+        '#b4566a',
+      ),
+    );
+  }
+  return join(pieces);
+}
+
+/** A tray table down with a cup on it, for one row and seat. */
+export function trayDown(rowIndex: number, seatIndex: number): BufferGeometry {
+  const x = cabinSeatX(seatIndex);
+  const z = cabinRowZ(rowIndex) + C.pitch - 0.35;
+  return join([
+    tint(put(softBox(0.38, 0.02, 0.26, 6), { at: [x, 0.7, z] }), K.plastic),
+    tint(put(rod([x - 0.17, 0.69, z + 0.13], [x - 0.17, 0.69, z + 0.3], 0.008, 6), {}), K.metal),
+    tint(put(rod([x + 0.17, 0.69, z + 0.13], [x + 0.17, 0.69, z + 0.3], 0.008, 6), {}), K.metal),
+    tint(put(blob(0.035, 0.05, 0.035, 12, 6), { at: [x + 0.08, 0.76, z - 0.03] }), '#f4f2ec'),
+    tint(put(box(0.12, 0.004, 0.09), { at: [x - 0.06, 0.712, z] }), '#ffffff'),
+  ]);
+}
+
+/** A lit reading light for one row and seat. */
+export function readingLight(rowIndex: number, seatIndex: number): BufferGeometry {
+  const side = seatIndex < 3 ? 1 : -1;
+  const s = seatIndex < 3 ? 2 - seatIndex : seatIndex - 3;
+  const x = side * (BIN_FACE_X + 0.12 + s * 0.2);
+  return put(blob(0.026, 0.008, 0.026, 10, 4), {
+    at: [x, BIN_FOOT_Y - 0.02, cabinRowZ(rowIndex) + 0.42],
+  });
+}
+
+/** A window's blind, pulled down from its head by `share` of the window. */
+export function blind(side: 1 | -1, rowIndex: number, share: number): BufferGeometry | null {
+  if (share <= 0) return null;
+  const h = C.windowSize[1] * share;
+  const wx = wallX(C.windowY) - 0.03;
+  return tint(
+    put(box(0.006, h, C.windowSize[0] + 0.01), {
+      at: [side * (wx - 0.022), C.windowY + C.windowSize[1] / 2 - h / 2, cabinRowZ(rowIndex) + 0.3],
+    }),
+    '#e8e4dc',
+  );
+}
+
+/** The crew's trolley, standing in the aisle at a row, with drawers and a top. */
+export function trolley(rowIndex: number): BufferGeometry {
+  const z = cabinRowZ(rowIndex) + 0.3;
+  const pieces: BufferGeometry[] = [
+    tint(put(softBox(0.3, 0.98, 0.78, 8), { at: [0, 0.52, z] }), K.trolley),
+    tint(put(softBox(0.32, 0.03, 0.8, 6), { at: [0, 1.02, z] }), K.dark),
+  ];
+  for (let d = 0; d < 4; d += 1) {
+    pieces.push(
+      tint(put(box(0.31, 0.012, 0.74), { at: [0, 0.2 + d * 0.22, z] }), '#9da1a6'),
+      tint(put(box(0.04, 0.03, 0.12), { at: [0.16, 0.3 + d * 0.22, z + 0.3] }), K.metal),
+    );
+  }
+  for (const [dx, dz] of [
+    [-0.1, -0.32],
+    [0.1, -0.32],
+    [-0.1, 0.32],
+    [0.1, 0.32],
+  ] as const) {
+    pieces.push(tint(put(blob(0.03, 0.03, 0.03, 8, 4), { at: [dx, 0.03, z + dz] }), K.dark));
+  }
+  /* Cups and a jug on the top. */
+  pieces.push(
+    tint(put(blob(0.05, 0.09, 0.05, 12, 6), { at: [0, 1.12, z + 0.2] }), K.metal),
+    tint(put(blob(0.03, 0.04, 0.03, 10, 4), { at: [0.05, 1.07, z - 0.15] }), '#f4f2ec'),
+    tint(put(blob(0.03, 0.04, 0.03, 10, 4), { at: [-0.05, 1.07, z - 0.22] }), '#f4f2ec'),
+  );
+  return join(pieces);
+}
+
+/** One slot's parts as one geometry, or null. */
+export function joinedCabinSlot(parts: CabinParts, slot: CabinSlot): BufferGeometry | null {
+  const list = parts.get(slot);
+  if (list === undefined || list.length === 0) return null;
+  return TEXTURED.has(slot) ? joinTextured(list) : join(list);
+}
+
+/** The slots drawn with a picture on them, which must keep their texture coordinates. */
+const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky']);
+
+/**
+ * Merge pieces that carry a picture. `join` drops texture coordinates
+ * (nothing else in the kit is textured), which left every window pane and
+ * seat-back screen sampling one corner of its picture: a flat white pane.
+ */
+function joinTextured(list: readonly BufferGeometry[]): BufferGeometry {
+  const pieces = list.map((piece) => {
+    const flat = piece.index === null ? piece : piece.toNonIndexed();
+    flat.deleteAttribute('color');
+    if (flat.getAttribute('normal') === undefined) flat.computeVertexNormals();
+    return flat;
+  });
+  return mergeGeometries(pieces, false) ?? new BufferGeometry();
+}

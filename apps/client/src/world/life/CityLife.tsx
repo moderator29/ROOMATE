@@ -31,7 +31,9 @@ import {
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
+import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
+import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -64,6 +66,8 @@ interface CityLifeProps {
    * a frame; and because the scene never feeds this hour back in as
    * `hours`, the crowd is never restarted by its own clock.
    */
+  /** Breath clouds in the cold, for everybody near the lens (`WINTER.breath`). */
+  readonly breathe?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
   /**
@@ -98,6 +102,7 @@ export function CityLife({
   frozen = false,
   weather,
   onSky,
+  breathe = false,
   onSample,
   keepOut,
 }: CityLifeProps): React.JSX.Element {
@@ -106,6 +111,8 @@ export function CityLife({
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  /* Where the crowd stands, for the traffic to stop short of. */
+  const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
   const roles = useRef<ReadonlyMap<string, string>>(rolesOf(crowd.current));
   const [glow, setGlow] = useState(0);
@@ -145,6 +152,7 @@ export function CityLife({
       keepOut === undefined
         ? stepped.snapshot.people
         : stepped.snapshot.people.filter((person) => outside(keepOut, person));
+    reportCharacters(presence, people.current);
 
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
@@ -177,6 +185,12 @@ export function CityLife({
         rolesRef={roles}
       />
       <Lamps layout={layout} strength={glow} />
+      {breathe ? (
+        <Breath
+          heads={() => people.current.map((p) => ({ id: p.id, x: p.x, z: p.z, facing: p.facing }))}
+          viewerRef={viewerRef}
+        />
+      ) : null}
     </group>
   );
 }

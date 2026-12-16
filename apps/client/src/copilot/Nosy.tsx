@@ -44,6 +44,7 @@ import { NosyPrivacy } from './NosyPrivacy.tsx';
 import { useNosy, type NosyTurn } from './nosyStore.ts';
 import { useNosySettings } from './settings.ts';
 import styles from './nosy.module.css';
+import { isTyping } from '../input/typing.ts';
 
 /** Must match the exit animation in nosy.module.css. */
 const EXIT_MS = 220;
@@ -122,8 +123,7 @@ export function Nosy(): React.JSX.Element | null {
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== '/' || useNosy.getState().open || dismissHeld()) return;
-      const target = event.target;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      if (isTyping(event.target)) return;
       event.preventDefault();
       toggle(true);
     };

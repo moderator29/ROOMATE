@@ -27,28 +27,43 @@ import {
   compressible,
   judgeFirstLoad,
   kindOf,
+  splitAtCutoff,
   type FirstLoadFile,
-  type LoadedFile,
   type LoadStep,
+  type TimedFile,
 } from './report.ts';
+import {
+  FIRST_PLAYABLE_MARK,
+  FIRST_PLAYABLE_SETTLE_MS,
+} from '../../packages/content/src/perf/budgets.ts';
 import { DIST, writeFirstLoad } from './files.ts';
 
 interface Pending {
   url: string;
   mimeType: string;
   cached: boolean;
+  requestedAt: number;
 }
 
 class Recorder {
   private readonly pending = new Map<string, Pending>();
   private readonly inFlight = new Set<string>();
-  private files: LoadedFile[] = [];
+  private readonly askedAt = new Map<string, number>();
+  private files: TimedFile[] = [];
   private bodies: Promise<void>[] = [];
   lastActivity = Date.now();
 
   constructor(private readonly cdp: CDPSession) {
     cdp.on('Network.requestWillBeSent', (event) => {
       this.inFlight.add(event.requestId);
+      /* A redirect re-sends the same id: the first ask is the one that counts. */
+      /*
+       * The browser's own clock for when it asked, not when this process
+       * heard: on a loaded machine the events arrive seconds late, and the
+       * cutoff below is taken on the same browser clock.
+       */
+      if (!this.askedAt.has(event.requestId))
+        this.askedAt.set(event.requestId, event.wallTime * 1000);
       this.lastActivity = Date.now();
     });
     cdp.on('Network.responseReceived', (event) => {
@@ -56,6 +71,7 @@ class Recorder {
       this.pending.set(event.requestId, {
         url: response.url,
         mimeType: response.mimeType,
+        requestedAt: this.askedAt.get(event.requestId) ?? Date.now(),
         cached:
           response.fromDiskCache === true ||
           response.fromServiceWorker === true ||
@@ -76,8 +92,9 @@ class Recorder {
       if (seen === undefined || seen.cached || !/^https?:/.test(seen.url)) return;
       const kind = kindOf(seen.url, seen.mimeType);
       const wireBytes = event.encodedDataLength;
+      const { requestedAt } = seen;
       if (!compressible(seen.url, kind)) {
-        this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind });
+        this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind, requestedAt });
         return;
       }
       this.bodies.push(
@@ -93,10 +110,17 @@ class Recorder {
               wireBytes,
               servedBytes: Math.min(brotli.byteLength, raw.byteLength),
               kind,
+              requestedAt,
             });
           })
           .catch(() => {
-            this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind });
+            this.files.push({
+              url: seen.url,
+              wireBytes,
+              servedBytes: wireBytes,
+              kind,
+              requestedAt,
+            });
           }),
       );
     });
@@ -113,7 +137,7 @@ class Recorder {
   }
 
   /** The files finished since the last call. */
-  async take(): Promise<LoadedFile[]> {
+  async take(): Promise<TimedFile[]> {
     await Promise.all(this.bodies);
     const taken = this.files;
     this.files = [];
@@ -135,7 +159,57 @@ async function step(
   /* The quiet window starts at the action, not at the last step's final response. */
   recorder.lastActivity = Date.now();
   await recorder.settle(QUIET_MS, STEP_TIMEOUT_MS);
-  return { name, description, files: await recorder.take() };
+  return { name, description, files: splitAtCutoff(await recorder.take(), Infinity).first };
+}
+
+/**
+ * The step that ends the first load. It waits for the game's own
+ * first-playable mark, then the fixed settle, and takes that moment as the
+ * cutoff. It still waits for the network to go quiet, so everything the
+ * game asks for afterwards is measured, but those files arrive late and are
+ * held to their own budget.
+ */
+async function playableStep(
+  recorder: Recorder,
+  page: Page,
+  name: string,
+  description: string,
+  act: () => Promise<void>,
+): Promise<{ step: LoadStep; late: LoadStep }> {
+  await act();
+  /* A string, because this package is compiled without the DOM's types. */
+  await page.waitForFunction(
+    `performance.getEntriesByName(${JSON.stringify(FIRST_PLAYABLE_MARK)}).length > 0`,
+    undefined,
+    { timeout: STEP_TIMEOUT_MS, polling: 100 },
+  );
+  const markedAt = Number(
+    await page.evaluate(
+      `performance.getEntriesByName(${JSON.stringify(FIRST_PLAYABLE_MARK)})[0].startTime`,
+    ),
+  );
+  /* The mark on the browser's wall clock, the clock the requests are timed on. */
+  const markedAtWall = Number(await page.evaluate('performance.timeOrigin')) + markedAt;
+  console.log(`First playable ${(markedAt / 1000).toFixed(1)} s after the flat's page opened.`);
+  await new Promise((done) => setTimeout(done, FIRST_PLAYABLE_SETTLE_MS));
+  /*
+   * Taken from the mark itself, not from when this process noticed it: the
+   * page polls between frames, and on a loaded machine a frame can take
+   * seconds, so a cutoff taken here once counted dressing asked for 6 s
+   * after the mark as first load (16 December, 9.31 MB).
+   */
+  const cutoff = markedAtWall + FIRST_PLAYABLE_SETTLE_MS;
+  recorder.lastActivity = Date.now();
+  await recorder.settle(QUIET_MS, STEP_TIMEOUT_MS);
+  const { first, late } = splitAtCutoff(await recorder.take(), cutoff);
+  return {
+    step: { name, description, files: first },
+    late: {
+      name: 'Arrives late',
+      description: 'What the game asks for once the player can play: late roommates, dressing.',
+      files: late,
+    },
+  };
 }
 
 async function visible(page: Page, selector: string): Promise<void> {
@@ -179,23 +253,24 @@ async function main(): Promise<void> {
         await page.evaluate("window.location.hash = '#create'");
       }),
     );
-    steps.push(
-      await step(
-        recorder,
-        'The flat',
-        'Made, they arrive in Flat 3B and the game draws.',
-        async () => {
-          await page.addInitScript(seedScript('medium'));
-          await page.goto('/#play');
-          await visible(page, 'canvas');
-        },
-      ),
+    const flat = await playableStep(
+      recorder,
+      page,
+      'The flat',
+      'Made, they arrive in Flat 3B: up to the player in and the flat drawn.',
+      async () => {
+        await page.addInitScript(seedScript('medium'));
+        await page.goto('/#play');
+        await visible(page, 'canvas');
+      },
     );
+    steps.push(flat.step);
 
     const load: FirstLoadFile = {
       measuredAt: new Date().toISOString(),
       viewport: `${viewport.width}x${viewport.height}`,
       steps,
+      late: flat.late,
     };
     writeFirstLoad(load);
     const verdict = judgeFirstLoad(load);
@@ -209,7 +284,11 @@ async function main(): Promise<void> {
     console.log(
       `First load: ${mb(verdict.totalServedBytes)} MB as served (${mb(verdict.totalWireBytes)} MB uncompressed); first-screen script ${(verdict.initialScriptBytes / 1000).toFixed(0)} KB. ${verdict.pass ? 'PASS' : 'FAIL'}`,
     );
-    process.exitCode = verdict.pass ? 0 : 1;
+    console.log(
+      `Arrives late: ${String(flat.late.files.length)} files, ${mb(verdict.lateServedBytes)} MB as served. ${verdict.latePass ? 'PASS' : 'FAIL'}`,
+    );
+    /* Late bytes fail the run too, now that they are under their 4 MB (DECISIONS, 16 December). */
+    process.exitCode = verdict.pass && verdict.latePass ? 0 : 1;
   } finally {
     await browser.close();
     served.stop();

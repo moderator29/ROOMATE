@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-bag-shelf",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-bag-shelf/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bag shelf, lit, with handbags",
+    "credit": null
+  },
+  "sourceTriangles": 6852,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4848,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 73888,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1936,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 163772,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 470,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 40912,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-bag-shelf/kit-luxe-bag-shelf.lod2.glb"
+    }
+  ],
+  "totalBytes": 278572,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

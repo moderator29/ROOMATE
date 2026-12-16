@@ -26,8 +26,8 @@ import { useWorldPhase } from '../../shell/useWorldPhase.ts';
 import { useRouter } from '../../state/router.ts';
 import { chanceOf, rarityLabel, rarityOf } from './odds.ts';
 import {
+  deviceSpin,
   newClientSeed,
-  serverSpin,
   verifySpin,
   type SpinResult,
   type SpinService,
@@ -39,7 +39,15 @@ type Phase =
   | { readonly kind: 'advert' }
   | { readonly kind: 'turning' }
   | { readonly kind: 'door'; readonly result: SpinResult; readonly checked: boolean }
-  | { readonly kind: 'you'; readonly characterId: CharacterId; readonly checked: boolean | null }
+  | {
+      readonly kind: 'you';
+      readonly characterId: CharacterId;
+      readonly checked: boolean | null;
+      /** Dealt on this phone rather than by the hosted spin. */
+      readonly onDevice: boolean;
+      /** Device milliseconds a re-spin opens at, or null when open or unknown. */
+      readonly respinAt: number | null;
+    }
   | { readonly kind: 'closed' };
 
 /**
@@ -61,7 +69,14 @@ export interface SpinScreenProps {
  * before a frame of the door plays; this screen only shows it, and checks
  * it on the device.
  */
-export function SpinScreen({ service = serverSpin }: SpinScreenProps): React.JSX.Element {
+/**
+ * The deal runs on this device until the hosted spin is approved (DECISIONS,
+ * 16 December): one service for the app, so its pending promise survives a
+ * re-render.
+ */
+const ON_DEVICE = deviceSpin();
+
+export function SpinScreen({ service = ON_DEVICE }: SpinScreenProps): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const go = useRouter((s) => s.go);
   const phase0 = useWorldPhase();
@@ -76,7 +91,13 @@ export function SpinScreen({ service = serverSpin }: SpinScreenProps): React.JSX
       .then((standing) => {
         setPhase(
           standing.kind === 'spun'
-            ? { kind: 'you', characterId: standing.characterId, checked: null }
+            ? {
+                kind: 'you',
+                characterId: standing.characterId,
+                checked: null,
+                onDevice: service === ON_DEVICE,
+                respinAt: standing.respinAt,
+              }
             : { kind: 'advert' },
         );
       })
@@ -105,7 +126,13 @@ export function SpinScreen({ service = serverSpin }: SpinScreenProps): React.JSX
   useEffect(() => {
     if (phase.kind !== 'door') return;
     const timer = window.setTimeout(() => {
-      setPhase({ kind: 'you', characterId: phase.result.characterId, checked: phase.checked });
+      setPhase({
+        kind: 'you',
+        characterId: phase.result.characterId,
+        checked: phase.checked,
+        onDevice: phase.result.onDevice === true,
+        respinAt: null,
+      });
     }, DOOR_MS);
     return () => {
       window.clearTimeout(timer);
@@ -173,6 +200,8 @@ export function SpinScreen({ service = serverSpin }: SpinScreenProps): React.JSX
         <Reveal
           characterId={phase.characterId}
           checked={phase.checked}
+          onDevice={phase.onDevice}
+          canRespin={!phase.onDevice || (phase.respinAt !== null && Date.now() >= phase.respinAt)}
           onMoveIn={() => {
             go('play');
           }}
@@ -280,6 +309,10 @@ interface RevealProps {
   readonly characterId: CharacterId;
   /** null when the result came from the saved standing, not a fresh draw. */
   readonly checked: boolean | null;
+  /** Dealt on this phone: the proof line says so instead of claiming a check. */
+  readonly onDevice: boolean;
+  /** A re-spin is offered only once the wait after a deal has passed. */
+  readonly canRespin: boolean;
   readonly onMoveIn: () => void;
   readonly onCast: () => void;
   readonly onRespin: () => void;
@@ -289,6 +322,8 @@ interface RevealProps {
 function Reveal({
   characterId,
   checked,
+  onDevice,
+  canRespin,
   onMoveIn,
   onCast,
   onRespin,
@@ -320,15 +355,17 @@ function Reveal({
             )}
           </span>
           {/* Quiet, in the header row: never the thing the eye lands on. */}
-          <Button
-            variant="ghost"
-            size="s"
-            onClick={onRespin}
-            icon={<RotateCcw size={18} aria-hidden="true" />}
-            testId="spin-respin"
-          >
-            {t('spin.action.respin')}
-          </Button>
+          {canRespin ? (
+            <Button
+              variant="ghost"
+              size="s"
+              onClick={onRespin}
+              icon={<RotateCcw size={18} aria-hidden="true" />}
+              testId="spin-respin"
+            >
+              {t('spin.action.respin')}
+            </Button>
+          ) : null}
         </div>
         <h1 className={styles.name}>{character.name}</h1>
         <p className={styles.line}>{life.teaser}</p>
@@ -346,7 +383,12 @@ function Reveal({
             <dd className={styles.coins}>{formatCoins(life.startCoinsMinor)}</dd>
           </div>
         </dl>
-        {checked === null ? null : (
+        {onDevice ? (
+          <p className={styles.checked} data-testid="spin-proof">
+            <KeyRound size={18} aria-hidden="true" />
+            {t('spin.reveal.device')}
+          </p>
+        ) : checked === null ? null : (
           <p className={checked ? styles.checked : styles.unchecked} data-testid="spin-proof">
             {checked ? (
               <ShieldCheck size={18} aria-hidden="true" />

@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-floor-marble-tiles",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-floor-marble-tiles/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Marble floor, 80 cm tiles, 2.4 m module",
+    "credit": null
+  },
+  "sourceTriangles": 1098,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1098,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 80904,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1098,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 80904,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 4,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 25044,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-floor-marble-tiles/kit-luxe-floor-marble-tiles.lod2.glb"
+    }
+  ],
+  "totalBytes": 186852,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

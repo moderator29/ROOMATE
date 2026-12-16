@@ -1,0 +1,17 @@
+{
+  "id": "kit-bedroom-throne-chair",
+  "pieces": [
+    {
+      "site": "Sketchfab",
+      "url": "https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b",
+      "title": "Office Chair",
+      "creator": "clon6767",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"Office Chair\" (https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b) by clon6767 (https://sketchfab.com/clon6767), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+    }
+  ],
+  "ownParts": false,
+  "triangles": 6978,
+  "size": [0.69, 1.2, 0.758]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-print-landscape",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-print-landscape/kit-living-print-landscape.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-print-landscape/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Framed print, landscape, black frame",
+    "credit": null
+  },
+  "sourceTriangles": 542,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 542,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 1024,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 25240,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 542,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 17284,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 11272,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-print-landscape/kit-living-print-landscape.lod2.glb"
+    }
+  ],
+  "totalBytes": 53796,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-16"
+}

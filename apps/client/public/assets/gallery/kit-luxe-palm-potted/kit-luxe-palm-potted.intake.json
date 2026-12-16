@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-palm-potted",
+  "kind": "tree",
+  "source": "assets/gallery/candidates/kit-luxe-palm-potted/kit-luxe-palm-potted.glb",
+  "provenance": {
+    "licence": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/92f75abd656049608248cf76a8c88136",
+    "author": "AllQuad",
+    "title": "Areca palm in a pot",
+    "credit": "\"[FREE] Dyspis Lutescens - Potted Palm\" (https://sketchfab.com/3d-models/92f75abd656049608248cf76a8c88136) by AllQuad (https://sketchfab.com/AllQuad), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE."
+  },
+  "sourceTriangles": 35202,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2906,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 7,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 8000,
+        "textureSize": 1024
+      },
+      "bytes": 133304,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 2421,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 7,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2500,
+        "textureSize": 512
+      },
+      "bytes": 185848,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 581,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 7,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 600,
+        "textureSize": 256
+      },
+      "bytes": 64132,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.lod2.glb"
+    }
+  ],
+  "totalBytes": 383284,
+  "downloadBudget": 900000,
+  "pass": true,
+  "date": "2026-12-15"
+}

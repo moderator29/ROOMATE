@@ -1,0 +1,50 @@
+{
+  "bytes": 250108,
+  "triangles": 3756,
+  "vertices": 2580,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["oak", "kit-palette", "marble-warm-white"],
+  "textures": [
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    { "name": "marble-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 5712 },
+    {
+      "name": "marble-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17694
+    },
+    {
+      "name": "marble-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2900
+    }
+  ],
+  "textureBytes": 141086,
+  "sizeMetres": [1.84, 0.92, 0.926],
+  "min": [-0.92, 0, -0.463],
+  "max": [0.92, 0.92, 0.463],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

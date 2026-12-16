@@ -64,9 +64,11 @@ function liveThrough(stepSeconds: number, simHours: number, seed: number): strin
 }
 
 describe('the roommates and the furniture', () => {
+  /* Two sim days at a quarter-minute step is a long walk: about 5 s on a
+     loaded machine, so it gets its own time; what it checks is unchanged. */
   it('nobody walks through anything over two days, at a frame-sized step', () => {
     expect(liveThrough(0.25, 48, 7)).toEqual([]);
-  });
+  }, 30_000);
 
   it('nor at the one-minute step a server tick takes, with another seed', () => {
     expect(liveThrough(CLOCK.secondsPerSimHour / 60, 48, 31)).toEqual([]);

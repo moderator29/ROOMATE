@@ -1,0 +1,41 @@
+{
+  "bytes": 255288,
+  "triangles": 1324,
+  "vertices": 1072,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "terry-oatmeal", "terry-sage", "terry-cream"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    { "name": "terry-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 96142 },
+    { "name": "terry-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 574 },
+    {
+      "name": "terry-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 110314
+    }
+  ],
+  "textureBytes": 208538,
+  "sizeMetres": [0.644, 1.068, 0.732],
+  "min": [-0.322, 0, -0.366],
+  "max": [0.322, 1.068, 0.366],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

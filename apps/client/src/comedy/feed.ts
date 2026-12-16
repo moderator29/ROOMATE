@@ -12,6 +12,7 @@ import type { ComedyStageMessage } from '@roomate/shared';
 import type { ComedyStage } from '@roomate/sim';
 import { useComedy as useComedyFeed } from '../state/comedy.ts';
 import { receiveStage } from './stage.ts';
+import { staged } from './showcase/useShowcase.ts';
 
 const TONES: readonly Tone[] = ['calm', 'loud', 'whisper', 'sing'];
 const STINGS: readonly ComedySting[] = ['catch', 'fall', 'reveal', 'trombone', 'alarm'];
@@ -100,6 +101,9 @@ export function followComedy(): () => void {
     if (state.stages === seen) return;
     const fresh = state.stages.filter((stage) => !seen.includes(stage));
     seen = state.stages;
-    for (const stage of fresh) receiveStage(toStage(stage));
+    for (const stage of fresh) {
+      /* The night showcase stages its own bodies, lines and choice. */
+      if (!staged(stage.runId)) receiveStage(toStage(stage));
+    }
   });
 }

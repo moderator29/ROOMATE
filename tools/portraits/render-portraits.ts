@@ -31,7 +31,11 @@ import sharp from 'sharp';
 
 /** A port of our own, so a dev server somebody else is using is left alone. */
 const PORT = 5181;
-const PAGE_URL = `http://localhost:${String(PORT)}/portrait.html`;
+/** `PORTRAIT_BOOTH=<origin>` reuses a dev server already running instead of starting one. */
+const BOOTH = process.env['PORTRAIT_BOOTH'];
+const PAGE_URL = `${BOOTH ?? `http://localhost:${String(PORT)}`}/portrait.html`;
+/** `pnpm portraits <id> ...` renders only those raccoons; none named renders the cast. */
+const ONLY = process.argv.slice(2);
 
 const OUT_DIR = fileURLToPath(
   new URL('../../apps/client/public/assets/portraits/', import.meta.url),
@@ -141,7 +145,7 @@ async function write(
 
 async function run(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
-  const server = await startServer();
+  const server = BOOTH === undefined ? await startServer() : null;
   let browser: Browser | undefined;
   try {
     const launchPath = chromiumPath();
@@ -167,7 +171,7 @@ async function run(): Promise<void> {
     });
 
     let total = 0;
-    for (const id of plan.characters) {
+    for (const id of plan.characters.filter((c) => ONLY.length === 0 || ONLY.includes(c))) {
       const sizes: string[] = [];
       for (const variant of plan.variants) {
         const dataUrl = await page.evaluate(
@@ -197,7 +201,7 @@ async function run(): Promise<void> {
     console.log(`Written to apps/client/public/assets/portraits/ at ${render(plan)}.`);
   } finally {
     await browser?.close();
-    server.kill();
+    server?.kill();
   }
 }
 

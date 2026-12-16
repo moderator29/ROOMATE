@@ -55,6 +55,10 @@ const Showcase = lazy(async () => {
   return { default: module.Showcase };
 });
 
+const FilmPage = lazy(async () => {
+  const { FilmPage: page } = await import('../dev/film/FilmPage.tsx');
+  return { default: page };
+});
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -120,6 +124,14 @@ export function App(): React.JSX.Element {
     );
   }
 
+  if (isDev && query.get('film') === '1') {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <FilmPage reelId={query.get('reel') ?? 'open'} />
+      </Suspense>
+    );
+  }
+
   if (isDev && query.has('room')) {
     return (
       <Suspense fallback={<SceneLoading />}>
@@ -135,6 +147,11 @@ export function App(): React.JSX.Element {
 
   if (isDev && query.has('recap')) {
     return <DevRecap mode={query.get('recap') ?? undefined} />;
+  }
+
+  /* A render that throws, to prove the app-wide net catches it (e2e only). */
+  if (isDev && query.has('crash')) {
+    return <Crash />;
   }
 
   if (isDev && query.has('error')) {
@@ -161,4 +178,9 @@ export function App(): React.JSX.Element {
   }
 
   return <Router />;
+}
+
+/** Throws on render: the dev-only stand-in for a screen that breaks. */
+function Crash(): React.JSX.Element {
+  throw new Error('A screen broke on purpose (?crash).');
 }

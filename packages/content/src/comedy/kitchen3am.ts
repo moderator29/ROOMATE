@@ -203,7 +203,7 @@ const GYM_BRO: readonly Blocking[] = [
   {
     from: 7.2,
     to: 14.0,
-    path: [OFFSTAGE_GYM, [9.3, 5.5], [9.35, 4.2], CATCH],
+    path: [OFFSTAGE_GYM, [9.3, 5.5], [9.2, 4.2], [9.15, 3.0], CATCH],
     expression: 'sleepy',
     gesture: 'yawn',
   },
@@ -263,7 +263,7 @@ const GYM_BRO: readonly Blocking[] = [
   {
     from: 29.7,
     to: 33.6,
-    path: [CATCH, [9.3, 3.45], [8.05, 4.25], [6.1, 4.4], TABLE_WEST],
+    path: [CATCH, [9.3, 2.6], [9.2, 3.45], [8.05, 4.25], [6.1, 4.4], TABLE_WEST],
     expression: 'hungry',
   },
   { from: 33.6, to: 36.4, at: TABLE_WEST, look: 'freeloader', expression: 'angry' },
@@ -304,7 +304,7 @@ const BILL_PAYER: readonly Blocking[] = [
   {
     from: 38.6,
     to: 45.5,
-    path: [OFFSTAGE_BILL, [9.4, 5.5], [9.5, 4.0], BILL_STOP],
+    path: [OFFSTAGE_BILL, [9.2, 5.5], [9.15, 4.0], BILL_STOP],
     expression: 'sleepy',
     gesture: 'yawn',
   },
@@ -493,6 +493,8 @@ export const KITCHEN_3AM: DirectedScene = {
   ],
   dressing: DRESSING,
   struck: ['bin-bag'],
+  /* Tuesday on the worktop under the window, which is banned, watching the thief the whole time. */
+  witness: { at: [11.25, 0.92, 0.36], clip: 'sit', watches: 'freeloader' },
   camera: [
     { t: 0, target: [8.8, 0.7, 2.9], azimuth: 24, pitch: 44, distance: 8.6 },
     { t: 5.5, target: [8.9, 0.85, 2.0], azimuth: 14, pitch: 34, distance: 5.2 },

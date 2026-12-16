@@ -1,0 +1,79 @@
+{
+  "name": "kit-square-cafe-terrace-square",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-square-cafe-terrace-square/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Café terrace with a heater and blankets on the chairs",
+    "credit": null
+  },
+  "sourceTriangles": 5848,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4910,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 12,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 257072,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1936,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 12,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 235268,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 488,
+        "materials": 5,
+        "meshes": 1,
+        "textures": 12,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48184,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-square-cafe-terrace-square/kit-square-cafe-terrace-square.lod2.glb"
+    }
+  ],
+  "totalBytes": 540524,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

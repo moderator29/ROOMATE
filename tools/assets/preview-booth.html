@@ -37,6 +37,7 @@
       import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
       import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
       import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
       const BACKDROP = 0xdcdad6;
       const FOV = 28;
@@ -69,8 +70,25 @@
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environmentIntensity = 1;
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55));
-      const key = new THREE.DirectionalLight(0xfff4e6, 2.4);
+      /* `?hdri=<file>` lights the booth with one of the game's skies instead, so mirrors and chrome have a world to reflect. */
+      const hdri = new URLSearchParams(location.search).get('hdri');
+      if (hdri !== null) {
+        const sky = await new HDRLoader().loadAsync(`/hdri/${encodeURIComponent(hdri)}`);
+        sky.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = pmrem.fromEquirectangular(sky).texture;
+        sky.dispose();
+      }
+      /* `?light=night`: a warm lamp under a dark sky, for the materials board's night half. */
+      const night = new URLSearchParams(location.search).get('light') === 'night';
+      if (night) scene.environmentIntensity = 0.45;
+      scene.add(
+        night
+          ? new THREE.HemisphereLight(0x3a4866, 0x17130f, 0.3)
+          : new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.55),
+      );
+      const key = night
+        ? new THREE.DirectionalLight(0xffc68c, 1.3)
+        : new THREE.DirectionalLight(0xfff4e6, 2.4);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
       key.shadow.bias = -0.0004;

@@ -9,7 +9,8 @@
  * settles the session through the store. Nothing here touches money.
  */
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import {
@@ -35,6 +36,7 @@ import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useJump } from './jumpStore.ts';
 import { JumpScene } from './JumpScene.tsx';
 import styles from './jump.module.css';
+import { isTyping } from '../../input/typing.ts';
 
 const COPY = ACTIVITY_COPY.jump;
 
@@ -151,6 +153,7 @@ export function JumpExperience({
   /* Keyboard on desktop: arrows steer, space or enter is the button. */
   useEffect(() => {
     const down = (event: KeyboardEvent): void => {
+      if (isTyping(event.target)) return;
       if (event.key === 'ArrowLeft') held.current.steer = -1;
       else if (event.key === 'ArrowRight') held.current.steer = 1;
       else if (event.key === ' ' || event.key === 'Enter') {
@@ -192,9 +195,9 @@ export function JumpExperience({
         }}
         camera={{ fov: 55, near: 0.3, far: 9000, position: [-40, 4, 50] }}
       >
-        <Suspense fallback={null}>
+        <ModelBoundary name="jump scene" fade={false}>
           <JumpScene jumpRef={jumpRef} characterId={characterId} />
-        </Suspense>
+        </ModelBoundary>
         <Stepper
           jumpRef={jumpRef}
           held={held}

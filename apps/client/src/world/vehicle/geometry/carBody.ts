@@ -18,7 +18,7 @@
  * Space: metres, nose along +Z, up +Y, the driver on +X. The road is y = 0.
  */
 
-import type { BufferGeometry } from 'three';
+import { Color, type BufferGeometry } from 'three';
 import {
   VEHICLE_LOOK,
   bodyHalfWidth,
@@ -33,9 +33,11 @@ import {
 } from '@roomate/content';
 import { lampCode, vehicleSinks, type Vec, type VehicleSinks } from './buffer.ts';
 import { smoothLine, type Point } from './line.ts';
-import { box, ring, tube } from './parts.ts';
+import { buildLampUnits, isLampUnit } from './lens.ts';
+import { archRadius, capBulge, capScales, flankHalf, type Detail } from './plan.ts';
 
-export type Detail = 'near' | 'far';
+export type { Detail };
+import { box, ring, shell, tube } from './parts.ts';
 
 export interface WheelMount {
   /** Centre of the wheel, in the vehicle's space. */
@@ -257,8 +259,8 @@ function halfRing(
     points.push({ x: Math.max(0, x), y, role });
   };
 
+  /* The floor is flat: its middle and its edge are all it needs. */
   push(0, bot, 'under');
-  push((w - rb) * 0.5, bot, 'under');
   push(w - rb, bot, 'under');
   for (const a of [-Math.PI / 3, -Math.PI / 6, 0]) {
     push(w - rb + rb * Math.cos(a), bot + rb + rb * Math.sin(a), 'corner');
@@ -296,7 +298,7 @@ function halfRing(
 }
 
 /** Which ring points the coarse shell keeps. */
-const FAR_RING = [0, 4, 7, 11, 13, 14, 16, 20, 22] as const;
+const FAR_RING = [0, 3, 6, 10, 12, 13, 15, 19, 21] as const;
 
 function fullRing(half: readonly RingPoint[]): RingPoint[] {
   const ring = [...half];
@@ -309,7 +311,7 @@ function fullRing(half: readonly RingPoint[]): RingPoint[] {
 
 /** Where along the vehicle to cut sections. Denser where the shape turns. */
 function stationsAlong(d: CarBody, kind: VehicleKind, detail: Detail): number[] {
-  const count = detail === 'near' ? Math.round(clamp(kind.length * 2.6, 11, 30)) : 6;
+  const count = detail === 'near' ? Math.round(clamp(kind.length * 2, 9, 24)) : 6;
   const us = new Set<number>();
   for (let i = 0; i <= count; i += 1) us.add(i / count);
   const keys = [
@@ -335,7 +337,7 @@ function stationsAlong(d: CarBody, kind: VehicleKind, detail: Detail): number[] 
     const span = archR / kind.length;
     us.add(clamp(axle - span, 0, 1));
     us.add(clamp(axle + span, 0, 1));
-    const steps = detail === 'near' ? 4 : 3;
+    const steps = detail === 'near' ? 6 : 3;
     for (let i = 1; i < steps; i += 1) us.add(clamp(axle - span + (2 * span * i) / steps, 0, 1));
   }
   if (detail === 'near') {
@@ -355,6 +357,11 @@ function stationsAlong(d: CarBody, kind: VehicleKind, detail: Detail): number[] 
       us.add(clamp(seam - 0.0025, 0, 1));
       us.add(clamp(seam + 0.0025, 0, 1));
     }
+    const half = VEHICLE_LOOK.shutLine.halfWidth;
+    for (const line of shutLines(d).across) {
+      us.add(clamp(line - half, 0, 1));
+      us.add(clamp(line + half, 0, 1));
+    }
   }
   const sorted = [...us].sort((a, b) => a - b);
   const out: number[] = [];
@@ -365,35 +372,6 @@ function stationsAlong(d: CarBody, kind: VehicleKind, detail: Detail): number[] 
   }
   if (out.at(-1) !== 1) out.push(1);
   return out;
-}
-
-function archRadius(kind: VehicleKind): number {
-  return kind.wheelRadius * 1.14 + 0.02;
-}
-
-/**
- * The rings of an end cap, smallest first. Near to, they fall on the edges
- * of the lamps and the grille on that face, so every lens and patch on the
- * front or the back has a clean inner edge instead of a staircase.
- */
-function capScales(d: CarBody, end: 'nose' | 'tail', detail: Detail): readonly number[] {
-  if (detail === 'far') return [0.5];
-  /* The inner edge of the main lamps first, then the widest patch edge
-     that is left: two rings on the face, plus one to round the rim. */
-  const inner = (
-    patches: readonly { readonly from: string; readonly across: readonly [number, number] }[],
-  ): number[] =>
-    patches
-      .filter((patch) => patch.from === end)
-      .flatMap((patch) => patch.across)
-      .filter((share) => share > 0.15 && share < 0.85)
-      .map((share) => Math.round(share * 100) / 100);
-  const lamps = inner(d.lamps.filter((patch) => patch.role === 'head' || patch.role === 'tail'));
-  const rest = inner([...d.lamps, ...d.trim]);
-  const first = lamps.length > 0 ? Math.min(...lamps) : 0.45;
-  const others = rest.filter((share) => Math.abs(share - first) > 0.08);
-  const second = others.length > 0 ? Math.min(...others) : first < 0.5 ? 0.66 : 0.3;
-  return [...new Set([first, second, 0.88])].sort((x, y) => x - y);
 }
 
 function buildStations(d: CarBody, kind: VehicleKind, detail: Detail): Station[] {
@@ -407,45 +385,49 @@ function buildStations(d: CarBody, kind: VehicleKind, detail: Detail): Station[]
   const section = (u: number, scale: number, nudge: number): Station => {
     const z = kind.length / 2 - u * kind.length + nudge;
     let bot = bottom.at(u);
-    let flare = 0;
     for (const axle of carAxles(kind)) {
       const dz = (u - axle) * kind.length;
       if (Math.abs(dz) <= archR + 1e-6) {
         bot = Math.max(bot, kind.wheelRadius + Math.sqrt(Math.max(0, archR * archR - dz * dz)));
       }
-      const reach = archR * 1.3;
-      if (Math.abs(dz) < reach) {
-        const t = 1 - Math.abs(dz) / reach;
-        flare = Math.max(flare, d.archFlareM * t * t * (3 - 2 * t));
-      }
     }
     const t = top.at(u);
     const b = Math.min(bot, t - 0.06);
-    const w = bodyHalfWidth(d, kind.width, u) + flare;
+    const w = flankHalf(d, kind, u);
     const half = halfRing(d, b, belt.at(u), t, w, marks);
     const chosen =
       detail === 'near' ? half : FAR_RING.map((i) => half[i]).filter((p) => p !== undefined);
-    const mid = (b + t) / 2;
+    const kept = (p: RingPoint): boolean =>
+      scale === 1 || p.role === 'side' || p.role === 'shoulder' || p.role === 'corner';
+    const keptYs = chosen.filter(kept).map((p) => p.y);
+    const floor = keptYs.length > 0 ? Math.min(...keptYs) : (b + t) / 2;
+    const ceiling = keptYs.length > 0 ? Math.max(...keptYs) : (b + t) / 2;
+    const squeeze = lerp(scale, 1, 0.35);
     const ringPoints = fullRing(chosen).map((p) => ({
       x: p.x * scale,
       /* The flank's heights stay put on the cap, so a lamp's top and
-         bottom edges carry straight on round the corner onto the face. */
-      y:
-        scale === 1 || p.role === 'side' || p.role === 'shoulder' || p.role === 'corner'
-          ? p.y
-          : mid + (p.y - mid) * lerp(scale, 1, 0.35),
+         bottom edges carry straight on round the corner onto the face.
+         The roof and the floor close in on the flank's own top and
+         bottom, never past them, so a ring never folds over itself. */
+      y: kept(p)
+        ? p.y
+        : p.y > ceiling
+          ? ceiling + (p.y - ceiling) * squeeze
+          : p.y < floor
+            ? floor - (floor - p.y) * squeeze
+            : p.y,
       role: p.role,
     }));
     return { u, z, bot: b, belt: belt.at(u), top: t, half: w, scale, ring: ringPoints };
   };
 
-  /* The nose cap: rings shrinking to a point, pushed forward a little so
-     the front is gently domed rather than a flat plate. */
-  const dome = (scale: number): number => 0.032 * (1 - scale * scale);
-  for (const scale of capScales(d, 'nose', detail)) sections.push(section(0, scale, dome(scale)));
+  /* The nose cap: rings shrinking inwards, rolled forward round the rim
+     and domed across the face (`capBulge`). */
+  for (const scale of capScales(d, 'nose', detail))
+    sections.push(section(0, scale, capBulge(scale)));
   for (const u of stationsAlong(d, kind, detail)) sections.push(section(u, 1, 0));
   for (const scale of [...capScales(d, 'tail', detail)].reverse()) {
-    sections.push(section(1, scale, -dome(scale)));
+    sections.push(section(1, scale, -capBulge(scale)));
   }
   return sections;
 }
@@ -498,6 +480,24 @@ function isGlass(d: CarBody, corners: readonly Corner[]): boolean {
   return false;
 }
 
+/**
+ * The bonnet's and the boot lid's shut lines: across the top just short of
+ * the windscreen and the rear window (`across`, as `u`), and along each
+ * shoulder from there to the end (`along`).
+ */
+function shutLines(d: CarBody): { across: number[]; along: (readonly [number, number])[] } {
+  const inset = VEHICLE_LOOK.shutLine.inset;
+  const bonnet = d.cowl - inset;
+  const across = [bonnet];
+  const along: (readonly [number, number])[] = [[0.004, bonnet]];
+  if (d.tail === 'notch' || d.tail === 'fastback') {
+    const boot = d.rearGlassEnd + inset;
+    across.push(boot);
+    along.push([boot, 0.996]);
+  }
+  return { across, along };
+}
+
 /** The colour and paint weight of a face that is not glass or a lens. */
 function surfaceOf(
   d: CarBody,
@@ -516,10 +516,26 @@ function surfaceOf(
   /* Under the body and up inside each arch: black. */
   if (corners.every((c) => c.role === 'under' || c.role === 'corner')) {
     const archR = archRadius(kind) / kind.length;
-    if (carAxles(kind).some((axle) => uMin >= axle - archR - 1e-6 && uMax <= axle + archR + 1e-6)) {
+    /* Overlapping the arch, not only inside it: the wall where the sill
+       drops back down at each end of the arch is the arch's, and dark. */
+    if (carAxles(kind).some((axle) => uMax > axle - archR + 1e-6 && uMin < axle + archR - 1e-6)) {
       return { colour: ARCH, paint: 0 };
     }
     if (corners.every((c) => c.role === 'under')) return { colour: TRIM, paint: 0 };
+  }
+  const shut = shutLines(d);
+  const lineHalf = VEHICLE_LOOK.shutLine.halfWidth + 1e-4;
+  const overTop = corners.every(
+    (c) => c.role !== 'side' && c.role !== 'corner' && c.role !== 'under',
+  );
+  for (const line of shut.across) {
+    if (overTop && uMin >= line - lineHalf && uMax <= line + lineHalf)
+      return { colour: SEAM, paint: 0 };
+  }
+  if (corners.every((c) => c.role === 'shoulder' && !c.cap)) {
+    for (const [from, to] of shut.along) {
+      if (uMin >= from - 1e-6 && uMax <= to + 1e-6) return { colour: SEAM, paint: 0 };
+    }
   }
   for (const seam of d.seams) {
     if (
@@ -595,7 +611,7 @@ function facesUp(corners: readonly Corner[]): boolean {
   return length > 1e-9 && Math.abs(ny) / length > 0.72;
 }
 
-function lampOf(d: CarBody, corners: readonly Corner[]): LampPatch | null {
+function lampOf(d: CarBody, corners: readonly Corner[], detail: Detail): LampPatch | null {
   const centre = centreOf(corners);
   /* A lamp is set in the face and the wings, never laid flat on the bonnet
      or the boot: a lens that spills over the top is a staircase. Read off
@@ -604,6 +620,8 @@ function lampOf(d: CarBody, corners: readonly Corner[]): LampPatch | null {
     return d.lamps.find((patch) => patch.role === 'sign' && inPatch(centre, patch)) ?? null;
   }
   for (const patch of d.lamps) {
+    /* Near to, the head and tail lamps are units of their own (`lens.ts`). */
+    if (detail === 'near' && isLampUnit(patch)) continue;
     if (inPatch(centre, patch)) return patch;
   }
   return null;
@@ -660,6 +678,7 @@ function skin(
   kind: VehicleKind,
   stations: readonly Station[],
   sinks: VehicleSinks,
+  detail: Detail,
 ): void {
   const endHalf = (u: number): number => bodyHalfWidth(d, kind.width, u);
   const normals = gridNormals(stations);
@@ -726,7 +745,7 @@ function skin(
           extra,
         );
       };
-      const lamp = lampOf(d, quad);
+      const lamp = lampOf(d, quad, detail);
       if (lamp !== null) {
         const x = (c00.p[0] + c11.p[0]) / 2;
         emit('lamps', lampColour(lamp), lampCode(lamp.role, x), 0.004);
@@ -737,17 +756,68 @@ function skin(
         continue;
       }
       const surface = surfaceOf(d, quad, kind);
+      if (surface.paint === 1 && detail === 'near') {
+        const shade = (c: Corner): Color => lowerShade(d, c.p[1]);
+        sinks.body.shaded(
+          [c00.p, c10.p, c11.p],
+          [n00, n10, n11],
+          [shade(c00), shade(c10), shade(c11)],
+          1,
+        );
+        sinks.body.shaded(
+          [c00.p, c11.p, c01.p],
+          [n00, n11, n01],
+          [shade(c00), shade(c11), shade(c01)],
+          1,
+        );
+        continue;
+      }
       emit('body', surface.colour, surface.paint, 0);
     }
   }
 }
 
-/** Close the small hole left at the very tip of the nose and of the tail. */
+/**
+ * The paint's own colour, darkened towards the sill (`VEHICLE_LOOK.lowerShade`),
+ * so the body reads as a shaped panel in its own shadow, not one flat shell.
+ */
+function lowerShade(d: CarBody, y: number): Color {
+  const { share, fadeM } = VEHICLE_LOOK.lowerShade;
+  const t = clamp((y - d.sillM) / fadeM, 0, 1);
+  return new Color(PAINT).multiplyScalar(lerp(share, 1, t * t * (3 - 2 * t)));
+}
+
+/** How far out the outline of a ring's right half reaches at height `y`. */
+function reachAt(half: readonly RingPoint[], y: number): number {
+  let reach = 0;
+  for (let i = 0; i + 1 < half.length; i += 1) {
+    const p = half[i];
+    const q = half[i + 1];
+    if (p === undefined || q === undefined) continue;
+    const low = Math.min(p.y, q.y);
+    const high = Math.max(p.y, q.y);
+    if (y < low - 1e-9 || y > high + 1e-9) continue;
+    const x = high - low < 1e-9 ? Math.max(p.x, q.x) : lerp(p.x, q.x, (y - p.y) / (q.y - p.y));
+    reach = Math.max(reach, x);
+  }
+  return reach;
+}
+
+/**
+ * Close the face left inside the smallest ring of the nose and of the tail.
+ *
+ * Not a fan from the middle: a fan's wedges, sorted by their middles, cut
+ * a grille or an intake into a bow tie. The face is laid in rows at the
+ * ring's own heights and at every patch edge, and in columns at the side
+ * edges of the patches set in the middle of the face, so a grille is a
+ * clean panel with straight edges.
+ */
 function closeEnds(
   d: CarBody,
   kind: VehicleKind,
   stations: readonly Station[],
   sinks: VehicleSinks,
+  detail: Detail,
 ): void {
   const ends: readonly { readonly st: Station | undefined; readonly nose: boolean }[] = [
     { st: stations[0], nose: true },
@@ -755,24 +825,80 @@ function closeEnds(
   ];
   for (const { st, nose } of ends) {
     if (st === undefined) continue;
-    const mid = (st.bot + st.top) / 2;
-    const centre: Vec = [0, mid, st.z + (nose ? 0.004 : -0.004)];
-    const count = st.ring.length;
-    const half = bodyHalfWidth(d, kind.width, st.u);
-    for (let i = 0; i < count; i += 1) {
-      const p = st.ring[i];
-      const q = st.ring[(i + 1) % count];
-      if (p === undefined || q === undefined) continue;
-      const a: Vec = [p.x, p.y, st.z];
-      const b: Vec = [q.x, q.y, st.z];
-      const corners: Corner[] = [
-        { p: centre, u: st.u, across: 0, role: 'side', cap: true },
-        { p: a, u: st.u, across: Math.abs(p.x) / half, role: 'side', cap: true },
-        { p: b, u: st.u, across: Math.abs(q.x) / half, role: 'side', cap: true },
-      ];
-      const surface = surfaceOf(d, corners, kind);
-      if (nose) sinks.body.flat(centre, a, b, surface.colour, surface.paint);
-      else sinks.body.flat(centre, b, a, surface.colour, surface.paint);
+    const halfCount = (st.ring.length + 2) / 2;
+    const half = st.ring.slice(0, halfCount);
+    const ys = half.map((p) => p.y);
+    const low = Math.min(...ys);
+    const high = Math.max(...ys);
+    const end = nose ? 'nose' : 'tail';
+    /* Far off, the face is one panel: rows at the ring's heights alone. */
+    const patches =
+      detail === 'far' ? [] : [...d.trim, ...d.lamps].filter((patch) => patch.from === end);
+    const rows = [
+      ...new Set(
+        [...ys, ...patches.flatMap((patch) => patch.height)].filter(
+          (y) => y >= low - 1e-9 && y <= high + 1e-9,
+        ),
+      ),
+    ].sort((x, y) => x - y);
+    const width = bodyHalfWidth(d, kind.width, st.u);
+    const columns = [
+      ...new Set([
+        0,
+        ...patches.flatMap((patch) => patch.across).map((share) => share * width),
+        Infinity,
+      ]),
+    ].sort((x, y) => x - y);
+    const z = st.z;
+    for (let r = 0; r + 1 < rows.length; r += 1) {
+      const y0 = rows[r] ?? 0;
+      const y1 = rows[r + 1] ?? 0;
+      if (y1 - y0 < 1e-6) continue;
+      const x0 = reachAt(half, y0);
+      const x1 = reachAt(half, y1);
+      for (let c = 0; c + 1 < columns.length; c += 1) {
+        const inner = columns[c] ?? 0;
+        const outer = columns[c + 1] ?? 0;
+        const a0 = Math.min(inner, x0);
+        const b0 = Math.min(outer, x0);
+        const a1 = Math.min(inner, x1);
+        const b1 = Math.min(outer, x1);
+        if (b0 - a0 < 1e-6 && b1 - a1 < 1e-6) continue;
+        const middle = (a0 + b0 + a1 + b1) / 4;
+        const corners: Corner[] = [
+          {
+            p: [middle, (y0 + y1) / 2, z],
+            u: st.u,
+            across: middle / width,
+            role: 'side',
+            cap: true,
+          },
+        ];
+        const surface = surfaceOf(d, corners, kind);
+        for (const side of [1, -1]) {
+          const p00: Vec = [side * a0, y0, z];
+          const p01: Vec = [side * b0, y0, z];
+          const p10: Vec = [side * a1, y1, z];
+          const p11: Vec = [side * b1, y1, z];
+          /* Seen from outside the end, each cell runs anticlockwise. */
+          const out = nose === side > 0;
+          const normal: Vec = [0, 0, nose ? 1 : -1];
+          const tri = (p: Vec, q: Vec, w: Vec): void => {
+            const [i, j, k] = out ? [p, q, w] : [p, w, q];
+            if (surface.paint === 1 && detail === 'near') {
+              const shade = (v: Vec): Color => lowerShade(d, v[1]);
+              sinks.body.shaded(
+                [i, j, k],
+                [normal, normal, normal],
+                [shade(i), shade(j), shade(k)],
+                1,
+              );
+            } else sinks.body.flat(i, j, k, surface.colour, surface.paint);
+          };
+          if (b0 - a0 > 1e-6) tri(p00, p01, p11);
+          if (b1 - a1 > 1e-6) tri(p00, p11, p10);
+        }
+      }
     }
   }
 }
@@ -856,7 +982,8 @@ function extras(d: CarBody, kind: VehicleKind, sinks: VehicleSinks): void {
   const my = d.beltM[0] + 0.01;
   for (const side of [1, -1]) {
     const x = side * (halfAt(mu) + 0.07);
-    sinks.body.geometry(box([x, my, zAt(mu)], [0.16, 0.11, 0.08], 0, side * 0.18), PAINT, 1);
+    /* A rounded cap, not a box: the light rolls round it like the body. */
+    sinks.body.geometry(shell([x, my, zAt(mu)], [0.085, 0.056, 0.045], 0, 8, 5), PAINT, 1);
     sinks.body.geometry(
       box([x - side * 0.008, my, zAt(mu) - 0.042], [0.14, 0.09, 0.01], 0, side * 0.18),
       '#5d6670',
@@ -916,11 +1043,12 @@ function wheelMounts(kind: VehicleKind): WheelMount[] {
 export function buildCar(kind: VehicleKind, design: CarBody, detail: Detail): BuiltVehicle {
   const sinks = vehicleSinks();
   const stations = buildStations(design, kind, detail);
-  skin(design, kind, stations, sinks);
-  closeEnds(design, kind, stations, sinks);
+  skin(design, kind, stations, sinks, detail);
+  closeEnds(design, kind, stations, sinks, detail);
   if (detail === 'near') {
     cabin(design, kind, stations, sinks);
     extras(design, kind, sinks);
+    buildLampUnits(design, kind, sinks);
   }
   return {
     body: sinks.body.build(),

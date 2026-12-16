@@ -20,7 +20,7 @@
 
 .veilOut {
   pointer-events: none;
-  animation: lift var(--motion-reveal) var(--ease-standard) forwards;
+  animation: lift var(--motion-reveal) var(--ease-smooth) forwards;
 }
 
 @keyframes lift {

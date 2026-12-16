@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-floor-lamp-arc",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-floor-lamp-arc/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Arc floor lamp, marble base",
+    "credit": null
+  },
+  "sourceTriangles": 1596,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1596,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 153160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1596,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 153160,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 482,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 9,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 66516,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-floor-lamp-arc/kit-living-floor-lamp-arc.lod2.glb"
+    }
+  ],
+  "totalBytes": 372836,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

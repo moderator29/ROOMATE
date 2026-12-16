@@ -563,7 +563,7 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     const rawLength = cumulative(raw)[raw.length - 1] ?? 0;
     const s0 = setback.get(key(segment.id, true)) ?? 0;
     const s1 = rawLength - (setback.get(key(segment.id, false)) ?? 0);
-    const { points, dirs } = resample(raw, s0, s1, ROAD_GEOMETRY.curveStep);
+    const { points, dirs } = resample(raw, s0, s1, segment.sampleM ?? ROAD_GEOMETRY.curveStep);
     const s = cumulative(points);
     const len = s[s.length - 1] ?? 0;
     const offsets = bandOffsets(cls);

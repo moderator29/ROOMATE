@@ -31,7 +31,6 @@ import {
   landSession,
   leaveActivity,
   markPaid,
-  openWallet,
   rebaseSession,
   seedFromString,
   settleActivity,
@@ -43,6 +42,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useProfile } from './profile.ts';
+import { settleTill, tillWallet } from './jar.ts';
 
 const STORAGE_KEY = 'roomate.activity.v1';
 
@@ -109,11 +109,6 @@ function write(saved: Saved): void {
   } catch {
     /* Nothing worth saying in front of a player. */
   }
-}
-
-function playerWallet(): ReturnType<typeof openWallet> {
-  const profile = useProfile.getState();
-  return openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
 }
 
 export type ActivityRefusal = { readonly ok: false; readonly line: string };
@@ -221,9 +216,9 @@ export const useActivity = create<ActivityStore>((set, get) => {
       let session = done.session;
       if (done.chargeMinor > 0) {
         const name = activityById(activityId)?.name ?? '';
-        const moved = debit(playerWallet(), done.chargeMinor, 'spend', name, at);
+        const moved = debit(tillWallet(at), done.chargeMinor, 'spend', name, at);
         if (!moved.ok) return { ok: false, line: moved.reason };
-        profile.addCoins(-done.chargeMinor);
+        settleTill(moved.wallet, -done.chargeMinor, name);
         session = markPaid(session);
       }
       keep({ ...saved(), session });
@@ -256,9 +251,9 @@ export const useActivity = create<ActivityStore>((set, get) => {
       let prizePaidMinor = 0;
       if (done.reward.prizeMinor > 0) {
         const name = activityById(session.activityId)?.name ?? '';
-        const moved = credit(playerWallet(), done.reward.prizeMinor, 'earn', name, at);
+        const moved = credit(tillWallet(at), done.reward.prizeMinor, 'earn', name, at);
         if (moved.ok) {
-          useProfile.getState().addCoins(done.reward.prizeMinor);
+          settleTill(moved.wallet, done.reward.prizeMinor, name);
           prizePaidMinor = done.reward.prizeMinor;
         }
       }
@@ -281,14 +276,14 @@ export const useActivity = create<ActivityStore>((set, get) => {
       let refundedMinor = 0;
       if (done.refundMinor > 0) {
         const moved = credit(
-          playerWallet(),
+          tillWallet(at),
           done.refundMinor,
           'refund',
           ACTIVITY_COPY.refunded,
           at,
         );
         if (!moved.ok) return { ok: false, line: moved.reason };
-        useProfile.getState().addCoins(done.refundMinor);
+        settleTill(moved.wallet, done.refundMinor, ACTIVITY_COPY.refunded);
         refundedMinor = done.refundMinor;
       }
       if (done.way !== 'free' || get().session !== null)

@@ -51,6 +51,13 @@ const RACCOON_DIR = fileURLToPath(
   new URL('../../apps/client/public/assets/raccoon/', import.meta.url),
 );
 const RACCOON_FILE = 'boss.glb';
+/** The game's skies; `PREVIEW_HDRI=<file>` lights the booth with one of them. */
+const HDRI_DIR = fileURLToPath(
+  new URL('../../apps/client/public/assets/sky/hdri/', import.meta.url),
+);
+const HDRI = process.env.PREVIEW_HDRI;
+/** `PREVIEW_LIGHT=night` dims the booth to a warm lamp under a dark sky (the materials board). */
+const LIGHT = process.env.PREVIEW_LIGHT;
 /** Rendered at twice the size and scaled down: cleaner edges than MSAA in software. */
 const SUPERSAMPLE = 2;
 
@@ -233,6 +240,8 @@ export async function renderPreviews(
         await route.fulfill({ contentType: 'text/html', body: readFileSync(BOOTH_HTML) });
       } else if (path.startsWith('/three/')) {
         await serveFrom(route, resolve(THREE_DIR), path.slice('/three/'.length));
+      } else if (path.startsWith('/hdri/')) {
+        await serveFrom(route, resolve(HDRI_DIR), decodeURIComponent(path.slice('/hdri/'.length)));
       } else if (path.startsWith('/raccoon/')) {
         await serveFrom(route, resolve(RACCOON_DIR), path.slice('/raccoon/'.length));
       } else if (path.startsWith('/model/')) {
@@ -241,7 +250,12 @@ export async function renderPreviews(
         await route.fulfill({ status: 404, body: 'not found' });
       }
     });
-    await page.goto(`${ORIGIN}/booth.html`);
+    await page.goto(
+      `${ORIGIN}/booth.html?${new URLSearchParams({
+        ...(HDRI === undefined ? {} : { hdri: HDRI }),
+        ...(LIGHT === undefined ? {} : { light: LIGHT }),
+      }).toString()}`,
+    );
     await page.waitForFunction(() => (globalThis as unknown as Booth).assetBooth !== undefined);
     await page.evaluate(async (url) => {
       const booth = (globalThis as unknown as Booth).assetBooth;

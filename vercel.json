@@ -44,7 +44,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(play|guide|faq|privacy|terms|rules)",
+      "source": "/(play|guide|faq|collections|privacy|terms|rules)",
       "destination": "/index.html"
     }
   ]

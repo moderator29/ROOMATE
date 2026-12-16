@@ -2,7 +2,8 @@
 
 The founder's brief is the first pasted document in
 `docs/refs/chat-prompts/2026-12-16-landing-and-city-transformation.md`. His
-words to this lane the same day win where they differ: **no FAQ**, a clean
+words to this lane the same day win where they differ (the FAQ he first
+dropped is back, at the coordinator's word later that day), a clean
 Privacy Policy and Terms of Service, a **detailed How to Play guide**, docs a
 bit detailed but not long, and the whole thing **clean, sharp, futuristic and
 lovely**, with more motion ideas than the brief lists.
@@ -81,6 +82,7 @@ existing link or test changes meaning. `/play` is the game's own address.
 | `/privacy` | Privacy Policy (marked for legal review)   |
 | `/terms`   | Terms of Service (marked for legal review) |
 | `/rules`   | Community Rules                            |
+| `/faq`     | Questions and answers                      |
 | `/play`    | The game                                   |
 
 Landing sections, in scroll order:
@@ -164,3 +166,28 @@ addresses, company numbers, compliance claims or social accounts.
 7. How to Play guide.
 8. Privacy, Terms, Community Rules.
 9. Performance, accessibility, four-size screenshots, re-audit.
+
+## 10. Where it stands
+
+Built and committed on `landing-16dec`: the mark and crown line, the framed
+night-street hero (live raccoons, rim light, contact shadow, a looping star,
+a passing car, still fallback), the slim navigation and side sheet, and every
+landing section (ticker, season, the game, world explorer with status
+badges, characters panel, gameplay clips, six pillars, what's coming, news,
+FAQ block, community, final call, footer). Reading pages: How to Play, FAQ,
+Community Rules, Privacy, Terms, sharing one scene header, a contents rail
+and a read-next footer.
+
+## Next
+
+1. Collections pages: Characters, Outfits and accessories, Places with
+   status, Vehicles, Media gallery. Reachable from the nav sheet and footer.
+2. Restyle the account card to the website's brand when opened from the
+   landing.
+3. End-to-end specs that `goto('/')` expecting the game now need `/play`
+   (platform, laneJ-flows, hardening, shell-shots, motto-shots).
+4. Optional ambient audio with a visible mute, off by default.
+5. Swap the game's own wordmark for the new mark.
+6. Tablet (1180x820) stills, and a fresh full-page set at all four sizes.
+7. Legal review of Privacy, Terms and Community Rules before launch.
+8. `docs/TODO.md` and `docs/IDEAS.md` entries, then a fresh re-audit.

@@ -52,11 +52,11 @@ interface Placed {
 }
 
 /** The one in front, with his phone and his moves (`HeroRaccoon.tsx`). */
-const STAR = { id: 'freeloader' as CharacterId, x: 9.7, z: -15.2, turn: -0.22 };
+const STAR = { id: 'freeloader' as CharacterId, x: 10.0, z: -15.2, turn: -0.26 };
 
 /** Behind him: a neighbour leaning by the door, the Boss eating a takeaway. */
 const STANDING: readonly Placed[] = [
-  { id: 'nightowl', x: 10.9, z: -21.5, facing: -70, action: 'lean' },
+  { id: 'nightowl', x: 11.3, z: -25, facing: -100, action: 'lean' },
   { id: 'boss', x: 2.4, z: -21, facing: 40, action: 'eat' },
 ];
 

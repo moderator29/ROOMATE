@@ -4095,3 +4095,14 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
   - Plates use two neutral formats, "AB 1234" and "AB-12 CDE" (no I, O or Q), with no country, flag or region. 128 plates are painted once; each vehicle picks one from a hash of its seed.
   - The liveries are fictional local firms (Quickbox, Crumb & Co., Dripfix, Greenleaf Grocers) and the Loop Line buses. Every box van is liveried; four vans in five are.
   - Cost: one 1024 × 1024 canvas atlas and one instanced quad mesh for the whole fleet (five quads per vehicle, one draw). Badges are drawn only at the near tier.
+
+## 16 December 2026: the website in front of the game (landing lane)
+
+- **`/` is a website for a browser visitor; the game lives at `/play`.** `site/siteRoute.ts` picks the surface from the path before the hash router mounts. `/guide`, `/faq`, `/rules`, `/privacy` and `/terms` are reading pages. Any `#route`, the installed app and dev queries still go straight to the game, so no in-game link changes meaning. `vercel.json` rewrites those paths to `index.html`. Why: the founder asked for a premium landing with real pages, and the game's title screen stays the game's own first screen.
+- **The landing works held upright on a phone.** It scrolls and reflows in portrait; only the game asks to be turned. Why: people arrive at a website from a link in portrait, and asking them to turn before they have read a word loses them.
+- **Two website faces: Sora for display, Manrope for reading.** Both SIL OFL 1.1, self-hosted variable woff2 (no npm dependency). The game keeps Baloo 2 and Nunito. Why: the founder's "clean, sharp, futuristic" asks for a more engineered face than the game's rounded one; logged in `ASSETS.csv` and `CREDITS.md`.
+- **Website words live in `site/copy/*`**, not in `packages/content`. The landing's first paint must not pull the 311 KB content chunk; the lazy parts below the hero may read content (characters, flatmate tuning, controls).
+- **Website media lives at `/media/`, not `/assets/`.** `/assets/*` is cached as immutable for a year, and stills and clips on a website get recut.
+- **The character trait bars read the real flatmate tuning** (`FLATMATES`: tidiness, temper, eat, work, fun). Raccoons that are not flatmates show no bars rather than invented numbers.
+- **The FAQ is back** (coordinator, 16 Dec, overriding the earlier "no FAQ"). It is written only from confirmed facts: a page at `/faq` and four questions on the landing.
+- **Legal pages are drafts until a lawyer signs them.** Privacy, Terms and Community Rules say so at the top and carry review markers where a fact needs legal confirmation. No address, company number, contact or compliance claim is invented.

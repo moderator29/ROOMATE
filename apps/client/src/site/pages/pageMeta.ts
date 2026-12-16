@@ -13,6 +13,7 @@ export const FAQ_PAGE = {
 export const RELATED: readonly { readonly page: SitePage; readonly label: string }[] = [
   { page: 'guide', label: 'How to play' },
   { page: 'faq', label: 'Questions and answers' },
+  { page: 'collections', label: 'Collections' },
   { page: 'rules', label: 'Community rules' },
   { page: 'privacy', label: 'Privacy policy' },
   { page: 'terms', label: 'Terms of service' },

@@ -11,11 +11,12 @@
  *   - any query the app reads (`?viewer`, `?play`, the dev flags) is the
  *     game; tracking tags on a shared link are not a reason to skip the
  *     landing;
- *   - `/guide`, `/faq`, `/privacy`, `/terms` and `/rules` are the site's pages;
+ *   - `/guide`, `/faq`, `/collections`, `/privacy`, `/terms` and `/rules`
+ *     are the site's pages;
  *   - `/play` is the game's own address, which the landing sends people to.
  */
 
-export const SITE_PAGES = ['guide', 'faq', 'privacy', 'terms', 'rules'] as const;
+export const SITE_PAGES = ['guide', 'faq', 'collections', 'privacy', 'terms', 'rules'] as const;
 export type SitePage = (typeof SITE_PAGES)[number];
 
 export type Surface =

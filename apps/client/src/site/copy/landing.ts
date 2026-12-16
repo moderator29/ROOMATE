@@ -38,6 +38,7 @@ export const NAV = {
   bar: ['world', 'characters', 'coming', 'news'],
   pages: [
     { id: 'guide', label: 'How to play', href: '/guide' },
+    { id: 'collections', label: 'Collections', href: '/collections' },
     { id: 'faq', label: 'Questions and answers', href: '/faq' },
     { id: 'rules', label: 'Community rules', href: '/rules' },
     { id: 'privacy', label: 'Privacy', href: '/privacy' },
@@ -84,6 +85,16 @@ export const FOOTER = {
         { label: 'Characters', href: '/#s-characters' },
         { label: 'The world', href: '/#s-world' },
         { label: 'What’s coming', href: '/#s-coming' },
+      ],
+    },
+    {
+      title: 'Collections',
+      links: [
+        { label: 'Characters', href: '/collections#characters' },
+        { label: 'Outfits and accessories', href: '/collections#outfits' },
+        { label: 'Places', href: '/collections#places' },
+        { label: 'Vehicles', href: '/collections#vehicles' },
+        { label: 'Media', href: '/collections#media' },
       ],
     },
     {

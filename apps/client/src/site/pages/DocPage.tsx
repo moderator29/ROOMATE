@@ -5,17 +5,19 @@
  * follows you down the page, the sections, and the way on.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { ArrowRight } from '../../ui/icons/site.ts';
 import { Crown } from '../brand/Crown.tsx';
 import { DOC_TEXT, DOCS, type DocSection } from '../copy/docs.ts';
+import { COLLECTION_IDS, COLLECTIONS_PAGE, COLLECTIONS_TEXT } from '../copy/collections.ts';
 import { FAQ } from '../copy/faq.ts';
 import { Footer } from '../landing/Footer.tsx';
 import { Nav } from '../landing/Nav.tsx';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink } from '../SiteLink.tsx';
 import type { SitePage } from '../siteRoute.ts';
+import { CollectionsBody } from './CollectionsBody.tsx';
 import { DocBody } from './DocBody.tsx';
 import { FaqBody } from './FaqBody.tsx';
 import { FAQ_PAGE, RELATED } from './pageMeta.ts';
@@ -38,6 +40,13 @@ interface Head {
 function headFor(page: SitePage): Head {
   if (page === 'faq') {
     return { ...FAQ_PAGE, draft: false, toc: FAQ.map((g) => ({ id: g.id, title: g.title })) };
+  }
+  if (page === 'collections') {
+    return {
+      ...COLLECTIONS_PAGE,
+      draft: false,
+      toc: COLLECTION_IDS.map((id) => ({ id, title: COLLECTIONS_TEXT.sections[id].title })),
+    };
   }
   const doc = DOCS[page];
   return { ...doc, toc: doc.sections.map((s: DocSection) => ({ id: s.id, title: s.title })) };
@@ -74,9 +83,25 @@ function jumpTo(id: string): void {
   node.focus({ preventScroll: true });
 }
 
+/** A link such as `/collections#places` opens the page at that section. */
+function useArrival(ids: readonly string[]): void {
+  const first = useRef(true);
+  useEffect(() => {
+    if (!first.current) return;
+    first.current = false;
+    const target = window.location.hash.slice(1);
+    if (ids.includes(target))
+      window.requestAnimationFrame(() => {
+        jumpTo(target);
+      });
+  }, [ids]);
+}
+
 export function DocPage({ page }: DocPageProps): React.JSX.Element {
-  const head = headFor(page);
-  const current = useReading(head.toc.map((t) => t.id));
+  const head = useMemo(() => headFor(page), [page]);
+  const ids = useMemo(() => head.toc.map((t) => t.id), [head]);
+  const current = useReading(ids);
+  useArrival(ids);
   return (
     <>
       <Nav current={page} />
@@ -125,7 +150,13 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
                 <p>{DOC_TEXT.draftLine}</p>
               </aside>
             ) : null}
-            {page === 'faq' ? <FaqBody /> : <DocBody doc={DOCS[page]} />}
+            {page === 'faq' ? (
+              <FaqBody />
+            ) : page === 'collections' ? (
+              <CollectionsBody />
+            ) : (
+              <DocBody doc={DOCS[page]} />
+            )}
 
             <footer className={styles.next}>
               <p className={styles.nextTitle}>{DOC_TEXT.related}</p>

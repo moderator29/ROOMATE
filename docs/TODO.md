@@ -11,6 +11,16 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Lane 4, 16 Dec afternoon: airport, vehicles, plane, cabins, rides (`docs/LANES-16DEC.md`)
+
+- [x] Merged the stopped vehicles and flows agents (`worktree-agent-a8344081310451fd7`, `worktree-agent-ad761dbcf4177087d`) and their unsaved files; hero cabin drafts are safe in `docs/drafts/hero-cabins/`.
+- [x] 1. Airport identity: the airport's name lit on the kerb canopy with its own mark, "Terminal 1 Departures" on the west wing, numbered drop-off zones, taxis, buses, Glide and parking on kerb posts, a road gantry, backlit desk headers 1 to 4 (Owlwing, Corala Air, ROOMATE, ROOMATE), numbered kiosks, boarding zones 1 to 3 at both gates, partner flights on the live boards, a lit Grindshift cafe and the Wanderwell shop sign; people in the harness (`?people=1`). Stills: `docs/screens/lane4-2026-12-16/airport-*`.
+- [x] 2. Raccoons in moving traffic: every driven car has a raccoon driver with mask, muzzle and ears, some a front or rear passenger, buses carry riders at their windows; sizes, fur and tops vary per vehicle (`content/vehicle/occupants.ts`, `world/vehicle/fleet.ts`, two instanced draws). Stills: `docs/screens/lane4-2026-12-16/traffic-riders-*`.
+- [ ] 2b. The airport's landside traffic (`LandsideTraffic.tsx`) is its own far-tier fleet with opaque glass, so it shows no riders; swap it for the kind-based fleet when the airport road is seen close.
+- [ ] 3. The four hero cabins from `docs/drafts/hero-cabins/`, one at a time.
+- [ ] 4. Flows: the belt lens, the train sip reshoot, the car belt check.
+- [ ] Airport at night in the game's own light (the harness lights by day); arrivals hall and toilets still missing (AIR-077).
+
 ## Interiors push 16 Dec: buildings and streets (branch `interiors-push-16dec`)
 
 Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`) and the follow-up order: every street, tower and mall shows interiors; brands sparingly, numbers and trades like real places.
@@ -26,6 +36,25 @@ Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-dire
 - [ ] Raccoons inside shops from the city-life agent's low tier once it lands.
 - [ ] Shop names generator in content for the street wall (fascias still use the brand bible).
 - [ ] The flat: lamp shades glowing at night, throws and cushions, labelled kitchen products (not reached this push).
+
+## Epic look 16 Dec (city look and presentation lead; branch `worktree-agent-a289576fdfc88575b`)
+
+The founder: the city "looks dry", "the whole game needs some epic looks", and follow-up 3 (weather on the ground). Stills: `docs/screens/epic-look-2026-12-16/` (before-* and after-*, 844x390).
+
+- [x] Winter night air: the cold fog kept a fixed pale blue at every hour and washed the skyline grey after dark. It now keeps the hour's brightness (`coldFog`, tested). The fog also follows the clock instead of keeping its first frame.
+- [x] Aviation lights: red corner lights on towers 95 m and taller; mast and needle tips burn red (`TOWER_NIGHT.beacon`, no new draw call).
+- [x] Winter dusk at 16:30: the light runs 3.4 h ahead, so lamps, windows and signs are lit; the snow sky has a warm band all round the horizon and reaches deep blue sooner.
+- [x] Warm against cold: lit flats stay amber under the winter grade (lower peaks, warmer light, a gentler cold temperature). Shops are a little brighter.
+- [x] Skyline massing: plain shafts cut to 1 in 10 (from 1 in 4), more landmark-tall and slender towers, residential towers with balconies in the ring.
+- [x] Depth: aerial perspective starts at 110 m, so the street, the mid towers and the far skyline read as three layers.
+- [x] Snow settles visibly: caps give back a little light so they read at dusk, more of the up-facing surfaces take snow, and pavements carry more trodden snow.
+- [x] Roads ploughed clear: slush only at the lane edges, the crown is clean (follow-up 3).
+- [x] Bright winter day: no snowfall, the physical blue sky, clean air, only melt-wet in the tracks (follow-up 3, "sun clear, shining").
+- [ ] Footprint trails in the pavement snow (needs footway across-coordinate in the road kit).
+- [ ] Soft caps that overhang edges (cap meshes on bins, benches and bollards); the mask only whitens up-faces.
+- [ ] Rain stills outside winter (`?season=summer&weather=rain`), and the mall outside, station and airport apron checked under each weather.
+- [ ] Shadow wedge on the road at golden hour: check the fitted sun shadow's bounds against `TowerShadows`' fade (dusk is now past sunset, so it no longer shows in the dusk still).
+- [ ] 1440x900 set of every still.
 
 ## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
 
@@ -10020,3 +10049,32 @@ Founder: "don't you know how real airports do it and flow make their things go".
 - [ ] An underground passage between the stairwells and the islands (the reference's tiled passage with shops); the stairs go down into a dark well today.
 - [ ] The ride's next-stop board is fixed at the station's next stop; drive it from the ride's own progress.
 - [ ] Queue the city-life raccoon crowd at `RIVERSIDE_QUEUE_MARKS` once it lands; board them when the doors open.
+
+## Lane 5 (16 Dec afternoon) — Sea, coast, boats; then the films
+
+Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marina, fleet, boarding, water sound; nothing uncommitted).
+
+1. [x] Water: deeper day blues in every sea, calmer and darker harbour basin, lamp streaks tightened so night water never blows out.
+       Granite shores on the headland, the sunset island and the far cape: a rock wall out of the water, wet dark at the line, boulders round the rim.
+       Quay and timber pontoons were already in; the dark triangle came from the old boxy hull and is gone with the lofted hulls (checked at 1440x900).
+       Stills: `docs/screens/sea-2026-12-16/item12-*`.
+2. [x] Boats: ten hull colours instead of mostly white; every plate carries an emblem (eight kinds), the name, and the owner with the registration.
+       Plates follow the hull line so no name is cut. Moving at sea: two speedboats and two jet skis with couples, the ferry, fishing boats, cargo and cruise ships.
+3. [ ] The jetty walk and the drive: the couple walks the quay and pontoon timber, boards, drives out with the cockpit shown (inherited `Boarding`, to finish and shoot).
+4. [ ] Films, one at a time, when main sends the briefs.
+
+## Interiors push 16 Dec: vehicles and air (branch `worktree-agent-a8344081310451fd7`)
+
+- [x] Plane seats carry numbers, not the brand: lit row placards under the bins, plain headrests (a small crown in business), EXIT signs, a floor path strip; ROOMATE only on the forward bulkhead, the screens, the curtain and the crew.
+- [x] Three cabin classes (business 1–2, comfort 3–4, economy), with low class walls and nothing across the aisle.
+- [x] Cabin mood light: down-light pools, reading lights, falloff to the far end; patterned seat cloth, carpet and wall panels; blankets and pillows.
+- [x] Cabin about 80% full of seated townsfolk (`AIRLINER_CABIN.loadFactor`).
+- [x] Every car, van, taxi and bus in the kind-based fleet has plates front and rear, its maker's badge (from `VEHICLE_MAKERS`), and liveries on vans and buses. One atlas, one draw.
+- [x] Headlamps and tail lamps light the road at dusk and night (brighter when braking). Plates stay steady on cars that have no traffic id.
+- [x] Parked cars at night reflect a night street. One in six or seven waits with hazards on and the dash lit (StreetLife, KerbCars).
+- [x] Airliner windows are lit from inside, with heads in four seats in five.
+- [ ] Hero car: four makers' cabins (Pebble rounded, Halcyra layered, Arrowmere cockpit, Wrenmoor floating). The data and the builder pieces are drafted in the agent's scratchpad, not in the repo.
+- [ ] Traffic cabins: raccoon-coloured drivers and passengers, cheap seats and dash; bus rows with riders.
+- [ ] Bags under the plane seats, phone and asleep poses, a more detailed ceiling and bin faces.
+- [ ] One KerbCars car with its boot open (needs a separate boot lid on the design shell).
+- [ ] Terminal: numbered backlit check-in desks, gate numbers and zones through the wayfinding SignKit, people in the gate seating, lit kiosks.

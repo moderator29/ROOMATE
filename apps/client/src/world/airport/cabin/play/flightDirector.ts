@@ -129,16 +129,18 @@ export function flightLens(
       };
     case 'belt': {
       /*
-       * In the aisle: on his side of it for a seat further in, across it for
-       * the seat beside it, and further ahead if still too close, so the lens
-       * is never in his head.
+       * In the aisle: on his side of it for a seat further in, further ahead
+       * if still too close, so the lens is never in his head; across it for
+       * the seat beside it, in his legroom behind the seat ahead's shell.
        */
       const beside = isAisleSeat(seat);
       const eyeX = beside ? -side * (C.aisle / 2) * L.belt.across : side * L.belt.aisleX;
       const eye: readonly [number, number, number] = [
         eyeX,
         beside ? L.belt.acrossY : L.belt.y,
-        z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - eyeX)),
+        beside
+          ? z + L.belt.acrossAhead
+          : z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - eyeX)),
       ];
       const at: readonly [number, number, number] = [
         x,

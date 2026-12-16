@@ -79,15 +79,13 @@ function roomateMark(
 
 /* ------------------------------------------------------------- landside */
 
-/** A check-in desk: timber front, a stone top, a screen and a scale beside it. */
+/**
+ * A check-in desk: timber front, a stone top, a screen and a scale beside
+ * it. Its number and its airline are on the backlit header over it
+ * (`world/airport/brand/AirportBrand.tsx`), as `content/flight/identity.ts` assigns them.
+ */
 export function checkinDesk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  /* Desks one and two serve the ROOMATE mainline, three and four ROOMATE Hop, as the wall behind says. */
-  const number = Number(/(\d+)$/.exec(o.id)?.[1] ?? '1');
-  const mainline = number <= 2;
-  const accent = C.brandGold;
-  const header = mainline ? C.brand : C.brandGold;
-  const markGold = mainline ? C.brandGold : C.brand;
   const body = w * 0.62;
   const front = d / 2;
   return [
@@ -97,8 +95,8 @@ export function checkinDesk(o: InteriorObjectDef): Part[] {
     /* Timber end panels, proud of the front. */
     box(C.timber, [-body / 2 - 0.02, h / 2, 0.02], [0.05, h, d + 0.04], { surface: 'gloss' }),
     box(C.timber, [body / 2 + 0.02, h / 2, 0.02], [0.05, h, d + 0.04], { surface: 'gloss' }),
-    /* A carrier strip lit along the front, under the transaction ledge. */
-    box(accent, [0, h - 0.2, front + 0.005], [body - 0.08, 0.05, 0.01], { surface: 'glow' }),
+    /* A strip lit along the front, under the transaction ledge. */
+    box(C.boardLit, [0, h - 0.2, front + 0.005], [body - 0.08, 0.03, 0.01], { surface: 'glow' }),
     /* The agent's worktop, and the raised stone ledge a passenger leans on. */
     box(C.stone, [0, h - 0.12, -0.06], [body, 0.04, d - 0.12], { surface: 'gloss' }),
     box(C.stone, [0, h + 0.02, front - 0.1], [body + 0.08, 0.04, 0.3], { surface: 'gloss' }),
@@ -117,33 +115,27 @@ export function checkinDesk(o: InteriorObjectDef): Part[] {
     /* A tag printer and a stack of tags. */
     box(C.fuselage, [-w * 0.02, h + 0.07, -d * 0.2], [0.16, 0.1, 0.12]),
     box(C.signYellow, [-w * 0.02, h + 0.125, -d * 0.2], [0.1, 0.01, 0.06]),
-    /* The desk's header on a steel stem: the carrier's mark, lit. */
-    post([-body / 2 + 0.12, h + 0.04, -d * 0.3], 0.9, 0.025, C.steelDark),
-    box(header, [-body / 2 + 0.36, h + 1.0, -d * 0.3], [0.62, 0.26, 0.06], {
-      surface: 'gloss',
-    }),
-    box(accent, [-body / 2 + 0.36, h + 0.875, -d * 0.3 + 0.032], [0.6, 0.02, 0.005], {
-      surface: 'glow',
-    }),
-    ...roomateMark([-body / 2 + 0.36, h + 0.98, -d * 0.3 + 0.035], 0.3, markGold, header),
   ];
 }
 
-/** The wall behind the desks: carrier panels and their marks, lit from above. */
+/**
+ * The wall behind the desks: warm timber slats over a charcoal plinth, a
+ * lit cove along the top. Calm on purpose: the airlines' lightboxes over
+ * the desks are the colour here.
+ */
 export function checkinBackdrop(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const half = w / 2;
-  return [
-    /* The mainline's half in indigo, the Hop's in gold: one airline, two lines. */
-    box(C.brand, [-half / 2, h / 2, 0], [half - 0.06, h, d]),
-    box(C.brandGold, [half / 2, h / 2, 0], [half - 0.06, h, d]),
-    box(C.brandGold, [-half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
-    box(C.brand, [half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
-    ...roomateMark([-half / 2, h * 0.6, d / 2 + 0.02], 1.1, C.brandGold, C.brand),
-    ...roomateMark([half / 2, h * 0.6, d / 2 + 0.02], 1.1, C.brand, C.brandGold),
-    /* A light strip along the top. */
-    box(C.boardLit, [0, h + 0.03, 0.06], [w, 0.04, 0.06], { surface: 'glow' }),
+  const parts: Part[] = [
+    box(C.wallLower, [0, 0.3, 0], [w, 0.6, d]),
+    box(C.wallUpper, [0, h / 2 + 0.3, -0.02], [w, h - 0.6, d - 0.04]),
   ];
+  const slats = Math.round(w / 0.12);
+  for (let i = 0; i < slats; i += 1) {
+    const x = -w / 2 + (i + 0.5) * (w / slats);
+    parts.push(box(C.timber, [x, h / 2 + 0.3, d / 2 - 0.01], [0.07, h - 0.62, 0.03]));
+  }
+  parts.push(box(C.boardLit, [0, h + 0.03, 0.06], [w, 0.04, 0.06], { surface: 'glow' }));
+  return parts;
 }
 
 /** The bag belt behind the desks, with its rubber flaps at the east end. */

@@ -7,6 +7,7 @@ import {
   departureBoardStatus,
   departuresBoard,
   gateBoard,
+  partnerDeparturesBoard,
 } from './boards.js';
 import { airfieldAt } from './airfield.js';
 import { flightsFrom, type FlightDeparture } from './schedule.js';
@@ -188,5 +189,30 @@ describe('what the boards know in advance', () => {
         expect(row.expectedAt - now).toBeLessThan(ARRIVALS_SHOW.horizon);
       }
     }
+  });
+});
+
+describe('partner departures on the board', () => {
+  it('lists the partner flights due soon, soonest first, on the far gates only', () => {
+    const now = 1440 + 9 * 60;
+    const rows = partnerDeparturesBoard(now, 6);
+    expect(rows.length).toBeGreaterThan(0);
+    for (let i = 1; i < rows.length; i += 1) {
+      expect(rows[i]?.scheduledAt ?? 0).toBeGreaterThanOrEqual(rows[i - 1]?.scheduledAt ?? 0);
+    }
+    for (const row of rows) {
+      expect(['1', '2']).not.toContain(row.gate);
+      expect(row.label).toMatch(/^(Owlwing|Corala) \d+$/);
+    }
+  });
+
+  it('moves a partner flight through its day like ours: check-in, boarding, departed', () => {
+    const flightAt = 1440 + 9 * 60 + 40;
+    const find = (now: number) =>
+      partnerDeparturesBoard(now, 64).find((row) => row.scheduledAt === flightAt)?.status;
+    expect(find(flightAt - 120)).toBe('check-in');
+    expect(find(flightAt - 30)).toBe('boarding');
+    expect(find(flightAt + 5)).toBe('departed');
+    expect(find(flightAt + 30)).toBeUndefined();
   });
 });

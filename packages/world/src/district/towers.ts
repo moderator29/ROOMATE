@@ -15,6 +15,7 @@
 import {
   DOWNTOWN_TOWERS,
   SKYLINE_TOWERS,
+  TOWER_NIGHT,
   TOWER_RULES,
   TOWER_FACADES,
   type TowerCrown,
@@ -129,7 +130,8 @@ function tiersOf(
     chamfer: Math.min(w, d) * cut,
   });
   const shape = dice.next();
-  if (shape < 0.26 || height < storey * 14) return [box(width, depth, 0, height)];
+  /* One in ten a plain shaft (a quarter until 16 December: the skyline read as one box repeated). */
+  if (shape < 0.1 || height < storey * 14) return [box(width, depth, 0, height)];
   if (shape < 0.6) {
     const step = onStorey(height * dice.between(0.62, 0.82), storey);
     const inset = dice.between(0.14, 0.24);
@@ -470,6 +472,30 @@ export function towerBoxes(tower: CityTower): readonly TowerBox[] {
       }
       add('frame', centred(0.6, 0.6, at, 9));
       break;
+    }
+  }
+  /* Aviation lights on the roof corners of a tall tower whose crown has no lit tip of its own. */
+  const beacon = TOWER_NIGHT.beacon;
+  if (top.top >= beacon.fromHeight && tower.crown !== 'mast' && tower.crown !== 'spire') {
+    const ox = w / 2 - beacon.inset;
+    const oz = d / 2 - beacon.inset;
+    for (const [sx, sz] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      const x = cx + sx * ox;
+      const z = cz + sz * oz;
+      const half = beacon.size / 2;
+      add('glow', {
+        minX: x - half,
+        maxX: x + half,
+        minZ: z - half,
+        maxZ: z + half,
+        base: roof,
+        top: roof + beacon.size,
+      });
     }
   }
   return out;

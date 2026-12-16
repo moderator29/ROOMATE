@@ -29,6 +29,9 @@ const PARKED_COLOURS = [
   '#3c3f44',
   '#b8b2a6',
 ];
+/** A parked car waiting with its hazards on: no headlamps, only the blink. */
+const HAZARDS: VehicleLamps = { head: 0, tail: 0, indicator: 'hazard', reverse: false };
+
 const PARKED_KINDS = ['sedan', 'hatchback', 'suv', 'compact', 'family', 'large-suv'] as const;
 const TAXI_COLOUR = '#f2f0ea';
 
@@ -69,6 +72,8 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
       ...bay,
       kindId: PARKED_KINDS[Math.floor(unitHash(i + 3) * PARKED_KINDS.length)] ?? 'sedan',
       colour: PARKED_COLOURS[Math.floor(unitHash(i + 11) * PARKED_COLOURS.length)] ?? '#222',
+      /* One car in six waits with its hazards on and somebody at the wheel. */
+      ...(i % 6 === 2 ? { lamps: HAZARDS } : {}),
     }));
     const taxis = taxiBays().map((bay) => ({
       ...bay,
@@ -143,7 +148,7 @@ export function StreetLife({ night, viewer }: LifeProps): React.JSX.Element {
           rolesRef={rolesRef}
         />
       </group>
-      <VehicleFleetMesh capacity={capacity} handle={fleet} />
+      <VehicleFleetMesh capacity={capacity} handle={fleet} sky={night ? 'night' : 'day'} />
       <instancedMesh
         ref={lights}
         args={[lightGeometry, lightMaterial, lightCount]}

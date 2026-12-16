@@ -156,14 +156,48 @@ export const DINING_FRONTAGE = {
 
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 export const KERB_SNOW = {
-  /** One ridge every so many metres, broken where the kerb drops. */
-  pieceM: 2.4,
-  widthM: 0.75,
-  heightM: 0.3,
-  /** How far into the road from the kerb face. */
-  outM: 0.32,
+  /**
+   * The ploughed bank along each kerb (16 December, the founder circled the
+   * smooth ridge: "Is that snow?"). One continuous skin per kerb whose
+   * height and width wander along it, so it reads as heaps and dips that a
+   * plough and shovels left, never a pipe. Metres.
+   */
+  bank: {
+    /** Sample spacing along the kerb, and rings across the bank. */
+    stepM: 0.3,
+    rings: 7,
+    /** Typical crest height and how far it reaches into the road. */
+    heightM: 0.42,
+    widthM: 0.95,
+    /** Noise wavelengths along the kerb: the heaps, and the lumps on them. */
+    heapM: 2.7,
+    lumpM: 0.75,
+    /** Share of the crest the heaps and lumps add or take away. */
+    heapAmount: 1.15,
+    lumpAmount: 0.38,
+    /** Knobbles on the surface, metres, and their size. */
+    knobM: 0.055,
+    knobScale: 3.4,
+    /** The lowest a dip goes, as a share of the crest: banks part, then rejoin. */
+    floor: 0.06,
+    /** How far it climbs over the kerb top towards the footway. */
+    overKerbM: 0.32,
+    /** Its ends taper over this length, at a crossing or a driveway. */
+    taperM: 1.4,
+  },
+  /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
+  slush: {
+    widthM: 0.55,
+    colour: '#7d8288',
+    roughness: 0.32,
+    opacity: 0.7,
+  },
   colour: '#eef2f6',
-  slush: '#8d949b',
+  dirty: '#8d949b',
+  /** How high the tyre-grey foot reaches, metres. */
+  dirtyToM: 0.12,
+  /** A bank's light of its own, so it reads white in the shade and at dusk. */
+  glow: '#1c2028',
 } as const;
 
 /**
@@ -306,4 +340,33 @@ export const DEEP_END_FRONT = {
   /** Open from this hour; the queue stands from then until closing. */
   openHour: 21,
   closeHour: 4,
+} as const;
+
+/**
+ * Festoon lights strung across the street (16 December, follow-up 6: "the
+ * city is dry"; strings of bulbs over a few streets and cafes). Each run
+ * hangs from one side of the street to the other at `height`, sagging
+ * `sag` metres in the middle, with a bulb every `spacing` metres. They burn
+ * softly by day and come up with the lamps. District metres.
+ */
+export const FESTOONS = {
+  runs: [
+    /* Across the middle avenue, through the hero corner. */
+    { from: [-9.5, 4] as const, to: [9.5, 7] as const },
+    { from: [-9.5, 12] as const, to: [9.5, 9] as const },
+    /* Zig-zag over the Row west of the avenue. */
+    { from: [-14, 17.5] as const, to: [-20, 34.5] as const },
+    { from: [-20, 34.5] as const, to: [-27, 17.5] as const },
+    { from: [-27, 17.5] as const, to: [-34, 34.5] as const },
+    { from: [-34, 34.5] as const, to: [-41, 17.5] as const },
+  ],
+  height: 6.2,
+  sag: 0.9,
+  spacing: 0.75,
+  bulbM: 0.11,
+  bulb: '#ffd08a',
+  wire: '#2a2622',
+  /** Light of a bulb by day and at full night (bloom catches above about one). */
+  byDay: 0.6,
+  atNight: 3.2,
 } as const;

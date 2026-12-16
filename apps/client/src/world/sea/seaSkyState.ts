@@ -16,6 +16,7 @@ import {
   SEA_SHORE,
   SEA_SKY_KEYS,
   SEA_SOLAR_ARC,
+  SEA_WET,
   type SeaSkyKey,
 } from '@roomate/content';
 
@@ -132,7 +133,36 @@ export function moonArc(hours: number): ArcPosition {
 
 const mix = (a: string, b: string, t: number): Color => new Color(a).lerp(new Color(b), t);
 
-export function seaSkyAt(hours: number): SeaSkyState {
+/**
+ * The coastal sky at an hour, and under rain when `wet` is above 0: the
+ * cloud closes over, the sun's light drops to what comes through it, the
+ * horizon greys and thickens, and the water goes slate (`SEA_WET`).
+ */
+export function seaSkyAt(hours: number, wet = 0): SeaSkyState {
+  const dry = clearSkyAt(hours);
+  const w = clamp01(wet);
+  if (w === 0) return dry;
+  /* Night keeps its own dark: the grey is scaled by how much light there is. */
+  const lit = 1 - dry.night * 0.85;
+  const grey = (from: Color, to: string): Color =>
+    from.clone().lerp(new Color(to).multiplyScalar(lit), w);
+  return {
+    ...dry,
+    keyIntensity: dry.keyIntensity * lerp(1, SEA_WET.keyScale, w),
+    zenith: grey(dry.zenith, SEA_WET.zenith),
+    horizon: grey(dry.horizon, SEA_WET.horizon),
+    glow: grey(dry.glow, SEA_WET.glow),
+    fill: dry.fill * lerp(1, SEA_WET.fillScale, w),
+    cloudLit: grey(dry.cloudLit, SEA_WET.cloudLit),
+    cloudShade: grey(dry.cloudShade, SEA_WET.cloudShade),
+    cloudCover: lerp(dry.cloudCover, SEA_WET.cloudCover, w),
+    haze: lerp(dry.haze, SEA_WET.haze, w),
+    waterDeep: grey(dry.waterDeep, SEA_WET.waterDeep),
+    waterShallow: grey(dry.waterShallow, SEA_WET.waterShallow),
+  };
+}
+
+function clearSkyAt(hours: number): SeaSkyState {
   const { from, to, t: raw } = keySegment(hours);
   const t = smooth(raw);
   const sun = sunArc(hours);

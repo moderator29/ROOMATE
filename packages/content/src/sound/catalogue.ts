@@ -1442,4 +1442,29 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
     'The pier and the water',
     EVENT,
   ),
+  // --- The harbour and the river (sea lead, 16 December). Ours, synthesised.
+  hullCreak: e(
+    'bed',
+    'ambience',
+    'roomate',
+    'Water slapping under moored hulls, a line creaking as it takes the strain',
+    'The marina, mixed by distance from the pontoons',
+    'loop while there',
+  ),
+  halyardTick: e(
+    'scatter',
+    'ambience',
+    'roomate',
+    'A halyard ticking on a mast in the breeze',
+    'The marina, from the moored sailing boats',
+    'scattered while there',
+  ),
+  toneRiver: e(
+    'bed',
+    'ambience',
+    'roomate',
+    'A river running clean under a bridge, with gurgles',
+    'Any river or canal a place draws, by distance from its water',
+    'loop while there',
+  ),
 };

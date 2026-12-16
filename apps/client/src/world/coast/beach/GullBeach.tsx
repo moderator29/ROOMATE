@@ -9,10 +9,16 @@
  */
 
 import { useMemo, useRef } from 'react';
-import { COAST_BEACH, COAST_CROWD_LITE, type CoastDetail } from '@roomate/content';
+import { COAST_BEACH, COAST_CROWD_LITE, HARBOUR, type CoastDetail } from '@roomate/content';
 import type { CoastTramPose, CrowdPerson } from '@roomate/sim';
 import { Beach } from '../../sea/Beach.tsx';
-import { Ocean } from '../../sea/Ocean.tsx';
+import { Ocean, type Wake } from '../../sea/Ocean.tsx';
+import {
+  HARBOUR_CALM,
+  HARBOUR_ROCK_HALF_WIDTH,
+  HARBOUR_ROCK_LINES,
+  harbourLamps,
+} from '../../sea/harbour/harbourLayout.ts';
 import { Crowd } from '../../life/Crowd.tsx';
 import { MergeLocal } from '../MergeLocal.tsx';
 import { BeachBar } from './BeachBar.tsx';
@@ -31,6 +37,10 @@ interface GullBeachProps {
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
   readonly posesRef: { readonly current: readonly CoastTramPose[] };
+  /** Rain on the water, 0 to 1. */
+  readonly wet?: number;
+  /** The boats under way, for their wakes (`../../sea/harbour/Harbour.tsx`). */
+  readonly wakesRef?: { readonly current: readonly Wake[] };
 }
 
 export function GullBeach({
@@ -39,7 +49,10 @@ export function GullBeach({
   viewerRef,
   rolesRef,
   posesRef,
+  wet = 0,
+  wakesRef,
 }: GullBeachProps): React.JSX.Element {
+  const lamps = useMemo(harbourLamps, []);
   const layout = useMemo(() => beachLayout(detail.rentalShare), [detail.rentalShare]);
   const people = useMemo(
     () => beachPeople(layout, detail.peopleShare),
@@ -49,7 +62,19 @@ export function GullBeach({
   peopleRef.current = people;
   return (
     <group name="coast-beach">
-      <Ocean hours={hours} shore={BEACH_SHORE} level={SEA_LEVEL} tier={detail.sea} />
+      <Ocean
+        hours={hours}
+        shore={BEACH_SHORE}
+        level={SEA_LEVEL}
+        tier={detail.sea}
+        lamps={lamps}
+        lampColour={HARBOUR.colours.lampGlow}
+        rain={wet}
+        calm={HARBOUR_CALM}
+        rocks={HARBOUR_ROCK_LINES}
+        rockWidth={HARBOUR_ROCK_HALF_WIDTH}
+        {...(wakesRef === undefined ? {} : { wakesRef })}
+      />
       <Beach
         hours={hours}
         shore={BEACH_SHORE}

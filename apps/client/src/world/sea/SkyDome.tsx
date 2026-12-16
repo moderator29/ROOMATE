@@ -111,9 +111,11 @@ export interface SkyDomeProps {
   /** The sim clock's hour, 0 to 24. */
   readonly hours: number;
   readonly tier?: DeviceTier;
+  /** Rain over the coast, 0 to 1: the cloud closes and the sky greys (`SEA_WET`). */
+  readonly wet?: number;
 }
 
-export function SkyDome({ hours, tier = 'mid' }: SkyDomeProps): React.JSX.Element {
+export function SkyDome({ hours, tier = 'mid', wet = 0 }: SkyDomeProps): React.JSX.Element {
   const octaves = SEA_TIERS[tier].cloudOctaves;
   const { material, uniforms } = useMemo(() => {
     const values = {
@@ -140,13 +142,13 @@ export function SkyDome({ hours, tier = 'mid' }: SkyDomeProps): React.JSX.Elemen
   }, [octaves]);
 
   useEffect(() => {
-    const sky = seaSkyAt(hours);
+    const sky = seaSkyAt(hours, wet);
     applySky(uniforms, sky);
     uniforms.uCloudLit.value.copy(sky.cloudLit);
     uniforms.uCloudShade.value.copy(sky.cloudShade);
     uniforms.uCloudCover.value = sky.cloudCover;
     uniforms.uMoonUp.value = Math.min(1, Math.max(0, sky.moonElevation / 4)) * sky.night;
-  }, [uniforms, hours]);
+  }, [uniforms, hours, wet]);
 
   useEffect(() => () => material.dispose(), [material]);
   const dome = useRef<Mesh>(null);

@@ -1,0 +1,232 @@
+/**
+ * The cabins of the city's car makers (16 December 2026, the founder's
+ * interiors directive §5: "every vehicle should have its own original
+ * automotive identity, including its interior branding and cabin design").
+ *
+ * The makers are the city's own (`brands/makers.ts`): their names, badges
+ * and palettes come from there. This is what each one builds inside: four
+ * makers, four cabin philosophies. The hero car's shell is shared; what a
+ * rider sees from the seat is the maker's own: dashboard architecture,
+ * cluster and screen, the wheel, seat cut and cloth, the console, door
+ * cards, headliner and the ambient light.
+ *
+ * - Pebble (affordable): cheerful, practical, round.
+ * - Halcyra (premium): layered, horizontal, walnut and cognac leather.
+ * - Arrowmere (premium, fast): everything turned to the driver.
+ * - Wrenmoor (middle, its electric family car): light, open, floating.
+ */
+
+import { vehicleMakerById, type VehicleMaker } from '../brands/makers.js';
+
+export const CAR_MAKES = ['pebble', 'halcyra', 'arrowmere', 'wrenmoor'] as const;
+export type CarMakeId = (typeof CAR_MAKES)[number];
+
+/** The dashboard's architecture, read by the cabin builder. */
+export type DashForm = 'rounded' | 'layered' | 'cockpit' | 'floating';
+/** The cluster in front of the driver. */
+export type ClusterForm = 'twin-dials' | 'wide-glass' | 'big-tach' | 'strip';
+/** The steering wheel's shape. */
+export type WheelForm = 'three-spoke' | 'four-spoke' | 'flat-bottom' | 'squircle';
+/** The seat's cut and covering. */
+export type SeatForm = 'cloth-piped' | 'quilted' | 'bucket' | 'knit';
+/** The centre console. */
+export type ConsoleForm = 'lever' | 'rotary' | 'tall-shifter' | 'bridge';
+
+export interface CarMake {
+  readonly id: CarMakeId;
+  /** The maker itself: name, badge, palette, tagline. */
+  readonly maker: VehicleMaker;
+  /** The wordmark's letter weight and spacing (canvas font weight, letter gap in em) and slant. */
+  readonly type: { readonly weight: number; readonly gapEm: number; readonly italic: boolean };
+  /** The body paint the hero car wears when built by this maker. */
+  readonly paint: string;
+  readonly cabin: {
+    readonly dash: DashForm;
+    readonly cluster: ClusterForm;
+    readonly wheel: WheelForm;
+    readonly seat: SeatForm;
+    readonly console: ConsoleForm;
+    readonly colours: {
+      /** The seat's main covering, its bolsters and the stitch or piping. */
+      readonly seat: string;
+      readonly bolster: string;
+      readonly stitch: string;
+      /** The dash: upper (anti-glare) and lower faces, and the decor band. */
+      readonly dashTop: string;
+      readonly dashLow: string;
+      readonly decor: string;
+      /** Hard trim, the wheel rim, the floor and the roof lining. */
+      readonly trim: string;
+      readonly rim: string;
+      readonly carpet: string;
+      readonly headliner: string;
+      /** The maker's accent: badges, knobs, the gold of this car. */
+      readonly accent: string;
+      /** The ambient strip's light, and how bright it burns (0: none fitted). */
+      readonly ambient: string;
+      readonly ambientGlow: number;
+      /** The screens' ground and the cluster's lit ink. */
+      readonly screen: string;
+      readonly ink: string;
+    };
+  };
+}
+
+/** The maker, which must be in `VEHICLE_MAKERS`. */
+function maker(id: CarMakeId): VehicleMaker {
+  const found = vehicleMakerById(id);
+  if (found === undefined) throw new Error(`No vehicle maker: ${id}`);
+  return found;
+}
+
+export const CAR_MAKE: Readonly<Record<CarMakeId, CarMake>> = {
+  /*
+   * The city car: cheerful, practical, durable. Round forms, round dials,
+   * a dot-woven cloth with contrast piping, a body-colour band across the
+   * dash and grippy rubber in the trays.
+   */
+  pebble: {
+    id: 'pebble',
+    maker: maker('pebble'),
+    type: { weight: 800, gapEm: 0.06, italic: false },
+    paint: '#4f9a95',
+    cabin: {
+      dash: 'rounded',
+      cluster: 'twin-dials',
+      wheel: 'three-spoke',
+      seat: 'cloth-piped',
+      console: 'lever',
+      colours: {
+        seat: '#3f7f86',
+        bolster: '#2f3a40',
+        stitch: '#f0b45a',
+        dashTop: '#2d3438',
+        dashLow: '#e9e0cf',
+        decor: '#4f9a95',
+        trim: '#3a4247',
+        rim: '#262b2f',
+        carpet: '#33393d',
+        headliner: '#ece6da',
+        accent: '#f0b45a',
+        ambient: '#ffc27a',
+        ambientGlow: 0,
+        screen: '#13232a',
+        ink: '#f6efe0',
+      },
+    },
+  },
+  /*
+   * The executive saloon: layered, horizontal, quiet. A walnut band the
+   * width of the car, cognac leather quilted in diamonds, one wide glass
+   * carrying the cluster and the map, a rotary selector, amber light.
+   */
+  halcyra: {
+    id: 'halcyra',
+    maker: maker('halcyra'),
+    type: { weight: 500, gapEm: 0.32, italic: false },
+    paint: '#1f2c44',
+    cabin: {
+      dash: 'layered',
+      cluster: 'wide-glass',
+      wheel: 'four-spoke',
+      seat: 'quilted',
+      console: 'rotary',
+      colours: {
+        seat: '#9a5a33',
+        bolster: '#7c4526',
+        stitch: '#f1dcb6',
+        dashTop: '#2a2523',
+        dashLow: '#d9c3a2',
+        decor: '#6b4226',
+        trim: '#3b302b',
+        rim: '#4a2c1c',
+        carpet: '#2c2623',
+        headliner: '#efe7d8',
+        accent: '#d8c08a',
+        ambient: '#ffb35c',
+        ambientGlow: 2.2,
+        screen: '#0d1218',
+        ink: '#f3e4c4',
+      },
+    },
+  },
+  /*
+   * The performance car: everything turned to the driver. A low cowl, one
+   * big rev dial in the middle, a flat-bottomed wheel with a red top mark,
+   * deep bucket seats in black suede with red stitching, a dark lining,
+   * carbon weave on the trim and a red glow.
+   */
+  arrowmere: {
+    id: 'arrowmere',
+    maker: maker('arrowmere'),
+    type: { weight: 900, gapEm: 0.08, italic: true },
+    paint: '#b8322b',
+    cabin: {
+      dash: 'cockpit',
+      cluster: 'big-tach',
+      wheel: 'flat-bottom',
+      seat: 'bucket',
+      console: 'tall-shifter',
+      colours: {
+        seat: '#2a2a2d',
+        bolster: '#1b1b1d',
+        stitch: '#d8392f',
+        dashTop: '#1d1e21',
+        dashLow: '#2c2d31',
+        decor: '#3a3c42',
+        trim: '#232427',
+        rim: '#1a1a1c',
+        carpet: '#1f2023',
+        headliner: '#2a2b2e',
+        accent: '#d8392f',
+        ambient: '#ff3b2e',
+        ambientGlow: 1.8,
+        screen: '#0b0c0f',
+        ink: '#f5f1ea',
+      },
+    },
+  },
+  /*
+   * The electric car: light, open, calm. A slim floating dash with a
+   * thin strip of instruments, one big centre screen, a squared wheel, a
+   * bridge console with a charging pad and open floor under it, pale knit
+   * seats, a tinted glass roof and ice-blue light.
+   */
+  wrenmoor: {
+    id: 'wrenmoor',
+    maker: maker('wrenmoor'),
+    type: { weight: 300, gapEm: 0.42, italic: false },
+    paint: '#e8ecee',
+    cabin: {
+      dash: 'floating',
+      cluster: 'strip',
+      wheel: 'squircle',
+      seat: 'knit',
+      console: 'bridge',
+      colours: {
+        seat: '#d9dcdc',
+        bolster: '#b9bfc2',
+        stitch: '#7fc8e6',
+        dashTop: '#e4e2dc',
+        dashLow: '#cfd3d4',
+        decor: '#a9b7bd',
+        trim: '#bfc6c9',
+        rim: '#e9e7e2',
+        carpet: '#5e6669',
+        headliner: '#2b3a44',
+        accent: '#7fc8e6',
+        ambient: '#7fd4ff',
+        ambientGlow: 2,
+        screen: '#0f1a22',
+        ink: '#eaf6fb',
+      },
+    },
+  },
+};
+
+/** The cabin maker a hero car is built by, picked steadily from its paint, so a car keeps its maker. */
+export function carMakeForPaint(paint: string): CarMakeId {
+  let hash = 0;
+  for (let i = 0; i < paint.length; i += 1) hash = (hash * 31 + paint.charCodeAt(i)) >>> 0;
+  return CAR_MAKES[hash % CAR_MAKES.length] ?? 'pebble';
+}

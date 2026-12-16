@@ -50,9 +50,11 @@ export interface SeaEnvironmentProps {
   readonly hours: number;
   /** How strongly the map lights standard materials. */
   readonly intensity?: number;
+  /** Rain over the coast, 0 to 1 (`SEA_WET`). */
+  readonly wet?: number;
 }
 
-export function SeaEnvironment({ hours, intensity = 0.6 }: SeaEnvironmentProps): null {
+export function SeaEnvironment({ hours, intensity = 0.6, wet = 0 }: SeaEnvironmentProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const step = Math.round(hours * 10) / 10;
@@ -71,7 +73,7 @@ export function SeaEnvironment({ hours, intensity = 0.6 }: SeaEnvironmentProps):
   }, [gl]);
 
   useEffect(() => {
-    applySky(bake.uniforms, seaSkyAt(step));
+    applySky(bake.uniforms, seaSkyAt(step, wet));
     const target = bake.pmrem.fromScene(bake.skyScene, 0, 0.1, 50, { size: 64 });
     const previous = scene.environment;
     const previousIntensity = scene.environmentIntensity;
@@ -82,7 +84,7 @@ export function SeaEnvironment({ hours, intensity = 0.6 }: SeaEnvironmentProps):
       scene.environmentIntensity = previousIntensity;
       target.dispose();
     };
-  }, [bake, step, scene, intensity]);
+  }, [bake, step, scene, intensity, wet]);
 
   useEffect(
     () => () => {

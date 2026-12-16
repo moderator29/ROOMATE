@@ -34,6 +34,7 @@ import {
   VEHICLE_FINISH,
   VEHICLE_LOOK,
   VEHICLE_MODELS,
+  VEHICLE_OCCUPANTS,
   vehicleKind,
   vehicleShape,
   type VehicleKindId,
@@ -50,7 +51,7 @@ import {
   wheelMaterial,
 } from './materials.ts';
 import { loadStreetCars, ModelLayer } from './modelLayer.ts';
-import { driverSilhouette } from './geometry/driver.ts';
+import { occupantHead, occupantTorso } from './geometry/driver.ts';
 import { VehicleMarks } from './marks.ts';
 import { VehicleGlow } from './glow.ts';
 
@@ -130,10 +131,27 @@ const lampState = new Vector4();
 const shadowScale = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
-const driverLocal = new Matrix4();
-/** From a seated raccoon's hip to the middle of its head, metres. */
-const DRIVER_HEAD_ABOVE_HIP = 0.47;
-const driverMatrix = new Matrix4();
+const riderLocal = new Matrix4();
+const riderMatrix = new Matrix4();
+const riderTint = new Color();
+const OCC = VEHICLE_OCCUPANTS;
+const ZERO = new Matrix4().makeScale(0, 0, 0);
+
+/** A seat a rider can be in, in the vehicle's own frame: the hip. */
+interface RiderSeat {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** A small, stable hash of a vehicle's seed and a seat's index, 0 to 99. */
+function roll(seed: number, seat: number, salt: number): number {
+  let h = Math.imul(seed ^ (seat * 374_761_393) ^ (salt * 668_265_263), 2_246_822_519);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3_266_489_917);
+  h ^= h >>> 16;
+  return (h >>> 0) % 100;
+}
 
 export interface FleetViewer {
   readonly x: number;
@@ -147,8 +165,13 @@ export class VehicleFleet {
   private readonly lamps: Batch;
   private readonly wheels: Batch;
   private readonly shadows: InstancedMesh;
-  /** A head and shoulders behind the glass of every car on the move. */
-  private readonly drivers: InstancedMesh;
+  /**
+   * The raccoons in the moving traffic: a head and a pair of shoulders for
+   * each, `VEHICLE_OCCUPANTS.maxPerVehicle` places per slot.
+   */
+  private readonly heads: InstancedMesh;
+  private readonly torsos: InstancedMesh;
+  private readonly riderSeats = new Map<VehicleKindId, readonly RiderSeat[]>();
   /** Plates, badges and liveries: one instanced quad for the whole street. */
   private readonly marks: VehicleMarks;
   /** The light the lamps throw on the road, one instanced quad pair a vehicle. */
@@ -174,10 +197,17 @@ export class VehicleFleet {
     const lamps = lampMaterial();
     const wheel = wheelMaterial();
     const shadow = shadowMaterial();
-    const driver = new MeshStandardMaterial({ color: '#7a7c80', roughness: 0.9 });
-    this.materials = [body, glass, lamps, wheel, shadow, driver];
-    this.drivers = new InstancedMesh(driverSilhouette(), driver, capacity);
-    this.drivers.frustumCulled = false;
+    const fur = new MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+    const top = new MeshStandardMaterial({ roughness: 0.85 });
+    this.materials = [body, glass, lamps, wheel, shadow, fur, top];
+    const places = capacity * OCC.maxPerVehicle;
+    this.heads = new InstancedMesh(occupantHead(), fur, places);
+    this.torsos = new InstancedMesh(occupantTorso(), top, places);
+    for (const mesh of [this.heads, this.torsos]) {
+      mesh.frustumCulled = false;
+      for (let i = 0; i < places; i += 1) mesh.setMatrixAt(i, ZERO);
+      mesh.setColorAt(0, riderTint.set('#ffffff'));
+    }
     this.marks = new VehicleMarks(capacity);
     this.glow = new VehicleGlow(capacity);
     this.body = new Batch(capacity, body, emptyGeometry('paint', true), true);
@@ -211,7 +241,8 @@ export class VehicleFleet {
     this.object.add(
       this.marks.mesh,
       this.glow.mesh,
-      this.drivers,
+      this.heads,
+      this.torsos,
       this.shadows,
       this.body.mesh,
       this.wheels.mesh,
@@ -292,8 +323,7 @@ export class VehicleFleet {
     shadowMatrix.makeScale(0, 0, 0);
     this.shadows.setMatrixAt(slot, shadowMatrix);
     this.shadows.instanceMatrix.needsUpdate = true;
-    this.drivers.setMatrixAt(slot, shadowMatrix);
-    this.drivers.instanceMatrix.needsUpdate = true;
+    this.clearRiders(slot, 0);
     this.marks.hide(slot);
     this.glow.hide(slot);
   }
@@ -322,29 +352,93 @@ export class VehicleFleet {
   }
 
   /**
+   * Where riders can sit in a kind, driver first: the data shape's own seats
+   * for a car, and the window seats down both sides of a bus.
+   */
+  private seatsOf(kindId: VehicleKindId): readonly RiderSeat[] {
+    const known = this.riderSeats.get(kindId);
+    if (known !== undefined) return known;
+    const kind = vehicleKind(kindId);
+    const shape = vehicleShape(kindId);
+    const seats: RiderSeat[] = [];
+    if (kind.wheels === 4) {
+      const driver = shape.seats.find((place) => place.role === 'driver');
+      if (driver !== undefined) {
+        seats.push(driver.hip);
+        for (const place of shape.seats) if (place.role !== 'driver') seats.push(place.hip);
+        const bus = !shape.seats.some((place) => place.id === 'front-passenger');
+        if (bus) {
+          const out = kind.width * OCC.busSeatOut;
+          for (
+            let z = driver.hip.z - OCC.busFirstRowBackM;
+            z > -kind.length / 2 + 1 && seats.length < OCC.maxPerVehicle;
+            z -= OCC.busRowM
+          ) {
+            seats.push({ x: out, y: driver.hip.y, z });
+            if (seats.length < OCC.maxPerVehicle) seats.push({ x: -out, y: driver.hip.y, z });
+          }
+        }
+      }
+    }
+    const capped = seats.slice(0, OCC.maxPerVehicle);
+    this.riderSeats.set(kindId, capped);
+    return capped;
+  }
+
+  /** Hide a slot's rider places from `from` on. */
+  private clearRiders(slot: number, from: number): void {
+    for (let i = from; i < OCC.maxPerVehicle; i += 1) {
+      this.heads.setMatrixAt(slot * OCC.maxPerVehicle + i, ZERO);
+      this.torsos.setMatrixAt(slot * OCC.maxPerVehicle + i, ZERO);
+    }
+    this.heads.instanceMatrix.needsUpdate = true;
+    this.torsos.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
    * Somebody at the wheel: every vehicle with its lamps in use is being
-   * driven, and nothing in this city drives itself (wave 54). A parked car,
-   * written with its lamps left out, sits empty.
+   * driven, and nothing in this city drives itself (wave 54). Some carry a
+   * passenger or two, a bus its riders at the windows, each raccoon its own
+   * size, fur and top, the same every time that vehicle is drawn. A parked
+   * car, written with its lamps left out, sits empty.
    */
   private writeDriver(slot: number, vehicle: DrawnVehicle): void {
-    const kind = vehicleKind(vehicle.kindId);
-    const seat =
-      vehicle.lamps === undefined || kind.wheels !== 4
-        ? undefined
-        : vehicleShape(kind.id).seats.find((place) => place.id === 'driver');
-    if (seat === undefined) {
-      driverMatrix.makeScale(0, 0, 0);
-    } else {
-      /* Sat on the data shape's own driver's seat, the head over the hip. */
-      driverLocal.makeTranslation(
-        seat.hip.x,
-        seat.hip.y + DRIVER_HEAD_ABOVE_HIP,
-        seat.hip.z - 0.06,
+    const seats = vehicle.lamps === undefined ? [] : this.seatsOf(vehicle.kindId);
+    const seed = vehicleSeed(vehicle, slot);
+    const bus = seats.length > 4;
+    let placed = 0;
+    seats.forEach((seat, i) => {
+      const chance =
+        i === 0
+          ? 100
+          : bus
+            ? OCC.busRiderPct
+            : i === 1
+              ? OCC.frontPassengerPct
+              : OCC.rearPassengerPct;
+      if (roll(seed, i, 1) >= chance) return;
+      const [small, large] = OCC.scale;
+      const size = small + ((large - small) * roll(seed, i, 2)) / 99;
+      /* Sat on the seat, the head over the hip, scaled about the hip. */
+      riderLocal.makeScale(size, size, size);
+      riderLocal.setPosition(seat.x, seat.y + OCC.headAboveHipM * size, seat.z - 0.06);
+      riderMatrix.multiplyMatrices(vehicleMatrix, riderLocal);
+      const at = slot * OCC.maxPerVehicle + placed;
+      this.heads.setMatrixAt(at, riderMatrix);
+      this.torsos.setMatrixAt(at, riderMatrix);
+      this.heads.setColorAt(
+        at,
+        riderTint.set(OCC.fur[roll(seed, i, 3) % OCC.fur.length] ?? '#ffffff'),
       );
-      driverMatrix.multiplyMatrices(vehicleMatrix, driverLocal);
-    }
-    this.drivers.setMatrixAt(slot, driverMatrix);
-    this.drivers.instanceMatrix.needsUpdate = true;
+      this.torsos.setColorAt(
+        at,
+        riderTint.set(OCC.tops[roll(seed, i, 4) % OCC.tops.length] ?? '#888888'),
+      );
+      placed += 1;
+    });
+    this.clearRiders(slot, placed);
+    if (this.heads.instanceColor !== null) this.heads.instanceColor.needsUpdate = true;
+    if (this.torsos.instanceColor !== null) this.torsos.instanceColor.needsUpdate = true;
   }
 
   /** Hide the code-built parts of a slot only. */
@@ -491,10 +585,12 @@ export class VehicleFleet {
     this.lamps.mesh.dispose();
     this.wheels.mesh.dispose();
     this.shadows.dispose();
-    this.drivers.geometry.dispose();
+    this.heads.geometry.dispose();
+    this.torsos.geometry.dispose();
     this.marks.dispose();
     this.glow.dispose();
-    this.drivers.dispose();
+    this.heads.dispose();
+    this.torsos.dispose();
     for (const material of this.materials) material.dispose();
   }
 }

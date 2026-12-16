@@ -1359,6 +1359,95 @@ const RAIL_RECIPES: readonly Recipe[] = [
       );
     },
   },
+  {
+    /*
+     * The marina (sea lead, 16 December): water slapping softly under the
+     * hulls, and now and then a mooring line taking the strain and a hull
+     * groaning against its fender. A stick-slip creak is a train of tiny
+     * clicks, each ringing the hull's wood for a moment; the clicks speed up
+     * as the strain builds and stop as it lets go.
+     */
+    id: 'hull-creak',
+    seconds: 9,
+    seed: 272,
+    bitrate: '48k',
+    seamless: true,
+    shape: (() => {
+      const slap = lowPass(380);
+      const under = lowPass(90);
+      const events = [
+        { at: 1.1, length: 0.9, hz: 330 },
+        { at: 4.3, length: 0.6, hz: 470 },
+        { at: 6.6, length: 1.1, hz: 260 },
+      ];
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        /* The water: a low wash that swells and slaps every couple of seconds. */
+        const swell = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / 2.25);
+        const water = slap(noise) * (0.25 + swell * swell * 0.6) + under(noise) * 0.5;
+        let creak = 0;
+        for (const e of events) {
+          const local = t - e.at;
+          if (local < 0 || local > e.length) continue;
+          const k = local / e.length;
+          const env = Math.sin(Math.PI * k);
+          /* Clicks from 18 to 60 a second, each a short ring at the hull's pitch. */
+          const rate = 18 + 42 * k;
+          const phase = (local * rate) % 1;
+          const ring = Math.exp(-phase * 14) * sine(local, e.hz * (1 + 0.04 * Math.sin(local * 9)));
+          creak += ring * env * 0.55;
+        }
+        return water * 0.9 + creak;
+      };
+    })(),
+  },
+  {
+    /* A halyard ticking on an aluminium mast in the breeze: one bright, short tink. */
+    id: 'halyard-tick',
+    seconds: 0.7,
+    seed: 273,
+    bitrate: '48k',
+    shape: (t) =>
+      (sine(t, 1_870) * 0.6 + sine(t, 2_930) * 0.35 + sine(t, 5_120) * 0.15) *
+      Math.exp(-t * 11) *
+      Math.min(1, t / 0.002) *
+      0.55,
+  },
+  {
+    /*
+     * A river running under a bridge: a broad, clean rush with gurgles in
+     * it, the founder's lit-river reference (16 December). Filtered noise for
+     * the flow and short pitched bubbles riding on it.
+     */
+    id: 'tone-river',
+    seconds: 8,
+    seed: 274,
+    bitrate: '56k',
+    seamless: true,
+    shape: (() => {
+      const rush = lowPass(1_800);
+      const body = lowPass(240);
+      let bubble = 0;
+      let bubbleHz = 400;
+      let bubbleT = 0;
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const flow =
+          (rush(noise) - body(noise) * 0.4) * (0.75 + 0.25 * Math.sin((2 * Math.PI * t) / 4));
+        if (random() < 0.0009) {
+          bubble = 0.5 + random() * 0.5;
+          bubbleHz = 280 + random() * 520;
+          bubbleT = 0;
+        }
+        bubbleT += 1 / RATE;
+        const glug =
+          bubble *
+          Math.exp(-bubbleT * 38) *
+          Math.sin(2 * Math.PI * bubbleHz * bubbleT * (1 + bubbleT * 6));
+        return flow * 0.8 + glug * 0.35;
+      };
+    })(),
+  },
 ];
 
 /** Names given on the command line render only those sounds; none renders all of them. */

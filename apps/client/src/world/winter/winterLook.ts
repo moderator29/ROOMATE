@@ -51,3 +51,25 @@ export function winterSkyAt(hour: number): WinterSkyColours {
   };
   return { zenith: blend('zenith'), mid: blend('mid'), glow: blend('glow'), glowStrength: dusk };
 }
+
+/** Relative luminance of a linear colour. */
+function luma(colour: Color): number {
+  return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
+}
+
+/**
+ * The hour's fog turned cold: it takes the cold colour's hue, at the hour's
+ * own brightness, `mix` of the way. A fixed cold colour lifted the night air
+ * to a pale daytime blue, so after dark every tower behind the first block
+ * stood as a grey slab instead of a dark mass with lit windows in it
+ * (16 December, "looks dry"). Written into `out`, which is returned.
+ */
+export function coldFog(own: Color, cold: Color, mix: number, out: Color): Color {
+  const coldLuma = luma(cold);
+  const scale = coldLuma > 0 ? Math.min(1, luma(own) / coldLuma) : 1;
+  const r = cold.r * scale;
+  const g = cold.g * scale;
+  const b = cold.b * scale;
+  out.setRGB(own.r + (r - own.r) * mix, own.g + (g - own.g) * mix, own.b + (b - own.b) * mix);
+  return out;
+}

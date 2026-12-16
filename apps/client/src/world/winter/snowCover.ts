@@ -34,6 +34,7 @@ export const SNOW_COVER = { value: 0 };
 export const SNOW_VIEW_INVERSE = { value: new Matrix4() };
 
 const COLOUR = new Color(WINTER.coverColour);
+const GLOW = new Color(WINTER.capGlow);
 
 const VERTEX_HEAD = `
 uniform mat4 roomateViewInverse;
@@ -65,7 +66,7 @@ float roomateCoverMask() {
   float up = smoothstep( ${WINTER.coverFacing.toFixed(3)}, ${(WINTER.coverFacing + 0.25).toFixed(3)}, vRoomateSnowNormal.y );
   vec2 p = vRoomateSnowWorld.xz * ${WINTER.coverNoise.toFixed(3)} + vRoomateSnowWorld.y * 0.37;
   float n = roomateCoverNoise( p ) * 0.6 + roomateCoverNoise( p * 3.1 ) * 0.4;
-  float drift = smoothstep( 0.18, 0.42, n + roomateCover * 0.35 - 0.12 );
+  float drift = smoothstep( 0.05, 0.25, n + roomateCover * 0.35 - 0.12 );
   float above = step( ${WINTER.groundBelowM.toFixed(3)}, vRoomateSnowWorld.y );
   return up * drift * above * roomateCover;
 }
@@ -75,6 +76,16 @@ const COLOUR_BODY = `
 #include <color_fragment>
 float roomateSnow = roomateCoverMask();
 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${COLOUR.r.toFixed(3)}, ${COLOUR.g.toFixed(3)}, ${COLOUR.b.toFixed(3)} ), roomateSnow );
+`;
+
+/*
+ * Snow throws light back even in shade: a little of it as its own light,
+ * so caps on roofs, sills and car roofs read at dusk the way they do in
+ * the founder's snow references (16 December), not as grey patches.
+ */
+const GLOW_BODY = `
+#include <emissivemap_fragment>
+totalEmissiveRadiance += vec3( ${GLOW.r.toFixed(3)}, ${GLOW.g.toFixed(3)}, ${GLOW.b.toFixed(3)} ) * roomateSnow;
 `;
 
 const SURFACE_BODY = `
@@ -113,6 +124,9 @@ function patch(material: Material): void {
       '#include <color_fragment>',
       COLOUR_BODY,
     );
+    if (fragment.includes('#include <emissivemap_fragment>')) {
+      fragment = fragment.replace('#include <emissivemap_fragment>', GLOW_BODY);
+    }
     if (fragment.includes('#include <metalnessmap_fragment>')) {
       fragment = fragment.replace('#include <metalnessmap_fragment>', SURFACE_BODY);
     }

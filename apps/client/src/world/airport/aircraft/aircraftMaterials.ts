@@ -12,6 +12,9 @@ import { Color, DoubleSide, MeshStandardMaterial, type Texture } from 'three';
 import { LIVERIES } from '@roomate/content';
 import type { AirframeSlot } from './airframeGeometry.ts';
 
+/** How brightly a lit cabin window glows, over its lit colour. */
+const WINDOW_GLOW = 2.2;
+
 /** The per-instance attribute that picks a livery band. */
 export const LIVERY_ATTRIBUTE = 'aLivery';
 
@@ -29,6 +32,11 @@ export function paintMaterial(atlas: Texture): MeshStandardMaterial {
         '#include <uv_vertex>',
         `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y = (vMapUv.y + ${LIVERY_ATTRIBUTE}) / ${LIVERIES.length.toFixed(1)};\n#endif`,
       );
+    /* A lit cabin window is painted with alpha under one (`liveryAtlas.ts`): it glows with its own colour, and the paint stays opaque. */
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${WINDOW_GLOW.toFixed(2)} * (1.0 - diffuseColor.a);\ndiffuseColor.a = 1.0;`,
+    );
   };
   material.customProgramCacheKey = () => 'aircraft-livery';
   return material;

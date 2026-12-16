@@ -231,7 +231,9 @@ export const FLIGHT_RIDE_LENS = {
    * out from the aisle's middle toward his side; for the seat beside the
    * aisle the lens stands across it instead, `across` of the aisle's half
    * from the middle, lower (`acrossY`) so his head is not over his lap from
-   * there, and aimed a little higher (`acrossAimY`) for the taller bodies; `clearM` the least
+   * there, and aimed a little higher (`acrossAimY`) for the taller bodies, and
+   * `acrossAhead` of his origin: in his legroom, behind the shell of the
+   * seat ahead and clear of it, so no edge of it crosses his face; `clearM` the least
    * sideways distance kept to his seat's middle, so the lens is never in his
    * head. `ahead` keeps it behind the shell of the seat in front (his origin
    * already stands his back's depth ahead of his own seat back), which
@@ -243,6 +245,7 @@ export const FLIGHT_RIDE_LENS = {
     across: 0.9,
     acrossY: 1.05,
     acrossAimY: 0.56,
+    acrossAhead: 0.2,
     clearM: 1.0,
     y: 1.4,
     ahead: 0.3,

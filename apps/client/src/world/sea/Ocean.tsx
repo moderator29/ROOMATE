@@ -15,6 +15,11 @@
  *   with the shared sky, glitter and sheen from the key light (the sun, or
  *   the moon at night), lamp reflections, foam bands and the swash lip, and
  *   haze into the sky's own horizon colour.
+ * - The weather and the harbour (16 December): rain rings over the near
+ *   water (`SEA_RAIN`), the Kelvin wake and bow wash of up to four moving
+ *   boats (`SEA_WAKE`, fed by `wakesRef`), a calm rectangle where the
+ *   harbour wall keeps the surf out, and the nearest dozen of any number
+ *   of lamps drawn out as streaks at night.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -30,10 +35,13 @@ import {
   type Mesh,
 } from 'three';
 import {
+  SEA_HARBOUR_WATER,
+  SEA_RAIN,
   SEA_SHORE,
   SEA_SKY_DOME,
   SEA_SURFACE,
   SEA_TIERS,
+  SEA_WAKE,
   SEA_WAVES,
   type DeviceTier,
 } from '@roomate/content';
@@ -54,8 +62,45 @@ import {
   makeSkyUniforms,
 } from './skyGlsl.ts';
 
-const MAX_LAMPS = 4;
+const MAX_LAMPS = 12;
+/** Rock lines (a breakwater) the water foams against, at most. */
+const ROCK_LINES = 8;
+/** Seconds between picks of the lamps nearest the camera. */
+const LAMP_PICK_S = 0.5;
+
+/** A moving boat's wake as the water reads it. */
+export interface Wake {
+  readonly x: number;
+  readonly z: number;
+  /** Radians about y, 0 = +z, the way the bow points. */
+  readonly heading: number;
+  readonly length: number;
+  readonly beam: number;
+  /** 0 to 1: how hard it is driving (a boat at rest leaves none). */
+  readonly strength: number;
+}
+
+/** The harbour's still water: min x, min z, max x, max z, and the soft edge. */
+export interface CalmWater {
+  readonly minX: number;
+  readonly minZ: number;
+  readonly maxX: number;
+  readonly maxZ: number;
+  readonly edge: number;
+}
+
+const CALM_GLSL = /* glsl */ `
+  uniform vec4 uCalm;
+  uniform float uCalmEdge;
+  float roomateCalm(vec2 p) {
+    if (uCalmEdge <= 0.0) return 0.0;
+    vec2 a = p - uCalm.xy;
+    vec2 b = uCalm.zw - p;
+    return smoothstep(0.0, uCalmEdge, min(min(a.x, a.y), min(b.x, b.y)));
+  }
+`;
 const NO_LAMPS: readonly (readonly [number, number, number])[] = [];
+const NO_ROCKS: readonly (readonly [number, number, number, number])[] = [];
 const DEG = Math.PI / 180;
 const GRAVITY = 9.81;
 
@@ -71,6 +116,7 @@ function vertexShader(waveCount: number, far: boolean): string {
   varying vec3 vNormal;
   varying float vCrest;
   ${SHORE_FUNCTIONS_GLSL}
+  ${CALM_GLSL}
 
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
@@ -86,7 +132,8 @@ function vertexShader(waveCount: number, far: boolean): string {
     float depth = max(-roomateSandY(s), 0.0);
     vec2 rim = abs(p.xz - uPatchCentre) / uPatchHalf;
     float edge = 1.0 - smoothstep(0.6, 0.88, max(rim.x, rim.y));
-    float damp = smoothstep(0.0, ${f(SEA_SURFACE.waveDampDepth)}, depth) * edge;
+    float calm = roomateCalm(p.xz);
+    float damp = smoothstep(0.0, ${f(SEA_SURFACE.waveDampDepth)}, depth) * edge * (1.0 - calm * 0.82);
     vec3 offset = vec3(0.0);
     vec3 grad = vec3(0.0);
     for (int i = 0; i < ${waveCount}; i += 1) {
@@ -104,7 +151,7 @@ function vertexShader(waveCount: number, far: boolean): string {
       grad.y += st.x * w.z * a * sn;
     }
     // A breaking band lifts a little as it rolls in.
-    float band = roomateFoamBand(s);
+    float band = roomateFoamBand(s) * (1.0 - calm);
     crest = band;
     offset.y += band * ${f(SEA_SHORE.crestLift)} * edge;
     p += offset;
@@ -141,12 +188,87 @@ function fragmentShader(detailLayers: number, far: boolean): string {
   uniform vec3 uLampColour;
   uniform vec2 uPatchCentre;
   uniform float uPatchHalf;
+  uniform float uRain;
+  uniform vec4 uRocks[${ROCK_LINES}];
+  uniform float uRockWidth;
+  uniform vec4 uWakes[${SEA_WAKE.max}];
+  uniform vec4 uWakeSizes[${SEA_WAKE.max}];
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying float vCrest;
   ${NOISE_GLSL}
   ${SKY_FUNCTIONS_GLSL}
   ${SHORE_FUNCTIONS_GLSL}
+  ${CALM_GLSL}
+
+  // Rain: one ring per cell, each on its own clock, spreading and fading.
+  vec2 roomateRainRings(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 tilt = vec2(0.0);
+    for (int i = -1; i <= 1; i += 1) {
+      for (int j = -1; j <= 1; j += 1) {
+        vec2 c = cell + vec2(float(i), float(j));
+        float seed = roomateHash2(c);
+        vec2 centre = c + vec2(roomateHash2(c + 3.1), roomateHash2(c + 7.7));
+        float life = fract(uTime * ${f(SEA_RAIN.rate)} + seed);
+        vec2 d = p - centre;
+        float r = length(d);
+        float ring = r - life * 0.9;
+        float band = 1.0 - smoothstep(0.0, 0.14, abs(ring));
+        float amp = band * (1.0 - life) * (1.0 - life);
+        tilt += (d / max(r, 0.001)) * amp * sin(ring * 38.0);
+      }
+    }
+    return tilt;
+  }
+
+  // White water round rock: the breakwater's lines, foam where the sea meets them.
+  float roomateRockFoam(vec2 p, float lace) {
+    float foam = 0.0;
+    for (int i = 0; i < ${ROCK_LINES}; i += 1) {
+      vec4 seg = uRocks[i];
+      vec2 ab = seg.zw - seg.xy;
+      float len2 = dot(ab, ab);
+      if (len2 <= 0.0) continue;
+      float h = clamp(dot(p - seg.xy, ab) / len2, 0.0, 1.0);
+      float d = length(p - seg.xy - ab * h) - uRockWidth;
+      float surge = 0.5 + 0.5 * sin(uTime * 1.3 + dot(p, vec2(0.21, 0.17)));
+      foam += (1.0 - smoothstep(0.0, 1.2 + surge * 1.6, d)) * smoothstep(0.3, 0.7, lace + surge * 0.25);
+    }
+    return min(foam, 1.0);
+  }
+
+  // Wakes: the turbulent lane behind the stern, the two arms of the
+  // Kelvin wedge spreading at 19.5 degrees, and the wash down the sides.
+  float roomateWakes(vec2 p) {
+    float foam = 0.0;
+    for (int i = 0; i < ${SEA_WAKE.max}; i += 1) {
+      vec4 w = uWakes[i];
+      vec4 size = uWakeSizes[i];
+      if (size.w <= 0.0) continue;
+      vec2 dir = vec2(sin(w.z), cos(w.z));
+      vec2 d = p - w.xy;
+      float along = dot(d, dir);
+      float side = abs(dot(d, vec2(dir.y, -dir.x)));
+      float halfLen = size.x * 0.5;
+      float halfBeam = size.y * 0.5;
+      float behind = -along - halfLen * 0.85;
+      float trail = size.x * ${f(SEA_WAKE.trailLengths)};
+      if (behind > 0.0 && behind < trail) {
+        float fade = 1.0 - behind / trail;
+        float lane = (1.0 - smoothstep(halfBeam * 0.7, halfBeam * 1.1 + behind * 0.06, side))
+                   * (1.0 - smoothstep(0.0, trail * 0.55, behind));
+        float arm = 1.0 - smoothstep(0.0, 0.5 + behind * 0.05, abs(side - halfBeam - behind * ${f(SEA_WAKE.wedge)}));
+        foam += (lane * ${f(SEA_WAKE.centre)} + arm * ${f(SEA_WAKE.arms)} * fade) * fade * size.w;
+      }
+      if (abs(along) < halfLen) {
+        float bow = smoothstep(-halfLen * 0.2, halfLen, along);
+        float wash = 1.0 - smoothstep(0.0, 0.9, abs(side - halfBeam * (1.0 - bow * bow * 0.6)));
+        foam += wash * (0.35 + bow * 0.5) * size.w;
+      }
+    }
+    return foam;
+  }
 
   void main() {
     vec3 wp = vWorld;
@@ -161,7 +283,9 @@ function fragmentShader(detailLayers: number, far: boolean): string {
     float phase = roomateSwashPhase();
     float edgeS = -roomateSwashReach(phase);
     ${far ? 'if (s < 0.6) discard;' : 'if (s < edgeS) discard;'}
-    float depth = max(-roomateSandY(s), 0.0);
+    float calm = roomateCalm(wp.xz);
+    // A harbour basin is dredged: deep, dark, clear water right up to the quay.
+    float depth = max(max(-roomateSandY(s), 0.0), calm * ${f(SEA_HARBOUR_WATER.basinDepth)});
 
     vec3 toEye = cameraPosition - wp;
     float dist = length(toEye);
@@ -180,6 +304,19 @@ function fragmentShader(detailLayers: number, far: boolean): string {
         : ''
     }
     ripple *= ${f(SEA_SURFACE.detailStrength)} * detailFade;
+    ripple *= 1.0 - calm * ${f(SEA_HARBOUR_WATER.basinStill)};
+    ${
+      far
+        ? ''
+        : /* glsl */ `
+    if (uRain > 0.0) {
+      float near = 1.0 - smoothstep(${f(SEA_RAIN.reach * 0.5)}, ${f(SEA_RAIN.reach)}, dist);
+      if (near > 0.0) ripple += roomateRainRings(wp.xz * ${f(SEA_RAIN.cellsPerMetre)}) * ${f(SEA_RAIN.strength)} * uRain * near;
+      ripple += (texture2D(uDetail, wp.xz / 2.3 + uTime * 0.07).xy * 2.0 - 1.0) * 0.18 * uRain;
+    }`
+    }
+    float wake = ${far ? '0.0' : 'roomateWakes(wp.xz)'};
+    ripple *= 1.0 + min(wake, 1.0) * 0.8;
     vec3 N = normalize(vNormal + vec3(ripple.x, 0.0, ripple.y));
 
     float NdotV = max(dot(N, V), 0.0);
@@ -192,6 +329,7 @@ function fragmentShader(detailLayers: number, far: boolean): string {
     vec3 L = normalize(uKeyDir);
     float shallowMix = smoothstep(0.0, ${f(SEA_SURFACE.deepDepth)}, depth);
     vec3 body = mix(uShallow, uDeep, shallowMix);
+    body *= 1.0 - calm * ${f(SEA_HARBOUR_WATER.basinDarken)};
     float lit = 0.72 + 0.28 * max(dot(N, L), 0.0) * min(uKeyIntensity, 1.5);
     body *= lit;
     // Light through the back of a wave crest, towards the sun.
@@ -213,19 +351,27 @@ function fragmentShader(detailLayers: number, far: boolean): string {
       vec4 lamp = uLamps[i];
       if (lamp.w <= 0.0) continue;
       vec3 Ld = normalize(lamp.xyz - wp);
-      float streak = pow(max(dot(R, Ld), 0.0), ${f(SEA_SURFACE.lampPower)});
-      colour += uLampColour * streak * ${f(SEA_SURFACE.lampStrength)} * lamp.w;
+      // Drawn out toward the eye: tight across, long along, broken by the ripples.
+      vec2 across = normalize(R.xz + 1e-4) - normalize(Ld.xz + 1e-4);
+      float dv = R.y - Ld.y;
+      float streak = exp(-dot(across, across) * ${f(SEA_HARBOUR_WATER.streakAcross)} - dv * dv * ${f(SEA_HARBOUR_WATER.streakAlong)});
+      streak += pow(max(dot(R, Ld), 0.0), ${f(SEA_SURFACE.lampPower)});
+      float fall = 1.0 / (1.0 + length(lamp.xz - wp.xz) * ${f(SEA_HARBOUR_WATER.streakFalloff)});
+      colour += uLampColour * streak * ${f(SEA_SURFACE.lampStrength * SEA_HARBOUR_WATER.streakStrength)} * lamp.w * fall;
     }
 
     // Foam: the bands in the surf zone and the lip on the swash's edge,
     // torn into lace by noise so they are never ruled lines.
     float lace = roomateNoise(wp.xz * vec2(0.9, 2.2) + vec2(uTime * 0.15, 0.0));
     float fine = roomateNoise(wp.xz * 4.3 - vec2(0.0, uTime * 0.3));
-    float band = roomateFoamBand(s) * smoothstep(0.25, 0.65, lace * 0.7 + fine * 0.5);
+    float band = roomateFoamBand(s) * smoothstep(0.25, 0.65, lace * 0.7 + fine * 0.5) * (1.0 - calm);
     float lip = 1.0 - smoothstep(0.0, 1.4, s - edgeS);
     lip *= smoothstep(0.2, 0.55, fine * 0.6 + lace * 0.6);
     float residue = smoothstep(0.62, 0.82, lace) * smoothstep(${f(SEA_SHORE.breakDistance)}, 2.0, s) * 0.45;
-    float foam = clamp(max(max(band, lip), residue), 0.0, 1.0);
+    residue *= 1.0 - calm;
+    residue = max(residue, ${far ? '0.0' : 'roomateRockFoam(wp.xz, lace * 0.6 + fine * 0.6)'});
+    float wakeLace = wake * smoothstep(0.2, 0.7, fine * 0.7 + lace * 0.5);
+    float foam = clamp(max(max(band, lip), max(residue, wakeLace)), 0.0, 1.0);
     vec3 foamLight = uFillSky * uFill * 0.75 + uKeyColour * uKeyIntensity * 0.32 * max(L.y + 0.25, 0.0);
     colour = mix(colour, uFoam * foamLight, foam * 0.92);
 
@@ -248,12 +394,22 @@ export interface OceanProps {
   readonly hours: number;
   readonly shore: Shore;
   readonly tier?: DeviceTier;
-  /** Lamps whose light the water reflects, world positions; up to four are used. */
+  /** Lamps whose light the water reflects, world positions; the dozen nearest the camera are drawn. */
   readonly lamps?: readonly (readonly [number, number, number])[] | undefined;
   /** The lamps' colour. */
   readonly lampColour?: string;
   /** World height of the still water, metres. */
   readonly level?: number;
+  /** Rain on the water, 0 to 1: rings, a rougher face, a grey sky (`SEA_RAIN`, `SEA_WET`). */
+  readonly rain?: number;
+  /** The moving boats' wakes this frame; up to `SEA_WAKE.max` are read. */
+  readonly wakesRef?: { readonly current: readonly Wake[] };
+  /** A harbour's still water, where the surf never breaks. */
+  readonly calm?: CalmWater;
+  /** Rock lines the sea breaks white against: x0, z0, x1, z1 each; up to eight. */
+  readonly rocks?: readonly (readonly [number, number, number, number])[];
+  /** Half the rock mound's width at the water, metres. */
+  readonly rockWidth?: number;
 }
 
 /** The wave table in the shape the shader reads, turned to face the shore. */
@@ -277,6 +433,11 @@ export function Ocean({
   lamps = NO_LAMPS,
   lampColour = '#ffc77a',
   level = 0,
+  rain = 0,
+  wakesRef,
+  calm,
+  rocks = NO_ROCKS,
+  rockWidth = 0,
 }: OceanProps): React.JSX.Element {
   const settings = SEA_TIERS[tier];
   const near = useRef<Mesh>(null);
@@ -305,6 +466,20 @@ export function Ocean({
       uFoam: { value: new Color(SEA_SHORE.foam) },
       uLamps: { value: Array.from({ length: MAX_LAMPS }, () => new Vector4(0, 0, 0, 0)) },
       uLampColour: { value: new Color(lampColour) },
+      uRain: { value: 0 },
+      uWakes: { value: Array.from({ length: SEA_WAKE.max }, () => new Vector4()) },
+      uWakeSizes: { value: Array.from({ length: SEA_WAKE.max }, () => new Vector4()) },
+      uCalm: {
+        value: new Vector4(calm?.minX ?? 0, calm?.minZ ?? 0, calm?.maxX ?? 0, calm?.maxZ ?? 0),
+      },
+      uCalmEdge: { value: calm?.edge ?? 0 },
+      uRocks: {
+        value: Array.from({ length: ROCK_LINES }, (_, i) => {
+          const line = rocks[i];
+          return line === undefined ? new Vector4() : new Vector4(...line);
+        }),
+      },
+      uRockWidth: { value: rockWidth },
     };
     const make = (far: boolean): ShaderMaterial =>
       new ShaderMaterial({
@@ -316,11 +491,12 @@ export function Ocean({
         fog: false,
       });
     return { uniforms: values, nearMaterial: make(false), farMaterial: make(true) };
-  }, [shore, settings, detail, lampColour, level]);
+  }, [shore, settings, detail, lampColour, level, calm, rocks, rockWidth]);
 
   useEffect(() => {
-    const sky = seaSkyAt(hours);
+    const sky = seaSkyAt(hours, rain);
     applySky(uniforms, sky);
+    uniforms.uRain.value = rain;
     uniforms.uDeep.value.copy(sky.waterDeep);
     uniforms.uShallow.value.copy(sky.waterShallow);
     uniforms.uKeyDir.value.copy(sky.keyDirection);
@@ -328,14 +504,10 @@ export function Ocean({
     uniforms.uKeyIntensity.value = sky.keyIntensity;
     uniforms.uFillSky.value.copy(sky.fillSky);
     uniforms.uFill.value = sky.fill;
-    // Lamps only show once the light has gone.
-    const lampOn = Math.min(1, Math.max(0, (sky.night - 0.2) / 0.5));
-    uniforms.uLamps.value.forEach((slot, i) => {
-      const lamp = lamps[i];
-      if (lamp) slot.set(lamp[0], lamp[1], lamp[2], lampOn);
-      else slot.set(0, 0, 0, 0);
-    });
-  }, [uniforms, hours, lamps]);
+    // Lamps only show once the light has gone; rain brings them on sooner.
+    lampOn.current = Math.min(1, Math.max(0, (sky.night + rain * 0.35 - 0.2) / 0.5));
+    lampPick.current = LAMP_PICK_S;
+  }, [uniforms, hours, lamps, rain]);
 
   useEffect(
     () => () => {
@@ -368,9 +540,41 @@ export function Ocean({
     [planes],
   );
 
+  const lampOn = useRef(0);
+  const lampPick = useRef(LAMP_PICK_S);
+  const order = useMemo(() => lamps.map((_, i) => i), [lamps]);
   const look = useMemo(() => new Vector3(), []);
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera, clock }, delta) => {
     uniforms.uTime.value = clock.elapsedTime;
+    lampPick.current += delta;
+    if (lampPick.current >= LAMP_PICK_S) {
+      lampPick.current = 0;
+      const { x, z } = camera.position;
+      const away = (i: number): number => {
+        const lamp = lamps[i];
+        return lamp === undefined ? Infinity : (lamp[0] - x) ** 2 + (lamp[2] - z) ** 2;
+      };
+      order.sort((a, b) => away(a) - away(b));
+      uniforms.uLamps.value.forEach((slot, i) => {
+        const index = order[i];
+        const lamp = index === undefined ? undefined : lamps[index];
+        if (lamp === undefined || lampOn.current <= 0) slot.set(0, 0, 0, 0);
+        else slot.set(lamp[0], lamp[1], lamp[2], lampOn.current);
+      });
+    }
+    const wakes = wakesRef?.current ?? [];
+    for (let i = 0; i < SEA_WAKE.max; i += 1) {
+      const wake = wakes[i];
+      const at = uniforms.uWakes.value[i];
+      const size = uniforms.uWakeSizes.value[i];
+      if (at === undefined || size === undefined) continue;
+      if (wake === undefined) {
+        size.set(0, 0, 0, 0);
+        continue;
+      }
+      at.set(wake.x, wake.z, wake.heading, 0);
+      size.set(wake.length, wake.beam, 0, wake.strength);
+    }
     // The detailed patch sits ahead of the camera, where the water is seen.
     camera.getWorldDirection(look);
     look.y = 0;

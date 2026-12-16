@@ -29,6 +29,9 @@ import {
 } from '@roomate/world';
 import { crownSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
 import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
+import { planBanners, type BannerPlan } from './city/bannerPlan.ts';
+import { districtDoors } from './road/doors.ts';
+import { streetlightSpots } from './road/streetlights.ts';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { streetPieces } from './road/furnish.ts';
@@ -174,6 +177,17 @@ export const MARKET_ROW_FACADE_SIGNS: readonly FacadeSign[] = facadeSigns(MARKET
  * terraces, boards, crates, planters and lockers, and bikes on the road
  * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
  */
+/** The Row's banners, adverts and billboards (`STREET_BANNERS`). */
+export const MARKET_ROW_BANNERS: BannerPlan = planBanners({
+  lamps: streetlightSpots(
+    layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT)),
+    districtDoors(MARKET_ROW_LAYOUT),
+  ),
+  fascias: MARKET_ROW_WALL.fascias,
+  buildings: MARKET_ROW_LAYOUT.buildings,
+  wall: MARKET_ROW_WALL.boxes,
+});
+
 export const MARKET_ROW_FRONTAGE: FrontagePlan = (() => {
   const roads = layoutRoads(districtRoadNetwork(MARKET_ROW_LAYOUT));
   const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));

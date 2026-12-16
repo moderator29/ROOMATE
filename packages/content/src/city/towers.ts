@@ -105,9 +105,9 @@ export const SKYLINE_TOWERS = {
   minHeight: 40,
   maxHeight: 175,
   /** Share that are landmark-tall, and how tall those go. */
-  tallShare: 0.1,
+  tallShare: 0.16,
   tallMax: 235,
-  minWidth: 18,
+  minWidth: 14,
   maxWidth: 40,
   storey: 3.5,
   seed: 'riverside-skyline-02',
@@ -117,6 +117,8 @@ export const SKYLINE_TOWERS = {
     { facade: 'stoneglass', weight: 3 },
     { facade: 'fins', weight: 2 },
     { facade: 'diagrid', weight: 0.6 },
+    /* Homes among the offices: balconies and a smaller window grid (16 December). */
+    { facade: 'residential', weight: 1.4 },
   ],
 } as const;
 
@@ -351,14 +353,22 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
 
 /** Night: how bright a lit room burns, and the crown's light band. */
 export const TOWER_NIGHT = {
-  rooms: 1.15,
-  crown: 2.4,
+  /* 1.15 until 16 December: under the cold grade the brightest rooms burned out to blue-white. */
+  rooms: 0.9,
+  crown: 3,
   /** The rooms are not dark by day: a hint of interior behind the glass. */
   roomsByDay: 0.0,
   /** A shop is lit all day; brighter once the street is dark. */
   /* 16 December: by day the shop rooms barely read through the glass; brighter, so you can see in. */
   shopsByDay: 1.05,
   shops: 1.6,
+  /**
+   * Aviation lights (16 December, "the city looks dry"): every tower this
+   * tall carries a small red light on each roof corner, and every mast and
+   * needle tip burns red. Over a dark skyline they are what says city at a
+   * glance. Metres; `size` is the light's side.
+   */
+  beacon: { colour: '#ff3b2e', fromHeight: 95, size: 0.9, inset: 0.6 },
 } as const;
 
 /**
@@ -381,7 +391,8 @@ export const CITY_SKY = {
    * cleaned panoramas' own horizon band (`ASSETS.csv`).
    */
   haze: {
-    near: 160,
+    /* 160 until 16 December: the middle band needs a breath of air too, so three layers read. */
+    near: 110,
     far: 760,
     colour: { day: '#a3c2dc', golden: '#b4b6cc', dusk: '#6a5a86' },
     amount: { day: 0.26, golden: 0.2, dusk: 0.2 },
@@ -551,10 +562,10 @@ export const TOWER_ROOMS = {
     /** Share of the other flats with nobody home. */
     darkFlat: 0.42,
     /** Share of the lit flats in cool light (a screen, a daylight bulb). */
-    cool: 0.2,
-    warm: '#ffc98e',
+    cool: 0.14,
+    warm: '#ffb46a',
     coolLight: '#cfe0ff',
     /** Brightness of a lit flat, from the dimmest to the brightest. */
-    level: [0.55, 1.45],
+    level: [0.45, 1.15],
   },
 } as const;

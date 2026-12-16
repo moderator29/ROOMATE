@@ -17,6 +17,7 @@ import { roadUniforms } from '../road/roadMaterials.ts';
 import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
 import { Snowfall } from './Snowfall.tsx';
 import { Rainfall } from './Rainfall.tsx';
+import { coldFog } from './winterLook.ts';
 
 /** How often the scene is walked for materials that loaded since, seconds. */
 const RECOVER_S = 1.5;
@@ -26,12 +27,15 @@ const COLD = new Color(WINTER.fog);
 export function Winter({
   falling = true,
   sleet = false,
+  clear = false,
 }: {
   readonly falling?: boolean;
   /** Rain falling with the snow, and the street soaked. */
   readonly sleet?: boolean;
+  /** A bright day: nothing falls, the snow lies, the air is clean. */
+  readonly clear?: boolean;
 }): React.JSX.Element | null {
-  const wetTo = sleet ? SLEET.wet : WINTER.wet;
+  const wetTo = sleet ? SLEET.wet : clear ? WINTER.wetClear : WINTER.wet;
   const scene = useThree((state) => state.scene);
   const since = useRef(RECOVER_S);
 
@@ -56,17 +60,27 @@ export function Winter({
     };
   }, [sleet, wetTo]);
 
-  /* The hour's fog, as the foundation last set it, before the cold went on. */
+  /*
+   * The hour's fog, as the foundation last set it, before the cold went on,
+   * and what the cold last wrote over it: when the foundation writes a new
+   * hour's fog, the written values no longer match and it is taken afresh,
+   * so the air darkens with the clock instead of keeping the first frame's.
+   */
   const own = useRef<{ fog: FogExp2; colour: Color; density: number } | null>(null);
+  const wrote = useRef({ colour: new Color(), density: -1 });
 
   useFrame(({ camera, scene: drawn }, delta) => {
     const fog = drawn.fog;
     if (fog instanceof FogExp2) {
-      if (own.current?.fog !== fog) {
+      const moved =
+        !fog.color.equals(wrote.current.colour) || fog.density !== wrote.current.density;
+      if (own.current?.fog !== fog || moved) {
         own.current = { fog, colour: fog.color.clone(), density: fog.density };
       }
-      fog.color.copy(own.current.colour).lerp(COLD, WINTER.fogMix);
-      fog.density = own.current.density * WINTER.fogDensityScale;
+      coldFog(own.current.colour, COLD, WINTER.fogMix, fog.color);
+      fog.density = own.current.density * (clear ? 1 : WINTER.fogDensityScale);
+      wrote.current.colour.copy(fog.color);
+      wrote.current.density = fog.density;
     }
     SNOW_VIEW_INVERSE.value.copy(camera.matrixWorld);
     /* The street keeps writing its own wet with the hour; winter holds it up. */
@@ -81,7 +95,7 @@ export function Winter({
     }
   });
 
-  if (!falling) return null;
+  if (!falling || clear) return null;
   return sleet ? (
     <>
       <Snowfall amount={SLEET.flakeShare} fallScale={SLEET.flakeFallScale} />

@@ -1,0 +1,479 @@
+/** A seat's leaning back: parts built upright about the bottom edge, then leaned. */
+interface Lean {
+  readonly turn: readonly [number, number, number];
+  readonly at: readonly [number, number, number];
+}
+
+function leaned(parts: CabinParts, slot: CabinSlot, lean: Lean, ...g: BufferGeometry[]): void {
+  add(parts, slot, ...g.map((one) => put(one, lean)));
+}
+
+/**
+ * One front seat, its H-point at (x, z), cut to the maker's form. The
+ * cushion's surface and the back's lean are the same for every make, so a
+ * rider sits the same in all of them; the bolsters, headrest and covering
+ * differ.
+ */
+function frontSeat(parts: CabinParts, make: CarMake, x: number, z: number): void {
+  const c = make.cabin.colours;
+  const form = make.cabin.seat;
+  const seatY = HERO_CAR.seats.driver.y;
+  const tilt: readonly [number, number, number] = [0.08, 0, 0];
+  const bucket = form === 'bucket';
+  const slim = form === 'knit';
+  const bolsterW = bucket ? 0.13 : slim ? 0.08 : 0.1;
+  const bolsterH = bucket ? 0.15 : slim ? 0.06 : 0.08;
+  const halfOut = 0.15 + bolsterW / 2;
+  /* Cushion base and its covered insert. */
+  add(
+    parts,
+    'vinyl',
+    tint(
+      put(softBox(0.3 + bolsterW * 2, 0.12, 0.5, 14), { at: [x, seatY - 0.075, z + 0.03], turn: tilt }),
+      c.bolster,
+    ),
+  );
+  add(
+    parts,
+    'seat',
+    tint(
+      put(softBox(0.3, 0.035, 0.42, 12), { at: [x, seatY - 0.012, z + 0.03], turn: tilt }),
+      COMMON.white,
+    ),
+  );
+  for (const side of [-1, 1]) {
+    add(
+      parts,
+      'vinyl',
+      tint(
+        put(softBox(bolsterW, bolsterH, 0.46, 10), {
+          at: [x + side * halfOut, seatY - 0.04 + bolsterH / 2, z + 0.03],
+          turn: tilt,
+        }),
+        c.bolster,
+      ),
+    );
+    /* The piping or stitch line where insert meets bolster. */
+    add(
+      parts,
+      'vinyl',
+      tint(
+        put(softBox(0.008, 0.012, 0.42, 4), { at: [x + side * 0.152, seatY - 0.004, z + 0.03], turn: tilt }),
+        c.stitch,
+      ),
+    );
+  }
+  add(
+    parts,
+    'plastic',
+    tint(put(softBox(0.44, 0.13, 0.46, 8), { at: [x, seatY - 0.19, z + 0.02] }), c.trim),
+  );
+  /* Seat rails and the adjuster bar under the front edge. */
+  for (const side of [-1, 1]) {
+    add(parts, 'metal', tint(put(softBox(0.025, 0.02, 0.52, 4), { at: [x + side * 0.17, 0.37, z + 0.02] }), COMMON.metal));
+  }
+  add(parts, 'metal', tint(rod([x - 0.12, 0.3, z + 0.26], [x + 0.12, 0.3, z + 0.26], 0.006, 6), COMMON.metal));
+
+  const lean: Lean = { turn: [-0.26, 0, 0], at: [x, seatY - 0.02, z - 0.23] };
+  const backH = bucket ? 0.92 : 0.64;
+  const backD = slim ? 0.09 : 0.13;
+  leaned(
+    parts,
+    'vinyl',
+    lean,
+    tint(put(softBox(0.3 + bolsterW * 2, backH, backD, 14), { at: [0, backH / 2, -backD / 2] }), c.bolster),
+  );
+  leaned(
+    parts,
+    'seat',
+    lean,
+    tint(put(softBox(0.3, 0.52, 0.03, 12), { at: [0, 0.31, 0.005] }), COMMON.white),
+  );
+  for (const side of [-1, 1]) {
+    const wingH = bucket ? 0.6 : 0.56;
+    leaned(
+      parts,
+      'vinyl',
+      lean,
+      tint(
+        put(softBox(bolsterW, wingH, bucket ? 0.19 : 0.12, 10), {
+          at: [side * halfOut, bucket ? 0.34 : 0.3, bucket ? 0.0 : -0.02],
+          turn: [0, side * (bucket ? -0.28 : 0), 0],
+        }),
+        c.bolster,
+      ),
+    );
+    leaned(
+      parts,
+      'vinyl',
+      lean,
+      tint(put(softBox(0.008, 0.5, 0.012, 4), { at: [side * 0.152, 0.31, 0.022] }), c.stitch),
+    );
+  }
+  if (bucket) {
+    /* The integrated head wing, the harness slots and the racing stripe. */
+    for (const side of [-1, 1]) {
+      leaned(parts, 'vinyl', lean, tint(put(softBox(0.06, 0.18, 0.14, 8), { at: [side * 0.15, 0.8, -0.02] }), c.bolster));
+      leaned(parts, 'plastic', lean, tint(put(softBox(0.05, 0.11, 0.02, 6), { at: [side * 0.08, 0.68, 0.01] }), COMMON.black));
+    }
+    leaned(parts, 'vinyl', lean, tint(put(softBox(0.04, 0.88, 0.012, 6), { at: [0, 0.45, 0.023] }), c.stitch));
+  } else {
+    const restW = form === 'quilted' ? 0.31 : slim ? 0.24 : 0.27;
+    const restH = form === 'quilted' ? 0.2 : slim ? 0.14 : 0.17;
+    leaned(
+      parts,
+      form === 'quilted' ? 'seat' : 'vinyl',
+      lean,
+      tint(
+        put(softBox(restW, restH, form === 'quilted' ? 0.13 : 0.1, 12), { at: [0, 0.79, -0.06] }),
+        form === 'quilted' ? COMMON.white : c.bolster,
+      ),
+    );
+    leaned(
+      parts,
+      'metal',
+      lean,
+      ...[-0.07, 0.07].map((dx) => tint(rod([dx, 0.62, -0.06], [dx, 0.72, -0.06], 0.007, 6), COMMON.metal)),
+    );
+  }
+  /* The maker's accent across the shoulders: piping on the city car, a band on the others. */
+  leaned(
+    parts,
+    'vinyl',
+    lean,
+    tint(put(softBox(0.27, 0.022, 0.032, 8), { at: [0, 0.48, 0.012] }), form === 'cloth-piped' ? c.accent : c.stitch),
+  );
+}
+
+/** The rear bench: three places, three headrests, the maker's covering, a fold-down armrest. */
+function rearBench(parts: CabinParts, make: CarMake): void {
+  const c = make.cabin.colours;
+  const seat = HERO_CAR.seats.rearLeft;
+  const z = seat.z;
+  const y = seat.y;
+  add(
+    parts,
+    'vinyl',
+    tint(put(softBox(1.34, 0.13, 0.5, 16), { at: [0, y - 0.075, z + 0.02], turn: [0.06, 0, 0] }), c.bolster),
+  );
+  for (const x of [-0.42, 0, 0.42]) {
+    add(
+      parts,
+      'seat',
+      tint(put(softBox(0.34, 0.035, 0.42, 12), { at: [x, y - 0.01, z + 0.02], turn: [0.06, 0, 0] }), COMMON.white),
+    );
+  }
+  const lean: Lean = { turn: [-0.3, 0, 0], at: [0, y - 0.02, z - 0.24] };
+  leaned(parts, 'vinyl', lean, tint(put(softBox(1.34, 0.6, 0.13, 16), { at: [0, 0.3, -0.065] }), c.bolster));
+  for (const x of [-0.42, 0, 0.42]) {
+    leaned(parts, 'seat', lean, tint(put(softBox(0.34, 0.48, 0.03, 12), { at: [x, 0.29, 0.005] }), COMMON.white));
+    leaned(parts, 'vinyl', lean, tint(put(softBox(0.24, 0.14, 0.09, 12), { at: [x, 0.7, -0.07] }), c.bolster));
+  }
+  for (const x of [-0.25, 0.25]) {
+    leaned(parts, 'vinyl', lean, tint(put(softBox(0.008, 0.46, 0.012, 4), { at: [x, 0.29, 0.024] }), c.stitch));
+  }
+}
+
+/** The dashboard's side outline (z, y) for each architecture; the footwell edge is shared. */
+const DASH_OUTLINE: Readonly<Record<CarMake['cabin']['dash'], readonly Pair[]>> = {
+  rounded: [
+    [1.08, 1.03],
+    [0.92, 1.08],
+    [0.76, 1.09],
+    [0.66, 1.07],
+    [0.61, 1.03],
+    [0.59, 0.97],
+    [0.6, 0.86],
+    [0.64, 0.73],
+    [0.72, 0.6],
+    [0.86, 0.5],
+    [1.0, 0.42],
+    [1.1, 0.42],
+    [1.12, 0.9],
+  ],
+  layered: [
+    [1.08, 1.03],
+    [0.9, 1.075],
+    [0.7, 1.08],
+    [0.6, 1.072],
+    [0.565, 1.048],
+    [0.57, 1.02],
+    [0.62, 1.0],
+    [0.625, 0.93],
+    [0.6, 0.9],
+    [0.6, 0.84],
+    [0.64, 0.73],
+    [0.72, 0.6],
+    [0.86, 0.5],
+    [1.0, 0.42],
+    [1.1, 0.42],
+    [1.12, 0.9],
+  ],
+  cockpit: [
+    [1.08, 1.0],
+    [0.9, 1.04],
+    [0.74, 1.05],
+    [0.66, 1.04],
+    [0.62, 1.0],
+    [0.6, 0.93],
+    [0.62, 0.82],
+    [0.66, 0.71],
+    [0.74, 0.6],
+    [0.86, 0.5],
+    [1.0, 0.42],
+    [1.1, 0.42],
+    [1.12, 0.88],
+  ],
+  floating: [
+    [1.08, 1.02],
+    [0.9, 1.06],
+    [0.7, 1.065],
+    [0.62, 1.055],
+    [0.595, 1.03],
+    [0.6, 1.0],
+    [0.64, 0.985],
+    [0.74, 0.975],
+    [0.76, 0.95],
+    [0.76, 0.8],
+    [0.8, 0.66],
+    [0.88, 0.52],
+    [1.0, 0.42],
+    [1.1, 0.42],
+    [1.12, 0.9],
+  ],
+};
+
+/** Where the dials and the screen stand, per cluster form. */
+export interface DashMounts {
+  readonly dials: {
+    readonly at: readonly [number, number, number];
+    readonly size: readonly [number, number];
+    readonly tilt: number;
+  };
+  readonly screen: {
+    readonly at: readonly [number, number, number];
+    readonly size: readonly [number, number];
+    readonly tilt: number;
+    /** Turned towards the driver, radians about the vertical. */
+    readonly yaw: number;
+  };
+}
+
+export function dashMounts(make: CarMake): DashMounts {
+  const dx = HERO_CAR.seats.driver.x;
+  switch (make.cabin.cluster) {
+    case 'twin-dials':
+      return {
+        dials: { at: [dx, 1.015, 0.58], size: [0.32, 0.12], tilt: -0.16 },
+        screen: { at: [0, 1.005, 0.571], size: [0.235, 0.14], tilt: 0.18, yaw: 0 },
+      };
+    case 'wide-glass':
+      return {
+        dials: { at: [dx + 0.02, 1.122, 0.618], size: [0.36, 0.13], tilt: -0.14 },
+        screen: { at: [-0.02, 1.122, 0.618], size: [0.32, 0.13], tilt: -0.14, yaw: 0 },
+      };
+    case 'big-tach':
+      return {
+        dials: { at: [dx, 1.0, 0.6], size: [0.3, 0.12], tilt: -0.2 },
+        screen: { at: [0.02, 0.975, 0.585], size: [0.2, 0.125], tilt: 0.12, yaw: 0.22 },
+      };
+    case 'strip':
+      return {
+        dials: { at: [dx, 1.096, 0.602], size: [0.24, 0.06], tilt: -0.32 },
+        screen: { at: [-0.02, 1.08, 0.556], size: [0.36, 0.2], tilt: -0.08, yaw: 0 },
+      };
+  }
+}
+
+/** A round air vent: a bezel, a dark throat and its louvres, facing the cabin. */
+function roundVent(parts: CabinParts, at: readonly [number, number, number], r: number, ring: string): void {
+  add(
+    parts,
+    'plastic',
+    tint(put(turned([[0, -0.012], [r, -0.012], [r, 0.012], [0, 0.012]], 18), { at, turn: [0, Math.PI / 2, 0] }), COMMON.black),
+  );
+  add(parts, 'metal', tint(put(hoop(r, 0.006, 22, 6), { at: [at[0], at[1], at[2] - 0.012], turn: [0, 0, 0] }), ring));
+  for (const k of [-1, 0, 1]) {
+    add(parts, 'metal', tint(put(softBox(r * 1.7, 0.004, 0.01, 4), { at: [at[0], at[1] + k * r * 0.45, at[2] - 0.014] }), COMMON.metal));
+  }
+}
+
+/** A slot vent: a dark slot with chrome louvres. */
+function slotVent(parts: CabinParts, at: readonly [number, number, number], w: number, h: number): void {
+  add(parts, 'plastic', tint(put(softBox(w, h, 0.03, 10), { at }), COMMON.black));
+  for (let k = -1; k <= 1; k += 1) {
+    add(parts, 'metal', tint(put(softBox(w - 0.015, 0.004, 0.012, 4), { at: [at[0], at[1] + k * h * 0.27, at[2] - 0.013] }), COMMON.metal));
+  }
+}
+
+/** The dashboard: the maker's architecture, its cluster housing, vents, trim and the glovebox. */
+function dashboard(parts: CabinParts, make: CarMake): void {
+  const c = make.cabin.colours;
+  const form = make.cabin.dash;
+  const dash = sweptAcross(DASH_OUTLINE[form], -0.72, 0.72, 8);
+  const split = form === 'cockpit' ? 0.94 : form === 'floating' ? 0.97 : 0.95;
+  tintBy(dash, (_x, y) => (y > split ? c.dashTop : c.dashLow));
+  add(parts, 'plastic', dash);
+  const driverX = HERO_CAR.seats.driver.x;
+  const mounts = dashMounts(make);
+
+  /* The glovebox lid and its catch, on the passenger's side. */
+  const gloveZ = form === 'floating' ? 0.772 : form === 'cockpit' ? 0.612 : 0.598;
+  add(parts, 'plastic', tint(put(softBox(0.42, 0.14, 0.02, 8), { at: [-0.38, 0.84, gloveZ] }), c.dashLow));
+  add(parts, 'metal', tint(put(softBox(0.07, 0.014, 0.012, 4), { at: [-0.38, 0.895, gloveZ - 0.012] }), c.accent));
+
+  /* Steering column shroud, long enough to reach a recessed face. */
+  const shroudLen = form === 'floating' ? 0.4 : 0.24;
+  add(
+    parts,
+    'plastic',
+    tint(put(softBox(0.1, 0.09, shroudLen, 10), { at: [driverX, 0.9, 0.48 + shroudLen / 4], turn: [0.42, 0, 0] }), form === 'floating' ? c.trim : c.dashTop),
+  );
+  /* Stalks either side of the column. */
+  for (const side of [-1, 1]) {
+    add(parts, 'plastic', tint(rod([driverX + side * 0.05, 0.93, 0.52], [driverX + side * 0.17, 0.95, 0.5], 0.007, 6), COMMON.black));
+  }
+
+  const ambient = (at: readonly [number, number, number], w: number): void => {
+    if (c.ambientGlow <= 0) return;
+    add(parts, 'glow', tint(put(softBox(w, 0.008, 0.008, 4), { at }), COMMON.white));
+  };
+
+  switch (form) {
+    case 'rounded': {
+      /* A body-colour band across the face, round vents in it, a soft binnacle. */
+      add(parts, 'decor', tint(put(softBox(1.46, 0.075, 0.035, 8), { at: [0, 0.93, 0.6] }), COMMON.white));
+      add(parts, 'plastic', tint(put(softBox(0.44, 0.09, 0.22, 16, 2.6), { at: [driverX, 1.1, 0.66], turn: [-0.12, 0, 0] }), c.dashTop));
+      add(parts, 'plastic', tint(put(softBox(0.27, 0.17, 0.03, 10), { at: [0, 1.005, 0.588], turn: [0.18, 0, 0] }), COMMON.black));
+      for (const [x, y] of [[-0.09, 0.865], [0.09, 0.865], [0.64, 0.93], [-0.64, 0.93]] as const) {
+        roundVent(parts, [x, y, 0.585], 0.042, c.accent);
+      }
+      /* Three chunky rubber climate knobs, the middle one in the accent. */
+      for (const x of [-0.075, 0, 0.075]) {
+        add(
+          parts,
+          x === 0 ? 'vinyl' : 'plastic',
+          tint(put(turned([[0, -0.018], [0.026, -0.018], [0.028, 0.0], [0.024, 0.018], [0, 0.018]], 16), { at: [x, 0.79, 0.6], turn: [0, Math.PI / 2, 0] }), x === 0 ? c.accent : c.trim),
+        );
+      }
+      /* A rubber tray on the passenger's side, for a phone and a snack. */
+      add(parts, 'plastic', tint(put(softBox(0.36, 0.02, 0.1, 8), { at: [-0.4, 0.985, 0.6] }), c.trim));
+      break;
+    }
+    case 'layered': {
+      /* Walnut the width of the car on the step, a chrome line, amber light under it. */
+      add(parts, 'decor', tint(put(softBox(1.44, 0.06, 0.04, 8), { at: [0, 0.965, 0.612] }), COMMON.white));
+      add(parts, 'metal', tint(put(softBox(1.44, 0.008, 0.012, 4), { at: [0, 0.997, 0.594] }), c.accent));
+      ambient([0, 0.93, 0.61], 1.36);
+      /* One glass carrying the cluster and the map, on a slim plinth. */
+      const top = mounts.dials.at[1];
+      add(parts, 'plastic', tint(put(softBox(0.82, 0.16, 0.035, 12), { at: [0.17, top, 0.632], turn: [mounts.dials.tilt, 0, 0] }), COMMON.black));
+      add(parts, 'metal', tint(put(softBox(0.83, 0.006, 0.03, 4), { at: [0.17, top - 0.083, 0.63], turn: [mounts.dials.tilt, 0, 0] }), c.accent));
+      /* A full-width slot vent over the walnut, and slots at the ends. */
+      slotVent(parts, [0, 1.035, 0.568], 0.62, 0.03);
+      slotVent(parts, [0.62, 1.035, 0.57], 0.16, 0.03);
+      slotVent(parts, [-0.62, 1.035, 0.57], 0.16, 0.03);
+      /* A row of knurled rotaries and a clock in the middle. */
+      for (const x of [-0.16, 0.16]) {
+        add(parts, 'metal', tint(put(turned([[0, -0.016], [0.022, -0.016], [0.022, 0.016], [0, 0.016]], 20), { at: [x, 0.87, 0.6], turn: [0, Math.PI / 2, 0] }), COMMON.metal));
+      }
+      add(parts, 'plastic', tint(put(softBox(0.24, 0.045, 0.02, 8), { at: [0, 0.87, 0.598] }), COMMON.black));
+      add(parts, 'metal', tint(put(hoop(0.04, 0.005, 24, 6), { at: [0, 0.8, 0.598] }), c.accent));
+      add(parts, 'plastic', tint(put(turned([[0, -0.004], [0.038, -0.004], [0.038, 0.004], [0, 0.004]], 20), { at: [0, 0.8, 0.6], turn: [0, Math.PI / 2, 0] }), c.ink));
+      break;
+    }
+    case 'cockpit': {
+      /* A deep cowl over one big dial, the centre stack turned to the driver. */
+      add(parts, 'plastic', tint(put(softBox(0.48, 0.1, 0.28, 14), { at: [driverX, 1.08, 0.66], turn: [-0.14, 0, 0] }), c.dashTop));
+      ambient([driverX, 1.03, 0.53], 0.4);
+      add(parts, 'decor', tint(put(softBox(1.4, 0.05, 0.035, 8), { at: [0, 0.9, 0.612] }), COMMON.white));
+      ambient([0, 0.87, 0.61], 1.3);
+      add(parts, 'plastic', tint(put(softBox(0.3, 0.42, 0.1, 10), { at: [0.03, 0.82, 0.64], turn: [0.1, 0.22, 0] }), c.trim));
+      add(parts, 'plastic', tint(put(softBox(0.22, 0.145, 0.02, 8), { at: [0.02, 0.975, 0.594], turn: [0.12, 0.22, 0] }), COMMON.black));
+      for (const x of [-0.06, 0.06, 0.18]) roundVent(parts, [x - 0.06, 1.06, 0.61], 0.036, c.accent);
+      for (const side of [-1, 1]) roundVent(parts, [side * 0.64, 0.95, 0.6], 0.04, c.accent);
+      /* Toggle switches in a row, and the red start button. */
+      for (let k = 0; k < 5; k += 1) {
+        const x = -0.06 + k * 0.032;
+        add(parts, 'metal', tint(rod([x, 0.75, 0.585], [x, 0.765, 0.565], 0.005, 6), COMMON.metal));
+      }
+      add(parts, 'vinyl', tint(put(turned([[0, -0.01], [0.022, -0.01], [0.022, 0.01], [0, 0.01]], 18), { at: [0.24, 0.86, 0.58], turn: [0, Math.PI / 2, 0] }), c.accent));
+      break;
+    }
+    case 'floating': {
+      /* A slim slab floating over a recessed face: fabric on its edge, light in the gap. */
+      add(parts, 'decor', tint(put(softBox(1.42, 0.03, 0.03, 8), { at: [0, 1.016, 0.598] }), COMMON.white));
+      ambient([0, 0.978, 0.66], 1.38);
+      /* A hidden slot vent along the slab's underside. */
+      add(parts, 'plastic', tint(put(softBox(1.3, 0.012, 0.03, 6), { at: [0, 0.99, 0.62] }), COMMON.black));
+      /* The big screen on its stalk, the slim strip on its pod behind the wheel. */
+      const s = mounts.screen;
+      add(parts, 'plastic', tint(put(softBox(s.size[0] + 0.02, s.size[1] + 0.02, 0.025, 12), { at: [s.at[0], s.at[1], s.at[2] + 0.014], turn: [s.tilt, 0, 0] }), COMMON.black));
+      add(parts, 'metal', tint(rod([s.at[0], 1.04, 0.6], [s.at[0], s.at[1] - 0.04, s.at[2] + 0.03], 0.018, 10), c.trim));
+      const d = mounts.dials;
+      add(parts, 'plastic', tint(put(softBox(d.size[0] + 0.02, d.size[1] + 0.02, 0.03, 10), { at: [d.at[0], d.at[1], d.at[2] + 0.016], turn: [d.tilt, 0, 0] }), COMMON.black));
+      break;
+    }
+  }
+}
+
+/** The centre console in the maker's form: lever, rotary, tall shifter or a floating bridge. */
+function console_(parts: CabinParts, make: CarMake): void {
+  const c = make.cabin.colours;
+  const form = make.cabin.console;
+  if (form !== 'bridge') {
+    add(parts, 'plastic', tint(put(softBox(0.24, 0.3, 0.56, 12), { at: [0, 0.52, 0.34], turn: [0.25, 0, 0] }), form === 'tall-shifter' ? c.trim : c.dashLow));
+    add(parts, 'plastic', tint(put(softBox(0.22, form === 'tall-shifter' ? 0.24 : 0.16, 0.62, 12), { at: [0, form === 'tall-shifter' ? 0.52 : 0.48, -0.08] }), c.trim));
+    add(parts, 'vinyl', tint(put(softBox(0.2, 0.07, 0.3, 12), { at: [0, form === 'tall-shifter' ? 0.66 : 0.6, -0.26] }), c.bolster));
+    /* Stitching down the armrest. */
+    add(parts, 'vinyl', tint(put(softBox(0.006, 0.01, 0.28, 4), { at: [0, form === 'tall-shifter' ? 0.697 : 0.637, -0.26] }), c.stitch));
+  }
+  /* Two cupholders and a phone tray with a charging mark. */
+  const deck = form === 'tall-shifter' ? 0.641 : form === 'bridge' ? 0.646 : 0.561;
+  for (const z of [0.01, -0.08]) {
+    add(parts, 'plastic', tint(put(turned([[0.032, 0], [0.034, 0.004]], 18), { at: [0.02, deck, z], turn: [0, 0, Math.PI / 2] }), COMMON.black));
+  }
+  switch (form) {
+    case 'lever': {
+      add(parts, 'metal', tint(rod([0, 0.56, 0.12], [0, 0.66, 0.09], 0.009, 8), COMMON.metal));
+      add(parts, 'vinyl', tint(put(blob(0.05, 0.06, 0.05, 14, 10), { at: [0, 0.68, 0.085] }), c.rim));
+      add(parts, 'vinyl', tint(put(softBox(0.07, 0.03, 0.08, 8), { at: [0, 0.575, 0.12] }), c.bolster));
+      add(parts, 'plastic', tint(put(softBox(0.08, 0.012, 0.1, 6), { at: [0, 0.562, 0.12] }), COMMON.black));
+      add(parts, 'plastic', tint(rod([0.08, 0.56, -0.02], [0.08, 0.6, -0.1], 0.012, 6), c.trim));
+      break;
+    }
+    case 'rotary': {
+      add(parts, 'decor', tint(put(softBox(0.2, 0.02, 0.34, 8), { at: [0, 0.565, 0.18], turn: [0.08, 0, 0] }), COMMON.white));
+      add(parts, 'metal', tint(put(turned([[0, -0.025], [0.04, -0.025], [0.042, 0.0], [0.038, 0.025], [0, 0.025]], 24), { at: [0, 0.6, 0.15], turn: [0, 0, Math.PI / 2] }), COMMON.metal));
+      add(parts, 'metal', tint(put(hoop(0.045, 0.004, 24, 6), { at: [0, 0.58, 0.15], turn: [0, 0, Math.PI / 2] }), c.accent));
+      for (const x of [-0.05, 0.05]) {
+        add(parts, 'plastic', tint(put(softBox(0.04, 0.012, 0.03, 6), { at: [x, 0.582, 0.25] }), COMMON.black));
+      }
+      break;
+    }
+    case 'tall-shifter': {
+      add(parts, 'decor', tint(put(softBox(0.2, 0.02, 0.4, 8), { at: [0, 0.645, 0.14], turn: [0.06, 0, 0] }), COMMON.white));
+      add(parts, 'metal', tint(rod([0, 0.65, 0.14], [0, 0.72, 0.12], 0.01, 8), COMMON.metal));
+      add(parts, 'metal', tint(put(blob(0.055, 0.055, 0.055, 16, 12), { at: [0, 0.74, 0.115] }), COMMON.metal));
+      add(parts, 'vinyl', tint(put(softBox(0.06, 0.035, 0.07, 8), { at: [0, 0.665, 0.14] }), c.bolster));
+      /* The drive-mode roller and the handbrake lever. */
+      add(parts, 'vinyl', tint(put(turned([[0, -0.012], [0.02, -0.012], [0.02, 0.012], [0, 0.012]], 16), { at: [0.06, 0.66, 0.04] }), c.accent));
+      add(parts, 'plastic', tint(rod([-0.05, 0.66, -0.02], [-0.05, 0.72, -0.16], 0.014, 8), c.rim));
+      break;
+    }
+    case 'bridge': {
+      /* A floating plank from the dash to the armrest, the floor open under it. */
+      add(parts, 'plastic', tint(put(softBox(0.24, 0.05, 0.72, 12), { at: [0, 0.62, 0.22], turn: [0.06, 0, 0] }), c.dashLow));
+      add(parts, 'decor', tint(put(softBox(0.2, 0.012, 0.3, 6), { at: [0, 0.648, 0.3], turn: [0.06, 0, 0] }), COMMON.white));
+      add(parts, 'plastic', tint(put(softBox(0.22, 0.2, 0.36, 12), { at: [0, 0.5, -0.2] }), c.trim));
+      add(parts, 'vinyl', tint(put(softBox(0.2, 0.07, 0.3, 12), { at: [0, 0.63, -0.26] }), c.bolster));
+      /* The charging pad, lit in the maker's colour. */
+      add(parts, 'plastic', tint(put(softBox(0.11, 0.006, 0.16, 6), { at: [0, 0.652, 0.33], turn: [0.06, 0, 0] }), COMMON.black));
+      add(parts, 'glow', tint(put(hoop(0.03, 0.002, 20, 4), { at: [0, 0.657, 0.33], turn: [0, 0, Math.PI / 2] }), COMMON.white));
+      /* A tidy bag on the open floor under the bridge. */
+      add(parts, 'cloth', tint(put(softBox(0.18, 0.12, 0.22, 10), { at: [0, 0.42, 0.28] }), c.accent));
+      break;
+    }
+  }
+}
+

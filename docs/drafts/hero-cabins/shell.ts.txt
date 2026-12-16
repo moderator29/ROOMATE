@@ -1,0 +1,159 @@
+/** Carpet, the boot floor and shelf, pillar trims, headliner, visors and the mirror. */
+function shell(parts: CabinParts, make: CarMake): void {
+  const c = make.cabin.colours;
+  add(parts, 'carpet', tint(floorPanel(1.62, 2.5, [0, 0.35, -0.28]), c.carpet));
+  add(parts, 'carpet', tint(put(softBox(0.26, 0.12, 1.5, 10), { at: [0, 0.39, -0.1] }), c.carpet));
+  /* The front footwell rises to the firewall. */
+  add(
+    parts,
+    'carpet',
+    tint(put(softBox(1.5, 0.3, 0.05, 6), { at: [0, 0.5, 0.95], turn: [-0.75, 0, 0] }), c.carpet),
+  );
+  /* The boot: floor, parcel shelf. */
+  add(parts, 'carpet', tint(floorPanel(1.5, 0.52, [0, 0.62, -1.6]), c.carpet));
+  add(
+    parts,
+    'plastic',
+    tint(put(softBox(1.38, 0.03, 0.48, 8), { at: [0, 1.06, -1.6] }), c.trim),
+  );
+  add(parts, 'cloth', headliner(c.headliner));
+
+  for (const side of [-1, 1]) {
+    /* A-pillar trims, following the screen's edge. */
+    add(
+      parts,
+      'plastic',
+      tint(
+        pipe(
+          [
+            [side * 0.66, 1.08, 0.92],
+            [side * 0.56, 1.23, 0.6],
+            [side * 0.45, 1.37, 0.32],
+          ],
+          0.03,
+          8,
+          10,
+        ),
+        c.headliner,
+      ),
+    );
+    /* B-pillar between the doors: it carries the roof when both doors stand open. */
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(softBox(0.07, 1.14, 0.11, 10), {
+          at: [side * 0.66, 0.95, -0.36],
+          turn: [0, 0, side * 0.2],
+        }),
+        c.headliner,
+      ),
+    );
+    /* Its painted shut faces, and the hinge and lock faces of the openings. */
+    add(
+      parts,
+      'jamb',
+      tint(put(softBox(0.05, 0.62, 0.16, 6), { at: [side * 0.76, 0.72, -0.36] }), '#ffffff'),
+    );
+    add(
+      parts,
+      'jamb',
+      tint(put(softBox(0.12, 0.56, 0.04, 6), { at: [side * 0.74, 0.7, 0.71] }), '#ffffff'),
+    );
+    /* The rear opening's lock face follows the door's back edge up over
+       the wheel arch to the roof, so an open rear door shows paint there,
+       not the boot through the gap. A flat shut face running in from the
+       skin, as a real one is, not a tube standing in the opening. */
+    add(
+      parts,
+      'jamb',
+      tint(
+        shutFace(
+          REAR_LOCK_FACE.map(([z, y]): readonly [number, number] => [z, y]),
+          side * 0.6,
+          side * 0.76,
+        ),
+        '#ffffff',
+      ),
+    );
+    add(
+      parts,
+      'plastic',
+      tint(put(softBox(0.05, 0.6, 0.06, 8), { at: [side * 0.77, 0.62, -0.36] }), c.trim),
+    );
+    /* Sill scuff plate across each door opening. */
+    add(
+      parts,
+      'metal',
+      tint(put(softBox(0.12, 0.03, 1.9, 6), { at: [side * 0.8, 0.37, -0.25] }), c.trim),
+    );
+    /* C-pillar trim behind the rear door. */
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(softBox(0.06, 0.44, 0.28, 10), {
+          at: [side * 0.6, 1.17, -1.42],
+          turn: [0.3, 0, side * 0.2],
+        }),
+        c.headliner,
+      ),
+    );
+    /* Boot sides, kept inside the quarter panel where the body draws in to the tail. */
+    add(
+      parts,
+      'plastic',
+      tint(put(softBox(0.04, 0.4, 0.44, 8), { at: [side * 0.64, 0.84, -1.58] }), c.trim),
+    );
+    /* Sun visor, folded up against the headliner. */
+    add(
+      parts,
+      'vinyl',
+      tint(
+        put(softBox(0.36, 0.17, 0.022, 10), { at: [side * 0.34, 1.47, 0.3], turn: [-1.32, 0, 0] }),
+        c.dashTop,
+      ),
+    );
+  }
+  /* The rear-view mirror on its stem. */
+  add(
+    parts,
+    'plastic',
+    tint(
+      pipe(
+        [
+          [0, 1.5, 0.3],
+          [0, 1.45, 0.31],
+          [0, 1.41, 0.33],
+        ],
+        0.012,
+        6,
+        6,
+      ),
+      COMMON.black,
+    ),
+  );
+  add(
+    parts,
+    'plastic',
+    tint(put(softBox(0.25, 0.075, 0.04, 12), { at: [0, 1.38, 0.33] }), COMMON.black),
+  );
+  add(
+    parts,
+    'mirror',
+    tint(put(softBox(0.23, 0.058, 0.006, 8), { at: [0, 1.38, 0.308] }), '#ffffff'),
+  );
+  /* Pedals. */
+  for (const [x, w] of [
+    [0.48, 0.06],
+    [0.36, 0.1],
+    [0.24, 0.08],
+  ] as const) {
+    add(
+      parts,
+      'metal',
+      tint(put(softBox(w, 0.08, 0.015, 6), { at: [x, 0.47, 0.82], turn: [-0.5, 0, 0] }), COMMON.metal),
+    );
+  }
+}
+

@@ -24,6 +24,21 @@ const STREET_SKY = {
   lobe: { colour: '#fff1d6', direction: [0.4, 0.8, 0.3] as const, tightness: 24, gain: 2.2 },
 } as const;
 
+/**
+ * The street at night as the paint sees it: a dark sky, a warm band of lit
+ * shop fronts along the horizon and the glow of the streetlamps above, so a
+ * parked car's clearcoat carries a line of light instead of reading as clay.
+ */
+const NIGHT_STREET_SKY = {
+  key: 'fleet-street-night',
+  width: 64,
+  height: 32,
+  top: '#1b2133',
+  horizon: '#5f5a5c',
+  bottom: '#0c0d10',
+  lobe: { colour: '#ffd59a', direction: [0.25, 0.55, 0.6] as const, tightness: 18, gain: 2.4 },
+} as const;
+
 function isKindId(value: string): value is VehicleKindId {
   return VEHICLE_KINDS.some((kind) => kind.id === value);
 }
@@ -40,12 +55,15 @@ export interface VehicleFleetProps {
   readonly handle: FleetHandle;
   /** Kinds to build before the first frame: a showroom, never a street. */
   readonly prepare?: readonly VehicleKindId[];
+  /** Which street the paint reflects when the scene has no environment of its own. */
+  readonly sky?: 'day' | 'night';
 }
 
 export function VehicleFleetMesh({
   capacity,
   handle,
   prepare,
+  sky = 'day',
 }: VehicleFleetProps): React.JSX.Element {
   const fleet = useMemo(() => new VehicleFleet(capacity), [capacity]);
   const gl = useThree((state) => state.gl);
@@ -67,8 +85,11 @@ export function VehicleFleetMesh({
 
   useEffect(() => {
     /* The scene's own environment, once the render pipeline has one, wins. */
-    fleet.setEnvironment(scene.environment ?? createGradientEnvironment(gl, STREET_SKY));
-  }, [fleet, gl, scene]);
+    fleet.setEnvironment(
+      scene.environment ??
+        createGradientEnvironment(gl, sky === 'night' ? NIGHT_STREET_SKY : STREET_SKY),
+    );
+  }, [fleet, gl, scene, sky]);
 
   useFrame(() => {
     fleet.tick();

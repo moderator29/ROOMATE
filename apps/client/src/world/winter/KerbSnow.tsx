@@ -6,19 +6,13 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import {
-  IcosahedronGeometry,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
-  Quaternion,
-  Vector3,
-} from 'three';
+import { Color, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { kerbSnowLumps } from './kerbSnow.ts';
+import { snowLumpGeometry } from './snowLump.ts';
 
 /** How far past a film area the ridges carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
@@ -31,38 +25,58 @@ function inFilmStreets(x: number, z: number): boolean {
 }
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
-  const mesh = useMemo(() => {
+  const meshes = useMemo(() => {
     const roads = layoutRoads(districtRoadNetwork(layout));
     const lumps = kerbSnowLumps(roads, inFilmStreets);
-    const geometry = new IcosahedronGeometry(0.5, 1);
-    /* Flat-bottomed: the lower half is pressed into the road. */
-    geometry.translate(0, 0.18, 0);
-    const material = new MeshStandardMaterial({ color: KERB_SNOW.colour, roughness: 0.82 });
-    const made = new InstancedMesh(geometry, material, Math.max(1, lumps.length));
+    const material = new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.88,
+      emissive: new Color(KERB_SNOW.glow),
+    });
+    /* Already snow: the lying-snow cover would whiten its dirty foot. */
+    material.userData.roomateSnow = true;
     const m = new Matrix4();
     const q = new Quaternion();
     const up = new Vector3(0, 1, 0);
     const p = new Vector3();
     const s = new Vector3();
-    lumps.forEach((lump, i) => {
-      q.setFromAxisAngle(up, lump.yaw);
-      p.set(lump.x, 0, lump.z);
-      s.set(lump.width, lump.height * 1.6, lump.length);
-      made.setMatrixAt(i, m.compose(p, q, s));
+    return Array.from({ length: KERB_SNOW.shapes }, (_, shape) => {
+      const mine = lumps.filter((lump) => lump.shape === shape);
+      const made = new InstancedMesh(
+        snowLumpGeometry(shape * 13),
+        material,
+        Math.max(1, mine.length),
+      );
+      mine.forEach((lump, i) => {
+        q.setFromAxisAngle(up, lump.yaw);
+        p.set(lump.x, 0, lump.z);
+        s.set(lump.width, lump.height * 2, lump.length);
+        made.setMatrixAt(i, m.compose(p, q, s));
+      });
+      made.count = mine.length;
+      made.instanceMatrix.needsUpdate = true;
+      made.computeBoundingSphere();
+      made.receiveShadow = true;
+      made.castShadow = true;
+      return made;
     });
-    made.count = lumps.length;
-    made.instanceMatrix.needsUpdate = true;
-    made.computeBoundingSphere();
-    made.receiveShadow = true;
-    return made;
   }, [layout]);
   useEffect(
     () => () => {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-      mesh.dispose();
+      const [first] = meshes;
+      first?.material.dispose();
+      for (const mesh of meshes) {
+        mesh.geometry.dispose();
+        mesh.dispose();
+      }
     },
-    [mesh],
+    [meshes],
   );
-  return <primitive object={mesh} />;
+  return (
+    <>
+      {meshes.map((mesh) => (
+        <primitive key={mesh.id} object={mesh} />
+      ))}
+    </>
+  );
 }

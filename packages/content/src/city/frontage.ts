@@ -119,6 +119,28 @@ export const KERB_SNOW = {
   outM: 0.32,
   colour: '#eef2f6',
   slush: '#8d949b',
+  /**
+   * The shape of one lump (16 December, follow-up 5: the smooth bank read
+   * as a pipe). Noise at two scales and how hard each pushes the surface,
+   * how flat the foot is pressed and the crest slumps, how far it leans
+   * downwind, and how high the tyre-grey foot reaches, metres.
+   */
+  lump: {
+    detail: 3,
+    bigScale: 2.4,
+    bigAmount: 0.6,
+    smallScale: 6.5,
+    smallAmount: 0.2,
+    foot: 0.15,
+    crest: 0.85,
+    lean: 0.2,
+    dirtyTo: 0.12,
+  },
+  /** Lump shapes drawn (one draw call each), and the share of pieces left out so the bank breaks up. */
+  shapes: 3,
+  gaps: 0.14,
+  /** A lump's light of its own, so a bank reads white in the shade and at dusk. */
+  glow: '#1c2028',
 } as const;
 
 /**

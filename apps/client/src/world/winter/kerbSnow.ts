@@ -17,8 +17,10 @@ import type { RoadLayout } from '../road/layout.ts';
 export interface SnowLump {
   readonly x: number;
   readonly z: number;
-  /** Radians about Y: the lump's long axis runs along the kerb. */
+  /** Radians about Y: the lump's long axis runs along the kerb, give or take. */
   readonly yaw: number;
+  /** Which of the lump shapes (`KERB_SNOW.shapes`) this one is. */
+  readonly shape: number;
   readonly length: number;
   readonly width: number;
   readonly height: number;
@@ -52,6 +54,8 @@ export function kerbSnowLumps(
             at <= z.to + k.pieceM / 2,
         );
         if (clear) continue;
+        /* Broken up: the plough and the shovels left gaps, never one long ridge. */
+        if (jitter(at, sign * 3.1, seg.halfWidth) < k.gaps) continue;
         const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
         const centre = points[0] ?? p2(0, 0);
         const dir = dirs[0] ?? p2(1, 0);
@@ -63,10 +67,11 @@ export function kerbSnowLumps(
         out.push({
           x: at2.x,
           z: at2.z,
-          yaw: Math.atan2(dir.x, dir.z),
-          length: k.pieceM * (1.15 + 0.4 * jitter(at, sign, i)),
+          yaw: Math.atan2(dir.x, dir.z) + (jitter(i, sign, at) - 0.5) * 0.7,
+          shape: Math.floor(jitter(at, i, sign * 5.3) * k.shapes) % k.shapes,
+          length: k.pieceM * (0.8 + 0.7 * jitter(at, sign, i)),
           width,
-          height: k.heightM * (0.6 + 0.8 * jitter(i, at, seg.halfWidth)),
+          height: k.heightM * (0.45 + 1.15 * jitter(i, at, seg.halfWidth) ** 1.5),
         });
       }
     }

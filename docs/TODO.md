@@ -11,6 +11,25 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Epic look 16 Dec (city look and presentation lead; branch `worktree-agent-a289576fdfc88575b`)
+
+The founder: the city "looks dry", "the whole game needs some epic looks", and follow-up 3 (weather on the ground). Stills: `docs/screens/epic-look-2026-12-16/` (before-* and after-*, 844x390).
+
+- [x] Winter night air: the cold fog kept a fixed pale blue at every hour and washed the skyline grey after dark. It now keeps the hour's brightness (`coldFog`, tested). The fog also follows the clock instead of keeping its first frame.
+- [x] Aviation lights: red corner lights on towers 95 m and taller; mast and needle tips burn red (`TOWER_NIGHT.beacon`, no new draw call).
+- [x] Winter dusk at 16:30: the light runs 3.4 h ahead, so lamps, windows and signs are lit; the snow sky has a warm band all round the horizon and reaches deep blue sooner.
+- [x] Warm against cold: lit flats stay amber under the winter grade (lower peaks, warmer light, a gentler cold temperature). Shops are a little brighter.
+- [x] Skyline massing: plain shafts cut to 1 in 10 (from 1 in 4), more landmark-tall and slender towers, residential towers with balconies in the ring.
+- [x] Depth: aerial perspective starts at 110 m, so the street, the mid towers and the far skyline read as three layers.
+- [x] Snow settles visibly: caps give back a little light so they read at dusk, more of the up-facing surfaces take snow, and pavements carry more trodden snow.
+- [x] Roads ploughed clear: slush only at the lane edges, the crown is clean (follow-up 3).
+- [x] Bright winter day: no snowfall, the physical blue sky, clean air, only melt-wet in the tracks (follow-up 3, "sun clear, shining").
+- [ ] Footprint trails in the pavement snow (needs footway across-coordinate in the road kit).
+- [ ] Soft caps that overhang edges (cap meshes on bins, benches and bollards); the mask only whitens up-faces.
+- [ ] Rain stills outside winter (`?season=summer&weather=rain`), and the mall outside, station and airport apron checked under each weather.
+- [ ] Shadow wedge on the road at golden hour: check the fitted sun shadow's bounds against `TowerShadows`' fade (dusk is now past sunset, so it no longer shows in the dusk still).
+- [ ] 1440x900 set of every still.
+
 ## ROUTED FROM RECOMMENDATIONS (main coordinator, 15 December 2026, night)
 
 Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane picks these up after its current job.

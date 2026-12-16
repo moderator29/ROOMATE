@@ -1,0 +1,42 @@
+{
+  "bytes": 467528,
+  "triangles": 1360,
+  "vertices": 779,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["oak", "boucle-oatmeal"],
+  "textures": [
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 71344 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 35856 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 6072 },
+    {
+      "name": "boucle-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 125246
+    },
+    {
+      "name": "boucle-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 86538
+    },
+    {
+      "name": "boucle-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 106266
+    }
+  ],
+  "textureBytes": 431322,
+  "sizeMetres": [0.86, 0.432, 0.86],
+  "min": [-0.43, 0, -0.43],
+  "max": [0.43, 0.432, 0.43],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["KHR_materials_sheen"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -27,7 +27,19 @@ export type MallView =
   | 'dining'
   | 'kiosk'
   | 'cafe'
-  | 'showroom';
+  | 'showroom'
+  | 'r-slow-pour'
+  | 'r-proof-hour'
+  | 'r-grindshift'
+  | 'r-hotplate'
+  | 'r-ninth-course'
+  | 'r-crumbcoat'
+  | 'r-bunline'
+  | 'r-doughwheel'
+  | 'r-long-pull'
+  | 'r-pearlwell'
+  | 'r-pulp-mill'
+  | 'r-drip-theory';
 
 export interface MallFraming {
   readonly position: readonly [number, number, number];
@@ -60,6 +72,19 @@ export const MALL_VIEWS: Readonly<Record<MallView, MallFraming>> = {
   kiosk: { position: [-2, 1.9, -5.2], target: [6.5, 1.2, 0], fov: 55 },
   cafe: { position: [-18.75, 1.8, -8.2], target: [-18.75, 0.9, -17], fov: 55 },
   showroom: { position: [26.5, 7.2, -3], target: [36, 5.8, 3], fov: 55 },
+  /* Inside each restaurant, from just in the doors, looking to its counter. */
+  'r-slow-pour': { position: [-16.35, 1.8, -12.4], target: [-19.35, 1.25, -20.5], fov: 66 },
+  'r-proof-hour': { position: [13.65, 1.8, 12.4], target: [10.65, 1.25, 20.5], fov: 66 },
+  'r-grindshift': { position: [-16.35, 7.3, 12.4], target: [-19.35, 6.75, 20.5], fov: 66 },
+  'r-hotplate': { position: [21.15, 7.3, 12.4], target: [18.15, 6.75, 20.5], fov: 66 },
+  'r-ninth-course': { position: [-8.85, 12.8, -12.4], target: [-11.85, 12.25, -20.5], fov: 66 },
+  'r-crumbcoat': { position: [-1.35, 12.8, -12.4], target: [-4.35, 12.25, -20.5], fov: 66 },
+  'r-bunline': { position: [6.15, 12.8, -12.4], target: [3.15, 12.25, -20.5], fov: 66 },
+  'r-doughwheel': { position: [13.65, 12.8, -12.4], target: [10.65, 12.25, -20.5], fov: 66 },
+  'r-long-pull': { position: [21.15, 12.8, -12.4], target: [18.15, 12.25, -20.5], fov: 66 },
+  'r-pearlwell': { position: [28.65, 12.8, -12.4], target: [25.65, 12.25, -20.5], fov: 66 },
+  'r-pulp-mill': { position: [-1.35, 12.8, 12.4], target: [-4.35, 12.25, 20.5], fov: 66 },
+  'r-drip-theory': { position: [6.15, 12.8, 12.4], target: [3.15, 12.25, 20.5], fov: 66 },
 };
 
 export function isMallView(value: string | null): value is MallView {

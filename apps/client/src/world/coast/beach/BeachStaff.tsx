@@ -16,6 +16,8 @@ import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
 import { BAR_DECK_Y, BAR_SECOND, BAR_SERVER } from './BeachBar.tsx';
 import { TOWER_GROUND_Y } from './LifeguardTower.tsx';
+import { ICE_CREAM } from './beachDetails.ts';
+import { sandY } from './beachLayout.ts';
 
 const SEA = Math.PI;
 const T = COAST_BEACH.lifeguard;
@@ -70,6 +72,22 @@ const POSTS: readonly Post[] = [
       { clip: 'hand-over', seconds: 2.4 },
       { clip: 'look-around', seconds: 3.4 },
       { clip: 'talk', seconds: 2.8, turn: -0.9 },
+    ],
+  },
+  {
+    id: 'ice-cream',
+    character: 'shopkeeper',
+    x: ICE_CREAM.x - 0.2,
+    y: sandY(ICE_CREAM.x, ICE_CREAM.z + 0.75),
+    z: ICE_CREAM.z + 0.75,
+    facing: SEA,
+    offset: 2.9,
+    loop: [
+      { clip: 'listen', seconds: 2.6 },
+      { clip: 'hand-over', seconds: 2.4 },
+      { clip: 'talk', seconds: 2.2 },
+      { clip: null, seconds: 2.0, turn: 0.6 },
+      { clip: 'wave', seconds: 2.0 },
     ],
   },
   {

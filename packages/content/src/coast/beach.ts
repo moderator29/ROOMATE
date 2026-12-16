@@ -10,6 +10,8 @@
  * shallows. Every number is in metres and the sea is towards -z.
  */
 
+import { COAST_LAYOUT } from './rail.js';
+
 export const COAST_BEACH = {
   /** The still waterline, z. The sand runs from here up to the seawall's foot. */
   waterlineZ: -43.4,
@@ -64,3 +66,110 @@ export const COAST_BEACH_PEOPLE = {
   /** On the bar's stools and in its queue. */
   atBar: 7,
 } as const;
+
+/**
+ * Where a flight's passengers come out at Gull Point: on the halt, toward its
+ * west end and clear of the benches, looking west down the platform with the line
+ * and the sea on his right (`apps/client/src/state/trip.ts`). Facing the sea
+ * put the chase camera behind the halt's back rail and benches.
+ */
+export const COAST_ARRIVAL = {
+  /* Ten metres west of the line map board, so it is never between him and the lens. */
+  x: COAST_LAYOUT.haltCentreX - 10,
+  z: COAST_LAYOUT.platform.edgeZ + 1.6,
+  facing: -Math.PI / 2,
+} as const;
+
+/** The words of the holiday: the landing, the arrival title and the way home. */
+export const COAST_TRIP_COPY = {
+  landing: { place: 'Gull Point', line: 'Wheels down. Sea air incoming.' },
+  title: { place: 'Gull Point', line: '31°, sunny. No chores.' },
+  flyHome: 'Fly home',
+  flyHomeNote: 'Tram to the airport',
+  home: { place: 'Number 14', line: 'Home. The sunburn stays.' },
+} as const;
+
+/**
+ * Half the width of the sun's shadow box at Gull Point, metres: things
+ * about this far from where the camera looks cast shadows, nothing past it
+ * does (coordinator, 15 December: "about 40 m on high, none past that").
+ */
+export const COAST_SHADOW_REACH_M = 40;
+
+/**
+ * How far off the camera a strip of the town's blocks becomes far cards
+ * (`blockCard.ts`), metres to the strip's nearest end (coordinator,
+ * 15 December: "far hotel and town blocks become flat impostor cards past
+ * about 120 m").
+ */
+export const COAST_CARD_FROM_M = 120;
+
+/**
+ * Gull Point's far-off people as the welded figure (`Crowd`'s `lite`):
+ * from this far off the camera, metres, with vertices welded in cubes this
+ * share of a figure's height (coordinator, 15 December: "a simpler far
+ * crowd body … turn it on for the coast").
+ */
+export const COAST_CROWD_LITE = { fromMetres: 45, cell: 0.11 } as const;
+
+/** What Gull Point draws at each graphics tier: the phone budget (coordinator, 15 December). */
+export interface CoastDetail {
+  /** Share of the hills' tree crowns drawn, and their subdivision. */
+  readonly crownShare: number;
+  readonly crownDetail: 0 | 1;
+  /** Metres between the hills' grid lines. */
+  readonly hillStep: number;
+  /** A coarser grid under the sand. */
+  readonly coarseSand: boolean;
+  /** Share of the beach's sunbathers, swimmers and talkers drawn (the queue and the ball game always are). */
+  readonly peopleShare: number;
+  /** Whether the apartment blocks leave off their frames, roof plant and air-con. */
+  readonly leanBlocks: boolean;
+  /** Whether the rail clips are drawn (near the halt only, at any tier). */
+  readonly railClips: boolean;
+  /** The sea's mesh tier. */
+  readonly sea: 'low' | 'mid' | 'high';
+  /** Whether the small things on the sand (buckets, spades, bottles) are drawn. */
+  readonly smallThings: boolean;
+  /** Share of the hired umbrellas (each with its two loungers) put out. */
+  readonly rentalShare: number;
+}
+
+export const COAST_DETAIL: Readonly<Record<'low' | 'mid' | 'high', CoastDetail>> = {
+  high: {
+    crownShare: 0.2,
+    crownDetail: 0,
+    hillStep: 9,
+    coarseSand: false,
+    peopleShare: 0.4,
+    leanBlocks: false,
+    railClips: true,
+    sea: 'mid',
+    smallThings: true,
+    rentalShare: 1,
+  },
+  mid: {
+    crownShare: 0.15,
+    crownDetail: 0,
+    hillStep: 12,
+    coarseSand: true,
+    peopleShare: 0.3,
+    leanBlocks: true,
+    railClips: true,
+    sea: 'low',
+    smallThings: true,
+    rentalShare: 0.8,
+  },
+  low: {
+    crownShare: 0.05,
+    crownDetail: 0,
+    hillStep: 14,
+    coarseSand: true,
+    peopleShare: 0.12,
+    leanBlocks: true,
+    railClips: false,
+    sea: 'low',
+    smallThings: false,
+    rentalShare: 0.6,
+  },
+};

@@ -18,6 +18,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { MergeLocal } from './MergeLocal.tsx';
 import {
   BackSide,
   BoxGeometry,
@@ -338,13 +339,14 @@ function Car({
   readonly m: TramMaterials;
   readonly doorsRef: { readonly current: number };
 }): React.JSX.Element {
-  const leaves = useRef<(Group | null)[]>([]);
+  /* The leaves that slide toward -x move together, and those toward +x:
+     two sliding groups, each drawn as one mesh per material. */
+  const slides = useRef<(Group | null)[]>([null, null]);
   useFrame(() => {
     const open = doorsRef.current;
-    leaves.current.forEach((g, i) => {
+    slides.current.forEach((g, i) => {
       if (g === null) return;
-      const dir = i % 2 === 0 ? -1 : 1;
-      g.position.x = (g.userData['homeX'] as number) + dir * open * (T.doorWidth / 2 - 0.04);
+      g.position.x = (i === 0 ? -1 : 1) * open * (T.doorWidth / 2 - 0.04);
     });
   });
   const leafSpecs: { x: number; z: number }[] = [];
@@ -365,17 +367,24 @@ function Car({
       <mesh geometry={parts.seats} material={m.seats} />
       <mesh geometry={parts.lamps} material={m.lamp} />
       <mesh geometry={parts.tails} material={m.tail} />
-      {leafSpecs.map((leaf, i) => (
+      {[0, 1].map((slide) => (
         <group
-          key={i}
-          position={[leaf.x, 0, leaf.z]}
-          userData={{ homeX: leaf.x }}
+          key={slide}
           ref={(g) => {
-            leaves.current[i] = g;
+            slides.current[slide] = g;
           }}
+          userData={{ live: true }}
         >
-          <mesh geometry={parts.doorLeaf} material={m.door} />
-          <mesh geometry={parts.doorGlass} material={m.glass} />
+          <MergeLocal>
+            {leafSpecs
+              .filter((_, i) => i % 2 === slide)
+              .map((leaf) => (
+                <group key={`${String(leaf.x)}:${String(leaf.z)}`} position={[leaf.x, 0, leaf.z]}>
+                  <mesh geometry={parts.doorLeaf} material={m.door} />
+                  <mesh geometry={parts.doorGlass} material={m.glass} />
+                </group>
+              ))}
+          </MergeLocal>
         </group>
       ))}
       {[-1, 1].map((e) => (
@@ -454,16 +463,29 @@ export function Tram({ night, minuteRef, posesRef }: TramProps): React.JSX.Eleme
           }}
           visible={false}
         >
-          {/* The front car's nose at the group's origin, the train behind it along -x. */}
-          <group position-x={-T.carLength / 2}>
-            <Car parts={lead} m={m} doorsRef={doors.current[direction] ?? { current: 0 }} />
-          </group>
-          <group position-x={-T.carLength / 2 - carOffset}>
-            <Car parts={trail} m={m} doorsRef={doors.current[direction] ?? { current: 0 }} />
-          </group>
-          <mesh position={[-T.carLength - T.gap / 2, 1.9, 0]} material={m.dark}>
-            <boxGeometry args={[T.gap + 0.3, 2.6, T.carWidth - 0.4]} />
-          </mesh>
+          {/* The front car's nose at the group's origin, the train behind it along -x;
+              both cars' fixed panels drawn together, one mesh per look. */}
+          <MergeLocal key={night ? 'night' : 'day'}>
+            <group position-x={-T.carLength / 2}>
+              <Car
+                key={night ? 'night' : 'day'}
+                parts={lead}
+                m={m}
+                doorsRef={doors.current[direction] ?? { current: 0 }}
+              />
+            </group>
+            <group position-x={-T.carLength / 2 - carOffset}>
+              <Car
+                key={night ? 'night' : 'day'}
+                parts={trail}
+                m={m}
+                doorsRef={doors.current[direction] ?? { current: 0 }}
+              />
+            </group>
+            <mesh position={[-T.carLength - T.gap / 2, 1.9, 0]} material={m.dark}>
+              <boxGeometry args={[T.gap + 0.3, 2.6, T.carWidth - 0.4]} />
+            </mesh>
+          </MergeLocal>
         </group>
       ))}
     </group>

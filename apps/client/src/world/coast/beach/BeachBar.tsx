@@ -57,20 +57,50 @@ function canvasTexture(
   return t;
 }
 
+/**
+ * The name board: sign-written on planks. Three boards butted together with
+ * their grain and joints showing, the name in cream with a teal shadow, and
+ * the paint worn back at the edges, so it reads as painted timber.
+ */
 function nameBoard(): Texture | null {
   return canvasTexture(1024, 192, (g) => {
-    g.fillStyle = '#f4ecd8';
-    g.beginPath();
-    g.roundRect(6, 6, 1012, 180, 40);
-    g.fill();
-    g.strokeStyle = '#2f8f9c';
-    g.lineWidth = 10;
-    g.stroke();
-    g.fillStyle = '#1d4f5c';
-    g.font = `700 112px ${TYPE}`;
+    const planks = ['#8a5f3c', '#94683f', '#835a39'];
+    planks.forEach((colour, i) => {
+      g.fillStyle = colour;
+      g.fillRect(0, i * 64, 1024, 64);
+      /* Grain: long faint strokes along the plank. */
+      g.strokeStyle = 'rgba(60, 36, 20, 0.28)';
+      g.lineWidth = 2;
+      for (let k = 0; k < 7; k += 1) {
+        const y = i * 64 + 6 + k * 8 + ((k * 37) % 5);
+        g.beginPath();
+        g.moveTo(0, y);
+        g.bezierCurveTo(300, y + 3, 700, y - 3, 1024, y + 1);
+        g.stroke();
+      }
+      /* The joint between planks. */
+      g.fillStyle = 'rgba(40, 24, 14, 0.55)';
+      g.fillRect(0, i * 64 + 62, 1024, 2);
+    });
+    /* A painted cream ground, worn back to the wood at its edges. */
+    g.fillStyle = 'rgba(240, 228, 200, 0.18)';
+    g.fillRect(24, 16, 976, 160);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    g.font = `700 112px ${TYPE}`;
+    g.fillStyle = '#1d4f5c';
+    g.fillText(COPY.bar, 516, 110);
+    g.fillStyle = '#f4ecd8';
     g.fillText(COPY.bar, 512, 104);
+    /* Nail heads at the ends of each plank. */
+    g.fillStyle = '#3a2a1e';
+    for (let i = 0; i < 3; i += 1) {
+      for (const x of [22, 1002]) {
+        g.beginPath();
+        g.arc(x, i * 64 + 32, 5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
   });
 }
 
@@ -130,7 +160,8 @@ export function BeachBar(): React.JSX.Element {
         emissiveIntensity: 0.55,
         roughness: 0.2,
       }),
-      board: new MeshStandardMaterial({ map: board, roughness: 0.6 }),
+      /* Painted timber: matte, no sheen to catch the sky as a slab. */
+      board: new MeshStandardMaterial({ map: board, roughness: 0.92, envMapIntensity: 0.25 }),
       menu: new MeshStandardMaterial({ map: menu, roughness: 0.8 }),
       awning: new MeshStandardMaterial({ map: awning, roughness: 0.85 }),
       bulb: new MeshStandardMaterial({
@@ -209,9 +240,19 @@ export function BeachBar(): React.JSX.Element {
         <planeGeometry args={[w + 1, 0.55]} />
       </mesh>
       {/* The name board on the roof's front. */}
-      <mesh material={m.board} position={[0, h + 0.62, front - 0.7]} rotation-x={-0.06} castShadow>
-        <boxGeometry args={[4.6, 0.86, 0.06]} />
-      </mesh>
+      <group position={[0, h + 0.62, front - 0.7]} rotation-x={-0.06}>
+        {/* A dark timber batten frame behind the painted planks. */}
+        <mesh material={m.dark} castShadow>
+          <boxGeometry args={[4.76, 1.0, 0.07]} />
+        </mesh>
+        {/* Painted both sides: read from the sand and from the promenade. */}
+        <mesh material={m.board} position-z={-0.037} rotation-y={Math.PI}>
+          <planeGeometry args={[4.6, 0.86]} />
+        </mesh>
+        <mesh material={m.board} position-z={0.037}>
+          <planeGeometry args={[4.6, 0.86]} />
+        </mesh>
+      </group>
       {/* The counter: timber front, a white top, and the till's place. */}
       <mesh material={m.timber} position={[0, 0.52, front + 0.32]} castShadow receiveShadow>
         <boxGeometry args={[w - 0.4, 1.04, 0.5]} />

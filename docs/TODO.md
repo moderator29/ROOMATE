@@ -696,6 +696,25 @@ Plan and refs: `docs/design/DISTRICTS-LEVEL.md`. Shots: `docs/screens/districts/
 - [ ] Shortlist a roof-tile, gravel/ballast and rock set via the gallery for approval
 - [ ] Wire districts into the city map once CITY's district atlas lands
 
+## FILM 3 "TAKE OFF" and the coast in the game (Lane E, 15 December 2026; branch `film-3`)
+
+Game first (4ef702d4, cbeaec4b): Gull Point is upgraded in the game, then shot.
+
+- [x] The sea and sand draw at all (shared sea module: Ocean planes never built, sand wound face-down); sea level -1.8 so the seawall stands a metre over the sand
+- [x] Gull Point beach: umbrellas, loungers, towels, windbreaks, coolers, walkways, steps through the railing, the beach bar with a server and a cook, the lifeguard tower and lifeguard, tourists, swimmers, the tram driver, palms on the promenade
+- [x] SMALL-DETAILS §17 first pass: sandcastles (one kicked), buckets and spades, sunscreen, a book on a lounger, swim flags, lifebuoys, bunting, deck chairs, surfboards, the ice-cream cart with its queue and a dropped cone, a beach ball game, gulls
+- [x] Arrival: boarding a flight to Saltmere Coast plays a landing card and puts him on the Gull Point halt (`state/trip.ts`, `world/coast/play/`); he walks the coast (halt, ramp, crossing, steps, sand, water's edge) and flies home from the halt to Number 14
+- [x] Takes fitted: `pnpm film3:takes` writes the take table from lengths.json; film 183.2 s
+- [x] e2e `tests/e2e/coast-trip.spec.ts`: book, scan, board, land, stand, fly home (green twice on phone)
+- [ ] Coast stills approved by the coordinator (four sizes, plus shore, above, promenade)
+- [x] Snow on the flight home: `SEASON` in packages/content (winter), `?season=` overrides in dev only
+- [x] Phone budget: COAST_DETAIL tiers, MergeLocal strips, lean blocks (numbers in the Lane E report)
+- [x] The Salty Gull's name board as painted planks
+- [ ] SMALL-DETAILS §17 rest: footprints, café terrace, fish-and-chips window, moored boats, pier lamps, sand on the steps, towels on balconies, the gull that steals chips, timetable and bench at the halt
+- [ ] Film beats (wave 49): a HUD-and-thumb gameplay shot; the overweight bag at check-in; the jet bridge (Lane D AP-15, when it lands); a sunburn beat on the way home
+- [ ] Film sets after approval: airport (AIRPORT_FILM_ANCHORS, take-off seen from the window, radio and PA), cabin, coast, snow; lips from voiceTakeLips; the take-off sound bed
+- [ ] Preview render at 640x296, stills, then the final render
+
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
 Design: `docs/design/COMEDY.md`. His library, word for word: `docs/refs/chat-prompts/2026-12-14-comedy-chaos-scenario-library.md`. All three agents put this first after their in-flight job.

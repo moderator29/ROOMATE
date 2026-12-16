@@ -551,11 +551,14 @@ function main(): void {
     heard.some((h) => h.from < to + 0.2 && h.to > from - 0.2);
   const tryAt = (id: string, at: number, filter: string, gain: number): void => {
     /* Its opening words in the clear; the rest may run on under a line, ducked. */
-    if (busy(at, at + OPENING)) {
-      console.log(`skipped ${id} at ${String(at)}: a line is speaking`);
-      return;
+    /* The first clear moment within three seconds of its mark. */
+    for (let late = 0; late <= 3; late += 0.25) {
+      if (!busy(at + late, at + late + OPENING)) {
+        airportVoice(pa, id, at + late, filter, gain);
+        return;
+      }
     }
-    airportVoice(pa, id, at, filter, gain);
+    console.log(`skipped ${id} at ${String(at)}: a line is speaking`);
   };
   tryAt('ATC-06', 59.5, RADIO, 0.32);
   tryAt('ANN-05', 66.25, TANNOY, 0.2);

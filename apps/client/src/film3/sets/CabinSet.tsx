@@ -203,11 +203,7 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     );
     act(gb, t >= 108.98 && t < 112.1 ? 'pose-flex' : null, t >= 108.98 ? 'smug' : 'happy');
     act(boss, null, t >= 110.0 ? 'giggle' : 'happy');
-    act(
-      bp,
-      null,
-      t >= 114.2 ? 'angry' : t >= 113.2 ? 'yawn' : t >= 112.15 ? 'sleepy' : 'nervous',
-    );
+    act(bp, null, t >= 114.2 ? 'angry' : t >= 113.2 ? 'yawn' : t >= 112.15 ? 'sleepy' : 'nervous');
     act(
       no,
       t >= 114.2 && t < 115.5 ? 'argue-point' : null,

@@ -282,7 +282,11 @@ export function TerminalSet(): React.JSX.Element {
       if (t >= 72.2) {
         /* He holds the case while the bag goes in, then will not let go. */
         stand(fl, 10.45, 18.8, toward(10.45, 18.8, 11.25, 19.85));
-        act(fl, t >= 77.8 ? 'hug' : 'listen', t >= 78.5 ? 'pleading' : t >= 77.8 ? 'sad' : 'cheeky');
+        act(
+          fl,
+          t >= 77.8 ? 'hug' : 'listen',
+          t >= 78.5 ? 'pleading' : t >= 77.8 ? 'sad' : 'cheeky',
+        );
         stand(boss, 9.0, 21.2, toward(9.0, 21.2, DESK.x, DESK.z));
         act(boss, 'phone', 'happy');
         stand(gb, 13.4, 20.8, toward(13.4, 20.8, DESK.x, DESK.z));

@@ -134,10 +134,16 @@ function takeClock(): void {
    * while `__skipDraw` is set, WebGL's draw calls do nothing, so stepping
    * from the set's start to a late chunk costs the logic and not the pixels.
    */
-  const gl2 = (page as unknown as { WebGL2RenderingContext?: { prototype: Record<string, unknown> } })
-    .WebGL2RenderingContext;
+  const gl2 = (
+    page as unknown as { WebGL2RenderingContext?: { prototype: Record<string, unknown> } }
+  ).WebGL2RenderingContext;
   if (gl2 !== undefined) {
-    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    for (const name of [
+      'drawArrays',
+      'drawElements',
+      'drawArraysInstanced',
+      'drawElementsInstanced',
+    ]) {
       const real = gl2.prototype[name] as (...a: unknown[]) => void;
       gl2.prototype[name] = function (this: unknown, ...a: unknown[]): void {
         if ((page as unknown as { __skipDraw?: boolean }).__skipDraw === true) return;

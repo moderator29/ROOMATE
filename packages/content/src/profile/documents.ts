@@ -173,6 +173,13 @@ const DOCS_BY_ID = new Map(DOCUMENTS.map((doc) => [doc.id, doc]));
  */
 export const PAPER_WARNING_DAYS = 14;
 
+/** Why an office says no. Twelve words or fewer, in the game's voice. */
+export const PAPER_REFUSAL = {
+  unknown: 'No office issues that one.',
+  held: 'You already have that one, and it is in date.',
+  needs: 'They want to see another paper first.',
+} as const;
+
 export function documentById(id: string): DocumentDef | undefined {
   return DOCS_BY_ID.get(id);
 }

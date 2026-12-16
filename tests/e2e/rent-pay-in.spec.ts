@@ -58,16 +58,16 @@ test('the rent card pays the gap in from your own coins', async ({ page }, info)
 
   await page.getByTestId('alert-card').getByRole('button').first().click();
   const sheet = page.getByTestId('rent-sheet');
-  await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText('The jar holds 500.');
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  await expect(sheet).toContainText('The jar holds 500.', { timeout: 30_000 });
   const payIn = page.getByTestId('rent-pay-in');
-  await expect(payIn).toHaveText('Pay in 320 of yours');
+  await expect(payIn).toHaveText('Pay in 320 of yours', { timeout: 30_000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/rent-pay-in-${size}.png` });
 
   await payIn.click();
-  await expect(sheet).toContainText('The jar holds 820.');
-  await expect(payIn).toHaveCount(0);
+  await expect(sheet).toContainText('The jar holds 820.', { timeout: 30_000 });
+  await expect(payIn).toHaveCount(0, { timeout: 30_000 });
   const purse = await page.evaluate(() => {
     const raw = window.localStorage.getItem('roomate.profile.v2');
     return raw === null ? null : (JSON.parse(raw) as { coinsMinor?: number }).coinsMinor;

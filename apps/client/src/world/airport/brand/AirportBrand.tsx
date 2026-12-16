@@ -45,6 +45,9 @@ const LETTERS = {
   canopy: { x: 22, width: 30, height: 2.1 },
 } as const;
 
+/** The canopy sign's band: how far it stands up off the canopy, its depth and margin round the letters. */
+const SIGN_FRAME = { legs: 0.55, depth: 0.35, margin: 0.6 } as const;
+
 /** The desk header lightbox: wide, short, on two stems from the back of the desk. */
 const HEADER = { width: 1.8, height: 0.44, y: 2.05, back: 0.3, depth: 0.08 } as const;
 
@@ -73,7 +76,11 @@ function useCanvas(
   return texture;
 }
 
-/** A run of lit letters standing on an edge, facing the road (+z). */
+/**
+ * A run of lit letters standing on an edge, facing the road (+z). With
+ * `frame`, they are mounted on a charcoal sign band that stands clear of
+ * the edge on two legs, so every letter is whole against a dark ground.
+ */
 function LitLetters({
   lead,
   rest,
@@ -81,6 +88,7 @@ function LitLetters({
   width,
   height,
   night,
+  frame = false,
 }: {
   readonly lead: string;
   readonly rest: string;
@@ -88,14 +96,22 @@ function LitLetters({
   readonly width: number;
   readonly height: number;
   readonly night: boolean;
+  readonly frame?: boolean;
 }): React.JSX.Element {
   const paint = useMemo(
     () => (canvas: HTMLCanvasElement) => paintTerminalLetters(canvas, lead, rest, night),
     [lead, rest, night],
   );
   const texture = useCanvas(width * LETTER_PX, height * LETTER_PX, paint);
-  return (
-    <mesh position={[at[0], at[1] + height / 2, at[2]]}>
+  const lift = frame ? SIGN_FRAME.legs : 0;
+  const letters = (
+    <mesh
+      position={[
+        at[0],
+        at[1] + lift + height / 2,
+        at[2] + (frame ? SIGN_FRAME.depth / 2 + 0.02 : 0),
+      ]}
+    >
       <planeGeometry args={[width, height]} />
       <meshBasicMaterial
         map={texture}
@@ -105,6 +121,37 @@ function LitLetters({
         color={night ? '#ffffff' : '#e9e6de'}
       />
     </mesh>
+  );
+  if (!frame) return letters;
+  const band: readonly [number, number] = [
+    width + SIGN_FRAME.margin * 2,
+    height + SIGN_FRAME.margin,
+  ];
+  return (
+    <group>
+      <mesh position={[at[0], at[1] + lift + height / 2, at[2]]} castShadow>
+        <boxGeometry args={[band[0], band[1], SIGN_FRAME.depth]} />
+        <meshStandardMaterial color="#202327" metalness={0.5} roughness={0.45} />
+      </mesh>
+      {/* A thin lit line under the band, the way a terminal fascia is washed from below. */}
+      <mesh
+        position={[
+          at[0],
+          at[1] + lift - band[1] / 2 + height / 2 + 0.03,
+          at[2] + SIGN_FRAME.depth / 2 + 0.01,
+        ]}
+      >
+        <boxGeometry args={[band[0], 0.05, 0.02]} />
+        <meshBasicMaterial color={night ? '#ffd99a' : '#c9c3b6'} toneMapped={false} />
+      </mesh>
+      {[-0.42, 0, 0.42].map((k) => (
+        <mesh key={k} position={[at[0] + k * width, at[1] + lift / 2, at[2]]}>
+          <boxGeometry args={[0.3, lift, 0.3]} />
+          <meshStandardMaterial color="#2a2d31" metalness={0.5} roughness={0.45} />
+        </mesh>
+      ))}
+      {letters}
+    </group>
   );
 }
 
@@ -262,7 +309,8 @@ export function AirportBrand({ hour }: { readonly hour: number }): React.JSX.Ele
       <LitLetters
         lead={id.short}
         rest="  International"
-        at={[LETTERS.canopy.x, LANDSIDE.canopy.y + 0.25, LANDSIDE.canopy.z1 + 0.05]}
+        frame
+        at={[LETTERS.canopy.x, LANDSIDE.canopy.y + 0.25, LANDSIDE.canopy.z1 - 0.6]}
         width={LETTERS.canopy.width}
         height={LETTERS.canopy.height}
         night={night}

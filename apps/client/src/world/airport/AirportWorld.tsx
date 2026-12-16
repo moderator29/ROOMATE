@@ -115,7 +115,7 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       <HallCeiling />
       <HallFittings />
       <HallDressing />
-      <LandsideTraffic />
+      <LandsideTraffic hour={hour} />
       <AirportBrand hour={hour} />
     </group>
   );

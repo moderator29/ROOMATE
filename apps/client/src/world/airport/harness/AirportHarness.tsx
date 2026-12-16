@@ -32,7 +32,7 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   /* Eye level on the forecourt: the kerb, the canopy, the wing's glass and the monorail. */
   kerb: { position: [-30, 1.7, 70], target: [30, 6, 40], fov: 60 },
   /* The terminal's front from the kerb lanes: the lit name, the canopy, the zone signs. */
-  front: { position: [13, 2.6, 78], target: [24, 6.5, 40], fov: 64 },
+  front: { position: [17, 2.6, 78], target: [24, 6.5, 40], fov: 64 },
   /* A drone over the whole airport, the landside in front. */
   overview: { position: [-260, 150, 330], target: [60, 0, 40], fov: 50 },
   /* Eye level on the apron beside gate 2's aircraft. */

@@ -41,7 +41,6 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
-import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
@@ -64,6 +63,7 @@ import {
   MARKET_ROW_OBSTACLES,
   MARKET_ROW_FRONTAGE,
   MARKET_ROW_PLANTING,
+  MARKET_ROW_CAMERA_BLOCKERS,
   MARKET_ROW_CITY_BOXES,
   MARKET_ROW_KIT_LAYOUT,
   MARKET_ROW_SIGNS,
@@ -410,8 +410,8 @@ export function StreetScene({
     () => cameraOffset(CAMERA.distancePortraitWide, CAMERA.pitchLandscape),
     [],
   );
-  /* The blocks, so the camera behind the raccoon never ends up inside one. */
-  const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
+  /* The blocks and the towers, so the camera behind the raccoon never ends up inside one. */
+  const blockers = MARKET_ROW_CAMERA_BLOCKERS;
   /*
    * What is under his feet out here. The flat's reader answers for the
    * flat's rooms and `board` for everywhere else, so until now a raccoon on

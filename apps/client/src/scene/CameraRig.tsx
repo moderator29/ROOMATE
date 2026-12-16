@@ -27,7 +27,7 @@
  * the lens never ends up inside one.
  */
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import {
@@ -187,6 +187,8 @@ export function CameraRig({
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
+  /** The lens's own offset from its aim, this frame, for the facade check. */
+  const held = useMemo(() => new Vector3(), []);
   const wantedPoint = useRef(new Vector3());
   /*
    * The scene's own far plane, as its canvas set it: the ladder may push the
@@ -606,6 +608,22 @@ export function CameraRig({
     desired.current.copy(look.current).add(offset);
     if (cutNow) camera.position.copy(desired.current);
     else camera.position.lerp(desired.current, ease);
+    /*
+     * CITY-134: the pull-in above is eased, and so is the position, so at a
+     * corner the lens trailed into the facade for about a quarter second.
+     * Wherever the two easings leave it, the lens itself is never inside a
+     * building: where it is, it is pulled back along its own line to the
+     * last clear point, this frame.
+     */
+    if (blockers !== undefined && blockers.length > 0) {
+      held.subVectors(camera.position, look.current);
+      const clearNow = clearCameraFraction(
+        blockers,
+        { x: look.current.x, y: look.current.y, z: look.current.z },
+        { x: held.x, y: held.y, z: held.z },
+      );
+      if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
+    }
     camera.lookAt(look.current);
 
     /* The near-wall fade follows the low camera in and out (`camera/wallFade.ts`). */

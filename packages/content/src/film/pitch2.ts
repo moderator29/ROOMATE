@@ -755,8 +755,8 @@ const WALK_HOME: Pitch2Shot = {
   page: 'index.html',
   seconds: 24,
   closeUps: ['It is four.', 'We had a plan. Not a key.', 'Same time tomorrow?'],
+  /* Her sigh stays on the wide: a cut-in on her there came in over the top of her head. */
   cutIns: [
-    { who: 'billpayer', fromS: 16.9, toS: 18.3 },
     { who: 'boss', fromS: 22.3, toS: 23.1 },
     { who: 'billpayer', fromS: 23.1, toS: 24 },
   ],

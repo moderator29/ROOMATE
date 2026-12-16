@@ -59,7 +59,9 @@ export const EDIT: readonly Piece[] = [
   { shot: 'club-inside', from: 16.8, to: 23.2, join: 'fadewhite', joinS: 0.15 },
   { shot: 'late-aerial', from: 0.8, to: 6.5, join: 'fadeblack', joinS: 0.8 },
   /* Into the walk with the crew already close: no two calm shots back to back. */
-  { shot: 'walk-home', from: 3.2, to: 20.4, join: 'fade', joinS: 0.5 },
+  { shot: 'walk-home', from: 3.2, to: 16.85, join: 'fade', joinS: 0.5 },
+  /* The preview's render still has the old cut-in over her head here: it is left out. */
+  { shot: 'walk-home', from: 18.3, to: 20.4, join: 'cut', joinS: 0 },
   /* Up in the lift: in, the tail, the doors shut; then the ding on three, out, and the rent. */
   { shot: 'lift-ride', from: 0, to: 8.45, join: 'fade', joinS: 0.4 },
   {

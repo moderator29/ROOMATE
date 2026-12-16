@@ -15,7 +15,7 @@ import { perfStats } from '../perf/stats.ts';
 let disc: Texture | null = null;
 
 /** One soft disc for every waiting raccoon, made on first use. */
-function softDisc(): Texture {
+export function softDisc(): Texture {
   if (disc !== null) return disc;
   const size = 64;
   const canvas = document.createElement('canvas');

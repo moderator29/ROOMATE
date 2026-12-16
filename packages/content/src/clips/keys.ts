@@ -1043,7 +1043,11 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
       }),
     ],
   },
-  /* Caught mid-act: a jolt, then stock-still with the paws in the air. */
+  /*
+   * Caught mid-act: a jolt, then stock-still with the paws in the air. The
+   * knees give and the feet stay flat on the floor: left to follow the
+   * shins, the toes pointed down and he read as hanging in the air.
+   */
   'caught-freeze': {
     seconds: 1.8,
     loop: false,
@@ -1080,6 +1084,8 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rThigh: { x: -12, z: -8 },
         lShin: { x: 22 },
         rShin: { x: 22 },
+        lFoot: { x: -10 },
+        rFoot: { x: -10 },
       }),
       k(1.8, STAND, {
         at: [0, -0.02, -0.01],
@@ -1098,6 +1104,8 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
         rThigh: { x: -12, z: -8 },
         lShin: { x: 22 },
         rShin: { x: 22 },
+        lFoot: { x: -10 },
+        rFoot: { x: -10 },
       }),
     ],
   },

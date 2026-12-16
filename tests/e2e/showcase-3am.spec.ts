@@ -61,6 +61,30 @@ async function openNight(page: Page): Promise<void> {
   await page.waitForSelector('canvas', { timeout: 120_000 });
 }
 
+declare global {
+  interface Window {
+    /** Dev only, from `DirectedStage`: each staged raccoon's lowest foot joint. */
+    __stageFeet?: () => readonly { readonly id: string; readonly feetY: number }[];
+  }
+}
+
+/** How far a staged raccoon's lowest ankle or toe joint may sit off the floor, metres. */
+const FEET_OFF_FLOOR_M = 0.08;
+
+/**
+ * Every raccoon on the stage has his feet on the floor (`stageFeet.ts`).
+ * The founder's stills showed the thief and the Boss standing in the air.
+ */
+async function expectFeetOnFloor(page: Page): Promise<void> {
+  const feet = await page.evaluate(() => window.__stageFeet?.() ?? []);
+  expect(feet.length, 'the staged cast is readable').toBeGreaterThan(0);
+  for (const { id, feetY } of feet) {
+    expect(Math.abs(feetY), `${id}'s feet are ${feetY.toFixed(3)} m off the floor`).toBeLessThan(
+      FEET_OFF_FLOOR_M,
+    );
+  }
+}
+
 /** Every answer the freeze offers; each one must play through and hand back. */
 const ENDINGS = ['own-it', 'excuse', 'blame', 'run', 'amends'] as const;
 
@@ -90,6 +114,7 @@ for (const ending of ENDINGS) {
     for (const kind of ENDINGS) {
       await expect(page.getByTestId(`comedy-answer-${kind}`)).toBeVisible();
     }
+    await expectFeetOnFloor(page);
     if (ending === 'amends') {
       await page.waitForTimeout(2_500);
       await jpegShot(page, `${OUT}/${size}-2-freeze.jpg`);
@@ -99,6 +124,7 @@ for (const ending of ENDINGS) {
     await expect(sheet).toBeHidden();
     await expect(on).toHaveAttribute('data-phase', 'ending', { timeout: 10_000 });
     await page.waitForTimeout(7_000);
+    await expectFeetOnFloor(page);
     await jpegShot(page, `${OUT}/${size}-3-ending-${ending}.jpg`);
 
     /* The ending plays out and control comes back. */

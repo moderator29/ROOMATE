@@ -178,6 +178,7 @@ export function DriveSet(): React.JSX.Element {
 
   return (
     <FilmStage shots={SHOTS} anchor={anchor} tone="agx" exposure={1.0}>
+      {/* 10.4, the kerb's hour: at 10.6 this set rendered with the car unlit (see docs/TODO.md). */}
       <WinterRow hour={10.4} viewer={viewer.current}>
         <FilmCar pose={pose} doors={() => SHUT} rigRef={rig}>
           <Actors cast={cast} who={WHO} direct={direct} />

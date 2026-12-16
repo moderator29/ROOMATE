@@ -41,4 +41,6 @@ export const PITCH2_TAKES: Readonly<Partial<Record<string, number>>> = {
   'F2-35': 1.04,
   'F2-36': 1.92,
   'F2-37': 2.48,
+  'F2-38': 1.61,
+  'F2-39': 1.59,
 };

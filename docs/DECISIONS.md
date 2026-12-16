@@ -3946,7 +3946,7 @@ The founder wants raccoons and townsfolk to do real physical things: bend down a
 - **The lift machine gains the close-doors button** (`liftCloseDoors`). A tail in the closing doors uses the door reopen it already had (`liftHoldDoors`). Both are tested.
 - **Two new acting clips: `press-button` and `button-mash`.** A real reach and press, for lifts and doorbells, keyed on the shared rig so every raccoon has them.
 - **The finished cabin is a game component** (`world/building/cabin/LiftCabin.tsx`): mirror, handrail, oak panels, stone floor, soft ceiling light, a lit button panel at raccoon reach, and a landing dressed for its floor. Film 2 films it in the lift studio (`/lift.html`). Drawing it as the in-play ride view is next.
-- **No new voice lines for the lift.** The ElevenLabs key was refused (401) when the lift lines were asked for, so the gag plays on the Freeloader's hiss and the Bill-Payer's sigh, which already exist. 2,471 of the 3,000 characters approved for Film 2 were used.
+- **Two new voice lines for the lift:** the Freeloader's "My tail!" and the Bill-Payer's "Why are you like this?" (F2-38, F2-39, two takes each, 103 characters). Film 2 has used 2,574 of its 3,000 approved characters. The tool must run with `NODE_USE_ENV_PROXY=1`; without it the call leaves without the proxy and is refused.
 
 ## 2026-12-16 — Sleet in the game: rain and snow falling together (films lane)
 

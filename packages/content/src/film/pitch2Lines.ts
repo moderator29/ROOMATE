@@ -51,6 +51,8 @@ export const PITCH2_LINES: readonly Pitch2Line[] = [
   { id: 'F2-35', who: 'freeloader', text: 'Same time tomorrow?' },
   { id: 'F2-36', who: 'boss', text: 'Right. Who has the key?' },
   { id: 'F2-37', who: 'freeloader', text: 'We had a plan. Not a key.' },
+  { id: 'F2-38', who: 'freeloader', text: 'My tail!' },
+  { id: 'F2-39', who: 'billpayer', text: 'Why are you like this?' },
 ];
 
 export function pitch2LineOf(text: string): Pitch2Line | undefined {

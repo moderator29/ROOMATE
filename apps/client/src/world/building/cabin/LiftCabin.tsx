@@ -469,14 +469,16 @@ function Landing({ car }: { readonly car: CabinCar }): React.JSX.Element {
       ))}
       {ground ? (
         <group position={[1.2, 0, 4.85]}>
+          {/* The flats' letterboxes: one steel bank, a slot in each door. */}
           {[0, 1, 2].map((row) =>
             [0, 1, 2, 3].map((col) => (
-              <Steel
+              <group
                 key={`${String(row)}:${String(col)}`}
-                size={[0.34, 0.24, 0.2]}
-                at={[col * 0.36 - 0.54, 1.0 + row * 0.26, 0]}
-                dark={(row + col) % 3 === 0}
-              />
+                position={[col * 0.36 - 0.54, 1.0 + row * 0.26, 0]}
+              >
+                <Steel size={[0.34, 0.24, 0.2]} at={[0, 0, 0]} />
+                <Steel size={[0.2, 0.022, 0.012]} at={[0, 0.05, -0.1]} dark />
+              </group>
             )),
           )}
         </group>

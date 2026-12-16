@@ -1,6 +1,6 @@
 # The airport hall
 
-76 items: 62 film, 14 later. Done 5, in progress 0, assigned 6, open 65, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+77 items: 63 film, 14 later. Done 5, in progress 0, assigned 6, open 66, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The airport hall, the airfield and the airliner
 
@@ -101,3 +101,11 @@ The three most player-visible items come first, each with file and line. (1) The
 | AIR-074 | The boarded chip never goes away.           | S    | M      | UI             | film  | assigned (D, TODO c8d40610)           | AirportVisit.tsx:72 shows the chip whenever `ticket.boarded`, with no time check, and the ticket is saved (`state/flight.ts:29`). Days later the hall still says "Boarding. Mind the step". Show it only until `departsAt`, then file the ticket as a past trip.      | new      |
 | AIR-075 | A paid fare buys nothing today.             | S    | H      | A, Systems     | film  | assigned (D, TODO c8d40610)           | The desk takes real coins (`state/flight.ts:142`) for a flight that never flies. Until AIR-052 lands, close the desk with a funny line ("Crew asleep. All flights grounded."), or refund a boarded fare through the Jar with a real Trail line. Never keep the coins. | new      |
 | AIR-076 | The airport stills are older than the hall. | S    | M      | A, coordinator | film  | assigned (A, TODO routed 15 December) | The newest shot in `docs/screens/airport/` is 15 December 04:05; the hall dressing landed later (f580147d) and the cabin after that (b53b1f09). Re-shoot flow-1 to flow-7 and the gate at the four sizes before anyone judges the airport.                            | new      |
+
+## Wave 172 (16 December): an airport with no toilets
+
+The airport hall, read in `packages/content/src/flight/terminal.ts` on integration at 67b84110. It has check-in, security, seats and bins, and no toilets anywhere in its 1,160 lines. AIR-020 asks for the hanging sign that points to them; nothing would be at the end of the arrow (AIR-077).
+
+| Id      | Item                                                       | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                   | Replaces |
+| ------- | ---------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| AIR-077 | The airport hall has no toilets for its signs to point at. | S    | M      | A, G | film  | open   | Add a toilet block landside by check-in and one airside by the gate, pictogram doors only, each with a person going in or coming out. Then AIR-020's sign points at something. | new      |

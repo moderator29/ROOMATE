@@ -1,6 +1,6 @@
 # Activities: the gym, the park and days out
 
-38 items: 23 film, 15 later. Done 0, in progress 1, assigned 14, open 23, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+39 items: 24 film, 15 later. Done 0, in progress 1, assigned 14, open 24, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 39 (15 December): the gym
 
@@ -67,3 +67,11 @@ The three most player-visible items come first, each with file and line. (1) Onl
 | ACTV-036 | Every desk shows a plane.                           | S    | M      | UI         | film  | assigned (H, TODO 9d924835)                 | The desk prompt hard-codes the `Plane` icon (ActivityDesk.tsx:222). Add an icon to each desk in `desks.ts` (dumbbell, pin, ticket) so the prompt says what the desk is.                                                                    | new      |
 | ACTV-037 | Collecting means walking back to the desk.          | S    | M      | UI         | film  | assigned (H, TODO routed 15 December)       | "Done. Collect at the desk." (`activity/copy.ts:53`): the result waits behind the desk sheet. Show the result where the session ends, and let a tap on the chip collect it.                                                                | new      |
 | ACTV-038 | "12 seats" reads as twelve free.                    | S    | L      | UI         | later | assigned (H, TODO routed 15 December)       | The row shows capacity (ActivityDesk.tsx:302). Once ACTV-026 feeds taken seats, show "3 left" and the next slot when full.                                                                                                                 | new      |
+
+## Wave 170 (16 December): the jump never steps down
+
+The parachute jump's canvas, read in `apps/client/src/world/activity/JumpExperience.tsx` on integration at 67b84110. It is a player-facing canvas, booked from the activity desk (`ActivityDesk.tsx:54`), at `dpr={[1, 2]}` with a logarithmic depth buffer (`JumpExperience.tsx:186-195`). It has no `AdaptiveQuality` and no `PauseWhenHidden`, which the street mounts (`StreetScene.tsx:613`). On a mid-range phone it never steps down, and in a hidden tab it keeps drawing (ACTV-039). The coast canvas has the same gap, already routed as COAST-077.
+
+| Id       | Item                                                       | Size | Impact | Lane    | Round | Status | How to build                                                                                                                                                 | Replaces |
+| -------- | ---------------------------------------------------------- | ---- | ------ | ------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| ACTV-039 | The parachute jump never steps its quality down or pauses. | S    | M      | Systems | film  | open   | Mount `<AdaptiveQuality />` inside the jump canvas, as the street does. Then check the ladder's lowest step still holds the ground steady at two kilometres. | new      |

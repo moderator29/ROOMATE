@@ -1,6 +1,6 @@
 # Seasons and weather
 
-58 items: 19 film, 39 later. Done 2, in progress 2, assigned 7, open 47, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+60 items: 20 film, 40 later. Done 2, in progress 2, assigned 7, open 49, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 14 (15 December): seasons and weather
 
@@ -94,3 +94,12 @@ Weather in the flat as played: the day's weather is rolled by the sim (`weatherO
 | WX-056 | Sun through the window on a rain day.           | S    | H      | B    | film  | assigned (B, TODO c632018e)    | Pass the day's weather to `SunRig`: on overcast, a softer, dimmer key with wide soft shadows; on rain, almost no sun patch, a cooler fill and the lamps on earlier. A pure mapping in content, with a test. | new      |
 | WX-057 | The street outside the flat is dry in the rain. | S    | M      | B, A | film  | assigned (B, A, TODO c632018e) | Set the shared wet value from the day's weather wherever a street is drawn, the flat's view included, not only in `StreetScene`. One hook both scenes call.                                                 | new      |
 | WX-058 | A blue sky over the rain.                       | S    | M      | B    | film  | assigned (B, TODO c632018e)    | Give the view's sky the cloud cover of the day (grey and low on rain, broken on overcast), so what is heard on the glass matches what is seen above the rooftops.                                           | new      |
+
+## Wave 179 (16 December): two skies in one flat
+
+The weather as the systems read it, in `packages/sim/src/ai/crowd/weather.ts`, `sim/src/comedy/hold.ts`, `apps/client/src/game/localGame.ts` and `world/StreetScene.tsx` on integration at 5521bc31. The sky is rolled once a day from a seed and the day number (`weather.ts:13-24`), so everyone sees the same sky with no message sent. Every screen rolls it from the Row's seed (`ClockPill.tsx:38`, `StreetScene.tsx:250`, `useSoundscape.ts:30`). The flat's comedy rolls it from the house's seed instead (WX-059). And a rain day rains for exactly 24 hours, then stops on one frame at midnight (WX-060).
+
+| Id     | Item                                       | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                                                                                                                                                                      | Replaces |
+| ------ | ------------------------------------------ | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| WX-059 | The flat argues about rain on a dry day.   | S    | M      | B, S | film  | open   | `factsOf` rolls the weather from `flat.seed` (`hold.ts:295`), which is `options.seed ?? home.id` (`localGame.ts:1313`), and the server passes the room code (`HouseRoom.ts:1999`). The "cold-out" bits can fire under a bright sky. Give `factsOf` the district's seed (`MARKET_ROW.seed`), the one the sky and the sound use, and add a test that the fact and the clock pill agree for 30 days. | new      |
+| WX-060 | A rain day stops on one frame at midnight. | S    | M      | A, S | later | open   | The weather is one value per day, and the street swaps it when the day changes (`StreetScene.tsx:250`). Roll spells inside the day from the same seed: rain from 9 to 13, a dry gap, a shower at 17. Ease the sky, the crowd and the sound over 20 sim minutes at each change. The forecast (WX-015) then reads the spells.                                                                       | new      |

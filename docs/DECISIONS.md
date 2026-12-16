@@ -4086,3 +4086,12 @@ The founder (chat, 16 Dec, follow-up 4 in `docs/refs/chat-prompts/2026-12-16-int
 - Signs are data (`packages/content/src/wayfinding/`), drawn by one client module into one atlas per place. A place's signs are worked out from its own measurements and the network, so an exit number is an entrance and a platform sign names the network's real next stop. No new dependency.
 - Tones are fixed: exits dark with warm yellow, platforms navy with white, facilities slate, streets green, floor paint white or yellow. Numbers, arrows and our own pictograms carry the meaning; words are short plain English.
 - Riverside Central gets half-height platform gates (open-air islands, so not full-height screen doors), driven by the train's own platform show.
+
+## 16 December 2026: plane seats carry numbers, and every road vehicle wears plates and its maker's badge (vehicles and air interiors)
+
+- **Seat identity is numbers, not the brand (founder, chat).** Headrest covers are plain in the cabin colour; business wears only a small crown. Each row has a lit placard under the bin edge ("14 | A B C"), lit EXIT signs and a floor path strip. ROOMATE appears only on the forward bulkhead, the seat-back screens' map bar, the curtain and the crew. Three classes: business rows 1–2 (cream leather, low indigo walls, nothing across the aisle), comfort rows 3–4 and economy, filled to about 80% with seated townsfolk (`AIRLINER_CABIN.loadFactor`).
+- **Every car, van, taxi and bus in the kind-based fleet (`world/vehicle/fleet.ts`) wears number plates front and rear, its maker's badge on the tail, and a van's or bus's livery on the flanks (founder's order, 16 December).** This replaces the "no vehicle wears an emblem" note in `vehicle/design/identity/badge.ts` for road traffic: the badge is the city's own maker mark from `brands/makers.ts`, never a real one.
+  - The makers are the existing `VEHICLE_MAKERS`. A vehicle gets a maker who lists its kind; kinds nobody lists (taxi, van, bus) are built by the workhorse maker, Everyway. No new maker was invented.
+  - Plates use two neutral formats, "AB 1234" and "AB-12 CDE" (no I, O or Q), with no country, flag or region. 128 plates are painted once; each vehicle picks one from a hash of its seed.
+  - The liveries are fictional local firms (Quickbox, Crumb & Co., Dripfix, Greenleaf Grocers) and the Loop Line buses. Every box van is liveried; four vans in five are.
+  - Cost: one 1024 × 1024 canvas atlas and one instanced quad mesh for the whole fleet (five quads per vehicle, one draw). Badges are drawn only at the near tier.

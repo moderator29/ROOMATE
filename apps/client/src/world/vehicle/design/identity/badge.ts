@@ -1,7 +1,8 @@
 /**
  * The maker's enamel colour, read from its brand-bible mark: the palette
  * colour of the mark's second fill. It tints the car's accent trims. The mark
- * itself is never drawn on a car: no vehicle wears an emblem.
+ * itself is never drawn on a car: no vehicle wears an emblem. (Road traffic in
+ * `world/vehicle/fleet.ts` now wears its maker's badge: DECISIONS.md, 16 Dec 2026.)
  */
 
 import type { VehicleMaker } from '@roomate/content';

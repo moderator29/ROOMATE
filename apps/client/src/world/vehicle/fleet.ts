@@ -51,6 +51,8 @@ import {
 } from './materials.ts';
 import { loadStreetCars, ModelLayer } from './modelLayer.ts';
 import { driverSilhouette } from './geometry/driver.ts';
+import { VehicleMarks } from './marks.ts';
+import { VehicleGlow } from './glow.ts';
 
 /** Most wheels any kind has. */
 const WHEELS_PER_SLOT = 4;
@@ -147,6 +149,10 @@ export class VehicleFleet {
   private readonly shadows: InstancedMesh;
   /** A head and shoulders behind the glass of every car on the move. */
   private readonly drivers: InstancedMesh;
+  /** Plates, badges and liveries: one instanced quad for the whole street. */
+  private readonly marks: VehicleMarks;
+  /** The light the lamps throw on the road, one instanced quad pair a vehicle. */
+  private readonly glow: VehicleGlow;
   private readonly kinds = new Map<VehicleKindId, KindIds>();
   private readonly waiting = new Set<VehicleKindId>();
   private readonly wheelIds: Readonly<Record<'near' | 'far' | 'spoked', number>>;
@@ -172,6 +178,8 @@ export class VehicleFleet {
     this.materials = [body, glass, lamps, wheel, shadow, driver];
     this.drivers = new InstancedMesh(driverSilhouette(), driver, capacity);
     this.drivers.frustumCulled = false;
+    this.marks = new VehicleMarks(capacity);
+    this.glow = new VehicleGlow(capacity);
     this.body = new Batch(capacity, body, emptyGeometry('paint', true), true);
     this.glass = new Batch(capacity, glass, emptyGeometry(null, false), false);
     this.lamps = new Batch(capacity, lamps, emptyGeometry('lamp', true), true);
@@ -201,6 +209,8 @@ export class VehicleFleet {
       this.hide(slot);
     }
     this.object.add(
+      this.marks.mesh,
+      this.glow.mesh,
       this.drivers,
       this.shadows,
       this.body.mesh,
@@ -284,6 +294,31 @@ export class VehicleFleet {
     this.shadows.instanceMatrix.needsUpdate = true;
     this.drivers.setMatrixAt(slot, shadowMatrix);
     this.drivers.instanceMatrix.needsUpdate = true;
+    this.marks.hide(slot);
+    this.glow.hide(slot);
+  }
+
+  /** Plates, badge and livery, measured on the geometry this slot is drawn with. */
+  private writeMarks(
+    slot: number,
+    vehicle: DrawnVehicle,
+    model: string | null,
+    near: boolean,
+  ): void {
+    const places =
+      model === null || this.models === null
+        ? this.marks.placesFor(vehicle.kindId, 'built', () => [
+            vehicleGeometry(vehicle.kindId, 'near').body,
+          ])
+        : this.marks.placesFor(vehicle.kindId, model, () => this.models?.partsOf(model) ?? []);
+    this.marks.write(slot, vehicle.kindId, vehicleSeed(vehicle, slot), vehicleMatrix, places, near);
+    this.glow.write(
+      slot,
+      vehicle.kindId,
+      vehicleMatrix,
+      vehicle.lamps?.head ?? 0,
+      vehicle.lamps?.tail ?? 0,
+    );
   }
 
   /**
@@ -368,6 +403,7 @@ export class VehicleFleet {
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
         this.writeDriver(slot, vehicle);
+        this.writeMarks(slot, vehicle, model, modelLod === 'near');
         continue;
       }
       this.models?.hide(slot);
@@ -384,6 +420,7 @@ export class VehicleFleet {
       this.writeWheels(ids.wheels, kind, vehicle, lod);
       this.writeShadow(slot, kind);
       this.writeDriver(slot, vehicle);
+      this.writeMarks(slot, vehicle, null, lod === 'near');
     }
     this.models?.setLampGlow(glow);
   }
@@ -455,9 +492,24 @@ export class VehicleFleet {
     this.wheels.mesh.dispose();
     this.shadows.dispose();
     this.drivers.geometry.dispose();
+    this.marks.dispose();
+    this.glow.dispose();
     this.drivers.dispose();
     for (const material of this.materials) material.dispose();
   }
+}
+
+/**
+ * A vehicle's own seed for its plate and maker: its traffic id when it has
+ * one, else its place in the list it was handed in and its paint. Never its
+ * position, so a car driven by a scene without ids keeps its plate as it goes.
+ */
+function vehicleSeed(vehicle: DrawnVehicle, slot: number): number {
+  if (vehicle.sound !== undefined) return vehicle.sound.id;
+  let h = slot * 2_654_435_761;
+  for (let i = 0; i < vehicle.colour.length; i += 1)
+    h = Math.imul(h ^ vehicle.colour.charCodeAt(i), 16_777_619);
+  return h >>> 0;
 }
 
 /** Lamp state into a colour: red head, green tail, blue the indicator bits. */

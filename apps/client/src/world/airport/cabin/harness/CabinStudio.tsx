@@ -1,7 +1,7 @@
 /**
  * The airliner cabin studio at `/cabin.html` (AP-14). Developer tool.
  *
- * `?view=aisle|seat|bins|trolley` picks the camera; `&air=1` puts the cabin
+ * `?view=aisle|seat|bins|economy|placards|business|bulkhead|trolley` picks the camera; `&air=1` puts the cabin
  * in the air, so the windows show cloud.
  */
 
@@ -36,6 +36,12 @@ const VIEWS: Readonly<Record<string, View>> = {
   },
   /* The forward bulkhead from mid-cabin: ROOMATE's panels either side of the door. */
   bulkhead: { at: [0, 1.45, cabinRowZ(3)], look: [0, 1.4, cabinRowZ(0) + 1.2], fov: 55 },
+  /* Economy from the class curtain: row placards over the aisle, the path light. */
+  economy: { at: [0.15, 1.6, cabinRowZ(4) + 0.2], look: [-0.1, 1.2, cabinRowZ(12)], fov: 60 },
+  /* Up at the placards over an economy row, as a passenger finds 14C. */
+  placards: { at: [-0.3, 1.35, cabinRowZ(13) + 1.1], look: [0.9, 1.45, cabinRowZ(13)], fov: 50 },
+  /* Business from its last row, looking forward to the bulkhead. */
+  business: { at: [0.05, 1.5, cabinRowZ(2) - 0.2], look: [0.3, 1.0, cabinRowZ(0) + 1.1], fov: 62 },
   /* The trolley in the aisle. */
   trolley: {
     at: [0.1, 1.5, cabinRowZ(C.trolleyRow) - 2.6],

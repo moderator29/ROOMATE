@@ -140,8 +140,10 @@ export class ModelLayer {
   private readonly paint: PartBatch | null;
   private readonly lamps: MeshStandardMaterial | null;
   readonly cars: ReadonlySet<string>;
+  private readonly source: StreetCars;
 
   constructor(capacity: number, source: StreetCars) {
+    this.source = source;
     this.cars = new Set(source.cars.keys());
     for (const [name, material] of source.materials) {
       let vertices = 0;
@@ -199,6 +201,12 @@ export class ModelLayer {
       batch.mesh.setVisibleAt(instance, true);
       if (batch === this.paint) batch.mesh.setColorAt(instance, colour);
     }
+  }
+
+  /** A car's near parts, for measuring where its plates go. */
+  partsOf(car: string): readonly BufferGeometry[] {
+    const parts = this.source.cars.get(car);
+    return parts === undefined ? [] : [...parts.near.values()];
   }
 
   hide(slot: number): void {

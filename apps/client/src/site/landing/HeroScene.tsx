@@ -37,7 +37,7 @@ const EYE_TALL = new Vector3(9.4, 1.2, -11.0);
 const AIM_TALL = new Vector3(10.2, -2.6, -28);
 /* A phone held sideways: two metres nearer, so the star reads at 390 px tall. */
 const EYE_SHORT = new Vector3(7.1, 1.2, -12.3);
-const AIM_SHORT = new Vector3(7.6, 1.35, -50);
+const AIM_SHORT = new Vector3(9.4, 1.35, -50);
 
 /** Metres the camera sways, and the seconds one sway takes. */
 const SWAY = 0.35;
@@ -55,7 +55,7 @@ interface Placed {
 }
 
 /** The one in front, with his phone and his moves (`HeroRaccoon.tsx`). */
-const STAR = { id: 'freeloader' as CharacterId, x: 8.95, z: -15.4, turn: -0.44 };
+const STAR = { id: 'freeloader' as CharacterId, x: 8.78, z: -15.4, turn: -0.43 };
 
 /** Behind him: a neighbour leaning by the door, the Boss eating a takeaway. */
 const STANDING: readonly Placed[] = [
@@ -107,6 +107,13 @@ function LaneLights(): React.JSX.Element {
         color="#ffd9a0"
         intensity={26}
         distance={16}
+        decay={1.6}
+      />
+      <pointLight
+        position={[8.4, 3.0, -30]}
+        color="#ffd9a0"
+        intensity={20}
+        distance={10}
         decay={1.6}
       />
     </>

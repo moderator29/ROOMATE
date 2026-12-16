@@ -123,7 +123,7 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: -2;
-  height: 48%;
+  height: 42%;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--site-night-0) 70%, transparent) 0%,
@@ -131,7 +131,7 @@
     transparent 100%
   );
   /* A tilt-shift: the far street above the raccoons goes soft, like a lens. */
-  backdrop-filter: blur(9px);
+  backdrop-filter: blur(6px);
   mask-image: linear-gradient(180deg, black 0%, black 55%, transparent 100%);
   pointer-events: none;
 }
@@ -586,6 +586,12 @@
 
 /* Held upright: the street fills the top, the words sit under the raccoons. */
 @media (orientation: portrait) and (max-width: 760px) {
+  /* Two lines on a narrow phone: a soft tile rather than a stretched pill. */
+  .eyebrow {
+    border-radius: 14px;
+    letter-spacing: 0.12em;
+  }
+
   /* Upright, the raccoons stand at the top: only the nav band goes soft. */
   .shadeTop {
     height: 16%;

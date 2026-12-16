@@ -68,6 +68,11 @@ export interface ReelScript {
   readonly day: number;
   /** The clock on the interface across the reel, minutes since midnight. */
   readonly minutes: readonly [number, number];
+  /**
+   * The clock at moments of the reel, minutes since midnight, in place of the
+   * even run from `minutes`: a time-lapse spins it, a cut jumps it.
+   */
+  readonly clockKeys?: readonly { readonly t: number; readonly minute: number }[];
   /** Coins in the purse when the reel opens, minor units. */
   readonly purseMinor: number;
   /** The three meters, 0 to 100, as the reel opens and as it ends. */

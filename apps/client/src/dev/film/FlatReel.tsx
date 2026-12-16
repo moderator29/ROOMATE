@@ -19,6 +19,7 @@ import {
   directorAzimuth,
   sceneClock,
   type SceneClock,
+  type StageActing,
 } from '../../comedy/directed/DirectedStage.tsx';
 import { positionAt } from '../../comedy/directed/stager.ts';
 import { FilmInterface } from './FilmInterface.tsx';
@@ -63,6 +64,10 @@ export interface FlatReelProps {
   readonly inStage?: React.ReactNode;
   /** Over the interface, never stepped back by a close-up: the answers. */
   readonly over?: React.ReactNode;
+  /** Lines as bubbles; a film with captions leaves them out. */
+  readonly bubbles?: boolean;
+  /** Each raccoon's motion, last thing every frame: a film's lip flap. */
+  readonly acting?: StageActing;
 }
 
 export function FlatReel({
@@ -75,6 +80,8 @@ export function FlatReel({
   clock = sceneClock,
   inStage,
   over,
+  bubbles = true,
+  acting,
 }: FlatReelProps): React.JSX.Element {
   useEffect(() => {
     window.__styleFrame = clock;
@@ -106,7 +113,13 @@ export function FlatReel({
         outside="street"
       >
         {inStage}
-        <DirectedStage scene={scene} objects={objects} driven={inStage !== undefined} />
+        <DirectedStage
+          scene={scene}
+          objects={objects}
+          driven={inStage !== undefined}
+          bubbles={bubbles}
+          {...(acting === undefined ? {} : { acting })}
+        />
         <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
       </HouseScene>
       <FilmInterface script={script} seconds={seconds} time={time} tilt={tilt}>

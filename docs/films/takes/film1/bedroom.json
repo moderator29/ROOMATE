@@ -1,0 +1,33 @@
+{
+  "slot": "bedroom",
+  "seconds": 20,
+  "lines": [
+    {
+      "id": "F1-41",
+      "at": 3.4
+    },
+    {
+      "id": "F1-42",
+      "at": 7
+    }
+  ],
+  "cues": [
+    {
+      "at": 10.7,
+      "sound": "scrub"
+    },
+    {
+      "at": 16.75,
+      "sound": "bin"
+    },
+    {
+      "at": 18.15,
+      "sound": "pick-up"
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Bedroom B",
+    "detail": "Flat 3B · 12:00"
+  }
+}

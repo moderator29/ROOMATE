@@ -34,6 +34,7 @@ import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
 import { createNeeds, applyNeedDeltas, stepNeeds } from '../needs/needs.js';
 import { findInteraction } from '../interact/catalogue.js';
+import { bodyExtras } from '../interact/interact.js';
 import { freeSeat, restCapacity, restPoseFor } from '../interact/rest.js';
 import {
   gateRefusal,
@@ -102,7 +103,12 @@ function objectById(apartment: AiWorld['apartment'], id: string): InteriorObject
   return apartment.objects.find((o) => o.id === id);
 }
 
-function effectsFor(def: InteractionDef, agentId: string, objectId: string): InteractionEffects {
+function effectsFor(
+  def: InteractionDef,
+  agentId: string,
+  objectId: string,
+  apartment: AiWorld['apartment'],
+): InteractionEffects {
   return {
     interactionId: def.id,
     actorId: agentId,
@@ -115,6 +121,7 @@ function effectsFor(def: InteractionDef, agentId: string, objectId: string): Int
     cleanlinessDelta: def.cleanlinessDelta,
     anim: def.anim,
     isChore: def.chore === true,
+    ...bodyExtras(apartment, objectId, def),
   };
 }
 
@@ -277,7 +284,7 @@ function finishUsing(work: Working, apartment: AiWorld['apartment'], minute: num
   const def = object && verb !== null ? findInteraction(object.kind, verb) : undefined;
 
   if (def && object) {
-    const effects = effectsFor(def, work.agent.id, object.id);
+    const effects = effectsFor(def, work.agent.id, object.id, apartment);
     work.household = applyAgentInteractionToHousehold(work.household, effects);
     work.agent = { ...work.agent, needs: applyNeedDeltas(work.agent.needs, def.needDeltas) };
 

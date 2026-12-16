@@ -68,6 +68,10 @@ export const VERB_SOUND: Readonly<Record<InteractionVerb, VerbVoice>> = {
   read: { start: 'pageTurn', finish: 'bookClose' },
   work: { start: 'typing' },
   tidy: { start: 'scrub', finish: 'bin' },
+  sweep: { start: 'scrub', finish: 'bin' },
+  // A plug pushed home or a remote pressed: the click, then the device answers.
+  'switch-on': { start: 'switchFlick', finish: 'pickUp' },
+  'switch-off': { start: 'switchFlick', finish: 'putDown' },
 };
 
 /** The voice for a verb, or none where the verb is not one the flat knows. */

@@ -74,10 +74,13 @@ function fovAt(keys: readonly CamKey[], t: number): number {
 export function ShotCamera({
   shots,
   anchor,
+  seconds = filmSeconds,
 }: {
   readonly shots: readonly Shot[];
   /** What a `rel` shot's keys ride on, read each frame. */
   readonly anchor?: { readonly current: Object3D | null };
+  /** The clock the shots are timed on; film 3's own unless a film passes its own. */
+  readonly seconds?: () => number;
 }): null {
   const built = useMemo<readonly Built[]>(
     () =>
@@ -102,7 +105,7 @@ export function ShotCamera({
   );
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
-    const t = filmSeconds();
+    const t = seconds();
     const current =
       built.find((b) => t >= b.shot.from && t < b.shot.to) ??
       (t < (built[0]?.shot.from ?? 0) ? built[0] : built[built.length - 1]);

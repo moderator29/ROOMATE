@@ -25,6 +25,8 @@ interface FilmStageProps {
   readonly far?: number;
   /** What `rel` shots ride on (a car). */
   readonly anchor?: { readonly current: Object3D | null };
+  /** The clock the shots are timed on (film 3's own by default). */
+  readonly seconds?: () => number;
 }
 
 export function FilmStage({
@@ -34,11 +36,12 @@ export function FilmStage({
   exposure = 1.05,
   far = 6000,
   anchor,
+  seconds,
 }: FilmStageProps): React.JSX.Element {
   return (
     <Canvas
       shadows={{ type: PCFShadowMap }}
-      dpr={1}
+      dpr={Math.min(2, window.devicePixelRatio)}
       gl={{
         antialias: true,
         preserveDrawingBuffer: true,
@@ -53,7 +56,11 @@ export function FilmStage({
       camera={{ fov: 40, near: 0.05, far }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      {anchor === undefined ? <ShotCamera shots={shots} /> : <ShotCamera shots={shots} anchor={anchor} />}
+      <ShotCamera
+        shots={shots}
+        {...(anchor === undefined ? {} : { anchor })}
+        {...(seconds === undefined ? {} : { seconds })}
+      />
       <Suspense fallback={<Pending />}>{children}</Suspense>
     </Canvas>
   );

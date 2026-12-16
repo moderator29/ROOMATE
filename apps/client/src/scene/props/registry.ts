@@ -287,6 +287,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'air-con': kit.airCon,
   'ceiling-light': kit.ceilingLight,
   curtains: home.curtains,
+  socket: home.socket,
   cable: home.cable,
   charger: home.charger,
   towel: home.towel,

@@ -1,0 +1,33 @@
+{
+  "slot": "landlord",
+  "seconds": 24,
+  "lines": [
+    {
+      "id": "F1-45",
+      "at": 0.3
+    },
+    {
+      "id": "F1-46",
+      "at": 13.8
+    },
+    {
+      "id": "F1-47",
+      "at": 20.4
+    }
+  ],
+  "cues": [
+    {
+      "at": 4.6,
+      "sound": "door-open"
+    },
+    {
+      "at": 19.7,
+      "sound": "door-close"
+    }
+  ],
+  "title": {
+    "at": 2.4,
+    "place": "Front door",
+    "detail": "Flat 3B · 12:14"
+  }
+}

@@ -16,6 +16,7 @@ import type {
   DoorCue,
   Expression,
   GestureKind,
+  HandTool,
   PlanPoint,
 } from '@roomate/content';
 
@@ -36,6 +37,7 @@ export interface ActorState {
   readonly restPose: 'sit' | 'lie';
   readonly seat: number;
   readonly carry: readonly string[];
+  readonly held: HandTool | null;
   readonly sauce: number;
 }
 
@@ -193,6 +195,7 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
     restPose: beat.restPose ?? 'sit',
     seat: beat.seat ?? 0,
     carry: beat.carry ?? [],
+    held: beat.held ?? null,
     sauce: beat.sauce ?? 0,
   };
 }

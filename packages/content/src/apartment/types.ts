@@ -474,6 +474,12 @@ export type ObjectKind =
    * architecture of a home with a second floor or a pool.
    */
   | 'curtains'
+  /**
+   * A wall socket at skirting height (16 December): what the TV is plugged
+   * into. It is the TV's switch in the device rules (`DEVICE_OF_KIND`), so
+   * pulling the plug turns the set off and pushing it home turns it on.
+   */
+  | 'socket'
   | 'cable'
   | 'charger'
   | 'towel'
@@ -516,6 +522,11 @@ export interface ObjectDef {
    * conditioning running. Left out, off. Only appliances read it.
    */
   readonly powered?: boolean;
+  /**
+   * The object this one switches: a socket names the TV plugged into it, so
+   * the set is on exactly while the socket's device is.
+   */
+  readonly powers?: string;
   /**
    * Which of a kind's builds to draw: the house build when absent, or the
    * interior kit's modern one (`interior/kit.ts`). The look changes the art

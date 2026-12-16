@@ -2822,3 +2822,11 @@ Bro if the film 4 can go over 5 mins that would make it get everywhere in the en
 ````text
 And elevenlabs too bro make the videos quality and very good bro not some quick rubbish please okay same as the film 4 very very clean high quality entering every areas inside cars views airport inside planes views etc many many everywhere that can be caught and videos and make sure non of it is images but videos of all this stuffs videos capturing flows etc
 ````
+
+## Follow-up 14 (16 Dec), word for word: character quality, addictive play, then main, Railway and Resend
+
+Image: `advisor-notes-character-quality-addictive.jpg` (the founder's notes after seeing screenshots: 1 don't over-promise, 2 character quality must match the environment — expressive faces, detailed fur, good clothing, natural movement, personality, 3 make the first gameplay experience addictive).
+
+````text
+This for the film and can please update in game too and recapture if needs be I haven't shown founder the game but just some SS so he said no 2 and 3 is important so the expression etc also the game play addictiveness is important too you get me and also good clothing if we do have does screenshots let me show him some expressions and some good clothing that we have you get and once the video don't get on the 2-3 quality he said he want more clean you get I think he haven't seen the game that's why he's saying this after the video is ready we push all works to main okay and then connect it to railway host it connect to resend but does sim games needs logins ? Or ?
+````

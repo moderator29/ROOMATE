@@ -1,0 +1,41 @@
+{
+  "slot": "laundry",
+  "seconds": 18,
+  "lines": [
+    {
+      "id": "F1-40",
+      "at": 2.1
+    },
+    {
+      "id": "F1-43",
+      "at": 5.2
+    },
+    {
+      "id": "F1-44",
+      "at": 12.2
+    }
+  ],
+  "cues": [
+    {
+      "at": 0.95,
+      "sound": "pick-up"
+    },
+    {
+      "at": 7.6,
+      "sound": "cloth"
+    },
+    {
+      "at": 10.6,
+      "sound": "clatter"
+    },
+    {
+      "at": 16.9,
+      "sound": "knock"
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Laundry nook",
+    "detail": "Flat 3B · 12:10"
+  }
+}

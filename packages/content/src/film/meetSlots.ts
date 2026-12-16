@@ -8,6 +8,7 @@
  * a stepped clock, so a frame is the same however it is reached.
  */
 
+import type { CharacterId } from '../characters.js';
 import type { DirectedScene, PlanPoint } from '../comedy/directed.js';
 import type { ReelScript } from '../comedy/film.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
@@ -36,6 +37,40 @@ export interface FloorThing {
   readonly until?: number;
 }
 
+/** A voiced line of the take: the take's id (`assets/library/voiceover/`), whose mouth, when. */
+export interface TakeVoice {
+  readonly id: string;
+  readonly who: CharacterId;
+  readonly at: number;
+}
+
+/** A sound the mix plays at a moment: a file name in `public/assets/audio/`. */
+export interface TakeSound {
+  readonly at: number;
+  readonly sound: string;
+}
+
+/** The family's lower-left place card. */
+export interface TakePlace {
+  readonly at: number;
+  readonly place: string;
+  readonly detail: string;
+}
+
+/**
+ * The game's own confrontation card over the take: up at `from`, the thumb
+ * taps the answer at `answerAt`, the outcome reads, and Done goes at `doneAt`.
+ */
+export interface TakeConfrontation {
+  readonly id: 'landlord-eviction';
+  readonly from: number;
+  readonly answer: string;
+  readonly answerAt: number;
+  readonly doneAt: number;
+  /** The rent outstanding on the paper, minor units: the game's own sum. */
+  readonly owedMinor: number;
+}
+
 /** The flat's working things over a take. */
 export interface SlotStage {
   readonly devices: readonly DeviceCue[];
@@ -45,12 +80,22 @@ export interface SlotStage {
   readonly things: readonly FloorThing[];
 }
 
+/** The interiors a take can be shot in. */
+export type TakeInterior = 'flat-3b' | 'number-14-third';
+
 export interface MeetSlotTake {
   readonly id: string;
+  readonly interior: TakeInterior;
   readonly scene: DirectedScene;
   readonly script: ReelScript;
   readonly night: boolean;
   readonly stage: SlotStage;
+  readonly voices: readonly TakeVoice[];
+  readonly sounds: readonly TakeSound[];
+  readonly title?: TakePlace;
+  readonly confrontation?: TakeConfrontation;
+  /** The sky the take is shot under (`&weather=` on the page), when it is not the day's. */
+  readonly weather?: 'sleet';
 }
 
 /* ------------------------------------------------------------ chores look */
@@ -79,6 +124,9 @@ const LOOK_END = 23.0;
 
 export const CHORES_LOOK: MeetSlotTake = {
   id: 'chores',
+  interior: 'flat-3b',
+  voices: [],
+  sounds: [],
   scene: {
     id: 'meet-chores-look',
     title: 'Chores: the look',
@@ -149,9 +197,4 @@ export const CHORES_LOOK: MeetSlotTake = {
     floor: { living: 90, kitchen: 30, hall: 10 },
     things: [{ kind: 'sock', at: SOCK_AT, turn: 0.6, until: PICK + 0.95 }],
   },
-};
-
-/** Every take the takes page can play, by id. */
-export const MEET_SLOT_TAKES: Readonly<Record<string, MeetSlotTake>> = {
-  chores: CHORES_LOOK,
 };

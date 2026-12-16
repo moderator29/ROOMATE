@@ -13,9 +13,12 @@ import { BoxGeometry, type Group, MeshStandardMaterial } from 'three';
 import {
   BREEZE,
   FLAT_3B,
+  NUMBER_14_THIRD,
   TOOL_LOOK,
+  type InteriorDef,
   type MeetSlotTake,
   type SlotStage,
+  type TakeInterior,
 } from '@roomate/content';
 import {
   createHomeState,
@@ -34,11 +37,18 @@ import { FloorCrumbs } from '../scene/FloorCrumbs.tsx';
 import type { Motion } from '../scene/motion.ts';
 import { filmSeconds, useFilmFrame } from '../film1/clock.ts';
 import { waitFor } from '../film1/loading.ts';
-import { actWithLips, useFilmLips } from '../film1/lips.ts';
+import { useFilmLips } from '../film1/lips.ts';
+import { actTake } from './takeLips.ts';
+import { TakeConfrontationCard } from './TakeConfrontation.tsx';
 
 type Clock = ReturnType<typeof ownClock>;
 
 const FLOOR_SEED = seedFromString(FLAT_3B.id);
+
+const INTERIORS: Readonly<Record<TakeInterior, InteriorDef>> = {
+  'flat-3b': FLAT_3B,
+  'number-14-third': NUMBER_14_THIRD,
+};
 const HOME = createHomeState(FLAT_3B, 0.6);
 
 /** The devices as the cue sheet has them at a moment. */
@@ -145,38 +155,57 @@ function FloorThings({ stage }: { readonly stage: SlotStage }): React.JSX.Elemen
   );
 }
 
+/** The flat's own working things: its devices, its floor, its air. */
+function FlatLife({ stage }: { readonly stage: SlotStage }): React.JSX.Element {
+  const listener = useRef<Motion>({ x: 4.2, z: 3, facing: 0, speed: 0, action: null });
+  const objects = FLAT_3B.objects;
+  return (
+    <>
+      <DeviceAnimator objects={objects} motion={listener} />
+      <Crumbs stage={stage} />
+      <FloorThings stage={stage} />
+      <Breeze
+        objects={objects}
+        devices={() => useGameStore.getState().devices}
+        seconds={filmSeconds}
+        clearing={() => false}
+        fanOnAt={() => fanOnAt(stage, filmSeconds())}
+      />
+    </>
+  );
+}
+
 export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
   const clock = useMemo(ownClock, []);
   const lips = useFilmLips();
-  const acting = useMemo(() => actWithLips(lips), [lips]);
-  const listener = useRef<Motion>({ x: 4.2, z: 3, facing: 0, speed: 0, action: null });
+  const acting = useMemo(() => actTake(lips, take.voices), [lips, take.voices]);
   useEffect(() => {
     sceneClock.ready = false;
     return waitFor(() => !sceneClock.ready);
   }, []);
   useEffect(() => () => useGameStore.setState({ devices: [] }), []);
-  const objects = FLAT_3B.objects;
+  const interior = INTERIORS[take.interior];
   return (
     <FlatReel
       scene={take.scene}
       script={take.script}
       seconds={take.scene.seconds}
       night={take.night}
+      interior={interior}
       clock={clock}
       inStage={
         <>
           <Driver stage={take.stage} clock={clock} />
-          <DeviceAnimator objects={objects} motion={listener} />
-          <Crumbs stage={take.stage} />
-          <FloorThings stage={take.stage} />
-          <Breeze
-            objects={objects}
-            devices={() => useGameStore.getState().devices}
-            seconds={filmSeconds}
-            clearing={() => false}
-            fanOnAt={() => fanOnAt(take.stage, filmSeconds())}
-          />
+          {take.interior === 'flat-3b' ? <FlatLife stage={take.stage} /> : null}
         </>
+      }
+      over={
+        take.confrontation === undefined ? undefined : (
+          <TakeConfrontationCard
+            card={take.confrontation}
+            rentInJarMinor={take.script.purseMinor}
+          />
+        )
       }
       bubbles={false}
       acting={acting}

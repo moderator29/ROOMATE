@@ -163,3 +163,4 @@ export * from './film/meetRoommates.js';
 export * from './film/meetFlat.js';
 export * from './film/meetTakes.js';
 export * from './film/meetSlots.js';
+export * from './film/meetSlotTakes.js';

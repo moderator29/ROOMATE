@@ -63,7 +63,10 @@ export const FLOOR_DIRT = {
   broomSwingM: 0.32,
 } as const;
 
-/** The swept floors of Flat 3B: the kitchen, the living room and the hall. */
+/**
+ * The swept floors of Flat 3B: the kitchen, the living room, the hall, and
+ * Bedroom B, the Freeloader's, which the house holds to be its own weather.
+ */
 export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
   {
     id: 'kitchen',
@@ -74,7 +77,7 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
     halfZ: 1.1,
     pileX: 8.95,
     pileZ: 1.55,
-    share: 0.45,
+    share: 0.4,
   },
   {
     id: 'living',
@@ -85,7 +88,7 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
     halfZ: 0.95,
     pileX: 3.05,
     pileZ: 2.15,
-    share: 0.35,
+    share: 0.3,
   },
   {
     id: 'hall',
@@ -96,7 +99,18 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
     halfZ: 1.2,
     pileX: 1.9,
     pileZ: 1.6,
-    share: 0.2,
+    share: 0.15,
+  },
+  {
+    id: 'bedroom-b',
+    room: 'bedroom-b',
+    x: 5.65,
+    z: 7.45,
+    halfX: 0.5,
+    halfZ: 0.8,
+    pileX: 5.3,
+    pileZ: 6.75,
+    share: 0.15,
   },
 ];
 

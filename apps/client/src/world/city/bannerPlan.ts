@@ -11,7 +11,7 @@ import type { BuildingRecord, Fascia, TowerBox } from '@roomate/world';
 import type { StreetlightSpot } from '../road/streetlights.ts';
 
 /** The shape of a banner's face, which is also its cell in the atlas. */
-export type BannerFormat = 'pole' | 'hang' | 'facade' | 'board';
+export type BannerFormat = 'pole' | 'hang' | 'facade' | 'board' | 'crown';
 
 export interface BannerFace {
   readonly art: string;
@@ -42,6 +42,8 @@ export interface BannerPiece {
   readonly sz: number;
   readonly rotationY: number;
   readonly lit: boolean;
+  /** A lit piece's colour; the edge light when left out. */
+  readonly colour?: string;
 }
 
 /** A wire across the street, sagging between two columns. */

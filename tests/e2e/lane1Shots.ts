@@ -30,6 +30,9 @@ export const LANE1_SHOTS: readonly Lane1Shot[] = [
   { name: 'row-day', at: ROW, hour: 11, eye: '58,2.2,26', look: '-10,5,26' },
   { name: 'row-dusk', at: ROW, hour: 15.9, eye: '58,2.2,26', look: '-10,5,26' },
   { name: 'row-night', at: ROW, hour: 21.5, eye: '58,2.2,26', look: '-10,5,26' },
+  /* The founder's circled view: down the Row to the towers that close it. */
+  { name: 'row-end-day', at: ROW, hour: 11, eye: '0,2.2,26', look: '-200,30,26' },
+  { name: 'row-end-night', at: ROW, hour: 21.5, eye: '0,2.2,26', look: '-200,30,26' },
   /* Up at the Row's north fronts: the tall banners and the roof signs. */
   { name: 'fronts-day', at: ROW, hour: 11, eye: '34,1.7,19.5', look: '8,13,40' },
   { name: 'fronts-night', at: ROW, hour: 21.5, eye: '34,1.7,19.5', look: '8,13,40' },

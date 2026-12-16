@@ -18,7 +18,21 @@
  * fictional and global.
  */
 
-export type BannerMotif = 'star' | 'leaf' | 'wave' | 'lantern' | 'snowflake' | 'note' | 'bolt';
+import { TOWER_TENANTS, type TenantArt } from './towerTenants.js';
+
+export type BannerMotif =
+  | 'star'
+  | 'leaf'
+  | 'wave'
+  | 'lantern'
+  | 'snowflake'
+  | 'note'
+  | 'bolt'
+  | 'keyhole'
+  | 'arch'
+  | 'diamond'
+  | 'cloud'
+  | 'ring';
 
 /** A banner drawn from its own words: a district, an event, a city notice. */
 export interface EventArt {
@@ -45,7 +59,7 @@ export interface BrandArt {
   readonly line?: string;
 }
 
-export type BannerArt = EventArt | BrandArt;
+export type BannerArt = EventArt | BrandArt | TenantArt;
 
 export const BANNER_ART: readonly BannerArt[] = [
   /* District identity. */
@@ -217,19 +231,19 @@ export const STREET_BANNERS = {
      * Spans across the street, between these x positions (district metres):
      * the Row's block east of the avenue, so four spans line up down it.
      */
-    fromX: 14,
-    toX: 47,
+    fromX: 12,
+    toX: 50,
     spans: 4,
     /** The wire's height at its ends, and its sag in the middle. */
-    height: 8.4,
+    height: 9.6,
     sag: 0.3,
     /**
      * Panels per span: big enough to frame the street from the pavement
      * (the reference's street of banners), their feet well over a bus.
      */
-    perSpan: 4,
-    width: 2.1,
-    tall: 2.6,
+    perSpan: 3,
+    width: 3.4,
+    tall: 4,
     drop: 0.12,
     /** The share of the span, front to front, the panels spread across. */
     spread: 0.8,
@@ -327,5 +341,5 @@ export const STREET_BANNERS = {
 
 /** The art with this id. */
 export function bannerArt(id: string): BannerArt | undefined {
-  return BANNER_ART.find((art) => art.id === id);
+  return BANNER_ART.find((art) => art.id === id) ?? TOWER_TENANTS.find((art) => art.id === id);
 }

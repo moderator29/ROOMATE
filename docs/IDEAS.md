@@ -2749,3 +2749,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **The trolley comes to his row.** In the flight's cruise the crew stops at his row, he takes a cup (`fizz-can` or tea), and it goes on the tray. This is a real purchase only if the fare did not include it. Medium.
 - **Station and cabin sound beds.** The train ride has no sound yet: add `trainRun` scaled by speed, `trainDoorChime` at both stops and `trainBrakes` on the run in. Small.
 - **Lift riders in Glasswharf.** People who ride the glass lifts with the car (floor height from the lift machine), so the lifts are never empty boxes going up and down. Medium.
+
+## Second unit, Film 1, 16 December (physical actions)
+
+1. **A roommate who sweeps when the floor is bad.** Roommate AI already picks chores; weight Sweep Floor by the worst patch's dirt, and have the crumbs move for him as they do for the player (the store needs his progress). Small.
+2. **Footprints in the hall on sleet days.** Wet prints from the door that dry over an hour, and that only the mop takes away. Reuses the crumb instancing. Medium.
+3. **The AC remote as a thing in the flat.** One remote, on the coffee table, that someone has to hold to use: two raccoons reaching for it is the gag, and the game gets a reason to argue about the temperature. Medium.
+4. **Dust under the rug.** If a raccoon sweeps on the rug and the dustpan phase is interrupted, the pile goes "under the rug" and comes back as a smell bubble a day later. Small, and very on-brand.
+5. **Hold-to-sweep on touch.** On phones a long press on Sweep plays the strokes for as long as the thumb is down, so you feel the crumbs move. Small.

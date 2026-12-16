@@ -174,6 +174,7 @@ import {
   feltC,
   isRentDay,
   setDevice,
+  patchForObject,
   stepHome,
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
@@ -413,6 +414,21 @@ function agentInteraction(
   if (agent.targetObjectId === null || agent.verb === null) return undefined;
   const object = objectOf(home, agent.targetObjectId);
   return object === undefined ? undefined : findInteraction(object.kind, agent.verb);
+}
+
+/** The patch a roommate is sweeping, and how far through, or null. */
+function agentSweep(
+  home: InteriorDef,
+  agent: { readonly targetObjectId: string | null; readonly remainingMinutes: number },
+  using: InteractionDef | undefined,
+): AgentView['sweeping'] {
+  if (using?.sweeps !== true || agent.targetObjectId === null) return null;
+  const patch = patchForObject(home, agent.targetObjectId);
+  if (patch === undefined) return null;
+  return {
+    patchId: patch.id,
+    progress: 1 - agent.remainingMinutes / Math.max(1e-6, using.durationMinutes),
+  };
 }
 
 /** What the flat says when a switch is worked by hand. */
@@ -1127,6 +1143,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
                   1 - agent.remainingMinutes / Math.max(1e-6, using.durationMinutes),
                 ),
           held: using === undefined ? null : (PICKED_UP[using.id] ?? null),
+          sweeping: agentSweep(home, agent, using),
           rest: restOf(home, agent.targetObjectId, anim, agent.seat),
           /*
            * One gesture system, three sources, in order of how much they

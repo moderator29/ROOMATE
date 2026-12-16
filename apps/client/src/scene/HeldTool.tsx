@@ -42,6 +42,7 @@ import {
   type HeldToolDef,
 } from '@roomate/content';
 import type { MotionRef } from './motion.ts';
+import { SockShape } from './SockShape.tsx';
 
 /** What the rig is playing, written by the rig every frame. */
 export interface PlayingClip {
@@ -246,18 +247,7 @@ function ToolShape({ tool }: { readonly tool: HandTool }): React.JSX.Element {
         <Piece geometry="box" colour={C.sponge} at={[0, 0, 0.02]} size={[0.07, 0.035, 0.05]} />
       );
     case 'sock':
-      return (
-        <>
-          <Piece geometry="box" colour={C.sock} at={[0, -0.06, 0]} size={[0.06, 0.14, 0.03]} />
-          <Piece
-            geometry="box"
-            colour={C.sockStripe}
-            at={[0, -0.01, 0]}
-            size={[0.062, 0.02, 0.032]}
-          />
-          <Piece geometry="box" colour={C.sock} at={[0, -0.13, 0.04]} size={[0.06, 0.03, 0.09]} />
-        </>
-      );
+      return <SockShape />;
     case 'letters':
       return (
         <>

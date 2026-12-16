@@ -167,6 +167,9 @@ export function resolveInteraction(
   /* The player's resolver: a roommates' own verb is not his to ask for. */
   if (!def || def.roommatesOnly === true) return { ok: false, reason: REFUSAL.noSuchVerb };
   if (!deviceAllows(world, object.id, def)) return { ok: false, reason: REFUSAL.alreadySet };
+  if (def.setsDevice === undefined && !powered(world, object.id)) {
+    return { ok: false, reason: REFUSAL.unplugged };
+  }
 
   if (actor.busy) return { ok: false, reason: REFUSAL.busy };
 
@@ -220,6 +223,18 @@ export function deviceAllows(world: InteractWorld, objectId: string, def: Intera
   if (def.setsDevice === undefined || world.devices === undefined) return true;
   const device = world.devices.find((d) => d.objectId === objectId);
   return device === undefined || device.setting !== def.setsDevice;
+}
+
+/**
+ * Whether a thing that runs off a socket has power: false only when a socket
+ * in the flat names it (`powers`) and that socket is off. Anything with no
+ * socket of its own is wired in.
+ */
+export function powered(world: InteractWorld, objectId: string): boolean {
+  const socket = world.apartment.objects.find((o) => o.powers === objectId);
+  if (socket === undefined || world.devices === undefined) return true;
+  const device = world.devices.find((d) => d.objectId === socket.id);
+  return device === undefined || device.setting > 0;
 }
 
 /** What a sweep or a switch carries beyond the common effects. */

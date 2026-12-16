@@ -70,9 +70,13 @@ describe('the floor and the things that blow about', () => {
   it('floor patches sit inside the flat and their shares add to one', () => {
     const total = FLOOR_PATCHES.reduce((sum, p) => sum + p.share, 0);
     expect(total).toBeCloseTo(1);
+    /* The pile and the broom's start are on the patch or just off its edge. */
+    const edge = 0.2;
     for (const p of FLOOR_PATCHES) {
-      expect(Math.abs(p.pileX - p.x)).toBeLessThanOrEqual(p.halfX);
-      expect(Math.abs(p.pileZ - p.z)).toBeLessThanOrEqual(p.halfZ);
+      expect(Math.abs(p.pileX - p.x)).toBeLessThanOrEqual(p.halfX + edge);
+      expect(Math.abs(p.pileZ - p.z)).toBeLessThanOrEqual(p.halfZ + edge);
+      expect(Math.abs(p.fromX - p.x)).toBeLessThanOrEqual(p.halfX + edge);
+      expect(Math.abs(p.fromZ - p.z)).toBeLessThanOrEqual(p.halfZ + edge);
     }
   });
 

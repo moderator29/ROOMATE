@@ -901,8 +901,9 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/living/plant-monstera',
       kind: 'plant',
       room: 'living',
-      x: 5.4,
-      z: 1.4,
+      /* In the corner by the sideboard, out of the walkway the broom sweeps. */
+      x: 7.6,
+      z: 1.25,
       width: 0.7,
       depth: 0.62,
       height: 0.8,

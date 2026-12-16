@@ -99,12 +99,12 @@ function PatchCrumbs({
 export interface FloorCrumbsProps {
   readonly floor: FloorDirt | undefined;
   readonly seed: number;
-  /** The sweep under way, read every frame; null when nobody is sweeping. */
-  readonly sweep: () => SweepNow | null;
+  /** The sweeps under way, read every frame: none when nobody is sweeping. */
+  readonly sweeps: () => readonly SweepNow[];
 }
 
 /** Every patch's crumbs at the levels given, with any sweep in progress. */
-export function FloorCrumbs({ floor, seed, sweep }: FloorCrumbsProps): React.JSX.Element {
+export function FloorCrumbs({ floor, seed, sweeps }: FloorCrumbsProps): React.JSX.Element {
   return (
     <group>
       {FLOOR_PATCHES.map((patch) => {
@@ -116,10 +116,7 @@ export function FloorCrumbs({ floor, seed, sweep }: FloorCrumbsProps): React.JSX
             patch={patch}
             level={level}
             seed={seed}
-            sweep={() => {
-              const now = sweep();
-              return now !== null && now.patchId === patch.id ? now.progress : null;
-            }}
+            sweep={() => sweeps().find((now) => now.patchId === patch.id)?.progress ?? null}
           />
         );
       })}
@@ -127,17 +124,19 @@ export function FloorCrumbs({ floor, seed, sweep }: FloorCrumbsProps): React.JSX
   );
 }
 
-/** The flat's own floor: the household's levels and the player's sweep. */
+/** The flat's own floor: the household's levels, and the player's and the roommates' sweeps. */
 export function FlatFloorCrumbs({ seed }: { readonly seed: number }): React.JSX.Element {
   const floor = useGameStore((s) => s.household.floorDirt);
   return (
     <FloorCrumbs
       floor={floor}
       seed={seed}
-      sweep={() => {
-        const action = useGameStore.getState().action;
-        if (action === null || action.sweptPatch === null) return null;
-        return { patchId: action.sweptPatch, progress: action.progress };
+      sweeps={() => {
+        const { action, agents } = useGameStore.getState();
+        const theirs = agents.flatMap((agent) => (agent.sweeping === null ? [] : [agent.sweeping]));
+        return action === null || action.sweptPatch === null
+          ? theirs
+          : [{ patchId: action.sweptPatch, progress: action.progress }, ...theirs];
       }}
     />
   );

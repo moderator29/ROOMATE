@@ -48,6 +48,9 @@ export const EDIT: readonly Piece[] = [
   whole('play-street', 'cut', 0),
   { shot: 'dusk-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.27 },
   { shot: 'market-row', from: 0, to: 14.6, join: 'fade', joinS: 0.27 },
+  /* Supper upstairs in the mall: in through Long Pull's door, then across Doughwheel. */
+  whole('noodle-bar', 'fade', 0.27),
+  whole('pizza-room', 'fade', 0.27),
   whole('square', 'smoothleft', 0.4),
   /* "Run!" and straight into the station: cut on the action. */
   { shot: 'station-aerial', from: 1, to: 6.5, join: 'cut', joinS: 0 },

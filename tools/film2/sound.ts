@@ -63,6 +63,14 @@ const BEDS: Readonly<Record<string, readonly Bed[]>> = {
     { file: 'tone-market', gain: 0.6 },
     { file: 'walla-out-busy', gain: 0.4 },
   ],
+  'noodle-bar': [
+    { file: 'tone-cafe', gain: 0.55 },
+    { file: 'walla-in-busy', gain: 0.45 },
+  ],
+  'pizza-room': [
+    { file: 'tone-cafe', gain: 0.55 },
+    { file: 'walla-in-busy', gain: 0.4 },
+  ],
   'dusk-aerial': [
     { file: 'wind-light', gain: 0.45 },
     { file: 'tone-night-city', gain: 0.4 },
@@ -124,6 +132,9 @@ interface Hit {
 }
 
 const HITS: readonly Hit[] = [
+  /* Off the gallery, over the noodle bar's door: the free-sample gag, one more time. */
+  { shot: 'noodle-bar', s: 1.1, file: 'F2-37', gain: 0.9, voice: true },
+  { shot: 'noodle-bar', s: 3.9, file: 'F2-38', gain: 0.9, voice: true },
   { shot: 'snowball', s: 1.45, file: 'cloth', gain: 0.9 },
   { shot: 'snowball', s: 1.75, file: 'boss-laugh', gain: 0.8, voice: true },
   { shot: 'walk-home', s: 17.1, file: 'billpayer-sigh', gain: 0.8, voice: true },

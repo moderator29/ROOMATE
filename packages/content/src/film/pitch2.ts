@@ -62,7 +62,7 @@ export * from './pitch2Takes.js';
 
 /** Which world a shot is played in. */
 export type Pitch2Stage =
-  'card' | 'street' | 'station' | 'airport' | 'quarter' | 'club' | 'play' | 'lift';
+  'card' | 'street' | 'station' | 'airport' | 'quarter' | 'club' | 'play' | 'lift' | 'mall';
 
 /** A scene the film directs: the comedy library's beats on marks of its own. */
 export interface Pitch2Scene extends Pick<SceneScriptDef, 'cast' | 'marks' | 'entrances'> {
@@ -1119,6 +1119,41 @@ const PLAY_TRAIN: Pitch2Shot = {
 };
 
 /** The film in order. */
+/* ------------------------------------------------------------ the mall */
+
+/**
+ * Supper on the mall's top floor on the way to the train (the founder,
+ * 16 December: inside views wherever the story goes, restaurants with
+ * raccoon diners). In off the gallery through Long Pull's door, down the
+ * aisle between the counters to the pass: the lanterns, the neon line and
+ * the menus overhead, raccoons slurping either side.
+ */
+const NOODLE_BAR: Pitch2Shot = {
+  id: 'noodle-bar',
+  stage: 'mall',
+  page: 'mall.html',
+  seconds: 6,
+  query: 'panel=off&hour=19&view=r-long-pull',
+  camera: [
+    { t: 0, pos: [15.4, 12.9, -8.4], look: [18.15, 12.4, -16], fov: 56 },
+    { t: 2.6, pos: [17.7, 12.72, -11.3], look: [18.15, 12.3, -19.2], fov: 58 },
+    { t: 6, pos: [18.25, 12.58, -14.1], look: [18.7, 12.2, -21], fov: 60 },
+  ],
+};
+
+/** Next door, Doughwheel: a slow slide across the room past the tables with their pizzas. */
+const PIZZA_ROOM: Pitch2Shot = {
+  id: 'pizza-room',
+  stage: 'mall',
+  page: 'mall.html',
+  seconds: 5,
+  query: 'panel=off&hour=19&view=r-doughwheel',
+  camera: [
+    { t: 0, pos: [9.0, 12.7, -12.3], look: [11.4, 12.15, -19], fov: 60 },
+    { t: 5, pos: [12.2, 12.62, -13.4], look: [9.9, 12.1, -19.6], fov: 60 },
+  ],
+};
+
 export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   SNOWBALL,
   OPEN_CARD,
@@ -1127,6 +1162,8 @@ export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   PLAY_STREET,
   DUSK_AERIAL,
   MARKET,
+  NOODLE_BAR,
+  PIZZA_ROOM,
   SQUARE,
   STATION_AERIAL,
   STATION_HALL,

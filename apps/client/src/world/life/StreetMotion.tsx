@@ -21,6 +21,7 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
+  UniformsLib,
   ShaderMaterial,
   Vector3,
 } from 'three';
@@ -79,38 +80,91 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uBand, step(0.18, vBannerUv.y) * step(v
   return material;
 }
 
-const STEAM_VERTEX = /* glsl */ `
+/** A rising, growing, fading puff of steam or smoke. */
+export interface PuffSpec {
+  readonly lifeS: number;
+  readonly riseMps: number;
+  readonly startM: number;
+  readonly endM: number;
+  readonly opacity: number;
+  readonly colour: string;
+  /** Metres a second it drifts the way the wind blows, at full wind. */
+  readonly driftMps: number;
+}
+
+const f = (n: number): string => n.toFixed(3);
+
+/**
+ * Soft billboards that rise from each instance's spot, out of step by their
+ * phase, all motion in the vertex shader. Fogged like the street, so a far
+ * chimney's smoke greys into the haze with its roof.
+ */
+export function puffMaterial(time: { value: number }, spec: PuffSpec): ShaderMaterial {
+  const colour = new Color(spec.colour);
+  return new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    fog: true,
+    uniforms: {
+      ...UniformsLib.fog,
+      uTime: time,
+      uWind: PLANT_WIND.uWind,
+      uDir: PLANT_WIND.uDir,
+      uColour: { value: colour },
+    },
+    vertexShader: /* glsl */ `
 uniform float uTime;
+uniform float uWind;
+uniform vec2 uDir;
 attribute float instancePhase;
 varying vec2 vUv;
 varying float vLife;
+#include <fog_pars_vertex>
 void main() {
   vUv = uv;
-  float life = fract(uTime / ${S.lifeS.toFixed(2)} + instancePhase);
+  float life = fract(uTime / ${f(spec.lifeS)} + instancePhase);
   vLife = life;
+  float age = life * ${f(spec.lifeS)};
   vec3 base = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-  base.y += life * ${(S.riseMps * S.lifeS).toFixed(3)};
+  base.y += age * ${f(spec.riseMps)};
+  base.xz += uDir * age * ${f(spec.driftMps)} * uWind;
   base.x += sin(life * 5.0 + instancePhase * 9.0) * 0.12 * life;
-  float size = mix(${S.startM.toFixed(2)}, ${S.endM.toFixed(2)}, life);
+  float size = mix(${f(spec.startM)}, ${f(spec.endM)}, life);
   /* A billboard: the quad turned to face the lens. */
-  vec4 view = viewMatrix * vec4(base, 1.0);
-  view.xy += position.xy * size;
-  gl_Position = projectionMatrix * view;
+  vec4 mvPosition = viewMatrix * vec4(base, 1.0);
+  mvPosition.xy += position.xy * size;
+  gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
 }
-`;
-
-const STEAM_FRAGMENT = /* glsl */ `
+`,
+    fragmentShader: /* glsl */ `
+uniform vec3 uColour;
 varying vec2 vUv;
 varying float vLife;
+#include <fog_pars_fragment>
 void main() {
   vec2 c = vUv - 0.5;
   float puff = exp(-dot(c, c) * 9.0);
   float fade = smoothstep(0.0, 0.15, vLife) * (1.0 - smoothstep(0.55, 1.0, vLife));
-  gl_FragColor = vec4(vec3(0.93, 0.94, 0.96), puff * fade * ${S.opacity.toFixed(2)});
+  gl_FragColor = vec4(uColour, puff * fade * ${f(spec.opacity)});
+  #include <colorspace_fragment>
+  #include <fog_fragment>
 }
-`;
+`,
+  });
+}
 
-interface Placed {
+const STEAM: PuffSpec = {
+  lifeS: S.lifeS,
+  riseMps: S.riseMps,
+  startM: S.startM,
+  endM: S.endM,
+  opacity: S.opacity,
+  colour: '#eef0f4',
+  driftMps: 0.15,
+};
+
+export interface Placed {
   readonly matrices: readonly Matrix4[];
   readonly phases: Float32Array;
   readonly tints?: Float32Array;
@@ -182,7 +236,7 @@ export function steamFor(vents: readonly SteamVent[]): Placed {
   return { matrices, phases };
 }
 
-function instanced(
+export function instanced(
   geometry: PlaneGeometry,
   material: ShaderMaterial | MeshStandardMaterial,
   placed: Placed,
@@ -216,14 +270,7 @@ export function StreetMotion({
   }, [lamps, time]);
   const steam = useMemo(() => {
     const geometry = new PlaneGeometry(1, 1);
-    const material = new ShaderMaterial({
-      vertexShader: STEAM_VERTEX,
-      fragmentShader: STEAM_FRAGMENT,
-      transparent: true,
-      depthWrite: false,
-      uniforms: { uTime: time },
-    });
-    return instanced(geometry, material, steamFor(vents));
+    return instanced(geometry, puffMaterial(time, STEAM), steamFor(vents));
   }, [vents, time]);
 
   useEffect(

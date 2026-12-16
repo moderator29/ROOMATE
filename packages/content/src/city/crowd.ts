@@ -984,12 +984,14 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     heightScale: 1,
   },
   {
-    /* Smaller and slighter: the silhouette that makes a crowd read as many people. */
+    /* Smaller and slighter: the silhouette that makes a crowd read as many people.
+       0.95 tall, not less: it is still an adult, so it must sit on the street's
+       bench and see over the market's counter (streetProps and marketStall tests). */
     id: 'raccoon-slight',
     weight: 28,
     species: 'raccoon',
     headScale: 1,
-    heightScale: 0.9,
+    heightScale: 0.95,
     girthScale: 0.88,
   },
   {

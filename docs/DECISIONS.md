@@ -3870,3 +3870,15 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **A seat is sold only on a flight whose destination is a place the player can be.** `LANDING_PLACES` in `packages/content/src/flight/routes.ts` lists home (Riverside) and every built arrival; today that is Saltmere Coast. The desk lists only those departures (`deskDepartures` in `packages/sim/src/flight/ticket.ts`), and `buyAtDesk` refuses any other with `not-sold`. Other destinations are not listed at all: no greyed rows and no "soon". Each one joins the list the day its place exists. The departures boards in the hall still show every flight, because they are the airport's life, not a shop. Why: selling a ticket and refunding it at the gate is a broken promise in the player's hands. Every fare taken now buys a flight that flies.
 - **The cabin has the rows the desk sells.** `AIRLINER_CABIN.rows` is `FLIGHTS.jetRows`, so a seat on the pass is always a seat in the cabin.
 - **2026-12-16: A staged beat hides the HUD but never the pause key (coordinator's ruling, Lane B).** The comedy stand-down (`useStandDown`) and the night showcase hide the HUD, but neither touches the pause key, which `FlatScreen` draws outside the HUD. It now sits above the showcase's letterbox bars (z-index 19 over 18), so the bars no longer cover it, and below the hand-back dip and the sheets. Pause holds the scene clock too (COM-143). Why: a player must always be able to stop the game.
+
+## 2026-12-16 — Gull Point to budget, fur out of doors, sunburn (Lane E)
+
+- **A raccoon out of doors takes the room's light at 0.45, not 1.15.** The cream room environment at full strength under a sky washed his fur to beige (the arrival still). `CharacterEnvIntensity` in `scene/lighting/characterEnv.ts`; the coast and the street set the outdoor value; the flat keeps the room's.
+- **Only near things cast shadows at the coast (40 m).** Merged strips cast through positions-only copies on layer 5, which only the sun's shadow camera draws (`MergeLocal` `oneShadow`, `ShadowOnlyLayer`).
+- **Far hotel and town blocks are cards past 120 m** (`blockCard.ts`, a three `LOD` per strip): a balcony bay drawn once on canvas, repeated.
+- **Crowd gets an optional lite far body** (`Crowd` `lite`, off by default; the coast turns it on at 45 m, about 410 triangles a figure instead of 1100). Other scenes are unchanged.
+- **Overhead wires thin out past 110 m** (`userData.thin`, `MergeLocal` `thinFrom`).
+- **The rentals thin by tier** (`rentalShare`: high 1, mid 0.8, low 0.6), the same seeded layout at every tier.
+- **The girl in the blue skirt at the halt stays.** She is one of the four approved townsfolk (2026-12-10, from `docs/refs/sheets/batch-2B-townsfolk.png`), not a stand-in.
+- **Home from the coast, he is sunburnt in the game first** (`trip.sunburnt`, `SUNBURN_TINT`: his own materials multiplied past white in red), so the film's tomato line is a state of play, not a film fake. It clears when the game is next opened.
+- **The Salty Gull's menu is pictures, no words** (`COAST_BEACH.menu`: lolly, bottle, chips, coffee, priced in coin marks), so it reads in any language.

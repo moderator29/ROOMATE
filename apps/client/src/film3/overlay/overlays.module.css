@@ -32,7 +32,11 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 6);
-  background: radial-gradient(ellipse at 50% 46%, rgb(15 16 18 / 38%) 0%, rgb(15 16 18 / 78%) 78%);
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    color-mix(in srgb, var(--c-scrim) 38%, transparent) 0%,
+    color-mix(in srgb, var(--c-scrim) 78%, transparent) 78%
+  );
 }
 
 .mottoLine,
@@ -62,7 +66,13 @@
   height: calc(var(--u) * 3);
   margin-top: calc(var(--u) * -2);
   border-radius: calc(var(--u) * 2);
-  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 18%, var(--c-identity-gold) 82%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-identity-gold) 18%,
+    var(--c-identity-gold) 82%,
+    transparent
+  );
   opacity: 0.85;
   transform-origin: center;
 }
@@ -452,7 +462,13 @@
   width: calc(var(--u) * 360);
   height: calc(var(--u) * 3);
   border-radius: calc(var(--u) * 2);
-  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 18%, var(--c-identity-gold) 82%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-identity-gold) 18%,
+    var(--c-identity-gold) 82%,
+    transparent
+  );
   opacity: 0.85;
 }
 
@@ -493,9 +509,9 @@
   height: calc(var(--u) * 480);
   border-radius: 46% / 40%;
   transform: translate(-50%, -50%);
-  border: calc(var(--u) * 16) solid #dcd9d2;
+  border: calc(var(--u) * 16) solid color-mix(in srgb, var(--c-cream) 88%, var(--c-ink));
   box-shadow:
-    0 0 0 200vmax #efece6,
-    inset 0 0 calc(var(--u) * 40) rgb(15 16 18 / 38%),
-    0 0 calc(var(--u) * 24) rgb(15 16 18 / 22%);
+    0 0 0 200vmax var(--c-cream),
+    inset 0 0 calc(var(--u) * 40) color-mix(in srgb, var(--c-scrim) 38%, transparent),
+    0 0 calc(var(--u) * 24) color-mix(in srgb, var(--c-scrim) 22%, transparent);
 }

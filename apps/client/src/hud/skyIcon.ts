@@ -4,7 +4,8 @@
  * The weather is the sim's (`weatherOnDay`), rolled once a day from the
  * city's seed, so the HUD shows the same sky the street is drawn under and
  * the soundscape plays. On a bright day the icon is the hour's own; under
- * cloud or rain the cloud takes it, with the moon behind it after dark.
+ * cloud or rain the cloud takes it, with the moon behind it after dark. In
+ * a winter city the snow is always falling, so the snow cloud takes it.
  */
 
 import {
@@ -28,7 +29,8 @@ const BRIGHT: Readonly<Record<DayPhase, LucideIcon>> = {
   night: Moon,
 };
 
-export function skyIcon(phase: DayPhase, weather: WeatherId): LucideIcon {
+export function skyIcon(phase: DayPhase, weather: WeatherId, snowing = false): LucideIcon {
+  if (snowing) return CloudSnow;
   const dark = phase === 'night';
   switch (weather) {
     case 'bright':

@@ -51,3 +51,34 @@
   bottom: calc(var(--u) * 40);
   height: calc(var(--u) * 42);
 }
+
+/* The motto's gold line, drawn in under its last words: shared by all three films. */
+.turn {
+  position: relative;
+}
+
+.underline {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(var(--u) * -10);
+  height: calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 2);
+  background: var(--c-identity-gold);
+  opacity: 0.85;
+  transform-origin: left;
+}
+
+.logo {
+  height: calc(var(--u) * 120);
+  margin-bottom: calc(var(--u) * 18);
+}
+
+/* The last gag: a roommate leans in from the edge to see if the film is over. */
+.peek {
+  position: absolute;
+  right: calc(var(--u) * -30);
+  bottom: calc(var(--u) * -20);
+  height: calc(var(--u) * 250);
+  transform-origin: bottom right;
+}

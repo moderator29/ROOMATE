@@ -656,9 +656,9 @@ export function FlatGame({
        * which building it names and uses that building's own doorstep.
        */
       /*
-       * The Overnight's lift runs on the shared lift machine: the car moves
-       * and counts its floors first, and the crossing is taken only when
-       * its doors open on the chosen floor (`OvernightLiftRide`).
+       * Number 14's lift and the Overnight's run on the shared lift machine:
+       * the car moves and counts its floors first, and the crossing is taken
+       * only when its doors open on the chosen floor (`OvernightLiftRide`).
        */
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
@@ -899,7 +899,7 @@ export function FlatGame({
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
-        {inOvernight ? (
+        {inOvernight || liftRiding ? (
           <OvernightLiftRide
             onArrive={(portal) => {
               /* The ride was the wait; stepping out is a door's beat. */

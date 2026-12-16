@@ -161,6 +161,8 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   cook: ['stand-use'],
   marshal: ['wave', 'idle'],
   'load-bag': ['carry', 'reach'],
+  'press-button': ['reach'],
+  'button-mash': ['reach'],
   /* The chore clips (`clips/chores.ts`). */
   'pick-up': ['reach'],
   'sweep-floor': ['scrub'],

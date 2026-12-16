@@ -38,6 +38,11 @@ describe("keeping the thumbs' corners clear", () => {
     expect(cornerFade({ x: 0.8, y: -0.7 }, 2)).toBe(NEAR_FADE.cornerOpacity);
   });
 
+  it('leaves the corners alone once the buttons are put away', () => {
+    expect(cornerFade({ x: -0.8, y: -0.7 }, 2, false)).toBe(1);
+    expect(cornerFade({ x: 0.8, y: -0.7 }, 2, false)).toBe(1);
+  });
+
   it('leaves the middle, the top and anybody far away alone', () => {
     expect(cornerFade({ x: 0, y: -0.7 }, 2)).toBe(1);
     expect(cornerFade({ x: -0.8, y: 0.5 }, 2)).toBe(1);

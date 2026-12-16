@@ -17,10 +17,7 @@ import { useMemo } from 'react';
 import { COAST_LAYOUT as L, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
 import { coastTown } from '../../world/coast/CoastTown.tsx';
 import { coastGroundY } from '../../world/coast/play/coastGround.ts';
-import {
-  CharacterEnvIntensity,
-  OUTDOOR_ENV_INTENSITY,
-} from '../../scene/lighting/characterEnv.ts';
+import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { Actors, act, lie, motionAt, stand, walk, type Cast } from '../cast.tsx';
 import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
@@ -149,8 +146,18 @@ const SHOTS: readonly Shot[] = [
     to: 165.0,
     drift: 0.008,
     keys: [
-      { t: 160.8, pos: [BOSS_HALT.x + 0.9, 1.95, BOSS_HALT.z + 3.6], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 44 },
-      { t: 165.0, pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 3.1], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 40 },
+      {
+        t: 160.8,
+        pos: [BOSS_HALT.x + 0.9, 1.95, BOSS_HALT.z + 3.6],
+        look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6],
+        fov: 44,
+      },
+      {
+        t: 165.0,
+        pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 3.1],
+        look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6],
+        fov: 40,
+      },
     ],
   },
   /* Breathing room: the shore, the tower, the umbrellas, the halt beyond. */
@@ -180,9 +187,23 @@ function atHalt(t: number): boolean {
   return t >= HALT_FROM && t < HALT_TO;
 }
 
-function Towel({ x, z, colour, turn }: { x: number; z: number; colour: string; turn: number }): React.JSX.Element {
+function Towel({
+  x,
+  z,
+  colour,
+  turn,
+}: {
+  x: number;
+  z: number;
+  colour: string;
+  turn: number;
+}): React.JSX.Element {
   return (
-    <mesh position={[x, coastGroundY(x, z) + 0.012, z]} rotation={[-Math.PI / 2, 0, turn]} receiveShadow>
+    <mesh
+      position={[x, coastGroundY(x, z) + 0.012, z]}
+      rotation={[-Math.PI / 2, 0, turn]}
+      receiveShadow
+    >
       <planeGeometry args={[0.95, 1.85]} />
       <meshStandardMaterial color={colour} roughness={0.95} />
     </mesh>
@@ -218,7 +239,17 @@ export function CoastSet(): React.JSX.Element {
     const t = filmSeconds();
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     const arrive = (m: typeof fl, to: { x: number; z: number }, end: number, lag: number): void => {
-      walk(m, t, 141.0 + lag, 146.0 + lag, [[-37.5 - lag, -24.5], [to.x, to.z]], end);
+      walk(
+        m,
+        t,
+        141.0 + lag,
+        146.0 + lag,
+        [
+          [-37.5 - lag, -24.5],
+          [to.x, to.z],
+        ],
+        end,
+      );
     };
     if (t < 146.8) {
       arrive(bp, SPOT.billpayer, BP_FACING, 0);
@@ -233,7 +264,12 @@ export function CoastSet(): React.JSX.Element {
       stand(bp, SPOT.billpayer.x, SPOT.billpayer.z, BP_FACING);
       act(bp, t < 149.8 ? 'argue-point' : 'pose-arms-folded', 'frustrated');
       if (t < 167.6) {
-        stand(gb, SPOT.gymbro.x, SPOT.gymbro.z, t < 153.0 ? GB_FACING : toward(SPOT.gymbro, SPOT.nightowl));
+        stand(
+          gb,
+          SPOT.gymbro.x,
+          SPOT.gymbro.z,
+          t < 153.0 ? GB_FACING : toward(SPOT.gymbro, SPOT.nightowl),
+        );
         act(gb, t < 153.0 ? 'hands-hips' : 'pose-flex', t < 153.0 ? 'smug' : 'happy');
       } else {
         stand(gb, SPOT.gymbro.x, SPOT.gymbro.z, toward(SPOT.gymbro, SPOT.towelFl));
@@ -257,7 +293,13 @@ export function CoastSet(): React.JSX.Element {
       stand(fl, FL_UP.x, FL_UP.z, toward(FL_UP, SPOT.gymbro));
       act(fl, t >= 169.92 ? 'talk' : 'caught-freeze', t >= 169.92 ? 'embarrassed' : 'surprised');
     } else {
-      lie(fl, SPOT.towelFl.x, coastGroundY(SPOT.towelFl.x, SPOT.towelFl.z) + 0.02, SPOT.towelFl.z, Math.PI);
+      lie(
+        fl,
+        SPOT.towelFl.x,
+        coastGroundY(SPOT.towelFl.x, SPOT.towelFl.z) + 0.02,
+        SPOT.towelFl.z,
+        Math.PI,
+      );
       act(fl, null, 'asleep');
     }
   };

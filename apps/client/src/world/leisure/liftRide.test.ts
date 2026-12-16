@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PORTALS, OVERNIGHT_FLOOR_9, OVERNIGHT_LOBBY, OVERNIGHT_ROOF } from '@roomate/content';
+import {
+  GROUND_FLOOR,
+  HOME_FLOOR,
+  PORTALS,
+  OVERNIGHT_FLOOR_9,
+  OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+} from '@roomate/content';
 import { rideDisplay, startRide, stepRide, type Ride } from './liftRide.ts';
 
 function portal(from: string, to: string) {
@@ -39,7 +46,15 @@ describe('the Overnight’s lift on the shared machine', () => {
     expect(ride(OVERNIGHT_ROOF, OVERNIGHT_LOBBY).shown.at(-1)).toBe('G');
   });
 
-  it('is no ride for a portal that is not the Overnight’s lift', () => {
+  it('rides Number 14 from the ground up to the flat, counting G 1 2 3, one ding', () => {
+    const done = ride(GROUND_FLOOR, HOME_FLOOR);
+    expect(done.shown).toEqual(['G', '1', '2', '3']);
+    expect(done.chimes).toBe(1);
+    expect(done.seconds).toBeGreaterThan(5);
+    expect(done.seconds).toBeLessThan(16);
+  });
+
+  it('is no ride for a portal that is not a lift', () => {
     const door = PORTALS.find((p) => p.kind === 'door' && p.to !== null);
     if (door === undefined) throw new Error('no door');
     expect(startRide(door)).toBeNull();

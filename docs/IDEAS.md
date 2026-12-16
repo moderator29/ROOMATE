@@ -2726,6 +2726,14 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
 - **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.
 
+## Film 2 agent, 16 December (the city at night, and the lift)
+
+- **The lift cabin as the in-play ride.** Draw `LiftCabin` full screen during Number 14's ride, the player's raccoon and whoever rode with him inside, in place of the floor-indicator card. The machine and the cabin are built; this is the camera and the cast. Medium.
+- **Lift etiquette as comedy systems.** Roommates who hold the doors for you (or do not), a Freeloader who presses every floor when he is bored, a mirror they check themselves in. Each is a small behaviour on the cabin's press calls. Small each.
+- **A camera rail checker for the films.** Ray-test every film camera key and the path between keys against the street's buildings at build time, so an aerial can never skim a roof (the first city aerial did). Small.
+- **Render farm for the films.** Frame-stepped swiftshader renders take 1.5 s a frame on a shared machine and crash when three films render at once. A cloud sandbox per shot would cut a three-hour film to twenty minutes. Medium, needs an account.
+- **Landing dressing per floor from data.** The lift landing knows G and 3; read the building's floors (`NUMBER_14_STOPS` and their places) so every landing is dressed from what is behind it, taped-over first floor included. Small.
+
 ## Film 3, 16 December (Take Off)
 
 1. **A coastal lineside for the ride to Gull Point** (M). `Lineside` draws the city either side of every line; a lineside chosen by destination (sea wall, beach huts, the water at the window) would make the Gull Point ride the postcard the founder asked for, in the game and in the films.
@@ -2733,3 +2741,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Glass the coast tram's windows** (S). The tram draws its windows opaque, so nobody can be seen riding it; real glass makes every tram in every district read as full of people.
 4. **Steam off sunburn in the cold, in the game** (S). The film's steam sprite on any sunburnt raccoon who walks into snow or sleet: a free, readable gag the street can play on its own.
 5. **A "find your seat" highlight on trains and planes** (S). A soft gold outline on the seat the ride walks you to, so the player always knows the seat is theirs before they sit.
+
+## Flows builder, 16 December (train, plane, car)
+
+- **Passengers in the hero car on the real street.** The film trip seats four, but in the game he always drives alone. Flatmates who are home could hop in on a "Lift?" prompt, using the same `tripAt` choreography for the back doors. Medium.
+- **A "next stop" strip in the carriage.** A lit line diagram over the doors, ticking along with `trainRideAt`'s `runM`, so the ride reads as going somewhere even with the window out of shot. Small.
+- **The trolley comes to his row.** In the flight's cruise the crew stops at his row, he takes a cup (`fizz-can` or tea), and it goes on the tray. This is a real purchase only if the fare did not include it. Medium.
+- **Station and cabin sound beds.** The train ride has no sound yet: add `trainRun` scaled by speed, `trainDoorChime` at both stops and `trainBrakes` on the run in. Small.
+- **Lift riders in Glasswharf.** People who ride the glass lifts with the car (floor height from the lift machine), so the lifts are never empty boxes going up and down. Medium.

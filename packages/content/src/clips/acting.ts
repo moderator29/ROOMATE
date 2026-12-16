@@ -12,11 +12,14 @@
 import type { Expression } from '../face/expressions.js';
 import type { ActingClip } from './authored.js';
 import { carHipOverFloor } from '../transit/heroCar.js';
-import { ARMS_UP_V, L_HAND_ON_HIP, SIT_LEGS, STAND, carLegs, k } from './kit.js';
+import { ARMS_UP_V, L_HAND_ON_HIP, SEAT_HIP_M, SIT_LEGS, STAND, carLegs, hipAt, k } from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
 
-/** Where the hips go to sit on a car or aircraft seat. */
-const SEAT_AT: KeyPose = { at: [0, -0.2, -0.04] };
+/**
+ * Where the hips go to sit on a seat at a raccoon's knee (`SEAT_CUSHION_M`):
+ * knees bent square, soles flat on the floor the origin stands on.
+ */
+const SEAT_AT: KeyPose = { at: hipAt(SEAT_HIP_M) };
 
 /** Sitting back, paws on the knees. */
 export const SEATED: KeyPose = {
@@ -268,9 +271,9 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
         rArm: { dir: [-0.6, -0.7, 0.4] },
         lFore: { dir: [0.2, -0.9, 0.3] },
         rFore: { dir: [-0.2, -0.9, 0.3] },
-        at: [0.03, -0.14, -0.02],
+        at: [0.03, -0.11, -0.02],
       }),
-      k(1.8, SEATED, { spine: { x: -10 }, head: { x: -2 }, at: [0, -0.205, -0.045] }),
+      k(1.8, SEATED, { spine: { x: -10 }, head: { x: -2 }, at: hipAt(SEAT_HIP_M - 0.006) }),
       k(2.2, SEATED),
     ],
   },
@@ -502,6 +505,70 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
         rArm: { dir: [-0.05, -0.05, 1] },
         rFore: { dir: [0.05, 0.1, 0.99] },
         head: { x: 2 },
+      }),
+    ],
+  },
+  /*
+   * A button pressed: the paw comes up and forward to it, the finger goes
+   * in with a little lean of the body behind it, holds, and comes back.
+   */
+  'press-button': {
+    seconds: 1,
+    loop: false,
+    keys: [
+      k(0, STAND, L_HAND_ON_HIP, { head: { x: 4 } }),
+      k(0.4, STAND, L_HAND_ON_HIP, {
+        spine: { x: 6 },
+        head: { x: 8, y: -4 },
+        rArm: { dir: [-0.12, -0.2, 0.97] },
+        rFore: { dir: [-0.05, 0.12, 0.99] },
+        rHand: { x: -8 },
+      }),
+      k(0.5, STAND, L_HAND_ON_HIP, {
+        spine: { x: 10 },
+        head: { x: 10, y: -4 },
+        rArm: { dir: [-0.1, -0.12, 0.99] },
+        rFore: { dir: [-0.04, 0.16, 0.99] },
+        rHand: { x: -14 },
+        at: [0, 0, 0.03],
+      }),
+      k(0.66, STAND, L_HAND_ON_HIP, {
+        spine: { x: 7 },
+        head: { x: 8, y: -4 },
+        rArm: { dir: [-0.12, -0.2, 0.97] },
+        rFore: { dir: [-0.05, 0.12, 0.99] },
+        rHand: { x: -8 },
+      }),
+      k(1, STAND, L_HAND_ON_HIP, { head: { x: 4 } }),
+    ],
+  },
+  /* Every button on the panel, fast, the paw hopping up the column. */
+  'button-mash': {
+    seconds: 0.4,
+    loop: true,
+    keys: [
+      k(0, STAND, {
+        spine: { x: 8 },
+        head: { x: 6, y: -6 },
+        rArm: { dir: [-0.12, -0.24, 0.96] },
+        rFore: { dir: [-0.05, 0.06, 0.99] },
+        lArm: { dir: [0.25, -0.9, 0.3] },
+      }),
+      k(0.12, STAND, {
+        spine: { x: 11 },
+        head: { x: 8, y: -6 },
+        rArm: { dir: [-0.1, -0.14, 0.98] },
+        rFore: { dir: [-0.04, 0.12, 0.99] },
+        rHand: { x: -14 },
+        lArm: { dir: [0.25, -0.9, 0.3] },
+        at: [0, 0, 0.025],
+      }),
+      k(0.4, STAND, {
+        spine: { x: 8 },
+        head: { x: 6, y: -6 },
+        rArm: { dir: [-0.12, -0.24, 0.96] },
+        rFore: { dir: [-0.05, 0.06, 0.99] },
+        lArm: { dir: [0.25, -0.9, 0.3] },
       }),
     ],
   },

@@ -13,13 +13,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  AdditiveBlending,
-  CanvasTexture,
-  type Group,
-  type Sprite,
-  SpriteMaterial,
-} from 'three';
+import { AdditiveBlending, CanvasTexture, type Group, type Sprite, SpriteMaterial } from 'three';
 import type { HeroCarRig } from '../../world/vehicles/hero/heroCar.ts';
 import { SnowPile } from '../../world/winter/StreetStory.tsx';
 import { Actors, act, lie, motionAt, stand, walk, type Cast } from '../cast.tsx';
@@ -278,7 +272,17 @@ export function SnowSet(): React.JSX.Element {
     /* Out of the car and up the pavement, in a straggle. */
     const arrive = (m: typeof fl, k: Who, lag: number): void => {
       const to = MARK[k];
-      walk(m, t, 181.6 + lag, 183.8 + lag, [[-15.2 - lag * 0.8, 19.75], [to.x, to.z]], FACE_STREET);
+      walk(
+        m,
+        t,
+        181.6 + lag,
+        183.8 + lag,
+        [
+          [-15.2 - lag * 0.8, 19.75],
+          [to.x, to.z],
+        ],
+        FACE_STREET,
+      );
     };
     arrive(boss, 'boss', 0);
     arrive(bp, 'billpayer', 0.3);
@@ -288,7 +292,17 @@ export function SnowSet(): React.JSX.Element {
 
     /* The Freeloader: stiff, steaming, then backwards into the pile, blissful. */
     if (t < FALL) {
-      walk(fl, t, 181.6, 184.0, [[-15.6, 19.9], [PILE.x - 0.1, PILE.z - 0.55]], Math.PI * 0.1);
+      walk(
+        fl,
+        t,
+        181.6,
+        184.0,
+        [
+          [-15.6, 19.9],
+          [PILE.x - 0.1, PILE.z - 0.55],
+        ],
+        Math.PI * 0.1,
+      );
       act(fl, t < 184.0 ? null : 'talk', 'embarrassed');
     } else if (t < DOWN) {
       stand(fl, PILE.x - 0.1, PILE.z - 0.55, Math.PI * 0.1);
@@ -298,7 +312,11 @@ export function SnowSet(): React.JSX.Element {
       act(fl, null, t < 187.4 ? 'happy' : 'asleep');
     }
 
-    act(bp, t >= 187.0 && t < 188.9 ? 'talk' : t >= BURST ? 'facepalm' : null, t >= BURST ? 'frustrated' : 'happy');
+    act(
+      bp,
+      t >= 187.0 && t < 188.9 ? 'talk' : t >= BURST ? 'facepalm' : null,
+      t >= BURST ? 'frustrated' : 'happy',
+    );
     if (t >= 188.9) {
       stand(boss, MARK.boss.x, MARK.boss.z, FACE_STREET);
       act(boss, t < BURST ? 'hug' : 'double-take', t < BURST ? 'happy' : 'surprised');
@@ -308,10 +326,17 @@ export function SnowSet(): React.JSX.Element {
 
     /* The Gym Bro: the case down on the step, a pat for a job well done. Then not. */
     if (t >= 190.4 && t < 191.0) {
-      walk(gb, t, 190.4, 191.0, [[MARK.gymbro.x, MARK.gymbro.z], [CASE.x + 0.35, CASE.z + 0.7]]);
+      walk(gb, t, 190.4, 191.0, [
+        [MARK.gymbro.x, MARK.gymbro.z],
+        [CASE.x + 0.35, CASE.z + 0.7],
+      ]);
     } else if (t >= 191.0) {
       stand(gb, CASE.x + 0.35, CASE.z + 0.7, Math.PI - 0.35);
-      act(gb, t < BURST ? 'load-bag' : t < BURST + 0.9 ? 'react-jump' : 'shrug', t < BURST ? 'happy' : 'surprised');
+      act(
+        gb,
+        t < BURST ? 'load-bag' : t < BURST + 0.9 ? 'react-jump' : 'shrug',
+        t < BURST ? 'happy' : 'surprised',
+      );
     } else {
       act(gb, null, 'happy');
     }

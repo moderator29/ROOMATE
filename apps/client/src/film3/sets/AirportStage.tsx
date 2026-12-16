@@ -23,7 +23,13 @@ import { FlightBoards } from '../../world/airport/FlightBoards.tsx';
 import { PlacePeople } from '../../world/people/PlacePeople.tsx';
 import { filmSeconds } from '../clock.ts';
 
-const CREW: ReadonlySet<string> = new Set(['freeloader', 'gymbro', 'billpayer', 'boss', 'nightowl']);
+const CREW: ReadonlySet<string> = new Set([
+  'freeloader',
+  'gymbro',
+  'billpayer',
+  'boss',
+  'nightowl',
+]);
 
 /** A copy of the data with every crew model swapped for a stand-in. */
 function recast<T>(value: T, turn: { n: number }): T {

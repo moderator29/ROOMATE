@@ -49,6 +49,8 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane A / systems:** snow sits behind a dev URL flag; add `snow` to WEATHERS and drive it from the `season` value.
 - [ ] **Lane B:** Flat 3B's window view must ask `weatherOnDay`; rain days get wet glass.
 - [ ] **Lane D / systems:** make the train playable from the game: a ride leg in the journey, the station reachable, a station and carriage ambient bed, and a call to `buyTailwayTicket`.
+- [x] **Flows builder (16 Dec):** the flight as he lives it (`flightRideAt`, `/cabin.html?view=ride`) and the hero car done properly (car legs in the footwell, belt, key, dash, out; `tripAt`, `/car.html?lens=auto&play=1`). Stills at the four sizes: in progress.
+- [ ] **Flows builder, next:** mall life for the films (lift riders, pick up and put back, restocking, a real till purchase from the purse), and the station and cabin sound beds.
 - [ ] **Lane A + H:** the Glasswharf players reach is the old plaza. Wire the polished mall in, and make the ShopSheet spend from the Jar, not a test purse. Reshoot the mall stills in the game.
 - [ ] **Lane C / systems (multiplayer):** online, the AI copy of a character a real player uses still walks beside them (`RemoteRaccoons.tsx:57`). Flat verbs reach the room only from the test page (`NetGame.tsx:107`), so other players never see the fridge, eating or tidying.
 - [ ] **Lane H:** speech bubbles always hold 3.4 s (`speech.ts:247`); scale with the line's length. `DirectedStage.tsx:100-122` ignores reduced motion. `SpeechBubble.tsx:61` should be a live region so screen readers hear the flat.
@@ -105,6 +107,13 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (Larger text):** "The Kerb" shows as "The K…" on the Home hotbar at 780x360. The quest pill title cuts off ("Say hello to bo…").
 - [ ] **Cast count (S + H):** the sim's `createAgents` uses every roommate, but the store's cast is trimmed to the flat's beds, so the two can disagree. Use one source.
 - [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
+- [ ] **Film 2, "The City Never Sleeps" (16 December, film 2 agent):** the cut is laid (`tools/film2/edit.ts`, 3:19.7), rendered shot by shot (`tools/film2/render.ts`), joined (`join.ts`) and mixed (`sound.ts`).
+  - [x] Hook (snowball on the lens), motto card, aerials, hero corner, gameplay with a thumb, market, square, station, train, club, walk home, end card.
+  - [x] Number 14's lift, inside and out (founder, 16 December): finished cabin, the sim's door reopen and close button, the press clips, the ride in play.
+  - [x] HUD clock said "Afternoon · Clear" under falling snow: says Snow, with the snow cloud.
+  - [ ] Re-film the train as the full real flow when the flows-builder's commit lands.
+  - [ ] Re-film the street, station and market in the sleet when the world-life commit lands.
+  - [ ] Number 14's ride in play draws the 3D cabin, not only the floor indicator (the cabin is built: `world/building/cabin/`).
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
 - [x] **Shop kit, round two (G):** ten more shop and food court props, 30 in all, shortlisted for review (`docs/screens/prop-kit/shop.jpg`): trolley, fitting booth, shoe display, pictogram menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, mannequin bust, cash wrap.

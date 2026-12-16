@@ -16,6 +16,7 @@
  * 2, door 1 and gets a place, not a guess.
  */
 
+import { SEAT_CUSHION_M } from '../clips/kit.js';
 import { RIVERSIDE_CENTRAL } from './station.js';
 import { PLATFORM_SHOW } from './show.js';
 
@@ -99,13 +100,12 @@ export const HERO_TRAIN_DOORS: readonly RailDoorAnchor[] = Array.from(
  * (two between each pair of doors, one at each end), cushion 0.32 m above
  * the floor, 0.5 m a place.
  *
- * The cushion is at a raccoon's knee, not a person's: sat in the `seated`
- * clip his hips are 0.385 m off the floor with his soles flat on it
- * (measured on the rig, 16 December), so a cushion top 4 cm under that is
- * one he sits on with his feet down. At 0.46 m his feet hung in the air.
+ * The cushion is at a raccoon's knee, not a person's (`SEAT_CUSHION_M`):
+ * sat in the `seated` clip his soles are flat on the floor (measured on the
+ * rig standing, 16 December). Any higher and his feet hang in the air.
  */
 export const RAIL_SEAT = {
-  heightM: 0.32,
+  heightM: SEAT_CUSHION_M,
   pitchM: 0.5,
   /** Cushion middle in from the car's side wall. */
   inM: 0.42,

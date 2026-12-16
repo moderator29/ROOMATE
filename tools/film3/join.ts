@@ -50,7 +50,18 @@ function main(): void {
     const encode =
       rates.size === 1
         ? ['-c', 'copy']
-        : ['-vf', 'fps=30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p'];
+        : [
+            '-vf',
+            'fps=30',
+            '-c:v',
+            'libx264',
+            '-preset',
+            'slow',
+            '-crf',
+            '18',
+            '-pix_fmt',
+            'yuv420p',
+          ];
     execFileSync(FFMPEG, [
       '-v',
       'error',

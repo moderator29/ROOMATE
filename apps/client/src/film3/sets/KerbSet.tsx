@@ -174,9 +174,7 @@ function Belts(): React.JSX.Element {
     if (now.some((b, i) => b !== on[i])) setOn(now);
   });
   return (
-    <>
-      {CREW_LIST.map((c, i) => (on[i] === true ? <CarBelt key={c.seat} seat={c.seat} /> : null))}
-    </>
+    <>{CREW_LIST.map((c, i) => (on[i] === true ? <CarBelt key={c.seat} seat={c.seat} /> : null))}</>
   );
 }
 
@@ -197,7 +195,8 @@ export function KerbSet(): React.JSX.Element {
     const { boss, billpayer, nightowl, freeloader } = cast;
     /* Only the faces act: the trip's own clips keep the legs in the footwell. */
     boss.expression = t >= 37.4 ? 'smug' : 'happy';
-    billpayer.expression = t >= 39.9 ? 'neutral' : t >= 31.3 ? 'frustrated' : (billpayer.expression ?? null);
+    billpayer.expression =
+      t >= 39.9 ? 'neutral' : t >= 31.3 ? 'frustrated' : (billpayer.expression ?? null);
     nightowl.expression = t >= 34.8 ? 'surprised' : 'happy';
     freeloader.expression = t >= 34.5 && t < 37.4 ? 'angry' : t >= 37.4 ? 'frustrated' : 'smug';
   };

@@ -67,7 +67,10 @@ function Motto({ t }: { readonly t: number }): React.JSX.Element | null {
   const set = TAKE_OFF_SETS[0];
   if (set === undefined || t >= set.to) return null;
   if (t < MOTTO_FROM) return null;
-  const out = Math.min(smooth(t, MOTTO_FROM, MOTTO_FROM + 0.3), 1 - smooth(t, set.to - 0.5, set.to));
+  const out = Math.min(
+    smooth(t, MOTTO_FROM, MOTTO_FROM + 0.3),
+    1 - smooth(t, set.to - 0.5, set.to),
+  );
   return (
     <div className={styles['motto']} style={{ opacity: out }}>
       {MOTTO.map((line, i) => {
@@ -430,7 +433,8 @@ function EndCard({ t }: { readonly t: number }): React.JSX.Element | null {
   const k = smooth(t, set.from, set.from + 0.9);
   /* The wordmark settles: a touch large, easing down to its size. */
   const settle = 1.06 - smooth(t, set.from, set.from + 1.4) * 0.06;
-  const peek = smooth(t, set.from + 2.6, set.from + 3.3) - smooth(t, set.from + 4.6, set.from + 5.2);
+  const peek =
+    smooth(t, set.from + 2.6, set.from + 3.3) - smooth(t, set.from + 4.6, set.from + 5.2);
   return (
     <div className={styles['end']} style={{ opacity: k }}>
       <img
@@ -439,17 +443,26 @@ function EndCard({ t }: { readonly t: number }): React.JSX.Element | null {
         alt="ROOMATE"
         style={{ transform: `scale(${String(settle)})` }}
       />
-      <p className={styles['endLine']} style={{ opacity: smooth(t, set.from + 1.0, set.from + 1.7) }}>
+      <p
+        className={styles['endLine']}
+        style={{ opacity: smooth(t, set.from + 1.0, set.from + 1.7) }}
+      >
         Slow is smooth. Smooth is fast.
       </p>
-      <p className={styles['endTurn']} style={{ opacity: smooth(t, set.from + 1.6, set.from + 2.3) }}>
+      <p
+        className={styles['endTurn']}
+        style={{ opacity: smooth(t, set.from + 1.6, set.from + 2.3) }}
+      >
         But living with these raccoons is never smooth.
       </p>
       <span
         className={styles['endRule']}
         style={{ transform: `scaleX(${String(smooth(t, set.from + 2.0, set.from + 2.8))})` }}
       />
-      <p className={styles['endSub']} style={{ opacity: smooth(t, set.from + 2.4, set.from + 3.0) }}>
+      <p
+        className={styles['endSub']}
+        style={{ opacity: smooth(t, set.from + 2.4, set.from + 3.0) }}
+      >
         Play it on your phone, sideways.
       </p>
       <span

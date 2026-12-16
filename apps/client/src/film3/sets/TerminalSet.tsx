@@ -196,16 +196,80 @@ export function TerminalSet(): React.JSX.Element {
 
     if (t < 79.4) {
       /* The doors to the desks. */
-      walk(boss, t, 66.2, 68.0, [[7.4, 31], [8.6, 25.6]], Math.PI);
-      walk(fl, t, 66.2, 68.3, [[8.6, 31.8], [10.0, 26.0]], Math.PI);
-      walk(gb, t, 66.2, 68.4, [[6.4, 31.6], [7.4, 26.3]], Math.PI);
-      walk(no, t, 66.2, 68.6, [[6.0, 32.6], [6.6, 27.0]], Math.PI);
+      walk(
+        boss,
+        t,
+        66.2,
+        68.0,
+        [
+          [7.4, 31],
+          [8.6, 25.6],
+        ],
+        Math.PI,
+      );
+      walk(
+        fl,
+        t,
+        66.2,
+        68.3,
+        [
+          [8.6, 31.8],
+          [10.0, 26.0],
+        ],
+        Math.PI,
+      );
+      walk(
+        gb,
+        t,
+        66.2,
+        68.4,
+        [
+          [6.4, 31.6],
+          [7.4, 26.3],
+        ],
+        Math.PI,
+      );
+      walk(
+        no,
+        t,
+        66.2,
+        68.6,
+        [
+          [6.0, 32.6],
+          [6.6, 27.0],
+        ],
+        Math.PI,
+      );
       if (t < 72.2) {
-        walk(bp, t, 66.2, 68.5, [[7.8, 32.4], [9.4, 26.6]], Math.PI);
+        walk(
+          bp,
+          t,
+          66.2,
+          68.5,
+          [
+            [7.8, 32.4],
+            [9.4, 26.6],
+          ],
+          Math.PI,
+        );
         act(bp, t > 68.6 ? 'eye-roll' : null, 'neutral');
       } else {
-        walk(bp, t, 72.2, 73.1, [[11.4, 20.4], [DESK.x, DESK.z]], Math.PI);
-        act(bp, t >= 73.3 && t < 74.6 ? 'load-bag' : t >= 74.6 ? 'double-take' : null, t >= 74.6 ? 'surprised' : 'neutral');
+        walk(
+          bp,
+          t,
+          72.2,
+          73.1,
+          [
+            [11.4, 20.4],
+            [DESK.x, DESK.z],
+          ],
+          Math.PI,
+        );
+        act(
+          bp,
+          t >= 73.3 && t < 74.6 ? 'load-bag' : t >= 74.6 ? 'double-take' : null,
+          t >= 74.6 ? 'surprised' : 'neutral',
+        );
       }
       if (t >= 68.6) {
         stand(boss, 8.6, 25.6, toward(8.6, 25.6, 9.0, 23.7));
@@ -253,11 +317,26 @@ export function TerminalSet(): React.JSX.Element {
         stand(gb, 40.6, 19.6, toward(40.6, 19.6, 36.0, 18.4));
         act(gb, 'pose-arms-folded', 'neutral');
       } else if (t < 99.6) {
-        walk(gb, t, 94.8, 95.7, [[40.6, 19.6], [GATE_DESK.x, GATE_DESK.z]], Math.PI);
-        if (t >= 96.9) stand(gb, GATE_DESK.x, GATE_DESK.z, toward(GATE_DESK.x, GATE_DESK.z, 42.7, 19.15));
+        walk(
+          gb,
+          t,
+          94.8,
+          95.7,
+          [
+            [40.6, 19.6],
+            [GATE_DESK.x, GATE_DESK.z],
+          ],
+          Math.PI,
+        );
+        if (t >= 96.9)
+          stand(gb, GATE_DESK.x, GATE_DESK.z, toward(GATE_DESK.x, GATE_DESK.z, 42.7, 19.15));
         act(gb, t >= 96.8 && t < 99.1 ? 'talk' : 'hands-hips', 'smug');
       } else {
-        walk(gb, t, 99.6, 101.2, [[GATE_DESK.x, GATE_DESK.z], [43.0, 16.6], [43.8, 15.4]]);
+        walk(gb, t, 99.6, 101.2, [
+          [GATE_DESK.x, GATE_DESK.z],
+          [43.0, 16.6],
+          [43.8, 15.4],
+        ]);
         act(gb, null, 'smug');
       }
     }

@@ -30,6 +30,7 @@ export {
   signAtlas,
   signColours,
   signFaceSlot,
+  signFont,
   signSvg,
   signText,
   SIGN_CONTRAST_FLOOR,

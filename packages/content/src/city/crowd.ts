@@ -748,7 +748,8 @@ export const LAMPS = {
    * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
    * wash keeps the block ground behind the footway from reading as dark.
    */
-  poolShareWithRealLight: 0.3,
+  /* 0.3 until 16 December (follow-up 6: warm pools that read from the street camera). */
+  poolShareWithRealLight: 0.5,
 } as const;
 
 /**

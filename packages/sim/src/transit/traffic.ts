@@ -56,6 +56,12 @@ export interface TrafficLane {
    * so no two vehicles can ever be waiting for each other.
    */
   readonly priority: number;
+  /**
+   * Metres of the lane that are on the district's streets, when it runs on
+   * past the edge to wrap out of sight (`TRAFFIC.runOutM`). Left out, the
+   * whole lane is street.
+   */
+  readonly streetM?: number;
 }
 
 /**
@@ -130,9 +136,34 @@ export function createTraffic(seed: string | number): TrafficState {
   return { rng: createRng(start), vehicles: [], nextId: 1 };
 }
 
-/** How many vehicles belong on the road at this hour. */
-export function targetVehicleCount(hour: number): number {
-  return Math.round(TRAFFIC.maxVehicles * trafficDensityAt(hour));
+/**
+ * Lane metres in all over lane metres on the street: how much bigger the
+ * fleet must be for the street to carry the hour's number when the lanes
+ * run on past the edge.
+ */
+function runOutScale(lanes: readonly TrafficLane[] | undefined): number {
+  if (lanes === undefined) return 1;
+  let all = 0;
+  let street = 0;
+  for (const lane of lanes) {
+    all += lane.length;
+    street += Math.min(lane.length, lane.streetM ?? lane.length);
+  }
+  return street > 0 ? all / street : 1;
+}
+
+/**
+ * How many vehicles belong on the road at this hour: `TRAFFIC.maxVehicles`
+ * at the busiest on the district's own streets, and as many again on the
+ * lanes' run-out past the edge as keeps that density.
+ */
+export function targetVehicleCount(hour: number, lanes?: readonly TrafficLane[]): number {
+  return Math.round(TRAFFIC.maxVehicles * trafficDensityAt(hour) * runOutScale(lanes));
+}
+
+/** The most vehicles these lanes ever carry, for sizing what draws them. */
+export function trafficCapacity(lanes: readonly TrafficLane[]): number {
+  return Math.ceil(TRAFFIC.maxVehicles * runOutScale(drivableLanes(lanes)));
 }
 
 /** Lanes long enough to carry traffic. A yard is not a road. */
@@ -279,7 +310,7 @@ export function seedTraffic(
   hour: number,
 ): TrafficState {
   const drivable = drivableLanes(lanes);
-  const want = targetVehicleCount(hour);
+  const want = targetVehicleCount(hour, drivable);
   let next = state;
   /* Twice the attempts, because a roll that lands nose to tail is skipped. */
   for (let attempt = 0; attempt < want * 2 && next.vehicles.length < want; attempt += 1) {
@@ -594,7 +625,7 @@ export function stepTraffic(
   const walkers = step.walkers ?? [];
 
   let population = state;
-  const want = targetVehicleCount(step.hour);
+  const want = targetVehicleCount(step.hour, drivable);
   if (population.vehicles.length < want) {
     population = addVehicle(population, drivable, 0);
   } else if (population.vehicles.length > want) {

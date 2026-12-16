@@ -165,7 +165,7 @@ const CITY_AERIAL: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 7,
-  query: 'debug=1&hour=17.4&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.4&season=winter',
   camera: [
     { t: 0, pos: [-70, 95, 125], look: [-22, 0, 10] },
     { t: 3.5, pos: [-44, 38, 66], look: [-20, 4, 16] },
@@ -179,7 +179,7 @@ const HERO_CORNER: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 14,
-  query: 'debug=1&hour=17.5&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.5&season=winter',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-8, 1.3, 27.5], look: [-18, 1.4, 18] },
@@ -237,7 +237,7 @@ const MARKET: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 16,
-  query: 'debug=1&hour=17.8&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.8&season=winter',
   keepOut: { minX: CART_X - 10, maxX: CART_X + 12, minZ: CART_Z - 1, maxZ: CART_Z + 4 },
   camera: [
     { t: 0, pos: [CART_X + 9, 2.6, SHOP_Z + 5.5], look: [CART_X, 1.2, CART_Z] },
@@ -253,7 +253,7 @@ const MARKET: Pitch2Shot = {
       { character: 'nightowl', start: { x: CART_X - 1.0, z: SHOP_Z + 0.3, facingDeg: 150 } },
       { character: 'billpayer', start: { x: CART_X + 1.1, z: SHOP_Z + 0.4, facingDeg: 210 } },
       { character: 'gymbro', start: { x: CART_X + 2.3, z: SHOP_Z + 0.2, facingDeg: 240 } },
-      { character: 'boss', start: { x: CART_X + 3.3, z: SHOP_Z + 0.6, facingDeg: 260 } },
+      { character: 'boss', start: { x: CART_X - 2.1, z: SHOP_Z + 0.5, facingDeg: 110 } },
     ],
     marks: {
       'room:on#boss': { x: CART_X - 6, z: SHOP_Z + 0.6, facingDeg: 270 },
@@ -290,7 +290,7 @@ const SQUARE: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 12,
-  query: 'debug=1&hour=18.4&season=winter',
+  query: 'at=square&debug=1&hour=18.4&season=winter',
   keepOut: { minX: SQ.x - 8, maxX: SQ.x + 8, minZ: SQ.z - 4, maxZ: SQ.z + 5 },
   camera: [
     { t: 0, pos: [SQ.x - 14, 7, SQ.z + 16], look: [SQ.x, 1.5, SQ.z] },
@@ -343,6 +343,13 @@ function railKeys(move: RailShot, t0 = 0, seconds = move.seconds): readonly Film
 
 /** Riverside Central in the evening, a Moss Line train calling at platform 3. */
 const STATION_QUERY = 'view=platform&panel=off&hour=19&minute=12';
+/**
+ * The door gag's minute. The station's clock runs with the shot's (1.5 s a
+ * sim minute), and the 19:xx Moss Line runs in from :01, opens its doors at
+ * :05 and boards until :12.7: from 19:02.2 it is rolling in through the
+ * arrival and its doors open as the scene starts at 4.2 s.
+ */
+const DOOR_QUERY = 'view=platform&panel=off&hour=19&minute=2.2';
 
 /** Car 1, door 1: where the door gag plays; and car 1's first bench, for the seat-hog. */
 const HERO_DOOR = HERO_TRAIN_DOORS.find((d) => d.car === 1 && d.door === 1);
@@ -420,7 +427,7 @@ const TRAIN_DOOR: Pitch2Shot = {
   stage: 'station',
   page: 'rail.html',
   seconds: 10,
-  query: STATION_QUERY,
+  query: DOOR_QUERY,
   camera: [...railKeys(RAIL_FILM_SHOTS.arrival, 0, 4), ...railKeys(RAIL_FILM_SHOTS.door, 4, 6)],
   scene: {
     fromS: 4.2,
@@ -543,7 +550,7 @@ const CLUB_STREET: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 13,
-  query: 'debug=1&hour=21.5&season=winter',
+  query: 'at=deep-end-front&debug=1&hour=21.5&season=winter',
   keepOut: {
     minX: CLUB_DOOR.x - 6,
     maxX: CLUB_DOOR.x + 10,
@@ -677,7 +684,7 @@ const WALK_HOME: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 15,
-  query: 'debug=1&hour=0.9&season=winter',
+  query: 'at=home-kerb&debug=1&hour=0.9&season=winter',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-12.5, 1.5, 22.6], look: [-17.2, 1.0, 18.6] },
@@ -765,7 +772,7 @@ const PLAY_STREET: Pitch2Shot = {
   stage: 'play',
   page: 'index.html',
   seconds: 8,
-  query: 'debug=1&hour=23&season=winter',
+  query: 'at=home-kerb&debug=1&hour=23&season=winter',
   touches: [
     { fromS: 0.6, toS: 5.0, stick: [-0.95, -0.1] },
     { fromS: 5.0, toS: 7.4, stick: [-0.6, -0.75] },

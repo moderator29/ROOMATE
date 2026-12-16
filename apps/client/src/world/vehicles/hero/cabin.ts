@@ -113,6 +113,54 @@ function headliner(): BufferGeometry {
 }
 
 /** A flat panel, `w` by `d`, lying at height `y`, facing up. */
+/** The rear door's lock edge, (z, y) from the sill over the arch to the roof. */
+const REAR_LOCK_FACE = [
+  [-0.92, 0.36],
+  [-0.97, 0.55],
+  [-1.07, 0.65],
+  [-1.17, 0.73],
+  [-1.23, 0.85],
+  [-1.27, 1.0],
+  [-1.29, 1.15],
+  [-1.28, 1.3],
+] as const;
+
+/**
+ * A shut face: a flat band along a door opening's edge, running across the
+ * car from `fromX` to `toX`, drawn from both sides so it reads whichever
+ * way the opening is seen.
+ */
+function shutFace(
+  edge: readonly (readonly [number, number])[],
+  fromX: number,
+  toX: number,
+): BufferGeometry {
+  const positions: number[] = [];
+  for (let i = 0; i + 1 < edge.length; i += 1) {
+    const a = edge[i];
+    const b = edge[i + 1];
+    if (a === undefined || b === undefined) continue;
+    const quad = [
+      [fromX, a[1], a[0]],
+      [toX, a[1], a[0]],
+      [toX, b[1], b[0]],
+      [fromX, b[1], b[0]],
+    ] as const;
+    for (const [p, q, r] of [
+      [0, 1, 2],
+      [0, 2, 3],
+      [0, 2, 1],
+      [0, 3, 2],
+    ] as const) {
+      positions.push(...quad[p], ...quad[q], ...quad[r]);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function floorPanel(w: number, d: number, at: readonly [number, number, number]): BufferGeometry {
   const positions = new Float32Array([
     -w / 2,
@@ -459,27 +507,16 @@ function shell(parts: CabinParts): void {
     );
     /* The rear opening's lock face follows the door's back edge up over
        the wheel arch to the roof, so an open rear door shows paint there,
-       not the boot through the gap. */
+       not the boot through the gap. A flat shut face running in from the
+       skin, as a real one is, not a tube standing in the opening. */
     add(
       parts,
       'jamb',
       tint(
-        pipe(
-          (
-            [
-              [-0.9, 0.36],
-              [-0.95, 0.55],
-              [-1.05, 0.65],
-              [-1.15, 0.73],
-              [-1.21, 0.85],
-              [-1.25, 1.0],
-              [-1.27, 1.15],
-              [-1.26, 1.3],
-            ] as const
-          ).map(([z, y]): [number, number, number] => [side * 0.74, y, z]),
-          0.07,
-          8,
-          16,
+        shutFace(
+          REAR_LOCK_FACE.map(([z, y]): readonly [number, number] => [z, y]),
+          side * 0.6,
+          side * 0.76,
         ),
         '#ffffff',
       ),
@@ -507,11 +544,11 @@ function shell(parts: CabinParts): void {
         c.headliner,
       ),
     );
-    /* Boot sides. */
+    /* Boot sides, kept inside the quarter panel where the body draws in to the tail. */
     add(
       parts,
       'plastic',
-      tint(put(softBox(0.05, 0.46, 0.5, 8), { at: [side * 0.76, 0.84, -1.6] }), c.vinylDark),
+      tint(put(softBox(0.04, 0.4, 0.44, 8), { at: [side * 0.64, 0.84, -1.58] }), c.vinylDark),
     );
     /* Sun visor, folded up against the headliner. */
     add(

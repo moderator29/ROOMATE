@@ -8,6 +8,7 @@
 
 import { catalogueItem, type CatalogueItem } from '../catalogue/index.js';
 import { shelfStock } from '../city/venues.js';
+import { forSale } from '../missingWearables.js';
 import { FOOD_BRANDS } from './food.js';
 import { INDEPENDENT_BRANDS } from './independents.js';
 import { LEISURE_BRANDS } from './leisure.js';
@@ -102,6 +103,7 @@ export function brandServiceLine(
 export function brandShelfStock(brand: Brand): readonly CatalogueItem[] {
   if (brand.shelves === undefined) return [];
   const staples = (brand.shelves.staples ?? [])
+    .filter(forSale)
     .map((id) => catalogueItem(id))
     .filter((item): item is CatalogueItem => item !== undefined);
   const seen = new Set(staples.map((item) => item.id));

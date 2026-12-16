@@ -37,6 +37,7 @@ import type {
   DeviceState,
 } from '@roomate/sim';
 import { createLandlord } from '@roomate/sim';
+import { ECONOMY } from '@roomate/content';
 
 /** A line somebody in the flat is saying right now. */
 export interface Bubble {
@@ -199,6 +200,17 @@ export interface RoomAir {
   readonly band: ComfortBand;
 }
 
+/** A quest that has just finished or been missed, and when (performance ms). */
+export interface QuestEvent {
+  readonly kind: 'done' | 'missed';
+  readonly title: string;
+  /** The quest's own done line, or the missed line. */
+  readonly line: string;
+  readonly at: number;
+  /** How long the moment holds, when not the card's own default: the debug hook's stills. */
+  readonly holdMs?: number;
+}
+
 export interface GameState {
   readonly clock: SimClock;
   readonly phase: DayPhase;
@@ -246,6 +258,15 @@ export interface GameState {
   readonly rentOwedMinor: number;
   readonly quest: QuestDef | null;
   readonly questProgress: number;
+  /** The open quest's number and its target, for "2 of 3". Numbers, so a push that changes nothing re-renders nothing. */
+  readonly questValue: number;
+  readonly questTarget: number;
+  /**
+   * The last quest that finished or was missed, so the card can mark it:
+   * a finished quest leaves the card the moment it is done, and without
+   * this the win had nobody to see it (UI-275, UI-276).
+   */
+  readonly questEvent: QuestEvent | null;
   readonly daysUntilRent: number;
   readonly roommates: readonly Roommate[];
   /** The three of them in the world, so the scene can put them in it. */
@@ -297,7 +318,14 @@ const INITIAL_GAME_STATE: GameState = {
   phase: 'morning',
   needs: EMPTY_NEEDS,
   meters: { health: 0, hunger: 0, sanity: 0 },
-  household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0, lateFeesMinor: 0 },
+  household: {
+    balance: 0,
+    cleanliness: 0,
+    rentPaidThroughDay: 0,
+    choresDone: 0,
+    lateFeesMinor: 0,
+    rentMinor: ECONOMY.rentAmount,
+  },
   landlord: createLandlord(),
   devices: [],
   climate: [],
@@ -318,6 +346,9 @@ const INITIAL_GAME_STATE: GameState = {
   rentOwedMinor: 0,
   quest: null,
   questProgress: 0,
+  questValue: 0,
+  questTarget: 0,
+  questEvent: null,
   daysUntilRent: 0,
   roommates: [],
   agents: [],

@@ -28,6 +28,8 @@ export interface RentInput {
   readonly rentPaidThroughDay: number;
   /** What is in the jar, in minor units. */
   readonly balance: number;
+  /** This home's weekly rent, by its tier. Left out, the shared flat's. */
+  readonly rentMinor?: number;
 }
 
 /** The most recent rent day on or before `day`. Nought before the first. */
@@ -37,11 +39,12 @@ function lastRentDay(day: number): number {
 
 export function rentStanding(input: RentInput): RentReading {
   const owedThrough = lastRentDay(input.day);
-  const short = Math.max(0, ECONOMY.rentAmount - input.balance);
+  const rent = input.rentMinor ?? ECONOMY.rentAmount;
+  const short = Math.max(0, rent - input.balance);
   return {
     dueIn: Math.max(0, input.daysUntilRent),
     late: owedThrough > input.rentPaidThroughDay,
     shortMinor: short,
-    fraction: Math.min(1, Math.max(0, input.balance / ECONOMY.rentAmount)),
+    fraction: Math.min(1, Math.max(0, input.balance / rent)),
   };
 }

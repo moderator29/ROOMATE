@@ -20,6 +20,7 @@ import {
   type StandingOrder,
 } from './banking.js';
 import { openWallet } from './wallet.js';
+import { totals } from './history.js';
 
 const AT = { day: 3, minuteOfDay: 540 };
 
@@ -192,6 +193,18 @@ describe('savings', () => {
     const put = deposit(wallet, savings, 400, AT);
     if (!put.ok) throw new Error(put.reason);
     expect(netWorth(put.wallet, put.savings)).toBe(before);
+  });
+
+  it('is neither spending nor earning: the day reads no burn from putting coins by', () => {
+    const put = deposit(openWallet('pebble', 1_000, AT), openSavings('pebble'), 400, AT);
+    if (!put.ok) throw new Error(put.reason);
+    const back = withdraw(put.wallet, put.savings, 150, AT);
+    if (!back.ok) throw new Error(back.reason);
+    const kinds = back.wallet.ledger.map((txn) => txn.kind);
+    expect(kinds.slice(-2)).toEqual(['save', 'unsave']);
+    const day = totals(back.wallet.ledger.slice(-2));
+    expect(day.outMinor).toBe(0);
+    expect(day.inMinor).toBe(0);
   });
 
   it('refuses to save more than is in the wallet', () => {

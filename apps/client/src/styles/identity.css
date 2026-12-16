@@ -85,6 +85,32 @@
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+
+  /* ---------- The motto's two curves (DECISIONS, 15 December) ---------- */
+  /*
+   * "Slow is smooth. Smooth is fast. But living with these raccoons is
+   * never smooth!" The interface moves the way the motto reads:
+   *
+   *   smooth   every ordinary transition: a panel, a side sheet, a screen
+   *            changing, a camera blend the interface drives. A long, calm
+   *            ease-in-out that never snaps.
+   *   chaos    comedy beats only: the raccoons breaking the calm. Quick,
+   *            past the mark, a small bounce back. Never on a menu.
+   *
+   * `tools/guards/motion.test.ts` keeps raw curves out of components and
+   * the chaos curve inside the comedy.
+   */
+  --motion-smooth: 380ms;
+  --motion-chaos: 420ms;
+  --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
+}
+
+/* Where the browser draws piecewise curves, chaos gets its real bounce. */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-chaos: linear(0, 0.42 10%, 0.86 22%, 1.1 34%, 1.14 40%, 1.06 52%, 0.97 66%, 0.99 80%, 1);
+  }
 }
 
 @media (max-height: 560px) {
@@ -125,6 +151,8 @@ html[data-hour='night'] {
     --motion-exit: 0ms;
     --motion-flow: 0ms;
     --motion-reveal: 0ms;
+    --motion-smooth: 0ms;
+    --motion-chaos: 0ms;
     --press-scale: 1;
   }
 }
@@ -136,5 +164,7 @@ html[data-motion='reduced'] {
   --motion-exit: 0ms;
   --motion-flow: 0ms;
   --motion-reveal: 0ms;
+  --motion-smooth: 0ms;
+  --motion-chaos: 0ms;
   --press-scale: 1;
 }

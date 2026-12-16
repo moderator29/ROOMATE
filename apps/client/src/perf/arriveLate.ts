@@ -11,7 +11,7 @@
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { usePlayerFirst } from './playerFirst.ts';
+import { usePlayerIn } from './playerFirst.ts';
 
 /**
  * Whether this tree is the game, where a player is arriving. Only the game
@@ -26,7 +26,7 @@ export function useDressingHere(afterSeconds: number): boolean {
 
 /** True once something that is `late` may be asked for; at once if it is not. */
 export function useArriveLate(late: boolean, afterSeconds: number): boolean {
-  const playerIn = usePlayerFirst();
+  const playerIn = usePlayerIn();
   const [here, setHere] = useState(!late);
   useEffect(() => {
     if (here || !playerIn) return;

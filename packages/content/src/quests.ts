@@ -40,6 +40,12 @@ export interface QuestDef {
   readonly condition: string;
   /** The line shown when it is done. */
   readonly done: string;
+  /**
+   * What a flatmate texts about it while it is open, in their own voice.
+   * Never the rule itself: "1,200 by Day 7." is a HUD pill, not a text
+   * (Lane F, wave 90). Twelve words or fewer.
+   */
+  readonly nudge: string;
   readonly kind: QuestConditionKind;
   /** The number the condition compares against. */
   readonly target: number;
@@ -65,6 +71,7 @@ export const QUESTS: readonly QuestDef[] = [
     title: 'Pay the Rent',
     condition: '1,200 by Day 7.',
     done: 'Rent covered. The landlord has nothing on you.',
+    nudge: 'The rent jar is looking light. Feed it, please.',
     kind: 'balance-at-least',
     target: coins(1200),
     dueDay: 7,
@@ -76,6 +83,7 @@ export const QUESTS: readonly QuestDef[] = [
     title: 'Clean the Flat',
     condition: 'Above 85 by Day 3.',
     done: 'The flat is clean. Enjoy the four hours it lasts.',
+    nudge: 'Can we get this place sparkling? Asking for all of us.',
     kind: 'cleanliness-at-least',
     target: 85,
     dueDay: 3,
@@ -87,6 +95,7 @@ export const QUESTS: readonly QuestDef[] = [
     title: 'Pull Your Weight',
     condition: '4 chores by Day 5.',
     done: 'Four chores. Somebody noticed. Probably.',
+    nudge: 'Chores are not a spectator sport. Grab one.',
     kind: 'chores-done',
     target: 4,
     dueDay: 5,
@@ -98,6 +107,7 @@ export const QUESTS: readonly QuestDef[] = [
     title: 'Eat Like an Adult',
     condition: '3 days well fed.',
     done: 'Three fed days running. Look at you.',
+    nudge: 'Eat a real meal today. Midnight cereal does not count.',
     kind: 'days-fed',
     target: 3,
     dueDay: 6,
@@ -109,6 +119,7 @@ export const QUESTS: readonly QuestDef[] = [
     title: 'Meet the Roommates',
     condition: 'Say hello to all.',
     done: 'You know everyone here now. For better or worse.',
+    nudge: 'Come and say hello. We only bite on Mondays.',
     kind: 'roommates-met',
     /*
      * Everyone the flat draws beside the player: it sleeps four and the

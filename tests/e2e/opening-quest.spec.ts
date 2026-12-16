@@ -88,8 +88,8 @@ test('saying hello moves the opening quest', async ({ page }, testInfo) => {
 
   const card = page.getByTestId('quest-card');
   await expect(card).toContainText('Meet the Roommates');
-  // Nothing done yet shows no figure at all, which is the state we move off.
-  await expect(card).not.toContainText('%');
+  // Nobody met yet: the counted chip ("2 of 3", UI-278) has not moved off nought.
+  await expect(card).not.toContainText(/[1-9] of \d/);
 
   // The demo promise: somebody is within saying-hello range of where a new
   // player lands, and they are awake when the flat opens.
@@ -97,6 +97,6 @@ test('saying hello moves the opening quest', async ({ page }, testInfo) => {
     true,
   );
 
-  await expect(card).toContainText(/%/, { timeout: 10_000 });
+  await expect(card).toContainText(/1 of \d/, { timeout: 10_000 });
   expect(errors, errors.join('\n')).toEqual([]);
 });

@@ -58,8 +58,8 @@ describe('the maker identity kit', () => {
       expect(glass.material).toBe(dressed.materials.glass);
       expect((odd.material as Material).name).toBe('exhaust-soot');
       expect(ind.material).toBe(dressed.materials.indicatorRight);
-      // Four lamps, two badges, two plates.
-      expect(dressed.added).toHaveLength(8);
+      // Four lamps and two plates; the badge anchors stay bare.
+      expect(dressed.added).toHaveLength(6);
       const slots = new Set<string>();
       root.traverse((o) => {
         if (o instanceof Mesh) slots.add(o.name);

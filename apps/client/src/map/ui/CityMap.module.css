@@ -40,7 +40,7 @@
 
 .district {
   fill: var(--m-district);
-  stroke: rgb(255 255 255 / 10%);
+  stroke: var(--m-line);
   stroke-width: 1;
 }
 
@@ -179,7 +179,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
   transition: transform var(--m-fast) var(--m-ease);
 }
 
@@ -213,7 +213,7 @@
   box-shadow:
     0 0 0 3px var(--m-ground),
     0 0 0 5px var(--accent),
-    0 6px 14px rgb(0 0 0 / 55%);
+    0 6px 14px var(--m-shadow);
 }
 
 .markerLabel {
@@ -282,7 +282,7 @@
   background: var(--m-you);
   box-shadow:
     0 0 0 3px rgb(255 255 255 / 100%),
-    0 3px 8px rgb(0 0 0 / 50%);
+    0 3px 8px var(--m-shadow);
 }
 
 .playerPulse {
@@ -316,7 +316,13 @@
 
 /* ---------- Edge controls ---------- */
 
+/*
+ * The map's own keys wear the light finish: the kit draws them in night
+ * glass, which on the paper map left the unchosen levels near-invisible
+ * and the squares as dark tiles (coordinator, 16 December).
+ */
 .topRight {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   top: calc(8px + var(--safe-top));
   right: calc(8px + var(--safe-right));
@@ -330,7 +336,7 @@
   padding: 3px;
   border-radius: var(--m-radius);
   background: var(--m-surface);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  box-shadow: 0 6px 18px var(--m-shadow);
   backdrop-filter: blur(10px);
 }
 
@@ -369,12 +375,20 @@
 }
 
 .zoomStack {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   right: calc(8px + var(--safe-right));
   bottom: calc(8px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Pressed reads as pressed: the key sinks into the paper. */
+.topRight button:active:not(:disabled),
+.zoomStack button:active:not(:disabled) {
+  background: var(--c-device-line);
+  border-color: var(--c-device-line-strong);
 }
 
 .levelButton:focus-visible,
@@ -387,7 +401,9 @@
 
 /* ---------- The side sheet ---------- */
 
+/* Paper, like the map under it: the kit's keys inside read as ink on light. */
 .sheet {
+  composes: light from '../../ui/finish.module.css';
   position: absolute;
   top: calc(8px + var(--safe-top));
   bottom: calc(8px + var(--safe-bottom));
@@ -398,7 +414,7 @@
   overflow: hidden;
   border-radius: 16px;
   background: var(--m-surface);
-  box-shadow: 0 14px 40px rgb(0 0 0 / 50%);
+  box-shadow: 0 14px 40px var(--m-shadow);
   backdrop-filter: blur(14px);
   touch-action: pan-y;
   user-select: text;
@@ -680,7 +696,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 3px var(--m-ground),
-    0 6px 14px rgb(0 0 0 / 50%);
+    0 6px 14px var(--m-shadow);
   transform: translate(-50%, -50%);
 }
 
@@ -1153,7 +1169,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
 }
 
 .playerMode svg {
@@ -1186,7 +1202,7 @@
   color: var(--m-on-accent);
   box-shadow:
     0 0 0 2px var(--m-ground),
-    0 4px 10px rgb(0 0 0 / 45%);
+    0 4px 10px var(--m-shadow);
 }
 
 .pinKey > button::before {
@@ -1204,7 +1220,7 @@
   box-shadow:
     0 0 0 3px var(--m-ground),
     0 0 0 5px var(--accent),
-    0 6px 14px rgb(0 0 0 / 55%);
+    0 6px 14px var(--m-shadow);
 }
 
 /* A row: the quiet worded control, laid out left to right. */
@@ -1217,12 +1233,26 @@
   height: auto;
   min-height: 52px;
   padding: 6px 8px;
+  border-color: transparent;
   border-radius: var(--m-radius);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
   justify-content: flex-start;
   color: var(--m-text);
   font-family: var(--font-text);
   font-weight: 400;
   text-align: left;
+}
+
+@media (hover: hover) {
+  .rowKey > button:hover:not(:disabled) {
+    background: var(--m-surface-hover);
+  }
+}
+
+.rowKey > button:active:not(:disabled) {
+  background: var(--c-device-line);
 }
 
 .rowKey > button > span {

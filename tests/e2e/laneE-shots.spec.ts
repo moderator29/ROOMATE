@@ -52,7 +52,7 @@ test.describe('the money screens', () => {
 
     // The guard sheet, which is the one screen the founder has to read.
     await page.goto('/#send');
-    await page.getByTestId('send-to').fill('tinr0of');
+    await page.getByTestId('send-to').fill('freeloader');
     await page.getByTestId('send-amount').fill('600');
     await page.getByTestId('send-submit').click();
     await expect(page.getByTestId('send-guard')).toBeVisible();

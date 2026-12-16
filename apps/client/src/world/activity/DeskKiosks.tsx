@@ -7,7 +7,8 @@
  * logo. Built from the hall's kit finishes, merged into a few draws.
  */
 
-import { Suspense, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { Color, MeshStandardMaterial } from 'three';
 import { desksIn, type ActivityDeskDef } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
@@ -67,9 +68,9 @@ function Kiosk({ desk }: { readonly desk: ActivityDeskDef }): React.JSX.Element 
           <sphereGeometry args={[0.07, 12, 8]} />
         </mesh>
       </group>
-      <Suspense fallback={null}>
+      <ModelBoundary name="desk staff">
         <CharacterRig characterId="rider" motion={staff} />
-      </Suspense>
+      </ModelBoundary>
     </group>
   );
 }

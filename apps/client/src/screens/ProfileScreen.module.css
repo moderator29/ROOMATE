@@ -98,8 +98,51 @@
 }
 
 .badgeWon {
-  border-color: var(--c-jade);
-  color: var(--c-jade);
+  border-color: var(--c-earned);
+  color: var(--c-earned);
+}
+
+/*
+ * The moment a badge is won: the disc fills gold and settles, and its row
+ * glows once. No sound: controls and their screens make none.
+ */
+.badgeNew {
+  background: var(--c-earned);
+  color: var(--c-device-ink);
+  animation: earned 900ms var(--ease-smooth) both;
+}
+
+.justWon {
+  animation: glow 1600ms var(--ease-smooth) both;
+}
+
+@keyframes earned {
+  0% {
+    transform: scale(0.6);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-earned) 70%, transparent);
+  }
+
+  60% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--c-earned) 0%, transparent);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes glow {
+  30% {
+    background: color-mix(in srgb, var(--c-earned) 16%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgeNew,
+  .justWon {
+    animation: none;
+  }
 }
 
 /* The personality in the player's own words, under the name. */

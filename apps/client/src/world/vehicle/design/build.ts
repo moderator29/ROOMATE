@@ -106,7 +106,7 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
   const surface = new Surface(skin, design.dims.lengthM / 2);
   buildGlasshouse(pieces, shape, detail);
   buildLamps(pieces, surface, shape, maker.lights, detail);
-  buildFaces(pieces, surface, shape, maker, bible.badge, detail);
+  buildFaces(pieces, surface, shape, maker, detail);
   buildTrim(pieces, surface, shape, detail);
   buildInterior(pieces, shape, detail);
   if (design.roofSign === true) {

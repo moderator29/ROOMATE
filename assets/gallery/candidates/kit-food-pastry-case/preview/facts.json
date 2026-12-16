@@ -1,0 +1,47 @@
+{
+  "bytes": 128888,
+  "triangles": 3376,
+  "vertices": 2415,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "marble", "glass-clear"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 662
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 857
+    },
+    { "name": "marble-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 5712 },
+    {
+      "name": "marble-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17694
+    },
+    {
+      "name": "marble-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2900
+    }
+  ],
+  "textureBytes": 27825,
+  "sizeMetres": [0.9, 0.455, 0.5],
+  "min": [-0.45, 0, -0.25],
+  "max": [0.45, 0.455, 0.25],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

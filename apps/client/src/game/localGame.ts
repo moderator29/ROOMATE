@@ -54,6 +54,8 @@ import {
   HOME_COMFORT,
   HOME_COPY,
   INSULATION,
+  weeklyRentForHome,
+  QUEST_COPY,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -125,6 +127,8 @@ import {
   stepNeeds,
   frameStepSeconds,
   stepQuests,
+  questTarget,
+  questValue,
   tickClock,
   useItem,
   daysUntilRent,
@@ -170,7 +174,11 @@ import { readFlatSave, writeFlatSave, type FlatSave } from '../state/flatSave.ts
 import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
+import { useJar } from '../state/jar.ts';
 import { useNetStore } from '../net/store.ts';
+import { simHeldNow } from '../state/pause.ts';
+import { useQuestsDone } from '../state/questsDone.ts';
+import { debugEnabled } from '../perf/stats.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -192,6 +200,7 @@ import {
   type GameState,
   type ItemUse,
   type PairView,
+  type QuestEvent,
 } from './store.ts';
 import { tellStory } from '../story/missions/bus.ts';
 import { debugHour } from '../perf/stats.ts';
@@ -257,6 +266,8 @@ interface LocalState {
   household: HouseholdState;
   director: DirectorState;
   quests: QuestState;
+  /** The last quest finished or missed, for the card's moment. */
+  questEvent: QuestEvent | null;
   rng: RngState;
   x: number;
   z: number;
@@ -451,13 +462,29 @@ function cameFromAway(): boolean {
   return seen !== null && seen !== usePlace.getState().place;
 }
 
+/** A debug moment holds long enough for a slow machine's screenshot. */
+const DEBUG_MOMENT_HOLD_MS = 20_000;
+
+declare global {
+  interface Window {
+    /**
+     * Behind `?debug=1` only: end the open quest's moment on demand, won or
+     * missed, so the e2e can photograph the pill's best beat without playing
+     * a week. It shows the moment only; nothing is paid or recorded, and it
+     * holds for 20 s rather than 3.2 s so a slow machine can photograph it.
+     */
+    __roomateQuestMoment?: (kind: QuestEvent['kind']) => boolean;
+  }
+}
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   /* The place being played: the flat unless the player is somewhere else. */
   const home: InteriorDef = options.interior ?? FLAT_3B;
   const rng = createRng(seedFromString(options.seed ?? home.id));
   const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
-  const household = resumed.household;
+  /* Rent follows the home the household is in now, by its tier. */
+  const household = { ...resumed.household, rentMinor: weeklyRentForHome(home.id) };
   /* Who else lives here: when the flat is full, one AI roommate makes way, by the house seed. */
   const cast = houseCast(options.playerId, options.seed ?? home.id);
   const state: LocalState = {
@@ -472,7 +499,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     needs: resumed.needs,
     household,
     director: createDirector(rng),
-    quests: createQuestState(),
+    // Jobs finished on an earlier visit stay finished, and are never paid twice.
+    quests: { ...createQuestState(), completed: [...useQuestsDone.getState().done] },
+    questEvent: null,
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
@@ -838,6 +867,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ),
       landlord: state.landlord,
     };
@@ -864,6 +894,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     state.landlord = chargeArrears(state.landlord, arrears);
     if (state.confrontationId !== null || state.pendingEvent) return;
@@ -872,6 +903,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     if (!check.due) return;
     state.landlord = serveNotice(state.landlord, state.clock.day);
@@ -972,9 +1004,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
+      questValue: quest ? questValue(quest, questContext()) : 0,
+      questTarget: quest ? questTarget(quest, questContext()) : 0,
+      questEvent: state.questEvent,
       daysUntilRent: daysUntilRent(state.clock),
       roommates: roommates.map((mate) => {
         const agent = state.agents.agents.find((a) => a.id === mate.id);
@@ -1202,6 +1238,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    tellStory({ type: 'did', verb: effects.verb, target: effects.objectId });
     // What the comedy layer may remark on once this step is finished. The
     // player's own line below is the flat's answer; the aside is a
     // roommate's, and `remark` lets at most one of them land.
@@ -1406,6 +1443,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
      */
     if (nextClock.day > previous.day) knockForRent();
 
+    /* A new day: a roommate may ask the player to chip in (seeded, once a day). */
+    if (nextClock.day > previous.day) {
+      useJar.getState().hearRoommates(
+        comedySeed,
+        state.agents.agents.map((agent) => agent.id),
+        options.playerId ?? 'boss',
+        wholeMinute(nextClock),
+      );
+    }
+
     stepComedy();
 
     // A day finished without going hungry counts towards the eating quest.
@@ -1445,6 +1492,21 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.quests = quests.state;
     state.household = quests.household;
     for (const done of quests.completed) say(done.done, nowMs);
+    if (quests.completed.length > 0) {
+      useQuestsDone.getState().note(quests.completed.map((done) => done.id));
+    }
+    const finished = quests.completed[0];
+    const missed = quests.failed[0];
+    if (finished !== undefined) {
+      state.questEvent = { kind: 'done', title: finished.title, line: finished.done, at: nowMs };
+    } else if (missed !== undefined) {
+      state.questEvent = {
+        kind: 'missed',
+        title: missed.title,
+        line: QUEST_COPY.failed,
+        at: nowMs,
+      };
+    }
 
     /*
      * The flat's one aside for this step. Three crossings it cannot work
@@ -1479,6 +1541,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
+    // Paused or reading the day recap alone, the flat stands still.
+    if (simHeldNow()) return;
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
     if (useShowcase.getState().run === null) stepSim(dt, nowMs);
@@ -1515,6 +1579,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * wrong time. `cameFromAway` read this a moment ago, in the same
        * render, which is what tells coming home from closing a screen.
        */
+      if (debugEnabled()) {
+        window.__roomateQuestMoment = (kind) => {
+          const open = activeQuest(state.quests, questContext());
+          if (open === undefined) return false;
+          const line = kind === 'done' ? open.done : QUEST_COPY.failed;
+          state.questEvent = {
+            kind,
+            title: open.title,
+            line,
+            at: performance.now(),
+            holdMs: DEBUG_MOMENT_HOLD_MS,
+          };
+          push();
+          return true;
+        };
+      }
       push();
       useGameStore.getState().patch({ humourPlace: usePlace.getState().place });
       useComedy.getState().setAnswerer('solo', answerComedyAlone);
@@ -1523,6 +1603,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     stop: () => {
       if (running) save();
       running = false;
+      delete window.__roomateQuestMoment;
       useComedy.getState().setAnswerer('solo', null);
       document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);

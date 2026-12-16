@@ -10,7 +10,7 @@
  */
 
 import { useMemo } from 'react';
-import { TILL_ALONG, type Brand, type UnitSlot } from '@roomate/content';
+import { MATERIAL_LIBRARY, TILL_ALONG, type Brand, type UnitSlot } from '@roomate/content';
 import { menuBoardTexture } from './brandTextures.ts';
 import { finishOf, yaw } from './finish.ts';
 import { SignFace } from './SignFace.tsx';
@@ -22,7 +22,7 @@ export interface FoodCounterProps {
   readonly night: boolean;
 }
 
-const STEEL = '#b9bec4';
+const STEEL = MATERIAL_LIBRARY['brushed-steel'];
 
 export function FoodCounter({ slot, brand, brands, night }: FoodCounterProps): React.JSX.Element {
   const { width: W, depth: D, height: H } = slot;
@@ -63,11 +63,19 @@ export function FoodCounter({ slot, brand, brands, night }: FoodCounterProps): R
       {/* The kitchen line: steel units, a hob, a hood over them. */}
       <mesh position={[0, 0.45, back + 0.65]}>
         <boxGeometry args={[W - 0.8, 0.9, 0.7]} />
-        <meshStandardMaterial color={STEEL} roughness={0.35} metalness={0.6} />
+        <meshStandardMaterial
+          color={STEEL.colour}
+          roughness={STEEL.roughness}
+          metalness={STEEL.metalness}
+        />
       </mesh>
       <mesh position={[0, boardY - boardH / 2 - 0.3, back + 0.75]}>
         <boxGeometry args={[W - 1.2, 0.45, 0.9]} />
-        <meshStandardMaterial color={STEEL} roughness={0.3} metalness={0.7} />
+        <meshStandardMaterial
+          color={STEEL.colour}
+          roughness={STEEL.roughness}
+          metalness={STEEL.metalness}
+        />
       </mesh>
       {/* Menu boards on the back wall, tilted down to the queue. */}
       {[-1, 1].map((side) => (

@@ -50,6 +50,12 @@ export interface HouseholdState {
    * cleared the moment the arrears are paid in full.
    */
   readonly lateFeesMinor: number;
+  /**
+   * The home's weekly rent (or an owned home's upkeep), in minor units, from
+   * its tier (`weeklyRentForHome`). Rent day charges this, never one figure
+   * for every home.
+   */
+  readonly rentMinor: number;
 }
 
 export interface InteractWorld {

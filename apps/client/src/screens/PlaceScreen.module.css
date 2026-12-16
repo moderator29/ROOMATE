@@ -178,3 +178,36 @@
     margin-inline: auto;
   }
 }
+
+/*
+ * A phone held sideways is 390 tall: stacked, the plan sat under the picker
+ * and below the fold (Lane F, wave 90). Short screens put the picker beside
+ * the plan, and the footer on one line: nudges, what is picked, the button.
+ */
+.layout {
+  display: grid;
+  gap: var(--s-3);
+}
+
+@media (max-height: 560px) and (min-width: 640px) {
+  .layout {
+    grid-template-columns: minmax(180px, 34%) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .plan {
+    width: min(100%, calc(52vh * var(--ratio)));
+    margin-block: var(--s-2);
+  }
+
+  .foot {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .foot > :last-child {
+    grid-column: 3;
+    width: auto;
+  }
+}

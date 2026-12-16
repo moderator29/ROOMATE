@@ -23,6 +23,7 @@ import {
   footprintBounds,
   seedTraffic,
   stepTraffic,
+  trafficCapacity,
   vehiclePose,
   type Bounds,
   type SignalNode,
@@ -153,8 +154,9 @@ export function Traffic({
    * the player is driving: it is written every frame like the moving
    * fleet, and it must not be able to push a vehicle off the road.
    */
-  const capacity = TRAFFIC.maxVehicles + 1 + parked.length;
-  const firstParked = TRAFFIC.maxVehicles + 1;
+  const road = useMemo(() => trafficCapacity(lanes), [lanes]);
+  const capacity = road + 1 + parked.length;
+  const firstParked = road + 1;
   /* A street has eighteen lanes and the fleet is stepped every frame, so
      finding a vehicle's lane by scanning the list was forty searches of
      eighteen, sixty times a second, to answer a question that never

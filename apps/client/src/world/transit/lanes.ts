@@ -11,7 +11,7 @@
 
 import { DRIVE_SIDE, ROAD_CLASSES, ROAD_SECTION_OF_DISTRICT, TRAFFIC } from '@roomate/content';
 import { trafficLane, type TrafficLane } from '@roomate/sim';
-import type { DistrictLayout } from '@roomate/world';
+import type { Bounds, DistrictLayout } from '@roomate/world';
 
 /**
  * The right-hand side of a street, looking along it: traffic keeps right.
@@ -51,13 +51,50 @@ export function laneOffsetOf(layout: DistrictLayout): number | null {
   return best;
 }
 
+/** Within this of the district's edge, a street end is on it. */
+const EDGE_M = 0.5;
+
+function onEdge(point: { readonly x: number; readonly z: number }, bounds: Bounds): boolean {
+  return (
+    Math.abs(point.x - bounds.minX) < EDGE_M ||
+    Math.abs(point.x - bounds.maxX) < EDGE_M ||
+    Math.abs(point.z - bounds.minZ) < EDGE_M ||
+    Math.abs(point.z - bounds.maxZ) < EDGE_M
+  );
+}
+
+/**
+ * A street's ends, each carried on `TRAFFIC.runOutM` past the district's
+ * edge where it meets the edge, so the ring a vehicle runs round wraps out
+ * of sight. An end inside the district (a street that stops at another) is
+ * left where it is: running it on would drive through the block beyond.
+ */
+function runOut(
+  street: DistrictLayout['streets'][number],
+  bounds: Bounds,
+): { readonly from: { x: number; z: number }; readonly to: { x: number; z: number } } {
+  const dx = street.to.x - street.from.x;
+  const dz = street.to.z - street.from.z;
+  const length = Math.hypot(dx, dz);
+  const ux = length === 0 ? 0 : dx / length;
+  const uz = length === 0 ? 0 : dz / length;
+  const before = onEdge(street.from, bounds) ? TRAFFIC.runOutM : 0;
+  const after = onEdge(street.to, bounds) ? TRAFFIC.runOutM : 0;
+  return {
+    from: { x: street.from.x - ux * before, z: street.from.z - uz * before },
+    to: { x: street.to.x + ux * after, z: street.to.z + uz * after },
+  };
+}
+
 /**
  * Both directions of every street in a district.
  *
- * Priority — who goes first where two streets cross — is the lane's length,
- * which makes the long through-streets the main roads without anybody having
- * to mark them. Oncoming lanes never cross each other, so the two sides of
- * one street never argue.
+ * Priority — who goes first where two streets cross — is the street's own
+ * length, which makes the long through-streets the main roads without
+ * anybody having to mark them. Oncoming lanes never cross each other, so the
+ * two sides of one street never argue. Each lane runs on past the edge
+ * (`runOut`), outside every crossing, so the junctions and their lights are
+ * the same ones they were.
  */
 export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] {
   const lanes: TrafficLane[] = [];
@@ -66,6 +103,9 @@ export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] 
     const dx = street.to.x - street.from.x;
     const dz = street.to.z - street.from.z;
     const side = nearSide(dx, dz);
+    const streetM = Math.hypot(dx, dz);
+    const priority = Math.round(streetM);
+    const { from, to } = runOut(street, layout.bounds);
     /*
      * Half the carriageway, halved again: the middle of its own side of the
      * road. The pavement eats into the street's width from each kerb, so
@@ -75,18 +115,24 @@ export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] 
     const drivableHalf = Math.max(1.6, street.width / 2 - layout.def.grid.pavement);
     const offset = painted ?? Math.min(TRAFFIC.laneOffsetM, drivableHalf / 2);
     lanes.push(
-      trafficLane(
-        `${street.id}-out`,
-        { x: street.from.x + side.x * offset, z: street.from.z + side.z * offset },
-        { x: street.to.x + side.x * offset, z: street.to.z + side.z * offset },
-      ),
-    );
-    lanes.push(
-      trafficLane(
-        `${street.id}-back`,
-        { x: street.to.x - side.x * offset, z: street.to.z - side.z * offset },
-        { x: street.from.x - side.x * offset, z: street.from.z - side.z * offset },
-      ),
+      {
+        ...trafficLane(
+          `${street.id}-out`,
+          { x: from.x + side.x * offset, z: from.z + side.z * offset },
+          { x: to.x + side.x * offset, z: to.z + side.z * offset },
+          priority,
+        ),
+        streetM,
+      },
+      {
+        ...trafficLane(
+          `${street.id}-back`,
+          { x: to.x - side.x * offset, z: to.z - side.z * offset },
+          { x: from.x - side.x * offset, z: from.z - side.z * offset },
+          priority,
+        ),
+        streetM,
+      },
     );
   }
   return lanes;

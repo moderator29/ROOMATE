@@ -3747,6 +3747,7 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - `wornModels.test.ts` is a ratchet: the list can only shrink. A new sold item without a drawn mesh fails, and so does a listed item that has since got one.
 - Garments are skinned to the rig, never rigid shells. The wool jumper on the 28-joint rig is the template; the most-bought tops come back first (tee, hoodie, jacket, then jeans and shorts).
 - The flat stages its dressing: shell, seats, beds, fridge and hob first; decor, the cat and the interior HDR arrive after the player's raccoon, an idle moment and 6 s (`LATE_DRESSING`). Films and stills draw everything at once. First load 7.15 MB.
+
 ## 15 December 2026, late: Flat 3B's bigger plan, window views and prop materials (Lane B)
 
 - **Flat 3B grows to 18 by 9 metres and gains four rooms: a study, a terrace, Bedroom C and a dressing nook.** Bedroom C holds `bed-c`, the Boss Lady's bed. It is personal: a desk with a laptop, a wall planner, a neat shelf and one guilty laundry pile. The laundry moves east to make room for a bathroom door from the corridor. The corridor now has five doors. Every room centre stays clear of furniture by at least the raccoon's radius, so the reachability test holds without being loosened.
@@ -3759,3 +3760,82 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **2026-12-16: Kitchen fronts are shaker doors built in code, not the dark kit unit (Lane B).** Before, `counter` drew `rm-kitchen-unit-dark`, whose diamond pattern the room review sent back. Now each door is a charcoal panel inside four proud rails with a slim steel bar pull. Wall runs get a 0.55 m pale tile splashback. A counter marked `freestanding` (the island) gets doors on both sides and no splashback. The GLB is no longer fetched.
 - **2026-12-16: Bedroom C's view of the toilet is fixed by moving the toilet, not the wall (Lane B).** It moves to x 10.6, away from the x 12 partition, which lets the bed and the toilet stop reading as one room through the cut-away. The basket and the plant move with it.
 - **2026-12-16: Tuesday slimmed to 437 KB (Lane B).** `tools/meshy/slim-pet.ts` drops translation and scale tracks that hold the rest pose. It resamples rotations to under a degree and moves the texture to 512 px WebP. All 16 clips are kept. Why: late-loading files now have a 4 MB budget, and she was the largest of them.
+
+## 2026-12-15: one brass, one steel, one oak (Lane G, material library)
+
+- **Each finish is defined once, in `MATERIAL_LIBRARY` (`packages/content/src/materials/library.ts`).** Brass is `#c9a46a` (roughness 0.3, metal). Brushed steel is `#bcbebf` (0.35). Black steel is `#2c2d2e`. The world, the flat and the kit all read these values, which replace 17 separate hex values.
+  - The before and after swatches are in `docs/screens/materials/brass-steel-before-after.png`.
+  - The Overnight's "brass" is kept, because it is the hotel brand's palette colour (`overnight.test.ts`), not a metal finish.
+- **The flat's oak floor is now the kit's oak.** `oak-boards` is a new `PBR_SETS` entry. It is baked by `pnpm textures:oak-boards` from the same Poly Haven `oak_veneer_01` (CC0) as the kit's furniture, laid as 20 cm by 1 m staggered boards. `FLOOR_SURFACES.oak` takes its colour and roughness from the library.
+  - The old ambientCG `oak-light` set stays for anything else that names it.
+  - The roughness is blurred and the WebP quality tuned, so the 1k set is 209 KB, 24 KB more than `oak-light`. First load stays under 8 MB.
+  - Before and after: `docs/screens/materials/oak-floor-before-after.jpg`.
+- **Kit furniture loads through `useAssetGLTF`.** `FurnitureModel` used plain `useGLTF`, so a kit model whose intake wrote KTX2 textures threw "setKTX2Loader must be called" and took the flat canvas down. It now uses the same KTX2-wired loader as the mall.
+- **Nothing the flat loads on its first visit uses KTX2.** Once the loader was wired, the four KTX2 kit models in the flat pulled in the 262 KB Basis transcoder. These are coffee-mug-rings, dumbbell-stray, print-blocks and print-landscape. They are re-taken in with `--no-ktx2` (WebP), and each file is smaller. First load: 7.80 MB as served.
+- **2026-12-15: The motto's two curves, and where it is said (Lane H).** Built on the plan above:
+  - **Smooth** is `cubic-bezier(0.45, 0, 0.2, 1)` over 380 ms for arrivals: calm and long, never a snap. Screen changes, side sheets, modals, the screen sheet and end-of-day cards move on it. Exits stay shorter than entrances.
+  - **Chaos** is a quick overshoot with a small bounce back, 420 ms, and only comedy (`comedy/`, `motto/`) may use it; the guard fails the build otherwise. A menu that bounces stops being calm, and the joke only works against calm.
+  - **The full motto is fourteen words**, past the twelve a line may carry, so it is always set as its two halves on two lines.
+  - **The stamp is rare:** the first comedy sting of a visit, then at most one in four minutes, three a visit. Silent; the sting that set it off is the scene's sound.
+  - **Signed off once a night, not twice:** Lights Out carries the sign-off, the day recap and the week card before it do not. The shared clip carries it in its frame.
+  - **Loading keeps the founder's own brand lines** (10 December) as the first seven calm lines; the boot card's old joke lines gave way to them, because loading is the calm half.
+
+- 2026-12-15 — **Lane H, the night's decisions (motto branch).**
+  - **Kept outfits start barefoot.** Keeping an outfit leaves the feet out, and slippers worn on the day never change which outfit reads as on. Why: barefoot is the default and no outfit puts footwear on by itself (10 December); shoes are the day's choice, not the look.
+  - **A caught model failure is not an uncaught error.** React Three Fiber reports every error a boundary catches through `reportError`, which the browser shows as "Uncaught". `ModelBoundary` marks what it caught and stops only that report. Why: the room already did without the chair; the console must not cry wolf.
+  - **Late models fade on cloned materials, not shared ones.** Materials are shared between copies of a model, so the 250 ms fade works on clones and restores the originals after. Room-sized boundaries (the flat, the jump scene) do not fade: fading every material at once costs more than the pop it hides.
+  - **On a phone held sideways the top edge is three things:** clock and coins, the phone, pause. Hide-HUD and Ask Nosy live in the pause sheet. Why: wave 53 counted nine controls at 844 wide.
+  - **The coin chip shows the coin and the figure, no "Yours".** This replaces the 14 December ruling that the bar says "yours" at every size. Why: wave 53, "Yours 320" read as a riddle; the screen reader still hears "Your coins".
+  - **Greyed pair chips are left out on short screens.** This replaces "dimmed, never removed" there. Why: four rows beside the scene; only what can be done.
+  - **The title's overhead wires are gone.** Why: they crossed the wordmark at every size and no camera move cleared all four; masts and arms still read as a tram line.
+  - **Clips record MP4 (H.264) first and end on a 1.5 s motto card.** Why: MP4 plays in every chat app a clip gets sent to; the card is the sign-off.
+
+- 2026-12-15 — **Lane H, money, pause and the light sheets (motto branch).**
+  - **The phone speaks for the Jar, the HUD for you.** The phone's status bar reads "Jar 250" under a piggy bank, and the Wallet app is named Jar with the same icon; the HUD coin pill keeps the crown coin and your own figure. Why: two figures with one icon read as one purse (coordinator, money item 1).
+  - **A ticket asks before it spends.** Tonight's buy key opens "Not now / Pay 32"; a refusal shows the reason and Try again, sent as a new request id. Why: one tap moved coins with no confirmation.
+  - **One icon per activity, keyed by every ActivityId** (`world/activity/activityIcons.ts`), so a new activity does not compile without its glyph.
+  - **Gold is the key that spends or sets you off.** A new `gold` Button variant (real `--c-earned`, graphite type) carries "Confirm and go", the till's Pay and the recap's Continue. This narrows the 19:00 ruling that every primary key is off-white. Why: coordinator waves 52, 90 and 91.
+  - **Pause holds the solo flat, and so does the day recap.** The solo loop does not step while the pause sheet or recap is up and nobody else is connected; online, the room keeps going and only the local view waits. Why: "Paused" paused nothing and rent day crept closer under the recap.
+  - **The light finish is one shared class** (`ui/finish.module.css`) worn by the wardrobe, the order sheet, the activity card and the day recap, and `Sheet` takes `finish="light"`. The map moves to paper and ink in its own tokens. Why: the dark console panels did not match the phone or the benchmark.
+
+## 2026-12-16: the first load ends at a defined moment (Lane G, perf)
+
+- **The first load ends when the player can play, not when the network goes quiet.**
+  - The client sets `performance.mark('roomate:first-playable')` two frames after the player's raccoon model is in (`perf/playerFirst.ts`). It is a standard API, so the production build carries no debug global.
+  - `perf:first-load` counts every file asked for up to that mark plus 1 s (`FIRST_PLAYABLE_SETTLE_MS`). The 8 MB budget is unchanged.
+- **Late files are measured and budgeted, never hidden.**
+  - Anything asked for after that moment is listed as "arrives late" in its own column of `docs/perf/BUDGETS.md`, with its own budget (`FIRST_LOAD_BUDGET.lateBytes`, 3 MB, the coordinator's figure). It fails when over.
+  - Files are sorted by when they were asked for, not when they finished. `report.test.ts` holds this with the case that used to race: the Boss Lady.
+- **What the game holds back waits for the player, with no timer.**
+  - `useArriveLate` used `usePlayerFirst`, whose 6 s fallback let the dressing and the late roommates start before the player was in on a slow machine. Here the player appeared 33 s after the flat opened, so the same build measured 7.77 MB one run and 2.44 MB the next.
+  - It now uses `usePlayerIn`: the player's model is in, or no rig is loading. A rig that fails unmounts and frees it. The crowd keeps its 6 s fallback.
+- **For now a late overrun is reported but does not fail the run.**
+  - Measured 16 December: first load 6.29 MB (pass); arrives late 5.44 MB against 3 MB.
+  - The largest late files belong to other lanes: Tuesday the cat 852 KB, the Boss Lady 609 KB, the HDR 346 KB.
+  - Lane G slimmed its own late kit pieces, from 6.46 MB to 5.44 MB (`docs/screens/perf/late-dressing-slim.jpg`).
+  - The run prints FAIL for late and BUDGETS.md shows it, but only the first load sets the exit code, so CI does not go red on other lanes' files. The main coordinator decides the late budget or asks the owners to slim.
+
+## 16 December 2026: money you can trust (Lane S, systems and economy)
+
+- **Every one-off earning carries a key, and a key is paid once.** Story rewards are paid under `story:<mission id>` (`creditOnce`, `packages/sim/src/economy/earnings.ts`). The key is saved in the Jar with the coins, and the Jar is written before the purse moves. A claim lost between two saves closes the debt on the next load, and nothing is paid again. Why: a reload could pay a reward twice (STORY-023).
+- **Send reaches only the flat's roommates, once per press (UI-299).** No server-backed transfer to another player exists yet. Coins typed out to any other handle left the purse and arrived nowhere. `reviewSend` now takes the flat's handles and stops any other one ("For now, coins go only to your roommates."). A send is keyed per form (`transferOnce`), so a double tap leaves once. The Jar's gold lead action is the Stash, not Send. Why: no button may destroy coins.
+- **Roommates ask you for money, in character (UI-300).** At most one ask a day, drawn from the house seed and the day (`roommateAskToday`). The Freeloader asks most and for the least defensible things. Asks lapse after three days, and no more than two are open at once. Tuning is in `ROOMMATE_ASKS`.
+- **"Coins earned" is a lifetime total (UI-308).** `stats.coinsEarnedMinor` counts wages, chore pay and story rewards, never refunds or coins taken out of the Stash. The tile can only go up.
+- **Ruling, 16 December (main coordinator): the late budget is 4 MB**, and it stays report-only until three big late files are slimmed. Their owners and targets:
+
+  | File          | Now    | Target         | Owner  |
+  | ------------- | ------ | -------------- | ------ |
+  | Tuesday       | 852 KB | 450 KB or less | Lane B |
+  | the Boss Lady | 609 KB | 350 KB or less | Lane C |
+  | the sky       | 346 KB | about 150 KB   | Lane G |
+
+  When late measures under 4 MB, the run fails on late too (`tools/perf/first-load.ts`), and the date goes here.
+
+- **Light-only skies load a 256 HDR.** `tools/render/downsize-hdri.py` now also writes 256 x 128 files (a 4x4 linear mean of the 1k). The flat's sky drops from 346 KB to 79 KB as served. The flat's light by day and at night is unchanged: `docs/screens/perf/hdri-256-before-after.jpg`. Backdrops keep the 1k file.
+
+## 16 December 2026, early morning: you are dealt your raccoon, the creator dresses it (main coordinator)
+
+- **The founder's 10 December ruling stands: the player does not pick a character; the game deals one, free.** `CreateCharacterScreen.tsx` currently lets the player pick from the grid (UI-350), and "Who you were dealt" opens a spin that always refuses (UI-349, `spinService.ts:55-59`). Both are wrong against his ruling.
+- **What the creator becomes:** the deal first (the tenancy reveal from `SPIN.md`), then the creator dresses and shapes the raccoon you were dealt: build, personality, wearables. The cast grid stays as a gallery to view and turn, never to pick, with "Picking your own is not available yet" and no price.
+- **Until the hosted spin migration is approved by the founder**, the deal runs on the device with the same `packages/sim/src/spin/draw.ts` and a device seed, so the screen never refuses. It is stored as a local deal and replaced by the server's committed spin once that is live. The guest is told nothing false: the screen does not claim the server proved it.
+- Why: his words decide this, and a spin that always refuses is a dead end on the first screen a new player sees.

@@ -11,15 +11,25 @@
  *
  * Junction control: the interior crossroads nearest the district's middle is
  * signalled (the district card's "one signalled junction"); every other
- * interior crossroads and T gives way; the four corners are plain bends.
+ * crossroads gives way.
  * Every stretch between junctions long enough for one has a zebra at its
- * middle. Pure: tested in `districtNetwork.test.ts`.
+ * middle.
+ *
+ * Run-outs (15 December): every street that meets the district's edge goes
+ * on past it for `TRAFFIC.runOutM`, as a plain stretch with no crossing, to
+ * a road end out in the city. The traffic's lanes run on with it and wrap
+ * out there, past where a vehicle is drawn (`transit/lanes.ts`), so a car
+ * leaving the district drives away down a road rather than vanishing at the
+ * edge or crossing open ground. The district's own junctions keep their
+ * control; the edge's bends and T's become plain give-way crossings.
+ * Pure: tested in `districtNetwork.test.ts`.
  */
 
 import {
   carriagewayWidth,
   ROAD_CLASSES,
   ROAD_SECTION_OF_DISTRICT,
+  TRAFFIC,
   type RoadNetwork,
   type RoadNode,
   type RoadSegment,
@@ -28,6 +38,9 @@ import type { DistrictLayout } from '@roomate/world';
 
 /** A stretch this long gets a zebra at its middle. */
 const ZEBRA_FROM = 40;
+
+/** The run-outs are straight and plain: sampled this coarsely, they cost a tenth as much. */
+const RUN_OUT_SAMPLE_M = 10;
 
 export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
   const classId = ROAD_SECTION_OF_DISTRICT[layout.def.kind];
@@ -55,10 +68,7 @@ export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
   const nodes: RoadNode[] = [];
   xs.forEach((x, i) =>
     zs.forEach((z, j) => {
-      const edgeX = i === 0 || i === xs.length - 1;
-      const edgeZ = j === 0 || j === zs.length - 1;
-      const control: RoadNode['control'] =
-        edgeX && edgeZ ? 'end' : id(i, j) === signalled ? 'signals' : 'give-way';
+      const control: RoadNode['control'] = id(i, j) === signalled ? 'signals' : 'give-way';
       nodes.push({ id: id(i, j), x, z, control, ...(control === 'signals' ? { box: true } : {}) });
     }),
   );
@@ -85,6 +95,31 @@ export function districtRoadNetwork(layout: DistrictLayout): RoadNetwork {
       const length = (xs[i + 1] ?? 0) - (xs[i] ?? 0);
       segments.push(stretch(id(i, j), id(i + 1, j), length, `${layout.def.id}-e${j}-${i}`));
     }
+  });
+
+  /* The run-outs: each edge junction's street carried on past the edge. */
+  const { minX, maxX, minZ, maxZ } = layout.bounds;
+  const out = TRAFFIC.runOutM;
+  const runOut = (from: string, x: number, z: number, name: string): void => {
+    nodes.push({ id: `${name}-end`, x, z, control: 'end' });
+    segments.push({
+      id: name,
+      classId,
+      from,
+      to: `${name}-end`,
+      via: [],
+      crossings: [],
+      sampleM: RUN_OUT_SAMPLE_M,
+      furniture: 'lamps',
+    });
+  };
+  xs.forEach((x, i) => {
+    runOut(id(i, 0), x, minZ - out, `${layout.def.id}-out-n${i}-s`);
+    runOut(id(i, zs.length - 1), x, maxZ + out, `${layout.def.id}-out-n${i}-n`);
+  });
+  zs.forEach((z, j) => {
+    runOut(id(0, j), minX - out, z, `${layout.def.id}-out-e${j}-w`);
+    runOut(id(xs.length - 1, j), maxX + out, z, `${layout.def.id}-out-e${j}-e`);
   });
 
   return { id: `${layout.def.id}-roads`, seed: layout.def.seed, nodes, segments };

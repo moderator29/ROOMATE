@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 14120,
+      "bytes": 10468,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb"
@@ -46,7 +46,7 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 11128,
+      "bytes": 7476,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod1.glb"
@@ -66,14 +66,14 @@
         "triangles": 120,
         "textureSize": 128
       },
-      "bytes": 8432,
+      "bytes": 4780,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod2.glb"
     }
   ],
-  "totalBytes": 33680,
+  "totalBytes": 22724,
   "downloadBudget": 250000,
   "pass": true,
-  "date": "2026-12-15"
+  "date": "2026-12-16"
 }

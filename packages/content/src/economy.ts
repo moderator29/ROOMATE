@@ -258,3 +258,83 @@ export const RESALE_SHARE = 0.6;
 
 /** The first level costs this much experience; each one after costs more. */
 export const XP_BASE = 120;
+
+/** One thing a roommate might ask the player to chip in for. */
+export interface RoommateAsk {
+  /** The note on the request, in the roommate's voice. Twelve words or fewer. */
+  readonly note: string;
+  readonly amountMinor: number;
+}
+
+/**
+ * Roommates ask the player for money, each in their own way. The sim draws
+ * one ask a day at most, from the house seed (`roommateAskToday` in
+ * `packages/sim/src/economy/asks.ts`), so every machine agrees.
+ *
+ * - The Freeloader asks most, for the least defensible things.
+ * - The Bill-Payer asks for exact shares of real bills, rarely.
+ * - The Boss asks for "investments".
+ * - The Boss Lady asks for the flat fund, and means it.
+ */
+export const ROOMMATE_ASKS = {
+  /** No more open asks from roommates than this; the next waits. */
+  openMax: 2,
+  /** An ask nobody answered lapses after this many days. */
+  lapseDays: 3,
+  byRoommate: {
+    freeloader: {
+      chancePerDay: 0.35,
+      thanks: ['Legend. I will pay you back. Spiritually.', 'You are my favourite. Today.'],
+      huff: ['Wow. Okay. I will just starve then.', 'Noted. In my diary. In pen.'],
+      asks: [
+        { note: 'Snacks. Emergency snacks.', amountMinor: coins(12) },
+        { note: 'Bus fare. Probably.', amountMinor: coins(8) },
+        { note: 'Lent my charger to someone. Need a new one.', amountMinor: coins(20) },
+        { note: 'Your half of the pizza I ate.', amountMinor: coins(15) },
+      ],
+    },
+    billpayer: {
+      chancePerDay: 0.12,
+      thanks: ['Received. Logged. Thank you.', 'Square. I updated the spreadsheet.'],
+      huff: ['I will add it to the tab. With interest.', 'The spreadsheet remembers.'],
+      asks: [
+        { note: 'Your share of the internet, to the coin.', amountMinor: coins(18) },
+        { note: 'Washing-up liquid. Receipt on the fridge.', amountMinor: coins(4) },
+      ],
+    },
+    boss: {
+      chancePerDay: 0.15,
+      thanks: ['Smart move. You will see returns.', 'Welcome to the team.'],
+      huff: ['Your loss. Big loss. Huge.', 'Fine. Less for you later.'],
+      asks: [
+        { note: 'Investment opportunity. Do not ask questions.', amountMinor: coins(30) },
+        { note: 'Team spirit fund. Team is me.', amountMinor: coins(10) },
+      ],
+    },
+    bosslady: {
+      chancePerDay: 0.1,
+      thanks: ['Thank you. The flat thanks you too.', 'Good. Someone here is an adult.'],
+      huff: ['I will remember this at the house meeting.', 'Fine. I will buy it. Again.'],
+      asks: [
+        { note: 'Flat fund. New mop. The old one knows things.', amountMinor: coins(10) },
+        { note: 'Plant food. The plant deserves better.', amountMinor: coins(6) },
+      ],
+    },
+  },
+} as const satisfies {
+  readonly openMax: number;
+  readonly lapseDays: number;
+  readonly byRoommate: Readonly<
+    Record<
+      string,
+      {
+        readonly chancePerDay: number;
+        /** What they say back when you pay. */
+        readonly thanks: readonly string[];
+        /** What they say back when you turn them down. */
+        readonly huff: readonly string[];
+        readonly asks: readonly RoommateAsk[];
+      }
+    >
+  >;
+};

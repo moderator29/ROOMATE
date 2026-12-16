@@ -26,7 +26,7 @@
     color-mix(in srgb, var(--c-scrim-deep) 70%, transparent) 100%
   );
   cursor: pointer;
-  animation: fade var(--motion-enter) var(--ease-enter);
+  animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
 .rail {
@@ -66,7 +66,7 @@
   border-left: 1px solid color-mix(in srgb, var(--c-cream) 12%, transparent);
   box-shadow: -24px 0 48px -16px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
   backdrop-filter: blur(10px);
-  animation: enter var(--motion-enter) var(--ease-enter) both;
+  animation: enter var(--motion-smooth) var(--ease-smooth) both;
 }
 
 /* On a phone a wide sheet is still at most 62%: the world keeps its third. */
@@ -115,6 +115,27 @@
   padding: var(--s-3) calc(var(--s-4) + var(--safe-right)) calc(var(--s-3) + var(--safe-bottom))
     var(--s-4);
   border-top: 1px solid var(--c-night-line);
+}
+
+/*
+ * The light finish: the phone's paper, for a sheet that is about the
+ * raccoon rather than the night (the wardrobe; UI-081 and the wave 25 to 27
+ * recommendations). Nothing is restyled piece by piece: the sheet renames
+ * the night and cream tokens its kit is drawn in to the device tokens, so
+ * every panel, chip, row and key inside it turns light together, and the
+ * primary key goes graphite with white type, as the phone's does.
+ */
+.light {
+  composes: light from '../ui/finish.module.css';
+
+  background: var(--c-device-screen);
+  border-left-color: var(--c-device-line);
+  color: var(--c-device-ink);
+}
+
+/* Paper has no night grain. */
+.light::before {
+  opacity: 0;
 }
 
 /* A tablet: a little wider, the world still a third of the frame. */

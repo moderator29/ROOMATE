@@ -220,7 +220,7 @@ interface Leaving {
 }
 
 function crossingMs(kind: Crossing): number {
-  return motionMs(kind === 'veil' ? '--motion-flow' : '--motion-enter');
+  return motionMs(kind === 'veil' ? '--motion-flow' : '--motion-smooth');
 }
 
 /**

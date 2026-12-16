@@ -571,3 +571,62 @@ export const GARMENT_FIT = {
 export function garmentFor(itemId: string): GarmentDef | undefined {
   return ALL_GARMENTS.find((entry) => entry.itemId === itemId) ?? workKitFor(itemId);
 }
+
+/**
+ * Tops cut from the raccoon's own skinned body (`scene/skinnedGarment.ts`),
+ * so they bend with him on every model of the 28-joint rig. Ruled
+ * 15 December: only what is drawn on the raccoon is sold, and a rigid shell
+ * round a trunk is not drawn (it read as a pack on the back). A cut listed
+ * here is drawn; any other body or legs cut is not, and its items stay off
+ * the shelves (`MISSING_WEARABLES`).
+ */
+export interface SkinnedCutDef {
+  /**
+   * Seen on all nine rigs and passed: only then is it sold. Until it is,
+   * the cut is drawn wherever it is worn (the wear grid) and its items stay
+   * on `MISSING_WEARABLES`.
+   */
+  readonly released: boolean;
+  /** Joints whose vertices the garment covers, without the rig prefix. */
+  readonly covers: readonly string[];
+  /** The hips also cover, down to this share of the body's height below the hip joint. */
+  readonly hemBelowHips: number;
+  /** How far the cloth stands off the fur, as a share of the body's height. */
+  readonly thickness: number;
+  /** Relaxing passes that turn fur spikes into cloth. */
+  readonly smooth: number;
+  /** Width of the collar, cuffs and hem drawn in the trim colour, as a share of the body's height. */
+  readonly trimWidth: number;
+  /** The most the cloth swells to clear the fur under it, as a share of the body's height. */
+  readonly furCover: number;
+  /** Knit or cloth: how rough the surface reads. */
+  readonly roughness: number;
+}
+
+const TRUNK = ['Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder'] as const;
+
+export const SKINNED_CUTS: Partial<Readonly<Record<GarmentCut, SkinnedCutDef>>> = {
+  /* The template: a heavy knit, long sleeves to the wrist, a hem over the hips. */
+  jumper: {
+    released: false,
+    covers: [...TRUNK, 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
+    hemBelowHips: 0.05,
+    thickness: 0.014,
+    smooth: 6,
+    trimWidth: 0.022,
+    furCover: 0.05,
+    roughness: 0.95,
+  },
+};
+
+/** Whether a garment is drawn on the raccoon as skinned cloth. */
+export function isSkinnedGarment(itemId: string): boolean {
+  const cut = garmentFor(itemId)?.cut;
+  return cut !== undefined && SKINNED_CUTS[cut] !== undefined;
+}
+
+/** Whether a skinned garment has passed on every rig, and so may be sold. */
+export function isReleasedSkinned(itemId: string): boolean {
+  const cut = garmentFor(itemId)?.cut;
+  return cut !== undefined && SKINNED_CUTS[cut]?.released === true;
+}

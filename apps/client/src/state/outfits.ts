@@ -22,6 +22,7 @@
 import { create } from 'zustand';
 import { z } from 'zod';
 import {
+  OUTFIT_BARE_SLOTS,
   OUTFIT_TUNING,
   WEAR_SLOTS,
   nextOutfitName,
@@ -145,7 +146,11 @@ export const useOutfits = create<OutfitsStore>((set, get) => {
     ...read(),
 
     keep: () => {
-      const outfit = wornOutfit(useThings.getState().inventory);
+      /* Kept barefoot: shoes are that day's choice, never part of the look. */
+      const outfit: Partial<Record<WearSlot, string>> = {
+        ...wornOutfit(useThings.getState().inventory),
+      };
+      for (const slot of OUTFIT_BARE_SLOTS) delete outfit[slot];
       if (Object.keys(outfit).length === 0) return { ok: false, reason: 'bare' };
 
       const { outfits, nextId } = get();
@@ -216,7 +221,12 @@ export const useOutfits = create<OutfitsStore>((set, get) => {
 /** Whether the raccoon is wearing exactly this outfit, for a card that says so. */
 export function isOn(outfit: Outfit, inventory = useThings.getState().inventory): boolean {
   const on = wornOutfit(inventory);
-  const slots = new Set<WearSlot>([...WEAR_SLOTS].filter((slot) => on[slot] ?? outfit[slot]));
+  /* Shoes are the day's choice, not the look: slippers on do not make a
+     barefoot outfit some other outfit. */
+  const bare = new Set<WearSlot>(OUTFIT_BARE_SLOTS);
+  const slots = new Set<WearSlot>(
+    [...WEAR_SLOTS].filter((slot) => !bare.has(slot) && (on[slot] ?? outfit[slot])),
+  );
   for (const slot of slots) if (on[slot] !== outfit[slot]) return false;
   return true;
 }

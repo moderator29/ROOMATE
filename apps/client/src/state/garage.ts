@@ -26,19 +26,19 @@
  */
 
 import { create } from 'zustand';
+import { t } from '@roomate/content';
 import { z } from 'zod';
 import {
   EMPTY_GARAGE,
   buyVehicle,
   emptyInventory,
-  openWallet,
   sellVehicle,
   type Garage,
   type OwnedVehicle,
   type VehiclePurchaseResult,
   type WalletClock,
 } from '@roomate/sim';
-import { useProfile } from './profile.ts';
+import { settleTill, tillWallet } from './jar.ts';
 
 const STORAGE_KEY = 'roomate.garage.v1';
 
@@ -116,8 +116,7 @@ export const useGarage = create<GarageStore>((set, get) => ({
   garage: read(),
 
   buy: (kindId, at, requestId) => {
-    const profile = useProfile.getState();
-    const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+    const wallet = tillWallet(at);
     /* A vehicle never enters a bag — the inventory is passed because the
        purchase path shares one holdings shape, and comes back untouched. */
     const done = buyVehicle(
@@ -131,7 +130,7 @@ export const useGarage = create<GarageStore>((set, get) => ({
     /* A repeat moved nothing: the coins came off the first time, and taking
        them again is exactly the bug the request id exists to stop. */
     if (!done.repeat) {
-      profile.addCoins(-done.paidMinor);
+      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.garage'));
       write(done.garage);
       set({ garage: done.garage });
     }
@@ -139,13 +138,12 @@ export const useGarage = create<GarageStore>((set, get) => ({
   },
 
   sell: (vehicleId, at) => {
-    const profile = useProfile.getState();
-    const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+    const wallet = tillWallet(at);
     const done = sellVehicle({ wallet, inventory: emptyInventory() }, get().garage, vehicleId, at);
     if (!done.ok) return done;
     /* `paidMinor` is what the dealer paid *you*, so it goes on rather than
        off: the sim worked out the share, this only applies it. */
-    profile.addCoins(done.paidMinor);
+    settleTill(done.holdings.wallet, done.paidMinor, t('jar.note.garage'));
     write(done.garage);
     set({ garage: done.garage });
     return done;

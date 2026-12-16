@@ -46,31 +46,35 @@
 }
 
 /*
- * A phone held sideways: the name is the line, the verb is the icon and
- * the button's label (the HUD's 10% ruling).
+ * A phone held sideways: the verb big and the name small, on two lines,
+ * the name without its "The" (wave 53, UI-179). It was the name alone,
+ * capped at 96 px and cut to "The Bi..." with an ellipsis. The button is as
+ * wide as the longest short name needs, and no wider than fits at 780.
  */
 @media (max-height: 560px) {
-  /* Two classes, so it outweighs the action button's own 180 px cap. */
+  /* Two classes, so it outweighs the action button's own caps. */
   .greet.greet {
-    max-width: 96px;
+    max-width: 176px;
+  }
+
+  .greet.greet > span {
+    display: grid;
+    gap: 1px;
+    overflow: visible;
+    white-space: nowrap;
+    line-height: 1.05;
   }
 
   .verb {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: var(--t-body);
+    font-weight: 700;
+    color: var(--hud-ink);
   }
 
   .who {
-    font-family: var(--font-display);
     font-size: var(--t-small);
-    font-weight: 700;
-    color: var(--hud-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 600;
+    color: var(--id-text-soft);
   }
 }

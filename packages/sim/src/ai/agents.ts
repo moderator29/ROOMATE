@@ -46,6 +46,7 @@ import { applyAgentInteractionToHousehold } from '../economy/household.js';
 import { pickLine } from '../speech/speech.js';
 import { decide, type AiWorld } from './decide.js';
 import { routeBetween, WAYPOINT_REACH, type Point } from './navigate.js';
+import { blockObject } from './blocked.js';
 import { crossedBand, minutesLeftInNight } from './schedule.js';
 import {
   addGrievance,
@@ -188,7 +189,7 @@ export function createAgents(
       grievances: [],
       fondness: [],
       relationships: [],
-      blockedObjectIds: [],
+      blocked: [],
     };
   });
   return { agents, reservations: NO_RESERVATIONS, messes: [], rng };
@@ -412,13 +413,18 @@ function walk(
     stalledMinutes: moving ? 0 : work.agent.stalledMinutes + input.dtMinutes,
     wasAt: moving ? { x: work.agent.mover.x, z: work.agent.mover.z } : wasAt,
   };
-  // Stuck behind the sofa for long enough is a plan that has failed. The
-  // object goes on a short blocklist so the next decision does not walk the
-  // same raccoon into the same corner for the rest of the day.
-  if (walked > AI.walkTimeoutMinutes) {
-    const blocked = [...work.agent.blockedObjectIds, object.id].slice(-AI.blockedObjects);
+  /*
+   * Stuck behind the sofa, or walking for too long, is a plan that has
+   * failed. Getting nowhere gives up after `AI.stallGiveUpMinutes` rather
+   * than the whole walk timeout (FLAT-276). The object goes on a short
+   * blocklist for `AI.blockedRetryMinutes` (FLAT-277), so the next decision
+   * picks something else and the object is tried again later the same day.
+   */
+  const stalled = work.agent.stalledMinutes > AI.stallGiveUpMinutes;
+  if (stalled || walked > AI.walkTimeoutMinutes) {
+    const blocked = blockObject(work.agent.blocked, object.id, minute);
     abandon(work, minute + AI.decisionFloorMinutes);
-    work.agent = { ...work.agent, blockedObjectIds: blocked };
+    work.agent = { ...work.agent, blocked };
   }
 }
 
@@ -557,8 +563,6 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
     const def = definitionFor(agent.id);
     const work: Working = { ...shared, agent };
 
-    // Needs and mood move every tick; decisions do not.
-    const newDay = input.clock.day !== input.previousClock.day;
     /*
      * A personality's own tiredness does not follow it into bed: the
      * hustler's energy drift went on pulling through an eight-hour night,
@@ -568,7 +572,6 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
     const drift = lying ? { ...driftFor(def), energy: 0 } : driftFor(def);
     work.agent = {
       ...work.agent,
-      blockedObjectIds: newDay ? [] : work.agent.blockedObjectIds,
       needs: stepNeeds(work.agent.needs, dtHours, {
         gainPerHour: drift,
         rateScale: {

@@ -149,8 +149,29 @@ export function seatPlaces(side: 1 | -1): { readonly x: number; readonly z: numb
   });
 }
 
+/**
+ * A cushion, a back or a pan: rounded when a rider is near, a plain block
+ * for a car seen through the glass from along the platform.
+ */
+function pad(
+  width: number,
+  height: number,
+  depth: number,
+  around: number,
+  near: boolean,
+): BufferGeometry {
+  return near ? softBox(width, height, depth, around) : box(width, height, depth);
+}
+
 /** One place: a moquette cushion and back on a moulded pan. */
-function seat(parts: CarriageParts, x: number, z: number, side: 1 | -1, accent: boolean): void {
+function seat(
+  parts: CarriageParts,
+  place: { readonly x: number; readonly z: number },
+  side: 1 | -1,
+  accent: boolean,
+  near: boolean,
+): void {
+  const { x, z } = place;
   const c = CARRIAGE_COLOURS;
   const h = RAIL_SEAT.heightM;
   const wall = side * (W - 0.13);
@@ -158,9 +179,9 @@ function seat(parts: CarriageParts, x: number, z: number, side: 1 | -1, accent: 
   add(
     parts,
     'moquette',
-    tint(put(softBox(0.46, 0.085, 0.44, 10), { at: [x, h - 0.04, z], turn: [0, 0, 0] }), cloth),
+    tint(put(pad(0.46, 0.085, 0.44, 10, near), { at: [x, h - 0.04, z], turn: [0, 0, 0] }), cloth),
     tint(
-      put(softBox(0.46, 0.56, 0.085, 10), {
+      put(pad(0.46, 0.56, 0.085, 10, near), {
         at: [x, h + 0.33, wall - side * 0.08],
         turn: [side * 0.1, 0, 0],
       }),
@@ -171,9 +192,9 @@ function seat(parts: CarriageParts, x: number, z: number, side: 1 | -1, accent: 
   add(
     parts,
     'plastic',
-    tint(put(softBox(0.48, 0.05, 0.46, 8), { at: [x, h - 0.11, z] }), c.pan),
+    tint(put(pad(0.48, 0.05, 0.46, 8, near), { at: [x, h - 0.11, z] }), c.pan),
     tint(
-      put(softBox(0.48, 0.6, 0.04, 8), {
+      put(pad(0.48, 0.6, 0.04, 8, near), {
         at: [x, h + 0.33, wall - side * 0.025],
         turn: [side * 0.1, 0, 0],
       }),
@@ -182,11 +203,17 @@ function seat(parts: CarriageParts, x: number, z: number, side: 1 | -1, accent: 
   );
 }
 
-/** Seats, draught screens, the wall lining and the cantilever rails under the benches. */
+/** Every place on both benches. */
+function seats(parts: CarriageParts, near: boolean): void {
+  for (const side of [-1, 1] as const) {
+    seatPlaces(side).forEach((place, i) => seat(parts, place, side, i % 7 === 3, near));
+  }
+}
+
+/** Draught screens, the wall lining and the cantilever rails under the benches. */
 function benches(parts: CarriageParts): void {
   const c = CARRIAGE_COLOURS;
   for (const side of [-1, 1] as const) {
-    seatPlaces(side).forEach((place, i) => seat(parts, place.x, place.z, side, i % 7 === 3));
     for (const [from, to] of RAIL_SEAT.benches) {
       /* The cantilever beam the pans hang off, and the heater grille under it. */
       add(
@@ -655,23 +682,47 @@ function body(parts: CarriageParts): void {
   }
 }
 
-/** The whole kit for one car, and its straps apart. */
+/**
+ * The kit in detail bands, each drawn for the cars near enough to need it.
+ * `outside` is what a car shows from the platform (bogies, roof pods, door
+ * surrounds, seals) and is drawn for every car in view. `inside` is the
+ * cabin seen through the glass (lining, lit ceiling, cards, screens,
+ * floor). `far` is the seats as plain blocks for a car across the station,
+ * and `near` the rounded seats, poles, rails and buttons a rider sees; a car
+ * draws one or the other, never both.
+ */
+export type CarriageBand = 'outside' | 'inside' | 'far' | 'near';
+
+export const CARRIAGE_BANDS: readonly CarriageBand[] = ['outside', 'inside', 'far', 'near'];
+
+/** The whole kit for one car, split into detail bands, and its straps apart. */
 export function buildCarriageKit(adCount: number): {
-  readonly parts: CarriageParts;
+  readonly bands: ReadonlyMap<CarriageBand, CarriageParts>;
   readonly straps: BufferGeometry;
 } {
-  const parts: CarriageParts = new Map();
+  const outside: CarriageParts = new Map();
+  const inside: CarriageParts = new Map();
+  const far: CarriageParts = new Map();
+  const near: CarriageParts = new Map();
   const straps: BufferGeometry[] = [];
-  benches(parts);
-  poles(parts, straps);
-  ceiling(parts);
-  coveCards(parts, adCount);
-  floor(parts);
-  seals(parts);
-  buttons(parts);
-  bogies(parts);
-  body(parts);
-  return { parts, straps: join(straps.map((g) => g.toNonIndexed())) };
+  benches(inside);
+  ceiling(inside);
+  coveCards(inside, adCount);
+  floor(inside);
+  seats(far, false);
+  seats(near, true);
+  poles(near, straps);
+  buttons(near);
+  seals(outside);
+  bogies(outside);
+  body(outside);
+  const bands = new Map<CarriageBand, CarriageParts>([
+    ['outside', outside],
+    ['inside', inside],
+    ['far', far],
+    ['near', near],
+  ]);
+  return { bands, straps: join(straps.map((g) => (g.index === null ? g : g.toNonIndexed()))) };
 }
 
 /** One slot's parts as one geometry, or null if the slot is empty. */

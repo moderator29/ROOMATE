@@ -11,6 +11,7 @@
  */
 
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
+import { MATERIAL_LIBRARY } from '@roomate/content';
 
 /** A small, fast, seeded hash: the same speckle on every load. */
 function seeded(seed: number): () => number {
@@ -208,7 +209,7 @@ export function brushedTexture(): Texture {
   const size = 256;
   const [element, context] = canvas(size);
   const random = seeded(71);
-  context.fillStyle = '#b9bcc0';
+  context.fillStyle = MATERIAL_LIBRARY['brushed-steel'].colour;
   context.fillRect(0, 0, size, size);
   for (let i = 0; i < 600; i += 1) {
     const shade = 150 + Math.floor(random() * 90);

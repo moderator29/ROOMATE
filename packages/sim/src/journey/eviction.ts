@@ -117,8 +117,9 @@ export function noticeDue(
   rentPaidThroughDay: number,
   day: number,
   feesMinor = 0,
+  rentMinor: number = ECONOMY.rentAmount,
 ): NoticeCheck {
-  const arrears = rentArrears(rentPaidThroughDay, day, feesMinor);
+  const arrears = rentArrears(rentPaidThroughDay, day, feesMinor, rentMinor);
   const stage = evictionStage(landlord.patience);
   if (arrears.missedDays === 0) return { due: false, stage, arrears };
   if (stage === 'clear' || stage === 'warned') return { due: false, stage, arrears };

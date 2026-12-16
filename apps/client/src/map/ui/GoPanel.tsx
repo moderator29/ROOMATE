@@ -270,6 +270,7 @@ export function GoPanel({
       </div>
       <div className={styles.panelActions}>
         <MapButton
+          tone="gold"
           disabled={chosen === null}
           onClick={() => {
             if (chosen === null) return;

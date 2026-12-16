@@ -578,7 +578,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     residentsOnly: true,
     tag: 'Take Food',
     verb: 'raid',
-    label: "Eat a roomate's leftovers. Deny everything.",
+    label: "Eat a roommate's leftovers. Deny everything.",
     kinds: ['fridge'],
     // Reaching in and taking it out. The eating is elsewhere. See INTERACTION_TIMING.
     durationMinutes: INTERACTION_TIMING.quickMinutes,
@@ -630,7 +630,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     id: 'make-coffee',
     tag: 'Make Coffee',
     verb: 'brew',
-    label: 'Coffee: the one roomate that never lets you down.',
+    label: 'Coffee: the one roommate that never lets you down.',
     kinds: ['kettle', 'counter'],
     durationMinutes: 8,
     needDeltas: { energy: 12, sanity: 4, hunger: 3 },

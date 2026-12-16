@@ -1392,6 +1392,447 @@
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
     },
     {
+      "id": "kit-food-condiment-station",
+      "name": "Condiment station",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "Between the counters and the tables",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-condiment-station/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-condiment-station/preview/front.webp",
+        "assets/gallery/candidates/kit-food-condiment-station/preview/side.webp",
+        "assets/gallery/candidates/kit-food-condiment-station/preview/top.webp",
+        "assets/gallery/candidates/kit-food-condiment-station/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-condiment-station/kit-food-condiment-station.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 4016 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-condiment-station/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-condiment-station/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4016,
+        "vertices": null,
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.13, 1.173, 0.532],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 242276
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-food-drinks-fridge",
+      "name": "Drinks fridge",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "Behind every food counter and cafe",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-drinks-fridge/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-drinks-fridge/preview/front.webp",
+        "assets/gallery/candidates/kit-food-drinks-fridge/preview/side.webp",
+        "assets/gallery/candidates/kit-food-drinks-fridge/preview/top.webp",
+        "assets/gallery/candidates/kit-food-drinks-fridge/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-drinks-fridge/kit-food-drinks-fridge.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 4516 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-drinks-fridge/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-drinks-fridge/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4516,
+        "vertices": null,
+        "materials": 2,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.62, 1.95, 0.72],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 137440
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-food-espresso-machine",
+      "name": "Espresso machine",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "On cafe counters",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-espresso-machine/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-espresso-machine/preview/front.webp",
+        "assets/gallery/candidates/kit-food-espresso-machine/preview/side.webp",
+        "assets/gallery/candidates/kit-food-espresso-machine/preview/top.webp",
+        "assets/gallery/candidates/kit-food-espresso-machine/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-espresso-machine/kit-food-espresso-machine.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, surface); 4524 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-espresso-machine/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-espresso-machine/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4524,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.72, 0.555, 0.561],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 123092
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-food-high-chair",
+      "name": "High chair",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "At the food court tables",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-high-chair/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-high-chair/preview/front.webp",
+        "assets/gallery/candidates/kit-food-high-chair/preview/side.webp",
+        "assets/gallery/candidates/kit-food-high-chair/preview/top.webp",
+        "assets/gallery/candidates/kit-food-high-chair/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-high-chair/kit-food-high-chair.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, floor); 1940 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-high-chair/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-high-chair/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1940,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.512, 0.912, 0.592],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 177376
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-food-meal-tray",
+      "name": "Meal on a tray",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "On food court tables, carried by diners",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-meal-tray/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-meal-tray/preview/front.webp",
+        "assets/gallery/candidates/kit-food-meal-tray/preview/side.webp",
+        "assets/gallery/candidates/kit-food-meal-tray/preview/top.webp",
+        "assets/gallery/candidates/kit-food-meal-tray/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-meal-tray/kit-food-meal-tray.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, surface); 1954 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-meal-tray/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-meal-tray/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1954,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.46, 0.268, 0.352],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 65232
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-food-pastry-case",
+      "name": "Pastry case",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "On cafe and bakery counters",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-pastry-case/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-pastry-case/preview/front.webp",
+        "assets/gallery/candidates/kit-food-pastry-case/preview/side.webp",
+        "assets/gallery/candidates/kit-food-pastry-case/preview/top.webp",
+        "assets/gallery/candidates/kit-food-pastry-case/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-pastry-case/kit-food-pastry-case.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, surface); 3376 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-pastry-case/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-pastry-case/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 3376,
+        "vertices": null,
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: marble",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.9, 0.455, 0.5],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 128888
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-food-recycling-station",
+      "name": "Recycling station",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "At the edge of the seating, where trays go back",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-recycling-station/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-recycling-station/preview/front.webp",
+        "assets/gallery/candidates/kit-food-recycling-station/preview/side.webp",
+        "assets/gallery/candidates/kit-food-recycling-station/preview/top.webp",
+        "assets/gallery/candidates/kit-food-recycling-station/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-recycling-station/kit-food-recycling-station.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 3696 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-recycling-station/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-recycling-station/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 3696,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.22, 1.08, 0.481],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 231840
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-food-squeeze-bottles",
+      "name": "Squeeze bottles",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "On counters and tables",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-squeeze-bottles/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-squeeze-bottles/preview/front.webp",
+        "assets/gallery/candidates/kit-food-squeeze-bottles/preview/side.webp",
+        "assets/gallery/candidates/kit-food-squeeze-bottles/preview/top.webp",
+        "assets/gallery/candidates/kit-food-squeeze-bottles/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-squeeze-bottles/kit-food-squeeze-bottles.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop-small, surface); 808 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-squeeze-bottles/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-squeeze-bottles/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 808,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.128, 0.238, 0.06],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 24256
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-food-tray-stack",
+      "name": "Stack of serving trays",
+      "category": "Commercial environments",
+      "subcategory": "Food court",
+      "intendedUse": "On the station by each counter",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-food-tray-stack/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-food-tray-stack/preview/front.webp",
+        "assets/gallery/candidates/kit-food-tray-stack/preview/side.webp",
+        "assets/gallery/candidates/kit-food-tray-stack/preview/top.webp",
+        "assets/gallery/candidates/kit-food-tray-stack/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-food-tray-stack/kit-food-tray-stack.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, surface); 1512 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-tray-stack/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-food-tray-stack/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1512,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.476, 0.166, 0.365],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 55088
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
       "id": "kit-hall-balcony-chairs",
       "name": "Two folding balcony chairs, oak slats",
       "category": "Furniture and household objects",
@@ -6703,6 +7144,545 @@
         "downloadBytes": 221848
       },
       "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-shop-bag-trio",
+      "name": "Paper bags with rope handles",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "By a bench, in a shopper hand, behind a counter",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-bag-trio/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-bag-trio/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-bag-trio/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-bag-trio/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-bag-trio/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-bag-trio/kit-shop-bag-trio.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, floor); 1764 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-bag-trio/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-bag-trio/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1764,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.628, 0.473, 0.321],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 55956
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-shop-basket",
+      "name": "Shopping basket",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Stacked by a grocer door, carried by shoppers",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-basket/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-basket/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-basket/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-basket/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-basket/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-basket/kit-shop-basket.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, floor); 1548 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-basket/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-basket/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1548,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.42, 0.386, 0.3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 66176
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-shop-card-terminal",
+      "name": "Card terminal",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "On every counter in the mall and food court",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-card-terminal/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-card-terminal/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-card-terminal/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-card-terminal/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-card-terminal/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-card-terminal/kit-shop-card-terminal.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop-small, surface); 852 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-card-terminal/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-card-terminal/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 852,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.09, 0.181, 0.128],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 34676
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-shop-clothes-rail",
+      "name": "Clothes rail with garments",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Fashion units in the mall",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-clothes-rail/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-clothes-rail/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-clothes-rail/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-clothes-rail/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-clothes-rail/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-clothes-rail/kit-shop-clothes-rail.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 4704 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-clothes-rail/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-clothes-rail/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4704,
+        "vertices": null,
+        "materials": 11,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: knit, linen, oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.45, 1.518, 0.52],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 673276
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 11 materials."
+    },
+    {
+      "id": "kit-shop-display-table",
+      "name": "Display table of folded knits",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "The front of a fashion unit",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-display-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-display-table/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-display-table/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-display-table/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-display-table/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-display-table/kit-shop-display-table.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 3508 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-display-table/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-display-table/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 3508,
+        "vertices": null,
+        "materials": 7,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: knit, oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.4, 0.994, 0.8],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 490188
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 7 materials."
+    },
+    {
+      "id": "kit-shop-dress-form",
+      "name": "Dress form",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Shop windows and fashion units",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-dress-form/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-dress-form/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-dress-form/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-dress-form/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-dress-form/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-dress-form/kit-shop-dress-form.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, floor); 1968 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-dress-form/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-dress-form/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1968,
+        "vertices": null,
+        "materials": 4,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: linen, oak, walnut",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.4, 1.63, 0.4],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 446692
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 4 materials."
+    },
+    {
+      "id": "kit-shop-ottoman",
+      "name": "Round boucle ottoman",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Fitting areas and shoe shops",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-ottoman/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-ottoman/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-ottoman/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-ottoman/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-ottoman/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-ottoman/kit-shop-ottoman.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 1360 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-ottoman/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-ottoman/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1360,
+        "vertices": null,
+        "materials": 2,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: boucle, oak",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [0.86, 0.432, 0.86],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 467528
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-shop-queue-posts",
+      "name": "Queue posts with belt",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Queues at tills and food counters",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-queue-posts/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-queue-posts/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-queue-posts/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-queue-posts/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-queue-posts/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-queue-posts/kit-shop-queue-posts.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, prop, floor); 1788 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-queue-posts/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-queue-posts/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 1788,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.92, 0.95, 0.32],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 48296
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
+    },
+    {
+      "id": "kit-shop-sales-counter",
+      "name": "Sales counter with till",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Every shop unit: where the till person stands",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-sales-counter/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-sales-counter/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-sales-counter/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-sales-counter/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-sales-counter/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-sales-counter/kit-shop-sales-counter.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 4004 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-sales-counter/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-sales-counter/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4004,
+        "vertices": null,
+        "materials": 3,
+        "textures": "a 128 px palette atlas and 512 px WebP sets: oak, terrazzo",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.64, 1.343, 0.64],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 354696
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 3 materials."
+    },
+    {
+      "id": "kit-shop-security-gates",
+      "name": "Security gates",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Inside each shop door",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-security-gates/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-security-gates/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-security-gates/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-security-gates/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-security-gates/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-security-gates/kit-shop-security-gates.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 3480 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-security-gates/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-security-gates/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 3480,
+        "vertices": null,
+        "materials": 2,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.464, 1.532, 0.244],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 129632
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 2 materials."
+    },
+    {
+      "id": "kit-shop-wall-shelving",
+      "name": "Wall shelving, stocked",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "intendedUse": "Grocer and pharmacy walls in the mall",
+      "replaces": null,
+      "previews": [
+        "assets/gallery/candidates/kit-shop-wall-shelving/preview/three-quarter.webp",
+        "assets/gallery/candidates/kit-shop-wall-shelving/preview/front.webp",
+        "assets/gallery/candidates/kit-shop-wall-shelving/preview/side.webp",
+        "assets/gallery/candidates/kit-shop-wall-shelving/preview/top.webp",
+        "assets/gallery/candidates/kit-shop-wall-shelving/preview/close.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kit-shop-wall-shelving/kit-shop-wall-shelving.glb",
+      "status": "shortlisted",
+      "note": "Lane G prop kit (shop, furniture, floor); 4734 triangles before the intake's LODs.",
+      "source": {
+        "site": "ROOMATE prop kit",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-wall-shelving/LICENCE.md",
+        "creator": "EBEN STUDIO for ROOMATE",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "ROOMATE-owned",
+        "url": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-shop-wall-shelving/LICENCE.md",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null
+      },
+      "technical": {
+        "formats": ["glb"],
+        "triangles": 4734,
+        "vertices": null,
+        "materials": 1,
+        "textures": "one 128 px palette atlas",
+        "textureFiles": [],
+        "scale": "real-world metres, pivot at the floor centre",
+        "sizeMetres": [1.2, 1.84, 0.48],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 147016
+      },
+      "qualityNotes": "Built in code: bevelled edges, turned profiles, real product sizes. 1 materials."
     },
     {
       "id": "kit-square-benches-ring",

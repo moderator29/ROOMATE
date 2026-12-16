@@ -19,12 +19,11 @@
  */
 
 import { create } from 'zustand';
-import { nightMenuLine, nightVenueById, type NightVenue } from '@roomate/content';
+import { nightMenuLine, nightVenueById, type NightVenue, t } from '@roomate/content';
 import {
   admitGuest,
   applyNeedDeltas,
   occupancyAt,
-  openWallet,
   orderAtBar,
   queueWait,
   venueNightAt,
@@ -39,7 +38,7 @@ import type {
   VenueRefusedMessage,
 } from '@roomate/shared';
 import { useGameStore } from '../../../game/store.ts';
-import { useProfile } from '../../../state/profile.ts';
+import { settleTill, tillWallet } from '../../../state/jar.ts';
 import { ticketWire } from './ticketWire.ts';
 
 export type DoorAnswer =
@@ -78,11 +77,6 @@ export interface NightOutStore {
   readonly receiveServed: (message: DrinkServedMessage) => void;
   readonly receiveDrinkRefused: (message: DrinkRefusedMessage) => void;
   readonly reset: () => void;
-}
-
-function wallet() {
-  const profile = useProfile.getState();
-  return openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
 }
 
 /** The queue outside a venue now, from how full it is. */
@@ -129,7 +123,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
     const result = admitGuest({
       venue,
       guest,
-      wallet: wallet(),
+      wallet: tillWallet(clock),
       admissions: get().admissions,
       clock,
       night,
@@ -142,7 +136,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
       });
       return;
     }
-    if (result.paidMinor > 0) useProfile.getState().addCoins(-result.paidMinor);
+    if (result.paidMinor > 0) settleTill(result.wallet, -result.paidMinor, t('jar.note.door'));
     set({
       admissions: result.admissions,
       door: {
@@ -161,7 +155,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
     }
     const venue = nightVenueById(venueId);
     if (venue === undefined) return;
-    const result = orderAtBar(wallet(), venue, lineId, clock);
+    const result = orderAtBar(tillWallet(clock), venue, lineId, clock);
     if (!result.ok) {
       set({
         bar: {
@@ -171,7 +165,7 @@ export const useNightOut = create<NightOutStore>((set, get) => ({
       });
       return;
     }
-    useProfile.getState().addCoins(-result.line.priceMinor);
+    settleTill(result.wallet, -result.line.priceMinor, t('jar.note.bar'));
     drink(lineId);
     set({
       bar: {

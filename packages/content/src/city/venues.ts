@@ -28,6 +28,7 @@ import {
   type CatalogueCategory,
   type CatalogueItem,
 } from '../catalogue/index.js';
+import { forSale } from '../missingWearables.js';
 import { INDEPENDENT_BRANDS } from '../brands/independents.js';
 import { KEEPERS, type KeeperDef } from './keepers.js';
 import {
@@ -172,8 +173,11 @@ export const VENUES: readonly VenueDef[] = [
     shelves: [
       { category: 'clothing', depth: 16, end: 'cheap' },
       { category: 'footwear', depth: 8, end: 'cheap' },
-      { category: 'headwear', depth: 6, end: 'cheap' },
-      { category: 'accessory', depth: 6, end: 'cheap' },
+      /* Until tops and trousers are drawn on the raccoon they are not sold
+         (DECISIONS, 15 December), so the stall carries every drawn hat and
+         accessory; the clothing rail refills as each garment is skinned. */
+      { category: 'headwear', depth: 12, end: 'cheap' },
+      { category: 'accessory', depth: 12, end: 'cheap' },
     ],
     /*
      * The bags and the frames, always on the stall.
@@ -282,9 +286,9 @@ export function venueAt(place: string): VenueDef | undefined {
  * market stall share their staples without either being told to.
  */
 export function shelfStock(rule: ShelfRule): readonly CatalogueItem[] {
-  const all = [...itemsInCategory(rule.category)].sort(
-    (a, b) => a.price - b.price || a.id.localeCompare(b.id),
-  );
+  const all = itemsInCategory(rule.category)
+    .filter((item) => forSale(item.id))
+    .sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
   const depth = Math.max(0, Math.min(Math.floor(rule.depth), all.length));
   if (depth === 0) return [];
   if (rule.end === 'cheap') return all.slice(0, depth);
@@ -310,6 +314,7 @@ export function shelfStock(rule: ShelfRule): readonly CatalogueItem[] {
  */
 export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
   const staples = (venue.staples ?? [])
+    .filter(forSale)
     .map((id) => catalogueItem(id))
     .filter((item): item is CatalogueItem => item !== undefined);
   const shelved = venue.shelves.flatMap((shelf) => shelfStock(shelf));

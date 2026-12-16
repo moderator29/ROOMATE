@@ -346,3 +346,30 @@ export function hoardingTexture(): Texture {
   context.fillText('GLASSWHARF', width / 2, 360);
   return texture;
 }
+
+/** A soft round pool of light, white in the middle to nothing at the rim: a lamp's light on a table or floor. */
+export function poolTexture(): Texture {
+  const [element, context] = canvas(128);
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(255,255,255,1)');
+  gradient.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  gradient.addColorStop(0.7, 'rgba(255,255,255,0.16)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** A shade that is dark along its top edge and clear at its foot: the dim where a wall meets the ceiling. */
+export function duskTexture(): Texture {
+  const [element, context] = canvas(64);
+  const gradient = context.createLinearGradient(0, 0, 0, 64);
+  gradient.addColorStop(0, 'rgba(0,0,0,1)');
+  gradient.addColorStop(0.45, 'rgba(0,0,0,0.45)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(element);
+}

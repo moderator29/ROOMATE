@@ -12,9 +12,10 @@
  */
 
 import { MALL_FRONT, type RestaurantLook, type SeatingKind } from '@roomate/content';
-import type { Fit, Fitter } from '../fitKit.ts';
-import { colsOf, type Cols } from './cols.ts';
+import { rgb, type Fit, type Fitter } from '../fitKit.ts';
+import { colsOf, N, type Cols } from './cols.ts';
 import { COUNTERS } from './counters.ts';
+import { dusk, floorPool, menuWash, tablePool } from './glow.ts';
 import { LIGHTS } from './lights.ts';
 import { MENUS, TABLEWARE } from './menus.ts';
 import { ALONG_MINUS, ALONG_PLUS, INTO, OUT, Place, type Facing } from './place.ts';
@@ -60,10 +61,12 @@ function table(r: Room, u: number, d: number, face: Facing = INTO): void {
   const p = new Place(r.f, u, d, face);
   TABLES[r.look.table](p, r.c);
   TABLEWARE[r.look.tableware](p, r.c, TABLE_TOP[r.look.table], TABLE_LENGTH[r.look.table]);
+  tablePool(r.f, r.c, u, TABLE_TOP[r.look.table], d);
 }
 
 function lamp(r: Room, u: number, d: number, face: Facing = INTO): void {
   LIGHTS[r.look.light](new Place(r.f, u, d, face), r.c, r.top);
+  floorPool(r.f, r.c, u, d);
 }
 
 /** Two seats facing each other over a table, across the front (`'u'`) or into the room (`'d'`). */
@@ -129,7 +132,50 @@ const noodleBar: Layout = (r) => {
   }
   counterRow(r, 'timber-stool', 0.6);
   for (const u of [-1.2, 0.4, 2.0]) lamp(r, u, r.counterD - 0.3);
+  /* A string of lanterns down the middle of the room, over the walk to the pass. */
+  for (const d of [1.6, 3.1, 4.6, 6.1]) lamp(r, 0, d);
+  noodleBarExtras(r, wallU);
 };
+
+/** The noodle bar's own odds and ends: the meal-ticket machine, the water station, banners on the slats. */
+function noodleBarExtras(r: Room, wallU: number): void {
+  const { f, c } = r;
+  /* The ticket machine against the right wall by the pass: lit buttons in rows, a slot, a coin tray. */
+  const mu = wallU - 0.15;
+  const md = 6.55;
+  f.put('goods', mu, 0.85, md, 0.5, 1.7, 0.6, N.linen);
+  f.card('goodsGlow', mu - 0.252, 1.35, md, 0.42, 0.3, -1, 0, c.glow);
+  for (let row = 0; row < 4; row += 1)
+    for (let k = 0; k < 4; k += 1)
+      f.card(
+        'goodsGlow',
+        mu - 0.253,
+        0.75 + row * 0.11,
+        md - 0.15 + k * 0.1,
+        0.08,
+        0.07,
+        -1,
+        0,
+        (row + k) % 3 === 0 ? c.wallTrim : N.white,
+      );
+  f.put('darkMetal', mu - 0.25, 0.45, md, 0.04, 0.08, 0.22);
+  f.mark({ kind: 'queue', u: mu - 0.75, d: md, du: -1, dd: 0, faceU: 1, faceD: 0 });
+  /* The water station on the left: a steel cabinet, a jug, a stack of cups. */
+  f.put('steel', -mu, 0.45, md, 0.5, 0.9, 0.7);
+  f.cyl('glass', -mu, 0.9, md - 0.15, 0.08, 0.26);
+  f.cyl('goods', -mu, 0.9, md - 0.15, 0.075, 0.2, rgb('#cfe6ea'));
+  for (let k = 0; k < 6; k += 1)
+    f.cyl('goods', -mu, 0.9 + k * 0.03, md + 0.15, 0.04, 0.03, N.white, 0.045);
+  /* Long cloth banners hung on the slats above the ledges, a dish brushed on each. */
+  for (const s of [-1, 1])
+    for (const d of [1.6, 3.3, 5.0]) {
+      const u = s * (f.w / 2 - 0.3);
+      f.card('goods', u, 2.7, d, 0.5, 1.2, -s, 0, N.linen);
+      f.card('goods', u - s * 0.002, 2.95, d, 0.3, 0.3, -s, 0, c.seatTrim);
+      for (let k = 0; k < 4; k += 1)
+        f.card('goods', u - s * 0.002, 2.6 - k * 0.12, d, 0.06, 0.08, -s, 0, N.black);
+    }
+}
 
 /** The pizzeria: square tables for four under a cage lamp each, three down each side. */
 const pizzeria: Layout = (r) => {
@@ -308,7 +354,10 @@ export function restaurantFit(look: RestaurantLook): Fit {
     FLOORS[look.floor](f, r.c);
     /* A lit cove where the back wall meets the ceiling, in the room's own lamp colour. */
     f.put('goodsGlow', 0, r.top - 0.06, f.depth - 0.18, f.w - 0.6, 0.04, 0.02, r.c.glow);
-    MENUS[look.menu](new Place(f, 0, f.depth - 0.16, OUT), r.c, Math.min(f.w - 1.6, 4.6));
+    const menuWidth = Math.min(f.w - 1.6, 4.6);
+    MENUS[look.menu](new Place(f, 0, f.depth - 0.16, OUT), r.c, menuWidth);
+    menuWash(f, r.c, menuWidth, 2.75);
+    dusk(f, r.top);
     COUNTERS[look.counter](new Place(f, 0, r.counterD, OUT), r.c, r.counterLength);
     (LAYOUTS[look.brandId] ?? pizzeria)(r);
   };

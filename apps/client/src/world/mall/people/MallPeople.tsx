@@ -25,6 +25,7 @@ import { CrowdEar } from '../../../audio/CrowdEar.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
 import { bagGeometry, cartGeometry } from './propGeometry.ts';
 import { mallCast, type MovingPerson } from './mallCast.ts';
+import { nearestFirst } from './nearestFirst.ts';
 import { routePose } from './route.ts';
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
@@ -133,9 +134,15 @@ export function MallPeople({
     if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
   }, [bagged, scratch]);
 
+  /* The renderer draws only the first `capacity`: keep that list nearest-first round the eye. */
+  const lastSort = useRef(-1);
   useFrame((state) => {
     const t = seconds();
     const s = scratch;
+    if (state.clock.elapsedTime - lastSort.current > 0.5) {
+      lastSort.current = state.clock.elapsedTime;
+      peopleRef.current = nearestFirst(people, viewerRef.current);
+    }
     const byId = new Map<string, Live>();
     for (const [who, person] of movers) {
       routePose(who.plan, t + who.offset, s.pose);

@@ -12,7 +12,7 @@
  * `?seed=` picks the day, `?freeze=1` holds the clock at `?t=` for a still.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { ACESFilmicToneMapping, Vector3 } from 'three';
@@ -28,6 +28,7 @@ import {
 } from '@roomate/content';
 import { emptyInventory, liftDisplayStop, liftSpec, openWallet, type Holdings } from '@roomate/sim';
 import { Measure, type RenderCost } from '../../preview/Measure.tsx';
+import { exposeStatsForDebug } from '../../../perf/stats.ts';
 import type { Sensed } from '../EntranceDoors.tsx';
 import { LiftDesk } from '../Lifts.tsx';
 import { Mall } from '../Mall.tsx';
@@ -103,6 +104,8 @@ function flowFraming(unitId: string): {
 }
 
 export function MallHarness(): React.JSX.Element {
+  /* `?debug=1`: the crowd's tiers and the frame's cost, readable by the stills tool. */
+  useEffect(exposeStatsForDebug, []);
   const asked = query('view');
   const view: MallView = isMallView(asked) ? asked : 'atrium';
   const flowUnit = query('flows');

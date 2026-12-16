@@ -8,6 +8,7 @@
  */
 
 import {
+  AdditiveBlending,
   Color,
   DoubleSide,
   type Material,
@@ -19,9 +20,11 @@ import { MATERIAL_LIBRARY } from '@roomate/content';
 import {
   brushedTexture,
   darkStoneTexture,
+  duskTexture,
   handrailTexture,
   leafSprayTexture,
   limestoneTexture,
+  poolTexture,
   stepTexture,
   terrazzoTexture,
   timberSlatTexture,
@@ -60,7 +63,11 @@ export type MallMaterialKey =
   | 'travertine'
   | 'marble'
   | 'marbleDark'
-  | 'slatWall';
+  | 'slatWall'
+  /** Painted light: a lamp's warm pool on a table, a floor or a menu board, added on top. */
+  | 'warmPool'
+  /** Painted dimness: a soft dark band where a room's walls go up into shadow. */
+  | 'dusk';
 
 export interface MallMaterials {
   readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
@@ -84,6 +91,8 @@ export function mallMaterials(): MallMaterials {
   const rubberDown = handrailTexture();
   const brushed = brushedTexture();
   const leaves = leafSprayTexture();
+  const pool = poolTexture();
+  const dusk = duskTexture();
   const unitTerrazzo = terrazzo.clone();
   unitTerrazzo.repeat.set(1 / 1.8, 1 / 1.8);
   const standard = (
@@ -159,6 +168,25 @@ export function mallMaterials(): MallMaterials {
     marble: standard({ color: new Color('#ece6dc'), roughness: 0.18 }),
     marbleDark: standard({ color: new Color('#2b2826'), roughness: 0.2 }),
     slatWall: standard({ map: timber, color: new Color('#b88a5c'), roughness: 0.6 }),
+    warmPool: new MeshBasicMaterial({
+      map: pool,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
+    dusk: new MeshBasicMaterial({
+      map: dusk,
+      color: new Color('#000000'),
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
   };
   const step = standard({ map: tread, roughness: 0.4, metalness: 0.7, vertexColors: true });
   const handrailUp = standard({ map: rubberUp, roughness: 0.45 });
@@ -178,6 +206,8 @@ export function mallMaterials(): MallMaterials {
       rubberUp,
       rubberDown,
       brushed,
+      pool,
+      dusk,
     ],
   };
   return shared;

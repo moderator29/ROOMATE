@@ -35,7 +35,7 @@ import {
   type Fitter,
 } from './fitKit.ts';
 import { restaurantFit } from './dining/restaurantFits.ts';
-import { SPECIAL_FITS } from './shopFitSpecial.ts';
+import { SPECIAL_FITS, convenienceFit } from './shopFitSpecial.ts';
 
 export { fitter, rgb, type FitMark } from './fitKit.ts';
 
@@ -308,7 +308,7 @@ const FITS: Partial<Readonly<Record<BrandCategory, Fit>>> = {
   electronics: tech,
   pharmacy: goodsShop,
   beauty: goodsShop,
-  convenience: goodsShop,
+  convenience: convenienceFit,
   supermarket: goodsShop,
   bookshop: goodsShop,
   kiosk: goodsShop,

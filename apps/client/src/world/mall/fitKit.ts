@@ -251,14 +251,18 @@ export function fitter(
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
       const wx = (alongX ? du : 0) - front.nx * dd;
       const wz = (alongX ? 0 : du) - front.nz * dd;
-      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      /* Painted light and shade stretch their picture over the card; every other surface tiles in metres. */
+      const metric = key !== 'warmPool' && key !== 'dusk';
+      const options = colour === undefined ? { metric } : { colour, metric };
       b.card(key, x, floorY + y, z, width, height, Math.atan2(wx, wz), 0, options);
     },
     flat(key, u, y, d, su, sd, colour) {
       if (b === null) return;
       const x = front.x + (alongX ? u : 0) - front.nx * d;
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
-      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      /* Painted light and shade stretch their picture over the card; every other surface tiles in metres. */
+      const metric = key !== 'warmPool' && key !== 'dusk';
+      const options = colour === undefined ? { metric } : { colour, metric };
       if (alongX) b.card(key, x, floorY + y, z, su, sd, 0, -Math.PI / 2, options);
       else b.card(key, x, floorY + y, z, sd, su, 0, -Math.PI / 2, options);
     },

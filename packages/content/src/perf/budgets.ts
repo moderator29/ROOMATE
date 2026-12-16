@@ -89,7 +89,7 @@ export const FIRST_LOAD_BUDGET = {
    * dressing), as served. Kept apart from the first load but never hidden:
    * it has its own line in `docs/perf/BUDGETS.md` and fails when over.
    */
-  lateBytes: 3_000_000,
+  lateBytes: 4_000_000,
 } as const;
 
 /**

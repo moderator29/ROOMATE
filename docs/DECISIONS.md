@@ -3817,3 +3817,14 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **Send reaches only the flat's roommates, once per press (UI-299).** No server-backed transfer to another player exists yet. Coins typed out to any other handle left the purse and arrived nowhere. `reviewSend` now takes the flat's handles and stops any other one ("For now, coins go only to your roommates."). A send is keyed per form (`transferOnce`), so a double tap leaves once. The Jar's gold lead action is the Stash, not Send. Why: no button may destroy coins.
 - **Roommates ask you for money, in character (UI-300).** At most one ask a day, drawn from the house seed and the day (`roommateAskToday`). The Freeloader asks most and for the least defensible things. Asks lapse after three days, and no more than two are open at once. Tuning is in `ROOMMATE_ASKS`.
 - **"Coins earned" is a lifetime total (UI-308).** `stats.coinsEarnedMinor` counts wages, chore pay and story rewards, never refunds or coins taken out of the Stash. The tile can only go up.
+- **Ruling, 16 December (main coordinator): the late budget is 4 MB**, and it stays report-only until three big late files are slimmed. Their owners and targets:
+
+  | File          | Now    | Target         | Owner  |
+  | ------------- | ------ | -------------- | ------ |
+  | Tuesday       | 852 KB | 450 KB or less | Lane B |
+  | the Boss Lady | 609 KB | 350 KB or less | Lane C |
+  | the sky       | 346 KB | about 150 KB   | Lane G |
+
+  When late measures under 4 MB, the run fails on late too (`tools/perf/first-load.ts`), and the date goes here.
+
+- **Light-only skies load a 256 HDR.** `tools/render/downsize-hdri.py` now also writes 256 x 128 files (a 4x4 linear mean of the 1k). The flat's sky drops from 346 KB to 79 KB as served. The flat's light by day and at night is unchanged: `docs/screens/perf/hdri-256-before-after.jpg`. Backdrops keep the 1k file.

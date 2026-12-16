@@ -13,6 +13,7 @@
  * `packages/sim/src/transit`; nothing here knows how a vehicle moves.
  */
 
+import { MATERIAL_LIBRARY } from '../materials/library.js';
 import { coins } from '../money.js';
 
 /**
@@ -422,7 +423,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     topSpeedKph: 44,
     trafficWeight: 6,
     priceMinor: 0,
-    colours: ['#e0ad2c'],
+    colours: [MATERIAL_LIBRARY['taxi-paint'].colour],
   },
   {
     /** Long bonnet, low roof, a glasshouse set far back: the one to save for. */

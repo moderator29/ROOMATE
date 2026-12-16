@@ -277,6 +277,15 @@ export const MATERIAL_LIBRARY = {
     map: 'wood-grain',
     use: 'Doors, skirting, kitchen fronts; tint it, the grain stays faint',
   },
+  'taxi-paint': {
+    label: 'Taxi paint',
+    family: 'paint',
+    model: 'standard',
+    colour: '#e0ad2c',
+    roughness: 0.35,
+    metalness: 0,
+    use: 'The one taxi fleet colour, on the flag car too: no emblems, read from the air',
+  },
   // Fabric: a weave and a sheen, never plastic.
   linen: {
     label: 'Linen',

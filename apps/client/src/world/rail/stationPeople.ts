@@ -12,7 +12,7 @@
  * (`docs/design/TRAIN.md` §2); until then the station seats its own people.
  */
 
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, RIVERSIDE_QUEUE_MARKS } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 
 const Q = RIVERSIDE_CENTRAL.concourse;
@@ -55,7 +55,7 @@ function spots(interior: boolean): Spot[] {
   const wide = -((Q.gates - 1) * Q.gateSpacing) / 2 + Q.gates * Q.gateSpacing + 1;
   out.push({ x: wide + 2.2, z: Q.gateLineZ + 2.2, facing: 0, activity: 'standing' });
 
-  /* The platforms: one on a bench and two waiting behind the white line, per island. */
+  /* The platforms: one on a bench per island; the waiting queue at the door marks (below). */
   P.islands.forEach((z, i) => {
     out.push({
       x: i === 0 ? -14.5 : 5.6,
@@ -64,14 +64,19 @@ function spots(interior: boolean): Spot[] {
       activity: 'sitting',
       seatY: SEAT_Y,
     });
-    for (const [x, side] of [
-      [14, 1],
-      [30, -1],
-    ] as const) {
-      const edge = z + side * (P.width / 2 - P.safetyLine - 0.5);
-      out.push({ x: x + i * 4, z: edge, facing: side > 0 ? 0 : NORTH, activity: 'standing' });
-    }
   });
+
+  /*
+   * Queued at the painted marks beside a few doors, the way people wait for
+   * a metro: either side of the door, never in front of it. Platform 3 is
+   * film 2's, so it keeps its own cast.
+   */
+  const QUEUED: Readonly<Record<string, string>> = { '4': '2-2', '1': '3-1' };
+  for (const mark of RIVERSIDE_QUEUE_MARKS) {
+    if (QUEUED[mark.platform] !== mark.code) continue;
+    if (mark.place > (mark.lane === 'left' ? 1 : 0)) continue;
+    out.push({ x: mark.at[0], z: mark.at[2], facing: mark.facing, activity: 'queuing' });
+  }
 
   /* The forecourt: one on a bench, two talking clear of the doors. */
   out.push({ x: -24, z: 16.45, facing: NORTH, activity: 'sitting', seatY: SEAT_Y });

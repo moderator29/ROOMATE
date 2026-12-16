@@ -9,11 +9,20 @@
  */
 
 import { useMemo } from 'react';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import {
+  RIVERSIDE_CENTRAL,
+  RIVERSIDE_TRACKS,
+  riversidePlatformSigns,
+  tailwayLine,
+} from '@roomate/content';
 import { Many, Slab, addBench, type BenchParts, type Piece } from './parts.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 import { DepartureBoard } from './Concourse.tsx';
 import { platformSignTexture } from './signTextures.ts';
+import { PlatformGates } from './PlatformGates.tsx';
+import { SignKit } from '../wayfinding/SignKit.tsx';
+
+const PLATFORM_SIGNS = riversidePlatformSigns();
 
 const P = RIVERSIDE_CENTRAL.platforms;
 const C = RIVERSIDE_CENTRAL.colours;
@@ -32,12 +41,7 @@ const PORTAL_SOFFIT = RAIL_TOP + 5.4;
 const STREET_OVER = PORTAL_SOFFIT + 0.9;
 
 /** Each track: the line on it, which way it runs, its platform and the stop mark. */
-export const TRACKS = [
-  { z: P.tracks[0], line: 'moss', direction: 0, platform: '3', heading: 1, side: -1 },
-  { z: P.tracks[1], line: 'moss', direction: 1, platform: '4', heading: -1, side: 1 },
-  { z: P.tracks[2], line: 'copper', direction: 1, platform: '1', heading: 1, side: -1 },
-  { z: P.tracks[3], line: 'copper', direction: 0, platform: '2', heading: -1, side: 1 },
-] as const;
+export const TRACKS = RIVERSIDE_TRACKS;
 
 /** Where the cab stops: the marker near the far end of the platform. */
 export const STOP_X = 50;
@@ -246,9 +250,15 @@ function islandParts(): {
 interface PlatformsProps {
   readonly materials: StationMaterials;
   readonly minuteRef: { readonly current: number };
+  /** The track whose train is held with its doors open (the interior view). */
+  readonly parkedTrack?: number | undefined;
 }
 
-export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JSX.Element {
+export function Platforms({
+  materials: m,
+  minuteRef,
+  parkedTrack,
+}: PlatformsProps): React.JSX.Element {
   const track = useMemo(trackParts, []);
   const wires = useMemo(overhead, []);
   const island = useMemo(islandParts, []);
@@ -387,6 +397,9 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
           );
         }),
       )}
+      <PlatformGates materials={m} minuteRef={minuteRef} parkedTrack={parkedTrack} />
+      {/* Line and destination over each edge, the way out, boarding positions. */}
+      <SignKit signs={PLATFORM_SIGNS} />
       {/* A screen per platform, under the canopy, showing only its own trains. */}
       {TRACKS.map((t) => {
         const island = t.z + t.side * 5.6;
@@ -397,7 +410,7 @@ export function Platforms({ materials: m, minuteRef }: PlatformsProps): React.JS
             minuteRef={minuteRef}
             rows={3}
             width={2.2}
-            title={`Platform ${t.platform}`}
+            title={`Platform ${t.platform}  ·  ${tailwayLine(t.line)?.cars ?? 4} cars`}
             position={[-20 * t.heading, 3.6, island - t.side * 0.2]}
             turn={t.side < 0 ? 0 : Math.PI}
             materials={m}

@@ -17,13 +17,14 @@ import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
 import {
   CITY_CROWD_LITE,
   GRAPHICS_TIERS,
+  tailwayLine,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   RIVERSIDE_CENTRAL,
   STATION_BUSTLE,
   STATION_CITY,
   type GraphicsTier,
 } from '@roomate/content';
-import { clockAt, type CrowdPerson } from '@roomate/sim';
+import { clockAt, tailwayPlatformShow, type CrowdPerson } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../film/asked.ts';
 import { SHOT_CLOCK } from '../../film/shotClock.ts';
@@ -40,6 +41,8 @@ import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
 import { createStationBustle } from './stationBustle.ts';
+import { trainRiders, type Rider } from './trainRiders.ts';
+import { STOP_X } from './Platforms.tsx';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
@@ -133,18 +136,48 @@ function Clock({
 const PLATFORM_SIDE_Z = RIVERSIDE_CENTRAL.concourse.gateLineZ - 5;
 
 /**
- * The station's people: the calm few seated and standing (`stationPeople`)
- * and the commuters moving round them (`stationBustle`), on the station's
- * own clock, drawn by the street's crowd renderer.
+ * Where each train's riders are this frame: carried with their train, and
+ * left out while it is not in. Filming, the trains carry nobody but the cast.
+ */
+function ridersAt(
+  lines: readonly (ReturnType<typeof tailwayLine> | undefined)[],
+  riders: readonly Rider[],
+  minute: number,
+  parkedTrack: number | undefined,
+): CrowdPerson[] {
+  const at = TRACKS.map((track, t) => {
+    if (t === parkedTrack) return track.heading * STOP_X;
+    const line = lines[t];
+    if (line === undefined) return null;
+    const show = tailwayPlatformShow(line, 'central', track.direction, minute);
+    return show.phase === 'empty' ? null : track.heading * (STOP_X + show.offsetMetres);
+  });
+  const out: CrowdPerson[] = [];
+  for (const rider of riders) {
+    const x = at[rider.track];
+    if (x === null || x === undefined) continue;
+    out.push({ ...rider.person, x: x + rider.dx });
+  }
+  return out;
+}
+
+/**
+ * The station's people: the calm few seated and standing (`stationPeople`),
+ * the commuters moving round them (`stationBustle`) and the riders inside
+ * each train, on the station's own clock, drawn by the street's crowd renderer.
  */
 function StationCrowd({
   interior,
   minuteRef,
   viewerRef,
+  riders,
+  parkedTrack,
 }: {
   readonly interior: boolean;
   readonly minuteRef: { readonly current: number };
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+  readonly riders: readonly Rider[];
+  readonly parkedTrack: number | undefined;
 }): React.JSX.Element {
   const bustle = useMemo(
     () =>
@@ -155,17 +188,19 @@ function StationCrowd({
       ),
     [interior],
   );
+  const lines = useMemo(() => TRACKS.map((t) => tailwayLine(t.line)), []);
   const peopleRef = useRef<readonly CrowdPerson[]>(bustle.people);
-  peopleRef.current = bustle.people;
   const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
   useFrame(() => {
     const minute = minuteRef.current;
     bustle.step(minute, (((minute % 1440) + 1440) % 1440) / 60);
+    const inTrains = ridersAt(lines, riders, minute, parkedTrack);
+    peopleRef.current = inTrains.length === 0 ? bustle.people : [...bustle.people, ...inTrains];
   });
   return (
     <Crowd
       peopleRef={peopleRef}
-      capacity={STATION_BUSTLE.capacity}
+      capacity={STATION_BUSTLE.capacity + riders.length}
       viewerRef={viewerRef}
       rolesRef={rolesRef}
       lite={CITY_CROWD_LITE}
@@ -202,6 +237,19 @@ function Light({
         shadow-camera-bottom={-110}
         shadow-camera-far={300}
       />
+      {/* A warm wash under each platform canopy, day and night. */}
+      {!night &&
+        RIVERSIDE_CENTRAL.platforms.islands.flatMap((z) =>
+          [-30, 10].map((x) => (
+            <pointLight
+              key={`canopy${x}:${z}`}
+              position={[x, RIVERSIDE_CENTRAL.platforms.canopyHeight - 0.5, z]}
+              intensity={90}
+              distance={30}
+              color={STATION_CITY.lamps.pool}
+            />
+          )),
+        )}
       {night && (
         <>
           {[-20, 0, 20].map((x) => (
@@ -275,6 +323,8 @@ export function RailHarness(): React.JSX.Element {
   const night = hour >= 19 || hour < 6;
   const minuteRef = useRef(DAY + hour * 60 + minute);
   const [cost, setCost] = useState<RenderCost | null>(null);
+  const filming = useMemo(() => pitch2ShotAsked() !== null, []);
+  const riders = useMemo(() => (filming ? [] : trainRiders(view === 'interior')), [filming, view]);
   const viewerRef = useRef({ x: SHOTS[view].eye[0], z: SHOTS[view].eye[2] });
   const background = night ? '#0b1220' : '#bcd4e6';
 
@@ -316,7 +366,13 @@ export function RailHarness(): React.JSX.Element {
           interior={view === 'interior'}
           tier={tier}
         />
-        <StationCrowd interior={view === 'interior'} minuteRef={minuteRef} viewerRef={viewerRef} />
+        <StationCrowd
+          interior={view === 'interior'}
+          minuteRef={minuteRef}
+          viewerRef={viewerRef}
+          riders={riders}
+          parkedTrack={view === 'interior' ? 0 : undefined}
+        />
         {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
         <FilmSlot stage="station" />
         <Measure onSample={setCost} />
@@ -377,7 +433,11 @@ function Station({
       <StaticBatch key={night ? 'night' : 'day'}>
         <StationHall materials={materials} night={night} />
         <Concourse materials={materials} minuteRef={minuteRef} minuteOfDay={minuteOfDay} />
-        <Platforms materials={materials} minuteRef={minuteRef} />
+        <Platforms
+          materials={materials}
+          minuteRef={minuteRef}
+          parkedTrack={interior ? 0 : undefined}
+        />
         <Surroundings materials={materials} night={night} />
       </StaticBatch>
       <CityTowers

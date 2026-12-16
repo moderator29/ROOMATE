@@ -10003,3 +10003,20 @@ The founder: "more characters around… city vibes busy people… malls airports
 - [ ] Rain: hurry under awnings; sunny: people sitting at cafe tables on the street
 - [ ] Mall: density stills (MallPeople already 380; the flows builder owns purchase and staff)
 - [ ] Malls, supermarkets and restaurants from the places lane: add a `bustle` to each crowd def
+
+## Transit & wayfinding 16 Dec (branch `worktree-agent-af6d09e4f51b5c8e7`)
+
+Founder: "don't you know how real airports do it and flow make their things go". Numbers and directions everywhere, brand almost nowhere.
+
+- [x] Sign kit: data in `packages/content/src/wayfinding/kit.ts` (tones exit, platform, service, street, paint, paintWarn, livery, led; shapes hanging, blade, wall, totem, floor, plate; 23 own pictograms; one type scale). Drawn by `apps/client/src/world/wayfinding/SignKit.tsx`: one atlas, lit faces, painted faces, frames, rods. About four draw calls a place.
+- [x] Tactile guide lines and warning pads (`Tactile.tsx`, runs from `riversideTactile()`).
+- [x] Riverside Central signed (`wayfinding/riverside.ts`): exits 1 to 3 (the entrances, west to east) with where each comes out and the walk, platform signs from the network's own next stops, gate-line sign, stairwell signs with line badge, directory totem by the gates, lift, tickets, toilets, snack kiosk.
+- [x] Half-height platform gates (`rail/PlatformGates.tsx`): an opening at every door every train stops at, leaves driven by the same platform show as the train's doors.
+- [x] Numbered boarding positions ("car-door") on the floor, board-at-the-sides arrows, let-off arrow; `RIVERSIDE_QUEUE_MARKS` for the crowd (three deep, both sides of every door). A few people queue at them on platforms 4 and 1 (platform 3 is film 2's).
+- [x] Trains: network name and car number on both sides of every car, amber next-stop board over every doorway inside, "Doors open this side" on the platform side, riders sitting and standing through the windows (`rail/trainRiders.ts`, off while filming).
+- [x] Platform boards say how many cars; warm wash under the canopies by day.
+- [x] Kit sheet at `/rail.html?view=kit`. Stills in `docs/screens/transit-2026-12-16/`.
+- [ ] Hand the kit to the airport (gates, check-in desk numbers, zones), the mall (levels, toilets, exits) and the street (name plates, stop flags): those lanes place `PlacedSign[]` from their own data and mount `<SignKit signs=… />`.
+- [ ] An underground passage between the stairwells and the islands (the reference's tiled passage with shops); the stairs go down into a dark well today.
+- [ ] The ride's next-stop board is fixed at the station's next stop; drive it from the ride's own progress.
+- [ ] Queue the city-life raccoon crowd at `RIVERSIDE_QUEUE_MARKS` once it lands; board them when the doors open.

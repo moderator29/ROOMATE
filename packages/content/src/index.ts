@@ -97,6 +97,7 @@ export * from './vehicle/makerLooks.js';
 export * from './vehicle/identity.js';
 export * from './vehicle/models/index.js';
 export * from './rail/index.js';
+export * from './wayfinding/index.js';
 export * from './coast/rail.js';
 export * from './coast/beach.js';
 export * from './season.js';

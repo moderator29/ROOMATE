@@ -3691,3 +3691,11 @@ The raccoon rig has 28 joints and no tail or ear bones, so tails and ears cannot
   - **Greyed pair chips are left out on short screens.** This replaces "dimmed, never removed" there. Why: four rows beside the scene; only what can be done.
   - **The title's overhead wires are gone.** Why: they crossed the wordmark at every size and no camera move cleared all four; masts and arms still read as a tram line.
   - **Clips record MP4 (H.264) first and end on a 1.5 s motto card.** Why: MP4 plays in every chat app a clip gets sent to; the card is the sign-off.
+
+- 2026-12-15 — **Lane H, money, pause and the light sheets (motto branch).**
+  - **The phone speaks for the Jar, the HUD for you.** The phone's status bar reads "Jar 250" under a piggy bank, and the Wallet app is named Jar with the same icon; the HUD coin pill keeps the crown coin and your own figure. Why: two figures with one icon read as one purse (coordinator, money item 1).
+  - **A ticket asks before it spends.** Tonight's buy key opens "Not now / Pay 32"; a refusal shows the reason and Try again, sent as a new request id. Why: one tap moved coins with no confirmation.
+  - **One icon per activity, keyed by every ActivityId** (`world/activity/activityIcons.ts`), so a new activity does not compile without its glyph.
+  - **Gold is the key that spends or sets you off.** A new `gold` Button variant (real `--c-earned`, graphite type) carries "Confirm and go", the till's Pay and the recap's Continue. This narrows the 19:00 ruling that every primary key is off-white. Why: coordinator waves 52, 90 and 91.
+  - **Pause holds the solo flat, and so does the day recap.** The solo loop does not step while the pause sheet or recap is up and nobody else is connected; online, the room keeps going and only the local view waits. Why: "Paused" paused nothing and rent day crept closer under the recap.
+  - **The light finish is one shared class** (`ui/finish.module.css`) worn by the wardrobe, the order sheet, the activity card and the day recap, and `Sheet` takes `finish="light"`. The map moves to paper and ink in its own tokens. Why: the dark console panels did not match the phone or the benchmark.

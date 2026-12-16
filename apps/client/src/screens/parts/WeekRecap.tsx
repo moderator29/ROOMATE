@@ -143,7 +143,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
         </div>
 
         <footer className={styles.foot}>
-          <Button block onClick={onContinue} testId="week-continue">
+          <Button block variant="gold" onClick={onContinue} testId="week-continue">
             {t('week.continue')}
           </Button>
           <Button variant="secondary" block onClick={onLeave} testId="week-leave">

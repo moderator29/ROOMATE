@@ -1,9 +1,29 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { holdsSim, usePause } from './pause.ts';
+import { holdsSim, simHeldNow, usePause } from './pause.ts';
+import { useDayRecap, type DaySummary } from './dayRecap.ts';
+
+const DAY: DaySummary = {
+  day: 2,
+  score: 60,
+  grade: 'B',
+  line: 'A day.',
+  choresDone: 1,
+  cleanliness: 70,
+  balanceStart: 0,
+  balanceEnd: 0,
+  purseEarned: 0,
+  rentPaid: false,
+  daysUntilRent: 5,
+  lowestNeed: 'social',
+  lowestNeedValue: 40,
+  mates: [],
+  ledger: [],
+};
 
 describe('pause', () => {
   afterEach(() => {
     usePause.getState().setPaused(false);
+    useDayRecap.getState().dismiss();
   });
 
   it('holds the solo sim while paused alone', () => {
@@ -24,5 +44,13 @@ describe('pause', () => {
   it('remembers the flag for the loop to read', () => {
     usePause.getState().setPaused(true);
     expect(usePause.getState().paused).toBe(true);
+  });
+
+  it('holds the flat while the day recap is up, and lets go when it closes', () => {
+    expect(simHeldNow()).toBe(false);
+    useDayRecap.setState({ pending: DAY });
+    expect(simHeldNow()).toBe(true);
+    useDayRecap.getState().dismiss();
+    expect(simHeldNow()).toBe(false);
   });
 });

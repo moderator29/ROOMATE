@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOND } from '@roomate/content';
-import { household } from './household.ts';
+import { flatCast, household } from './household.ts';
 import type { DaySummary } from './dayRecap.ts';
 import type { PlayerStats } from './profile.ts';
 
@@ -41,6 +41,16 @@ describe('the household', () => {
     const folk = household([], NO_STATS, 'boss');
     expect(folk.map((f) => f.id)).toEqual(['billpayer', 'freeloader']);
     expect(household([], NO_STATS, 'landlord')).toHaveLength(3);
+  });
+
+  it("names only the flat's own cast, never every roommate the game knows", () => {
+    const folk = household(
+      [],
+      NO_STATS,
+      'boss',
+      flatCast([{ id: 'boss' }, { id: 'freeloader' }], 'boss'),
+    );
+    expect(folk.map((f) => f.id)).toEqual(['freeloader']);
   });
 
   it('starts everybody civil with nothing played', () => {

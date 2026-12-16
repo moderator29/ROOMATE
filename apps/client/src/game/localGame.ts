@@ -158,7 +158,8 @@ import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useNetStore } from '../net/store.ts';
-import { holdsSim, usePause } from '../state/pause.ts';
+import { simHeldNow } from '../state/pause.ts';
+import { useQuestsDone } from '../state/questsDone.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
   answerSolo,
@@ -449,7 +450,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     needs: resumed.needs,
     household,
     director: createDirector(rng),
-    quests: createQuestState(),
+    // Jobs finished on an earlier visit stay finished, and are never paid twice.
+    quests: { ...createQuestState(), completed: [...useQuestsDone.getState().done] },
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
@@ -1349,6 +1351,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.quests = quests.state;
     state.household = quests.household;
     for (const done of quests.completed) say(done.done, nowMs);
+    if (quests.completed.length > 0) {
+      useQuestsDone.getState().note(quests.completed.map((done) => done.id));
+    }
 
     /*
      * The flat's one aside for this step. Three crossings it cannot work
@@ -1383,8 +1388,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
-    // Paused alone, the flat stands still: no needs drain, no clock runs.
-    if (holdsSim(usePause.getState().paused, useNetStore.getState().status)) return;
+    // Paused or reading the day recap alone, the flat stands still.
+    if (simHeldNow()) return;
 
     stepSim(dt, nowMs);
 

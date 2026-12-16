@@ -9540,3 +9540,15 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [x] Clips: MP4 (H.264) first, 1.5 s motto end card, stamp on chaos beats in the clip only, no-network test.
 - [ ] Clips: see the end card and the stamp in a real recording on a GPU device.
 - [ ] Queue items 4 and 5 from the coordinator ("dark sheets", "copy and settings fixes") came without their findings; waiting for the wave numbers.
+
+### Lane H, 15 December late: money, pause, light sheets
+- [x] Phone status bar and Wallet show the Jar (piggy bank, "Jar 250"); HUD coin pill stays yours.
+- [x] Tonight ticket: confirm step ("Not now / Pay"), friendly retry on refusal.
+- [x] Phone app grid at 780x360: Notices reachable by scrolling inside the phone only (e2e checks page never scrolls).
+- [x] One Lucide icon per activity (desk prompt and card rows).
+- [x] Pause holds the solo sim; online keeps the room going. Unit test plus e2e.
+- [x] Settings and Leave at the top of the pause sheet.
+- [x] Map and Go cards on paper; "Confirm and go" and the till's Pay are gold; order sheet head pinned.
+- [x] Day recap: light sheet, soft veil, gold pinned Continue, sim held under it.
+- [ ] Re-shoot map, order sheet and money at every size once the machine is free (shots that ran are in docs/screens/{money,pause,recap-light,sheets-light,map}).
+- [ ] Places still on the night finish: every other `Sheet` (one prop each when its lane agrees).

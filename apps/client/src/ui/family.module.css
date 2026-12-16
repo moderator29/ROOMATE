@@ -153,8 +153,18 @@
   color: var(--c-device-ink);
 }
 
+/*
+ * Doubled, so the glass face composed into every control cannot win on
+ * source order (the cascade note in DECISIONS, wave 53).
+ */
+.control.gold {
+  background: var(--c-earned);
+  border-color: color-mix(in srgb, var(--c-device-ink) 12%, var(--c-earned));
+  color: var(--c-device-ink);
+}
+
 @media (hover: hover) {
-  .gold:hover:not(:disabled) {
+  .control.gold:hover:not(:disabled) {
     background: color-mix(in srgb, var(--c-device-raised) 18%, var(--c-earned));
   }
 }

@@ -22,9 +22,12 @@ const PROFILE = JSON.stringify({
 
 const OUT = 'docs/screens/pause';
 
-/** The sim's own minute, read off the clock pill ("Day 2 | 08:14"). */
-async function minute(page: Page): Promise<string> {
-  return (await page.getByTestId('clock-pill').textContent()) ?? '';
+/** The sim's minute of the day, read off the clock pill ("Day 2 | 08:14"). */
+async function minute(page: Page): Promise<number> {
+  const text = (await page.getByTestId('clock-pill').textContent()) ?? '';
+  const match = /(\d{1,2}):(\d{2})/.exec(text);
+  if (match === null) throw new Error(`No time on the clock: "${text}"`);
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 
 test('pause holds the solo flat, and the ways out are on top', async ({ page }) => {
@@ -42,19 +45,24 @@ test('pause holds the solo flat, and the ways out are on top', async ({ page }) 
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('clock-pill')).toBeVisible();
 
+  /*
+   * Read before the sheet opens: on a tablet the hour stands down while a
+   * side sheet is up. Unpaused, fifteen real seconds is ten sim minutes; held,
+   * only the second or so it takes to open and close the sheet can pass.
+   */
+  const before = await minute(page);
   await page.getByTestId('pause-button').click();
-  await expect(page.getByTestId('pause-resume')).toBeVisible();
+  await expect(page.getByTestId('pause-resume')).toBeVisible({ timeout: 15_000 });
   for (const id of ['pause-settings', 'pause-leave']) {
     await expect(page.getByTestId(id)).toBeInViewport();
   }
   await jpegShot(page, `${OUT}/sheet-${size}.jpg`);
-
-  const before = await minute(page);
-  // Ten sim minutes would pass in fifteen real seconds unpaused.
   await page.waitForTimeout(15_000);
-  expect(await minute(page)).toBe(before);
-
   await page.getByTestId('pause-resume').click();
-  await expect.poll(() => minute(page), { timeout: 60_000 }).not.toBe(before);
+  await expect(page.getByTestId('clock-pill')).toBeVisible({ timeout: 15_000 });
+  const after = await minute(page);
+  expect(after - before).toBeLessThanOrEqual(2);
+
+  await expect.poll(() => minute(page), { timeout: 60_000 }).toBeGreaterThan(after);
   expect(errors).toEqual([]);
 });

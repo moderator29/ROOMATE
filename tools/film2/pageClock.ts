@@ -13,7 +13,7 @@ export function takeClock(): void {
     performance: { now: () => number };
     Date: DateConstructor;
     Math: Math;
-    __filmStep?: () => void;
+    __filmStep?: (ms?: number) => void;
   };
   let now = 1000;
   const start = Date.UTC(2026, 11, 18, 9, 0, 0);
@@ -44,8 +44,8 @@ export function takeClock(): void {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  page.__filmStep = () => {
-    now += 1000 / 30;
+  page.__filmStep = (ms = 1000 / 30) => {
+    now += ms;
     const due = queue;
     queue = [];
     for (const { cb } of due) cb(now);

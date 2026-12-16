@@ -715,7 +715,7 @@ const CLUB_INSIDE: Pitch2Shot = {
   seconds: 23.2,
   closeUps: [
     'You cannot beat a raccoon at night.',
-    'Five waters. And a receipt.',
+    /* The order at the bar plays on the wide: a close-up lens there sat inside the counter. */
     'Again. Without the dance.',
     'That was without the dance.',
   ],
@@ -791,8 +791,8 @@ const WALK_HOME: Pitch2Shot = {
   page: 'index.html',
   seconds: 24,
   closeUps: ['It is four.', 'We had a plan. Not a key.', 'Same time tomorrow?'],
+  /* Her sigh stays on the wide: a cut-in on her there came in over the top of her head. */
   cutIns: [
-    { who: 'billpayer', fromS: 16.9, toS: 18.3 },
     { who: 'boss', fromS: 22.3, toS: 23.1 },
     { who: 'billpayer', fromS: 23.1, toS: 24 },
   ],
@@ -949,14 +949,25 @@ const LIFT_RIDE: Pitch2Shot = {
   page: 'lift.html',
   seconds: 22.8,
   query: 'view=landing',
+  /*
+   * The landing as they pile in; then inside for the whole ride; then out
+   * on the landing for the rent.
+   */
   camera: [
-    { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8] },
-    { t: 4.6, pos: [-0.55, 1.75, 2.55], look: [0.05, 0.95, -0.8] },
-    { t: 6.2, pos: [-0.35, 1.72, 2.05], look: [0.0, 0.92, -0.75] },
-    { t: 8.45, pos: [-0.3, 1.7, 1.95], look: [0.0, 0.92, -0.75] },
-    { t: 8.5, pos: [-1.55, 1.95, 3.9], look: [0.2, 0.95, -0.6] },
-    { t: 19.6, pos: [-1.4, 1.9, 3.75], look: [0.35, 0.95, -0.2] },
-    { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0] },
+    { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8], fov: 46 },
+    { t: 2.9, pos: [-0.62, 1.74, 2.6], look: [0.05, 0.95, -0.8], fov: 46 },
+    /*
+     * The car's own corner lens, up under the ceiling at the back, over
+     * their heads to the doors: the press and its light on the panel, the
+     * doors shutting on the tail and bouncing back, the count, the doors
+     * opening on three. Key times are eased over the shot (`keyTimeAt`):
+     * these cut in at 3.6 s and out at 17.4 s of the shot.
+     */
+    { t: 2.95, pos: [-0.7, 2.27, -1.4], look: [0.22, 0.98, 0.05], fov: 68 },
+    { t: 10, pos: [-0.69, 2.26, -1.38], look: [0.24, 0.98, 0.05], fov: 66 },
+    { t: 17.9, pos: [-0.67, 2.25, -1.34], look: [0.26, 0.96, 0.1], fov: 64 },
+    { t: 17.95, pos: [-1.45, 1.9, 3.75], look: [0.3, 0.95, -0.3], fov: 46 },
+    { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0], fov: 46 },
   ],
   /* No cut-ins: five raccoons in one car leave no clear side; the lens pushes in on the row instead. */
   lift: [
@@ -1098,7 +1109,8 @@ const PLAY_TRAIN: Pitch2Shot = {
   id: 'play-train',
   stage: 'play',
   page: 'index.html',
-  seconds: 66,
+  /* The two taps, then the whole ride (`trainRideSeconds`, 72.7 s at a 16 s cruise). */
+  seconds: 77,
   query: 'at=home-kerb&debug=1&hour=19.2&season=winter&weather=sleet',
   touches: [
     { fromS: 0.7, toS: 1.5, tap: 'go-slot' },

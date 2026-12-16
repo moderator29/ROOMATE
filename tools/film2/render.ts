@@ -4,7 +4,12 @@
  *
  *   nice npx tsx tools/film2/render.ts --shot hero-corner --out seg/hero-corner.mp4 \
  *     [--url http://127.0.0.1:5173] [--size 1280x592] [--every 1] [--stills 2,7.5]
- *     [--stills-only]
+ *     [--stills-only] [--cut-only]
+ *
+ * `--cut-only` draws every frame only where the cut (`edit.ts`) uses the
+ * shot, with a little to spare; elsewhere the page runs on in steps of seven
+ * frames (under the quarter second a ride's clock will take in one go) and
+ * the segment holds its last picture, so it keeps the shot's timing.
  *
  * The shot's page is opened with its own query and `&filmhold=1`, so the
  * shot's clock waits on its first frame while the world loads. The page's
@@ -22,7 +27,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
@@ -30,6 +35,7 @@ import { pitch2Shot, type Pitch2Shot } from '../../packages/content/src/index.ts
 import { shotLines } from '../../apps/client/src/film/lines.ts';
 import { takeClock } from './pageClock.ts';
 import { drawOverlay, overlayScript } from './overlay.ts';
+import { EDIT } from './edit.ts';
 import { momentsOf, titleOf } from './titles.ts';
 
 const FPS = 30;
@@ -44,6 +50,7 @@ interface Options {
   readonly every: number;
   readonly stills: readonly number[];
   readonly stillsOnly: boolean;
+  readonly cutOnly: boolean;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -71,6 +78,7 @@ function readOptions(args: readonly string[]): Options {
       .filter((s) => s !== '')
       .map(Number),
     stillsOnly: args.includes('--stills-only'),
+    cutOnly: args.includes('--cut-only'),
   };
 }
 
@@ -84,12 +92,23 @@ export function shotUrl(base: string, shot: Pitch2Shot): string {
 }
 
 type Stepped = typeof globalThis & {
-  __filmStep?: () => void;
+  __filmStep?: (ms?: number) => void;
   roomateFilmStart?: (fromMs?: number) => void;
 };
 
-async function step(page: Page): Promise<void> {
-  await page.evaluate(() => (globalThis as Stepped).__filmStep?.());
+async function step(page: Page, frames = 1): Promise<void> {
+  await page.evaluate((ms) => (globalThis as Stepped).__filmStep?.(ms), (frames * 1000) / FPS);
+}
+
+/** Frames run on unseen at once outside the cut: 0.23 s, under a ride clock's quarter second. */
+const RUN_ON = 7;
+/** Seconds drawn either side of a piece the cut uses. */
+const SPARE_S = 0.6;
+
+/** Whether the cut uses this moment of the shot (or no cut was asked for). */
+function inCut(shotId: string, t: number, cutOnly: boolean): boolean {
+  if (!cutOnly) return true;
+  return EDIT.some((p) => p.shot === shotId && t >= p.from - SPARE_S && t <= p.to + SPARE_S);
 }
 
 /** Waits, on the real clock, for every file in flight; at most a minute. */
@@ -180,8 +199,27 @@ async function main(): Promise<void> {
     const title = titleOf(shot.id);
     const lines = shotLines(shot);
     let shotCount = 0;
+    let held: string | null = null;
     for (let frame = 0; frame < total; frame += 1) {
       const t = (frame + 1) / FPS;
+      const ahead = Math.min(RUN_ON, total - frame);
+      if (
+        held !== null &&
+        !wanted.has(frame) &&
+        !inCut(shot.id, t, options.cutOnly) &&
+        !inCut(shot.id, (frame + ahead) / FPS, options.cutOnly)
+      ) {
+        /* Outside the cut: run on unseen, and hold the last picture for the timing. */
+        await step(page, ahead);
+        if (inFlight.count > 0) await quiet(page, inFlight, 300);
+        for (let k = 0; k < ahead; k += 1) {
+          if ((frame + k) % options.every !== 0) continue;
+          copyFileSync(held, join(frames, `${String(shotCount).padStart(5, '0')}.png`));
+          shotCount += 1;
+        }
+        frame += ahead - 1;
+        continue;
+      }
       await drawOverlay(page, shot, title, lines, momentsOf(shot.id), t, options.height);
       await step(page);
       if (inFlight.count > 0) await quiet(page, inFlight, 300);
@@ -194,7 +232,8 @@ async function main(): Promise<void> {
         continue;
       }
       if (frame % options.every !== 0) continue;
-      await page.screenshot({ path: join(frames, `${String(shotCount).padStart(5, '0')}.png`) });
+      held = join(frames, `${String(shotCount).padStart(5, '0')}.png`);
+      await page.screenshot({ path: held });
       shotCount += 1;
       if (shotCount % 60 === 0)
         console.log(`${shot.id}: frame ${String(frame)} of ${String(total)}`);

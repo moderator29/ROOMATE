@@ -13,6 +13,8 @@ export interface FilmKey {
   readonly t: number;
   readonly pos: readonly [number, number, number];
   readonly look: readonly [number, number, number];
+  /** The lens's vertical field from this key on, degrees; the page's own when left out. */
+  readonly fov?: number;
 }
 
 export interface FilmDef {

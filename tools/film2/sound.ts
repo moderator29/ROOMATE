@@ -78,6 +78,10 @@ const BEDS: Readonly<Record<string, readonly Bed[]>> = {
   'station-hall': [{ file: 'walla-in-busy', gain: 0.55 }],
   'train-door': [{ file: 'walla-in-busy', gain: 0.45 }],
   'train-seat': [{ file: 'train-cabin', gain: 0.7 }],
+  'play-train': [
+    { file: 'train-cabin', gain: 0.45 },
+    { file: 'walla-in-sparse', gain: 0.3 },
+  ],
   'club-aerial': [
     { file: 'wind-light', gain: 0.4 },
     { file: 'tone-night-city', gain: 0.35 },
@@ -133,7 +137,9 @@ const HITS: readonly Hit[] = [
   { shot: 'lift-ride', s: 5.4, file: 'lift-door-open', gain: 0.6 },
   { shot: 'lift-ride', s: 7.1, file: 'switch', gain: 0.5 },
   { shot: 'lift-ride', s: 7.1, file: 'lift-door-close', gain: 0.65 },
-  { shot: 'lift-ride', s: 12.8, file: 'lift-ride', gain: 0.45 },
+  /* The hum, the length of the ride (one take is four seconds). */
+  { shot: 'lift-ride', s: 8.47, file: 'lift-ride', gain: 0.5 },
+  { shot: 'lift-ride', s: 11.0, file: 'lift-ride', gain: 0.42 },
   { shot: 'lift-ride', s: 13.2, file: 'lift-ding', gain: 0.85 },
   { shot: 'lift-ride', s: 14.45, file: 'lift-door-open', gain: 0.7 },
   { shot: 'lift-ride', s: 16.5, file: 'switch', gain: 0.45 },
@@ -162,6 +168,20 @@ const HITS: readonly Hit[] = [
   { shot: 'train-door', s: 7.0, file: 'train-warning', gain: 0.5 },
   { shot: 'train-door', s: 11.2, file: 'slide-close', gain: 0.55 },
   { shot: 'train-seat', s: 0.2, file: 'train-run', gain: 0.5 },
+  /*
+   * The played ride, on its own clock (`trainRideBeats`), which starts as
+   * the airport row is tapped (2.85 s into the shot). The taps themselves
+   * are silent: the game's controls make no sound.
+   */
+  { shot: 'play-train', s: 9.65, file: 'train-brakes', gain: 0.6 },
+  { shot: 'play-train', s: 11.45, file: 'train-door-chime', gain: 0.6 },
+  { shot: 'play-train', s: 11.5, file: 'slide-open', gain: 0.55 },
+  { shot: 'play-train', s: 20.5, file: 'train-warning', gain: 0.5 },
+  { shot: 'play-train', s: 20.6, file: 'slide-close', gain: 0.55 },
+  { shot: 'play-train', s: 22.3, file: 'train-run', gain: 0.5 },
+  { shot: 'play-train', s: 50.15, file: 'train-brakes', gain: 0.55 },
+  { shot: 'play-train', s: 62.05, file: 'train-door-chime', gain: 0.6 },
+  { shot: 'play-train', s: 62.1, file: 'slide-open', gain: 0.55 },
   { shot: 'club-inside', s: 9.6, file: 'glass', gain: 0.8 },
   { shot: 'club-inside', s: 16.75, file: 'confetti', gain: 0.55 },
 ];

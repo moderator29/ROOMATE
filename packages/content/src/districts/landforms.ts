@@ -31,6 +31,12 @@ export interface LandformSpec {
   readonly beach: boolean;
   /** A table-topped island rather than a dome. */
   readonly flatTop: boolean;
+  /**
+   * Metres of bare granite above the water: a weathered rock shore, dark and
+   * wet at the waterline, with boulders along the rim (founder, 16 December:
+   * "sea deep view and rock also, most I'm seeing is grass"). Omit for none.
+   */
+  readonly granite?: number;
   /** Varies the noise, so two specs of one size differ. */
   readonly seed: number;
 }

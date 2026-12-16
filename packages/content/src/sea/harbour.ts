@@ -56,7 +56,19 @@ export const BERTH_MIX = { yacht: 0.22, motor: 0.2, speed: 0.12 } as const;
 
 /** Paint: topside colours a hull is painted in, the antifouling and the boot stripe. */
 export const BOAT_PAINT = {
-  topsides: ['#f3f1ea', '#f3f1ea', '#f3f1ea', '#1f3550', '#2f7f8c', '#b8402f', '#e8dcc0'],
+  /* White is still the commonest hull, but a marina is never all white (founder, 16 December). */
+  topsides: [
+    '#f3f1ea',
+    '#f3f1ea',
+    '#1f3550',
+    '#2f7f8c',
+    '#b8402f',
+    '#e8dcc0',
+    '#2d4a3a',
+    '#3a3f47',
+    '#7a1f2b',
+    '#5b7fa3',
+  ],
   fishingTopsides: ['#2b5d86', '#b8402f', '#2f6f5a', '#e8c547'],
   antifoul: '#7a2c25',
   stripe: '#1b2a3a',
@@ -79,6 +91,58 @@ export const BOAT_PAINT = {
   net: '#3a5f4f',
   buoy: '#e8692e',
 } as const;
+
+/**
+ * Who owns each boat, painted under its name with the registration
+ * (founder, 16 December: "some name like owner of the ship"). Our own
+ * raccoon names, no real person.
+ */
+export const BOAT_OWNERS: readonly string[] = [
+  'Mabel Ringtail',
+  'Rocco Banks',
+  'Juniper Hale',
+  'Otis Marsh',
+  'Pip and Rosa',
+  'Wren Calloway',
+  'Hugo Pebbles',
+  'Nell Fairweather',
+  'Basil Crumb',
+  'Tilly and Sam',
+  'Ezra Moss',
+  'Clementine Ash',
+  'Dot Larkin',
+  'Milo and June',
+  'Ivy Tidewell',
+  'Gus Holloway',
+];
+
+/** The emblems a boat's plate can carry, drawn in `boatLettering.ts`. */
+export const BOAT_EMBLEMS = [
+  'gull',
+  'star',
+  'wave',
+  'sun',
+  'anchor',
+  'shell',
+  'pawprint',
+  'moon',
+] as const;
+export type BoatEmblem = (typeof BOAT_EMBLEMS)[number];
+
+/** A stable small number from a name, so a boat keeps its owner and emblem on every device. */
+function nameHash(name: string): number {
+  let h = 7;
+  for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) % 100003;
+  return h;
+}
+
+export function boatOwner(name: string): string {
+  return BOAT_OWNERS[nameHash(name) % BOAT_OWNERS.length] ?? 'Mabel Ringtail';
+}
+
+export function boatEmblem(name: string): BoatEmblem {
+  return BOAT_EMBLEMS[Math.floor(nameHash(name) / 7) % BOAT_EMBLEMS.length] ?? 'gull';
+}
 
 /**
  * Fictional names, painted on both quarters over the registration. Our own,
@@ -409,13 +473,15 @@ export const SEA_HARBOUR_WATER = {
   /** The basin's water reads as at least this deep, metres: dark right up to the quay. */
   basinDepth: 9,
   /** How much darker the basin's own colour is than the open sea's. */
-  basinDarken: 0.35,
+  basinDarken: 0.42,
   /** How much of the open sea's ripple the basin keeps out: glassy, with the lamps drawn long in it. */
-  basinStill: 0.68,
+  basinStill: 0.76,
   /** A lamp streak: how tight across, how long along, and how it fades with distance. */
-  streakAcross: 2600,
+  streakAcross: 4200,
   streakAlong: 9,
-  streakFalloff: 0.018,
+  streakFalloff: 0.045,
+  /** A lamp's share of light in the water: enough to draw it out, never a blown sheet. */
+  streakStrength: 0.5,
 } as const;
 
 /** Rain on the water: rings, their size and rate. */

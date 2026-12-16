@@ -10020,3 +10020,16 @@ Founder: "don't you know how real airports do it and flow make their things go".
 - [ ] An underground passage between the stairwells and the islands (the reference's tiled passage with shops); the stairs go down into a dark well today.
 - [ ] The ride's next-stop board is fixed at the station's next stop; drive it from the ride's own progress.
 - [ ] Queue the city-life raccoon crowd at `RIVERSIDE_QUEUE_MARKS` once it lands; board them when the doors open.
+
+## Lane 5 (16 Dec afternoon) — Sea, coast, boats; then the films
+
+Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marina, fleet, boarding, water sound; nothing uncommitted).
+
+1. [x] Water: deeper day blues in every sea, calmer and darker harbour basin, lamp streaks tightened so night water never blows out.
+       Granite shores on the headland, the sunset island and the far cape: a rock wall out of the water, wet dark at the line, boulders round the rim.
+       Quay and timber pontoons were already in; the dark triangle came from the old boxy hull and is gone with the lofted hulls (checked at 1440x900).
+       Stills: `docs/screens/sea-2026-12-16/item12-*`.
+2. [x] Boats: ten hull colours instead of mostly white; every plate carries an emblem (eight kinds), the name, and the owner with the registration.
+       Plates follow the hull line so no name is cut. Moving at sea: two speedboats and two jet skis with couples, the ferry, fishing boats, cargo and cruise ships.
+3. [ ] The jetty walk and the drive: the couple walks the quay and pontoon timber, boards, drives out with the cockpit shown (inherited `Boarding`, to finish and shoot).
+4. [ ] Films, one at a time, when main sends the briefs.

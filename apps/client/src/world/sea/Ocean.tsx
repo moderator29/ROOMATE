@@ -357,7 +357,7 @@ function fragmentShader(detailLayers: number, far: boolean): string {
       float streak = exp(-dot(across, across) * ${f(SEA_HARBOUR_WATER.streakAcross)} - dv * dv * ${f(SEA_HARBOUR_WATER.streakAlong)});
       streak += pow(max(dot(R, Ld), 0.0), ${f(SEA_SURFACE.lampPower)});
       float fall = 1.0 / (1.0 + length(lamp.xz - wp.xz) * ${f(SEA_HARBOUR_WATER.streakFalloff)});
-      colour += uLampColour * streak * ${f(SEA_SURFACE.lampStrength)} * lamp.w * fall;
+      colour += uLampColour * streak * ${f(SEA_SURFACE.lampStrength * SEA_HARBOUR_WATER.streakStrength)} * lamp.w * fall;
     }
 
     // Foam: the bands in the surf zone and the lip on the swash's edge,

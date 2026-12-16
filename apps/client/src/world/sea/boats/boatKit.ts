@@ -429,16 +429,28 @@ export function buildBoat(spec: BoatSpec): BoatParts {
   return fishingBoat(spec);
 }
 
-/** Where a boat's two name plates sit, in its own frame: port and starboard quarters. */
+/** The span of hull a name plate is fitted over, as a share of the boat's length (at most 2.6 m). */
+const PLATE_SHARE = 0.42;
+
+/**
+ * Where a boat's two name plates sit, in its own frame: port and starboard
+ * quarters. The hull widens forward of the quarter, so a flat plate laid at
+ * its centre sinks into the topsides at its front end and the name is cut.
+ * It stands on the wider end and turns to follow the hull's line instead.
+ */
 export function plateSpots(spec: BoatSpec): readonly Matrix4[] {
   const t = 0.2;
+  const span = Math.min(2.6, spec.length * PLATE_SHARE) / spec.length / 2;
+  const aft = halfBeamAt(spec, Math.max(0, t - span));
+  const fore = halfBeamAt(spec, t + span);
   const x = (t - 0.5) * spec.length;
   const y = sheerAt(spec, t) * 0.55;
-  const z = halfBeamAt(spec, t) * 0.99 + 0.03;
+  const z = (aft + fore) / 2 + 0.04;
+  const toe = Math.atan2(fore - aft, span * 2 * spec.length);
   return [1, -1].map((side) =>
     new Matrix4().compose(
       new Vector3(x, y, side * z),
-      new Quaternion().setFromEuler(new Euler(0, side === 1 ? 0 : Math.PI, 0)),
+      new Quaternion().setFromEuler(new Euler(0, side === 1 ? -toe : Math.PI + toe, 0)),
       new Vector3(1, 1, 1),
     ),
   );

@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { BOARDING, BOAT_NAMES, BOAT_SPECS, HARBOUR, SEA_WAKE } from '@roomate/content';
+import { Vector3 } from 'three';
+import {
+  BOARDING,
+  BOAT_EMBLEMS,
+  BOAT_NAMES,
+  BOAT_OWNERS,
+  BOAT_SPECS,
+  HARBOUR,
+  SEA_WAKE,
+  boatEmblem,
+  boatOwner,
+} from '@roomate/content';
+import { plateSpots } from '../boats/boatKit.ts';
+import { halfBeamAt } from '../boats/hullGeometry.ts';
 import { BOARDING_CYCLE, boardingPose } from './boarding.ts';
 import { harbourBerths, harbourLamps, isDark, registration } from './harbourLayout.ts';
 
@@ -30,6 +43,28 @@ describe('the harbour layout', () => {
   it('keeps the landward boats clear of the quay', () => {
     for (const b of berths.filter((x) => x.z > HARBOUR.pontoon.spineZ)) {
       expect(b.z + BOAT_SPECS[b.kind].length / 2).toBeLessThan(HARBOUR.apron.quayZ);
+    }
+  });
+
+  it('gives every boat an owner and an emblem, the same on every device', () => {
+    for (const name of BOAT_NAMES) {
+      expect(BOAT_OWNERS).toContain(boatOwner(name));
+      expect(BOAT_EMBLEMS).toContain(boatEmblem(name));
+      expect(boatOwner(name)).toBe(boatOwner(name));
+    }
+    expect(new Set(BOAT_NAMES.map(boatEmblem)).size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('stands each name plate outside the hull along its whole width', () => {
+    for (const spec of Object.values(BOAT_SPECS)) {
+      const half = Math.min(2.6, spec.length * 0.42) / 2;
+      for (const spot of plateSpots(spec)) {
+        for (const end of [-half, half]) {
+          const p = new Vector3(end, 0, 0).applyMatrix4(spot);
+          const t = p.x / spec.length + 0.5;
+          expect(Math.abs(p.z)).toBeGreaterThan(halfBeamAt(spec, t));
+        }
+      }
     }
   });
 

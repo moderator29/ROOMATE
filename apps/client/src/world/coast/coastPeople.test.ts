@@ -16,7 +16,9 @@ describe('the people at Gull Point halt', () => {
   it('never share a spot on the platform', () => {
     deck.forEach((a, i) => {
       deck.slice(i + 1).forEach((b) => {
-        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(COAST_PEOPLE_SPACING.apartM - 1e-6);
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(
+          COAST_PEOPLE_SPACING.apartM - 1e-6,
+        );
       });
     });
   });
@@ -25,6 +27,8 @@ describe('the people at Gull Point halt', () => {
     const at = { x: 0, z: 3, deck: true, facing: 0, activity: 'standing' as const };
     const out = spaced([at, at]);
     expect(out).toHaveLength(2);
-    expect(Math.abs((out[1]?.x ?? 0) - (out[0]?.x ?? 0))).toBeGreaterThanOrEqual(COAST_PEOPLE_SPACING.apartM);
+    expect(Math.abs((out[1]?.x ?? 0) - (out[0]?.x ?? 0))).toBeGreaterThanOrEqual(
+      COAST_PEOPLE_SPACING.apartM,
+    );
   });
 });

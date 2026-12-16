@@ -184,6 +184,28 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **FLY-045, FLY-046 (D, C, B):** the cabin crew stands at the trolley for ever; the landlord in row 5 never reacts to owed rent. `CabinPeople.tsx:33-47`, `cabin.ts:69`.
 - [ ] **UI-379 (H), SYS-130 (A, G):** nine strings are typed outside the copy table; `TrafficSignals` and `StreetLife` never free their materials and textures.
 
+### Routed from Lane F, waves 167 to 175 (16 December)
+
+- [ ] **CHAR-111 (C, G):** the clothing stall sells 24 lines and none is clothing (tops 0 of 34, trousers 0 of 8, shoes 1 of 18). `missingWearables.ts:25`, `city/venues.ts:169`.
+- [ ] **MP-063 (MP):** other raccoons freeze, then jump, when a patch is late; the cushion is 150 ms and an empty buffer holds the last spot. `shared/protocol.ts:1203-1205`, `net/snapshots.ts:70`.
+- [ ] **PET-025 (B, S):** `FlatCat` throws away `step.event`, so the cat's mess, lines, costs and jobs never happen, and the raid never fires. `FlatCat.tsx:61-68`.
+- [ ] **UI-384 (H):** map pins are 32 px to the touch, and three `::before` rules are dead. `CityMap.module.css:1196-1208`.
+- [ ] **MP-060 (H, MP):** gifts are built on the server, but `sendGift` has no button. `NetProvider.tsx:473`, `HouseRoom.ts:836`.
+- [ ] **FILM-031 (E, A):** film lines float for speakers the shot cannot show, at full size at any distance and through roofs. `StagedCast.tsx:36,199-206`.
+- [ ] **MP-061 (S, server):** the server answers `buyVehicle`, `stayCheckIn` and `barOrder`, but no client sends them. `HouseRoom.ts:849,894,900`.
+- [ ] **PET-026, PET-027 (S, B, C):** the cat resets on reload (`useRef`) and regrows from nothing at each spot. `FlatCat.tsx:50-56,85`.
+- [ ] **SND-044 (C):** voice notes and live voice skip the bus graph, so the music never ducks under them. `voicePlayer.ts:70`, `liveVoice.ts:324`.
+- [ ] **UI-383 (H):** two animations ignore Reduce motion. `ModelBoundary.tsx:136-138`, `useCountUp.ts:16`.
+- [ ] **ACTV-039 (S):** the parachute jump canvas has no `AdaptiveQuality` and no hidden-tab pause. `JumpExperience.tsx:186-195`.
+- [ ] **MP-064 (H, MP):** the play bar never says the signal is slow. `net/store.ts:94`, `PlayNetBar.tsx:182`.
+- [ ] **RAIL-074 (D, G), AIR-077 (A, G):** no toilets at Riverside Central or in the airport hall. `rail/station.ts:47-52`, `flight/terminal.ts`.
+- [ ] **TIER-028 (B, G):** no washer in Glasshouse or 12A, and no bin bag in any home. `interactions.ts:755,809`.
+- [ ] **SYS-131 (S):** a 30-day streak pays less than one shift, and nothing after day 100. `profile/dailyStreak.ts:21-26`.
+- [ ] **SYS-132 (G):** prop contact sheets show every prop at one size, which hides scale mistakes. `tools/props/cli.ts:104-111`.
+- [ ] **UI-385 (H):** Nosy's question chips are 32 px high. `nosy.module.css:22-26`.
+- [ ] **MP-062 (server):** leaving and rejoining resets the gift caps and refills the purse. `HouseRoom.ts:1276,1280,1366`.
+- [ ] **MP-065 (MP, H):** the host crown passes on, but nothing reads `isHost`. `net/store.ts:18`.
+
 ## Lane A: THE CITY (`real-world`)
 
 1. [ ] Commit the comedy runtime written so far, green; Lane B continues it.

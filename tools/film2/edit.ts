@@ -42,9 +42,9 @@ export const EDIT: readonly Piece[] = [
   whole('hero-corner', 'fade', 0.5),
   /* The same street, now in the player's hands. */
   whole('play-street', 'cut', 0),
-  whole('market-row', 'smoothleft', 0.4),
   whole('dusk-aerial', 'fade', 0.6),
-  whole('square', 'fade', 0.5),
+  whole('market-row', 'fade', 0.5),
+  whole('square', 'smoothleft', 0.4),
   /* "Run!" and straight into the station: cut on the action. */
   whole('station-aerial', 'cut', 0),
   whole('station-hall', 'fade', 0.4),
@@ -58,7 +58,8 @@ export const EDIT: readonly Piece[] = [
   { shot: 'club-inside', from: 16.8, to: 17.9, join: 'fadewhite', joinS: 0.15, photo: true },
   { shot: 'club-inside', from: 16.8, to: 23.2, join: 'fadewhite', joinS: 0.15 },
   whole('late-aerial', 'fadeblack', 0.8),
-  whole('walk-home', 'fade', 0.5),
+  /* Into the walk with the crew already close: no two calm shots back to back. */
+  { shot: 'walk-home', from: 2.4, to: pitch2Shot('walk-home')?.seconds ?? 0, join: 'fade', joinS: 0.5 },
   whole('card-close', 'fade', 0.8),
 ];
 

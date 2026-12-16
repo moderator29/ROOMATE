@@ -61,10 +61,11 @@ export function overlayScript(): void {
 #film2-name{flex:none;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8);
   font-family:var(--font-display,'Baloo 2',system-ui,sans-serif);font-weight:600;font-size:calc(var(--u)*16);line-height:1.2}
 #film2-text{font-weight:700;font-size:calc(var(--u)*22);line-height:1.25}
-#film2-thumb{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
-  background:radial-gradient(circle at 40% 35%,rgb(255 236 222 / 55%),rgb(214 170 150 / 42%));
-  border:2px solid rgb(255 255 255 / 70%);box-shadow:0 3px 14px rgb(0 0 0 / 28%)}
-#film2-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgb(255 255 255 / 60%)}
+#film2-thumb{position:absolute;width:0;height:0}
+#film2-thumb svg{position:absolute;left:-46px;top:-40px;width:150px;height:300px;overflow:visible;
+  transform-origin:46px 40px;transform:rotate(38deg);filter:drop-shadow(0 6px 10px rgb(0 0 0 / 32%))}
+#film2-ring{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;
+  border:2px solid rgb(255 255 255 / 70%)}
 #film2-splat{position:absolute;left:60%;top:42%;width:92vh;height:92vh;margin:-46vh 0 0 -46vh}
 #film2-splat svg{width:100%;height:100%;overflow:visible}
 #film2-wet{position:absolute;inset:0;backdrop-filter:blur(7px) brightness(1.08);
@@ -92,7 +93,13 @@ html[data-hud='hidden'] button[aria-pressed='true']{visibility:hidden}`;
       '<div id="film2-title"><span id="film2-bar"></span><p id="film2-place"></p>' +
       '<p id="film2-detail"></p></div>' +
       '<div id="film2-caption"><span id="film2-name"></span><span id="film2-text"></span></div>' +
-      '<span id="film2-thumb"><span id="film2-ring"></span></span>' +
+      '<span id="film2-thumb"><span id="film2-ring"></span><svg viewBox="0 0 150 300">' +
+      '<defs><linearGradient id="f2-skin" x1="0" x2="1"><stop offset="0" stop-color="#c99a82"/>' +
+      '<stop offset=".45" stop-color="#f0cdb8"/><stop offset="1" stop-color="#b98670"/></linearGradient></defs>' +
+      '<path d="M8 300 L10 70 C10 22 34 4 46 4 C58 4 84 22 84 70 L88 300 Z" fill="url(#f2-skin)" opacity=".9"/>' +
+      '<path d="M30 30 C30 14 40 10 46 10 C54 10 64 14 64 30 L63 62 C56 68 38 68 31 62 Z" fill="#f6ddd0" opacity=".85"/>' +
+      '<path d="M18 150 C34 158 62 158 78 150" stroke="#a8765f" stroke-width="2" fill="none" opacity=".5"/>' +
+      '</svg></span>' +
       '<div id="film2-wet"></div><div id="film2-splat"><svg viewBox="0 0 200 200">' +
       '<defs><filter id="f2-edge" x="-30%" y="-30%" width="160%" height="160%">' +
       '<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11"/>' +

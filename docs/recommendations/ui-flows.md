@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-360 items: 267 film, 93 later. Done 39, in progress 2, assigned 47, open 271, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+362 items: 268 film, 94 later. Done 39, in progress 2, assigned 47, open 273, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -666,3 +666,12 @@ The day recap on paper, read in `apps/client/src/screens/parts/DayRecap.tsx` and
 | ------ | --------------------------------------------------- | ---- | ------ | ----------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-359 | Every event receipt says "Something that happened". | S    | M      | UI, Systems | film  | open   | When the jar moves on an event, write the event's own short title into the ledger line ("Burst pipe", "Pizza for the block"), and keep the generic label only when no event is known (`dayRecap.ts:461-462`). | new      |
 | UI-360 | Receipt names are cut to one line at 780x360.       | S    | L      | UI          | later | open   | Let `.entryLabel` wrap to two lines on short screens instead of an ellipsis, with the time and amount pinned to the first line (`DayRecap.module.css:321-326`).                                               | new      |
+
+## Wave 135 (16 December): the Tonight card on the phone
+
+The Tonight card on the phone, read in `apps/client/src/hud/phone/Tonight.tsx` and `apps/client/src/world/nightlife/tickets/ticketStore.ts` against `docs/screens/money/tonight-confirm-780x360.jpg` (ddd66598). The confirm step from UI-215 works. Two things are left, each with file and line: (1) The confirm says "Pay 32" right under the status bar's "Jar 250", but the ticket comes out of the player's own coins, not the Jar (`ticketStore.ts:123`, `:143`; `Tonight.tsx:130-141`) (UI-361). (2) The venue is cut off ("Dial Tone at L...") on the one line that says where to go (`tonight.module.css:57-64`) (UI-362).
+
+| Id     | Item                                                              | Size | Impact | Lane | Round | Status | How to build                                                                                                                                          | Replaces |
+| ------ | ----------------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-361 | The ticket says "Pay 32" under "Jar 250", but your own coins pay. | S    | M      | UI   | film  | open   | Name the purse in the confirm ("Pay 32 of yours"), with the coin icon the HUD pill uses, so nobody thinks the flat is paying (`Tonight.tsx:130-141`). | new      |
+| UI-362 | The venue name is cut off on the Tonight card.                    | S    | L      | UI   | later | open   | Let the act and venue line wrap to two lines, or put the venue on its own line under the act (`tonight.module.css:57-64`).                            | new      |

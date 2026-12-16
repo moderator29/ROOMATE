@@ -22,7 +22,7 @@ const CUT_BACK = P.tracks[3] - 1.9;
 /** Width of the square across the road from the doors. */
 const OPPOSITE_SQUARE = 60;
 
-interface Block {
+export interface Block {
   readonly x: number;
   readonly z: number;
   readonly w: number;
@@ -85,7 +85,7 @@ function pick<T>(list: readonly T[], i: number, salt: number): T {
   return list[at] as T;
 }
 
-function tower(block: Block, i: number): CityTower {
+export function tower(block: Block, i: number): CityTower {
   const s = STATION_CITY.storey;
   /* A step back above the fourth storey on some, so the roofline is not one height. */
   const stepped = block.storeys > 7 && hash2(i, 31, 7) < 0.4;

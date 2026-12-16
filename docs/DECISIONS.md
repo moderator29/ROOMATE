@@ -3935,3 +3935,11 @@ The founder asked for Film 1, "Meet the Roommates", at about 5 minutes, with Fil
 ## 16 December 2026: real physical actions in the game, with Meshy approved for them
 
 The founder wants raccoons and townsfolk to do real physical things: bend down and pick items up, and sweep or clean the floor with the dirt really moving and going. These are built as game actions, with clips, props and effects, and used in play, not only in the films. The films then recapture them. Where a prop or model is missing, Meshy may be used: up to a further 500 credits for this work, spent only where it is worth it, with the credits used reported. A second agent joins Film 1 to build these actions and film the new places.
+
+## 16 December 2026: the train ride, and seats at raccoon knee height (flows builder)
+
+- **Rail seats are 0.32 m, not 0.46 m** (`RAIL_SEAT.heightM`). Measured in the rig: a raccoon playing `seated` with his origin on the floor has his hips at 0.385 m and his toes on the floor. At 0.46 m every seated raccoon's feet hung in the air, which the founder named as a fault in the films brief. Seated riders now stand on the floor at the cushion's middle and play a seated clip; the `sit` rest frame is not used on trains.
+- **The world moves, the train stands still once stopped.** On the ride the carriage stays at the platform position; the station slides by `worldShiftM` and the lineside (masts, trees, fences, towers) scrolls by the distance run, hidden inside the station's footprint. This keeps the camera, the cast and the player in one carriage frame with no floating-point drift, and the sway is a roll and bounce scaled by speed.
+- **Eight seated travel clips** (`clips/travel.ts`: talk, listen, argue, sip, phone, doze, belt, unbelt) are authored on the shared `SEATED` pose so every seated person keeps bent knees and feet down. Belt and unbelt are for the plane and the car.
+- **A can of fizz** (`fizz-can`, 8 coins, grocery) and a phone shape for held things, so the sipper and the phone user hold real catalogue items. No brand marks.
+- **The fare is the journey's own fare** (paid by `departOn` through the Jar as before); the ride is how the journey is shown, and "Skip to stop" settles the same journey. No money is moved by the ride itself.

@@ -96,11 +96,16 @@ export const HERO_TRAIN_DOORS: readonly RailDoorAnchor[] = Array.from(
 
 /**
  * The carriage's seats: long benches along both sides between the doors
- * (two between each pair of doors, one at each end), cushion 0.46 m above
+ * (two between each pair of doors, one at each end), cushion 0.32 m above
  * the floor, 0.5 m a place.
+ *
+ * The cushion is at a raccoon's knee, not a person's: sat in the `seated`
+ * clip his hips are 0.385 m off the floor with his soles flat on it
+ * (measured on the rig, 16 December), so a cushion top 4 cm under that is
+ * one he sits on with his feet down. At 0.46 m his feet hung in the air.
  */
 export const RAIL_SEAT = {
-  heightM: 0.46,
+  heightM: 0.32,
   pitchM: 0.5,
   /** Cushion middle in from the car's side wall. */
   inM: 0.42,

@@ -5,7 +5,7 @@
  * forward bulkhead and the business headrests' small crown.
  */
 
-import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 import {
   AIRLINER_CABIN,
   ROOMATE_AIRLINE_NAME,
@@ -355,5 +355,124 @@ export function exitSignTexture(): Texture | null {
   g.textBaseline = 'middle';
   g.textAlign = 'left';
   g.fillText('EXIT', 82, 42);
+  return finish(g);
+}
+
+/** A small seeded generator, so the weave is the same on every load. */
+function seeded(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function tiled(g: CanvasRenderingContext2D): Texture {
+  const made = finish(g);
+  made.wrapS = RepeatWrapping;
+  made.wrapT = RepeatWrapping;
+  made.anisotropy = 4;
+  return made;
+}
+
+/**
+ * Seat cloth: a heathered twill with a small woven diamond every few
+ * centimetres, near white so each class's colour shows through.
+ */
+export function seatFabricTexture(): Texture | null {
+  const size = 128;
+  const g = canvas(size, size);
+  if (g === null) return null;
+  const rand = seeded(31);
+  for (let y = 0; y < size; y += 2) {
+    for (let x = 0; x < size; x += 2) {
+      const twill = ((x >> 1) + (y >> 1)) % 4 < 2;
+      const v = (twill ? 240 : 214) + (rand() - 0.5) * 22;
+      g.fillStyle = `rgb(${String(v)},${String(v)},${String(v)})`;
+      g.fillRect(x, y, 2, 2);
+    }
+  }
+  g.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [cx, cy] of [
+    [32, 32],
+    [96, 96],
+  ] as const) {
+    g.beginPath();
+    g.moveTo(cx, cy - 7);
+    g.lineTo(cx + 7, cy);
+    g.lineTo(cx, cy + 7);
+    g.lineTo(cx - 7, cy);
+    g.closePath();
+    g.fill();
+  }
+  return tiled(g);
+}
+
+/** Cabin carpet: a fine loop pile with a quiet repeating geometric figure. */
+export function carpetTexture(): Texture | null {
+  const size = 128;
+  const g = canvas(size, size);
+  if (g === null) return null;
+  const rand = seeded(17);
+  g.fillStyle = '#e2e2e2';
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2200; i += 1) {
+    const v = 190 + rand() * 60;
+    g.fillStyle = `rgb(${String(v)},${String(v)},${String(v)})`;
+    g.fillRect(rand() * size, rand() * size, 1.5, 1.5);
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.5)';
+  g.lineWidth = 3;
+  for (const [cx, cy] of [
+    [0, 0],
+    [64, 64],
+    [128, 0],
+    [0, 128],
+    [128, 128],
+  ] as const) {
+    g.beginPath();
+    g.arc(cx, cy, 22, 0, Math.PI * 2);
+    g.stroke();
+  }
+  return tiled(g);
+}
+
+/**
+ * Lining panels: one tile a panel, with its seam round the edge and a soft
+ * sheen down the middle, so the sidewalls and ceiling read as fitted panels.
+ */
+export function panelTexture(): Texture | null {
+  const size = 128;
+  const g = canvas(size, size);
+  if (g === null) return null;
+  const sheen = g.createLinearGradient(0, 0, size, 0);
+  sheen.addColorStop(0, '#e9e9e9');
+  sheen.addColorStop(0.5, '#ffffff');
+  sheen.addColorStop(1, '#e9e9e9');
+  g.fillStyle = sheen;
+  g.fillRect(0, 0, size, size);
+  g.fillStyle = '#9a9a9a';
+  g.fillRect(0, 0, 2, size);
+  g.fillStyle = '#c4c4c4';
+  g.fillRect(2, 0, 1, size);
+  return tiled(g);
+}
+
+/** A soft round pool of light, white at the middle and gone at the rim. */
+export function lightPoolTexture(): Texture | null {
+  const size = 128;
+  const g = canvas(size, size);
+  if (g === null) return null;
+  const glow = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  glow.addColorStop(0, 'rgba(255,255,255,1)');
+  glow.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, size, size);
+  g.fillStyle = glow;
+  g.fillRect(0, 0, size, size);
   return finish(g);
 }

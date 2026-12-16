@@ -43,7 +43,8 @@ export type CabinSlot =
   | 'lit'
   | 'path'
   | 'placard'
-  | 'exit';
+  | 'exit'
+  | 'pool';
 
 export type CabinParts = Map<CabinSlot, BufferGeometry[]>;
 
@@ -273,10 +274,50 @@ function seat(parts: CabinParts, x: number, z: number, cls: CabinId): void {
   );
 }
 
+/** A flat pool of light, `w` by `d`, lying at height `y` (facing up, or down for the ceiling). */
+function pool(
+  w: number,
+  d: number,
+  at: readonly [number, number, number],
+  turn: readonly [number, number, number],
+): BufferGeometry {
+  const plane = new PlaneGeometry(w, d);
+  return put(plane, { at, turn });
+}
+
+/**
+ * The cabin's light, as it falls: a down-light pool on the aisle floor at
+ * every row, the cove's warm wash spreading over the ceiling either side,
+ * and a soft glow on the sidewall over each window.
+ */
+function lightPools(parts: CabinParts, z: number): void {
+  const mid = z + 0.3;
+  add(parts, 'pool', pool(C.aisle + 0.3, 0.7, [0, 0.02, mid], [-Math.PI / 2, 0, 0]));
+  for (const side of [1, -1]) {
+    add(
+      parts,
+      'pool',
+      pool(0.9, C.pitch * 1.3, [side * 0.55, CEILING_Y - 0.02, mid], [Math.PI / 2, 0, 0]),
+    );
+    const wx = wallX(1.4) - 0.06;
+    add(
+      parts,
+      'pool',
+      pool(
+        C.pitch * 1.1,
+        0.5,
+        [side * wx, 1.4, mid],
+        [0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0],
+      ),
+    );
+  }
+}
+
 /** One row of a class: six seats, their armrests, and what is above and beside them. */
 function row(parts: CabinParts, cls: CabinId): void {
   const z = cabinRowZ(0);
   for (let s = 0; s < 6; s += 1) seat(parts, cabinSeatX(s), z, cls);
+  lightPools(parts, z);
   /* Armrests: four to a block, with the recline and call buttons on the aisle one. */
   for (const block of [1, -1]) {
     for (let k = 0; k <= 3; k += 1) {
@@ -421,7 +462,10 @@ function shell(parts: CabinParts): void {
   add(
     parts,
     'shell',
-    tint(put(box(2 * BIN_FACE_X + 0.1, 0.03, length), { at: [0, CEILING_Y, midZ] }), K.shell),
+    tint(
+      put(box(2 * BIN_FACE_X + 0.1, 0.03, length), { at: [0, CEILING_Y, midZ] }),
+      C.mood.ceiling,
+    ),
   );
   add(
     parts,
@@ -484,81 +528,51 @@ const CLASS_BREAKS: readonly number[] = Array.from({ length: C.rows }, (_, r) =>
 );
 
 /**
- * A class break: the curtain on its rail across the aisle, drawn back in
- * soft folds to both sides so the aisle stays clear, and, behind business,
- * a low partition over each seat block (low enough to see the cabin over).
+ * A class break: a low bulkhead wall over each seat block behind the last
+ * row of the class ahead, with a rounded indigo post at the aisle end, a
+ * capping rail and a literature pocket on its aft face. Nothing spans the
+ * aisle: from the aisle a passenger looks over the walls down the cabin.
  */
 function classBreak(parts: CabinParts, firstRow: number): void {
   const z = cabinRowZ(firstRow - 1) - 0.13;
-  const inner = C.aisle / 2 + 0.03;
-  const height = 1.3;
-  const partition = cabinClassOf(firstRow - 1) === 'business';
+  const inner = C.aisle / 2 + 0.05;
+  const height = cabinClassOf(firstRow - 1) === 'business' ? 1.3 : 1.18;
   for (const side of [1, -1]) {
-    if (partition) {
-      const outer = wallX(height) - 0.04;
-      const mid = side * (inner + (outer - inner) / 2);
-      add(
-        parts,
-        'shell',
-        tint(
-          put(softBox(outer - inner, height, 0.06, 8), { at: [mid, height / 2, z] }),
-          K.partition,
-        ),
-      );
-      /* An indigo capping rail along its top. */
-      add(
-        parts,
-        'plastic',
-        tint(
-          put(softBox(outer - inner + 0.02, 0.04, 0.08, 6), { at: [mid, height + 0.01, z] }),
-          K.curtain,
-        ),
-      );
-    }
-    /* The curtain, tied back at the aisle's edge: full at the rail, pinched
-       at the tie, falling loose to the floor. */
-    for (let k = 0; k < 3; k += 1) {
-      const x = side * (C.aisle / 2 - 0.02 + k * 0.035);
-      const dz = (k - 1) * 0.03;
-      const tie: [number, number, number] = [side * (C.aisle / 2 + 0.02), 1.02, z];
-      add(
-        parts,
-        'cloth',
-        tint(rod([x, CEILING_Y - 0.06, z + dz * 2], tie, 0.045, 10, 0.02), K.curtain),
-        tint(rod(tie, [x + side * 0.02, 0.04, z + dz * 2.6], 0.02, 10, 0.06), K.curtain),
-      );
-    }
+    const outer = wallX(height) - 0.04;
+    const mid = side * (inner + (outer - inner) / 2);
+    add(
+      parts,
+      'shell',
+      tint(put(softBox(outer - inner, height, 0.07, 8), { at: [mid, height / 2, z] }), K.partition),
+    );
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(softBox(outer - inner + 0.02, 0.05, 0.1, 6), { at: [mid, height + 0.02, z] }),
+        K.curtain,
+      ),
+      /* The post at the aisle end, and the literature pocket on the aft face. */
+      tint(
+        put(softBox(0.07, height + 0.04, 0.1, 10, 2.4), {
+          at: [side * inner, (height + 0.04) / 2, z],
+        }),
+        K.curtain,
+      ),
+      tint(
+        put(softBox((outer - inner) * 0.5, 0.2, 0.03, 6), {
+          at: [mid, 0.62, z - 0.05],
+        }),
+        K.dark,
+      ),
+    );
+    /* A kick strip in brushed metal at the foot. */
     add(
       parts,
       'metal',
-      tint(
-        put(hoop(0.05, 0.008, 14, 4), {
-          at: [side * (C.aisle / 2 + 0.03), 1.02, z],
-          turn: [0, 0, Math.PI / 2],
-        }),
-        K.metal,
-      ),
+      tint(put(box(outer - inner, 0.06, 0.075), { at: [mid, 0.03, z] }), K.metal),
     );
   }
-  /* The pelmet across the top of the aisle. */
-  add(
-    parts,
-    'cloth',
-    tint(put(softBox(C.aisle + 0.24, 0.16, 0.05, 6), { at: [0, CEILING_Y - 0.1, z] }), K.curtain),
-  );
-  add(
-    parts,
-    'metal',
-    tint(
-      rod(
-        [-C.aisle / 2 - 0.1, CEILING_Y - 0.05, z],
-        [C.aisle / 2 + 0.1, CEILING_Y - 0.05, z],
-        0.012,
-        8,
-      ),
-      K.metal,
-    ),
-  );
 }
 
 /** The floor path light: small lit marks along both aisle edges, every half metre. */
@@ -671,6 +685,30 @@ function placardHousings(parts: CabinParts): void {
   );
 }
 
+/**
+ * How bright the cabin is at `z`: full at the front, dimming gently to the
+ * back, so the far end sits back in the frame instead of glaring flat.
+ */
+export function cabinFalloff(z: number): number {
+  const t = Math.min(1, Math.max(0, (CABIN_FRONT_Z - z) / (CABIN_FRONT_Z - CABIN_BACK_Z)));
+  return 1 - C.mood.falloff * t;
+}
+
+/** Darken the shell's vertex colours by `cabinFalloff` along the cabin. */
+function falloff(parts: CabinParts): void {
+  for (const list of parts.values()) {
+    for (const geometry of list) {
+      const colour = geometry.getAttribute('color');
+      const position = geometry.getAttribute('position');
+      if (colour === undefined) continue;
+      for (let i = 0; i < colour.count; i += 1) {
+        const k = cabinFalloff(position.getZ(i));
+        colour.setXYZ(i, colour.getX(i) * k, colour.getY(i) * k, colour.getZ(i) * k);
+      }
+    }
+  }
+}
+
 /** The cabin's classes, each with its row kit and the rows it is drawn at. */
 export interface ClassKit {
   readonly cls: CabinId;
@@ -695,6 +733,7 @@ export function buildCabinKit(): {
   for (const r of CLASS_BREAKS) classBreak(shellParts, r);
   pathLights(shellParts);
   exits(shellParts);
+  falloff(shellParts);
   return { classes: classes.filter((k) => k.rows.length > 0), shell: shellParts };
 }
 
@@ -770,6 +809,16 @@ export function trayDown(rowIndex: number, seatIndex: number): BufferGeometry {
   ]);
 }
 
+/** The pool a lit reading light throws on its seat: on the lap and the cushion. */
+export function readingPool(rowIndex: number, seatIndex: number): BufferGeometry {
+  return pool(
+    0.5,
+    0.55,
+    [cabinSeatX(seatIndex), C.cushionY + 0.09, cabinRowZ(rowIndex) + 0.36],
+    [-Math.PI / 2, 0, 0],
+  );
+}
+
 /** A lit reading light for one row and seat. */
 export function readingLight(rowIndex: number, seatIndex: number): BufferGeometry {
   const side = seatIndex < 3 ? 1 : -1;
@@ -831,7 +880,14 @@ export function joinedCabinSlot(parts: CabinParts, slot: CabinSlot): BufferGeome
 }
 
 /** The slots drawn with a picture on them, which must keep their texture coordinates. */
-const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky', 'brand', 'placard', 'exit']);
+const TEXTURED: ReadonlySet<CabinSlot> = new Set([
+  'screen',
+  'sky',
+  'brand',
+  'placard',
+  'exit',
+  'pool',
+]);
 
 /**
  * Merge pieces that carry a picture. `join` drops texture coordinates

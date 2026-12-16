@@ -74,10 +74,36 @@ export const AIRLINER_CABIN = {
   blindPattern: [0, 0.15, 0, 0.6, 0, 0, 1, 0.3] as const,
   /** Reading lights lit, by row and seat. */
   readingLights: [
+    [1, 2],
     [4, 0],
+    [6, 5],
     [9, 5],
+    [10, 3],
+    [14, 0],
+    [16, 4],
     [19, 1],
+    [22, 2],
   ] as const,
+  /**
+   * The cabin's mood light: the warm amber cove over the bins, a lavender
+   * wash on the ceiling between them, the down-light pools' warmth and
+   * strength, and how much the far end dims (a share of full).
+   */
+  mood: {
+    cove: '#ffc58a',
+    ceiling: '#ece4f1',
+    pool: '#ffd9a6',
+    poolGlow: 0.32,
+    readingGlow: 0.9,
+    falloff: 0.32,
+  },
+  /**
+   * The share of the other seats the city's people fill (the airline's load
+   * factor), and how far ahead of the seat back a crowd sitter is placed
+   * (the crowd renderer sits a figure with its hips over this point).
+   */
+  loadFactor: 0.8,
+  crowdSitForward: 0.3,
   /** The crew's galley trolley: where it stands in the aisle, by row. */
   trolleyRow: 8,
   /**

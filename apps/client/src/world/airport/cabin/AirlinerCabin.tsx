@@ -11,16 +11,23 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  AdditiveBlending,
+  BufferAttribute,
   type BufferGeometry,
+  Color,
   Euler,
+  type Group,
   type InstancedMesh,
   Matrix4,
   type Material,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
+  type Texture,
   Vector3,
 } from 'three';
-import { AIRLINER_CABIN as C, SEATBELT_SIGN } from '@roomate/content';
+import { AIRLINER_CABIN as C, SEATBELT_SIGN, cabinRowZ } from '@roomate/content';
+import type { CrowdPerson } from '@roomate/sim';
 import { join } from '../../vehicles/build/geo.ts';
 import {
   binCases,
@@ -32,18 +39,26 @@ import {
   buildEntryKit,
   joinedCabinSlot,
   readingLight,
+  readingPool,
   rowPlacards,
+  cabinFalloff,
   seatbeltSigns,
   trayDown,
   trolley,
   type CabinSlot,
 } from './cabinKit.ts';
 import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
+import { Crowd } from '../../life/Crowd.tsx';
+import { cabinCrowd } from './cabinCrowd.ts';
 import {
   cabinBrandTexture,
+  carpetTexture,
   exitSignTexture,
   flightMapTexture,
+  lightPoolTexture,
+  panelTexture,
   rowPlacardTexture,
+  seatFabricTexture,
   seatbeltSignTexture,
   windowTexture,
 } from './cabinTextures.ts';
@@ -63,7 +78,44 @@ const SLOTS: readonly CabinSlot[] = [
   'path',
   'placard',
   'exit',
+  'pool',
 ];
+
+/** Each tiled surface's size, metres a repeat, for the box-projected texture. */
+const TILE_M: Partial<Record<CabinSlot, number>> = { cloth: 0.16, carpet: 0.5, shell: C.pitch };
+
+/**
+ * Texture coordinates from position, projected on the face each triangle
+ * looks along most, so one tiled texture lies at one size on every part.
+ */
+function boxProjected(geometry: BufferGeometry, metres: number): BufferGeometry {
+  const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i += 1) {
+    const nx = Math.abs(normal.getX(i));
+    const ny = Math.abs(normal.getY(i));
+    const nz = Math.abs(normal.getZ(i));
+    const x = position.getX(i) / metres;
+    const y = position.getY(i) / metres;
+    const z = position.getZ(i) / metres;
+    const [u, v] = nx >= ny && nx >= nz ? [z, y] : ny >= nz ? [x, z] : [x, y];
+    uv[i * 2] = u;
+    uv[i * 2 + 1] = v;
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  return geometry;
+}
+
+/** A slot's joined geometry, with tiled coordinates where its surface is patterned. */
+function slotGeometry(
+  parts: Parameters<typeof joinedCabinSlot>[0],
+  slot: CabinSlot,
+): BufferGeometry | null {
+  const geometry = joinedCabinSlot(parts, slot);
+  const tile = TILE_M[slot];
+  return geometry === null || tile === undefined ? geometry : boxProjected(geometry, tile);
+}
 
 /** How far an open bin's door swings up, radians, and the stuck one's bounce. */
 const OPEN = 1.25;
@@ -82,10 +134,21 @@ export interface AirlinerCabinProps {
   readonly signRef?: { readonly current: boolean };
 }
 
-function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
+function material(slot: CabinSlot, maps: Maps): Material {
   switch (slot) {
     case 'cloth':
-      return new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+      return new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: maps.fabric });
+    case 'carpet':
+      return new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: maps.carpet });
+    case 'pool':
+      return new MeshBasicMaterial({
+        color: new Color(C.mood.pool).multiplyScalar(C.mood.poolGlow),
+        map: maps.pool,
+        transparent: true,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      });
     case 'metal':
       return new MeshStandardMaterial({ vertexColors: true, metalness: 0.8, roughness: 0.3 });
     case 'screen':
@@ -127,13 +190,14 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
     case 'lit':
       return new MeshStandardMaterial({
         color: '#ffffff',
-        emissive: '#fff4e2',
+        emissive: C.mood.cove,
         emissiveIntensity: 2,
         toneMapped: false,
       });
     case 'shell':
       return new MeshStandardMaterial({
         vertexColors: true,
+        map: maps.panel,
         roughness: 0.6,
         emissive: '#fff8ee',
         emissiveIntensity: 0.12,
@@ -143,24 +207,36 @@ function material(slot: CabinSlot, maps: ReturnType<typeof useMaps>): Material {
   }
 }
 
-function useMaps(airborne: boolean): {
-  readonly map: ReturnType<typeof flightMapTexture>;
-  readonly window: ReturnType<typeof windowTexture>;
-  readonly brand: ReturnType<typeof cabinBrandTexture>;
-  readonly placard: ReturnType<typeof rowPlacardTexture>;
-  readonly exit: ReturnType<typeof exitSignTexture>;
-} {
-  const map = useMemo(() => flightMapTexture(), []);
+type Maps = Readonly<
+  Record<
+    'map' | 'window' | 'brand' | 'placard' | 'exit' | 'fabric' | 'carpet' | 'panel' | 'pool',
+    Texture | null
+  >
+>;
+
+function useMaps(airborne: boolean): Maps {
   const window = useMemo(() => windowTexture(airborne), [airborne]);
-  const brand = useMemo(() => cabinBrandTexture(), []);
-  const placard = useMemo(() => rowPlacardTexture(), []);
-  const exit = useMemo(() => exitSignTexture(), []);
-  useEffect(() => () => map?.dispose(), [map]);
+  const painted = useMemo(
+    () => ({
+      map: flightMapTexture(),
+      brand: cabinBrandTexture(),
+      placard: rowPlacardTexture(),
+      exit: exitSignTexture(),
+      fabric: seatFabricTexture(),
+      carpet: carpetTexture(),
+      panel: panelTexture(),
+      pool: lightPoolTexture(),
+    }),
+    [],
+  );
   useEffect(() => () => window?.dispose(), [window]);
-  useEffect(() => () => brand?.dispose(), [brand]);
-  useEffect(() => () => placard?.dispose(), [placard]);
-  useEffect(() => () => exit?.dispose(), [exit]);
-  return { map, window, brand, placard, exit };
+  useEffect(
+    () => () => {
+      for (const texture of Object.values(painted)) texture?.dispose();
+    },
+    [painted],
+  );
+  return useMemo(() => ({ ...painted, window }), [painted, window]);
 }
 
 export function AirlinerCabin({
@@ -174,16 +250,33 @@ export function AirlinerCabin({
   /* The player's own seat is left bare: no blanket where he sits down. */
   const freeRow = free?.row ?? -1;
   const freeSeat = free?.seat ?? -1;
+  /* Everybody else aboard, in the city's own crowd, the near ones in full. */
+  const crowdRef = useRef<readonly CrowdPerson[]>([]);
+  crowdRef.current = useMemo(
+    () => cabinCrowd(freeRow < 0 ? null : { row: freeRow, seat: freeSeat }),
+    [freeRow, freeSeat],
+  );
+  const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
+  const viewerRef = useRef({ x: 0, z: cabinRowZ(0) });
+  const root = useRef<Group>(null);
+  const eye = useMemo(() => new Vector3(), []);
+  useFrame(({ camera }) => {
+    const group = root.current;
+    if (group === null) return;
+    eye.copy(camera.position);
+    group.worldToLocal(eye);
+    viewerRef.current = { x: eye.x, z: eye.z };
+  });
   const kit = useMemo(() => {
     const built = buildCabinKit();
     const rows = built.classes.flatMap((kit) =>
       SLOTS.flatMap((slot) => {
-        const geometry = joinedCabinSlot(kit.row, slot);
+        const geometry = slotGeometry(kit.row, slot);
         return geometry === null ? [] : [{ cls: kit.cls, at: kit.rows, slot, geometry }];
       }),
     );
     const shell = SLOTS.flatMap((slot) => {
-      const geometry = joinedCabinSlot(built.shell, slot);
+      const geometry = slotGeometry(built.shell, slot);
       return geometry === null ? [] : [{ slot, geometry }];
     });
     /* The row-by-row life: cases in the open bins, trays down, blinds, lights, the trolley. */
@@ -207,6 +300,7 @@ export function AirlinerCabin({
       }
     }
     const lights = join(C.readingLights.map(([r, s]) => readingLight(r, s)));
+    const pools = join(C.readingLights.map(([r, s]) => readingPool(r, s)));
     const entryParts = buildEntryKit();
     const way = SLOTS.flatMap((slot) => {
       const geometry = joinedCabinSlot(entryParts, slot);
@@ -222,6 +316,7 @@ export function AirlinerCabin({
       lid: binLid(),
       signs: seatbeltSigns(),
       placards: rowPlacards(),
+      pools,
     };
   }, [freeRow, freeSeat]);
 
@@ -240,6 +335,7 @@ export function AirlinerCabin({
       kit.lights.dispose();
       kit.lid.dispose();
       kit.placards.dispose();
+      kit.pools.dispose();
     },
     [kit],
   );
@@ -276,13 +372,32 @@ export function AirlinerCabin({
       now < target ? Math.min(target, now + step) : Math.max(target, now - step);
   });
 
+  const readingPoolMaterial = useMemo(
+    () =>
+      new MeshBasicMaterial({
+        color: new Color(C.mood.pool).multiplyScalar(C.mood.readingGlow),
+        map: maps.pool,
+        transparent: true,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [maps],
+  );
+  useEffect(() => () => readingPoolMaterial.dispose(), [readingPoolMaterial]);
+
   /* Every row's instance: its class's row kit moved back a pitch a row. */
   const rowMeshes = useRef(new Map<string, { mesh: InstancedMesh; at: readonly number[] }>());
   useLayoutEffect(() => {
     const m = new Matrix4();
+    const shade = new Color();
     for (const { mesh, at } of rowMeshes.current.values()) {
-      at.forEach((r, i) => mesh.setMatrixAt(i, m.makeTranslation(0, 0, -r * C.pitch)));
+      at.forEach((r, i) => {
+        mesh.setMatrixAt(i, m.makeTranslation(0, 0, -r * C.pitch));
+        mesh.setColorAt(i, shade.setScalar(cabinFalloff(cabinRowZ(r))));
+      });
       mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
     }
   }, [kit, materials]);
@@ -336,7 +451,8 @@ export function AirlinerCabin({
   const lit = materials.get('lit');
   const placard = materials.get('placard');
   return (
-    <group>
+    <group ref={root}>
+      <Crowd peopleRef={crowdRef} capacity={C.rows * 6} viewerRef={viewerRef} rolesRef={rolesRef} />
       {kit.rows.map(({ cls, at, slot, geometry }) => {
         const mat = materials.get(slot);
         if (mat === undefined) return null;
@@ -371,6 +487,7 @@ export function AirlinerCabin({
       <mesh geometry={kit.signs} material={sign} />
       {lit !== undefined && <mesh geometry={kit.lights} material={lit} />}
       {placard !== undefined && <mesh geometry={kit.placards} material={placard} />}
+      <mesh geometry={kit.pools} material={readingPoolMaterial} />
       {plain !== undefined && (
         <instancedMesh ref={lids} args={[kit.lid, plain, C.rows * 2]} frustumCulled={false} />
       )}

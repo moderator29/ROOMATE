@@ -1,6 +1,6 @@
 # Story mode hooks
 
-34 items: 20 film, 14 later. Done 0, in progress 0, assigned 4, open 30, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+34 items: 20 film, 14 later. Done 1, in progress 0, assigned 4, open 29, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 19 (15 December): story mode hooks
 
@@ -53,6 +53,6 @@ Route-ready findings first, from the code on integration (no story change since 
 
 Chapter one against the rent rules, read in `packages/content/src/story/chapterOne.ts` and `apps/client/src/game/localGame.ts:885-911` on integration at 67441f8f. The last mission of day one, "Home Before the Knock", says "The Landlord knocks on rent day. Be there when he does." (`chapterOne.ts:186`). Rent day is day 7, and he only knocks when the rent was missed (`knockForRent`). The mission ends on day one with his two lines, so a new player learns that rent day is today, and that paying keeps the knock coming (STORY-034).
 
-| Id        | Item                                            | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                        | Replaces |
-| --------- | ----------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| STORY-034 | "Home Before the Knock" says rent day is today. | S    | M      | B    | film  | open   | Rewrite the context as a visit, not rent: "The landlord is on the stair. Get home before he leaves." Write "the landlord" in small letters, as the copy does elsewhere. Rent day is taught later by the two-day warning (LORD-030). | new      |
+| Id        | Item                                            | Size | Impact | Lane | Round | Status          | How to build                                                                                                                                                                                                                        | Replaces |
+| --------- | ----------------------------------------------- | ---- | ------ | ---- | ----- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| STORY-034 | "Home Before the Knock" says rent day is today. | S    | M      | B    | film  | done (fc6e0094) | Rewrite the context as a visit, not rent: "The landlord is on the stair. Get home before he leaves." Write "the landlord" in small letters, as the copy does elsewhere. Rent day is taught later by the two-day warning (LORD-030). | new      |

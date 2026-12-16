@@ -1,6 +1,6 @@
 # City streets, the hero corner and Fairlight Square
 
-137 items: 121 film, 16 later. Done 23, in progress 5, assigned 3, open 106, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+139 items: 123 film, 16 later. Done 23, in progress 5, assigned 3, open 108, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The hero corner, the city streets, the market and the square
 
@@ -198,3 +198,12 @@ The Loop stop on Market Row as a player on foot meets it, read in `apps/client/s
 | -------- | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | CITY-136 | The Loop stop board cannot be read on a phone. | S    | M      | A, H | film  | open   | When the raccoon is within about 4 m of a board, show its next two departures as a small card at the top edge, in the HUD type. Keep the 3D board as set dressing. Move `ROWS`, `PANEL_WIDTH` and `POLE_HEIGHT` to content. | new      |
 | CITY-137 | Standing at the Loop stop does nothing.        | S    | H      | A, H | film  | open   | Make the stop a portal-style prompt ("Catch the Loop"), which opens the Kerb sheet over the street with the Loop picked, and boards from where he stands. The Kerb tab in the menu can stay for planning.                   | new      |
+
+## Wave 181 (16 December): a street that does not see you
+
+The townsfolk beside the player, read in `packages/sim/src/ai/crowd/crowd.ts`, `crowd/spacing.ts` and `apps/client/src/world/life/CityLife.tsx` on integration at 5521bc31. The crowd is handed the player's spot every tick (`crowd.ts:205-206`), but it uses it only to pick who is drawn in full (`crowd.ts:656-674`). The last pass that keeps people apart (`spaceOut`, `spacing.ts:238-241`, called at `crowd.ts:953`) counts the townsfolk and the stalls, never the player. So a walker passes straight through the raccoon (CITY-138), and nobody on a full pavement ever looks at him (CITY-139). Street animals stay with SYS-005 and PET-016.
+
+| Id       | Item                                           | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                                                                                                                            | Replaces |
+| -------- | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| CITY-138 | Townsfolk walk straight through the player.    | S    | H      | A, S | film  | open   | Pass the viewer into `spaceOut` as one fixed moving body, with the passing gap (`CROWD.spacing.passingGapMetres`), so a walker steps round him as round a keeper. When he runs within a metre, the nearest walker gives a small flinch, a line for CITY-121. Add a test: a walker whose path crosses a standing player never comes closer than the gap. | new      |
+| CITY-139 | Nobody on the street ever looks at the player. | S    | M      | A, C | film  | open   | Give the near tier a glance: someone within 3 m who faces him turns the head for about a second, once, through the look-at the acting API already has (b5ba811a, CHAR-096). Make it one in three people, by the id's hash so it is deterministic. A raccoon in pyjamas or sunburnt (`trip.sunburnt`) gets a longer look.                                | new      |

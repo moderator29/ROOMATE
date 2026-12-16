@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2649 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1948 film, 701 later. Done 243, in progress 95, assigned 363, open 1942, parked 6.
+**2651 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1950 film, 701 later. Done 243, in progress 95, assigned 363, open 1944, parked 6.
 
 ## How to read an item
 
@@ -85,7 +85,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 161   | 129  | 32    | 18   | 2           | 21       | 120  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 31    | 31   | 0     | 3    | 3           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
-| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 137   | 121  | 16    | 23   | 5           | 3        | 106  | 0      |
+| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 139   | 123  | 16    | 23   | 5           | 3        | 108  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 66    | 52   | 14    | 2    | 0           | 0        | 64   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
@@ -307,3 +307,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 178, 16 December:** the first errand and the rent sheet after the cap: 1 item in [story.md](story.md) and 3 in [ui-flows.md](ui-flows.md), each with file and line.
 - **Wave 179, 16 December:** two skies in one flat: 2 items in [seasons-weather.md](seasons-weather.md), each with file and line.
 - **Wave 180, 16 December:** the night has no door: 3 items in [club.md](club.md), each with file and line.
+- **Wave 181, 16 December:** a street that does not see you: 2 items in [city-streets.md](city-streets.md), each with file and line.

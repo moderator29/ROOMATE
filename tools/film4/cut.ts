@@ -46,6 +46,8 @@ const TAKES = resolve('docs/films/takes/film4');
  */
 const TRIM: Readonly<Record<string, number>> = {
   'check-in': 3.4,
+  packing: 2.9,
+  'window-seat': 3.4,
   gate: 3.2,
   platform: 3.8,
   beach: 3.4,
@@ -57,7 +59,22 @@ const TRIM: Readonly<Record<string, number>> = {
  * Takes that do not make the film: the walk ran into a wall or a coat rack
  * (the flat, the reception, the bed), or the page is a bare studio (car-follow).
  */
-const LEFT_OUT: ReadonlySet<string> = new Set(['flat', 'reception', 'bed', 'car-follow']);
+const LEFT_OUT: ReadonlySet<string> = new Set([
+  'flat',
+  'reception',
+  'bed',
+  'car-follow',
+  'toaster',
+]);
+/**
+ * Seconds skipped at a take's head: a film 3 moment whose lens opens
+ * inside a body or a head across the frame (the founder, 16 December:
+ * nothing may pass through anything).
+ */
+const SKIP: Readonly<Record<string, number>> = {
+  packing: 0.5,
+  'protein-bar': 2.5,
+};
 const PUBLIC = resolve('apps/client/public');
 const AUDIO = join(PUBLIC, 'assets/audio');
 const VOICEOVER = resolve('assets/library/voiceover');
@@ -156,6 +173,8 @@ interface Placed {
   readonly id: string;
   readonly file: string;
   readonly start: number;
+  /** Seconds skipped at the take's head (`SKIP`). */
+  readonly skip: number;
   readonly length: number;
   readonly sound: readonly string[];
   readonly film3: WorldShot['film3'];
@@ -172,12 +191,21 @@ function placeTakes(): Placed[] {
       console.log(`no take for ${shot.id}: left out`);
       continue;
     }
-    const length = Math.min(seconds(file), TRIM[shot.id] ?? Infinity);
+    const skip = SKIP[shot.id] ?? 0;
+    const length = Math.min(seconds(file) - skip, TRIM[shot.id] ?? Infinity);
     if (isBlank(file, length)) {
       console.log(`${shot.id} is blank: left out`);
       continue;
     }
-    placed.push({ id: shot.id, file, start: at, length, sound: shot.sound, film3: shot.film3 });
+    placed.push({
+      id: shot.id,
+      file,
+      start: at,
+      skip,
+      length,
+      sound: shot.sound,
+      film3: shot.film3,
+    });
     at += length - DISSOLVE;
   }
   return placed;
@@ -191,7 +219,7 @@ function picture(
   const inputs: string[] = [];
   const graph: string[] = [];
   placed.forEach((p, i) => {
-    inputs.push('-t', p.length.toFixed(3), '-i', p.file);
+    inputs.push('-ss', p.skip.toFixed(3), '-t', p.length.toFixed(3), '-i', p.file);
     graph.push(
       `[${String(i)}:v]fps=${String(FPS)},format=yuv420p,setpts=PTS-STARTPTS[v${String(i)}]`,
     );
@@ -306,10 +334,11 @@ function sound(placed: readonly Placed[], total: number, wav: string): void {
     const stretch = p.film3;
     if (stretch === undefined) continue;
     for (const line of TAKE_OFF_LINES) {
-      if (line.at < stretch.from || line.at + line.maxSeconds > stretch.to + 0.3) continue;
+      const from = stretch.from + p.skip;
+      if (line.at < from || line.at + line.maxSeconds > from + p.length + 0.3) continue;
       const take = cleanTake(VOICEOVER, line.id, RATE, FFMPEG);
       if (take === null) continue;
-      layOnce(take, Math.round((p.start + line.at - stretch.from + VOICEOVER_LEAD) * RATE), 1);
+      layOnce(take, Math.round((p.start + line.at - from + VOICEOVER_LEAD) * RATE), 1);
     }
   }
   const music = renderMusic('night', total, RATE);
@@ -358,7 +387,7 @@ function contactSheet(placed: readonly Placed[], out: string, dir: string): void
   const stills = placed.map((p, i) => {
     const path = join(dir, `c${String(i).padStart(3, '0')}.jpg`);
     execFileSync(FFMPEG, [
-      ...['-v', 'error', '-y', '-ss', (p.length / 2).toFixed(2), '-i', p.file],
+      ...['-v', 'error', '-y', '-ss', (p.skip + p.length / 2).toFixed(2), '-i', p.file],
       ...['-frames:v', '1', '-vf', 'scale=320:180', path],
     ]);
     return path;

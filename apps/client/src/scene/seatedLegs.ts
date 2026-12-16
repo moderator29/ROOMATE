@@ -45,7 +45,7 @@ const world = new Quaternion();
 const parent = new Quaternion();
 
 /** Turns `bone` so the line from it to `child` points along `target`. */
-function aim(bone: Object3D, child: Object3D, target: Vector3, weight: number): void {
+export function aim(bone: Object3D, child: Object3D, target: Vector3, weight: number): void {
   bone.getWorldPosition(a);
   child.getWorldPosition(b);
   from.subVectors(b, a);

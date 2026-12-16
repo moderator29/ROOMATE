@@ -17,6 +17,8 @@ export { FITTING_BITS } from './fittings.js';
 export * from './hold.js';
 export * from './directed.js';
 export { KITCHEN_3AM } from './kitchen3am.js';
+export * from './showcase.js';
+export * from './kitchen3amPlay.js';
 
 /** Every bit the game ships. Waves are appended as they are built. */
 export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
@@ -32,3 +34,6 @@ export * from './soundCues.js';
 export * from './voices.js';
 export * from './voiceover.js';
 export * from './airportRadio.js';
+export * from './film.js';
+export { FILM_1 } from './film1.js';
+export * from './film1Lineup.js';

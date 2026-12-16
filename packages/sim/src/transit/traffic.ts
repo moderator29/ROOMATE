@@ -17,6 +17,7 @@
  * Metres and seconds. Tuning lives in `packages/content/src/transit`.
  */
 
+import { NOT_WAITING, corridorGap, speedForGap, stepYieldWait, type YieldWait } from './yield.js';
 import {
   TRAFFIC,
   TRAFFIC_MIX,
@@ -55,6 +56,12 @@ export interface TrafficLane {
    * so no two vehicles can ever be waiting for each other.
    */
   readonly priority: number;
+  /**
+   * Metres of the lane that are on the district's streets, when it runs on
+   * past the edge to wrap out of sight (`TRAFFIC.runOutM`). Left out, the
+   * whole lane is street.
+   */
+  readonly streetM?: number;
 }
 
 /**
@@ -89,12 +96,16 @@ export interface TrafficVehicle {
   readonly colour: string;
   /** Seconds it must stay put after stopping for a raccoon. */
   readonly holdSeconds: number;
+  /** How long a character has held it up, and whether it has used the horn. */
+  readonly wait?: YieldWait;
 }
 
 export interface TrafficState {
   readonly rng: RngState;
   readonly vehicles: readonly TrafficVehicle[];
   readonly nextId: number;
+  /** Ids of the vehicles that sounded their horn at a character on this step. */
+  readonly honks?: readonly number[];
 }
 
 /** Someone the traffic must not hit, in the same metres as the lanes. */
@@ -125,9 +136,34 @@ export function createTraffic(seed: string | number): TrafficState {
   return { rng: createRng(start), vehicles: [], nextId: 1 };
 }
 
-/** How many vehicles belong on the road at this hour. */
-export function targetVehicleCount(hour: number): number {
-  return Math.round(TRAFFIC.maxVehicles * trafficDensityAt(hour));
+/**
+ * Lane metres in all over lane metres on the street: how much bigger the
+ * fleet must be for the street to carry the hour's number when the lanes
+ * run on past the edge.
+ */
+function runOutScale(lanes: readonly TrafficLane[] | undefined): number {
+  if (lanes === undefined) return 1;
+  let all = 0;
+  let street = 0;
+  for (const lane of lanes) {
+    all += lane.length;
+    street += Math.min(lane.length, lane.streetM ?? lane.length);
+  }
+  return street > 0 ? all / street : 1;
+}
+
+/**
+ * How many vehicles belong on the road at this hour: `TRAFFIC.maxVehicles`
+ * at the busiest on the district's own streets, and as many again on the
+ * lanes' run-out past the edge as keeps that density.
+ */
+export function targetVehicleCount(hour: number, lanes?: readonly TrafficLane[]): number {
+  return Math.round(TRAFFIC.maxVehicles * trafficDensityAt(hour) * runOutScale(lanes));
+}
+
+/** The most vehicles these lanes ever carry, for sizing what draws them. */
+export function trafficCapacity(lanes: readonly TrafficLane[]): number {
+  return Math.ceil(TRAFFIC.maxVehicles * runOutScale(drivableLanes(lanes)));
 }
 
 /** Lanes long enough to carry traffic. A yard is not a road. */
@@ -274,7 +310,7 @@ export function seedTraffic(
   hour: number,
 ): TrafficState {
   const drivable = drivableLanes(lanes);
-  const want = targetVehicleCount(hour);
+  const want = targetVehicleCount(hour, drivable);
   let next = state;
   /* Twice the attempts, because a roll that lands nose to tail is skipped. */
   for (let attempt = 0; attempt < want * 2 && next.vehicles.length < want; attempt += 1) {
@@ -291,7 +327,11 @@ function desiredSpeed(gapM: number, maxMps: number): number {
   return Math.max(TRAFFIC.creepMps, maxMps * room);
 }
 
-/** The gap to the nearest raccoon ahead in this lane, or Infinity. */
+/**
+ * The gap to the nearest character in this vehicle's forward corridor, or
+ * Infinity (`yield.ts`): read off its pose, not its lane, so a character
+ * anywhere in front of it counts, whichever lane it stands in.
+ */
 function walkerGap(
   lane: TrafficLane,
   vehicle: TrafficVehicle,
@@ -299,20 +339,18 @@ function walkerGap(
   walkers: readonly Walker[],
 ): number {
   if (walkers.length === 0 || lane.length <= 0) return Number.POSITIVE_INFINITY;
-  const dirX = (lane.toX - lane.fromX) / lane.length;
-  const dirZ = (lane.toZ - lane.fromZ) / lane.length;
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const walker of walkers) {
-    const dx = walker.x - lane.fromX;
-    const dz = walker.z - lane.fromZ;
-    const along = dx * dirX + dz * dirZ;
-    const lateral = Math.abs(dx * -dirZ + dz * dirX);
-    if (lateral > TRAFFIC.walkerRadiusM + kind.width / 2) continue;
-    const ahead = ringGap(vehicle.alongM, along, lane.length) - kind.length / 2;
-    if (ahead < 0 || ahead > TRAFFIC.walkerLookAheadM) continue;
-    nearest = Math.min(nearest, ahead);
-  }
-  return nearest;
+  const pose = vehiclePose(lane, vehicle);
+  return corridorGap(
+    {
+      x: pose.x,
+      z: pose.z,
+      facing: pose.facing,
+      length: kind.length,
+      width: kind.width,
+      speedMps: vehicle.speedMps,
+    },
+    walkers,
+  );
 }
 
 /** Where two lanes cross, as a distance along each of them. */
@@ -587,7 +625,7 @@ export function stepTraffic(
   const walkers = step.walkers ?? [];
 
   let population = state;
-  const want = targetVehicleCount(step.hour);
+  const want = targetVehicleCount(step.hour, drivable);
   if (population.vehicles.length < want) {
     population = addVehicle(population, drivable, 0);
   } else if (population.vehicles.length > want) {
@@ -608,7 +646,7 @@ export function stepTraffic(
     };
   }
 
-  if (dt === 0) return population;
+  if (dt === 0) return { ...population, honks: [] };
 
   const before = population.vehicles;
   const crossings = laneCrossings(drivable);
@@ -618,6 +656,7 @@ export function stepTraffic(
     const lane = laneOf(drivable, vehicle.laneId);
     return lane === undefined ? [] : [{ vehicle, pose: vehiclePose(lane, vehicle), lane }];
   });
+  const honks: number[] = [];
   const moved = before.map((vehicle): TrafficVehicle => {
     const lane = laneOf(drivable, vehicle.laneId);
     if (lane === undefined || lane.length <= 0) return vehicle;
@@ -643,11 +682,25 @@ export function stepTraffic(
       speedMps: leaderSpeed,
     });
     const gap = Math.min(leaderGap, toWalker, toJunction);
-    const blockedByWalker = toWalker <= TRAFFIC.stopGapM;
+    const blockedByWalker = toWalker <= TRAFFIC.stopGapM + 0.05;
     const hold = blockedByWalker
       ? TRAFFIC.walkerHoldSeconds
       : Math.max(0, vehicle.holdSeconds - dt);
-    const wanted = hold > 0 && blockedByWalker ? 0 : desiredSpeed(gap, maxMps);
+    /* Held up by somebody, not by the lights: stood, with them just ahead. */
+    const heldUp =
+      vehicle.speedMps < TRAFFIC.creepMps &&
+      toWalker <= TRAFFIC.stopGapM + TRAFFIC.yieldCorridor.hornWithinM &&
+      toWalker <= toJunction;
+    const waited = stepYieldWait(vehicle.wait ?? NOT_WAITING, heldUp, dt);
+    if (waited.horn) honks.push(vehicle.id);
+    /* For a character, brake on a curve that always stops short of them. */
+    const wanted =
+      hold > 0 && blockedByWalker
+        ? 0
+        : Math.min(
+            desiredSpeed(gap, maxMps),
+            speedForGap(toWalker, TRAFFIC.stopGapM, TRAFFIC.brakeMps2 * 0.8),
+          );
 
     const limit = wanted > vehicle.speedMps ? TRAFFIC.accelMps2 : TRAFFIC.brakeMps2;
     const change = Math.max(-limit * dt, Math.min(limit * dt, wanted - vehicle.speedMps));
@@ -656,10 +709,10 @@ export function stepTraffic(
     /* Never move further than the gap allows: braking is not a licence. */
     const travel = Math.max(0, Math.min(speedMps * dt, Math.max(0, gap - TRAFFIC.stopGapM)));
     const alongM = (vehicle.alongM + travel) % lane.length;
-    return { ...vehicle, alongM, speedMps, holdSeconds: hold };
+    return { ...vehicle, alongM, speedMps, holdSeconds: hold, wait: waited.wait };
   });
 
-  return { ...population, vehicles: moved };
+  return { ...population, vehicles: moved, honks };
 }
 
 export interface VehiclePose {

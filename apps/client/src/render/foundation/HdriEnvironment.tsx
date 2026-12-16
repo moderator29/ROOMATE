@@ -6,12 +6,12 @@
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session, whatever mounts it. Until it arrives, and if it
  * never does, the scene keeps whatever light it already had. A sky that
- * only lights the scene loads the 512 file; a sky shown as the backdrop loads
+ * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
-import { useEffect, useState } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import {
   EquirectangularReflectionMapping,
   PMREMGenerator,
@@ -19,7 +19,8 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
+import { LATE_DRESSING, hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
+import { DressLate, useArriveLate } from '../../perf/arriveLate.ts';
 
 interface Sky {
   /** Prefiltered, for `scene.environment`. */
@@ -54,20 +55,30 @@ interface HdriEnvironmentProps {
   readonly intensity: number;
   /** Also show the sky as the backdrop. Off for interiors and for scenes with their own sky. */
   readonly background?: boolean;
+  /**
+   * Asked for after the player is in, like the home's dressing, and eased up
+   * from nothing when it lands: an interior is lit by its own lamps first,
+   * and the sky's 350 KB stays out of the first load.
+   */
+  readonly late?: boolean;
 }
 
 export function HdriEnvironment({
   hdri,
   intensity,
   background = false,
+  late = false,
 }: HdriEnvironmentProps): null {
+  const dressLate = useContext(DressLate);
+  const wanted = useArriveLate(late && dressLate, LATE_DRESSING.afterSeconds);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const [sky, setSky] = useState<Sky | null>(null);
 
   useEffect(() => {
+    if (!wanted) return;
     let live = true;
-    loadSky(gl, hdri, background ? '1k' : '512')
+    loadSky(gl, hdri, background ? '1k' : '256')
       .then((loaded) => {
         if (live) setSky(loaded);
       })
@@ -76,7 +87,7 @@ export function HdriEnvironment({
     return () => {
       live = false;
     };
-  }, [gl, hdri, background]);
+  }, [gl, hdri, background, wanted]);
 
   useEffect(() => {
     if (sky === null) return;
@@ -89,10 +100,18 @@ export function HdriEnvironment({
     };
   }, [sky, scene, background]);
 
+  /* A late sky eases in over `LATE_DRESSING.fadeSeconds`; any other is at full strength at once. */
+  const eased = useRef(late && dressLate ? 0 : 1);
   useEffect(() => {
-    scene.environmentIntensity = intensity;
+    scene.environmentIntensity = intensity * eased.current;
     scene.backgroundIntensity = Math.max(0.15, intensity * 4);
   }, [scene, intensity]);
+  useFrame((_, delta) => {
+    if (sky === null || eased.current >= 1) return;
+    eased.current = Math.min(1, eased.current + delta / LATE_DRESSING.fadeSeconds);
+    const k = eased.current;
+    scene.environmentIntensity = intensity * k * k * (3 - 2 * k);
+  });
 
   return null;
 }

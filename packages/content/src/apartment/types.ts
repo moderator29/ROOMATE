@@ -15,7 +15,11 @@ export type RoomId =
   | 'bedroom-a'
   | 'bedroom-b'
   | 'balcony'
-  | 'bathroom';
+  | 'bathroom'
+  | 'study'
+  | 'terrace'
+  | 'bedroom-c'
+  | 'dressing';
 
 export interface Rect {
   readonly x: readonly [number, number];
@@ -519,6 +523,12 @@ export interface ObjectDef {
    * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower.
    */
   readonly look?: ObjectLook;
+  /**
+   * A piece from the shared prop kit (`props/kit.ts`, `kit/<family>/<name>`)
+   * drawn in this object's box instead of its kind's own model. The kind
+   * still says what it is to the game: a `bowl` with a kit model is a bowl.
+   */
+  readonly kit?: string;
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
   /**

@@ -1328,6 +1328,24 @@ export const CROWD_LOD = {
  * whichever clip is playing (`apps/client/src/scene/motionLife.ts`).
  * Radians, metres and seconds.
  */
+/**
+ * How far the idle clip may turn the head away from where the body faces.
+ *
+ * Several generated idles swing the head about sixty degrees half a second
+ * in, so the face pointed away in play and in the films (15 December). The
+ * clip's turn is held to `maxYawDegrees`, and taken out altogether while a
+ * line or an emote plays, so a raccoon says his line to the room. A look at
+ * somebody (`LOOK_AT`) is laid on after this and is not limited by it.
+ */
+export const IDLE_HEAD = {
+  maxYawDegrees: 20,
+  actingYawDegrees: 0,
+  /** How quickly the limit follows a line starting or ending: a damping rate, per second. */
+  rate: 6,
+  /** The neck's share of the correction; the head takes the rest. */
+  neck: 0.4,
+} as const;
+
 export const MOTION_LIFE = {
   /** The chest rises and falls: a pitch on the upper spine. */
   breathPitch: 0.035,

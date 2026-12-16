@@ -10,7 +10,8 @@
  *
  * `?hours=` the sim hour, `?view=` street or block, `?walker=1` stands a
  * raccoon-sized blocker in the carriageway so the stopping can be seen,
- * `?panel=off` takes the read-out away for a clean picture.
+ * `?panel=off` takes the read-out away for a clean picture; `?eye=` six
+ * numbers, the camera and the point it looks at, stands it anywhere.
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -19,11 +20,11 @@ import { NeutralToneMapping } from 'three';
 import {
   LIGHTING,
   MARKET_ROW,
-  TRAFFIC,
   VEHICLE_KINDS,
   type VehicleKindId,
   type WeatherId,
 } from '@roomate/content';
+import { trafficCapacity } from '@roomate/sim';
 import { generateDistrict } from '@roomate/world';
 import { DistrictView } from '../DistrictView.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
@@ -102,14 +103,23 @@ export function TrafficHarness(): React.JSX.Element {
    * so this is a plain marker at a raccoon's size, and the traffic treats it
    * exactly as it treats a player: a circle it will not drive into.
    */
-  const blocker = query('walker') === '1';
-  const blockerAt = useMemo(
-    () => ({
-      x: street.x - street.dirX * 18 - street.dirZ * 1.8,
-      z: street.z - street.dirZ * 18 + street.dirX * 1.8,
-    }),
-    [street],
-  );
+  const walker = query('walker');
+  const blocker = walker === '1' || walker === 'path';
+  /*
+   * `walker=1` stands her in view, in the lane that carries traffic towards
+   * the camera (the other one, on this stretch, is the district's way out
+   * and stays empty). `walker=path` stands her dead in the lane of the
+   * first van coming, fifteen metres up from it, for the check that it
+   * stops short: on a software renderer the one in view takes minutes.
+   */
+  const blockerAt = useMemo(() => {
+    const back = walker === 'path' ? 52 : 18;
+    const side = walker === 'path' ? 2.6 : 1.8;
+    return {
+      x: street.x - street.dirX * back + street.dirZ * side,
+      z: street.z - street.dirZ * back - street.dirX * side,
+    };
+  }, [street, walker]);
   const walkersRef = useRef<readonly { readonly x: number; readonly z: number }[]>(
     blocker ? [blockerAt] : [],
   );
@@ -120,12 +130,22 @@ export function TrafficHarness(): React.JSX.Element {
   const distance = FRAMING[framing];
   /* Down the street, from above the pavement rather than from the lane: a
      camera in the carriageway has a van in its lap every few seconds. */
-  const camera: [number, number, number] = [
+  const framed: [number, number, number] = [
     street.x - street.dirX * distance * 0.9 - street.dirZ * 4,
     distance * (framing === 'block' ? 0.8 : 0.5),
     street.z - street.dirZ * distance * 0.9 + street.dirX * 4,
   ];
-  const viewer = { x: street.x, z: street.z };
+  /* `?eye=x,y,z,ax,ay,az` stands the camera anywhere, looking at a point: a raccoon's eye at the edge, say. */
+  const eye = (query('eye') ?? '').split(',').map(Number);
+  const custom = eye.length === 6 && eye.every(Number.isFinite);
+  const camera: [number, number, number] = custom
+    ? [eye[0] ?? 0, eye[1] ?? 0, eye[2] ?? 0]
+    : framed;
+  const aim: [number, number, number] = custom
+    ? [eye[3] ?? 0, eye[4] ?? 0, eye[5] ?? 0]
+    : [street.x, 2, street.z];
+  const viewer = custom ? { x: camera[0], z: camera[2] } : { x: street.x, z: street.z };
+  const viewerRef = useRef(viewer);
 
   return (
     <div className="harness">
@@ -138,7 +158,7 @@ export function TrafficHarness(): React.JSX.Element {
           toneMappingExposure: LIGHTING.exposure,
         }}
         camera={{ fov: 42, near: 0.5, far: 900, position: camera }}
-        onCreated={({ camera: cam }) => cam.lookAt(street.x, 2, street.z)}
+        onCreated={({ camera: cam }) => cam.lookAt(...aim)}
       >
         <OutdoorLight hours={hour} weather={weather} />
         <DistrictView layout={layout} viewer={viewer} />
@@ -147,6 +167,7 @@ export function TrafficHarness(): React.JSX.Element {
           seed={MARKET_ROW.seed}
           hours={hour}
           walkersRef={walkersRef}
+          viewerRef={viewerRef}
           onSample={setSample}
         />
         {blocker ? (
@@ -169,7 +190,7 @@ export function TrafficHarness(): React.JSX.Element {
             <div>
               <dt>On the road</dt>
               <dd data-testid="harness-traffic">
-                {sample?.onRoad ?? 0} of {TRAFFIC.maxVehicles}
+                {sample?.onRoad ?? 0} of {trafficCapacity(lanes)}
               </dd>
             </div>
             <div>
@@ -180,6 +201,17 @@ export function TrafficHarness(): React.JSX.Element {
               <dt>Waiting</dt>
               <dd data-testid="harness-waiting">{sample?.waiting ?? 0}</dd>
             </div>
+            {blocker ? (
+              <div>
+                <dt>Closest to the raccoon</dt>
+                {/* Centimetres, never below zero: a 0 here is a vehicle in her. */}
+                <dd data-testid="harness-clearest">
+                  {sample === null || !Number.isFinite(sample.clearestM)
+                    ? '-'
+                    : `${String(Math.max(0, Math.round(sample.clearestM * 100)))} cm`}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>Metres covered</dt>
               <dd data-testid="harness-moved">{sample?.movedM ?? 0}</dd>

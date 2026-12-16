@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-bread-bin",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-bread-bin/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bread bin with the lid not quite shut",
+    "credit": null
+  },
+  "sourceTriangles": 836,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 836,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 26716,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27340,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 11236,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-bread-bin/kit-kitchen-bread-bin.lod2.glb"
+    }
+  ],
+  "totalBytes": 65292,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

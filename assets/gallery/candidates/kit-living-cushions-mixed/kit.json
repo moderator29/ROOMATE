@@ -1,0 +1,26 @@
+{
+  "id": "kit-living-cushions-mixed",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/throw_pillows_01",
+      "title": "Throw Pillows 01",
+      "creator": "Serhii Khromov",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/throw_pillows_01",
+      "title": "Throw Pillows 01",
+      "creator": "Serhii Khromov",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": false,
+  "triangles": 12724,
+  "size": [1.433, 0.45, 0.506]
+}

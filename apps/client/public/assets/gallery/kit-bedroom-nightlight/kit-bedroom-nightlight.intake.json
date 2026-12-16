@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-nightlight",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bedroom-nightlight/kit-bedroom-nightlight.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-nightlight/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Plug-in night light with a frosted dome",
+    "credit": null
+  },
+  "sourceTriangles": 780,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 780,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 9932,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 500,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 8324,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 5392,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-nightlight/kit-bedroom-nightlight.lod2.glb"
+    }
+  ],
+  "totalBytes": 23648,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

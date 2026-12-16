@@ -53,6 +53,8 @@ export function openComedyDesk(seed: number): ComedyDesk {
 export interface Answered {
   readonly stage: ComedyStage;
   readonly ripple: ResolvedRipple;
+  /** Whether an excuse or a blame landed with the room; every other answer lands. */
+  readonly landed: boolean;
 }
 
 export interface DeskTurn {
@@ -83,7 +85,7 @@ function answer(
       memory: done.memory,
       clips: keepClip(desk.clips, done.clip),
     },
-    answered: { stage: done.stage, ripple: done.ripple },
+    answered: { stage: done.stage, ripple: done.ripple, landed: done.landed },
   };
 }
 

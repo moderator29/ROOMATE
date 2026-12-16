@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-vanity-desk",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-vanity-desk/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Vanity desk with a lit mirror",
+    "credit": null
+  },
+  "sourceTriangles": 4486,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4486,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 32896,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1940,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 20848,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 9532,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-vanity-desk/kit-luxe-vanity-desk.lod2.glb"
+    }
+  ],
+  "totalBytes": 63276,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

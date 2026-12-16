@@ -20,14 +20,20 @@ import {
 } from '@roomate/content';
 import {
   createTraffic,
+  footprintBounds,
   seedTraffic,
   stepTraffic,
+  trafficCapacity,
   vehiclePose,
+  type Bounds,
   type SignalNode,
   type TrafficLane,
   type TrafficState,
 } from '@roomate/sim';
 import { TrafficEar } from '../../audio/TrafficEar.tsx';
+import { playAt } from '../../audio/engine/engine.ts';
+import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
+import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 
@@ -44,6 +50,12 @@ export interface TrafficSample {
    * which on a software renderer compares the renderer as much as the road.
    */
   readonly movedM: number;
+  /**
+   * The closest any moving vehicle's body has come to anybody in the road
+   * since the street came into view, metres; below zero is an overlap. It
+   * is the one number that proves nothing drove through anybody.
+   */
+  readonly clearestM: number;
 }
 
 export interface TrafficProps {
@@ -73,7 +85,11 @@ export interface TrafficProps {
    * behaviour depends on where anybody is looking.
    */
   readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
-  /** Raccoons the traffic must not hit, read every frame. */
+  /**
+   * Raccoons the traffic must not hit, read every frame, on top of every
+   * character the scene reports (`characterSpots`): the player, remote
+   * players, the crowd and any staged cast all count without being listed.
+   */
   readonly walkersRef?: { readonly current: readonly { readonly x: number; readonly z: number }[] };
   /**
    * The vehicle the player is driving, read every frame, or null.
@@ -106,6 +122,12 @@ const INDICATE_STEER = 0.06;
 /** Slower than this a car counts as stopped, and its brake lamps stay lit. */
 const STOPPED_MPS = 0.2;
 
+/*
+ * A driver who sounds the horn also flashes the headlamps: the gesture a
+ * raccoon in the road can see from in front of the car.
+ */
+const FLASH = TRAFFIC.yieldCorridor;
+
 /** Shared, so a caller with no parked cars does not make a new array a render. */
 const EMPTY: readonly DrawnVehicle[] = [];
 
@@ -132,8 +154,9 @@ export function Traffic({
    * the player is driving: it is written every frame like the moving
    * fleet, and it must not be able to push a vehicle off the road.
    */
-  const capacity = TRAFFIC.maxVehicles + 1 + parked.length;
-  const firstParked = TRAFFIC.maxVehicles + 1;
+  const road = useMemo(() => trafficCapacity(lanes), [lanes]);
+  const capacity = road + 1 + parked.length;
+  const firstParked = road + 1;
   /* A street has eighteen lanes and the fleet is stepped every frame, so
      finding a vehicle's lane by scanning the list was forty searches of
      eighteen, sixty times a second, to answer a question that never
@@ -154,9 +177,26 @@ export function Traffic({
   const spins = useRef(new Map<number, number>());
   const steers = useRef(new Map<number, { facing: number; steer: number }>());
   const speeds = useRef(new Map<number, number>());
+  /* Seconds left of each honking driver's flash, by vehicle id. */
+  const flashes = useRef(new Map<number, number>());
+  /* The walkers handed in plus every character reported, filled in place. */
+  const everyone = useRef<CharacterSpot[]>([]);
+  /* Every vehicle's footprint, for walkers to step against: the kerb's once,
+     the road's every frame. */
+  const footprintSource = useVehicleSource('traffic');
+  const kerb = useMemo(
+    () =>
+      parked.map((vehicle) => {
+        const kind = vehicleKind(vehicle.kindId);
+        return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
+      }),
+    [parked],
+  );
+  const footprints = useRef<Bounds[]>([]);
   const hoursRef = useRef(hours);
   const sampled = useRef(0);
   const movedM = useRef(0);
+  const clearestM = useRef(Number.POSITIVE_INFINITY);
   /* The lights' clock, in seconds: exactly what `DistrictView` hands the
      poles (`hour * CLOCK.secondsPerSimHour`), so a car stops on the red a
      pole shows. It moves when the street's hour does. */
@@ -213,7 +253,10 @@ export function Traffic({
   useFrame(({ camera }, delta) => {
     clock.current = hoursRef.current * CLOCK.secondsPerSimHour;
     blink.current += delta;
-    const walkers = walkersRef?.current ?? [];
+    const walkers = everyone.current;
+    walkers.length = 0;
+    for (const walker of walkersRef?.current ?? []) walkers.push(walker);
+    for (const spot of characterSpots()) walkers.push(spot);
     state.current = stepTraffic(state.current, lanes, delta, {
       hour: hoursRef.current,
       walkers,
@@ -225,6 +268,7 @@ export function Traffic({
     const levels = VEHICLE_LOOK.levels;
     const head = night ? levels.headNight : levels.headDay;
     const tailLit = night ? levels.tailNight : levels.tailDay;
+    for (const id of state.current.honks ?? []) flashes.current.set(id, FLASH.flashSeconds);
     const fleet = moving.current;
     fleet.length = 0;
     let going = 0;
@@ -254,6 +298,15 @@ export function Traffic({
       const before = speeds.current.get(vehicle.id) ?? vehicle.speedMps;
       speeds.current.set(vehicle.id, vehicle.speedMps);
       const braking = vehicle.speedMps < STOPPED_MPS || vehicle.speedMps < before - 0.01;
+      const flash = flashes.current.get(vehicle.id) ?? 0;
+      if (flash > 0) {
+        if (flash === FLASH.flashSeconds)
+          playAt('hornCar', { x: pose.x, y: 1, z: pose.z }, { cls: 'large' });
+        flashes.current.set(vehicle.id, flash - delta);
+      } else if (flash < 0) {
+        flashes.current.delete(vehicle.id);
+      }
+      const flashing = flash > 0 && Math.floor(flash * FLASH.flashRate) % 2 === 0;
       fleet.push({
         x: pose.x,
         z: pose.z,
@@ -263,13 +316,26 @@ export function Traffic({
         spin,
         steer: eased,
         lamps: {
-          head,
+          head: flashing ? FLASH.flashLevel : head,
           tail: braking ? levels.brake : tailLit,
           indicator: eased > INDICATE_STEER ? 'left' : eased < -INDICATE_STEER ? 'right' : 'none',
           reverse: false,
         },
         sound: { id: vehicle.id, speedMps: vehicle.speedMps },
       });
+      if (onSample !== undefined) {
+        const fx = Math.sin(pose.facing);
+        const fz = Math.cos(pose.facing);
+        for (const walker of walkers) {
+          const dx = walker.x - pose.x;
+          const dz = walker.z - pose.z;
+          const clear = Math.max(
+            Math.abs(dx * fx + dz * fz) - kind.length / 2,
+            Math.abs(dx * fz - dz * fx) - kind.width / 2,
+          );
+          if (clear < clearestM.current) clearestM.current = clear;
+        }
+      }
       if (vehicle.speedMps > 0.4) going += 1;
       movedM.current += vehicle.speedMps * delta;
       if (vehicle.speedMps < STOPPED_MPS) waiting += 1;
@@ -278,10 +344,18 @@ export function Traffic({
        three maps never outgrow the fleet. */
     if (spins.current.size > fleet.length * 2 + 8) {
       const live = new Set(state.current.vehicles.map((vehicle) => vehicle.id));
-      for (const map of [spins.current, steers.current, speeds.current]) {
+      for (const map of [spins.current, steers.current, speeds.current, flashes.current]) {
         for (const id of map.keys()) if (!live.has(id)) map.delete(id);
       }
     }
+    const solid = footprints.current;
+    solid.length = 0;
+    for (const vehicle of fleet) {
+      const kind = vehicleKind(vehicle.kindId);
+      solid.push(footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width));
+    }
+    for (const box of kerb) solid.push(box);
+    reportVehicles(footprintSource, solid);
     /* How many of the road's own are out, counted before the player's car
        joins the list: the read-out is about the traffic, not about them. */
     const onRoad = fleet.length;
@@ -309,6 +383,7 @@ export function Traffic({
       waiting,
       onRoad,
       movedM: Math.round(movedM.current),
+      clearestM: clearestM.current,
     });
   });
 

@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { FIRST_PLAYABLE_MARK } from '@roomate/content';
 
 export const PLAYER_FIRST_WAIT_MS = 6000;
 
@@ -42,6 +43,27 @@ export function markPlayerModelReady(): void {
   if (ready) return;
   ready = true;
   notify();
+  markFirstPlayable();
+}
+
+/**
+ * Marks the end of the first load (`FIRST_PLAYABLE_MARK`) two frames after
+ * the player's model is in: the first frame draws it, the second has been
+ * presented. `perf:first-load` counts what was asked for up to this mark.
+ */
+function markFirstPlayable(): void {
+  if (typeof requestAnimationFrame !== 'function' || typeof performance.mark !== 'function') return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (performance.getEntriesByName(FIRST_PLAYABLE_MARK).length === 0)
+        performance.mark(FIRST_PLAYABLE_MARK);
+    }),
+  );
+}
+
+/** A player rig is mounted and its model has not arrived yet. */
+export function playerLoading(): boolean {
+  return pending > 0 && !ready;
 }
 
 export function playerModelReady(): boolean {
@@ -67,4 +89,19 @@ export function usePlayerFirst(waitMs: number = PLAYER_FIRST_WAIT_MS): boolean {
     return () => window.clearTimeout(timer);
   }, [waitMs]);
   return (committed && free) || waited;
+}
+
+/**
+ * True once the player is in: their model has loaded, or no player rig is
+ * loading (a harness, or a rig that failed and unmounted). Unlike
+ * `usePlayerFirst` there is no timer, so what the game holds back until the
+ * player can play (`perf/arriveLate.ts`) is always asked for after the
+ * first-playable mark, however slow the device. The first load is then the
+ * same set of files on every machine.
+ */
+export function usePlayerIn(): boolean {
+  const free = useSyncExternalStore(subscribe, crowdMayLoad, crowdMayLoad);
+  const [committed, setCommitted] = useState(false);
+  useEffect(() => setCommitted(true), []);
+  return committed && free;
 }

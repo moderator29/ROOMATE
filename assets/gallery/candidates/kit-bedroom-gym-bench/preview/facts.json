@@ -1,0 +1,53 @@
+{
+  "bytes": 297284,
+  "triangles": 1812,
+  "vertices": 1164,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["leather-charcoal", "kit-palette"],
+  "textures": [
+    {
+      "name": "leather-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 142464
+    },
+    {
+      "name": "leather-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 26154
+    },
+    {
+      "name": "leather-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 76228
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    }
+  ],
+  "textureBytes": 246354,
+  "sizeMetres": [0.748, 0.485, 1.2],
+  "min": [-0.374, 0, -0.6],
+  "max": [0.374, 0.485, 0.6],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

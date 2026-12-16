@@ -1,0 +1,17 @@
+{
+  "id": "kit-luxe-planter-tall-fern",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/fern_02",
+      "title": "Fern 02",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 4216,
+  "size": [0.808, 1.12, 0.898]
+}

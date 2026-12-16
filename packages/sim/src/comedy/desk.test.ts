@@ -126,6 +126,7 @@ describe('the comedy desk', () => {
 describe('a bit buys only through the real purse', () => {
   const AT = { day: 2, minuteOfDay: 600 };
   const answered: Answered = {
+    landed: true,
     stage: {
       runId: 'd2-600-x',
       bitId: 'x',

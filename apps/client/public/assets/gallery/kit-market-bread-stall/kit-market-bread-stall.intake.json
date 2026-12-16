@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-bread-stall",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-market-bread-stall/kit-market-bread-stall.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-bread-stall/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Alexander Shulha, Greg Zaal, Dario Barresi",
+    "title": "Bread stall: loaves and croissants on a trestle, under an awning",
+    "credit": null
+  },
+  "sourceTriangles": 20394,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4998,
+        "materials": 8,
+        "meshes": 5,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 186052,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bread-stall/kit-market-bread-stall.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1958,
+        "materials": 8,
+        "meshes": 5,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 157208,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bread-stall/kit-market-bread-stall.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 8,
+        "meshes": 3,
+        "textures": 20,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 138280,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-bread-stall/kit-market-bread-stall.lod2.glb"
+    }
+  ],
+  "totalBytes": 481540,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

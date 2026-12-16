@@ -189,6 +189,23 @@ export const OVERNIGHT_LOT = { x: 18.7, z: -40.5, width: 18, depth: 10.3 } as co
  */
 export const SQUARE_BLOCK = `${SEED_DISTRICT}/fairlight-square`;
 export const SOCIAL_VENUE = `${SQUARE_BLOCK}/the-long-night`;
+/**
+ * The Deep End, the club in the old baths, facing the square from its north
+ * side (`docs/DECISIONS.md`, 15 December: reachable in normal play through a
+ * Fairlight Square door). Its room is `DEEP_END_INTERIOR`.
+ */
+export const DEEP_END_PLACE = `${SQUARE_BLOCK}/the-deep-end`;
+/**
+ * The generated building the Deep End is in: the one-storey hall on the lot
+ * across the square's north street, its door facing the square.
+ *
+ * A lot, not a landmark, because the district's data is held under four
+ * kilobytes (`packages/world`'s district test) and a twelfth landmark
+ * costs a quarter of a kilobyte the budget does not have. The generator
+ * already puts a hall here; the club claims it by its building id, and
+ * `apps/client/src/world/marketRow.test.ts` fails if the seed ever moves it.
+ */
+export const DEEP_END_LOT = 'b-block-0-0-s0-l2';
 
 /**
  * Which block the square claims, in district metres: the generator takes
@@ -700,6 +717,15 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 4.2, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: DEEP_END_PLACE,
+    name: 'The Deep End',
+    line: 'A club in the old baths. Dance in the drained pool.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 26, depth: 17 },
+    arrival: { x: 1.4, z: 8.5, facing: EAST },
     status: 'open',
   },
   /*

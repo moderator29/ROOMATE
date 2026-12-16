@@ -1,0 +1,56 @@
+{
+  "bytes": 582164,
+  "triangles": 20944,
+  "vertices": 12737,
+  "meshes": 2,
+  "nodes": 7,
+  "materials": ["food_apple_01", "oak-wood-light", "kit-palette"],
+  "textures": [
+    {
+      "name": "food_apple_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 1718
+    },
+    {
+      "name": "food_apple_01_diff",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 14352
+    },
+    {
+      "name": "food_apple_01_rough",
+      "mimeType": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4830
+    },
+    { "name": "oak-orm", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 13222 },
+    { "name": "oak-colour", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 8352 },
+    { "name": "oak-normal", "mimeType": "image/webp", "width": 256, "height": 256, "bytes": 346 },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 540
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 528
+    }
+  ],
+  "textureBytes": 43888,
+  "sizeMetres": [1.612, 0.375, 0.362],
+  "min": [-0.806, 0, -0.181],
+  "max": [0.806, 0.375, 0.181],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

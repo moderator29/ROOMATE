@@ -1,0 +1,54 @@
+{
+  "bytes": 51332,
+  "triangles": 1496,
+  "vertices": 926,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["brushed", "kit-palette"],
+  "textures": [
+    { "name": "brushed-orm", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 4202 },
+    {
+      "name": "brushed-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 1728
+    },
+    {
+      "name": "brushed-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 2160
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    {
+      "name": "kit-palette-glow",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 240
+    }
+  ],
+  "textureBytes": 9838,
+  "sizeMetres": [0.24, 0.246, 0.19],
+  "min": [-0.12, 0, -0.095],
+  "max": [0.12, 0.246, 0.095],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

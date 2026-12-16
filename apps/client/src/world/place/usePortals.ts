@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { PORTAL_REACH, interiorAt, portalsAt, type PortalDef } from '@roomate/content';
-import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
+import { buildingOnRow } from '../marketRow.ts';
 import { perfStats } from '../../perf/stats.ts';
 
 /** How often reach is tested, in milliseconds. */
@@ -36,10 +36,8 @@ function mouthOf(place: string, portal: PortalDef): { x: number; z: number } | n
     if (object === undefined) return null;
     return object.interactAt ?? { x: object.x, z: object.z };
   }
-  const building = MARKET_ROW_LAYOUT.buildings.find(
-    (candidate) => candidate.landmarkId === portal.objectId,
-  );
-  return building === undefined ? null : { x: building.entrance.x, z: building.entrance.z };
+  const building = buildingOnRow(portal.objectId);
+  return building === null ? null : { x: building.entrance.x, z: building.entrance.z };
 }
 
 export interface PortalWatch {

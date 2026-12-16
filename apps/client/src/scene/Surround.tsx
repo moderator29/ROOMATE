@@ -8,10 +8,22 @@
 
 import { useMemo } from 'react';
 import { Matrix4 } from 'three';
-import { interiorSetting, type InteriorDef } from '@roomate/content';
+import {
+  VIEW_LIFE,
+  interiorSetting,
+  viewPhase,
+  viewSky,
+  windowViewFor,
+  type InteriorDef,
+  type InteriorSetting,
+} from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { placeParts } from './props/shapes.tsx';
 import { surroundParts, type PlanBounds } from './surround.ts';
+import { ViewHorizon } from './outside/ViewHorizon.tsx';
+
+/** The town's lit windows, as `surround.ts` paints them. */
+const TOWN_GLOW = '#ffd29a';
 
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
@@ -25,17 +37,35 @@ export function planBounds(interior: InteriorDef): PlanBounds {
 
 export function Surround({
   interior,
+  hour,
+  override,
 }: {
   readonly interior: InteriorDef;
+  /** The hour the view is lit for: its windows and lamps burn once it is dark. */
+  readonly hour: number;
+  /** Dev stills: another view or storey than the interior's own. */
+  readonly override?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
 }): React.JSX.Element | null {
-  const setting = interiorSetting(interior.id);
+  const own = interiorSetting(interior.id);
+  const setting = useMemo<InteriorSetting>(() => ({ ...own, ...override }), [own, override]);
+  const phase = viewPhase(hour);
   const structure = useMemo(
     () =>
       setting.ownGrounds === true
         ? []
-        : placeParts(surroundParts(planBounds(interior), setting), new Matrix4()),
-    [interior, setting],
+        : placeParts(surroundParts(planBounds(interior), setting, phase), new Matrix4()),
+    [interior, setting, phase],
   );
   if (setting.ownGrounds === true) return null;
-  return <Scenery objects={[]} structure={structure} />;
+  return (
+    <>
+      <Scenery objects={[]} structure={structure} />
+      <ViewHorizon
+        sky={viewSky(setting.view, phase)}
+        glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}
+        high={setting.storey >= VIEW_LIFE.highStorey}
+        bounds={planBounds(interior)}
+      />
+    </>
+  );
 }

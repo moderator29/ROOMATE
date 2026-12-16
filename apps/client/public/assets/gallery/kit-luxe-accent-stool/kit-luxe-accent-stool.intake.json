@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-accent-stool",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-luxe-accent-stool/kit-luxe-accent-stool.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-accent-stool/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Accent stool, velvet seat on a brass base",
+    "credit": null
+  },
+  "sourceTriangles": 1600,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1600,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 76404,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 748,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 70292,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 19504,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-accent-stool/kit-luxe-accent-stool.lod2.glb"
+    }
+  ],
+  "totalBytes": 166200,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

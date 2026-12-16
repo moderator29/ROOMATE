@@ -15,6 +15,7 @@ import {
   MeshStandardMaterial,
   type Texture,
 } from 'three';
+import { MATERIAL_LIBRARY } from '@roomate/content';
 import {
   brushedTexture,
   darkStoneTexture,
@@ -88,14 +89,26 @@ export function mallMaterials(): MallMaterials {
   const standard = (
     parameters: ConstructorParameters<typeof MeshStandardMaterial>[0],
   ): MeshStandardMaterial => new MeshStandardMaterial(parameters);
+  /** A plain finish the shared material library defines: one brass, one black steel everywhere. */
+  const fromLibrary = (id: 'brass' | 'black-steel'): MeshStandardMaterial =>
+    standard({
+      color: new Color(MATERIAL_LIBRARY[id].colour),
+      roughness: MATERIAL_LIBRARY[id].roughness,
+      metalness: MATERIAL_LIBRARY[id].metalness,
+    });
   const byKey: Record<MallMaterialKey, Material> = {
     floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
     inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
     unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
     plaster: standard({ color: new Color('#e4d9c7'), roughness: 0.85 }),
     stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),
-    darkMetal: standard({ color: new Color('#2a2c30'), roughness: 0.38, metalness: 0.6 }),
-    steel: standard({ map: brushed, color: new Color('#eef0f2'), roughness: 0.3, metalness: 0.75 }),
+    darkMetal: fromLibrary('black-steel'),
+    // The brushed streaks are drawn in the library's steel, so the material only adds the finish.
+    steel: standard({
+      map: brushed,
+      roughness: MATERIAL_LIBRARY['brushed-steel'].roughness,
+      metalness: MATERIAL_LIBRARY['brushed-steel'].metalness,
+    }),
     glass: standard({
       color: new Color('#b9d2cf'),
       roughness: 0.04,
@@ -140,7 +153,7 @@ export function mallMaterials(): MallMaterials {
     paint: standard({ color: new Color('#ece8dc'), roughness: 0.55 }),
     paintYellow: standard({ color: new Color('#e2b43c'), roughness: 0.55 }),
     tile: standard({ color: new Color('#e9e4da'), roughness: 0.25 }),
-    brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
+    brass: fromLibrary('brass'),
     /* Stone and timber that take the baked PBR sets on entry (`MallSurfaces.tsx`, `MALL_PBR`). */
     travertine: standard({ map: limestone, color: new Color('#d9c8ad'), roughness: 0.4 }),
     marble: standard({ color: new Color('#ece6dc'), roughness: 0.18 }),

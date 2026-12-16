@@ -26,6 +26,7 @@ export interface RoomUniforms {
   readonly uRoomCells: { value: [number, number] };
   readonly uRoomSize: { value: [number, number, number] };
   readonly uRoomDay: { value: number };
+  readonly uReveal: { value: [number, number] };
 }
 
 /** The uniforms for one facade family; `day` is set each frame. */
@@ -35,6 +36,7 @@ export function roomUniforms(def: TowerFacadeDef, storey: number): RoomUniforms 
     uRoomCells: { value: [def.bays / roomBays, def.storeys] },
     uRoomSize: { value: [def.bay * roomBays, storey, TOWER_ROOMS.depthM] },
     uRoomDay: { value: TOWER_ROOMS.day },
+    uReveal: { value: [TOWER_ROOMS.revealM, TOWER_ROOMS.revealShade] },
   };
 }
 
@@ -42,6 +44,7 @@ const DECLARE = /* glsl */ `
 uniform vec2 uRoomCells;
 uniform vec3 uRoomSize;
 uniform float uRoomDay;
+uniform vec2 uReveal;
 float roomHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -68,6 +71,24 @@ const ROOM = /* glsl */ `
       vec3 b = cross( n, t );
       vec3 rd = normalize( -vViewPosition );
       vec3 r = vec3( dot( rd, t ), dot( rd, b ), -dot( rd, n ) ) / uRoomSize;
+      /*
+       * The reveal: the glass is set uReveal.x metres back in the wall. Walk
+       * the view ray back out to the wall's face; where it comes out on the
+       * wall rather than the opening, this pixel shows the side of the
+       * hole (stone in shade, not glass, not a room).
+       */
+      vec2 back = -r.xy / max( r.z * uRoomSize.z, 0.05 ) * uReveal.x / uRoomCells;
+      bool reveal = texture2D( metalnessMap, vMetalnessMapUv + back ).a < 0.5;
+      if ( reveal ) {
+        vec3 side = texture2D( map, vMapUv + back ).rgb;
+        #ifdef USE_COLOR
+        side *= vColor.rgb;
+        #endif
+        diffuseColor.rgb = side * uReveal.y;
+        metalnessFactor = 0.0;
+        roughnessFactor = 0.85;
+        totalEmissiveRadiance = vec3( 0.0 );
+      } else {
       vec2 cell = vMapUv * uRoomCells;
       vec2 id = floor( cell );
       vec2 p = fract( cell );
@@ -109,7 +130,25 @@ const ROOM = /* glsl */ `
       /* Grazing views see the sky in the glass, not the room. */
       float facing = clamp( dot( n, normalize( vViewPosition ) ), 0.0, 1.0 );
       float through = smoothstep( 0.05, 0.6, facing );
-      totalEmissiveRadiance = mix( inside, blindLight, behindBlind ) * through;
+      vec3 seen = mix( inside, blindLight, behindBlind );
+      /* Homes rather than offices in some rooms: curtains drawn to the sides, in a fabric of their own, lit through from behind. */
+      float home = roomHash( id + 5.3 );
+      if ( drawn == 0.0 && home > 0.5 ) {
+        float open = 0.1 + 0.22 * roomHash( id + 6.1 );
+        float edge = min( p.x, 1.0 - p.x );
+        float curtain = 1.0 - step( open, edge );
+        vec3 fabric = mix( vec3( 0.78, 0.62, 0.44 ), vec3( 0.55, 0.32, 0.28 ), roomHash( id + 4.4 ) );
+        fabric = mix( fabric, vec3( 0.42, 0.5, 0.46 ), step( 0.8, roomHash( id + 8.2 ) ) );
+        float folds = 0.78 + 0.22 * sin( p.x * 90.0 );
+        vec3 cloth = fabric * folds * ( dot( lit, vec3( 0.33 ) ) * 1.5 + uRoomDay * 0.9 );
+        seen = mix( seen, cloth, curtain );
+        /* A pot plant on the sill in a few of them, dark against the room. */
+        vec2 leaf = ( p - vec2( 0.5 + 0.25 * ( roomHash( id + 2.2 ) - 0.5 ), 0.12 ) ) * vec2( 1.0, 1.4 );
+        float plant = step( 0.82, home ) * ( 1.0 - step( 0.1, length( leaf ) ) );
+        seen = mix( seen, vec3( 0.04, 0.06, 0.04 ), plant );
+      }
+      totalEmissiveRadiance = seen * through;
+      }
     }
   }
 }

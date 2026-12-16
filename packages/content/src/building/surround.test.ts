@@ -20,6 +20,7 @@ describe('every interior stands somewhere', () => {
       storey: 3,
       landmark: 'number-14',
       street: 'north',
+      view: 'duplex-row',
     });
   });
 

@@ -12,22 +12,32 @@
  * `reason`, in the voice `packages/sim/src/economy/safety.ts` wrote it in.
  */
 
-import { useMemo, useState } from 'react';
-import { coins, t } from '@roomate/content';
-import { canSend, contacts, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
+import { useMemo, useRef, useState } from 'react';
+import { CHARACTERS, coins, t } from '@roomate/content';
+import { canSend, reviewSend, type SafetyFinding, type Txn } from '@roomate/sim';
 import { Button, Chip, Field, Panel, Sheet } from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeQuiet, LifeSection } from './lifekit/LifeSection.tsx';
 import { Send as SendIcon, ShieldAlert, UserRound } from './lifekit/icons.ts';
-import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
+import { housemateHandles, useJar, useJarClock, useJarInStep } from '../state/jar.ts';
+import { useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './SendScreen.module.css';
 
-/** How many of the player's people the recent strip shows. */
-const RECENT = 6;
+/** A roommate's name for a chip, from their handle (their character id). */
+function nameOf(handle: string): string {
+  return CHARACTERS.find((character) => character.id === handle)?.name ?? handle;
+}
+
+/** Each Send form gets its own key, so one press can leave only once. */
+let forms = 0;
+function nextFormKey(day: number, minuteOfDay: number): string {
+  forms += 1;
+  return `send:${String(day)}:${String(Math.floor(minuteOfDay))}:${String(forms)}`;
+}
 
 /**
  * Whole Coins typed into a box, as minor units.
@@ -63,11 +73,15 @@ export function SendScreen(): React.JSX.Element {
   const [receipt, setReceipt] = useState<Txn | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
+  const characterId = useProfile((s) => s.characterId);
+  const formKey = useRef<string | null>(null);
+  formKey.current ??= nextFormKey(at.day, at.minuteOfDay);
+
   const amountMinor = amountFromText(amountText);
-  const known = useMemo(() => contacts(wallet.ledger).slice(0, RECENT), [wallet.ledger]);
+  const known = useMemo(() => housemateHandles(characterId), [characterId]);
   const review = useMemo(
-    () => reviewSend(wallet, to, amountMinor, note, at.day),
-    [wallet, to, amountMinor, note, at.day],
+    () => reviewSend(wallet, to, amountMinor, note, at.day, [], known),
+    [wallet, to, amountMinor, note, at.day, known],
   );
 
   const stops = review.findings.filter((finding) => finding.level === 'stop');
@@ -89,14 +103,14 @@ export function SendScreen(): React.JSX.Element {
      * coins move, and it is the only thing that applies the daily send cap —
      * nothing downstream of here knows about it.
      */
-    const final = reviewSend(wallet, to, amountMinor, note, at.day);
+    const final = reviewSend(wallet, to, amountMinor, note, at.day, [], known);
     if (!canSend(final)) {
       setSending(false);
       setAsking(false);
       setFailure(final.findings.find((f) => f.level === 'stop')?.reason ?? t('send.failed'));
       return;
     }
-    const done = send(to, amountMinor, note.trim(), at);
+    const done = send(to, amountMinor, note.trim(), at, formKey.current ?? '');
     setSending(false);
     setAsking(false);
     if (!done.ok) {
@@ -117,6 +131,7 @@ export function SendScreen(): React.JSX.Element {
   };
 
   const clear = (): void => {
+    formKey.current = nextFormKey(at.day, at.minuteOfDay);
     setReceipt(null);
     setFailure(null);
     setTo('');
@@ -214,17 +229,17 @@ export function SendScreen(): React.JSX.Element {
             <LifeQuiet>{t('send.recent.none')}</LifeQuiet>
           ) : (
             <div className={styles.people}>
-              {known.map((contact) => (
+              {known.map((handle) => (
                 <Chip
-                  key={contact.username}
+                  key={handle}
                   icon={<UserRound size={18} aria-hidden />}
-                  selected={contact.username === named}
+                  selected={handle === named}
                   onClick={() => {
-                    setTo(contact.username);
+                    setTo(handle);
                   }}
-                  testId={`contact-${contact.username}`}
+                  testId={`contact-${handle}`}
                 >
-                  {contact.username}
+                  {nameOf(handle)}
                 </Chip>
               ))}
             </div>

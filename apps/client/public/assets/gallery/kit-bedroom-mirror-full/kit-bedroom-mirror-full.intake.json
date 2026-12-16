@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-mirror-full",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-mirror-full/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Full-length mirror, oak frame, leaning",
+    "credit": null
+  },
+  "sourceTriangles": 1310,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1310,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 77904,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 764,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 73064,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 198,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 24736,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-mirror-full/kit-bedroom-mirror-full.lod2.glb"
+    }
+  ],
+  "totalBytes": 175704,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

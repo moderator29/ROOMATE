@@ -22,14 +22,22 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, collectionModelForKind, vehicleKind } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  DRIVE_VIEW,
+  HERO_CAR,
+  collectionModelForKind,
+  vehicleKind,
+} from '@roomate/content';
 import {
   isParked,
   parkedAt,
   seatHeight,
   seatSpot,
   exitSpot,
+  corridorGap,
   stepDriveClear,
+  stopShort,
   topSpeedOf,
   type DriveInput,
   type DriveState,
@@ -42,7 +50,12 @@ import { perfStats } from '../../perf/stats.ts';
 import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
 import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
-import { seatFrameOf } from '../vehicles/seat.ts';
+import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
+import { seatRest } from '../vehicles/hero/ride.ts';
+import { characterSpots } from '../presence/characterSpots.ts';
+
+/** How long the climb into the hero car takes (`car-enter`), seconds. */
+const CAR_ENTER_SECONDS = AUTHORED_CLIP_DEFS['car-enter'].seconds;
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -90,6 +103,18 @@ export function driveInputFrom(
   };
 }
 
+/** The hero car's driver's seat, in the world, for a car standing at `pose`. */
+export function heroSeatFrame(pose: { x: number; z: number; facing: number }): RestFrame {
+  const seat = seatRest('driver');
+  const hip = worldOf({ x: seat.origin.x, y: seat.origin.y, z: seat.origin.z }, pose);
+  return {
+    origin: hip,
+    head: { x: hip.x, z: hip.z },
+    facing: pose.facing,
+    pose: 'sit',
+  };
+}
+
 export function DriveSeat({
   vehicle,
   input,
@@ -103,12 +128,16 @@ export function DriveSeat({
 }: DriveSeatProps): null {
   const kind = useMemo(() => vehicleKind(vehicle.kindId), [vehicle.kindId]);
   const model = useMemo(() => collectionModelForKind(vehicle.kindId), [vehicle.kindId]);
+  /* The hero car (`HERO_CAR`) seats him on its own drawn seat, paws on the wheel. */
+  const hero = vehicle.kindId === HERO_CAR.street.kind;
   const braking = useDriving((s) => s.braking);
   const park = useDriving((s) => s.park);
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
   const spin = useRef(0);
+  /* Seconds since he got in: the climb in plays before the hands go to the wheel. */
+  const seated = useRef(0);
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
@@ -122,6 +151,7 @@ export function DriveSeat({
     state.current = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
     spin.current = 0;
     lead.current = 0;
+    seated.current = 0;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
 
   /*
@@ -142,9 +172,25 @@ export function DriveSeat({
 
   useFrame((_, delta) => {
     const seconds = Math.min(delta, MAX_STEP_SECONDS);
+    seated.current += delta;
     const stick = input.read();
     const asked = driveInputFrom(stick, state.current.facing, brakeRef.current);
-    const next = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    /* However hard the stick is pushed, the car stops short of anybody in
+       its path (DECISIONS 92611891): the driver is not in the list, he is
+       in the seat. */
+    const gap = corridorGap(
+      {
+        x: state.current.x,
+        z: state.current.z,
+        facing: state.current.facing,
+        length: kind.length,
+        width: kind.width,
+        speedMps: free.speedMps,
+      },
+      characterSpots(),
+    );
+    const next = stopShort(state.current, free, gap);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);
@@ -173,8 +219,9 @@ export function DriveSeat({
     /* A kind with a model in the collection sits on the seat that model
        draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without
        one keeps the seat worked out from its box. */
-    const rest: RestFrame =
-      model === undefined
+    const rest: RestFrame = hero
+      ? heroSeatFrame(next)
+      : model === undefined
         ? {
             origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
             head: { x: seat.x, z: seat.z },
@@ -182,7 +229,15 @@ export function DriveSeat({
             pose: 'sit',
           }
         : seatFrameOf(model, next);
-    rideRef.current = { x: door.x, z: door.z, facing: next.facing, rest };
+    rideRef.current = hero
+      ? {
+          x: door.x,
+          z: door.z,
+          facing: next.facing,
+          rest,
+          clip: seated.current < CAR_ENTER_SECONDS ? 'car-enter' : 'drive',
+        }
+      : { x: door.x, z: door.z, facing: next.facing, rest };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to

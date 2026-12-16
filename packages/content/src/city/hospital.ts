@@ -10,10 +10,14 @@
  * does.
  *
  * What the art is matching, as `CLAUDE.md` §5 asks:
- * - **Apartment reference 04**, the target: green to a pale rail, pale
- *   floor, chunky low-poly masses, flat matte colour, soft even daylight. A
- *   ward in another material language would read as another game the moment
- *   the door shut behind the player.
+ * - **`docs/ART-DIRECTION.md`, the locked look:** polished stylised
+ *   realism. Real proportions and real object shapes with clean, softened
+ *   forms, real materials kept tidy, a bright and warm palette, soft warm
+ *   light. It replaces the older chunky, low-poly, flat-matte brief this
+ *   file used to follow. A ward in another material language would read as
+ *   another game the moment the door shut behind the player.
+ * - **Apartment reference 04** for the layout and colour of the walls only:
+ *   green to a pale rail, a pale floor and soft daylight.
  * - **Reference 05's green tiled room** for the ward floor and the cool
  *   light of the treatment bay: tile, not boards, where people are washed
  *   and mended.

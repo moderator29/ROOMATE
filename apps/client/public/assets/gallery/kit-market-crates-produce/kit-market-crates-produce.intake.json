@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-crates-produce",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-market-crates-produce/kit-market-crates-produce.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-crates-produce/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by Oliver Harries",
+    "title": "Crates of apples, lemons and limes",
+    "credit": null
+  },
+  "sourceTriangles": 20944,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 4846,
+        "materials": 3,
+        "meshes": 2,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 89720,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1934,
+        "materials": 3,
+        "meshes": 2,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 64580,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 3,
+        "meshes": 2,
+        "textures": 8,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 48448,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-crates-produce/kit-market-crates-produce.lod2.glb"
+    }
+  ],
+  "totalBytes": 202748,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

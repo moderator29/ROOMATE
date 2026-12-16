@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-coffee-mug-rings",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-coffee-mug-rings/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Two mugs, one with a teabag tag",
+    "credit": null
+  },
+  "sourceTriangles": 1116,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1116,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 10468,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 7476,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 108,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 4780,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-coffee-mug-rings/kit-living-coffee-mug-rings.lod2.glb"
+    }
+  ],
+  "totalBytes": 22724,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-16"
+}

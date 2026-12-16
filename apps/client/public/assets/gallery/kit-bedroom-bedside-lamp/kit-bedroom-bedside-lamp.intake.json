@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-bedside-lamp",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-bedside-lamp/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Bedside lamp, ceramic base, linen drum shade",
+    "credit": null
+  },
+  "sourceTriangles": 800,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 800,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 76228,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 16716,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 114,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 6,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8284,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-bedside-lamp/kit-bedroom-bedside-lamp.lod2.glb"
+    }
+  ],
+  "totalBytes": 101228,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

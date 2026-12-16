@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { QUESTS } from '@roomate/content';
+import { FLAT_3B, PLAYABLE_CHARACTERS, QUESTS, ROOMMATES } from '@roomate/content';
+import { flatCast } from '../ai/agents.js';
 import { createClock } from '../clock/clock.js';
 import { createHousehold } from '../economy/household.js';
 import type { HouseholdState } from '../interact/interact.js';
@@ -119,9 +120,21 @@ describe('a quest cannot ask for roommates the flat has not got', () => {
     expect(questProgress(meet, ctx)).toBe(1);
   });
 
-  it('never asks for more than the content does', () => {
-    const ctx = context({ roommatesMet: 0, roommatesTotal: 99 });
-    expect(questTarget(meet, ctx)).toBe(meet.target);
+  it('asks for every roommate the flat runs, not a fixed two', () => {
+    const ctx = context({ roommatesMet: 2, roommatesTotal: 3 });
+    expect(questTarget(meet, ctx)).toBe(3);
+    expect(questStatus(meet, createQuestState(), ctx)).not.toBe('done');
+  });
+
+  it('targets the cast the flat draws beside a player', () => {
+    for (const playerId of [undefined, 'boss', 'nightowl'] as const) {
+      const cast = flatCast(FLAT_3B.sleeps, 7, playerId).length;
+      expect(questTarget(meet, context({ roommatesTotal: cast }))).toBe(cast);
+    }
+    /* The written target is the cast a player from outside meets. */
+    const outsider = PLAYABLE_CHARACTERS.find((c) => !ROOMMATES.some((mate) => mate.id === c.id));
+    if (outsider === undefined) throw new Error('no raccoon from outside the flat to test');
+    expect(meet.target).toBe(flatCast(FLAT_3B.sleeps, 7, outsider.id).length);
   });
 
   it('leaves other quests alone', () => {

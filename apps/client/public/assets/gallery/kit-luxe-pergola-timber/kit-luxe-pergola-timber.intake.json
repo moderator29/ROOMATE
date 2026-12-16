@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-pergola-timber",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-pergola-timber/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Timber pergola, 2.6 x 2.6 m",
+    "credit": null
+  },
+  "sourceTriangles": 2484,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 2484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 87288,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 82632,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 27648,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-pergola-timber/kit-luxe-pergola-timber.lod2.glb"
+    }
+  ],
+  "totalBytes": 197568,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

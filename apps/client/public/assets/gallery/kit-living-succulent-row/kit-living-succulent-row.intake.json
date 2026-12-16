@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-succulent-row",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-living-succulent-row/kit-living-succulent-row.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-succulent-row/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE, from models by James Ray Cock, Jenelle van Heerden",
+    "title": "Three succulents in mismatched pots",
+    "credit": null
+  },
+  "sourceTriangles": 9485,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1159,
+        "materials": 2,
+        "meshes": 4,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 97136,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 483,
+        "materials": 2,
+        "meshes": 4,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 44652,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 109,
+        "materials": 2,
+        "meshes": 2,
+        "textures": 5,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 17312,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-succulent-row/kit-living-succulent-row.lod2.glb"
+    }
+  ],
+  "totalBytes": 159100,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

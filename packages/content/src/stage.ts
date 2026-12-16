@@ -377,3 +377,34 @@ export const STAGE_IDLE = {
   /** And the whole body drifts a little sideways with it. */
   shiftX: 0.013,
 } as const;
+
+/**
+ * The character light (CH-23): a soft key and a rim that only the raccoons
+ * get, in their own material, so a hero reads in any set — backlit on a
+ * doorstep at dusk, in a dim hall, against a bright window. Film and games
+ * light their heroes this way; no scene light is added and nothing else in
+ * the frame changes.
+ *
+ * Directions are in the camera's frame: the key comes from up and to the
+ * left of the lens, the rim wraps the silhouette from behind.
+ */
+export const CHARACTER_LIGHT = {
+  key: {
+    /** Degrees off the lens, to the left, and above it. */
+    azimuthDeg: 30,
+    elevationDeg: 28,
+    /** How far round the form the light wraps, 0 a hard terminator. */
+    wrap: 0.5,
+    /** Added light, as a share of the surface's own colour. */
+    intensity: 0.32,
+    colour: [1, 0.96, 0.9] as const,
+  },
+  rim: {
+    /** Fresnel exponent: higher is a thinner edge. */
+    power: 3,
+    intensity: 0.28,
+    colour: [1, 0.95, 0.88] as const,
+    /** Mostly on the lit side of the edge, a little all round. */
+    keySide: 0.65,
+  },
+} as const;

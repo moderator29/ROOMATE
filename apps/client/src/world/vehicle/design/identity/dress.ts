@@ -11,10 +11,10 @@
  *   for the maker's: its paint and lacquer, its rim finish, its cabin and
  *   upholstery, its plate. A mesh whose material has no name is matched by
  *   the mesh's own name. Anything else is left as the model made it.
- * - **Anchor empties** get the maker's parts as thin decals: `badge-front`
- *   and `badge-rear` (the mark), `lamp-head-left|right` and
- *   `lamp-tail-left|right` (the light signature), `plate-front` and
- *   `plate-rear`. An empty's +Z points out of the skin, its +X is the
+ * - **Anchor empties** get the maker's parts as thin decals:
+ *   `lamp-head-left|right` and `lamp-tail-left|right` (the light
+ *   signature), `plate-front` and `plate-rear`. `badge-front` and
+ *   `badge-rear` stay bare: no car wears an emblem, not even a maker's. An empty's +Z points out of the skin, its +X is the
  *   viewer's right, and its scale x and y are the part's width and height
  *   in metres (a plate takes the maker's plate size).
  *
@@ -41,7 +41,7 @@ import {
 import type { LampTarget } from '../lights.ts';
 import { type Detail, type Slot, vehicleMaterials } from '../materials.ts';
 import { fleetNumber } from '../textures.ts';
-import { badgeGeometry, badgeSlot, inlayColour } from './badge.ts';
+import { inlayColour } from './badge.ts';
 import { lampDrawing, type LampPart } from './signatures.ts';
 
 export interface DressOptions {
@@ -186,7 +186,7 @@ export function dressVehicle(
 
   const empties: Object3D[] = [];
   root.traverse((o) => {
-    if (/^(badge|lamp|plate)-/.test(o.name)) empties.push(o);
+    if (/^(lamp|plate)-/.test(o.name)) empties.push(o);
   });
   const added: Object3D[] = [];
   for (const empty of empties) {
@@ -196,21 +196,6 @@ export function dressVehicle(
       const end = lamp[1] === 'head' ? 'head' : 'tail';
       const side = lamp[2] === 'left' ? 'left' : 'right';
       dress = lampDecals(empty, maker, end, side, options.detail, materials);
-    } else if (empty.name === 'badge-front' || empty.name === 'badge-rear') {
-      if (options.detail === 'far') continue;
-      const front = empty.name === 'badge-front';
-      dress = unscaled(empty);
-      const finish = front ? maker.badge.front : maker.badge.rear;
-      const size = Math.abs(empty.scale.x) || (front ? maker.badge.frontM : maker.badge.rearM);
-      const badge = badgeGeometry(bible.badge, size, options.detail === 'near');
-      const metal = new Mesh(badge.base, materials[badgeSlot(finish)]);
-      metal.position.z = 0.002;
-      dress.add(metal);
-      if (badge.inlay !== null) {
-        const enamel = new Mesh(badge.inlay, materials.badgeInlay);
-        enamel.position.z = 0.002;
-        dress.add(enamel);
-      }
     } else if (empty.name === 'plate-front' || empty.name === 'plate-rear') {
       const style = PLATE_STYLES[maker.plate];
       dress = unscaled(empty);

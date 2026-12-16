@@ -50,6 +50,7 @@ const SPDX: Readonly<Record<string, string>> = {
   'cc-by-4.0': 'CC-BY-4.0',
   'cc by 3.0': 'CC-BY-3.0',
   'cc-by-3.0': 'CC-BY-3.0',
+  'roomate-owned': 'ROOMATE-owned',
 };
 
 export function spdxFor(licenceName: string): string | undefined {
@@ -71,9 +72,9 @@ export function intakeArguments(
   if (entry.candidateFile === null) return `${entry.id} has no candidate file.`;
   const licence = spdxFor(entry.licence.name);
   if (licence === undefined) {
-    return `"${entry.licence.name}" is not a licence the intake accepts (CC0 1.0, CC BY 4.0, CC BY 3.0).`;
+    return `"${entry.licence.name}" is not a licence the intake accepts (CC0 1.0, CC BY 4.0, CC BY 3.0, ROOMATE-owned).`;
   }
-  if (licence !== 'CC0-1.0' && entry.licence.attribution === null) {
+  if (licence.startsWith('CC-BY') && entry.licence.attribution === null) {
     return `${entry.id} is ${entry.licence.name} but the register has no credit line.`;
   }
   return [

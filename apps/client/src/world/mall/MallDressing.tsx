@@ -7,7 +7,8 @@
  *
  * Loaded only when the mall is mounted, behind its own Suspense, so the rest
  * of the mall never waits on a chair. The shops' own models (`shopDressing.ts`)
- * are drawn the same way.
+ * are drawn the same way, and so are the film streets' café terraces
+ * (`world/frontage/Frontage.tsx`).
  */
 
 import { useEffect, useMemo } from 'react';
@@ -99,7 +100,11 @@ function liftPart(scene: Object3D, name: string): Lifted {
   return { parts, width: box.max.x - box.min.x, depth: box.max.z - box.min.z };
 }
 
-function PieceInstances({ piece }: { readonly piece: MallDressingPiece }): React.JSX.Element {
+export function PieceInstances({
+  piece,
+}: {
+  readonly piece: MallDressingPiece;
+}): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(piece.asset, piece.level));
   const meshes = useMemo(() => {
     const matrix = new Matrix4();

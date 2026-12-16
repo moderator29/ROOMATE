@@ -1,0 +1,79 @@
+{
+  "name": "kit-market-scale-hanging",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-market-scale-hanging/kit-market-scale-hanging.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-market-scale-hanging/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Hanging scale with a swinging dish",
+    "credit": null
+  },
+  "sourceTriangles": 884,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 884,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 19880,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 496,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 14144,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 118,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 8952,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-market-scale-hanging/kit-market-scale-hanging.lod2.glb"
+    }
+  ],
+  "totalBytes": 42976,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

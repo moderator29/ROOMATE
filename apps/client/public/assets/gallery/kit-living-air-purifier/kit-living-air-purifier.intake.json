@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-air-purifier",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-living-air-purifier/kit-living-air-purifier.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-air-purifier/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Air purifier, white",
+    "credit": null
+  },
+  "sourceTriangles": 1936,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1936,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 24500,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 776,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 17152,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 11468,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod2.glb"
+    }
+  ],
+  "totalBytes": 53120,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

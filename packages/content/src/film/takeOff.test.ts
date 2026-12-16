@@ -4,7 +4,9 @@ import {
   TAKE_OFF_SCENARIOS,
   TAKE_OFF_SECONDS,
   TAKE_OFF_SETS,
+  TAKE_OFF_TAKE_SECONDS,
   TAKE_OFF_TITLES,
+  takeOffLineSeconds,
   takeOffSetAt,
 } from './takeOff.js';
 
@@ -34,13 +36,19 @@ describe('the Take Off script', () => {
     expect(air.to - air.from).toBeLessThanOrEqual(7.5);
   });
 
-  it('has at least 25 short lines, numbered in order, none overlapping the next', () => {
+  it('has a measured take for every line', () => {
+    for (const line of TAKE_OFF_LINES) expect(TAKE_OFF_TAKE_SECONDS[line.id]).toBeGreaterThan(0);
+  });
+
+  it('has at least 25 short lines, numbered in order, each take clear of the next', () => {
     expect(TAKE_OFF_LINES.length).toBeGreaterThanOrEqual(25);
     TAKE_OFF_LINES.forEach((line, i) => {
       expect(line.id).toBe(`F3-${String(i + 1).padStart(2, '0')}`);
       expect(line.text.split(/\s+/).length).toBeLessThanOrEqual(12);
       const next = TAKE_OFF_LINES[i + 1];
-      if (next !== undefined) expect(line.at + line.maxSeconds).toBeLessThanOrEqual(next.at + 0.01);
+      if (next !== undefined) {
+        expect(line.at + takeOffLineSeconds(line) + 0.2).toBeLessThanOrEqual(next.at + 0.01);
+      }
     });
   });
 
@@ -49,7 +57,7 @@ describe('the Take Off script', () => {
       const set = takeOffSetAt(line.at);
       expect(set.id).not.toBe('motto');
       expect(set.id).not.toBe('endcard');
-      expect(line.at + line.maxSeconds).toBeLessThanOrEqual(set.to + 0.01);
+      expect(line.at + takeOffLineSeconds(line)).toBeLessThanOrEqual(set.to + 0.01);
     }
   });
 

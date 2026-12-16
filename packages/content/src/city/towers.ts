@@ -147,7 +147,7 @@ export interface TowerFacadeDef {
   readonly balcony: boolean;
   /** A vertical fin at each bay edge: the dark-glass family. */
   readonly fin: boolean;
-  /** Share of rooms lit after dark. */
+  /** Share of rooms lit after dark: about half, the early evening the films are set in (15 December). */
   readonly lit: number;
   /** A shop's interior seen through the glass, lit day and night: the podium family. */
   readonly interior: boolean;
@@ -185,7 +185,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.3,
+    lit: 0.46,
     interior: false,
     skin: 'curtain',
     spandrel: 0.9,
@@ -209,7 +209,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.35,
     balcony: false,
     fin: false,
-    lit: 0.34,
+    lit: 0.5,
     interior: false,
     skin: 'punched',
     spandrel: 0,
@@ -233,7 +233,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0.4,
     balcony: true,
     fin: false,
-    lit: 0.38,
+    lit: 0.52,
     interior: false,
     skin: 'punched',
     spandrel: 0,
@@ -258,7 +258,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: true,
-    lit: 0.26,
+    lit: 0.44,
     interior: false,
     skin: 'curtain',
     spandrel: 1.1,
@@ -283,7 +283,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.34,
+    lit: 0.5,
     interior: false,
     skin: 'curtain',
     spandrel: 1.2,
@@ -308,7 +308,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     slab: 0,
     balcony: false,
     fin: false,
-    lit: 0.22,
+    lit: 0.4,
     interior: false,
     skin: 'curtain',
     spandrel: 0.35,
@@ -428,6 +428,41 @@ export const STREET_WALL = {
   pale: 0.55,
   /** The glass canopy over the shops, metres out from the wall. */
   canopy: 1.6,
+  /**
+   * What stands on a street-wall roof behind the parapet (15 December, the
+   * founder's aerial: bare roofs read as boxes): a lift overrun, a bank of
+   * condensers, vent stacks and, on some, a water tank on its frame.
+   * Metres, and the share of roofs that carry a tank.
+   */
+  roof: {
+    overrun: { width: 2.6, depth: 2.2, height: 2.4 },
+    condenser: { width: 1.1, depth: 0.8, height: 0.9, gap: 0.5, most: 4 },
+    vent: { size: 0.32, height: 1.3, most: 3 },
+    tank: { size: 2.2, height: 2.0, legs: 1.6, share: 0.45 },
+    skylight: { length: 1.6, width: 1.1, height: 0.45, gap: 0.9, most: 5 },
+    /** Kept this far in from the parapet. */
+    inset: 1.4,
+  },
+  /** The top storey stepped back as a glazed attic on this share of buildings. */
+  attic: { share: 0.4, inset: 1.6, facade: 'curtain' },
+  /** A projecting string course every so many storeys, metres out and tall. */
+  course: { every: 3, out: 0.12, height: 0.22 },
+  /**
+   * Balconies stacked up the front on this share of the stone and finned
+   * fronts (15 December: identical grids): a slab and a solid front rail,
+   * one or two a storey, so the face has depth and shadow in it. Metres.
+   */
+  balcony: {
+    share: 0.5,
+    on: ['stoneglass', 'fins'],
+    width: 2.8,
+    out: 1.1,
+    slab: 0.18,
+    rail: 1.0,
+    railThick: 0.08,
+    /** A front this wide or wider takes two a storey. */
+    pairFrom: 9,
+  },
 } as const satisfies {
   podium: number;
   storeys: Readonly<Record<string, readonly [number, number]>>;
@@ -436,6 +471,19 @@ export const STREET_WALL = {
   pale: number;
   canopy: number;
   gardens: number;
+  roof: unknown;
+  attic: { share: number; inset: number; facade: TowerFacade };
+  course: { every: number; out: number; height: number };
+  balcony: {
+    share: number;
+    on: readonly TowerFacade[];
+    width: number;
+    out: number;
+    slab: number;
+    rail: number;
+    railThick: number;
+    pairFrom: number;
+  };
 };
 
 /**
@@ -477,4 +525,13 @@ export const TOWER_ROOMS = {
   day: 0.32,
   /** And at night, once the lamps are on: the room is lit or it is dark. */
   night: 0.015,
+  /**
+   * How far the glass sits back in the wall, metres (15 December, the
+   * founder's aerial: "flat boxes with painted window squares"). Every
+   * pane shows its reveal, the side of the opening, on the side away from
+   * the eye, so a facade reads as a wall with holes in it, not a picture.
+   */
+  revealM: 0.24,
+  /** How dark the reveal's side is against the wall's face. */
+  revealShade: 0.5,
 } as const;

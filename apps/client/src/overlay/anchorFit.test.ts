@@ -13,7 +13,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARGIN, fitAnchorAt, type AnchorInset, type AnchorLabel } from './anchorFit.ts';
+import {
+  MARGIN,
+  TAIL_CORNER,
+  fitAnchorAt,
+  type AnchorInset,
+  type AnchorLabel,
+} from './anchorFit.ts';
 
 /** The smallest phone we play on, held sideways. `CLAUDE.md` §3. */
 const SMALL = { width: 780, height: 360 };
@@ -84,5 +90,48 @@ describe('fitAnchorAt', () => {
   it('gives up on a label its own layer has hidden', () => {
     const fit = fitAnchorAt(label(SHOUT, 'hidden'), 390, 120, SMALL.width, SMALL.height, CONTROLS);
     expect(fit.off).toBe(true);
+  });
+});
+
+describe('a speech bubble 20 px from either edge', () => {
+  /* A notch of 44 on the left, as an iPhone held sideways has, and the pause rail on the right. */
+  const NOTCHED: AnchorInset = { left: 44 + MARGIN, right: RAIL };
+  const BUBBLE = 190;
+
+  for (const [name, x] of [
+    ['left', 20],
+    ['right', SMALL.width - 20],
+  ] as const) {
+    it(`keeps the whole box inside the safe area at the ${name} edge`, () => {
+      const fit = fitAnchorAt(label(BUBBLE), x, 120, SMALL.width, SMALL.height, NOTCHED);
+      const left = x + fit.shift - BUBBLE / 2;
+      const right = x + fit.shift + BUBBLE / 2;
+      expect(fit.off).toBe(false);
+      expect(left).toBeGreaterThanOrEqual(NOTCHED.left - 1e-6);
+      expect(right).toBeLessThanOrEqual(SMALL.width - NOTCHED.right + 1e-6);
+    });
+
+    it(`slides the tail back towards the speaker at the ${name} edge, short of the corner`, () => {
+      const fit = fitAnchorAt(label(BUBBLE), x, 120, SMALL.width, SMALL.height, NOTCHED);
+      const tipAt = x + fit.shift + fit.tail;
+      const reach = BUBBLE / 2 - TAIL_CORNER;
+      expect(Math.abs(fit.tail)).toBeLessThanOrEqual(reach + 1e-6);
+      /* As close to the speaker as the box allows: on him, or at the corner nearest him. */
+      expect(Math.abs(tipAt - x)).toBeCloseTo(Math.max(0, Math.abs(fit.shift) - reach), 5);
+      expect(Math.sign(fit.tail)).toBe(-Math.sign(fit.shift));
+    });
+  }
+
+  it('leaves the tail in the middle when the box has not had to move', () => {
+    const fit = fitAnchorAt(
+      label(BUBBLE),
+      SMALL.width / 2,
+      120,
+      SMALL.width,
+      SMALL.height,
+      NOTCHED,
+    );
+    expect(fit.shift).toBe(0);
+    expect(fit.tail).toBe(0);
   });
 });

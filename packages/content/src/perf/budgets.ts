@@ -84,4 +84,24 @@ export const FIRST_LOAD_BUDGET = {
   totalBytes: 8_000_000,
   /** Script needed for the first screen, compressed (`docs/BUILD_SPEC.md`). */
   initialScriptBytes: 450_000,
+  /**
+   * What arrives after the player can play (the late roommates, the flat's
+   * dressing), as served. Kept apart from the first load but never hidden:
+   * it has its own line in `docs/perf/BUDGETS.md` and fails when over.
+   */
+  lateBytes: 4_000_000,
 } as const;
+
+/**
+ * The moment the first load ends: the player's raccoon has loaded and the
+ * flat has drawn it (`apps/client/src/perf/playerFirst.ts`). A standard
+ * `performance.mark`, so the production build carries no debug global.
+ */
+export const FIRST_PLAYABLE_MARK = 'roomate:first-playable';
+
+/**
+ * How long after the mark a request still counts as first load: the frame's
+ * own last textures, not what the game deliberately holds back (those wait
+ * for an idle moment and several seconds, `perf/arriveLate.ts`).
+ */
+export const FIRST_PLAYABLE_SETTLE_MS = 1_000;

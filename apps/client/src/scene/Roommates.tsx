@@ -14,18 +14,20 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { CharacterId } from '@roomate/content';
+import { LATE_HOME, type CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
+import { useArriveLate } from '../perf/arriveLate.ts';
 
 function Roommate({
   characterId,
 }: {
   readonly characterId: CharacterId;
 }): React.JSX.Element | null {
+  const home = useArriveLate(LATE_HOME.ids.includes(characterId), LATE_HOME.afterSeconds);
   // Seeded from the agent's first published position, so he is never born at
   // the origin and slid across the floor into the room on his first frame.
   const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
@@ -63,12 +65,14 @@ function Roommate({
     // front of it. The rig eases him onto it; nothing here moves him there.
     here.rest = agent.rest;
     here.gesture = agent.gesture;
+    /* Startled by what was just done to him, or caught by his own mess: the moment's face. */
+    here.expression = agent.expression;
     /* He listens: looks at whoever talks, jumps at a shout, nods; his mouth moves with his voice. */
     FLAT_CAST.act(characterId, here, nowSeconds());
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
-  if (!seed) return null;
+  if (!seed || !home) return null;
   return <CharacterRig characterId={characterId} motion={motion} />;
 }
 

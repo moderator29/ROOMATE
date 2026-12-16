@@ -96,6 +96,12 @@ and re-oriented, parts joined per material, a far level of detail added,
 textures re-encoded. All are fictional designs with no real make. Shipped as
 `apps/client/public/assets/library/vehicles/street-cars.glb`.
 
+The film's hero car, `apps/client/public/assets/library/vehicles/hero-car.glb`,
+is "Ace '11 - Low Poly model" by **DanielZhabotinsky** (CC BY 4.0, link
+below), refined by `tools/world/refine-hero-car.ts`: plates and badges
+removed, the doors and boot cut free along their shut lines so they open,
+and rescaled.
+
 - "Kiri '10 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6
 - "Ace '11 - Low Poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd
 - "Compact '07 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686
@@ -103,3 +109,28 @@ textures re-encoded. All are fictional designs with no real make. Shipped as
 - "Urban '10 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d
 - "Shvan '92 - Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f
 - "LCT 3000 '07- Low poly model" by DanielZhabotinsky — CC BY 4.0 — https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052
+
+## Models
+
+- **House slippers, a pair** by headless_christ — CC BY 4.0, credit required — https://sketchfab.com/3d-models/ac25fc96e7ff4c138d8503b1072b7ea3
+  "house slippers" (https://sketchfab.com/3d-models/ac25fc96e7ff4c138d8503b1072b7ea3) by headless_christ (https://sketchfab.com/headless_christ), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Snake plant in a white pot** by Massimiliano Castiglione — CC BY 4.0, credit required — https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc
+  "Sansevieria Snake Plant" (https://sketchfab.com/3d-models/b7d6a29c6a5342a5823bde8bf9be81dc) by Massimiliano Castiglione (https://sketchfab.com/Maxider), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Executive chair, black leather** by clon6767 — CC BY 4.0, credit required — https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b
+  "Office Chair" (https://sketchfab.com/3d-models/9f95348e7bb74f8abbce55344a5ce70b) by clon6767 (https://sketchfab.com/clon6767), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Ergonomic desk chair, grey** by Red Fox / nokillnando — CC BY 4.0, credit required — https://sketchfab.com/3d-models/b228a29fa84544c2be501c295653ffe7
+  "Office Chair" (https://sketchfab.com/3d-models/b228a29fa84544c2be501c295653ffe7) by Red Fox / nokillnando (https://sketchfab.com/nokillnando), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Monstera in a stone pot** by MozzarellaARC — CC BY 4.0, credit required — https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50
+  "Monstera B02" (https://sketchfab.com/3d-models/cb9396f16eef466cad54761c99f64d50) by MozzarellaARC (https://sketchfab.com/mozzarellaARC), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Areca palm in a pot** by AllQuad — CC BY 4.0, credit required — https://sketchfab.com/3d-models/92f75abd656049608248cf76a8c88136
+  "[FREE] Dyspis Lutescens - Potted Palm" (https://sketchfab.com/3d-models/92f75abd656049608248cf76a8c88136) by AllQuad (https://sketchfab.com/AllQuad), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Bird of paradise in a ceramic pot** by ouadierifi — CC BY 4.0, credit required — https://sketchfab.com/3d-models/63355803f8ec4f4e84ebae2fb7d7265a
+  "bird of paradise plant ( Potted Indoor Plant )" (https://sketchfab.com/3d-models/63355803f8ec4f4e84ebae2fb7d7265a) by ouadierifi (https://sketchfab.com/ouadierifi), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Woven outdoor sofa with cushions** by sixonetwo — CC BY 4.0, credit required — https://sketchfab.com/3d-models/e8ffe7c914b24d3488cd1636902d72dd
+  "Outdoor Couch Scan MEDPOLY" (https://sketchfab.com/3d-models/e8ffe7c914b24d3488cd1636902d72dd) by sixonetwo (https://sketchfab.com/evan4129), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Woven outdoor armchair with a cushion** by sixonetwo — CC BY 4.0, credit required — https://sketchfab.com/3d-models/7e6a2bd7e4f7459c9c799f3733545b8c
+  "Outdoor Chair Scan MEDPOLY" (https://sketchfab.com/3d-models/7e6a2bd7e4f7459c9c799f3733545b8c) by sixonetwo (https://sketchfab.com/evan4129), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Bamboo palm in a tall stone planter** by EBEN STUDIO for ROOMATE, from models by PlantCatalog — CC BY 4.0, credit required — https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-palm-bamboo-planter/LICENCE.md
+  "Realistic HD Bamboo palm (26/30)" (https://sketchfab.com/3d-models/395858acaf8b40d5ad72f07e645fe7ef) by PlantCatalog (https://sketchfab.com/PlantCatalog), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.
+- **Lounge chair, sage velvet, slim oak-tone legs** by Sempay_3D — CC BY 4.0, credit required — https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d
+  "Minimalist Upholstered Chair" (https://sketchfab.com/3d-models/5a45cfb8abb04d7cbcf147c6eb76f23d) by Sempay_3D (https://sketchfab.com/sempay_3D), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimised and rescaled for ROOMATE.

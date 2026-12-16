@@ -1,0 +1,79 @@
+{
+  "name": "kit-bedroom-charger-bedside",
+  "kind": "prop-small",
+  "source": "assets/gallery/candidates/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bedroom-charger-bedside/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Phone on a charging pad",
+    "credit": null
+  },
+  "sourceTriangles": 1442,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1092,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 7,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 152956,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 492,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 7,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 26352,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 116,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 7,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 120,
+        "textureSize": 128
+      },
+      "bytes": 11972,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bedroom-charger-bedside/kit-bedroom-charger-bedside.lod2.glb"
+    }
+  ],
+  "totalBytes": 191280,
+  "downloadBudget": 250000,
+  "pass": true,
+  "date": "2026-12-15"
+}

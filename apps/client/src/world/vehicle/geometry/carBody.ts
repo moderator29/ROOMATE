@@ -742,12 +742,37 @@ function skin(
   }
 }
 
-/** Close the small hole left at the very tip of the nose and of the tail. */
+/** How far out the outline of a ring's right half reaches at height `y`. */
+function reachAt(half: readonly RingPoint[], y: number): number {
+  let reach = 0;
+  for (let i = 0; i + 1 < half.length; i += 1) {
+    const p = half[i];
+    const q = half[i + 1];
+    if (p === undefined || q === undefined) continue;
+    const low = Math.min(p.y, q.y);
+    const high = Math.max(p.y, q.y);
+    if (y < low - 1e-9 || y > high + 1e-9) continue;
+    const x = high - low < 1e-9 ? Math.max(p.x, q.x) : lerp(p.x, q.x, (y - p.y) / (q.y - p.y));
+    reach = Math.max(reach, x);
+  }
+  return reach;
+}
+
+/**
+ * Close the face left inside the smallest ring of the nose and of the tail.
+ *
+ * Not a fan from the middle: a fan's wedges, sorted by their middles, cut
+ * a grille or an intake into a bow tie. The face is laid in rows at the
+ * ring's own heights and at every patch edge, and in columns at the side
+ * edges of the patches set in the middle of the face, so a grille is a
+ * clean panel with straight edges.
+ */
 function closeEnds(
   d: CarBody,
   kind: VehicleKind,
   stations: readonly Station[],
   sinks: VehicleSinks,
+  detail: Detail,
 ): void {
   const ends: readonly { readonly st: Station | undefined; readonly nose: boolean }[] = [
     { st: stations[0], nose: true },
@@ -755,24 +780,71 @@ function closeEnds(
   ];
   for (const { st, nose } of ends) {
     if (st === undefined) continue;
-    const mid = (st.bot + st.top) / 2;
-    const centre: Vec = [0, mid, st.z + (nose ? 0.004 : -0.004)];
-    const count = st.ring.length;
-    const half = bodyHalfWidth(d, kind.width, st.u);
-    for (let i = 0; i < count; i += 1) {
-      const p = st.ring[i];
-      const q = st.ring[(i + 1) % count];
-      if (p === undefined || q === undefined) continue;
-      const a: Vec = [p.x, p.y, st.z];
-      const b: Vec = [q.x, q.y, st.z];
-      const corners: Corner[] = [
-        { p: centre, u: st.u, across: 0, role: 'side', cap: true },
-        { p: a, u: st.u, across: Math.abs(p.x) / half, role: 'side', cap: true },
-        { p: b, u: st.u, across: Math.abs(q.x) / half, role: 'side', cap: true },
-      ];
-      const surface = surfaceOf(d, corners, kind);
-      if (nose) sinks.body.flat(centre, a, b, surface.colour, surface.paint);
-      else sinks.body.flat(centre, b, a, surface.colour, surface.paint);
+    const halfCount = (st.ring.length + 2) / 2;
+    const half = st.ring.slice(0, halfCount);
+    const ys = half.map((p) => p.y);
+    const low = Math.min(...ys);
+    const high = Math.max(...ys);
+    const end = nose ? 'nose' : 'tail';
+    /* Far off, the face is one panel: rows at the ring's heights alone. */
+    const patches =
+      detail === 'far' ? [] : [...d.trim, ...d.lamps].filter((patch) => patch.from === end);
+    const rows = [
+      ...new Set(
+        [...ys, ...patches.flatMap((patch) => patch.height)].filter(
+          (y) => y >= low - 1e-9 && y <= high + 1e-9,
+        ),
+      ),
+    ].sort((x, y) => x - y);
+    const width = bodyHalfWidth(d, kind.width, st.u);
+    const columns = [
+      ...new Set([
+        0,
+        ...patches.flatMap((patch) => patch.across).map((share) => share * width),
+        Infinity,
+      ]),
+    ].sort((x, y) => x - y);
+    const z = st.z;
+    for (let r = 0; r + 1 < rows.length; r += 1) {
+      const y0 = rows[r] ?? 0;
+      const y1 = rows[r + 1] ?? 0;
+      if (y1 - y0 < 1e-6) continue;
+      const x0 = reachAt(half, y0);
+      const x1 = reachAt(half, y1);
+      for (let c = 0; c + 1 < columns.length; c += 1) {
+        const inner = columns[c] ?? 0;
+        const outer = columns[c + 1] ?? 0;
+        const a0 = Math.min(inner, x0);
+        const b0 = Math.min(outer, x0);
+        const a1 = Math.min(inner, x1);
+        const b1 = Math.min(outer, x1);
+        if (b0 - a0 < 1e-6 && b1 - a1 < 1e-6) continue;
+        const middle = (a0 + b0 + a1 + b1) / 4;
+        const corners: Corner[] = [
+          {
+            p: [middle, (y0 + y1) / 2, z],
+            u: st.u,
+            across: middle / width,
+            role: 'side',
+            cap: true,
+          },
+        ];
+        const surface = surfaceOf(d, corners, kind);
+        for (const side of [1, -1]) {
+          const p00: Vec = [side * a0, y0, z];
+          const p01: Vec = [side * b0, y0, z];
+          const p10: Vec = [side * a1, y1, z];
+          const p11: Vec = [side * b1, y1, z];
+          /* Seen from outside the end, each cell runs anticlockwise. */
+          const out = nose === side > 0;
+          const tri = (p: Vec, q: Vec, w: Vec): void => {
+            if (out) sinks.body.flat(p, q, w, surface.colour, surface.paint);
+            else sinks.body.flat(p, w, q, surface.colour, surface.paint);
+          };
+          if (b0 - a0 > 1e-6) tri(p00, p01, p11);
+          if (b1 - a1 > 1e-6) tri(p00, p11, p10);
+        }
+      }
     }
   }
 }
@@ -917,7 +989,7 @@ export function buildCar(kind: VehicleKind, design: CarBody, detail: Detail): Bu
   const sinks = vehicleSinks();
   const stations = buildStations(design, kind, detail);
   skin(design, kind, stations, sinks);
-  closeEnds(design, kind, stations, sinks);
+  closeEnds(design, kind, stations, sinks, detail);
   if (detail === 'near') {
     cabin(design, kind, stations, sinks);
     extras(design, kind, sinks);

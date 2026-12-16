@@ -55,6 +55,10 @@ const Showcase = lazy(async () => {
   return { default: module.Showcase };
 });
 
+const FilmPage = lazy(async () => {
+  const { FilmPage: page } = await import('../dev/film/FilmPage.tsx');
+  return { default: page };
+});
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -116,6 +120,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <StyleFrame />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.get('film') === '1') {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <FilmPage reelId={query.get('reel') ?? 'open'} />
       </Suspense>
     );
   }

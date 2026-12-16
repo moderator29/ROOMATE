@@ -1,0 +1,79 @@
+{
+  "name": "kit-hall-umbrella-stand",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-hall-umbrella-stand/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Umbrella stand with two umbrellas",
+    "credit": null
+  },
+  "sourceTriangles": 896,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 896,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 10056,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 772,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 9672,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 194,
+        "materials": 1,
+        "meshes": 1,
+        "textures": 2,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 5704,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-hall-umbrella-stand/kit-hall-umbrella-stand.lod2.glb"
+    }
+  ],
+  "totalBytes": 25432,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

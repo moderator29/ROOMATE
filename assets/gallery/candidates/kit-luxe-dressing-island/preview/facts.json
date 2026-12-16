@@ -1,0 +1,53 @@
+{
+  "bytes": 360340,
+  "triangles": 6828,
+  "vertices": 5078,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "velvet-ink-blue", "glass"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    {
+      "name": "velvet-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 104138
+    },
+    {
+      "name": "velvet-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 7534
+    },
+    {
+      "name": "velvet-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 40092
+    }
+  ],
+  "textureBytes": 153272,
+  "sizeMetres": [1.4, 0.9, 0.66],
+  "min": [-0.7, 0, -0.33],
+  "max": [0.7, 0.9, 0.33],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

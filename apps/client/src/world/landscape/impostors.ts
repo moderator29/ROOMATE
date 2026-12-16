@@ -53,9 +53,13 @@ export function hasImpostor(id: SpeciesId): boolean {
 const atlases = new WeakMap<WebGLRenderer, Map<string, ImpostorAtlas>>();
 
 /** Photograph each species into the atlas. Cached per renderer and species list. */
-export function impostorAtlas(gl: WebGLRenderer, species: readonly SpeciesId[]): ImpostorAtlas {
+export function impostorAtlas(
+  gl: WebGLRenderer,
+  species: readonly SpeciesId[],
+  winter = false,
+): ImpostorAtlas {
   const trees = species.filter(hasImpostor).slice(0, IMPOSTOR.columns * IMPOSTOR.rows);
-  const key = trees.join(',');
+  const key = `${trees.join(',')}:${winter ? 'winter' : 'leaf'}`;
   const known = atlases.get(gl)?.get(key);
   if (known !== undefined) return known;
 
@@ -92,7 +96,7 @@ export function impostorAtlas(gl: WebGLRenderer, species: readonly SpeciesId[]):
   target.scissorTest = true;
 
   trees.forEach((id, index) => {
-    const built = builtSpecies(id);
+    const built = builtSpecies(id, winter);
     const frame = Math.max(built.height, built.spread) * 1.06;
     const column = index % IMPOSTOR.columns;
     const row = Math.floor(index / IMPOSTOR.columns);

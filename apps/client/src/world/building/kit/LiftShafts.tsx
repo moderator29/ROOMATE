@@ -38,6 +38,7 @@ import {
   type RngState,
 } from '@roomate/sim';
 import { playAt } from '../../../audio/engine/engine.ts';
+import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
 interface Car {
   readonly shaft: LiftShaft;
@@ -78,7 +79,7 @@ const EARSHOT = 14;
 /** Beyond this, metres along the ground, a car is not drawn: it is behind a wall anyway. */
 const DRAWN = 60;
 
-const steel = new MeshStandardMaterial({ color: '#b9bcbf', metalness: 0.9, roughness: 0.28 });
+const steel = new MeshStandardMaterial(libraryParameters('brushed-steel'));
 const lining = new MeshStandardMaterial({ color: '#d8d2c6', roughness: 0.6 });
 const floor = new MeshStandardMaterial({ color: '#2d2f33', roughness: 0.7 });
 const light = new MeshStandardMaterial({

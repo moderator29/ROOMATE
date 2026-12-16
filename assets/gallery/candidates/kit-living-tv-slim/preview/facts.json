@@ -1,0 +1,39 @@
+{
+  "bytes": 43744,
+  "triangles": 602,
+  "vertices": 448,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["kit-palette", "kit-labels-art"],
+  "textures": [
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 654
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/png",
+      "width": 128,
+      "height": 128,
+      "bytes": 854
+    },
+    {
+      "name": "kit-labels-art",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 21918
+    }
+  ],
+  "textureBytes": 23426,
+  "sizeMetres": [1.23, 0.781, 0.18],
+  "min": [-0.615, 0, -0.09],
+  "max": [0.615, 0.781, 0.09],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

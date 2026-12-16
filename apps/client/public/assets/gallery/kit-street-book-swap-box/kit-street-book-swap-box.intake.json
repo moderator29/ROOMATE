@@ -1,0 +1,79 @@
+{
+  "name": "kit-street-book-swap-box",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-street-book-swap-box/kit-street-book-swap-box.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-street-book-swap-box/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Book-swap box on a post",
+    "credit": null
+  },
+  "sourceTriangles": 4912,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1938,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 81928,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 73556,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 190,
+        "materials": 3,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 26456,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-street-book-swap-box/kit-street-book-swap-box.lod2.glb"
+    }
+  ],
+  "totalBytes": 181940,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

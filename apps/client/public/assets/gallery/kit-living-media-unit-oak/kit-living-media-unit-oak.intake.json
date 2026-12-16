@@ -1,0 +1,79 @@
+{
+  "name": "kit-living-media-unit-oak",
+  "kind": "furniture",
+  "source": "assets/gallery/candidates/kit-living-media-unit-oak/kit-living-media-unit-oak.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-living-media-unit-oak/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Low media unit, oak",
+    "credit": null
+  },
+  "sourceTriangles": 1924,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1924,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 5000,
+        "textureSize": 1024
+      },
+      "bytes": 266800,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 1924,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 512
+      },
+      "bytes": 266800,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 484,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 500,
+        "textureSize": 256
+      },
+      "bytes": 79996,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod2.glb"
+    }
+  ],
+  "totalBytes": 613596,
+  "downloadBudget": 800000,
+  "pass": true,
+  "date": "2026-12-15"
+}

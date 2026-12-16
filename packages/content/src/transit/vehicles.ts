@@ -160,7 +160,8 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     wheelRadius: 0.34,
     glassSpan: 1,
     topSpeedKph: 20,
-    trafficWeight: 7,
+    /* Out of the mix until it has a rider: nothing drives itself (wave 54). */
+    trafficWeight: 0,
     priceMinor: coins(300),
     colours: ['#2f6b5a', '#b8352c', '#1f3f66', '#e2e0da'],
   },
@@ -180,7 +181,8 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     glassSpan: 1,
     mudguard: true,
     topSpeedKph: 45,
-    trafficWeight: 6,
+    /* Out of the mix until it has a rider: nothing drives itself (wave 54). */
+    trafficWeight: 0,
     priceMinor: coins(1_200),
     colours: ['#e8e4dc', '#9b2f4a', '#5d7d95'],
   },
@@ -200,7 +202,8 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     glassSpan: 1,
     mudguard: true,
     topSpeedKph: 90,
-    trafficWeight: 5,
+    /* Out of the mix until it has a rider: nothing drives itself (wave 54). */
+    trafficWeight: 0,
     priceMinor: coins(4_500),
     colours: ['#2b2e33', '#a3241d', '#d8d9d6'],
   },
@@ -228,8 +231,9 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     label: 'Hatchback',
     class: 'city',
     wheels: 4,
-    length: 3.9,
-    width: 1.7,
+    /* The hero car's own size (`HERO_CAR`): it is what a hatchback is drawn as. */
+    length: 4.6,
+    width: 1.9,
     height: 0.84,
     cabinLength: 2.1,
     cabinHeight: 0.66,
@@ -442,8 +446,9 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
   },
   {
     /**
-     * The city bus: on a route, not in the random mix, so its weight is
-     * zero and the traffic puts it on the road by timetable instead.
+     * The city bus. Its timetable (`busesInTraffic` in the sim) is not
+     * drawn on the street yet, so until it is the bus runs in the ordinary
+     * mix with a real weight, and a street has buses on it (wave 54).
      */
     id: 'city-bus',
     label: 'City bus',
@@ -459,7 +464,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     wheelRadius: 0.48,
     glassSpan: 0.95,
     topSpeedKph: 40,
-    trafficWeight: 0,
+    trafficWeight: 3,
     priceMinor: 0,
     colours: ['#2f6f86'],
   },

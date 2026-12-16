@@ -132,6 +132,7 @@ export const WALLET_REFUSAL = {
   toSelf: 'You cannot send coins to yourself.',
   noSuchName: 'No one goes by that name.',
   short: 'Not enough coins in the jar.',
+  noKey: 'That payment could not be checked.',
 } as const;
 
 /**

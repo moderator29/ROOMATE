@@ -21,15 +21,19 @@
  * HUD; that still holds.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AIRPORT,
+  DEEP_END_OFFSET,
+  DEEP_END_PLACE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
   MEND_WORKPLACE_ID,
   workplaceById,
   APPROACH,
+  DEAD_OF_NIGHT_HOME,
+  KITCHEN_3AM,
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
@@ -65,6 +69,12 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
+import { FlatCat } from '../scene/pets/FlatCat.tsx';
+import { DressLate } from '../perf/arriveLate.ts';
+import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
+import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
+import { useShowcase } from '../comedy/showcase/useShowcase.ts';
+import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
@@ -129,6 +139,8 @@ import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { PlayNet } from '../net/play/PlayNet.tsx';
 import { PlayPresence } from '../net/play/PlayPresence.tsx';
+import { FilmSlot } from '../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../film/asked.ts';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
@@ -142,6 +154,11 @@ import {
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
+
+/* The Deep End's hall is fetched when somebody walks in, not on first load. */
+const DeepEndHall = lazy(async () => ({
+  default: (await import('../world/nightlife/deepEnd/DeepEndHall.tsx')).DeepEndHall,
+}));
 
 /**
  * Where the player lies in room 904: the bed as a rest object, through the
@@ -198,10 +215,15 @@ export function FlatGame({
      street drive, read here only to stand the on-foot controls down. */
   const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
+  /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
+  const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
+  const inDeepEnd = place === DEEP_END_PLACE;
+  /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
+  const filmShot = useMemo(() => pitch2ShotAsked(), []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -262,7 +284,23 @@ export function FlatGame({
    * sent every street arrival to Number 14. (Lane J.)
    */
   const here = landing;
-  const start: MoverState = { x: here.x, z: here.z, facing: here.facing, speed: 0 };
+  /*
+   * Handed back from the night showcase: the player is where the thief
+   * ended, until the next crossing puts them somewhere else.
+   */
+  const resume = useShowcase((s) => s.resume);
+  const [resumed, setResumed] = useState<{ count: number; arrivals: number } | null>(null);
+  /* Only a new handback records where the arrivals stood; a crossing after it ends it. */
+  const arrivalsNow = useRef(arrivals);
+  arrivalsNow.current = arrivals;
+  useEffect(() => {
+    if (resume !== null) setResumed({ count: resume.count, arrivals: arrivalsNow.current });
+  }, [resume]);
+  const fromShowcase =
+    resume !== null && resumed?.count === resume.count && resumed.arrivals === arrivals;
+  const start: MoverState = fromShowcase
+    ? { x: resume.at[0], z: resume.at[1], facing: Math.PI, speed: 0 }
+    : { x: here.x, z: here.z, facing: here.facing, speed: 0 };
 
   const game = useGame({
     spawn,
@@ -290,6 +328,8 @@ export function FlatGame({
     () => ({
       read: () => {
         const own = input.read();
+        /* The night showcase is a scene: nobody walks out of it. */
+        if (useShowcase.getState().run !== null) return { ...own, x: 0, z: 0 };
         /* In a bed at the Mend nobody walks anywhere until it is done. */
         if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
           return { ...own, x: 0, z: 0 };
@@ -605,92 +645,121 @@ export function FlatGame({
             <StoryArc from={motion} />
           </StreetScene>
         ) : (
-          <HouseScene
-            focusRef={focus}
-            interior={interior}
-            extras={scenery}
-            {...(commerceLight === undefined ? {} : { hours: commerceLight })}
-          >
-            <LocalPlayer
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              obstacles={walkable}
-              input={driver}
-              onMove={onMove}
-              action={playerAction}
-              rest={playerRest}
-              gesture={playerGesture}
-              worn={outfit}
-              carrying={carrying}
-            />
-            {inFlat ? (
-              <>
-                <Roommates />
-                <DeviceAnimator objects={interior.objects} motion={motion} />
-                <TagProjector />
-                <PropAnimator objects={interior.objects} />
-                <FocusRing />
-                <StandSpot />
-                {/*
-                Lesson 9 of the experience references: at a raised camera the
-                floor is most of what you can see, so a raccoon who is busy
-                stands in a mark. `scene/feel/FloorMarks.tsx` says what each
-                one costs.
-              */}
-                <FloorMarks focusRef={focus} />
-                {/* The warm patch an open fridge throws across the tiles:
-                  `docs/TODO.md` §02.7, the half that was never built. */}
-                <DoorSpill objects={interior.objects} />
-              </>
-            ) : null}
-            {/*
-            The pixel-ratio ladder and the hidden-tab pause. It only ran inside
-            the multiplayer harness before, so in the flat — which is the game
-            — nothing stepped the quality down on a struggling phone, nothing
-            stopped rendering when the tab went away, and the graphics choice in
-            Settings moved nothing. The ratio was capped at 2 by the canvas's
-            own static `dpr`, which is the one part of §3 that was holding.
-          */}
-            <AdaptiveQuality />
-            {/*
-            The ear. Both of these only ever ran in the multiplayer harness, so
-            the flat — which is the game the founder tests — had silent floors
-            and no change in the air between the kitchen and the bathroom.
-          */}
-            <Footsteps motion={motion} />
-            {/* The ear, at the raccoon's head, facing the way the camera faces. */}
-            <SoundListener motion={motion} />
-            {inMend ? (
-              /* The Mend has its own people; its sound is its zone's, in the engine. */
-              <PlacePeople crowd={mendCrowd} lead={mendLead} />
-            ) : inOvernight ? (
-              <>
-                {/* The Overnight's staff and the guests the hour puts there. */}
-                <OvernightPeople place={place} />
-                <OvernightPlanting place={place} />
-                <RoomTone motion={motion} />
-              </>
-            ) : (
-              <>
-                {commerceLight === undefined ? null : (
-                  <CommercePlace place={place} hour={commerceLight} />
-                )}
-                {inAirport ? (
-                  <>
-                    <PlacePeople crowd={AIRPORT_CROWD} />
-                    <FlightBoards minute={airportMinute} />
-                    <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
-                    <AirportShell hour={clock.minuteOfDay / 60} />
-                  </>
-                ) : null}
-                <DeskKiosks place={place} />
-                <LandlordPeople place={place} />
-                <RoomTone motion={motion} />
-              </>
-            )}
-            <PlayPresence motion={motion} projector={!inFlat} />
-          </HouseScene>
+          /* The game holds the home's dressing back until the player is in. */
+          <DressLate.Provider value>
+            <HouseScene
+              focusRef={focus}
+              interior={interior}
+              extras={scenery}
+              director={showcaseOn}
+              {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
+              {...(inDeepEnd ? { outside: 'own' as const } : {})}
+              {...(commerceLight === undefined ? {} : { hours: commerceLight })}
+            >
+              {filmShot === null && !showcaseOn ? (
+                <LocalPlayer
+                  key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                  characterId={characterId}
+                  start={start}
+                  arrivals={arrivals}
+                  obstacles={walkable}
+                  input={driver}
+                  onMove={onMove}
+                  action={playerAction}
+                  rest={playerRest}
+                  gesture={playerGesture}
+                  worn={outfit}
+                  carrying={carrying}
+                />
+              ) : null}
+              {showcaseOn ? (
+                <>
+                  <Kitchen3amStage objects={interior.objects} />
+                  {/* The real larder on the fridge's shelves, not the film's stock. */}
+                  <ContainerContents objects={interior.objects} />
+                </>
+              ) : null}
+              {inFlat ? (
+                <>
+                  {showcaseOn ? null : <Roommates />}
+                  {/* Tuesday's spots are Flat 3B's own furniture, so she lives there only. */}
+                  {interior.id === FLAT_3B.id && !showcaseOn ? (
+                    <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />
+                  ) : null}
+                  <DeviceAnimator objects={interior.objects} motion={motion} />
+                  <TagProjector />
+                  <PropAnimator objects={interior.objects} />
+                  <FocusRing />
+                  <StandSpot />
+                  {/*
+                  Lesson 9 of the experience references: at a raised camera the
+                  floor is most of what you can see, so a raccoon who is busy
+                  stands in a mark. `scene/feel/FloorMarks.tsx` says what each
+                  one costs.
+                */}
+                  <FloorMarks focusRef={focus} />
+                  {/* The warm patch an open fridge throws across the tiles:
+                    `docs/TODO.md` §02.7, the half that was never built. */}
+                  <DoorSpill objects={interior.objects} />
+                </>
+              ) : null}
+              {/*
+              The pixel-ratio ladder and the hidden-tab pause. It only ran inside
+              the multiplayer harness before, so in the flat — which is the game
+              — nothing stepped the quality down on a struggling phone, nothing
+              stopped rendering when the tab went away, and the graphics choice in
+              Settings moved nothing. The ratio was capped at 2 by the canvas's
+              own static `dpr`, which is the one part of §3 that was holding.
+            */}
+              <AdaptiveQuality />
+              {/*
+              The ear. Both of these only ever ran in the multiplayer harness, so
+              the flat — which is the game the founder tests — had silent floors
+              and no change in the air between the kitchen and the bathroom.
+            */}
+              <Footsteps motion={motion} />
+              {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+              <SoundListener motion={motion} />
+              {inMend ? (
+                /* The Mend has its own people; its sound is its zone's, in the engine. */
+                <PlacePeople crowd={mendCrowd} lead={mendLead} />
+              ) : inOvernight ? (
+                <>
+                  {/* The Overnight's staff and the guests the hour puts there. */}
+                  <OvernightPeople place={place} />
+                  <OvernightPlanting place={place} />
+                  <RoomTone motion={motion} />
+                </>
+              ) : (
+                <>
+                  {commerceLight === undefined ? null : (
+                    <CommercePlace place={place} hour={commerceLight} />
+                  )}
+                  {inDeepEnd ? (
+                    /* The club draws its own hall, light and crowd, centred on its plan. */
+                    <Suspense fallback={null}>
+                      <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
+                        <DeepEndHall open />
+                      </group>
+                    </Suspense>
+                  ) : null}
+                  {inAirport ? (
+                    <>
+                      <PlacePeople crowd={AIRPORT_CROWD} />
+                      <FlightBoards minute={airportMinute} />
+                      <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
+                      <AirportShell hour={clock.minuteOfDay / 60} />
+                    </>
+                  ) : null}
+                  <DeskKiosks place={place} />
+                  <LandlordPeople place={place} />
+                  <RoomTone motion={motion} />
+                </>
+              )}
+              <PlayPresence motion={motion} projector={!inFlat} />
+              <FilmSlot stage="airport" />
+            </HouseScene>
+          </DressLate.Provider>
         )}
         {inFlat ? (
           <>
@@ -718,7 +787,7 @@ export function FlatGame({
         wants the brake under their thumb instead. Lane W's drive cluster
         takes that corner while they are driving.
       */}
-        {driving ? null : (
+        {driving || showcaseOn ? null : (
           <WayOut
             place={place}
             portals={walkThrough}
@@ -796,7 +865,8 @@ export function FlatGame({
             setOrdering(null);
           }}
         />
-        <Joystick onChange={input.setStick} side={stickSide} />
+        {showcaseOn ? null : <Joystick onChange={input.setStick} side={stickSide} />}
+        {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         {inFlat ? (

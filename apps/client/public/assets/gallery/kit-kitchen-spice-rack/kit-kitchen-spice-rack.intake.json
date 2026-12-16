@@ -1,0 +1,79 @@
+{
+  "name": "kit-kitchen-spice-rack",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-kitchen-spice-rack/kit-kitchen-spice-rack.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-kitchen-spice-rack/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Wall spice rack, oak, with jars",
+    "credit": null
+  },
+  "sourceTriangles": 4572,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1938,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 81508,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 774,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 73616,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 192,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 256,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 25260,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-kitchen-spice-rack/kit-kitchen-spice-rack.lod2.glb"
+    }
+  ],
+  "totalBytes": 180384,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

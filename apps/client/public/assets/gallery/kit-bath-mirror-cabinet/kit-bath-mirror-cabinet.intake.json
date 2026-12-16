@@ -1,0 +1,79 @@
+{
+  "name": "kit-bath-mirror-cabinet",
+  "kind": "prop",
+  "source": "assets/gallery/candidates/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-bath-mirror-cabinet/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Mirror cabinet, door ajar, shelves crammed",
+    "credit": null
+  },
+  "sourceTriangles": 9854,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 1920,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 2000,
+        "textureSize": 1024
+      },
+      "bytes": 22508,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 770,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 800,
+        "textureSize": 512
+      },
+      "bytes": 14556,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 196,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 3,
+        "textureSize": 128,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 200,
+        "textureSize": 256
+      },
+      "bytes": 8496,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-bath-mirror-cabinet/kit-bath-mirror-cabinet.lod2.glb"
+    }
+  ],
+  "totalBytes": 45560,
+  "downloadBudget": 500000,
+  "pass": true,
+  "date": "2026-12-15"
+}

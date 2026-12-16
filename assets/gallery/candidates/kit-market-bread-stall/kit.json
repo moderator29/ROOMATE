@@ -1,0 +1,26 @@
+{
+  "id": "kit-market-bread-stall",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/hamburger_buns",
+      "title": "Hamburger Buns",
+      "creator": "Alexander Shulha",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/croissant",
+      "title": "Croissant",
+      "creator": "Greg Zaal, Dario Barresi",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 20394,
+  "size": [1.5, 1.985, 1.021]
+}

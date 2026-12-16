@@ -1,0 +1,85 @@
+{
+  "bytes": 1293568,
+  "triangles": 11621,
+  "vertices": 10288,
+  "meshes": 11,
+  "nodes": 20,
+  "materials": [
+    "Rhapis_leaf_stalk_01",
+    "Rhapis_trunk",
+    "Rhapis_leaf_03",
+    "Rhapis_leaf_02",
+    "Rhapis_leaf_05",
+    "Rhapis_fur_1",
+    "Rhapis_fur_2",
+    "Rhapis_leaf_06",
+    "Rhapis_leaf_stalk_02",
+    "Rhapis_leaf_01",
+    "concrete-stone",
+    "kit-palette"
+  ],
+  "textures": [
+    { "name": "unnamed", "mimeType": "image/webp", "width": 32, "height": 1024, "bytes": 714 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 32, "height": 1024, "bytes": 906 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 256, "height": 1024, "bytes": 84720 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 256, "height": 1024, "bytes": 113802 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 17186 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 30636 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 20064 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 29830 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 12774 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 25548 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 256, "bytes": 34342 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 256, "bytes": 22172 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 256, "bytes": 36886 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 256, "bytes": 21754 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 256, "height": 512, "bytes": 5638 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 256, "height": 512, "bytes": 14538 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 32, "height": 1024, "bytes": 650 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 18410 },
+    { "name": "unnamed", "mimeType": "image/webp", "width": 512, "height": 512, "bytes": 25236 },
+    {
+      "name": "concrete-orm",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 26536
+    },
+    {
+      "name": "concrete-colour",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 58444
+    },
+    {
+      "name": "concrete-normal",
+      "mimeType": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 49950
+    },
+    {
+      "name": "kit-palette-orm",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 532
+    },
+    {
+      "name": "kit-palette-colour",
+      "mimeType": "image/webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 522
+    }
+  ],
+  "textureBytes": 651790,
+  "sizeMetres": [1.23, 1.87, 1.234],
+  "min": [-0.615, 0, -0.617],
+  "max": [0.615, 1.87, 0.617],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "kit-market-flower-buckets",
+  "pieces": [
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/flower_gazania",
+      "title": "Flower Gazania",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/flower_ursinia",
+      "title": "Flower Ursinia",
+      "creator": "Jenelle van Heerden, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    },
+    {
+      "site": "Poly Haven",
+      "url": "https://polyhaven.com/a/celandine_01",
+      "title": "Celandine 01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "credit": null
+    }
+  ],
+  "ownParts": true,
+  "triangles": 8534,
+  "size": [1.321, 0.62, 0.949]
+}

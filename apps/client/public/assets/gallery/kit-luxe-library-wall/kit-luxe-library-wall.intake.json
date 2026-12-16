@@ -1,0 +1,79 @@
+{
+  "name": "kit-luxe-library-wall",
+  "kind": "building",
+  "source": "assets/gallery/candidates/kit-luxe-library-wall/kit-luxe-library-wall.glb",
+  "provenance": {
+    "licence": "ROOMATE-owned",
+    "sourceUrl": "https://github.com/moderator29/ROOMATE/blob/main/assets/gallery/candidates/kit-luxe-library-wall/LICENCE.md",
+    "author": "EBEN STUDIO for ROOMATE",
+    "title": "Library wall with a ladder, 2.4 m",
+    "credit": null
+  },
+  "sourceTriangles": 13624,
+  "levels": [
+    {
+      "level": "lod0",
+      "measured": {
+        "triangles": 6788,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 20000,
+        "textureSize": 2048
+      },
+      "bytes": 110408,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb"
+    },
+    {
+      "level": "lod1",
+      "measured": {
+        "triangles": 5818,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 6000,
+        "textureSize": 1024
+      },
+      "bytes": 110052,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.lod1.glb"
+    },
+    {
+      "level": "lod2",
+      "measured": {
+        "triangles": 1162,
+        "materials": 2,
+        "meshes": 1,
+        "textures": 5,
+        "textureSize": 512,
+        "skinned": false,
+        "animations": 0
+      },
+      "budget": {
+        "triangles": 1200,
+        "textureSize": 512
+      },
+      "bytes": 63304,
+      "pass": true,
+      "problem": null,
+      "file": "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.lod2.glb"
+    }
+  ],
+  "totalBytes": 283764,
+  "downloadBudget": 2000000,
+  "pass": true,
+  "date": "2026-12-15"
+}

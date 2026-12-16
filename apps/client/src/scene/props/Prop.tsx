@@ -16,7 +16,9 @@ import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
   DEVICE_OF_KIND,
+  arrivesLate,
   furnitureModelFor,
+  LATE_DRESSING,
   PALETTE,
   swapColour,
   type FurnitureModel,
@@ -36,6 +38,7 @@ import {
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
+import { useDressingHere } from '../../perf/arriveLate.ts';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
@@ -181,19 +184,21 @@ export function Scenery({
       const built = build(object);
       /*
        * A kind with an approved model is drawn from it, keeping only its
-       * contact shadow from the build, unless something animates a named
+       * contact shadow and any light pool from the build, unless something animates a named
        * part of it (a fan's blades, a lamp's light): those stay built until
        * the model carries the same names.
        */
       const model = furnitureModelFor(object);
       if (model !== undefined && !(animatable && built.some((part) => part.node))) {
         real.push({ object, model });
-        if (shadow) {
+        /* The model is the fitting; the warm pool it throws on the floor stays built. */
+        const kept = built.filter((part) => part.surface === 'pool');
+        for (const part of shadow ? [...kept, shadow] : kept) {
           placed.push({
-            part: swapped(shadow, swap),
+            part: swapped(part, swap),
             matrix: world
               .clone()
-              .multiply(composeMatrix(shadow.at, shadow.turn ?? ORIGIN, shadow.scale ?? UNIT)),
+              .multiply(composeMatrix(part.at, part.turn ?? ORIGIN, part.scale ?? UNIT)),
           });
         }
         continue;
@@ -250,11 +255,14 @@ export function Scenery({
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
-      {modelled.map(({ object, model }) => (
-        <ModelBoundary key={object.id} name={object.id}>
-          <FurnitureModelView object={object} model={model} />
-        </ModelBoundary>
-      ))}
+      {modelled
+        .filter(({ object }) => !arrivesLate(object))
+        .map(({ object, model }) => (
+          <ModelBoundary key={object.id} name={object.id}>
+            <FurnitureModelView object={object} model={model} />
+          </ModelBoundary>
+        ))}
+      <LateDressing modelled={modelled.filter(({ object }) => arrivesLate(object))} />
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -308,5 +316,34 @@ function PartMesh({
       customDepthMaterial={cutDepthMaterial(surface === 'leaf')}
       receiveShadow={takesShadow(surface)}
     />
+  );
+}
+
+/**
+ * The home's dressing, asked for only after the player is in
+ * (`LATE_DRESSING`), each piece fading up as its file lands.
+ */
+function LateDressing({
+  modelled,
+}: {
+  readonly modelled: readonly {
+    readonly object: InteriorObjectDef;
+    readonly model: FurnitureModel;
+  }[];
+}): React.JSX.Element | null {
+  const here = useDressingHere(LATE_DRESSING.afterSeconds);
+  if (!here) return null;
+  return (
+    <>
+      {modelled.map(({ object, model }) => (
+        <ModelBoundary key={object.id} name={object.id} fade={false}>
+          <FurnitureModelView
+            object={object}
+            model={model}
+            fadeSeconds={LATE_DRESSING.fadeSeconds}
+          />
+        </ModelBoundary>
+      ))}
+    </>
   );
 }

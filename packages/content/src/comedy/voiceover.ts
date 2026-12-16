@@ -17,7 +17,7 @@ import type { CharacterId } from '../characters.js';
 
 export type VoiceoverCast = Extract<
   CharacterId,
-  'freeloader' | 'gymbro' | 'billpayer' | 'boss' | 'nightowl'
+  'freeloader' | 'gymbro' | 'billpayer' | 'boss' | 'nightowl' | 'bosslady'
 >;
 
 /** The airport's own voices: the radio and the terminal (`docs/pitch/VO-airport.md`). */
@@ -128,6 +128,22 @@ export const VOICEOVER_VOICES: Readonly<Record<VoiceoverVoiceName, VoiceoverVoic
     },
     ttsModel: 'eleven_v3',
     settings: { ...BASE, stability: 0.4, style: 0.4, speed: 1 },
+  },
+  bosslady: {
+    name: 'ROOMATE Boss Lady',
+    voiceId: 'Gd4y99Emzp7bndZwwnzd',
+    design: {
+      model: 'eleven_ttv_v3',
+      description: `Adult woman in her forties, commanding, crisp and clipped, mid-low pitch, a self-appointed office manager with a clipboard, brisk and organised, dry and a little superior, comedic. ${ACCENT}`,
+      previewText:
+        'Right. Everybody in the kitchen, now. This is an emergency house meeting. Somebody ate my yoghurt, and I have a list, and I have a whistle. Who appointed me? I did.',
+      seed: 909,
+      guidanceScale: 4,
+      chosenPreview: 1,
+      why: 'The lowest of the three previews (205 Hz, against 232 and 250): commanding rather than bright, clipped at 4.1 syllables a second, and nothing like the booming bass of the Boss.',
+    },
+    ttsModel: 'eleven_v3',
+    settings: { ...BASE, stability: 0.42, style: 0.4, speed: 1.05 },
   },
   nightowl: {
     name: 'ROOMATE Night Owl',

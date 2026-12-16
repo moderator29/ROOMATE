@@ -24,6 +24,8 @@ export * from './economy/history.js';
 export * from './economy/safety.js';
 export * from './economy/split.js';
 export * from './economy/goals.js';
+export * from './economy/earnings.js';
+export * from './economy/asks.js';
 export * from './items/owned.js';
 export * from './items/purchase.js';
 export * from './commerce/counterOrder.js';

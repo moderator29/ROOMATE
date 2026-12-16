@@ -10,7 +10,15 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { AUTHORED_CLIPS, FACE_RIGS, type AuthoredClip, type CharacterId } from '@roomate/content';
+import { MeshBasicMaterial } from 'three';
+import {
+  AUTHORED_CLIPS,
+  EXPRESSIONS,
+  FACE_RIGS,
+  type AuthoredClip,
+  type CharacterId,
+  type Expression,
+} from '@roomate/content';
 import { Stepper } from './Stepper.tsx';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { CHARACTER_HEIGHT_M } from '../scene/normaliseCharacter.ts';
@@ -21,6 +29,8 @@ interface Cell {
   /** Null stands him in his own idle. */
   readonly clip: AuthoredClip | null;
   readonly label: string;
+  /** The feeling he wears, so its posture shows (`&moods=`). */
+  readonly expression?: Expression;
 }
 
 const SPACING = 1.05;
@@ -35,7 +45,16 @@ function Body({
   readonly x: number;
   readonly z: number;
 }): React.JSX.Element {
-  const motion = useRef<Motion>({ x, z, facing: 0, speed: 0, action: null, clip: cell.clip });
+  const motion = useRef<Motion>({
+    x,
+    z,
+    /* A feeling's posture reads in profile, so a mood cell turns side-on. */
+    facing: cell.expression === undefined ? 0 : Math.PI / 2,
+    speed: 0,
+    action: null,
+    clip: cell.clip,
+    expression: cell.expression ?? null,
+  });
   return <CharacterRig characterId={cell.characterId} motion={motion} />;
 }
 
@@ -69,9 +88,25 @@ function Framing({
   return null;
 }
 
+/** Draws the whole scene in one flat black, for judging a pose as a shape. */
+function Silhouette(): null {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    const ink = new MeshBasicMaterial({ color: '#000000' });
+    scene.overrideMaterial = ink;
+    return () => {
+      scene.overrideMaterial = null;
+      ink.dispose();
+    };
+  }, [scene]);
+  return null;
+}
+
 export function ClipSheet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const who = query.get('clips') ?? 'billpayer';
   const stepped = query.has('step');
+  /* `&silhouette` draws every body flat black on white: posture has to read as a shape. */
+  const silhouette = query.has('silhouette');
   const turn = (Number(query.get('turn') ?? '0') * Math.PI) / 180;
   const cells = useMemo<Cell[]>(() => {
     const ids = Object.keys(FACE_RIGS) as CharacterId[];
@@ -80,6 +115,16 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
       return ids.map((id) => ({ characterId: id, clip, label: id }));
     }
     const id = ids.find((c) => c === who) ?? 'billpayer';
+    const moods = query.get('moods');
+    if (moods !== null) {
+      const wanted = moods === 'all' ? EXPRESSIONS : moods.split(',');
+      return EXPRESSIONS.filter((e) => wanted.includes(e)).map((expression) => ({
+        characterId: id,
+        clip: null,
+        label: expression,
+        expression,
+      }));
+    }
     const only = query.get('only');
     const list =
       only === null ? AUTHORED_CLIPS : AUTHORED_CLIPS.filter((c) => only.split(',').includes(c));
@@ -98,14 +143,18 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
         shadows="percentage"
         frameloop={stepped ? 'never' : 'always'}
       >
-        <color attach="background" args={['#efe6da']} />
+        <color attach="background" args={[silhouette ? '#ffffff' : '#efe6da']} />
         <StudioLights />
         <Framing cols={cols} rows={rows} turn={turn} />
         {stepped ? <Stepper /> : null}
-        <mesh rotation-x={-Math.PI / 2} receiveShadow>
-          <planeGeometry args={[40, 40]} />
-          <meshStandardMaterial color="#e4d6c4" roughness={0.9} />
-        </mesh>
+        {silhouette ? (
+          <Silhouette />
+        ) : (
+          <mesh rotation-x={-Math.PI / 2} receiveShadow>
+            <planeGeometry args={[40, 40]} />
+            <meshStandardMaterial color="#e4d6c4" roughness={0.9} />
+          </mesh>
+        )}
         <Suspense fallback={null}>
           {cells.map((cell, i) => (
             <Body

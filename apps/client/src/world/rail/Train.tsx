@@ -21,9 +21,10 @@ import {
   type Group,
   type InstancedMesh,
 } from 'three';
-import { RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, tailwayLine, type GraphicsTier } from '@roomate/content';
 import { tailwayPlatformShow, type TailwayDirection } from '@roomate/sim';
 import { Many, UNIT_BOX, type Piece } from './parts.tsx';
+import { CarriageKit } from './carriage/CarriageKit.tsx';
 import { RAIL_TOP, STOP_X } from './Platforms.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 
@@ -35,7 +36,8 @@ const SKIRT = RAIL_TOP + 0.55;
 const DOOR_X = [-6.2, 0, 6.2] as const;
 
 /** Where the side wall turns into the curved roof. */
-const EAVES = ROOF - 0.55;
+/* A shallow crown, so there is standing room and a cove under it inside. */
+const EAVES = ROOF - 0.3;
 const WINDOW_SILL = FLOOR + 0.95;
 const WINDOW_HEAD = FLOOR + T.doorHeight;
 
@@ -64,10 +66,6 @@ function carParts(colourBand: boolean): {
   shell: Piece[];
   windows: Piece[];
   stripe: Piece[];
-  bogies: Piece[];
-  seats: Piece[];
-  poles: Piece[];
-  lights: Piece[];
   floor: Piece[];
   frames: Piece[];
 } {
@@ -76,10 +74,6 @@ function carParts(colourBand: boolean): {
     shell: [] as Piece[],
     windows: [] as Piece[],
     stripe: [] as Piece[],
-    bogies: [] as Piece[],
-    seats: [] as Piece[],
-    poles: [] as Piece[],
-    lights: [] as Piece[],
     floor: [] as Piece[],
     frames: [] as Piece[],
   };
@@ -98,15 +92,6 @@ function carParts(colourBand: boolean): {
       out.frames.push({
         at: [(a + b) / 2, FLOOR + 0.92, side * (w + 0.02)],
         size: [b - a, 0.06, 0.02],
-      });
-      /* Longitudinal seats under each window bay, facing across the car. */
-      out.seats.push({
-        at: [(a + b) / 2, FLOOR + 0.45, side * (w - 0.45)],
-        size: [b - a - 0.2, 0.12, 0.48],
-      });
-      out.seats.push({
-        at: [(a + b) / 2, FLOOR + 0.8, side * (w - 0.18)],
-        size: [b - a - 0.2, 0.6, 0.1],
       });
     }
     if (colourBand) {
@@ -164,21 +149,6 @@ function carParts(colourBand: boolean): {
       size: [0.06, EAVES - SKIRT, T.carWidth],
     });
   }
-  for (const x of [-T.carLength / 2 + 3.2, T.carLength / 2 - 3.2]) {
-    out.bogies.push({ at: [x, RAIL_TOP + 0.4, 0], size: [2.6, 0.55, 2.2] });
-  }
-  for (const x of DOOR_X) {
-    for (const dz of [-0.45, 0.45]) {
-      out.poles.push({
-        at: [x, (FLOOR + ROOF - 0.3) / 2, dz],
-        size: [0.04, ROOF - 0.3 - FLOOR, 0.04],
-      });
-    }
-  }
-  out.poles.push({ at: [0, FLOOR + 1.95, -0.6], size: [T.carLength - 1, 0.035, 0.035] });
-  out.poles.push({ at: [0, FLOOR + 1.95, 0.6], size: [T.carLength - 1, 0.035, 0.035] });
-  out.lights.push({ at: [0, ROOF - 0.32, -0.55], size: [T.carLength - 1.2, 0.03, 0.3] });
-  out.lights.push({ at: [0, ROOF - 0.32, 0.55], size: [T.carLength - 1.2, 0.03, 0.3] });
   out.floor.push({ at: [0, FLOOR - 0.02, 0], size: [T.carLength - 0.2, 0.04, T.carWidth - 0.1] });
   return out;
 }
@@ -202,6 +172,8 @@ interface TrainProps {
   readonly materials: StationMaterials;
   /** Hold the train at the platform with its doors open (the interior view). */
   readonly parked?: boolean;
+  /** The graphics tier for the carriage kit's detail; the device's own when not given. */
+  readonly tier?: GraphicsTier | undefined;
 }
 
 export function Train({
@@ -213,10 +185,13 @@ export function Train({
   minuteRef,
   materials: m,
   parked = false,
+  tier,
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);
   const leafMesh = useRef<InstancedMesh>(null);
+  /* Where the train stands along its track, for the straps to swing by. */
+  const travel = useRef(0);
   const roof = useMemo(roofGeometry, []);
   const cars = line?.cars ?? 4;
   const centres = useMemo(() => carCentres(0, heading, cars), [heading, cars]);
@@ -246,10 +221,6 @@ export function Train({
       windows: [...shift(one.windows), ...cabs.glass],
       frames: [...shift(one.frames), ...gangways],
       stripe: [...shift(one.stripe), ...closed, ...cabs.stripe],
-      bogies: shift(one.bogies),
-      seats: shift(one.seats),
-      poles: shift(one.poles),
-      lights: shift(one.lights),
       floor: shift(one.floor),
       lamps: cabs.lamps,
       roofs: centres.map((cx): Piece => ({ at: [cx, 0, 0], size: [1, 1, 1] })),
@@ -286,6 +257,7 @@ export function Train({
     g.visible = show.phase !== 'empty';
     if (!g.visible) return;
     g.position.x = heading * (STOP_X + show.offsetMetres);
+    travel.current = g.position.x;
     const opening = show.doors * (T.doorWidth / 2 - 0.05);
     leaves.forEach((leaf, i) => {
       leafAt.set(
@@ -307,10 +279,8 @@ export function Train({
       <Many pieces={parts.windows} material={m.trainWindow} castShadow={false} />
       <Many pieces={parts.frames} material={m.rubber} castShadow={false} />
       <Many pieces={parts.stripe} material={stripeMaterial} castShadow={false} />
-      <Many pieces={parts.bogies} material={m.rubber} castShadow={false} />
-      <Many pieces={parts.seats} material={m.upholstery} castShadow={false} />
-      <Many pieces={parts.poles} material={m.stainless} castShadow={false} />
-      <Many pieces={parts.lights} material={m.lightPanel} castShadow={false} />
+      {/* Seats, poles, straps, the lit ceiling, route strips, buttons, bogies (TR-01, TR-02). */}
+      <CarriageKit lineId={lineId} centres={centres} travelRef={travel} tier={tier} />
       <Many pieces={parts.floor} material={m.trainFloor} castShadow={false} />
       <Many pieces={parts.lamps} material={m.lampHead} castShadow={false} />
       <instancedMesh

@@ -18,6 +18,7 @@ import {
   HORIZON_SHIP,
   OFFSHORE_FISHING,
   PLEASURE_CRAFT,
+  YACHTS,
 } from '@roomate/content';
 import { LetteringContext, makeLettering } from '../boats/boatLettering.ts';
 import type { CrowdPerson } from '@roomate/sim';
@@ -25,6 +26,7 @@ import { Crowd } from '../../life/Crowd.tsx';
 import { MergeLocal } from '../../coast/MergeLocal.tsx';
 import { Fleet } from '../boats/Fleet.tsx';
 import { Marina } from '../boats/Marina.tsx';
+import { Yachts } from '../boats/Yachts.tsx';
 import { useBoatMaterials } from '../boats/boatMaterials.ts';
 import type { Wake } from '../Ocean.tsx';
 import { Boarding } from './Boarding.tsx';
@@ -84,6 +86,7 @@ export function Harbour({
         [BOARDING.name, BOARDING.registration],
         ...OFFSHORE_FISHING.map((b) => [b.name, b.registration] as const),
         ...PLEASURE_CRAFT.map((b) => [b.name, b.registration] as const),
+        ...YACHTS.map((b) => [b.name, b.registration] as const),
       ]),
     [berths],
   );
@@ -117,6 +120,13 @@ export function Harbour({
           wakesRef={wakesRef}
           ridersRef={ridersRef}
           boardingWakeRef={boardingWakeRef}
+        />
+        <Yachts
+          level={level}
+          night={night}
+          materials={boatMaterials}
+          viewerRef={viewerRef}
+          rolesRef={rolesRef}
         />
         <Boarding
           materials={boatMaterials}

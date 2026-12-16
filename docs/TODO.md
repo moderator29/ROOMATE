@@ -10078,3 +10078,10 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
 - [ ] Bags under the plane seats, phone and asleep poses, a more detailed ceiling and bin faces.
 - [ ] One KerbCars car with its boot open (needs a separate boot lid on the design shell).
 - [ ] Terminal: numbered backlit check-in desks, gate numbers and zones through the wayfinding SignKit, people in the gate seating, lit kiosks.
+      2b. [x] Yachts (founder's follow-up): four designs from 18 m to 45 m (cruiser, navy coupe, tri-deck, navy superyacht). Four sit alongside Yacht Row (a new pontoon off the breakwater) and three lie at anchor.
+      Raccoons sun on the bows, drink aft and stand at the rails. Velvet Hour's saloon is open, furnished and lit warm, day and night. Stills: `docs/screens/sea-2026-12-16/yachts-*`.
+      Main's notes: the night lamp light now breaks into columns, and the granite reaches up the lower third with sea stacks.
+
+3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
+   `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
+4. [ ] Film 4 (world showcase flythrough), when main sends the brief.

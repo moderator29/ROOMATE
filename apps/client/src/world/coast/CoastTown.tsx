@@ -212,8 +212,18 @@ export const coastTown: DistrictModule = {
     },
     /* The boarding: the couple coming down the gangway to the speedboat (`BOARDING`). */
     boarding: { eye: [152, 0.5, -59.4], at: [138, -0.9, -61.5], fov: 54, minute: 590 },
+    /* From the quay behind the couple, down the gangway and the pontoon's timber to the speedboat. */
+    jetty: { eye: [138.6, 1.4, -46.5], at: [140.6, -1.5, -62], fov: 54, minute: 593.2 },
     /* Into the speedboat's cockpit: the two at the wheel, about to cast off. */
     helm: { eye: [142.9, 1.0, -60.4], at: [140.6, -1.4, -67], fov: 56, minute: 598.6 },
+    /* Over the driver's shoulder as the speedboat runs out of the harbour: dash, wheel, the bay ahead. */
+    drive: { eye: [105.9, 1.25, -147.1], at: [100.5, -1.3, -160.5], fov: 60, minute: 608.67 },
+    /* Yacht Row from the pontoon's end: the moored yachts, people aboard, the breakwater behind. */
+    yachts: { eye: [148, 3.2, -84], at: [188, -0.4, -101], fov: 54, minute: 12 * 60 + 30 },
+    /* On the hero yacht's aft deck, looking forward through the open doors into the lit saloon. */
+    saloon: { eye: [178.9, 1.55, -95.9], at: [166, 0.9, -94.6], fov: 66, minute: 12 * 60 + 30 },
+    /* The anchorage: the superyacht and its neighbours out in the bay. */
+    anchorage: { eye: [96, 5, -150], at: [30, -0.5, -262], fov: 50, minute: 12 * 60 + 30 },
     /* From the mole's head, out over the bay: yachts, speedboats, the ferry and the ships. */
     bay: { eye: [90, 3.4, -126], at: [-20, -1, -330], fov: 54, minute: 12 * 60 + 10 },
     /* Rain on the basin, down from the gangway (with `&weather=rain`). */

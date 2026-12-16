@@ -116,8 +116,8 @@ const tangent = new Vector3();
 const SEATS = (() => {
   const h = helmSeat(SPEC);
   return [
-    { x: h.x - 0.7, y: h.y, z: h.z },
-    { x: h.x - 0.7, y: h.y, z: -h.z },
+    { x: h.x, y: h.y, z: h.z },
+    { x: h.x, y: h.y, z: -h.z },
   ];
 })();
 

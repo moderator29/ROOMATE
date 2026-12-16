@@ -41,5 +41,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/(play|guide|faq|collections|privacy|terms|rules)",
+      "destination": "/index.html"
+    }
   ]
 }

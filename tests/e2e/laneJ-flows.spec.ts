@@ -55,7 +55,7 @@ test.describe('the journeys', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
-    await page.goto('/');
+    await page.goto('/play');
     await expect(page.getByTestId('boot-screen')).toBeVisible();
     await page.screenshot({ path: `${OUT}/journey-1-boot-${size}.png` });
 

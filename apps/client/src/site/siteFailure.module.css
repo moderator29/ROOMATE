@@ -1,0 +1,37 @@
+.failure {
+  display: grid;
+  place-content: center;
+  gap: var(--s-4);
+  min-height: 100svh;
+  padding: var(--site-gutter);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--site-t-title);
+  letter-spacing: -0.03em;
+}
+
+.line {
+  color: var(--site-text-soft);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+.retry {
+  composes: control primary from '../ui/family.module.css';
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  color: var(--site-text-soft);
+  text-decoration: underline;
+}

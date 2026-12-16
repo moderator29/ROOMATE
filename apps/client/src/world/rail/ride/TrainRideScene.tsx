@@ -152,8 +152,14 @@ function Lens({
 }): null {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const state = useRef<{ id: TrainRideShotId | null; eye: Vector3; at: Vector3 }>({
+  const state = useRef<{
+    id: TrainRideShotId | null;
+    placed: TrainRideShot | null;
+    eye: Vector3;
+    at: Vector3;
+  }>({
     id: null,
+    placed: null,
     eye: new Vector3(),
     at: new Vector3(),
   });
@@ -166,7 +172,8 @@ function Lens({
         : typeof shot === 'string'
           ? shot
           : 'seat';
-    const want = shot !== null && typeof shot !== 'string' ? shot : TRAIN_RIDE_SHOTS[id];
+    const placed = shot !== null && typeof shot !== 'string' ? shot : null;
+    const want = placed ?? TRAIN_RIDE_SHOTS[id];
     scratch.eye.set(want.eye[0], want.eye[1], want.eye[2]);
     scratch.at.set(want.at[0], want.at[1], want.at[2]);
     const g = carriage.current;
@@ -177,9 +184,9 @@ function Lens({
     }
     const s = state.current;
     const was = s.id === null ? null : TRAIN_RIDE_SHOTS[s.id];
-    /* Inside to inside eases; anything through the car's wall cuts. */
-    const cut = was === null || was.inside !== want.inside || !want.inside;
-    if (cut && s.id !== id) {
+    /* Inside to inside eases; anything through the car's wall cuts, and so does a new placed framing (a film's edit). */
+    const cut = was === null || was.inside !== want.inside || !want.inside || placed !== s.placed;
+    if (cut && (s.id !== id || placed !== s.placed)) {
       s.eye.copy(scratch.eye);
       s.at.copy(scratch.at);
     } else {
@@ -188,6 +195,7 @@ function Lens({
       s.at.lerp(scratch.at, k);
     }
     s.id = id;
+    s.placed = placed;
     insideRef.current = want.inside;
     camera.position.copy(s.eye);
     camera.lookAt(s.at);

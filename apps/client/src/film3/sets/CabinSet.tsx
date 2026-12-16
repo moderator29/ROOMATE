@@ -4,7 +4,7 @@
  *
  * - 101.2 to 113 s, on the ground: the armrest war in row 15 and the
  *   window-blind war in row 16, the blind going down and up on the beat.
- * - 161.2 to 166.2 s, home in the air: the Freeloader, sunburnt, stiff in
+ * - 175.2 to 180.2 s, home in the air: the Freeloader, sunburnt, stiff in
  *   his seat, and the Gym Bro's finger coming for his arm.
  *
  * The crew sit on the seats the cabin's own passengers leave free; a few
@@ -104,12 +104,12 @@ const GROUND_SHOTS: readonly Shot[] = [
 
 const HOME_SHOTS: readonly Shot[] = [
   {
-    from: 161.2,
-    to: 166.2,
+    from: 175.2,
+    to: 180.2,
     drift: 0.006,
     keys: [
-      { t: 161.2, pos: faceCam(FRONT, 1, 0.08, 0.2), look: face(FRONT, 1), fov: 46 },
-      { t: 166.2, pos: faceCam(FRONT, 1, 0.04, 0.16), look: face(FRONT, 1), fov: 38 },
+      { t: 175.2, pos: faceCam(FRONT, 1, 0.08, 0.2), look: face(FRONT, 1), fov: 46 },
+      { t: 180.2, pos: faceCam(FRONT, 1, 0.04, 0.16), look: face(FRONT, 1), fov: 38 },
     ],
   },
 ];
@@ -187,8 +187,8 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     }
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     if (home) {
-      act(fl, null, t > 163.6 ? 'angry' : 'frustrated');
-      act(gb, t > 162 ? 'argue-point' : null, 'happy');
+      act(fl, null, t > 177.6 ? 'angry' : 'frustrated');
+      act(gb, t > 176 ? 'argue-point' : null, 'happy');
       act(boss, null, 'sleepy');
       act(bp, null, 'asleep');
       act(no, 'phone', 'happy');
@@ -211,7 +211,7 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
         <SeatedRaccoon key={`${String(row)}-${String(seat)}`} row={row} seat={seat} who={who} />
       ))}
       {home ? null : <Blind row={BACK} />}
-      <AisleCrew from={home ? 161.2 : 101.2} />
+      <AisleCrew from={home ? 175.2 : 101.2} />
       <Actors
         cast={cast}
         who={WHO}

@@ -1,5 +1,5 @@
 /**
- * 166.2 to 178.6 s: home. Number 14 under snow again, the crew off the
+ * 180.2 to 192.6 s: home. Number 14 under snow again, the crew off the
  * plane and out of the car, still in holiday mode. The Freeloader, a tomato
  * from the beach, steams in the cold, says snow is nature's after-sun and
  * falls backwards into the pile the street keeps by the kerb. Same time
@@ -42,10 +42,10 @@ const PILE_TOP = 0.36;
 /** The step of Number 14, where the case goes down. */
 const CASE = { x: -19.45, z: 17.5 } as const;
 
-const FALL = 169.2;
+const FALL = 183.2;
 const DOWN = FALL + 0.7;
-const SET_DOWN = 176.0;
-const BURST = 176.75;
+const SET_DOWN = 190.0;
+const BURST = 190.75;
 
 /** Where each stands for the goodbye, faces to the street. */
 const MARK: Readonly<Record<Who, { x: number; z: number }>> = {
@@ -94,48 +94,48 @@ function faceShot(
 const SHOTS: readonly Shot[] = [
   /* Home: the Row in snow, the car at the kerb, five sunglasses out of it. */
   {
-    from: 166.2,
-    to: 168.8,
+    from: 180.2,
+    to: 182.8,
     drift: 0.02,
     keys: [
-      { t: 166.2, pos: [-6.5, 5.2, 28.5], look: [-16.2, 1.0, 18.8], fov: 44 },
-      { t: 168.8, pos: [-8.6, 3.2, 26.0], look: [-16.0, 1.0, 18.9], fov: 42 },
+      { t: 180.2, pos: [-6.5, 5.2, 28.5], look: [-16.2, 1.0, 18.8], fov: 44 },
+      { t: 182.8, pos: [-8.6, 3.2, 26.0], look: [-16.0, 1.0, 18.9], fov: 42 },
     ],
   },
   /* The Freeloader, steaming: the line, and backwards into the pile. */
   {
-    from: 168.8,
-    to: 171.6,
+    from: 182.8,
+    to: 185.6,
     keys: [
-      { t: 168.8, pos: [-13.4, 1.45, 23.4], look: [-14.6, 0.95, 19.6], fov: 40 },
-      { t: 170.2, pos: [-13.6, 1.6, 22.4], look: [-14.4, 0.6, 19.4], fov: 40 },
-      { t: 171.6, pos: [-13.7, 1.7, 21.6], look: [-14.3, 0.45, 19.5], fov: 38 },
+      { t: 182.8, pos: [-13.4, 1.45, 23.4], look: [-14.6, 0.95, 19.6], fov: 40 },
+      { t: 184.2, pos: [-13.6, 1.6, 22.4], look: [-14.4, 0.6, 19.4], fov: 40 },
+      { t: 185.6, pos: [-13.7, 1.7, 21.6], look: [-14.3, 0.45, 19.5], fov: 38 },
     ],
   },
-  faceShot(171.6, 173.5, MARK.billpayer, FACE_STREET, 2.3, 0.25),
+  faceShot(185.6, 187.5, MARK.billpayer, FACE_STREET, 2.3, 0.25),
   /* The goodbye: the Boss's arm round everybody, on the step. */
   {
-    from: 173.5,
-    to: 176.2,
+    from: 187.5,
+    to: 190.2,
     drift: 0.01,
     keys: [
-      { t: 173.5, pos: [-16.9, 1.6, 23.1], look: [-17.1, 1.0, 18.3], fov: 42 },
-      { t: 176.2, pos: [-17.0, 1.55, 22.5], look: [-17.1, 1.0, 18.3], fov: 40 },
+      { t: 187.5, pos: [-16.9, 1.6, 23.1], look: [-17.1, 1.0, 18.3], fov: 42 },
+      { t: 190.2, pos: [-17.0, 1.55, 22.5], look: [-17.1, 1.0, 18.3], fov: 40 },
     ],
   },
   /* The case goes down on the step. It bursts. */
   {
-    from: 176.2,
-    to: 177.6,
+    from: 190.2,
+    to: 191.6,
     keys: [
-      { t: 176.2, pos: [-20.9, 1.05, 17.0], look: [-19.3, 0.5, 17.9], fov: 46 },
-      { t: 177.6, pos: [-20.75, 1.0, 17.05], look: [-19.3, 0.5, 17.9], fov: 43 },
+      { t: 190.2, pos: [-20.9, 1.05, 17.0], look: [-19.3, 0.5, 17.9], fov: 46 },
+      { t: 191.6, pos: [-20.75, 1.0, 17.05], look: [-19.3, 0.5, 17.9], fov: 43 },
     ],
   },
 ];
 
 /* The reaction: the Bill-Payer, who said four days, pack light. */
-const REACTION = faceShot(177.6, 178.6, MARK.billpayer, Math.PI * 0.12, 1.9, 0.1);
+const REACTION = faceShot(191.6, 192.6, MARK.billpayer, Math.PI * 0.12, 1.9, 0.1);
 
 const ALL_SHOTS: readonly Shot[] = [...SHOTS, REACTION];
 
@@ -278,28 +278,28 @@ export function SnowSet(): React.JSX.Element {
     /* Out of the car and up the pavement, in a straggle. */
     const arrive = (m: typeof fl, k: Who, lag: number): void => {
       const to = MARK[k];
-      walk(m, t, 166.2 + lag, 168.4 + lag, [[-15.2 - lag * 0.8, 19.75], [to.x, to.z]], FACE_STREET);
+      walk(m, t, 180.2 + lag, 182.4 + lag, [[-15.2 - lag * 0.8, 19.75], [to.x, to.z]], FACE_STREET);
     };
     arrive(boss, 'boss', 0);
     arrive(bp, 'billpayer', 0.3);
     arrive(no, 'nightowl', 0.6);
     arrive(gb, 'gymbro', 0.15);
-    act(no, t < 173.5 ? 'look-around' : null, 'happy');
+    act(no, t < 187.5 ? 'look-around' : null, 'happy');
 
     /* The Freeloader: stiff, steaming, then backwards into the pile, blissful. */
     if (t < FALL) {
-      walk(fl, t, 166.2, 168.6, [[-15.6, 19.9], [PILE.x - 0.1, PILE.z - 0.55]], Math.PI * 0.1);
-      act(fl, t < 168.6 ? null : 'talk', 'embarrassed');
+      walk(fl, t, 180.2, 182.6, [[-15.6, 19.9], [PILE.x - 0.1, PILE.z - 0.55]], Math.PI * 0.1);
+      act(fl, t < 182.6 ? null : 'talk', 'embarrassed');
     } else if (t < DOWN) {
       stand(fl, PILE.x - 0.1, PILE.z - 0.55, Math.PI * 0.1);
       act(fl, 'slip-fall', 'happy');
     } else {
       lie(fl, PILE.x, PILE_TOP, PILE.z + 0.15, Math.PI + 0.1);
-      act(fl, null, t < 172 ? 'happy' : 'asleep');
+      act(fl, null, t < 186 ? 'happy' : 'asleep');
     }
 
-    act(bp, t >= 171.6 && t < 173.5 ? 'talk' : t >= BURST ? 'facepalm' : null, t >= BURST ? 'frustrated' : 'happy');
-    if (t >= 173.5) {
+    act(bp, t >= 185.6 && t < 187.5 ? 'talk' : t >= BURST ? 'facepalm' : null, t >= BURST ? 'frustrated' : 'happy');
+    if (t >= 187.5) {
       stand(boss, MARK.boss.x, MARK.boss.z, FACE_STREET);
       act(boss, t < BURST ? 'hug' : 'double-take', t < BURST ? 'happy' : 'surprised');
     } else {
@@ -307,9 +307,9 @@ export function SnowSet(): React.JSX.Element {
     }
 
     /* The Gym Bro: the case down on the step, a pat for a job well done. Then not. */
-    if (t >= 175.0 && t < 175.6) {
-      walk(gb, t, 175.0, 175.6, [[MARK.gymbro.x, MARK.gymbro.z], [CASE.x + 0.35, CASE.z + 0.7]]);
-    } else if (t >= 175.6) {
+    if (t >= 189.0 && t < 189.6) {
+      walk(gb, t, 189.0, 189.6, [[MARK.gymbro.x, MARK.gymbro.z], [CASE.x + 0.35, CASE.z + 0.7]]);
+    } else if (t >= 189.6) {
       stand(gb, CASE.x + 0.35, CASE.z + 0.7, Math.PI - 0.35);
       act(gb, t < BURST ? 'load-bag' : t < BURST + 0.9 ? 'react-jump' : 'shrug', t < BURST ? 'happy' : 'surprised');
     } else {

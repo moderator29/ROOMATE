@@ -34,6 +34,7 @@ export type TakeOffSetId =
   | 'terminal'
   | 'cabin'
   | 'takeoff'
+  | 'train'
   | 'coast'
   | 'homeward'
   | 'snow'
@@ -56,13 +57,14 @@ export const TAKE_OFF_SETS: readonly TakeOffSet[] = [
   { id: 'terminal', from: 66.2, to: 101.2 },
   { id: 'cabin', from: 101.2, to: 113 },
   { id: 'takeoff', from: 113, to: 123.2 },
-  { id: 'coast', from: 123.2, to: 161.2 },
-  { id: 'homeward', from: 161.2, to: 166.2 },
-  { id: 'snow', from: 166.2, to: 178.6 },
-  { id: 'endcard', from: 178.6, to: 184.6 },
+  { id: 'train', from: 123.2, to: 137.2 },
+  { id: 'coast', from: 137.2, to: 175.2 },
+  { id: 'homeward', from: 175.2, to: 180.2 },
+  { id: 'snow', from: 180.2, to: 192.6 },
+  { id: 'endcard', from: 192.6, to: 198.6 },
 ];
 
-export const TAKE_OFF_SECONDS = 184.6;
+export const TAKE_OFF_SECONDS = 198.6;
 
 /** A location title in the game's own interface, over the first seconds of a place. */
 export interface TakeOffTitle {
@@ -79,8 +81,8 @@ export const TAKE_OFF_TITLES: readonly TakeOffTitle[] = [
   { at: 26.4, seconds: 3.2, place: 'Number 14', detail: 'Minus 4 · Snow' },
   { at: 60.2, seconds: 4.4, place: 'Riverside International', detail: 'Departures' },
   { at: 101.6, seconds: 3.2, place: 'Flight 3B', detail: 'Seat 15A · Window' },
-  { at: 124.2, seconds: 4.6, place: 'Gull Point', detail: '31° · Sunny' },
-  { at: 166.6, seconds: 3.2, place: 'Number 14', detail: 'Minus 6 · Welcome home' },
+  { at: 138.2, seconds: 4.6, place: 'Gull Point', detail: '31° · Sunny' },
+  { at: 180.6, seconds: 3.2, place: 'Number 14', detail: 'Minus 6 · Welcome home' },
 ];
 
 /**
@@ -333,7 +335,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-30',
-    at: 131.4,
+    at: 145.4,
     who: 'billpayer',
     text: 'That is my towel zone. There are borders.',
     delivery: 'Pointing at the sand, dry',
@@ -341,7 +343,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-31',
-    at: 134.55,
+    at: 148.55,
     who: 'gymbro',
     text: 'This towel has been here since six.',
     delivery: 'Hands on hips, defending',
@@ -349,7 +351,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-32',
-    at: 138.8,
+    at: 152.8,
     who: 'nightowl',
     text: 'Photo four hundred and twelve. The sand. Again.',
     delivery: 'Whispering like a nature film',
@@ -357,7 +359,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-33',
-    at: 145.4,
+    at: 159.4,
     who: 'boss',
     text: 'Sea air. No chores. This is the life.',
     delivery: 'Arm out of the tram window, blissful',
@@ -365,7 +367,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-34',
-    at: 152.2,
+    at: 166.2,
     who: 'gymbro',
     text: 'Bro. You are a tomato.',
     delivery: 'Pointing, trying not to laugh',
@@ -373,7 +375,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-35',
-    at: 154.52,
+    at: 168.52,
     who: 'freeloader',
     text: 'It is a tan. A very keen tan.',
     delivery: 'Sunglasses on, wincing',
@@ -381,7 +383,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-36',
-    at: 162.2,
+    at: 176.2,
     who: 'freeloader',
     text: 'Do not touch the arm. Or the face. Or me.',
     delivery: 'Stiff in the seat, hissing',
@@ -389,7 +391,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-37',
-    at: 169.0,
+    at: 183.0,
     who: 'freeloader',
     text: 'Snow. Nature’s after-sun.',
     delivery: 'Falling backwards into it, blissful',
@@ -397,7 +399,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-38',
-    at: 171.8,
+    at: 185.8,
     who: 'billpayer',
     text: 'Same time next year?',
     delivery: 'Almost smiling',
@@ -405,7 +407,7 @@ export const TAKE_OFF_LINES: readonly TakeOffLine[] = [
   },
   {
     id: 'F3-39',
-    at: 173.6,
+    at: 187.6,
     who: 'boss',
     text: 'Next year, we pack the toaster first.',
     delivery: 'Arm round everybody',

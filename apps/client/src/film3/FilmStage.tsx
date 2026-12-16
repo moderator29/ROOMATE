@@ -6,7 +6,7 @@
 
 import { Suspense, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { AgXToneMapping, NeutralToneMapping, PCFShadowMap, type Object3D } from 'three';
+import { ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, PCFShadowMap, type Object3D } from 'three';
 import { ShotCamera, type Shot } from './ShotCamera.tsx';
 import { pendingStarted } from './loading.ts';
 
@@ -19,8 +19,8 @@ export function Pending(): null {
 interface FilmStageProps {
   readonly shots: readonly Shot[];
   readonly children: React.ReactNode;
-  /** `agx` for the outdoor city look the districts use; `neutral` for interiors. */
-  readonly tone?: 'agx' | 'neutral';
+  /** `agx` for the outdoor city look the districts use; `neutral` for interiors; `aces` for the station's. */
+  readonly tone?: 'agx' | 'neutral' | 'aces';
   readonly exposure?: number;
   readonly far?: number;
   /** What `rel` shots ride on (a car). */
@@ -42,7 +42,12 @@ export function FilmStage({
       gl={{
         antialias: true,
         preserveDrawingBuffer: true,
-        toneMapping: tone === 'agx' ? AgXToneMapping : NeutralToneMapping,
+        toneMapping:
+          tone === 'agx'
+            ? AgXToneMapping
+            : tone === 'aces'
+              ? ACESFilmicToneMapping
+              : NeutralToneMapping,
         toneMappingExposure: exposure,
       }}
       camera={{ fov: 40, near: 0.05, far }}

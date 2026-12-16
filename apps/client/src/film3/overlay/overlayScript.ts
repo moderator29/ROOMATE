@@ -22,9 +22,11 @@ export const DIPS: readonly Dip[] = [
   { at: 101.2, half: 0.35, colour: '#0f1012' },
   /* The match cut: the window's cloud whites the frame out and opens on the coast. */
   { at: 123.2, half: 0.7, colour: '#fbfaf7' },
-  { at: 161.2, half: 0.45, colour: '#0f1012' },
-  { at: 166.2, half: 0.35, colour: '#fbfaf7' },
-  { at: 178.6, half: 0.6, colour: '#0f1012' },
+  /* Off the train into the sun: the coast opens from above. */
+  { at: 137.2, half: 0.35, colour: '#fbfaf7' },
+  { at: 175.2, half: 0.45, colour: '#0f1012' },
+  { at: 180.2, half: 0.35, colour: '#fbfaf7' },
+  { at: 192.6, half: 0.6, colour: '#0f1012' },
 ];
 
 /** A route drawn on a map card, from one place to the next. */
@@ -55,8 +57,8 @@ export const ROUTE_MAPS: readonly RouteMap[] = [
     detail: 'Flight 3B · 2 h 10',
   },
   {
-    from: 158.0,
-    to: 161.2,
+    from: 172.0,
+    to: 175.2,
     kind: 'air',
     start: 'Gull Point',
     end: 'Riverside',
@@ -121,11 +123,11 @@ export const PLAY_MOMENTS: readonly PlayMoment[] = [
     place: 'Gate 2 · Boarding',
   },
   {
-    from: 137.6,
-    to: 143.2,
+    from: 151.6,
+    to: 157.2,
     action: 'Photo',
     icon: 'camera',
-    presses: [138.4, 139.3, 140.1, 140.9, 141.7, 142.4],
+    presses: [152.4, 153.3, 154.1, 154.9, 155.7, 156.4],
     clock: '13:00',
     place: 'Gull Point · Beach',
     counter: { label: 'Photos', from: 411, perPress: 1 },

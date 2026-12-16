@@ -9,6 +9,7 @@
  * here by `AccountEntry`.
  */
 
+import type { CharacterId } from '@roomate/content';
 import { create } from 'zustand';
 
 /**
@@ -32,7 +33,16 @@ export interface SiteAccountStore {
   readonly start: CardStart;
   /** Whether the account client has been asked for. */
   readonly awake: boolean;
+  /**
+   * The raccoon picked on the landing page, or null. Sign-up carries it onto
+   * the account (`auth/pendingRaccoon.ts`); the store only mirrors it.
+   */
+  readonly pick: CharacterId | null;
   readonly wake: () => void;
+  /** Keeps the pick for sign-up and opens the sign-up card. */
+  readonly moveIn: (id: CharacterId) => void;
+  /** Reads a pick saved on an earlier visit. */
+  readonly recallPick: () => void;
   readonly openCard: (start: CardStart) => void;
   readonly closeCard: () => void;
 }
@@ -53,8 +63,27 @@ export const useSiteAccount = create<SiteAccountStore>((set) => ({
   card: null,
   start: 'signin',
   awake: false,
+  pick: null,
   wake: () => {
     set({ awake: true });
+  },
+  moveIn: (id) => {
+    set({ pick: id, awake: true, card: 'signup', start: 'signup' });
+    /* Loaded on demand so its schema stays out of the landing's first load. */
+    void Promise.all([import('../../auth/pendingRaccoon.ts'), import('@roomate/shared')]).then(
+      ([{ rememberRaccoonChoice }, { characterIdSchema }]) => {
+        /* Only playable raccoons are offered, and every one of them parses
+           (`siteAccount.test.ts`); a raccoon the account cannot hold is not kept. */
+        const parsed = characterIdSchema.safeParse(id);
+        if (parsed.success) rememberRaccoonChoice(parsed.data);
+      },
+    );
+  },
+  recallPick: () => {
+    void import('../../auth/pendingRaccoon.ts').then(({ pendingRaccoon }) => {
+      const saved = pendingRaccoon();
+      if (saved !== null) set({ pick: saved });
+    });
   },
   openCard: (start) => {
     set({ awake: true, card: start, start });

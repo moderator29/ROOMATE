@@ -201,6 +201,9 @@ export const CHARACTERS = {
   traitsNote: 'Read from the game’s own tuning for this raccoon.',
   personality: 'Personality',
   all: 'Meet every raccoon',
+  moveIn: 'Move in as',
+  yours: 'Your raccoon',
+  yoursNote: 'Make an account and they move in with you.',
   traitLabels: [
     { id: 'tidiness', label: 'Tidiness' },
     { id: 'temper', label: 'Temper' },

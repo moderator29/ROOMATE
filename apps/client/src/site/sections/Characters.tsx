@@ -4,10 +4,14 @@
  * with its portrait from the game, its name plate, its personality, the
  * first thing it says to you and bars read from its tuning in the game.
  * Changing raccoon replays the card's entrance and refills the bars.
+ * A playable raccoon can be picked here: the pick waits on this device and
+ * sign-up carries it onto the account (`auth/pendingRaccoon.ts`).
  */
 
-import { useMemo, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useState, type PointerEvent } from 'react';
 import { cx } from '../../ui/cx.ts';
+import { Check } from '../../ui/icons/site.ts';
+import { useSiteAccount } from '../account/siteAccount.ts';
 import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
 import { useInView } from '../useInView.ts';
@@ -26,6 +30,14 @@ export function Characters(): React.JSX.Element {
   const chosen = cast.find((p) => p.id === chosenId) ?? cast[0];
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [railRef, railSeen] = useInView<HTMLDivElement>();
+  const pick = useSiteAccount((s) => s.pick);
+  const signedIn = useSiteAccount((s) => s.status === 'signedIn');
+  const moveIn = useSiteAccount((s) => s.moveIn);
+  const recallPick = useSiteAccount((s) => s.recallPick);
+
+  useEffect(() => {
+    if (railSeen) recallPick();
+  }, [railSeen, recallPick]);
 
   const lean = (event: PointerEvent<HTMLDivElement>): void => {
     if (event.pointerType !== 'mouse') return;
@@ -62,7 +74,11 @@ export function Characters(): React.JSX.Element {
               <button
                 key={profile.id}
                 type="button"
-                className={cx(styles.face, profile.id === chosen.id && styles.faceOn)}
+                className={cx(
+                  styles.face,
+                  profile.id === chosen.id && styles.faceOn,
+                  profile.id === pick && styles.faceMine,
+                )}
                 style={{ '--i': order } as React.CSSProperties}
                 aria-pressed={profile.id === chosen.id}
                 aria-label={profile.name}
@@ -124,6 +140,27 @@ export function Characters(): React.JSX.Element {
                   </span>
                 )}
               </div>
+              {chosen.playable && !signedIn ? (
+                chosen.id === pick ? (
+                  <p className={styles.mine} data-testid="site-character-mine">
+                    <Check size={18} aria-hidden="true" />
+                    <span>
+                      <strong>{CHARACTERS.yours}.</strong> {CHARACTERS.yoursNote}
+                    </span>
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.moveIn}
+                    onClick={() => {
+                      moveIn(chosen.id);
+                    }}
+                    data-testid="site-character-move-in"
+                  >
+                    {CHARACTERS.moveIn} {chosen.name}
+                  </button>
+                )
+              ) : null}
               {chosen.greeting === null ? null : (
                 <blockquote className={styles.quote}>
                   <span className={styles.quoteLabel}>{CHARACTERS.says}</span>

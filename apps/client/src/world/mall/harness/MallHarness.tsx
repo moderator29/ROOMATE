@@ -48,6 +48,7 @@ import { pitch2ShotAsked } from '../../../film/asked.ts';
 const filming = pitch2ShotAsked() !== null;
 import '../../../styles/global.css';
 import './harness.css';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 function query(name: string): string | null {
   return new URLSearchParams(window.location.search).get(name);
@@ -244,6 +245,7 @@ export function MallHarness(): React.JSX.Element {
         {/* A film shot drives the lens itself (`film/FilmTwo.tsx`); the orbit would fight it. */}
         {filming ? null : <OrbitControls target={target} enableDamping={false} />}
         <FilmSlot stage="mall" />
+        <WorldLens />
         <Measure onSample={onSample} />
       </Canvas>
       {showPanel ? (

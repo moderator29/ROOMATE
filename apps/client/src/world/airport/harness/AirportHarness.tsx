@@ -23,6 +23,7 @@ import { FlightBoards } from '../FlightBoards.tsx';
 import { KerbTravellers } from '../landside/KerbLife.tsx';
 import { PlacePeople } from '../../people/PlacePeople.tsx';
 import { DeskStates, type DeskState } from './DeskStates.tsx';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 type Vec = readonly [number, number, number];
 
@@ -145,6 +146,7 @@ export function AirportHarness(): React.JSX.Element {
         <FlightBoards minute={minute} />
         <AirportWorld minute={minute} hour={hour} />
         <OrbitControls target={[...view.target]} makeDefault />
+        <WorldLens />
       </Canvas>
       {desk === null ? null : <DeskStates state={desk} />}
     </div>

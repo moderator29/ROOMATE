@@ -10107,7 +10107,13 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
 
 3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
    `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
-4. [ ] Film 4 (world showcase flythrough), when main sends the brief.
+4. [~] Film 4, "The World" (founder follow-ups 10 to 14): about 5 min, 67 shots, drone lines and eye-level walks through every place, day into night, each place's own sound and the game's own tannoy calls, and the ROOMATE card with "Coming soon".
+   - [x] Shot list `WORLD_SHOTS` (content), `WorldLens` on every stage page (director camera, overlays hidden), `tools/film4/render.ts` (24 fps native, one take per run under `flock /tmp/roomate-render-film4.lock`, strongest first) and `tools/film4/cut.ts` (dissolves, crown over the opener, card, mix at -14 LUFS, contact sheet).
+   - [x] Dropped after scouting as prototype-looking: the transit harness, the park and dusk-corner districts, the architecture preview.
+   - [~] Takes rendering into `docs/films/takes/film4/` (kept on disk, git-ignored).
+   - [ ] Character moments from film 3's acted sets, once Lane 1's face fixes land.
+   - [ ] Cut `docs/films/film4-world.mp4` and its contact sheet; spot-play; hand back.
+5. [ ] Superyachts from the founder's aerial refs (follow-up 11): three models with hull colour variants, spa sun decks, tenders, guests. Queued after Film 4.
 
 ## Lane 2 — street life (16 December, afternoon)
 

@@ -25,6 +25,8 @@ import {
   MeshLambertMaterial,
   type AnimationAction,
   type Group,
+  Quaternion,
+  Vector3,
 } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -41,7 +43,7 @@ import {
   type CrowdModelId,
 } from '@roomate/content';
 import type { CrowdActivity, Pastime, TalkAct } from '@roomate/sim';
-import { applyPose, resolvePose } from '../../scene/studio/idlePose.ts';
+import { applyPose, findBone, resolvePose } from '../../scene/studio/idlePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from '../../scene/gait.ts';
 import {
   applyLife,
@@ -51,6 +53,7 @@ import {
   type LifeRig,
 } from '../../scene/motionLife.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
+import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
@@ -96,6 +99,10 @@ interface CrowdNearProps {
   readonly near: NearCrowd;
 }
 
+/** Scratch for the seated legs: which way the body faces. */
+const seatTurn = new Quaternion();
+const seatAhead = new Vector3();
+
 export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Element {
   const outer = useRef<Group>(null);
   const inner = useRef<Group>(null);
@@ -113,6 +120,8 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const lifeRig = useRef<LifeRig | null>(null);
   const life = useRef(createLifeState(index * CROWD.near.seedStride + CROWD.near.seedOffset));
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  /** The legs, bent knee-down over the sit while seated (`seatedLegs.ts`). */
+  const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
@@ -244,6 +253,16 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       delta,
     );
     applySit(lifeRig.current, sat.current);
+    /*
+     * The founder, 16 December: the riders sat with their legs along the
+     * seat like a plank. Thighs forward along the cushion, shins straight
+     * down to the floor, over the turn `applySit` gives.
+     */
+    if (legs.length > 0 && sat.current > 0.001) {
+      group.updateMatrixWorld(true);
+      group.getWorldQuaternion(seatTurn);
+      bendLegs(legs, seatAhead.set(0, 0, 1).applyQuaternion(seatTurn), sat.current);
+    }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
     const beat = life.current.elapsed;
     const act = slot.talk;

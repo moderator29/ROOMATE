@@ -1,0 +1,150 @@
+/**
+ * The things in the crowd's hands (`pastimeOf`, `PASTIMES`): a phone, a
+ * coffee, a bag of shopping, a broom. One instanced mesh per kind, so the
+ * whole street's props cost four draw calls; each prop is a handful of
+ * triangles, sized for a figure `FIGURE_HEIGHT_M` tall and scaled with the
+ * person.
+ *
+ * `placeProp` says where a prop sits on a body, from the body's place and
+ * facing: in the hand that hangs at the side, or held up in front of the
+ * chest when the full model has raised its arm to read.
+ */
+
+import {
+  BoxGeometry,
+  BufferAttribute,
+  CylinderGeometry,
+  Euler,
+  type Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+} from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PASTIMES } from '@roomate/content';
+import type { Pastime } from '@roomate/sim';
+
+export const PROP_KINDS: readonly Pastime[] = ['phone', 'coffee', 'shopping', 'sweeping'];
+
+function painted(geometry: BufferGeometry, hex: number): BufferGeometry {
+  const flat = geometry.index === null ? geometry : geometry.toNonIndexed();
+  const count = flat.getAttribute('position').count;
+  const colours = new Float32Array(count * 3);
+  const r = ((hex >> 16) & 255) / 255;
+  const g = ((hex >> 8) & 255) / 255;
+  const b = (hex & 255) / 255;
+  for (let i = 0; i < count; i += 1) colours.set([r, g, b], i * 3);
+  flat.setAttribute('color', new BufferAttribute(colours, 3));
+  return flat;
+}
+
+function joined(parts: readonly BufferGeometry[]): BufferGeometry {
+  const merged = mergeGeometries([...parts]);
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
+/** Each prop with its origin at the hand that holds it. */
+export function propGeometry(kind: Pastime): BufferGeometry {
+  switch (kind) {
+    case 'phone': {
+      const body = new BoxGeometry(0.052, 0.1, 0.008);
+      const screen = new BoxGeometry(0.044, 0.088, 0.002);
+      screen.translate(0, 0, 0.005);
+      return joined([painted(body, 0x1d2027), painted(screen, 0x8fb4d9)]);
+    }
+    case 'coffee': {
+      const cup = new CylinderGeometry(0.03, 0.024, 0.09, 8);
+      cup.translate(0, 0.02, 0);
+      const sleeve = new CylinderGeometry(0.031, 0.028, 0.035, 8);
+      sleeve.translate(0, 0.015, 0);
+      const lid = new CylinderGeometry(0.032, 0.032, 0.012, 8);
+      lid.translate(0, 0.071, 0);
+      return joined([painted(cup, 0xf1ebe0), painted(sleeve, 0xa77b4f), painted(lid, 0x2c2a28)]);
+    }
+    case 'shopping': {
+      const bag = new BoxGeometry(0.2, 0.24, 0.11);
+      bag.translate(0, -0.15, 0);
+      const handle = new BoxGeometry(0.012, 0.06, 0.08);
+      handle.translate(0, -0.01, 0);
+      return joined([painted(bag, 0xc49a6c), painted(handle, 0x8a6a48)]);
+    }
+    case 'sweeping': {
+      /* The handle runs from the hands down and forward to the head on the ground. */
+      const length = 1.05;
+      const stick = new CylinderGeometry(0.012, 0.012, length, 5);
+      stick.translate(0, -length / 2, 0);
+      const head = new BoxGeometry(0.28, 0.06, 0.07);
+      head.translate(0, -length, 0);
+      const bristles = new BoxGeometry(0.27, 0.05, 0.065);
+      bristles.translate(0, -length - 0.05, 0);
+      const broom = joined([
+        painted(stick, 0x8a6240),
+        painted(head, 0x3b3f46),
+        painted(bristles, 0xc9a86a),
+      ]);
+      broom.rotateX(-0.42);
+      return broom;
+    }
+  }
+}
+
+export function propMaterial(): MeshStandardMaterial {
+  return new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 });
+}
+
+const turn = new Euler(0, 0, 0, 'YXZ');
+const spin = new Quaternion();
+const at = new Vector3();
+const size = new Vector3();
+
+/**
+ * Where a prop sits: on a body at (`x`, `y`, `z`) facing `facing`, `scale`
+ * times a standard figure. `raised` holds a phone up in front of the chest;
+ * otherwise it is in the right hand at the side. `seconds` swings a broom.
+ */
+export function placeProp(
+  kind: Pastime,
+  body: { readonly x: number; readonly y: number; readonly z: number; readonly facing: number },
+  scale: number,
+  raised: boolean,
+  seconds: number,
+  out: Matrix4,
+): Matrix4 {
+  /* The body's forward and its right, on the ground. */
+  const fx = Math.sin(body.facing);
+  const fz = Math.cos(body.facing);
+  const rx = -fz;
+  const rz = fx;
+  let forward = 0.04;
+  let right = 0.2;
+  let up = 0.47;
+  let pitch = 0;
+  let yaw = body.facing;
+  if (kind === 'phone' && raised) {
+    forward = 0.17;
+    right = 0.05;
+    up = 0.68;
+    pitch = -1.0;
+  } else if (kind === 'phone') {
+    pitch = -0.3;
+  } else if (kind === 'shopping') {
+    right = 0.23;
+    up = 0.5;
+  } else if (kind === 'sweeping') {
+    forward = 0.16;
+    right = 0.08;
+    up = 0.62;
+    yaw += Math.sin(seconds * PASTIMES.sweepHz * Math.PI * 2) * PASTIMES.sweepSwing;
+  }
+  at.set(
+    body.x + (fx * forward + rx * right) * scale,
+    body.y + up * scale,
+    body.z + (fz * forward + rz * right) * scale,
+  );
+  turn.set(pitch, yaw, 0);
+  spin.setFromEuler(turn);
+  size.setScalar(scale);
+  return out.compose(at, spin, size);
+}

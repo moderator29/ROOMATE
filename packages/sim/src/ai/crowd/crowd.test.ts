@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CITIZEN_ROLES,
+  CONVERSATION,
   CROWD,
   CROWD_DENSITY_BY_HOUR,
   KEEPER_WORKWEAR,
@@ -419,5 +420,50 @@ describe('the street is dressed for work', () => {
     const keeper = snapshot.people.find((person) => person.id.startsWith('keeper-'));
     expect(keeper).toBeDefined();
     expect(keeper?.workwear).toBe(WORKWEAR[KEEPER_WORKWEAR]);
+  });
+});
+
+describe('people on the pavement hold real conversations', () => {
+  it('stops two or three together, facing each other, then they part and walk on', () => {
+    const ground = testGround();
+    let clock = createClock(3, 12);
+    let state = createCrowd('market-row-01', ground, clock, 40);
+    const groups = new Map<string, number>();
+    const talked = new Set<string>();
+    const walkedOn = new Set<string>();
+    let faced = 0;
+    for (let i = 0; i < 4800; i += 1) {
+      const previousClock: SimClock = clock;
+      const dtSeconds = 1 / 30;
+      clock = { day: clock.day, minuteOfDay: clock.minuteOfDay + (dtSeconds / 90) * 60 };
+      const stepped = stepCrowd(state, { clock, previousClock, viewer: VIEWER, dtSeconds });
+      state = stepped.state;
+      const byId = new Map(stepped.snapshot.people.map((person) => [person.id, person]));
+      for (const person of stepped.snapshot.people) {
+        if (person.talk !== undefined) {
+          talked.add(person.id);
+          expect(person.talk.members).toContain(person.id);
+          expect(person.talk.members.length).toBeLessThanOrEqual(CONVERSATION.groupMax);
+          const together = person.talk.members.filter(
+            (id) => byId.get(id)?.talk?.id === person.talk?.id,
+          ).length;
+          groups.set(person.talk.id, Math.max(groups.get(person.talk.id) ?? 0, together));
+          /* Settled in the ring: the others are in front of them. */
+          const other = person.talk.members
+            .map((id) => byId.get(id))
+            .find((p) => p !== undefined && p.id !== person.id);
+          if (other !== undefined && person.speed < 0.05 && other.speed < 0.05) {
+            const toward = Math.atan2(other.x - person.x, other.z - person.z);
+            if (Math.cos(person.facing - toward) > 0.5) faced += 1;
+          }
+        } else if (talked.has(person.id) && person.activity === 'walking') {
+          walkedOn.add(person.id);
+        }
+      }
+    }
+    const together = [...groups.values()];
+    expect(together.some((size) => size >= 2)).toBe(true);
+    expect(faced).toBeGreaterThan(0);
+    expect(walkedOn.size).toBeGreaterThan(0);
   });
 });

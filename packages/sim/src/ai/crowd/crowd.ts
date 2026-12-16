@@ -28,6 +28,7 @@
 
 import {
   AI,
+  CONVERSATION,
   CROWD,
   CROWD_KINDS,
   KEEPER_WORKWEAR,
@@ -42,7 +43,13 @@ import {
 } from '@roomate/content';
 import { absoluteMinute } from '../agents.js';
 import { hoursBetween, type SimClock } from '../../clock/clock.js';
-import { createRng, pickWeighted, seedFromString, type RngState } from '../../core/rng.js';
+import {
+  createRng,
+  nextRandom,
+  pickWeighted,
+  seedFromString,
+  type RngState,
+} from '../../core/rng.js';
 import { createNeeds, stepNeeds, type Needs } from '../../needs/needs.js';
 import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
@@ -54,6 +61,7 @@ import {
   type Citizen,
   type CitizenLook,
 } from './citizens.js';
+import { conversationId, conversationSpot } from './conversation.js';
 import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
@@ -125,6 +133,17 @@ export interface CrowdPerson {
    * is for places with storeys, the mall's galleries and its escalator steps.
    */
   readonly floorY?: number;
+  /**
+   * The conversation this person is in, while they are talking: who is in
+   * it (sorted, this person included) and its id. The renderer turns heads
+   * to the speaker and shows the turns (`conversationBeat`).
+   */
+  readonly talk?: CrowdTalk;
+}
+
+export interface CrowdTalk {
+  readonly id: string;
+  readonly members: readonly string[];
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -159,6 +178,10 @@ interface Mind {
   readonly untilMinute: number;
   readonly stationId: string | null;
   readonly partnerId: string | null;
+  /** Everybody in this mind's conversation, itself included, sorted; empty when not talking. */
+  readonly group: readonly string[];
+  /** The spot the conversation stands round. */
+  readonly talkAt: { readonly x: number; readonly z: number } | null;
   readonly needs: Needs;
   readonly relationships: readonly Relationship[];
   readonly nextDecisionMinute: number;
@@ -345,6 +368,8 @@ interface Choice {
   readonly weight: number;
   readonly station: CrowdStation | null;
   readonly partnerId: string | null;
+  /** A third passer-by drawn into the conversation, or null for a pair. */
+  readonly thirdId?: string | null;
 }
 
 /**
@@ -381,12 +406,15 @@ function chooseFor(
   const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay, taken);
   const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
 
-  const partner = neighbours.find(
-    (other) =>
-      other.id !== mind.id &&
-      other.activity === 'walking' &&
-      Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres,
-  );
+  const free = (other: Mind): boolean =>
+    other.id !== mind.id &&
+    other.activity === 'walking' &&
+    Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres;
+  const partner = neighbours.find(free);
+  const third =
+    partner === undefined || CONVERSATION.groupMax < 3
+      ? undefined
+      : neighbours.find((other) => other.id !== partner.id && free(other));
   const warmth =
     partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
 
@@ -410,16 +438,20 @@ function chooseFor(
   if (partner !== undefined) {
     options.push({
       id: 'talk',
-      weight: needPressure(mind.needs.social) * (1 + warmth / 150),
+      weight: needPressure(mind.needs.social) * (1 + warmth / 150) * CONVERSATION.pull,
       station: null,
       partnerId: partner.id,
     });
   }
 
   const picked = pickWeighted(rng, options, (option) => Math.max(0, option.weight));
+  const choice = picked.value ?? { id: 'carry-on', weight: 1, station: null, partnerId: null };
+  if (choice.id !== 'talk' || third === undefined) return { choice, rng: picked.state };
+  /* A third passer-by is drawn in, some of the time: a pair becomes a group. */
+  const joins = nextRandom(picked.state);
   return {
-    choice: picked.value ?? { id: 'carry-on', weight: 1, station: null, partnerId: null },
-    rng: picked.state,
+    choice: { ...choice, thirdId: joins.value < CONVERSATION.thirdChance ? third.id : null },
+    rng: joins.state,
   };
 }
 
@@ -455,23 +487,54 @@ function advanceMind(
     needs: stepNeeds(mind.needs, dtHours, { gainPerHour: driftFor(citizen.personality) }),
   };
 
+  // Somebody who stopped to talk to you: you stop too, and stand with them.
+  if (next.activity === 'walking') {
+    const caller = neighbours.find(
+      (other) =>
+        other.activity === 'talking' && other.id !== next.id && other.group.includes(next.id),
+    );
+    if (caller !== undefined) {
+      next = {
+        ...next,
+        activity: 'talking',
+        partnerId: caller.id,
+        group: caller.group,
+        talkAt: caller.talkAt,
+        stationId: null,
+        untilMinute: caller.untilMinute,
+        relationships: adjustRelationship(next.relationships, caller.id, {
+          warmth: CROWD.talk.warmth,
+        }),
+      };
+    }
+  }
+
   // Waiting, sitting and talking are all the same thing to the clock: stay
   // where you are until the minute you said you would.
   if (next.activity !== 'walking') {
-    if (minute < next.untilMinute) {
+    /* A conversation with nobody left in it is over: walk on. */
+    const company =
+      next.activity !== 'talking' ||
+      neighbours.some((other) => other.id !== next.id && next.group.includes(other.id));
+    if (minute < next.untilMinute && company) {
       const station = stationById(state.ground, next.stationId);
-      const partner = neighbours.find((other) => other.id === next.partnerId);
+      const spot =
+        next.activity === 'talking' && next.talkAt !== null
+          ? conversationSpot(next.group, next.id, next.talkAt)
+          : null;
       const place =
         next.activity === 'queuing' && station !== undefined
           ? queueSpot(station, Math.max(0, (work.queues[station.id] ?? []).indexOf(next.id)))
           : next.activity === 'sitting' && station !== undefined
             ? { x: station.x, z: station.z }
-            : { x: next.x, z: next.z };
+            : spot !== null
+              ? spot
+              : { x: next.x, z: next.z };
       // The queue shuffles forward; nobody jumps to their place in it.
       const walked = moveToward(next, place, CROWD.pace.stroll * 1.2, dtSeconds);
       const facing =
-        next.activity === 'talking' && partner !== undefined
-          ? faceTowards(walked.x, walked.z, partner.x, partner.z, next.facing)
+        spot !== null && walked.speed <= 0.05
+          ? spot.facing
           : walked.speed > 0.05
             ? faceTowards(next.x, next.z, place.x, place.z, next.facing)
             : (station?.facing ?? next.facing);
@@ -491,6 +554,8 @@ function advanceMind(
       activity: 'walking',
       stationId: null,
       partnerId: null,
+      group: [],
+      talkAt: null,
       untilMinute: minute,
       nextDecisionMinute: minute + CROWD.decideEveryMinutes,
       needs: stepNeeds(next.needs, 1, { gainPerHour: filled, rateScale: freeze() }),
@@ -539,10 +604,20 @@ function advanceMind(
     };
   }
   if (choice.id === 'talk' && choice.partnerId !== null) {
+    const members = [decided.id, choice.partnerId, ...(choice.thirdId ? [choice.thirdId] : [])];
+    const around = neighbours.filter((other) => members.includes(other.id));
+    const xs = [decided.x, ...around.map((other) => other.x)];
+    const zs = [decided.z, ...around.map((other) => other.z)];
     return {
       ...decided,
       activity: 'talking',
       partnerId: choice.partnerId,
+      group: conversationId(members).split('+'),
+      /* They gather round the middle of where they all were. */
+      talkAt: {
+        x: xs.reduce((sum, x) => sum + x, 0) / xs.length,
+        z: zs.reduce((sum, z) => sum + z, 0) / zs.length,
+      },
       untilMinute: minute + CROWD.talk.minutes,
       relationships: adjustRelationship(decided.relationships, choice.partnerId, {
         warmth: CROWD.talk.warmth,
@@ -576,6 +651,8 @@ function newMind(citizen: Citizen, pose: RoutinePose, minute: number): Mind {
     untilMinute: minute,
     stationId: null,
     partnerId: null,
+    group: [],
+    talkAt: null,
     needs: createNeeds({
       hunger,
       energy: NEEDS.start.energy - ((citizen.index * 11) % 35),
@@ -871,6 +948,9 @@ export function stepCrowd(
           ? (stationById(state.ground, mind.stationId)?.seatY ?? null)
           : null,
       reason: pausing ? candidate.pose.reason : null,
+      ...(mind.activity === 'talking' && mind.group.length > 1
+        ? { talk: { id: conversationId(mind.group), members: mind.group } }
+        : {}),
     });
   }
   for (const candidate of candidates) {

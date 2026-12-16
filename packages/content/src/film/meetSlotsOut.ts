@@ -196,3 +196,141 @@ export const MEET_ROOF: MeetSlotTake = {
   voices: [],
   sounds: [{ at: 0, sound: 'tone-snow-hush' }],
 };
+
+/* ------------------------------------------------------------ street */
+
+/*
+ * Market Row in the sleet: the corner shop first (the Late Shelf, its
+ * keeper restocking under the awning), then Number 14's door and the icy
+ * step, then everybody at the kerb where the car's pick-up starts. The
+ * last marks are the ride's own first marks (`RideSet`), so the cut joins.
+ */
+
+const STREET_END = 22.0;
+const N14_DOOR: PlanPoint = [-18.3, 16.65];
+const SHOP_DOOR: PlanPoint = [-31.6, 16.9];
+/** The ride's waiting marks, the car at the kerb at x -21.5, z 21.9, nose down the Row. */
+const RIDE_BOSS: PlanPoint = [-21.84, 20.41];
+const RIDE_GYM: PlanPoint = [-21.73, 23.39];
+const RIDE_OWL: PlanPoint = [-22.7, 20.41];
+const RIDE_BILL: PlanPoint = [-22.7, 23.39];
+const RIDE_LEFT: PlanPoint = [-22.7, 19.3];
+const UNDER_AWNING_OWL: PlanPoint = [-30.6, 17.7];
+const UNDER_AWNING_BILL: PlanPoint = [-29.8, 17.95];
+const WALK_FROM_SHOP = 6.2;
+const AT_KERB = 15.4;
+
+const STREET_OWL: readonly Blocking[] = [
+  { from: 0, to: 1.4, at: UNDER_AWNING_OWL, look: UNDER_AWNING_BILL, clip: 'listen', expression: 'neutral' },
+  { from: 1.4, to: 4.0, at: UNDER_AWNING_OWL, facing: 30, clip: 'look-around', expression: 'surprised' },
+  { from: 4.0, to: WALK_FROM_SHOP, at: UNDER_AWNING_OWL, look: 'billpayer', clip: 'shiver', expression: 'sad' },
+  { from: WALK_FROM_SHOP, to: AT_KERB, path: [UNDER_AWNING_OWL, [-26.0, 18.6], [-23.6, 19.6], RIDE_OWL] },
+  { from: AT_KERB, to: STREET_END, at: RIDE_OWL, facing: 90, expression: 'neutral' },
+];
+
+const STREET_BILL: readonly Blocking[] = [
+  { from: 0, to: 4.0, at: UNDER_AWNING_BILL, look: 'nightowl', clip: 'listen', expression: 'neutral' },
+  { from: 4.0, to: WALK_FROM_SHOP, at: UNDER_AWNING_BILL, look: 'nightowl', clip: 'talk', expression: 'neutral' },
+  {
+    from: WALK_FROM_SHOP,
+    to: AT_KERB + 1.2,
+    path: [UNDER_AWNING_BILL, [-26.0, 19.0], [-23.4, 22.2], RIDE_BILL],
+  },
+  { from: AT_KERB + 1.2, to: STREET_END, at: RIDE_BILL, facing: 90, expression: 'neutral' },
+];
+
+const STREET_FREELOADER: readonly Blocking[] = [
+  { from: 0, to: 2.2, path: [SHOP_DOOR, [-31.2, 17.9]], expression: 'happy', sauce: 0.7 },
+  { from: 2.2, to: WALK_FROM_SHOP + 0.6, at: [-31.2, 17.9], facing: 20, action: 'eat', expression: 'happy', sauce: 0.7 },
+  { from: WALK_FROM_SHOP + 0.6, to: AT_KERB + 1.6, path: [[-31.2, 17.9], [-26.0, 18.4], RIDE_LEFT], sauce: 0.7 },
+  { from: AT_KERB + 1.6, to: STREET_END, at: RIDE_LEFT, facing: 90, action: 'eat', expression: 'happy', sauce: 0.7 },
+];
+
+const STREET_SHOPKEEPER: readonly Blocking[] = [
+  { from: 0, to: STREET_END, at: [-33.4, 17.5], facing: 140, clip: 'load-bag', expression: 'neutral' },
+];
+
+const STEP: PlanPoint = [-18.3, 17.25];
+const SLIP = 7.6;
+
+const STREET_BOSS: readonly Blocking[] = [
+  { from: 0, to: 6.0, at: [-18.3, 16.2], facing: 0, expression: 'neutral' },
+  { from: 6.0, to: 7.4, path: [[-18.3, 16.2], N14_DOOR, [-18.9, 18.1]] },
+  { from: 7.4, to: 9.4, at: [-18.9, 18.1], look: 'gymbro', clip: 'double-take', expression: 'surprised' },
+  { from: 9.4, to: 11.6, at: [-18.9, 18.1], look: 'gymbro', clip: 'facepalm', expression: 'frustrated' },
+  { from: 11.6, to: AT_KERB + 0.4, path: [[-18.9, 18.1], [-20.4, 19.6], RIDE_BOSS] },
+  { from: AT_KERB + 0.4, to: STREET_END, at: RIDE_BOSS, facing: 270, expression: 'neutral' },
+];
+
+const STREET_GYM: readonly Blocking[] = [
+  { from: 0, to: 6.6, at: [-18.0, 15.9], facing: 0, expression: 'happy' },
+  { from: 6.6, to: SLIP, path: [[-18.0, 15.9], STEP], expression: 'happy' },
+  { from: SLIP, to: 9.7, at: STEP, facing: 0, clip: 'slip-fall', expression: 'surprised' },
+  { from: 9.7, to: 11.6, at: STEP, look: 'boss', clip: 'pose-flex', expression: 'smug' },
+  { from: 11.6, to: AT_KERB + 1.6, path: [STEP, [-19.6, 19.4], [-20.6, 22.6], RIDE_GYM] },
+  { from: AT_KERB + 1.6, to: STREET_END, at: RIDE_GYM, facing: 270, expression: 'happy' },
+];
+
+export const MEET_STREET: MeetSlotTake = {
+  id: 'street',
+  interior: 'market-row',
+  weather: 'sleet',
+  scene: {
+    id: 'meet-street',
+    title: 'Meet the Roommates: the Row in the sleet',
+    scenarios: [],
+    seconds: STREET_END,
+    hour: 12.5,
+    cast: [
+      { id: 'nightowl', blocking: STREET_OWL },
+      { id: 'billpayer', blocking: STREET_BILL },
+      { id: 'freeloader', blocking: STREET_FREELOADER },
+      { id: 'shopkeeper', blocking: STREET_SHOPKEEPER },
+      { id: 'boss', blocking: STREET_BOSS },
+      { id: 'gymbro', blocking: STREET_GYM },
+    ],
+    lines: [],
+    doors: [],
+    props: [],
+    fridge: [],
+    dressing: [],
+    struck: [],
+    camera: [
+      /* The Late Shelf from across the pavement, the sleet in the light. */
+      { t: 0, target: [-30.8, 1.0, 17.6], azimuth: 25, pitch: 8, distance: 4.6 },
+      { t: 5.95, target: [-30.4, 1.0, 17.8], azimuth: 30, pitch: 8, distance: 4.0 },
+      /* Number 14's door, and the step. */
+      { t: 6.0, target: [-18.5, 0.85, 17.4], azimuth: 340, pitch: 9, distance: 4.4, cut: true },
+      { t: 11.55, target: [-18.5, 0.8, 17.6], azimuth: 344, pitch: 9, distance: 3.6 },
+      /* All of them to the kerb, framed as the ride's first shot frames the car. */
+      { t: 11.6, target: [-21.4, 1.0, 21.2], azimuth: 45, pitch: 9, distance: 8.6, cut: true },
+      { t: STREET_END, target: [-21.5, 1.0, 21.4], azimuth: 46, pitch: 7, distance: 7.6 },
+    ],
+  },
+  script: {
+    player: 'billpayer',
+    day: 6,
+    minutes: [12 * 60 + 30, 12 * 60 + 33],
+    purseMinor: 4_200,
+    meters: { health: [80, 79], hunger: [53, 52], sanity: [40, 42] },
+    rooms: [{ t: 0, name: 'Market Row' }],
+    closeUps: [],
+    stick: [],
+    taps: [],
+    typing: [],
+  },
+  night: false,
+  stage: { devices: [], sweeps: [], floor: {}, things: [] },
+  voices: [
+    { id: 'F1-48', who: 'nightowl', at: 1.6 },
+    { id: 'F1-49', who: 'billpayer', at: 4.2 },
+    { id: 'F1-50', who: 'gymbro', at: 9.9 },
+  ],
+  sounds: [
+    { at: 0, sound: 'tone-street' },
+    { at: 0.2, sound: 'shop-bell' },
+    { at: 6.0, sound: 'door-open' },
+    { at: SLIP + 0.5, sound: 'splash' },
+  ],
+  title: { at: 0.6, place: 'Market Row', detail: 'Outside Number 14 · 12:30' },
+};

@@ -45,7 +45,8 @@ type Clock = ReturnType<typeof ownClock>;
 
 const FLOOR_SEED = seedFromString(FLAT_3B.id);
 
-const INTERIORS: Readonly<Record<TakeInterior, InteriorDef>> = {
+/** The interiors a flat-style take stands in; the street has its own set (`StreetTake`). */
+const INTERIORS: Readonly<Record<Exclude<TakeInterior, 'market-row'>, InteriorDef>> = {
   'flat-3b': FLAT_3B,
   'number-14-third': NUMBER_14_THIRD,
 };
@@ -184,7 +185,7 @@ export function FlatTake({ take }: { readonly take: MeetSlotTake }): React.JSX.E
     return waitFor(() => !sceneClock.ready);
   }, []);
   useEffect(() => () => useGameStore.setState({ devices: [] }), []);
-  const interior = INTERIORS[take.interior];
+  const interior = take.interior === 'market-row' ? FLAT_3B : INTERIORS[take.interior];
   return (
     <FlatReel
       scene={take.scene}

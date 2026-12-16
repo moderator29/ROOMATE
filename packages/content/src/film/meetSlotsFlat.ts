@@ -374,7 +374,8 @@ export const MEET_LANDLORD: MeetSlotTake = {
   },
   night: false,
   stage: {
-    devices: [],
+    /* He backs into the fan to hide behind it, and knocks it on: the bills go. */
+    devices: [{ at: HIDDEN + 0.2, objectId: 'fan-standing', setting: 3 }],
     sweeps: [],
     floor: { living: 40, kitchen: 40, hall: 12 },
     things: [],

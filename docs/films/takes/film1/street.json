@@ -1,0 +1,41 @@
+{
+  "slot": "street",
+  "seconds": 22,
+  "lines": [
+    {
+      "id": "F1-48",
+      "at": 1.6
+    },
+    {
+      "id": "F1-49",
+      "at": 4.2
+    },
+    {
+      "id": "F1-50",
+      "at": 9.9
+    }
+  ],
+  "cues": [
+    {
+      "at": 0,
+      "sound": "tone-street"
+    },
+    {
+      "at": 0.2,
+      "sound": "shop-bell"
+    },
+    {
+      "at": 6,
+      "sound": "door-open"
+    },
+    {
+      "at": 8.1,
+      "sound": "splash"
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Market Row",
+    "detail": "Outside Number 14 · 12:30"
+  }
+}

@@ -12,6 +12,7 @@ import { MEET_FPS, MEET_SLOT_TAKES } from '@roomate/content';
 import { filmFrame, setFilmFrame } from '../film1/clock.ts';
 import { filmBusy } from '../film1/loading.ts';
 import { FlatTake } from './FlatTake.tsx';
+import { StreetTake } from './StreetTake.tsx';
 
 function query(): URLSearchParams {
   return new URLSearchParams(window.location.search);
@@ -54,7 +55,11 @@ export function TakesPage(): React.JSX.Element {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#0f1012' }}>
-      {take === undefined ? null : <FlatTake take={take} />}
+      {take === undefined ? null : take.interior === 'market-row' ? (
+        <StreetTake take={take} />
+      ) : (
+        <FlatTake take={take} />
+      )}
     </div>
   );
 }

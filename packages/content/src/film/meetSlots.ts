@@ -81,7 +81,7 @@ export interface SlotStage {
 }
 
 /** The interiors a take can be shot in. */
-export type TakeInterior = 'flat-3b' | 'number-14-third';
+export type TakeInterior = 'flat-3b' | 'number-14-third' | 'market-row';
 
 export interface MeetSlotTake {
   readonly id: string;

@@ -9,3 +9,4 @@ export * from './flatScene.js';
 export * from './desk.js';
 export * from './hold.js';
 export * from './script.js';
+export * from './showcase.js';

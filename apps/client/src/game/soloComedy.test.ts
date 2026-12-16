@@ -98,6 +98,7 @@ describe('comedy in the solo game', () => {
 
 describe('a solo bit buys only through the real purse', () => {
   const answered = (who: string) => ({
+    landed: true,
     stage: {
       runId: 'd2-600-x',
       bitId: 'x',

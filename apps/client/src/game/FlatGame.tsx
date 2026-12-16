@@ -32,6 +32,8 @@ import {
   MEND_WORKPLACE_ID,
   workplaceById,
   APPROACH,
+  DEAD_OF_NIGHT_HOME,
+  KITCHEN_3AM,
   FLAT_3B,
   HOME_UNIT,
   HOSPITAL,
@@ -69,6 +71,10 @@ import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
+import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
+import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
+import { useShowcase } from '../comedy/showcase/useShowcase.ts';
+import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
@@ -209,6 +215,8 @@ export function FlatGame({
      street drive, read here only to stand the on-foot controls down. */
   const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
+  /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
+  const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = place === SEED_DISTRICT;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
@@ -276,7 +284,23 @@ export function FlatGame({
    * sent every street arrival to Number 14. (Lane J.)
    */
   const here = landing;
-  const start: MoverState = { x: here.x, z: here.z, facing: here.facing, speed: 0 };
+  /*
+   * Handed back from the night showcase: the player is where the thief
+   * ended, until the next crossing puts them somewhere else.
+   */
+  const resume = useShowcase((s) => s.resume);
+  const [resumed, setResumed] = useState<{ count: number; arrivals: number } | null>(null);
+  /* Only a new handback records where the arrivals stood; a crossing after it ends it. */
+  const arrivalsNow = useRef(arrivals);
+  arrivalsNow.current = arrivals;
+  useEffect(() => {
+    if (resume !== null) setResumed({ count: resume.count, arrivals: arrivalsNow.current });
+  }, [resume]);
+  const fromShowcase =
+    resume !== null && resumed?.count === resume.count && resumed.arrivals === arrivals;
+  const start: MoverState = fromShowcase
+    ? { x: resume.at[0], z: resume.at[1], facing: Math.PI, speed: 0 }
+    : { x: here.x, z: here.z, facing: here.facing, speed: 0 };
 
   const game = useGame({
     spawn,
@@ -304,6 +328,8 @@ export function FlatGame({
     () => ({
       read: () => {
         const own = input.read();
+        /* The night showcase is a scene: nobody walks out of it. */
+        if (useShowcase.getState().run !== null) return { ...own, x: 0, z: 0 };
         /* In a bed at the Mend nobody walks anywhere until it is done. */
         if (inMend && mendLying(useMend.getState().stay, useGameStore.getState().clock)) {
           return { ...own, x: 0, z: 0 };
@@ -625,11 +651,14 @@ export function FlatGame({
               focusRef={focus}
               interior={interior}
               extras={scenery}
+              director={showcaseOn}
+              {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
               {...(inDeepEnd ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
-              {filmShot === null ? (
+              {filmShot === null && !showcaseOn ? (
                 <LocalPlayer
+                  key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
                   characterId={characterId}
                   start={start}
                   arrivals={arrivals}
@@ -643,11 +672,18 @@ export function FlatGame({
                   carrying={carrying}
                 />
               ) : null}
+              {showcaseOn ? (
+                <>
+                  <Kitchen3amStage objects={interior.objects} />
+                  {/* The real larder on the fridge's shelves, not the film's stock. */}
+                  <ContainerContents objects={interior.objects} />
+                </>
+              ) : null}
               {inFlat ? (
                 <>
-                  <Roommates />
+                  {showcaseOn ? null : <Roommates />}
                   {/* Tuesday's spots are Flat 3B's own furniture, so she lives there only. */}
-                  {interior.id === FLAT_3B.id ? (
+                  {interior.id === FLAT_3B.id && !showcaseOn ? (
                     <FlatCat objects={interior.objects} seed={seed ?? FLAT_3B.id} />
                   ) : null}
                   <DeviceAnimator objects={interior.objects} motion={motion} />
@@ -751,7 +787,7 @@ export function FlatGame({
         wants the brake under their thumb instead. Lane W's drive cluster
         takes that corner while they are driving.
       */}
-        {driving ? null : (
+        {driving || showcaseOn ? null : (
           <WayOut
             place={place}
             portals={walkThrough}
@@ -829,7 +865,8 @@ export function FlatGame({
             setOrdering(null);
           }}
         />
-        <Joystick onChange={input.setStick} side={stickSide} />
+        {showcaseOn ? null : <Joystick onChange={input.setStick} side={stickSide} />}
+        {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         {inFlat ? (

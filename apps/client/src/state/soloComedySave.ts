@@ -16,6 +16,7 @@
 import { z } from 'zod';
 import { BIT_ROLES, FLAT_FITTINGS, FLAT_SCARS } from '@roomate/content';
 import { comedyChoiceSchema } from '@roomate/shared';
+import { NO_SHOWCASE } from '@roomate/sim';
 import type { SoloComedy } from '../game/soloComedy.ts';
 
 const day = z.number().int().min(-1);
@@ -70,6 +71,8 @@ export const soloComedySchema = z.object({
         .lt(24 * 60),
     })
     .nullable(),
+  /* Older saves have none: the flat has had no showcase yet. */
+  showcase: z.object({ nightDay: z.number().int().min(-1), opened: z.boolean() }).optional(),
 });
 
 export type SoloComedySave = z.infer<typeof soloComedySchema>;
@@ -84,6 +87,7 @@ export function toComedySave(solo: SoloComedy): SoloComedySave {
     binHours: solo.binHours,
     fittings: solo.fittings,
     at: solo.at,
+    showcase: solo.showcase,
   };
 }
 
@@ -99,6 +103,7 @@ export function fromComedySave(saved: SoloComedySave): SoloComedy {
     binHours: saved.binHours,
     fittings: saved.fittings,
     at: saved.at,
+    showcase: saved.showcase ?? NO_SHOWCASE,
   };
 }
 

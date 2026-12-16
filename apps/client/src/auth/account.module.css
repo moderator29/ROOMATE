@@ -48,6 +48,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  align-self: stretch;
 }
 
 .heading {
@@ -263,6 +264,183 @@
   }
 }
 
+/* The step's own column. Re-keyed per step, so each step eases in. */
+.body {
+  min-width: 0;
+  animation: stepIn var(--dur-base) var(--ease);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inputTrailing {
+  padding-right: calc(var(--s-3) + 24px);
+}
+
+.trailing {
+  position: absolute;
+  top: 50%;
+  right: var(--s-3);
+  display: grid;
+  place-items: center;
+  color: var(--c-cream-soft);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ok {
+  color: var(--c-jade);
+}
+
+.no {
+  color: var(--c-coral-text);
+}
+
+.goodHint {
+  color: var(--c-jade);
+}
+
+.why {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.close {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* The code: one real input, four drawn boxes. */
+.codeBoxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 56px));
+  gap: var(--s-2);
+  justify-content: start;
+}
+
+.codeInput {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font-size: 16px; /* 16px stops iOS zooming into the box. */
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: 0;
+  outline: none;
+  opacity: 0.01;
+}
+
+.codeBox {
+  composes: well from '../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  height: 60px;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-cream);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.codeFilled {
+  transform: translateY(-1px);
+}
+
+.codeActive {
+  border-color: var(--c-gold);
+  box-shadow: var(--focus-ring);
+}
+
+.codeInvalid .codeBox {
+  border-color: var(--c-coral-text);
+}
+
+/* The strength hint: three bars and a line. */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: calc(var(--s-1) * -1);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.strengthBars {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 18px);
+  gap: 3px;
+  flex: none;
+}
+
+.strengthBar {
+  height: 4px;
+  background: var(--c-night-line);
+  border-radius: 2px;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.bar_weak {
+  background: var(--c-coral-text);
+}
+
+.bar_okay {
+  background: var(--c-warn);
+}
+
+.bar_strong {
+  background: var(--c-jade);
+}
+
+.strengthLine {
+  min-width: 0;
+}
+
+/* Free names under a taken one. */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+}
+
+/* The gate before the game: the evening flat, the card over it. */
+.gate {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gateWait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.scrimSolid {
+  background: color-mix(in srgb, var(--c-scrim) 55%, transparent);
+}
+
 /* The account panel, as it sits on the Den. */
 .account {
   display: flex;
@@ -309,6 +487,13 @@
 @keyframes scrimIn {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
   }
 }
 

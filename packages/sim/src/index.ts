@@ -71,6 +71,7 @@ export * from './journey/index.js';
 export * from './landlord/index.js';
 export * from './pet/index.js';
 export * from './spin/index.js';
+export * from './accounts/index.js';
 export * from './wardrobe/outfit.js';
 export * from './phone/index.js';
 export * from './homes/devices.js';

@@ -1,0 +1,25 @@
+{
+  "name": "@roomate/accounts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The account routes' server engine: emailed codes, usernames, sign-in. Server-only: never imported by the client.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@roomate/content": "workspace:*",
+    "@roomate/shared": "workspace:*",
+    "@roomate/sim": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

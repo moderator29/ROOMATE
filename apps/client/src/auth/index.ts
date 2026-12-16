@@ -1,14 +1,12 @@
-/** The account: the screens, and the store they read. */
+/** The account: the gate, the card, the panel, and the store they read. */
 
 export { AccountCard, type AccountCardProps } from './AccountCard.tsx';
+export { AccountGate } from './AccountGate.tsx';
 export { AccountPanel } from './AccountPanel.tsx';
-export { AuthField, type AuthFieldKind, type AuthFieldProps } from './AuthField.tsx';
+export { rememberRaccoonChoice } from './pendingRaccoon.ts';
 export {
-  PASSWORD_MIN,
-  isEmail,
   startSession,
   useSession,
-  type AccountBusy,
   type SessionStatus,
   type SessionStore,
   type SignedInPlayer,

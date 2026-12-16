@@ -9,25 +9,19 @@ import styles from './account.module.css';
 /**
  * Who you are signed in as, and the one button that changes it.
  *
- * This is also where the stored session is read: it asks on mount, which is
- * safe to do twice, so the account panel being on screen is enough for a
- * reload to land a player back in their own flat.
+ * This is also where the stored session is read when the Den is the first
+ * screen up: it asks on mount, which is safe to do twice.
  */
 export function AccountPanel(): React.JSX.Element {
   const status = useSession((s) => s.status);
   const player = useSession((s) => s.player);
-  const busy = useSession((s) => s.busy);
+  const leaving = useSession((s) => s.leaving);
   const signOut = useSession((s) => s.signOut);
-  const [opening, setOpening] = useState<'signin' | 'signup' | null>(null);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     startSession();
   }, []);
-
-  /* A reset link brings a player back needing a new password. Show the card. */
-  useEffect(() => {
-    if (status === 'recovering') setOpening('signin');
-  }, [status]);
 
   return (
     <Panel title={t('account.panel.heading')} testId="account-panel">
@@ -40,16 +34,18 @@ export function AccountPanel(): React.JSX.Element {
               <UserRound size={22} strokeWidth={2.4} />
             </span>
             <span className={styles.whoText}>
-              <span className={styles.whoName}>{player.displayName}</span>
+              <span className={styles.whoName} data-testid="account-name-shown">
+                {player.username === null ? player.displayName : `@${player.username}`}
+              </span>
               <span className={styles.whoEmail} data-testid="account-email-shown">
-                {t('account.signedin.as', { email: player.email })}
+                {t('account.signedin.as', { name: player.email })}
               </span>
             </span>
           </div>
           <Button
             variant="secondary"
             block
-            loading={busy === 'signout'}
+            loading={leaving}
             loadingLabel={t('account.busy.signout')}
             onClick={() => {
               void signOut();
@@ -61,25 +57,24 @@ export function AccountPanel(): React.JSX.Element {
         </div>
       ) : (
         <div className={styles.account}>
-          <span className={styles.whoName}>{t('account.guest.title')}</span>
-          <p className={styles.line}>{t('account.guest.line')}</p>
+          <p className={styles.line}>{t('account.welcome.why')}</p>
           <Button
             block
             onClick={() => {
-              setOpening('signin');
+              setOpening(true);
             }}
             testId="account-open"
           >
-            {t('account.guest.action')}
+            {t('account.action.signin')}
           </Button>
         </div>
       )}
 
       <AccountCard
-        open={opening !== null}
-        start={opening ?? 'signin'}
+        open={opening}
+        start="welcome"
         onClose={() => {
-          setOpening(null);
+          setOpening(false);
         }}
       />
     </Panel>

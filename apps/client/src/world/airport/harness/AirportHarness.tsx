@@ -16,6 +16,7 @@ import { OrbitControls } from '@react-three/drei';
 import { NeutralToneMapping, PCFShadowMap } from 'three';
 import { AIRPORT_CROWD, RAIL_REAL_SECONDS_PER_SIM_MINUTE, RIVERSIDE_INTL } from '@roomate/content';
 import { Apartment } from '../../../scene/Apartment.tsx';
+import { skyAt } from '../../../scene/lighting/timeOfDay.ts';
 import { AirportShell } from '../AirportShell.tsx';
 import { AirportWorld } from '../AirportWorld.tsx';
 import { FlightBoards } from '../FlightBoards.tsx';
@@ -91,6 +92,19 @@ export function AirportHarness(): React.JSX.Element {
   /* Day two, at the hour asked, running at the game's rate. */
   const started = useMemo(() => performance.now(), []);
   const startMinute = 1440 + hour * 60;
+  /* The light follows the hour: the noon sun scaled by the sky's own curve, so a night still is a night. */
+  const sky = useMemo(() => {
+    const now = skyAt(hour, [0, 0]);
+    const noon = skyAt(13, [0, 0]);
+    return {
+      sun: `#${now.sun.getHexString()}`,
+      sunIntensity: (2.6 * now.sunIntensity) / noon.sunIntensity,
+      fill: (0.6 * now.hemisphere) / noon.hemisphere,
+      skyColour: `#${now.sky.getHexString()}`,
+      ground: `#${now.ground.getHexString()}`,
+      backdrop: `#${now.backdrop.getHexString()}`,
+    };
+  }, [hour]);
   const minute = useCallback(
     () => startMinute + (performance.now() - started) / 1000 / RAIL_REAL_SECONDS_PER_SIM_MINUTE,
     [started, startMinute],
@@ -103,12 +117,13 @@ export function AirportHarness(): React.JSX.Element {
         gl={{ antialias: true, toneMapping: NeutralToneMapping }}
         camera={{ fov: view.fov ?? 35, near: 0.3, far: 6000, position: [...view.position] }}
       >
-        <color attach="background" args={['#b9cddd']} />
-        <fog attach="fog" args={['#c9d6df', 260, 4200]} />
-        <hemisphereLight args={['#eef3f6', '#8a8578', 0.6]} />
+        <color attach="background" args={[sky.backdrop]} />
+        <fog attach="fog" args={[sky.backdrop, 260, 4200]} />
+        <hemisphereLight args={[sky.skyColour, sky.ground, sky.fill]} />
         <directionalLight
           position={[120, 160, 90]}
-          intensity={2.6}
+          color={sky.sun}
+          intensity={sky.sunIntensity}
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-120}

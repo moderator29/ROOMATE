@@ -252,15 +252,13 @@ function buildParking(s: Structure): void {
       );
     }
   }
-  /* The roof deck's lamp posts, the stair towers and the entry sign. */
+  /* The roof deck's lamp posts and the stair towers; its lit name is the brand's (`AirportBrand`). */
   const roof = (g.decks - 1) * g.storey;
   for (let x = g.x0 + 10; x < g.x1; x += 20) s.cylinder('steel', [x, roof, mz], 0.08, 0.1, 6, 8);
   for (const x of [g.x0 - 2, g.x1 + 2]) {
     s.box('glass', [x, (roof + 4) / 2, g.z0 + 4], [4, roof + 4, 5]);
     s.box('cladding', [x, roof + 4.2, g.z0 + 4], [4.4, 0.4, 5.4]);
   }
-  s.box('dark', [mx, roof + 2.4, g.z0 - 0.2], [16, 2.2, 0.3]);
-  s.box('lit', [mx, roof + 2.4, g.z0 - 0.4], [14, 1.2, 0.05]);
   slab(s, 'road', g.x0 - 6, g.x1 + 6, g.z0 - 6, g.z1 + 4, 0.06);
   /* The access road from the through lanes. */
   slab(s, 'road', mx - 5, mx + 5, L.throughRoad[1], g.z0 - 6, 0.07);

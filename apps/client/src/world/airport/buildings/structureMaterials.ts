@@ -21,7 +21,7 @@ import {
   type Material,
   type Texture,
 } from 'three';
-import { FACADE_SETS } from '@roomate/content';
+import { AIRPORT_NIGHT_FRONT, FACADE_SETS } from '@roomate/content';
 import { surfaceMaterial } from '../field/surfaces.ts';
 import type { StructureSlot } from './structure.ts';
 
@@ -88,6 +88,10 @@ function seamMaps(): { normal: CanvasTexture; rough: CanvasTexture } {
 
 let made: Map<StructureSlot, Material> | null = null;
 
+/** The glazing's own faint glow by day, and how far the scanned asphalt is lifted. */
+const GLASS_DAY_EMISSIVE = '#0b1418';
+const ROAD_LIFT = 2.2;
+
 /** The shared material for every slot, made on first use. */
 export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
   if (made !== null) return made;
@@ -112,7 +116,7 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
         color: '#3d5866',
         metalness: 0.85,
         roughness: 0.05,
-        emissive: '#0b1418',
+        emissive: GLASS_DAY_EMISSIVE,
       }),
     ],
     ['concrete', surfaceMaterial('concrete', 3, { tint: '#efece6' })],
@@ -133,7 +137,7 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
      * A mid asphalt grey. The scanned asphalt is nearly black on its own, so
      * it is lifted past white: the kerb road reads as road, not a void.
      */
-    ['road', surfaceMaterial('asphalt', 4, { lift: 2.2 })],
+    ['road', surfaceMaterial('asphalt', 4, { lift: ROAD_LIFT })],
     /* The hall's inner ceiling, seen from below: warm and matte. */
     [
       'ceiling',
@@ -151,6 +155,27 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ['hivis', new MeshStandardMaterial({ color: '#d4e04a', emissive: '#2a2e08', roughness: 0.5 })],
   ]);
   return made;
+}
+
+/**
+ * Night on the landside: the glazing glows blue with the lit halls behind
+ * it, and the road is wet, so it is darker and smoother and takes the
+ * lights. Day puts both back. The materials are the airport's own, so
+ * every pane and lane changes together.
+ */
+export function setLandsideNight(night: boolean): void {
+  const all = structureMaterials();
+  const glass = all.get('glass');
+  const road = all.get('road');
+  const look = AIRPORT_NIGHT_FRONT;
+  if (glass instanceof MeshStandardMaterial) {
+    glass.emissive.set(night ? look.glazing.colour : GLASS_DAY_EMISSIVE);
+    glass.emissiveIntensity = night ? look.glazing.intensity : 1;
+  }
+  if (road instanceof MeshStandardMaterial) {
+    road.roughness = night ? look.wetRoad.roughness : 1;
+    road.color.setScalar(ROAD_LIFT * (night ? look.wetRoad.darken : 1));
+  }
 }
 
 /** Let go of the materials, when the airport is left. */

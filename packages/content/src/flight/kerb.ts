@@ -33,6 +33,32 @@ export const AIRPORT_KERB = {
 } as const;
 
 /**
+ * The terminal front at night, the way a real one glows after dark: a warm
+ * orange line along the canopy's edge, blue light through the glazing, the
+ * kerb road wet so every light lays a coloured streak across it, and a lit
+ * clock under the canopy between the two doors.
+ */
+export const AIRPORT_NIGHT_FRONT = {
+  canopyLine: { colour: '#ff9a3c', dayColour: '#d9d4c8', heightM: 0.14, glowDepthM: 1.6 },
+  glazing: { colour: '#1f4f96', intensity: 0.38 },
+  /** The kerb road after rain: smoother, so it takes the sky and the streaks. */
+  wetRoad: { roughness: 0.42, darken: 0.82 },
+  streaks: {
+    /** Metres a streak runs across the road toward the viewer, and its width. */
+    lengthM: 11,
+    widthM: 1.2,
+    strength: 0.95,
+    /** The through lanes nearer the viewer take the same lights, fainter. */
+    farShare: 0.45,
+    orange: '#ff9a3c',
+    yellow: '#ffc72e',
+    blue: '#3d86ff',
+    red: '#ff4a3a',
+  },
+  clock: { at: [17, 4.9, 45.2] as const, radiusM: 0.48, face: '#fbf7ee', ink: '#1b1d20' },
+} as const;
+
+/**
  * Travellers outside the doors, just dropped off: one checks the board
  * through the glass, one is on the phone, two wait for the third. They
  * stand off the doors' line so the people walking in keep a clear path.

@@ -2772,3 +2772,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 2. **Rent-day countdown on the curved screen** (S, once the screen exists). The corner screen counts down to rent day in the landlord's gold, between the adverts.
 3. **Your tower's name on your papers** (S). Residence plates name the homes; show the name of the building a player lives in on their lease and their map pin.
 4. **Crowns light up by height at dusk** (S). Tower crowns and roof signs come on in groups, lowest first, so the skyline switches on in a wave rather than all at once.
+
+### Lane 1, 16 Dec: faces and the first play
+
+1. **Face reactions over the network** (S). Send the event, not the face: each client plays `reactionFace` from the same cue, so a prank looks the same in both tabs.
+2. **A photo mode with an expression wheel** (M). The player poses his raccoon with any of the 33 faces and shares the still. This is the invite hook made visible.
+3. **Daily gag as a fridge note** (S). Tomorrow's gag is teased as a sticky note on the fridge at day end. Tapping it plays tomorrow.
+4. **Reaction chains** (M). A witness's face triggers a line from a roommate who saw it (a disgusted face, then "Who left this?"), using the remark system already in the flat.
+

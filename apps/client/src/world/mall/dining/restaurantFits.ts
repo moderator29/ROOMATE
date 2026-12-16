@@ -142,8 +142,17 @@ const noodleBar: Layout = (r) => {
   }
   counterRow(r, 'timber-stool', 0.6);
   for (const u of [-1.2, 0.4, 2.0]) lamp(r, u, r.counterD - 0.3);
-  /* A string of lanterns down the middle of the room, over the walk to the pass. */
-  for (const d of [1.6, 3.1, 4.6, 6.1]) lamp(r, 0, d);
+  /*
+   * A string of lanterns down the room, over the walk to the pass, swinging
+   * side to side and stopping short of the back so the brand sign over the
+   * pass reads clear from the door.
+   */
+  for (const [u, d] of [
+    [-0.9, 1.6],
+    [0.9, 3.1],
+    [-0.9, 4.6],
+  ] as const)
+    lamp(r, u, d);
   noodleBarExtras(r, wallU);
 };
 
@@ -169,7 +178,8 @@ function noodleBarExtras(r: Room, wallU: number): void {
         (row + k) % 3 === 0 ? c.wallTrim : N.white,
       );
   f.put('darkMetal', mu - 0.25, 0.45, md, 0.04, 0.08, 0.22);
-  f.mark({ kind: 'queue', u: mu - 0.75, d: md, du: -1, dd: 0, faceU: 1, faceD: 0 });
+  /* Stood back far enough that a hand at the buttons stops at the glass. */
+  f.mark({ kind: 'queue', u: mu - 1.0, d: md, du: -1, dd: 0, faceU: 1, faceD: 0 });
   /* The water station on the left: a steel cabinet, a jug, a stack of cups. */
   f.put('steel', -mu, 0.45, md, 0.5, 0.9, 0.7);
   f.cyl('glass', -mu, 0.9, md - 0.15, 0.08, 0.26);

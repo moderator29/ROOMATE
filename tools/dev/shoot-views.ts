@@ -7,6 +7,8 @@
  * - each `name=query` is appended to `baseUrl` and saved as `<outDir>/<name>-<w>x<h>.jpg`.
  *
  * The dev server must already be up. Console errors and warnings are printed.
+ * `SHOOT_STORAGE`, if set, is a JSON object of localStorage entries written
+ * before each page loads (a saved profile, so the game opens straight on play).
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -21,6 +23,7 @@ if (base === undefined || outDir === undefined || shots.length === 0) {
   process.exit(1);
 }
 mkdirSync(outDir, { recursive: true });
+const storage = JSON.stringify(JSON.parse(process.env['SHOOT_STORAGE'] ?? '{}'));
 const sizes = sizeList.split(',').map((s) => s.split('x').map(Number) as [number, number]);
 const bundled = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({
@@ -44,6 +47,10 @@ for (const [w, h] of sizes) {
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript((entries: string) => {
+      for (const [key, value] of Object.entries(JSON.parse(entries) as Record<string, string>))
+        window.localStorage.setItem(key, value);
+    }, storage);
     const cut = shot.indexOf('=');
     const name = shot.slice(0, cut);
     const path = join(outDir, `${name}-${w}x${h}.jpg`);

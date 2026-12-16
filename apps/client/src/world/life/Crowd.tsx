@@ -699,7 +699,12 @@ function CrowdDrawn({
       ))}
       {models.map((model, index) =>
         model === null ? null : (
-          <ModelBoundary key={`${index}-${model}`} name={model}>
+          /*
+           * No arrival fade: a near slot's materials are its own (`CrowdNear`), and a
+           * fade cloned over them left seated people half see-through under a still
+           * camera (the founder's Long Pull counter, 16 December). A body is solid.
+           */
+          <ModelBoundary key={`${index}-${model}`} name={model} fade={false}>
             <CrowdNear model={model} index={index} near={near} />
           </ModelBoundary>
         ),

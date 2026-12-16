@@ -2810,3 +2810,9 @@ Images: `yacht-refs-superyacht-aerials-1.png`, `yacht-refs-superyacht-aerials-2.
 ````text
 Some options to give to the yatch agents to upgrade small from this views you get the looks and should not only be 1 few mores okay same as that riverside terminal more areas like that but different name and looks you get those would make it a whole city vibes you get make it clean and vibrant
 ````
+
+## Follow-up 12 (16 Dec), word for word: Film 4 may run to 8 minutes; Film 1 gets neighbour and friend visits
+
+````text
+Bro if the film 4 can go over 5 mins that would make it get everywhere in the entire game I prefer it does pass the 5 mins even if it would get to 8 mins you get I want that big serious work have gone down also make it possible you go from a flat and enter Neigbour room too you get you know and they open it should be done by film 1 I guess it part contain flat so that action should happen and like friends Neigbour or next door or also one too that going shopping with a friend or going to visit a friend in another area you get the flow from my flat to road to cab to his place to the lift to enter and to get to his room and knock button when Knock it come and open it and you know and so on.. this are stuffs I need in film 1 too quick sharp and they friends Neigbour should show they talking you get what I mean when i get there to come open door and my knocking sound it should not be too loud you get and make it unique clean sharp and lovely!!! Clean easy additions please let's get this done asap all this works okay ?!  Use more Meshy for this if need be you get make all this clean sharp and lovely okay ?!
+````

@@ -99,21 +99,20 @@ export function Hero(): React.JSX.Element {
         </div>
         <span className={styles.shadeSide} aria-hidden="true" />
         <span className={styles.shadeLow} aria-hidden="true" />
+        <span className={styles.shadeTop} aria-hidden="true" />
         <span className={styles.glint} aria-hidden="true" />
 
         <div className={styles.content}>
           <p className={styles.eyebrow} style={delay(BEAT.eyebrow)}>
             <Decode text={HERO.eyebrow} delay={BEAT.eyebrow} />
           </p>
+          <Flourish kind="line" delay={BEAT.eyebrow + 200} className={styles.flourish} />
           <h1 id="hero-title" className={styles.title}>
             {HERO.headline.map((line, index) => (
               <span key={line} className={styles.line}>
                 <span className={styles.lineInner} style={delay(BEAT.title + index * BEAT.line)}>
                   {line}
                 </span>
-                {index === 0 ? (
-                  <Flourish kind="line" delay={BEAT.title + 260} className={styles.flourish} />
-                ) : null}
               </span>
             ))}
           </h1>

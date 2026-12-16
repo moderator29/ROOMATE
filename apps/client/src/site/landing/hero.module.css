@@ -118,6 +118,23 @@
     );
 }
 
+/* The band under the bar: the street goes soft and dark, so no sign reads through it. */
+.shadeTop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: 150px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--site-night-0) 78%, transparent) 0%,
+    color-mix(in srgb, var(--site-night-0) 40%, transparent) 55%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(180deg, black 0%, black 45%, transparent 100%);
+  pointer-events: none;
+}
+
 /* One slow sheen that crosses the glass of the card now and then. */
 .glint {
   position: absolute;
@@ -212,8 +229,8 @@
 }
 
 .flourish {
-  flex: none;
-  margin-top: 0.12em;
+  display: flex;
+  margin: 0 0 10px;
 }
 
 .lede {

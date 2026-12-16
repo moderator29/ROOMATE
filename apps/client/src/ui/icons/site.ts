@@ -34,6 +34,25 @@ import {
   Volume2 as LucideVolume2,
   VolumeX as LucideVolumeX,
   X as LucideX,
+  Briefcase as LucideBriefcase,
+  Bus as LucideBus,
+  Car as LucideCar,
+  ChevronLeft as LucideChevronLeft,
+  ChevronRight as LucideChevronRight,
+  CircleHelp as LucideCircleHelp,
+  Compass as LucideCompass,
+  Film as LucideFilm,
+  House as LucideHouse,
+  Images as LucideImages,
+  Laugh as LucideLaugh,
+  Map as LucideMap,
+  Maximize2 as LucideMaximize2,
+  Newspaper as LucideNewspaper,
+  Pause as LucidePause,
+  Plus as LucidePlus,
+  Shirt as LucideShirt,
+  Snowflake as LucideSnowflake,
+  Wallet as LucideWallet,
 } from 'lucide-react';
 import { familyIcon } from './family.tsx';
 
@@ -62,3 +81,22 @@ export const Users = familyIcon(LucideUsers);
 export const Volume2 = familyIcon(LucideVolume2);
 export const VolumeX = familyIcon(LucideVolumeX);
 export const X = familyIcon(LucideX);
+export const Briefcase = familyIcon(LucideBriefcase);
+export const Bus = familyIcon(LucideBus);
+export const Car = familyIcon(LucideCar);
+export const ChevronLeft = familyIcon(LucideChevronLeft);
+export const ChevronRight = familyIcon(LucideChevronRight);
+export const CircleHelp = familyIcon(LucideCircleHelp);
+export const Compass = familyIcon(LucideCompass);
+export const Film = familyIcon(LucideFilm);
+export const House = familyIcon(LucideHouse);
+export const Images = familyIcon(LucideImages);
+export const Laugh = familyIcon(LucideLaugh);
+export const Map = familyIcon(LucideMap);
+export const Maximize2 = familyIcon(LucideMaximize2);
+export const Newspaper = familyIcon(LucideNewspaper);
+export const Pause = familyIcon(LucidePause);
+export const Shirt = familyIcon(LucideShirt);
+export const Snowflake = familyIcon(LucideSnowflake);
+export const Wallet = familyIcon(LucideWallet);
+export const Plus = familyIcon(LucidePlus);

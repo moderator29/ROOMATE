@@ -2,8 +2,9 @@
  * The live world behind the hero (docs/LANDING-BRIEF.md §5.1): Late Lane in
  * Lampside's nightlife quarter at eleven at night, the game's own street
  * with its lit windows, signs, parked cars and people, and three of the
- * approved raccoons in front of it. One is having dinner on the pavement,
- * one leans on the night, one crosses the road and back.
+ * approved raccoons in it: one in front with his phone and his moves, one
+ * eating a takeaway, one leaning on the night, one crossing the road and
+ * back, and a car pulling away down the lane.
  *
  * The camera breathes slowly and leans toward the pointer, so the street
  * has depth behind the headline. Loaded only after the hero's first paint
@@ -18,7 +19,10 @@ import { seedFromString } from '@roomate/sim';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import type { Motion } from '../../scene/motion.ts';
+import { VehicleFleetMesh, useFleetHandle } from '../../world/vehicle/VehicleFleet.tsx';
+import type { DrawnVehicle, VehicleLamps } from '../../world/vehicle/drawn.ts';
 import { QuarterScene } from '../../world/nightlife/QuarterScene.tsx';
+import { HeroRaccoon } from './HeroRaccoon.tsx';
 
 const SEED = seedFromString('lampside');
 /** Saturday night, eleven o'clock: the headline night, every venue busy. */
@@ -26,11 +30,11 @@ const DAY = 2;
 const MINUTE = 23 * 60;
 
 /** Down Late Lane toward the big board, a little lower than a person. */
-const EYE = new Vector3(8.6, 1.45, -9.6);
-const AIM = new Vector3(5.6, 3.4, -50);
+const EYE = new Vector3(8.7, 1.3, -10.2);
+const AIM = new Vector3(5.8, 1.9, -50);
 /** Held upright the frame is narrow: step back, widen, and look at the raccoons. */
-const EYE_TALL = new Vector3(9.0, 1.25, -12.0);
-const AIM_TALL = new Vector3(10.6, -3.4, -30);
+const EYE_TALL = new Vector3(9.4, 1.2, -11.0);
+const AIM_TALL = new Vector3(10.2, -2.6, -28);
 
 /** Metres the camera sways, and the seconds one sway takes. */
 const SWAY = 0.35;
@@ -47,11 +51,93 @@ interface Placed {
   readonly action: Motion['action'];
 }
 
-/** Dinner on the kerb in front, and a neighbour leaning by the door. */
+/** The one in front, with his phone and his moves (`HeroRaccoon.tsx`). */
+const STAR = { id: 'freeloader' as CharacterId, x: 9.7, z: -15.2, turn: -0.22 };
+
+/** Behind him: a neighbour leaning by the door, the Boss eating a takeaway. */
 const STANDING: readonly Placed[] = [
-  { id: 'freeloader', x: 10.0, z: -15.4, facing: -26, action: 'eat' },
   { id: 'nightowl', x: 10.9, z: -21.5, facing: -70, action: 'lean' },
+  { id: 'boss', x: 2.4, z: -21, facing: 40, action: 'eat' },
 ];
+
+/** One car down the lane, away from us, tail lights on. */
+const CAR = { x: 4.6, fromZ: -11, toZ: -90, speed: 7.5, rest: 7 };
+const CAR_LAMPS: VehicleLamps = { head: 1, tail: 1, indicator: 'none', reverse: false };
+
+function PassingCar(): React.JSX.Element {
+  const fleet = useFleetHandle();
+  useFrame(({ clock }) => {
+    const run = (CAR.fromZ - CAR.toZ) / CAR.speed;
+    const t = clock.getElapsedTime() % (run + CAR.rest);
+    const z = t < run ? CAR.fromZ - t * CAR.speed : CAR.toZ - 50;
+    const car: DrawnVehicle = {
+      x: CAR.x,
+      z,
+      facing: Math.PI,
+      kindId: 'sedan',
+      colour: '#7d1f22',
+      spin: (t * CAR.speed) / 0.31,
+      lamps: CAR_LAMPS,
+    };
+    fleet.current?.write([car], 0, 1, undefined, clock.getElapsedTime());
+  });
+  return <VehicleFleetMesh capacity={1} handle={fleet} />;
+}
+
+/**
+ * The two door lights over Late Lane. The quarter drops its door lights on
+ * its low tier, which left the club canopy a black slab on phones; the hero
+ * always wants these two, so on the low tier it hangs them itself.
+ */
+function LaneLights(): React.JSX.Element {
+  return (
+    <>
+      <pointLight
+        position={[2.2, 3.2, -46]}
+        color="#38e8ff"
+        intensity={26}
+        distance={16}
+        decay={1.6}
+      />
+      <pointLight
+        position={[11.2, 3.4, -42]}
+        color="#ffd9a0"
+        intensity={26}
+        distance={16}
+        decay={1.6}
+      />
+    </>
+  );
+}
+
+/** The neon on his back and a warm door light on his face, so he sits in the street. */
+function StarLight(): React.JSX.Element {
+  return (
+    <>
+      <pointLight
+        position={[STAR.x - 1.4, 2.3, STAR.z - 1.6]}
+        color="#4fd8ff"
+        intensity={9}
+        distance={5}
+        decay={1.6}
+      />
+      <pointLight
+        position={[STAR.x + 1.6, 2.0, STAR.z - 1.2]}
+        color="#ff5fa8"
+        intensity={6}
+        distance={4.5}
+        decay={1.6}
+      />
+      <pointLight
+        position={[STAR.x - 0.6, 1.6, STAR.z + 2.4]}
+        color="#ffcf8a"
+        intensity={3.2}
+        distance={5}
+        decay={1.6}
+      />
+    </>
+  );
+}
 
 /** The one crossing the lane: from kerb to kerb and back, in no hurry. */
 const CROSSER = { id: 'gymbro' as CharacterId, fromX: 1.2, toX: 9.4, z: -27, speed: 1.1 };
@@ -214,7 +300,11 @@ export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
           seed={SEED}
           viewer={viewer}
         />
+        <StarLight />
+        {tier === 'low' ? <LaneLights /> : null}
+        <PassingCar />
         <Suspense fallback={null}>
+          <HeroRaccoon characterId={STAR.id} position={[STAR.x, 0, STAR.z]} turn={STAR.turn} />
           {STANDING.map((who) => (
             <Still key={who.id} who={who} />
           ))}

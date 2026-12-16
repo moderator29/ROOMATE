@@ -1,0 +1,123 @@
+.band {
+  position: relative;
+  margin: clamp(24px, 5vh, 48px) max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      60% 140% at 0% 0%,
+      color-mix(in srgb, var(--site-violet) 30%, transparent),
+      transparent 70%
+    ),
+    var(--site-night-1);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 22px clamp(18px, 3vw, 36px);
+}
+
+.glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--site-text) 10%, transparent);
+  color: var(--site-text);
+}
+
+.words {
+  flex: 1 1 280px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--site-gold-light);
+  font-size: var(--site-t-caption);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 2px 0;
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-heading);
+  font-weight: 700;
+  color: var(--site-text);
+}
+
+.line {
+  margin: 0;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-small);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 999px;
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--motion-state) var(--ease-smooth);
+}
+
+.action:hover {
+  border-color: var(--site-gold);
+}
+
+/* Snow, drawn in CSS: a few soft dots falling at their own pace. */
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flake:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  opacity: 0.4;
+}
+
+.flake {
+  position: absolute;
+  top: -10px;
+  left: calc(var(--n) * 5.6% + 2%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--site-text);
+  opacity: 0.55;
+  animation: fall calc(6s + var(--n) * 0.37s) linear infinite;
+  animation-delay: calc(var(--n) * -0.9s);
+}
+
+@keyframes fall {
+  to {
+    transform: translate(18px, 160px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}

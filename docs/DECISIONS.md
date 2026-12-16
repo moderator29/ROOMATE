@@ -3931,3 +3931,7 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 ## 16 December 2026: film lengths, and sleet in the city
 
 The founder asked for Film 1, "Meet the Roommates", at about 5 minutes, with Films 2 and 3 at about 3 minutes. This replaces the 2:20 to 3:20 in `docs/pitch/THREE-FILMS.md` for Film 1. He also asked for rain mixed with snow, and for townsfolk holding conversations like real life. Both go into the game itself, with tests, not only into the films, so the films show the real game. The details are in `docs/pitch/FILM-CREATIVE-NOTES.md` §0b.
+
+## 16 December 2026: real physical actions in the game, with Meshy approved for them
+
+The founder wants raccoons and townsfolk to do real physical things: bend down and pick items up, and sweep or clean the floor with the dirt really moving and going. These are built as game actions, with clips, props and effects, and used in play, not only in the films. The films then recapture them. Where a prop or model is missing, Meshy may be used: up to a further 500 credits for this work, spent only where it is worth it, with the credits used reported. A second agent joins Film 1 to build these actions and film the new places.

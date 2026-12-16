@@ -196,17 +196,18 @@ function Light({
         shadow-camera-far={300}
       />
       {/* A warm wash under each platform canopy, day and night. */}
-      {RIVERSIDE_CENTRAL.platforms.islands.flatMap((z) =>
-        [-30, 10].map((x) => (
-          <pointLight
-            key={`canopy${x}:${z}`}
-            position={[x, RIVERSIDE_CENTRAL.platforms.canopyHeight - 0.5, z]}
-            intensity={night ? 0 : 90}
-            distance={30}
-            color={STATION_CITY.lamps.pool}
-          />
-        )),
-      )}
+      {!night &&
+        RIVERSIDE_CENTRAL.platforms.islands.flatMap((z) =>
+          [-30, 10].map((x) => (
+            <pointLight
+              key={`canopy${x}:${z}`}
+              position={[x, RIVERSIDE_CENTRAL.platforms.canopyHeight - 0.5, z]}
+              intensity={90}
+              distance={30}
+              color={STATION_CITY.lamps.pool}
+            />
+          )),
+        )}
       {night && (
         <>
           {[-20, 0, 20].map((x) => (

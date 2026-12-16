@@ -2725,3 +2725,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **Penthouses and roof signs at night.** A lit top floor or a rooftop sign on a few towers per block, so the night skyline has landmarks, not only lit flats. Small.
 - **Taxis in a fleet colour.** The rank taxis use the procedural taxi's first paint and read white from the air; a fleet livery (one colour, the roof lamp lit) makes them read as taxis at any distance. Small.
 - **Windows that switch off through the night.** Drive `TOWER_ROOMS.occupancy` from the sim clock, so flats go dark one by one after midnight and come back on at dawn. Small to medium.
+
+## Second unit, Film 1, 16 December (physical actions)
+
+1. **A roommate who sweeps when the floor is bad.** Roommate AI already picks chores; weight Sweep Floor by the worst patch's dirt, and have the crumbs move for him as they do for the player (the store needs his progress). Small.
+2. **Footprints in the hall on sleet days.** Wet prints from the door that dry over an hour, and that only the mop takes away. Reuses the crumb instancing. Medium.
+3. **The AC remote as a thing in the flat.** One remote, on the coffee table, that someone has to hold to use: two raccoons reaching for it is the gag, and the game gets a reason to argue about the temperature. Medium.
+4. **Dust under the rug.** If a raccoon sweeps on the rug and the dustpan phase is interrupted, the pile goes "under the rug" and comes back as a smell bubble a day later. Small, and very on-brand.
+5. **Hold-to-sweep on touch.** On phones a long press on Sweep plays the strokes for as long as the thumb is down, so you feel the crumbs move. Small.

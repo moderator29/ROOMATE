@@ -23,7 +23,7 @@ import {
   THING_SIZE,
   catalogueItem,
   mealDef,
-  shapeFor,
+  shapeOfItem,
   type ThingShape,
 } from '@roomate/content';
 import { ball, box, cylinder, round, type Part } from '../props/shapes.tsx';
@@ -55,7 +55,9 @@ export function lookOf(itemId: string): ThingLook {
   // A cooked pot is not in the catalogue — it was made, not bought — and it
   // is the one thing in the kitchen that should read as a bowl of dinner.
   const shape: ThingShape =
-    mealDef(itemId) !== undefined ? 'pot' : shapeFor(catalogueItem(itemId)?.category ?? 'oddment');
+    mealDef(itemId) !== undefined
+      ? 'pot'
+      : shapeOfItem(itemId, catalogueItem(itemId)?.category ?? 'oddment');
   const palette = THING_COLOURS[shape];
   const colour = palette[shade(itemId, palette.length)] ?? PROPS.applianceShade;
   return { shape, size: THING_SIZE[shape], colour };
@@ -104,6 +106,19 @@ export function thingParts(itemId: string): Part[] {
       return [
         round(colour, [0, h * 0.34, 0], [w, h * 0.68, d]),
         round(colour, [0, h * 0.82, 0], [w * 0.88, h * 0.4, d * 0.88]),
+      ];
+    case 'can':
+      return [
+        cylinder(colour, [0, h * 0.47, 0], [w / 2, w / 2, h * 0.86]),
+        // The pale band that makes it a drink, and the bright rim and lid.
+        cylinder(PROPS.paper, [0, h * 0.5, 0], [w / 2 + 0.002, w / 2 + 0.002, h * 0.22]),
+        cylinder(PROPS.applianceShade, [0, h * 0.95, 0], [w * 0.42, w / 2, h * 0.1]),
+      ];
+    case 'phone':
+      return [
+        round(colour, [0, h / 2, 0], [w, h, d]),
+        // The screen on its face, lit a little.
+        box(PROPS.glowWarm, [0, h / 2, d / 2 + 0.001], [w * 0.86, h * 0.88, 0.002]),
       ];
   }
 }

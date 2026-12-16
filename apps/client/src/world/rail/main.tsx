@@ -4,12 +4,17 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../styles/global.css';
 import { RailHarness } from './RailHarness.tsx';
+import { RideHarness } from './ride/RideHarness.tsx';
 
 const host = document.getElementById('root');
 if (host !== null) {
   createRoot(host).render(
     <StrictMode>
-      <RailHarness />
+      {new URLSearchParams(window.location.search).get('view') === 'ride' ? (
+        <RideHarness />
+      ) : (
+        <RailHarness />
+      )}
     </StrictMode>,
   );
 }

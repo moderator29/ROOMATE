@@ -544,7 +544,11 @@ export function StreetScene({
           cold={winter || isWetWeather(weather.id)}
         />
         <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
-        <Pigeons square={MARKET_ROW_LAYOUT.square} viewerRef={viewer} />
+        <Pigeons
+          square={MARKET_ROW_LAYOUT.square}
+          buildings={MARKET_ROW_LAYOUT.buildings}
+          viewerRef={viewer}
+        />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
         <Traffic
           drivenRef={fleetDriven}

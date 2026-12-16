@@ -1775,6 +1775,8 @@ export const REFUSAL = {
   guest: 'Not yours to touch. You are a guest here.',
   alreadyWearing: 'Already on your feet.',
   alreadySet: 'Already done. Look at it.',
+  /* The TV on its socket, pulled out: the thing to do is in reach. */
+  unplugged: 'Not plugged in. The socket is right there.',
 } as const;
 
 /**

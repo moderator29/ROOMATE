@@ -6,7 +6,15 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MEET_SETS, MEET_SLOT_TAKES, MEET_TAKE_SLOTS } from '../../packages/content/src/index.ts';
+import {
+  FLOOR_DIRT,
+  FLOOR_PATCHES,
+  MEET_SETS,
+  MEET_SLOT_TAKES,
+  MEET_TAKE_SLOTS,
+  sweepBeats,
+} from '../../packages/content/src/index.ts';
+import { sweepStand } from '../../packages/sim/src/clean/floorDirt.ts';
 
 const lengths = JSON.parse(readFileSync('tools/voiceover/lengths.json', 'utf8')) as Record<
   string,
@@ -60,4 +68,28 @@ describe('film 1 slot takes', () => {
       });
     }
   });
+
+  it.each(FLOOR_PATCHES.map((patch) => patch.id))(
+    'blocks a sweep of %s where the sim puts the broom on the crumbs',
+    (id) => {
+      const patch = FLOOR_PATCHES.find((p) => p.id === id);
+      if (patch === undefined) throw new Error(id);
+      const sweep = sweepBeats(id, 0, 10, 'neutral');
+      const first = sweepStand(patch, 0);
+      const last = sweepStand(patch, FLOOR_DIRT.sweepShare);
+      expect(sweep.start[0]).toBeCloseTo(first.x);
+      expect(sweep.start[1]).toBeCloseTo(first.z);
+      expect(sweep.end[0]).toBeCloseTo(last.x);
+      expect(sweep.end[1]).toBeCloseTo(last.z);
+      expect(sweep.beats[0]?.facing).toBeCloseTo(first.facing);
+      /* Halfway through his working move he is where the sim has him. */
+      const move = sweep.beats[0];
+      if (move?.path === undefined) throw new Error('no working move');
+      const mid = (move.from + move.to) / 2;
+      const at = sweepStand(patch, (mid / 10) * 1);
+      const [a, b] = [move.path[0], move.path[1]];
+      if (a === undefined || b === undefined) throw new Error('short path');
+      expect(Math.hypot((a[0] + b[0]) / 2 - at.x, (a[1] + b[1]) / 2 - at.z)).toBeLessThan(0.01);
+    },
+  );
 });

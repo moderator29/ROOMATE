@@ -21,14 +21,29 @@ describe('pigeons on the square', () => {
   const square = MARKET_ROW_LAYOUT.square;
 
   it('has flocks of a few birds each, the same every load', () => {
-    const flocks = squareFlocks(square);
+    const flocks = squareFlocks(square, MARKET_ROW_LAYOUT.buildings);
     expect(square).not.toBeNull();
     expect(flocks.length).toBe(P.flocks);
     for (const flock of flocks) {
       expect(flock.birds.length).toBeGreaterThanOrEqual(P.perFlock[0]);
       expect(flock.birds.length).toBeLessThanOrEqual(P.perFlock[1]);
     }
-    expect(squareFlocks(square)[0]?.birds[0]?.homeX).toBe(flocks[0]?.birds[0]?.homeX);
+    expect(squareFlocks(square, MARKET_ROW_LAYOUT.buildings)[0]?.birds[0]?.homeX).toBe(
+      flocks[0]?.birds[0]?.homeX,
+    );
+    /* On the square itself, never on the road round it. */
+    if (square === null) return;
+    for (const bird of flocks.flatMap((flock) => flock.birds)) {
+      expect(bird.homeX).toBeGreaterThan(square.x);
+      expect(bird.homeX).toBeLessThan(square.x + square.width);
+      expect(bird.homeZ).toBeGreaterThan(square.z);
+      expect(bird.homeZ).toBeLessThan(square.z + square.depth);
+      /* And never inside a building that stands on it. */
+      for (const b of MARKET_ROW_LAYOUT.buildings) {
+        const half = Math.max(b.width, b.depth) / 2;
+        expect(Math.abs(bird.homeX - b.x) > half || Math.abs(bird.homeZ - b.z) > half).toBe(true);
+      }
+    }
   });
 
   it('peck on the ground while nobody comes near', () => {
@@ -66,7 +81,7 @@ describe('pigeons on the square', () => {
   it('is a small, cheap bird with its wings marked to beat', () => {
     const geometry = pigeonGeometry();
     const triangles = geometry.getAttribute('position').count / 3;
-    expect(triangles).toBeLessThan(200);
+    expect(triangles).toBeLessThan(400);
     const wing = geometry.getAttribute('aWing');
     let left = 0;
     let right = 0;

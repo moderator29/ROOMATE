@@ -901,8 +901,9 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/living/plant-monstera',
       kind: 'plant',
       room: 'living',
-      x: 5.4,
-      z: 1.4,
+      /* In the corner by the sideboard, out of the walkway the broom sweeps. */
+      x: 7.6,
+      z: 1.25,
       width: 0.7,
       depth: 0.62,
       height: 0.8,
@@ -2119,10 +2120,11 @@ export const FLAT_3B: ApartmentDef = {
      * action (`BODY_WORK`).
      */
     {
+      /* On the wall behind the TV stand at skirting height, its lead run to the stand. */
       id: 'socket-tv',
       kind: 'socket',
       room: 'living',
-      x: 3.3,
+      x: 4.55,
       z: 0.03,
       width: 0.11,
       depth: 0.03,
@@ -2130,7 +2132,7 @@ export const FLAT_3B: ApartmentDef = {
       elevation: 0.26,
       rotation: 0,
       solid: false,
-      interactAt: { x: 3.3, z: 0.62, facing: 180 },
+      interactAt: { x: 4.38, z: 0.62, facing: 165 },
       powers: 'tv',
     },
     {

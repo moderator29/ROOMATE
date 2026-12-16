@@ -110,14 +110,7 @@ export function cutGarment(source: SkinSource, spec: GarmentCutSpec): SkinnedGar
   const width = spec.trimWidth * tall;
   const edge = fromEdge(pos, topo, width * 2);
   const normal = normals(pos, cloth.tris);
-  const clear = clearance(
-    cloth,
-    pos,
-    normal,
-    topo,
-    shingles,
-    spec.furCover * tall,
-  );
+  const clear = clearance(cloth, pos, normal, topo, shingles, spec.furCover * tall);
 
   const stand = spec.thickness * tall;
   /* Negative on the collar, cuffs and hem, positive on the body of the garment. */
@@ -140,9 +133,18 @@ export function cutGarment(source: SkinSource, spec: GarmentCutSpec): SkinnedGar
    * the normals ride along in the rest slot and are cut the same way.
    */
   const line = evenLine(band, topo);
-  const whole: Cloth = { pos, rest: normal, joints: cloth.joints, weights: cloth.weights, tris: cloth.tris };
+  const whole: Cloth = {
+    pos,
+    rest: normal,
+    joints: cloth.joints,
+    weights: cloth.weights,
+    tris: cloth.tris,
+  };
   const trimPart = clip(whole, line);
-  const bodyPart = clip(whole, line.map((x) => -x));
+  const bodyPart = clip(
+    whole,
+    line.map((x) => -x),
+  );
   return joinParts(trimPart, bodyPart);
 }
 
@@ -176,7 +178,11 @@ function evenLine(band: Float32Array, topo: Topology): Float32Array {
 function joinParts(trimPart: Cloth, bodyPart: Cloth): SkinnedGarmentArrays {
   const first = trimPart.pos.length / 3;
   const count = first + bodyPart.pos.length / 3;
-  const join = <T extends Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>>(a: T, b: T, make: (size: number) => T): T => {
+  const join = <T extends Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>>(
+    a: T,
+    b: T,
+    make: (size: number) => T,
+  ): T => {
     const out = make(a.length + b.length);
     out.set(a);
     out.set(b, a.length);
@@ -358,7 +364,11 @@ function keepBody(cloth: Cloth, tall: number): { cloth: Cloth; tall: number; shi
       weights[i * 4 + k] = cloth.weights[v * 4 + k] ?? 0;
     }
   });
-  return { cloth: { pos, rest: new Float32Array(pos), joints, weights, tris: keptTris }, tall, shingles };
+  return {
+    cloth: { pos, rest: new Float32Array(pos), joints, weights, tris: keptTris },
+    tall,
+    shingles,
+  };
 }
 
 /**

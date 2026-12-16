@@ -270,8 +270,12 @@ export function clip(cloth: Cloth, side: Float32Array): Cloth {
     const t = da / (da - db);
     const id = pos.length / 3;
     for (let c = 0; c < 3; c += 1) {
-      pos.push(at(cloth.pos, a * 3 + c) + t * (at(cloth.pos, b * 3 + c) - at(cloth.pos, a * 3 + c)));
-      rest.push(at(cloth.rest, a * 3 + c) + t * (at(cloth.rest, b * 3 + c) - at(cloth.rest, a * 3 + c)));
+      pos.push(
+        at(cloth.pos, a * 3 + c) + t * (at(cloth.pos, b * 3 + c) - at(cloth.pos, a * 3 + c)),
+      );
+      rest.push(
+        at(cloth.rest, a * 3 + c) + t * (at(cloth.rest, b * 3 + c) - at(cloth.rest, a * 3 + c)),
+      );
     }
     blendSkin(cloth, a, b, t, 0, blendJoints, blendWeights);
     for (let c = 0; c < 4; c += 1) {

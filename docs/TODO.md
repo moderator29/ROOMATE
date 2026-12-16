@@ -9944,3 +9944,12 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 
 - [ ] Tune the chore keyframes against the stills (paws on the broom handle, the pick-up's reach)
 - [ ] The AC remote tug-of-war between two roommates (`docs/IDEAS.md`)
+
+## Founder's Film 2 v1 review (16 Dec, 6.5/10, target 8.5)
+
+- [ ] Mouths restyled game-wide: smaller, softer and lovely, with a shaded interior (faces lead)
+- [ ] No see-through or ghosted characters near the camera; close-up lenses never inside a body (faces lead plus each film's framer)
+- [ ] Train boarding through the clear doorway only, never a door leaf or line; check plane and car too (flows builder)
+- [ ] Busy background life: streets, moving traffic, stations, mall, airport; none in the flat (city-life lead)
+- [ ] A mall beat in Film 2 v2 (Film 2)
+- [ ] The same fixes applied in Film 1 and Film 3 (film leads)

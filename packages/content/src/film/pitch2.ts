@@ -679,7 +679,7 @@ const CLUB_INSIDE: Pitch2Shot = {
   seconds: 23.2,
   closeUps: [
     'You cannot beat a raccoon at night.',
-    'Five waters. And a receipt.',
+    /* The order at the bar plays on the wide: a close-up lens there sat inside the counter. */
     'Again. Without the dance.',
     'That was without the dance.',
   ],

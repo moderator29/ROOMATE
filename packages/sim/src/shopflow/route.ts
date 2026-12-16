@@ -37,12 +37,26 @@ export interface FloorPlan {
   readonly z0: number;
   readonly cols: number;
   readonly rows: number;
+  /** Each grid cell: 1 where a fixture's clearance covers its centre. */
+  readonly shut: Uint8Array;
   readonly cache: Map<string, readonly FloorPoint[]>;
+}
+
+/** Footprints with the ones wholly inside another left out: the goods on a table are the table. */
+function outermost(all: readonly FloorBlock[]): FloorBlock[] {
+  const within = (a: FloorBlock, b: FloorBlock): boolean =>
+    a.x - a.halfX >= b.x - b.halfX &&
+    a.x + a.halfX <= b.x + b.halfX &&
+    a.z - a.halfZ >= b.z - b.halfZ &&
+    a.z + a.halfZ <= b.z + b.halfZ;
+  return all.filter(
+    (a, i) => !all.some((b, j) => j !== i && within(a, b) && (!within(b, a) || j < i)),
+  );
 }
 
 /** A place's floor, ready to find ways across. */
 export function floorPlan(spots: PlaceFlowSpots): FloorPlan {
-  const footprints = spots.blocked ?? [];
+  const footprints = outermost(spots.blocked ?? []);
   const blocks = footprints.map((b) => ({
     x: b.x,
     z: b.z,
@@ -59,15 +73,22 @@ export function floorPlan(spots: PlaceFlowSpots): FloorPlan {
   for (const b of blocks) zs.push(b.z - b.halfZ, b.z + b.halfZ);
   const x0 = Math.min(...xs) - MARGIN_M;
   const z0 = Math.min(...zs) - MARGIN_M;
-  return {
-    footprints,
-    blocks,
-    x0,
-    z0,
-    cols: Math.ceil((Math.max(...xs) + MARGIN_M - x0) / CELL_M) + 1,
-    rows: Math.ceil((Math.max(...zs) + MARGIN_M - z0) / CELL_M) + 1,
-    cache: new Map(),
-  };
+  const cols = Math.ceil((Math.max(...xs) + MARGIN_M - x0) / CELL_M) + 1;
+  const rows = Math.ceil((Math.max(...zs) + MARGIN_M - z0) / CELL_M) + 1;
+  const shut = new Uint8Array(cols * rows);
+  for (const b of blocks) {
+    /* The cells whose centres fall strictly inside the clearance. */
+    const c0 = Math.max(0, Math.floor((b.x - b.halfX - x0) / CELL_M));
+    const c1 = Math.min(cols - 1, Math.ceil((b.x + b.halfX - x0) / CELL_M));
+    const r0 = Math.max(0, Math.floor((b.z - b.halfZ - z0) / CELL_M));
+    const r1 = Math.min(rows - 1, Math.ceil((b.z + b.halfZ - z0) / CELL_M));
+    for (let r = r0; r <= r1; r += 1) {
+      for (let c = c0; c <= c1; c += 1) {
+        if (inside(b, { x: x0 + c * CELL_M, z: z0 + r * CELL_M })) shut[r * cols + c] = 1;
+      }
+    }
+  }
+  return { footprints, blocks, x0, z0, cols, rows, shut, cache: new Map() };
 }
 
 function inside(b: FloorBlock, p: FloorPoint): boolean {
@@ -184,8 +205,7 @@ function search(
   };
   const start = cellOf(a);
   const goal = cellOf(b);
-  const open = (i: number): boolean =>
-    i === start || i === goal || blocks.every((block) => !inside(block, centre(i)));
+  const open = (i: number): boolean => i === start || i === goal || plan.shut[i] !== 1;
   const g = new Float64Array(cols * rows).fill(Infinity);
   const came = new Int32Array(cols * rows).fill(-1);
   const done = new Uint8Array(cols * rows);

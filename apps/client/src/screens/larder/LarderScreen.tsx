@@ -61,7 +61,7 @@ import { useSavedDay } from '../lifekit/useSavedDay.ts';
 import { ItemThumb } from '../../thumbs/index.ts';
 import styles from './larder.module.css';
 
-type Tab = 'stock' | 'cook' | 'list';
+export type Tab = 'stock' | 'cook' | 'list';
 
 const TABS: readonly {
   readonly id: Tab;
@@ -93,9 +93,23 @@ function applianceFromQuery(): ApplianceId | undefined {
   return undefined;
 }
 
-export function LarderScreen(): React.JSX.Element {
+export interface LarderScreenProps {
+  /** The tab it opens on: Cook, when the cooker opened it. */
+  readonly startOn?: Tab;
+  /**
+   * Open over the live flat rather than as its own screen: the back key
+   * closes it, and the flat stays behind it instead of its still.
+   */
+  readonly onClose?: () => void;
+}
+
+export function LarderScreen({
+  startOn = 'stock',
+  onClose,
+}: LarderScreenProps = {}): React.JSX.Element {
   useSavedDay();
-  const back = useRouter((s) => s.back);
+  const routerBack = useRouter((s) => s.back);
+  const back = onClose ?? routerBack;
   const at = useJarClock();
   const day = at.day;
   const toast = useToasts((s) => s.push);
@@ -126,7 +140,7 @@ export function LarderScreen(): React.JSX.Element {
     if (NEED_KEYS.every((key) => current[key] === 0)) patch({ needs: createNeeds() });
   }, [needs, patch]);
 
-  const [tab, setTab] = useState<Tab>('stock');
+  const [tab, setTab] = useState<Tab>(startOn);
   const [cooking, setCooking] = useState<RecipeDef | null>(null);
 
   const appliance = useMemo(() => applianceAt(nearby) ?? applianceFromQuery(), [nearby]);
@@ -167,6 +181,7 @@ export function LarderScreen(): React.JSX.Element {
       }}
       size="wide"
       testId="larder-screen"
+      backdrop={onClose === undefined}
     >
       <LifeLayout
         summary={

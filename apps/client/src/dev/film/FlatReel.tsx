@@ -18,6 +18,7 @@ import {
   DirectedStage,
   directorAzimuth,
   sceneClock,
+  type SceneClock,
 } from '../../comedy/directed/DirectedStage.tsx';
 import { positionAt } from '../../comedy/directed/stager.ts';
 import { FilmInterface } from './FilmInterface.tsx';
@@ -53,6 +54,15 @@ export interface FlatReelProps {
   readonly night: boolean;
   readonly interior?: InteriorDef;
   readonly children?: React.ReactNode;
+  /**
+   * A clock of the reel's own, shown to the capture script and read by the
+   * interface, when the scene clock is driven from it (a held freeze).
+   */
+  readonly clock?: SceneClock;
+  /** Inside the canvas: whatever drives the scene clock from `clock`. */
+  readonly inStage?: React.ReactNode;
+  /** Over the interface, never stepped back by a close-up: the answers. */
+  readonly over?: React.ReactNode;
 }
 
 export function FlatReel({
@@ -62,13 +72,16 @@ export function FlatReel({
   night,
   interior = FLAT_3B,
   children,
+  clock = sceneClock,
+  inStage,
+  over,
 }: FlatReelProps): React.JSX.Element {
   useEffect(() => {
-    window.__styleFrame = sceneClock;
+    window.__styleFrame = clock;
     return () => {
       delete window.__styleFrame;
     };
-  }, []);
+  }, [clock]);
   const set = useMemo(
     () => ({
       ...interior,
@@ -77,7 +90,7 @@ export function FlatReel({
     [interior, scene.struck],
   );
   const objects = useMemo(() => [...set.objects, ...scene.dressing], [set, scene.dressing]);
-  const time = useCallback(() => sceneClock.time, []);
+  const time = useCallback(() => clock.time, [clock]);
   const tilt = useCallback(
     () => tiltFor(scene, script.player, sceneClock.time),
     [scene, script.player],
@@ -92,12 +105,14 @@ export function FlatReel({
         homeLight={night ? NIGHT_HOME : DAY_HOME}
         outside="street"
       >
-        <DirectedStage scene={scene} objects={objects} />
+        {inStage}
+        <DirectedStage scene={scene} objects={objects} driven={inStage !== undefined} />
         <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
       </HouseScene>
       <FilmInterface script={script} seconds={seconds} time={time} tilt={tilt}>
         {children}
       </FilmInterface>
+      {over}
     </div>
   );
 }

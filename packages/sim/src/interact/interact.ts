@@ -148,7 +148,8 @@ export function resolveInteraction(
   if (!object) return { ok: false, reason: REFUSAL.unknownObject };
 
   const def = findInteraction(object.kind, verb);
-  if (!def) return { ok: false, reason: REFUSAL.noSuchVerb };
+  /* The player's resolver: a roommates' own verb is not his to ask for. */
+  if (!def || def.roommatesOnly === true) return { ok: false, reason: REFUSAL.noSuchVerb };
 
   if (actor.busy) return { ok: false, reason: REFUSAL.busy };
 
@@ -234,7 +235,7 @@ export function interactablesInRange(
   const found: Interactable[] = [];
   for (const object of world.apartment.objects) {
     const interactions = interactionsForKind(object.kind)
-      .filter((def) => offeredWithFeet(def, actor.feet))
+      .filter((def) => def.roommatesOnly !== true && offeredWithFeet(def, actor.feet))
       .map((def) => withFeetTag(def, actor.feet));
     if (interactions.length === 0) continue;
     const distance = distanceToObject(actor, object);

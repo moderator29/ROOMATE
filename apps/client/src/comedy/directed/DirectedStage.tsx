@@ -22,6 +22,7 @@ import {
   CONTAINER_TIMING,
   containerFor,
   getCharacter,
+  STAGE_CONTACT_SHADOW,
   type Blocking,
   type CharacterId,
   type DirectedLine,
@@ -51,7 +52,15 @@ import {
   stateAt,
   type Locate,
 } from './stager.ts';
+import { STAGE_ACTOR_PREFIX, stagedFeet, type StagedFeet } from './stageFeet.ts';
 import styles from './DirectedStage.module.css';
+
+declare global {
+  interface Window {
+    /** Dev only: where each staged raccoon's feet are, for the end-to-end check. */
+    __stageFeet?: () => readonly StagedFeet[];
+  }
+}
 
 /* Tuesday's rig and its skeleton tools are their own chunk, fetched when she turns up. */
 const CatRig = lazy(() => import('../../scene/CatRig.tsx').then((m) => ({ default: m.CatRig })));
@@ -146,6 +155,19 @@ function Director({
   return null;
 }
 
+/** Dev only: hands the end-to-end check a reading of the staged feet. */
+function FeetReading(): null {
+  const root = useThree((state) => state.scene);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return undefined;
+    window.__stageFeet = () => stagedFeet(root);
+    return () => {
+      delete window.__stageFeet;
+    };
+  }, [root]);
+  return null;
+}
+
 /** Suspends until every raccoon's model is in, then says so. */
 function Ready({ urls }: { readonly urls: readonly string[] }): React.JSX.Element {
   useGLTF([...urls]);
@@ -182,6 +204,7 @@ function Actor({
   const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
   const [carrying, setCarrying] = useState<readonly string[]>([]);
   const carried = useRef('');
+  const shadow = useRef<Group>(null);
 
   useFrame(() => {
     const state = stateAt(blocking, sceneClock.time, locate);
@@ -207,6 +230,12 @@ function Actor({
         : { kind: state.gesture.kind, startedMinute: state.gesture.from, seconds: 1.6 };
     const seat = state.rest === null ? undefined : objects.find((one) => one.id === state.rest);
     m.rest = seat === undefined ? null : (restFrameFor(seat, state.restPose, state.seat) ?? null);
+    /* On the floor under his feet while he stands; a seat or a bed holds him off it. */
+    const ground = shadow.current;
+    if (ground !== null) {
+      ground.position.set(state.x, CONTACT_LIFT_M, state.z);
+      ground.visible = m.rest === null;
+    }
     const key = state.carry.join(',');
     if (key !== carried.current) {
       carried.current = key;
@@ -215,9 +244,32 @@ function Actor({
   });
 
   return (
-    <>
+    <group name={`${STAGE_ACTOR_PREFIX}${id}`}>
       <CharacterRig characterId={id} motion={motion} carrying={carrying} />
-    </>
+      <ContactShadow ref={shadow} />
+    </group>
+  );
+}
+
+/** Just over the floor, so the floor never fights it. */
+const CONTACT_LIFT_M = 0.011;
+
+/** Stacked discs, widest first: a soft falloff with no texture to load or lose. */
+const CONTACT_STEPS = [1, 0.84, 0.68, 0.52, 0.36, 0.2] as const;
+
+/** The soft dark a staged raccoon stands in: the floor knows he is on it. */
+function ContactShadow({ ref }: { readonly ref: React.Ref<Group> }): React.JSX.Element {
+  const { radius, opacity } = STAGE_CONTACT_SHADOW;
+  const each = opacity / CONTACT_STEPS.length;
+  return (
+    <group ref={ref} name="stage-contact-shadow">
+      {CONTACT_STEPS.map((share) => (
+        <mesh key={share} rotation-x={-Math.PI / 2} renderOrder={2}>
+          <circleGeometry args={[radius * share, 28]} />
+          <meshBasicMaterial color="black" transparent opacity={each} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -501,6 +553,7 @@ export function DirectedStage({
       <Director scene={scene} locate={locate} driven={driven} />
       <Sound scene={scene} floor={floor} />
       <Doors scene={scene} />
+      <FeetReading />
       <ModelBoundary name="directed cast" broken={<MarkReady />} fade={false}>
         <Ready urls={urls} />
       </ModelBoundary>

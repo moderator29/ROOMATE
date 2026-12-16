@@ -11,7 +11,7 @@
  * byte of animation data.
  */
 
-import { Euler, Quaternion, type Object3D } from 'three';
+import { Euler, Quaternion, Vector3, type Object3D } from 'three';
 import { STAGE_IDLE, STAGE_POSES, STEADY_NECK, type PoseBone } from '@roomate/content';
 
 interface PosedBone {
@@ -30,7 +30,30 @@ export interface Stance {
   readonly bones: readonly PosedBone[];
   /** Hips up to the chest: where the clip's turn away from camera comes from. */
   readonly spine: readonly RestBone[];
+  /** The hips and the feet under them, so the stabiliser never lifts him off the floor. */
+  readonly ground?: Grounding | null;
 }
+
+/**
+ * What keeps the feet where the clip put them while the spine is pulled.
+ * The hips' position as the clip left it and as this last drew it, the way
+ * `ClipPose` keeps rotations, so a frame the mixer skips never stacks one
+ * correction on another.
+ */
+interface Grounding {
+  readonly hips: Object3D;
+  readonly feet: readonly Object3D[];
+  readonly clip: Vector3;
+  readonly drawn: Vector3;
+}
+
+/** The joints that carry his weight: each ankle and the ball of each foot. */
+const FEET = [
+  'mixamorig:LeftFoot',
+  'mixamorig:LeftToeBase',
+  'mixamorig:RightFoot',
+  'mixamorig:RightToeBase',
+] as const;
 
 const SPINE = [
   'mixamorig:Hips',
@@ -85,7 +108,61 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
     const bone = findBone(root, name);
     if (bone) spine.push({ bone, rest: bone.quaternion.clone() });
   }
-  return { bones: pose ? build(root, pose) : [], spine };
+  const hips = findBone(root, 'mixamorig:Hips');
+  const feet = FEET.map((name) => findBone(root, name)).filter(
+    (bone): bone is Object3D => bone !== undefined,
+  );
+  const ground =
+    hips === undefined || feet.length === 0
+      ? null
+      : {
+          hips,
+          feet,
+          clip: hips.position.clone(),
+          drawn: new Vector3(Number.NaN, Number.NaN, Number.NaN),
+        };
+  return { bones: pose ? build(root, pose) : [], spine, ground };
+}
+
+/** The lowest of the feet in the world, matrices brought up to date first. */
+function lowestFoot(feet: readonly Object3D[]): number {
+  let low = Infinity;
+  for (const foot of feet) {
+    foot.updateWorldMatrix(true, false);
+    low = Math.min(low, foot.matrixWorld.elements[13] ?? Infinity);
+  }
+  return low;
+}
+
+const hipsAt = new Vector3();
+const hipsTo = new Vector3();
+
+/**
+ * Pulls the spine back towards rest and carries the hips up or down by
+ * whatever that moved the feet. The pull is there to stop a baked turn, not
+ * to change his height: a clip that pitches the hips (the generated `reach`
+ * crouches into the fridge) had its legs swung up with them, and the
+ * raccoon stood a third of a metre in the air (16 December).
+ */
+function pullSpine(stance: Stance, pull: number): void {
+  const ground = stance.ground ?? null;
+  if (ground !== null) {
+    if (ground.hips.position.equals(ground.drawn)) ground.hips.position.copy(ground.clip);
+    else ground.clip.copy(ground.hips.position);
+  }
+  const before = ground === null ? 0 : lowestFoot(ground.feet);
+  for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, pull);
+  if (ground === null) return;
+  const parent = ground.hips.parent;
+  const after = lowestFoot(ground.feet);
+  if (parent !== null && Number.isFinite(before) && Number.isFinite(after)) {
+    ground.hips.getWorldPosition(hipsAt);
+    hipsTo.copy(hipsAt).setY(hipsAt.y + before - after);
+    parent.worldToLocal(hipsAt);
+    parent.worldToLocal(hipsTo);
+    ground.hips.position.add(hipsTo.sub(hipsAt));
+  }
+  ground.drawn.copy(ground.hips.position);
 }
 
 /**
@@ -118,7 +195,7 @@ export function applyPose(stance: Stance, strength = 1, spineStrength = strength
   // out of it goes singular at exactly the moments the clip swings hardest,
   // which was throwing him round to face the back wall once a cycle.
   const pull = (1 - STAGE_IDLE.bodyTurn) * spineStrength;
-  if (pull > 0.001) for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, pull);
+  if (pull > 0.001) pullSpine(stance, pull);
   if (strength <= 0.001) return;
   for (const { bone, offset } of stance.bones) {
     // `strength` fades the whole stance in and out: the flat uses it to let

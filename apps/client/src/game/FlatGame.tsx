@@ -76,6 +76,7 @@ import { DressLate } from '../perf/arriveLate.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
+import { useKitchen } from '../state/kitchen.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
@@ -426,6 +427,8 @@ export function FlatGame({
   );
   const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
   const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
+  /* A pot on at the hob: his body cooks while the Larder's sheet counts it down. */
+  const cooking = useKitchen((s) => s.cooking);
   const playerAction = lying ? 'lie' : flatAction;
   const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
   const playerGesture = useGameStore((s) => s.gesture);
@@ -718,6 +721,7 @@ export function FlatGame({
                     gesture={playerGesture}
                     worn={outfit}
                     carrying={carrying}
+                    clip={cooking ? 'cook' : null}
                   />
                 </CharacterSunburn>
               ) : null}

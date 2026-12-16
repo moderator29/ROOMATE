@@ -2836,3 +2836,9 @@ This for the film and can please update in game too and recapture if needs be I 
 ````text
 Fucking love you I like the 1-5 you suggest add few more and let round up and 5 they pick and can start playing brother you get yes when film 4 is done you do the landing page stuffs and other stuffs I think all users should be need to login first and that's why we using the easy step email and password and then when they get it they select a username type if it's available they get it or they try other username available and we give options down the areas you get how instagram Facebook etc does it but let make it easy clean and fast so it won't stress them and they also login back with their username and password and one thing when on another phone option to sign up and sign in but when sign up on your browser it should not be asking for password or login back only after 10 days of not logging in okay you get me or in another browser you get the flow let get that done too now asap okay ?! You can do this ones asap okay and the code should be 4 digits what do you say I get from resend the domain is bought already you would see it check vercel it's getroomate.app that's the one situatable that's available I want everyone to be able to start playing the game immediately we done with the video and all work push to main you get me ?
 ````
+
+## Follow-up 16 (16 Dec), word for word: many more facial expressions, alive, in films and game
+
+````text
+Okay good please can we add more facials expressions in the films and in the game too you get the founder love it when i showed him so we add more and flow well and in the films that characters actions would flow well it should be the light of it that attract and addictive you feel me and flow well you get what I mean ?! can it be done quick ? And feel alive real life vibes quality level!!! Many many more you feel me ?!
+````

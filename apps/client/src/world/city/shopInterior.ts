@@ -80,6 +80,22 @@ const TRADE_TONE: Readonly<Record<ShopTrade, Rgb>> = {
   laundry: [224, 236, 240],
 };
 
+/**
+ * Each trade's room: how much of the pane its back wall fills (a deep
+ * laundromat shows a small far wall, a shallow phone shop a big one) and
+ * the eye height the room is drawn from.
+ */
+const ROOM_SHAPE: Readonly<Record<ShopTrade, { readonly back: number; readonly eye: number }>> = {
+  shoes: { back: 0.32, eye: 0.47 },
+  gym: { back: 0.24, eye: 0.5 },
+  bakery: { back: 0.34, eye: 0.45 },
+  phones: { back: 0.36, eye: 0.48 },
+  salon: { back: 0.27, eye: 0.47 },
+  books: { back: 0.3, eye: 0.47 },
+  cafe: { back: 0.26, eye: 0.46 },
+  laundry: { back: 0.22, eye: 0.5 },
+};
+
 const WOOD: Rgb = [132, 92, 60];
 const DARK: Rgb = [40, 42, 46];
 const BREAD: Rgb = [206, 146, 82];
@@ -144,10 +160,12 @@ export function shopInterior(bay: number, u: number, v: number, wide: number, ta
   const x = u * wide;
   const y = v * tall;
   /* The vanishing point: eye height, nudged per bay so the row is not stamped. */
+  const shape = ROOM_SHAPE[trade];
   const cx = wide * (0.5 + (hash(bay, 1, 41) - 0.5) * 0.24);
-  const cy = tall * 0.47;
-  const hw = wide * 0.3;
-  const hh = tall * 0.27;
+  const cy = tall * shape.eye;
+  /* A deep room shows a small back wall; a shallow one, a big one. */
+  const hw = wide * shape.back;
+  const hh = tall * shape.back * 0.9;
 
   /* Shoppers first: whoever stands in front of a wall hides it. */
   const people = shoppersOf(bay, cx, cy, hw, hh, trade === 'gym' ? 2 : -1);
@@ -182,7 +200,9 @@ export function shopInterior(bay: number, u: number, v: number, wide: number, ta
 function backWall(bay: number, trade: ShopTrade, tone: Rgb, lx: number, ly: number): Rgb {
   /* Spots wash the wall from above: brightest in the middle, toward the top. */
   const wash = scale(tone, Math.min(1.12, 1.08 - Math.abs(lx) * 0.18 + ly * 0.06));
-  const counter = ly < -0.42 && lx > -0.92 && lx < 0.35;
+  /* The counter stands to one side or the other, bay by bay. */
+  const cl = hash(bay, 6, 89) < 0.5 ? lx : -lx;
+  const counter = ly < -0.42 && cl > -0.92 && cl < 0.35;
   switch (trade) {
     case 'shoes':
     case 'books':
@@ -292,7 +312,7 @@ function shelfWall(
       if (up < 0.34 && across > 0.12 && across < 0.88 && up < 0.34 - (across - 0.12) * 0.25) {
         return scale(good, 0.95 * light);
       }
-      return scale(tone, 0.9 * light);
+      return scale(tone, light);
     }
   }
 }

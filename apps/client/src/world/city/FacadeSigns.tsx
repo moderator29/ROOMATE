@@ -8,10 +8,11 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
+import { BufferAttribute, BufferGeometry, MeshStandardMaterial, type Texture } from 'three';
 import { FACADE_SIGNS } from '@roomate/content';
 import type { FacadeSign } from './facadeSignPlan.ts';
 import { cellRect, edgeRect, paintFacadeSigns, type AtlasRect } from './facadeSignTextures.ts';
+import { brandEdgeRect, brandRect, paintBrands } from './brandTextures.ts';
 
 type Vec = readonly [number, number, number];
 
@@ -83,12 +84,89 @@ class Builder {
   }
 }
 
+/**
+ * An awning: a slope from the wall out and down, and a valance hanging
+ * from its front edge, the cloth seen from above and from the pavement.
+ */
+function awning(build: Builder, sign: FacadeSign, cloth: AtlasRect): void {
+  const cos = Math.cos(sign.rotationY);
+  const sin = Math.sin(sign.rotationY);
+  const p = (u: number, out: number, y: number): Vec => [
+    sign.x + u * cos + out * sin,
+    y,
+    sign.z - u * sin + out * cos,
+  ];
+  const hw = sign.width / 2;
+  const top = sign.y;
+  const edge = top - sign.height;
+  const hem = edge - FACADE_SIGNS.awning.valance;
+  const split = cloth.v0 + (cloth.v1 - cloth.v0) * 0.32;
+  const slope: AtlasRect = { ...cloth, v0: split };
+  const valance: AtlasRect = { ...cloth, v1: split };
+  /* The slope's normal leans out and up. */
+  const len = Math.hypot(sign.thick, sign.height);
+  const ny = sign.thick / len;
+  const nOut = sign.height / len;
+  const up: Vec = [nOut * sin, ny, nOut * cos];
+  const down: Vec = [-up[0], -up[1], -up[2]];
+  const outward: Vec = [sin, 0, cos];
+  const inward: Vec = [-sin, 0, -cos];
+  build.quad(
+    [p(-hw, sign.thick, edge), p(hw, sign.thick, edge), p(hw, 0, top), p(-hw, 0, top)],
+    up,
+    slope,
+  );
+  /* Its underside, the cloth seen from below, a little darker by the light alone. */
+  build.quad(
+    [p(hw, sign.thick, edge), p(-hw, sign.thick, edge), p(-hw, 0, top), p(hw, 0, top)],
+    down,
+    slope,
+    true,
+  );
+  build.quad(
+    [
+      p(-hw, sign.thick, hem),
+      p(hw, sign.thick, hem),
+      p(hw, sign.thick, edge),
+      p(-hw, sign.thick, edge),
+    ],
+    outward,
+    valance,
+  );
+  build.quad(
+    [
+      p(hw, sign.thick, hem),
+      p(-hw, sign.thick, hem),
+      p(-hw, sign.thick, edge),
+      p(hw, sign.thick, edge),
+    ],
+    inward,
+    valance,
+    true,
+  );
+}
+
+/** Where a sign's face and edges are, in whichever atlas it is painted in. */
+interface Faces {
+  readonly face: AtlasRect;
+  readonly edge: AtlasRect;
+}
+
+function tradeFaces(cell: FacadeSign['cell']): Faces {
+  return cell.kind === 'brand'
+    ? { face: brandRect(cell.part, cell.brand), edge: brandEdgeRect(cell.brand) }
+    : { face: cellRect(cell), edge: edgeRect() };
+}
+
 /** Every sign, its arms and edges, as one geometry. */
 export function facadeSignGeometry(signs: readonly FacadeSign[]): BufferGeometry {
   const build = new Builder();
-  const edge = edgeRect();
   for (const sign of signs) {
-    const face = cellRect(sign.cell);
+    const { face, edge } = tradeFaces(sign.cell);
+    if (sign.awning) {
+      awning(build, sign, face);
+      continue;
+    }
     const centre: Vec = [sign.x, sign.y, sign.z];
     build.box(
       centre,
@@ -124,29 +202,15 @@ interface FacadeSignsProps {
   readonly night: number;
 }
 
-export function FacadeSigns({ signs, night }: FacadeSignsProps): React.JSX.Element | null {
-  const geometry = useMemo(() => facadeSignGeometry(signs), [signs]);
-  const map = useMemo(() => paintFacadeSigns(), []);
+function useSignMaterial(paint: () => Texture, night: number): MeshStandardMaterial {
+  const map = useMemo(paint, [paint]);
   const material = useMemo(
-    () =>
-      new MeshStandardMaterial({
-        map,
-        emissiveMap: map,
-        roughness: 0.55,
-        metalness: 0.05,
-      }),
+    () => new MeshStandardMaterial({ map, emissiveMap: map, roughness: 0.55, metalness: 0.05 }),
     [map],
   );
   /* A little of their own light by day, so a sign in shade still reads; full after dark. */
   const lit = Math.min(1, Math.max(0, night));
-  material.emissive.setScalar(0.18 + lit * (FACADE_SIGNS.nightGain - 0.18));
-
-  useEffect(
-    () => () => {
-      geometry.dispose();
-    },
-    [geometry],
-  );
+  material.emissive.setScalar(0.22 + lit * (FACADE_SIGNS.nightGain - 0.22));
   useEffect(
     () => () => {
       material.dispose();
@@ -154,7 +218,32 @@ export function FacadeSigns({ signs, night }: FacadeSignsProps): React.JSX.Eleme
     },
     [material, map],
   );
+  return material;
+}
 
-  if (signs.length === 0) return null;
-  return <mesh geometry={geometry} material={material} />;
+function useGeometry(signs: readonly FacadeSign[]): BufferGeometry {
+  const geometry = useMemo(() => facadeSignGeometry(signs), [signs]);
+  useEffect(
+    () => () => {
+      geometry.dispose();
+    },
+    [geometry],
+  );
+  return geometry;
+}
+
+/** The street's signs: the shops' own brands in one draw, the upstairs trades in another. */
+export function FacadeSigns({ signs, night }: FacadeSignsProps): React.JSX.Element {
+  const branded = useMemo(() => signs.filter((sign) => sign.cell.kind === 'brand'), [signs]);
+  const trades = useMemo(() => signs.filter((sign) => sign.cell.kind !== 'brand'), [signs]);
+  const brandGeometry = useGeometry(branded);
+  const tradeGeometry = useGeometry(trades);
+  const brandMaterial = useSignMaterial(paintBrands, night);
+  const tradeMaterial = useSignMaterial(paintFacadeSigns, night);
+  return (
+    <>
+      <mesh geometry={brandGeometry} material={brandMaterial} />
+      <mesh geometry={tradeGeometry} material={tradeMaterial} />
+    </>
+  );
 }

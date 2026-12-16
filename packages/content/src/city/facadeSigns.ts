@@ -75,7 +75,23 @@ export const FACADE_SIGNS = {
     proud: 0.09,
     /** Up from the floor's slab. */
     lift: 2.05,
+    /** A front this wide or wider has two trades on a floor. */
+    pairFrom: 12,
   },
+  /** Fabric awnings over part of the shop glass, under the glass canopy. */
+  awning: {
+    share: 0.6,
+    /** Its top edge at the wall, metres up. */
+    top: 3.92,
+    /** How far it reaches out and drops to its front edge. */
+    reach: 1.15,
+    drop: 0.62,
+    /** The valance hanging from the front edge. */
+    valance: 0.24,
+    widest: 6.5,
+  },
+  /** The shop's own fascia over its glass, proud of the band, metres. */
+  fascia: { widest: 5.4, tallest: 0.95, proud: 0.14 },
   /** Edges and the arms a blade hangs from. */
   edge: '#26282c',
   /** How much brighter the panels burn at full night than by day. */

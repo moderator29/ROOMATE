@@ -27,7 +27,7 @@ import {
   type CityTower,
   type TowerBox,
 } from '@roomate/world';
-import { crownSigns, fasciaSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
+import { crownSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
 import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
@@ -157,9 +157,11 @@ export const MARKET_ROW_CAMERA_BLOCKERS: readonly CameraBlocker[] = [
   })),
 ];
 
-/** Every name on the Row: the shop fascias and the towers' crowns. */
+/**
+ * The kit's own shop boards and the towers' crowns. The street wall's
+ * fascias are the shops' own brands now (`FacadeSigns`, `SHOP_BRANDS`).
+ */
 export const MARKET_ROW_SIGNS: readonly SignQuad[] = [
-  ...fasciaSigns(MARKET_ROW_WALL.fascias),
   ...shopSigns(MARKET_ROW_LAYOUT.buildings, MARKET_ROW_WALL.redrawn),
   ...crownSigns(MARKET_ROW_TOWERS),
 ];

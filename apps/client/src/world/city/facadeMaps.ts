@@ -157,7 +157,7 @@ const ROOM_LIGHTS: readonly (readonly [number, number, number])[] = [
 ];
 
 /** How bright a shop's interior burns after dark, of its painted colour. */
-const SHOP_GLOW = 0.72;
+const SHOP_GLOW = 0.82;
 
 /**
  * Some floors are out for the night and some are working late: a floor's
@@ -228,9 +228,9 @@ export function paintFacade(
           if (def.interior) {
             const shop = inside(cx, fx, fy);
             /* The glass over it: a little of the street mirrored, mostly the shop. */
-            r = shop[0] * 0.78 + glass[0] * 0.22;
-            g = shop[1] * 0.78 + glass[1] * 0.22;
-            b = shop[2] * 0.78 + glass[2] * 0.22;
+            r = shop[0] * 0.88 + glass[0] * 0.12;
+            g = shop[1] * 0.88 + glass[1] * 0.12;
+            b = shop[2] * 0.88 + glass[2] * 0.12;
             rough = def.glassRough;
             metal = def.glassMetal;
             break;

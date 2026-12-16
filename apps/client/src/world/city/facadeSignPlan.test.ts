@@ -6,6 +6,16 @@ import { facadeSigns } from './facadeSignPlan.ts';
 const signs = facadeSigns(MARKET_ROW_WALL.fascias);
 
 describe('the signs that climb the street wall', () => {
+  it('names every shop with its own brand, never the same as its near neighbours', () => {
+    const fascias = signs.flatMap((sign) =>
+      sign.cell.kind === 'brand' && sign.cell.part === 'fascia' ? [sign.cell.brand] : [],
+    );
+    expect(fascias.length).toBe(MARKET_ROW_WALL.fascias.length);
+    for (let i = 0; i < fascias.length; i += 1) {
+      expect(fascias.slice(Math.max(0, i - 10), i)).not.toContain(fascias[i]);
+    }
+  });
+
   it('hangs a blade or an upstairs sign over most shops', () => {
     const signed = new Set(signs.map((sign) => sign.buildingId));
     expect(signed.size).toBeGreaterThan(MARKET_ROW_WALL.fascias.length * 0.8);
@@ -13,9 +23,12 @@ describe('the signs that climb the street wall', () => {
     expect(signs.some((sign) => sign.cell.kind === 'upstairs')).toBe(true);
   });
 
-  it('keeps every sign above the shop canopy', () => {
+  it('keeps the fascia and awning at the shop, and every other sign above its canopy', () => {
     for (const sign of signs) {
-      expect(sign.y - sign.height / 2).toBeGreaterThan(STREET_WALL.podium);
+      const atTheShop =
+        sign.cell.kind === 'brand' && (sign.cell.part === 'fascia' || sign.cell.part === 'awning');
+      if (atTheShop) expect(sign.y).toBeLessThan(STREET_WALL.podium);
+      else expect(sign.y - sign.height / 2).toBeGreaterThan(STREET_WALL.podium);
     }
   });
 
@@ -29,6 +42,16 @@ describe('the signs that climb the street wall', () => {
         (other) => other.buildingId === sign.buildingId && other.cell.kind === 'blade',
       );
       if (blade?.cell.kind === 'blade') expect(blade.cell.trade).not.toBe(trade);
+    }
+  });
+
+  it('never repeats a trade among neighbouring signs', () => {
+    const trades = signs.flatMap((sign) =>
+      sign.cell.kind === 'blade' || sign.cell.kind === 'upstairs' ? [sign.cell.trade] : [],
+    );
+    for (let i = 0; i < trades.length; i += 1) {
+      const window = trades.slice(Math.max(0, i - 6), i);
+      expect(window).not.toContain(trades[i]);
     }
   });
 

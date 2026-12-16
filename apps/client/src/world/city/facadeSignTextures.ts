@@ -44,7 +44,7 @@ function panelSlot(trade: number, level: number): { x: number; y: number } {
 }
 
 /** Where a sign face sits in the atlas. */
-export function cellRect(cell: FacadeSignCell): AtlasRect {
+export function cellRect(cell: Exclude<FacadeSignCell, { kind: 'brand' }>): AtlasRect {
   if (cell.kind === 'blade') return rect(cell.trade * BLADE_W + 1, 1, BLADE_W - 2, BLADE_H - 2);
   const slot = panelSlot(cell.trade, cell.level);
   return rect(slot.x + 1, slot.y + 1, PANEL_W - 2, PANEL_H - 2);

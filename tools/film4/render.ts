@@ -3,7 +3,7 @@
  * frame, each in its own browser so a crash loses one take, never a batch:
  *
  *   nice npx tsx tools/film4/render.ts --shots skyline,market-row [--all]
- *     [--url http://127.0.0.1:5377] [--size 1280x720] [--again] [--stills-only]
+ *     [--url http://127.0.0.1:5377] [--size 1280x720] [--again] [--stills-only] [--fast]
  *
  * Each shot runs in its own process under the machine's one render lock
  * (`flock /tmp/roomate-render-film4.lock`, film 4's own slot), its browser opened and closed inside.
@@ -32,6 +32,8 @@ import { takeClock } from './pageClock.ts';
 
 /** Cinematic, natively drawn: every frame rendered, none made up between. */
 const FPS = 24;
+/** `--fast`: the take stops here, seconds, and a failed shot is skipped rather than tried again. */
+const FAST_SECONDS = 3.6;
 const FFMPEG = '/usr/bin/ffmpeg';
 export const TAKES = resolve('docs/films/takes/film4');
 
@@ -133,7 +135,10 @@ async function take(
     if (stale !== undefined) throw new Error(`The page did not load: ${stale}`);
     await page.evaluate(() => (globalThis as Stepped).roomateWorldStart?.(0));
 
-    const total = Math.round(shot.seconds * FPS);
+    const length = process.argv.includes('--fast')
+      ? Math.min(shot.seconds, FAST_SECONDS)
+      : shot.seconds;
+    const total = Math.round(length * FPS);
     if (stillsOnly) {
       /* A quick look: the first frame, the middle and the end, the move started part-way. */
       mkdirSync(join(TAKES, 'scout'), { recursive: true });
@@ -171,7 +176,7 @@ async function take(
       ...['-g', String(FPS), '-bf', '0', '-r', String(FPS), '-movflags', '+faststart'],
       out,
     ]);
-    if (isBlank(out, shot.seconds)) {
+    if (isBlank(out, length)) {
       rmSync(out, { force: true });
       throw new Error('The take came out blank.');
     }
@@ -239,6 +244,7 @@ async function main(): Promise<void> {
     return;
   }
   const again = args.includes('--again');
+  const fast = args.includes('--fast');
   /* A second browser may run under the machine's shared lock, working the list from the other end. */
   const lock = option(args, 'lock') ?? FILM4_LOCK;
   const places = WORLD_SHOTS.filter((s) => s.film3 === undefined).map((s) => s.id);
@@ -262,14 +268,21 @@ async function main(): Promise<void> {
     if (!stillsOnly && !again && existsSync(join(TAKES, `${id}.mp4`))) continue;
     const started = Date.now();
     /* A crash or a dev server that re-bundles mid-load: once more, from cold. */
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
+    for (let attempt = 1; attempt <= (fast ? 1 : 2); attempt += 1) {
       try {
         execFileSync(
           'flock',
           [
             lock,
             ...['nice', '-n', '10', 'npx', 'tsx', 'tools/film4/render.ts', '--one', id],
-            ...['--url', base, '--size', sizeAsked, ...(stillsOnly ? ['--stills-only'] : [])],
+            ...[
+              '--url',
+              base,
+              '--size',
+              sizeAsked,
+              ...(stillsOnly ? ['--stills-only'] : []),
+              ...(fast ? ['--fast'] : []),
+            ],
           ],
           { stdio: 'inherit' },
         );

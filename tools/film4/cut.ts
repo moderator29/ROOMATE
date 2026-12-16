@@ -1,7 +1,11 @@
 /**
  * Cuts film 4, "The World", from the takes `render.ts` left on disk:
  *
+ *   flock /tmp/roomate-render-film4.lock nice npx tsx tools/film4/cut.ts --cards
  *   nice npx tsx tools/film4/cut.ts [--out docs/films/film4-world.mp4]
+ *
+ * `--cards` draws the title cards in a browser, once, while capturing; the
+ * edit itself then runs with no browser, so the machine is free for the next film.
  *
  * - The picture: every take in `WORLD_SHOTS` order, a short dissolve
  *   between each, the crown and the wordmark over the opening skyline, and
@@ -37,6 +41,19 @@ const FPS = 24;
 /** The dissolve between shots, seconds: quick, never a hard jump. */
 const DISSOLVE = 0.4;
 const TAKES = resolve('docs/films/takes/film4');
+/** The title cards, drawn once by `--cards` while the browser is ours, so the edit itself needs none. */
+const CARDS = join(TAKES, 'cards');
+/**
+ * Takes rendered before their move was shortened, cut where the move still
+ * reads (seconds): past it the lens ran into a head or a wall.
+ */
+const TRIM: Readonly<Record<string, number>> = {
+  'check-in': 3.4,
+  gate: 3.2,
+  platform: 3.8,
+  beach: 3.4,
+  saloon: 3.8,
+};
 const PUBLIC = resolve('apps/client/public');
 const AUDIO = join(PUBLIC, 'assets/audio');
 const VOICEOVER = resolve('assets/library/voiceover');
@@ -125,7 +142,7 @@ function placeTakes(): Placed[] {
       console.log(`no take for ${shot.id}: left out`);
       continue;
     }
-    const length = seconds(file);
+    const length = Math.min(seconds(file), TRIM[shot.id] ?? Infinity);
     if (isBlank(file, length)) {
       console.log(`${shot.id} is blank: left out`);
       continue;
@@ -144,7 +161,7 @@ function picture(
   const inputs: string[] = [];
   const graph: string[] = [];
   placed.forEach((p, i) => {
-    inputs.push('-i', p.file);
+    inputs.push('-t', p.length.toFixed(3), '-i', p.file);
     graph.push(
       `[${String(i)}:v]fps=${String(FPS)},format=yuv420p,setpts=PTS-STARTPTS[v${String(i)}]`,
     );
@@ -332,31 +349,22 @@ function contactSheet(placed: readonly Placed[], out: string, dir: string): void
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  if (args.includes('--cards')) {
+    mkdirSync(CARDS, { recursive: true });
+    const cards = await drawCards(CARDS, 1280, 720);
+    console.log(`drew ${cards.open} and ${cards.card}`);
+    return;
+  }
+  const cards = { open: join(CARDS, 'open.png'), card: join(CARDS, 'card.png') };
+  if (!existsSync(cards.open) || !existsSync(cards.card)) {
+    throw new Error('No title cards: run tools/film4/cut.ts --cards (needs the browser) first.');
+  }
   const at = args.indexOf('--out');
   const out = resolve(at >= 0 ? (args[at + 1] ?? '') : 'docs/films/film4-world.mp4');
   const placed = placeTakes();
   if (placed.length === 0) throw new Error('No takes on disk: run tools/film4/render.ts first.');
   const dir = mkdtempSync(join(tmpdir(), 'roomate-film4-cut-'));
   try {
-    const size = execFileSync(
-      FFPROBE,
-      [
-        '-v',
-        'error',
-        '-select_streams',
-        'v:0',
-        '-show_entries',
-        'stream=width,height',
-        '-of',
-        'csv=p=0',
-        placed[0]?.file ?? '',
-      ],
-      { encoding: 'utf8' },
-    )
-      .trim()
-      .split(',')
-      .map(Number);
-    const cards = await drawCards(dir, size[0] ?? 1280, size[1] ?? 720);
     const pictureFile = join(dir, 'picture.mp4');
     const total = picture(placed, cards, pictureFile);
     const wav = join(dir, 'mix.wav');

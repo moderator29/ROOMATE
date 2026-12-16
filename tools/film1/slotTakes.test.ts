@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MEET_SETS, MEET_SLOT_TAKES, MEET_TAKE_SLOTS } from '@roomate/content';
+import { MEET_SETS, MEET_SLOT_TAKES, MEET_TAKE_SLOTS } from '../../packages/content/src/index.ts';
 
 const lengths = JSON.parse(readFileSync('tools/voiceover/lengths.json', 'utf8')) as Record<string, number>;
 const slots = MEET_TAKE_SLOTS.filter((slot) => MEET_SLOT_TAKES[slot] !== undefined);

@@ -75,6 +75,19 @@ export const CHORE_CLIP_NAMES = [
   'press-remote',
 ] as const;
 
+/** Life in a seat (`travel.ts`): the train, the plane and the car. */
+export const TRAVEL_CLIPS = [
+  'seated-talk',
+  'seated-listen',
+  'seated-argue',
+  'seated-sip',
+  'seated-phone',
+  'seated-doze',
+  'seat-belt',
+  'seat-unbelt',
+] as const;
+export type TravelClip = (typeof TRAVEL_CLIPS)[number];
+
 /** Keyframed on the rig in code: every raccoon has every one. */
 export const AUTHORED_CLIPS = [
   /* Rest. */
@@ -113,6 +126,7 @@ export const AUTHORED_CLIPS = [
   'load-bag',
   ...ACTING_CLIPS,
   ...CHORE_CLIP_NAMES,
+  ...TRAVEL_CLIPS,
 ] as const;
 export type AuthoredClip = (typeof AUTHORED_CLIPS)[number];
 

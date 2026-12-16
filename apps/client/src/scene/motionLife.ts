@@ -132,6 +132,8 @@ export interface LifeInput {
   readonly lookAt?: { readonly yaw: number; readonly pitch: number } | null;
   /** Extra head drop for a nod, radians, already shaped by the caller. */
   readonly nod?: number;
+  /** The right forearm raised to hold something up to read, radians (a phone). */
+  readonly hold?: number;
   /** How the feeling sits in the body, degrees (`EXPRESSION_POSTURE`), already eased. */
   readonly posture?: MoodPosture | null;
   /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
@@ -370,6 +372,13 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     const dip = FACE_FEEL.peer.headDegrees * peer * (Math.PI / 180);
     turnInWorld(rig.head, side, dip * rig.lookScale);
     turnInWorld(rig.chest, side, dip * (1 - rig.lookScale) * 0.6);
+  }
+
+  /* Something held up to read: the right forearm comes up, the upper arm a little forward. */
+  const hold = input.hold ?? 0;
+  if (hold > 0.001) {
+    turnInWorld(rig.fore[1], side, -hold);
+    turnInWorld(rig.arm[1], side, -hold * 0.35);
   }
 
   /* Somebody talking talks with their hands. */

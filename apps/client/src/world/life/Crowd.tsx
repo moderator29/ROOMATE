@@ -56,10 +56,11 @@ import {
   MOTION_LIFE,
   MOVEMENT,
   FIGURE_HEIGHT_M,
+  CONVERSATION,
   SLEET,
   type CrowdModelId,
 } from '@roomate/content';
-import type { CrowdPerson } from '@roomate/sim';
+import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { FRAME, bakeFar } from './crowdBake.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
@@ -68,6 +69,8 @@ import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
+import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
+import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -172,6 +175,80 @@ function shortestTurn(a: number, b: number): number {
   return Math.atan2(Math.sin(b - a), Math.cos(b - a));
 }
 
+interface Said {
+  readonly act: TalkAct;
+  /** The way to look, as a world heading: at the speaker, or the speaker at a listener. */
+  readonly look: number;
+  readonly speaking: boolean;
+  readonly text: string;
+  readonly murmur: boolean;
+  readonly key: string;
+}
+
+/** Every conversation in sight, read at this moment of each (`conversationBeat`), by person. */
+function readConversations(
+  people: readonly CrowdPerson[],
+  began: Map<string, number>,
+  now: number,
+): ReadonlyMap<string, Said> {
+  const out = new Map<string, Said>();
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const seen = new Set<string>();
+  for (const person of people) {
+    const talk = person.talk;
+    if (talk === undefined) continue;
+    seen.add(talk.id);
+    if (!began.has(talk.id)) began.set(talk.id, now);
+    const beat = conversationBeat(talk.id, talk.members.length, now - (began.get(talk.id) ?? now));
+    const place = talk.members.indexOf(person.id);
+    const speakerId = talk.members[beat.speaker];
+    const speaking = speakerId === person.id;
+    /* The speaker looks round the listeners, one a turn; everybody else at the speaker. */
+    const listeners = talk.members.filter((id) => id !== person.id);
+    const lookId = speaking ? listeners[beat.turn % Math.max(1, listeners.length)] : speakerId;
+    const target = lookId === undefined ? undefined : byId.get(lookId);
+    const look =
+      target === undefined ? person.facing : Math.atan2(target.x - person.x, target.z - person.z);
+    const murmur = beat.line === null;
+    out.set(person.id, {
+      act: beat.acts[place] ?? 'listen',
+      look,
+      speaking,
+      text: murmur
+        ? (CONVERSATION.murmurs[beat.murmur] ?? '')
+        : (CONVERSATION.lines[beat.line] ?? ''),
+      murmur,
+      key: `${talk.id}:${String(beat.turn)}`,
+    });
+  }
+  for (const id of [...began.keys()]) if (!seen.has(id)) began.delete(id);
+  return out;
+}
+
+/** The bubbles to show: the speakers nearest the player, never more than the cap. */
+function bubblesFor(
+  visible: readonly { readonly person: CrowdPerson; readonly d: number }[],
+  talking: ReadonlyMap<string, Said>,
+  viewer: Viewer,
+): readonly SaidNow[] {
+  const out: (SaidNow & { d: number })[] = [];
+  for (const { person, d } of visible) {
+    const said = talking.get(person.id);
+    if (said === undefined || !said.speaking || said.text === '') continue;
+    if (d > CONVERSATION.bubbleNearM || floorGap(person, viewer) > STOREY_GAP_M) continue;
+    out.push({
+      key: said.key,
+      x: person.x,
+      y: (person.floorY ?? 0) + FIGURE_HEIGHT_M * person.look.height + 0.25,
+      z: person.z,
+      text: said.text,
+      murmur: said.murmur,
+      d,
+    });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, CONVERSATION.bubbleMax);
+}
+
 function CrowdDrawn({
   peopleRef,
   capacity,
@@ -193,6 +270,25 @@ function CrowdDrawn({
   const farLite = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const brolly = useRef<InstancedMesh>(null);
+  /* When each conversation in sight began, on this device's clock: its turns run from there. */
+  const talkBegan = useRef(new Map<string, number>());
+  const saidRef = useRef<readonly SaidNow[]>([]);
+  /* What is in people's hands: one instanced mesh per kind of prop (`crowdProps.ts`). */
+  const handMeshes = useRef(new Map<string, InstancedMesh>());
+  const hands = useMemo(
+    () => ({
+      material: propMaterial(),
+      kinds: PROP_KINDS.map((kind) => ({ kind, geometry: propGeometry(kind) })),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      hands.material.dispose();
+      for (const one of hands.kinds) one.geometry.dispose();
+    },
+    [hands],
+  );
   const brollyParts = useMemo(
     () => ({
       geometry: umbrellaGeometry(),
@@ -300,6 +396,14 @@ function CrowdDrawn({
       });
     }
 
+    /* Conversations in sight: who has the floor, and what everybody else is doing. */
+    const talking = readConversations(
+      visible.map((entry) => entry.person),
+      talkBegan.current,
+      state.clock.elapsedTime,
+    );
+    saidRef.current = bubblesFor(visible, talking, viewer);
+
     /* The near tier: keep whoever is still close, then fill with the nearest. */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const taken = new Set<string>();
@@ -327,6 +431,7 @@ function CrowdDrawn({
     let liteCount = 0;
     let shadeCount = 0;
     let brollyCount = 0;
+    const handCounts = new Map<string, number>();
     const brollyMesh = brolly.current;
     const bakeData = bake.bakeAttribute.array as Float32Array;
     const liteMesh = farLite.current;
@@ -367,6 +472,9 @@ function CrowdDrawn({
           girth: 1,
           young: false,
           tint: new Color(),
+          talk: null,
+          lookYaw: null,
+          pastime: null,
         };
         slot.id = person.id;
         slot.model = info.model;
@@ -380,6 +488,10 @@ function CrowdDrawn({
         slot.girth = girth;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
+        const said = talking.get(person.id);
+        slot.talk = said?.act ?? null;
+        slot.lookYaw = said === undefined ? null : shortestTurn(info.facing, said.look);
+        slot.pastime = pastimeOf(person);
         near.slots[slotIndex] = slot;
       }
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
@@ -443,6 +555,23 @@ function CrowdDrawn({
       shadeMesh.setMatrixAt(shadeCount, s.matrix);
       shadeCount += 1;
 
+      /* Something in their hands: a phone, a coffee, the shopping, a broom. */
+      const pastime = pastimeOf(person);
+      const handMesh = pastime === null ? undefined : handMeshes.current.get(pastime);
+      if (pastime !== null && handMesh !== undefined) {
+        const n = handCounts.get(pastime) ?? 0;
+        placeProp(
+          pastime,
+          { x: info.at.x, y, z: info.at.z, facing: info.facing },
+          height / FIGURE_HEIGHT_M,
+          drawnNear,
+          state.clock.elapsedTime + hashUnit(person.id) * 3,
+          s.matrix,
+        );
+        handMesh.setMatrixAt(n, s.matrix);
+        handCounts.set(pastime, n + 1);
+      }
+
       /* Under an umbrella in the wet: held a little forward, tipped into the walk. */
       const canopy = person.activity === 'sitting' ? null : umbrellaFor(person.id, umbrellas);
       if (brollyMesh !== null && canopy !== null) {
@@ -478,6 +607,10 @@ function CrowdDrawn({
     }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
+    for (const [kind, mesh] of handMeshes.current) {
+      mesh.count = handCounts.get(kind) ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
     if (brollyMesh !== null) {
       brollyMesh.count = brollyCount;
       brollyMesh.instanceMatrix.needsUpdate = true;
@@ -485,6 +618,7 @@ function CrowdDrawn({
     }
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
     perfStats.crowdFar = farCount;
+    perfStats.crowdUmbrellas = brollyCount;
   });
 
   return (
@@ -529,6 +663,21 @@ function CrowdDrawn({
           }}
         />
       ) : null}
+      <TalkBubbles talkRef={saidRef} />
+      {hands.kinds.map(({ kind, geometry }) => (
+        <instancedMesh
+          key={kind}
+          ref={(mesh) => {
+            if (mesh === null) handMeshes.current.delete(kind);
+            else handMeshes.current.set(kind, mesh);
+          }}
+          args={[geometry, hands.material, capacity]}
+          frustumCulled={false}
+          onUpdate={(mesh) => {
+            mesh.count = 0;
+          }}
+        />
+      ))}
       {models.map((model, index) =>
         model === null ? null : (
           <ModelBoundary key={`${index}-${model}`} name={model}>

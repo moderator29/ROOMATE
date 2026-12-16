@@ -47,6 +47,7 @@ import {
 } from './kit.js';
 import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
 import { CHORE_CLIP_DEFS, CHORE_CLIP_FACES } from './chores.js';
+import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
 
 export { STAND, mirrorPose, withPose } from './kit.js';
 
@@ -1289,6 +1290,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   },
   ...ACTING_CLIP_DEFS,
   ...CHORE_CLIP_DEFS,
+  ...TRAVEL_CLIP_DEFS,
 };
 
 /**
@@ -1341,6 +1343,7 @@ export const CLIP_FACES: Partial<
   marshal: [{ at: 0, expression: 'happy' }],
   ...ACTING_CLIP_FACES,
   ...CHORE_CLIP_FACES,
+  ...TRAVEL_CLIP_FACES,
 };
 
 /** The face a clip wears `seconds` into it, or null for none. */

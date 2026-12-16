@@ -159,7 +159,23 @@ export const CARRY_SOCKET: Readonly<Record<CarryStyle, string>> = {
  * would not fit in the budget. The shape says what kind of thing it is; the
  * screens say which one it is by name.
  */
-export type ThingShape = 'tin' | 'bottle' | 'carton' | 'produce' | 'pot' | 'bundle';
+export type ThingShape =
+  'tin' | 'bottle' | 'carton' | 'produce' | 'pot' | 'bundle' | 'can' | 'phone';
+
+/**
+ * The few things whose silhouette is their own rather than their
+ * category's: a drinks can is not a bottle, and a phone in a paw is not a
+ * carton. Read before the category (`shapeOfItem`).
+ */
+const ITEM_SHAPES: Readonly<Record<string, ThingShape>> = {
+  'fizz-can': 'can',
+  'phone-handset': 'phone',
+};
+
+/** The shape of one item: its own, if it has one, otherwise its category's. */
+export function shapeOfItem(itemId: string, category: CatalogueCategory): ThingShape {
+  return ITEM_SHAPES[itemId] ?? shapeFor(category);
+}
 
 const SHAPES: Partial<Record<CatalogueCategory, ThingShape>> = {
   produce: 'produce',
@@ -187,6 +203,8 @@ export const THING_SIZE: Readonly<Record<ThingShape, readonly [number, number, n
   produce: [0.08, 0.08, 0.08],
   pot: [0.13, 0.08, 0.13],
   bundle: [0.14, 0.07, 0.11],
+  can: [0.066, 0.122, 0.066],
+  phone: [0.072, 0.148, 0.011],
 };
 
 /**
@@ -204,4 +222,6 @@ export const THING_COLOURS: Readonly<Record<ThingShape, readonly string[]>> = {
   produce: ['#cf5a44', '#4f9a4a', '#f0a92b'],
   pot: ['#f6f4ec', '#dfe3dc', '#eae4d4'],
   bundle: ['#7f97c4', '#7a8b74', '#c2614a'],
+  can: ['#d8473b', '#2f7fc1', '#f0b429'],
+  phone: ['#22262b', '#2b2f36', '#1d2a3a'],
 };

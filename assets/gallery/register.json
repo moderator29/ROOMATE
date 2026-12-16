@@ -15838,17 +15838,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1512,
+        "triangles": 1764,
         "vertices": null,
         "materials": 1,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [0.621, 0.473, 0.313],
+        "sizeMetres": [0.628, 0.473, 0.321],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 47016
+        "downloadBytes": 55956
       },
       "intendedUse": "By a bench, in a shopper hand, behind a counter",
       "replaces": null,
@@ -16414,7 +16414,7 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 3984,
+        "triangles": 4004,
         "vertices": null,
         "materials": 3,
         "textures": "a 128 px palette atlas and 512 px WebP sets: oak, terrazzo",
@@ -16424,7 +16424,7 @@
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 353168
+        "downloadBytes": 354696
       },
       "intendedUse": "Every shop unit: where the till person stands",
       "replaces": null,
@@ -16486,17 +16486,17 @@
       },
       "technical": {
         "formats": ["glb"],
-        "triangles": 1848,
+        "triangles": 3480,
         "vertices": null,
         "materials": 2,
         "textures": "one 128 px palette atlas",
         "textureFiles": [],
         "scale": "real-world metres, pivot at the floor centre",
-        "sizeMetres": [1.324, 1.506, 0.14],
+        "sizeMetres": [1.464, 1.532, 0.244],
         "rigged": false,
         "animated": false,
         "animations": [],
-        "downloadBytes": 61452
+        "downloadBytes": 129632
       },
       "intendedUse": "Inside each shop door",
       "replaces": null,

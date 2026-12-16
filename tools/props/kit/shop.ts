@@ -9,6 +9,7 @@
  */
 
 import { filleted, lathe, panel, place, puck, slab, sweep, type Part, type Vec3 } from '../mesh.ts';
+import { frame } from './forms.ts';
 import { sheet } from './shapes.ts';
 import { legs, recipe, REG } from './recipe.ts';
 import type { KitRecipe } from './types.ts';
@@ -395,30 +396,92 @@ function tillScreen(at: Vec3, turn: number): Part[] {
   ].map((part) => place(part, at, [0, turn, 0]));
 }
 
-/** A paper carrier bag with rope handles, standing at `at`. */
+/**
+ * The outline of a paper bag at height fraction `v`, walked once round by
+ * `u` in 0..1: front, the right gusset folding in to its crease, back, the
+ * left gusset. The gussets tuck in more toward the top, as a standing bag's
+ * sides do, and the bottom rounds a little where the base is folded under.
+ */
+function bagOutline(u: number, v: number, w: number, d: number): [number, number] {
+  const tuck = d * (0.16 + 0.3 * v);
+  const soft = 1 - 0.05 * Math.max(0, 1 - v / 0.08) ** 2;
+  const hw = (w / 2) * soft;
+  const hd = (d / 2) * soft;
+  const corners: [number, number][] = [
+    [-hw, hd],
+    [hw, hd],
+    [hw - tuck, 0],
+    [hw, -hd],
+    [-hw, -hd],
+    [-hw + tuck, 0],
+  ];
+  // Front and back take a third of the walk each, each gusset half-fold a twelfth.
+  const spans = [1 / 3, 1 / 12, 1 / 12, 1 / 3, 1 / 12, 1 / 12];
+  let t = u;
+  for (let i = 0; i < spans.length; i += 1) {
+    const span = spans[i] ?? 0;
+    if (t <= span || i === spans.length - 1) {
+      const f = Math.min(1, t / span);
+      const [ax, az] = corners[i] ?? [0, 0];
+      const [bx, bz] = corners[(i + 1) % corners.length] ?? [0, 0];
+      return [ax + (bx - ax) * f, az + (bz - az) * f];
+    }
+    t -= span;
+  }
+  return [0, 0];
+}
+
+/**
+ * A paper carrier bag with rope handles, standing at `at`: the walls one
+ * sheet of paper with tucked side gussets, a few soft creases, a folded-over
+ * cuff round the mouth and a soft folded base.
+ */
 export function paperBag(size: Vec3, material: string, at: Vec3, turn: number): Part[] {
   const [w, h, d] = size;
+  const salt = Math.round((w + h + d) * 100);
+  const crease = (u: number, v: number): number =>
+    0.0025 * Math.sin(u * Math.PI * 14 + seeded(salt, 3) * 6) * Math.sin(v * Math.PI * 2.4) +
+    0.002 * Math.sin(v * Math.PI * 5 + u * 9 + seeded(salt, 4) * 6);
+  // Walls: the outline pushed out along its own normal by the crease field.
+  const wall = (v0: number, v1: number, grow: number): Part =>
+    sheet(
+      (u, v) => {
+        const y = v0 + (v1 - v0) * v;
+        const [x, z] = bagOutline(u, y / h, w + grow, d + grow);
+        const bulge = 1 + crease(u, y / h) / Math.max(0.01, Math.hypot(x, z));
+        return [x * bulge, y, z * bulge];
+      },
+      24,
+      Math.max(1, Math.round((v1 - v0) * 11)),
+      0.0012,
+      material,
+    );
+  const cuff = 0.04;
   const handle = (z: number): Part =>
     sweep(
       filleted(
         [
-          [-w * 0.22, h - 0.01, z],
+          [-w * 0.22, h - 0.012, z],
           [-w * 0.2, h + 0.09, z],
           [w * 0.2, h + 0.09, z],
-          [w * 0.22, h - 0.01, z],
+          [w * 0.22, h - 0.012, z],
         ],
         0.04,
-        4,
+        2,
       ),
       0.0035,
       'p:charcoal',
-      6,
+      4,
     );
   return [
-    place(slab([w, h, d], 0.004, material, 1), [0, h / 2, 0]),
-    place(slab([w * 0.98, 0.04, d * 1.02], 0.002, material, 1), [0, h - 0.02, 0]),
-    handle(d / 2 - 0.004),
-    handle(-d / 2 + 0.004),
+    // The soft base: the folded bottom, a little rounded, just inside the walls.
+    place(slab([w * 0.97, 0.012, d * 0.95], 0, material), [0, 0.006, 0]),
+    wall(0, h, 0),
+    // The cuff: the mouth turned over on itself, standing just proud of the wall.
+    wall(h - cuff, h - 0.001, 0.005),
+    // The handles' knots, pressed inside the cuff on each face.
+    handle(d / 2 - 0.006),
+    handle(-d / 2 + 0.006),
   ].map((part) => place(part, at, [0, turn, 0]));
 }
 
@@ -515,20 +578,73 @@ function basket(): Part[] {
   return out;
 }
 
-/** A pair of security gates: frosted panels on steel feet, a warm light along each top. */
-function securityGates(): Part[] {
-  const out: Part[] = [];
-  for (const sx of [-1, 1]) {
-    const x = sx * 0.45;
-    out.push(
-      place(slab([0.42, 0.06, 0.14], 0.02, 'p:brushed-steel', 2), [x, 0.03, 0]),
-      place(slab([0.4, 1.44, 0.024], 0.03, 'glass:frosted', 2), [x, 0.06 + 0.72, 0]),
-      place(slab([0.36, 0.012, 0.03], 0.005, 'p:led-warm', 1), [x, 1.5, 0]),
-      place(slab([0.024, 1.44, 0.03], 0.008, 'p:brushed-steel', 1), [x - 0.2, 0.78, 0]),
-      place(slab([0.024, 1.44, 0.03], 0.008, 'p:brushed-steel', 1), [x + 0.2, 0.78, 0]),
-    );
+/**
+ * One security pedestal, centred on x = 0, its LED strip on the `aisle` side
+ * (-1 or 1): a weighted plinth with a steel kick band, a rounded steel frame
+ * round a frosted panel, a faint grid of antenna lines inside the glass on
+ * both faces, and a soft warm strip up the aisle edge and along the cap.
+ */
+function securityPedestal(aisle: number): Part[] {
+  const [w, h, d] = [0.42, 1.5, 0.05];
+  const plinth = 0.08;
+  const rail = 0.03;
+  const inner = [w - rail * 2, h - plinth - rail * 2] as const;
+  const centreY = plinth + (h - plinth) / 2;
+  const out: Part[] = [
+    // The plinth: a dark weighted foot with a brushed kick band round its waist.
+    place(slab([w + 0.08, plinth, 0.24], 0.022, 'p:powder-black', 2), [0, plinth / 2, 0]),
+    place(slab([w + 0.084, 0.016, 0.244], 0.006, 'p:brushed-steel', 1), [0, plinth * 0.62, 0]),
+    place(slab([w * 0.6, 0.012, 0.06], 0.005, 'p:rubber', 1), [0, plinth + 0.006, 0]),
+    // The frame: four rounded steel rails round the opening.
+    ...frame(w, h - plinth, rail, d, 'p:brushed-steel').map((part) => place(part, [0, centreY, 0])),
+    // The frosted panel, set in the frame's middle.
+    place(slab([inner[0] + 0.01, inner[1] + 0.01, 0.012], 0.004, 'glass:frosted', 1), [
+      0,
+      centreY,
+      0,
+    ]),
+    // The cap: a rounded top piece over the frame.
+    place(slab([w + 0.012, 0.03, d + 0.012], 0.012, 'p:brushed-steel', 2), [0, h + 0.01, 0]),
+  ];
+  // The faint grid: the antenna loop's lines, inside the glass on both faces.
+  const lines = 'p:stone';
+  for (const face of [-1, 1]) {
+    const z = face * 0.0075;
+    for (const sx of [-1, 1])
+      out.push(
+        place(slab([0.003, inner[1] - 0.06, 0.002], 0, lines), [
+          sx * (inner[0] / 2 - 0.04),
+          centreY,
+          z,
+        ]),
+      );
+    for (let i = 0; i < 4; i += 1)
+      out.push(
+        place(slab([inner[0] - 0.08, 0.003, 0.002], 0, lines), [
+          0,
+          plinth + rail + 0.05 + (i * (inner[1] - 0.1)) / 3,
+          z,
+        ]),
+      );
+    out.push(place(slab([0.003, inner[1] - 0.1, 0.002], 0, lines), [0, centreY, z]));
   }
+  // The soft LED: a diffused strip up the aisle edge, and a line along the cap.
+  out.push(
+    place(slab([0.012, h - plinth - 0.12, 0.022], 0.005, 'p:led-warm', 1), [
+      aisle * (w / 2 + 0.006),
+      centreY,
+      0,
+    ]),
+    place(slab([w - 0.06, 0.008, 0.02], 0.003, 'p:led-warm', 1), [0, h + 0.028, 0]),
+  );
   return out;
+}
+
+/** A pair of security pedestals either side of a shop door's walkway, LEDs facing in. */
+function securityGates(): Part[] {
+  return [-1, 1].flatMap((sx) =>
+    securityPedestal(-sx).map((part) => place(part, [sx * 0.48, 0, 0])),
+  );
 }
 
 /** One queue post: weighted foot, turned post, the belt cassette at the head. */
@@ -688,7 +804,7 @@ export const SHOP: readonly KitRecipe[] = [
   shop(
     'bag-trio',
     'Paper bags with rope handles',
-    'prop-small',
+    'prop',
     'floor',
     ['retail'],
     'By a bench, in a shopper hand, behind a counter',

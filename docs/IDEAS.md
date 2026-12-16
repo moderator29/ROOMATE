@@ -2772,3 +2772,10 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 2. **Rent-day countdown on the curved screen** (S, once the screen exists). The corner screen counts down to rent day in the landlord's gold, between the adverts.
 3. **Your tower's name on your papers** (S). Residence plates name the homes; show the name of the building a player lives in on their lease and their map pin.
 4. **Crowns light up by height at dusk** (S). Tower crowns and roof signs come on in groups, lowest first, so the skyline switches on in a wave rather than all at once.
+
+## 16 December: selling the game before anyone plays
+
+- Cut-downs of Film 4: a 15 s hook and a 30 to 45 s cut, plus vertical 9:16 versions for short-video apps. Small once Film 4 exists.
+- A waitlist on the landing page: email sign-up for early access, confirmed through Resend. Builds a launch list. Small.
+- The landing hero plays a looping muted clip from Film 4. Small.
+- A "pick your raccoon" teaser on the landing page that saves your choice for when the game opens. Medium.

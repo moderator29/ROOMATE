@@ -8,7 +8,7 @@
     "api/copilot.ts": {
       "maxDuration": 15
     },
-    "api/auth/[action].ts": {
+    "api/auth/*.ts": {
       "maxDuration": 15
     }
   },

@@ -34,7 +34,8 @@ export function UsernameStep(): React.JSX.Element {
 
   const suggestions =
     check.state === 'refused' && check.suggestions.length > 0 ? check.suggestions : offered;
-  const problem = check.state === 'refused' ? check.problem : null;
+  /* Too short is where every name starts: a hint while typing, not a red line. */
+  const problem = check.state === 'refused' && check.problem !== 'short' ? check.problem : null;
   const error =
     problem === null
       ? check.state === 'failed'
@@ -55,7 +56,7 @@ export function UsernameStep(): React.JSX.Element {
       <Spinner size={16} tone="current" label={t('account.username.checking')} />
     ) : check.state === 'free' ? (
       <Check size={18} strokeWidth={2.8} className={styles.ok} aria-hidden />
-    ) : check.state === 'refused' ? (
+    ) : problem !== null ? (
       <X size={18} strokeWidth={2.8} className={styles.no} aria-hidden />
     ) : undefined;
 

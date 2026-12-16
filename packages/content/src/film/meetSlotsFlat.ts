@@ -34,7 +34,7 @@ function panAt(from: number, to: number): number {
 
 const BED_DOOR: PlanPoint = [6.0, 6.25];
 const BOSS_MARK: PlanPoint = [5.85, 6.95];
-const BED_SOCK: PlanPoint = [5.65, 7.3];
+const BED_SOCK: PlanPoint = [5.72, 7.26];
 const BED_SWEEP = { from: 10.6, to: 17.2 } as const;
 const BED_SWEEPING = sweepBeats('bedroom-b', BED_SWEEP.from, BED_SWEEP.to, 'frustrated');
 const BED_END = 20.0;
@@ -119,26 +119,26 @@ export const MEET_BEDROOM: MeetSlotTake = {
     struck: CEILING_FIXTURES,
     camera: [
       /* The room from the window wall: the bed, the mess, her in the door. */
-      { t: 0, target: [6.1, 0.6, 7.3], azimuth: 350, pitch: 30, distance: 3.3 },
-      { t: 3.25, target: [6.0, 0.6, 7.2], azimuth: 352, pitch: 30, distance: 3.1 },
-      face(3.3, BOSS_MARK, 40),
-      { t: 6.75, target: [BOSS_MARK[0], 0.84, BOSS_MARK[1]], azimuth: 44, pitch: 7, distance: 1.2 },
+      { t: 0, target: [6.1, 0.6, 7.2], azimuth: 20, pitch: 30, distance: 3.2 },
+      { t: 3.25, target: [6.0, 0.6, 7.1], azimuth: 24, pitch: 30, distance: 3.0 },
+      face(3.3, BOSS_MARK, 40, 0.84, 2.0),
+      { t: 6.75, target: [BOSS_MARK[0], 0.84, BOSS_MARK[1]], azimuth: 44, pitch: 9, distance: 1.9 },
       /* Him, under the covers, not moving for this. */
-      { t: 6.8, target: [6.8, 0.62, 7.1], azimuth: 320, pitch: 24, distance: 1.6, cut: true },
-      { t: 10.35, target: [6.8, 0.62, 7.1], azimuth: 326, pitch: 24, distance: 1.45 },
+      { t: 6.8, target: [6.8, 0.62, 7.2], azimuth: 300, pitch: 26, distance: 2.3, cut: true },
+      { t: 10.35, target: [6.8, 0.62, 7.2], azimuth: 304, pitch: 26, distance: 2.15 },
       /* She sweeps his floor; he eats the evidence behind her. */
-      { t: 10.4, target: [5.9, 0.35, 7.35], azimuth: 15, pitch: 38, distance: 2.7, cut: true },
-      { t: BED_SWEEP.to - 0.05, target: [5.7, 0.3, 7.25], azimuth: 20, pitch: 40, distance: 2.4 },
+      { t: 10.4, target: [6.1, 0.45, 7.4], azimuth: 100, pitch: 28, distance: 2.8, cut: true },
+      { t: BED_SWEEP.to - 0.05, target: [6.0, 0.4, 7.0], azimuth: 106, pitch: 28, distance: 2.6 },
       /* And the last thing on his floor. */
       {
         t: BED_SWEEP.to,
-        target: [5.35, 0.4, 7.3],
-        azimuth: 30,
-        pitch: 22,
-        distance: 1.8,
+        target: [5.85, 0.4, 7.1],
+        azimuth: 80,
+        pitch: 20,
+        distance: 2.0,
         cut: true,
       },
-      { t: BED_END, target: [5.35, 0.45, 7.3], azimuth: 34, pitch: 20, distance: 1.6 },
+      { t: BED_END, target: [5.85, 0.45, 7.1], azimuth: 84, pitch: 20, distance: 1.9 },
     ],
   },
   script: {

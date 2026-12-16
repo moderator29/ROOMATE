@@ -122,15 +122,15 @@ export const FLOOR_PATCHES: readonly FloorPatchDef[] = [
   {
     id: 'bedroom-b',
     room: 'bedroom-b',
-    x: 5.65,
-    z: 7.3,
-    halfX: 0.5,
-    halfZ: 0.75,
-    /* Down the gap between the desk and the bed, and out of the door: where she wants it. */
-    pileX: 5.9,
-    pileZ: 6.5,
-    fromX: 5.9,
-    fromZ: 8.05,
+    /* The strip beside the bed, from the wardrobe's end to the door: where she wants it, out. */
+    x: 5.8,
+    z: 7.1,
+    halfX: 0.3,
+    halfZ: 0.6,
+    pileX: 6.0,
+    pileZ: 6.45,
+    fromX: 6.0,
+    fromZ: 7.7,
     share: 0.15,
   },
 ];

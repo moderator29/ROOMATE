@@ -107,9 +107,9 @@ export interface MeetSlotTake {
  * slot of the film.
  */
 
-const SOCK_AT: PlanPoint = [5.3, 3.3];
-const PICK_MARK: PlanPoint = [5.3, 2.9];
-const SOCKET_AT: PlanPoint = [3.3, 0.62];
+const SOCK_AT: PlanPoint = [5.3, 3.12];
+const PICK_MARK: PlanPoint = [5.3, 2.72];
+const SOCKET_AT: PlanPoint = [4.38, 0.62];
 const FAN_AT: PlanPoint = [7.0, 1.6];
 const FAN_SEES: PlanPoint = [6.45, 1.85];
 
@@ -152,17 +152,17 @@ export const CHORES_LOOK: MeetSlotTake = {
           {
             from: PICK + 2.4,
             to: PLUG - 0.4,
-            path: [PICK_MARK, [5.0, 1.75], [3.3, 1.75], SOCKET_AT],
+            path: [PICK_MARK, [5.25, 1.75], [5.25, 0.62], SOCKET_AT],
           },
           {
             from: PLUG - 0.4,
             to: PLUG + 2.6,
             at: SOCKET_AT,
-            facing: 180,
+            facing: 165,
             clip: 'plug-in',
             expression: 'neutral',
           },
-          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [3.3, 1.75], [6.0, 1.75], FAN_AT] },
+          { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [5.25, 0.62], [6.0, 1.3], FAN_AT] },
           {
             from: FAN - 0.6,
             to: FAN + 1.3,
@@ -204,19 +204,29 @@ export const CHORES_LOOK: MeetSlotTake = {
         cut: true,
       },
       { t: SWEEP_TO, target: [5.7, 0.22, 1.8], azimuth: 136, pitch: 26, distance: 1.6 },
-      /* The sock, side on and low: the knees, the back and the paw on the floor. */
+      /* The sock, side on and low, down the gap past the coffee table: head, paw and sock in shot. */
       {
         t: SWEEP_TO + 0.05,
-        target: [5.3, 0.35, 3.12],
-        azimuth: 255,
-        pitch: 12,
-        distance: 1.7,
+        target: [5.3, 0.45, 2.98],
+        azimuth: 268,
+        pitch: 10,
+        distance: 2.2,
         cut: true,
       },
-      { t: PICK + 2.6, target: [5.3, 0.4, 3.12], azimuth: 259, pitch: 12, distance: 1.65 },
-      /* Side on and low at the socket: the plug, the paw and the socket together. */
-      { t: PLUG - 0.6, target: [3.3, 0.32, 0.42], azimuth: 92, pitch: 7, distance: 2.0, cut: true },
-      { t: PLUG + 0.95, target: [3.3, 0.3, 0.42], azimuth: 94, pitch: 7, distance: 1.85 },
+      { t: PICK + 2.6, target: [5.3, 0.5, 2.98], azimuth: 270, pitch: 10, distance: 2.1 },
+      /*
+       * Low, past the end of the TV stand: the plug, the paw, the socket and its
+       * lead. The eye stays 2 m off the wall, so the wall is not cut away.
+       */
+      {
+        t: PLUG - 0.6,
+        target: [4.55, 0.32, 0.35],
+        azimuth: 40,
+        pitch: 12,
+        distance: 2.35,
+        cut: true,
+      },
+      { t: PLUG + 0.95, target: [4.55, 0.3, 0.35], azimuth: 38, pitch: 12, distance: 2.3 },
       /* And the telly comes on, from the sofa. */
       { t: PLUG + 1.0, target: [3.9, 0.6, 1.1], azimuth: 15, pitch: 14, distance: 2.6, cut: true },
       { t: PLUG + 2.8, target: [3.9, 0.6, 1.1], azimuth: 18, pitch: 14, distance: 2.5 },

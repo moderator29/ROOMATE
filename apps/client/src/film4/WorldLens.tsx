@@ -119,6 +119,8 @@ function Lens({ shot }: { readonly shot: WorldShot }): null {
         pos0.y += shot.move.eye ?? 1.5;
         dir.y = 0;
         dir.normalize();
+        pos0.addScaledVector(dir, -(shot.move.back ?? 0));
+        dir.applyAxisAngle(up, ((shot.move.turn ?? 0) * Math.PI) / 180);
       }
       from.current = {
         pos: pos0,

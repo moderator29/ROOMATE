@@ -44,12 +44,17 @@ export type WorldMove =
   /**
    * At eye height where the page's camera was looking (the game's own
    * camera looks at the player's spot): a walk ahead, metres, turning `pan`.
+   * `back` starts that many metres behind the spot (towards the page's
+   * camera), `turn` starts facing that many degrees round from it, so a
+   * small room is seen across rather than from its wall.
    */
   | {
       readonly kind: 'walk';
       readonly metres: number;
       readonly pan?: number;
       readonly eye?: number;
+      readonly back?: number;
+      readonly turn?: number;
     }
   /** The page's own camera, which moves itself (a car's dash lens on the road, a scripted film lens). */
   | { readonly kind: 'hold' };
@@ -142,11 +147,13 @@ const crane = (metres: number, back = 0, focus = 12): WorldMove => ({
   focus,
 });
 const keys = (list: readonly WorldKey[]): WorldMove => ({ kind: 'keys', keys: list });
-const walk = (metres: number, pan = 0, eye = 1.5): WorldMove => ({
+const walk = (metres: number, pan = 0, eye = 1.5, back = 0, turn = 0): WorldMove => ({
   kind: 'walk',
   metres,
   pan,
   eye,
+  back,
+  turn,
 });
 const HOLD: WorldMove = { kind: 'hold' };
 
@@ -189,7 +196,10 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-out-sparse',
   ]),
   /* Home: the flat, the plaza below, a showroom of homes. */
-  shot('flat', 'index.html', 'play&debug=1&hour=9', 5, walk(1.4, 8), ['tone-room', 'kettle']),
+  shot('flat', 'index.html', 'play&debug=1&hour=9', 5, walk(0.5, 50, 1.5, 1.6, -25), [
+    'tone-room',
+    'kettle',
+  ]),
   shot('showroom', 'index.html', 'play&at=keyturn&debug=1&hour=10', 5, walk(2, 10), [
     'tone-room',
     'shop-bell',
@@ -271,18 +281,26 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'tone-street',
     'siren-far',
   ]),
-  shot('reception', 'index.html', 'play&at=the-mend&debug=1&hour=11', 5, walk(1.8, -8), [
-    'tone-ward',
-    'call-chime',
-  ]),
+  shot(
+    'reception',
+    'index.html',
+    'play&at=the-mend&debug=1&hour=11',
+    5,
+    walk(0.6, -45, 1.5, 1.6, 20),
+    ['tone-ward', 'call-chime'],
+  ),
   shot('ward', 'index.html', 'play&at=the-mend-ward&debug=1&hour=11', 5, walk(1.6, 10), [
     'tone-ward',
     'monitor-beep',
   ]),
-  shot('bed', 'index.html', 'play&at=the-mend-bed&debug=1&hour=11.5', 4.5, walk(0.8, -12, 1.4), [
-    'tone-ward',
-    'monitor-beep',
-  ]),
+  shot(
+    'bed',
+    'index.html',
+    'play&at=the-mend-bed&debug=1&hour=11.5',
+    4.5,
+    walk(0.4, -40, 1.4, 1.8, 25),
+    ['tone-ward', 'monitor-beep'],
+  ),
   /* The airport and the flight. */
   shot(
     'airport-aerial',

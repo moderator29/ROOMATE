@@ -1,11 +1,11 @@
 /**
  * Cuts film 4, "The World", from the takes `render.ts` left on disk:
  *
- *   flock /tmp/roomate-render-film4.lock nice npx tsx tools/film4/cut.ts --cards
  *   nice npx tsx tools/film4/cut.ts [--out docs/films/film4-world.mp4]
  *
- * `--cards` draws the title cards in a browser, once, while capturing; the
- * edit itself then runs with no browser, so the machine is free for the next film.
+ * No browser: the title cards are drawn by ffmpeg (the wordmark through
+ * librsvg, the type from the game's own font files), so the edit never
+ * holds a render slot.
  *
  * - The picture: every take in `WORLD_SHOTS` order, a short dissolve
  *   between each, the crown and the wordmark over the opening skyline, and
@@ -22,7 +22,6 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { chromium } from '@playwright/test';
 import {
   TAKE_OFF_LINES,
   WORLD_CARD,
@@ -41,8 +40,6 @@ const FPS = 24;
 /** The dissolve between shots, seconds: quick, never a hard jump. */
 const DISSOLVE = 0.4;
 const TAKES = resolve('docs/films/takes/film4');
-/** The title cards, drawn once by `--cards` while the browser is ours, so the edit itself needs none. */
-const CARDS = join(TAKES, 'cards');
 /**
  * Takes rendered before their move was shortened, cut where the move still
  * reads (seconds): past it the lens ran into a head or a wall.
@@ -77,57 +74,82 @@ function seconds(path: string): number {
   );
 }
 
-/** The opening's wordmark (its own crown on it) (transparent) and the end card, in the game's type. */
-async function drawCards(
-  dir: string,
-  width: number,
-  height: number,
-): Promise<{ open: string; card: string }> {
-  const font = (file: string): string => `url(file://${join(PUBLIC, 'fonts', file)})`;
-  const page = (body: string, background: string): string => `<!doctype html><html><head><style>
-@font-face { font-family: Baloo; font-weight: 700; src: ${font('baloo-2-700-latin.woff2')}; }
-@font-face { font-family: Nunito; font-weight: 600; src: ${font('nunito-600-latin.woff2')}; }
-html, body { margin: 0; width: ${String(width)}px; height: ${String(height)}px; background: ${background}; }
-.stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.line { font-family: Nunito; font-weight: 600; color: #f4efe6; letter-spacing: 0.04em; }
-.tease { font-family: Baloo; font-weight: 700; color: #f5b427; letter-spacing: 0.32em; text-transform: uppercase; }
-</style></head><body>${body}</body></html>`;
-  const mark = `file://${join(PUBLIC, 'brand/wordmark.svg')}`;
+/** The wordmark's own proportions (its viewBox), width over height. */
+const MARK_ASPECT = 584 / 213.06;
+
+/** The wordmark as a transparent PNG, `height` pixels tall. */
+function drawMark(dir: string, name: string, height: number): string {
+  const out = join(dir, name);
+  const h = Math.round(height);
+  execFileSync(FFMPEG, [
+    ...['-v', 'error', '-y', '-width', String(Math.round(h * MARK_ASPECT)), '-height', String(h)],
+    ...['-i', join(PUBLIC, 'brand/wordmark.svg'), '-frames:v', '1', out],
+  ]);
+  return out;
+}
+
+/** A line of card text in a file, so ffmpeg's drawtext reads it with no escaping. */
+function textFile(dir: string, name: string, text: string): string {
+  const file = join(dir, name);
+  writeFileSync(file, text);
+  return file;
+}
+
+/**
+ * The opening's wordmark (its own crown on it) over a soft dark pool, on a
+ * transparent frame, and the end card in the game's type. Drawn by ffmpeg.
+ */
+function drawCards(dir: string, width: number, height: number): { open: string; card: string } {
   const unit = height / 720;
-  const open = page(
-    `<div class="stack" style="background: radial-gradient(ellipse at center, rgba(8,10,24,0.42) 0%, rgba(8,10,24,0) 62%);">
-<img src="${mark}" style="height:${String(150 * unit)}px" /></div>`,
-    'transparent',
+  const font = (file: string): string => join(PUBLIC, 'fonts', file);
+  const size = `${String(width)}x${String(height)}`;
+  const out = { open: join(dir, 'open.png'), card: join(dir, 'card.png') };
+
+  /* The pool: dark at the middle, gone by 62 % of the way out, as the page's radial gradient was. */
+  const pool = `0.42*255*max(0,1-hypot((X-W/2)/(W/2),(Y-H/2)/(H/2))/0.62)`;
+  const openMark = drawMark(dir, 'open-mark.png', 150 * unit);
+  execFileSync(FFMPEG, [
+    ...['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=0x080a18:s=${size},format=rgba`],
+    ...['-i', openMark, '-filter_complex'],
+    `[0]geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${pool}'[bg];[bg][1]overlay=(W-w)/2:(H-h)/2:format=auto`,
+    ...['-frames:v', '1', out.open],
+  ]);
+
+  /* The card: the night blue, lit a little above the middle; the mark, the line, the tease. */
+  const cardMark = drawMark(dir, 'card-mark.png', 160 * unit);
+  const markH = Math.round(160 * unit);
+  const lineSize = Math.round(34 * unit);
+  const teaseSize = Math.round(22 * unit);
+  const top = Math.round(
+    (height - (markH + 26 * unit + lineSize * 1.35 + 34 * unit + teaseSize * 1.35)) / 2,
   );
-  const card = page(
-    `<div class="stack" style="background: radial-gradient(ellipse at 50% 42%, #1b2142 0%, #0b0d1c 70%);">
-<img src="${mark}" style="height:${String(160 * unit)}px" />
-<div class="line" style="font-size:${String(34 * unit)}px; margin-top:${String(26 * unit)}px">${WORLD_CARD.line}</div>
-<div class="tease" style="font-size:${String(22 * unit)}px; margin-top:${String(34 * unit)}px">${WORLD_CARD.tease}</div></div>`,
-    '#0b0d1c',
-  );
-  const browser = await chromium.launch({
-    executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',
-    args: ['--no-sandbox', '--allow-file-access-from-files'],
-  });
-  try {
-    const tab = await browser.newPage({ viewport: { width, height } });
-    const out = { open: join(dir, 'open.png'), card: join(dir, 'card.png') };
-    for (const [html, path, omit] of [
-      [open, out.open, true],
-      [card, out.card, false],
-    ] as const) {
-      const file = join(dir, `${path.endsWith('open.png') ? 'open' : 'card'}.html`);
-      writeFileSync(file, html);
-      await tab.goto(`file://${file}`);
-      await tab.evaluate(() => document.fonts.ready);
-      await tab.waitForTimeout(300);
-      await tab.screenshot({ path, omitBackground: omit });
-    }
-    return out;
-  } finally {
-    await browser.close();
-  }
+  const lineY = Math.round(top + markH + 26 * unit);
+  const teaseY = Math.round(lineY + lineSize * 1.35 + 34 * unit);
+  const glow = (from: number, to: number): string =>
+    `${String(from)}+(${String(to - from)})*min(1,hypot((X-W/2)/(W/2),(Y-0.42*H)/(H/2))/0.7)`;
+  /* Spaced capitals, as the page's letter-spacing set them. */
+  const tease = WORLD_CARD.tease
+    .toUpperCase()
+    .split(' ')
+    .map((word) => word.split('').join(' '))
+    .join('   ');
+  const line = textFile(dir, 'line.txt', WORLD_CARD.line);
+  const teaseFile = textFile(dir, 'tease.txt', tease);
+  execFileSync(FFMPEG, [
+    ...['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=black:s=${size}`],
+    ...['-i', cardMark, '-filter_complex'],
+    [
+      `[0]format=rgb24,geq=r='${glow(0x1b, 0x0b)}':g='${glow(0x21, 0x0d)}':b='${glow(0x42, 0x1c)}'[bg]`,
+      [
+        `[bg][1]overlay=(W-w)/2:${String(top)}:format=auto`,
+        'format=rgb24',
+        `drawtext=fontfile=${font('nunito-600-latin.woff2')}:textfile=${line}:fontsize=${String(lineSize)}:fontcolor=0xf4efe6:x=(w-text_w)/2:y=${String(lineY)}`,
+        `drawtext=fontfile=${font('baloo-2-700-latin.woff2')}:textfile=${teaseFile}:fontsize=${String(teaseSize)}:fontcolor=0xf5b427:x=(w-text_w)/2:y=${String(teaseY)}[out]`,
+      ].join(','),
+    ].join(';'),
+    ...['-map', '[out]', '-frames:v', '1', out.card],
+  ]);
+  return out;
 }
 
 interface Placed {
@@ -355,24 +377,15 @@ function contactSheet(placed: readonly Placed[], out: string, dir: string): void
   ]);
 }
 
-async function main(): Promise<void> {
+function main(): void {
   const args = process.argv.slice(2);
-  if (args.includes('--cards')) {
-    mkdirSync(CARDS, { recursive: true });
-    const cards = await drawCards(CARDS, 1280, 720);
-    console.log(`drew ${cards.open} and ${cards.card}`);
-    return;
-  }
-  const cards = { open: join(CARDS, 'open.png'), card: join(CARDS, 'card.png') };
-  if (!existsSync(cards.open) || !existsSync(cards.card)) {
-    throw new Error('No title cards: run tools/film4/cut.ts --cards (needs the browser) first.');
-  }
   const at = args.indexOf('--out');
   const out = resolve(at >= 0 ? (args[at + 1] ?? '') : 'docs/films/film4-world.mp4');
   const placed = placeTakes();
   if (placed.length === 0) throw new Error('No takes on disk: run tools/film4/render.ts first.');
   const dir = mkdtempSync(join(tmpdir(), 'roomate-film4-cut-'));
   try {
+    const cards = drawCards(dir, 1280, 720);
     const pictureFile = join(dir, 'picture.mp4');
     const total = picture(placed, cards, pictureFile);
     const wav = join(dir, 'mix.wav');
@@ -386,4 +399,4 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+main();

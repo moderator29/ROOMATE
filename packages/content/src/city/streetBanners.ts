@@ -18,7 +18,21 @@
  * fictional and global.
  */
 
-export type BannerMotif = 'star' | 'leaf' | 'wave' | 'lantern' | 'snowflake' | 'note' | 'bolt';
+import { TOWER_TENANTS, type TenantArt } from './towerTenants.js';
+
+export type BannerMotif =
+  | 'star'
+  | 'leaf'
+  | 'wave'
+  | 'lantern'
+  | 'snowflake'
+  | 'note'
+  | 'spark'
+  | 'keyhole'
+  | 'arch'
+  | 'diamond'
+  | 'cloud'
+  | 'ring';
 
 /** A banner drawn from its own words: a district, an event, a city notice. */
 export interface EventArt {
@@ -45,7 +59,7 @@ export interface BrandArt {
   readonly line?: string;
 }
 
-export type BannerArt = EventArt | BrandArt;
+export type BannerArt = EventArt | BrandArt | TenantArt;
 
 export const BANNER_ART: readonly BannerArt[] = [
   /* District identity. */
@@ -125,7 +139,7 @@ export const BANNER_ART: readonly BannerArt[] = [
     ground: '#e4572e',
     ink: '#ffffff',
     accent: '#ffd23f',
-    motif: 'bolt',
+    motif: 'spark',
   },
   {
     kind: 'event',
@@ -213,18 +227,26 @@ export const STREET_BANNERS = {
   overhead: {
     /** The Row's centre line, z: the spans cross it between the fronts either side. */
     streetZ: 26,
-    /** Spans across the street, between these x positions (district metres). */
-    fromX: 6,
-    toX: 56,
+    /**
+     * Spans across the street, between these x positions (district metres):
+     * the Row's block east of the avenue, so four spans line up down it.
+     */
+    fromX: 12,
+    toX: 50,
     spans: 4,
     /** The wire's height at its ends, and its sag in the middle. */
-    height: 8.1,
-    sag: 0.35,
-    /** Panels per span: their size, and the gap from the wire. */
-    perSpan: 4,
-    width: 1.35,
-    tall: 1.7,
-    drop: 0.18,
+    height: 9.6,
+    sag: 0.3,
+    /**
+     * Panels per span: big enough to frame the street from the pavement
+     * (the reference's street of banners), their feet well over a bus.
+     */
+    perSpan: 3,
+    width: 3.4,
+    tall: 4,
+    drop: 0.12,
+    /** The share of the span, front to front, the panels spread across. */
+    spread: 0.8,
     sway: 0.07,
     sequence: [
       'winter-market',
@@ -319,5 +341,5 @@ export const STREET_BANNERS = {
 
 /** The art with this id. */
 export function bannerArt(id: string): BannerArt | undefined {
-  return BANNER_ART.find((art) => art.id === id);
+  return BANNER_ART.find((art) => art.id === id) ?? TOWER_TENANTS.find((art) => art.id === id);
 }

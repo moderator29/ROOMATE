@@ -5,3 +5,4 @@
 export * from './expressions.js';
 export * from './rigs.js';
 export * from './state.js';
+export * from './reactions.js';

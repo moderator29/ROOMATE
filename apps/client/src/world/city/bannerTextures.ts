@@ -18,6 +18,7 @@ import {
   type BannerMotif,
   type Brand,
   type EventArt,
+  type TenantArt,
 } from '@roomate/content';
 import type { AtlasRect } from './facadeSignTextures.ts';
 import type { BannerFormat } from './bannerPlan.ts';
@@ -30,10 +31,11 @@ export const BANNER_CELL: Readonly<Record<BannerFormat, { w: number; h: number }
   hang: { w: 192, h: 240 },
   facade: { w: 96, h: 800 },
   board: { w: 512, h: 150 },
+  crown: { w: 512, h: 112 },
 };
 
 /** Packing order: tallest rows first. */
-const ORDER: readonly BannerFormat[] = ['facade', 'pole', 'hang', 'board'];
+const ORDER: readonly BannerFormat[] = ['facade', 'pole', 'hang', 'board', 'crown'];
 
 export interface BannerAtlas {
   readonly texture: CanvasTexture;
@@ -41,7 +43,7 @@ export interface BannerAtlas {
   readonly rects: ReadonlyMap<string, AtlasRect>;
 }
 
-interface Cell {
+export interface Cell {
   readonly x: number;
   readonly y: number;
   readonly w: number;
@@ -216,7 +218,7 @@ function drawMotif(
       context.lineWidth = Math.max(2, r * 0.14);
       context.stroke();
       break;
-    case 'bolt':
+    case 'spark':
       context.moveTo(r * 0.2, -r);
       context.lineTo(-r * 0.55, r * 0.1);
       context.lineTo(-r * 0.05, r * 0.1);
@@ -226,8 +228,103 @@ function drawMotif(
       context.closePath();
       context.fill();
       break;
+    case 'keyhole':
+      context.arc(0, -r * 0.3, r * 0.42, 0, Math.PI * 2);
+      context.moveTo(-r * 0.16, -r * 0.1);
+      context.lineTo(-r * 0.34, r);
+      context.lineTo(r * 0.34, r);
+      context.lineTo(r * 0.16, -r * 0.1);
+      context.closePath();
+      context.fill();
+      break;
+    case 'arch':
+      context.moveTo(-r * 0.8, r);
+      context.lineTo(-r * 0.8, -r * 0.1);
+      context.arc(0, -r * 0.1, r * 0.8, Math.PI, 0);
+      context.lineTo(r * 0.8, r);
+      context.lineTo(r * 0.45, r);
+      context.lineTo(r * 0.45, -r * 0.1);
+      context.arc(0, -r * 0.1, r * 0.45, 0, Math.PI, true);
+      context.lineTo(-r * 0.45, r);
+      context.closePath();
+      context.fill();
+      break;
+    case 'diamond':
+      context.moveTo(0, -r);
+      context.lineTo(r * 0.75, 0);
+      context.lineTo(0, r);
+      context.lineTo(-r * 0.75, 0);
+      context.closePath();
+      context.fill();
+      break;
+    case 'cloud':
+      context.arc(-r * 0.4, r * 0.15, r * 0.42, 0, Math.PI * 2);
+      context.arc(r * 0.1, -r * 0.15, r * 0.55, 0, Math.PI * 2);
+      context.arc(r * 0.55, r * 0.2, r * 0.38, 0, Math.PI * 2);
+      context.fill();
+      context.fillRect(-r * 0.4, r * 0.1, r * 0.95, r * 0.47);
+      break;
+    case 'ring':
+      context.lineWidth = Math.max(2, r * 0.28);
+      context.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+      context.stroke();
+      break;
   }
   context.restore();
+}
+
+const SERIF = (weight: number) => (px: number) =>
+  `${String(weight)} ${String(px)}px Georgia, 'Times New Roman', serif`;
+
+/** A tower's tenant: its name in its own letters, its mark, its line. */
+function paintTenant(
+  context: CanvasRenderingContext2D,
+  art: TenantArt,
+  format: BannerFormat,
+  c: Cell,
+): void {
+  const font = art.serif ? SERIF(700) : SANS(800);
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  if (format === 'facade') {
+    paintTallWords(
+      context,
+      c,
+      art.ground,
+      art.ink,
+      art.accent,
+      art.name.toUpperCase(),
+      art.line,
+      font,
+    );
+    context.fillStyle = art.accent;
+    context.strokeStyle = art.accent;
+    drawMotif(context, art.motif, c.x + c.w / 2, c.y + c.h - c.w * 0.62, c.w * 0.34);
+    return;
+  }
+  context.fillStyle = art.ground;
+  context.fillRect(c.x, c.y, c.w, c.h);
+  const pad = Math.round(c.h * 0.14);
+  const r = c.h * 0.32;
+  context.fillStyle = art.accent;
+  context.strokeStyle = art.accent;
+  drawMotif(context, art.motif, c.x + pad + r, c.y + c.h / 2, r);
+  const left = c.x + pad * 2 + r * 2;
+  const room = c.x + c.w - pad - left;
+  const mid = left + room / 2;
+  context.fillStyle = art.ink;
+  const name = art.serif ? art.name.toUpperCase() : art.name;
+  if (format === 'crown') {
+    /* Clean: the mark and the name, nothing else, to read from a long way off. */
+    fit(context, name, room, Math.round(c.h * 0.56), font);
+    context.fillText(name, mid, c.y + c.h * 0.53);
+    return;
+  }
+  fit(context, name, room, Math.round(c.h * 0.4), font);
+  context.fillText(name, mid, c.y + c.h * 0.4);
+  context.fillStyle = art.accent;
+  fit(context, art.line, room, Math.round(c.h * 0.16), SANS(500));
+  context.fillText(art.line, mid, c.y + c.h * 0.76);
 }
 
 /** A district or event banner in its cell. */
@@ -457,6 +554,34 @@ function paintBrand(
   context.fillRect(c.x, c.y + c.h - unit * 0.28, c.w, unit * 0.28);
 }
 
+/**
+ * One art in one format into a cell of any canvas: the atlas, or a screen's
+ * pane. `done` runs when a brand's mark has loaded and been drawn. False if
+ * there is no such art.
+ */
+export function paintArt(
+  context: CanvasRenderingContext2D,
+  id: string,
+  format: BannerFormat,
+  cell: Cell,
+  done: () => void,
+): boolean {
+  const art = bannerArt(id);
+  if (art === undefined) return false;
+  if (art.kind === 'event') {
+    paintEvent(context, art, format, cell);
+    return true;
+  }
+  if (art.kind === 'tenant') {
+    paintTenant(context, art, format, cell);
+    return true;
+  }
+  const brand = brandById(art.brandId);
+  if (brand === undefined) return false;
+  paintBrand(context, brand, art.line ?? brand.tagline, format, cell, done);
+  return true;
+}
+
 /** Paints every wanted face into one texture. Marks arrive a moment later. */
 export function paintBanners(
   wanted: readonly { readonly art: string; readonly format: BannerFormat }[],
@@ -476,16 +601,7 @@ export function paintBanners(
   };
   for (const [key, cell] of cells) {
     const [format, id] = key.split(':') as [BannerFormat, string];
-    const art = bannerArt(id);
-    if (art === undefined) continue;
-    if (art.kind === 'event') {
-      paintEvent(context, art, format, cell);
-    } else {
-      const brand = brandById(art.brandId);
-      if (brand === undefined) continue;
-      paintBrand(context, brand, art.line ?? brand.tagline, format, cell, done);
-    }
-    rects.set(key, uv(cell));
+    if (paintArt(context, id, format, cell, done)) rects.set(key, uv(cell));
   }
   texture.needsUpdate = true;
   return { texture, rects };

@@ -13,6 +13,8 @@ import { useEffect, useId } from 'react';
 export interface CharacterSpot {
   readonly x: number;
   readonly z: number;
+  /** Set for one keeping a lane of their own, a raccoon on a bike: see `yield.ts`. */
+  readonly facing?: number;
 }
 
 const sources = new Map<string, readonly CharacterSpot[]>();
@@ -53,6 +55,19 @@ export function spotsOfKind(kind: string, out: CharacterSpot[]): CharacterSpot[]
   const prefix = `${kind}:`;
   for (const [key, spots] of sources) {
     if (!key.startsWith(prefix)) continue;
+    for (const spot of spots) out.push(spot);
+  }
+  return out;
+}
+
+/**
+ * Every character but those one source reported, written into `out`: for
+ * the bikes, which stop for everybody else but must not stop for themselves.
+ */
+export function spotsExcept(source: string, out: CharacterSpot[]): CharacterSpot[] {
+  out.length = 0;
+  for (const [key, spots] of sources) {
+    if (key === source) continue;
     for (const spot of spots) out.push(spot);
   }
   return out;

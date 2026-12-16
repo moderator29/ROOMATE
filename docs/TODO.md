@@ -11,6 +11,23 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Lane 7, 16 Dec: accounts, login first (branch `lane7-accounts`)
+
+Founder's follow-up 15 (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`). How it is built: `docs/DECISIONS.md`, "how login first is built".
+
+- [x] Server engine `packages/accounts` behind `api/auth/[action].ts`: sign-up code, verify, username check and claim, login by username or email, reset by code with a one-time grant, `status` for readiness. Zod on every body; codes hashed under a pepper; 10 min, 5 tries, 30 s resend, per-email and per-address limits; nothing reveals whether an email has an account.
+- [x] Resend email (code big and centred, plain-text part, no images, links or pixels) from `ROOMATE <hello@getroomate.app>`; tested with mocks only.
+- [x] Migration `20261216200000_roomate_accounts.sql`: usernames on `profiles.handle` (case-insensitive unique), `email_codes`, service-role-only functions. Checked on a local Postgres 16; **not applied**.
+- [x] Username rules, reserved and unkind lists, suggestions (sim + content); password strength hint; the ten-day rule.
+- [x] Client: `AccountGate` before the game, the card's seven steps (welcome, sign up, code, username, sign in, forgot, new password), the Den panel shows `@username`. `rememberRaccoonChoice()` hook for the landing picker (lane 6).
+- [x] Tests: vitest (accounts engine, sim rules, guard), e2e `account.spec.ts` (Den, no server) and `accounts-gate.spec.ts` (gate with stand-in routes; run with `E2E_ACCOUNTS=1`).
+- [x] Code review fixes: per-address daily tries cap across codes; code used up only after the account or password is saved; weak-password answer; 72-byte limit; login limit keyed on name and address; player address forwarded to the auth server; gate falls open only on a definite "not set up".
+- [ ] **Founder:** apply the migration; set `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `AUTH_CODE_PEPPER` (and `SUPABASE_URL`, `SUPABASE_ANON_KEY` if not already) in Vercel (a `sb_secret_` key is best); verify getroomate.app in Resend; dashboard settings, including IP address forwarding (`docs/DEPLOY.md`, "Accounts").
+- [ ] **Coordinator:** one live test after review (a real email).
+- [ ] Stills: phone (844x390) taken in `docs/screens/accounts-16dec/`; phone-small, tablet, desktop and the upright rotate card still to take (`E2E_ACCOUNTS=1 E2E_BASE_URL=<dev url> flock /tmp/roomate-render.lock npx playwright test tests/e2e/accounts-gate.spec.ts`), and re-take phone for the welcome focus-ring and "Change email" fixes.
+- [ ] Lane 6: call `rememberRaccoonChoice(id)` from the landing picker, and restyle the card to the site brand when opened from the landing page.
+- [ ] Later: change username from the Den (the route already allows re-claiming); Google and Apple sign-in on the same accounts; server-side "last active" stamp so staff can see idle accounts.
+
 ## Lane 4, 16 Dec afternoon: airport, vehicles, plane, cabins, rides (`docs/LANES-16DEC.md`)
 
 - [x] Merged the stopped vehicles and flows agents (`worktree-agent-a8344081310451fd7`, `worktree-agent-ad761dbcf4177087d`) and their unsaved files; hero cabin drafts are safe in `docs/drafts/hero-cabins/`.
@@ -53,6 +70,23 @@ Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-dire
 - [ ] Raccoons inside shops from the city-life agent's low tier once it lands.
 - [ ] Shop names generator in content for the street wall (fascias still use the brand bible).
 - [ ] The flat: lamp shades glowing at night, throws and cushions, labelled kitchen products (not reached this push).
+
+## Lane 1, 16 Dec: city brands, banners, towers (branch `lane1-city-brands`)
+
+The founder: big banners in the streets and on the skyscrapers, lit shop signs, clean branding on the towers, not every tower (some are homes), the kerb snow lumpy and settled. Stills: `docs/screens/lane1-city-2026-12-16/` (844x390).
+
+- [x] HD look merged; kerb snow rebuilt as a lumpy bank with grain, sparkle, blue-grey hollows, dirty road edge and patchy slush (`world/winter/kerbSnow.ts`, `snowGrain.ts`, `KERB_SNOW`).
+- [x] Street banners (`STREET_BANNERS`, `world/city/bannerPlan.ts`, `StreetBanners.tsx`): lamp-post pairs in district sequences, overhead spans across the Row (bigger, 3.4 x 4 m), tall lit facade banners, roof signs on lower buildings, three roadside billboards.
+- [x] Tower tenants (`TOWER_TENANTS`, `TOWER_SIGNAGE`, `world/city/towerSignage.ts`): every tower is office, hotel, mall or home. Commercial towers get lit crown names (near and far tiers), tall lit banners and roof signs; homes get a lobby name plate only. The towers closing the Row's view are always branded (`row-end-day`).
+- [x] Keyhole Tower: the hero diagrid is the landlord's head office, with a gold crown name, gold ring and gold corner lines.
+- [x] Banners and tower signs in the winter film set (`film3/sets/WinterRow.tsx`).
+- [ ] Curved corner screen at the avenue and e1 (`CORNER_SCREEN` tuning is in content; no component yet).
+- [ ] Check how far the overhead spans should sit from the Row's end so the far towers still read from mid-street.
+- [ ] Item 4, the premium boulevard: glazed lit shopfronts, long dark awnings with serif names, heaters, pale paving, granite kerbs, cycle lanes, autumn trees, bollards, A-boards, lit planters, shelters; lights coming on in groups. Terraces placed with lane 3 through content.
+- [ ] Banners on the other main streets, each with its own district sequence.
+- [ ] Trees library by district; the public plaza; district identities (Market Row, Lampside, The Green, Saltmere).
+- [ ] Stills still missing: row-end at night, a clear Keyhole close-up, tablet and desktop sets.
+- [ ] Footprints in the pavement snow.
 
 ## Epic look 16 Dec (city look and presentation lead; branch `worktree-agent-a289576fdfc88575b`)
 
@@ -10102,3 +10136,15 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
 3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
    `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
 4. [ ] Film 4 (world showcase flythrough), when main sends the brief.
+
+## Lane 2 — street life (16 December, afternoon)
+
+- [x] Traffic lights that work: running signal clock, painted stop lines, every interior crossroads signalled, red-amber, countdown digits on the walk heads (582032f0)
+- [x] Pedestrian phases: passers wait at the kerb, cross on the walk, townsfolk route over the zebras (e12598c4)
+- [x] Road markings: Market Row cycle lanes with painted bicycles, more cycle hoops (19bc14d8)
+- [x] Raccoon cyclists: bike fleet on the cycle lanes obeying the lights, three bike types, riders pedalling with feet on the pedals, foot down when stopped, bell at walkers (817361b1, ce055afd)
+- [ ] Cyclists: verify in the running game at four sizes (first browser run hit a shader bug, fixed in ce055afd; reshoot pending memory)
+- [ ] Parked bikes at the cycle hoops
+- [ ] A recorded bike bell (bus bell is the placeholder)
+- [ ] Crowd: walking pairs, phone checkers, shopping bags, window shoppers
+- [ ] Snow crew polish and comedy moments (too many bags, rushing for the bus)

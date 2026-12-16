@@ -34,7 +34,10 @@ function nearSide(dx: number, dz: number): { readonly x: number; readonly z: num
  * on the kept side nearest the kerb, so a car sits in the lane that is
  * painted for it. Null when the district's section has no running band.
  */
-export function laneOffsetOf(layout: DistrictLayout): number | null {
+export function laneOffsetOf(
+  layout: DistrictLayout,
+  kind: 'running' | 'cycle' = 'running',
+): number | null {
   const section = ROAD_CLASSES[ROAD_SECTION_OF_DISTRICT[layout.def.kind]];
   const total = section.bands.reduce((sum, band) => sum + band.width, 0);
   let edge = -total / 2;
@@ -42,7 +45,7 @@ export function laneOffsetOf(layout: DistrictLayout): number | null {
   for (const band of section.bands) {
     const middle = edge + band.width / 2;
     edge += band.width;
-    if (band.kind !== 'running' || band.flow !== 1) continue;
+    if (band.kind !== kind || band.flow !== 1) continue;
     /* Bands run from the left kerb; along-traffic sits right of centre when
        keeping right, left when keeping left. Keep the kerb-side one. */
     const kept = DRIVE_SIDE === 'right' ? middle : -middle;
@@ -97,8 +100,26 @@ function runOut(
  * the same ones they were.
  */
 export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] {
+  return lanesAt(layout, laneOffsetOf(layout), '');
+}
+
+/**
+ * The bicycles' lanes: down the middle of the painted cycle band on each
+ * side, the same streets and the same run-out as the cars, so a bike meets
+ * the same junctions and stops on the same painted line. Empty where the
+ * district's road section paints no cycle band.
+ */
+export function cycleLanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] {
+  const painted = laneOffsetOf(layout, 'cycle');
+  return painted === null ? [] : lanesAt(layout, painted, 'cycle-');
+}
+
+function lanesAt(
+  layout: DistrictLayout,
+  painted: number | null,
+  prefix: string,
+): readonly TrafficLane[] {
   const lanes: TrafficLane[] = [];
-  const painted = laneOffsetOf(layout);
   for (const street of layout.streets) {
     const dx = street.to.x - street.from.x;
     const dz = street.to.z - street.from.z;
@@ -117,7 +138,7 @@ export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] 
     lanes.push(
       {
         ...trafficLane(
-          `${street.id}-out`,
+          `${prefix}${street.id}-out`,
           { x: from.x + side.x * offset, z: from.z + side.z * offset },
           { x: to.x + side.x * offset, z: to.z + side.z * offset },
           priority,
@@ -126,7 +147,7 @@ export function lanesOfDistrict(layout: DistrictLayout): readonly TrafficLane[] 
       },
       {
         ...trafficLane(
-          `${street.id}-back`,
+          `${prefix}${street.id}-back`,
           { x: to.x - side.x * offset, z: to.z - side.z * offset },
           { x: from.x - side.x * offset, z: from.z - side.z * offset },
           priority,

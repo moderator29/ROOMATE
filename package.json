@@ -9,10 +9,10 @@
   },
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,green \"pnpm --filter @roomate/server dev\" \"pnpm --filter @roomate/client dev\"",
-    "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/copilot build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
+    "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/copilot build && pnpm --filter @roomate/accounts build && pnpm --filter @roomate/waitlist build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
     "build:web": "ROOMATE_HARNESS=off pnpm build && find apps/client/dist -name '*.map' -delete",
     "build:client": "ROOMATE_HARNESS=off pnpm --filter @roomate/sim... build && ROOMATE_HARNESS=off pnpm --filter @roomate/client exec vite build && find apps/client/dist -name '*.map' -delete",
-    "build:vercel": "pnpm build:client && ROOMATE_HARNESS=off pnpm --filter @roomate/copilot... build",
+    "build:vercel": "pnpm build:client && ROOMATE_HARNESS=off pnpm --filter @roomate/copilot... build && ROOMATE_HARNESS=off pnpm --filter @roomate/accounts... build && pnpm --filter @roomate/waitlist build",
     "typecheck": "tsc --build --force",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

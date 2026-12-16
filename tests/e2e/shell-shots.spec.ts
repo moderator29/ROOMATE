@@ -99,7 +99,7 @@ test.describe('shell screens', () => {
     await seed(page);
 
     // Boot first: it only appears when no hash asks for a screen.
-    await page.goto('/');
+    await page.goto('/play');
     await expect(page.getByTestId('boot-screen')).toBeVisible();
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/boot-${size}.png` });

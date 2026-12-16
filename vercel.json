@@ -1,12 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "pnpm build:vercel",
-  "installCommand": "pnpm install --frozen-lockfile --filter @roomate/client... --filter @roomate/copilot...",
+  "installCommand": "pnpm install --frozen-lockfile --filter @roomate/client... --filter @roomate/copilot... --filter @roomate/accounts... --filter @roomate/waitlist...",
   "outputDirectory": "apps/client/dist",
   "framework": "vite",
   "functions": {
     "api/copilot.ts": {
       "maxDuration": 15
+    },
+    "api/auth/*.ts": {
+      "maxDuration": 15
+    },
+    "api/waitlist.ts": {
+      "maxDuration": 10
     }
   },
   "headers": [
@@ -40,6 +46,12 @@
           "value": "public, max-age=3600"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(play|guide|faq|collections|privacy|terms|rules)",
+      "destination": "/index.html"
     }
   ]
 }

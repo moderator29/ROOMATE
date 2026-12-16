@@ -1,0 +1,351 @@
+/* The collections: dense, quiet grids that let the game's own pictures speak. */
+
+.lede {
+  margin: -4px 0 18px;
+  color: var(--site-text-soft);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 12px;
+  color: var(--site-text-faint);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-caption);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.raccoons,
+.places,
+.chips,
+.garage,
+.makers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.raccoons {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.raccoon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 12px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--site-night-2), var(--site-night-1));
+  text-align: center;
+  transition:
+    border-color var(--motion-state) var(--ease-smooth),
+    transform var(--motion-smooth) var(--ease-cinema);
+}
+
+.raccoon:hover {
+  border-color: color-mix(in srgb, var(--site-gold) 50%, transparent);
+  transform: translateY(-3px);
+}
+
+.raccoon img {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--site-night-3), var(--site-night-1));
+  object-fit: cover;
+}
+
+.raccoon strong {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-body);
+}
+
+.tagline {
+  color: var(--site-text-soft);
+  font-size: var(--site-t-small);
+  line-height: 1.4;
+}
+
+.tag {
+  margin-top: 6px;
+  color: var(--site-gold-light);
+  font-size: var(--site-t-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  color: var(--site-text);
+  font-size: var(--site-t-small);
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border: 3px solid;
+  border-radius: 50%;
+}
+
+.places {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.place {
+  padding: 14px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  background: var(--site-night-1);
+}
+
+.placeTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.placeTop strong {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+}
+
+.place p {
+  margin: 6px 0 0;
+  font-size: var(--site-t-small);
+  line-height: 1.5;
+}
+
+.kinds {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+}
+
+.kinds > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.4fr) 1fr;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.kinds > div:last-child {
+  border-bottom: 0;
+}
+
+.kinds dt {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-weight: 600;
+}
+
+.kinds dt em {
+  color: var(--site-text-faint);
+  font-size: var(--site-t-small);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.kinds dd {
+  margin: 0;
+}
+
+.garage {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--site-night-2), var(--site-night-1));
+}
+
+.maker {
+  color: var(--site-gold-light);
+  font-size: var(--site-t-caption);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.model strong {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-heading);
+}
+
+.paints {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paints span[aria-hidden] {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--site-line-strong);
+  border-radius: 50%;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--site-t-small);
+}
+
+.specs dt {
+  color: var(--site-text-faint);
+}
+
+.specs dd {
+  margin: 0;
+  color: var(--site-text);
+}
+
+.makers {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.makers li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--site-line);
+  font-size: var(--site-t-small);
+}
+
+.makers strong {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+  font-size: var(--site-t-body);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.media {
+  margin: 0;
+}
+
+.media figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding-top: 8px;
+  font-size: var(--site-t-small);
+}
+
+.media figcaption strong {
+  color: var(--site-text);
+  font-family: var(--site-font-display);
+}
+
+.mediaFrame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: var(--site-night-2);
+  object-fit: cover;
+}
+
+.mediaPlay {
+  composes: skip from '../../ui/family.module.css';
+}
+
+.mediaPlay.mediaPlay {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+}
+
+.mediaPlay img {
+  transition: transform var(--motion-cinema) var(--ease-cinema);
+}
+
+.mediaPlay:hover img {
+  transform: scale(1.04);
+}
+
+.playDot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--site-gold);
+  color: var(--site-on-gold);
+  transform: translate(-50%, -50%);
+  transition: transform var(--motion-smooth) var(--ease-cinema);
+}
+
+.mediaPlay:hover .playDot {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raccoon,
+  .mediaPlay img,
+  .playDot {
+    transition: none;
+  }
+}

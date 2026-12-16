@@ -93,22 +93,47 @@ const POSE = (
 export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   /*                     spine chest head tilt shoulders armsIn elbows knees footUp breath */
   neutral: POSE(0, 0, 0, 0, 0, 0, 0, 0),
-  happy: POSE(-5, -8, -8, 6, -4, -2, 10, 0),
+  happy: POSE(-6, -9, -10, 10, -5, -2, 12, 0),
   /* Forward from the hips, head jutting at the target, elbows out, fists up. */
-  angry: POSE(28, 4, -16, 0, 2, -26, 75, 8),
-  embarrassed: POSE(10, 10, 18, -10, 12, 12, 25, 5),
+  angry: POSE(28, 4, -16, 6, 2, -26, 75, 8),
+  embarrassed: POSE(10, 10, 18, -14, 12, 12, 25, 5),
   hungry: POSE(8, 0, -4, 10, 8, 4, 30, 2),
-  frustrated: POSE(10, 6, 12, 0, 8, -6, 15, 3),
+  frustrated: POSE(10, 6, 12, 8, 8, -6, 15, 3),
   /* The recoil: back from the hips, head back, both paws up and open at the chest, one foot up. */
   surprised: POSE(-14, -6, -4, 0, -4, 16, 95, 0, 28),
   sleepy: POSE(14, 10, 22, 10, 12, 8, 0, 6, 0, 0.7),
-  sad: POSE(16, 12, 20, -5, 14, 10, 0, 7),
-  guilty: POSE(12, 10, 18, -8, 12, 12, 20, 6),
-  smug: POSE(-5, -9, 5, 10, -12, -10, 35, 0),
+  sad: POSE(16, 12, 22, -10, 14, 10, 0, 7),
+  guilty: POSE(12, 10, 18, -12, 12, 12, 20, 6),
+  smug: POSE(-6, -10, -8, 14, -12, -10, 35, 0),
   /* Lying down: no bend in the body, only the head lolled to one side and the slow breath of sleep. */
   asleep: POSE(0, 0, 10, 16, 0, 0, 0, 0, 0, 1),
   wink: POSE(-4, -6, -4, 14, -4, 0, 10, 0),
-  'side-eye': POSE(4, 0, 8, -8, 2, 4, 0, 0),
+  'side-eye': POSE(4, 0, 8, -12, 2, 4, 0, 0),
+  /* Laughing: rocked back, chin up, head over to one side, paws in at the belly. */
+  laughing: POSE(-10, -12, -14, 12, -6, 8, 45, 0, 0, 0.3),
+  /* Hunched in on it: shoulders up, head ducked and over, a paw at the mouth. */
+  giggle: POSE(8, 6, 10, 14, 14, 14, 85, 2, 0, 0.25),
+  cheeky: POSE(-4, -6, -6, -16, -4, 2, 18, 0),
+  /* The sharp breath in: back on the heels, chest up, paws up at the chest. */
+  gasp: POSE(-12, -10, -8, 0, 10, 18, 100, 0, 18),
+  /* Recoiling from the smell: leaning away, head back and turned aside. */
+  disgusted: POSE(-12, -4, -12, -18, 10, 12, 60, 2),
+  suspicious: POSE(6, 2, 6, -16, 4, -6, 30, 0),
+  'eye-roll': POSE(-4, -2, -14, 10, 8, 0, 0, 0),
+  /* Small and hopeful: hunched, chin tucked, eyes up, paws together. */
+  pleading: POSE(10, 8, 10, -18, 12, 20, 80, 6),
+  /* Chest out, chin high, shoulders back, fists on the hips. */
+  proud: POSE(-10, -14, -14, 4, -14, -18, 70, 0),
+  'love-struck': POSE(-4, -8, -4, 20, 4, 14, 55, 0, 14),
+  nervous: POSE(8, 8, 8, -8, 18, 16, 40, 6),
+  /* The stretch: chest back, head back, the whole body in it. */
+  yawn: POSE(-12, -14, -20, 6, -6, -14, 25, 0, 0, 0.5),
+  'crying-laughing': POSE(18, 14, 10, 16, 10, 16, 60, 10, 0, 0.35),
+  /* Hunched and leaning in, head low, paws together under the chin. */
+  scheming: POSE(14, 6, 12, 10, 10, 22, 95, 6),
+  sulking: POSE(12, 10, 16, -16, 16, 18, 35, 4),
+  deadpan: POSE(0, 0, 2, 0, 0, 0, 0, 0),
+  starstruck: POSE(-10, -12, -12, 10, 4, 20, 95, 0, 22),
 };
 
 /** Seconds for the body to settle into a new feeling. */

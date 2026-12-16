@@ -43,6 +43,7 @@ import {
 import {
   GARMENT_FIT,
   PROPS,
+  fabricFor,
   SLOT_SOCKET,
   garmentFor,
   isReleasedSkinned,
@@ -69,6 +70,7 @@ import {
 import { garmentGeometry } from './garmentShapes.ts';
 import { fuseGeometry } from './mergeParts.ts';
 import { matte } from './wornMaterials.ts';
+import { fabric } from './fabric.ts';
 import { KitPiece } from './WornKit.tsx';
 import { SkinnedGarment } from './SkinnedGarment.tsx';
 
@@ -261,11 +263,12 @@ function Garment({ itemId }: { readonly itemId: string }): React.JSX.Element {
    * scene each mesh that casts is drawn a second time. See `Part`.
    */
   const shadow = garment.slot === 'body' || garment.slot === 'legs' || garment.slot === 'back';
+  const cloth = fabricFor(itemId, garment.cut);
   return (
     <group>
-      <mesh geometry={built.main} material={matte(garment.colour)} castShadow={shadow} />
+      <mesh geometry={built.main} material={fabric(garment.colour, cloth)} castShadow={shadow} />
       {built.trim === null ? null : (
-        <mesh geometry={built.trim} material={matte(garment.trim)} castShadow={shadow} />
+        <mesh geometry={built.trim} material={fabric(garment.trim, cloth)} castShadow={shadow} />
       )}
     </group>
   );

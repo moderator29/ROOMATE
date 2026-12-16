@@ -31,6 +31,29 @@ export const EXPRESSIONS = [
   /* For the line-up and the punchlines: one eye shut, and a look sideways at somebody. */
   'wink',
   'side-eye',
+  /* The punchline lands: eyes squeezed, jaw wide, the whole face in it (16 December). */
+  'laughing',
+  /*
+   * The wider range (16 December, follow-up 16): the founder loved the sheets
+   * and asked for faces that flow and live. Each has its own brow, lid, mouth
+   * and head tilt (`EXPRESSION_POSTURE`), so it reads from across the flat.
+   */
+  'giggle',
+  'cheeky',
+  'gasp',
+  'disgusted',
+  'suspicious',
+  'eye-roll',
+  'pleading',
+  'proud',
+  'love-struck',
+  'nervous',
+  'yawn',
+  'crying-laughing',
+  'scheming',
+  'sulking',
+  'deadpan',
+  'starstruck',
 ] as const;
 
 export type Expression = (typeof EXPRESSIONS)[number];
@@ -74,6 +97,10 @@ export interface FaceDials {
   readonly sweat: number;
   /** Sauce round the mouth, 0 to 1: the evidence in comedy beat #4. */
   readonly sauce: number;
+  /** Tears welling and running from the lower lids, 0 to 1: laughing till it hurts, or sulking. */
+  readonly tears: number;
+  /** Sparkle in the eyes, 0 to 1: bigger catch-lights and a star glint (starstruck, love-struck). */
+  readonly sparkle: number;
 }
 
 export type FaceDialKey = keyof FaceDials;
@@ -96,6 +123,8 @@ export const NEUTRAL_DIALS: FaceDials = {
   blush: 0,
   sweat: 0,
   sauce: 0,
+  tears: 0,
+  sparkle: 0,
 };
 
 /**
@@ -106,12 +135,12 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
   neutral: {},
   happy: {
     lid: 0.85,
-    squint: 0.55,
-    browRaise: 0.35,
-    browTilt: 0.15,
+    squint: 0.65,
+    browRaise: 0.5,
+    browTilt: 0.2,
     mouthCurve: 1,
-    mouthOpen: 0.6,
-    mouthWidth: 1.18,
+    mouthOpen: 0.7,
+    mouthWidth: 1.22,
     teeth: 0.7,
     lidTilt: -0.1,
     blush: 0.25,
@@ -121,10 +150,10 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     lidTilt: 0.75,
     squint: 0.25,
     pupil: 0.85,
-    browRaise: -0.55,
+    browRaise: -0.8,
     browTilt: -1,
-    mouthCurve: -0.75,
-    mouthOpen: 0.22,
+    mouthCurve: -0.9,
+    mouthOpen: 0.3,
     mouthWidth: 1.05,
     teeth: 1,
   },
@@ -192,13 +221,13 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     mouthWobble: 0,
   },
   sad: {
-    lid: 0.78,
-    lidTilt: -0.7,
+    lid: 0.7,
+    lidTilt: -0.9,
     squint: 0.12,
     pupil: 1.15,
-    browRaise: 0.2,
+    browRaise: 0.35,
     browTilt: 1,
-    mouthCurve: -0.9,
+    mouthCurve: -1,
     mouthOpen: 0.04,
     mouthWidth: 0.9,
     mouthWobble: 0.45,
@@ -250,14 +279,237 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     mouthSkew: -0.55,
   },
   smug: {
-    lid: 0.6,
-    lidTilt: 0.15,
-    squint: 0.2,
-    browRaise: 0.15,
+    lid: 0.55,
+    lidTilt: 0.2,
+    squint: 0.3,
+    browRaise: 0.3,
+    browTilt: -0.5,
+    mouthCurve: 0.8,
+    mouthWidth: 1.1,
+    mouthSkew: 1,
+  },
+  laughing: {
+    lid: 0.3,
+    lidTilt: -0.2,
+    squint: 0.9,
+    browRaise: 0.55,
+    browTilt: 0.45,
+    mouthCurve: 1,
+    mouthOpen: 0.95,
+    mouthWidth: 1.2,
+    teeth: 0.8,
+    blush: 0.4,
+  },
+  /* Trying not to: the mouth pressed into a wobbly grin, eyes creased, cheeks pink. */
+  giggle: {
+    lid: 0.55,
+    lidTilt: -0.15,
+    squint: 0.7,
+    browRaise: 0.35,
+    browTilt: 0.6,
+    mouthCurve: 0.9,
+    mouthOpen: 0.15,
+    mouthWidth: 0.95,
+    mouthSkew: 0.2,
+    mouthWobble: 0.7,
+    blush: 0.6,
+  },
+  /* Up to something and pleased about it: one brow up, a lopsided toothy grin. */
+  cheeky: {
+    lid: 0.8,
+    lidTilt: 0.1,
+    squint: 0.45,
+    browRaise: 0.55,
     browTilt: -0.35,
-    mouthCurve: 0.7,
-    mouthWidth: 1.05,
+    mouthCurve: 0.95,
+    mouthOpen: 0.25,
+    mouthWidth: 1.12,
     mouthSkew: 0.8,
+    teeth: 0.75,
+    tongue: 0.35,
+  },
+  /* The breath in: eyes as wide as they go, pupils tiny, a round "o" of a mouth. */
+  gasp: {
+    lid: 1.35,
+    squint: 0,
+    pupil: 0.6,
+    browRaise: 1,
+    browTilt: 0.6,
+    mouthCurve: -0.15,
+    mouthOpen: 0.85,
+    mouthWidth: 0.62,
+    teeth: 0,
+  },
+  /* The fridge smell: nose screwed up, upper lip curled, one side of the mouth dragged down. */
+  disgusted: {
+    lid: 0.5,
+    lidTilt: 0.55,
+    squint: 0.7,
+    pupil: 0.85,
+    browRaise: -0.5,
+    browTilt: -0.75,
+    mouthCurve: -0.85,
+    mouthOpen: 0.22,
+    mouthWidth: 1.08,
+    mouthSkew: -0.7,
+    teeth: 0.6,
+    mouthWobble: 0.25,
+  },
+  /* Who ate my noodles: lids narrowed flat, one brow down, the mouth a tight line pulled aside. */
+  suspicious: {
+    lid: 0.42,
+    lidTilt: 0.15,
+    squint: 0.45,
+    pupil: 0.85,
+    browRaise: -0.35,
+    browTilt: -0.3,
+    mouthCurve: -0.25,
+    mouthWidth: 0.8,
+    mouthSkew: 0.5,
+  },
+  /* Heavens: the eyes go up and over, lids half down, the mouth flat and fed up. */
+  'eye-roll': {
+    lid: 0.62,
+    lidTilt: -0.1,
+    squint: 0.1,
+    browRaise: 0.45,
+    browTilt: 0.1,
+    mouthCurve: -0.35,
+    mouthWidth: 0.92,
+    mouthSkew: -0.4,
+  },
+  /* Puppy eyes: big wet eyes, huge pupils, brows up in the middle, a small trembling pout. */
+  pleading: {
+    lid: 1.25,
+    lidTilt: -0.5,
+    pupil: 1.35,
+    browRaise: 0.6,
+    browTilt: 1,
+    mouthCurve: -0.35,
+    mouthOpen: 0.05,
+    mouthWidth: 0.72,
+    mouthWobble: 0.75,
+    sparkle: 0.7,
+    tears: 0.2,
+  },
+  /* Chin up, chest out: lids relaxed and lowered, a closed, satisfied smile. */
+  proud: {
+    lid: 0.62,
+    lidTilt: -0.05,
+    squint: 0.4,
+    browRaise: 0.45,
+    browTilt: -0.15,
+    mouthCurve: 0.85,
+    mouthWidth: 1.08,
+    blush: 0.2,
+  },
+  /* Dinner, or the new neighbour: soft dreamy lids, sparkling eyes, a melted smile, pink cheeks. */
+  'love-struck': {
+    lid: 0.72,
+    lidTilt: -0.45,
+    squint: 0.35,
+    pupil: 1.3,
+    browRaise: 0.55,
+    browTilt: 0.8,
+    mouthCurve: 0.75,
+    mouthOpen: 0.12,
+    mouthWidth: 0.9,
+    blush: 1,
+    sparkle: 1,
+  },
+  /* Rent is due: brows knotted up, a wide gritted grimace, a bead of sweat. */
+  nervous: {
+    lid: 1.1,
+    lidTilt: -0.2,
+    pupil: 0.78,
+    browRaise: 0.4,
+    browTilt: 0.95,
+    mouthCurve: -0.15,
+    mouthOpen: 0.12,
+    mouthWidth: 1.12,
+    mouthSkew: 0.25,
+    mouthWobble: 0.85,
+    teeth: 1,
+    sweat: 1,
+  },
+  /* The jaw all the way down, eyes squeezed nearly shut, a tear of effort. */
+  yawn: {
+    lid: 0.12,
+    lidTilt: -0.3,
+    squint: 0.6,
+    browRaise: 0.55,
+    browTilt: 0.55,
+    mouthCurve: -0.1,
+    mouthOpen: 1,
+    mouthWidth: 0.7,
+    teeth: 0.15,
+    tears: 0.35,
+  },
+  /* Past laughing: eyes shut tight with tears running, the jaw wide, brows up in pain. */
+  'crying-laughing': {
+    lid: 0.08,
+    lidTilt: -0.45,
+    squint: 1,
+    browRaise: 0.7,
+    browTilt: 0.85,
+    mouthCurve: 1,
+    mouthOpen: 1,
+    mouthWidth: 1.12,
+    teeth: 0.9,
+    blush: 0.6,
+    tears: 1,
+  },
+  /* A plan forming: lids low, brows hard down in the middle, a slow thin smile at one corner. */
+  scheming: {
+    lid: 0.45,
+    lidTilt: 0.6,
+    squint: 0.35,
+    pupil: 0.8,
+    browRaise: -0.45,
+    browTilt: -0.9,
+    mouthCurve: 0.65,
+    mouthWidth: 1.05,
+    mouthSkew: 0.95,
+    teeth: 0.3,
+  },
+  /* Hard done by: bottom lip out, brows up in the middle, eyes down and away, a little wet. */
+  sulking: {
+    lid: 0.62,
+    lidTilt: -0.55,
+    squint: 0.15,
+    pupil: 1.1,
+    browRaise: 0.15,
+    browTilt: 0.85,
+    mouthCurve: -0.9,
+    mouthOpen: 0.06,
+    mouthWidth: 0.7,
+    mouthWobble: 0.3,
+    tears: 0.25,
+  },
+  /* Not impressed: lids flat at half mast, brows level, mouth a dead straight line. */
+  deadpan: {
+    lid: 0.5,
+    lidTilt: 0,
+    squint: 0.12,
+    pupil: 0.92,
+    browRaise: -0.05,
+    browTilt: 0,
+    mouthCurve: 0,
+    mouthWidth: 0.95,
+    mouthSkew: 0,
+  },
+  /* Met a hero: eyes wide and glittering, brows up, a big open smile. */
+  starstruck: {
+    lid: 1.3,
+    pupil: 1.3,
+    browRaise: 0.9,
+    browTilt: 0.45,
+    mouthCurve: 0.85,
+    mouthOpen: 0.75,
+    mouthWidth: 0.95,
+    teeth: 0.55,
+    blush: 0.55,
+    sparkle: 1,
   },
 };
 
@@ -301,7 +553,17 @@ export const FACE_FEEL = {
    * `overshoot` is the fraction of the change it travels beyond.
    */
   take: {
-    expressions: ['surprised'] as readonly Expression[],
+    /* The big ones overshoot: a gasp, a laugh, a win, a blow-up. */
+    expressions: [
+      'surprised',
+      'gasp',
+      'laughing',
+      'crying-laughing',
+      'starstruck',
+      'angry',
+      'disgusted',
+      'proud',
+    ] as readonly Expression[],
     overshoot: 0.35,
     peakSeconds: 0.09,
     settleSeconds: 0.45,
@@ -314,6 +576,12 @@ export const FACE_FEEL = {
     smug: 0.3,
     frustrated: 0.18,
     angry: 0.1,
+    suspicious: 0.35,
+    scheming: 0.25,
+    cheeky: 0.3,
+    disgusted: 0.3,
+    'eye-roll': 0.1,
+    giggle: 0.12,
     guilty: 0.12,
     hungry: 0.08,
   } as Readonly<Partial<Record<Expression, number>>>,
@@ -337,8 +605,30 @@ export const FACE_FEEL = {
    * the iris travel, landing in `seconds`.
    */
   dart: { minGapSeconds: 0.45, maxGapSeconds: 1.6, reach: 0.16, seconds: 0.025 },
-  /** Where the eyes sit in a side-eye when nobody is given to look at: well over to one side. */
-  sideEyeGaze: 0.85,
+  /**
+   * Where an expression holds the eyes, as fractions of the iris travel
+   * (x across, towards whoever is given to look at; y up). An eye-roll goes up
+   * and over, a sulk looks down and away. Darts still flick round the hold.
+   */
+  heldGaze: {
+    'side-eye': { x: 0.85, y: 0 },
+    'eye-roll': { x: 0.3, y: 0.95 },
+    suspicious: { x: 0.6, y: -0.05 },
+    scheming: { x: 0.45, y: -0.2 },
+    sulking: { x: -0.55, y: -0.5 },
+    deadpan: { x: 0, y: 0 },
+    pleading: { x: 0, y: 0.35 },
+    proud: { x: 0, y: 0.25 },
+  } as Readonly<Partial<Record<Expression, { readonly x: number; readonly y: number }>>>,
+  /** Eyes cast down on top of wherever they look, for the hangdog faces. */
+  downcast: { sad: 0.4, guilty: 0.4, 'love-struck': 0.15 } as Readonly<
+    Partial<Record<Expression, number>>
+  >,
+  /**
+   * Breathing on the face: the mouth parts a touch and the brows lift a hair
+   * on each in-breath, every `seconds`. Fractions of a dial.
+   */
+  breath: { seconds: 4.2, mouth: 0.03, brow: 0.025 },
   /**
    * The mouth flapping to a voice (`Motion.talk`, 0 to 1 of loudness).
    *
@@ -358,6 +648,13 @@ export const FACE_FEEL = {
     syllableOn: 0.4,
     syllableOff: 0.25,
     shapeSeconds: 0.06,
+    /**
+     * A brow flick on the stressed syllables: one syllable in `browFlickEvery`
+     * lifts the brows `browFlick` and lets them down over `browFlickSeconds`.
+     */
+    browFlick: 0.35,
+    browFlickEvery: 3,
+    browFlickSeconds: 0.28,
   },
   /** A change of thought blinks, unless the face stares (surprise). Seconds since the last blink to allow it. */
   blinkOnChangeAfterSeconds: 0.5,

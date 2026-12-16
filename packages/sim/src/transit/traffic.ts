@@ -112,7 +112,27 @@ export interface TrafficState {
 export interface Walker {
   readonly x: number;
   readonly z: number;
+  /** Set for someone keeping a lane of their own: see `CorridorCharacter`. */
+  readonly facing?: number;
 }
+
+/**
+ * What a traffic state carries: the cars by default, or another fleet on
+ * lanes of its own — the bicycles (`CYCLING`) — under the same rules.
+ */
+export interface TrafficFleet {
+  readonly mix: readonly VehicleKind[];
+  /** At the busiest hour, on the district's own streets. */
+  readonly maxVehicles: number;
+  /** The street's limit for this fleet. */
+  readonly speedKph: number;
+}
+
+const CARS: TrafficFleet = {
+  mix: TRAFFIC_MIX,
+  maxVehicles: TRAFFIC.maxVehicles,
+  speedKph: TRAFFIC.streetSpeedKph,
+};
 
 export interface TrafficStep {
   /** Sim hour, 0 to 24. Decides how many vehicles are out. */
@@ -124,6 +144,8 @@ export interface TrafficStep {
    * street gives way, as before.
    */
   readonly clockSeconds?: number;
+  /** Which fleet this state is. Left out, the cars. */
+  readonly fleet?: TrafficFleet;
   /**
    * The road network's signalled junctions. Left out, every crossing of
    * two streets has lights; given, only these do, under their own ids.
@@ -157,13 +179,17 @@ function runOutScale(lanes: readonly TrafficLane[] | undefined): number {
  * at the busiest on the district's own streets, and as many again on the
  * lanes' run-out past the edge as keeps that density.
  */
-export function targetVehicleCount(hour: number, lanes?: readonly TrafficLane[]): number {
-  return Math.round(TRAFFIC.maxVehicles * trafficDensityAt(hour) * runOutScale(lanes));
+export function targetVehicleCount(
+  hour: number,
+  lanes?: readonly TrafficLane[],
+  fleet: TrafficFleet = CARS,
+): number {
+  return Math.round(fleet.maxVehicles * trafficDensityAt(hour) * runOutScale(lanes));
 }
 
 /** The most vehicles these lanes ever carry, for sizing what draws them. */
-export function trafficCapacity(lanes: readonly TrafficLane[]): number {
-  return Math.ceil(TRAFFIC.maxVehicles * runOutScale(drivableLanes(lanes)));
+export function trafficCapacity(lanes: readonly TrafficLane[], fleet: TrafficFleet = CARS): number {
+  return Math.ceil(fleet.maxVehicles * runOutScale(drivableLanes(lanes)));
 }
 
 /** Lanes long enough to carry traffic. A yard is not a road. */
@@ -194,16 +220,20 @@ function laneOf(lanes: readonly TrafficLane[], id: string): TrafficLane | undefi
   return lanes.find((lane) => lane.id === id);
 }
 
-/** Picks a kind by weight, deterministically. */
-function pickKind(rng: RngState): { readonly rng: RngState; readonly kind: VehicleKind } {
-  const total = TRAFFIC_MIX.reduce((sum, kind) => sum + kind.trafficWeight, 0);
+/** Picks a kind by weight, deterministically; a fleet of unweighted kinds picks evenly. */
+function pickKind(
+  rng: RngState,
+  mix: readonly VehicleKind[],
+): { readonly rng: RngState; readonly kind: VehicleKind } {
+  const total = mix.reduce((sum, kind) => sum + kind.trafficWeight, 0);
+  const weight = (kind: VehicleKind): number => (total > 0 ? kind.trafficWeight : 1);
   const roll = nextRandom(rng);
-  let ticket = roll.value * total;
-  for (const kind of TRAFFIC_MIX) {
-    ticket -= kind.trafficWeight;
+  let ticket = roll.value * (total > 0 ? total : mix.length);
+  for (const kind of mix) {
+    ticket -= weight(kind);
     if (ticket <= 0) return { rng: roll.state, kind };
   }
-  const last = TRAFFIC_MIX.at(-1);
+  const last = mix.at(-1);
   if (last === undefined) throw new Error('No vehicle kinds are in the traffic mix.');
   return { rng: roll.state, kind: last };
 }
@@ -272,11 +302,12 @@ function addVehicle(
   state: TrafficState,
   lanes: readonly TrafficLane[],
   alongFraction: number | null,
+  fleet: TrafficFleet,
 ): TrafficState {
   if (lanes.length === 0) return state;
   const laneRoll = nextInt(state.rng, lanes.length);
   const lane = lanes[laneRoll.value];
-  const kindRoll = pickKind(laneRoll.state);
+  const kindRoll = pickKind(laneRoll.state, fleet.mix);
   const colourRoll = pickColour(kindRoll.rng, kindRoll.kind);
   const placeRoll = alongFraction === null ? nextRandom(colourRoll.rng) : null;
   const rng = placeRoll === null ? colourRoll.rng : placeRoll.state;
@@ -288,7 +319,7 @@ function addVehicle(
     id: state.nextId,
     laneId: lane.id,
     alongM,
-    speedMps: kph(Math.min(kindRoll.kind.topSpeedKph, TRAFFIC.streetSpeedKph)) * 0.6,
+    speedMps: kph(Math.min(kindRoll.kind.topSpeedKph, fleet.speedKph)) * 0.6,
     kindId: kindRoll.kind.id,
     colour: colourRoll.colour,
     holdSeconds: 0,
@@ -308,13 +339,14 @@ export function seedTraffic(
   state: TrafficState,
   lanes: readonly TrafficLane[],
   hour: number,
+  fleet: TrafficFleet = CARS,
 ): TrafficState {
   const drivable = drivableLanes(lanes);
-  const want = targetVehicleCount(hour, drivable);
+  const want = targetVehicleCount(hour, drivable, fleet);
   let next = state;
   /* Twice the attempts, because a roll that lands nose to tail is skipped. */
   for (let attempt = 0; attempt < want * 2 && next.vehicles.length < want; attempt += 1) {
-    next = addVehicle(next, drivable, null);
+    next = addVehicle(next, drivable, null, fleet);
   }
   return next;
 }
@@ -631,11 +663,12 @@ export function stepTraffic(
   const drivable = drivableLanes(lanes);
   const dt = Math.min(Math.max(0, elapsedSeconds), 0.25);
   const walkers = step.walkers ?? [];
+  const fleet = step.fleet ?? CARS;
 
   let population = state;
-  const want = targetVehicleCount(step.hour, drivable);
+  const want = targetVehicleCount(step.hour, drivable, fleet);
   if (population.vehicles.length < want) {
-    population = addVehicle(population, drivable, 0);
+    population = addVehicle(population, drivable, 0, fleet);
   } else if (population.vehicles.length > want) {
     /* The one nearest the end of its lane leaves first: it is on its way out. */
     let furthest = 0;
@@ -669,7 +702,7 @@ export function stepTraffic(
     const lane = laneOf(drivable, vehicle.laneId);
     if (lane === undefined || lane.length <= 0) return vehicle;
     const kind = vehicleKind(vehicle.kindId);
-    const maxMps = kph(Math.min(kind.topSpeedKph, TRAFFIC.streetSpeedKph));
+    const maxMps = kph(Math.min(kind.topSpeedKph, fleet.speedKph));
 
     let leaderGap = Number.POSITIVE_INFINITY;
     let leaderSpeed = Number.POSITIVE_INFINITY;

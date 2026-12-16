@@ -21,6 +21,7 @@ function slots(): FaceSlots {
     d: new Vector4(),
     e: new Vector4(),
     f: new Vector4(),
+    g: new Vector4(),
     style: new Vector4(),
   };
 }
@@ -130,5 +131,102 @@ describe('a lovely talking mouth', () => {
     for (let i = 0; i < 30; i += 1)
       driver.update(1 / 30, 'neutral', out, null, 0, { talk: 0, burst: 0 });
     expect(out.c.z).toBeLessThan(0.02);
+  });
+});
+
+/*
+ * 16 December, follow-up 16: faces that flow. A change of expression is an
+ * eased blend that lands in about a third of a second, never a snap; the big
+ * ones overshoot and settle; and a held face keeps living.
+ */
+describe('a face that flows', () => {
+  const rig = FACE_RIGS.gymbro;
+  if (rig === undefined) throw new Error('no face rig for gymbro');
+  const neutral = { ...NEUTRAL_DIALS, ...rig.neutral };
+
+  /** The mouth bend frame by frame after a change from neutral to `to`. */
+  function curveAfter(to: 'happy' | 'proud' | 'deadpan', frames: number): number[] {
+    const driver = new FaceDriver(rig as NonNullable<typeof rig>, 7);
+    const out = slots();
+    for (let i = 0; i < 60; i += 1) driver.update(1 / 60, 'neutral', out);
+    const seen: number[] = [];
+    for (let i = 0; i < frames; i += 1) {
+      driver.update(1 / 60, to, out);
+      seen.push(driver.dials().mouthCurve);
+    }
+    return seen;
+  }
+
+  it('blends to a new face over about a third of a second, never in one frame', () => {
+    const target = dialsFor('happy', neutral, rig.expressions).mouthCurve;
+    const travel = target - neutral.mouthCurve;
+    const seen = curveAfter('happy', 60);
+    const share = (frame: number): number => ((seen[frame] ?? 0) - neutral.mouthCurve) / travel;
+    /* One frame in, it has only started; by 0.1 s it is well on; by 0.35 s it is nearly there. */
+    expect(share(0)).toBeLessThan(0.25);
+    expect(share(5)).toBeGreaterThan(0.4);
+    expect(share(20)).toBeGreaterThan(0.95);
+    /* Every frame moves less than a fifth of the way: eased, not snapped. */
+    for (let i = 1; i < seen.length; i += 1) {
+      expect(Math.abs((seen[i] ?? 0) - (seen[i - 1] ?? 0))).toBeLessThan(Math.abs(travel) * 0.2);
+    }
+  });
+
+  it('overshoots on a big emotion and settles back', () => {
+    expect(FACE_FEEL.take.expressions).toContain('proud');
+    const driver = new FaceDriver(rig, 7);
+    const out = slots();
+    for (let i = 0; i < 60; i += 1) driver.update(1 / 60, 'neutral', out);
+    const target = dialsFor('proud', neutral, rig.expressions).browRaise;
+    let peak = -Infinity;
+    for (let i = 0; i < 12; i += 1) {
+      driver.update(1 / 60, 'proud', out);
+      peak = Math.max(peak, out.b.w);
+    }
+    for (let i = 0; i < 120; i += 1) driver.update(1 / 60, 'proud', out);
+    expect(peak).toBeGreaterThan(target);
+    expect(Math.abs(out.b.w - target)).toBeLessThan(0.2);
+  });
+
+  it('keeps living while held: blinks, darts and breathes', () => {
+    const driver = new FaceDriver(rig, 11);
+    const out = slots();
+    const lids = new Set<string>();
+    const gaze = new Set<string>();
+    const mouth = new Set<string>();
+    for (let i = 0; i < 60 * 8; i += 1) {
+      driver.update(1 / 60, 'deadpan', out);
+      lids.add(out.a.x.toFixed(2));
+      gaze.add(out.b.y.toFixed(2));
+      mouth.add(out.c.z.toFixed(3));
+    }
+    expect(lids.size).toBeGreaterThan(5);
+    expect(gaze.size).toBeGreaterThan(5);
+    expect(mouth.size).toBeGreaterThan(3);
+  });
+
+  it('holds the eyes where the face says: up for an eye-roll, down for a sulk', () => {
+    const settle = (expression: 'eye-roll' | 'sulking'): number => {
+      const driver = new FaceDriver(rig, 3);
+      const out = slots();
+      let sum = 0;
+      for (let i = 0; i < 120; i += 1) {
+        driver.update(1 / 60, expression, out);
+        if (i >= 60) sum += out.b.z;
+      }
+      return sum / 60;
+    };
+    expect(settle('eye-roll')).toBeGreaterThan(0.5);
+    expect(settle('sulking')).toBeLessThan(-0.4);
+  });
+
+  it('runs tears and sparkle through to the face', () => {
+    const driver = new FaceDriver(rig, 3);
+    const out = slots();
+    for (let i = 0; i < 60; i += 1) driver.update(1 / 60, 'crying-laughing', out);
+    expect(out.g.x).toBeGreaterThan(0.9);
+    for (let i = 0; i < 60; i += 1) driver.update(1 / 60, 'starstruck', out);
+    expect(out.g.y).toBeGreaterThan(0.9);
+    expect(out.g.x).toBeLessThan(0.1);
   });
 });

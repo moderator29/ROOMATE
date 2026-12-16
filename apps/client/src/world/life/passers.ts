@@ -16,10 +16,17 @@
  *   member: the same `outOfBlocks`, `clearOfVehicles`, `clearOfCast` the
  *   townsfolk answer to.
  *
+ * - At a corner or a mid-block zebra, some groups cross (`PASSER_CROSSING`):
+ *   to the kerb, waiting there facing the far side until the junction's
+ *   walking figure shows (`secondsUntilWalk`) or, at a plain zebra, after a
+ *   look each way; then over on the zebra to the far pavement, hurrying if
+ *   the figure starts to flash. Nobody steps out on the flash or the red,
+ *   and nobody turns back half way: whoever is on the road finishes.
+ *
  * Seeded: the same district, the same street.
  */
 
-import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, SNOW_CREW } from '@roomate/content';
+import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, PASSER_CROSSING, SNOW_CREW } from '@roomate/content';
 import {
   clearOfCast,
   clearOfVehicles,
@@ -27,6 +34,8 @@ import {
   makeCitizens,
   nextRandom,
   outOfBlocks,
+  secondsUntilWalk,
+  signalAt,
   seedFromString,
   type CitizenLook,
   type CrowdCastSpot,
@@ -37,6 +46,36 @@ import {
 } from '@roomate/sim';
 
 const P = CITY_PASSERS;
+const X = PASSER_CROSSING;
+
+/** A zebra, as the passers walk it: its two kerbs and the pavement each is on. */
+export interface PasserCrossing {
+  readonly a: { readonly x: number; readonly z: number };
+  readonly b: { readonly x: number; readonly z: number };
+  /** The junction whose walking figure governs it, or null at a plain zebra. */
+  readonly nodeId: string | null;
+}
+
+interface Kerb {
+  readonly crossing: number;
+  /** The kerb end a group on this ring stands at, and the far one. */
+  readonly near: { readonly x: number; readonly z: number };
+  readonly far: { readonly x: number; readonly z: number };
+  readonly s: number;
+  readonly farRing: number;
+  readonly farS: number;
+}
+
+/** A group on its way over: to the kerb, waiting there, or on the zebra. */
+interface Crossing {
+  readonly kerb: Kerb;
+  stage: 'kerb' | 'wait' | 'over';
+  from: { x: number; z: number };
+  /** Metres covered of the current stage's straight line. */
+  done: number;
+  /** At a plain zebra: seconds of looking each way left. */
+  look: number;
+}
 const DENSIEST = Math.max(...CROWD_DENSITY_BY_HOUR);
 /** Points sampled along every ring this often, for choosing where a group comes back. */
 const SAMPLE_M = 4;
@@ -66,6 +105,8 @@ interface Group {
   visit: number;
   /** In the snow, one of the crew pushing a grit bin along the pavement. */
   gritter: boolean;
+  /** On the way across a road, or null on the pavement. */
+  cross: Crossing | null;
 }
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
@@ -85,6 +126,10 @@ export interface Passers {
     readonly weather: { readonly density: number; readonly pace: number };
     /** Snow on the ground: the grit crew is out. */
     readonly snow: boolean;
+    /** Raining: everybody hurries in close under the awnings, and nobody stops. */
+    readonly wet?: boolean;
+    /** Signal seconds now (`signalSeconds`), for the walking figures. Left out, no crossing waits. */
+    readonly signalClock?: number;
   }): void;
 }
 
@@ -126,10 +171,61 @@ function along(ring: Ring, s: number, out: { x: number; z: number; tx: number; t
   out.tz = span > 0 ? (b.z - a.z) / span : 0;
 }
 
-export function createPassers(seed: string, ground: CrowdGround): Passers {
+/** The nearest point of any ring to `p`: which ring, how far round, and how far off. */
+function nearestOnRings(
+  rings: readonly Ring[],
+  p: { readonly x: number; readonly z: number },
+): { ring: number; s: number; d: number } {
+  let best = { ring: -1, s: 0, d: Infinity };
+  rings.forEach((ring, index) => {
+    for (let i = 1; i < ring.points.length; i += 1) {
+      const a = ring.points[i - 1];
+      const b = ring.points[i];
+      if (a === undefined || b === undefined) continue;
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const len2 = dx * dx + dz * dz;
+      const k =
+        len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / len2)) : 0;
+      const d = Math.hypot(a.x + dx * k - p.x, a.z + dz * k - p.z);
+      if (d < best.d) best = { ring: index, s: (ring.at[i - 1] ?? 0) + Math.sqrt(len2) * k, d };
+    }
+  });
+  return best;
+}
+
+export function createPassers(
+  seed: string,
+  ground: CrowdGround,
+  crossings: readonly PasserCrossing[] = [],
+): Passers {
   const rings = ground.ways.flatMap((way) => {
     const ring = ringOf(way.points);
     return ring === null ? [] : [ring];
+  });
+  /* Every zebra both of whose kerbs are on a pavement ring, from each side. */
+  const kerbsOf: Kerb[][] = rings.map(() => []);
+  crossings.forEach((crossing, index) => {
+    const a = nearestOnRings(rings, crossing.a);
+    const b = nearestOnRings(rings, crossing.b);
+    if (a.ring < 0 || b.ring < 0 || a.ring === b.ring) return;
+    if (a.d > X.reachM || b.d > X.reachM) return;
+    kerbsOf[a.ring]?.push({
+      crossing: index,
+      near: crossing.a,
+      far: crossing.b,
+      s: a.s,
+      farRing: b.ring,
+      farS: b.s,
+    });
+    kerbsOf[b.ring]?.push({
+      crossing: index,
+      near: crossing.b,
+      far: crossing.a,
+      s: b.s,
+      farRing: a.ring,
+      farS: a.s,
+    });
   });
   const samples: { ring: number; s: number; x: number; z: number }[] = [];
   rings.forEach((ring, index) => {
@@ -177,6 +273,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
   let density = 1;
   let paceScale = 1;
   let snowing = false;
+  let raining = false;
 
   const renew = (group: Group, index: number, hour: number): void => {
     const share =
@@ -198,6 +295,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
     group.lane = group.dir * P.laneM + (roll() - 0.5) * 2 * P.laneJitterM;
     /* While out, `stopped` counts down to asking again. */
     group.stopped = group.out ? P.outSeconds : 0;
+    group.cross = null;
     group.visit += 1;
   };
 
@@ -225,10 +323,157 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
     return person;
   };
 
+  const live = new Set<string>();
+
+  /** Where a group waits at a kerb: spread along it by its own lane, so two groups stand side by side. */
+  const kerbSpot = (
+    group: Group,
+    end: { readonly x: number; readonly z: number },
+    kerb: Kerb,
+  ): { x: number; z: number } => {
+    const dx = kerb.far.x - kerb.near.x;
+    const dz = kerb.far.z - kerb.near.z;
+    const len = Math.hypot(dx, dz) || 1;
+    /* Along the kerb: across the way over. */
+    const spread = group.lane * X.spreadM;
+    return { x: end.x - (dz / len) * spread, z: end.z + (dx / len) * spread };
+  };
+
+  /** A group that has just walked past a zebra's kerb may decide to cross there. */
+  const maybeCross = (group: Group, ring: Ring, before: number): void => {
+    const kerbs = kerbsOf[group.ring];
+    if (kerbs === undefined || kerbs.length === 0) return;
+    const L = ring.length;
+    const mod = (v: number): number => ((v % L) + L) % L;
+    const [from, to] = group.dir > 0 ? [before, group.s] : [group.s, before];
+    const span = mod(to - from);
+    for (const kerb of kerbs) {
+      if (mod(kerb.s - from) > span) continue;
+      if (roll() >= X.chance) return;
+      along(ring, group.s, at);
+      group.cross = {
+        kerb,
+        stage: 'kerb',
+        from: { x: at.x, z: at.z },
+        done: 0,
+        look: X.lookSeconds.min + (X.lookSeconds.max - X.lookSeconds.min) * roll(),
+      };
+      return;
+    }
+  };
+
+  /** One step of a group on its way over. */
+  const stepCrossing = (group: Group, dt: number, clock: number | undefined): void => {
+    const cross = group.cross;
+    if (cross === null) return;
+    const { kerb } = cross;
+    const nodeId = crossings[kerb.crossing]?.nodeId ?? null;
+    if (cross.stage === 'kerb') {
+      const to = kerbSpot(group, kerb.near, kerb);
+      cross.done += group.pace * dt;
+      if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
+        cross.stage = 'wait';
+        cross.from = to;
+        cross.done = 0;
+      }
+      return;
+    }
+    if (cross.stage === 'wait') {
+      /* At lights, the walking figure; at a plain zebra, a look each way. */
+      cross.look -= dt;
+      const go =
+        nodeId !== null && clock !== undefined
+          ? secondsUntilWalk(nodeId, clock) === 0
+          : cross.look <= 0;
+      if (go) {
+        cross.stage = 'over';
+        cross.done = 0;
+      }
+      return;
+    }
+    /* On the road: finish, hurrying once the figure flashes. */
+    const flashing =
+      nodeId !== null && clock !== undefined && signalAt(nodeId, clock).walk !== 'walk';
+    const to = kerbSpot(group, kerb.far, kerb);
+    cross.done += group.pace * (flashing ? X.hurry : 1) * dt;
+    if (cross.done >= Math.hypot(to.x - cross.from.x, to.z - cross.from.z)) {
+      group.ring = kerb.farRing;
+      group.s = kerb.farS;
+      group.dir = roll() < 0.5 ? 1 : -1;
+      group.lane = group.dir * P.laneM + (roll() - 0.5) * 2 * P.laneJitterM;
+      group.cross = null;
+    }
+  };
+
+  /** The people of a group on its way over, drawn. */
+  const placeCrossing = (
+    group: Group,
+    g: number,
+    vehicles: readonly CrowdVehicle[],
+    cast: readonly CrowdCastSpot[],
+    clock: number | undefined,
+  ): void => {
+    const cross = group.cross;
+    if (cross === null) return;
+    const { kerb } = cross;
+    const waiting = cross.stage === 'wait';
+    const target =
+      cross.stage === 'over' ? kerbSpot(group, kerb.far, kerb) : kerbSpot(group, kerb.near, kerb);
+    const from = waiting ? target : cross.from;
+    const len = Math.hypot(target.x - from.x, target.z - from.z);
+    const k = len > 0 ? Math.min(1, cross.done / len) : 1;
+    const baseX = from.x + (target.x - from.x) * k;
+    const baseZ = from.z + (target.z - from.z) * k;
+    /* Facing the way they are going; waiting, facing the far kerb. */
+    const fx = waiting ? kerb.far.x - kerb.near.x : target.x - from.x;
+    const fz = waiting ? kerb.far.z - kerb.near.z : target.z - from.z;
+    const flen = Math.hypot(fx, fz) || 1;
+    const tx = fx / flen;
+    const tz = fz / flen;
+    const nodeId = crossings[kerb.crossing]?.nodeId ?? null;
+    const hurry =
+      cross.stage === 'over' && nodeId !== null && clock !== undefined
+        ? signalAt(nodeId, clock).walk !== 'walk'
+        : false;
+    const ids: string[] = [];
+    for (let m = 0; m < group.size; m += 1)
+      ids.push(`passer:${String(g)}:${String(group.visit)}:${String(m)}`);
+    const talk =
+      waiting && group.size > 1 ? { id: ids[0] ?? '', members: [...ids].sort() } : undefined;
+    for (let m = 0; m < group.size; m += 1) {
+      const id = ids[m] ?? '';
+      const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
+      const back = m === 2 ? P.behindM : 0;
+      const lateral = side * P.besideM;
+      const outOf = outOfBlocks(
+        ground.blocks,
+        baseX + tz * lateral - tx * back,
+        baseZ - tx * lateral - tz * back,
+      );
+      const clearCast = clearOfCast(cast, outOf.x, outOf.z);
+      const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
+      const person = personFor(id, 20_000 + g * 3 + m);
+      if (person === null) continue;
+      person.x = clear.x;
+      person.z = clear.z;
+      person.speed = waiting ? 0 : group.pace * (hurry ? X.hurry : 1);
+      person.workwear = null;
+      delete person.carry;
+      person.activity = waiting ? 'standing' : 'walking';
+      person.reason = waiting ? 'crossing' : null;
+      person.facing = Math.atan2(tx, tz) + (waiting && group.size > 1 ? side * 0.4 : 0);
+      if (talk === undefined) delete person.talk;
+      else person.talk = talk;
+      people.push(person);
+      live.add(id);
+    }
+  };
+
   return {
     people,
     capacity: most,
-    step({ dt, hour, viewer, vehicles, cast, weather, snow }) {
+    step({ dt, hour, viewer, vehicles, cast, weather, snow, wet = false, signalClock }) {
+      raining = wet;
       if (rings.length === 0) return;
       density = weather.density;
       paceScale = weather.pace;
@@ -247,6 +492,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
             out: false,
             visit: 0,
             gritter: false,
+            cross: null,
           };
           renew(group, g, hour);
           if (!placeAt(group, viewer, 0, P.releaseM)) group.out = true;
@@ -254,7 +500,7 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
         }
       }
       people.length = 0;
-      const live = new Set<string>();
+      live.clear();
       groups.forEach((group, g) => {
         const ring = rings[group.ring];
         if (ring === undefined) return;
@@ -272,14 +518,22 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           if (!placeAt(group, viewer, P.spawnM.min, P.spawnM.max)) group.out = true;
           return;
         }
-        if (group.stopped > 0) {
+        if (group.cross !== null) {
+          stepCrossing(group, dt, signalClock);
+        } else if (group.stopped > 0) {
           group.stopped = Math.max(0, group.stopped - dt);
         } else {
+          const before = group.s;
           group.s += group.dir * group.pace * dt;
-          if (!group.gritter && roll() < P.windowPerSecond * dt) {
+          if (!group.gritter && !raining && roll() < P.windowPerSecond * dt) {
             group.stopped =
               P.windowSeconds.min + (P.windowSeconds.max - P.windowSeconds.min) * roll();
           }
+          if (!group.gritter) maybeCross(group, ring, before);
+        }
+        if (group.cross !== null) {
+          placeCrossing(group, g, vehicles, cast, signalClock);
+          return;
         }
         along(ring, group.s, at);
         const tx = at.tx * group.dir;
@@ -300,6 +554,9 @@ export function createPassers(seed: string, ground: CrowdGround): Passers {
           const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
           const back = m === 2 ? P.behindM : 0;
           let lateral = group.lane + side * P.besideM;
+          if (raining && !group.gritter) {
+            lateral = inward * P.rainInM + group.lane * P.rainLaneShare + side * P.besideM;
+          }
           if (stopped) lateral += inward * P.windowStepM;
           let x = at.x + nx * lateral - tx * back;
           let z = at.z + nz * lateral - tz * back;

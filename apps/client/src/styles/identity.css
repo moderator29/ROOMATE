@@ -104,6 +104,56 @@
   --motion-chaos: 420ms;
   --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
+
+  /* ---------- The public site (docs/LANDING-BRIEF.md, 16 December) ---------- */
+  /*
+   * The landing, the guide and the legal pages are a brand surface, so they
+   * are drawn in the identity colours rather than the game's charcoal: the
+   * ROOMATE night violet, its gold, and a warm cream for text. Every text
+   * pair clears 4.5:1 on --site-night-1 (cream 16.9, soft 9.1, faint 5.0);
+   * gold carries only the one important key and the crown.
+   *
+   *   cinema   a scene arriving: the hero, a chapter, a curtain. Long and
+   *            calm at both ends, the way a film cut breathes.
+   *   film     the opening's whole choreography, crown to call to action.
+   */
+  --site-night-0: #0b0818;
+  --site-night-1: #120d26;
+  --site-night-2: #1a1336;
+  --site-night-3: #241b47;
+  --site-text: #f6f1e7;
+  --site-text-soft: #bdb6cf;
+  --site-text-faint: #8f88a8;
+  --site-line: color-mix(in srgb, #f6f1e7 10%, transparent);
+  --site-line-strong: color-mix(in srgb, #f6f1e7 22%, transparent);
+  --site-gold: var(--c-identity-gold);
+  --site-gold-light: #ffd978;
+  --site-gold-deep: #cf8a10;
+  --site-on-gold: #1a1208;
+  --site-violet: #8f7cf0;
+  --site-dusk: #ff9a5c;
+  --site-scrim: #07050f;
+  --site-font-display: 'Sora', 'Baloo 2', system-ui, sans-serif;
+  --site-font-text: 'Manrope', system-ui, sans-serif;
+  --site-font-headline: 'Bricolage Grotesque', 'Sora', system-ui, sans-serif;
+  /*
+   * The site's type scale, fluid between a phone held sideways (390 px
+   * tall, so the hero headline follows the height as well as the width)
+   * and a wide desktop. Nothing reads under 14 px.
+   */
+  --site-t-hero: clamp(2.1rem, min(5.6vw, 9.6vh), 5.4rem);
+  --site-t-title: clamp(1.9rem, min(4.6vw, 9vh), 3.9rem);
+  --site-t-heading: clamp(1.2rem, 1.9vw, 1.6rem);
+  --site-t-lede: clamp(1rem, 1.25vw, 1.2rem);
+  --site-t-body: 1rem;
+  --site-t-small: 0.875rem;
+  --site-t-caption: 0.875rem;
+  --site-gutter: clamp(20px, 5vw, 72px);
+  --site-max: 1320px;
+  --site-section: clamp(88px, 14vh, 168px);
+  --motion-cinema: 900ms;
+  --motion-film: 1400ms;
+  --ease-cinema: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 /* Where the browser draws piecewise curves, chaos gets its real bounce. */
@@ -153,6 +203,8 @@ html[data-hour='night'] {
     --motion-reveal: 0ms;
     --motion-smooth: 0ms;
     --motion-chaos: 0ms;
+    --motion-cinema: 0ms;
+    --motion-film: 0ms;
     --press-scale: 1;
   }
 }
@@ -166,5 +218,7 @@ html[data-motion='reduced'] {
   --motion-reveal: 0ms;
   --motion-smooth: 0ms;
   --motion-chaos: 0ms;
+  --motion-cinema: 0ms;
+  --motion-film: 0ms;
   --press-scale: 1;
 }

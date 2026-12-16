@@ -77,14 +77,24 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
    * was): bus-width running lanes, wide parking and loading both sides,
    * 2.1 m footways. A per-district section, as W-18 asks: data, nothing else.
    */
+  /*
+   * Cycle lanes since 16 December (the founder's "raccoons on bicycle
+   * driving around", ref `intersection-cycle-lanes.png`): kerb, the parked
+   * cars' bay (a car stands 1.2 m off the kerb, so its flank is inside
+   * 2.3 m), a 1.3 m cycle lane, then a 3.0 m running lane each way. The
+   * same 13.2 m kerb to kerb. Sided like every other class, so the arrows
+   * and the traffic keep the same side.
+   */
   market: {
     id: 'market',
-    bands: [
-      { kind: 'parking', width: 3.0, flow: NONE },
-      { kind: 'running', width: 3.6, flow: ALONG },
-      { kind: 'running', width: 3.6, flow: AGAINST },
-      { kind: 'parking', width: 3.0, flow: NONE },
-    ],
+    bands: sided([
+      { kind: 'parking', width: 2.3, flow: NONE },
+      { kind: 'cycle', width: 1.3, flow: ALONG },
+      { kind: 'running', width: 3.0, flow: ALONG },
+      { kind: 'running', width: 3.0, flow: AGAINST },
+      { kind: 'cycle', width: 1.3, flow: AGAINST },
+      { kind: 'parking', width: 2.3, flow: NONE },
+    ]),
     pavement: 2.1,
     verge: 0,
     cornerRadius: 4,

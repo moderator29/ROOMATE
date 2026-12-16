@@ -16,12 +16,13 @@ import {
   BufferGeometry,
   Color,
   Matrix4,
-  MeshStandardMaterial,
+  type MeshStandardMaterial,
   SkinnedMesh,
   Vector3,
   type Object3D,
 } from 'three';
-import { garmentFor, SKINNED_CUTS, type GarmentCut } from '@roomate/content';
+import { fabricFor, garmentFor, SKINNED_CUTS, type GarmentCut } from '@roomate/content';
+import { fabricVertexColours } from './fabric.ts';
 import type { SkinnedGarmentArrays, SkinSource } from './skinnedGarment.ts';
 import { requestCut } from './garmentCutQueue.ts';
 
@@ -191,11 +192,7 @@ export function SkinnedGarment({ itemId, root }: SkinnedGarmentProps): null {
     }
     const got = ready.current;
     if (got === null || got.body !== body) return;
-    const material = new MeshStandardMaterial({
-      vertexColors: true,
-      roughness: spec.roughness,
-      metalness: 0,
-    });
+    const material = fabricVertexColours(fabricFor(itemId, garment.cut));
     const mesh = new SkinnedMesh(got.geometry, material);
     mesh.name = `garment-${itemId}`;
     mesh.castShadow = true;

@@ -313,6 +313,50 @@ function arrow(tip: P2, dir: P2, turn: -1 | 0 | 1): P2[] {
   ];
 }
 
+/**
+ * The painted bicycle of a cycle lane, lying along the lane with its front
+ * wheel towards `dir`: two wheel rings, the frame, the seat and the bars,
+ * as thin strokes (ref `intersection-cycle-lanes.png`).
+ */
+export function bicycleGlyph(centre: P2, dir: P2): P2[] {
+  const { wheel, ring, base, stroke } = MARKINGS.cycleSymbol;
+  const r = rightOf(dir);
+  /* `u` metres forward along the lane, `v` metres to its right: the side view, laid flat. */
+  const at = (u: number, v: number): P2 => add(centre, add(scale(dir, u), scale(r, v)));
+  const tris: P2[] = [];
+  const wheelAt = (u: number): void => {
+    const steps = 14;
+    for (let k = 0; k < steps; k += 1) {
+      const a0 = (k / steps) * Math.PI * 2;
+      const a1 = ((k + 1) / steps) * Math.PI * 2;
+      const o0 = at(u + Math.cos(a0) * wheel, Math.sin(a0) * wheel);
+      const o1 = at(u + Math.cos(a1) * wheel, Math.sin(a1) * wheel);
+      const i0 = at(u + Math.cos(a0) * (wheel - ring), Math.sin(a0) * (wheel - ring));
+      const i1 = at(u + Math.cos(a1) * (wheel - ring), Math.sin(a1) * (wheel - ring));
+      tris.push(o0, o1, i1, o0, i1, i0);
+    }
+  };
+  const rear = -base / 2;
+  const front = base / 2;
+  wheelAt(rear);
+  wheelAt(front);
+  /* Hub to crank, crank to seat post, the top tube, the fork, the saddle, the bars. */
+  const crank = at(-0.05, 0);
+  const seat = at(-0.22, -0.42);
+  const head = at(front - 0.12, -0.44);
+  tris.push(
+    ...rect(at(rear, 0), crank, stroke),
+    ...rect(at(rear, 0), seat, stroke),
+    ...rect(crank, seat, stroke),
+    ...rect(seat, head, stroke),
+    ...rect(crank, head, stroke),
+    ...rect(head, at(front, 0), stroke),
+    ...rect(at(-0.34, -0.5), at(-0.1, -0.5), stroke * 1.4),
+    ...rect(head, at(front - 0.2, -0.6), stroke),
+  );
+  return tris;
+}
+
 /** A give-way triangle, point towards the junction. */
 function giveWayTriangle(tip: P2, dir: P2): P2[] {
   const r = rightOf(dir);
@@ -715,11 +759,30 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
       }
     });
 
-    /* Cycle lanes are coloured asphalt. */
+    /* Cycle lanes are coloured asphalt, with a painted bicycle after each
+       junction and at a steady pitch, facing the way the lane runs. */
     cls.bands.forEach((band, b) => {
       if (band.kind !== 'cycle') return;
       const mid = ((offsets[b] ?? 0) + (offsets[b + 1] ?? 0)) / 2;
       push('cycle', lineAlong(resolved, mid, 0, len, band.width - 0.02), cls);
+      const { pitch, fromEnd } = MARKINGS.cycleSymbol;
+      const free = (at: number): boolean =>
+        crossings.every((c) => at < c.from - 1.5 || at > c.to + 1.5) &&
+        at > stopA + 1.5 &&
+        at < len - stopB - 1.5;
+      const marks = new Set<number>();
+      const first = band.flow >= 0 ? fromEnd : len - fromEnd;
+      const stepDir = band.flow >= 0 ? 1 : -1;
+      for (let at = first; at > 0 && at < len; at += stepDir * pitch) marks.add(at);
+      for (const at of marks) {
+        if (!free(at)) continue;
+        const r = resample(points, at, at + 0.01, 1);
+        const centre = r.points[0];
+        const along = r.dirs[0];
+        if (centre === undefined || along === undefined) continue;
+        const facing = band.flow >= 0 ? along : scale(along, -1);
+        push('white', bicycleGlyph(add(centre, scale(rightOf(along), mid)), facing), cls);
+      }
     });
 
     /* Zebra bars, along the road, repeated across it. */

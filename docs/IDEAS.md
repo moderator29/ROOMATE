@@ -2773,3 +2773,28 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 - **A ferry crossing set for a later film:** Harbourlight's bridges, the ship's deck and a wake, with the ferry and cruise tannoy voiced. Medium.
 - **The departures wall in Central's hall**, a split-flap board like Riverside's that runs on the sim clock. Small, and it reuses `flapBoard.ts`.
 - **Each hub's night line on the city map**: its glow colour as the pin's colour, so a player learns teal means the sea. Small.
+## Lane 1, 16 December (city brands and towers)
+
+1. **Keyhole Lettings' office on the Row** (M). The landlord's head office is the tallest tower; a small walk-in branch on the Row where rent is paid would tie the skyline to the rent loop.
+2. **Rent-day countdown on the curved screen** (S, once the screen exists). The corner screen counts down to rent day in the landlord's gold, between the adverts.
+3. **Your tower's name on your papers** (S). Residence plates name the homes; show the name of the building a player lives in on their lease and their map pin.
+4. **Crowns light up by height at dusk** (S). Tower crowns and roof signs come on in groups, lowest first, so the skyline switches on in a wave rather than all at once.
+
+## 16 December: selling the game before anyone plays
+
+- Cut-downs of Film 4: a 15 s hook and a 30 to 45 s cut, plus vertical 9:16 versions for short-video apps. Small once Film 4 exists.
+- A waitlist on the landing page: email sign-up for early access, confirmed through Resend. Builds a launch list. Small.
+- The landing hero plays a looping muted clip from Film 4. Small.
+- A "pick your raccoon" teaser on the landing page that saves your choice for when the game opens. Medium.
+- Invite rewards: invite a friend who joins and you both get a cosmetic (never money). Small.
+- A shareable raccoon card: your raccoon, username and flat, as an image to post. Small.
+- A press and creators page: trailer, stills, logos and a short fact sheet. Small.
+- A launch-night event in the city: fireworks over the skyline, everyone online gathered at the crown. Medium.
+
+## 16 December: accounts (lane 7)
+
+1. **"Continue as @pebble" on a known browser after the ten days.** The username stays in this browser and the password box opens already filled in by the password manager: one tap back in, not a full sign-in. Small (half a day).
+2. **Magic first name.** When the username step opens, start the box with a free name built from the raccoon picked on the landing page (`boss` becomes `boss.den`), so most players tap "That is me" and are in. Small.
+3. **Passkeys later.** Supabase Auth's WebAuthn sign-in, on the same accounts, would remove the password for phones that support it. Medium; needs the founder's yes and a dashboard setting.
+4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
+5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).

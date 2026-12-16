@@ -31,16 +31,21 @@ const CITY_HAZE = new Color(C.seaHorizon);
 /** Golden hour: a few panes already lit. */
 const CITY_NIGHT = 0.25;
 
-function Drift(): null {
+interface DriftProps {
+  readonly eye: Vector3;
+  readonly aim: Vector3;
+}
+
+function Drift({ eye, aim }: DriftProps): null {
   const camera = useThree((s) => s.camera);
   useFrame((state) => {
     const phase = (state.clock.elapsedTime / FRONT_DOOR.driftSeconds) * Math.PI * 2;
     camera.position.set(
-      EYE.x + Math.sin(phase) * FRONT_DOOR.driftMetres,
-      EYE.y + Math.sin(phase * 2) * 0.06,
-      EYE.z,
+      eye.x + Math.sin(phase) * FRONT_DOOR.driftMetres,
+      eye.y + Math.sin(phase * 2) * 0.06,
+      eye.z,
     );
-    camera.lookAt(AIM);
+    camera.lookAt(aim);
   });
   return null;
 }
@@ -130,10 +135,24 @@ export interface TitleSceneProps {
   /** Shown instead of the scene when it cannot draw. */
   readonly fallback: ReactNode;
   /** Told once the first frame with the cast is on screen. */
-  readonly onReady?: () => void;
+  readonly onReady?: (() => void) | undefined;
+  /**
+   * Where the camera stands and looks, when a page frames the scene its
+   * own way: the public landing turns toward the cast so they stand clear
+   * of its headline (`site/landing/HeroScene.tsx`). The title's own framing
+   * when left out.
+   */
+  readonly framing?: { readonly eye: Vector3; readonly aim: Vector3 } | undefined;
 }
 
-export function TitleScene({ player, fallback, onReady }: TitleSceneProps): React.JSX.Element {
+export function TitleScene({
+  player,
+  fallback,
+  onReady,
+  framing,
+}: TitleSceneProps): React.JSX.Element {
+  const eye = framing?.eye ?? EYE;
+  const aim = framing?.aim ?? AIM;
   const shown = useShown();
   const drawable = useMemo(canDraw, []);
   if (!drawable) return <>{fallback}</>;
@@ -148,10 +167,10 @@ export function TitleScene({ player, fallback, onReady }: TitleSceneProps): Reac
           powerPreference: 'high-performance',
           toneMapping: NeutralToneMapping,
         }}
-        camera={{ fov: 38, near: 0.1, far: 1900, position: [EYE.x, EYE.y, EYE.z] }}
+        camera={{ fov: 38, near: 0.1, far: 1900, position: [eye.x, eye.y, eye.z] }}
         onCreated={() => onReady?.()}
       >
-        <Drift />
+        <Drift eye={eye} aim={aim} />
         <Light />
         <StandInSky />
         <StandInSea shoreZ={SHORE_Z} />

@@ -36,6 +36,7 @@ import { characterSpots, type CharacterSpot } from '../presence/characterSpots.t
 import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
+import { Ploughs } from '../life/Ploughs.tsx';
 
 export interface TrafficSample {
   readonly moving: number;
@@ -106,6 +107,14 @@ export interface TrafficProps {
    * drives; it is only not drawn there.
    */
   readonly lensClearM?: number;
+  /** A snow day: some pickups run as ploughs (`world/life/Ploughs.tsx`). */
+  readonly snow?: boolean;
+  /**
+   * Signal seconds now, read every frame: the same running clock the heads
+   * on the poles read (`DistrictView`'s `signalClockRef`). Left out, the
+   * lights run on `hours`.
+   */
+  readonly clockRef?: { readonly current: number };
   /** For the harness read-out. Called at most a few times a second. */
   readonly onSample?: (sample: TrafficSample) => void;
 }
@@ -142,6 +151,8 @@ export function Traffic({
   drivenRef,
   onSample,
   lensClearM = 0,
+  snow = false,
+  clockRef,
 }: TrafficProps): React.JSX.Element {
   /*
    * Room for every parked vehicle as well, so a busy hour never pushes one
@@ -251,7 +262,7 @@ export function Traffic({
   }, [writeParked, viewerRef]);
 
   useFrame(({ camera }, delta) => {
-    clock.current = hoursRef.current * CLOCK.secondsPerSimHour;
+    clock.current = clockRef?.current ?? hoursRef.current * CLOCK.secondsPerSimHour;
     blink.current += delta;
     const walkers = everyone.current;
     walkers.length = 0;
@@ -392,6 +403,7 @@ export function Traffic({
       <VehicleFleetMesh capacity={capacity} handle={fleetMeshes} />
       {/* The nearest few engines, heard where they are (Lane 16). */}
       <TrafficEar fleetRef={moving} />
+      {snow && <Ploughs fleetRef={moving} capacity={road} />}
     </>
   );
 }

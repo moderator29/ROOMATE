@@ -215,22 +215,28 @@ const supermarket: Fit = (f, brand, seed) => {
     f.card('goodsGlow', u, 1.5, 3.98, 0.42, 0.28, 0, -1, OFFER);
     f.card('goods', u, 1.48, 3.975, 0.26, 0.08, 0, -1, RED);
   }
-  /* An open freezer island in the front hall, lit inside, packs laid in rows. */
-  f.put('steel', -9, 0.4, 3.2, 4.0, 0.8, 0.9);
-  f.flat('goodsGlow', -9, 0.81, 3.2, 3.9, 0.8, COOL);
-  for (let k = 0; k < 12; k += 1)
+  /*
+   * An open freezer island in the front hall, lit inside, packs laid in rows:
+   * between the trolleys and the produce, clear of the checkout lanes and
+   * the aisle mouths so the walk from a till into the aisles goes round it.
+   */
+  const ice = { u: -6.0, d: 3.0, long: 2.4 };
+  f.put('steel', ice.u, 0.4, ice.d, ice.long, 0.8, 0.9);
+  f.flat('goodsGlow', ice.u, 0.81, ice.d, ice.long - 0.1, 0.8, COOL);
+  const packs = Math.floor(ice.long / 0.68);
+  for (let k = 0; k < packs * 2; k += 1)
     f.put(
       'goods',
-      -10.7 + Math.floor(k / 2) * 0.68,
+      ice.u - ((packs - 1) * 0.68) / 2 + Math.floor(k / 2) * 0.68,
       0.84,
-      3.2 + (k % 2 === 0 ? -0.2 : 0.2),
+      ice.d + (k % 2 === 0 ? -0.2 : 0.2),
       0.6,
       0.05,
       0.3,
       f.tone(k + seed),
     );
-  f.put('glass', -9, 0.95, 3.2, 4.0, 0.02, 0.9);
-  f.mark({ kind: 'browse', u: -9, d: 2.3, du: 0, dd: 1 });
+  f.put('glass', ice.u, 0.95, ice.d, ice.long, 0.02, 0.9);
+  f.mark({ kind: 'browse', u: ice.u, d: ice.d - 0.9, du: 0, dd: 1 });
   /* The bakery counter on the other side of the front hall: a glass case of loaves, a lit sign over it. */
   f.put('goods', 9, 0.45, 3.0, 4.0, 0.9, 0.8, WHITE);
   f.put('glass', 9, 1.15, 3.0, 3.9, 0.5, 0.7);
@@ -509,9 +515,10 @@ const convenience: Fit = (f, brand, seed) => {
   f.put('glass', -half + 0.5, 1.2, 2.0, 0.45, 0.35, 0.5);
   for (let k = 0; k < 3; k += 1)
     f.ball('goods', -half + 0.5, 1.1, 1.85 + k * 0.15, 0.06, 0.7, [0.8, 0.55, 0.28]);
+  /* The paper stand against the side wall past the counter, out of the walk from the door to the till. */
   for (let k = 0; k < 4; k += 1)
-    f.put('goods', -half + 2.6, 0.3 + k * 0.22, 0.6, 0.5, 0.02, 0.3, f.tone(k + 7));
-  f.put('darkMetal', -half + 2.6, 0.5, 0.75, 0.55, 1.0, 0.03);
+    f.put('goods', -half + 0.45, 0.3 + k * 0.22, 3.0, 0.3, 0.02, 0.5, f.tone(k + 7));
+  f.put('darkMetal', -half + 0.28, 0.5, 3.0, 0.03, 1.0, 0.55);
   /* The ice chest, the baskets and the bin by the door. */
   f.put('goods', 1.4, 0.4, 0.8, 1.0, 0.8, 0.6, WHITE);
   f.card('goodsGlow', 1.4, 0.45, 0.495, 0.6, 0.2, 0, -1, COOL);

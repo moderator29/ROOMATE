@@ -404,6 +404,14 @@ export const SOUND_CATALOGUE: Readonly<Record<AudioLevelName, SoundEntry>> = {
     LOOP,
   ),
   toneRain: e('bed', 'ambience', 'oculus', 'Out of doors in rain or overcast', 'Outdoors', LOOP),
+  toneSnowHush: e(
+    'bed',
+    'ambience',
+    'roomate',
+    'Out of doors in sleet: the hush of snow',
+    'Outdoors',
+    LOOP,
+  ),
   toneVenue: e('bed', 'ambience', 'oculus', 'Inside a venue', 'Venues', LOOP),
   toneNight: e('bed', 'ambience', 'constructive', 'Late at night', 'Outdoors', LOOP),
   fridgeHum: e(

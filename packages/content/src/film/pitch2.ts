@@ -230,7 +230,7 @@ const HERO_CORNER: Pitch2Shot = {
   page: 'index.html',
   seconds: 15.2,
   closeUps: ['Home by one is a lie.', 'It is always me.'],
-  query: 'at=home-kerb&debug=1&hour=17.5&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.5&season=winter&weather=sleet',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-8, 1.3, 27.5], look: [-18, 1.4, 18] },
@@ -290,7 +290,7 @@ const MARKET: Pitch2Shot = {
   seconds: 17,
   closeUps: ['That is a whole coffee.', 'Put it on my tab. Like everything.'],
   cutIns: [{ who: 'freeloader', fromS: 7.1, toS: 7.9 }],
-  query: 'at=home-kerb&debug=1&hour=17.8&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.8&season=winter&weather=sleet',
   keepOut: { minX: CART_X - 10, maxX: CART_X + 12, minZ: CART_Z - 1, maxZ: CART_Z + 4 },
   camera: [
     { t: 0, pos: [CART_X + 9, 2.6, SHOP_Z + 5.5], look: [CART_X, 1.2, CART_Z] },
@@ -344,7 +344,7 @@ const SQUARE: Pitch2Shot = {
   page: 'index.html',
   seconds: 12.5,
   closeUps: ['Train in four minutes. Run!'],
-  query: 'at=square&debug=1&hour=18.4&season=winter',
+  query: 'at=square&debug=1&hour=18.4&season=winter&weather=sleet',
   keepOut: { minX: SQ.x - 8, maxX: SQ.x + 8, minZ: SQ.z - 4, maxZ: SQ.z + 5 },
   camera: [
     { t: 0, pos: [SQ.x - 14, 7, SQ.z + 16], look: [SQ.x, 1.5, SQ.z] },
@@ -609,7 +609,7 @@ const CLUB_STREET: Pitch2Shot = {
   page: 'index.html',
   seconds: 16.4,
   closeUps: ['There is no list.', 'Plus one of who?', 'Yes.'],
-  query: 'at=deep-end-front&debug=1&hour=21.5&season=winter',
+  query: 'at=deep-end-front&debug=1&hour=21.5&season=winter&weather=sleet',
   keepOut: {
     minX: CLUB_DOOR.x - 6,
     maxX: CLUB_DOOR.x + 10,
@@ -759,7 +759,7 @@ const WALK_HOME: Pitch2Shot = {
     { who: 'boss', fromS: 22.3, toS: 23.1 },
     { who: 'billpayer', fromS: 23.1, toS: 24 },
   ],
-  query: 'at=home-kerb&debug=1&hour=0.9&season=winter',
+  query: 'at=home-kerb&debug=1&hour=0.9&season=winter&weather=sleet',
   keepOut: HOME_STAGE,
   camera: [
     { t: 0, pos: [-11.5, 1.5, 22.6], look: [-16.6, 1.0, 18.6] },
@@ -852,7 +852,7 @@ const DUSK_AERIAL: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 6.5,
-  query: 'at=home-kerb&debug=1&hour=18.1&season=winter',
+  query: 'at=home-kerb&debug=1&hour=18.1&season=winter&weather=sleet',
   camera: [
     { t: 0, pos: [96, 58, 78], look: [44, 0, 8] },
     { t: 3.2, pos: [76, 30, 50], look: [44, 2, 10] },
@@ -866,7 +866,7 @@ const CLUB_AERIAL: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 6.5,
-  query: 'at=deep-end-front&debug=1&hour=21.4&season=winter',
+  query: 'at=deep-end-front&debug=1&hour=21.4&season=winter&weather=sleet',
   camera: [
     { t: 0, pos: [-30, 72, 34], look: [-84, 0, -24] },
     { t: 3.2, pos: [-56, 36, 6], look: [-86, 2, -30] },
@@ -880,7 +880,7 @@ const LATE_AERIAL: Pitch2Shot = {
   stage: 'street',
   page: 'index.html',
   seconds: 6.5,
-  query: 'at=home-kerb&debug=1&hour=0.8&season=winter',
+  query: 'at=home-kerb&debug=1&hour=0.8&season=winter&weather=sleet',
   camera: [
     /* Straight down over the Row's road, then level with the one lit window. */
     { t: 0, pos: [-18, 95, 26.5], look: [-18, 0, 19] },
@@ -1043,7 +1043,7 @@ const PLAY_STREET: Pitch2Shot = {
   stage: 'play',
   page: 'index.html',
   seconds: 7,
-  query: 'at=home-kerb&debug=1&hour=17.7&season=winter',
+  query: 'at=home-kerb&debug=1&hour=17.7&season=winter&weather=sleet',
   touches: [
     { fromS: 0.6, toS: 5.0, stick: [-0.95, -0.1] },
     { fromS: 5.0, toS: 6.6, stick: [-0.6, -0.75] },

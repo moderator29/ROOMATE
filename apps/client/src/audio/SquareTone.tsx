@@ -13,8 +13,9 @@
  */
 
 import { useEffect } from 'react';
-import { MARKET_ROW, SQUARE_TONE, squareObjects } from '@roomate/content';
-import { clockHour, weatherOnDay } from '@roomate/sim';
+import { SQUARE_TONE, isWetWeather, squareObjects } from '@roomate/content';
+import { clockHour } from '@roomate/sim';
+import { weatherToday } from '../world/weatherNow.ts';
 import type { DistrictLayout } from '@roomate/world';
 import { useGameStore } from '../game/store.ts';
 import { registerEmitter } from './engine/engine.ts';
@@ -46,7 +47,7 @@ export function SquareTone({ layout }: { readonly layout: DistrictLayout }): nul
     const handOver = (): void => {
       const clock = useGameStore.getState().clock;
       const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
-      const wet = weatherOnDay(MARKET_ROW.seed, clock.day).id === 'rain';
+      const wet = isWetWeather(weatherToday(clock.day).id);
       const weather = wet ? SQUARE_TONE.wetFactor : 1;
       const dark = nightShare(hour);
       garden.setGain((1 - dark) * weather);

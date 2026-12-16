@@ -526,7 +526,12 @@ export const CROWD = {
   },
 } as const;
 
-export type WeatherId = 'bright' | 'overcast' | 'rain';
+/**
+ * `sleet` is rain and snow falling together (the founder, 16 December). It
+ * is never rolled on its own (`weight` 0): in winter a rain day falls as
+ * sleet (`SLEET.season`, `weatherOnDay` in the sim).
+ */
+export type WeatherId = 'bright' | 'overcast' | 'rain' | 'sleet';
 
 /**
  * Weather is palette and density, never particles.
@@ -600,7 +605,28 @@ export const WEATHERS: readonly WeatherDef[] = [
     fogScale: 0.56,
     windMps: 7.5,
   },
+  {
+    id: 'sleet',
+    name: 'Sleet',
+    weight: 0,
+    sunScale: 0.36,
+    hemisphereScale: 1.08,
+    tint: '#9aa6b4',
+    tintStrength: 0.58,
+    density: 0.5,
+    pace: 1.22,
+    lampHoursEarly: 2.4,
+    fogScale: 0.6,
+    windMps: 6.5,
+  },
 ] as const;
+
+/** Skies that put water on the ground and umbrellas up. */
+export const WET_WEATHERS: readonly WeatherId[] = ['rain', 'sleet'];
+
+export function isWetWeather(id: WeatherId): boolean {
+  return WET_WEATHERS.includes(id);
+}
 
 /**
  * The sky on the day a player first walks out of doors.

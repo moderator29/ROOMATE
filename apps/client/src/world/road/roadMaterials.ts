@@ -35,7 +35,16 @@ import {
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { ASPHALT, GUTTER, KERB_STONE, PAVING, ROAD_LIGHTS, WET, WINTER } from '@roomate/content';
+import {
+  ASPHALT,
+  GUTTER,
+  KERB_STONE,
+  PAVING,
+  ROAD_LIGHTS,
+  SLEET,
+  WET,
+  WINTER,
+} from '@roomate/content';
 
 /** A colour as a GLSL vec3, in the working (linear) space. */
 function glsl(hex: string): string {
@@ -111,6 +120,15 @@ export const roadUniforms = {
   uWetness: { value: 0 },
   /** Winter on the road, 0 to 1 (`WINTER`): slush on the carriageway, trodden snow on the stone. */
   uRoadSnow: { value: 0 },
+  /**
+   * Sleet on the road (`SLEET`): drops ringing the puddles, 0 to 1; the
+   * clock they ring on, seconds; extra standing water; and the lamps'
+   * reflections in the wet, times their usual strength.
+   */
+  uRoadRipple: { value: 0 },
+  uRoadTime: { value: 0 },
+  uRoadPuddleExtra: { value: 0 },
+  uRoadGlint: { value: 1 },
   uRoadNoise: { value: null as Texture | null },
   uRoadLightCount: { value: 0 },
   uRoadLightPos: { value: Array.from({ length: ROAD_LIGHTS.maxLights }, () => new Vector3()) },
@@ -199,7 +217,31 @@ ${COMMON_PARS}
 ${LIGHT_PARS}
 uniform float uPorosity;
 uniform float uMacro;
-uniform float uRoadSnow;`,
+uniform float uRoadSnow;
+uniform float uRoadRipple;
+uniform float uRoadTime;
+uniform float uRoadPuddleExtra;
+uniform float uRoadGlint;
+/* Rings spreading on standing water: one drop a cell, each on its own beat
+   (SLEET rippleRate and rippleCellM). The slope of the water, in world x and z. */
+vec2 roadRipple(vec2 at, float time) {
+  vec2 cellAt = at / ${SLEET.rippleCellM.toFixed(3)};
+  vec2 base = floor(cellAt);
+  vec2 slope = vec2(0.0);
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 cell = base + vec2(float(i), float(j));
+      vec2 drop = cell + vec2(roadHash(cell + 0.17), roadHash(cell + 3.71)) * 0.8 + 0.1;
+      float beat = fract(time * ${SLEET.rippleRate.toFixed(2)} * (0.7 + roadHash(cell + 9.3) * 0.6) + roadHash(cell + 5.1));
+      vec2 away = cellAt - drop;
+      float d = length(away);
+      float ring = beat * 1.4;
+      float wave = sin((d - ring) * 26.0) * smoothstep(0.22, 0.0, abs(d - ring)) * (1.0 - beat);
+      slope += away / max(d, 0.001) * wave;
+    }
+  }
+  return slope;
+}`,
       )
       .replace(
         '#include <map_fragment>',
@@ -248,7 +290,7 @@ float roadPuddle = 0.0;
 {
   float rise = smoothstep(${WET.puddleFrom.toFixed(2)}, 1.0, roadWet);
   float field = clamp((roadN.g * 0.6 + roadFine.r * 0.4 - 0.3) / 0.4, 0.0, 1.0);
-  float level = rise * ${WET.puddleCover.toFixed(3)};
+  float level = rise * (${WET.puddleCover.toFixed(3)} + uRoadPuddleExtra);
   roadPuddle = smoothstep(1.0 - level - 0.06, 1.0 - level + 0.05, field) * step(0.001, level);
 }
 #endif
@@ -302,7 +344,12 @@ roughnessFactor = mix(roughnessFactor, 0.6, roadSnow);`,
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-normal = normalize(mix(normal, nonPerturbedNormal, max(max(roadPuddle, roadWet * 0.8), roadSnow)));`,
+normal = normalize(mix(normal, nonPerturbedNormal, max(max(roadPuddle, roadWet * 0.8), roadSnow)));
+if (uRoadRipple > 0.001 && roadPuddle > 0.01) {
+  vec2 rippleSlope = roadRipple(vRoadWorld.xz, uRoadTime) * 0.16 * uRoadRipple * roadPuddle;
+  vec3 rippleUp = normalize(vec3(-rippleSlope.x, 1.0, -rippleSlope.y));
+  normal = normalize(mix(normal, (viewMatrix * vec4(rippleUp, 0.0)).xyz, roadPuddle));
+}`,
       )
       .replace(
         '#include <lights_fragment_maps>',
@@ -327,7 +374,7 @@ radiance *= 1.0 + roadWet * ${(WET.envBoost - 1).toFixed(2)} + roadPuddle * ${WE
     float cone = lc.a > -1.0 ? smoothstep(lc.a, min(1.0, lc.a + 0.4), dot(-dir, roadDown)) : 1.0;
     vec3 roadIrr = saturate(dot(geometryNormal, dir)) * lc.rgb * cone / max(d * d, 1.0);
     reflectedLight.directDiffuse += roadIrr * pool * BRDF_Lambert(material.diffuseContribution);
-    reflectedLight.directSpecular += roadIrr * glint * BRDF_GGX(dir, geometryViewDir, geometryNormal, material) * material.multiScatteringCompensation;
+    reflectedLight.directSpecular += roadIrr * glint * uRoadGlint * BRDF_GGX(dir, geometryViewDir, geometryNormal, material) * material.multiScatteringCompensation;
   }
 }`,
       );

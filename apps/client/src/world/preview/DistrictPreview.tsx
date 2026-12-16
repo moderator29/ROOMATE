@@ -78,7 +78,7 @@ export function DistrictPreview(): React.JSX.Element {
   /* The day rolls its own sky; the harness can ask for a particular one. */
   const sky = useMemo<WeatherId>(() => {
     const asked = query('weather');
-    const known: readonly WeatherId[] = ['bright', 'overcast', 'rain'];
+    const known: readonly WeatherId[] = ['bright', 'overcast', 'rain', 'sleet'];
     const found = known.find((id) => id === asked);
     return found ?? weatherOnDay(MARKET_ROW.seed, Number.isFinite(day) ? day : 1).id;
   }, [day]);

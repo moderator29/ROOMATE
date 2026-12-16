@@ -40,8 +40,10 @@ import {
   pitch2Shot,
   SUNBURN_TINT,
   type CharacterId,
+  isWetWeather,
 } from '@roomate/content';
-import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
+import { clockHour, createClock, type MoverState } from '@roomate/sim';
+import { weatherToday } from './weatherNow.ts';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
@@ -247,7 +249,7 @@ export function StreetScene({
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.
    */
-  const weather = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
+  const weather = useMemo(() => weatherToday(today, MARKET_ROW_LAYOUT.def.seed), [today]);
   /*
    * The graphics pipeline for this device (`docs/QUALITY-BAR.md`): which of
    * shadows, the post stack and the streamed surfaces it draws.
@@ -280,10 +282,9 @@ export function StreetScene({
    * reference is a street after rain — and soaked when it is raining. One
    * uniform every ground material shares, so this is not a recompile.
    */
-  const wetness =
-    weather.id === 'rain'
-      ? CITY_LIGHT.wetInRain
-      : CITY_LIGHT.wetByDay + (CITY_LIGHT.wetByNight - CITY_LIGHT.wetByDay) * sky.night;
+  const wetness = isWetWeather(weather.id)
+    ? CITY_LIGHT.wetInRain
+    : CITY_LIGHT.wetByDay + (CITY_LIGHT.wetByNight - CITY_LIGHT.wetByDay) * sky.night;
   useEffect(() => {
     STREET_WET.value = wetness;
   }, [wetness]);
@@ -477,7 +478,7 @@ export function StreetScene({
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
-        {winter ? <Winter /> : null}
+        {winter ? <Winter sleet={weather.id === 'sleet'} /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />

@@ -38,7 +38,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3, type InstancedMesh } from 'three';
+import {
+  Color,
+  Euler,
+  Frustum,
+  Matrix4,
+  Quaternion,
+  Sphere,
+  Vector3,
+  type InstancedMesh,
+} from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
@@ -47,6 +56,7 @@ import {
   MOTION_LIFE,
   MOVEMENT,
   FIGURE_HEIGHT_M,
+  SLEET,
   type CrowdModelId,
 } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
@@ -57,6 +67,7 @@ import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
+import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -77,6 +88,11 @@ interface CrowdProps {
    * unless a place asks for it, so every other place draws as it did.
    */
   readonly lite?: { readonly fromMetres: number; readonly cell: number } | undefined;
+  /**
+   * The share of people under an umbrella, in the wet (`SLEET.umbrellaShare`);
+   * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
+   */
+  readonly umbrellas?: number;
 }
 
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
@@ -162,6 +178,7 @@ function CrowdDrawn({
   viewerRef,
   rolesRef,
   lite,
+  umbrellas = 0,
 }: CrowdProps): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
   const liteCell = lite?.cell;
@@ -175,6 +192,22 @@ function CrowdDrawn({
   const far = useRef<InstancedMesh>(null);
   const farLite = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
+  const brolly = useRef<InstancedMesh>(null);
+  const brollyParts = useMemo(
+    () => ({
+      geometry: umbrellaGeometry(),
+      material: umbrellaMaterial(),
+      colours: SLEET.umbrellaColours.map((hex) => new Color(hex)),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      brollyParts.geometry.dispose();
+      brollyParts.material.dispose();
+    },
+    [brollyParts],
+  );
   const drawn = useRef(new Map<string, Drawn>());
   /* Nobody in the street is drawn as the raccoon the player is. */
   const characterId = useProfile((state) => state.characterId);
@@ -210,6 +243,7 @@ function CrowdDrawn({
       colour: new Color(),
       white: new Color('#ffffff'),
       coat: new Color(),
+      tilt: new Euler(0, 0, 0, 'YXZ'),
     }),
     [],
   );
@@ -292,6 +326,8 @@ function CrowdDrawn({
     let farCount = 0;
     let liteCount = 0;
     let shadeCount = 0;
+    let brollyCount = 0;
+    const brollyMesh = brolly.current;
     const bakeData = bake.bakeAttribute.array as Float32Array;
     const liteMesh = farLite.current;
     const liteData = bake.lite === null ? null : (bake.lite.bakeAttribute.array as Float32Array);
@@ -406,6 +442,21 @@ function CrowdDrawn({
       s.matrix.compose(s.position, s.rotation, s.scale);
       shadeMesh.setMatrixAt(shadeCount, s.matrix);
       shadeCount += 1;
+
+      /* Under an umbrella in the wet: held a little forward, tipped into the walk. */
+      const canopy = person.activity === 'sitting' ? null : umbrellaFor(person.id, umbrellas);
+      if (brollyMesh !== null && canopy !== null) {
+        const walking = Math.min(1, person.speed / MOVEMENT.walkSpeed);
+        s.tilt.set(0.08 + 0.1 * walking, info.facing, 0);
+        s.rotation.setFromEuler(s.tilt);
+        s.position.set(info.at.x, y, info.at.z);
+        const size = height / FIGURE_HEIGHT_M;
+        s.scale.set(size, size, size);
+        s.matrix.compose(s.position, s.rotation, s.scale);
+        brollyMesh.setMatrixAt(brollyCount, s.matrix);
+        brollyMesh.setColorAt(brollyCount, brollyParts.colours[canopy] ?? s.white);
+        brollyCount += 1;
+      }
     }
 
     holders.forEach((id, i) => {
@@ -427,6 +478,11 @@ function CrowdDrawn({
     }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
+    if (brollyMesh !== null) {
+      brollyMesh.count = brollyCount;
+      brollyMesh.instanceMatrix.needsUpdate = true;
+      if (brollyMesh.instanceColor !== null) brollyMesh.instanceColor.needsUpdate = true;
+    }
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
     perfStats.crowdFar = farCount;
   });
@@ -462,6 +518,17 @@ function CrowdDrawn({
           mesh.count = 0;
         }}
       />
+      {umbrellas > 0 ? (
+        <instancedMesh
+          ref={brolly}
+          args={[brollyParts.geometry, brollyParts.material, capacity]}
+          frustumCulled={false}
+          onUpdate={(mesh) => {
+            mesh.setColorAt(0, new Color('#ffffff'));
+            mesh.count = 0;
+          }}
+        />
+      ) : null}
       {models.map((model, index) =>
         model === null ? null : (
           <ModelBoundary key={`${index}-${model}`} name={model}>

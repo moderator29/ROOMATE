@@ -64,7 +64,7 @@ export type SoundZoneKind = 'district' | 'interior';
  * People talking is not a drive: walla beds carry a `peopleBand` on the
  * people near the ear (`wallaBeds`, D-S13), and wind beds a `windBand`.
  */
-export type BedDrive = 'constant' | 'crowd' | 'stalls' | 'rain' | 'wind';
+export type BedDrive = 'constant' | 'crowd' | 'stalls' | 'rain' | 'snow' | 'wind';
 
 export interface ZoneBed {
   readonly sound: AudioLevelName;
@@ -539,6 +539,7 @@ function applianceEmitters(
  */
 const OPEN_AIR: readonly ZoneBed[] = [
   { sound: 'toneRain', gain: 1, drive: 'rain' },
+  { sound: 'toneSnowHush', gain: 1, drive: 'snow' },
   { sound: 'toneDrips', gain: 0.6, weather: 'wet' },
   ...windBeds(0.8),
   ...wallaBeds('out', 0.7),
@@ -765,6 +766,7 @@ const NIGHTLIFE_ZONES = {
       // Lampside's own night street (Lane 29), under the queues and the clubs.
       { sound: 'toneLampsideNight', gain: 0.6, phase: 'night' },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
+      { sound: 'toneSnowHush', gain: 1, drive: 'snow' },
     ],
     scatters: LAMPSIDE_LIFE,
   },
@@ -805,6 +807,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       { sound: 'toneNightCity', gain: 1, hours: [21, 6] },
       { sound: 'lampHum', gain: 0.6, hours: [22, 5] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
+      { sound: 'toneSnowHush', gain: 1, drive: 'snow' },
       { sound: 'toneBirdsong', gain: 0.35, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.45, hours: [21, 5], weather: 'dry' },
       ...ROW_AIR,
@@ -830,6 +833,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
       { sound: 'toneNight', gain: 0.8, hours: [21, 6] },
       { sound: 'toneNightCity', gain: 0.55, hours: [21, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
+      { sound: 'toneSnowHush', gain: 1, drive: 'snow' },
       { sound: 'toneBirdsong', gain: 0.5, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.6, hours: [20, 5], weather: 'dry' },
       ...ROW_AIR,

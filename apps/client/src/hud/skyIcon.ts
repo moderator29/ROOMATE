@@ -39,5 +39,7 @@ export function skyIcon(phase: DayPhase, weather: WeatherId, snowing = false): L
       return dark ? CloudMoon : Cloud;
     case 'rain':
       return dark ? CloudMoonRain : CloudRain;
+    case 'sleet':
+      return CloudSnow;
   }
 }

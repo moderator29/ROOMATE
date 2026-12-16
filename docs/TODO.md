@@ -10020,3 +10020,19 @@ Founder: "don't you know how real airports do it and flow make their things go".
 - [ ] An underground passage between the stairwells and the islands (the reference's tiled passage with shops); the stairs go down into a dark well today.
 - [ ] The ride's next-stop board is fixed at the station's next stop; drive it from the ride's own progress.
 - [ ] Queue the city-life raccoon crowd at `RIVERSIDE_QUEUE_MARKS` once it lands; board them when the doors open.
+
+## Interiors push 16 Dec: vehicles and air (branch `worktree-agent-a8344081310451fd7`)
+
+- [x] Plane seats carry numbers, not the brand: lit row placards under the bins, plain headrests (a small crown in business), EXIT signs, a floor path strip; ROOMATE only on the forward bulkhead, the screens, the curtain and the crew.
+- [x] Three cabin classes (business 1–2, comfort 3–4, economy), with low class walls and nothing across the aisle.
+- [x] Cabin mood light: down-light pools, reading lights, falloff to the far end; patterned seat cloth, carpet and wall panels; blankets and pillows.
+- [x] Cabin about 80% full of seated townsfolk (`AIRLINER_CABIN.loadFactor`).
+- [x] Every car, van, taxi and bus in the kind-based fleet has plates front and rear, its maker's badge (from `VEHICLE_MAKERS`), and liveries on vans and buses. One atlas, one draw.
+- [x] Headlamps and tail lamps light the road at dusk and night (brighter when braking). Plates stay steady on cars that have no traffic id.
+- [x] Parked cars at night reflect a night street. One in six or seven waits with hazards on and the dash lit (StreetLife, KerbCars).
+- [x] Airliner windows are lit from inside, with heads in four seats in five.
+- [ ] Hero car: four makers' cabins (Pebble rounded, Halcyra layered, Arrowmere cockpit, Wrenmoor floating). The data and the builder pieces are drafted in the agent's scratchpad, not in the repo.
+- [ ] Traffic cabins: raccoon-coloured drivers and passengers, cheap seats and dash; bus rows with riders.
+- [ ] Bags under the plane seats, phone and asleep poses, a more detailed ceiling and bin faces.
+- [ ] One KerbCars car with its boot open (needs a separate boot lid on the design shell).
+- [ ] Terminal: numbered backlit check-in desks, gate numbers and zones through the wayfinding SignKit, people in the gate seating, lit kiosks.

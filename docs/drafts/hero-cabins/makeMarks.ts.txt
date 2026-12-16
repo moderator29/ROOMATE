@@ -1,0 +1,151 @@
+/**
+ * The car makers' marks, drawn on a canvas: each make's emblem and its
+ * wordmark (`CAR_MAKE`). Shared by the steering-wheel boss, the screen at
+ * the key, the sill plates and the badge on every car's tail.
+ */
+
+import type { CarMake } from '@roomate/content';
+
+const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
+
+/**
+ * The emblem, centred on (cx, cy), `r` its radius. `edge` outlines it so a
+ * chrome mark reads on any paint.
+ */
+export function paintEmblem(
+  g: CanvasRenderingContext2D,
+  make: CarMake,
+  cx: number,
+  cy: number,
+  r: number,
+  fill: string,
+  edge: string | null,
+): void {
+  g.save();
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  const stroke = (width: number): void => {
+    if (edge !== null) {
+      g.strokeStyle = edge;
+      g.lineWidth = width + Math.max(2, r * 0.12);
+      g.stroke();
+    }
+    g.strokeStyle = fill;
+    g.lineWidth = width;
+    g.stroke();
+  };
+  switch (make.emblem) {
+    case 'pebble': {
+      /* A smooth pebble with a little stone inside: the city car's friendly mark. */
+      g.beginPath();
+      g.ellipse(cx, cy, r, r * 0.74, -0.25, 0, Math.PI * 2);
+      stroke(r * 0.18);
+      g.beginPath();
+      g.ellipse(cx + r * 0.18, cy - r * 0.05, r * 0.3, r * 0.22, -0.25, 0, Math.PI * 2);
+      g.fillStyle = fill;
+      g.fill();
+      break;
+    }
+    case 'crest': {
+      /* A shield with a fine V inside: the saloon's quiet crest. */
+      g.beginPath();
+      g.moveTo(cx - r * 0.8, cy - r * 0.85);
+      g.lineTo(cx + r * 0.8, cy - r * 0.85);
+      g.lineTo(cx + r * 0.75, cy + r * 0.1);
+      g.quadraticCurveTo(cx + r * 0.5, cy + r * 0.75, cx, cy + r);
+      g.quadraticCurveTo(cx - r * 0.5, cy + r * 0.75, cx - r * 0.75, cy + r * 0.1);
+      g.closePath();
+      stroke(r * 0.12);
+      g.beginPath();
+      g.moveTo(cx - r * 0.42, cy - r * 0.45);
+      g.lineTo(cx, cy + r * 0.45);
+      g.lineTo(cx + r * 0.42, cy - r * 0.45);
+      stroke(r * 0.12);
+      break;
+    }
+    case 'chevron': {
+      /* A slanted hexagon cut by two fast strokes: the performance mark. */
+      const k = r * 0.35;
+      g.beginPath();
+      g.moveTo(cx - r + k, cy - r * 0.7);
+      g.lineTo(cx + r, cy - r * 0.7);
+      g.lineTo(cx + r - k, cy + r * 0.7);
+      g.lineTo(cx - r, cy + r * 0.7);
+      g.closePath();
+      stroke(r * 0.14);
+      for (const dx of [-0.25, 0.2]) {
+        g.beginPath();
+        g.moveTo(cx + r * (dx + 0.18), cy - r * 0.42);
+        g.lineTo(cx + r * (dx - 0.18), cy + r * 0.42);
+        stroke(r * 0.16);
+      }
+      break;
+    }
+    case 'halo': {
+      /* An open arc rising over a dot: light coming up. */
+      g.beginPath();
+      g.arc(cx, cy + r * 0.2, r * 0.85, Math.PI * 1.08, Math.PI * 1.92);
+      stroke(r * 0.12);
+      g.beginPath();
+      g.arc(cx, cy + r * 0.2, r * 0.52, Math.PI * 1.15, Math.PI * 1.85);
+      stroke(r * 0.08);
+      g.beginPath();
+      g.arc(cx, cy + r * 0.28, r * 0.16, 0, Math.PI * 2);
+      g.fillStyle = fill;
+      g.fill();
+      break;
+    }
+  }
+  g.restore();
+}
+
+/**
+ * The wordmark, its left end at x and the middle of its caps on cy, in the
+ * make's own weight, spacing and slant. Returns the width it took.
+ */
+export function paintWordmark(
+  g: CanvasRenderingContext2D,
+  make: CarMake,
+  x: number,
+  cy: number,
+  capHeight: number,
+  fill: string,
+  edge: string | null,
+): number {
+  g.save();
+  const size = Math.round(capHeight / 0.72);
+  g.font = `${make.type.italic ? 'italic ' : ''}${String(make.type.weight)} ${String(size)}px ${SANS}`;
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  const gap = make.type.gapEm * size;
+  let at = x;
+  for (const letter of make.name) {
+    if (edge !== null) {
+      g.strokeStyle = edge;
+      g.lineWidth = Math.max(2, size * 0.1);
+      g.lineJoin = 'round';
+      g.strokeText(letter, at, cy);
+    }
+    g.fillStyle = fill;
+    g.fillText(letter, at, cy);
+    at += g.measureText(letter).width + gap;
+  }
+  g.restore();
+  return at - gap - x;
+}
+
+/** The wordmark's width without painting it. */
+export function wordmarkWidth(
+  g: CanvasRenderingContext2D,
+  make: CarMake,
+  capHeight: number,
+): number {
+  g.save();
+  const size = Math.round(capHeight / 0.72);
+  g.font = `${make.type.italic ? 'italic ' : ''}${String(make.type.weight)} ${String(size)}px ${SANS}`;
+  const gap = make.type.gapEm * size;
+  let width = 0;
+  for (const letter of make.name) width += g.measureText(letter).width + gap;
+  g.restore();
+  return width - gap;
+}

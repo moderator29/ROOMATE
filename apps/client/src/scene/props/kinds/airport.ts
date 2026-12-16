@@ -4,8 +4,8 @@
  * From `docs/design/AIRPORT.md` §8 and the quality bar (`docs/QUALITY-BAR.md`):
  * steel, glass and polished paint carry a highlight (`gloss`, `glass`), the
  * screens glow, and nothing is a flat block where the real thing has parts.
- * The carrier marks are our own: Bandit Air's white mask on purple,
- * Hopscotch's coral dots on cream, Lumen's pale line on navy. No real
+ * The airline is ROOMATE's own (`content/flight/livery.ts`): its one mark,
+ * the app icon's gold ring under a gold crown, on night indigo. No other
  * livery, no logo, no lettering anywhere: a board row is a shape of a row.
  *
  * Front is +Z in every builder, as it is everywhere in the kit.
@@ -46,30 +46,35 @@ function wheel(x: number, z: number, radius: number, width = 0.12): Part[] {
   ];
 }
 
-/** The mark on a back panel or a tail, by carrier, facing +Z, centred on `at`. */
-function carrierMark(carrier: 'bandit' | 'hopscotch' | 'lumen', at: Vec3, size: number): Part[] {
+/**
+ * ROOMATE's mark facing +Z, centred on `at`: a gold ring (a disc with the
+ * ground's colour inside it) and a crown of three points on a band sat on
+ * top of it. `ground` is the panel it is on, so the ring reads as a ring;
+ * `facing` -1 turns it to face -Z, for the far side of a tail.
+ */
+function roomateMark(
+  at: Vec3,
+  size: number,
+  gold: string,
+  ground: string,
+  facing: 1 | -1 = 1,
+): Part[] {
   const [x, y, z] = at;
-  if (carrier === 'bandit') {
-    /* A raccoon's mask: a white band with two dark eye patches. */
-    return [
-      round(C.fuselage, [x, y, z], [size, size * 0.34, 0.02]),
-      ball(C.boardFace, [x - size * 0.22, y, z + 0.012], size * 0.11),
-      ball(C.boardFace, [x + size * 0.22, y, z + 0.012], size * 0.11),
-    ];
-  }
-  if (carrier === 'hopscotch') {
-    return [-1, 0, 1].map((k) =>
-      cylinder(
-        C.hopscotchCoral,
-        [x + k * size * 0.32, y + (k === 0 ? size * 0.14 : 0), z],
-        [size * 0.13, size * 0.13, 0.02],
-        {
-          turn: [Math.PI / 2, 0, 0],
-        },
+  const r = size * 0.32;
+  const face: Vec3 = [Math.PI / 2, 0, 0];
+  const crownY = y + r * 1.12;
+  return [
+    cylinder(gold, [x, y, z], [r, r, 0.02], { turn: face, surface: 'gloss' }),
+    cylinder(ground, [x, y, z + facing * 0.006], [r * 0.58, r * 0.58, 0.02], { turn: face }),
+    box(gold, [x, crownY, z], [r * 1.5, r * 0.26, 0.02], { surface: 'gloss' }),
+    ...[-1, 0, 1].map((k) =>
+      cone(
+        gold,
+        [x + k * r * 0.62, crownY + r * (k === 0 ? 0.44 : 0.34), z],
+        [r * 0.24, r * (k === 0 ? 0.62 : 0.44)],
       ),
-    );
-  }
-  return [box(C.lumenLine, [x, y, z], [size, size * 0.08, 0.02], { surface: 'glow' })];
+    ),
+  ];
 }
 
 /* ------------------------------------------------------------- landside */
@@ -77,10 +82,12 @@ function carrierMark(carrier: 'bandit' | 'hopscotch' | 'lumen', at: Vec3, size: 
 /** A check-in desk: timber front, a stone top, a screen and a scale beside it. */
 export function checkinDesk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  /* Desks one and two serve Bandit Air, three and four Hopscotch, as the wall behind says. */
+  /* Desks one and two serve the ROOMATE mainline, three and four ROOMATE Hop, as the wall behind says. */
   const number = Number(/(\d+)$/.exec(o.id)?.[1] ?? '1');
-  const bandit = number <= 2;
-  const accent = bandit ? C.banditGold : C.hopscotchCoral;
+  const mainline = number <= 2;
+  const accent = C.brandGold;
+  const header = mainline ? C.brand : C.brandGold;
+  const markGold = mainline ? C.brandGold : C.brand;
   const body = w * 0.62;
   const front = d / 2;
   return [
@@ -112,17 +119,13 @@ export function checkinDesk(o: InteriorObjectDef): Part[] {
     box(C.signYellow, [-w * 0.02, h + 0.125, -d * 0.2], [0.1, 0.01, 0.06]),
     /* The desk's header on a steel stem: the carrier's mark, lit. */
     post([-body / 2 + 0.12, h + 0.04, -d * 0.3], 0.9, 0.025, C.steelDark),
-    box(C.signDark, [-body / 2 + 0.36, h + 1.0, -d * 0.3], [0.62, 0.26, 0.06], {
+    box(header, [-body / 2 + 0.36, h + 1.0, -d * 0.3], [0.62, 0.26, 0.06], {
       surface: 'gloss',
     }),
     box(accent, [-body / 2 + 0.36, h + 0.875, -d * 0.3 + 0.032], [0.6, 0.02, 0.005], {
       surface: 'glow',
     }),
-    ...carrierMark(
-      bandit ? 'bandit' : 'hopscotch',
-      [-body / 2 + 0.36, h + 1.01, -d * 0.3 + 0.035],
-      0.3,
-    ),
+    ...roomateMark([-body / 2 + 0.36, h + 0.98, -d * 0.3 + 0.035], 0.3, markGold, header),
   ];
 }
 
@@ -131,12 +134,13 @@ export function checkinBackdrop(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const half = w / 2;
   return [
-    box(C.bandit, [-half / 2, h / 2, 0], [half - 0.06, h, d]),
-    box(C.hopscotch, [half / 2, h / 2, 0], [half - 0.06, h, d]),
-    box(C.banditGold, [-half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
-    box(C.hopscotchCoral, [half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
-    ...carrierMark('bandit', [-half / 2, h * 0.66, d / 2 + 0.02], 1.1),
-    ...carrierMark('hopscotch', [half / 2, h * 0.66, d / 2 + 0.02], 1.1),
+    /* The mainline's half in indigo, the Hop's in gold: one airline, two lines. */
+    box(C.brand, [-half / 2, h / 2, 0], [half - 0.06, h, d]),
+    box(C.brandGold, [half / 2, h / 2, 0], [half - 0.06, h, d]),
+    box(C.brandGold, [-half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
+    box(C.brand, [half / 2, h - 0.12, d / 2 + 0.01], [half - 0.06, 0.06, 0.01]),
+    ...roomateMark([-half / 2, h * 0.6, d / 2 + 0.02], 1.1, C.brandGold, C.brand),
+    ...roomateMark([half / 2, h * 0.6, d / 2 + 0.02], 1.1, C.brand, C.brandGold),
     /* A light strip along the top. */
     box(C.boardLit, [0, h + 0.03, 0.06], [w, 0.04, 0.06], { surface: 'glow' }),
   ];
@@ -162,9 +166,9 @@ export function bagBelt(o: InteriorObjectDef): Part[] {
   }
   /* Two cases on the belt, on their way. */
   parts.push(
-    round(C.hopscotchCoral, [-w * 0.2, h + 0.2, 0], [0.5, 0.34, 0.26]),
-    round(C.lumen, [w * 0.12, h + 0.16, 0.02], [0.44, 0.28, 0.24]),
-    box(C.banditGold, [w * 0.12, h + 0.32, 0.02], [0.12, 0.04, 0.03]),
+    round(C.coral, [-w * 0.2, h + 0.2, 0], [0.5, 0.34, 0.26]),
+    round(C.navy, [w * 0.12, h + 0.16, 0.02], [0.44, 0.28, 0.24]),
+    box(C.brandGold, [w * 0.12, h + 0.32, 0.02], [0.12, 0.04, 0.03]),
   );
   return parts;
 }
@@ -193,14 +197,9 @@ export function departuresBoard(o: InteriorObjectDef): Part[] {
       box(C.boardText, [-w * 0.08, y, 0.054], [w * 0.32 - (i % 3) * 0.08, pitch * 0.28, 0.004], {
         surface: 'glow',
       }),
-      box(
-        i === 3 ? C.hopscotchCoral : C.gateGo,
-        [w * 0.4, y, 0.054],
-        [w * 0.06, pitch * 0.36, 0.004],
-        {
-          surface: 'glow',
-        },
-      ),
+      box(i === 3 ? C.coral : C.gateGo, [w * 0.4, y, 0.054], [w * 0.06, pitch * 0.36, 0.004], {
+        surface: 'glow',
+      }),
     );
   }
   return parts;
@@ -211,14 +210,14 @@ export function checkinKiosk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(C.fuselage, [0, h * 0.42, 0], [w, h * 0.84, d * 0.8], { surface: 'gloss' }),
-    box(C.bandit, [0, h * 0.84 + 0.02, 0], [w, 0.04, d * 0.8]),
+    box(C.brand, [0, h * 0.84 + 0.02, 0], [w, 0.04, d * 0.8]),
     box(PROPS.charcoal, [0, h * 0.9, d * 0.1], [w * 0.92, h * 0.2, 0.06], { turn: [-0.4, 0, 0] }),
     box(PROPS.screen, [0, h * 0.9, d * 0.14], [w * 0.8, h * 0.16, 0.01], {
       turn: [-0.4, 0, 0],
       surface: 'glow',
     }),
     box(PROPS.charcoal, [0, h * 0.6, d * 0.41], [w * 0.5, 0.03, 0.02]),
-    box(C.banditGold, [w * 0.3, h * 0.5, d * 0.41], [0.08, 0.08, 0.02], { surface: 'glow' }),
+    box(C.brandGold, [w * 0.3, h * 0.5, d * 0.41], [0.08, 0.08, 0.02], { surface: 'glow' }),
   ];
 }
 
@@ -230,7 +229,7 @@ export function infoDesk(o: InteriorObjectDef): Part[] {
     round(C.stone, [0, h + 0.02, 0], [w + 0.08, 0.04, d + 0.08], { surface: 'gloss' }),
     box(C.steel, [0, h * 0.25, d / 2 + 0.005], [w * 0.9, 0.05, 0.01], { surface: 'gloss' }),
     post([w / 2 - 0.2, h, -d / 2 + 0.2], 1.1, 0.025),
-    ball(C.lumenLine, [w / 2 - 0.2, h + 1.25, -d / 2 + 0.2], 0.18, { surface: 'glow' }),
+    ball(C.paleBlue, [w / 2 - 0.2, h + 1.25, -d / 2 + 0.2], 0.18, { surface: 'glow' }),
     box(PROPS.charcoal, [-w * 0.2, h + 0.18, -d * 0.15], [0.42, 0.28, 0.03]),
   ];
 }
@@ -257,7 +256,7 @@ export function luggageTrolley(o: InteriorObjectDef): Part[] {
     parts.push(
       box(C.steel, [x, 0.28, 0], [0.5, 0.04, 0.6], { surface: 'gloss' }),
       box(C.steel, [x, h * 0.55, -0.28], [0.5, h * 0.6, 0.03], { surface: 'gloss' }),
-      cylinder(C.bandit, [x, h, -0.3], [0.025, 0.025, 0.5], { turn: [0, 0, Math.PI / 2] }),
+      cylinder(C.brand, [x, h, -0.3], [0.025, 0.025, 0.5], { turn: [0, 0, Math.PI / 2] }),
       ...[-0.2, 0.2].flatMap((dx) => [
         cylinder(C.rubber, [x + dx, 0.07, 0.24], [0.07, 0.07, 0.04], { turn: [0, 0, Math.PI / 2] }),
         cylinder(C.rubber, [x + dx, 0.07, -0.24], [0.07, 0.07, 0.04], {
@@ -316,7 +315,7 @@ export function trayTable(o: InteriorObjectDef): Part[] {
   }
   parts.push(
     box(C.tray, [-0.2, h + 0.05, 0], [0.5, 0.06, 0.38]),
-    round(C.bandit, [-0.2, h + 0.14, 0], [0.34, 0.14, 0.2]),
+    round(C.brand, [-0.2, h + 0.14, 0], [0.34, 0.14, 0.2]),
     box(C.tray, [0.45, h + 0.05, 0], [0.5, 0.06, 0.38]),
     box(PROPS.charcoal, [0.45, h + 0.09, 0], [0.08, 0.015, 0.15]),
   );
@@ -331,15 +330,15 @@ export function xrayTunnel(o: InteriorObjectDef): Part[] {
     box(C.steelDark, [0, 0.1, 0], [w * 0.9, 0.2, d * 0.8]),
     box(C.rubber, [-w / 2 - 0.005, h * 0.55, 0], [0.01, h * 0.5, d * 0.7]),
     box(C.rubber, [w / 2 + 0.005, h * 0.55, 0], [0.01, h * 0.5, d * 0.7]),
-    box(C.bandit, [0, h + 0.02, 0], [w, 0.04, d]),
+    box(C.brand, [0, h + 0.02, 0], [w, 0.04, d]),
     /* The screen on its arm, facing the officer at +Z. */
     post([w * 0.3, h, -d * 0.6], 0.3, 0.02, C.steelDark),
     box(PROPS.charcoal, [w * 0.3, h + 0.42, -d * 0.6], [0.5, 0.32, 0.04]),
-    box(C.lumenLine, [w * 0.3, h + 0.42, -d * 0.6 - 0.022], [0.44, 0.26, 0.004], {
+    box(C.paleBlue, [w * 0.3, h + 0.42, -d * 0.6 - 0.022], [0.44, 0.26, 0.004], {
       surface: 'glow',
       turn: [0, Math.PI, 0],
     }),
-    box(C.hopscotchCoral, [w * 0.3 + 0.06, h + 0.44, -d * 0.6 - 0.024], [0.14, 0.1, 0.004], {
+    box(C.coral, [w * 0.3 + 0.06, h + 0.44, -d * 0.6 - 0.024], [0.14, 0.1, 0.004], {
       surface: 'glow',
       turn: [0, Math.PI, 0],
     }),
@@ -404,8 +403,8 @@ export function gateDesk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(C.fuselage, [0, h / 2, 0], [w, h, d], { surface: 'gloss' }),
-    box(C.bandit, [0, h * 0.7, d / 2 + 0.005], [w, 0.16, 0.01]),
-    box(C.banditGold, [0, h * 0.6, d / 2 + 0.006], [w, 0.03, 0.01]),
+    box(C.brand, [0, h * 0.7, d / 2 + 0.005], [w, 0.16, 0.01]),
+    box(C.brandGold, [0, h * 0.6, d / 2 + 0.006], [w, 0.03, 0.01]),
     box(C.stone, [0, h + 0.02, 0], [w + 0.06, 0.04, d + 0.06], { surface: 'gloss' }),
     box(PROPS.charcoal, [-w * 0.25, h + 0.2, -d * 0.2], [0.4, 0.26, 0.03]),
     box(PROPS.charcoal, [w * 0.2, h + 0.2, -d * 0.2], [0.4, 0.26, 0.03]),
@@ -418,13 +417,13 @@ export function gateDesk(o: InteriorObjectDef): Part[] {
 export function gateTotem(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
-    round(C.lumen, [0, h / 2, 0], [w, h, d], { surface: 'gloss' }),
+    round(C.navy, [0, h / 2, 0], [w, h, d], { surface: 'gloss' }),
     /* A plane: a fuselage bar and a wing bar crossed. */
     box(C.fuselage, [0, h * 0.78, d / 2 + 0.01], [0.08, 0.34, 0.01], { surface: 'glow' }),
     box(C.fuselage, [0, h * 0.8, d / 2 + 0.01], [0.34, 0.06, 0.01], { surface: 'glow' }),
     box(C.fuselage, [0, h * 0.7, d / 2 + 0.01], [0.16, 0.04, 0.01], { surface: 'glow' }),
     /* The gate's number, in lit segments on a gold plate. */
-    box(C.banditGold, [0, h * 0.5, d / 2 + 0.01], [w * 0.5, w * 0.6, 0.01], { surface: 'glow' }),
+    box(C.brandGold, [0, h * 0.5, d / 2 + 0.01], [w * 0.5, w * 0.6, 0.01], { surface: 'glow' }),
     ...digit(/(\d)$/.exec(o.id)?.[1] ?? '1', [0, h * 0.5, d / 2 + 0.016], w * 0.36),
   ];
 }
@@ -463,7 +462,7 @@ function digit(figure: string, at: Vec3, size: number): Part[] {
   };
   return [...(SEGMENTS[figure] ?? '')].flatMap((segment) => {
     const shape = shapes[segment];
-    return shape === undefined ? [] : [box(C.lumen, shape[0], shape[1])];
+    return shape === undefined ? [] : [box(C.navy, shape[0], shape[1])];
   });
 }
 
@@ -475,7 +474,7 @@ export function shopShelf(o: InteriorObjectDef): Part[] {
     box(C.fuselage, [-w / 2 + 0.03, h / 2, 0], [0.06, h, d]),
     box(C.fuselage, [w / 2 - 0.03, h / 2, 0], [0.06, h, d]),
   ];
-  const goods = [C.hopscotchCoral, C.lumenLine, C.banditGold, C.bandit, PROPS.leaf, C.hopscotch];
+  const goods = [C.coral, C.paleBlue, C.brandGold, C.brand, PROPS.leaf, C.brandCream];
   [0.12, 0.55, 0.98, 1.4].forEach((y, row) => {
     parts.push(box(C.timber, [0, y, 0], [w - 0.1, 0.035, d - 0.04]));
     for (let i = 0; i < 6; i += 1) {
@@ -527,16 +526,16 @@ export function terminalColumn(o: InteriorObjectDef): Part[] {
 /* ------------------------------------------------------------------ apron */
 
 type Livery = {
-  readonly carrier: 'bandit' | 'hopscotch' | 'lumen';
   readonly tail: string;
   readonly band: string;
+  /** The mark's gold and the ground inside its ring. */
+  readonly mark: string;
 };
 
+/** Every passenger aircraft is ROOMATE's: the Hop's tail is gold, the others indigo. */
 function liveryOf(id: string): Livery {
-  if (id.endsWith('west'))
-    return { carrier: 'hopscotch', tail: C.hopscotchCoral, band: C.hopscotchCoral };
-  if (id.endsWith('hopper')) return { carrier: 'lumen', tail: C.lumen, band: C.lumenLine };
-  return { carrier: 'bandit', tail: C.bandit, band: C.banditGold };
+  if (id.endsWith('west')) return { tail: C.brandGold, band: C.brand, mark: C.brand };
+  return { tail: C.brand, band: C.brandGold, mark: C.brandGold };
 }
 
 /**
@@ -654,11 +653,8 @@ export function aircraft(o: InteriorObjectDef): Part[] {
       turn: [0, 0, 0.42],
       surface: 'gloss',
     }),
-    ...carrierMark(livery.carrier, [-length * 0.44, y + r + finH * 0.55, 0.08], 0.7),
-    ...carrierMark(livery.carrier, [-length * 0.44, y + r + finH * 0.55, -0.08], 0.7).map((p) => ({
-      ...p,
-      turn: [0, Math.PI, 0] as Vec3,
-    })),
+    ...roomateMark([-length * 0.44, y + r + finH * 0.5, 0.08], 0.7, livery.mark, livery.tail),
+    ...roomateMark([-length * 0.44, y + r + finH * 0.5, -0.08], 0.7, livery.mark, livery.tail, -1),
     ball('#f4f4f4', [-length * 0.46, y + r + finH, 0], 0.08, { surface: 'glow' }),
   );
   /* Landing gear: nose wheel and the two main legs. */
@@ -686,7 +682,7 @@ export function boardingBridge(o: InteriorObjectDef): Part[] {
     box(C.glass, [-w / 2 - 0.005, floor + h * 0.5, 0], [0.02, h * 0.45, d * 0.9], {
       surface: 'glass',
     }),
-    box(C.bandit, [0, floor + h * 0.92, 0], [w + 0.04, 0.1, d]),
+    box(C.brand, [0, floor + h * 0.92, 0], [w + 0.04, 0.1, d]),
     /* The cab that meets the aircraft, a little wider, with its rubber hood. */
     box(C.steelDark, [0, floor + h * 0.45, -d / 2 + 0.35], [w + 0.4, h * 0.95, 0.7], {
       surface: 'gloss',
@@ -707,7 +703,7 @@ export function apronTug(o: InteriorObjectDef): Part[] {
     round(C.tug, [0, 0.42, 0], [w, 0.5, d], { surface: 'gloss' }),
     round(C.tug, [0, h * 0.8, -d * 0.2], [w * 0.8, h * 0.5, d * 0.4], { surface: 'gloss' }),
     box(C.window, [0, h * 0.85, -d * 0.0], [w * 0.7, h * 0.3, 0.02], { surface: 'gloss' }),
-    ball(C.hopscotchCoral, [0, h + 0.1, -d * 0.2], 0.07, { surface: 'glow' }),
+    ball(C.coral, [0, h + 0.1, -d * 0.2], 0.07, { surface: 'glow' }),
     ...wheel(w / 2, d * 0.3, 0.22, 0.16),
     ...wheel(-w / 2, d * 0.3, 0.22, 0.16),
     ...wheel(w / 2, -d * 0.3, 0.22, 0.16),
@@ -721,7 +717,7 @@ export function baggageCart(o: InteriorObjectDef): Part[] {
   const carts = 3;
   const pitch = w / carts;
   const parts: Part[] = [];
-  const cases = [C.hopscotchCoral, C.bandit, C.lumenLine, PROPS.charcoal, C.banditGold];
+  const cases = [C.coral, C.brand, C.paleBlue, PROPS.charcoal, C.brandGold];
   for (let i = 0; i < carts; i += 1) {
     const x = -w / 2 + pitch * (i + 0.5);
     parts.push(
@@ -755,7 +751,7 @@ export function beltLoader(o: InteriorObjectDef): Part[] {
     box(C.rubber, [0, h * 0.55, 0], [w * 0.7, 0.08, d], { turn: [0.5, 0, 0] }),
     box(C.steelDark, [w * 0.42, h * 0.55, 0], [0.06, 0.18, d], { turn: [0.5, 0, 0] }),
     box(C.steelDark, [-w * 0.42, h * 0.55, 0], [0.06, 0.18, d], { turn: [0.5, 0, 0] }),
-    round(C.hopscotchCoral, [0, h * 0.62, -d * 0.1], [0.4, 0.26, 0.3], { turn: [0.5, 0, 0] }),
+    round(C.coral, [0, h * 0.62, -d * 0.1], [0.4, 0.26, 0.3], { turn: [0.5, 0, 0] }),
     ...wheel(w / 2, d * 0.22, 0.2, 0.14),
     ...wheel(-w / 2, d * 0.22, 0.2, 0.14),
     ...wheel(w / 2, -d * 0.22, 0.2, 0.14),
@@ -804,8 +800,8 @@ export function apronMarking(o: InteriorObjectDef): Part[] {
 export function trafficCone(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
-    box(C.hopscotchCoral, [0, 0.02, 0], [w, 0.04, w]),
-    cone(C.hopscotchCoral, [0, h / 2 + 0.02, 0], [w * 0.4, h], { surface: 'gloss' }),
+    box(C.coral, [0, 0.02, 0], [w, 0.04, w]),
+    cone(C.coral, [0, h / 2 + 0.02, 0], [w * 0.4, h], { surface: 'gloss' }),
     cylinder(C.apronWhite, [0, h * 0.55, 0], [w * 0.2, w * 0.24, 0.07]),
   ];
 }
@@ -835,7 +831,7 @@ export function controlTower(o: InteriorObjectDef): Part[] {
     cylinder(C.towerGlass, [0, h * 0.86, 0], [w / 2, w * 0.4, h * 0.14], { surface: 'gloss' }),
     cylinder(PROPS.charcoal, [0, h * 0.95, 0], [w * 0.52, w * 0.52, 0.08]),
     post([0, h * 0.95, 0], h * 0.12, 0.02, C.steelDark),
-    ball(C.hopscotchCoral, [0, h * 1.08, 0], 0.05, { surface: 'glow' }),
+    ball(C.coral, [0, h * 1.08, 0], 0.05, { surface: 'glow' }),
   ];
 }
 

@@ -19,14 +19,26 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   AIRLINER_CABIN as C,
   CABIN_ENTRY as E,
+  ROOMATE_CABIN_BRAND as BRAND,
   SEATBELT_SIGN,
   cabinRowZ,
   cabinSeatX,
 } from '@roomate/content';
 import { blob, box, hoop, join, put, rod, softBox, tint } from '../../vehicles/build/geo.ts';
+import { BULKHEAD_UV, COVER_UV, type UvRect } from './cabinTextures.ts';
 
 export type CabinSlot =
-  'cloth' | 'cover' | 'plastic' | 'shell' | 'metal' | 'dark' | 'carpet' | 'screen' | 'sky' | 'lit';
+  | 'cloth'
+  | 'cover'
+  | 'brand'
+  | 'plastic'
+  | 'shell'
+  | 'metal'
+  | 'dark'
+  | 'carpet'
+  | 'screen'
+  | 'sky'
+  | 'lit';
 
 export type CabinParts = Map<CabinSlot, BufferGeometry[]>;
 
@@ -44,6 +56,33 @@ const ARM_Y = C.cushionY + C.armrestAbove - 0.03;
 /** The cabin's ends: just ahead of the first row, just behind the last. */
 export const CABIN_FRONT_Z = cabinRowZ(0) + 1.1;
 export const CABIN_BACK_Z = cabinRowZ(C.rows - 1) - 0.7;
+
+/**
+ * A flat picture from ROOMATE's brand sheet: a plane `w` by `h` facing +z
+ * (or -z), its texture coordinates squeezed into the sheet's `rect`.
+ */
+function brandDecal(
+  w: number,
+  h: number,
+  rect: UvRect,
+  at: readonly [number, number, number],
+  facing: 1 | -1,
+  tilt = 0,
+): BufferGeometry {
+  const plane = new PlaneGeometry(w, h);
+  const uv = plane.getAttribute('uv');
+  for (let i = 0; i < uv.count; i += 1) {
+    uv.setXY(
+      i,
+      rect.u0 + uv.getX(i) * (rect.u1 - rect.u0),
+      rect.v0 + uv.getY(i) * (rect.v1 - rect.v0),
+    );
+  }
+  if (facing < 0) plane.rotateY(Math.PI);
+  plane.rotateX(tilt);
+  plane.translate(at[0], at[1], at[2]);
+  return plane;
+}
 
 function add(parts: CabinParts, slot: CabinSlot, ...geometries: BufferGeometry[]): void {
   const list = parts.get(slot) ?? [];
@@ -93,6 +132,12 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
       }),
       K.headrest,
     ),
+  );
+  /* ROOMATE printed on the cover's face, where the passenger's head rests. */
+  add(
+    parts,
+    'brand',
+    brandDecal(W * 0.62, 0.17, COVER_UV, [x, C.backTopY - 0.1, z + 0.077], 1, -0.12),
   );
   /* The back's moulded shell, with a screen, the stowed tray and its latch. */
   const backZ = z - 0.07;
@@ -334,6 +379,22 @@ function shell(parts: CabinParts): void {
       );
     }
     add(parts, 'shell', tint(put(box(0.9, 0.2, 0.05), { at: [0, 2.04, z] }), K.shell));
+    /* ROOMATE's panels either side of the doorway, facing down the cabin. */
+    const [pw, ph] = BRAND.bulkheadPanel;
+    const facing = z === z0 ? -1 : 1;
+    for (const side of [1, -1]) {
+      add(
+        parts,
+        'brand',
+        brandDecal(
+          pw,
+          ph,
+          BULKHEAD_UV,
+          [side * (0.45 + (wallX(1) - 0.45) / 2), BRAND.bulkheadPanelY, z + facing * 0.03],
+          facing,
+        ),
+      );
+    }
   }
 }
 
@@ -479,7 +540,7 @@ export function joinedCabinSlot(parts: CabinParts, slot: CabinSlot): BufferGeome
 }
 
 /** The slots drawn with a picture on them, which must keep their texture coordinates. */
-const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky']);
+const TEXTURED: ReadonlySet<CabinSlot> = new Set(['screen', 'sky', 'brand']);
 
 /**
  * Merge pieces that carry a picture. `join` drops texture coordinates

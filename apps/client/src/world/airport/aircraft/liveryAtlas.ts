@@ -5,85 +5,67 @@
  *
  * Each band is the fuselage unrolled, nose on the left, from the crown round
  * the left side, the belly and the right side back to the crown; the
- * windows, doors, cockpit glazing, cheatlines and the carrier's own name sit
- * where they belong on the body. The last fifth is the fin, seen from the
- * side. Carriers are the game's own (`docs/design/AIRPORT.md` §6): Bandit
- * Air in purple and gold with a white raccoon mask on the tail, Hopscotch in
- * cream with coral dots, Lumen in navy with a pale blue line, and freighters
- * in plain white with no lettering.
+ * windows, doors, cockpit glazing, the belly, its gold pinstripe and the
+ * ROOMATE name sit where they belong on the body. The last fifth is the fin,
+ * seen from the side, with the brand's ring and crown on it. The column at
+ * the very end of the body strip is what the engine cowls and their gold
+ * intake lips read.
+ *
+ * Every passenger aircraft flies for ROOMATE (`content/flight/livery.ts`):
+ * three lines of one airline. Freighters stay plain white with no lettering.
+ * No other name or emblem is painted anywhere.
  */
 
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import {
-  AIRPORT_COLOURS,
-  CARRIERS,
   LIVERIES,
+  ROOMATE_AIRLINE_NAME,
+  ROOMATE_LINES,
+  ROOMATE_LIVERY_COLOURS as B,
   type AirframeDef,
   type LiveryId,
+  type RoomateLineLook,
 } from '@roomate/content';
-import { createRng, nextRandom, type RngState } from '@roomate/sim';
-import { FIN_U } from './airframeGeometry.ts';
+import { FIN_U, NACELLE_LIP_TOP, finShape } from './airframeGeometry.ts';
+import {
+  paintRingMark,
+  paintWordmark,
+  whenBrandFaceLoads,
+  wordmarkWidth,
+} from '../brand/roomateMark.ts';
 
-const C = AIRPORT_COLOURS;
-
-interface LiveryLook {
-  readonly top: string;
-  readonly belly: string;
-  /** The belly's half-width round the body, as a share of a full turn. */
-  readonly bellyWidth: number;
-  readonly line: string | null;
-  readonly fin: string;
-  readonly nacelle: string;
-  readonly name: string | null;
-  readonly nameColour: string;
-}
-
-const LOOKS: Readonly<Record<LiveryId, LiveryLook>> = {
-  bandit: {
-    top: '#f3f2ee',
-    belly: C.bandit,
-    bellyWidth: 0.15,
-    line: C.banditGold,
-    fin: C.bandit,
-    nacelle: C.bandit,
-    name: CARRIERS.find((c) => c.id === 'bandit')?.name ?? null,
-    nameColour: C.bandit,
-  },
-  hopscotch: {
-    top: C.hopscotch,
-    belly: '#e9ddc6',
-    bellyWidth: 0.13,
-    line: null,
-    fin: C.hopscotchCoral,
-    nacelle: C.hopscotchCoral,
-    name: CARRIERS.find((c) => c.id === 'hopscotch')?.name ?? null,
-    nameColour: C.hopscotchCoral,
-  },
-  lumen: {
-    top: '#f1f3f4',
-    belly: C.lumen,
-    bellyWidth: 0.19,
-    line: C.lumenLine,
-    fin: C.lumen,
-    nacelle: C.lumen,
-    name: CARRIERS.find((c) => c.id === 'lumen')?.name ?? null,
-    nameColour: C.lumen,
-  },
-  freight: {
-    top: '#eef0f1',
-    belly: '#c4c9ce',
-    bellyWidth: 0.11,
-    line: null,
-    fin: '#e6e9eb',
-    nacelle: '#c8ccd0',
-    name: null,
-    nameColour: '#000000',
-  },
+/** A freighter: plain white, a grey belly, no lettering and no mark. */
+const FREIGHT: RoomateLineLook = {
+  top: '#eef0f1',
+  belly: '#c4c9ce',
+  bellyWidth: 0.11,
+  pinstripe: '#c4c9ce',
+  fin: '#e6e9eb',
+  finMark: '#e6e9eb',
+  finMarkInner: '#e6e9eb',
+  nacelle: '#c8ccd0',
+  nacelleLip: '#b8bec4',
+  name: '#000000',
+  nameDeep: '#000000',
+  crown: '#000000',
+  subtitle: null,
+  subtitleColour: '#000000',
 };
 
-/** Canvas pixels along the length, and per band round the body. */
+function lookOf(livery: LiveryId): RoomateLineLook {
+  return livery === 'freight' ? FREIGHT : ROOMATE_LINES[livery];
+}
+
+/**
+ * Canvas pixels along the length, and per band round the body: the band is
+ * picked so a metre round the body is about as many pixels as a metre along
+ * it, so the name and the mark are not stretched.
+ */
 function atlasSize(frame: AirframeDef): { width: number; band: number } {
-  return { width: frame.id === 'jet' ? 2048 : 1024, band: 256 };
+  const width = frame.length > 30 ? 2048 : 1024;
+  const along = (FIN_U * width) / frame.length;
+  const round = along * 2 * Math.PI * frame.radius;
+  return { width, band: round > 384 ? 512 : 256 };
 }
 
 /** A painter for one band: draws in (s, v) body coordinates, s nose 0 to tail 1. */
@@ -139,39 +121,59 @@ function pane(
 const LEFT = 0.25;
 const RIGHT = 0.75;
 
-function paintBody(
-  b: Band,
-  frame: AirframeDef,
-  look: LiveryLook,
-  rng: RngState,
-  livery: LiveryId,
-): void {
+/** Pixels per metre along the body and round it. */
+function scales(b: Band, frame: AirframeDef): { along: number; round: number } {
+  return {
+    along: (FIN_U * b.width) / frame.length,
+    round: b.band / (2 * Math.PI * frame.radius),
+  };
+}
+
+/** Half the belly's width round the body at s: it rises over the tail cone to meet the fin. */
+function bellyAt(look: RoomateLineLook, s: number, sweep: boolean): number {
+  if (!sweep) return look.bellyWidth;
+  const t = Math.min(1, Math.max(0, (s - 0.72) / 0.26));
+  const eased = t * t * (3 - 2 * t);
+  return look.bellyWidth + (0.5 - look.bellyWidth) * eased;
+}
+
+/** The belly, both sides, as one shape: up the tail cone into the fin's colour. */
+function paintBelly(b: Band, look: RoomateLineLook, sweep: boolean): void {
+  const steps = 48;
+  const edge = (side: 1 | -1, inset: number): [number, number][] => {
+    const out: [number, number][] = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const s = i / steps;
+      out.push([xOf(b, s), yOf(b, 0.5 + side * (bellyAt(look, s, sweep) + inset))]);
+    }
+    return out;
+  };
+  const shape = (inset: number, colour: string): void => {
+    const upper = edge(-1, inset);
+    const lower = edge(1, inset).reverse();
+    b.g.fillStyle = colour;
+    b.g.beginPath();
+    [...upper, ...lower].forEach(([x, y], i) => {
+      if (i === 0) b.g.moveTo(x, y);
+      else b.g.lineTo(x, y);
+    });
+    b.g.closePath();
+    b.g.fill();
+  };
+  if (sweep) {
+    /* The gold pinstripe is the belly's shape a little larger, under it. */
+    const thin = 0.011;
+    shape(thin * 2.4, look.pinstripe);
+    shape(thin * 1.4, look.top);
+    shape(thin, look.pinstripe);
+  }
+  shape(0, look.belly);
+}
+
+function paintBody(b: Band, frame: AirframeDef, look: RoomateLineLook, lettered: boolean): void {
   const g = b.g;
   rectSV(b, 0, 1, 0, 1, look.top);
-
-  /* The belly and its cheatline. */
-  rectSV(b, 0, 1, 0.5 - look.bellyWidth, 0.5 + look.bellyWidth, look.belly);
-  if (look.line !== null) {
-    const thin = 0.012;
-    rectSV(b, 0.02, 1, 0.5 - look.bellyWidth - thin * 2.2, 0.5 - look.bellyWidth - thin, look.line);
-    rectSV(b, 0.02, 1, 0.5 + look.bellyWidth + thin, 0.5 + look.bellyWidth + thin * 2.2, look.line);
-  }
-
-  /* Coral dots along the back half, Hopscotch's own. */
-  if (livery === 'hopscotch') {
-    let state = rng;
-    for (let i = 0; i < 70; i += 1) {
-      const a = nextRandom(state);
-      const c = nextRandom(a.state);
-      const d = nextRandom(c.state);
-      state = d.state;
-      const s = 0.45 + a.value * 0.5;
-      const v = 0.05 + c.value * 0.9;
-      if (Math.abs(v - LEFT) < 0.05 || Math.abs(v - RIGHT) < 0.05) continue;
-      const size = 0.25 + d.value * 0.55 * (s - 0.4);
-      pane(b, frame, s, v, size, size, C.hopscotchCoral);
-    }
-  }
+  paintBelly(b, look, lettered);
 
   /* Panel seams: faint rings every couple of metres. */
   g.globalAlpha = 0.08;
@@ -212,94 +214,91 @@ function paintBody(
     }
   }
 
-  /* The carrier's name over the windows, reading forward on both sides. */
-  if (look.name !== null) {
-    const tall = (0.95 / (2 * Math.PI * frame.radius)) * b.band;
-    const at = xOf(b, frame.windows ? 0.22 : 0.3);
-    g.fillStyle = look.nameColour;
-    g.font = `800 ${Math.round(tall)}px system-ui, sans-serif`;
-    g.textBaseline = 'middle';
-    /* The left side runs crown-to-belly downward on the canvas, so the name is
-       mirrored top to bottom there; the right side runs tail-to-nose. */
-    g.save();
-    g.translate(at, yOf(b, LEFT - 0.1));
-    g.scale(1, -1);
-    g.fillText(look.name, 0, 0);
-    g.restore();
-    g.save();
-    g.translate(at + g.measureText(look.name).width, yOf(b, RIGHT + 0.1));
-    g.scale(-1, 1);
-    g.fillText(look.name, 0, 0);
-    g.restore();
-  }
+  /* The ROOMATE name over the windows, reading forward on both sides. */
+  if (lettered) paintName(b, frame, look);
 
-  /* The last sliver of the tail cone, in the nacelle colour: what the engines and winglets read. */
+  /* The column the engines read: the cowl's colour, and the intake lip's under it. */
   rectSV(b, 0.988, 1, 0, 1, look.nacelle);
+  rectSV(b, 0.988, 1, 0, NACELLE_LIP_TOP, look.nacelleLip);
 }
 
-function paintFin(b: Band, look: LiveryLook, livery: LiveryId, rng: RngState): void {
+/**
+ * The name, a little behind the front door and above the window line. The
+ * left side runs crown-to-belly downward on the canvas, so the name is
+ * mirrored top to bottom there; the right side runs tail-to-nose. Painted
+ * in metres scaled to pixels, so its letters keep their proportions.
+ */
+function paintName(b: Band, frame: AirframeDef, look: RoomateLineLook): void {
+  const { along, round } = scales(b, frame);
+  /* Cap height in metres: a real airliner's titles, smaller on the turboprop. */
+  const capM = frame.propeller ? 0.78 : Math.min(1.25, frame.radius * 0.5);
+  const startS = (frame.doorAt + (frame.propeller ? 1.4 : 2.6)) / frame.length;
+  const paint = {
+    height: capM * round,
+    fill: look.name,
+    deep: null,
+    crown: look.crown,
+    subtitle: look.subtitle === null ? null : { text: look.subtitle, fill: look.subtitleColour },
+  };
+  /* Above the windows: the caps' middle about a cap height up from the window line. */
+  const lift = (capM * 0.95) / (2 * Math.PI * frame.radius);
+  const x = xOf(b, startS);
+  const squeeze = along / round;
+  const g = b.g;
+  g.save();
+  g.translate(x, yOf(b, LEFT - 0.035 - lift));
+  g.scale(squeeze, -1);
+  paintWordmark(g, ROOMATE_AIRLINE_NAME, 0, 0, paint);
+  g.restore();
+  g.save();
+  g.translate(x, yOf(b, RIGHT + 0.035 + lift));
+  g.scale(-squeeze, 1);
+  /* Mirrored along the body, so it starts at the same spot and reads nose-ward. */
+  const width = wordmarkWidth(g, ROOMATE_AIRLINE_NAME, paint);
+  paintWordmark(g, ROOMATE_AIRLINE_NAME, -width, 0, paint);
+  g.restore();
+}
+
+/**
+ * The fin: its colour, a gold band at the root, and the ring and crown in
+ * the middle of its side. The fin's art spans its swept outline's box, so
+ * the mark is placed on the fin's own mid-chord at two fifths of its height.
+ */
+function paintFin(b: Band, frame: AirframeDef, look: RoomateLineLook, lettered: boolean): void {
   const g = b.g;
   const x0 = FIN_U * b.width;
   const w = b.width - x0;
   const top = b.base - b.band;
   g.fillStyle = look.fin;
   g.fillRect(x0, top, w, b.band);
-  if (livery === 'bandit') {
-    /* A gold sweep at the root and a white raccoon mask: a band with two eye patches. */
-    g.fillStyle = C.banditGold;
-    g.fillRect(x0, b.base - b.band * 0.12, w, b.band * 0.05);
-    const cx = x0 + w * 0.55;
-    const cy = top + b.band * 0.42;
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.ellipse(cx, cy, w * 0.3, b.band * 0.12, -0.15, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#20152f';
-    for (const side of [-1, 1]) {
-      g.beginPath();
-      g.ellipse(
-        cx + side * w * 0.13,
-        cy + b.band * 0.01,
-        w * 0.09,
-        b.band * 0.065,
-        side * 0.35,
-        0,
-        Math.PI * 2,
-      );
-      g.fill();
-    }
-  } else if (livery === 'hopscotch') {
-    let state = rng;
-    g.fillStyle = C.hopscotch;
-    for (let i = 0; i < 14; i += 1) {
-      const a = nextRandom(state);
-      const c = nextRandom(a.state);
-      state = c.state;
-      g.beginPath();
-      g.arc(
-        x0 + w * (0.25 + a.value * 0.6),
-        top + b.band * (0.15 + c.value * 0.7),
-        w * (0.04 + 0.05 * c.value),
-        0,
-        Math.PI * 2,
-      );
-      g.fill();
-    }
-  } else if (livery === 'lumen') {
-    g.strokeStyle = C.lumenLine;
-    g.lineWidth = b.band * 0.04;
-    g.beginPath();
-    g.moveTo(x0 + w * 0.1, b.base - b.band * 0.15);
-    g.quadraticCurveTo(x0 + w * 0.45, top + b.band * 0.35, x0 + w, top + b.band * 0.12);
-    g.stroke();
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.arc(x0 + w * 0.68, top + b.band * 0.42, w * 0.07, 0, Math.PI * 2);
-    g.fill();
-  } else {
+  if (!lettered) {
     g.fillStyle = '#b8bec4';
     g.fillRect(x0, b.base - b.band * 0.2, w, b.band * 0.05);
+    return;
   }
+  const fin = finShape(frame);
+  const zFrom = fin.tipZ - fin.chord * 0.38;
+  const zTo = fin.rootZ;
+  const height = fin.tipY - fin.rootY;
+  /* Canvas x for a z, canvas y for a height above the root. */
+  const cx = (z: number): number => x0 + w * ((zTo - z) / (zTo - zFrom));
+  const cy = (up: number): number => b.base - b.band * (up / height);
+  /* A gold band where the fin meets the body. */
+  g.fillStyle = look.finMark;
+  g.fillRect(x0, cy(height * 0.07), w, b.band * 0.035);
+  /* The mark at two fifths up, on the mid-chord there. */
+  const t = 0.44;
+  const lead = fin.rootZ + (fin.tipZ - fin.rootZ) * t;
+  const chord = fin.chord * (1 - 0.62 * t);
+  const z = lead - chord * 0.5;
+  const sizeM = Math.min(chord * 0.62, height * 0.34);
+  const pxAlong = w / (zTo - zFrom);
+  const pxUp = b.band / height;
+  g.save();
+  g.translate(cx(z), cy(height * t));
+  g.scale(pxAlong / pxUp, 1);
+  paintRingMark(g, 0, 0, sizeM * pxUp, look.finMark, look.finMarkInner, B.pearl);
+  g.restore();
 }
 
 /** The whole atlas for one shape: every livery's band. */
@@ -308,18 +307,22 @@ export function paintLiveryAtlas(frame: AirframeDef): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = band * LIVERIES.length;
-  const g = canvas.getContext('2d');
-  if (g !== null) {
-    LIVERIES.forEach((livery, k) => {
-      const b: Band = { g, width, band, base: canvas.height - k * band };
-      const rng = createRng(0x51a7 + k * 977);
-      paintBody(b, frame, LOOKS[livery], rng, livery);
-      paintFin(b, LOOKS[livery], livery, rng);
-    });
-  }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
+  const paint = (): void => {
+    const g = canvas.getContext('2d');
+    if (g === null) return;
+    LIVERIES.forEach((livery, k) => {
+      const b: Band = { g, width, band, base: canvas.height - k * band };
+      const lettered = livery !== 'freight';
+      paintBody(b, frame, lookOf(livery), lettered);
+      paintFin(b, frame, lookOf(livery), lettered);
+    });
+    texture.needsUpdate = true;
+  };
+  paint();
+  whenBrandFaceLoads(paint);
   return texture;
 }
 

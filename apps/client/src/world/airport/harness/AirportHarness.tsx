@@ -47,6 +47,10 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   window: { position: [40, 1.6, 19], target: [33, 3.5, 0], fov: 55 },
   /* Over the shoulder in the departures hall. */
   hall: { position: [26, 2.4, 31], target: [20, 1.8, 20], fov: 55 },
+  /* Gate 2's aircraft side-on from the service road: ROOMATE's livery, nose to tail. */
+  livery: { position: [-14, 4.5, -11], target: [36, 5, -11], fov: 45 },
+  /* The same line, close on the name, the crown and the engine's gold lip. */
+  name: { position: [-14, 4.5, -11], target: [12, 4.6, -16], fov: 20 },
   /* The runway: a take-off from the side. */
   runway: { position: [-300, 20, -170], target: [-200, 8, -310], fov: 45 },
 };

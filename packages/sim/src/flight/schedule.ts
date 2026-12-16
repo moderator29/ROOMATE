@@ -25,7 +25,7 @@ export interface FlightDeparture {
   readonly flightId: string;
   readonly routeId: string;
   readonly carrier: CarrierId;
-  /** The carrier's full name and a number: "Bandit Air 214". Never a two-letter code. */
+  /** The carrier's full name and a number: "ROOMATE 214". Never a two-letter code. */
   readonly label: string;
   readonly from: AirportId;
   readonly to: AirportId;

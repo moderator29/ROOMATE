@@ -9,4 +9,5 @@ export * from './airfield.js';
 export * from './hallDressing.js';
 export * from './filmAnchors.js';
 export * from './cabin.js';
+export * from './livery.js';
 export * from './ride.js';

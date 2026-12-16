@@ -63,6 +63,10 @@ const TRIM: Readonly<Record<string, number>> = {
 const LEFT_OUT: ReadonlySet<string> = new Set([
   'car-follow',
   'toaster',
+  /* The lens pushes through a passenger's head. */
+  'trolley',
+  /* The riders slide through the carriage even on a frozen clock. */
+  'train',
   ...(process.env.FILM4_LEAVE_OUT ?? '').split(',').filter((id) => id !== ''),
 ]);
 /**
@@ -72,6 +76,8 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
  */
 const SKIP: Readonly<Record<string, number>> = {
   packing: 0.5,
+  passport: 1,
+  blinds: 0.5,
   'protein-bar': 2.5,
 };
 const PUBLIC = resolve('apps/client/public');

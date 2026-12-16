@@ -56,7 +56,15 @@ function lumpy(): SphereGeometry {
 }
 
 /** A heap of snow against the kerb: a few lumps, one mesh each, nothing to load. */
-function SnowPile({ x, z, radius }: { x: number; z: number; radius: number }): React.JSX.Element {
+export function SnowPile({
+  x,
+  z,
+  radius,
+}: {
+  x: number;
+  z: number;
+  radius: number;
+}): React.JSX.Element {
   const lumps = useMemo(
     () =>
       [

@@ -22,6 +22,25 @@ const CASE = { x: 5.35, z: 2.95 } as const;
 const LID_TOP = 0.42;
 
 const SHOTS: readonly Shot[] = [
+  /* The hook: low on the case as the Gym Bro bounces and it bursts. */
+  {
+    from: 0,
+    to: 2.9,
+    keys: [
+      { t: 0, pos: [3.45, 1.25, 3.35], look: [5.45, 0.7, 2.95], fov: 46 },
+      { t: 2.9, pos: [3.7, 1.15, 3.3], look: [5.45, 0.72, 2.95], fov: 41 },
+    ],
+  },
+  /* Calm under the motto: the morning flat, a slow drift. */
+  {
+    from: 2.9,
+    to: 6,
+    drift: 0.02,
+    keys: [
+      { t: 2.9, pos: [1.8, 2.9, 7.6], look: [6.0, 0.9, 2.4], fov: 44 },
+      { t: 6, pos: [2.4, 2.6, 6.9], look: [6.0, 0.8, 2.5], fov: 42 },
+    ],
+  },
   {
     from: 6,
     to: 11.8,
@@ -36,8 +55,8 @@ const SHOTS: readonly Shot[] = [
     to: 15.2,
     drift: 0.02,
     keys: [
-      { t: 11.8, pos: [7.2, 1.35, 4.9], look: [5.5, 0.55, 2.9], fov: 38 },
-      { t: 15.2, pos: [6.9, 1.2, 4.5], look: [5.45, 0.55, 2.95], fov: 36 },
+      { t: 11.8, pos: [4.0, 1.3, 3.45], look: [6.0, 0.8, 3.15], fov: 46 },
+      { t: 15.2, pos: [4.3, 1.22, 3.4], look: [6.0, 0.78, 3.15], fov: 42 },
     ],
   },
   {
@@ -86,6 +105,11 @@ const WHO: Readonly<Record<Who, Who>> = {
   boss: 'boss',
 };
 
+/** The Night Owl is in the corridor, out of the shots, until his entrance. */
+function onStage(k: Who, t: number): boolean {
+  return k !== 'nightowl' || t < 6 || t >= 19.7;
+}
+
 export function FlatSet(): React.JSX.Element {
   const cast = useMemo(newCast, []);
   const lid = useRef(1);
@@ -94,6 +118,34 @@ export function FlatSet(): React.JSX.Element {
   const direct = (): void => {
     const t = filmSeconds();
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
+
+    /* The hook, a flash-forward: he sits, he bounces, the case wins. */
+    if (t < 6) {
+      const burst = 1.55;
+      stand(fl, 6.35, 3.85, -2.3);
+      act(fl, t < burst ? 'hands-hips' : 'caught-freeze', t < burst ? 'smug' : 'guilty');
+      stand(bp, 6.35, 1.75, -0.7);
+      faceTo(bp, CASE.x, CASE.z);
+      act(bp, t < burst ? 'listen' : 'facepalm', 'frustrated');
+      stand(no, 6.3, 4.4, -2.6);
+      act(no, 'double-take', 'surprised');
+      stand(boss, 2.1, 1.4, 1.2);
+      act(boss, 'phone', 'happy');
+      if (t < burst) {
+        const bounce = Math.abs(Math.sin(t * 8.5)) * 0.07;
+        sit(gb, CASE.x, LID_TOP + 0.02 + bounce, CASE.z + 0.02, 0);
+        act(gb, null, 'frustrated');
+        lid.current = 0.08;
+        squash.current = 1;
+      } else {
+        stand(gb, CASE.x + 0.15, CASE.z + 0.75, Math.PI + 0.3);
+        act(gb, t < burst + 1.1 ? 'react-jump' : 'shrug', 'surprised');
+        lid.current = 0.08 + smooth(t, burst, burst + 0.18) * 0.92;
+        squash.current = 1 - smooth(t, burst, burst + 0.25);
+      }
+      toaster.current = true;
+      return;
+    }
 
     /* The Freeloader: in from the kitchen with the toaster, in it goes, he pushes. */
     if (t < 12.8) {
@@ -203,7 +255,7 @@ export function FlatSet(): React.JSX.Element {
         squashRef={squash}
         toasterRef={toaster}
       />
-      <Actors cast={cast} who={WHO} direct={direct} />
+      <Actors cast={cast} who={WHO} direct={direct} present={onStage} />
     </HouseScene>
   );
 }

@@ -43,12 +43,12 @@ function isCharacter(value: string | null): value is CharacterId {
   return CHARACTERS.some((c) => c.id === value);
 }
 
-/** `?eye=x,y,z,ax,ay,az`: a lens placed by hand, outside the car. */
+/** `?eye=x,y,z,ax,ay,az`: a lens placed by hand, outside the car (or aboard with `inside=1`). */
 function eyeAsked(): TrainRideShot | null {
   const n = (query('eye') ?? '').split(',').map(Number);
   if (n.length !== 6 || n.some((v) => !Number.isFinite(v))) return null;
   const [x = 0, y = 0, z = 0, ax = 0, ay = 0, az = 0] = n;
-  return { eye: [x, y, z], at: [ax, ay, az], fov: 55, inside: false };
+  return { eye: [x, y, z], at: [ax, ay, az], fov: 55, inside: query('inside') === '1' };
 }
 
 function Clock({

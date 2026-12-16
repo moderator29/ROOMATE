@@ -5,12 +5,65 @@
  * blocking writes where the actor is and what he is doing.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ModelBoundary } from '../scene/ModelBoundary.tsx';
 import { useFrame } from '@react-three/fiber';
-import { REST, type CharacterClip, type CharacterId, type Expression } from '@roomate/content';
+import type { Group } from 'three';
+import {
+  REST,
+  TAKE_OFF_LINES,
+  takeOffLineSeconds,
+  type CharacterClip,
+  type CharacterId,
+  type Expression,
+} from '@roomate/content';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
+import { levelAt, voiceTakeLips, type VoiceEnvelope } from '../scene/face/lipFlap.ts';
 import type { Motion } from '../scene/motion.ts';
+import { filmSeconds } from './clock.ts';
+import { pendingStarted } from './loading.ts';
+
+/* ---------------------------------------------------------------- voices */
+
+let lips: ReadonlyMap<string, VoiceEnvelope> | null = null;
+
+/** Loads the takes' mouth envelopes once; the render waits for them. */
+function useLips(): void {
+  useEffect(() => {
+    if (lips !== null) return;
+    const done = pendingStarted();
+    let live = true;
+    voiceTakeLips()
+      .then((loaded) => {
+        lips = loaded;
+      })
+      .catch(() => {
+        /* No envelopes: the mouths stay shut, the film still plays. */
+      })
+      .finally(() => {
+        if (live) done();
+      });
+    return () => {
+      live = false;
+      done();
+    };
+  }, []);
+}
+
+/**
+ * How open a raccoon's mouth is at film second `t`: the loudness of his
+ * recorded take, placed where the script places the line, so the mouth
+ * moves with the voice in the mix (`tools/film3/sound.ts`).
+ */
+export function voiceLevel(who: CharacterId, t: number): number {
+  const line = TAKE_OFF_LINES.find(
+    (l) => l.who === who && t >= l.at && t < l.at + takeOffLineSeconds(l),
+  );
+  if (line === undefined) return 0;
+  const envelope = lips?.get(line.id);
+  return envelope === undefined ? 0 : levelAt(envelope, t - line.at);
+}
 
 export type Cast<K extends string> = Record<K, Motion>;
 
@@ -122,6 +175,12 @@ interface ActorsProps<K extends string> {
   readonly direct: () => void;
   /** Leaves some actors out, by key. */
   readonly hidden?: readonly K[];
+  /** Whether an actor is on stage at film second `t`; absent, always. */
+  readonly present?: (k: K, t: number) => boolean;
+  /** How far above the set's floor an actor stands, metres (sand, a tram floor). */
+  readonly lift?: (k: K, t: number) => number;
+  /** Each actor's sunburn, 0 to 1, at film second `t`. */
+  readonly burn?: (k: K, t: number) => number;
 }
 
 /** The rigs of a set's cast, and the blocking that drives them each frame. */
@@ -130,8 +189,22 @@ export function Actors<K extends string>({
   who,
   direct,
   hidden = [],
+  present,
+  lift,
+  burn,
 }: ActorsProps<K>): React.JSX.Element {
-  useFrame(() => direct(), -2);
+  const groups = useMemo(() => new Map<K, Group>(), []);
+  useLips();
+  useFrame(() => {
+    direct();
+    const t = filmSeconds();
+    for (const k of Object.keys(cast) as K[]) {
+      cast[k].talk = voiceLevel(who[k], t);
+      const g = groups.get(k);
+      if (g !== undefined && present !== undefined) g.visible = present(k, t);
+      if (g !== undefined && lift !== undefined) g.position.y = lift(k, t);
+    }
+  }, -2);
   const keys = useMemo(() => Object.keys(cast) as K[], [cast]);
   const refs = useMemo(
     () =>
@@ -146,8 +219,43 @@ export function Actors<K extends string>({
       {keys
         .filter((k) => !hidden.includes(k))
         .map((k) => (
-          <CharacterRig key={k} characterId={who[k]} motion={refs[k]} />
+          <group
+            key={k}
+            ref={(g) => {
+              if (g === null) groups.delete(k);
+              else groups.set(k, g);
+            }}
+          >
+            {burn === undefined ? (
+              <CharacterRig characterId={who[k]} motion={refs[k]} framed />
+            ) : (
+              <Burnt actor={k} burn={burn}>
+                <CharacterRig characterId={who[k]} motion={refs[k]} framed />
+              </Burnt>
+            )}
+          </group>
         ))}
     </ModelBoundary>
   );
+}
+
+/**
+ * An actor's sunburn, as the game draws it (`CharacterSunburn`): the rig
+ * re-tints his own materials when it changes, so it is stepped in quarters.
+ */
+function Burnt<K extends string>({
+  actor,
+  burn,
+  children,
+}: {
+  readonly actor: K;
+  readonly burn: (k: K, t: number) => number;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
+  const [value, setValue] = useState(() => Math.round(burn(actor, filmSeconds()) * 4) / 4);
+  useFrame(() => {
+    const next = Math.round(burn(actor, filmSeconds()) * 4) / 4;
+    if (next !== value) setValue(next);
+  }, -3);
+  return <CharacterSunburn value={value}>{children}</CharacterSunburn>;
 }

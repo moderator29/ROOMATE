@@ -86,11 +86,24 @@ export const SIT_LEGS: KeyPose = {
 };
 
 /**
- * The reference body's hip over its soles standing (The Boss, 1.478 m):
- * read off the rig on 16 December, his hips at 0.385 m in `seated`, whose
- * keys drop them 0.2 m from standing.
+ * The reference body (The Boss, 1.478 m), read off the rig on 16 December
+ * once bodies were measured standing: his hip bone 0.405 m over his soles
+ * standing, his knee 0.2 m over them, his hip bone 0.04 m over the hip
+ * joints. A clip's `at` is in body units: one moves him `AT_UNIT_M`.
  */
-export const STAND_HIP_M = 0.585;
+export const STAND_HIP_M = 0.405;
+export const KNEE_OVER_SOLE_M = 0.2;
+export const HIP_OVER_JOINT_M = 0.04;
+export const AT_UNIT_M = 1.3;
+
+/** Sat square on a seat at his knee: his hip bone over his soles, and the cushion under him. */
+export const SEAT_HIP_M = 0.2;
+export const SEAT_CUSHION_M = 0.15;
+
+/** The `at` that puts his hip bone `hipOverFloorM` over his soles. */
+export function hipAt(hipOverFloorM: number, forwardM = -0.05): readonly [number, number, number] {
+  return [0, (hipOverFloorM - STAND_HIP_M) / AT_UNIT_M, forwardM / AT_UNIT_M];
+}
 
 /**
  * Legs for a car seat: a car's cushion is a hand's width over its floor,
@@ -102,8 +115,8 @@ export const STAND_HIP_M = 0.585;
  */
 export function carLegs(hipOverFloorM: number): KeyPose {
   /* How far below level the shins point: they span the drop from knee to floor. */
-  const shinM = 0.385;
-  const below = (Math.asin(Math.min(0.95, hipOverFloorM / shinM)) * 180) / Math.PI;
+  const knee = Math.max(0, hipOverFloorM - HIP_OVER_JOINT_M);
+  const below = (Math.asin(Math.min(0.95, knee / KNEE_OVER_SOLE_M)) * 180) / Math.PI;
   const shin = Math.round(below);
   return {
     lThigh: { x: -90, z: 5 },
@@ -112,7 +125,7 @@ export function carLegs(hipOverFloorM: number): KeyPose {
     rShin: { x: shin },
     lFoot: { x: Math.round(60 - below) },
     rFoot: { x: Math.round(60 - below) },
-    at: [0, hipOverFloorM - STAND_HIP_M, -0.04],
+    at: hipAt(hipOverFloorM),
   };
 }
 

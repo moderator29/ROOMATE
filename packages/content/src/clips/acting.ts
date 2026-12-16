@@ -12,11 +12,14 @@
 import type { Expression } from '../face/expressions.js';
 import type { ActingClip } from './authored.js';
 import { carHipOverFloor } from '../transit/heroCar.js';
-import { ARMS_UP_V, L_HAND_ON_HIP, SIT_LEGS, STAND, carLegs, k } from './kit.js';
+import { ARMS_UP_V, L_HAND_ON_HIP, SEAT_HIP_M, SIT_LEGS, STAND, carLegs, hipAt, k } from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
 
-/** Where the hips go to sit on a car or aircraft seat. */
-const SEAT_AT: KeyPose = { at: [0, -0.2, -0.04] };
+/**
+ * Where the hips go to sit on a seat at a raccoon's knee (`SEAT_CUSHION_M`):
+ * knees bent square, soles flat on the floor the origin stands on.
+ */
+const SEAT_AT: KeyPose = { at: hipAt(SEAT_HIP_M) };
 
 /** Sitting back, paws on the knees. */
 export const SEATED: KeyPose = {
@@ -268,9 +271,9 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
         rArm: { dir: [-0.6, -0.7, 0.4] },
         lFore: { dir: [0.2, -0.9, 0.3] },
         rFore: { dir: [-0.2, -0.9, 0.3] },
-        at: [0.03, -0.14, -0.02],
+        at: [0.03, -0.11, -0.02],
       }),
-      k(1.8, SEATED, { spine: { x: -10 }, head: { x: -2 }, at: [0, -0.205, -0.045] }),
+      k(1.8, SEATED, { spine: { x: -10 }, head: { x: -2 }, at: hipAt(SEAT_HIP_M - 0.006) }),
       k(2.2, SEATED),
     ],
   },

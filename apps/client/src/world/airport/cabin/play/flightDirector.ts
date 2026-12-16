@@ -67,6 +67,11 @@ export function flightShot(
   }
 }
 
+/** Seats 2 and 3 are on the aisle (`cabinSeatX`). */
+export function isAisleSeat(seat: number): boolean {
+  return seat === 2 || seat === 3;
+}
+
 /** Where a framing stands for this moment, in the cabin's frame. */
 export function flightLens(
   shot: FlightRideShotId,
@@ -106,6 +111,17 @@ export function flightLens(
       };
     }
     case 'seat':
+      if (isAisleSeat(seat)) {
+        return {
+          eye: [
+            -side * (C.aisle / 2) * L.seatAisle.across,
+            L.seatAisle.y,
+            Math.min(z + L.seatAisle.ahead, frontZ),
+          ],
+          at: [x, L.seatAisle.aimY, z],
+          fov: L.seatAisle.fov,
+        };
+      }
       return {
         eye: [x * L.seat.towardSeat, L.seat.y, Math.min(z + L.seat.ahead, frontZ)],
         at: [x, L.seat.aimY, z],
@@ -113,7 +129,12 @@ export function flightLens(
       };
     case 'belt':
       return {
-        eye: [x * L.belt.towardSeat, L.belt.y, z + L.belt.ahead],
+        /* In the aisle, and further ahead for a seat beside it, so the lens is never in his head. */
+        eye: [
+          side * L.belt.aisleX,
+          L.belt.y,
+          z + L.belt.ahead + Math.max(0, L.belt.clearM - Math.abs(x - side * L.belt.aisleX)),
+        ],
         at: [x, L.belt.aimY, z + L.belt.aimAhead],
         fov: L.belt.fov,
       };

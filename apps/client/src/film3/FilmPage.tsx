@@ -25,12 +25,16 @@ import { Overlays } from './overlay/Overlays.tsx';
 type SetModule = Promise<{ default: ComponentType }>;
 
 const LOADERS: Readonly<Partial<Record<TakeOffSetId, () => SetModule>>> = {
+  motto: () => import('./sets/FlatSet.tsx').then((m) => ({ default: m.FlatSet })),
   flat: () => import('./sets/FlatSet.tsx').then((m) => ({ default: m.FlatSet })),
   kerb: () => import('./sets/KerbSet.tsx').then((m) => ({ default: m.KerbSet })),
   drive: () => import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
   airfield: () => import('./sets/AirfieldSet.tsx').then((m) => ({ default: m.AirfieldSet })),
   terminal: () => import('./sets/TerminalSet.tsx').then((m) => ({ default: m.TerminalSet })),
+  boarding: () => import('./sets/BoardingSet.tsx').then((m) => ({ default: m.BoardingSet })),
   cabin: () => import('./sets/CabinSet.tsx').then((m) => ({ default: m.CabinSet })),
+  takeoff: () => import('./sets/TakeoffSet.tsx').then((m) => ({ default: m.TakeoffSet })),
+  train: () => import('./sets/TrainSet.tsx').then((m) => ({ default: m.TrainSet })),
   coast: () => import('./sets/CoastSet.tsx').then((m) => ({ default: m.CoastSet })),
   homeward: () => import('./sets/CabinSet.tsx').then((m) => ({ default: m.HomewardSet })),
   snow: () => import('./sets/SnowSet.tsx').then((m) => ({ default: m.SnowSet })),

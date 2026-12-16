@@ -344,3 +344,30 @@
     animation: none;
   }
 }
+
+/* The cast slides in along the rail, one face after another, the first time it is seen. */
+.rail:not(.railIn) .face {
+  opacity: 0;
+}
+
+.railIn .face {
+  animation: arrive var(--motion-cinema) var(--ease-cinema) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail:not(.railIn) .face {
+    opacity: 1;
+  }
+
+  .railIn .face {
+    animation: none;
+  }
+}

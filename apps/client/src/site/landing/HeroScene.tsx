@@ -35,9 +35,12 @@ const AIM = new Vector3(7.4, 1.4, -50);
 /** Held upright the frame is narrow: step back, widen, and look at the raccoons. */
 const EYE_TALL = new Vector3(9.4, 1.2, -11.0);
 const AIM_TALL = new Vector3(10.2, -2.6, -28);
-/* A phone held sideways: two metres nearer, so the star reads at 390 px tall. */
+/*
+ * A phone held sideways: two metres nearer, so the star reads at 390 px tall,
+ * and tipped down so the club canopy leaves the top of the frame.
+ */
 const EYE_SHORT = new Vector3(7.1, 1.2, -12.3);
-const AIM_SHORT = new Vector3(9.4, 1.35, -50);
+const AIM_SHORT = new Vector3(9.4, -4.5, -50);
 
 /** Metres the camera sways, and the seconds one sway takes. */
 const SWAY = 0.35;
@@ -63,28 +66,70 @@ const STANDING: readonly Placed[] = [
   { id: 'boss', x: 2.4, z: -21, facing: 40, action: 'eat' },
 ];
 
-/** One car down the lane, away from us, tail lights on. */
-const CAR = { x: 4.6, fromZ: -11, toZ: -90, speed: 7.5, rest: 7 };
-const CAR_LAMPS: VehicleLamps = { head: 1, tail: 1, indicator: 'none', reverse: false };
+/**
+ * Two cars on the lane: one pulling away from us with its tail lights on,
+ * one coming the other way a few seconds later with its headlamps up.
+ */
+interface CarRun {
+  readonly x: number;
+  readonly fromZ: number;
+  readonly toZ: number;
+  readonly speed: number;
+  readonly rest: number;
+  readonly offset: number;
+  readonly kindId: DrawnVehicle['kindId'];
+  readonly colour: string;
+}
 
-function PassingCar(): React.JSX.Element {
+const CARS: readonly CarRun[] = [
+  {
+    x: 4.6,
+    fromZ: -11,
+    toZ: -90,
+    speed: 7.5,
+    rest: 7,
+    offset: 0,
+    kindId: 'sedan',
+    colour: '#7d1f22',
+  },
+  {
+    x: 2.4,
+    fromZ: -95,
+    toZ: -8,
+    speed: 6.5,
+    rest: 9,
+    offset: 6,
+    kindId: 'hatchback',
+    colour: '#d9d2c4',
+  },
+];
+const CAR_LAMPS: VehicleLamps = { head: 1, tail: 1, indicator: 'none', reverse: false };
+/** Where a car waits between runs: far behind the lane's end, out of sight. */
+const PARKED_Z = -160;
+
+function PassingCars(): React.JSX.Element {
   const fleet = useFleetHandle();
   useFrame(({ clock }) => {
-    const run = (CAR.fromZ - CAR.toZ) / CAR.speed;
-    const t = clock.getElapsedTime() % (run + CAR.rest);
-    const z = t < run ? CAR.fromZ - t * CAR.speed : CAR.toZ - 50;
-    const car: DrawnVehicle = {
-      x: CAR.x,
-      z,
-      facing: Math.PI,
-      kindId: 'sedan',
-      colour: '#7d1f22',
-      spin: (t * CAR.speed) / 0.31,
-      lamps: CAR_LAMPS,
-    };
-    fleet.current?.write([car], 0, 1, undefined, clock.getElapsedTime());
+    const now = clock.getElapsedTime();
+    const drawn = CARS.map((run): DrawnVehicle => {
+      const length = Math.abs(run.fromZ - run.toZ);
+      const time = length / run.speed;
+      const t = (now + run.offset) % (time + run.rest);
+      const away = run.toZ < run.fromZ;
+      const z = t < time ? run.fromZ + (away ? -1 : 1) * t * run.speed : PARKED_Z;
+      return {
+        x: run.x,
+        z,
+        facing: away ? Math.PI : 0,
+        kindId: run.kindId,
+        colour: run.colour,
+        spin: (t * run.speed) / 0.31,
+        lamps: CAR_LAMPS,
+      };
+    });
+    fleet.current?.write(drawn, 0, drawn.length, undefined, now);
   });
-  return <VehicleFleetMesh capacity={1} handle={fleet} />;
+  return <VehicleFleetMesh capacity={CARS.length} handle={fleet} />;
 }
 
 /**
@@ -150,6 +195,13 @@ function StarLight(): React.JSX.Element {
         decay={1.6}
       />
       <pointLight
+        position={[STAR.x + 0.2, 0.2, STAR.z + 0.9]}
+        color="#ffcf9a"
+        intensity={3.5}
+        distance={2.2}
+        decay={1.6}
+      />
+      <pointLight
         position={[STAR.x + 0.8, 0.9, STAR.z + 1.6]}
         color="#ffb877"
         intensity={2.5}
@@ -161,16 +213,29 @@ function StarLight(): React.JSX.Element {
 }
 
 /**
- * The low tier drops the quarter's glow pass and most of its door lights, so
- * it gets a night sky fill and a touch more exposure in their place: the same
- * street, as bright as on a desktop.
+ * A night sky fill over the whole lane, violet from above and lamplight from
+ * the pavement: it lifts the shadows so the street reads bright and alive,
+ * and it ties the star's shading to the street's.
  */
-function PhoneFill(): React.JSX.Element {
-  return <hemisphereLight args={['#8a7cff', '#ffb070', 0.55]} />;
+function NightFill(): React.JSX.Element {
+  return <hemisphereLight args={['#8a7cff', '#ffb070', 0.6]} />;
 }
 
 /** The one crossing the lane: from kerb to kerb and back, in no hurry. */
-const CROSSER = { id: 'gymbro' as CharacterId, fromX: 1.2, toX: 9.4, z: -27, speed: 1.1 };
+interface Walk {
+  readonly id: CharacterId;
+  readonly fromX: number;
+  readonly toX: number;
+  readonly z: number;
+  readonly speed: number;
+  /** Seconds into its loop it starts, so two walkers never move in step. */
+  readonly offset: number;
+}
+
+const WALKERS: readonly Walk[] = [
+  { id: 'gymbro', fromX: 1.2, toX: 9.4, z: -27, speed: 1.1, offset: 0 },
+  { id: 'student', fromX: 10.2, toX: 1.6, z: -38, speed: 0.9, offset: 4 },
+];
 
 function Still({ who }: { readonly who: Placed }): React.JSX.Element {
   const motion = useRef<Motion>({
@@ -187,45 +252,66 @@ function Still({ who }: { readonly who: Placed }): React.JSX.Element {
   );
 }
 
-function Crosser(): React.JSX.Element {
+function Crosser({ walk }: { readonly walk: Walk }): React.JSX.Element {
+  const there = walk.toX > walk.fromX ? Math.PI / 2 : -Math.PI / 2;
   const motion = useRef<Motion>({
-    x: CROSSER.fromX,
-    z: CROSSER.z,
-    facing: Math.PI / 2,
-    speed: CROSSER.speed,
+    x: walk.fromX,
+    z: walk.z,
+    facing: there,
+    speed: walk.speed,
     action: null,
   });
   useFrame((state) => {
-    const span = CROSSER.toX - CROSSER.fromX;
-    const leg = span / CROSSER.speed;
+    const span = Math.abs(walk.toX - walk.fromX);
+    const step = Math.sign(walk.toX - walk.fromX);
+    const leg = span / walk.speed;
     /* Walk over, stand a beat, walk back, stand a beat. */
     const cycle = leg * 2 + 6;
-    const t = state.clock.elapsedTime % cycle;
+    const t = (state.clock.elapsedTime + walk.offset) % cycle;
     const m = motion.current;
     if (t < leg) {
-      m.x = CROSSER.fromX + t * CROSSER.speed;
-      m.facing = Math.PI / 2;
-      m.speed = CROSSER.speed;
+      m.x = walk.fromX + step * t * walk.speed;
+      m.facing = there;
+      m.speed = walk.speed;
     } else if (t < leg + 3) {
-      m.x = CROSSER.toX;
+      m.x = walk.toX;
       m.speed = 0;
     } else if (t < leg * 2 + 3) {
-      m.x = CROSSER.toX - (t - leg - 3) * CROSSER.speed;
-      m.facing = -Math.PI / 2;
-      m.speed = CROSSER.speed;
+      m.x = walk.toX - step * (t - leg - 3) * walk.speed;
+      m.facing = -there;
+      m.speed = walk.speed;
     } else {
-      m.x = CROSSER.fromX;
+      m.x = walk.fromX;
       m.speed = 0;
     }
   });
   return (
-    <ModelBoundary name={CROSSER.id}>
-      <CharacterRig characterId={CROSSER.id} motion={motion} framed />
+    <ModelBoundary name={walk.id}>
+      <CharacterRig characterId={walk.id} motion={motion} framed />
     </ModelBoundary>
   );
 }
 
 /** The slow breath of the camera, and its lean toward the pointer. */
+/** The exposure the street starts at, and how long it takes to come up. */
+const DARK = 0.12;
+const DAWN_SECONDS = 2.6;
+
+/**
+ * The opening: the street comes up out of the dark, lamps first, the way a
+ * city looks when your eyes adjust. It eases once and then leaves it alone.
+ */
+function Dawn({ to }: { readonly to: number }): null {
+  const done = useRef(false);
+  useFrame(({ gl, clock }) => {
+    if (done.current) return;
+    const t = Math.min(1, clock.getElapsedTime() / DAWN_SECONDS);
+    gl.toneMappingExposure = DARK + (to - DARK) * (1 - (1 - t) ** 3);
+    if (t >= 1) done.current = true;
+  });
+  return null;
+}
+
 function Drift(): null {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -319,11 +405,12 @@ export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
         }}
         camera={{ fov: 44, near: 0.3, far: 1400, position: [EYE.x, EYE.y, EYE.z] }}
         onCreated={({ gl }) => {
-          gl.toneMappingExposure = tier === 'low' ? 1.3 : 1.1;
+          gl.toneMappingExposure = DARK;
           onReady();
         }}
       >
         <Drift />
+        <Dawn to={tier === 'low' ? 1.5 : 1.35} />
         <QuarterScene
           time="night"
           tier={tier}
@@ -333,19 +420,17 @@ export function HeroScene({ onReady }: HeroSceneProps): React.JSX.Element {
           viewer={viewer}
         />
         <StarLight />
-        {tier === 'low' ? (
-          <>
-            <LaneLights />
-            <PhoneFill />
-          </>
-        ) : null}
-        <PassingCar />
+        <NightFill />
+        {tier === 'low' ? <LaneLights /> : null}
+        <PassingCars />
         <Suspense fallback={null}>
           <HeroRaccoon characterId={STAR.id} position={[STAR.x, 0, STAR.z]} turn={STAR.turn} />
           {STANDING.map((who) => (
             <Still key={who.id} who={who} />
           ))}
-          <Crosser />
+          {WALKERS.map((walk) => (
+            <Crosser key={walk.id} walk={walk} />
+          ))}
         </Suspense>
       </Canvas>
     </div>

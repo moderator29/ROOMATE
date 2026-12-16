@@ -10,6 +10,7 @@ import { useMemo, useState, type PointerEvent } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
+import { useInView } from '../useInView.ts';
 import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -24,6 +25,7 @@ export function Characters(): React.JSX.Element {
   const [chosenId, setChosenId] = useState(cast[0]?.id);
   const chosen = cast.find((p) => p.id === chosenId) ?? cast[0];
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [railRef, railSeen] = useInView<HTMLDivElement>();
 
   const lean = (event: PointerEvent<HTMLDivElement>): void => {
     if (event.pointerType !== 'mouse') return;
@@ -49,17 +51,19 @@ export function Characters(): React.JSX.Element {
         />
         <Reveal className={styles.panel}>
           <div
-            className={styles.rail}
+            ref={railRef}
+            className={cx(styles.rail, railSeen && styles.railIn)}
             role="group"
             aria-label={CHARACTERS.pick}
             style={{ '--at': index } as React.CSSProperties}
           >
             <span className={styles.railLine} aria-hidden="true" />
-            {cast.map((profile) => (
+            {cast.map((profile, order) => (
               <button
                 key={profile.id}
                 type="button"
                 className={cx(styles.face, profile.id === chosen.id && styles.faceOn)}
+                style={{ '--i': order } as React.CSSProperties}
                 aria-pressed={profile.id === chosen.id}
                 aria-label={profile.name}
                 onClick={() => {

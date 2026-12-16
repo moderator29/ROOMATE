@@ -180,18 +180,28 @@ and a read-next footer.
 
 ## Next
 
-Done since the list was first written: collections page; e2e game specs
-moved to `/play`; tablet stills; the hero's next-gen pass (cut-corner frame,
-running light edge, Bricolage headline, grade, grain, motes, parallax,
-awake chip with clock, counters, scroll dividers).
+Done: collections page; e2e game specs at `/play`; tablet stills; the hero's
+next-gen pass; every arrow on the site replaced by a plain chevron, with a
+guard test (`site/noArrows.test.ts`).
 
-1. Restyle the account card to the website's brand when opened from the
-   landing.
-2. Optional ambient audio with a visible mute, off by default.
-3. Swap the game's own wordmark for the new mark.
-4. Hero intro: city windows switching on one by one as the veil lifts.
-5. Character carousel sliding in on scroll; card micro-interactions audit.
-6. Refresh the hero stills (`/media/hero-still*`) from the new framing.
-7. Legal review of Privacy, Terms and Community Rules before launch.
-8. `docs/TODO.md` and `docs/IDEAS.md` entries, then a fresh re-audit.
-9. e2e: hardening timed out on a loaded machine; rerun on a quiet one.
+Committed but not yet seen in a still (WIP commit after 2c261037): the
+background brightness fix (higher exposure, a night fill on every tier,
+lighter vignette, tilt-shift cut to the far street, a second car and a
+second walker, a warm ground bounce under the star, the city fading up from
+dark), the short-screen camera tipped down to drop the canopy, and the
+character rail sliding in. Shoot 1440, 844 and 390 first and tune from there.
+
+1. Verify the background fix above against image 1 (bright, sharp, alive).
+2. Waitlist, "Get early access": an email box confirmed through Resend.
+   It needs a small built package for the API function (zod is not
+   resolvable from `api/`), `RESEND_API_KEY` in `.env.example`, and a
+   migration file only.
+3. Pick your raccoon: save the choice and hand it to the account flow
+   (lane 7 owns the sign-up screens).
+4. Optional audio with a visible mute, off by default.
+5. Restyle the account card to the website brand.
+6. A hero background loop slot for a Film 4 clip.
+7. Refresh the fallback stills (`/media/hero-still*`) from the new framing.
+8. Rerun the hardening and pixel-ratio e2e tests on a quiet machine, then
+   a fresh re-audit.
+9. Legal review of Privacy, Terms and Community Rules before launch.

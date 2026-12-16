@@ -27,6 +27,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
   AIRPORT_HALL_LOOK,
+  AIRPORT_KERB_LUGGAGE,
   AIRPORT_LUGGAGE,
   LUGGAGE_SIZE,
   type LuggagePiece,
@@ -65,7 +66,7 @@ function luggageParts(): { bodies: Placed[]; handles: Placed[]; wheels: Placed[]
   const bodies: Placed[] = [];
   const handles: Placed[] = [];
   const wheels: Placed[] = [];
-  for (const bag of AIRPORT_LUGGAGE) {
+  for (const bag of [...AIRPORT_LUGGAGE, ...AIRPORT_KERB_LUGGAGE]) {
     const [w, h, d] = LUGGAGE_SIZE[bag.kind];
     const lift = bag.kind === 'check' || bag.kind === 'cabin' ? 0.05 : 0;
     bodies.push({ matrix: partMatrix(bag, [0, lift + h / 2, 0], [w, h, d]), colour: bag.colour });

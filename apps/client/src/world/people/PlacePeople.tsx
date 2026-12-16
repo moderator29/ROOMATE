@@ -29,7 +29,7 @@ const TURN_RATE = 7;
 const DEG = Math.PI / 180;
 
 /** Somebody standing at their post, or in their place in a queue. */
-function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
+export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(
     () => ({

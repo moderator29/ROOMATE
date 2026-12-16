@@ -24,6 +24,7 @@ import { HallDressing } from './buildings/HallDressing.tsx';
 import { HallFittings } from './buildings/HallFittings.tsx';
 import { Landside } from './buildings/Landside.tsx';
 import { Piers } from './buildings/Piers.tsx';
+import { KerbDownlights } from './landside/KerbLife.tsx';
 import { LandsideTraffic } from './landside/LandsideTraffic.tsx';
 import { disposeStructureMaterials } from './buildings/structureMaterials.ts';
 import { setAirfieldClock } from './airfieldClock.ts';
@@ -116,6 +117,7 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       <HallFittings />
       <HallDressing />
       <LandsideTraffic hour={hour} />
+      <KerbDownlights night={hour < 7 || hour >= 17.5} />
       <AirportBrand hour={hour} />
     </group>
   );

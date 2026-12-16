@@ -19,6 +19,7 @@ import { Apartment } from '../../../scene/Apartment.tsx';
 import { AirportShell } from '../AirportShell.tsx';
 import { AirportWorld } from '../AirportWorld.tsx';
 import { FlightBoards } from '../FlightBoards.tsx';
+import { KerbTravellers } from '../landside/KerbLife.tsx';
 import { PlacePeople } from '../../people/PlacePeople.tsx';
 import { DeskStates, type DeskState } from './DeskStates.tsx';
 
@@ -31,6 +32,8 @@ const VIEWS: Readonly<Record<string, { position: Vec; target: Vec; fov?: number 
   terminal: { position: [-60, 70, 150], target: [20, 4, 10] },
   /* Eye level on the forecourt: the kerb, the canopy, the wing's glass and the monorail. */
   kerb: { position: [-30, 1.7, 70], target: [30, 6, 40], fov: 60 },
+  /* At the doors from the kerb: the travellers, their bags, the pools under the canopy. */
+  doors: { position: [10, 1.9, 47.2], target: [9, 1.0, 37], fov: 58 },
   /* The terminal's front from the kerb lanes: the lit name, the canopy, the zone signs. */
   front: { position: [17, 2.6, 78], target: [24, 6.5, 40], fov: 64 },
   /* A drone over the whole airport, the landside in front. */
@@ -118,7 +121,12 @@ export function AirportHarness(): React.JSX.Element {
         />
         <Apartment apartment={RIVERSIDE_INTL} />
         <AirportShell hour={hour} />
-        {people ? <PlacePeople crowd={AIRPORT_CROWD} /> : null}
+        {people ? (
+          <>
+            <PlacePeople crowd={AIRPORT_CROWD} />
+            <KerbTravellers />
+          </>
+        ) : null}
         <FlightBoards minute={minute} />
         <AirportWorld minute={minute} hour={hour} />
         <OrbitControls target={[...view.target]} makeDefault />

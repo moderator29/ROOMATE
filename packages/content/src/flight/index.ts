@@ -12,3 +12,4 @@ export * from './cabin.js';
 export * from './livery.js';
 export * from './ride.js';
 export * from './identity.js';
+export * from './kerb.js';

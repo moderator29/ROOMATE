@@ -106,6 +106,7 @@ import { useCounter } from '../world/venue/useCounter.ts';
 import { COMMERCE_PLACES, CommercePlace } from '../world/commerce/CommercePlace.tsx';
 import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
 import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
+import { KerbTravellers } from '../world/airport/landside/KerbLife.tsx';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
@@ -829,6 +830,7 @@ export function FlatGame({
                   {inAirport ? (
                     <>
                       <PlacePeople crowd={AIRPORT_CROWD} />
+                      <KerbTravellers />
                       <FlightBoards minute={airportMinute} />
                       <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
                       <AirportShell hour={clock.minuteOfDay / 60} />

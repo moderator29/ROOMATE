@@ -1,11 +1,12 @@
 /**
  * Cars on a Leafy Modern lane: one on most drives, nosed up to the garage,
  * and a few at the kerb. The city's own fleet (five draws for every vehicle),
- * written once, since a parked car does not move.
+ * written once, since a parked car does not move. Lamps are left out, so
+ * the fleet draws them parked: dark, and nobody at the wheel.
  */
 
 import { useEffect } from 'react';
-import { LAMPS_OFF, type DrawnVehicle } from '../vehicle/drawn.ts';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 import type { LeafyLane } from '@roomate/world';
 
@@ -20,7 +21,6 @@ export function LaneCars({ lane }: { readonly lane: LeafyLane }): React.JSX.Elem
       facing: car.facing,
       kindId: car.kindId,
       colour: car.colour,
-      lamps: LAMPS_OFF,
     }));
     let frame = 0;
     /* Kinds are built one a frame: keep writing until every one is drawn. */

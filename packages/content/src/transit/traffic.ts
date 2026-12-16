@@ -82,6 +82,22 @@ export const TRAFFIC = {
     flashLevel: 1.6,
   },
   /**
+   * The nudge (the founder, 16 December, from his reference clips): now and
+   * then an impatient driver, held up by somebody crossing, rolls on at a
+   * walking crawl until the bumper is a hand's width from them. They hop
+   * back and give the car a piece of their mind (`world/life/nudge.ts`).
+   * Comic, never violent: it creeps, it never touches, and only after it
+   * has waited. `share` of the fleet drives like this.
+   */
+  nudge: {
+    share: 0.15,
+    /** Held up this long before the impatient ones creep on, seconds. */
+    afterSeconds: 0.9,
+    /** How close the bumper comes to the person, metres. */
+    gapM: 0.2,
+    creepMps: 0.3,
+  },
+  /**
    * Each street is a ring: a vehicle leaving one end comes back on at the
    * other, which is how a fleet this size reads as a city rather than as a
    * fleet. This is the gap it must find before it reappears.

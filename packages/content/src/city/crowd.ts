@@ -1403,6 +1403,33 @@ export const SNOW_CREW = {
 } as const;
 
 /**
+ * How somebody nudged by a creeping car reacts (`world/life/nudge.ts`,
+ * `TRAFFIC.nudge`): a hop back off the bumper, a couple of seconds facing
+ * the car with both hands going, and a few quick steps back to their day.
+ */
+export const NUDGE_REACTION = {
+  /** In front of a bumper by less than this, metres, they react. */
+  bumperM: 0.75,
+  seconds: 2.8,
+  hopSeconds: 0.32,
+  hopBackM: 0.45,
+  hopUpM: 0.12,
+  /** The last of `seconds`, walking back to where the crowd has them. */
+  settleSeconds: 0.6,
+  /** Not again for this long: one telling-off per car. */
+  restSeconds: 8,
+  /** What they tell the car. Short, and nobody's slang. */
+  lines: [
+    'Oi! Walking here!',
+    'Do you mind?',
+    'I have the right of way!',
+    'Bumper. Shin. Not friends.',
+    'Really? Really?',
+    'I will remember that number plate.',
+  ],
+} as const;
+
+/**
  * The busy city's people furthest off, drawn as the welded far figure
  * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
  * hundred, where a figure is a dozen pixels. The coast has done this since

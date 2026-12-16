@@ -152,6 +152,8 @@ export interface CrowdPerson {
 export interface CrowdTalk {
   readonly id: string;
   readonly members: readonly string[];
+  /** A one-off outburst rather than a chat: this is what is said, all the way through. */
+  readonly line?: string;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */

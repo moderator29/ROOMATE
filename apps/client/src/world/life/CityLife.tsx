@@ -45,6 +45,7 @@ import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
 import { createSnowCrew } from './snowCrew.ts';
+import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
   spotsOfKind,
@@ -138,6 +139,7 @@ export function CityLife({
   /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
   const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
   const crewNear = useRef<CrowdPerson[]>([]);
+  const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
@@ -202,8 +204,10 @@ export function CityLife({
     for (const person of stepped.snapshot.people) all.push(person);
     for (const person of passers.people) all.push(person);
     for (const person of crewNear.current) all.push(person);
+    reportCharacters(presence, all);
+    /* Whoever an impatient car has crept up on, hopping back and telling it off. */
+    nudges.step(all, vehicles.current, frozen ? 0 : dt);
     people.current = all;
-    reportCharacters(presence, people.current);
 
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
     // A state write a frame would re-render the scene sixty times a second;

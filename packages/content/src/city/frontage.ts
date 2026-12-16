@@ -109,51 +109,6 @@ export const FRONTAGE = {
   },
 } as const;
 
-/**
- * The restaurants' own terraces (the founder, 16 December: "be outside the
- * restaurants also", ref `restaurant-frontage-terrace.png`, technique only).
- * Every food shop on the Row, wherever it stands, puts out a proper terrace:
- * tables laid with plates and glasses, a candle on each, two chairs a table
- * and raccoons in most of them, a heater at each end, planters closing the
- * ends off, a warm festoon of bulbs along the front and its awning run the
- * width of the shop. All of it keeps inside the shop's own strip, so the
- * pavement past it stays clear.
- */
-export const DINING_FRONTAGE = {
-  /** The street brands' second words that serve food at tables (`SHOP_TRADE_WORDS`). */
-  trades: ['Bakery', 'Coffee', 'Kitchen', 'Deli', 'Noodles'],
-  /** Tables either side of the door, most, and how far apart along the front. */
-  tables: 4,
-  pitchM: 1.85,
-  /** Out from the glass to the tables' middles. */
-  outM: 1.0,
-  /** The table top and the seat, city metres above the pavement (the gallery set at `FRONTAGE_SCALE`). */
-  tableTopM: 0.57,
-  seatM: 0.36,
-  /** Chairs either side of a table, along the front. */
-  chairOffsetM: 0.62,
-  /** The share of chairs with someone in. */
-  seated: 0.68,
-  /** The planters closing the terrace off, out from the glass. */
-  planterOutM: 0.95,
-  /** The festoon: bulbs on a wire along the front edge, how high and how far apart. */
-  festoonY: 2.35,
-  festoonOutM: 1.85,
-  bulbM: 0.42,
-  bulb: '#ffc777',
-  wire: '#2b2a28',
-  /** What is on the tables: plates, glasses, the candle jar. */
-  plate: '#f4efe6',
-  food: ['#d9562f', '#e8b04a', '#7aa842', '#c7362f', '#b5793a'],
-  glass: '#cfe3ea',
-  wine: '#7d1d2c',
-  candle: '#ffb45a',
-  /** Its awning runs most of the front and reaches over the tables. */
-  awningShare: 0.86,
-  awningReach: 1.75,
-  awningDrop: 0.7,
-} as const;
-
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 export const KERB_SNOW = {
   /**

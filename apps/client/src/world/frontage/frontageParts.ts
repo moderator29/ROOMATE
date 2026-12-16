@@ -21,7 +21,7 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DINING_FRONTAGE, FRONTAGE } from '@roomate/content';
+import { FRONTAGE } from '@roomate/content';
 import type { BuiltPlace } from './plan.ts';
 
 const SNOW = '#eef2f6';
@@ -199,79 +199,6 @@ function bike(p: Parts, pick: number, winter: boolean): void {
   if (winter && pick > 0.4) p.box(SNOW, [0, r + 0.585, -0.18], [0.09, 0.035, 0.2]);
 }
 
-/**
- * A terrace table laid for two (`DINING_FRONTAGE`): a plate of food at each
- * place, a glass beside it, a candle jar between, and on some a bottle.
- * Sized a little over life so it reads from across the street.
- */
-function tableware(p: Parts, pick: number, winter: boolean): void {
-  const d = DINING_FRONTAGE;
-  const top = d.tableTopM;
-  for (const [s, salt] of [
-    [-1, 0.31],
-    [1, 0.67],
-  ] as const) {
-    const x = s * 0.15;
-    p.put(new CylinderGeometry(0.105, 0.085, 0.018, 16), d.plate, [x, top + 0.009, 0.02]);
-    const food = pickFrom(d.food, (pick * 7 + salt) % 1);
-    p.put(new IcosahedronGeometry(0.06, 1).scale(1, 0.45, 1), food, [x, top + 0.03, 0.02]);
-    const glassAt: Vec3 = [x + s * 0.02, top + 0.06, -0.13];
-    p.put(new CylinderGeometry(0.032, 0.026, 0.12, 10), d.glass, glassAt);
-    if ((pick + salt) % 1 > 0.45)
-      p.put(new CylinderGeometry(0.028, 0.024, 0.06, 10), d.wine, [
-        glassAt[0],
-        top + 0.035,
-        glassAt[2],
-      ]);
-  }
-  /* The candle jar, lit, and a bottle on every other table. */
-  p.put(
-    new CylinderGeometry(0.035, 0.035, 0.07, 10),
-    d.candle,
-    [0, top + 0.035, 0.11],
-    [0, 0, 0],
-    true,
-  );
-  if (pick > 0.5) {
-    p.post('#2f4a32', [0, top, -0.04], 0.035, 0.2, 10);
-    p.post('#2f4a32', [0, top + 0.2, -0.04], 0.014, 0.09, 8);
-  }
-  if (winter) p.put(new CylinderGeometry(0.05, 0.05, 0.004, 10), SNOW, [0.2, top + 0.002, 0.2]);
-}
-
-/**
- * The festoon along the terrace's front edge: a pole at each end, a wire
- * between them sagging a little, and warm bulbs hung along it.
- */
-function festoon(p: Parts, span: number): void {
-  const d = DINING_FRONTAGE;
-  const ends = span / 2;
-  for (const s of [-1, 1]) p.post(d.wire, [s * ends, 0, 0], 0.025, d.festoonY + 0.15);
-  const bulbs = Math.max(2, Math.round(span / d.bulbM));
-  const sag = (t: number): number => d.festoonY + 0.12 - 0.22 * (1 - (2 * t - 1) ** 2);
-  for (let k = 0; k < bulbs; k += 1) {
-    const t0 = k / bulbs;
-    const t1 = (k + 1) / bulbs;
-    const a: Vec3 = [-ends + t0 * span, sag(t0), 0];
-    const b: Vec3 = [-ends + t1 * span, sag(t1), 0];
-    const run = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    p.put(
-      new CylinderGeometry(0.006, 0.006, run, 4),
-      d.wire,
-      [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0],
-      [0, 0, Math.PI / 2 + Math.atan2(b[1] - a[1], b[0] - a[0])],
-    );
-    const t = (k + 0.5) / bulbs;
-    p.put(
-      new IcosahedronGeometry(0.045, 1),
-      d.bulb,
-      [-ends + t * span, sag(t) - 0.07, 0],
-      [0, 0, 0],
-      true,
-    );
-  }
-}
-
 /** The whole street's built pieces, merged: one mesh for the solid, one for the glow. */
 export function frontageGeometry(
   built: readonly BuiltPlace[],
@@ -288,8 +215,6 @@ export function frontageGeometry(
     else if (b.kind === 'crates') crates(p, b.pick, winter);
     else if (b.kind === 'planters') planters(p, winter);
     else if (b.kind === 'lockers') lockers(p, winter);
-    else if (b.kind === 'tableware') tableware(p, b.pick, winter);
-    else if (b.kind === 'festoon') festoon(p, b.span ?? 4);
     else bike(p, b.pick, winter);
     /* A bike leans a little on its hoop; everything else stands upright. */
     const lean =

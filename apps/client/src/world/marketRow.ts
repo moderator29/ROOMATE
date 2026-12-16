@@ -28,9 +28,7 @@ import {
   type TowerBox,
 } from '@roomate/world';
 import { crownSigns, shopSigns, type SignQuad } from './city/signPlan.ts';
-import { diningFronts, facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
-import { terraceDiners } from './frontage/terraceDiners.ts';
-import type { CrowdPerson } from '@roomate/sim';
+import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planBanners, type BannerPlan } from './city/bannerPlan.ts';
 import { districtDoors } from './road/doors.ts';
 import { streetlightSpots } from './road/streetlights.ts';
@@ -198,15 +196,8 @@ export const MARKET_ROW_FRONTAGE: FrontagePlan = (() => {
     streetPieces(roads, doors).filter((piece) => piece.kind === 'hoops'),
     undefined,
     new Set([DEEP_END_LOT]),
-    diningFronts(MARKET_ROW_FACADE_SIGNS),
   );
 })();
-
-/** The raccoons at the restaurants' terrace tables on the Row. */
-export const MARKET_ROW_TERRACE_DINERS: readonly CrowdPerson[] = terraceDiners(
-  'market-row',
-  MARKET_ROW_FRONTAGE.seats,
-);
 
 /** The district's obstacles, with the square's furniture and the trunks, hedges and planters in them. */
 export const MARKET_ROW_OBSTACLES = {

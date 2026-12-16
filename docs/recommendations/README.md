@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2569 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1879 film, 690 later. Done 217, in progress 80, assigned 374, open 1892, parked 6.
+**2574 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1884 film, 690 later. Done 217, in progress 80, assigned 374, open 1897, parked 6.
 
 ## How to read an item
 
@@ -104,7 +104,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 127   | 88   | 39    | 4    | 1           | 25       | 96   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
-| [landlord.md](landlord.md)               | The landlord                                             | 28    | 13   | 15    | 3    | 1           | 6        | 18   | 0      |
+| [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
 | [story.md](story.md)                     | Story mode hooks                                         | 33    | 19   | 14    | 0    | 0           | 4        | 29   | 0      |
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
@@ -273,3 +273,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 149, 16 December:** the HUD beyond the phone: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Wave 150, 16 December:** the city on foot: 5 items in [city-streets.md](city-streets.md), top three with file and line, and the Go fare explained (the walk is recommended; the map spec taps the taxi).
 - **Wave 151, 16 December:** game feel on foot: 3 items in [characters.md](characters.md), each with file and line.
+- **Wave 152, 16 December:** the first rent day: 5 items in [landlord.md](landlord.md), top three with file and line.

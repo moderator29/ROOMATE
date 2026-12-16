@@ -29,6 +29,7 @@ import { useActivity } from './activity.ts';
 import { useBadges } from './badges.ts';
 import { useCloudSave } from './cloudSave.ts';
 import { useDayRecap } from './dayRecap.ts';
+import { useDeal } from './deal.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useFlatLog } from './flatLog.ts';
 import { useFlatSave } from './flatSave.ts';
@@ -53,6 +54,7 @@ import { useNotices } from './notices.ts';
 export function wipeSave(): void {
   useProfile.getState().reset();
   useJar.getState().reset();
+  useDeal.getState().reset();
   useThings.getState().reset();
   useDayRecap.getState().clear();
   usePhone.getState().reset();

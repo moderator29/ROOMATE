@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2662 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1959 film, 703 later. Done 243, in progress 95, assigned 363, open 1955, parked 6.
+**2664 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1961 film, 703 later. Done 244, in progress 95, assigned 362, open 1957, parked 6.
 
 ## How to read an item
 
@@ -80,7 +80,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | File                                     | Area                                                     | Items | Film | Later | Done | In progress | Assigned | Open | Parked |
 | ---------------------------------------- | -------------------------------------------------------- | ----- | ---- | ----- | ---- | ----------- | -------- | ---- | ------ |
 | [flat-3b.md](flat-3b.md)                 | Flat 3B: the rooms, light and dressing                   | 281   | 232  | 49    | 7    | 17          | 67       | 190  | 0      |
-| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 105   | 83   | 22    | 2    | 1           | 11       | 89   | 2      |
+| [flat-actions.md](flat-actions.md)       | Flat 3B: actions on roommates and objects                | 107   | 85   | 22    | 3    | 1           | 10       | 91   | 2      |
 | [characters.md](characters.md)           | Characters: models, faces and animation                  | 111   | 98   | 13    | 7    | 7           | 26       | 71   | 0      |
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 161   | 129  | 32    | 18   | 2           | 21       | 120  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 31    | 31   | 0     | 3    | 3           | 0        | 25   | 0      |
@@ -311,3 +311,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 182, 16 December:** roommates who work for nothing, and the Wallet without your coins: 2 items in [flat-actions.md](flat-actions.md) and 1 in [ui-flows.md](ui-flows.md), each with file and line.
 - **Wave 183, 16 December:** upgrades that change nothing: 2 items in [flat-3b.md](flat-3b.md), each with file and line.
 - **Wave 184 to 186, 16 December:** floor marks told apart by colour alone, a flat that forgets when it empties, and the core loop the e2e suite never plays: 1 item in [ui-flows.md](ui-flows.md), 3 in [multiplayer.md](multiplayer.md) and 2 in [systems.md](systems.md), each with file and line.
+- **Wave 187, 16 December:** the jar still decides who eats: 2 items in [flat-actions.md](flat-actions.md), each with file and line; ACT-098 done (nothing to change: an AI action moves only cleanliness).

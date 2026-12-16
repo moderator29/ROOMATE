@@ -102,6 +102,60 @@ export interface Fitter {
   mark(spot: FitMark): void;
   /** Stand a real model from the gallery. */
   model(piece: FitModel): void;
+  /** An upright round piece standing on `y`: a table top, a stool, a shade (`top` tapers it). */
+  cyl(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    height: number,
+    colour?: Rgb,
+    top?: number,
+    segments?: number,
+  ): void;
+  /** A rounded lump centred on `y`: a lamp globe, a loaf, a scoop, a plant. */
+  ball(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    squash?: number,
+    colour?: Rgb,
+  ): void;
+  /** A flat printed card facing `(du, dd)` in the unit: a tile, a line of writing, a poster. Two triangles. */
+  card(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    width: number,
+    height: number,
+    du: number,
+    dd: number,
+    colour?: Rgb,
+  ): void;
+  /** A flat card lying face up at `y`: a floor tile, an inlay. Two triangles. */
+  flat(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    su: number,
+    sd: number,
+    colour?: Rgb,
+  ): void;
+  /** A level ring centred on `y`: a rim, a hoop, a lantern band. */
+  hoop(
+    key: MallMaterialKey,
+    u: number,
+    y: number,
+    d: number,
+    radius: number,
+    tube: number,
+    colour?: Rgb,
+  ): void;
 }
 
 /**
@@ -133,6 +187,57 @@ export function fitter(
       const options = colour === undefined ? {} : { colour };
       if (alongX) b.box(key, x, floorY + y, z, su, sy, sd, options);
       else b.box(key, x, floorY + y, z, sd, sy, su, options);
+    },
+    cyl(key, u, y, d, radius, height, colour, top, segments = 16) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      b.cylinder(key, x, floorY + y, z, radius, height, segments, {
+        ...(top === undefined ? {} : { radiusTop: top }),
+        ...(colour === undefined ? {} : { colour }),
+      });
+    },
+    ball(key, u, y, d, radius, squash = 1, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      /* A small lump needs no more than the plain twenty faces. */
+      b.blob(key, x, floorY + y, z, radius, squash, 0, colour, radius < 0.08 ? 0 : 1);
+    },
+    hoop(key, u, y, d, radius, tube, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      b.ring(
+        key,
+        x,
+        floorY + y,
+        z,
+        radius,
+        tube,
+        1,
+        0,
+        colour,
+        Math.min(24, Math.max(8, Math.round(radius * 40))),
+        4,
+      );
+    },
+    card(key, u, y, d, width, height, du, dd, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      const wx = (alongX ? du : 0) - front.nx * dd;
+      const wz = (alongX ? 0 : du) - front.nz * dd;
+      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      b.card(key, x, floorY + y, z, width, height, Math.atan2(wx, wz), 0, options);
+    },
+    flat(key, u, y, d, su, sd, colour) {
+      if (b === null) return;
+      const x = front.x + (alongX ? u : 0) - front.nx * d;
+      const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      const options = colour === undefined ? { metric: true } : { colour, metric: true };
+      if (alongX) b.card(key, x, floorY + y, z, su, sd, 0, -Math.PI / 2, options);
+      else b.card(key, x, floorY + y, z, sd, su, 0, -Math.PI / 2, options);
     },
     tone(index) {
       const all = [...palette, ...NEUTRALS];

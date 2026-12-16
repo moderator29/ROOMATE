@@ -31,6 +31,8 @@ export interface PieceOptions {
   readonly uOffset?: number;
   /** A colour for every vertex of the piece, linear 0..1: goods on a shelf, a garment. */
   readonly colour?: readonly [number, number, number];
+  /** A card's UVs in metres, like a box's, so a tiling material keeps its scale (`card` only). */
+  readonly metric?: boolean;
 }
 
 /**
@@ -131,6 +133,10 @@ export class MallBuilder<Key extends string> {
     options?: PieceOptions,
   ): void {
     const geometry = new PlaneGeometry(w, h);
+    if (options?.metric === true) {
+      const uv = geometry.getAttribute('uv');
+      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
+    }
     geometry.rotateX(tilt);
     this.add(key, geometry, x, y, z, { ...options, rotY, rotZ: 0 });
   }
@@ -173,7 +179,11 @@ export class MallBuilder<Key extends string> {
     );
   }
 
-  /** An upright cylinder by its base centre, with UVs in metres round and up. */
+  /**
+   * An upright cylinder by its base centre, with UVs in metres round and up.
+   * `radiusTop` tapers it (a lamp shade, a stool's foot, a cone at 0);
+   * `colour` paints it like a box's.
+   */
   cylinder(
     key: Key,
     x: number,
@@ -182,12 +192,22 @@ export class MallBuilder<Key extends string> {
     radius: number,
     height: number,
     segments = 20,
+    options?: { readonly radiusTop?: number; readonly colour?: readonly [number, number, number] },
   ): void {
-    const geometry = new CylinderGeometry(radius, radius, height, segments, 1, false);
+    if (height <= 0 || radius <= 0) return;
+    const top = options?.radiusTop ?? radius;
+    const geometry = new CylinderGeometry(top, radius, height, segments, 1, false);
     const uv = geometry.getAttribute('uv');
     for (let i = 0; i < uv.count; i += 1)
       uv.setXY(i, uv.getX(i) * Math.PI * 2 * radius, uv.getY(i) * height);
-    this.add(key, geometry, x, y + height / 2, z);
+    this.add(
+      key,
+      geometry,
+      x,
+      y + height / 2,
+      z,
+      options?.colour === undefined ? undefined : { colour: options.colour },
+    );
   }
 
   /** A level ring by its centre: a band of a pendant light, a rim. */
@@ -200,18 +220,31 @@ export class MallBuilder<Key extends string> {
     tube: number,
     flatten = 1,
     tilt = 0,
+    colour?: readonly [number, number, number],
+    around = Math.max(24, Math.round(radius * 28)),
+    sides = 6,
   ): void {
-    const geometry = new TorusGeometry(radius, tube, 6, Math.max(24, Math.round(radius * 28)));
+    const geometry = new TorusGeometry(radius, tube, sides, around);
     geometry.scale(1, 1, flatten);
     geometry.rotateX(Math.PI / 2);
-    this.add(key, geometry, x, y, z, { rotZ: tilt });
+    this.add(key, geometry, x, y, z, { rotZ: tilt, ...(colour === undefined ? {} : { colour }) });
   }
 
   /** A rounded lump, squashed by `squash` on the vertical: a crown of leaves, a shrub. */
-  blob(key: Key, x: number, y: number, z: number, radius: number, squash = 1, turn = 0): void {
-    const geometry = new IcosahedronGeometry(radius, 1);
+  blob(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    squash = 1,
+    turn = 0,
+    colour?: readonly [number, number, number],
+    detail = 1,
+  ): void {
+    const geometry = new IcosahedronGeometry(radius, detail);
     geometry.scale(1, squash, 1);
-    this.add(key, geometry, x, y, z, { rotY: turn });
+    this.add(key, geometry, x, y, z, { rotY: turn, ...(colour === undefined ? {} : { colour }) });
   }
 
   /**

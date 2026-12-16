@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-307 items: 238 film, 69 later. Done 1, in progress 1, assigned 54, open 250, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+311 items: 241 film, 70 later. Done 1, in progress 1, assigned 54, open 254, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -536,3 +536,14 @@ Putting a thing down in the flat as played, read in `apps/client/src/screens/Pla
 | UI-305 | The Shop shows through the Place screen. | S    | M      | UI          | film  | open   | Reshoot after the route transition has finished. If the shop still reads through, give the panels an opaque surface and fix the "0 standing" line that overlaps the item chip.                                                                                             | new      |
 | UI-306 | Only Flat 3B can be furnished.           | S    | M      | UI, Systems | later | open   | The plan and the placements are Flat 3B's (`PlaceScreen.tsx:13`, `:109`; `state/things.ts:513`). Read the rooms from the home the player lives in, so a move to a bigger home keeps the things and lets them be placed there.                                              | new      |
 | UI-307 | Every square is its own button.          | S    | L      | UI          | later | open   | A 5 by 4 metre room is 320 buttons, each read out by a screen reader. Make the plan one grid with arrow-key movement and one live line for the chosen square.                                                                                                              | new      |
+
+## Wave 119 (16 December): Home and Stats as played
+
+Home and Stats as played, read in `apps/client/src/screens/HomeScreen.tsx`, `screens/StatsScreen.tsx`, `state/dayRecap.ts` and the home copy (`packages/content/src/copy.ts:52-84`) on integration. The three most player-visible items, with file and line: (1) "Coins earned" counts only the last seven days (`StatsScreen.tsx:51`, `dayRecap.ts:38`). It sits beside lifetime counts, so it goes down as old days drop off, and "Best day so far" reads the same seven days (`StatsScreen.tsx:83`, `copy.ts:240`) (UI-308). (2) The Home rows speak like a stock web app: "Be who you want", "Adjust your game", "See who's the best" (`copy.ts:55-59`), under a hero whose lines are the game's own voice (UI-309). (3) One screen, two names: the Home row says "Leaderboard" (`copy.ts:58`), and the tab bar and the screen say "Ranks" (`copy.ts:126`, `:194`) (UI-310).
+
+| Id     | Item                                          | Size | Impact | Lane        | Round | Status | How to build                                                                                                                                                                                                       | Replaces |
+| ------ | --------------------------------------------- | ---- | ------ | ----------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| UI-308 | "Coins earned" goes down.                     | S    | M      | UI, Systems | film  | open   | Keep a lifetime earned total and a best-day score in the profile stats, updated when a day is recorded, and read the tiles from those. Label anything that is only this week "This week".                          | new      |
+| UI-309 | The Home rows speak like a stock web app.     | S    | M      | UI          | film  | open   | Rewrite the four subtitles in the game's voice, twelve words or fewer: "Fur, face and the good shirt", "Sound, text and how it looks", "Who is winning at rent". Drop `home.row.play.subtitle` if it is not shown. | new      |
+| UI-310 | One screen, two names: Leaderboard and Ranks. | S    | L      | UI          | film  | open   | Call the Home row "Ranks" to match the tab and the screen.                                                                                                                                                         | new      |
+| UI-311 | The week rows show an unlabelled balance.     | S    | L      | UI          | later | open   | "3 / 4 · 1,200" puts the day's closing balance where earnings would be expected (`StatsScreen.tsx:116-124`). Say it: "3 of 4 chores · ended on 1,200", or show the day's takings instead.                          | new      |

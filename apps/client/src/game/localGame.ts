@@ -1185,6 +1185,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    tellStory({ type: 'did', verb: effects.verb, target: effects.objectId });
     // What the comedy layer may remark on once this step is finished. The
     // player's own line below is the flat's answer; the aside is a
     // roommate's, and `remark` lets at most one of them land.

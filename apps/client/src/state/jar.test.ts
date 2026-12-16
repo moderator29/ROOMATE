@@ -302,3 +302,26 @@ describe('a goal can actually be finished', () => {
     expect(useJar.getState().saveFor('One more', coins(1), 13).ok).toBe(true);
   });
 });
+
+describe('a keyed earning is paid once, across reloads', () => {
+  it('pays the key once, keeps it in the save, and pays nothing after two reloads', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: 0 });
+    useJar.getState().reset();
+    const first = useJar.getState().earnOnce('story:m1', coins(25), 'Story', AT);
+    expect(first.ok && first.txn !== null).toBe(true);
+
+    for (let reload = 0; reload < 2; reload += 1) {
+      const saved = parseJar(JSON.parse(JSON.stringify(useJar.getState())) as unknown);
+      expect(saved.earnedKeys).toEqual(['story:m1']);
+      useJar.setState({ earnedKeys: saved.earnedKeys });
+      const again = useJar.getState().earnOnce('story:m1', coins(25), 'Story', AT);
+      expect(again).toEqual({ ok: true, txn: null });
+    }
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(25));
+    expect(useProfile.getState().coinsMinor).toBe(coins(25));
+  });
+
+  it('reads an older save with no keys as none paid', () => {
+    expect(parseJar({ ledger: [] }).earnedKeys).toEqual([]);
+  });
+});

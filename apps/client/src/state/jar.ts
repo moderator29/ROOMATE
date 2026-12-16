@@ -34,6 +34,7 @@ import {
   isUsername,
   normaliseUsername,
   canSend,
+  creditOnce,
   openGoal,
   reachGoal,
   reviewSend,
@@ -54,6 +55,7 @@ import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useGameStore } from '../game/store.ts';
 import { reportSaveIssue } from './saveHealth.ts';
+import { tellStory } from '../story/missions/bus.ts';
 
 const STORAGE_KEY = 'roomate.jar.v1';
 
@@ -156,6 +158,11 @@ const persistedSchema = z.object({
    */
   stashMoves: z.array(stashMoveSchema).catch([]).default([]),
   papers: z.array(paperSchema).catch([FIRST_PAPER]),
+  /**
+   * The keys of earnings already paid (`creditOnce`): a story reward paid
+   * here is never paid again, even if the story's own save lost the claim.
+   */
+  earnedKeys: z.array(z.string().min(1).max(120)).catch([]).default([]),
 });
 export type PersistedJar = z.infer<typeof persistedSchema>;
 
@@ -168,6 +175,7 @@ const DEFAULTS: PersistedJar = {
   nextRequestId: 1,
   stashMoves: [],
   papers: [FIRST_PAPER],
+  earnedKeys: [],
 };
 
 /** Read one stored jar. Exported so the save rules are testable without a browser. */
@@ -266,6 +274,17 @@ export interface JarStore extends PersistedJar {
    */
   readonly earn: (amountMinor: number, note: string, at: WalletClock) => Earned;
   /**
+   * An earning owed for one thing that happened once, under its key. A key
+   * already paid moves nothing and answers `txn: null`, so the caller can
+   * close the debt it was settling without paying it twice.
+   */
+  readonly earnOnce: (
+    key: string,
+    amountMinor: number,
+    note: string,
+    at: WalletClock,
+  ) => EarnedOnce;
+  /**
    * Money spent in the world on something with no till of its own: a tab
    * settled in a story scene. The debit is the simulation's, so a purse
    * that cannot cover it is refused and nothing moves.
@@ -290,6 +309,9 @@ export type Sent =
 /** What a wage gave back: the Trail entry it wrote, or why it did not. */
 export type Earned =
   { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
+/** What a keyed earning gave back: the entry, null when already paid, or why not. */
+export type EarnedOnce =
+  { readonly ok: true; readonly txn: Txn | null } | { readonly ok: false; readonly reason: string };
 export type Asked =
   | { readonly ok: true; readonly request: MoneyRequest }
   | { readonly ok: false; readonly reason: string };
@@ -337,8 +359,12 @@ export const useJar = create<JarStore>((set, get) => {
   /** Store the wallet a simulation call handed back, and mirror the purse. */
   const land = (wallet: Wallet, purseDelta: number): void => {
     set({ ledger: [...wallet.ledger], wallet });
-    if (purseDelta !== 0) useProfile.getState().addCoins(purseDelta);
+    /*
+     * The Jar (and any earning key) is on disk before the purse moves, so a
+     * write lost between the two can never leave a paid key unrecorded.
+     */
     write(snapshot(get()));
+    if (purseDelta !== 0) useProfile.getState().addCoins(purseDelta);
   };
 
   return {
@@ -361,10 +387,21 @@ export const useJar = create<JarStore>((set, get) => {
       return { ok: true, txn: moved.txn };
     },
 
+    earnOnce: (key, amountMinor, note, at) => {
+      const moved = creditOnce(get().wallet, get().earnedKeys, key, amountMinor, note, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      if (moved.txn === null) return { ok: true, txn: null };
+      /* The key is stored in the same write as the coins. */
+      set({ earnedKeys: [...moved.keys] });
+      land(moved.wallet, amountMinor);
+      return { ok: true, txn: moved.txn };
+    },
+
     spend: (amountMinor, note, at) => {
       const moved = debit(get().wallet, amountMinor, 'spend', note, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
       land(moved.wallet, -amountMinor);
+      tellStory({ type: 'paid', payment: 'spend', amountMinor, note });
       return { ok: true, txn: moved.txn };
     },
 
@@ -381,6 +418,7 @@ export const useJar = create<JarStore>((set, get) => {
       const txn = moved.from.ledger.at(-1);
       if (txn === undefined) return { ok: false, reason: t('send.failed') };
       land(moved.from, -amountMinor);
+      tellStory({ type: 'paid', payment: 'transfer', amountMinor, note });
       return { ok: true, txn };
     },
 
@@ -555,6 +593,7 @@ function snapshot(store: JarStore): PersistedJar {
     nextRequestId: store.nextRequestId,
     stashMoves: store.stashMoves,
     papers: store.papers,
+    earnedKeys: store.earnedKeys,
   };
 }
 

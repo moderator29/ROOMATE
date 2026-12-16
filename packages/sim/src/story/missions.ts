@@ -5,7 +5,9 @@
  * The writing lives in `packages/content/src/story/`; this file only ever
  * handles ids and counts. Pure like the rest of the simulation: no clock of
  * its own, no timers, no randomness. The client reports what happened in
- * the world as `StoryEvent`s and reads the state back.
+ * the world as `StoryEvent`s and reads the state back: a person talked to, a
+ * place reached, a thing bought, a decision made, a verb used in the flat
+ * (`did`) and money that really left the Jar (`paid`).
  *
  * Four rules, each one a way a story system goes wrong:
  *
@@ -35,6 +37,7 @@ import type {
   DecisionOption,
   MissionDef,
   ObjectiveDef,
+  StoryPayment,
 } from '@roomate/content';
 
 /** What the world reports to the story. */
@@ -42,7 +45,16 @@ export type StoryEvent =
   | { readonly type: 'talked'; readonly character: CharacterId }
   | { readonly type: 'arrived'; readonly place: string }
   | { readonly type: 'bought'; readonly place: string; readonly count: number }
-  | { readonly type: 'chose'; readonly decision: string; readonly option: string };
+  | { readonly type: 'chose'; readonly decision: string; readonly option: string }
+  /** A verb used in the flat on an object or a roommate, from the verb table. */
+  | { readonly type: 'did'; readonly verb: string; readonly target: string }
+  /** Money that really left the Jar, reported only once it moved. */
+  | {
+      readonly type: 'paid';
+      readonly payment: StoryPayment;
+      readonly amountMinor: number;
+      readonly note: string;
+    };
 
 /** The mission in hand. */
 export interface ActiveMission {
@@ -289,6 +301,18 @@ function matches(objective: ObjectiveDef, event: StoryEvent, player: CharacterId
         : 0;
     case 'choose':
       return event.type === 'chose' && event.decision === objective.decision ? 1 : 0;
+    case 'do':
+      return event.type === 'did' &&
+        event.verb === objective.verb &&
+        (objective.targets.length === 0 || objective.targets.includes(event.target))
+        ? 1
+        : 0;
+    case 'pay':
+      return event.type === 'paid' &&
+        event.amountMinor > 0 &&
+        objective.payments.includes(event.payment)
+        ? 1
+        : 0;
   }
 }
 

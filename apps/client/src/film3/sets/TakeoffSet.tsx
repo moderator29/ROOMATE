@@ -1,5 +1,5 @@
 /**
- * 113 to 123.2 s: the take-off. First through the cabin window, the lens
+ * 116.2 to 126.4 s: the take-off. First through the cabin window, the lens
  * riding the jet's right side as it rolls down runway two-seven and lifts,
  * the field and the terminal falling away (the window's frame is drawn
  * over it, `overlay/Overlays.tsx`); then outside, a drone alongside as
@@ -18,11 +18,11 @@ import { FIELD_RATE } from './AirfieldSet.tsx';
 import { AirportStage } from './AirportStage.tsx';
 
 /** The window shot ends and the drone takes over. */
-export const WINDOW_TO = 115.6;
+export const WINDOW_TO = 118.8;
 
-/** Rotation at sim minute 2070.2, 114.8 s into the film. */
+/** Rotation at sim minute 2070.2, 118.0 s into the film. */
 function minuteAt(t: number): number {
-  return 2069.0 + (t - 113) * FIELD_RATE;
+  return 2069.0 + (t - 116.2) * FIELD_RATE;
 }
 
 /** The departing long-haul jet on runway two-seven, if it is rolling or climbing. */
@@ -54,7 +54,7 @@ function TakeoffCamera(): null {
         camera.updateProjectionMatrix();
       }
     } else {
-      const u = smooth(t, WINDOW_TO, 123.2);
+      const u = smooth(t, WINDOW_TO, 126.4);
       camera.position.set(jet.x - 70 + u * 40, jet.y + 10 + u * 22, jet.z + 75 - u * 20);
       look.set(jet.x + 6, jet.y + 2, jet.z);
       if (camera instanceof PerspectiveCamera && camera.fov !== 36) {

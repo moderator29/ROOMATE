@@ -1,5 +1,5 @@
 /**
- * 123.2 to 137.2 s: the train out to Gull Point, the game's own ride
+ * 126.4 to 138.6 s: the train out to Gull Point, the game's own ride
  * (`TrainRideScene`, the flows builder's): the doors slide open, the Boss
  * steps in and sits with his feet on the floor, the carriage pulls away in
  * the sun, two strangers have a row about a yoghurt while the Gym Bro sips
@@ -26,7 +26,7 @@ import { filmSeconds, useFilmFrame } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
 import type { Shot } from '../ShotCamera.tsx';
 
-const SET_FROM = 123.2;
+const SET_FROM = 126.4;
 /** The ride flies its own lens (`TrainRideScene`), so the stage's is idle. */
 const NO_SHOTS: readonly Shot[] = [];
 const CRUISE = TRAIN_RIDE.cruiseSeconds;
@@ -44,15 +44,15 @@ interface Cut {
 }
 
 /* The yoghurt row is on the cast's own loop (`TRAIN_LINES`): the first line at 24.5 s, the face at 30.3 s. */
-const DOOR_CUT: Cut = { from: 0, to: 2.2, ride: 8.8, shot: TRAIN_RIDE_SHOTS.door };
-const OUT_CUT: Cut = { from: 11.8, to: 14.0, ride: 63.6, shot: TRAIN_RIDE_SHOTS.out };
+const DOOR_CUT: Cut = { from: 0, to: 2.0, ride: 8.8, shot: TRAIN_RIDE_SHOTS.door };
+const OUT_CUT: Cut = { from: 10.6, to: 12.2, ride: 63.6, shot: TRAIN_RIDE_SHOTS.out };
 const CUTS: readonly Cut[] = [
   DOOR_CUT,
-  { from: 2.2, to: 4.4, ride: 15.3, shot: TRAIN_RIDE_SHOTS.seat },
-  { from: 4.4, to: 6.8, ride: 24.4, shot: TRAIN_RIDE_SHOTS.row },
-  { from: 6.8, to: 8.2, ride: 27.4, shot: TRAIN_RIDE_SHOTS.sip },
-  { from: 8.2, to: 10.4, ride: 30.2, shot: TRAIN_RIDE_SHOTS.row },
-  { from: 10.4, to: 11.8, ride: 57.4, shot: TRAIN_RIDE_SHOTS.arrive },
+  { from: 2.0, to: 3.8, ride: 15.4, shot: TRAIN_RIDE_SHOTS.seat },
+  { from: 3.8, to: 6.2, ride: 24.4, shot: TRAIN_RIDE_SHOTS.row },
+  { from: 6.2, to: 7.4, ride: 27.4, shot: TRAIN_RIDE_SHOTS.sip },
+  { from: 7.4, to: 9.4, ride: 30.4, shot: TRAIN_RIDE_SHOTS.row },
+  { from: 9.4, to: 10.6, ride: 57.4, shot: TRAIN_RIDE_SHOTS.arrive },
   OUT_CUT,
 ];
 

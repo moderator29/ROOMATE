@@ -31,6 +31,7 @@ const LOADERS: Readonly<Partial<Record<TakeOffSetId, () => SetModule>>> = {
   drive: () => import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
   airfield: () => import('./sets/AirfieldSet.tsx').then((m) => ({ default: m.AirfieldSet })),
   terminal: () => import('./sets/TerminalSet.tsx').then((m) => ({ default: m.TerminalSet })),
+  boarding: () => import('./sets/BoardingSet.tsx').then((m) => ({ default: m.BoardingSet })),
   cabin: () => import('./sets/CabinSet.tsx').then((m) => ({ default: m.CabinSet })),
   takeoff: () => import('./sets/TakeoffSet.tsx').then((m) => ({ default: m.TakeoffSet })),
   train: () => import('./sets/TrainSet.tsx').then((m) => ({ default: m.TrainSet })),

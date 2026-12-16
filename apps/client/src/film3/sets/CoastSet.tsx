@@ -1,5 +1,5 @@
 /**
- * 137.2 to 175.2 s: Gull Point, the game's coast district (`coastTown`),
+ * 138.6 to 176.6 s: Gull Point, the game's coast district (`coastTown`),
  * with its townsfolk, beach staff, the Salty Gull and the tram on its
  * timetable. From snow to sunlight: the aerial in, the towel border war,
  * photo four hundred and twelve (as play), the kiosk, the Boss at the
@@ -28,16 +28,16 @@ import type { Shot } from '../ShotCamera.tsx';
 
 type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
 
-const SET_FROM = 137.2;
+const SET_FROM = 138.6;
 /** The district's minute when the set opens: 12:54, an outbound tram on its way in. */
 const MINUTE_FROM = 1440 + 12 * 60 + 53.8;
 /** The Boss's moment at the halt. */
-const HALT_FROM = 159.4;
-const HALT_TO = 163.6;
+const HALT_FROM = 160.8;
+const HALT_TO = 165.0;
 /** On the platform, his back to the track, the tram leaving behind him. */
 const BOSS_HALT = { x: -13.5, z: L.platform.edgeZ + 1.0 } as const;
 /** When the Freeloader's sunburn shows: after the tram, for the payoff. */
-const BURNT_FROM = 163.6;
+const BURNT_FROM = 165.0;
 
 const SPOT = {
   billpayer: { x: -45.6, z: -32.7 },
@@ -103,75 +103,75 @@ const GB_FACING = toward(SPOT.gymbro, { x: -44.6, z: -31.4 });
 const SHOTS: readonly Shot[] = [
   /* Snow to sunlight: in from over the sea, the beach, the town and the headland. */
   {
-    from: 137.2,
-    to: 142.8,
+    from: 138.6,
+    to: 144.2,
     keys: [
-      { t: 137.2, pos: [40, 62, -150], look: [-30, 0, -20], fov: 46 },
-      { t: 140.2, pos: [0, 30, -95], look: [-40, 0, -28], fov: 44 },
-      { t: 142.8, pos: [-28, 9, -58], look: [-44, 0.6, -32], fov: 42 },
+      { t: 138.6, pos: [40, 62, -150], look: [-30, 0, -20], fov: 46 },
+      { t: 141.6, pos: [0, 30, -95], look: [-40, 0, -28], fov: 44 },
+      { t: 144.2, pos: [-28, 9, -58], look: [-44, 0.6, -32], fov: 42 },
     ],
   },
   /* Calm: from the wet sand at the waterline, up the beach as they arrive. */
   {
-    from: 142.8,
-    to: 145.4,
+    from: 144.2,
+    to: 146.8,
     drift: 0.01,
     keys: [
-      { t: 142.8, pos: [-38.5, 0.9, -45.2], look: [-44, 0.9, -31.5], fov: 46 },
-      { t: 145.4, pos: [-39.2, 0.95, -44.4], look: [-44, 0.9, -32], fov: 42 },
+      { t: 144.2, pos: [-38.5, 0.9, -45.2], look: [-44, 0.9, -31.5], fov: 46 },
+      { t: 146.8, pos: [-39.2, 0.95, -44.4], look: [-44, 0.9, -32], fov: 42 },
     ],
   },
-  faceShot(145.4, 148.55, SPOT.billpayer, BP_FACING, 2.4, -0.3),
-  faceShot(148.55, 151.6, SPOT.gymbro, GB_FACING, 2.4, -0.2),
+  faceShot(146.8, 149.95, SPOT.billpayer, BP_FACING, 2.4, -0.3),
+  faceShot(149.95, 153.0, SPOT.gymbro, GB_FACING, 2.4, -0.2),
   /* Play: the Night Owl's phone, framing the Gym Bro's pose, then the sand. Again. */
   {
-    from: 151.6,
-    to: 157.2,
+    from: 153.0,
+    to: 158.6,
     keys: [
-      { t: 151.6, pos: ground(-41.7, -31.7, 1.25), look: ground(-43.2, -33.8, 0.9), fov: 44 },
-      { t: 154.0, pos: ground(-41.75, -31.75, 1.2), look: ground(-43.1, -33.9, 0.8), fov: 40 },
-      { t: 157.2, pos: ground(-41.8, -31.8, 1.15), look: ground(-42.6, -33.6, 0.0), fov: 36 },
+      { t: 153.0, pos: ground(-41.7, -31.7, 1.25), look: ground(-43.2, -33.8, 0.9), fov: 44 },
+      { t: 155.4, pos: ground(-41.75, -31.75, 1.2), look: ground(-43.1, -33.9, 0.8), fov: 40 },
+      { t: 158.6, pos: ground(-41.8, -31.8, 1.15), look: ground(-42.6, -33.6, 0.0), fov: 36 },
     ],
   },
   /* The Salty Gull: staff at the counter, the picture menu, a hungry customer. */
   {
-    from: 157.2,
-    to: 159.4,
+    from: 158.6,
+    to: 160.8,
     drift: 0.01,
     keys: [
-      { t: 157.2, pos: [-18.4, 1.45, -28.4], look: [-22.4, 1.05, -24.6], fov: 46 },
-      { t: 159.4, pos: [-18.9, 1.4, -27.9], look: [-22.4, 1.05, -24.6], fov: 42 },
+      { t: 158.6, pos: [-18.4, 1.45, -28.4], look: [-22.4, 1.05, -24.6], fov: 46 },
+      { t: 160.8, pos: [-18.9, 1.4, -27.9], look: [-22.4, 1.05, -24.6], fov: 42 },
     ],
   },
   /* The halt: the Boss on the platform, arms up, as the tram pulls out behind him. */
   {
-    from: 159.4,
-    to: 163.6,
+    from: 160.8,
+    to: 165.0,
     drift: 0.008,
     keys: [
-      { t: 159.4, pos: [BOSS_HALT.x + 0.9, 1.95, BOSS_HALT.z + 3.6], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 44 },
-      { t: 163.6, pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 3.1], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 40 },
+      { t: 160.8, pos: [BOSS_HALT.x + 0.9, 1.95, BOSS_HALT.z + 3.6], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 44 },
+      { t: 165.0, pos: [BOSS_HALT.x + 0.5, 1.9, BOSS_HALT.z + 3.1], look: [BOSS_HALT.x, 1.7, BOSS_HALT.z - 0.6], fov: 40 },
     ],
   },
   /* Breathing room: the shore, the tower, the umbrellas, the halt beyond. */
   {
-    from: 163.6,
-    to: 166.2,
+    from: 165.0,
+    to: 167.6,
     drift: 0.006,
     keys: [
-      { t: 163.6, pos: [3, 1.3, -42.6], look: [-16, 1.0, -22], fov: 50 },
-      { t: 166.2, pos: [2.4, 1.3, -42.3], look: [-17, 1.0, -22], fov: 48 },
+      { t: 165.0, pos: [3, 1.3, -42.6], look: [-16, 1.0, -22], fov: 50 },
+      { t: 167.6, pos: [2.4, 1.3, -42.3], look: [-17, 1.0, -22], fov: 48 },
     ],
   },
-  faceShot(166.2, 168.52, SPOT.gymbro, toward(SPOT.gymbro, FL_UP), 2.6, 0.55),
-  faceShot(168.52, 172.0, FL_UP, toward(FL_UP, SPOT.gymbro), 2.5, -0.3, 0.95, 0.82),
+  faceShot(167.6, 169.92, SPOT.gymbro, toward(SPOT.gymbro, FL_UP), 2.6, 0.55),
+  faceShot(169.92, 173.4, FL_UP, toward(FL_UP, SPOT.gymbro), 2.5, -0.3, 0.95, 0.82),
   {
-    from: 172.0,
-    to: 175.2,
+    from: 173.4,
+    to: 176.6,
     drift: 0.01,
     keys: [
-      { t: 172.0, pos: [-36, 3.2, -45], look: [-44, 0.8, -33], fov: 46 },
-      { t: 175.2, pos: [-34, 6.0, -48], look: [-44, 0.8, -33], fov: 46 },
+      { t: 173.4, pos: [-36, 3.2, -45], look: [-44, 0.8, -33], fov: 46 },
+      { t: 176.6, pos: [-34, 6.0, -48], look: [-44, 0.8, -33], fov: 46 },
     ],
   },
 ];
@@ -218,9 +218,9 @@ export function CoastSet(): React.JSX.Element {
     const t = filmSeconds();
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     const arrive = (m: typeof fl, to: { x: number; z: number }, end: number, lag: number): void => {
-      walk(m, t, 139.6 + lag, 144.6 + lag, [[-37.5 - lag, -24.5], [to.x, to.z]], end);
+      walk(m, t, 141.0 + lag, 146.0 + lag, [[-37.5 - lag, -24.5], [to.x, to.z]], end);
     };
-    if (t < 145.4) {
+    if (t < 146.8) {
       arrive(bp, SPOT.billpayer, BP_FACING, 0);
       arrive(gb, SPOT.gymbro, GB_FACING, 0.3);
       arrive(no, SPOT.nightowl, toward(SPOT.nightowl, SPOT.gymbro), 0.5);
@@ -231,13 +231,13 @@ export function CoastSet(): React.JSX.Element {
       act(boss, null, 'happy');
     } else {
       stand(bp, SPOT.billpayer.x, SPOT.billpayer.z, BP_FACING);
-      act(bp, t < 148.4 ? 'argue-point' : 'pose-arms-folded', 'frustrated');
-      if (t < 166.2) {
-        stand(gb, SPOT.gymbro.x, SPOT.gymbro.z, t < 151.6 ? GB_FACING : toward(SPOT.gymbro, SPOT.nightowl));
-        act(gb, t < 151.6 ? 'hands-hips' : 'pose-flex', t < 151.6 ? 'smug' : 'happy');
+      act(bp, t < 149.8 ? 'argue-point' : 'pose-arms-folded', 'frustrated');
+      if (t < 167.6) {
+        stand(gb, SPOT.gymbro.x, SPOT.gymbro.z, t < 153.0 ? GB_FACING : toward(SPOT.gymbro, SPOT.nightowl));
+        act(gb, t < 153.0 ? 'hands-hips' : 'pose-flex', t < 153.0 ? 'smug' : 'happy');
       } else {
         stand(gb, SPOT.gymbro.x, SPOT.gymbro.z, toward(SPOT.gymbro, SPOT.towelFl));
-        act(gb, t < 168.4 ? 'argue-point' : 'laugh', 'happy');
+        act(gb, t < 169.8 ? 'argue-point' : 'laugh', 'happy');
       }
       stand(no, SPOT.nightowl.x, SPOT.nightowl.z, toward(SPOT.nightowl, SPOT.gymbro));
       act(no, 'phone', 'happy');
@@ -250,12 +250,12 @@ export function CoastSet(): React.JSX.Element {
       }
     }
     /* The Freeloader: asleep in the sun all along, up for the kiosk, then the reveal. */
-    if (t >= 157.2 && t < 159.6) {
+    if (t >= 158.6 && t < 161.0) {
       stand(fl, SPOT.kiosk.x, SPOT.kiosk.z, toward(SPOT.kiosk, { x: -18.6, z: -28.2 }));
       act(fl, 'listen', 'hungry');
     } else if (t >= BURNT_FROM) {
       stand(fl, FL_UP.x, FL_UP.z, toward(FL_UP, SPOT.gymbro));
-      act(fl, t >= 168.52 ? 'talk' : 'caught-freeze', t >= 168.52 ? 'embarrassed' : 'surprised');
+      act(fl, t >= 169.92 ? 'talk' : 'caught-freeze', t >= 169.92 ? 'embarrassed' : 'surprised');
     } else {
       lie(fl, SPOT.towelFl.x, coastGroundY(SPOT.towelFl.x, SPOT.towelFl.z) + 0.02, SPOT.towelFl.z, Math.PI);
       act(fl, null, 'asleep');
@@ -281,7 +281,7 @@ export function CoastSet(): React.JSX.Element {
           who={WHO}
           direct={direct}
           lift={lift}
-          present={(k, t) => !(k === 'nightowl' && t >= 151.6 && t < 157.2)}
+          present={(k, t) => !(k === 'nightowl' && t >= 153.0 && t < 158.6)}
           burn={(k, t) => (k === 'freeloader' && t >= BURNT_FROM ? 1 : 0)}
         />
       </CharacterEnvIntensity>

@@ -2,9 +2,9 @@
  * The airliner's cabin (`world/airport/cabin/AirlinerCabin.tsx`, the game's
  * own, with its passengers and crew), twice:
  *
- * - 101.2 to 113 s, on the ground: the armrest war in row 15 and the
+ * - 106.0 to 116.2 s, on the ground: the armrest war in row 15 and the
  *   window-blind war in row 16, the blind going down and up on the beat.
- * - 175.2 to 180.2 s, home in the air: the Freeloader, sunburnt, stiff in
+ * - 176.6 to 181.6 s, home in the air: the Freeloader, sunburnt, stiff in
  *   his seat, and the Gym Bro's finger coming for his arm.
  *
  * The crew sit on the seats the cabin's own passengers leave free; a few
@@ -65,60 +65,51 @@ function face(row: number, seat: number): readonly [number, number, number] {
 
 const GROUND_SHOTS: readonly Shot[] = [
   {
-    from: 101.2,
-    to: 102.8,
-    drift: 0.01,
+    from: 106.0,
+    to: 108.98,
+    drift: 0.006,
     keys: [
-      { t: 101.2, pos: [-0.15, 1.62, cabinRowZ(11)], look: [0.7, 1.0, cabinRowZ(15)], fov: 56 },
-      { t: 102.8, pos: [-0.1, 1.58, cabinRowZ(11.8)], look: [0.8, 1.0, cabinRowZ(15)], fov: 52 },
+      { t: 106.0, pos: faceCam(FRONT, 1, 0.1), look: face(FRONT, 0.6), fov: 46 },
+      { t: 108.98, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.6), fov: 40 },
     ],
   },
   {
-    from: 102.8,
-    to: 105.78,
+    from: 108.98,
+    to: 112.15,
     drift: 0.006,
     keys: [
-      { t: 102.8, pos: faceCam(FRONT, 1, 0.1), look: face(FRONT, 0.6), fov: 46 },
-      { t: 105.78, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.6), fov: 40 },
+      { t: 108.98, pos: faceCam(FRONT, 0, -0.2), look: face(FRONT, 0), fov: 40 },
+      { t: 112.15, pos: faceCam(FRONT, 0, -0.18), look: face(FRONT, 0), fov: 35 },
     ],
   },
   {
-    from: 105.78,
-    to: 108.95,
+    from: 112.15,
+    to: 116.2,
     drift: 0.006,
     keys: [
-      { t: 105.78, pos: faceCam(FRONT, 0, -0.2), look: face(FRONT, 0), fov: 40 },
-      { t: 108.95, pos: faceCam(FRONT, 0, -0.18), look: face(FRONT, 0), fov: 35 },
-    ],
-  },
-  {
-    from: 108.95,
-    to: 113,
-    drift: 0.006,
-    keys: [
-      { t: 108.95, pos: faceCam(BACK, 1, -0.05), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 46 },
-      { t: 113, pos: faceCam(BACK, 1, -0.02), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 42 },
+      { t: 112.15, pos: faceCam(BACK, 1, -0.05), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 46 },
+      { t: 116.2, pos: faceCam(BACK, 1, -0.02), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 42 },
     ],
   },
 ];
 
 const HOME_SHOTS: readonly Shot[] = [
   {
-    from: 175.2,
-    to: 180.2,
+    from: 176.6,
+    to: 181.6,
     drift: 0.006,
     keys: [
-      { t: 175.2, pos: faceCam(FRONT, 1, -0.24, 0.2), look: face(FRONT, 1), fov: 44 },
-      { t: 180.2, pos: faceCam(FRONT, 1, -0.2, 0.16), look: face(FRONT, 1), fov: 37 },
+      { t: 176.6, pos: faceCam(FRONT, 1, -0.24, 0.2), look: face(FRONT, 1), fov: 44 },
+      { t: 181.6, pos: faceCam(FRONT, 1, -0.2, 0.16), look: face(FRONT, 1), fov: 37 },
     ],
   },
 ];
 
 /** The blind on the Bill-Payer's window: down, up, down again. */
 function blindShare(t: number): number {
-  const down = smooth(t, 109.25, 109.85);
-  const up = smooth(t, 111.35, 111.75);
-  const again = smooth(t, 112.25, 112.7);
+  const down = smooth(t, 112.45, 113.05);
+  const up = smooth(t, 114.55, 114.95);
+  const again = smooth(t, 115.45, 115.9);
   return Math.max(0, Math.min(1, down - up + again));
 }
 
@@ -187,18 +178,18 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     }
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     if (home) {
-      act(fl, null, t > 177.6 ? 'angry' : 'frustrated');
-      act(gb, t > 176 ? 'argue-point' : null, 'happy');
+      act(fl, null, t > 179.0 ? 'angry' : 'frustrated');
+      act(gb, t > 177.4 ? 'argue-point' : null, 'happy');
       act(boss, null, 'smug');
       act(bp, null, 'asleep');
       act(no, 'phone', 'happy');
       return;
     }
-    act(fl, t >= 102.8 && t < 105.78 ? 'pose-arms-folded' : null, t >= 105.78 ? 'frustrated' : 'smug');
-    act(gb, t >= 105.78 && t < 108.9 ? 'pose-flex' : null, t >= 105.78 ? 'smug' : 'happy');
+    act(fl, t >= 106.0 && t < 108.98 ? 'pose-arms-folded' : null, t >= 108.98 ? 'frustrated' : 'smug');
+    act(gb, t >= 108.98 && t < 112.1 ? 'pose-flex' : null, t >= 108.98 ? 'smug' : 'happy');
     act(boss, null, 'happy');
-    act(bp, null, t >= 108.95 && t < 111.0 ? 'sleepy' : t >= 111 ? 'angry' : 'neutral');
-    act(no, t >= 111.0 && t < 112.3 ? 'argue-point' : null, t >= 111 ? 'happy' : 'neutral');
+    act(bp, null, t >= 112.15 && t < 114.2 ? 'sleepy' : t >= 114.2 ? 'angry' : 'neutral');
+    act(no, t >= 114.2 && t < 115.5 ? 'argue-point' : null, t >= 114.2 ? 'happy' : 'neutral');
   };
   return (
     <FilmStage shots={home ? HOME_SHOTS : GROUND_SHOTS} tone="agx" exposure={1.1} far={120}>
@@ -211,7 +202,7 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
         <SeatedRaccoon key={`${String(row)}-${String(seat)}`} row={row} seat={seat} who={who} />
       ))}
       {home ? null : <Blind row={BACK} />}
-      <AisleCrew from={home ? 175.2 : 101.2} />
+      <AisleCrew from={home ? 176.6 : 106.0} />
       <Actors
         cast={cast}
         who={WHO}

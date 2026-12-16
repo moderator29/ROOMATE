@@ -164,30 +164,30 @@ function intensity(t: number): number {
   if (t < 59.2) return 2;
   if (t < 66.2) return 3;
   if (t < 101.2) return 2;
-  if (t < 113) return 1;
-  if (t < 123.2) return 2.5;
+  if (t < 116.2) return 1;
+  if (t < 126.4) return 2.5;
   /* The train out to the coast: the groove, under the yoghurt row. */
-  if (t < 137.2) return 2;
+  if (t < 138.6) return 2;
   /* The lift: snow to sunlight. */
-  if (t < 166.2) return 4;
+  if (t < 167.6) return 4;
   /* The stop: "Bro. You are a tomato." Nothing but the sea. */
-  if (t < 170.4) return 0;
-  if (t < 180.2) return 1;
+  if (t < 171.8) return 0;
+  if (t < 181.6) return 1;
   /* Home: the game's own winter music box takes over (`renderMusic('winter')`). */
-  if (t < 190.75) return 0;
+  if (t < 192.15) return 0;
   /* The case bursts: the music stops a beat, then the end card's chord. */
-  if (t < 192.6) return 0;
+  if (t < 194.0) return 0;
   return 1;
 }
 
 /** The return home, film seconds: the music box until the case bursts. */
-const HOME_FROM = 180.2;
-const HOME_TO = 190.75;
+const HOME_FROM = 181.6;
+const HOME_TO = 192.15;
 /** The music box against the film's own theme: it is rendered hot. */
 const HOME_GAIN = 0.2;
 
 /** Up a whole tone for the lift. */
-const transposeAt = (t: number): number => (t >= 137.2 && t < 166.2 ? 2 : 0);
+const transposeAt = (t: number): number => (t >= 138.6 && t < 167.6 ? 2 : 0);
 
 function marimba(into: Track, hz: number, at: number, gain: number): void {
   const start = Math.round(at * RATE);
@@ -333,10 +333,10 @@ function music(left: Track, right: Track): void {
   /* Held chords: under the motto, and the end card's last word. */
   pad(left, [60, 64, 67, 72], 2.9, 3.6, 0.05);
   pad(right, [60, 64, 67, 72], 2.9, 3.6, 0.05);
-  pad(left, [48, 60, 64, 67, 72], 192.6, 6.0, 0.07);
-  pad(right, [48, 60, 64, 67, 76], 192.6, 6.0, 0.07);
-  marimba(left, midi(84), 192.65, 0.08);
-  marimba(right, midi(79), 192.7, 0.06);
+  pad(left, [48, 60, 64, 67, 72], 194.0, 6.0, 0.07);
+  pad(right, [48, 60, 64, 67, 76], 194.0, 6.0, 0.07);
+  marimba(left, midi(84), 194.05, 0.08);
+  marimba(right, midi(79), 194.1, 0.06);
 }
 
 /* -------------------------------------------------------------- ambience */
@@ -348,27 +348,27 @@ function ambience(amb: Track): void {
   bed(amb, 'tone-rain-glass', 0, 26.2, 0.35);
   bed(amb, 'tone-rain', 25.8, 59.4, 0.4);
   bed(amb, 'tone-snow-hush', 25.8, 41.6, 0.4);
-  bed(amb, 'tone-rain', 180.0, 192.8, 0.45);
-  bed(amb, 'tone-snow-hush', 180.0, 192.8, 0.4);
+  bed(amb, 'tone-rain', 181.4, 194.2, 0.45);
+  bed(amb, 'tone-snow-hush', 181.4, 194.2, 0.4);
   bed(amb, 'tone-street', 25.8, 41.6, 0.55);
   bed(amb, 'wind-light', 25.8, 41.6, 0.35);
   bed(amb, 'car-drive', 41.0, 59.4, 0.45);
   bed(amb, 'tone-runway', 59.0, 66.6, 0.7);
   bed(amb, 'walla-in-busy', 66.0, 101.4, 0.55);
-  bed(amb, 'ac-hum', 101.0, 113.2, 0.5);
-  bed(amb, 'train-cabin', 101.0, 113.2, 0.3);
-  bed(amb, 'tone-runway', 112.8, 123.4, 0.8);
-  bed(amb, 'tone-waves', 137.0, 175.4, 0.7);
-  bed(amb, 'gulls', 137.0, 175.4, 0.35);
-  bed(amb, 'walla-out-sparse', 137.0, 175.4, 0.3);
+  bed(amb, 'ac-hum', 101.0, 116.4, 0.5);
+  bed(amb, 'train-cabin', 101.0, 116.4, 0.3);
+  bed(amb, 'tone-runway', 116.0, 126.6, 0.8);
+  bed(amb, 'tone-waves', 138.4, 176.8, 0.7);
+  bed(amb, 'gulls', 138.4, 176.8, 0.35);
+  bed(amb, 'walla-out-sparse', 138.4, 176.8, 0.3);
   /* The train out: the platform, then the carriage at speed. */
-  bed(amb, 'walla-out-sparse', 123.0, 125.5, 0.35);
-  bed(amb, 'train-cabin', 125.3, 135.3, 0.4);
-  bed(amb, 'train-run', 127.4, 133.8, 0.45);
-  bed(amb, 'walla-out-sparse', 135.0, 137.4, 0.35);
-  bed(amb, 'ac-hum', 175.0, 180.4, 0.5);
-  bed(amb, 'tone-street', 180.0, 192.8, 0.55);
-  bed(amb, 'wind-light', 180.0, 192.8, 0.4);
+  bed(amb, 'walla-out-sparse', 126.2, 128.7, 0.35);
+  bed(amb, 'train-cabin', 128.3, 136.7, 0.4);
+  bed(amb, 'train-run', 130.0, 136.0, 0.45);
+  bed(amb, 'walla-out-sparse', 136.4, 138.8, 0.35);
+  bed(amb, 'ac-hum', 176.4, 181.8, 0.5);
+  bed(amb, 'tone-street', 181.4, 194.2, 0.55);
+  bed(amb, 'wind-light', 181.4, 194.2, 0.4);
 }
 
 function foley(fx: Track): void {
@@ -401,29 +401,31 @@ function foley(fx: Track): void {
   lay(fx, sound('switch'), 95.9, 0.6);
   lay(fx, sound('notice-chime'), 96.0, 0.35);
   /* The cabin: the chime, the bin, the blind war. */
-  lay(fx, sound('call-chime'), 101.5, 0.4);
-  for (const at of [109.25, 111.35, 112.25]) lay(fx, sound('blind'), at, 0.7);
+  lay(fx, sound('call-chime'), 105.95, 0.4);
+  /* Boarding: the crew's hello at the door, the belt's click. */
+  lay(fx, sound('latch'), 105.69, 0.55);
+  for (const at of [112.45, 114.55, 115.45]) lay(fx, sound('blind'), at, 0.7);
   /* The photo presses. */
-  for (const at of [152.4, 153.3, 154.1, 154.9, 155.7, 156.4]) lay(fx, sound('switch'), at, 0.55);
+  for (const at of [153.8, 154.7, 155.5, 156.3, 157.1, 157.8]) lay(fx, sound('switch'), at, 0.55);
   /* The tram at the halt: its bell, then away. */
   /* The train: the chime and the doors, the sit, the brakes, the doors behind him. */
-  lay(fx, sound('train-door-chime'), 123.25, 0.4);
-  lay(fx, sound('slide-open'), 123.45, 0.45);
-  lay(fx, sound('sit'), 125.65, 0.5);
-  lay(fx, sound('train-brakes'), 133.6, 0.45);
-  lay(fx, sound('train-door-chime'), 136.3, 0.3);
-  lay(fx, sound('bus-bell'), 159.6, 0.4);
-  lay(fx, sound('tram-pass'), 160.2, 0.5);
+  lay(fx, sound('train-door-chime'), 126.45, 0.4);
+  lay(fx, sound('slide-open'), 126.65, 0.45);
+  lay(fx, sound('sit'), 128.65, 0.5);
+  lay(fx, sound('train-brakes'), 135.7, 0.45);
+  lay(fx, sound('train-door-chime'), 137.8, 0.3);
+  lay(fx, sound('bus-bell'), 161.0, 0.4);
+  lay(fx, sound('tram-pass'), 161.6, 0.5);
   /* Home: a tomato into the snow, the case on the step, again. */
-  lay(fx, sound('cloth'), 183.9, 0.7);
-  lay(fx, sound('splash', 'lowpass=f=900'), 183.92, 0.35);
-  lay(fx, sound('cloth'), 190.0, 0.5);
-  lay(fx, sound('clatter'), 190.75, 0.75);
-  lay(fx, sound('zip'), 190.7, 0.5);
+  lay(fx, sound('cloth'), 185.3, 0.7);
+  lay(fx, sound('splash', 'lowpass=f=900'), 185.32, 0.35);
+  lay(fx, sound('cloth'), 191.4, 0.5);
+  lay(fx, sound('clatter'), 192.15, 0.75);
+  lay(fx, sound('zip'), 192.1, 0.5);
   /* A key turning on every title. */
   for (const title of TAKE_OFF_TITLES) lay(fx, sound('lock'), title.at, 0.45);
   lay(fx, sound('lock'), 2.9, 0.4);
-  lay(fx, sound('lock'), 192.6, 0.4);
+  lay(fx, sound('lock'), 194.0, 0.4);
 }
 
 /* -------------------------------------------------------------------- mix */
@@ -510,10 +512,10 @@ function main(): void {
   extra(voice, 'freeloader-ow', 34.5, 0.9);
   extra(voice, 'freeloader-munch', 84.6, 0.6);
   extra(voice, 'nightowl-snore', 86.3, 0.6);
-  extra(voice, 'boss-whoo', 119.5, 0.8);
-  extra(voice, 'boss-laugh', 171.1, 0.6);
-  extra(voice, 'freeloader-hiss', 183.95, 0.8);
-  extra(voice, 'billpayer-sigh', 191.75, 0.7);
+  extra(voice, 'boss-whoo', 122.7, 0.8);
+  extra(voice, 'boss-laugh', 172.5, 0.6);
+  extra(voice, 'freeloader-hiss', 185.35, 0.8);
+  extra(voice, 'billpayer-sigh', 193.15, 0.7);
 
   /* The airport's own voices, each in a gap between the lines. */
   const pa = track();
@@ -531,7 +533,7 @@ function main(): void {
   tryAt('ANN-05', 66.25, TANNOY, 0.2);
   /* After the X-ray found the sandwich. */
   tryAt('ANN-07', 86.05, TANNOY, 0.24);
-  tryAt('ATC-07', 120.05, RADIO, 0.3);
+  tryAt('ATC-07', 123.25, RADIO, 0.3);
   const paHeard = envelope(pa);
 
   const amb = track();

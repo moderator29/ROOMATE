@@ -21,12 +21,12 @@ export const DIPS: readonly Dip[] = [
   { at: 66.2, half: 0.35, colour: '#0f1012' },
   { at: 101.2, half: 0.35, colour: '#0f1012' },
   /* The match cut: the window's cloud whites the frame out and opens on the coast. */
-  { at: 123.2, half: 0.7, colour: '#fbfaf7' },
+  { at: 126.4, half: 0.7, colour: '#fbfaf7' },
   /* Off the train into the sun: the coast opens from above. */
-  { at: 137.2, half: 0.35, colour: '#fbfaf7' },
-  { at: 175.2, half: 0.45, colour: '#0f1012' },
-  { at: 180.2, half: 0.35, colour: '#fbfaf7' },
-  { at: 192.6, half: 0.6, colour: '#0f1012' },
+  { at: 138.6, half: 0.35, colour: '#fbfaf7' },
+  { at: 176.6, half: 0.45, colour: '#0f1012' },
+  { at: 181.6, half: 0.35, colour: '#fbfaf7' },
+  { at: 194.0, half: 0.6, colour: '#0f1012' },
 ];
 
 /** A route drawn on a map card, from one place to the next. */
@@ -49,16 +49,16 @@ export const ROUTE_MAPS: readonly RouteMap[] = [
     detail: '24 min · the long way',
   },
   {
-    from: 119.8,
-    to: 123.2,
+    from: 123.0,
+    to: 126.4,
     kind: 'air',
     start: 'Riverside',
     end: 'Gull Point',
     detail: 'Flight 3B · 2 h 10',
   },
   {
-    from: 172.0,
-    to: 175.2,
+    from: 173.4,
+    to: 176.6,
     kind: 'air',
     start: 'Gull Point',
     end: 'Riverside',
@@ -77,7 +77,7 @@ export const INSERTS: readonly Insert[] = [
   { from: 51.6, to: 53.2, kind: 'satnav' },
   { from: 79.4, to: 81.0, kind: 'xray' },
   /* The take-off, seen through the cabin window: the frame round the picture. */
-  { from: 113, to: 115.6, kind: 'window' },
+  { from: 116.2, to: 118.8, kind: 'window' },
 ];
 
 /** A stretch of play shown with the game's HUD and the player's thumb. */
@@ -123,11 +123,11 @@ export const PLAY_MOMENTS: readonly PlayMoment[] = [
     place: 'Gate 2 · Boarding',
   },
   {
-    from: 151.6,
-    to: 157.2,
+    from: 153.0,
+    to: 158.6,
     action: 'Photo',
     icon: 'camera',
-    presses: [152.4, 153.3, 154.1, 154.9, 155.7, 156.4],
+    presses: [153.8, 154.7, 155.5, 156.3, 157.1, 157.8],
     clock: '13:00',
     place: 'Gull Point · Beach',
     counter: { label: 'Photos', from: 411, perPress: 1 },

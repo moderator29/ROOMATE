@@ -55,12 +55,16 @@ function seatZ(row: number): number {
   return cabinRowZ(row) + C.sitForward;
 }
 
-/** Over the seat backs of the row ahead, looking back at a seat's face. */
+/*
+ * Over the seat backs of the row ahead, looking down at a seat's face. A
+ * raccoon sat at his true size has his face below those seat backs, so the
+ * lens is high and close enough that its line to his face clears them.
+ */
 function faceCam(row: number, seat: number, dx = 0, lean = 0): readonly [number, number, number] {
-  return [cabinSeatX(seat) + dx, 1.44 + lean, seatZ(row) + 1.2];
+  return [cabinSeatX(seat) + dx, 1.62 + lean, seatZ(row) + 1.0];
 }
 function face(row: number, seat: number): readonly [number, number, number] {
-  return [cabinSeatX(seat), 1.02, seatZ(row)];
+  return [cabinSeatX(seat), 0.8, seatZ(row)];
 }
 
 const GROUND_SHOTS: readonly Shot[] = [
@@ -69,8 +73,8 @@ const GROUND_SHOTS: readonly Shot[] = [
     to: 108.98,
     drift: 0.006,
     keys: [
-      { t: 106.0, pos: faceCam(FRONT, 1, 0.1), look: face(FRONT, 0.6), fov: 46 },
-      { t: 108.98, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.6), fov: 40 },
+      { t: 106.0, pos: faceCam(FRONT, 1, 0.1), look: face(FRONT, 0.6), fov: 52 },
+      { t: 108.98, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.6), fov: 46 },
     ],
   },
   {
@@ -78,8 +82,8 @@ const GROUND_SHOTS: readonly Shot[] = [
     to: 112.15,
     drift: 0.006,
     keys: [
-      { t: 108.98, pos: faceCam(FRONT, 0, -0.2), look: face(FRONT, 0), fov: 40 },
-      { t: 112.15, pos: faceCam(FRONT, 0, -0.18), look: face(FRONT, 0), fov: 35 },
+      { t: 108.98, pos: faceCam(FRONT, 0, -0.2), look: face(FRONT, 0), fov: 44 },
+      { t: 112.15, pos: faceCam(FRONT, 0, -0.18), look: face(FRONT, 0), fov: 39 },
     ],
   },
   {
@@ -87,8 +91,8 @@ const GROUND_SHOTS: readonly Shot[] = [
     to: 116.2,
     drift: 0.006,
     keys: [
-      { t: 112.15, pos: faceCam(BACK, 1, -0.05), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 46 },
-      { t: 116.2, pos: faceCam(BACK, 1, -0.02), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 42 },
+      { t: 112.15, pos: faceCam(BACK, 1, -0.05), look: [1.3, 0.84, seatZ(BACK) + 0.05], fov: 52 },
+      { t: 116.2, pos: faceCam(BACK, 1, -0.02), look: [1.3, 0.84, seatZ(BACK) + 0.05], fov: 46 },
     ],
   },
 ];
@@ -99,8 +103,8 @@ const HOME_SHOTS: readonly Shot[] = [
     to: 181.6,
     drift: 0.006,
     keys: [
-      { t: 176.6, pos: faceCam(FRONT, 1, -0.24, 0.2), look: face(FRONT, 1), fov: 44 },
-      { t: 181.6, pos: faceCam(FRONT, 1, -0.2, 0.16), look: face(FRONT, 1), fov: 37 },
+      { t: 176.6, pos: faceCam(FRONT, 1, 0.06), look: face(FRONT, 1), fov: 48 },
+      { t: 181.6, pos: faceCam(FRONT, 1, 0.04, -0.02), look: face(FRONT, 1), fov: 41 },
     ],
   },
 ];

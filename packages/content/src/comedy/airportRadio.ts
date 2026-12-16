@@ -85,12 +85,12 @@ export const AIRPORT_RADIO: readonly AirportRadioLine[] = [
     true,
   ),
   /* The hall. */
-  hall('ANN-01', 'Bandit Air flight two-one-four to Saltmere Coast is now boarding at gate one.'),
+  hall('ANN-01', 'ROOMATE flight two-one-four to Saltmere Coast is now boarding at gate one.'),
   hall('ANN-02', 'Now boarding rows twenty to thirty. Please have your boarding pass ready.'),
-  hall('ANN-03', 'This is the final call for Hopscotch flight five-zero-two to Whitepine.'),
+  hall('ANN-03', 'This is the final call for ROOMATE flight five-zero-two to Whitepine.'),
   hall(
     'ANN-04',
-    'Lumen flight eight-one-six is delayed by fifteen minutes. Thank you for your patience.',
+    'ROOMATE flight eight-one-six is delayed by fifteen minutes. Thank you for your patience.',
   ),
   hall('ANN-05', 'Welcome to Riverside International. Please mind the moving walkway.'),
   hall('ANN-06', 'Please keep your bags with you. Unattended snacks will be eaten.', true),

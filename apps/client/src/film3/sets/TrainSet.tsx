@@ -62,11 +62,14 @@ const OUT_CUT: Cut = {
     inside: false,
   },
 };
-/* Down the car to the row by the far door, close enough to read their bubbles. */
+/*
+ * Square on to the row by the far door, at a raccoon's eye height: both faces
+ * in profile, the bubbles over them, the middle pole off to one side.
+ */
 const ROW: TrainRideShot = {
-  eye: [DOOR_X + 2.6, 1.5, TRACK_Z + 0.55],
-  at: [DOOR_X + 6.2, 1.25, TRACK_Z + 0.1],
-  fov: 46,
+  eye: [DOOR_X + 6.6, 0.95, TRACK_Z - 0.95],
+  at: [DOOR_X + 6.2, 0.8, TRACK_Z + 0.15],
+  fov: 56,
   inside: true,
 };
 const CUTS: readonly Cut[] = [

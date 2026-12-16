@@ -32,12 +32,14 @@ interface Cut {
 }
 
 const FIRST: Cut = { from: 0, to: 1.4, ride: 1.0, shot: 'bridge' };
-/* The belt clicks 20.29 s into the flight from 15A (`flightRideBeats`). */
-const LAST: Cut = { from: 3.6, to: 4.8, ride: 19.4, shot: 'belt' };
+/*
+ * Sat, then the belt: one held seat shot, so the click lands 20.29 s into the
+ * flight from 15A (`flightRideBeats`), 105.69 s into the film.
+ */
+const LAST: Cut = { from: 2.6, to: 4.8, ride: 18.4, shot: 'seat' };
 const CUTS: readonly Cut[] = [
   FIRST,
   { from: 1.4, to: 2.6, ride: 9.6, shot: 'aisle' },
-  { from: 2.6, to: 3.6, ride: 17.6, shot: 'seat' },
   LAST,
 ];
 

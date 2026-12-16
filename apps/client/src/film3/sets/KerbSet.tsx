@@ -113,18 +113,18 @@ const SHOTS: readonly Shot[] = [
     to: 39.95,
     rel: true,
     keys: [
-      { t: 37.45, pos: [0.06, 1.25, 0.68], look: [0.42, 1.1, -0.2], fov: 52 },
-      { t: 39.95, pos: [0.08, 1.24, 0.62], look: [0.42, 1.1, -0.2], fov: 46 },
+      { t: 37.45, pos: [0.3, 1.2, 0.68], look: [0.42, 1.02, -0.2], fov: 50 },
+      { t: 39.95, pos: [0.32, 1.19, 0.62], look: [0.42, 1.02, -0.2], fov: 45 },
     ],
   },
-  /* The mirror's view back down the car, the dials lit: "They do not." */
+  /* Through the rear window on his side, the dials lit behind: "They do not." */
   {
     from: 39.95,
     to: 41.2,
     rel: true,
     keys: [
-      { t: 39.95, pos: [-0.04, 1.36, 0.28], look: [0.02, 1.04, -0.9], fov: 64 },
-      { t: 41.2, pos: [-0.04, 1.35, 0.24], look: [0.02, 1.04, -0.9], fov: 60 },
+      { t: 39.95, pos: [-1.55, 1.36, -0.5], look: [-0.42, 1.14, -1.0], fov: 40 },
+      { t: 41.2, pos: [-1.5, 1.35, -0.55], look: [-0.42, 1.14, -1.0], fov: 37 },
     ],
   },
 ];

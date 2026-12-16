@@ -86,7 +86,7 @@ export function Festoons({ night }: { readonly night: number }): React.JSX.Eleme
       made.mesh.geometry.dispose();
       made.material.dispose();
       made.wire.geometry.dispose();
-      (made.wire.material as LineBasicMaterial).dispose();
+      (made.wire.material).dispose();
     },
     [made],
   );

@@ -17,6 +17,9 @@ import { LANDSIDE } from './landsidePlan.ts';
 
 const L = LANDSIDE;
 
+/** Along the road, where the median has no palms: the stretch in front of the hall's doors. */
+const FRONT_CLEAR = [-24, 72] as const;
+
 /** A flat slab whose top is at a height, so roads and paving never share a plane. */
 function slab(
   s: Structure,
@@ -168,7 +171,9 @@ function buildRoads(s: Structure): void {
   /* Palms along the median, street lights between them. */
   let seed = 3;
   for (let x = x0 + 10; x < x1; x += 18) {
-    palm(s, x, (m0 + m1) / 2, 7.5 + (seed % 4) * 0.6, seed);
+    /* The median in front of the doors stays open: the terminal's face is read across it. */
+    const clear = x > FRONT_CLEAR[0] && x < FRONT_CLEAR[1];
+    if (!clear) palm(s, x, (m0 + m1) / 2, 7.5 + (seed % 4) * 0.6, seed);
     seed += 1;
     s.cylinder('steel', [x + 9, 0.34, (m0 + m1) / 2], 0.09, 0.14, 9, 8);
     s.box('steel', [x + 9, 9.3, (m0 + m1) / 2], [0.25, 0.2, 5.2]);

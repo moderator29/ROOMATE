@@ -1,7 +1,10 @@
 /**
- * The landside's moving and parked vehicles on screen: one instanced mesh
- * per kind and material, placed each frame from `landsideTraffic`, each
- * body tinted from its kind's paints.
+ * The landside's moving and parked vehicles on screen, placed each frame
+ * from `landsideTraffic`. Near the terminal, the road's cars, taxis and
+ * buses are the city's own fleet (`world/vehicle/`): modelled bodies,
+ * plates, badges, lamps and raccoons at the wheel. Further out, and in the
+ * car parks, they are the far tier: one instanced mesh per kind and
+ * material, each body tinted from its kind's paints.
  */
 
 import { useEffect, useMemo } from 'react';
@@ -16,11 +19,18 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
+import {
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+  VEHICLE_LOOK,
+  type VehicleKindId,
+} from '@roomate/content';
+import type { DrawnVehicle } from '../../vehicle/drawn.ts';
+import { VehicleFleetMesh, useFleetHandle } from '../../vehicle/VehicleFleet.tsx';
 import { airfieldMinute } from '../airfieldClock.ts';
 import { Structure } from '../buildings/structure.ts';
 import { structureMaterials } from '../buildings/structureMaterials.ts';
-import { MONORAIL, TRAIN, landsideTraffic, type TrafficKind } from './landsideTraffic.ts';
+import { LANDSIDE } from '../buildings/landsidePlan.ts';
+import { LANES, MONORAIL, TRAIN, landsideTraffic, type TrafficKind } from './landsideTraffic.ts';
 
 const KINDS: readonly TrafficKind[] = ['car', 'taxi', 'bus', 'monorail', 'train'];
 
@@ -40,6 +50,23 @@ const PAINTS: Readonly<Record<TrafficKind, readonly string[]>> = {
   monorail: ['#eef0f1'],
   train: ['#e9eaea'],
 };
+
+/** Along the road, the stretch in front of the terminal drawn with the near fleet. */
+const NEAR_X = [-130, 180] as const;
+/** The road's far edge: anything south of it is in a car park. */
+const ROAD_END_Z = LANDSIDE.throughRoad[1] + 1;
+/** How many vehicles the road carries, so the near fleet has a slot for each. */
+const ROAD_VEHICLES = LANES.reduce((sum, lane) => sum + lane.vehicles, 0);
+/** The near fleet's kinds for a far-tier kind: cars vary by a hash of the vehicle. */
+const NEAR_CARS: readonly VehicleKindId[] = ['compact', 'hatchback', 'sedan', 'family', 'suv'];
+const WHEEL_R = 0.33;
+
+function nearKind(kind: TrafficKind, id: number): VehicleKindId | null {
+  if (kind === 'taxi') return 'flagcar';
+  if (kind === 'bus') return 'city-bus';
+  if (kind === 'car') return NEAR_CARS[id % NEAR_CARS.length] ?? 'sedan';
+  return null;
+}
 
 function wheel(s: Structure, x: number, y: number, z: number, r: number): void {
   const tyre = new CylinderGeometry(r, r, 0.24, 12);
@@ -116,7 +143,9 @@ const BUILD: Readonly<Record<TrafficKind, (s: Structure) => void>> = {
   },
 };
 
-export function LandsideTraffic(): React.JSX.Element {
+export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.Element {
+  const near = useFleetHandle();
+  const night = hour < 7 || hour >= 17.5;
   const fleets = useMemo(() => {
     const materials = structureMaterials();
     return KINDS.map((kind) => {
@@ -168,10 +197,34 @@ export function LandsideTraffic(): React.JSX.Element {
     [fleets],
   );
 
+  const drawn = useMemo<DrawnVehicle[]>(() => [], []);
+
   useFrame(() => {
     const seconds = airfieldMinute() * RAIL_REAL_SECONDS_PER_SIM_MINUTE;
     s.counts.clear();
+    drawn.length = 0;
+    const head = night ? VEHICLE_LOOK.levels.headNight : VEHICLE_LOOK.levels.headDay;
+    const tail = night ? VEHICLE_LOOK.levels.tailNight : VEHICLE_LOOK.levels.tailDay;
+    let index = 0;
     for (const v of landsideTraffic(seconds)) {
+      const road = index < ROAD_VEHICLES && v.z < ROAD_END_Z;
+      const roadId = index;
+      index += 1;
+      const kindId = road && v.x > NEAR_X[0] && v.x < NEAR_X[1] ? nearKind(v.kind, roadId) : null;
+      if (kindId !== null) {
+        drawn.push({
+          x: v.x,
+          z: v.z,
+          facing: v.yaw,
+          kindId,
+          colour: PAINTS[v.kind][v.paint % PAINTS[v.kind].length] ?? '#ffffff',
+          spin: (v.x * Math.sign(Math.sin(v.yaw))) / WHEEL_R,
+          lamps: { head, tail, indicator: 'none', reverse: false },
+          /* A stable id per road vehicle, so its riders stay the same raccoons. */
+          sound: { id: roadId + 1, speedMps: 0 },
+        });
+        continue;
+      }
       const fleet = s.byKind.get(v.kind);
       const i = s.counts.get(v.kind) ?? 0;
       if (fleet === undefined || i >= CAPACITY[v.kind]) continue;
@@ -186,6 +239,7 @@ export function LandsideTraffic(): React.JSX.Element {
         if (paint !== undefined && mesh.name.endsWith('-paint')) mesh.setColorAt(i, paint);
       }
     }
+    near.current?.write(drawn, 0, ROAD_VEHICLES);
     for (const { kind, meshes } of fleets) {
       const n = s.counts.get(kind) ?? 0;
       for (const mesh of meshes) {
@@ -201,6 +255,7 @@ export function LandsideTraffic(): React.JSX.Element {
       {fleets.flatMap(({ meshes }) =>
         meshes.map((mesh) => <primitive key={mesh.name} object={mesh} />),
       )}
+      <VehicleFleetMesh capacity={ROAD_VEHICLES} handle={near} sky={night ? 'night' : 'day'} />
     </group>
   );
 }

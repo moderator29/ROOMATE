@@ -1,6 +1,6 @@
 # Sound
 
-42 items: 36 film, 6 later. Done 2, in progress 4, assigned 10, open 25, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+43 items: 37 film, 6 later. Done 2, in progress 4, assigned 10, open 26, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Sound
 
@@ -88,3 +88,11 @@ Sound in play, read in `apps/client/src/audio/verbVoice.ts`, `apps/client/src/au
 | ------- | ------------------------------------ | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
 | SND-041 | Cooking a meal sounds like a kettle. | S    | M      | C    | film  | open   | Widen `VerbVoice.loop` to take `griddleSizzle`, and give `cook` the sizzle at a low gain from the hob. Keep the kettle for `brew`. Update the verb voice test.                                                                                                                       | new      |
 | SND-042 | Desk bits make no world sound.       | S    | M      | B, C | film  | open   | When the bodies land (COM-135), play the object's own sound for each `use` beat from `VERB_SOUND`, `knock` or `doorbell` for a door beat, `putDown` for `place`, and a floor thud for `slip` and `fall`, at the object's point. One table in `packages/content`, beat kind to sound. | new      |
+
+## Wave 157 (16 December): the silent first purchase
+
+Buying at a pavement counter, the first thing chapter one asks a player to do, read in `apps/client/src/world/venue/CounterPanel.tsx` on integration at 67441f8f. A good buy plays only the plain button tap (`CounterPanel.tsx:126-131`), and the keeper says goodbye. Every other till in the game rings: the activity desk, the Mend and the airport play `till` on a paid action (`ActivityDesk.tsx:180`, `MendVisit.tsx:241`). The counter is the one place a new player pays on day one, and it is the quietest (SND-043).
+
+| Id      | Item                                        | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                  | Replaces |
+| ------- | ------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SND-043 | Buying at a counter does not ring the till. | S    | M      | C    | film  | open   | On `done.ok` play `till`, placed at the counter, and give the jar chip in the HUD the same small coin pulse the Mend uses. A refused buy keeps the plain tap. | new      |

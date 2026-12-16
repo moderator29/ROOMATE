@@ -94,6 +94,7 @@ export * from './vehicle/models/index.js';
 export * from './rail/index.js';
 export * from './coast/rail.js';
 export * from './coast/beach.js';
+export * from './season.js';
 export * from './districts/surfaces.js';
 export * from './districts/landforms.js';
 export * from './districts/coastTown.js';

@@ -16,6 +16,7 @@
 
 import { useEffect, useRef } from 'react';
 import { clampPosition, positionFromPinch, positionFromWheel, touchSpan } from './zoomGesture.ts';
+import { isTyping } from './typing.ts';
 
 /** Where the player has put the camera on the ladder, and whether they are moving it. */
 export interface ZoomGesture {
@@ -82,7 +83,7 @@ export function useZoomGesture(
 
     /** A whole level at a time, for a keyboard. */
     const onKey = (event: KeyboardEvent): void => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
       const step = event.key === '+' || event.key === '=' ? -1 : event.key === '-' ? 1 : 0;
       if (step === 0) return;
       moved(clampPosition(Math.round(state.position) + step, topIndex()));

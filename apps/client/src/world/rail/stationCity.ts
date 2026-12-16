@@ -122,6 +122,14 @@ function tower(block: Block, i: number): CityTower {
   };
 }
 
+/** The ground plan of each block round the station: its footprint, for the pavements and lamps. */
+export const STATION_BLOCK_FEET: readonly {
+  readonly x: number;
+  readonly z: number;
+  readonly w: number;
+  readonly d: number;
+}[] = blocks().map(({ x, z, w, d }) => ({ x, z, w, d }));
+
 /** Whether a skyline tower stands clear of the film's aerial eye. */
 function clearOfLens(skyline: CityTower): boolean {
   const [ex, , ez] = RAIL_FILM_SHOTS.aerial.from.eye;

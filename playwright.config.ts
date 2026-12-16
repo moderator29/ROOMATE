@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+import { worktreePort } from './tools/dev/worktree.ts';
 
 /**
  * The four playing sizes from CLAUDE.md section 3, phone landscape first,
@@ -66,8 +67,20 @@ const LAUNCH = {
   args: [...CHROMIUM_ARGS],
 };
 
+/**
+ * This checkout's own dev-server port. It was 5173 for every worktree, and
+ * with `reuseExistingServer` a run quietly tested whichever worktree's
+ * server already held that port. Now each worktree has its own port, derived
+ * from its path (`tools/dev/worktree.ts`, `E2E_PORT` to choose one), and the
+ * global setup refuses a server whose page names another worktree. On CI
+ * there is one checkout, so the port is simply a different number.
+ */
+const PORT = worktreePort();
+const LOCAL_URL = `http://localhost:${String(PORT)}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
+  globalSetup: './tests/e2e/worktree-guard.ts',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
@@ -77,7 +90,7 @@ export default defineConfig({
   ...(process.env['CI'] ? { workers: 1 } : {}),
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
-    baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5173',
+    baseURL: process.env['E2E_BASE_URL'] ?? LOCAL_URL,
     trace: 'off',
     launchOptions: LAUNCH,
   },
@@ -112,8 +125,8 @@ export default defineConfig({
            * before the first test. The CI job was unverifiable locally
            * without it.
            */
-          command: 'pnpm --filter @roomate/client exec vite --port 5173 --strictPort --bypass-lock',
-          url: 'http://localhost:5173',
+          command: `pnpm --filter @roomate/client exec vite --port ${String(PORT)} --strictPort --bypass-lock`,
+          url: LOCAL_URL,
           reuseExistingServer: !process.env['CI'],
           timeout: 120_000,
         },

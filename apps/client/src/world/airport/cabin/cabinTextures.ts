@@ -54,24 +54,68 @@ export function flightMapTexture(): Texture | null {
   return finish(g);
 }
 
-/** The view through a window: the field from the ground, or cloud from above it. */
+/** A soft cloud: overlapping puffs, lit from above, grey underneath. */
+function cloud(g: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  const puffs: readonly (readonly [number, number, number])[] = [
+    [0, 0, 1],
+    [-0.9, 0.25, 0.7],
+    [0.95, 0.2, 0.75],
+    [-0.35, -0.45, 0.65],
+    [0.45, -0.4, 0.6],
+    [1.7, 0.4, 0.5],
+    [-1.6, 0.45, 0.45],
+  ];
+  for (const [dx, dy, r] of puffs) {
+    const cx = x + dx * size;
+    const cy = y + dy * size;
+    const radius = r * size;
+    const shade = g.createRadialGradient(cx, cy - radius * 0.4, radius * 0.1, cx, cy, radius);
+    shade.addColorStop(0, 'rgba(255,255,255,1)');
+    shade.addColorStop(0.7, 'rgba(244,247,250,0.95)');
+    shade.addColorStop(1, 'rgba(214,224,234,0)');
+    g.fillStyle = shade;
+    g.beginPath();
+    g.arc(cx, cy, radius, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+/**
+ * The view through a window: the field from the ground, or from above the
+ * weather a deep blue sky over a floor of bright cumulus. Painted darker than
+ * it reads, since the pane glows: kept below white, a window is a view and
+ * not a lamp.
+ */
 export function windowTexture(airborne: boolean): Texture | null {
-  const g = canvas(64, 96);
+  const g = canvas(128, 192);
   if (g === null) return null;
-  const sky = g.createLinearGradient(0, 0, 0, 96);
+  const sky = g.createLinearGradient(0, 0, 0, 192);
   if (airborne) {
-    sky.addColorStop(0, '#5f9fd6');
-    sky.addColorStop(0.55, '#bcd9ef');
-    sky.addColorStop(0.62, '#ffffff');
-    sky.addColorStop(1, '#e6eef4');
+    sky.addColorStop(0, '#2f6fae');
+    sky.addColorStop(0.45, '#6fa6d6');
+    sky.addColorStop(0.6, '#b9d5ea');
+    sky.addColorStop(1, '#dfe9f1');
   } else {
-    sky.addColorStop(0, '#9fc4e2');
-    sky.addColorStop(0.55, '#dbe7ef');
-    sky.addColorStop(0.58, '#8b9b7a');
-    sky.addColorStop(0.66, '#5c6166');
+    sky.addColorStop(0, '#6f9ec6');
+    sky.addColorStop(0.5, '#b8cfe0');
+    sky.addColorStop(0.56, '#7f8f72');
+    sky.addColorStop(0.64, '#5c6166');
     sky.addColorStop(1, '#6d7276');
   }
   g.fillStyle = sky;
-  g.fillRect(0, 0, 64, 96);
+  g.fillRect(0, 0, 128, 192);
+  if (airborne) {
+    /* A thin high streak, then the deck of cloud below the wing line. */
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    g.fillRect(10, 40, 70, 3);
+    cloud(g, 36, 120, 16);
+    cloud(g, 100, 132, 20);
+    cloud(g, 60, 158, 24);
+    cloud(g, 10, 170, 22);
+    cloud(g, 118, 176, 18);
+  } else {
+    cloud(g, 40, 50, 9);
+    cloud(g, 104, 38, 7);
+  }
   return finish(g);
 }

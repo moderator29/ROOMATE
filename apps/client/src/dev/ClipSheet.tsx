@@ -2,7 +2,8 @@
  * Dev only: raccoons playing authored clips side by side, full body.
  *
  * `?clips=<character>[&only=a,b][&cols=n]` puts one raccoon in a row of
- * clips; `?clips=all&clip=<name>` puts the cast in one clip. With `&step`
+ * clips (`only` also takes `idle`, `walk`, `run` and `sit`, the gaits and the
+ * seat he plays from his own speed and action); `?clips=all&clip=<name>` puts the cast in one clip. With `&step`
  * the clock is the page's, not the wall's: `window.roomateStep(seconds)`
  * advances every raccoon by that much in thirtieths of a second, so a
  * screenshot or a capture is the same frame every time.
@@ -15,6 +16,7 @@ import {
   AUTHORED_CLIPS,
   EXPRESSIONS,
   FACE_RIGS,
+  MOVEMENT,
   type AuthoredClip,
   type CharacterId,
   type Expression,
@@ -31,7 +33,19 @@ interface Cell {
   readonly label: string;
   /** The feeling he wears, so its posture shows (`&moods=`). */
   readonly expression?: Expression;
+  /** Metres a second on the spot, for a gait cell. */
+  readonly speed?: number;
+  /** Sat down, for the seat cell. */
+  readonly sit?: boolean;
 }
+
+/** Cells that are not clips but what the rig plays from speed and action, in the order they line up. */
+const GAITS: Readonly<Record<string, Omit<Cell, 'characterId'>>> = {
+  idle: { clip: null, label: 'idle' },
+  walk: { clip: null, label: 'walk', speed: MOVEMENT.walkSpeed },
+  run: { clip: null, label: 'run', speed: MOVEMENT.runSpeed },
+  sit: { clip: null, label: 'sit', sit: true },
+};
 
 const SPACING = 1.05;
 const ROW_GAP = 1.5;
@@ -50,8 +64,8 @@ function Body({
     z,
     /* A feeling's posture reads in profile, so a mood cell turns side-on. */
     facing: cell.expression === undefined ? 0 : Math.PI / 2,
-    speed: 0,
-    action: null,
+    speed: cell.speed ?? 0,
+    action: cell.sit === true ? 'sit' : null,
     clip: cell.clip,
     expression: cell.expression ?? null,
   });
@@ -128,10 +142,11 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
     const only = query.get('only');
     const list =
       only === null ? AUTHORED_CLIPS : AUTHORED_CLIPS.filter((c) => only.split(',').includes(c));
-    const cells = list.map((clip) => ({ characterId: id, clip, label: clip }));
-    return only?.split(',').includes('idle') === true
-      ? [{ characterId: id, clip: null, label: 'idle' }, ...cells]
-      : cells;
+    const gaits = (only?.split(',') ?? []).flatMap((name) => {
+      const gait = GAITS[name];
+      return gait ? [{ characterId: id, ...gait }] : [];
+    });
+    return [...gaits, ...list.map((clip) => ({ characterId: id, clip, label: clip }))];
   }, [who, query]);
   const cols = Number(query.get('cols') ?? '') || Math.min(cells.length, 6);
   const rows = Math.ceil(cells.length / cols);

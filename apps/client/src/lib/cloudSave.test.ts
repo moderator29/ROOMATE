@@ -71,7 +71,7 @@ describe('the cloud snapshot', () => {
     expect(device.getItem('roomate.help.v1')).toBe('{"seen":{}}');
   });
 
-  it('reads the level and day the leaderboard columns carry, and survives junk', () => {
+  it('reads the level and day a save holds, and survives junk', () => {
     expect(summarise(takeSnapshot(storage(SAVE)))).toEqual({ level: 1, day: 12 });
     expect(summarise(takeSnapshot(storage({ 'roomate.profile.v2': '{not json' })))).toEqual({
       level: 1,

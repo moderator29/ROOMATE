@@ -26,7 +26,9 @@ export function useDressingHere(afterSeconds: number): boolean {
 
 /** True once something that is `late` may be asked for; at once if it is not. */
 export function useArriveLate(late: boolean, afterSeconds: number): boolean {
-  const playerIn = usePlayerIn();
+  /* In the game a player is always coming, so the wait lasts until their model is in. */
+  const inGame = useContext(DressLate);
+  const playerIn = usePlayerIn(late && inGame);
   const [here, setHere] = useState(!late);
   useEffect(() => {
     if (here || !playerIn) return;

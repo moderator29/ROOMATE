@@ -11,10 +11,11 @@
 
 import { useMemo } from 'react';
 import type { CoastTramPose, CrossingState } from '@roomate/sim';
-import { COAST_TOWN_LAND } from '@roomate/content';
+import { COAST_TOWN_LAND, type CoastDetail } from '@roomate/content';
 import { Planting } from '../landscape/Planting.tsx';
 import { Landforms } from '../districts/Landforms.tsx';
 import { Apartments } from './Apartments.tsx';
+import { MergeLocal } from './MergeLocal.tsx';
 import { Crossing } from './Crossing.tsx';
 import { Ground } from './Ground.tsx';
 import { Overhead } from './Overhead.tsx';
@@ -26,7 +27,15 @@ import { Tram } from './Tram.tsx';
 import { useCoastMaterials } from './coastMaterials.ts';
 import { coastPlanting } from './coastPlanting.ts';
 
+/** The town's fixed parts are batched in strips this long, so the camera culls what is behind it. */
+const COAST_STRIP_METRES = 180;
+
+/** Past this far off the camera, metres, a strip's overhead wires are left off. */
+const COAST_WIRES_TO_M = 110;
+
 interface CoastPlaceProps {
+  /** What this tier draws (`COAST_DETAIL`). */
+  readonly detail: CoastDetail;
   readonly night: boolean;
   readonly minuteRef: { readonly current: number };
   readonly crossingRef: { readonly current: CrossingState };
@@ -34,6 +43,7 @@ interface CoastPlaceProps {
 }
 
 export function CoastPlace({
+  detail,
   night,
   minuteRef,
   crossingRef,
@@ -41,17 +51,30 @@ export function CoastPlace({
 }: CoastPlaceProps): React.JSX.Element {
   const m = useCoastMaterials(night);
   const plants = useMemo(coastPlanting, []);
+  const crowns = useMemo(
+    () => ({ share: detail.crownShare, detail: detail.crownDetail, groundStep: detail.hillStep }),
+    [detail.crownShare, detail.crownDetail, detail.hillStep],
+  );
   return (
     <group>
-      <Landforms specs={COAST_TOWN_LAND} />
+      <Landforms specs={COAST_TOWN_LAND} crowns={crowns} />
       <Ground />
-      <Track materials={m} />
-      <Roads materials={m} crossingRef={crossingRef} />
-      <Crossing materials={m} crossingRef={crossingRef} night={night} />
-      <Overhead materials={m} />
-      <Platform materials={m} night={night} />
-      <TownStreet night={night} />
-      <Apartments night={night} />
+      {/* The fixed town drawn one mesh per material; remade when night swaps the materials. */}
+      <MergeLocal
+        key={night ? 'night' : 'day'}
+        cell={COAST_STRIP_METRES}
+        instances
+        oneShadow
+        thinFrom={COAST_WIRES_TO_M}
+      >
+        <Track materials={m} clips={detail.railClips} />
+        <Roads materials={m} crossingRef={crossingRef} />
+        <Crossing materials={m} crossingRef={crossingRef} night={night} />
+        <Overhead materials={m} />
+        <Platform materials={m} night={night} />
+        <TownStreet night={night} />
+      </MergeLocal>
+      <Apartments night={night} lean={detail.leanBlocks} />
       <Planting plants={plants} wind={0.3} />
       <Tram night={night} minuteRef={minuteRef} {...(posesRef === undefined ? {} : { posesRef })} />
     </group>

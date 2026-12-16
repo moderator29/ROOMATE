@@ -267,8 +267,10 @@ function duplexFace(
   const upperFront = front + 0.03;
   const upperY = g + h.lower + h.upper / 2;
   if (h.boards !== undefined) {
-    for (let b = 0; b < 6; b += 1) {
-      const y = g + h.lower + 0.35 + b * ((h.upper - 0.5) / 5);
+    /* Four boards, not six: a twelfth-floor view sees every house on the row,
+       and the phone budget (VIEW_LIFE) has no room for the extra two. */
+    for (let b = 0; b < 4; b += 1) {
+      const y = g + h.lower + 0.35 + b * ((h.upper - 0.5) / 3);
       parts.push(box(h.boards, [upperX, y, front + 0.012], [upperWidth, 0.035, 0.03]));
     }
   }

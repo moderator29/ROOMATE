@@ -1,6 +1,6 @@
 # Story mode hooks
 
-33 items: 19 film, 14 later. Done 0, in progress 0, assigned 4, open 29, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
+34 items: 20 film, 14 later. Done 0, in progress 0, assigned 4, open 30, parked 0. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## Wave 19 (15 December): story mode hooks
 
@@ -48,3 +48,11 @@ Route-ready findings first, from the code on integration (no story change since 
 | STORY-031 | Lines can advance on their own.                  | S    | M      | UI      | later | open                              | An auto option in settings: each line holds for a time set by its word count, then moves on, with tap still faster. Off by default; a must for one-handed play and slow readers.                                                          | new      |
 | STORY-032 | Write chapter 2 with both options funny.         | M    | H      | B       | later | open                              | Cover the Boss's rent: he insists on a signed receipt for his own debt. Make him confess: he does it as a speech at dinner, with notes. Both lines through the twelve-word test.                                                          | new      |
 | STORY-033 | The side-story slot appears only when written.   | S    | M      | UI      | later | open                              | Check in the story sheet that a raccoon with no side story shows no slot and no "soon" text, as the bible asks. A test per playable raccoon.                                                                                              | new      |
+
+## Wave 156 (16 December): the knock that is not rent day
+
+Chapter one against the rent rules, read in `packages/content/src/story/chapterOne.ts` and `apps/client/src/game/localGame.ts:885-911` on integration at 67441f8f. The last mission of day one, "Home Before the Knock", says "The Landlord knocks on rent day. Be there when he does." (`chapterOne.ts:186`). Rent day is day 7, and he only knocks when the rent was missed (`knockForRent`). The mission ends on day one with his two lines, so a new player learns that rent day is today, and that paying keeps the knock coming (STORY-034).
+
+| Id        | Item                                            | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                        | Replaces |
+| --------- | ----------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| STORY-034 | "Home Before the Knock" says rent day is today. | S    | M      | B    | film  | open   | Rewrite the context as a visit, not rent: "The landlord is on the stair. Get home before he leaves." Write "the landlord" in small letters, as the copy does elsewhere. Rent day is taught later by the two-day warning (LORD-030). | new      |

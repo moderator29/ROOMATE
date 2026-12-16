@@ -17,6 +17,9 @@ const SLEEPER_TOP = 0.17;
 const HEAD = 0.03;
 const WEB_TOP = L.railTop - HEAD;
 const FOOT = SLEEPER_TOP + 0.02;
+/** Where a player can stand close enough to see a rail clip: the halt to the crossing, and a little either side. */
+const CLIPS_FROM = L.platform.fromX - 8;
+const CLIPS_TO = L.crossing.centreX + 12;
 
 /** The x ranges the plates cover, where sleepers and ballast are hidden. */
 export function crossingSpan(): [number, number] {
@@ -48,6 +51,9 @@ function rails(): Rails {
   for (let x = L.trackFrom + 0.3; x < L.trackTo; x += 0.6) {
     if (x > plateFrom && x < plateTo) continue;
     out.sleepers.push({ at: [x, SLEEPER_TOP - 0.08, L.trackZ], size: [0.24, 0.16, 2.0] });
+    /* The clips are five centimetres: past the halt and the crossing they
+       are under a pixel, and four to a sleeper they were 40k triangles. */
+    if (x < CLIPS_FROM || x > CLIPS_TO) continue;
     for (const side of [-1, 1]) {
       for (const off of [-0.09, 0.09]) {
         out.clips.push({
@@ -60,7 +66,14 @@ function rails(): Rails {
   return out;
 }
 
-export function Track({ materials: m }: { readonly materials: CoastMaterials }): React.JSX.Element {
+export function Track({
+  materials: m,
+  clips = true,
+}: {
+  readonly materials: CoastMaterials;
+  /** The rail clips by the halt; a phone's low tier leaves them off. */
+  readonly clips?: boolean;
+}): React.JSX.Element {
   const parts = useMemo(rails, []);
   const [plateFrom, plateTo] = crossingSpan();
   const width = plateTo - plateFrom;
@@ -88,8 +101,8 @@ export function Track({ materials: m }: { readonly materials: CoastMaterials }):
           />
         </group>
       ))}
-      <Many pieces={parts.sleepers} material={m.sleeper} />
-      <Many pieces={parts.clips} material={m.steelDark} castShadow={false} />
+      <Many pieces={parts.sleepers} material={m.sleeper} castShadow={false} />
+      {clips ? <Many pieces={parts.clips} material={m.steelDark} castShadow={false} /> : null}
       <Many pieces={parts.webs} material={m.railWeb} />
       <Many pieces={parts.heads} material={m.railHead} />
       <Many pieces={parts.faces} material={m.galvanised} castShadow={false} receiveShadow={false} />

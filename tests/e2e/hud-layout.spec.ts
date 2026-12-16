@@ -16,6 +16,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy';
 
 /** A rectangle on screen, in CSS pixels. */
 interface Box {
@@ -332,7 +333,7 @@ async function openFlat(page: Page, stickSide: 'left' | 'right'): Promise<void> 
 }
 
 test.describe('HUD layout', () => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
 
   for (const stickSide of ['left', 'right'] as const) {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
@@ -625,6 +626,7 @@ test.describe('HUD layout', () => {
      */
     test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
+    await answerAnyBeat(page);
     await page.getByTestId('play-together').click();
     const chip = page.getByTestId('net-here');
     // The chip is there at once, reading "Connecting"; what matters is

@@ -7,9 +7,15 @@
  * forward), y up from the cabin floor, z along it with the nose at +z.
  */
 
+import type { CharacterId } from '../characters.js';
+import { FLIGHTS } from './routes.js';
+
+/** Somebody in a seat: row, seat (0 to 2 left, 3 to 5 right) and who. */
+export type CabinPassenger = readonly [row: number, seat: number, who: CharacterId];
+
 export const AIRLINER_CABIN = {
-  /** Rows of three-and-three, front to back. */
-  rows: 24,
+  /** Rows of three-and-three, front to back: the rows the desk sells seats in. */
+  rows: FLIGHTS.jetRows,
   /** Seat pitch: from one row to the next. */
   pitch: 0.79,
   /** The first row's seat back, back from the forward bulkhead. */
@@ -48,6 +54,29 @@ export const AIRLINER_CABIN = {
   ] as const,
   /** The crew's galley trolley: where it stands in the aisle, by row. */
   trolleyRow: 8,
+  /**
+   * Who is already sitting down when the player boards: the working city,
+   * never a flatmate, so nobody meets their own raccoon in row 4. The ones
+   * on a lit reading light or a lowered tray are the ones using them.
+   */
+  passengers: [
+    [0, 1, 'banker'],
+    [1, 4, 'musician'],
+    [2, 0, 'nurse'],
+    [2, 5, 'techbro'],
+    [3, 2, 'shopkeeper'],
+    [4, 0, 'influencer'],
+    [5, 3, 'landlord'],
+    [6, 2, 'cook'],
+    [7, 4, 'caretaker'],
+    [9, 5, 'meterreader'],
+    [10, 1, 'rider'],
+    [12, 3, 'student'],
+  ] as readonly CabinPassenger[],
+  /** The cabin crew at the trolley, facing aft down the aisle to serve. */
+  crew: { who: 'server' as CharacterId, aheadOfTrolley: 0.62 },
+  /** From a row's seat back forward to where a seated passenger's origin sits. */
+  sitForward: 0.24,
   colours: {
     seat: '#2f4a66',
     seatAccent: '#c9a046',

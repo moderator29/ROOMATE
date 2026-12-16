@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
 /**
  * Keep the heavy libraries out of the entry chunk so the first paint is small.
@@ -150,8 +151,23 @@ function assetGalleryData(): Plugin {
  */
 const buildId = (process.env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 7) || 'local';
 
+/**
+ * Names the checkout this page was served or built from, so an end-to-end
+ * run can refuse another worktree's server (`tests/e2e/worktree-guard.ts`).
+ * A hash of the path, never the path itself.
+ */
+function worktreeMeta(): Plugin {
+  const id = worktreeId();
+  return {
+    name: 'roomate-worktree-meta',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { name: WORKTREE_META, content: id }, injectTo: 'head' },
+    ],
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), absoluteShareCard(), assetGalleryData()],
+  plugins: [react(), absoluteShareCard(), assetGalleryData(), worktreeMeta()],
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside

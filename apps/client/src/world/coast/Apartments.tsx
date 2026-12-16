@@ -17,11 +17,15 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
+  Group,
+  LOD,
+  Mesh,
   MeshStandardMaterial,
   type BufferGeometry,
   type Material,
 } from 'three';
-import { COAST_LAYOUT, COAST_TOWN_BLOCKS } from '@roomate/content';
+import { COAST_CARD_FROM_M, COAST_LAYOUT, COAST_TOWN_BLOCKS } from '@roomate/content';
+import { addCard, balconyBayTextures, type CardBatches } from './blockCard.ts';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { airConTexture, interiorTexture, railingTexture } from '../districts/facadeTextures.ts';
@@ -95,11 +99,16 @@ function opening(
   b.glass.quad(at(0.03), width, height, turn);
   const t = 0.06;
   const across = side === 0;
+  /* A frame bar is a flat strip a hair proud of the glass: as boxes, five
+     to a window across the whole seafront, they were 112k triangles. */
   const frame = (dx: number, dy: number, w: number, h: number): void => {
-    const p = at(0.045);
-    b.frames.box(
+    const p = at(0.06);
+    b.frames.quad(
       [p[0] + (across ? dx : 0), p[1] + dy, p[2] + (across ? 0 : dx)],
-      across ? [w, h, 0.05] : [0.05, h, w],
+      w,
+      h,
+      turn,
+      undefined,
       WHITE,
     );
   };
@@ -284,12 +293,31 @@ function block(
   }
 }
 
+/** The blocks are batched in strips this long, so the camera culls the ones behind it. */
+const STRIP = 90;
+
+interface Strip {
+  /** Where the strip's middle is along the front: its geometry is built about it. */
+  readonly x: number;
+  readonly near: Record<keyof Batches, BufferGeometry | null>;
+  readonly far: Record<keyof CardBatches, BufferGeometry | null>;
+}
+
 interface Built {
-  readonly geometries: Record<keyof Batches, BufferGeometry | null>;
+  /** One set of batches per strip of seafront, near and far. */
+  readonly strips: readonly Strip[];
 }
 
 function build(): Built {
-  const b = batches();
+  const byStrip = new Map<number, { near: Batches; far: CardBatches }>();
+  const stripOf = (x: number): { near: Batches; far: CardBatches } => {
+    const key = Math.floor(x / STRIP);
+    const found = byStrip.get(key);
+    if (found !== undefined) return found;
+    const made = { near: batches(), far: { body: new Batch(), face: new Batch() } };
+    byStrip.set(key, made);
+    return made;
+  };
   const clear = L.crossing.centreX;
   let i = 0;
   for (const [front, offset] of [
@@ -306,13 +334,24 @@ function build(): Built {
       i++;
       if (x1 > clear - B.roadClear && x0 < clear + B.roadClear) continue;
       const storeys = hash2(i, 6.1) > 0.5 ? B.storeys[1] : B.storeys[0];
-      block(b, x0, x1, front + hash2(i, 8.2) * 2, storeys, i);
+      const z = front + hash2(i, 8.2) * 2;
+      const strip = stripOf((x0 + x1) / 2);
+      block(strip.near, x0, x1, z, storeys, i);
+      addCard(strip.far, x0, x1, z, storeys, RENDERS[i % RENDERS.length] ?? WHITE);
     }
   }
-  const geometries = Object.fromEntries(
-    Object.entries(b).map(([k, v]) => [k, (v as Batch).build()]),
-  ) as Record<keyof Batches, BufferGeometry | null>;
-  return { geometries };
+  const built = <K extends string>(
+    b: Record<K, Batch>,
+    x: number,
+  ): Record<K, BufferGeometry | null> =>
+    Object.fromEntries(
+      Object.entries(b).map(([k, v]) => [k, (v as Batch).build()?.translate(-x, 0, 0) ?? null]),
+    ) as Record<K, BufferGeometry | null>;
+  const strips = [...byStrip.entries()].map(([key, b]) => {
+    const x = (key + 0.5) * STRIP;
+    return { x, near: built(b.near, x), far: built(b.far, x) };
+  });
+  return { strips };
 }
 
 function materials(night: boolean): Record<keyof Batches, Material> {
@@ -356,37 +395,93 @@ function materials(night: boolean): Record<keyof Batches, Material> {
   };
 }
 
-export function Apartments({ night }: { readonly night: boolean }): React.JSX.Element {
+/** What a lean tier leaves off the blocks: the window frames, the roof plant and the air-con boxes. */
+const FINE = new Set<keyof Batches>(['frames', 'metal', 'aircon']);
+
+export function Apartments({
+  night,
+  lean = false,
+}: {
+  readonly night: boolean;
+  /** A phone's tier: the blocks without their fine detail (`COAST_DETAIL`). */
+  readonly lean?: boolean;
+}): React.JSX.Element {
   const built = useMemo(build, []);
   const m = useMemo(() => materials(night), [night]);
+  const cards = useMemo(() => cardMaterials(night), [night]);
   useEffect(
     () => () => {
-      for (const g of Object.values(built.geometries)) g?.dispose();
+      for (const strip of built.strips) {
+        for (const g of Object.values(strip.near)) g?.dispose();
+        for (const g of Object.values(strip.far)) g?.dispose();
+      }
     },
     [built],
   );
   useEffect(
     () => () => {
-      for (const mat of Object.values(m)) mat.dispose();
+      for (const mat of [...Object.values(m), cards.body, cards.face]) mat.dispose();
     },
-    [m],
+    [m, cards],
   );
-  const solid = new Set<keyof Batches>(['walls', 'accents', 'concrete', 'metal', 'frames']);
+  /*
+   * Each strip is a level of detail: the full blocks near, the far cards
+   * (`blockCard.ts`) once the strip's nearest end is `COAST_CARD_FROM_M`
+   * off. Three swaps them each frame by the strip's distance from the camera.
+   */
+  const levels = useMemo(
+    () =>
+      built.strips.map((strip) => {
+        const lod = new LOD();
+        lod.position.set(strip.x, 0, B.frontZ + B.depth);
+        const near = new Group();
+        (Object.keys(strip.near) as (keyof Batches)[]).forEach((key) => {
+          const g = strip.near[key];
+          if (g === null || (lean && FINE.has(key))) return;
+          const mesh = new Mesh(g, m[key]);
+          /* Frames and metal are thin: their shadows are a few pixels and cost the whole shadow pass. */
+          mesh.castShadow = SOLID.has(key);
+          mesh.receiveShadow = true;
+          mesh.position.z = -(B.frontZ + B.depth);
+          near.add(mesh);
+        });
+        const far = new Group();
+        (Object.keys(strip.far) as (keyof CardBatches)[]).forEach((key) => {
+          const g = strip.far[key];
+          if (g === null) return;
+          const mesh = new Mesh(g, cards[key]);
+          mesh.position.z = -(B.frontZ + B.depth);
+          far.add(mesh);
+        });
+        lod.addLevel(near, 0);
+        lod.addLevel(far, COAST_CARD_FROM_M + STRIP / 2);
+        return lod;
+      }),
+    [built, m, cards, lean],
+  );
   return (
     <group name="coast-apartments">
-      {(Object.keys(built.geometries) as (keyof Batches)[]).map((key) => {
-        const g = built.geometries[key];
-        if (g === null) return null;
-        return (
-          <mesh
-            key={key}
-            geometry={g}
-            material={m[key]}
-            castShadow={solid.has(key)}
-            receiveShadow
-          />
-        );
-      })}
+      {levels.map((lod, n) => (
+        <primitive key={String(n)} object={lod} />
+      ))}
     </group>
   );
+}
+
+/** Walls and roofs that cast: the rest is thin. */
+const SOLID = new Set<keyof Batches>(['walls', 'accents', 'concrete']);
+
+function cardMaterials(night: boolean): Record<keyof CardBatches, Material> {
+  const bay = balconyBayTextures();
+  return {
+    body: surfaceMaterial('plaster', { vertexColors: true, scale: 1.2, macro: 0.25, ao: 0.4 }),
+    face: new MeshStandardMaterial({
+      vertexColors: true,
+      map: bay?.map ?? null,
+      roughness: 0.85,
+      emissive: new Color(night ? '#ffd29a' : '#000000'),
+      emissiveMap: bay?.glow ?? null,
+      emissiveIntensity: night ? 0.8 : 0,
+    }),
+  };
 }

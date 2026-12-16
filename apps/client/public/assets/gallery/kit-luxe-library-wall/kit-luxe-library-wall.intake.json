@@ -14,11 +14,11 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 6788,
+        "triangles": 4860,
         "materials": 2,
         "meshes": 1,
         "textures": 5,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 20000,
         "textureSize": 2048
       },
-      "bytes": 110408,
+      "bytes": 69976,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-library-wall/kit-luxe-library-wall.lod2.glb"
     }
   ],
-  "totalBytes": 283764,
+  "totalBytes": 243332,
   "downloadBudget": 2000000,
   "pass": true,
   "date": "2026-12-15"

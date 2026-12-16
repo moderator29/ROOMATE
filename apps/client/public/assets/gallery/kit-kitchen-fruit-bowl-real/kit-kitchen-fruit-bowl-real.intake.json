@@ -18,7 +18,7 @@
         "materials": 4,
         "meshes": 4,
         "textures": 12,
-        "textureSize": 256,
+        "textureSize": 128,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 2000,
         "textureSize": 1024
       },
-      "bytes": 113500,
+      "bytes": 57880,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-kitchen-fruit-bowl-real/kit-kitchen-fruit-bowl-real.lod2.glb"
     }
   ],
-  "totalBytes": 313680,
+  "totalBytes": 258060,
   "downloadBudget": 500000,
   "pass": true,
   "date": "2026-12-15"

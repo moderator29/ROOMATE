@@ -11,7 +11,12 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { COAST_LAYOUT, RAIL_REAL_SECONDS_PER_SIM_MINUTE } from '@roomate/content';
+import {
+  COAST_LAYOUT,
+  COAST_CROWD_LITE,
+  COAST_SHADOW_REACH_M,
+  RAIL_REAL_SECONDS_PER_SIM_MINUTE,
+} from '@roomate/content';
 import {
   coastCrossingState,
   type CoastTramPose,
@@ -22,11 +27,13 @@ import { Crowd } from '../life/Crowd.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
+import { ShadowOnlyLayer } from './MergeLocal.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { CoastPlace } from './CoastPlace.tsx';
 import { GullBeach } from './beach/GullBeach.tsx';
 import { coastPeople } from './coastPeople.ts';
+import { useCoastDetail } from './coastTier.ts';
 
 const DAY = 1440;
 const L = COAST_LAYOUT;
@@ -38,6 +45,7 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
   const minuteRef = useRef(DAY + minuteOfDay);
   const crossingRef = useRef<CrossingState>(coastCrossingState(DAY + minuteOfDay));
   const posesRef = useRef<CoastTramPose[]>([]);
+  const detail = useCoastDetail();
   const people = useMemo(() => coastPeople(), []);
   const deckRef = useRef(people.deck);
   const groundRef = useRef(people.ground);
@@ -71,20 +79,46 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
     <>
       <SkyDome hours={hours} tier="mid" />
       <SeaEnvironment hours={hours} />
-      <DistrictLight hours={hours} />
+      <DistrictLight hours={hours} reach={COAST_SHADOW_REACH_M} />
+      <ShadowOnlyLayer />
       <CoastPlace
+        detail={detail}
         night={night}
         minuteRef={minuteRef}
         crossingRef={crossingRef}
         posesRef={posesRef}
       />
-      <GullBeach hours={hours} viewerRef={viewerRef} rolesRef={rolesRef} posesRef={posesRef} />
-      <Crowd peopleRef={groundRef} capacity={16} viewerRef={viewerRef} rolesRef={rolesRef} />
+      <GullBeach
+        detail={detail}
+        hours={hours}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
+        posesRef={posesRef}
+      />
+      <Crowd
+        peopleRef={groundRef}
+        capacity={16}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
+        lite={COAST_CROWD_LITE}
+      />
       <group position-y={L.platform.height}>
-        <Crowd peopleRef={deckRef} capacity={32} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <Crowd
+          peopleRef={deckRef}
+          capacity={32}
+          viewerRef={viewerRef}
+          rolesRef={rolesRef}
+          lite={COAST_CROWD_LITE}
+        />
       </group>
       <group position-y={L.railTop + 1.0}>
-        <Crowd peopleRef={ridersRef} capacity={12} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <Crowd
+          peopleRef={ridersRef}
+          capacity={12}
+          viewerRef={viewerRef}
+          rolesRef={rolesRef}
+          lite={COAST_CROWD_LITE}
+        />
       </group>
       {raccoon === null ? null : (
         <StageRaccoon
@@ -124,7 +158,7 @@ export const coastTown: DistrictModule = {
     /* From the promenade by the bar, down over the umbrellas to the surf. */
     beach: { eye: [-10, 2.2, -16.2], at: [-40, -1.2, -38], fov: 56, minute: 14 * 60 },
     /* At the waterline, back up the beach to the bar, the tower and the halt. */
-    shore: { eye: [-2, 0.2, -44.5], at: [-14, 0.4, -20], fov: 52, minute: 15 * 60 + 20 },
+    shore: { eye: [3, 0.1, -45.2], at: [-16, 0.6, -20], fov: 52, minute: 15 * 60 + 20 },
     above: { eye: [90, 70, 95], at: [-20, 0, -4], fov: 45 },
   },
   Scene,

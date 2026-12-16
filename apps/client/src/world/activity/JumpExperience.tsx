@@ -36,6 +36,7 @@ import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useJump } from './jumpStore.ts';
 import { JumpScene } from './JumpScene.tsx';
 import styles from './jump.module.css';
+import { isTyping } from '../../input/typing.ts';
 
 const COPY = ACTIVITY_COPY.jump;
 
@@ -152,6 +153,7 @@ export function JumpExperience({
   /* Keyboard on desktop: arrows steer, space or enter is the button. */
   useEffect(() => {
     const down = (event: KeyboardEvent): void => {
+      if (isTyping(event.target)) return;
       if (event.key === 'ArrowLeft') held.current.steer = -1;
       else if (event.key === 'ArrowRight') held.current.steer = 1;
       else if (event.key === ' ' || event.key === 'Enter') {

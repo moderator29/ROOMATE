@@ -107,13 +107,15 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Lane H (pause e2e):** pause passes at both phone sizes; at tablet and desktop it timed out on the loaded machine. Confirm on CI.
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
-- [ ] **Shop kit, round two (G):** ten more shop and food court props to reach about 30 (trolley, fitting booth, shoe display, menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, bust, cash wrap).
-- [ ] **Material boards (G):** re-render after the fabric sheen change (`pnpm props materials`).
-- [ ] **Late budget (G, B, C):** late arrivals are reported against 4 MB, measured at 5.44 MB. The HDR goes to about 150 KB (G) and Tuesday to 450 KB or less (B). The Boss Lady is done at 334 KB (C). Make it fail the run once under.
+- [x] **Shop kit, round two (G):** ten more shop and food court props, 30 in all, shortlisted for review (`docs/screens/prop-kit/shop.jpg`): trolley, fitting booth, shoe display, pictogram menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, mannequin bust, cash wrap.
+- [ ] **Rank taxis (G):** the station rank's procedural taxi renders white; give it a fleet colour from the material library, no emblems, readable from the air.
+- [x] **Material boards (G):** re-rendered after the fabric sheen change (`docs/screens/materials/board-{noon,night}.jpg`).
+- [ ] **Shop interiors (G + A):** stage the market hall and one food counter with the 30 approved shop and food court props, stills at 844x390. Ask Lane A which interiors exist (CITY-131).
+- [x] **Late budget (G, B, C):** late measured 3.67 MB against 4 MB with Tuesday and the Boss Lady counted; it now fails the run. Lane G slimmed eleven late kit files (`docs/screens/perf/late-dressing-slim-2.jpg`) and fixed the cutoff race (browser clock; the dressing waits for the first-playable moment).
 - [ ] **Cast files (C):** run `slim-glb` on every raccoon, proved in motion. Fix the blue smear on the Boss Lady's brow.
 
 - [ ] **Deal, then dress (H + S, ruling 16 December):** the creator must not let the player pick a character (UI-350). Run the deal on the device with `spin/draw.ts` until the hosted spin is approved (UI-349). The grid becomes a gallery.
-- [ ] **Typing (H):** W, A, S and D are swallowed in every text field (`input/useInput.ts:99-105`, `useZoomGesture.ts:84-89`). Use the `typing()` guard from `HideHudKey.tsx:42`. UI-330.
+- [x] **Typing (H):** (done 16 Dec, e869ef81: one `input/typing.ts` guard) W, A, S and D were swallowed in every text field (`input/useInput.ts:99-105`, `useZoomGesture.ts:84-89`). Use the `typing()` guard from `HideHudKey.tsx:42`. UI-330.
 - [ ] **One purse (S):** signed in, the player has two purses (`ForecourtScreen.tsx:89`, `garage.ts:121`, `ticketStore.ts:123`, `nightOutStore.ts:85`, `counterOrder.ts:83`, `activity.ts:116`, `things.ts:319`), and `lib/coin.ts` has two coin scales. UI-354, UI-322. The Tonight confirm shows the Jar but charges the player's coins (UI-361).
 - [ ] **Live shop (S + H):** signing in swaps the whole shop (`ShopScreen.tsx:91-92`); a live buy never reaches the Bag; `shop_items` is never seeded (local migration only, no hosted change without the founder). Selling says "Buy this?" (`LiveShop.tsx:316`); refusals show the database's sentence; the try-on always shows the empty-slot line. UI-317, 318, 320, 321, 325, 326.
 - [ ] **Shifts (S):** the good answer is always the first option, and each trade has only 3 beats (`content/work/beats.ts`, `sim/work/shifts.ts:176-187`). `timesWalkedOut` is never read, and Walk out has no confirm (`ShiftRunView.tsx:94-96`). SYS-101 to 104.
@@ -125,7 +127,7 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **Small screens (H):** Help is a sign-in wall for a guest (`HelpScreen.tsx:66-84`); a failed sale says nothing (`ForecourtScreen.tsx:229-235`); the wardrobe says "Nothing on your face" over the raccoon's shades and cuts the Outfits tab at 844x390; every event receipt says "Something that happened" (`dayRecap.ts:461-472`); "cooler" reads as praise (`copy.ts:479`). UI-352, 355, 344, 359; CHAR-105, 106.
 - [ ] **Polish sweep (H, later):** UI-319, 323, 324, 327 to 329, 332, 335 to 338, 341 to 343, 345 to 348, 351, 353, 356 to 358, 360, 362; SYS-105, 106; CHAR-107.
 - [ ] **Test timeout (S):** `agentsSolid` "two days at a frame-sized step" takes about 5.4 s under full load. Give that test its own timeout, without loosening what it checks.
-- [ ] **E2E port (G):** `reuseExistingServer` silently uses another worktree's dev server on 5173 or 5191. Give each run its own port, or refuse a server whose build id does not match.
+- [x] **E2E port (G):** each worktree has its own dev-server port (`tools/dev/worktree.ts`, `E2E_PORT`), and the global setup refuses a server whose page names another worktree (`E2E_ANY_BUILD=1` to override).
 
 - [x] **3am thief in play (B, done 16 December):** COM-141 (a sleep is paid out), COM-142 (owed until 5am, carried over), COM-143 (pause holds the scene), COM-145 (60 ms a letter, at least 1.6 s), COM-148 (waits for the coach), COM-150 (the clock holds through the setup and for 20 s after the sheet opens), COM-144 (stills). Later: COM-146, 147, 149, 151; multiplayer MP-052.
 - [ ] **Week money (S, from wave 139):** city money never reaches the rent; add Pay in (SYS-114). The laptop gig makes rent trivial (SYS-115). Laundry costs more than it pays (SYS-116). Food is paid from the rent jar and cooking is refused with a full purse (SYS-117). Add a week-of-money test (SYS-118). One unreadable line wipes the Trail (`jar.ts:150`, SYS-122); cap the Trail (SYS-121).
@@ -141,6 +143,17 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 - [ ] **HUD at other sizes (H):** the touch stick shows on desktop with a mouse (`FlatGame.tsx:868`, UI-363); an empty card in the street HUD's top-left (`StreetHud.tsx:38-43`, UI-364); "The Late Shelf" label cut off under the stick (UI-365, with A); the side list and the gold button name different roommates (UI-366); tablet and desktop stills show the capsule (UI-367).
 - [ ] **Cooking sound (C):** cooking loops the kettle (`verbVoice.ts:45`); use `griddleSizzle` (SND-041).
 - [ ] **Go fare (S):** "Paid 20" for a short trip from Flat 3B to the Market hall; check which way `ways.ts:225-234` recommends.
+
+- [ ] **Rent day (S, from wave 152):** the late fee is charged again every day rent stays unpaid (`household.ts:78-97`, LORD-029); the two-day warning says it is rent day (`economy.ts:86`, LORD-030); the last eviction rung does nothing: build the night locked out (ruling 16 December, LORD-031); patience never recovers after paying (LORD-032); late fees clear only in the confrontation (LORD-033). Chapter one says rent is due today on day one (`chapterOne.ts:186`, STORY-034, B).
+- [ ] **Pause key in beats (B):** a staged beat keeps the pause key on screen (ruling 16 December).
+- [ ] **Doors that do nothing (A):** six named shops have dead doors; the street has 106 buildings and 6 portals (CITY-131). At corners the street camera sits inside a facade for a quarter second, eased twice (`CameraRig.tsx:584-601`, CITY-134), and it ignores the towers (`StreetScene.tsx:414`, CITY-135). The Loop stop does nothing on foot, and its board is unreadable at 844x390 (CITY-136, 137, with H).
+- [ ] **Walking into walls (S + C):** the walk plays on the spot, because speed stays at walking pace after a collision (`movement.ts:89-98`, CHAR-108). The net test page drops stick input (CHAR-110).
+- [ ] **Desktop and words (H):** the action button has no key on desktop (UI-369); desktop players are told to "Drag the stick" (`copy.ts:298,339`, UI-368); the pause help says "Rent is due on Day 7" forever (UI-370); "Walk in" shows on a doorstep with nothing behind it (`GoPanel.tsx:111-117`, CITY-132).
+- [ ] **Offline cache (H):** a failed `cache.put` fails a download that worked (`sw.js:103-110`, UI-371); the cache grows without limit and its name never changes (UI-372).
+- [ ] **Silent moments (C):** car doors are silent; `carDoorOpen` is loaded but unused (`DrivePrompt.tsx:94,142`, CHAR-109). A pavement counter purchase plays only the tap, not the till (`CounterPanel.tsx:126-131`, SND-043).
+- [ ] **Short taxi (S + H):** no taxi offer for short trips (UI-227); `map.spec.ts:222-227` must walk instead (CITY-133).
+- [x] **Database rules:** MP-055 to 059, the notification rewrite and the test harness drop are fixed in one local migration with tests (`20261216120000_roomate_rules_lockdown.sql`). Applying it to the hosted project waits for the founder.
+- [ ] **Join code rate limit (S):** `join_household` has no attempts-per-hour limit on its 6-character codes.
 
 ## Lane A: THE CITY (`real-world`)
 
@@ -696,6 +709,25 @@ Plan and refs: `docs/design/DISTRICTS-LEVEL.md`. Shots: `docs/screens/districts/
 - [ ] Second pass on all four: tree crowns on Landforms (stacked cones, clumped broadleaf), a curtain-wall material with reflections, real hedge texture, traffic, night passes
 - [ ] Shortlist a roof-tile, gravel/ballast and rock set via the gallery for approval
 - [ ] Wire districts into the city map once CITY's district atlas lands
+
+## FILM 3 "TAKE OFF" and the coast in the game (Lane E, 15 December 2026; branch `film-3`)
+
+Game first (4ef702d4, cbeaec4b): Gull Point is upgraded in the game, then shot.
+
+- [x] The sea and sand draw at all (shared sea module: Ocean planes never built, sand wound face-down); sea level -1.8 so the seawall stands a metre over the sand
+- [x] Gull Point beach: umbrellas, loungers, towels, windbreaks, coolers, walkways, steps through the railing, the beach bar with a server and a cook, the lifeguard tower and lifeguard, tourists, swimmers, the tram driver, palms on the promenade
+- [x] SMALL-DETAILS §17 first pass: sandcastles (one kicked), buckets and spades, sunscreen, a book on a lounger, swim flags, lifebuoys, bunting, deck chairs, surfboards, the ice-cream cart with its queue and a dropped cone, a beach ball game, gulls
+- [x] Arrival: boarding a flight to Saltmere Coast plays a landing card and puts him on the Gull Point halt (`state/trip.ts`, `world/coast/play/`); he walks the coast (halt, ramp, crossing, steps, sand, water's edge) and flies home from the halt to Number 14
+- [x] Takes fitted: `pnpm film3:takes` writes the take table from lengths.json; film 183.2 s
+- [x] e2e `tests/e2e/coast-trip.spec.ts`: book, scan, board, land, stand, fly home (green twice on phone)
+- [ ] Coast stills approved by the coordinator (four sizes, plus shore, above, promenade)
+- [x] Snow on the flight home: `SEASON` in packages/content (winter), `?season=` overrides in dev only
+- [x] Phone budget: COAST_DETAIL tiers, MergeLocal strips, lean blocks (numbers in the Lane E report)
+- [x] The Salty Gull's name board as painted planks
+- [ ] SMALL-DETAILS §17 rest: footprints, café terrace, fish-and-chips window, moored boats, pier lamps, sand on the steps, towels on balconies, the gull that steals chips, timetable and bench at the halt
+- [ ] Film beats (wave 49): a HUD-and-thumb gameplay shot; the overweight bag at check-in; the jet bridge (Lane D AP-15, when it lands); a sunburn beat on the way home
+- [ ] Film sets after approval: airport (AIRPORT_FILM_ANCHORS, take-off seen from the window, radio and PA), cabin, coast, snow; lips from voiceTakeLips; the take-off sound bed
+- [ ] Preview render at 640x296, stills, then the final render
 
 ## COMEDY — the identity of ROOMATE (founder, 14 December 2026, late night)
 
@@ -3154,7 +3186,9 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
 - [x] Wave 54: no riderless two-wheelers, buses in the mix, drivers behind the glass, parked neighbours never share a colour, Deep End kerb clear (20074cef)
 - [x] AP-14 airliner cabin, first pass, studio at `/cabin.html` (b53b1f09)
 - [x] Rail interior view under 300k triangles (high tier) and 150k (low): 712k/205 calls before; now high 179k/196, mid 176k/187, low 139k/156. The carriage kit draws per car in four detail bands by distance and view (`carriage/carriageDetail.ts`, `CARRIAGE_DETAIL` by tier); `?tier=` on rail.html. Draw calls barely moved: the next saving there is the station's per-material batches
-- [ ] Cabin: bright sky and cloud panes, seated passengers and a crew member, the seat, bins and trolley views at four sizes, wired into boarding
+- [x] Cabin in the studio: window panes show sky and cloud (the textured slots merge with their UVs kept, `joinTextured`; airborne a deep blue with puffs, on the ground a field), twelve working-city passengers seated on their own rigs and a crew member at the trolley facing aft (`CabinPeople.tsx`, content `AIRLINER_CABIN.passengers`, `crew`), a seat view over the seat backs. Stills `docs/screens/vehicles/cabin-{aisle,seat,bins,trolley}-{4 sizes}.jpg`
+- [x] Rows agree: the cabin draws `FLIGHTS.jetRows` (25), the rows the desk sells
+- [x] The desk sells only flights that land somewhere the player can be (`LANDING_PLACES`, `soldAtDesk`, `deskDepartures`; a `not-sold` refusal guards `buyAtDesk`). Today that is Saltmere. Coordinator's ruling, DECISIONS 2026-12-16
 - [x] Lane-ring ends: every street end on the district edge runs on `TRAFFIC.runOutM` (170 m) past it, as a lit road in the road kit (run-out segments, lamps only, 10 m sampling) with the skyline kept off it (`streetRunOuts`); the fleet is scaled so the district keeps 24 at peak (62 simulated). Tests: no wrap point within `farM` of the arena, every junction and signal id unchanged, priority kept (`lanes.test.ts`); no skyline tower on a run-out (`towers.test.ts`). Cost in the transit harness's street view: 467k to 547k triangles. Edge corners and T's are now give-way crossroads
 - [x] Taxi rear-quarter shards: the boot-side trims stood out through the quarter panel where the body draws in (the dark triangles), now inset; the rear lock face was a 7 cm tube standing in the opening, now a flat painted shut face; frontFace reshot with the passenger facing the lens (t=14). Stills `car-rear-quarter-*`, `car-getting-in-*`, `car-lens-frontFace.jpg`
 - [x] Driver silhouettes seen on screen: they were seated by the old box sizes, head at the window's foot and hidden; now on the data shape's driver seat (`vehicleShape().seats`), a raccoon head with ears and muzzle over rounded shoulders, a lighter grey that reads through tinted glass; a doubled write removed. Stills `driver-street-844x390.jpg`, `driver-pickup-*.jpg`
@@ -3168,7 +3202,7 @@ Found in the survey (each "Needs improvement", owner Lane 16 unless named):
   - Tyres: a satin sidewall with a moulded rib, and a darker tread band with three grooves (near level only).
   - Budget held: zero-area triangles are dropped, the flat floor loses its middle point, and the even stations are thinned in favour of the arches. Family car near: 5,935 (was 5,974), still under 6,000. Far levels are unchanged.
   - Stills: `docs/screens/vehicles/fleet-smooth-{4 sizes}.jpg`, `fleet-smooth-before-sheet.jpg` and `fleet-smooth-after-sheet.jpg`, plus street at dusk `fleet-street-dusk-844x390.jpg`.
-- [ ] Cabin reachable in play (coordinator, 15 Dec): mount AirlinerCabin after a successful board() (AirportVisit.tsx:111), seat the raccoon from ticket.seat; rows agree (cabin.ts 24 vs routes.ts 25); the gold Board prompt and boarded chip clear after boarding; the fare is charged only for a flight that flies; hook between Lane E's gate and Gull Point landing; coast-trip e2e still passes
+- [ ] Cabin reachable in play (coordinator, 15 Dec): mount AirlinerCabin after a successful board() (AirportVisit.tsx:111), seat the raccoon from ticket.seat; the gold Board prompt and boarded chip clear after boarding; hook between Lane E's gate and Gull Point landing; coast-trip e2e still passes
 - [ ] Station draw calls (~200 in the carriage view): material batching
 - [ ] Train ride reachable from the game: the station and rail.html are unreachable and the client never calls buyTailwayTicket (Lane F)
 - [ ] Deep End clear zone (12 m): no van or traffic at the kerb by the club door (Lane A's shot)

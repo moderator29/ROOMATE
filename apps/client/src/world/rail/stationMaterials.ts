@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, type Texture } from 'three';
-import { RIVERSIDE_CENTRAL } from '@roomate/content';
+import { RIVERSIDE_CENTRAL, STATION_CITY } from '@roomate/content';
 import {
   asphaltTexture,
   ballastTexture,
@@ -181,13 +181,13 @@ export function useStationMaterials(night: boolean): StationMaterials {
       lampHead: new MeshStandardMaterial({
         color: '#fff3dc',
         emissive: '#ffd9a0',
-        emissiveIntensity: night ? 3 : 0.2,
+        emissiveIntensity: night ? STATION_CITY.lamps.headGlow : 0.2,
       }),
       glow: new MeshBasicMaterial({
-        color: '#ffcf8a',
+        color: STATION_CITY.lamps.pool,
         alphaMap: poolTexture(),
         transparent: true,
-        opacity: night ? 0.55 : 0,
+        opacity: night ? STATION_CITY.lamps.poolOpacity : 0,
         depthWrite: false,
       }),
       roadPaint: std('#e9e7e0', 0.7),

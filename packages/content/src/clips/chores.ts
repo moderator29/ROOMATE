@@ -117,15 +117,15 @@ export const CHORE_CLIP_DEFS: Readonly<Record<ChoreClip, AuthoredClipDef>> = {
     loop: false,
     keys: [
       k(0, STAND),
-      k(0.55, STAND, squat(0.82), bentOver(1.45), L_ON_KNEE, R_REACH_FLOOR, { head: { x: -2 } }),
+      k(0.55, STAND, squat(0.82), bentOver(1.25), L_ON_KNEE, R_REACH_FLOOR, { head: { x: -2 } }),
       /* Down: knees and hips folded, the back well over, the paw flat on the floor at the sock. */
-      k(0.95, STAND, squat(0.95), bentOver(1.75), L_ON_KNEE, {
+      k(0.95, STAND, squat(0.95), bentOver(1.45), L_ON_KNEE, {
         rArm: { dir: [-0.06, -0.97, 0.24] },
         rFore: { dir: [-0.02, -0.99, 0.1] },
         rHand: { x: 42 },
         head: { x: -6 },
       }),
-      k(1.25, STAND, squat(0.9), bentOver(1.6), L_ON_KNEE, {
+      k(1.25, STAND, squat(0.9), bentOver(1.35), L_ON_KNEE, {
         rArm: { dir: [-0.07, -0.95, 0.3] },
         rFore: { dir: [-0.03, -0.96, 0.27] },
         rHand: { x: 36 },

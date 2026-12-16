@@ -107,10 +107,11 @@ export interface MeetSlotTake {
  * slot of the film.
  */
 
-const SOCK_AT: PlanPoint = [5.95, 2.45];
-const PICK_MARK: PlanPoint = [5.62, 2.78];
+const SOCK_AT: PlanPoint = [5.3, 3.3];
+const PICK_MARK: PlanPoint = [5.3, 2.9];
 const SOCKET_AT: PlanPoint = [3.3, 0.62];
 const FAN_AT: PlanPoint = [7.0, 1.6];
+const FAN_SEES: PlanPoint = [6.45, 1.85];
 
 const SWEEP_FROM = 0;
 const SWEEP_TO = 8.0;
@@ -164,16 +165,18 @@ export const CHORES_LOOK: MeetSlotTake = {
           { from: PLUG + 2.6, to: FAN - 0.6, path: [SOCKET_AT, [3.3, 1.75], [6.0, 1.75], FAN_AT] },
           {
             from: FAN - 0.6,
-            to: FAN + 2.6,
+            to: FAN + 1.3,
             at: FAN_AT,
             facing: 0,
             clip: 'plug-in',
             expression: 'neutral',
           },
+          /* A step back out from behind the fan, to see what it has done. */
+          { from: FAN + 1.3, to: FAN + 1.9, path: [FAN_AT, FAN_SEES] },
           {
-            from: FAN + 2.6,
+            from: FAN + 1.9,
             to: LOOK_END,
-            at: FAN_AT,
+            at: FAN_SEES,
             look: [6.5, 4.5],
             clip: 'double-take',
             expression: 'surprised',
@@ -201,16 +204,16 @@ export const CHORES_LOOK: MeetSlotTake = {
         cut: true,
       },
       { t: SWEEP_TO, target: [5.7, 0.22, 1.8], azimuth: 136, pitch: 26, distance: 1.6 },
-      /* The sock, from in front of him, low. */
+      /* The sock, side on and low: the knees, the back and the paw on the floor. */
       {
         t: SWEEP_TO + 0.05,
-        target: [5.8, 0.4, 2.6],
-        azimuth: 138,
+        target: [5.3, 0.35, 3.12],
+        azimuth: 255,
         pitch: 12,
-        distance: 2.1,
+        distance: 1.7,
         cut: true,
       },
-      { t: PICK + 2.6, target: [5.8, 0.45, 2.6], azimuth: 144, pitch: 12, distance: 2.0 },
+      { t: PICK + 2.6, target: [5.3, 0.4, 3.12], azimuth: 259, pitch: 12, distance: 1.65 },
       /* Side on and low at the socket: the plug, the paw and the socket together. */
       { t: PLUG - 0.6, target: [3.3, 0.32, 0.42], azimuth: 92, pitch: 7, distance: 2.0, cut: true },
       { t: PLUG + 0.95, target: [3.3, 0.3, 0.42], azimuth: 94, pitch: 7, distance: 1.85 },
@@ -218,8 +221,15 @@ export const CHORES_LOOK: MeetSlotTake = {
       { t: PLUG + 1.0, target: [3.9, 0.6, 1.1], azimuth: 15, pitch: 14, distance: 2.6, cut: true },
       { t: PLUG + 2.8, target: [3.9, 0.6, 1.1], azimuth: 18, pitch: 14, distance: 2.5 },
       /* From the dining end, low: his face, the fan's face, and the bills coming at us. */
-      { t: FAN - 0.7, target: [6.75, 0.62, 3.0], azimuth: 322, pitch: 8, distance: 2.6, cut: true },
-      { t: LOOK_END, target: [6.75, 0.6, 3.1], azimuth: 326, pitch: 8, distance: 2.5 },
+      {
+        t: FAN - 0.7,
+        target: [6.65, 0.85, 2.3],
+        azimuth: 356,
+        pitch: 21,
+        distance: 2.3,
+        cut: true,
+      },
+      { t: LOOK_END, target: [6.6, 0.85, 2.3], azimuth: 358, pitch: 21, distance: 2.2 },
     ],
   },
   script: {

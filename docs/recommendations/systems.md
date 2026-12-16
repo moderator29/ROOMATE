@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-122 items: 84 film, 38 later. Done 4, in progress 1, assigned 25, open 91, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+123 items: 85 film, 38 later. Done 4, in progress 1, assigned 25, open 92, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -229,3 +229,11 @@ Arrays that only grow, read in `packages/sim/src/economy/wallet.ts` and `apps/cl
 | ------- | ----------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SYS-121 | The Trail grows for ever.           | S    | M      | S    | later | open   | Keep the last few hundred lines and fold the older ones into one dated "Before this" line per week, so the balance still adds up. Add a test that a year of play keeps the save under a set size. | new      |
 | SYS-122 | One bad line loses the whole Trail. | S    | M      | S    | film  | open   | Parse the ledger line by line and drop only the lines that fail, as `parseHistory` does for the day recap (`dayRecap.ts:110-117`). Tell the player once if any were dropped.                      | new      |
+
+## Wave 142 (16 December): stills taken on an old build
+
+The HUD stills re-shot in 02928d2c, checked against the code they claim to show. The item, with file and line: the quest stills show a title the code no longer has. `docs/screens/hud-landscape/quest-won-844x390.jpg` (16 December 01:24) reads "Meet the Roomates", but the title has been "Meet the Roommates" since a580df9f (15 December 22:40, `packages/content/src/quests.ts:119`), and no file in `apps/` or `packages/` spells it the old way. The stills were taken on an older build, most likely another worktree's dev server: the TODO's "E2E port" item names that cause (SYS-123).
+
+| Id      | Item                                  | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                                         | Replaces |
+| ------- | ------------------------------------- | ---- | ------ | ---- | ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-123 | The new HUD stills show an old build. | S    | H      | G, H | film  | open   | Fix the port first (the TODO's "E2E port" item), then re-shoot `hud-landscape.spec.ts` at the four sizes. Add a build stamp: the client writes its commit to `window`, and the shot helper refuses a page whose stamp is not the checked-out commit. | new      |

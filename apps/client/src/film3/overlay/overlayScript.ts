@@ -24,7 +24,7 @@ export const DIPS: readonly Dip[] = [
   { at: 123.2, half: 0.7, colour: '#fbfaf7' },
   { at: 161.2, half: 0.45, colour: '#0f1012' },
   { at: 166.2, half: 0.35, colour: '#fbfaf7' },
-  { at: 177.2, half: 0.6, colour: '#0f1012' },
+  { at: 178.6, half: 0.6, colour: '#0f1012' },
 ];
 
 /** A route drawn on a map card, from one place to the next. */
@@ -126,7 +126,7 @@ export const PLAY_MOMENTS: readonly PlayMoment[] = [
     action: 'Photo',
     icon: 'camera',
     presses: [138.4, 139.3, 140.1, 140.9, 141.7, 142.4],
-    clock: '13:20',
+    clock: '13:00',
     place: 'Gull Point · Beach',
     counter: { label: 'Photos', from: 411, perPress: 1 },
     viewfinder: true,

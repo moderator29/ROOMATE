@@ -57,7 +57,7 @@ function seatZ(row: number): number {
 
 /** Over the seat backs of the row ahead, looking back at a seat's face. */
 function faceCam(row: number, seat: number, dx = 0, lean = 0): readonly [number, number, number] {
-  return [cabinSeatX(seat) + dx, 1.36 + lean, seatZ(row) + 0.92];
+  return [cabinSeatX(seat) + dx, 1.44 + lean, seatZ(row) + 1.2];
 }
 function face(row: number, seat: number): readonly [number, number, number] {
   return [cabinSeatX(seat), 1.02, seatZ(row)];
@@ -108,8 +108,8 @@ const HOME_SHOTS: readonly Shot[] = [
     to: 166.2,
     drift: 0.006,
     keys: [
-      { t: 161.2, pos: faceCam(FRONT, 1, 0.05), look: face(FRONT, 0.75), fov: 48 },
-      { t: 166.2, pos: faceCam(FRONT, 1, 0.02), look: face(FRONT, 0.85), fov: 40 },
+      { t: 161.2, pos: faceCam(FRONT, 1, 0.08, 0.2), look: face(FRONT, 1), fov: 46 },
+      { t: 166.2, pos: faceCam(FRONT, 1, 0.04, 0.16), look: face(FRONT, 1), fov: 38 },
     ],
   },
 ];

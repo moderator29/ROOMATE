@@ -34,13 +34,17 @@ const PULL_AWAY = 40.7;
 const ACCEL = 2.4;
 const CRUISE = 7;
 
-/** Where the car is along the Row in each shot: from `x0` at `from`, at cruise. */
+/**
+ * Where the car is along the Row in each shot: from `x0` at `from`, at cruise.
+ * Kept to the sunny stretch by Number 14: further west the towers shade the
+ * street and the car goes dark.
+ */
 const STRETCHES: readonly { readonly from: number; readonly x0: number }[] = [
-  { from: 44.2, x0: -30 },
-  { from: 47.6, x0: -48 },
-  { from: 49.8, x0: -10 },
-  { from: 53.2, x0: -40 },
-  { from: 56.0, x0: 0 },
+  { from: 44.2, x0: -12 },
+  { from: 47.6, x0: -16 },
+  { from: 49.8, x0: -8 },
+  { from: 53.2, x0: -14 },
+  { from: 56.0, x0: -6 },
 ];
 
 function along(t: number): number {
@@ -174,7 +178,7 @@ export function DriveSet(): React.JSX.Element {
 
   return (
     <FilmStage shots={SHOTS} anchor={anchor} tone="agx" exposure={1.0}>
-      <WinterRow hour={10.6} viewer={viewer.current}>
+      <WinterRow hour={10.4} viewer={viewer.current}>
         <FilmCar pose={pose} doors={() => SHUT} rigRef={rig}>
           <Actors cast={cast} who={WHO} direct={direct} />
         </FilmCar>

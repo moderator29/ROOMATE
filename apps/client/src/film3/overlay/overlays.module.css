@@ -56,6 +56,17 @@
   color: var(--c-identity-gold);
 }
 
+/* The soft gold underline, drawn in under the turn. */
+.mottoRule {
+  width: calc(var(--u) * 420);
+  height: calc(var(--u) * 3);
+  margin-top: calc(var(--u) * -2);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 18%, var(--c-identity-gold) 82%, transparent);
+  opacity: 0.85;
+  transform-origin: center;
+}
+
 .mottoMark {
   position: absolute;
   bottom: calc(var(--u) * 40);
@@ -66,23 +77,26 @@
 
 .title {
   position: absolute;
-  top: calc(var(--u) * 34);
-  left: calc(var(--u) * 40);
+  bottom: calc(var(--u) * 104);
+  left: calc(var(--u) * 44);
   display: flex;
-  gap: calc(var(--u) * 14);
-  align-items: stretch;
-  padding: calc(var(--u) * 14) calc(var(--u) * 22) calc(var(--u) * 14) calc(var(--u) * 14);
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--u) * 14) calc(var(--u) * 24) calc(var(--u) * 14) calc(var(--u) * 20);
   border-radius: calc(var(--u) * 14);
   background: color-mix(in srgb, var(--c-scrim) 58%, transparent);
   backdrop-filter: blur(6px);
   box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 24) rgb(0 0 0 / 22%);
 }
 
-.titleBar {
-  width: calc(var(--u) * 5);
-  border-radius: calc(var(--u) * 3);
+/* The small gold rule above the place: drawn in from the left. */
+.titleRule {
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 4);
+  margin-bottom: calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 2);
   background: var(--c-identity-gold);
-  transform-origin: top;
+  transform-origin: left;
 }
 
 .titlePlace {
@@ -415,18 +429,46 @@
   height: calc(var(--u) * 120);
 }
 
-.endLine {
-  margin: calc(var(--u) * 10) 0 0;
+.endLine,
+.endTurn {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: calc(var(--u) * 32);
+  text-align: center;
+}
+
+.endLine {
+  margin-top: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 30);
+  color: var(--c-cream);
+}
+
+.endTurn {
+  font-size: calc(var(--u) * 26);
+  color: var(--c-identity-gold);
+}
+
+.endRule {
+  width: calc(var(--u) * 360);
+  height: calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(90deg, transparent, var(--c-identity-gold) 18%, var(--c-identity-gold) 82%, transparent);
+  opacity: 0.85;
 }
 
 .endSub {
-  margin: 0;
+  margin: calc(var(--u) * 8) 0 0;
   font-weight: 700;
   font-size: calc(var(--u) * 18);
   color: var(--c-cream-soft);
+}
+
+/* A raccoon peeking in at the right edge, then ducking out again. */
+.endPeek {
+  position: absolute;
+  right: calc(var(--u) * -20);
+  bottom: calc(var(--u) * 40);
+  transform-origin: bottom right;
 }
 
 /* -------------------------------------------------------------- dips */
@@ -447,8 +489,8 @@
   position: absolute;
   left: 50%;
   top: 48%;
-  width: calc(var(--u) * 300);
-  height: calc(var(--u) * 420);
+  width: calc(var(--u) * 360);
+  height: calc(var(--u) * 480);
   border-radius: 46% / 40%;
   transform: translate(-50%, -50%);
   border: calc(var(--u) * 16) solid #dcd9d2;

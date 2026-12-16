@@ -58,11 +58,11 @@ export const TAKE_OFF_SETS: readonly TakeOffSet[] = [
   { id: 'takeoff', from: 113, to: 123.2 },
   { id: 'coast', from: 123.2, to: 161.2 },
   { id: 'homeward', from: 161.2, to: 166.2 },
-  { id: 'snow', from: 166.2, to: 177.2 },
-  { id: 'endcard', from: 177.2, to: 183.2 },
+  { id: 'snow', from: 166.2, to: 178.6 },
+  { id: 'endcard', from: 178.6, to: 184.6 },
 ];
 
-export const TAKE_OFF_SECONDS = 183.2;
+export const TAKE_OFF_SECONDS = 184.6;
 
 /** A location title in the game's own interface, over the first seconds of a place. */
 export interface TakeOffTitle {

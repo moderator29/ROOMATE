@@ -6,6 +6,7 @@
  */
 
 import { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { GRAPHICS_TIERS, MARKET_ROW_MARKET } from '@roomate/content';
 import {
   MARKET_ROW_CITY_BOXES,
@@ -45,6 +46,11 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
   const viewerRef = useRef(viewer);
   const focusRef = useRef<[number, number, number]>([viewer.x, 0.6, viewer.z]);
   const tier = useMemo(() => 'high' as const, []);
+  /* The light's shadow follows the viewer, so a moving car is lit wherever it drives. */
+  useFrame(() => {
+    focusRef.current[0] = viewer.x;
+    focusRef.current[2] = viewer.z;
+  });
   return (
     <>
       <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />

@@ -27,8 +27,8 @@ const SHOTS: readonly Shot[] = [
     from: 0,
     to: 2.9,
     keys: [
-      { t: 0, pos: [6.55, 0.95, 4.3], look: [5.35, 0.62, 2.95], fov: 36 },
-      { t: 2.9, pos: [6.3, 0.85, 4.05], look: [5.35, 0.66, 2.95], fov: 32 },
+      { t: 0, pos: [3.45, 1.25, 3.35], look: [5.45, 0.7, 2.95], fov: 46 },
+      { t: 2.9, pos: [3.7, 1.15, 3.3], look: [5.45, 0.72, 2.95], fov: 41 },
     ],
   },
   /* Calm under the motto: the morning flat, a slow drift. */
@@ -55,8 +55,8 @@ const SHOTS: readonly Shot[] = [
     to: 15.2,
     drift: 0.02,
     keys: [
-      { t: 11.8, pos: [7.2, 1.35, 4.9], look: [5.5, 0.55, 2.9], fov: 38 },
-      { t: 15.2, pos: [6.9, 1.2, 4.5], look: [5.45, 0.55, 2.95], fov: 36 },
+      { t: 11.8, pos: [4.0, 1.3, 3.45], look: [6.0, 0.8, 3.15], fov: 46 },
+      { t: 15.2, pos: [4.3, 1.22, 3.4], look: [6.0, 0.78, 3.15], fov: 42 },
     ],
   },
   {

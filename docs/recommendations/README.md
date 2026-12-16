@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2611 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1918 film, 693 later. Done 218, in progress 81, assigned 372, open 1934, parked 6.
+**2612 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1918 film, 694 later. Done 218, in progress 81, assigned 372, open 1935, parked 6.
 
 ## How to read an item
 
@@ -101,7 +101,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [sound.md](sound.md)                     | Sound                                                    | 43    | 37   | 6     | 2    | 4           | 10       | 26   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 4        | 26   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 59    | 28   | 31    | 2    | 4           | 12       | 41   | 0      |
-| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 129   | 90   | 39    | 4    | 1           | 25       | 98   | 1      |
+| [systems.md](systems.md)                 | Systems, consistency, pipeline and performance           | 130   | 90   | 40    | 4    | 1           | 25       | 99   | 1      |
 | [seasons-weather.md](seasons-weather.md) | Seasons and weather                                      | 58    | 19   | 39    | 2    | 2           | 7        | 47   | 0      |
 | [pets.md](pets.md)                       | The pets: Biscuit the dog and Tuesday the cat            | 24    | 16   | 8     | 3    | 5           | 0        | 16   | 0      |
 | [landlord.md](landlord.md)               | The landlord                                             | 33    | 18   | 15    | 3    | 1           | 6        | 23   | 0      |
@@ -289,3 +289,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 164, 16 December:** the newest stills against the art direction: 2 items in [ui-flows.md](ui-flows.md) and 1 in [coast.md](coast.md), each with file and line.
 - **Re-check 19, 16 December:** after merging integration at 67b84110: UI-330 done (e869ef81, 96d6748d: one typing guard for every game key).
 - **Wave 165, 16 December:** the coast crowd's near tier, and the deal in an old cloud save: 1 item in [coast.md](coast.md) and 1 in [ui-flows.md](ui-flows.md), each with file and line.
+- **Wave 166, 16 December:** two street parts that are never freed: 1 item in [systems.md](systems.md), with file and line.

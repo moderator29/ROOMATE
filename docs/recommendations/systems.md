@@ -1,6 +1,6 @@
 # Systems, consistency, pipeline and performance
 
-129 items: 90 film, 39 later. Done 4, in progress 1, assigned 25, open 98, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+130 items: 90 film, 40 later. Done 4, in progress 1, assigned 25, open 99, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The living universe: big systems
 
@@ -257,3 +257,11 @@ Memory over a long session, read with a scan of every listener, interval and sto
 | ------- | ------------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | SYS-128 | Every raccoon model ever seen stays in memory.         | M    | M      | G, S | film  | open   | Count rigs per model URL. When a place unmounts, clear the crowd models no rig still uses with `useGLTF.clear(url)`; never the household cast or the player. Check with the memory panel: flat, street, coast, cabin, flat again, and the heap comes back down. | new      |
 | SYS-129 | The coast repaints the same textures on every landing. | S    | M      | E, G | film  | open   | Paint each coast surface once per session and share it, as `hasSharedMaps` already does for the district sets, or bake them to KTX2 with the tools in `tools/`. Do not dispose the shared ones when the coast unmounts.                                         | new      |
+
+## Wave 166 (16 December): two street parts that are never freed
+
+Things made by hand and never freed, read with a scan of every `useMemo` that builds a geometry, a material or a texture in `apps/client/src/world`, `scene`, `game` and `hud`, on integration at 67b84110. R3F frees what it creates from JSX, not what a component makes itself and hands in as a prop. Most files free their own (the coast and the cabin do it well). Two shipped ones do not. (1) `TrafficSignals` makes three materials and two canvas textures (the walk and wait figures) on every mount and frees none (`road/TrafficSignals.tsx:40-55,237-245`). It mounts with every district view (`DistrictView.tsx:48`), so each walk out to a district adds five. (2) The night quarter's `StreetLife` makes a box geometry and a material for the window lights and frees neither (`nightlife/StreetLife.tsx:87-88`) (SYS-130).
+
+| Id      | Item                                                                      | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                            | Replaces |
+| ------- | ------------------------------------------------------------------------- | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SYS-130 | Traffic signals and the night street leak their materials on every visit. | S    | L      | A, G | later | open   | Free them in an effect's cleanup, as `AirlinerCabin.tsx:150-163` does: the three materials and both figure textures in `TrafficSignals`, the box and its material in `StreetLife`. Or make the figures once per session and share them. | new      |

@@ -133,8 +133,8 @@ interface Hit {
 
 const HITS: readonly Hit[] = [
   /* Off the gallery, over the noodle bar's door: the free-sample gag, one more time. */
-  { shot: 'noodle-bar', s: 1.1, file: 'F2-37', gain: 0.9, voice: true },
-  { shot: 'noodle-bar', s: 3.9, file: 'F2-38', gain: 0.9, voice: true },
+  { shot: 'noodle-bar', s: 1.1, file: 'F2-40', gain: 0.9, voice: true },
+  { shot: 'noodle-bar', s: 3.9, file: 'F2-41', gain: 0.9, voice: true },
   { shot: 'snowball', s: 1.45, file: 'cloth', gain: 0.9 },
   { shot: 'snowball', s: 1.75, file: 'boss-laugh', gain: 0.8, voice: true },
   { shot: 'walk-home', s: 17.1, file: 'billpayer-sigh', gain: 0.8, voice: true },

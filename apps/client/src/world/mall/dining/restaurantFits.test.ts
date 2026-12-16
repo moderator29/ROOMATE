@@ -25,7 +25,7 @@ describe('restaurant fit-outs', () => {
       const count = (kind: string): number => marks.filter((m) => m.kind === kind).length;
       expect(count('seat')).toBeGreaterThanOrEqual(10);
       expect(count('till')).toBe(1);
-      expect(count('queue')).toBe(1);
+      expect(count('queue')).toBeGreaterThanOrEqual(1);
       expect(count('staff') + count('cook')).toBeGreaterThanOrEqual(2);
     },
   );

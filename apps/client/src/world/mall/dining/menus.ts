@@ -345,6 +345,24 @@ function settings(length: number): number[] {
   return Array.from({ length: n }, (_, i) => -length / 2 + (i + 0.5) * (length / n));
 }
 
+/** A steel napkin holder, the paper fanned out of it. */
+function napkins(p: Place, x: number, y: number, z: number): void {
+  p.box('steel', x, y + 0.05, z, 0.1, 0.1, 0.05);
+  p.box('goods', x, y + 0.11, z, 0.09, 0.03, 0.04, N.white);
+}
+
+/** A folded menu card standing on the table, the room's colour on its face. */
+function tentCard(p: Place, x: number, y: number, z: number, colour: Rgb): void {
+  p.box('goods', x, y + 0.07, z, 0.12, 0.14, 0.04, N.white);
+  p.card('goods', x, y + 0.08, z + 0.021, 0.1, 0.1, colour);
+}
+
+/** Steam off a hot dish: three soft puffs rising and drifting. */
+function steamOff(p: Place, x: number, y: number, z: number): void {
+  for (let i = 0; i < 3; i += 1)
+    p.ball('glass', x + i * 0.02, y + 0.06 + i * 0.09, z, 0.04 + i * 0.015, 0.8);
+}
+
 const condimentCaddy: TablewarePiece = (p, _c, top) => {
   p.box('steel', 0, top + 0.05, 0, 0.18, 0.1, 0.1);
   p.cyl('goods', -0.04, top + 0.02, 0, 0.025, 0.16, N.red, 0.012);
@@ -354,6 +372,12 @@ const condimentCaddy: TablewarePiece = (p, _c, top) => {
     p.cyl('goods', 0.3, top, z, 0.12, 0.012, N.white, 0.13);
     p.ball('goods', 0.3, top + 0.04, z, 0.06, 0.5, N.bread);
   }
+  /* A shake with its straw, and the folded menu. */
+  p.cyl('glass', -0.3, top, 0.12, 0.045, 0.2, undefined, 0.055);
+  p.cyl('goods', -0.3, top + 0.005, 0.12, 0.042, 0.16, N.white, 0.05);
+  p.ball('goods', -0.3, top + 0.2, 0.12, 0.045, 0.7, N.linen);
+  p.cyl('goods', -0.28, top + 0.2, 0.12, 0.006, 0.12, N.red);
+  tentCard(p, -0.12, top, -0.02, N.red);
 };
 
 const bowlsAndSticks: TablewarePiece = (p, c, top, length) => {
@@ -364,25 +388,38 @@ const bowlsAndSticks: TablewarePiece = (p, c, top, length) => {
     p.box('timber', x + 0.16, top + 0.01, 0.02, 0.012, 0.01, 0.22);
     p.cyl('glass', x - 0.16, top, -0.06, 0.03, 0.09);
   }
+  for (const x of settings(length)) steamOff(p, x, top + 0.08, 0.02);
+  napkins(p, 0, top, -0.12);
 };
 
-const oilAndChili: TablewarePiece = (p, _c, top) => {
-  p.cyl('glass', -0.12, top, -0.12, 0.03, 0.18, undefined, 0.012);
-  p.cyl('goods', -0.12, top, -0.12, 0.026, 0.1, rgb('#b8a32a'));
-  p.cyl('glass', -0.04, top, -0.14, 0.025, 0.08);
-  p.cyl('goods', -0.04, top, -0.14, 0.022, 0.05, N.red);
-  /* The pie on its stand. */
-  p.cyl('steel', 0.08, top, 0.06, 0.03, 0.1);
-  p.cyl('steel', 0.08, top + 0.1, 0.06, 0.2, 0.008);
-  p.cyl('goods', 0.08, top + 0.108, 0.06, 0.18, 0.015, N.bread);
-  p.cyl('goods', 0.08, top + 0.112, 0.06, 0.155, 0.014, N.red);
-  for (const [x, z] of [
-    [0.02, 0.0],
-    [0.14, 0.1],
-    [0.06, 0.14],
-    [0.14, 0.0],
+const oilAndChili: TablewarePiece = (p, c, top) => {
+  /* The oil and the chili flakes by the edge. */
+  p.cyl('glass', -0.3, top, -0.3, 0.03, 0.18, undefined, 0.012);
+  p.cyl('goods', -0.3, top, -0.3, 0.026, 0.1, rgb('#b8a32a'));
+  p.cyl('glass', -0.22, top, -0.32, 0.025, 0.08);
+  p.cyl('goods', -0.22, top, -0.32, 0.022, 0.05, N.red);
+  /* The whole pie on its board in the middle, slices cut, toppings scattered. */
+  p.cyl('timber', 0, top, 0, 0.22, 0.02);
+  p.cyl('goods', 0, top + 0.02, 0, 0.19, 0.016, N.bread);
+  p.cyl('goods', 0, top + 0.03, 0, 0.165, 0.012, rgb('#c8392b'));
+  for (const [x, z, col] of [
+    [0.06, 0.05, N.white],
+    [-0.08, 0.03, N.white],
+    [0.02, -0.09, N.white],
+    [-0.05, -0.06, N.green],
+    [0.1, -0.03, N.green],
+    [-0.1, 0.08, rgb('#7a2e2a')],
+    [0.07, 0.1, rgb('#7a2e2a')],
   ] as const)
-    p.ball('goods', x, top + 0.13, z, 0.025, 0.4, N.white);
+    p.ball('goods', x, top + 0.043, z, 0.022, 0.4, col);
+  /* A slice on each plate, a glass of water, the napkin holder and the folded menu. */
+  for (const z of [-0.3, 0.3]) {
+    p.cyl('goods', 0.24, top, z, 0.1, 0.012, N.white, 0.11);
+    p.box('goods', 0.24, top + 0.02, z, 0.1, 0.014, 0.08, rgb('#c8392b'));
+    p.cyl('glass', 0.05, top, z * 1.05, 0.03, 0.11);
+  }
+  napkins(p, -0.28, top, 0.28);
+  tentCard(p, -0.32, top, 0.1, c.seatTrim);
 };
 
 const cupAndSaucer: TablewarePiece = (p, c, top) => {
@@ -396,6 +433,7 @@ const cupAndSaucer: TablewarePiece = (p, c, top) => {
   }
   p.cyl('goods', 0, top, 0, 0.07, 0.012, N.white);
   p.ball('goods', 0, top + 0.04, 0, 0.05, 0.6, N.bread);
+  napkins(p, 0.0, top, -0.25);
 };
 
 const candleAndWine: TablewarePiece = (p, c, top) => {
@@ -413,6 +451,13 @@ const candleAndWine: TablewarePiece = (p, c, top) => {
     p.cyl('glass', x * 0.75, top, z * 0.75 + 0.08, 0.03, 0.12);
     p.ball('glass', x * 0.75, top + 0.17, z * 0.75 + 0.08, 0.045, 1.2);
   }
+  for (const [x, z] of [
+    [-0.2, 0.26],
+    [0.2, -0.26],
+    [-0.26, -0.18],
+    [0.26, 0.2],
+  ] as const)
+    p.ball('goods', x, top + 0.03, z, 0.05, 0.45, x < 0 ? N.crust : N.green);
 };
 
 const takeawayCups: TablewarePiece = (p, c, top, length) => {
@@ -422,6 +467,7 @@ const takeawayCups: TablewarePiece = (p, c, top, length) => {
     p.cyl('goods', x, top + 0.04, 0.04, 0.0395, 0.03, c.wallTrim, 0.041);
     p.box('goods', x + 0.15, top + 0.004, 0.0, 0.12, 0.008, 0.08, N.white);
   }
+  napkins(p, length / 2 - 0.2, top, -0.08);
 };
 
 const pastryPlates: TablewarePiece = (p, c, top) => {
@@ -434,6 +480,8 @@ const pastryPlates: TablewarePiece = (p, c, top) => {
     p.ball('goods', x + 0.05, top + 0.03, z, 0.035, 0.6, N.crust);
   }
   p.cyl('goods', 0.0, top, 0.0, 0.035, 0.08, c.shade, 0.04);
+  napkins(p, -0.22, top, -0.2);
+  tentCard(p, 0.2, top, 0.2, c.wallTrim);
 };
 
 const traysAndBoxes: TablewarePiece = (p, c, top) => {
@@ -445,6 +493,7 @@ const traysAndBoxes: TablewarePiece = (p, c, top) => {
     p.cyl('goods', 0.11, top + 0.02, z, 0.035, 0.14, N.red, 0.04);
     p.box('goods', 0.11, top + 0.03, z + 0.09, 0.08, 0.04, 0.04, N.mustard);
   }
+  napkins(p, 0.3, top, 0);
 };
 
 const paperBaskets: TablewarePiece = (p, c, top, length) => {
@@ -480,6 +529,8 @@ const cupsWithStraws: TablewarePiece = (p, c, top) => {
       );
     p.cyl('goods', x + 0.01, top + 0.1, z, 0.006, 0.13, c.wallTrim);
   }
+  napkins(p, 0.0, top, -0.2);
+  tentCard(p, 0.18, top, 0.16, c.wallTrim);
 };
 
 const fruitBowls: TablewarePiece = (p, c, top, length) => {
@@ -518,6 +569,7 @@ const sundaeGlasses: TablewarePiece = (p, c, top) => {
     p.ball('goods', x, top + 0.33, z, 0.014, 1, N.red);
     p.cyl('steel', x + 0.03, top + 0.2, z, 0.004, 0.16);
   }
+  napkins(p, 0, top, 0.2);
 };
 
 export const TABLEWARE: Readonly<Record<TablewareKind, TablewarePiece>> = {

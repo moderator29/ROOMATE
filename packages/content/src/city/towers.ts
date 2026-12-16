@@ -332,7 +332,7 @@ export const TOWER_FACADES: Readonly<Record<TowerFacade, TowerFacadeDef>> = {
     wall: '#2b2a29',
     frame: '#1d1e20',
     glass: '#3c4a52',
-    glassMetal: 0.35,
+    glassMetal: 0.12,
     glassRough: 0.08,
     wallRough: 0.6,
     slab: 0,
@@ -356,7 +356,8 @@ export const TOWER_NIGHT = {
   /** The rooms are not dark by day: a hint of interior behind the glass. */
   roomsByDay: 0.0,
   /** A shop is lit all day; brighter once the street is dark. */
-  shopsByDay: 0.55,
+  /* 16 December: by day the shop rooms barely read through the glass; brighter, so you can see in. */
+  shopsByDay: 1.05,
   shops: 1.6,
 } as const;
 

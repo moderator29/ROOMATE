@@ -22,6 +22,11 @@ const PANEL_H = 64;
 const PANEL_TOP = BLADE_H;
 /** Levels an upstairs panel can carry, in the order their columns run. */
 const LEVELS = [2, 3] as const;
+/** Awnings: one cell per style in a row under the panels. */
+const AWNING_W = 128;
+const AWNING_H = 64;
+const AWNING_TOP = 848;
+
 /** The plain strip edges and arms take their colour from. */
 const EDGE = { x: 0, y: ATLAS - 16, w: 16, h: 16 };
 const EDGE_COLOUR = FACADE_SIGNS.edge;
@@ -46,6 +51,9 @@ function panelSlot(trade: number, level: number): { x: number; y: number } {
 /** Where a sign face sits in the atlas. */
 export function cellRect(cell: FacadeSignCell): AtlasRect {
   if (cell.kind === 'blade') return rect(cell.trade * BLADE_W + 1, 1, BLADE_W - 2, BLADE_H - 2);
+  if (cell.kind === 'awning') {
+    return rect(cell.style * AWNING_W + 1, AWNING_TOP + 1, AWNING_W - 2, AWNING_H - 2);
+  }
   const slot = panelSlot(cell.trade, cell.level);
   return rect(slot.x + 1, slot.y + 1, PANEL_W - 2, PANEL_H - 2);
 }
@@ -120,6 +128,37 @@ function paintPanel(context: CanvasRenderingContext2D, index: number, level: num
   context.fillText(trade.word, x + 60 + (PANEL_W - 70) / 2, y + PANEL_H / 2 + 1, PANEL_W - 76);
 }
 
+/**
+ * An awning's cloth: the top two thirds is the slope, the bottom third the
+ * valance. Even styles are striped in two colours, odd ones plain with a
+ * contrasting hem, all in the trades' own colours.
+ */
+function paintAwning(context: CanvasRenderingContext2D, style: number): void {
+  const a = FACADE_TRADES[(style * 2) % FACADE_TRADES.length];
+  const b = FACADE_TRADES[(style * 2 + 5) % FACADE_TRADES.length];
+  if (a === undefined || b === undefined) return;
+  const x = style * AWNING_W;
+  const y = AWNING_TOP;
+  if (style % 2 === 0) {
+    const stripe = AWNING_W / 8;
+    for (let i = 0; i < 8; i += 1) {
+      context.fillStyle = i % 2 === 0 ? a.ground : a.ink;
+      context.fillRect(x + i * stripe, y, stripe, AWNING_H);
+    }
+  } else {
+    context.fillStyle = b.ground;
+    context.fillRect(x, y, AWNING_W, AWNING_H);
+  }
+  /* The valance's hem: a darker band and a scalloped edge. */
+  context.fillStyle = style % 2 === 0 ? a.rule : b.rule;
+  context.fillRect(x, y + AWNING_H * 0.68, AWNING_W, 4);
+  for (let i = 0; i < 8; i += 1) {
+    context.beginPath();
+    context.arc(x + (i + 0.5) * (AWNING_W / 8), y + AWNING_H - 2, AWNING_W / 18, 0, Math.PI);
+    context.fill();
+  }
+}
+
 /** The whole atlas, painted. */
 export function paintFacadeSigns(): CanvasTexture {
   const element = document.createElement('canvas');
@@ -134,6 +173,7 @@ export function paintFacadeSigns(): CanvasTexture {
     paintBlade(context, index);
     for (const level of LEVELS) paintPanel(context, index, level);
   });
+  for (let style = 0; style < FACADE_SIGNS.awning.styles; style += 1) paintAwning(context, style);
   context.fillStyle = EDGE_COLOUR;
   context.fillRect(EDGE.x, EDGE.y, EDGE.w, EDGE.h);
   texture.needsUpdate = true;

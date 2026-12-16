@@ -75,6 +75,22 @@ export const FACADE_SIGNS = {
     proud: 0.09,
     /** Up from the floor's slab. */
     lift: 2.05,
+    /** A front this wide or wider has two trades on a floor. */
+    pairFrom: 12,
+  },
+  /** Fabric awnings over part of the shop glass, under the glass canopy. */
+  awning: {
+    share: 0.6,
+    /** Its top edge at the wall, metres up. */
+    top: 3.92,
+    /** How far it reaches out and drops to its front edge. */
+    reach: 1.15,
+    drop: 0.62,
+    /** The valance hanging from the front edge. */
+    valance: 0.24,
+    widest: 6.5,
+    /** Painted styles in the atlas, striped and plain. */
+    styles: 8,
   },
   /** Edges and the arms a blade hangs from. */
   edge: '#26282c',

@@ -13,9 +13,10 @@ describe('the signs that climb the street wall', () => {
     expect(signs.some((sign) => sign.cell.kind === 'upstairs')).toBe(true);
   });
 
-  it('keeps every sign above the shop canopy', () => {
+  it('keeps every sign but the awnings above the shop canopy', () => {
     for (const sign of signs) {
-      expect(sign.y - sign.height / 2).toBeGreaterThan(STREET_WALL.podium);
+      if (sign.awning) expect(sign.y).toBeLessThan(STREET_WALL.podium);
+      else expect(sign.y - sign.height / 2).toBeGreaterThan(STREET_WALL.podium);
     }
   });
 
@@ -29,6 +30,16 @@ describe('the signs that climb the street wall', () => {
         (other) => other.buildingId === sign.buildingId && other.cell.kind === 'blade',
       );
       if (blade?.cell.kind === 'blade') expect(blade.cell.trade).not.toBe(trade);
+    }
+  });
+
+  it('never repeats a trade among neighbouring signs', () => {
+    const trades = signs.flatMap((sign) =>
+      sign.cell.kind === 'blade' || sign.cell.kind === 'upstairs' ? [sign.cell.trade] : [],
+    );
+    for (let i = 0; i < trades.length; i += 1) {
+      const window = trades.slice(Math.max(0, i - 6), i);
+      expect(window).not.toContain(trades[i]);
     }
   });
 

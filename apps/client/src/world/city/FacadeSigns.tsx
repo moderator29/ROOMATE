@@ -83,12 +83,78 @@ class Builder {
   }
 }
 
+/**
+ * An awning: a slope from the wall out and down, and a valance hanging
+ * from its front edge, the cloth seen from above and from the pavement.
+ */
+function awning(build: Builder, sign: FacadeSign, cloth: AtlasRect): void {
+  const cos = Math.cos(sign.rotationY);
+  const sin = Math.sin(sign.rotationY);
+  const p = (u: number, out: number, y: number): Vec => [
+    sign.x + u * cos + out * sin,
+    y,
+    sign.z - u * sin + out * cos,
+  ];
+  const hw = sign.width / 2;
+  const top = sign.y;
+  const edge = top - sign.height;
+  const hem = edge - FACADE_SIGNS.awning.valance;
+  const split = cloth.v0 + (cloth.v1 - cloth.v0) * 0.32;
+  const slope: AtlasRect = { ...cloth, v0: split };
+  const valance: AtlasRect = { ...cloth, v1: split };
+  /* The slope's normal leans out and up. */
+  const len = Math.hypot(sign.thick, sign.height);
+  const ny = sign.thick / len;
+  const nOut = sign.height / len;
+  const up: Vec = [nOut * sin, ny, nOut * cos];
+  const down: Vec = [-up[0], -up[1], -up[2]];
+  const outward: Vec = [sin, 0, cos];
+  const inward: Vec = [-sin, 0, -cos];
+  build.quad(
+    [p(-hw, sign.thick, edge), p(hw, sign.thick, edge), p(hw, 0, top), p(-hw, 0, top)],
+    up,
+    slope,
+  );
+  /* Its underside, the cloth seen from below, a little darker by the light alone. */
+  build.quad(
+    [p(hw, sign.thick, edge), p(-hw, sign.thick, edge), p(-hw, 0, top), p(hw, 0, top)],
+    down,
+    slope,
+    true,
+  );
+  build.quad(
+    [
+      p(-hw, sign.thick, hem),
+      p(hw, sign.thick, hem),
+      p(hw, sign.thick, edge),
+      p(-hw, sign.thick, edge),
+    ],
+    outward,
+    valance,
+  );
+  build.quad(
+    [
+      p(hw, sign.thick, hem),
+      p(-hw, sign.thick, hem),
+      p(-hw, sign.thick, edge),
+      p(hw, sign.thick, edge),
+    ],
+    inward,
+    valance,
+    true,
+  );
+}
+
 /** Every sign, its arms and edges, as one geometry. */
 export function facadeSignGeometry(signs: readonly FacadeSign[]): BufferGeometry {
   const build = new Builder();
   const edge = edgeRect();
   for (const sign of signs) {
     const face = cellRect(sign.cell);
+    if (sign.awning) {
+      awning(build, sign, face);
+      continue;
+    }
     const centre: Vec = [sign.x, sign.y, sign.z];
     build.box(
       centre,

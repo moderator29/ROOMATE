@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2501 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1837 film, 664 later. Done 209, in progress 78, assigned 316, open 1892, parked 6.
+**2503 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1838 film, 665 later. Done 209, in progress 78, assigned 316, open 1894, parked 6.
 
 ## How to read an item
 
@@ -97,7 +97,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [club.md](club.md)                       | The Deep End and the night out                           | 61    | 50   | 11    | 12   | 3           | 4        | 42   | 0      |
 | [coast.md](coast.md)                     | The coast (Gull Point) and the lake resort               | 75    | 54   | 21    | 10   | 0           | 3        | 62   | 0      |
 | [districts.md](districts.md)             | The hospital and the other districts                     | 43    | 6    | 37    | 4    | 4           | 9        | 26   | 0      |
-| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 358   | 266  | 92    | 39   | 2           | 47       | 269  | 1      |
+| [ui-flows.md](ui-flows.md)               | Interface: HUD, phone, buttons and flows                 | 360   | 267  | 93    | 39   | 2           | 47       | 271  | 1      |
 | [sound.md](sound.md)                     | Sound                                                    | 40    | 34   | 6     | 2    | 4           | 5        | 28   | 1      |
 | [motto-flow.md](motto-flow.md)           | "Slow is smooth, smooth is fast": pacing and transitions | 39    | 36   | 3     | 8    | 1           | 0        | 30   | 0      |
 | [multiplayer.md](multiplayer.md)         | Multiplayer                                              | 50    | 26   | 24    | 2    | 4           | 12       | 32   | 0      |
@@ -252,3 +252,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 132, 16 December:** the forecourt as played: 5 items in [ui-flows.md](ui-flows.md), top three with file and line.
 - **Re-check 14, 16 December:** the motto branch's earlier commits, now on integration: wave 53's HUD items UI-179 to UI-183, UI-185, UI-187, UI-189 and UI-190 done (235135d7, ccea87d8, de3b6801); FLOW-001 done (7654bb71); SOC-017 and SOC-018 done (235135d7, a4218c7e).
 - **Wave 133, 16 December:** the wardrobe in its light finish: 3 items in [characters.md](characters.md), top three with file and line.
+- **Wave 134, 16 December:** the day recap on paper: 2 items in [ui-flows.md](ui-flows.md), top two with file and line.

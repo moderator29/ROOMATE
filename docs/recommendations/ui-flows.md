@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-358 items: 266 film, 92 later. Done 39, in progress 2, assigned 47, open 269, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+360 items: 267 film, 93 later. Done 39, in progress 2, assigned 47, open 271, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -657,3 +657,12 @@ The forecourt as played, read in `apps/client/src/screens/yard/ForecourtScreen.t
 | UI-356 | What you own is a colour dot.               | S    | L      | UI      | later | open   | Draw `VehicleShot` for owned vehicles too, in the colour they were bought in, so the garage looks like a garage.                                                                                                                 | new      |
 | UI-357 | Two of one model in a minute count as one.  | S    | L      | UI      | later | open   | The request id is the sim day, minute and model (`ForecourtScreen.tsx:109`), so a second bike bought in the same sim minute is taken as a repeat. Make the id per confirmation, as the comment above it says.                    | new      |
 | UI-358 | The forecourt is the old full-screen shell. | S    | L      | UI      | later | open   | Move it into `ScreenSheet` (`ForecourtScreen.tsx:127`), as UI-317 and UI-353 ask for the shop and Help.                                                                                                                          | new      |
+
+## Wave 134 (16 December): the day recap on paper
+
+The day recap on paper, read in `apps/client/src/screens/parts/DayRecap.tsx` and `apps/client/src/state/dayRecap.ts` against `docs/screens/recap-light/` (11f2577c). UI-237 already covers "Social 35%". The top two, each with file and line: (1) Every event in the receipts is called "Something that happened", though the game holds the event and its outcome when the coins move (`dayRecap.ts:461-462`, `:472`; `localGame.ts:1799`) (UI-359). (2) At 780x360 the receipt names are cut to one line, so the joke is lost ("Something that ha...", `recap-780x360.jpg`; `DayRecap.module.css:321-326`) (UI-360).
+
+| Id     | Item                                                | Size | Impact | Lane        | Round | Status | How to build                                                                                                                                                                                                  | Replaces |
+| ------ | --------------------------------------------------- | ---- | ------ | ----------- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-359 | Every event receipt says "Something that happened". | S    | M      | UI, Systems | film  | open   | When the jar moves on an event, write the event's own short title into the ledger line ("Burst pipe", "Pizza for the block"), and keep the generic label only when no event is known (`dayRecap.ts:461-462`). | new      |
+| UI-360 | Receipt names are cut to one line at 780x360.       | S    | L      | UI          | later | open   | Let `.entryLabel` wrap to two lines on short screens instead of an ellipsis, with the time and amount pinned to the first line (`DayRecap.module.css:321-326`).                                               | new      |

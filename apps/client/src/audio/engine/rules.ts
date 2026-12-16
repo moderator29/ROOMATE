@@ -13,6 +13,7 @@
 
 import {
   CROWD_DENSITY_BY_HOUR,
+  DEEP_END_PLACE,
   CROWD_HEARING,
   EMITTER_CLASSES,
   HOME_BUILDING,
@@ -93,7 +94,12 @@ export interface MixContext {
  * address in the district (Fairlight Square, the forecourts, the pavements)
  * is the side street, which has the street bed too.
  */
+/** Clubs with a room of their own: inside, the ear is in the club's zone and hears the full mix. */
+const CLUB_PLACES: Readonly<Record<string, SoundZoneId>> = { [DEEP_END_PLACE]: 'deep-end' };
+
 export function zoneOf(place: string): SoundZoneId {
+  const club = CLUB_PLACES[place];
+  if (club !== undefined) return club;
   if (place === HOSPITAL || place.startsWith(`${HOSPITAL}/`)) return 'the-mend';
   if (place === HOME_UNIT || place.startsWith(`${HOME_UNIT}/`)) return 'flat-3b';
   if (place === HOME_BUILDING || place.startsWith(`${HOME_BUILDING}/`)) return 'number-14';

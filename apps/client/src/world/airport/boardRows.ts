@@ -12,6 +12,7 @@ import {
   arrivalsBoard,
   departuresBoard,
   gateBoard,
+  partnerDeparturesBoard,
   type ArrivalBoardStatus,
   type DepartureBoardStatus,
 } from '@roomate/sim';
@@ -103,21 +104,47 @@ function withTime(text: string, delayed: boolean, expectedAt: number): string {
   return delayed ? `${text} ${clockLabel(expectedAt)}` : text;
 }
 
-/** The departures board at a minute, the player's flight marked. */
+/**
+ * The departures board at a minute, the player's flight marked: ROOMATE's
+ * flights and the partner airlines' between them, in time order.
+ */
 export function departureRows(now: number, mine: string | null = null): readonly BoardRow[] {
-  return departuresBoard(now, FLIGHTS.scheduleSeed, BOARD_ROWS).map((row) => ({
-    key: row.flightId,
-    cells: [
-      clockLabel(row.scheduledAt),
-      row.toName,
-      row.label,
-      row.gate,
-      withTime(DEPARTURE_TEXT[row.status], row.status === 'delayed', row.expectedAt),
-    ],
-    tone: DEPARTURE_TONE[row.status],
-    mine: row.flightId === mine,
-    blink: row.status === 'boarding' || row.status === 'final-call',
+  const ours = departuresBoard(now, FLIGHTS.scheduleSeed, BOARD_ROWS).map((row) => ({
+    at: row.scheduledAt,
+    row: {
+      key: row.flightId,
+      cells: [
+        clockLabel(row.scheduledAt),
+        row.toName,
+        row.label,
+        row.gate,
+        withTime(DEPARTURE_TEXT[row.status], row.status === 'delayed', row.expectedAt),
+      ],
+      tone: DEPARTURE_TONE[row.status],
+      mine: row.flightId === mine,
+      blink: row.status === 'boarding' || row.status === 'final-call',
+    },
   }));
+  const partners = partnerDeparturesBoard(now, BOARD_ROWS).map((row) => ({
+    at: row.scheduledAt,
+    row: {
+      key: row.flightId,
+      cells: [
+        clockLabel(row.scheduledAt),
+        row.toName,
+        row.label,
+        row.gate,
+        DEPARTURE_TEXT[row.status],
+      ],
+      tone: DEPARTURE_TONE[row.status],
+      mine: false,
+      blink: row.status === 'boarding' || row.status === 'final-call',
+    },
+  }));
+  return [...ours, ...partners]
+    .sort((a, b) => a.at - b.at || a.row.key.localeCompare(b.row.key))
+    .slice(0, BOARD_ROWS)
+    .map((entry) => entry.row);
 }
 
 /** The arrivals board at a minute. */

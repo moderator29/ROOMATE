@@ -14,7 +14,10 @@ import {
   BAGGAGE_BELTS,
   DEPARTURES_SHOW,
   FLIGHTS,
+  PARTNER_DEPARTURES,
   airportById,
+  partnerLabel,
+  type AirlineId,
   type CarrierId,
 } from '@roomate/content';
 import { seedFromString } from '../core/rng.js';
@@ -59,7 +62,10 @@ export interface ArrivalBoardRow {
 }
 
 /** What one departure's row says at a minute. */
-export function departureBoardStatus(flight: FlightDeparture, now: number): DepartureBoardStatus {
+export function departureBoardStatus(
+  flight: Pick<FlightDeparture, 'scheduledAt' | 'departsAt' | 'delayMinutes'>,
+  now: number,
+): DepartureBoardStatus {
   const until = flight.departsAt - now;
   if (until <= 0) return 'departed';
   if (until <= FLIGHTS.gateClosesSimMinutes) return 'gate-closed';
@@ -166,4 +172,50 @@ export function gateBoard(
   seed: number = FLIGHTS.scheduleSeed,
 ): DepartureBoardRow | null {
   return departuresBoard(now, seed, 64).find((row) => row.gate === gate) ?? null;
+}
+
+/** A partner airline's row: on the board between ROOMATE's flights, never sold, never delayed. */
+export interface PartnerBoardRow {
+  readonly flightId: string;
+  readonly label: string;
+  readonly airline: AirlineId;
+  readonly toName: string;
+  readonly scheduledAt: number;
+  readonly gate: string;
+  readonly status: DepartureBoardStatus;
+}
+
+/**
+ * The partner airlines' departures on the board at a minute: the same
+ * window and the same status steps as ROOMATE's, on time every day.
+ */
+export function partnerDeparturesBoard(
+  now: number,
+  rows: number = FLIGHTS.boardRows,
+): PartnerBoardRow[] {
+  return daysAround(now)
+    .flatMap((day) =>
+      PARTNER_DEPARTURES.map((flight) => {
+        const scheduledAt = (day - 1) * MINUTES_PER_DAY + flight.at;
+        return {
+          flightId: `partner-${flight.airline}-${flight.number}-d${day}`,
+          label: partnerLabel(flight),
+          airline: flight.airline,
+          toName: flight.to,
+          scheduledAt,
+          gate: flight.gate,
+          status: departureBoardStatus(
+            { scheduledAt, departsAt: scheduledAt, delayMinutes: 0 },
+            now,
+          ),
+        };
+      }),
+    )
+    .filter(
+      (f) =>
+        f.scheduledAt > now - DEPARTURES_SHOW.keepDeparted &&
+        f.scheduledAt < now + DEPARTURES_SHOW.horizon,
+    )
+    .sort((a, b) => a.scheduledAt - b.scheduledAt || a.flightId.localeCompare(b.flightId))
+    .slice(0, rows);
 }

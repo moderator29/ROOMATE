@@ -11,6 +11,16 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Lane 4, 16 Dec afternoon: airport, vehicles, plane, cabins, rides (`docs/LANES-16DEC.md`)
+
+- [x] Merged the stopped vehicles and flows agents (`worktree-agent-a8344081310451fd7`, `worktree-agent-ad761dbcf4177087d`) and their unsaved files; hero cabin drafts are safe in `docs/drafts/hero-cabins/`.
+- [x] 1. Airport identity: the airport's name lit on the kerb canopy with its own mark, "Terminal 1 Departures" on the west wing, numbered drop-off zones, taxis, buses, Glide and parking on kerb posts, a road gantry, backlit desk headers 1 to 4 (Owlwing, Corala Air, ROOMATE, ROOMATE), numbered kiosks, boarding zones 1 to 3 at both gates, partner flights on the live boards, a lit Grindshift cafe and the Wanderwell shop sign; people in the harness (`?people=1`). Stills: `docs/screens/lane4-2026-12-16/airport-*`.
+- [x] 2. Raccoons in moving traffic: every driven car has a raccoon driver with mask, muzzle and ears, some a front or rear passenger, buses carry riders at their windows; sizes, fur and tops vary per vehicle (`content/vehicle/occupants.ts`, `world/vehicle/fleet.ts`, two instanced draws). Stills: `docs/screens/lane4-2026-12-16/traffic-riders-*`.
+- [ ] 2b. The airport's landside traffic (`LandsideTraffic.tsx`) is its own far-tier fleet with opaque glass, so it shows no riders; swap it for the kind-based fleet when the airport road is seen close.
+- [ ] 3. The four hero cabins from `docs/drafts/hero-cabins/`, one at a time.
+- [ ] 4. Flows: the belt lens, the train sip reshoot, the car belt check.
+- [ ] Airport at night in the game's own light (the harness lights by day); arrivals hall and toilets still missing (AIR-077).
+
 ## Interiors push 16 Dec: buildings and streets (branch `interiors-push-16dec`)
 
 Founder's interiors directive (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`) and the follow-up order: every street, tower and mall shows interiors; brands sparingly, numbers and trades like real places.

@@ -20,6 +20,14 @@ describe('the departures board', () => {
     expect(rows.every((row) => /^\d\d:\d\d$/.test(row.cells[0] ?? ''))).toBe(true);
   });
 
+  it('carries the partner airlines between ROOMATE flights, in time order', () => {
+    const rows = departureRows(noon);
+    expect(rows.some((row) => /^(Owlwing|Corala) /.test(row.cells[2] ?? ''))).toBe(true);
+    expect(rows.some((row) => (row.cells[2] ?? '').startsWith('ROOMATE '))).toBe(true);
+    const times = rows.map((row) => row.cells[0] ?? '');
+    expect([...times].sort()).toEqual(times);
+  });
+
   it('reads the same at the same minute, on every client', () => {
     expect(departureRows(noon)).toEqual(departureRows(noon));
   });

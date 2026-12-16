@@ -2,3 +2,4 @@
 
 export * from './bodies.js';
 export * from './shape.js';
+export * from './occupants.js';

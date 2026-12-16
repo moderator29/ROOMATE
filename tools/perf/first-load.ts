@@ -57,7 +57,13 @@ class Recorder {
     cdp.on('Network.requestWillBeSent', (event) => {
       this.inFlight.add(event.requestId);
       /* A redirect re-sends the same id: the first ask is the one that counts. */
-      if (!this.askedAt.has(event.requestId)) this.askedAt.set(event.requestId, Date.now());
+      /*
+       * The browser's own clock for when it asked, not when this process
+       * heard: on a loaded machine the events arrive seconds late, and the
+       * cutoff below is taken on the same browser clock.
+       */
+      if (!this.askedAt.has(event.requestId))
+        this.askedAt.set(event.requestId, event.wallTime * 1000);
       this.lastActivity = Date.now();
     });
     cdp.on('Network.responseReceived', (event) => {
@@ -182,9 +188,17 @@ async function playableStep(
       `performance.getEntriesByName(${JSON.stringify(FIRST_PLAYABLE_MARK)})[0].startTime`,
     ),
   );
+  /* The mark on the browser's wall clock, the clock the requests are timed on. */
+  const markedAtWall = Number(await page.evaluate('performance.timeOrigin')) + markedAt;
   console.log(`First playable ${(markedAt / 1000).toFixed(1)} s after the flat's page opened.`);
   await new Promise((done) => setTimeout(done, FIRST_PLAYABLE_SETTLE_MS));
-  const cutoff = Date.now();
+  /*
+   * Taken from the mark itself, not from when this process noticed it: the
+   * page polls between frames, and on a loaded machine a frame can take
+   * seconds, so a cutoff taken here once counted dressing asked for 6 s
+   * after the mark as first load (16 December, 9.31 MB).
+   */
+  const cutoff = markedAtWall + FIRST_PLAYABLE_SETTLE_MS;
   recorder.lastActivity = Date.now();
   await recorder.settle(QUIET_MS, STEP_TIMEOUT_MS);
   const { first, late } = splitAtCutoff(await recorder.take(), cutoff);
@@ -273,8 +287,8 @@ async function main(): Promise<void> {
     console.log(
       `Arrives late: ${String(flat.late.files.length)} files, ${mb(verdict.lateServedBytes)} MB as served. ${verdict.latePass ? 'PASS' : 'FAIL'}`,
     );
-    /* Late bytes are reported and listed in BUDGETS.md, but only the first load fails the run (see DECISIONS, 16 December). */
-    process.exitCode = verdict.pass ? 0 : 1;
+    /* Late bytes fail the run too, now that they are under their 4 MB (DECISIONS, 16 December). */
+    process.exitCode = verdict.pass && verdict.latePass ? 0 : 1;
   } finally {
     await browser.close();
     served.stop();

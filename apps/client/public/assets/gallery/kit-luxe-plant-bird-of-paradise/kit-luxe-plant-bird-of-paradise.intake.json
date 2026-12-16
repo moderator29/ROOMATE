@@ -18,7 +18,7 @@
         "materials": 5,
         "meshes": 11,
         "textures": 3,
-        "textureSize": 512,
+        "textureSize": 384,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 8000,
         "textureSize": 1024
       },
-      "bytes": 182764,
+      "bytes": 125852,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.lod2.glb"
     }
   ],
-  "totalBytes": 398920,
+  "totalBytes": 342008,
   "downloadBudget": 900000,
   "pass": true,
   "date": "2026-12-15"

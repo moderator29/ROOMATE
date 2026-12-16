@@ -2682,3 +2682,7 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 18. **CO-18 Clip it:** re-render the last 8 seconds of a comedy beat as a shareable MP4. Medium.
 19. **LU-10 A flat creator and a scene director** for player-made comedy. Large.
 20. **PT-01 A dated contact sheet of every area at four sizes** on every run, so regressions and progress show in one image. Medium.
+21. **A helmet-off rider for nights out.** A model variant (or a texture swap plus a head) so the delivery rider can dance. Medium.
+22. **A camera glance to the door when the landlord knocks.** Half a second towards the hall, then back: the knock lands. Small.
+23. **soften-fur on the rest of the cast's backs.** The same tuft calming at a lower strength wherever a back reads scaly in the flat light. Small.
+24. **A save fixture switch for proofs** (`?fixture=rent-owed`), so screenshots of late-game states need no save surgery. Small.

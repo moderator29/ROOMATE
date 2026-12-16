@@ -94,6 +94,10 @@ first. After the videos, a brief round-up.
 - [ ] Movement feel (wave 51, after the faces): MOVEMENT.walkSpeed 1.8 and the walk clip scaled by speed over authored speed now; author a walk at about 2 m/s; a blend table by from and to clip; a lean before the first step, a settle on stopping, a pivot clip for turns over 120 degrees; pick-up, put-down, door push and carry walk clips; check sit and lie have get-down and get-up phases.
 - [ ] Townsfolk (wave 55, after movement; added 15 December: the same fur shingle and material finish as the roommates, muted believable outfit colours in place of the bright green and pink the Deep End stills showed; a small seeded memory per townsfolk raccoon of the player: name, last meeting, one favour owed): no named roommate model in the crowd (`content/city/crowd.ts`), with a test; four more silhouettes (older raccoon with a cane, parent with child, office worker, worker in overalls); held props by role and weather (bag, coffee, phone, umbrella); winter outfits for the film 2 snow city.
 - [ ] Showcase clips, personality layers, the 3am thief reactions.
+- [x] 16 December: the pinecone Boss calmed (`tools/characters/soften-fur.ts`, 77aa0f48, b552cc91); every cast raccoon slimmed, first load 7.8 to 7.1 MB (4ab4b4c5); the Boss Lady's (and Student's) blue-violet brow fixed by turning the face's normals forward (9b7d5203); no crash helmets on the Deep End floor (15653fbf); SND-041 cooking sizzles (32842f6d); LORD-025 to 027: the landlord at the door, a knock after the first frame, plain odds (f6162f17).
+- [ ] Skinned jumper (8771893c, unreleased): clean trim line done; still shows the models' sculpted clothes and muscles (tie, abs). Needs a coarser body proxy or authored garment shells before release.
+- [ ] Prove `LandlordAtDoor` on camera: the play camera sits on the player, so the hall door is off screen when the notice opens. A short camera glance to the door would sell the knock.
+- [ ] The tour card overlaps the landlord's portrait on the notice at 844x390 (`docs/screens/landlord-door/`).
 
 ## SOUND — the films and the game heard (Lane C, 15 December 2026; branch `sound`)
 

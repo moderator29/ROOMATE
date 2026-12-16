@@ -19,6 +19,7 @@ import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { PostStack } from '../../render/PostStack.tsx';
 import { gameShot, type DistrictModule, type DistrictShot } from './types.ts';
 import '../transit/harness.css';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 /** Every district, by id, as a module fetched on first visit. */
 const LOADERS: Readonly<Record<string, () => Promise<DistrictModule>>> = {
@@ -83,6 +84,7 @@ function DistrictView({ district }: { readonly district: DistrictModule }): Reac
         gl={{ antialias: !settings.post, toneMapping: AgXToneMapping, toneMappingExposure: 1.05 }}
       >
         <Camera shot={shot} />
+        <WorldLens />
         <Scene
           minuteOfDay={minuteOfDay}
           frozen={frozen}

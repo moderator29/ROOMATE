@@ -27,6 +27,7 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  Vector3,
 } from 'three';
 import {
   CITY_LIGHT,
@@ -40,14 +41,18 @@ import { CharacterRig, type Motion } from '../../../../scene/CharacterRig.tsx';
 import { RenderFoundation } from '../../../../render/foundation/RenderFoundation.tsx';
 import { roadMaterials } from '../../../road/roadMaterials.ts';
 import { CarBelt } from '../CarBelt.tsx';
+import { STEERING_RIM_M as RIM } from '../cabin.ts';
 import { CarLens } from '../CarLens.tsx';
 import { HeroCar } from '../HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
 import { FULL_CAR, tripAt, tripBeats, type Passenger, type TripBeats } from '../ride.ts';
+import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
 const params = new URLSearchParams(window.location.search);
 
 const CAR_LENSES = Object.keys(HERO_CAR.lenses) as CarLensId[];
+/** How far the wheel wanders under a driver's corrections, as a steer (0 to 1). */
+const DRIVER_SWAY = 0.12;
 const FIXED = {
   quarter: { at: [4.6, 1.75, 5.4], look: [0, 0.85, 0.2], fov: 34 },
   'rear-quarter': { at: [-4.2, 1.9, -5.6], look: [0, 0.8, -0.3], fov: 34 },
@@ -191,6 +196,7 @@ function Scene(): React.JSX.Element {
     if (wanted !== carLens) setCarLens(wanted);
   });
   const motions = useMemo(() => CREW.map(() => newMotion()), []);
+  const grips = useMemo(() => CREW.map(() => [new Vector3(), new Vector3()] as const), []);
   const crew = useMemo(() => CREW.map((c) => c.passenger), []);
   /* The car waits at the kerb on the left of the road, nose up the street. */
   const kerbX = 4.9;
@@ -198,7 +204,18 @@ function Scene(): React.JSX.Element {
   useFrame(({ camera }, delta) => {
     if (playing && held === null) clock.current += Math.min(delta, 0.1);
     const frame = tripAt(clock.current, crew);
-    state.current = { ...frame.car, headlamps: hour >= 18.5 || hour < 6.5 ? 1 : 0 };
+    const driving = frame.passengers.some(
+      (p, i) => CREW[i]?.passenger.seat === 'driver' && p.clip === 'drive',
+    );
+    /* A driver's small corrections: the wheel never sits dead still under his paws. */
+    const sway = driving
+      ? DRIVER_SWAY * Math.sin(clock.current * 0.9) * Math.sin(clock.current * 0.37 + 1)
+      : 0;
+    state.current = {
+      ...frame.car,
+      steer: frame.car.steer + sway,
+      headlamps: hour >= 18.5 || hour < 6.5 ? 1 : 0,
+    };
     if (frame.passengers.some((p, i) => p.belted !== belted[i])) {
       setBelted(frame.passengers.map((p) => p.belted));
     }
@@ -214,6 +231,16 @@ function Scene(): React.JSX.Element {
       motion.rest = p.rest;
       motion.clip = p.clip;
       motion.expression = p.expression;
+      const wheel = rig.current?.steering;
+      if (CREW[i]?.passenger.seat === 'driver' && p.clip === 'drive' && wheel !== undefined) {
+        const [left, right] = grips[i] ?? [new Vector3(), new Vector3()];
+        wheel.updateWorldMatrix(true, false);
+        wheel.localToWorld(left.set(RIM, 0, -0.02));
+        wheel.localToWorld(right.set(-RIM, 0, -0.02));
+        motion.grip = [left, right];
+      } else {
+        motion.grip = null;
+      }
     });
     const now = lens === 'auto' ? tripLens(BEATS, clock.current) : lens;
     shown.current = now;
@@ -264,6 +291,7 @@ export function CarStudio(): React.JSX.Element {
       scene={{ background: new Color('#cdd9df') }}
     >
       <Scene />
+      <WorldLens />
     </Canvas>
   );
 }

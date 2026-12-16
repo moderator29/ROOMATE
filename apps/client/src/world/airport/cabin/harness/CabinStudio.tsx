@@ -10,6 +10,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { AgXToneMapping, Color } from 'three';
 import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from '@roomate/content';
 import { AirlinerCabin } from '../AirlinerCabin.tsx';
+import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
 const params = new URLSearchParams(window.location.search);
 
@@ -78,6 +79,7 @@ export function CabinStudio(): React.JSX.Element {
       <directionalLight position={[2, 6, 3]} intensity={0.8} color="#eef4ff" />
       <ambientLight intensity={0.35} />
       <AirlinerCabin airborne={airborne} />
+      <WorldLens />
     </Canvas>
   );
 }

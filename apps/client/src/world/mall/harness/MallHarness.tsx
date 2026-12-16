@@ -43,6 +43,7 @@ import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
 import '../../../styles/global.css';
 import './harness.css';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 function query(name: string): string | null {
   return new URLSearchParams(window.location.search).get(name);
@@ -237,6 +238,7 @@ export function MallHarness(): React.JSX.Element {
         <MallOutside hour={hour} />
         <CameraSensor into={sensed} viewer={viewer} />
         <OrbitControls target={target} enableDamping={false} />
+        <WorldLens />
         <Measure onSample={onSample} />
       </Canvas>
       {showPanel ? (

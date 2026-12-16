@@ -100,6 +100,7 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
+import { findArms, gripPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
@@ -257,6 +258,9 @@ function GlbRig({
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   const seatedBend = useRef(0);
+  /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
+  const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
+  const gripWeight = useRef(0);
   const spine = useMemo(() => {
     if (!measured || !debugEnabled()) return null;
     const hips = findBone(scene, 'mixamorig:Hips');
@@ -528,8 +532,14 @@ function GlbRig({
         facingRoot.getWorldQuaternion(facingTurn);
         bendLegs(legs, facingAhead.set(0, 0, 1).applyQuaternion(facingTurn), seatedBend.current);
       }
-      clipPose.keep();
       if (lean.current) lean.current.position.y = lift;
+      const grip = motion.current.grip ?? null;
+      gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
+      if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
+        lean.current?.updateMatrixWorld(true);
+        gripPaws(arms, grip, gripWeight.current);
+      }
+      clipPose.keep();
     }
 
     const gait = gaitForSpeed(

@@ -12,7 +12,17 @@
 import type { Expression } from '../face/expressions.js';
 import type { ActingClip } from './authored.js';
 import { carHipOverFloor } from '../transit/heroCar.js';
-import { ARMS_UP_V, L_HAND_ON_HIP, SEAT_HIP_M, SIT_LEGS, STAND, carLegs, hipAt, k } from './kit.js';
+import {
+  ARMS_UP_V,
+  L_HAND_ON_HIP,
+  SEAT_HIP_FORWARD_M,
+  SEAT_HIP_M,
+  SIT_LEGS,
+  STAND,
+  carLegs,
+  hipAt,
+  k,
+} from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
 
 /**
@@ -63,7 +73,19 @@ export const CAR_FRONT: KeyPose = carLegs(carHipOverFloor('front'));
 /** The back seat: a higher cushion, so the knees bend more. */
 export const CAR_REAR: KeyPose = carLegs(carHipOverFloor('rear'));
 
-const DRIVING: KeyPose = { ...CAR_FRONT, ...WHEEL, spine: { x: -4 }, head: { x: 2 } };
+/**
+ * How far forward of the plain car seat a driver sits, metres: a raccoon's
+ * arms are short, so he perches forward to hold the wheel (`pawGrip`).
+ */
+const DRIVER_FORWARD_M = 0.14;
+
+const DRIVING: KeyPose = {
+  ...CAR_FRONT,
+  ...WHEEL,
+  spine: { x: -4 },
+  head: { x: 2 },
+  at: hipAt(carHipOverFloor('front'), SEAT_HIP_FORWARD_M + DRIVER_FORWARD_M),
+};
 
 /** A phone held in both paws at the chest, head down to it. */
 const PHONE_BOTH: KeyPose = {

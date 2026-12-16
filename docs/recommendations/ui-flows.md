@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-313 items: 243 film, 70 later. Done 1, in progress 1, assigned 71, open 239, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+316 items: 245 film, 71 later. Done 1, in progress 1, assigned 71, open 242, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -556,3 +556,13 @@ The pause sheet as played, read in `apps/client/src/screens/pause/PauseSheet.tsx
 | ------ | ---------------------------------------- | ---- | ------ | ---- | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | UI-312 | Things fill needs the HUD does not show. | S    | H      | UI   | film  | open   | Say what an item does in the HUD's three words: coffee "Health", noodles "Hunger", a book "Sanity", mapped through `HUD_METERS.from`. Keep the five sim needs inside the sim. Use the same words on the Bag, the Pockets and the shop tiles. | new      |
 | UI-313 | The tour replay starts at card one.      | S    | M      | UI   | film  | open   | Give the pause sheet's tour button its own reset that clears only the flat steps (`phase: 'flat'`) and stays in the flat, so the replay starts at "Learn to move".                                                                           | new      |
+
+## Wave 121 (16 December): Nosy's quiet hints as played
+
+Nosy's quiet hints as played, read in `apps/client/src/copilot/Nosy.tsx` (`useQuietHint`), `packages/sim/src/copilot/hint.ts` and `packages/content/src/copilot/tuning.ts` on integration. The three items, each with file and line: (1) Walking with the stick counts as standing still. "Still" is measured from the last `pointerdown` or `keydown` (`Nosy.tsx:289-292`, `:317`), so a thumb held on the stick for 20 seconds (`tuning.ts:16`) brings up a hint mid-walk (UI-314). (2) Hints land on top of the game's own moments. `busy` only knows about Nosy's own sheet and a held dismissal (`Nosy.tsx:307`), so a hint can pop during a timed action such as the ten-minute sleep, a conversation, a comedy beat, the landlord at the door or the first-run tour (UI-315). (3) After the first, a hint can come every 15 seconds: the gap is 10 sim minutes (`tuning.ts:18`) at 90 real seconds a sim hour (UI-316).
+
+| Id     | Item                                             | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                                                                      | Replaces |
+| ------ | ------------------------------------------------ | ---- | ------ | ---- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| UI-314 | Walking with the stick counts as standing still. | S    | M      | UI   | film  | open   | Measure stillness from the player's own speed in the game store, plus `pointermove` and the camera, not from new presses alone.                                                                                                   | new      |
+| UI-315 | Hints land on the game's own moments.            | S    | M      | UI   | film  | open   | Treat the flat as busy while an action, a conversation, a pending event, a confrontation, a comedy beat or a coach card is up (all in `useGameStore` or the welcome store), and hold the hint until a quiet second after it ends. | new      |
+| UI-316 | A hint every 15 seconds.                         | S    | L      | UI   | later | open   | Measure the gap in real time (about two minutes), or in sim minutes long enough to mean it (90 or more), so the hints read as a friend's nudge, not a nag.                                                                        | new      |

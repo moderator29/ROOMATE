@@ -296,6 +296,17 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
 
 ## Lane C: CHARACTERS (`characters`)
 
+### Faces after the Film 2 v1 review (16 December 2026, founder 6.5/10)
+
+- [x] Mouths restyled for every raccoon, game and films together: a small rounded opening in the middle
+      of the line, a dark shaded inside, a small tongue, a hint of upper teeth on open vowels, six syllable
+      shapes eased into, voice amplitude and width bounded (`faceShader.ts`, `faceDriver.ts`, `LIP_SHAPES`,
+      `MOUTH_LIMITS`). Before and after in `docs/screens/faces/mouths/`.
+- [x] No see-through ghosts under a film or director camera: bodies fade only under the player's own
+      `CameraRig`, and a film shot inside a world claims the view (`registerDirectorCamera`, `nearFade.ts`).
+- [ ] Film 1 and Film 3 close-up keys: check by eye that no lens passes within 0.22 m of a body's chest
+      (now hidden outright, never ghosted). Film 2's close-up framer is its own agent's (16 December).
+
 1. [ ] Faces: happy, angry, embarrassed, hungry, frustrated, surprised,
        sleepy, sad; blinking.
 2. [ ] Clips: - sleep, argue, talk, sneak, slip and fall; - the guilty hide, the fake phone call, the caught freeze, the

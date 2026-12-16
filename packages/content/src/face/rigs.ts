@@ -328,7 +328,7 @@ export const FACE_DRAW = {
   mouthLift: 0.12,
   mouthSpan: 0.6,
   /** The deepest a jaw drops, against the opening's half-width. */
-  mouthDeepest: 0.85,
+  mouthDeepest: 1.2,
   /** Teeth past this on a barely open mouth are a grimace, filling it; below it, a hint under the lip. */
   grittedTeeth: 0.55,
   /** How much of the eye a dark lens lets through, 0 to 1. */

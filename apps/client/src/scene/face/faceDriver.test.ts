@@ -56,7 +56,7 @@ describe('a lovely talking mouth', () => {
   it('keeps the voice small: a syllable opens the jaw a little, never the whole way', () => {
     expect(FACE_FEEL.lip.open).toBeLessThanOrEqual(0.8);
     expect(FACE_DRAW.mouthDrop).toBeLessThanOrEqual(0.85);
-    expect(FACE_DRAW.mouthDeepest).toBeLessThanOrEqual(0.9);
+    expect(FACE_DRAW.mouthDeepest).toBeLessThanOrEqual(1.25);
     expect(FACE_DRAW.mouthLift).toBeLessThanOrEqual(0.15);
     /* Behind shades the mouth is drawn bigger, but no longer half again as wide. */
     expect(FACE_DRAW.shaded.mouth).toBeLessThanOrEqual(1.25);

@@ -6,8 +6,9 @@
  * ratchet: `apps/client/src/scene/wornModels.test.ts` fails if anything
  * sold to wear has no mesh and is not listed here, and fails again if an
  * item listed here has since been modelled, so the list can only shrink.
- * Written 15 December from what the test found: 36 items, all in the body,
- * legs, feet, neck and hands slots.
+ * Written 15 December from what the test found: 36 items in the body, legs,
+ * feet, neck and hands slots, then 32 more tops and trousers once "drawn"
+ * came to mean drawn on the raccoon, not merely given a shape.
  *
  * Modelled in the order players see most: body, then feet (shoes are an
  * opt-in; barefoot is the default), then legs, neck and hands, then the
@@ -59,6 +60,49 @@ export const MISSING_WEARABLES: readonly MissingWearable[] = [
   { id: 'smart-band', slot: 'hands' },
   { id: 'beaded-bracelet', slot: 'hands' },
   { id: 'umbrella-folding', slot: 'hands' },
+  /*
+   * Tops and trousers with a shape in `garmentShapes.ts` that is never put
+   * on a raccoon (`UNDRAWN` in `WornItems.tsx`): a rigid shell read as a
+   * pack on the back. Each comes off as it is cut as skinned cloth and seen
+   * on all nine rigs. Added 15 December: anything not drawn is not sold.
+   */
+  { id: 'boiler-suit', slot: 'body' },
+  { id: 'bomber-jacket', slot: 'body' },
+  { id: 'denim-jacket', slot: 'body' },
+  { id: 'denim-shirt', slot: 'body' },
+  { id: 'dressing-gown', slot: 'body' },
+  { id: 'dungarees', slot: 'body' },
+  { id: 'faded-tee', slot: 'body' },
+  { id: 'full-suit', slot: 'body' },
+  { id: 'gym-vest', slot: 'body' },
+  { id: 'hi-vis-vest', slot: 'body' },
+  { id: 'hooded-top', slot: 'body' },
+  { id: 'leather-jacket', slot: 'body' },
+  { id: 'linen-shirt', slot: 'body' },
+  { id: 'plain-tee', slot: 'body' },
+  { id: 'poncho-wrap', slot: 'body' },
+  { id: 'puffer-coat', slot: 'body' },
+  { id: 'rain-coat', slot: 'body' },
+  { id: 'rubber-apron', slot: 'body' },
+  { id: 'smart-blazer', slot: 'body' },
+  { id: 'striped-tee', slot: 'body' },
+  { id: 'track-top', slot: 'body' },
+  { id: 'waistcoat', slot: 'body' },
+  { id: 'wool-overcoat', slot: 'body' },
+  { id: 'work-shirt', slot: 'body' },
+  { id: 'zip-hoodie', slot: 'body' },
+  { id: 'cargo-trousers', slot: 'legs' },
+  { id: 'cotton-shorts', slot: 'legs' },
+  { id: 'jeans-black', slot: 'legs' },
+  { id: 'jeans-blue', slot: 'legs' },
+  { id: 'smart-trousers', slot: 'legs' },
+  { id: 'swim-shorts', slot: 'legs' },
+  { id: 'tracksuit-bottoms', slot: 'legs' },
+  /* Cut as skinned cloth and on the wear grid, not yet passed on all nine rigs (`released`). */
+  { id: 'wool-jumper', slot: 'body' },
+  { id: 'knit-cardigan', slot: 'body' },
+  { id: 'fleece-top', slot: 'body' },
+  { id: 'pyjama-set', slot: 'body' },
 ];
 
 const MISSING = new Set(MISSING_WEARABLES.map((entry) => entry.id));

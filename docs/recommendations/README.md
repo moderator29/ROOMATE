@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2543 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1862 film, 681 later. Done 217, in progress 80, assigned 374, open 1866, parked 6.
+**2545 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1864 film, 681 later. Done 217, in progress 80, assigned 374, open 1868, parked 6.
 
 ## How to read an item
 
@@ -109,7 +109,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [social.md](social.md)                   | Social and sharing                                       | 25    | 18   | 7     | 5    | 1           | 6        | 13   | 0      |
 | [home-tiers.md](home-tiers.md)           | Home tiers: richer homes                                 | 27    | 17   | 10    | 10   | 2           | 1        | 14   | 0      |
 | [activities.md](activities.md)           | Activities: the gym, the park and days out               | 38    | 23   | 15    | 0    | 1           | 14       | 23   | 0      |
-| [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 130   | 49   | 81    | 21   | 0           | 0        | 109  | 0      |
+| [comedy-map.md](comedy-map.md)           | The comedy library, mapped to places                     | 132   | 51   | 81    | 21   | 0           | 0        | 111  | 0      |
 | [materials.md](materials.md)             | Shared materials: wood, fabric, metal, glass and stone   | 19    | 12   | 7     | 9    | 4           | 0        | 6    | 0      |
 | [hotel.md](hotel.md)                     | The Overnight hotel                                      | 6     | 4    | 2     | 0    | 0           | 6        | 0    | 0      |
 
@@ -266,3 +266,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 142, 16 December:** stills taken on an old build: 1 item in [systems.md](systems.md), with file and line.
 - **Wave 143, 16 December:** the desk's choice against the clock: 2 items in [comedy.md](comedy.md), each with file and line.
 - **Wave 144, 16 December:** library bits that fire on the wrong flat: 5 items in [comedy.md](comedy.md), top three with file and line.
+- **Wave 145, 16 December:** the open scenarios, cheapest to ship first: 2 items in [comedy-map.md](comedy-map.md), each with file and line.

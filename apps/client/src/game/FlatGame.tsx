@@ -50,6 +50,7 @@ import {
   type UnitSlot,
   type VenueDef,
   venueById,
+  SUNBURN_TINT,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -63,6 +64,7 @@ import {
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
@@ -213,6 +215,7 @@ export function FlatGame({
   const inAirport = place === AIRPORT;
   /* On holiday: a boarded flight to the coast lands him at Gull Point. */
   const away = useTrip((s) => s.away);
+  const sunburnt = useTrip((s) => s.sunburnt);
   useEffect(() => {
     useTrip.getState().onTicket(useFlight.getState().ticket);
     return useFlight.subscribe((s) => {
@@ -640,19 +643,22 @@ export function FlatGame({
             extras={scenery}
             {...(commerceLight === undefined ? {} : { hours: commerceLight })}
           >
-            <LocalPlayer
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              obstacles={walkable}
-              input={driver}
-              onMove={onMove}
-              action={playerAction}
-              rest={playerRest}
-              gesture={playerGesture}
-              worn={outfit}
-              carrying={carrying}
-            />
+            {/* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */}
+            <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
+                <LocalPlayer
+                  characterId={characterId}
+                  start={start}
+                  arrivals={arrivals}
+                  obstacles={walkable}
+                  input={driver}
+                  onMove={onMove}
+                  action={playerAction}
+                  rest={playerRest}
+                  gesture={playerGesture}
+                  worn={outfit}
+                  carrying={carrying}
+                />
+            </CharacterSunburn>
             {inFlat ? (
               <>
                 <Roommates />

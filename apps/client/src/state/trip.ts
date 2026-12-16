@@ -46,6 +46,8 @@ export interface TripStore {
   readonly beat: TripBeat | null;
   /** The pass already flown, so a boarded ticket lands once. */
   readonly flown: string | null;
+  /** Home from the coast with the sunburn to show for it, until the game is next opened. */
+  readonly sunburnt: boolean;
   /** Called when a ticket changes: a boarded flight to the coast lands. */
   readonly onTicket: (ticket: Ticket | null) => void;
   /** Fly home from Gull Point. */
@@ -60,6 +62,7 @@ export const useTrip = create<TripStore>((set, get) => {
     away: null,
     beat: null,
     flown: null,
+    sunburnt: false,
 
     onTicket: (ticket) => {
       if (ticket === null || !ticket.boarded || get().flown === ticket.code) return;
@@ -78,7 +81,7 @@ export const useTrip = create<TripStore>((set, get) => {
       set({ beat: 'home' });
       after(() => {
         usePlace.getState().placeAt(SEED_DISTRICT, HOME_DOORSTEP);
-        set({ away: null, beat: null });
+        set({ away: null, beat: null, sunburnt: true });
       });
     },
   };

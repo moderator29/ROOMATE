@@ -68,7 +68,8 @@ export const WINTER = {
    * are the warm against the cold (research rule 1).
    */
   grade: {
-    temperature: -0.42,
+    /* -0.42 until 16 December: it turned the lit windows blue-white; warm against cold needs the warm kept. */
+    temperature: -0.3,
     saturation: -0.05,
     lift: [0, 0.004, 0.016] as const,
     gamma: 1.03,
@@ -120,7 +121,8 @@ export const WINTER = {
    * windows and lamps lit, not grey daylight (15 December, the founder's
    * note on the 17.6 still). Hours.
    */
-  light: { shiftH: 2.6, rampFrom: 12, fullFrom: 16.5, holdTo: 20, endAt: 24 },
+  /* shiftH was 2.6 until 16 December: at 16:30 the street was still grey day; now it glows. */
+  light: { shiftH: 3.4, rampFrom: 12, fullFrom: 16.5, holdTo: 18.8, endAt: 24 },
 
   sky: {
     day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },

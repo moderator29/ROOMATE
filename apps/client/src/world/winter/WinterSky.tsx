@@ -36,8 +36,8 @@ function paint(
      arrive within ten degrees of the horizon (a degree is 1/180 of the height). */
   grad.addColorStop(0, hex(sky.zenith));
   grad.addColorStop(0.32, hex(sky.zenith.clone().lerp(sky.mid, 0.5)));
-  grad.addColorStop(0.44, hex(sky.mid));
-  grad.addColorStop(0.485, hex(sky.mid.clone().lerp(horizon, 0.55)));
+  grad.addColorStop(0.46, hex(sky.mid));
+  grad.addColorStop(0.49, hex(sky.mid.clone().lerp(horizon, 0.55)));
   grad.addColorStop(0.5, hex(horizon));
   grad.addColorStop(1, hex(horizon.clone().multiplyScalar(0.8)));
   g.fillStyle = grad;

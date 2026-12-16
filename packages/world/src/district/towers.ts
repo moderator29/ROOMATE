@@ -130,7 +130,8 @@ function tiersOf(
     chamfer: Math.min(w, d) * cut,
   });
   const shape = dice.next();
-  if (shape < 0.26 || height < storey * 14) return [box(width, depth, 0, height)];
+  /* One in ten a plain shaft (a quarter until 16 December: the skyline read as one box repeated). */
+  if (shape < 0.1 || height < storey * 14) return [box(width, depth, 0, height)];
   if (shape < 0.6) {
     const step = onStorey(height * dice.between(0.62, 0.82), storey);
     const inset = dice.between(0.14, 0.24);

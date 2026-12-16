@@ -303,6 +303,8 @@ export interface GameState {
   readonly itemUse: ItemUse | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
   readonly gesture: Gesture | null;
+  /** The face a game event has put on the player's own raccoon, or null for his own. */
+  readonly expression: Expression | null;
   /**
    * What the comedy layer has already said, and when.
    *
@@ -370,6 +372,7 @@ const INITIAL_GAME_STATE: GameState = {
   pair: null,
   itemUse: null,
   gesture: null,
+  expression: null,
   humour: [],
   humourPlace: null,
 };

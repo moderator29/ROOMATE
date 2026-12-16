@@ -14,6 +14,7 @@ import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
   CanvasTexture,
+  InstancedBufferAttribute,
   Color,
   CylinderGeometry,
   type InstancedMesh,
@@ -25,7 +26,7 @@ import {
   Vector3,
 } from 'three';
 import { SIGNAL_HARDWARE as HW } from '@roomate/content';
-import { signalAt, type Aspect, type WalkAspect } from '@roomate/sim';
+import { signalAt, type Aspect, type JunctionSignal } from '@roomate/sim';
 import type { RoadLight } from './RoadKit.tsx';
 import { KIT_PAINTED, KIT_STEEL, type Part } from './StreetFurniture.tsx';
 import type { SignalPole } from './signalPoles.ts';
@@ -82,6 +83,49 @@ function figure(walking: boolean): CanvasTexture {
   return t;
 }
 
+/** Cells in the countdown atlas: blank, then the seconds 1 to 9. */
+const DIGITS = 10;
+
+/** The countdown's digits, white on clear, in one strip: cell 0 blank, cell n the figure n. */
+function digitStrip(): CanvasTexture {
+  const cell = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = cell * DIGITS;
+  canvas.height = cell;
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#ffffff';
+    g.font = `bold ${String(Math.round(cell * 0.8))}px "DejaVu Sans Mono", monospace`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (let n = 1; n < DIGITS; n += 1) g.fillText(String(n), n * cell + cell / 2, cell / 2 + 3);
+  }
+  const t = new CanvasTexture(canvas);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/** A lit-lens material that reads its cell of the digit strip from an instance attribute. */
+function countdownMaterial(): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({ map: digitStrip(), toneMapped: false });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aDigit;')
+      .replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>\n  vMapUv.x = (vMapUv.x + aDigit) / ${DIGITS.toFixed(1)};`,
+      );
+  };
+  return material;
+}
+
+/** The lenses a head lights for an aspect: red and amber together before green. */
+export function litLenses(aspect: Aspect): readonly ('red' | 'amber' | 'green')[] {
+  return aspect === 'redAmber' ? ['red', 'amber'] : [aspect];
+}
+
 const up = new Vector3(0, 1, 0);
 const turn = (heading: number): Quaternion => new Quaternion().setFromAxisAngle(up, -heading);
 
@@ -104,12 +148,10 @@ function onFace(centre: Vector3, heading: number, forward: number, rise: number)
   );
 }
 
-const ORDER: readonly Aspect[] = ['red', 'amber', 'green'];
+const ORDER: readonly ('red' | 'amber' | 'green')[] = ['red', 'amber', 'green'];
 
-export interface SignalState {
-  readonly groups: readonly [Aspect, Aspect];
-  readonly walk: WalkAspect;
-}
+export type SignalState = Pick<JunctionSignal, 'groups' | 'walk'> &
+  Partial<Pick<JunctionSignal, 'countdown'>>;
 
 /** The lit lenses of every pole as lights on the road. */
 export function signalRoadLights(
@@ -121,23 +163,24 @@ export function signalRoadLights(
   for (const pole of poles) {
     const state = states.get(pole.nodeId);
     if (!state) continue;
-    const aspect = state.groups[pole.group];
     const head = headAt(pole);
-    const lens = onFace(
-      head,
-      pole.faces,
-      HW.head.depth,
-      (1 - ORDER.indexOf(aspect)) * HW.lens.step,
-    );
-    out.push({
-      x: lens.x,
-      y: lens.y,
-      z: lens.z,
-      colour: HW.colours[aspect],
-      intensity: HW.glow.intensity,
-      range: HW.glow.range,
-      coneCos: null,
-    });
+    for (const aspect of litLenses(state.groups[pole.group])) {
+      const lens = onFace(
+        head,
+        pole.faces,
+        HW.head.depth,
+        (1 - ORDER.indexOf(aspect)) * HW.lens.step,
+      );
+      out.push({
+        x: lens.x,
+        y: lens.y,
+        z: lens.z,
+        colour: HW.colours[aspect],
+        intensity: HW.glow.intensity,
+        range: HW.glow.range,
+        coneCos: null,
+      });
+    }
     if (state.walk === 'walk' || (state.walk === 'flash' && flashOn)) {
       const w = onFace(
         new Vector3(pole.at.x, 0.14 + HW.walkY, pole.at.z),
@@ -243,6 +286,19 @@ export function TrafficSignals({
     () => new MeshBasicMaterial({ map: figure(false), toneMapped: false }),
     [],
   );
+  const countMesh = useRef<InstancedMesh>(null);
+  const countMaterial = useMemo(() => countdownMaterial(), []);
+  /* Its own box, for the per-head digit attribute. */
+  const countBox = useMemo(() => {
+    const box = BOX.clone();
+    box.setAttribute(
+      'aDigit',
+      new InstancedBufferAttribute(new Float32Array(Math.max(1, poles.length)), 1),
+    );
+    return box;
+  }, [poles.length]);
+  /* Where each countdown sits when it shows: over the standing figure, a hair proud of it. */
+  const countAt = useRef<Matrix4[]>([]);
   const nodes = useMemo(() => [...new Set(poles.map((p) => p.nodeId))], [poles]);
   const last = useRef('');
 
@@ -268,6 +324,12 @@ export function TrafficSignals({
         onFace(walkCentre, pole.across, 0.12 + HW.walkHead.depth / 2 + 0.005, rise);
       const flat = new Quaternion().setFromAxisAngle(up, -pole.across + Math.PI / 2);
       waitMesh.current?.setMatrixAt(i, m.compose(face(0.11), flat, new Vector3(0.2, 0.2, 0.01)));
+      countAt.current[i] = new Matrix4().compose(
+        onFace(walkCentre, pole.across, 0.12 + HW.walkHead.depth / 2 + 0.012, 0.11),
+        flat,
+        new Vector3(0.17, 0.17, 0.004),
+      );
+      countMesh.current?.setMatrixAt(i, new Matrix4().makeScale(0, 0, 0));
       walkMesh.current?.setMatrixAt(i, m.compose(face(-0.11), flat, new Vector3(0.2, 0.2, 0.01)));
     });
     for (const mesh of [lensMesh, walkMesh, waitMesh]) {
@@ -291,26 +353,33 @@ export function TrafficSignals({
 
   useFrame(() => {
     const t = seconds();
-    const states = new Map<string, SignalState>(nodes.map((id) => [id, signalAt(id, t)]));
+    const states = new Map<string, JunctionSignal>(nodes.map((id) => [id, signalAt(id, t)]));
     const flashOn = Math.floor(t * HW.flashHz * 2) % 2 === 0;
     if (lightsOut) lightsOut.current = signalRoadLights(poles, states, flashOn);
     const key =
       nodes
         .map((id) => {
           const s = states.get(id);
-          return `${s?.groups.join('')}${s?.walk}`;
+          return `${s?.groups.join('')}${s?.walk}${s?.countdown}`;
         })
         .join('|') + (flashOn ? 'f' : '');
     if (key === last.current) return;
     last.current = key;
     const c = new Color();
+    const hidden = new Matrix4().makeScale(0, 0, 0);
+    const digits = countBox.getAttribute('aDigit');
     poles.forEach((pole, i) => {
       const state = states.get(pole.nodeId);
       if (!state) return;
+      const on = litLenses(state.groups[pole.group]);
       ORDER.forEach((aspect, k) => {
-        c.copy(lit[aspect]).multiplyScalar(state.groups[pole.group] === aspect ? 1.6 : HW.dim);
+        c.copy(lit[aspect]).multiplyScalar(on.includes(aspect) ? 1.6 : HW.dim);
         lensMesh.current?.setColorAt(i * 3 + k, c);
       });
+      /* The seconds left to cross, while the walking figure flashes. */
+      const counting = state.walk === 'flash' && state.countdown > 0;
+      countMesh.current?.setMatrixAt(i, counting ? (countAt.current[i] ?? hidden) : hidden);
+      digits.setX(i, Math.min(DIGITS - 1, state.countdown));
       const walking = state.walk === 'walk' || (state.walk === 'flash' && flashOn);
       walkMesh.current?.setColorAt(i, c.copy(lit.walk).multiplyScalar(walking ? 1.4 : HW.dim));
       waitMesh.current?.setColorAt(
@@ -321,6 +390,8 @@ export function TrafficSignals({
     for (const mesh of [lensMesh, walkMesh, waitMesh]) {
       if (mesh.current?.instanceColor) mesh.current.instanceColor.needsUpdate = true;
     }
+    digits.needsUpdate = true;
+    if (countMesh.current) countMesh.current.instanceMatrix.needsUpdate = true;
   });
 
   const n = poles.length;
@@ -329,6 +400,7 @@ export function TrafficSignals({
       <instancedMesh ref={lensMesh} args={[LENS, lensMaterial, n * 3]} />
       <instancedMesh ref={waitMesh} args={[BOX, waitMaterial, n]} />
       <instancedMesh ref={walkMesh} args={[BOX, walkMaterial, n]} />
+      <instancedMesh ref={countMesh} args={[countBox, countMaterial, n]} frustumCulled={false} />
     </group>
   );
 }

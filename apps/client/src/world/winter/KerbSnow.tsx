@@ -12,6 +12,7 @@ import type { DistrictLayout } from '@roomate/world';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
+import { addSnowGrain } from './snowGrain.ts';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
@@ -35,6 +36,8 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
     });
     /* Already snow: the lying-snow cover would whiten its dirty foot. */
     snow.userData.roomateSnow = true;
+    snow.onBeforeCompile = addSnowGrain;
+    snow.customProgramCacheKey = () => 'roomate-snow-grain';
     const wet = new MeshStandardMaterial({
       vertexColors: true,
       transparent: true,

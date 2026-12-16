@@ -45,6 +45,11 @@ const FaceSheet = lazy(async () => {
   return { default: module.FaceSheet };
 });
 
+const Lookbook = lazy(async () => {
+  const module = await import('../dev/Lookbook.tsx');
+  return { default: module.Lookbook };
+});
+
 const ClipSheet = lazy(async () => {
   const module = await import('../dev/ClipSheet.tsx');
   return { default: module.ClipSheet };
@@ -88,6 +93,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <FaceSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('lookbook')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <Lookbook query={query} />
       </Suspense>
     );
   }

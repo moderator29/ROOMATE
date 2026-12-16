@@ -39,6 +39,8 @@ export interface FaceSlots {
   readonly e: Vector4;
   /** Peer over the shades, 0 to 1; how much further a shaded brow moves; brow edge softness; mouth widening. */
   readonly f: Vector4;
+  /** Tears, sparkle in the eyes; the rest spare. */
+  readonly g: Vector4;
   readonly style: Vector4;
 }
 
@@ -90,6 +92,39 @@ export function markFace(geometry: BufferGeometry, head: readonly number[]): voi
     values[i] = w * forward * facing;
   }
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 1));
+}
+
+/**
+ * Eases a proud hood brim back off the face (`FaceRig.hood`), in bind space,
+ * before the face is marked: only the head's own vertices, so the hoodie's
+ * body is untouched, and weighted in over a few centimetres so nothing tears.
+ */
+export function tuckHood(
+  geometry: BufferGeometry,
+  head: readonly number[],
+  hood: NonNullable<FaceRig['hood']>,
+): void {
+  if (geometry.userData['roomateHoodTucked'] === true) return;
+  const position = geometry.getAttribute('position');
+  const index = geometry.getAttribute('skinIndex');
+  const weight = geometry.getAttribute('skinWeight');
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    if (z <= hood.from || Math.abs(x) > hood.halfWidth) continue;
+    let w = 0;
+    for (let k = 0; k < 4; k += 1) {
+      if (head.includes(Math.round(index.getComponent(i, k)))) w += weight.getComponent(i, k);
+    }
+    const t = Math.min(1, w) * smooth(hood.above, hood.above + 0.04, y);
+    if (t <= 0) continue;
+    const back = hood.from + (z - hood.from) * hood.keep;
+    position.setXYZ(i, x, y + hood.lift * t, z + (back - z) * t);
+  }
+  position.needsUpdate = true;
+  geometry.computeBoundingSphere();
+  geometry.userData['roomateHoodTucked'] = true;
 }
 
 /** Narrows to a geometry with its default attribute types. */
@@ -145,6 +180,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
       isShaded(rig) ? FACE_DRAW.shaded.browSoft : 0,
       isShaded(rig) ? FACE_DRAW.shaded.mouth : 1,
     ),
+    g: new Vector4(),
     style: new Vector4(
       STYLE_CODE[eye.style],
       FACE_DRAW.lensShow,
@@ -178,6 +214,7 @@ function uniformsFor(rig: FaceRig): { uniforms: FaceUniforms; slots: FaceSlots }
     roomateFaceD: { value: slots.d },
     roomateFaceE: { value: slots.e },
     roomateFaceF: { value: slots.f },
+    roomateFaceG: { value: slots.g },
   };
   return { uniforms, slots };
 }
@@ -198,6 +235,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
     if (!(skeleton instanceof Skeleton) || !isGeometry(geometry)) return;
     const head = headJoints(skeleton);
     if (head.length === 0) return;
+    if (rig.hood !== undefined) tuckHood(geometry, head, rig.hood);
     markFace(geometry, head);
     const made = uniformsFor(rig);
     const uniforms = made.uniforms;

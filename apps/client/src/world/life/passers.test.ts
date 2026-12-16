@@ -24,10 +24,11 @@ function walk(
   look: (people: readonly CrowdPerson[], t: number) => void,
   weather: { readonly density: number; readonly pace: number } = BRIGHT,
   snow = false,
+  wet = false,
 ): void {
   const passers = createPassers(MARKET_ROW.seed, ground);
   for (let t = 0; t < seconds; t += DT) {
-    passers.step({ dt: DT, hour, viewer, vehicles: [], cast: [], weather, snow });
+    passers.step({ dt: DT, hour, viewer, vehicles: [], cast: [], weather, snow, wet });
     look(passers.people, t);
   }
 }
@@ -138,4 +139,64 @@ describe('passers-by in the weather', () => {
     );
     expect(gritters.size).toBeGreaterThan(0);
   });
+
+  /** How far in from the pavement's middle line towards the shop fronts, metres; negative is the kerb side. */
+  const inFromMiddle = (p: { readonly x: number; readonly z: number }): number => {
+    let best = Infinity;
+    let signed = 0;
+    for (const way of ground.ways) {
+      const pts = way.points;
+      const cx = pts.reduce((sum, q) => sum + q.x, 0) / pts.length;
+      const cz = pts.reduce((sum, q) => sum + q.z, 0) / pts.length;
+      for (let i = 0; i < pts.length; i += 1) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        if (a === undefined || b === undefined) continue;
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const len2 = dx * dx + dz * dz;
+        const k =
+          len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / len2)) : 0;
+        const qx = a.x + dx * k;
+        const qz = a.z + dz * k;
+        const d = Math.hypot(p.x - qx, p.z - qz);
+        if (d < best) {
+          best = d;
+          signed = (p.x - qx) * (cx - qx) + (p.z - qz) * (cz - qz) > 0 ? d : -d;
+        }
+      }
+    }
+    return signed;
+  };
+
+  it('hurries in under the awnings in the rain, and stops at no windows', () => {
+    const rain = WEATHERS.find((w) => w.id === 'rain');
+    if (rain === undefined) throw new Error('no rain');
+    const meanIn = (wet: boolean): { inward: number; windows: number } => {
+      let total = 0;
+      let count = 0;
+      let windows = 0;
+      walk(
+        13,
+        30,
+        (people, t) => {
+          if (t < 10) return;
+          for (const p of people) {
+            if (p.carry === 'grit') continue;
+            total += inFromMiddle(p);
+            count += 1;
+            if (p.reason === 'window') windows += 1;
+          }
+        },
+        wet ? rain : BRIGHT,
+        false,
+        wet,
+      );
+      return { inward: total / Math.max(1, count), windows };
+    };
+    const dry = meanIn(false);
+    const wet = meanIn(true);
+    expect(wet.windows).toBe(0);
+    expect(wet.inward).toBeGreaterThan(dry.inward + CITY_PASSERS.rainInM * 0.5);
+  }, 30_000);
 });

@@ -51,6 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
+  CYCLING,
   CROWD_MODEL_IDS,
   GROUND_SHADOW,
   MOTION_LIFE,
@@ -62,7 +63,8 @@ import {
 } from '@roomate/content';
 import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
-import { FRAME, bakeFar } from './crowdBake.ts';
+import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
+import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
@@ -97,6 +99,8 @@ interface CrowdProps {
    * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
    */
   readonly umbrellas?: number;
+  /** Raccoons on bikes, posed and drawn in the same far draw (`rideLink.ts`). */
+  readonly ride?: RideLink | undefined;
 }
 
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
@@ -173,8 +177,14 @@ interface Drawn {
   readonly at: { x: number; z: number };
 }
 
+/** Where in the baked pedal stroke a crank angle is, in frames from the top. */
+function rideStep(crank: number): number {
+  const turn = crank / (Math.PI * 2);
+  return (turn - Math.floor(turn)) * CYCLING.rideFrames;
+}
+
 /** The crowd's model for a character id, or null when the street has no such model. */
-function crowdModelOf(id: string): CrowdModelId | null {
+export function crowdModelOf(id: string): CrowdModelId | null {
   return CROWD_MODEL_IDS.find((model) => model === id) ?? null;
 }
 
@@ -275,15 +285,30 @@ function CrowdDrawn({
   rolesRef,
   lite,
   umbrellas = 0,
+  ride,
 }: CrowdProps): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
   const liteCell = lite?.cell;
   const liteFrom = lite?.fromMetres ?? Infinity;
+  /* The far draw keeps a slot for every rider the bikes can put out. */
+  const farCapacity = capacity + (ride?.capacity ?? 0);
   const bake = useMemo(
-    () => bakeFar(gltfs, CROWD_MODEL_IDS, capacity, liteCell),
-    [gltfs, capacity, liteCell],
+    () => bakeFar(gltfs, CROWD_MODEL_IDS, farCapacity, liteCell),
+    [gltfs, farCapacity, liteCell],
   );
   useEffect(() => () => bake.dispose(), [bake]);
+  useEffect(() => {
+    if (ride === undefined) return undefined;
+    const fits = new Map<CrowdModelId, RideFit>();
+    CROWD_MODEL_IDS.forEach((id, m) => {
+      const fit = bake.ride[m];
+      if (fit !== null && fit !== undefined) fits.set(id, fit);
+    });
+    ride.fits = fits;
+    return () => {
+      ride.fits = null;
+    };
+  }, [bake, ride]);
   const camera = useThree((state) => state.camera);
   const far = useRef<InstancedMesh>(null);
   const farLite = useRef<InstancedMesh>(null);
@@ -614,6 +639,41 @@ function CrowdDrawn({
       for (const id of [...drawn.current.keys()]) if (!seen.has(id)) drawn.current.delete(id);
     }
 
+    /* The riders: always the full far figure, hips on the saddle. */
+    const riders = ride?.count ?? 0;
+    for (let r = 0; r < riders && ride !== undefined; r += 1) {
+      const rider = ride.riders[r];
+      if (rider === undefined || farCount >= farCapacity) break;
+      const m = modelIndex(rider.model);
+      const fit = bake.ride[m];
+      if (fit === null || fit === undefined) continue;
+      const step = Math.floor(rideStep(rider.crank));
+      const a = FRAME.ride + (step % CYCLING.rideFrames);
+      const b =
+        rider.footDown > 0.001 ? FRAME.footDown : FRAME.ride + ((step + 1) % CYCLING.rideFrames);
+      const blend = rider.footDown > 0.001 ? rider.footDown : rideStep(rider.crank) - step;
+      const h = rider.height;
+      const sin = Math.sin(rider.facing);
+      const cos = Math.cos(rider.facing);
+      s.rotation.setFromAxisAngle(s.up, rider.facing);
+      s.position.set(
+        rider.x - sin * fit.hipForward * h,
+        rider.y - fit.hipUp * h,
+        rider.z - cos * fit.hipForward * h,
+      );
+      s.scale.set(h, h, h);
+      s.matrix.compose(s.position, s.rotation, s.scale);
+      s.coat.set(rider.coat);
+      s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
+      farMesh.setMatrixAt(farCount, s.matrix);
+      farMesh.setColorAt(farCount, s.colour);
+      bakeData[farCount * 4] = m;
+      bakeData[farCount * 4 + 1] = a;
+      bakeData[farCount * 4 + 2] = b;
+      bakeData[farCount * 4 + 3] = blend;
+      farCount += 1;
+    }
+
     farMesh.count = farCount;
     farMesh.instanceMatrix.needsUpdate = true;
     if (farMesh.instanceColor !== null) farMesh.instanceColor.needsUpdate = true;
@@ -644,7 +704,7 @@ function CrowdDrawn({
     <group>
       <instancedMesh
         ref={far}
-        args={[bake.geometry, bake.material, capacity]}
+        args={[bake.geometry, bake.material, farCapacity]}
         frustumCulled={false}
         onUpdate={(mesh) => {
           mesh.setColorAt(0, new Color('#ffffff'));

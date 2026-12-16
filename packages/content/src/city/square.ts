@@ -136,6 +136,9 @@ const PIECES: readonly Piece[] = [
   { kind: 'cafe-table', x: -2.6, z: 1.2, width: 0.78, depth: 0.78, height: 0.74 },
   { kind: 'bar-stool', x: -3.5, z: -3.4, width: 0.36, depth: 0.36, height: 0.72 },
   { kind: 'bar-stool', x: -1.7, z: 1.2, width: 0.36, depth: 0.36, height: 0.72 },
+  /* The second stool at each table, so two can sit out and talk. */
+  { kind: 'bar-stool', x: -1.7, z: -3.4, width: 0.36, depth: 0.36, height: 0.72 },
+  { kind: 'bar-stool', x: -3.5, z: 1.2, width: 0.36, depth: 0.36, height: 0.72 },
   { kind: 'menu-board', x: -3.1, z: 4.4, width: 0.62, depth: 0.5, height: 1.0, rotation: 250 },
   { kind: 'rope-barrier', x: -3.6, z: -6.2, width: 1.9, depth: 0.3, height: 1.0, rotation: 90 },
   { kind: 'park-bin', x: -3.4, z: 5.6, width: 0.52, depth: 0.52, height: 0.95, solid: true },

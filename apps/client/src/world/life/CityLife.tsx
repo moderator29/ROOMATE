@@ -37,14 +37,20 @@ import {
   type CrowdState,
   type CrowdVehicle,
   type SimClock,
+  signalSeconds,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
+import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { districtRoadNetwork } from '../road/districtNetwork.ts';
+import { layoutRoads } from '../road/layout.ts';
+import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
+import { createTerrace } from './terrace.ts';
 import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
@@ -89,6 +95,14 @@ interface CityLifeProps {
   readonly breathe?: boolean;
   /** Snow on the ground: the crew is out clearing the steps and gritting (`SNOW_CREW`). */
   readonly snowCrew?: boolean;
+  /**
+   * Written every frame with the street clock in signal seconds
+   * (`signalSeconds`), for the traffic lights: the hour handed to `onSky`
+   * moves in quarter hours, which held a light for twenty real seconds.
+   */
+  readonly signalClockRef?: { current: number };
+  /** Raccoons on bikes, drawn by the crowd (`rideLink.ts`). */
+  readonly ride?: RideLink;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -126,19 +140,40 @@ export function CityLife({
   frozen = false,
   weather,
   onSky,
+  signalClockRef,
+  ride,
   breathe = false,
   snowCrew = false,
   onSample,
 }: CityLifeProps): React.JSX.Element {
-  const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
+  /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
+  const crossings = useMemo(() => pedCrossings(layoutRoads(districtRoadNetwork(layout))), [layout]);
+  /*
+   * The townsfolk cross at the mid-block zebras, where the traffic gives way
+   * to them at any time; the lights' crossings are the passers-by's, who
+   * wait for the walking figure (`passers.ts`).
+   */
+  const ground = useMemo(
+    () => ({
+      ...crowdGroundFor(layout, market),
+      crossings: crossings.filter((crossing) => crossing.nodeId === null),
+    }),
+    [layout, market, crossings],
+  );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   /* The people simply out, kept round the camera (`passers.ts`). */
-  const passers = useMemo(() => createPassers(layout.def.seed, ground), [layout.def.seed, ground]);
+  const passers = useMemo(
+    () => createPassers(layout.def.seed, ground, crossings),
+    [layout.def.seed, ground, crossings],
+  );
   const everyone = useRef<CrowdPerson[]>([]);
   /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
   const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
   const crewNear = useRef<CrowdPerson[]>([]);
+  /* On a good day, the terrace's stools filled (`terrace.ts`). */
+  const terrace = useMemo(() => createTerrace(layout.def.seed, ground), [layout.def.seed, ground]);
+  const sittersNear = useRef<CrowdPerson[]>([]);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
@@ -168,6 +203,9 @@ export function CityLife({
     const previous = clock.current;
     const now = frozen ? previous : tickClock(previous, dt);
     clock.current = now;
+    if (signalClockRef !== undefined) {
+      signalClockRef.current = signalSeconds(now.day, now.minuteOfDay);
+    }
 
     const began = performance.now();
     const stepped = stepCrowd(crowd.current, {
@@ -193,7 +231,18 @@ export function CityLife({
       cast: cast.current,
       weather: stepped.snapshot.weather,
       snow: snowCrew,
+      wet: isWetWeather(stepped.snapshot.weather.id),
+      signalClock: signalSeconds(now.day, now.minuteOfDay),
     });
+    terrace.near(
+      {
+        viewer: viewerRef.current,
+        hour,
+        weather: stepped.snapshot.weather.id,
+        others: stepped.snapshot.people,
+      },
+      sittersNear.current,
+    );
     if (snowCrew) {
       crew.near(viewerRef.current, crewNear.current);
     } else {
@@ -204,6 +253,7 @@ export function CityLife({
     for (const person of stepped.snapshot.people) all.push(person);
     for (const person of passers.people) all.push(person);
     for (const person of crewNear.current) all.push(person);
+    for (const person of sittersNear.current) all.push(person);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);
@@ -234,11 +284,12 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population + passers.capacity + crew.capacity}
+        capacity={CROWD.population + passers.capacity + crew.capacity + terrace.capacity}
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={CITY_CROWD_LITE}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
+        ride={ride}
       />
       <Lamps layout={layout} strength={glow} />
       {breathe ? (

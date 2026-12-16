@@ -2,7 +2,7 @@
 
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
-**2579 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1888 film, 691 later. Done 217, in progress 81, assigned 373, open 1902, parked 6.
+**2581 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1890 film, 691 later. Done 217, in progress 81, assigned 373, open 1904, parked 6.
 
 ## How to read an item
 
@@ -85,7 +85,7 @@ This is the order the review's gate asks for: the apartment showcase first, then
 | [comedy.md](comedy.md)                   | Comedy and humour in the characters                      | 156   | 124  | 32    | 13   | 1           | 21       | 121  | 0      |
 | [films.md](films.md)                     | The pitch films and camera grammar                       | 30    | 30   | 0     | 3    | 2           | 0        | 25   | 0      |
 | [building.md](building.md)               | Number 14: landing, stairs, lift and lobby               | 80    | 48   | 32    | 0    | 0           | 6        | 74   | 0      |
-| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 135   | 119  | 16    | 19   | 4           | 3        | 109  | 0      |
+| [city-streets.md](city-streets.md)       | City streets, the hero corner and Fairlight Square       | 137   | 121  | 16    | 19   | 4           | 3        | 111  | 0      |
 | [buildings-roads.md](buildings-roads.md) | City buildings, skyscrapers and roads                    | 18    | 18   | 0     | 7    | 4           | 5        | 2    | 0      |
 | [market.md](market.md)                   | Market Row                                               | 62    | 49   | 13    | 2    | 0           | 0        | 60   | 0      |
 | [home-streets.md](home-streets.md)       | The three home-view streets                              | 37    | 35   | 2     | 1    | 1           | 7        | 27   | 1      |
@@ -277,3 +277,4 @@ New waves are added to the right file under a dated heading, with fresh ids, and
 - **Wave 153, 16 December:** the first ten minutes of words: 3 items in [ui-flows.md](ui-flows.md), each with file and line. Every onboarding line is twelve words or fewer.
 - **Wave 154, 16 December:** install and offline: 2 items in [ui-flows.md](ui-flows.md), each with file and line.
 - **Re-check 18, 16 December:** after merging integration at 67441f8f: UI-350 in progress (7f1e22f3, b21a533d: the deal runs on the device and is kept with the save; the gallery is next).
+- **Wave 155, 16 December:** the Loop stop on foot: 2 items in [city-streets.md](city-streets.md), each with file and line.

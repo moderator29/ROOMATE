@@ -4,7 +4,7 @@
  *
  *   nice npx tsx tools/film3/render.ts --from 0 --to 180 --out seg-000.mp4 \
  *     [--url http://127.0.0.1:5173] [--size 1280x592] [--every 1] [--stills 90,120]
- *     [--stills-only]
+ *     [--stills-only] [--scout 900,2400]
  *
  * `--from` and `--to` are frames at 30 a second, `--to` not included. The
  * page is opened at the first frame of the set `--from` falls in and stepped
@@ -38,6 +38,8 @@ interface Options {
   readonly every: number;
   readonly stills: readonly number[];
   readonly stillsOnly: boolean;
+  /** Frames to look at quickly: each opened cold and stepped a few frames, never encoded. */
+  readonly scout: readonly number[];
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -52,7 +54,7 @@ function readOptions(args: readonly string[]): Options {
   if (out === undefined || !Number.isInteger(from) || !Number.isInteger(to) || to <= from) {
     throw new Error('--from <frame> --to <frame> --out <file.mp4> are required, from < to');
   }
-  const [width = 1280, height = 592] = (option(args, 'size') ?? '1280x592').split('x').map(Number);
+  const [width = 1280, height = 592] = (option(args, 'size') ?? '1280x720').split('x').map(Number);
   return {
     url: option(args, 'url') ?? 'http://127.0.0.1:5173',
     from,
@@ -66,6 +68,10 @@ function readOptions(args: readonly string[]): Options {
       .filter((s) => s !== '')
       .map(Number),
     stillsOnly: args.includes('--stills-only'),
+    scout: (option(args, 'scout') ?? '')
+      .split(',')
+      .filter((x) => x !== '')
+      .map(Number),
   };
 }
 
@@ -161,7 +167,9 @@ function setOf(sets: FilmControl['sets'], frame: number): { from: number; to: nu
 }
 
 async function main(): Promise<void> {
-  const options = readOptions(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  if (args.includes('--scout') && !args.includes('--from')) args.push('--from', '0', '--to', '1');
+  const options = readOptions(args);
   const frames = mkdtempSync(join(tmpdir(), 'roomate-film3-'));
   const bundled = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch({
@@ -203,6 +211,21 @@ async function main(): Promise<void> {
     const first = Math.round(setOf(sets, options.from).from * FPS);
     await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), first);
     await settle(page, inFlight);
+
+    if (options.scout.length > 0) {
+      for (const at of options.scout) {
+        await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), Math.max(0, at - 3));
+        await settle(page, inFlight);
+        for (let f = Math.max(0, at - 3); f <= at; f += 1) await step(page, f);
+        await page.screenshot({
+          path: options.out.replace(/\.mp4$/, `-s${String(at).padStart(5, '0')}.jpg`),
+          type: 'jpeg',
+          quality: 88,
+        });
+      }
+      for (const p of problems.slice(0, 10)) console.log('page:', p.slice(0, 300));
+      return;
+    }
 
     const wanted = new Set(options.stills);
     let shot = 0;

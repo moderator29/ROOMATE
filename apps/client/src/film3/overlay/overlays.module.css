@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 6);
-  background: radial-gradient(ellipse at 50% 42%, var(--c-night-lift) 0%, var(--c-ink) 72%);
+  background: radial-gradient(ellipse at 50% 46%, rgb(15 16 18 / 38%) 0%, rgb(15 16 18 / 78%) 78%);
 }
 
 .mottoLine,
@@ -434,4 +434,26 @@
 .dip {
   position: absolute;
   inset: 0;
+}
+
+/* The take-off through the window: the wall, the frame, the soft inner shade. */
+.cabinWall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.porthole {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 420);
+  border-radius: 46% / 40%;
+  transform: translate(-50%, -50%);
+  border: calc(var(--u) * 16) solid #dcd9d2;
+  box-shadow:
+    0 0 0 200vmax #efece6,
+    inset 0 0 calc(var(--u) * 40) rgb(15 16 18 / 38%),
+    0 0 calc(var(--u) * 24) rgb(15 16 18 / 22%);
 }

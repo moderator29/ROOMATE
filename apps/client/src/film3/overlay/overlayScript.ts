@@ -15,7 +15,7 @@ export interface Dip {
 }
 
 export const DIPS: readonly Dip[] = [
-  { at: 6, half: 0.6, colour: '#0f1012' },
+  { at: 6, half: 0.4, colour: '#0f1012' },
   { at: 26, half: 0.35, colour: '#0f1012' },
   { at: 59.2, half: 0.4, colour: '#fbfaf7' },
   { at: 66.2, half: 0.35, colour: '#0f1012' },
@@ -39,7 +39,7 @@ export interface RouteMap {
 
 export const ROUTE_MAPS: readonly RouteMap[] = [
   {
-    from: 55.8,
+    from: 57.4,
     to: 59.2,
     kind: 'road',
     start: 'Number 14',
@@ -68,12 +68,14 @@ export const ROUTE_MAPS: readonly RouteMap[] = [
 export interface Insert {
   readonly from: number;
   readonly to: number;
-  readonly kind: 'satnav' | 'xray';
+  readonly kind: 'satnav' | 'xray' | 'window';
 }
 
 export const INSERTS: readonly Insert[] = [
   { from: 51.6, to: 53.2, kind: 'satnav' },
-  { from: 79.6, to: 81.8, kind: 'xray' },
+  { from: 79.4, to: 81.0, kind: 'xray' },
+  /* The take-off, seen through the cabin window: the frame round the picture. */
+  { from: 113, to: 115.6, kind: 'window' },
 ];
 
 /** A stretch of play shown with the game's HUD and the player's thumb. */
@@ -100,7 +102,7 @@ export interface PlayMoment {
 export const PLAY_MOMENTS: readonly PlayMoment[] = [
   {
     from: 72.2,
-    to: 78.8,
+    to: 77.8,
     action: 'Check in bag',
     icon: 'luggage',
     presses: [73.4],
@@ -109,12 +111,12 @@ export const PLAY_MOMENTS: readonly PlayMoment[] = [
     place: 'Check-in · Desk 4',
   },
   {
-    from: 93.6,
-    to: 96.6,
+    from: 94.8,
+    to: 97.0,
     action: 'Board',
     icon: 'plane',
-    presses: [94.8],
-    stick: { from: 93.6, to: 94.5, angle: -0.1 },
+    presses: [95.9],
+    stick: { from: 94.85, to: 95.7, angle: -0.1 },
     clock: '10:55',
     place: 'Gate 2 · Boarding',
   },

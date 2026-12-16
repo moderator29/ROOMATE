@@ -7,7 +7,7 @@
 
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
+import { CatmullRomCurve3, PerspectiveCamera, Vector3, type Object3D } from 'three';
 import { filmSeconds, smooth } from './clock.ts';
 
 export type Vec3 = readonly [number, number, number];
@@ -27,6 +27,8 @@ export interface Shot {
   readonly keys: readonly CamKey[];
   /** Metres of slow hand-held drift; 0 for a locked-off shot. */
   readonly drift?: number;
+  /** Keys are in the anchor's frame (a car's body), not the world's. */
+  readonly rel?: boolean;
 }
 
 interface Built {
@@ -69,7 +71,14 @@ function fovAt(keys: readonly CamKey[], t: number): number {
   return keys[keys.length - 1]?.fov ?? keys[0]?.fov ?? DEFAULT_FOV;
 }
 
-export function ShotCamera({ shots }: { readonly shots: readonly Shot[] }): null {
+export function ShotCamera({
+  shots,
+  anchor,
+}: {
+  readonly shots: readonly Shot[];
+  /** What a `rel` shot's keys ride on, read each frame. */
+  readonly anchor?: { readonly current: Object3D | null };
+}): null {
   const built = useMemo<readonly Built[]>(
     () =>
       shots.map((shot) =>
@@ -114,6 +123,12 @@ export function ShotCamera({ shots }: { readonly shots: readonly Shot[] }): null
       camera.position.x += Math.sin(t * 0.61 + 1.3) * drift + Math.sin(t * 1.37) * drift * 0.3;
       camera.position.y += Math.sin(t * 0.83 + 0.4) * drift * 0.6;
       look.x += Math.sin(t * 0.47 + 2.1) * drift * 0.5;
+    }
+    const on = shot.rel === true ? anchor?.current : null;
+    if (on !== null && on !== undefined) {
+      on.updateWorldMatrix(true, false);
+      camera.position.applyMatrix4(on.matrixWorld);
+      look.applyMatrix4(on.matrixWorld);
     }
     camera.lookAt(look);
     if (camera instanceof PerspectiveCamera) {

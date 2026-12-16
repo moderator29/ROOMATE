@@ -1,11 +1,184 @@
-/** Placeholder while the set is built. */
+/**
+ * 41.2 to 59.2 s: the drive to the airport, along the winter Row. Inside
+ * the car: the Night Owl's wrong left, the Boss who is the map (the dash
+ * lens on his face and eyes), the Bill-Payer counting bakeries, the Gym Bro
+ * who could carry the car. Outside: the pull-away and a tracking shot.
+ *
+ * Each shot has its own stretch of street (`STRETCHES`), so the car never
+ * drives off the end of the Row; inside a shot it moves without a break.
+ */
 
+import { useMemo, useRef } from 'react';
+import type { HeroDoor, HeroSeat } from '@roomate/content';
+import type { HeroCarRig } from '../../world/vehicles/hero/heroCar.ts';
+import { Actors, act, motionAt, type Cast } from '../cast.tsx';
+import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
+import type { Shot } from '../ShotCamera.tsx';
+import { FilmCar, seatIn, useCarAnchor, type CarPose } from '../props/FilmCar.tsx';
+import { KERB_CAR } from './KerbSet.tsx';
+import { WinterRow } from './WinterRow.tsx';
+
+type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
+
+const SEATS: Readonly<Record<Who, HeroSeat>> = {
+  boss: 'driver',
+  gymbro: 'front',
+  billpayer: 'rearRight',
+  nightowl: 'rearMiddle',
+  freeloader: 'rearLeft',
+};
+
+/** The kerb set's pull-away, continued. */
+const PULL_AWAY = 40.7;
+const ACCEL = 2.4;
+const CRUISE = 7;
+
+/** Where the car is along the Row in each shot: from `x0` at `from`, at cruise. */
+const STRETCHES: readonly { readonly from: number; readonly x0: number }[] = [
+  { from: 44.2, x0: -30 },
+  { from: 47.6, x0: -48 },
+  { from: 49.8, x0: -10 },
+  { from: 53.2, x0: -40 },
+  { from: 56.0, x0: 0 },
+];
+
+function along(t: number): number {
+  const d = Math.max(0, t - PULL_AWAY);
+  const toCruise = CRUISE / ACCEL;
+  return d < toCruise
+    ? 0.5 * ACCEL * d * d
+    : 0.5 * ACCEL * toCruise * toCruise + (d - toCruise) * CRUISE;
+}
+
+function pose(t: number): CarPose {
+  const stretch = [...STRETCHES].reverse().find((s) => t >= s.from);
+  const x =
+    stretch === undefined ? KERB_CAR.x + along(t) : stretch.x0 + (t - stretch.from) * CRUISE;
+  /* A soft road: the body breathes a centimetre at cruise. */
+  const bounce = Math.sin(t * 9.1) * 0.006 + Math.sin(t * 3.7 + 1) * 0.004;
+  return {
+    x,
+    z: KERB_CAR.z,
+    heading: KERB_CAR.heading,
+    rolled: along(t) + x,
+    bounce,
+    pitch: Math.sin(t * 2.3) * 0.002,
+  };
+}
+
+const SHUT: Readonly<Record<HeroDoor, number>> = { fl: 0, fr: 0, rl: 0, rr: 0 };
+
+const SHOTS: readonly Shot[] = [
+  {
+    from: 41.2,
+    to: 44.2,
+    drift: 0.03,
+    keys: [
+      { t: 41.2, pos: [-25, 4.6, 26.5], look: [-14, 1.0, 20.7], fov: 42 },
+      { t: 44.2, pos: [-15, 3.4, 26.0], look: [-3, 1.0, 20.7], fov: 40 },
+    ],
+  },
+  {
+    from: 44.2,
+    to: 45.4,
+    rel: true,
+    keys: [
+      { t: 44.2, pos: [-0.34, 1.26, -0.2], look: [0.1, 1.0, 6], fov: 62 },
+      { t: 45.4, pos: [-0.33, 1.26, -0.15], look: [0.1, 1.0, 6], fov: 60 },
+    ],
+  },
+  {
+    from: 45.4,
+    to: 47.6,
+    rel: true,
+    keys: [
+      { t: 45.4, pos: [-0.04, 1.42, -0.36], look: [0.02, 1.04, -1.07], fov: 58 },
+      { t: 47.6, pos: [-0.04, 1.41, -0.42], look: [0.02, 1.06, -1.07], fov: 50 },
+    ],
+  },
+  {
+    from: 47.6,
+    to: 49.8,
+    rel: true,
+    keys: [
+      { t: 47.6, pos: [3.4, 1.2, 1.4], look: [0, 1.0, 0.0], fov: 40 },
+      { t: 49.8, pos: [3.1, 1.15, -0.6], look: [0, 1.0, -0.4], fov: 40 },
+    ],
+  },
+  {
+    from: 49.8,
+    to: 53.2,
+    rel: true,
+    keys: [
+      { t: 49.8, pos: [0.06, 1.25, 0.68], look: [0.42, 1.12, -0.2], fov: 54 },
+      { t: 53.2, pos: [0.1, 1.24, 0.58], look: [0.42, 1.12, -0.2], fov: 44 },
+    ],
+  },
+  {
+    from: 53.2,
+    to: 56,
+    rel: true,
+    keys: [
+      { t: 53.2, pos: [-0.08, 1.42, -0.38], look: [-0.46, 1.05, -1.07], fov: 46 },
+      { t: 56, pos: [-0.1, 1.41, -0.44], look: [-0.46, 1.05, -1.07], fov: 40 },
+    ],
+  },
+  {
+    from: 56,
+    to: 59.2,
+    rel: true,
+    keys: [
+      { t: 56, pos: [-0.1, 1.25, 0.66], look: [-0.4, 1.14, 0], fov: 52 },
+      { t: 59.2, pos: [-0.12, 1.24, 0.58], look: [-0.4, 1.14, 0], fov: 46 },
+    ],
+  },
+];
+
+function newCast(): Cast<Who> {
+  return {
+    freeloader: motionAt(0, 0),
+    gymbro: motionAt(0, 0),
+    billpayer: motionAt(0, 0),
+    nightowl: motionAt(0, 0),
+    boss: motionAt(0, 0),
+  };
+}
+
+const WHO: Readonly<Record<Who, Who>> = {
+  freeloader: 'freeloader',
+  gymbro: 'gymbro',
+  billpayer: 'billpayer',
+  nightowl: 'nightowl',
+  boss: 'boss',
+};
 
 export function DriveSet(): React.JSX.Element {
+  const cast = useMemo(newCast, []);
+  const rig = useRef<HeroCarRig | null>(null);
+  const anchor = useCarAnchor(rig);
+  const viewer = useRef<{ x: number; z: number }>({ x: KERB_CAR.x, z: KERB_CAR.z - 2 });
+
+  const direct = (): void => {
+    const t = filmSeconds();
+    viewer.current.x = pose(t).x;
+    for (const who of Object.keys(SEATS) as Who[]) seatIn(cast[who], SEATS[who], true);
+    const { boss, gymbro, billpayer, nightowl, freeloader } = cast;
+    act(boss, t >= 49.8 && t < 53.1 ? 'talk' : null, t >= 49.8 && t < 53.2 ? 'smug' : 'happy');
+    boss.clip = 'drive';
+    act(nightowl, t >= 45.4 && t < 47.5 ? 'argue-point' : null, t >= 45.4 ? 'happy' : 'neutral');
+    act(billpayer, t >= 53.3 && t < 55.8 ? 'talk' : null, t >= 53 ? 'frustrated' : 'neutral');
+    act(gymbro, t >= 56.2 && t < 58.7 ? 'cheer' : null, t >= 56 ? 'happy' : 'neutral');
+    act(freeloader, null, t >= 41.2 && t < 45 ? 'frustrated' : 'sleepy');
+  };
+
   return (
-    <FilmStage shots={[{ from: 0, to: 999, keys: [{ t: 0, pos: [0, 2, 6], look: [0, 1, 0] }] }]}>
-      <color attach="background" args={['#9fc4e8']} />
+    <FilmStage shots={SHOTS} anchor={anchor} tone="agx" exposure={1.0}>
+      <WinterRow hour={10.6} viewer={viewer.current}>
+        <FilmCar pose={pose} doors={() => SHUT} rigRef={rig}>
+          <Actors cast={cast} who={WHO} direct={direct} />
+        </FilmCar>
+      </WinterRow>
     </FilmStage>
   );
 }

@@ -6,7 +6,7 @@
 
 import { Suspense, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { AgXToneMapping, NeutralToneMapping, PCFShadowMap } from 'three';
+import { AgXToneMapping, NeutralToneMapping, PCFShadowMap, type Object3D } from 'three';
 import { ShotCamera, type Shot } from './ShotCamera.tsx';
 import { pendingStarted } from './loading.ts';
 
@@ -23,6 +23,8 @@ interface FilmStageProps {
   readonly tone?: 'agx' | 'neutral';
   readonly exposure?: number;
   readonly far?: number;
+  /** What `rel` shots ride on (a car). */
+  readonly anchor?: { readonly current: Object3D | null };
 }
 
 export function FilmStage({
@@ -31,6 +33,7 @@ export function FilmStage({
   tone = 'neutral',
   exposure = 1.05,
   far = 6000,
+  anchor,
 }: FilmStageProps): React.JSX.Element {
   return (
     <Canvas
@@ -45,7 +48,7 @@ export function FilmStage({
       camera={{ fov: 40, near: 0.05, far }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <ShotCamera shots={shots} />
+      {anchor === undefined ? <ShotCamera shots={shots} /> : <ShotCamera shots={shots} anchor={anchor} />}
       <Suspense fallback={<Pending />}>{children}</Suspense>
     </Canvas>
   );

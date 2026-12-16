@@ -54,16 +54,19 @@ function span(t: number, from: number, to: number): boolean {
 
 /* ------------------------------------------------------------ the motto */
 
+/** After the hook (0 to 2.9 s): the motto lands over the calm. */
+const MOTTO_FROM = 2.9;
 const MOTTO = [
-  { text: 'Slow is smooth.', at: 0.5 },
-  { text: 'Smooth is fast.', at: 1.6 },
-  { text: 'But living with these raccoons is never smooth.', at: 2.8 },
+  { text: 'Slow is smooth.', at: 3.1 },
+  { text: 'Smooth is fast.', at: 3.9 },
+  { text: 'But living with these raccoons is never smooth.', at: 4.6 },
 ] as const;
 
 function Motto({ t }: { readonly t: number }): React.JSX.Element | null {
   const set = TAKE_OFF_SETS[0];
   if (set === undefined || t >= set.to) return null;
-  const out = 1 - smooth(t, set.to - 0.7, set.to);
+  if (t < MOTTO_FROM) return null;
+  const out = Math.min(smooth(t, MOTTO_FROM, MOTTO_FROM + 0.3), 1 - smooth(t, set.to - 0.5, set.to));
   return (
     <div className={styles['motto']} style={{ opacity: out }}>
       {MOTTO.map((line, i) => {
@@ -82,7 +85,7 @@ function Motto({ t }: { readonly t: number }): React.JSX.Element | null {
         className={styles['mottoMark']}
         src="/brand/wordmark.svg"
         alt="ROOMATE"
-        style={{ opacity: smooth(t, 4.0, 4.8) }}
+        style={{ opacity: smooth(t, 5.0, 5.5) }}
       />
     </div>
   );
@@ -282,6 +285,15 @@ function XRay({ t, insert }: { readonly t: number; readonly insert: Insert }): R
   );
 }
 
+/** The cabin wall round a window, the picture seen through it. */
+function CabinWindow(): React.JSX.Element {
+  return (
+    <div className={styles['cabinWall']}>
+      <div className={styles['porthole']} />
+    </div>
+  );
+}
+
 /* -------------------------------------------------------- gameplay HUD */
 
 const ICONS = { luggage: Luggage, camera: Camera, plane: Plane, hand: Hand } as const;
@@ -458,6 +470,7 @@ export function Overlays(): React.JSX.Element {
     <div className={styles['layer']}>
       {insert?.kind === 'satnav' ? <SatNav t={t} insert={insert} /> : null}
       {insert?.kind === 'xray' ? <XRay t={t} insert={insert} /> : null}
+      {insert?.kind === 'window' ? <CabinWindow /> : null}
       {map === undefined ? null : <Route t={t} map={map} />}
       {moment === undefined ? null : <Hud t={t} moment={moment} />}
       <Titles t={t} />

@@ -33,6 +33,7 @@ export type TakeOffSetId =
   | 'airfield'
   | 'terminal'
   | 'cabin'
+  | 'takeoff'
   | 'coast'
   | 'homeward'
   | 'snow'
@@ -53,7 +54,8 @@ export const TAKE_OFF_SETS: readonly TakeOffSet[] = [
   { id: 'drive', from: 41.2, to: 59.2 },
   { id: 'airfield', from: 59.2, to: 66.2 },
   { id: 'terminal', from: 66.2, to: 101.2 },
-  { id: 'cabin', from: 101.2, to: 123.2 },
+  { id: 'cabin', from: 101.2, to: 113 },
+  { id: 'takeoff', from: 113, to: 123.2 },
   { id: 'coast', from: 123.2, to: 161.2 },
   { id: 'homeward', from: 161.2, to: 166.2 },
   { id: 'snow', from: 166.2, to: 177.2 },
@@ -76,7 +78,7 @@ export const TAKE_OFF_TITLES: readonly TakeOffTitle[] = [
   { at: 6.6, seconds: 3.4, place: 'Flat 3B', detail: '07:02 · Departure day' },
   { at: 26.4, seconds: 3.2, place: 'Number 14', detail: 'Minus 4 · Snow' },
   { at: 60.2, seconds: 4.4, place: 'Riverside International', detail: 'Departures' },
-  { at: 101.6, seconds: 3.2, place: 'Flight 3B', detail: 'Seat 23A · Window' },
+  { at: 101.6, seconds: 3.2, place: 'Flight 3B', detail: 'Seat 15A · Window' },
   { at: 124.2, seconds: 4.6, place: 'Gull Point', detail: '31° · Sunny' },
   { at: 166.6, seconds: 3.2, place: 'Number 14', detail: 'Minus 6 · Welcome home' },
 ];

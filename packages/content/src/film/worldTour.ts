@@ -196,10 +196,8 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'walla-out-sparse',
   ]),
   /* Home: the flat, the plaza below, a showroom of homes. */
-  shot('flat', 'index.html', 'play&debug=1&hour=9', 5, walk(0.5, 50, 1.5, 1.6, -25), [
-    'tone-room',
-    'kettle',
-  ]),
+  /* The flat as Film 3 dressed it, before anyone is up: the game's own hallway spawn is bare. */
+  moment('flat', 0.5, 6, ['tone-room', 'kettle']),
   shot('showroom', 'index.html', 'play&at=keyturn&debug=1&hour=10', 5, walk(2, 10), [
     'tone-room',
     'shop-bell',
@@ -232,7 +230,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'train-brakes',
     'radio/STN-02',
   ]),
-  shot('train', 'rail.html', 'view=interior&panel=off', 5, push(2.5), [
+  shot('train', 'rail.html', 'view=interior&panel=off&freeze=1', 5, push(2.5), [
     'train-cabin',
     'radio/STN-04',
   ]),
@@ -302,7 +300,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'index.html',
     'play&at=the-mend-bed&debug=1&hour=11.5',
     4.5,
-    walk(0.4, 12, 1.4, 1.8, -15),
+    walk(0.4, -12, 1.4, 1.8, -15),
     ['tone-ward', 'monitor-beep'],
   ),
   /* The airport and the flight. */

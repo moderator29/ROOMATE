@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
 import { WORLD_SHOTS, worldShot, type WorldShot } from '../../packages/content/src/index.ts';
+import { isBlank } from './blank.ts';
 import { takeClock } from './pageClock.ts';
 
 /** Cinematic, natively drawn: every frame rendered, none made up between. */
@@ -121,6 +122,13 @@ async function take(
 
     await page.goto(worldUrl(base, shot));
     await warm(page, inFlight);
+    /* A page that fell over (the game's own error screen, a stale module) is never filmed. */
+    const broken = problems.find(
+      (p) => p.includes('does not provide an export') || p.includes('Failed to fetch dynamically'),
+    );
+    if (broken !== undefined) throw new Error(`The page did not load: ${broken.slice(0, 200)}`);
+    const canvases = await page.evaluate(() => document.querySelectorAll('canvas').length);
+    if (canvases === 0) throw new Error('The page drew no canvas.');
     const stale = problems.find((p) => p.includes('Outdated Optimize Dep'));
     if (stale !== undefined) throw new Error(`The page did not load: ${stale}`);
     await page.evaluate(() => (globalThis as Stepped).roomateWorldStart?.(0));
@@ -163,6 +171,10 @@ async function take(
       ...['-g', String(FPS), '-bf', '0', '-r', String(FPS), '-movflags', '+faststart'],
       out,
     ]);
+    if (isBlank(out, shot.seconds)) {
+      rmSync(out, { force: true });
+      throw new Error('The take came out blank.');
+    }
     console.log(`wrote ${out}`);
   } finally {
     await browser.close();
@@ -197,7 +209,7 @@ const STRONGEST = [
 ];
 
 /** Film 4's browser slot: one browser at a time, opened and closed inside the lock. */
-const LOCK = '/tmp/roomate-render-film4.lock';
+const FILM4_LOCK = '/tmp/roomate-render-film4.lock';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -227,12 +239,15 @@ async function main(): Promise<void> {
     return;
   }
   const again = args.includes('--again');
+  /* A second browser may run under the machine's shared lock, working the list from the other end. */
+  const lock = option(args, 'lock') ?? FILM4_LOCK;
+  const places = WORLD_SHOTS.filter((s) => s.film3 === undefined).map((s) => s.id);
   const ids = args.includes('--all')
     ? [
         ...new Set([
-          ...STRONGEST,
+          ...(args.includes('--reverse') ? [...places].reverse() : STRONGEST),
           /* The places first, then the character moments from film 3's sets. */
-          ...WORLD_SHOTS.filter((s) => s.film3 === undefined).map((s) => s.id),
+          ...places,
           ...WORLD_SHOTS.map((s) => s.id),
         ]),
       ]
@@ -252,7 +267,7 @@ async function main(): Promise<void> {
         execFileSync(
           'flock',
           [
-            LOCK,
+            lock,
             ...['nice', '-n', '10', 'npx', 'tsx', 'tools/film4/render.ts', '--one', id],
             ...['--url', base, '--size', sizeAsked, ...(stillsOnly ? ['--stills-only'] : [])],
           ],

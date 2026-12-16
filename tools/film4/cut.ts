@@ -28,6 +28,7 @@ import {
 import { VOICEOVER_LEAD, cleanTake } from '../audio/voiceover.ts';
 import { renderMusic } from '../../apps/client/src/audio/synth/music.ts';
 import { readMono, writeWav } from '../audio/wav.ts';
+import { isBlank } from './blank.ts';
 
 const FFMPEG = '/usr/bin/ffmpeg';
 const FFPROBE = '/usr/bin/ffprobe';
@@ -125,6 +126,10 @@ function placeTakes(): Placed[] {
       continue;
     }
     const length = seconds(file);
+    if (isBlank(file, length)) {
+      console.log(`${shot.id} is blank: left out`);
+      continue;
+    }
     placed.push({ id: shot.id, file, start: at, length, sound: shot.sound, film3: shot.film3 });
     at += length - DISSOLVE;
   }

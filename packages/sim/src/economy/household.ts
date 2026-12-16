@@ -7,7 +7,14 @@
  * replaying the same days gives the same ledger.
  */
 
-import { CHORES, ECONOMY, ECONOMY_COPY, QUEST_COPY, type ChoreId } from '@roomate/content';
+import {
+  CHORES,
+  ECONOMY,
+  ECONOMY_COPY,
+  FLAT_WORK,
+  QUEST_COPY,
+  type ChoreId,
+} from '@roomate/content';
 import type { SimClock } from '../clock/clock.js';
 import type { HouseholdState, InteractionEffects } from '../interact/interact.js';
 
@@ -180,16 +187,41 @@ export function applyAgentInteractionToHousehold(
   };
 }
 
+/**
+ * Coins from a raccoon's own purse into the rent jar (SYS-114): how money
+ * earned in the city reaches the rent. Whole minor units above nothing, or
+ * null; the purse side is the caller's, debited first.
+ */
+export function payIntoRent(household: HouseholdState, amountMinor: number): HouseholdState | null {
+  if (!Number.isInteger(amountMinor) || amountMinor <= 0) return null;
+  return { ...household, balance: household.balance + amountMinor };
+}
+
+/**
+ * Why paid flat work is refused on `day`, or null when it is still open:
+ * `FLAT_WORK.paidPerDay` paid jobs a day, and a new day opens it again.
+ */
+export function flatWorkRefusal(household: HouseholdState, day: number): string | null {
+  const work = household.flatWork;
+  if (work === undefined || work.day !== day) return null;
+  return work.paid >= FLAT_WORK.paidPerDay ? FLAT_WORK.refusal : null;
+}
+
+/** The player's own doing, finished on sim `day`: the jar, the flat and the rota. */
 export function applyInteractionToHousehold(
   household: HouseholdState,
   effects: InteractionEffects,
+  day: number,
 ): HouseholdState {
   const chore = effects.isChore ? choreForInteraction(effects.interactionId) : undefined;
+  const work = household.flatWork;
+  const paidToday = work !== undefined && work.day === day ? work.paid : 0;
   return {
     ...household,
     balance: household.balance + effects.moneyDelta + (chore?.reward ?? 0),
     cleanliness: clampCleanliness(household.cleanliness + effects.cleanlinessDelta),
     choresDone: household.choresDone + (effects.isChore ? 1 : 0),
+    ...(effects.moneyDelta > 0 ? { flatWork: { day, paid: paidToday + 1 } } : {}),
   };
 }
 

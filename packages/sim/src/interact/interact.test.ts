@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, INTERACT, INTERACTIONS, REFUSAL, type ObjectDef } from '@roomate/content';
+import {
+  FLAT_3B,
+  FLAT_WORK,
+  INTERACT,
+  INTERACTIONS,
+  REFUSAL,
+  type ObjectDef,
+} from '@roomate/content';
 import { createClock } from '../clock/clock.js';
 import { createNeeds } from '../needs/needs.js';
 import { createHousehold } from '../economy/household.js';
@@ -126,6 +133,49 @@ describe('resolveInteraction', () => {
       ok: false,
       reason: REFUSAL.broke,
     });
+  });
+
+  it("pays for a meal from the raccoon's own pocket, never the rent jar (SYS-117)", () => {
+    const cooker = object('cooker');
+    const spot = interactSpot(cooker);
+    const cost = -(findInteraction('cooker', 'cook')?.moneyDelta ?? 0);
+    expect(cost).toBeGreaterThan(0);
+    const emptyJar: InteractWorld = {
+      ...world({ x: spot.x, z: spot.z }),
+      household: { ...createHousehold(), balance: 0 },
+      pocketMinor: cost,
+    };
+    const paid = resolveInteraction(emptyJar, 'p1', 'cooker', 'cook');
+    expect(paid.ok).toBe(true);
+    if (paid.ok) {
+      expect(paid.effects.pocketDelta).toBe(-cost);
+      expect(paid.effects.moneyDelta).toBe(0);
+    }
+    const short = { ...emptyJar, pocketMinor: cost - 1 };
+    expect(resolveInteraction(short, 'p1', 'cooker', 'cook')).toEqual({
+      ok: false,
+      reason: REFUSAL.brokePocket,
+    });
+  });
+
+  it("caps paid flat work at the day's limit (SYS-115)", () => {
+    const laptop = object('laptop-table');
+    const spot = interactSpot(laptop);
+    const w = world({ x: spot.x, z: spot.z });
+    const day = w.clock.day;
+    const worked: InteractWorld = {
+      ...w,
+      household: { ...w.household, flatWork: { day, paid: FLAT_WORK.paidPerDay } },
+    };
+    expect(resolveInteraction(worked, 'p1', 'laptop-table', 'work')).toEqual({
+      ok: false,
+      reason: FLAT_WORK.refusal,
+    });
+    const yesterday: InteractWorld = {
+      ...w,
+      household: { ...w.household, flatWork: { day: day - 1, paid: FLAT_WORK.paidPerDay } },
+    };
+    expect(resolveInteraction(yesterday, 'p1', 'laptop-table', 'work').ok).toBe(true);
   });
 
   it('is pure: resolving twice changes nothing and gives the same answer', () => {

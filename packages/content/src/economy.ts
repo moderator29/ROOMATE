@@ -81,6 +81,31 @@ export const CHORES: readonly ChoreDef[] = [
   },
 ];
 
+/**
+ * Paid work done in the flat: the laptop, the table, the counter.
+ *
+ * It pays the rent jar, so it is capped: a raccoon who could sit at the
+ * laptop all day made the rent trivial in about fifteen real minutes
+ * (SYS-115). Two paid jobs a day, and the rest of the week's money is the
+ * city's, paid in from the purse.
+ */
+export const FLAT_WORK = {
+  paidPerDay: 2,
+  refusal: 'No more gigs today. The clients have gone quiet.',
+} as const;
+
+/**
+ * What the week's money is tuned to (SYS-093 to SYS-118), held by
+ * `packages/sim/src/economy/week.test.ts`.
+ *
+ * A good day in the flat is every chore and both paid jobs. Rent should take
+ * three to four of them: enough that the week has to be worked, never so
+ * much that one afternoon pays it.
+ */
+export const WEEK_MONEY = {
+  goodDaysPerRent: { min: 3, max: 4 },
+} as const;
+
 /** Copy for the money and flat events. Short, plain, and a little bleak. */
 export const ECONOMY_COPY = {
   rentDue: 'Rent day. The jar just got a lot lighter.',

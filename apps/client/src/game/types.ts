@@ -107,6 +107,11 @@ export interface GameApi {
   readonly awayNeeds: (deltas: Partial<Record<NeedKey, number>>) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
+  /**
+   * Coins from the player's purse into the rent jar (SYS-114), so money
+   * earned in the city pays the rent. False when the purse cannot cover it.
+   */
+  readonly payIn: (amountMinor: number) => boolean;
   /** Answer the open event with one of its numbered choices. */
   readonly chooseEventOption: (choiceId: string) => void;
   readonly dismissEvent: () => void;

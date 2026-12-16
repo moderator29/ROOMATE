@@ -1201,6 +1201,9 @@ export const SHELL_COPY = {
   'jar.note.sold': 'Sold to the shop',
   'jar.note.garage': 'At the garage',
   'jar.note.cut': 'Your cut of the day',
+  'jar.note.payIn': 'Into the rent jar',
+  'rent.payIn': 'Pay in {amount} of yours',
+  'rent.paidIn': 'Paid in. The jar looks less worried.',
 
   // Send: pick a player, name an amount, and pass the guard first.
   'send.title': 'Send',

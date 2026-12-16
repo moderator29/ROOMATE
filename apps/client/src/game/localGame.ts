@@ -72,6 +72,7 @@ import {
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
+  payIntoRent,
   applyNeedDeltas,
   treatmentGain,
   activityGain,
@@ -175,6 +176,7 @@ import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useJar } from '../state/jar.ts';
+import { useProfile } from '../state/profile.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
@@ -565,6 +567,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       apartment: home,
       clock: state.clock,
       household: state.household,
+      /* What the player buys for himself comes out of his own coins (SYS-117). */
+      pocketMinor: useProfile.getState().coinsMinor,
       actors: [
         {
           id: 'local',
@@ -1117,6 +1121,23 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return;
     }
     const def = interactionFor(home, objectId, verb);
+    /*
+     * A meal, a coffee, a long shower: paid from the purse at the start, the
+     * way a till takes the money before the food. The Jar has the last word;
+     * a purse that moved since the resolver looked refuses here.
+     */
+    if (result.effects.pocketDelta < 0) {
+      const at = wholeMinute(state.clock);
+      const jar = useJar.getState();
+      jar.tillWallet(at);
+      const paid = jar.spend(-result.effects.pocketDelta, def?.tag ?? VERB_LABEL[verb], at);
+      if (!paid.ok) {
+        say(REFUSAL.brokePocket, nowMs);
+        note('refuse', nowMs);
+        push();
+        return;
+      }
+    }
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
@@ -1210,7 +1231,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const effects = inFlight.effects;
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
-    state.household = applyInteractionToHousehold(state.household, effects);
+    state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
 
     // Cooking and raiding the fridge leave something behind. Somebody will
     // notice, and what they do about it is their business.
@@ -1860,6 +1881,20 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     emote: (mark: EmoteMark) => {
       state.emote = { mark, at: performance.now() };
       push();
+    },
+    payIn: (amountMinor: number) => {
+      const next = payIntoRent(state.household, amountMinor);
+      if (next === null) return false;
+      const at = wholeMinute(state.clock);
+      const jar = useJar.getState();
+      /* Caught up with the purse first, so the debit sees what the HUD shows. */
+      jar.tillWallet(at);
+      const paid = jar.spend(amountMinor, t('jar.note.payIn'), at);
+      if (!paid.ok) return false;
+      state.household = next;
+      say(t('rent.paidIn'), performance.now());
+      push();
+      return true;
     },
     chooseEventOption: (choiceId: string) => {
       const event = state.pendingEvent;

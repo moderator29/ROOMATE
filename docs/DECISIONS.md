@@ -3847,3 +3847,31 @@ The founder's clip of a white van driving through a raccoon on the hero corner. 
 - **One coin scale (UI-322) waits for B.** The game purse keeps hundredths (`COIN_MINOR` 100). The account wallet keeps whole Coin. `lib/coin.ts` stays the one place that knows this.
 - **The Tonight confirm names the purse (UI-361):** "Pay 32 of yours", because the ticket comes out of the player's own coins, not the Jar.
 - Why: two purses in one street is a lie on screen. The game purse is the one every system already keys and saves, so it is the one that ships.
+
+## 16 December 2026: the week's money, tuned (Lane S, SYS-093 and SYS-114 to SYS-118)
+
+`packages/sim/src/economy/week.test.ts` plays the week through the sim's own functions and holds every number below. When a week fails, the test prints that week's coins in and out.
+
+- **City money reaches the rent (SYS-114).** The rent card has "Pay in N of yours". It moves the gap, or as much of it as the purse holds, from the player's purse into the rent jar. Each pay-in is one line in the Trail ("Into the rent jar"). Sim: `payIntoRent`; client: `GameApi.payIn`.
+- **Paid flat work is capped at two jobs a day (SYS-115), and pays less.**
+
+  | Job        | Was | Now |
+  | ---------- | --- | --- |
+  | laptop gig | 260 | 130 |
+  | table      | 150 | 90  |
+  | counter    | 70  | 40  |
+
+  A third job that day is refused: "No more gigs today. The clients have gone quiet." The cap is `FLAT_WORK` and it is kept in the save.
+
+- **The target is in content (`WEEK_MONEY`): rent is three to four good days.** A good day is every chore plus both paid jobs: 90 + 260 = 350, so rent is 1,200 / 350, or 3.4 days.
+- **How the weeks come out:**
+
+  | Week        | How it is played                       | Jar by rent day       | After rent                                               |
+  | ----------- | -------------------------------------- | --------------------- | -------------------------------------------------------- |
+  | Perfect     | every chore and both jobs, days 1 to 6 | 250 + 6 × 350 = 2,350 | 1,150 left, under two rents (was about 5,000)            |
+  | Chores only | every chore, days 1 to 6               | 790                   | misses rent; the rest comes from the city through Pay in |
+  | Lazy        | nothing                                | 250                   | misses rent; one late fee on the notice                  |
+
+- **Laundry is free at home (SYS-116).** The wash and the dry cost nothing now, so every chore leaves the jar better off than its steps cost. This is tested.
+- **What a raccoon buys for himself comes out of his own pocket (SYS-117).** Meals, coffee and the long shower are paid from the purse when the action starts. They are never paid from the rent jar, and an empty jar no longer refuses a meal while the purse is full. Roommates never touched the jar, and they still do not. Sim: `InteractWorld.pocketMinor` and `InteractionEffects.pocketDelta`.
+- Why: before this, a player who worked in the city still missed rent with a full purse, and fifteen real minutes at the laptop paid the week. Now the week has to be worked, in the flat or in the city, and either one can pay the rent.

@@ -277,10 +277,14 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'espresso-machine',
   ]),
   /* The hospital: the front, the desk, the ward and a bed. */
-  shot('hospital', 'index.html', 'play&at=the-mend-front&debug=1&hour=11', 5, walk(3, 6, 1.6), [
-    'tone-street',
-    'siren-far',
-  ]),
+  shot(
+    'hospital',
+    'index.html',
+    'play&at=the-mend-front&debug=1&hour=11',
+    5,
+    walk(1.5, 10, 2.2, 9, -35),
+    ['tone-street', 'siren-far'],
+  ),
   shot(
     'reception',
     'index.html',
@@ -298,7 +302,7 @@ export const WORLD_SHOTS: readonly WorldShot[] = [
     'index.html',
     'play&at=the-mend-bed&debug=1&hour=11.5',
     4.5,
-    walk(0.4, -40, 1.4, 1.8, 25),
+    walk(0.4, 12, 1.4, 1.8, -15),
     ['tone-ward', 'monitor-beep'],
   ),
   /* The airport and the flight. */

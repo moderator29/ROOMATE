@@ -235,8 +235,8 @@ function Scene(): React.JSX.Element {
       if (CREW[i]?.passenger.seat === 'driver' && p.clip === 'drive' && wheel !== undefined) {
         const [left, right] = grips[i] ?? [new Vector3(), new Vector3()];
         wheel.updateWorldMatrix(true, false);
-        wheel.localToWorld(left.set(RIM * Math.cos(Math.PI / 6), RIM * 0.5, -0.02));
-        wheel.localToWorld(right.set(-RIM * Math.cos(Math.PI / 6), RIM * 0.5, -0.02));
+        wheel.localToWorld(left.set(RIM, 0, -0.02));
+        wheel.localToWorld(right.set(-RIM, 0, -0.02));
         motion.grip = [left, right];
       } else {
         motion.grip = null;

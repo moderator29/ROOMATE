@@ -531,3 +531,11 @@ Image: `hero-current-upgrade-request.jpg` (the current hero at 1440x900).
 ````text
 Tell the agent to upgrade the looks add more motions and animations and container shape and looks more flows vibes etc fonts too and quality flow of the view okay you get me think many many flows and many things to add and make feel high ends looks more next gen.... feel me ?
 ````
+
+## Follow-up 5 (16 Dec), word for word: arrows
+
+Image: `arrow-circles-circled.jpg` (the founder circled the gold circle with an arrow inside the "Play now" buttons, and the arrow after "Explore the world").
+
+````text
+Remove that arrow and make it only > okay ?! And all areas that have it on landing page okay ?!
+````

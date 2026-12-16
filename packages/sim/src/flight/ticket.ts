@@ -7,9 +7,9 @@
  * said yes, so a ticket never exists for a charge that did not happen.
  */
 
-import { FLIGHTS, routeById, type CabinId, type CarrierId } from '@roomate/content';
+import { FLIGHTS, LANDING_PLACES, routeById, type CabinId, type CarrierId } from '@roomate/content';
 import { nextInt, type RngState } from '../core/rng.js';
-import { checkInOpen, type FlightDeparture } from './schedule.js';
+import { checkInOpen, flightsFrom, type FlightDeparture } from './schedule.js';
 import { freeSeats, parseSeat, seatInCabin, takenSeats } from './seats.js';
 
 const MINUTES_PER_DAY = 1440;
@@ -94,7 +94,23 @@ export function quoteWalkUp(
 }
 
 export type DeskRefusal =
-  'closed' | 'not-flown' | 'cannot-afford' | 'already-booked' | 'seat-taken' | 'full';
+  'closed' | 'not-flown' | 'not-sold' | 'cannot-afford' | 'already-booked' | 'seat-taken' | 'full';
+
+/** Whether the desk sells this flight: only one that lands somewhere the player can be. */
+export function soldAtDesk(departure: Pick<FlightDeparture, 'to'>): boolean {
+  return LANDING_PLACES.includes(departure.to);
+}
+
+/** The desk's list: the next flights from home it sells, soonest first. */
+export function deskDepartures(now: number, seed: number): FlightDeparture[] {
+  const day = Math.floor(now / MINUTES_PER_DAY) + 1;
+  return [
+    ...flightsFrom('riverside-intl', day, seed),
+    ...flightsFrom('riverside-intl', day + 1, seed),
+  ]
+    .filter((departure) => departure.departsAt > now && soldAtDesk(departure))
+    .slice(0, FLIGHTS.boardRows);
+}
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -127,6 +143,7 @@ export function buyAtDesk(input: {
   if (input.current !== null && input.current.departsAt > now) {
     return { ok: false, reason: 'already-booked' };
   }
+  if (!soldAtDesk(departure)) return { ok: false, reason: 'not-sold' };
   if (!checkInOpen(departure, now)) return { ok: false, reason: 'closed' };
   const chosen = input.seat ?? null;
   const quote = quoteWalkUp(departure, cabin, holdBag, now, chosen !== null);

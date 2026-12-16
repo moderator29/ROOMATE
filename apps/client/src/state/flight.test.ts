@@ -11,6 +11,7 @@ import {
   checkInOpen,
   departureStatus,
   freeSeats,
+  soldAtDesk,
   type FlightDeparture,
 } from '@roomate/sim';
 import { useFlight } from './flight.ts';
@@ -23,7 +24,7 @@ const OWN = coins(1300);
 
 function openDeparture(): FlightDeparture {
   const found = boardAt('riverside-intl', NOON, FLIGHTS.scheduleSeed).find(
-    (d) => checkInOpen(d, NOON) && departureStatus(d, NOON) !== 'departed',
+    (d) => soldAtDesk(d) && checkInOpen(d, NOON) && departureStatus(d, NOON) !== 'departed',
   );
   if (found === undefined) throw new Error('a flight should be checking in at 13:00');
   return found;

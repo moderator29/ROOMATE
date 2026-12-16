@@ -200,6 +200,12 @@ const LETTERING: Readonly<
   'hand-painted': { family: 'cursive, serif', weight: 600, spacing: 0, width: 0.58 },
 };
 
+/** A brand's lettering as a canvas font: weight and family, for painted adverts. */
+export function signFont(brand: Brand, px: number): string {
+  const style = LETTERING[brand.signage.lettering];
+  return `${String(style.weight)} ${String(px)}px ${style.family}`;
+}
+
 /** The sign's name in the brand's own case. */
 export function signText(brand: Brand): string {
   if (brand.signage.letterCase === 'upper') return brand.name.toUpperCase();

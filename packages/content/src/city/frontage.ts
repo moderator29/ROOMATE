@@ -111,36 +111,47 @@ export const FRONTAGE = {
 
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 export const KERB_SNOW = {
-  /** One ridge every so many metres, broken where the kerb drops. */
-  pieceM: 2.4,
-  widthM: 0.9,
-  heightM: 0.38,
-  /** How far into the road from the kerb face. */
-  outM: 0.32,
-  colour: '#eef2f6',
-  slush: '#8d949b',
   /**
-   * The shape of one lump (16 December, follow-up 5: the smooth bank read
-   * as a pipe). Noise at two scales and how hard each pushes the surface,
-   * how flat the foot is pressed and the crest slumps, how far it leans
-   * downwind, and how high the tyre-grey foot reaches, metres.
+   * The ploughed bank along each kerb (16 December, the founder circled the
+   * smooth ridge: "Is that snow?"). One continuous skin per kerb whose
+   * height and width wander along it, so it reads as heaps and dips that a
+   * plough and shovels left, never a pipe. Metres.
    */
-  lump: {
-    detail: 3,
-    bigScale: 2.4,
-    bigAmount: 0.6,
-    smallScale: 6.5,
-    smallAmount: 0.2,
-    foot: 0.15,
-    crest: 0.85,
-    lean: 0.2,
-    dirtyTo: 0.12,
+  bank: {
+    /** Sample spacing along the kerb, and rings across the bank. */
+    stepM: 0.3,
+    rings: 7,
+    /** Typical crest height and how far it reaches into the road. */
+    heightM: 0.42,
+    widthM: 0.95,
+    /** Noise wavelengths along the kerb: the heaps, and the lumps on them. */
+    heapM: 2.7,
+    lumpM: 0.75,
+    /** Share of the crest the heaps and lumps add or take away. */
+    heapAmount: 1.15,
+    lumpAmount: 0.38,
+    /** Knobbles on the surface, metres, and their size. */
+    knobM: 0.055,
+    knobScale: 3.4,
+    /** The lowest a dip goes, as a share of the crest: banks part, then rejoin. */
+    floor: 0.06,
+    /** How far it climbs over the kerb top towards the footway. */
+    overKerbM: 0.32,
+    /** Its ends taper over this length, at a crossing or a driveway. */
+    taperM: 1.4,
   },
-  /** Lump shapes drawn (one draw call each), and the share of pieces left out so the bank breaks up. */
-  shapes: 3,
-  /* A continuous ridge (16 December, main's note): broken only at crossings, driveways and junctions. */
-  gaps: 0,
-  /** A lump's light of its own, so a bank reads white in the shade and at dusk. */
+  /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
+  slush: {
+    widthM: 0.55,
+    colour: '#7d8288',
+    roughness: 0.32,
+    opacity: 0.7,
+  },
+  colour: '#eef2f6',
+  dirty: '#8d949b',
+  /** How high the tyre-grey foot reaches, metres. */
+  dirtyToM: 0.12,
+  /** A bank's light of its own, so it reads white in the shade and at dusk. */
   glow: '#1c2028',
 } as const;
 

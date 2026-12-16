@@ -1,82 +1,199 @@
 /**
- * Where the ploughed snow lies: a ridge against each kerb, in lumps, broken
- * where a crossing or a junction mouth has to stay clear. Pure, so the
- * placement is tested without a renderer (`kerbSnow.test.ts`).
+ * The ploughed snow banked against the kerbs, as one continuous skin per
+ * kerb (`KERB_SNOW.bank`), and the wet slush on the road in front of it.
+ * Pure, so the shape is tested without a renderer (`kerbSnow.test.ts`).
  *
- * The founder's aerial of 15 December asked for "snow pushed to the edges":
- * a cleared carriageway with the snow banked along the gutters, which is
- * what a city that has been ploughed looks like, rather than a road
- * blotched evenly from kerb to kerb.
+ * The founder rejected a smooth ridge ("Is that snow?", 16 December) and
+ * then a row of squashed balls stretched along the kerb, which read as the
+ * same pipe. His references have snow that is thick, soft and uneven: heaps
+ * a shovel left, dips where it was trodden through, knobbly tops, grey at
+ * the foot where the tyres threw it, and a dark wet band on the road beside
+ * it. So the bank's height and reach wander along the kerb at two scales,
+ * the surface is knobbled, it climbs a little over the kerb top, and it
+ * tapers to nothing at every dropped kerb, so crossings stay clear.
  */
 
-import { KERB_SNOW } from '@roomate/content';
-import { add, p2, resample, rightOf, scale } from '../road/geometry2d.ts';
-import { keepClearZones } from '../road/furniture.ts';
-import type { RoadLayout } from '../road/layout.ts';
+import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { KERB, KERB_SNOW } from '@roomate/content';
+import { add, cumulative, p2, sampleAt, scale, type P2 } from '../road/geometry2d.ts';
+import { kerbHeightAt, type KerbRun, type RoadLayout } from '../road/layout.ts';
+import { snowNoise } from './snowNoise.ts';
 
-export interface SnowLump {
-  readonly x: number;
-  readonly z: number;
-  /** Radians about Y: the lump's long axis runs along the kerb, give or take. */
-  readonly yaw: number;
-  /** Which of the lump shapes (`KERB_SNOW.shapes`) this one is. */
-  readonly shape: number;
-  readonly length: number;
-  readonly width: number;
-  readonly height: number;
+/** One stretch of bank: a kerb run between two dropped kerbs. */
+export interface BankStretch {
+  readonly runId: string;
+  /** Metres along the run. */
+  readonly from: number;
+  readonly to: number;
 }
 
-/** 0 to 1 from three numbers, the same on every device. */
-function jitter(a: number, b: number, c: number): number {
-  const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
-  return v - Math.floor(v);
-}
+const smooth = (t: number): number => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
 
-/** Every lump of the kerb ridges inside `within` (district metres). */
-export function kerbSnowLumps(
+/** Where the kerb stands full height: the stretches the plough banked snow against. */
+export function bankStretches(
   layout: RoadLayout,
   within: (x: number, z: number) => boolean,
-): readonly SnowLump[] {
-  const out: SnowLump[] = [];
-  const zones = keepClearZones(layout).filter(
-    (zone) => zone.why === 'crossing' || zone.why === 'junction' || zone.why === 'driveway',
-  );
-  const k = KERB_SNOW;
-  for (const seg of layout.segments) {
-    for (const side of ['left', 'right'] as const) {
-      const sign = side === 'left' ? -1 : 1;
-      for (let at = k.pieceM / 2, i = 0; at < seg.length; at += k.pieceM, i += 1) {
-        const clear = zones.some(
-          (z) =>
-            z.segmentId === seg.id &&
-            (z.side === 'both' || z.side === side) &&
-            at >= z.from - k.pieceM / 2 &&
-            at <= z.to + k.pieceM / 2,
-        );
-        if (clear) continue;
-        /* Broken up: the plough and the shovels left gaps, never one long ridge. */
-        if (jitter(at, sign * 3.1, seg.halfWidth) < k.gaps) continue;
-        const { points, dirs } = resample(seg.centre, at, at + 0.01, 1);
-        const centre = points[0] ?? p2(0, 0);
-        const dir = dirs[0] ?? p2(1, 0);
-        const r = jitter(seg.length, at, sign);
-        const width = k.widthM * (0.75 + 0.5 * r);
-        /* Hugging the kerb: most of the lump's width against the kerb face, its foot on the kerb line. */
-        const offset = seg.halfWidth - width * 0.32;
-        const at2 = add(centre, scale(rightOf(dir), sign * offset));
-        if (!within(at2.x, at2.z)) continue;
-        out.push({
-          x: at2.x,
-          z: at2.z,
-          yaw: Math.atan2(dir.x, dir.z) + (jitter(i, sign, at) - 0.5) * 0.22,
-          shape: Math.floor(jitter(at, i, sign * 5.3) * k.shapes) % k.shapes,
-          /* Longer than the spacing, so neighbours overlap into one lumpy ridge. */
-          length: k.pieceM * (1.35 + 0.45 * jitter(at, sign, i)),
-          width,
-          height: k.heightM * (0.75 + 0.5 * jitter(i, at, seg.halfWidth)),
-        });
+): readonly BankStretch[] {
+  const out: BankStretch[] = [];
+  const step = KERB_SNOW.bank.stepM;
+  for (const run of layout.kerbs) {
+    /* Straight kerbs only: a corner's arc is where the crossings and the
+       turning wheels are, and a bank swept round it fans into ribs. */
+    if (run.island || run.centre !== null) continue;
+    const length = run.s[run.s.length - 1] ?? 0;
+    const cum = cumulative(run.points);
+    let start: number | null = null;
+    for (let s = 0; s <= length + 1e-6; s += step) {
+      const { at } = sampleAt(run.points, cum, s);
+      const banked = kerbHeightAt(run, s) >= KERB.height * 0.95 && within(at.x, at.z);
+      if (banked && start === null) start = s;
+      if ((!banked || s + step > length) && start !== null) {
+        const end = banked ? s : s - step;
+        if (end - start >= KERB_SNOW.bank.taperM) out.push({ runId: run.id, from: start, to: end });
+        start = null;
       }
     }
   }
   return out;
+}
+
+/** The bank's crest height and reach at `s` metres along a run (metres), before the taper. */
+export function bankProfile(runSalt: number, s: number): { height: number; width: number } {
+  const b = KERB_SNOW.bank;
+  const heap = snowNoise(s / b.heapM, runSalt, 0.5, 11) - 0.5;
+  const lump = snowNoise(s / b.lumpM, runSalt, 2.5, 23) - 0.5;
+  const share = Math.max(b.floor, 1 + heap * 2 * b.heapAmount + lump * 2 * b.lumpAmount);
+  const reach = snowNoise(s / (b.heapM * 0.8), runSalt, 4.5, 37);
+  return { height: b.heightM * share, width: b.widthM * (0.55 + 0.75 * reach) * Math.sqrt(share) };
+}
+
+function saltOf(id: string): number {
+  let h = 7;
+  for (let i = 0; i < id.length; i += 1) h = (h * 31 + id.charCodeAt(i)) % 1000;
+  return h / 37;
+}
+
+interface Builder {
+  position: number[];
+  colour: number[];
+  index: number[];
+}
+
+/**
+ * The bank's skin and the slush strip, as two geometries. Each stretch is
+ * a grid: along the kerb every `stepM`, across from over the kerb top, down
+ * its face and out to a ragged foot on the road.
+ */
+export function kerbBankGeometry(
+  layout: RoadLayout,
+  stretches: readonly BankStretch[],
+): { readonly bank: BufferGeometry; readonly slush: BufferGeometry } {
+  const b = KERB_SNOW.bank;
+  const runs = new Map<string, KerbRun>(layout.kerbs.map((run) => [run.id, run]));
+  const bank: Builder = { position: [], colour: [], index: [] };
+  const slush: Builder = { position: [], colour: [], index: [] };
+  const clean = new Color(KERB_SNOW.colour);
+  const dirty = new Color(KERB_SNOW.dirty);
+  const tone = new Color();
+  const wet = new Color(KERB_SNOW.slush.colour);
+  /* Across the bank: two rings on the kerb top, then the face, then out to the foot. */
+  const across = b.rings;
+  for (const stretch of stretches) {
+    const run = runs.get(stretch.runId);
+    if (run === undefined) continue;
+    const salt = saltOf(run.id);
+    const cum = cumulative(run.points);
+    const count = Math.max(2, Math.ceil((stretch.to - stretch.from) / b.stepM));
+    const ringWidth = across + 3;
+    const bankStart = bank.position.length / 3;
+    const slushStart = slush.position.length / 3;
+    for (let k = 0; k <= count; k += 1) {
+      const s = stretch.from + ((stretch.to - stretch.from) * k) / count;
+      const { at } = sampleAt(run.points, cum, s);
+      const outward = outwardAt(run, cum, s);
+      const intoRoad = scale(outward, -1);
+      const taper = Math.min(
+        smooth((s - stretch.from) / b.taperM),
+        smooth((stretch.to - s) / b.taperM),
+      );
+      const profile = bankProfile(salt, s);
+      const crest = Math.max(0.02, profile.height * taper);
+      const reach = Math.max(0.12, profile.width * (0.35 + 0.65 * taper));
+      const kerbTop = KERB.height;
+      /* Over the kerb top: from the footway side to the kerb's road edge. */
+      const over = b.overKerbM * (0.4 + 0.6 * taper);
+      const ring: { a: number; y: number }[] = [
+        { a: -over, y: kerbTop + 0.005 },
+        { a: -over * 0.45, y: kerbTop + Math.max(0.01, (crest - kerbTop) * 0.55) },
+      ];
+      for (let j = 0; j <= across; j += 1) {
+        const t = j / across;
+        /* The crest sits near the kerb; the outer slope falls to the road. */
+        const shape = Math.pow(Math.max(0, 1 - t * t), 0.75);
+        ring.push({ a: t * reach, y: Math.max(kerbTop * (1 - t) * 0.6, crest * shape) });
+      }
+      ring.push({ a: reach + 0.05, y: -0.01 });
+      for (const [j, point] of ring.entries()) {
+        const knob =
+          (snowNoise(s * b.knobScale, point.a * b.knobScale, salt, 41) - 0.5) *
+          2 *
+          b.knobM *
+          Math.min(1, point.y / 0.1);
+        const y = Math.max(-0.01, point.y + (j > 0 && j < ring.length - 1 ? knob : 0));
+        const where = add(at, scale(intoRoad, point.a));
+        bank.position.push(where.x, y, where.z);
+        /* Grey at the foot and on the road side, white on top, flecked. */
+        const up = smooth((y - KERB_SNOW.dirtyToM * 0.3) / KERB_SNOW.dirtyToM);
+        const roadSide = smooth((point.a / reach - 0.6) / 0.4);
+        const fleck = snowNoise(s * 9, point.a * 9, salt, 5) > 0.8 ? 0.3 : 0;
+        tone.copy(dirty).lerp(clean, Math.max(0, up * (1 - roadSide * 0.5) - fleck));
+        bank.colour.push(tone.r, tone.g, tone.b);
+      }
+      /* The slush: from under the foot out to a ragged wet edge. */
+      const wetReach =
+        KERB_SNOW.slush.widthM * (0.5 + snowNoise(s / 1.3, salt, 7.5, 53)) * (0.4 + 0.6 * taper);
+      const inner = add(at, scale(intoRoad, reach * 0.7));
+      const outer = add(at, scale(intoRoad, reach + wetReach));
+      slush.position.push(inner.x, 0.006, inner.z, outer.x, 0.006, outer.z);
+      slush.colour.push(wet.r, wet.g, wet.b, KERB_SNOW.slush.opacity, wet.r, wet.g, wet.b, 0);
+    }
+    for (let k = 0; k < count; k += 1) {
+      for (let j = 0; j < ringWidth - 1; j += 1) {
+        const a = bankStart + k * ringWidth + j;
+        const c = a + ringWidth;
+        bank.index.push(a, c, a + 1, a + 1, c, c + 1);
+      }
+      const a = slushStart + k * 2;
+      slush.index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  return { bank: build(bank, 3), slush: build(slush, 4) };
+}
+
+/** The run's outward normal at `s`, interpolated between its sampled points. */
+function outwardAt(run: KerbRun, cum: readonly number[], s: number): P2 {
+  let i = 1;
+  while (i < run.points.length - 1 && (cum[i] ?? 0) < s) i += 1;
+  const a = run.outward[i - 1] ?? p2(0, 1);
+  const c = run.outward[i] ?? a;
+  const s0 = cum[i - 1] ?? 0;
+  const s1 = cum[i] ?? s0;
+  const f = s1 > s0 ? Math.min(1, Math.max(0, (s - s0) / (s1 - s0))) : 0;
+  const x = a.x + (c.x - a.x) * f;
+  const z = a.z + (c.z - a.z) * f;
+  const n = Math.hypot(x, z) || 1;
+  return p2(x / n, z / n);
+}
+
+function build(builder: Builder, colourSize: number): BufferGeometry {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(builder.position), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(builder.colour), colourSize));
+  geometry.setIndex(builder.index);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
 }

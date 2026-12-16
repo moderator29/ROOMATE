@@ -35,6 +35,8 @@ import {
 const WHITE: Rgb = [0.94, 0.94, 0.92];
 const COOL: Rgb = [0.78, 0.9, 1];
 const WARM: Rgb = [1, 0.86, 0.62];
+const OFFER: Rgb = [0.98, 0.84, 0.18];
+const RED: Rgb = [0.78, 0.16, 0.14];
 
 /** One double-sided gondola running in from the glass, packed with goods both faces. */
 function gondola(f: Fitter, u: number, d: number, length: number, seed: number): void {
@@ -44,6 +46,20 @@ function gondola(f: Fitter, u: number, d: number, length: number, seed: number):
     for (let r = 0; r < 4; r += 1) {
       const y = 0.18 + r * 0.38;
       f.put('steel', u + side * 0.25, y, d, 0.4, 0.02, length);
+      /* The price-tag strip along the shelf edge, a yellow offer tag every few products. */
+      f.card('goods', u + side * 0.452, y - 0.025, d, length, 0.04, side, 0, WHITE);
+      for (let k = 0; k < Math.floor(length / 1.3); k += 1)
+        f.card(
+          'goods',
+          u + side * 0.455,
+          y - 0.03,
+          d - length / 2 + 0.5 + k * 1.3,
+          0.12,
+          0.07,
+          side,
+          0,
+          OFFER,
+        );
       const count = Math.floor(length / 0.32);
       for (let i = 0; i < count; i += 1) {
         const t = -length / 2 + 0.16 + i * 0.32;
@@ -75,17 +91,65 @@ function checkout(f: Fitter, u: number, brand: Brand): void {
   /* The lane light, a numbered lamp on a pole. */
   f.put('steel', u - 0.25, 1.4, d + 0.9, 0.04, 1.1, 0.04);
   f.put('goodsGlow', u - 0.25, 2.0, d + 0.9, 0.22, 0.22, 0.06, rgb(brand.palette.primary));
+  /* The bagging well at the end of the belt: a frame with a stack of folded bags on its hook. */
+  f.put('steel', u, 0.75, d - 1.05, 0.5, 0.02, 0.02);
+  for (const s of [-0.24, 0.24]) f.put('steel', u + s, 0.4, d - 1.05, 0.02, 0.8, 0.02);
+  f.put('goods', u, 0.6, d - 1.05, 0.34, 0.26, 0.05, rgb(brand.palette.primary));
+  /* Impulse rack beside the lane: small bright packs on four short shelves. */
+  for (let r = 0; r < 4; r += 1) {
+    f.put('darkMetal', u - 0.5, 0.35 + r * 0.3, d + 0.3, 0.3, 0.02, 0.5);
+    for (let k = 0; k < 3; k += 1)
+      f.put(
+        'goods',
+        u - 0.5,
+        0.42 + r * 0.3,
+        d + 0.12 + k * 0.17,
+        0.2,
+        0.12,
+        0.12,
+        f.tone(r * 3 + k),
+      );
+  }
   f.mark({ kind: 'till', u: u + 0.62, d: d + 0.4, du: -1, dd: 0 });
   f.mark({ kind: 'queue', u: u - 0.62, d: d + 0.1, du: 0, dd: 1, faceU: 0, faceD: -1 });
 }
 
-/** A trolley, wire basket on a frame. */
+/** A trolley: a wire basket of rails on a low frame, the handle in the brand's colour. */
 function trolley(f: Fitter, u: number, d: number, colour: Rgb): void {
-  f.put('steel', u, 0.62, d, 0.52, 0.42, 0.8);
-  f.put('goods', u, 0.86, d - 0.42, 0.5, 0.06, 0.06, colour);
-  f.put('darkMetal', u, 0.2, d, 0.46, 0.04, 0.72);
+  /* Basket floor, the two long sides and the ends, as rails. */
+  f.put('steel', u, 0.46, d, 0.5, 0.015, 0.76);
+  for (const s of [-0.25, 0.25]) {
+    for (const y of [0.6, 0.76, 0.9]) f.put('steel', u + s, y, d, 0.012, 0.012, 0.78);
+    for (let k = 0; k < 5; k += 1)
+      f.put('steel', u + s, 0.68, d - 0.36 + k * 0.18, 0.01, 0.44, 0.01);
+  }
+  for (const e of [-0.38, 0.38]) {
+    for (const y of [0.6, 0.76, 0.9]) f.put('steel', u, y, d + e, 0.5, 0.012, 0.012);
+  }
+  f.put('goods', u, 0.98, d - 0.44, 0.52, 0.04, 0.04, colour);
+  f.put('darkMetal', u, 0.2, d, 0.44, 0.03, 0.7);
   for (const su of [-0.2, 0.2])
-    for (const sd of [-0.32, 0.32]) f.put('darkMetal', u + su, 0.06, d + sd, 0.05, 0.12, 0.05);
+    for (const sd of [-0.32, 0.32])
+      f.cyl('darkMetal', u + su, 0.0, d + sd, 0.04, 0.08, undefined, undefined, 8);
+}
+
+/** A stack of hand baskets by the doors, the brand's red, handles folded down. */
+function basketStack(f: Fitter, u: number, d: number, colour: Rgb): void {
+  f.put('darkMetal', u, 0.03, d, 0.5, 0.06, 0.38);
+  for (let k = 0; k < 7; k += 1)
+    f.put('goods', u, 0.1 + k * 0.07, d, 0.46 - k * 0.004, 0.06, 0.34, colour);
+  f.put('darkMetal', u, 0.6, d - 0.15, 0.4, 0.02, 0.02);
+}
+
+/** A two-slot bin: general and recycling, each with its coloured lid. */
+function bins(f: Fitter, u: number, d: number): void {
+  for (const [s, lid] of [
+    [-0.22, [0.3, 0.3, 0.32]],
+    [0.22, [0.2, 0.55, 0.3]],
+  ] as const) {
+    f.cyl('darkMetal', u + s, 0, d, 0.18, 0.8, undefined, undefined, 12);
+    f.cyl('goods', u + s, 0.8, d, 0.19, 0.04, lid, undefined, 12);
+  }
 }
 
 const PRODUCE: readonly Rgb[] = [
@@ -112,12 +176,15 @@ const supermarket: Fit = (f, brand, seed) => {
     }
     f.mark({ kind: 'browse', u, d: 2.6, du: 0, dd: 1 });
   }
-  f.mark({ kind: 'staff', u: 0, d: 4.6, du: 0, dd: -1 });
+  /* In the aisle between two gondolas, clear of the end caps and the produce. */
+  f.mark({ kind: 'staff', u: 2.4, d: 4.1, du: 0, dd: -1 });
   /* Nine aisles. */
   for (let i = 0; i < 9; i += 1) {
     const u = -half + 2.4 + i * ((f.w - 4.8) / 8);
     gondola(f, u, 6.5, 4.0, seed + i * 3);
     f.put('goodsGlow', u + 1.2, 3.1, 5.0, 0.5, 0.3, 0.03, rgb(brand.palette.primary));
+    f.card('goods', u + 1.2, 2.88, 4.98, 0.9, 0.14, 0, -1, f.tone(i + 1));
+    f.put('steel', u + 1.2, 3.6, 5.0, 0.01, 0.7, 0.01);
   }
   f.mark({ kind: 'staff', u: -half + 3.6, d: 6.0, du: 1, dd: 0 });
   /* The fridge wall. */
@@ -135,6 +202,53 @@ const supermarket: Fit = (f, brand, seed) => {
     );
   /* The customer-service desk by the doors, clear of the checkouts, the trolleys and the aisles. */
   counter(f, 5.6, 2.2, 2.0, brand);
+  /* Hand baskets and bins either side of the doors. */
+  for (const u of [-half + 0.6, half - 0.6]) basketStack(f, u, 0.8, RED);
+  bins(f, -half + 1.4, 0.6);
+  bins(f, half - 1.4, 0.6);
+  /* A promotion stacked on the end of every other aisle, facing the front, a lit price card on top. */
+  for (let i = 0; i < 9; i += 2) {
+    const u = -half + 2.4 + i * ((f.w - 4.8) / 8);
+    f.put('goods', u, 0.35, 4.2, 0.8, 0.7, 0.45, f.tone(i + seed + 3));
+    f.put('goods', u, 0.75, 4.2, 0.7, 0.1, 0.4, f.tone(i + seed + 4));
+    f.put('darkMetal', u, 1.15, 4.0, 0.03, 0.7, 0.03);
+    f.card('goodsGlow', u, 1.5, 3.98, 0.42, 0.28, 0, -1, OFFER);
+    f.card('goods', u, 1.48, 3.975, 0.26, 0.08, 0, -1, RED);
+  }
+  /* An open freezer island in the front hall, lit inside, packs laid in rows. */
+  f.put('steel', -9, 0.4, 3.2, 4.0, 0.8, 0.9);
+  f.flat('goodsGlow', -9, 0.81, 3.2, 3.9, 0.8, COOL);
+  for (let k = 0; k < 12; k += 1)
+    f.put(
+      'goods',
+      -10.7 + Math.floor(k / 2) * 0.68,
+      0.84,
+      3.2 + (k % 2 === 0 ? -0.2 : 0.2),
+      0.6,
+      0.05,
+      0.3,
+      f.tone(k + seed),
+    );
+  f.put('glass', -9, 0.95, 3.2, 4.0, 0.02, 0.9);
+  f.mark({ kind: 'browse', u: -9, d: 2.3, du: 0, dd: 1 });
+  /* The bakery counter on the other side of the front hall: a glass case of loaves, a lit sign over it. */
+  f.put('goods', 9, 0.45, 3.0, 4.0, 0.9, 0.8, WHITE);
+  f.put('glass', 9, 1.15, 3.0, 3.9, 0.5, 0.7);
+  for (let k = 0; k < 10; k += 1)
+    f.ball(
+      'goods',
+      7.3 + k * 0.38,
+      1.0,
+      3.0 + (k % 2 === 0 ? -0.12 : 0.12),
+      0.1,
+      0.6,
+      k % 3 === 0 ? [0.6, 0.35, 0.17] : [0.79, 0.54, 0.29],
+    );
+  f.put('darkMetal', 9, 2.7, 3.6, 2.2, 0.45, 0.06);
+  f.card('goodsGlow', 9, 2.7, 3.565, 2.0, 0.35, 0, -1, WARM);
+  f.mark({ kind: 'staff', u: 8.2, d: 3.75, du: 0, dd: -1 });
+  f.mark({ kind: 'staff', u: 9.8, d: 3.75, du: 0, dd: -1 });
+  f.mark({ kind: 'queue', u: 9, d: 2.2, du: 0, dd: -1, faceU: 0, faceD: 1 });
 };
 
 const toys: Fit = (f, brand, seed) => {
@@ -356,6 +470,63 @@ const fashion: Fit = (f, brand, seed) => {
   f.mark({ kind: 'staff', u: f.w / 4, d: 5.6, du: 0, dd: -1 });
   counter(f, f.w / 2 - 2.0, f.depth - 1.6, 1.8, brand);
 };
+
+/**
+ * The corner shop: a lit wall of drinks fridges down one side, two short
+ * snack gondolas, the counter by the door with the coffee machine and the
+ * hot cabinet, a paper stand, an ice chest, baskets and a bin.
+ */
+const convenience: Fit = (f, brand, seed) => {
+  const half = f.w / 2;
+  /* The fridge wall: five glass doors, lit, bottles in rows behind each. */
+  const doors = 5;
+  const run = f.depth - 2.4;
+  f.put('darkMetal', half - 0.45, 1.1, 1.6 + run / 2, 0.7, 2.2, run);
+  for (let k = 0; k < doors; k += 1) {
+    const d = 1.6 + (k + 0.5) * (run / doors);
+    f.card('goodsGlow', half - 0.81, 1.15, d, run / doors - 0.08, 1.9, -1, 0, COOL);
+    for (let r = 0; r < 5; r += 1)
+      for (let b = 0; b < 4; b += 1)
+        f.put(
+          'goods',
+          half - 0.78,
+          0.35 + r * 0.38,
+          d - 0.36 + b * 0.24,
+          0.04,
+          0.26,
+          0.08,
+          f.tone(r * 4 + b + k + seed),
+        );
+    f.put('steel', half - 0.83, 1.15, d + run / doors / 2 - 0.08, 0.03, 0.6, 0.03);
+  }
+  /* Two short snack gondolas. */
+  gondola(f, -0.7, 5.2, 3.0, seed);
+  gondola(f, -2.3, 5.2, 3.0, seed + 5);
+  /* The counter by the door, the coffee machine and hot cabinet behind, the paper stand in front. */
+  counter(f, -half + 1.4, 1.4, 1.8, brand);
+  f.put('darkMetal', -half + 0.5, 1.25, 1.2, 0.45, 0.5, 0.4);
+  f.card('goodsGlow', -half + 0.73, 1.3, 1.2, 0.3, 0.2, 1, 0, WARM);
+  f.put('glass', -half + 0.5, 1.2, 2.0, 0.45, 0.35, 0.5);
+  for (let k = 0; k < 3; k += 1)
+    f.ball('goods', -half + 0.5, 1.1, 1.85 + k * 0.15, 0.06, 0.7, [0.8, 0.55, 0.28]);
+  for (let k = 0; k < 4; k += 1)
+    f.put('goods', -half + 2.6, 0.3 + k * 0.22, 0.6, 0.5, 0.02, 0.3, f.tone(k + 7));
+  f.put('darkMetal', -half + 2.6, 0.5, 0.75, 0.55, 1.0, 0.03);
+  /* The ice chest, the baskets and the bin by the door. */
+  f.put('goods', 1.4, 0.4, 0.8, 1.0, 0.8, 0.6, WHITE);
+  f.card('goodsGlow', 1.4, 0.45, 0.495, 0.6, 0.2, 0, -1, COOL);
+  basketStack(f, 2.6, 0.7, RED);
+  bins(f, half - 0.9, 0.5);
+  /* Lit category boards over the aisles. */
+  for (const u of [-0.7, -2.3])
+    f.card('goodsGlow', u, 2.7, 3.6, 0.9, 0.22, 0, -1, rgb(brand.palette.primary));
+  f.mark({ kind: 'staff', u: -half + 1.4, d: 0.8, du: 0, dd: 1 });
+  f.mark({ kind: 'browse', u: half - 1.4, d: 3.5, du: 1, dd: 0 });
+  f.mark({ kind: 'browse', u: 0.2, d: 5.2, du: -1, dd: 0 });
+};
+
+/** The convenience fit, for every corner shop in a mall: `shopFit.ts` takes it by category. */
+export { convenience as convenienceFit };
 
 export const SPECIAL_FITS: Readonly<Record<MallFitId, Fit>> = {
   supermarket,

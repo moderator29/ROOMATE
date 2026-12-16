@@ -63,7 +63,8 @@ Follow-ups 14 and 16: the characters must match the environment, the faces need 
 - [x] 18 new expressions, 33 in all, each with its own dials and posture. New dials: tears and sparkle. Held gaze, breathing, a brow flick on stressed syllables, and overshoot on the big emotions. Tests cover every id, and there is a blend timing test.
 - [x] Faces react to game events (`FACE_REACTIONS`, `reactionFace`): chore done, rent due, door knock, prank landed, meal, mess, arrival. Wired into the flat, the player's own raccoon included.
 - [x] `docs/design/first-15-minutes.md`, plus `FIRST_SESSION_BEATS`/`firstSessionBeat`, `DAILY_GAGS`/`dailyGag` and `returnHook` (sim, tested).
-- [ ] Proof: face sheets for 3 raccoons, all expressions (rendering), and the mp4 reel.
+- [x] Proof: an 18 s real-motion reel (`docs/screens/faces-16dec/reel-student-1440x900.mp4`: 14 feelings, blends, blinks, talking every third beat). Face sheets for student, bosslady and rider are in the same folder.
+- [ ] Re-shoot the three face sheets. In those sheets only the first row (about 7 cells) shows its expression. The sitters stood in single file, so the far ones were outside the canvas camera's view and their faces never updated. `Lookbook.tsx` now stands them in rows in front of that camera (fixed, not yet re-shot).
 - [ ] Lookbook in `docs/screens/lookbook-16dec/`: 6–8 hero portraits, three strips, a 4-look line-up, 2 in-world shots, at 1440x900 and 844x390.
 - [ ] Wire `firstSessionBeat` into the coach card, and `returnHook` into the day-end recap.
 - [ ] Bought tops and trousers are not drawn yet (only work kit and the skinned jumper cut): clothing depth needs skinned cuts.

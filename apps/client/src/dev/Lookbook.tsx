@@ -81,22 +81,24 @@ function asExpression(text: string | null, fallback: Expression): Expression {
 function Raccoon({
   sitter,
   x,
+  z,
   holder,
 }: {
   readonly sitter: Sitter;
   readonly x: number;
+  readonly z: number;
   readonly holder: RefObject<Group | null>;
 }): React.JSX.Element {
   const facing = (sitter.turn * Math.PI) / 180;
   const motion = useRef<Motion>({
     x,
-    z: 0,
+    z,
     facing,
     speed: 0,
     action: null,
     expression: sitter.mood,
     burst: 0,
-    lookAt: { x: x + Math.sin(facing * 0.4) * 6, y: LOOK_HEIGHT_M, z: 6 },
+    lookAt: { x: x + Math.sin(facing * 0.4) * 6, y: LOOK_HEIGHT_M, z: z + 6 },
   });
   const clock = useRef(0);
   useFrame((_, delta) => {
@@ -242,6 +244,15 @@ export function Lookbook({ query }: { readonly query: URLSearchParams }): React.
   const holders = useMemo(() => sitters.map(() => ({ current: null })), [sitters]);
   /* A line-up stands shoulder to shoulder; a strip's sitters stand well apart. */
   const gap = mode === 'lineup' ? 0.62 : APART;
+  /*
+   * A sheet stands in rows, centred in front of the canvas's own camera: a
+   * rig out of that camera's view stops animating its face, so a long single
+   * file left the far sheet cells on their neutral face.
+   */
+  const spot = (i: number): { x: number; z: number } =>
+    mode === 'strip'
+      ? { x: ((i % columns) - (columns - 1) / 2) * APART, z: -Math.floor(i / columns) * APART }
+      : { x: i * gap, z: 0 };
   return (
     <div style={{ position: 'fixed', inset: 0, background: SWEEP }}>
       <Canvas
@@ -258,7 +269,8 @@ export function Lookbook({ query }: { readonly query: URLSearchParams }): React.
             <Raccoon
               key={`${sitter.id}-${sitter.mood}-${String(i)}`}
               sitter={sitter}
-              x={i * gap}
+              x={spot(i).x}
+              z={spot(i).z}
               holder={holders[i] ?? { current: null }}
             />
           ))}

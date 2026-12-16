@@ -22,8 +22,10 @@ export interface HouseholdEvent {
   readonly moneyDelta: number;
 }
 
-export function createHousehold(): HouseholdState {
+/** A new household, paying `rentMinor` a week (the shared flat's by default). */
+export function createHousehold(rentMinor: number = ECONOMY.rentAmount): HouseholdState {
   return {
+    rentMinor,
     balance: ECONOMY.startBalance,
     cleanliness: ECONOMY.startCleanliness,
     rentPaidThroughDay: 0,
@@ -75,14 +77,14 @@ export function chargeRentThrough(household: HouseholdState, day: number): House
 
   for (let d = paidThrough + 1; d <= day; d += 1) {
     if (!isRentDay(d)) continue;
-    if (balance >= ECONOMY.rentAmount) {
-      balance -= ECONOMY.rentAmount;
+    if (balance >= household.rentMinor) {
+      balance -= household.rentMinor;
       paidThrough = d;
       events.push({
         kind: 'rent-paid',
         text: ECONOMY_COPY.rentPaid,
         day: d,
-        moneyDelta: -ECONOMY.rentAmount,
+        moneyDelta: -household.rentMinor,
       });
     } else {
       fees += ECONOMY.lateFee;

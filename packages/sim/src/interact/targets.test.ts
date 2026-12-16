@@ -18,6 +18,7 @@ const HOUSEHOLD: HouseholdState = {
   rentPaidThroughDay: 0,
   choresDone: 0,
   lateFeesMinor: 0,
+  rentMinor: 120_000,
 };
 
 const WELL: ActorState['needs'] = {

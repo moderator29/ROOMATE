@@ -50,6 +50,7 @@ import {
   HOME_COMFORT,
   HOME_COPY,
   INSULATION,
+  weeklyRentForHome,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -441,7 +442,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? home.id));
   const obstacles = buildObstacles(home);
   const resumed = resumeFlat();
-  const household = resumed.household;
+  /* Rent follows the home the household is in now, by its tier. */
+  const household = { ...resumed.household, rentMinor: weeklyRentForHome(home.id) };
   /* Who else lives here: when the flat is full, one AI roommate makes way, by the house seed. */
   const cast = houseCast(options.playerId, options.seed ?? home.id);
   const state: LocalState = {
@@ -822,6 +824,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ),
       landlord: state.landlord,
     };
@@ -848,6 +851,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     state.landlord = chargeArrears(state.landlord, arrears);
     if (state.confrontationId !== null || state.pendingEvent) return;
@@ -856,6 +860,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.household.rentPaidThroughDay,
       state.clock.day,
       state.household.lateFeesMinor,
+      state.household.rentMinor,
     );
     if (!check.due) return;
     state.landlord = serveNotice(state.landlord, state.clock.day);
@@ -956,6 +961,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         state.household.rentPaidThroughDay,
         state.clock.day,
         state.household.lateFeesMinor,
+        state.household.rentMinor,
       ).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,

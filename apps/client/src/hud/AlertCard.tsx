@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { CalendarClock } from '../ui/icons/index.ts';
-import { ECONOMY, ECONOMY_COPY, QUEST_COPY, formatCoinsFull } from '@roomate/content';
+import { ECONOMY_COPY, QUEST_COPY, formatCoinsFull } from '@roomate/content';
 import { AlertCard as AlertCardView, Sheet } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
@@ -15,12 +15,13 @@ import styles from './hud.module.css';
 export function AlertCard(): React.JSX.Element | null {
   const days = useGameStore((s) => s.daysUntilRent);
   const balance = useGameStore((s) => s.household.balance);
+  const rentMinor = useGameStore((s) => s.household.rentMinor);
   const [open, setOpen] = useState(false);
 
   if (days > QUEST_COPY.rentAlertDays) return null;
 
   const countdown = days === 0 ? 'Today' : days === 1 ? '1 day left' : `${days} days left`;
-  const short = Math.max(0, ECONOMY.rentAmount - balance);
+  const short = Math.max(0, rentMinor - balance);
 
   return (
     <>
@@ -45,8 +46,7 @@ export function AlertCard(): React.JSX.Element | null {
       >
         <p className={styles.sheetLine}>{ECONOMY_COPY.rentDue}</p>
         <p className={styles.sheetLine}>
-          Rent is {formatCoinsFull(ECONOMY.rentAmount)} Coins. The jar holds{' '}
-          {formatCoinsFull(balance)}.
+          Rent is {formatCoinsFull(rentMinor)} Coins. The jar holds {formatCoinsFull(balance)}.
         </p>
         <p className={styles.sheetLine}>
           {short > 0

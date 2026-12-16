@@ -79,6 +79,7 @@ export function EventsScreen(): React.JSX.Element {
   const history = useDayRecap((s) => s.history);
   const stats = useProfile((s) => s.stats);
   const phase = useGameStore((s) => s.phase);
+  const rentMinor = useGameStore((s) => s.household.rentMinor);
   // The clock only means something once the flat has been walked in.
   const live = useGameStore((s) => s.roommates).length > 0;
 
@@ -150,7 +151,7 @@ export function EventsScreen(): React.JSX.Element {
               <span className={styles.note}>{t('events.rent.line')}</span>
               <span className={styles.rentAmount}>
                 <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-                {formatCoinsFull(ECONOMY.rentAmount)}
+                {formatCoinsFull(rentMinor)}
               </span>
             </div>
           </LifeSection>

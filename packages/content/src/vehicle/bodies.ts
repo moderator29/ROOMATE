@@ -889,6 +889,23 @@ export const VEHICLE_LOOK = {
     tailNight: 0.55,
     brake: 1,
   },
+  /**
+   * The light a vehicle throws on the road: a warm fan ahead of the
+   * headlamps and a red wash behind the tails, in metres, with how strongly
+   * each adds to the tarmac at full lamp. Only the share of a lamp's level
+   * above `from` lights the road, so daytime running lamps throw nothing.
+   */
+  pools: {
+    head: '#ffe3b8',
+    tail: '#ff3a24',
+    headLengthM: 8,
+    headWidthM: 4.2,
+    tailLengthM: 2.6,
+    tailWidthM: 2.4,
+    headStrength: 0.45,
+    tailStrength: 0.6,
+    from: 0.3,
+  },
   /** An indicator's blink: on for half of each period, in seconds. */
   blinkSeconds: 0.75,
   /** Rim finishes, as the instance colour of the wheel. */

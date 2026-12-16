@@ -921,13 +921,18 @@ const LIFT_RIDE: Pitch2Shot = {
    * rent.
    */
   camera: [
-    { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8] },
-    { t: 3.85, pos: [-0.62, 1.74, 2.6], look: [0.05, 0.95, -0.8] },
-    { t: 3.9, pos: [-0.6, 2.06, -0.13], look: [0.32, 0.92, -0.95] },
-    { t: 10, pos: [-0.57, 2.04, -0.16], look: [0.3, 0.94, -0.95] },
-    { t: 17.3, pos: [-0.5, 2.0, -0.22], look: [0.36, 0.95, -0.9] },
-    { t: 17.35, pos: [-1.45, 1.9, 3.75], look: [0.3, 0.95, -0.3] },
-    { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0] },
+    { t: 0, pos: [-1.2, 1.55, 3.6], look: [0.1, 1.0, -0.8], fov: 46 },
+    { t: 2.9, pos: [-0.62, 1.74, 2.6], look: [0.05, 0.95, -0.8], fov: 46 },
+    /*
+     * The car's own corner lens, up under the ceiling: wide enough for five in
+     * a car for four. Key times are eased over the shot (`keyTimeAt`): these
+     * cut in at 3.6 s and out at 17.4 s of the shot.
+     */
+    { t: 2.95, pos: [-0.7, 2.3, -0.12], look: [0.28, 0.5, -1.08], fov: 74 },
+    { t: 10, pos: [-0.69, 2.29, -0.13], look: [0.27, 0.55, -1.08], fov: 72 },
+    { t: 17.9, pos: [-0.67, 2.28, -0.15], look: [0.3, 0.58, -1.05], fov: 70 },
+    { t: 17.95, pos: [-1.45, 1.9, 3.75], look: [0.3, 0.95, -0.3], fov: 46 },
+    { t: 22.8, pos: [-0.95, 1.6, 3.15], look: [1.05, 1.05, 1.0], fov: 46 },
   ],
   /* No cut-ins: five raccoons in one car leave no clear side; the lens pushes in on the row instead. */
   lift: [

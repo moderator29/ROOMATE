@@ -19,9 +19,10 @@ import { StagedCast, type StagedActor } from '../comedy/gate/StagedCast.tsx';
 import { useHudHidden } from '../hud/hudHidden.ts';
 import { levelAt, voiceTakeLips, type VoiceEnvelope } from '../scene/face/lipFlap.ts';
 import { LOOK_HEIGHT_M } from '../scene/motion.ts';
-import { splineAt } from '../world/winter/FilmCamera.tsx';
+import { keyTimeAt, splineAt } from '../world/winter/FilmCamera.tsx';
 import { FilmProps, type ActorSpots } from './FilmProps.tsx';
 import { CLOSE, clearSide, closeLens } from './closeLens.ts';
+import { keyFov } from './keyFov.ts';
 import { LiftCues } from './LiftCues.tsx';
 import { closeUpsOf, shotLines, type CloseUp, type ShotLine } from './lines.ts';
 import { SHOT_CLOCK } from './shotClock.ts';
@@ -94,7 +95,8 @@ function ShotCamera({
       fovTo(CLOSE.fov);
       return;
     }
-    fovTo(wideFov.current ?? 50);
+    /* The field follows the same eased key time as the lens, so a cut changes both at once. */
+    fovTo(keyFov(keys, path === null ? s : keyTimeAt(path.film, s)) ?? wideFov.current ?? 50);
     if (path === null) return;
     const u = splineAt(path.film, s);
     path.lens.getPoint(u, camera.position);

@@ -580,6 +580,7 @@ export function StreetScene({
           weather={weather.id}
           onSky={setSky}
           breathe={winter}
+          snowCrew={winter}
         />
         {/*
         The street draws without a shadow map, so without this the raccoon

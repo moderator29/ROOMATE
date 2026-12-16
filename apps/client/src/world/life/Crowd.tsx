@@ -209,6 +209,18 @@ function readConversations(
     const target = lookId === undefined ? undefined : byId.get(lookId);
     const look =
       target === undefined ? person.facing : Math.atan2(target.x - person.x, target.z - person.z);
+    if (talk.line !== undefined) {
+      /* An outburst: one line, said throughout, nobody to turn to. */
+      out.set(person.id, {
+        act: 'speak',
+        look: person.facing,
+        speaking: true,
+        text: talk.line,
+        murmur: false,
+        key: talk.id,
+      });
+      continue;
+    }
     const murmur = beat.line === null;
     out.set(person.id, {
       act: beat.acts[place] ?? 'listen',

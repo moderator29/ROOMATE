@@ -319,6 +319,14 @@ export function seedTraffic(
   return next;
 }
 
+/**
+ * Whether this vehicle is one of the impatient few who creep up on somebody
+ * crossing (`TRAFFIC.nudge`): fixed by its id, so a driver keeps their temper.
+ */
+export function isNudger(id: number): boolean {
+  return nextRandom(createRng(seedFromString(`nudge:${String(id)}`))).value < TRAFFIC.nudge.share;
+}
+
 /** How fast this vehicle wants to go, given what is in front of it. */
 function desiredSpeed(gapM: number, maxMps: number): number {
   if (gapM <= TRAFFIC.stopGapM) return 0;
@@ -682,7 +690,13 @@ export function stepTraffic(
       speedMps: leaderSpeed,
     });
     const gap = Math.min(leaderGap, toWalker, toJunction);
-    const blockedByWalker = toWalker <= TRAFFIC.stopGapM + 0.05;
+    /* The impatient few creep on to a hand's width once they have waited (`TRAFFIC.nudge`). */
+    const nudging =
+      isNudger(vehicle.id) &&
+      (vehicle.wait?.blockedSeconds ?? 0) >= TRAFFIC.nudge.afterSeconds &&
+      toWalker < Math.min(leaderGap, toJunction);
+    const walkerStop = nudging ? TRAFFIC.nudge.gapM : TRAFFIC.stopGapM;
+    const blockedByWalker = toWalker <= walkerStop + 0.05;
     const hold = blockedByWalker
       ? TRAFFIC.walkerHoldSeconds
       : Math.max(0, vehicle.holdSeconds - dt);
@@ -697,17 +711,27 @@ export function stepTraffic(
     const wanted =
       hold > 0 && blockedByWalker
         ? 0
-        : Math.min(
-            desiredSpeed(gap, maxMps),
-            speedForGap(toWalker, TRAFFIC.stopGapM, TRAFFIC.brakeMps2 * 0.8),
-          );
+        : nudging
+          ? Math.min(
+              TRAFFIC.nudge.creepMps,
+              desiredSpeed(Math.min(leaderGap, toJunction), maxMps),
+              speedForGap(toWalker, walkerStop, TRAFFIC.brakeMps2 * 0.8),
+            )
+          : Math.min(
+              desiredSpeed(gap, maxMps),
+              speedForGap(toWalker, TRAFFIC.stopGapM, TRAFFIC.brakeMps2 * 0.8),
+            );
 
     const limit = wanted > vehicle.speedMps ? TRAFFIC.accelMps2 : TRAFFIC.brakeMps2;
     const change = Math.max(-limit * dt, Math.min(limit * dt, wanted - vehicle.speedMps));
     const speedMps = Math.max(0, vehicle.speedMps + change);
 
     /* Never move further than the gap allows: braking is not a licence. */
-    const travel = Math.max(0, Math.min(speedMps * dt, Math.max(0, gap - TRAFFIC.stopGapM)));
+    const room = Math.min(
+      Math.min(leaderGap, toJunction) - TRAFFIC.stopGapM,
+      toWalker - walkerStop,
+    );
+    const travel = Math.max(0, Math.min(speedMps * dt, Math.max(0, room)));
     const alongM = (vehicle.alongM + travel) % lane.length;
     return { ...vehicle, alongM, speedMps, holdSeconds: hold, wait: waited.wait };
   });

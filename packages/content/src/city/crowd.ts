@@ -956,58 +956,48 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
+  /** Left out: their own girth. Below one, a slighter build. */
+  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
 
 /*
- * The directive of 8 December: the raccoons are **who you can be**, and the
- * world is everybody else — so a street with only raccoons on it is
- * unfinished, and the raccoon's weight comes down to make room rather than
- * the others being sprinkled on top. Roughly a quarter of a pavement is the
- * cast and the rest are townsfolk.
+ * Everybody is a raccoon (the founder, 16 December, circling the girl in
+ * red and the man in yellow on the platform: every passer-by is one of OUR
+ * raccoon characters). The human townsfolk of 8 December are out of every
+ * crowd; their models stay on disk and out of `CROWD_MODEL_IDS`. Variety
+ * is build: most are the cast's own size, some smaller and slighter, a few
+ * young. Colour and coat come from the look as before.
  *
  * There is no dog kind. The sheet's dog (`docs/refs/characters/townsfolk/
  * dog.png`) is drawn on four legs, and the pipeline rigs every character as
  * a biped on the Mixamo skeleton, so what came back was a quadruped folded
- * upright: see `docs/DECISIONS.md`, 11 December. The five dog regulars in
- * `docs/world/places.json` still want one, and they will get one when there
- * is an upright dog to generate from.
+ * upright: see `docs/DECISIONS.md`, 11 December.
  */
 export const CROWD_KINDS: readonly CrowdKind[] = [
   {
     id: 'raccoon',
-    weight: 30,
+    weight: 60,
     species: 'raccoon',
     headScale: 1,
     heightScale: 1,
   },
   {
-    /* The commonest person in the city, and the one the ruler is set by. */
-    id: 'townsfolk',
-    weight: 54,
-    species: 'townsfolk',
-    headScale: 0.8,
-    heightScale: 1,
+    /* Smaller and slighter: the silhouette that makes a crowd read as many people. */
+    id: 'raccoon-slight',
+    weight: 28,
+    species: 'raccoon',
+    headScale: 1,
+    heightScale: 0.9,
+    girthScale: 0.88,
   },
   {
-    /* Shorter and broader: the silhouette that makes a group read as a group. */
-    id: 'townsfolk-stout',
-    weight: 20,
-    species: 'townsfolk',
-    headScale: 0.92,
-    heightScale: 0.96,
-  },
-  {
-    /*
-     * The young, who are a tenth of the sheet and were missing from the
-     * street: a shorter, lighter frame that is not simply a scaled adult.
-     */
-    id: 'townsfolk-young',
+    /* The young: about seven tenths of an adult, with a child's proportions. */
+    id: 'raccoon-young',
     weight: 12,
-    species: 'townsfolk',
-    headScale: 0.96,
-    /* About seven tenths of an adult (`CHARACTER_SIZE.young`), with a child's proportions. */
+    species: 'raccoon',
+    headScale: 1,
     heightScale:
       CHARACTER_SIZE.young.height / ((CHARACTER_SIZE.adult.min + CHARACTER_SIZE.adult.max) / 2),
     young: true,
@@ -1197,7 +1187,11 @@ export type CrowdModelId =
   | 'townsfolk-youth'
   | 'townsfolk-runner';
 
-/** In a fixed order: the far crowd's atlas and flipbook are laid out by it. */
+/**
+ * In a fixed order: the far crowd's atlas and flipbook are laid out by it.
+ * The raccoons only, since 16 December (`CROWD_KINDS`): the townsfolk are
+ * neither cast nor loaded.
+ */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'shopkeeper',
   'cook',
@@ -1208,10 +1202,6 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'billpayer',
   'freeloader',
   'boss',
-  'townsfolk-slim',
-  'townsfolk-stout',
-  'townsfolk-youth',
-  'townsfolk-runner',
 ];
 
 /** Which body each model is, so a kind can only ever be cast as its own. */
@@ -1329,12 +1319,26 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
 };
 
 /**
- * For anybody whose role is not listed above: the whole roster, evenly,
- * filtered to their own species at the point of casting.
+ * For anybody whose role is not listed above (passers-by, commuters,
+ * travellers, shoppers): mostly the raccoons in their own clothes, and the
+ * trades in their uniforms only now and then. Evenly, a platform at the
+ * rush was a third chefs and shopkeepers in hats (16 December).
  */
+const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
+  billpayer: 3,
+  freeloader: 3,
+  boss: 2,
+  rider: 2,
+  server: 1.5,
+  meterreader: 1,
+  caretaker: 0.6,
+  cook: 0.4,
+  shopkeeper: 0.4,
+};
+
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
   model,
-  weight: 1,
+  weight: OFF_DUTY[model] ?? 1,
 }));
 
 /**
@@ -1356,6 +1360,100 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
 };
 
 /**
+ * The passers-by round the camera (`world/life/passers.ts`). The founder's
+ * reference shopping streets (16 December, `interiors-directive/v2`, `v3`)
+ * hold thirty to sixty people in a frame, walking both ways in ones, twos
+ * and threes, stopping at windows. Four hundred and fifty townsfolk with
+ * routines spread over a whole district put four in a frame; these are the
+ * people who are simply out, kept on the pavements within `releaseM` of the
+ * player, so the density is where it is seen. Each group walks its own side
+ * of the pavement for its direction, so the two flows pass rather than meet.
+ * One shares `CROWD_DENSITY_BY_HOUR`: busy at the rush, never empty at night.
+ */
+export const CITY_PASSERS = {
+  /** Groups out at the busiest hour. */
+  groups: 72,
+  /** The share walking alone, in a pair, in a three. */
+  sizes: [0.5, 0.34, 0.16],
+  /** Kept within this of the player; past it a group is out of sight and goes. */
+  releaseM: 58,
+  /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
+  spawnM: { min: 44, max: 56 },
+  /** Either side of the pavement's centre line, by direction, and a little jitter. */
+  laneM: 0.55,
+  laneJitterM: 0.25,
+  /** Shoulder to shoulder in a group, and how far a third walks behind. */
+  besideM: 0.62,
+  behindM: 0.7,
+  pace: { min: 0.95, max: 1.45 },
+  /** Chance a second a walking group stops at a window, and for how long. */
+  windowPerSecond: 0.02,
+  windowSeconds: { min: 4, max: 10 },
+  /** A step towards the shop front when they stop, metres. */
+  windowStepM: 0.9,
+  /** A group the hour keeps in asks again after this many seconds. */
+  outSeconds: 20,
+} as const;
+
+/**
+ * The snow crew (the founder, 16 December, follow-up 3): when it snows,
+ * raccoon workers in hi-vis clear the pavements. Some shop doors have a
+ * worker out front clearing the step, and a gritter or two walks the
+ * pavements near the player pushing a grit bin. Drawn by `snowCrew.ts` and
+ * `passers.ts`; the ground under them is the city look's.
+ */
+export const SNOW_CREW = {
+  /** The share of shop, cafe and market doors with somebody clearing the step. */
+  doorShare: 0.3,
+  /** Out from the door, metres, where the step is being cleared. */
+  doorStepM: 1.4,
+  /** Drawn within this of the player; further off a figure is a dot. */
+  drawWithinM: 60,
+  /** Of the passers' groups, this many are gritters when it snows. */
+  gritters: 2,
+  /** A gritter's pace, metres a second: pushing a full bin. */
+  gritPace: 0.55,
+  workwear: 'hi-vis',
+} as const;
+
+/**
+ * How somebody nudged by a creeping car reacts (`world/life/nudge.ts`,
+ * `TRAFFIC.nudge`): a hop back off the bumper, a couple of seconds facing
+ * the car with both hands going, and a few quick steps back to their day.
+ */
+export const NUDGE_REACTION = {
+  /** In front of a bumper by less than this, metres, they react. */
+  bumperM: 0.75,
+  seconds: 2.8,
+  hopSeconds: 0.32,
+  hopBackM: 0.45,
+  hopUpM: 0.12,
+  /** The last of `seconds`, walking back to where the crowd has them. */
+  settleSeconds: 0.6,
+  /** Not again for this long: one telling-off per car. */
+  restSeconds: 8,
+  /** What they tell the car. Short, and nobody's slang. */
+  lines: [
+    'Oi! Walking here!',
+    'Do you mind?',
+    'I have the right of way!',
+    'Bumper. Shin. Not friends.',
+    'Really? Really?',
+    'I will remember that number plate.',
+  ],
+} as const;
+
+/**
+ * The busy city's people furthest off, drawn as the welded far figure
+ * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
+ * hundred, where a figure is a dozen pixels. The coast has done this since
+ * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
+ * the airport do it since they got busy (16 December), so more than twice
+ * the people cost about the triangles the quiet street did.
+ */
+export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
+
+/**
  * What the crowd costs, and where it stops paying full price.
  *
  * The nearest `nearCount` people inside `nearRadiusMetres` of the player are
@@ -1365,20 +1463,15 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
  * until they are `nearReleaseMetres` away, so somebody walking along the
  * edge of the circle does not flicker between the two.
  */
-/**
- * The busy city's people furthest off, drawn as the welded far figure
- * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
- * hundred, where a figure is a dozen pixels. The coast has done this since
- * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
- * the airport do it since they got busy (16 December), so more than twice
- * the people cost about the triangles the quiet street did.
- */
-export const CITY_CROWD_LITE = { fromMetres: 36, cell: 0.11 } as const;
-
 export const CROWD_LOD = {
-  nearCount: 10,
-  nearRadiusMetres: 16,
-  nearReleaseMetres: 19,
+  /*
+   * Sixteen full models out to 22 m since 16 December (was ten to 16 m):
+   * the busy street put many more people at talking distance, and the far
+   * copy was reading as a toy beside the full ones at platform distance.
+   */
+  nearCount: 16,
+  nearRadiusMetres: 22,
+  nearReleaseMetres: 25,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
   farTexturePx: 256,

@@ -9988,8 +9988,18 @@ The founder: "more characters around… city vibes busy people… malls airports
 - [x] Streets: 450 townsfolk, commuters waiting at stops at the rush, evening crowd; talking pairs and threes (conversation system); welded far figure past 36 m
 - [x] Traffic: 42 vehicles at the busiest hour (cars, vans, deliveries, buses, cabs), lights and crossings as before; the crowd steps round vehicles
 - [x] Tests: density by hour, never empty at 3 am, nobody inside a moving vehicle at the evening rush
-- [ ] Street stills by day and night with traffic (`docs/screens/city-life/`)
-- [ ] Station: commuters moving through the hall, gates and platforms; boarding and alighting with the trains
-- [ ] Airport: travellers with rolling cases in the check-in queue, at security, at the gate seats, walking to and from the gates
-- [ ] Mall: density check and stills (the flows builder owns purchase and staff)
-- [ ] Test: no extras in the flat
+- [x] Street stills by day and night with traffic (`docs/screens/city-life/`)
+- [x] Station: commuters moving through the hall, gates and platforms; boarding and alighting with the trains
+- [x] Data-driven passing crowd for any place (`PlaceCrowdDef.bustle`: doors, stops, seat groups, trips; routes from the nav grid)
+- [x] Airport: 46 travellers with rolling cases through check-in, kiosks, security, shop, cafe, gate seats, out through the gates
+- [x] Test: no extras in the flat (no home declares a bustle; the landlord crowd is never the flat)
+- [x] Founder order: every passer-by is a raccoon (townsfolk out of every crowd); smaller, slighter and young builds for variety
+- [x] Density where the camera is: passers-by kept within 58 m of the player, both ways, groups, window stops
+- [x] Full models out to 22 m (16 of them), far figure from 46 m
+- [x] The car nudge: impatient drivers creep to a hand's width; the person hops back and tells the car off
+- [x] Snow crew: hi-vis raccoons clearing shop steps, gritters pushing grit bins; weather moves the passers (more on a bright day, fewer and quicker in rain)
+- [ ] Snow plough vehicle working the road (needs a vehicle model: traffic kind)
+- [ ] Snow gag: somebody walks into the bank a worker just made (needs the ground lane's snow banks)
+- [ ] Rain: hurry under awnings; sunny: people sitting at cafe tables on the street
+- [ ] Mall: density stills (MallPeople already 380; the flows builder owns purchase and staff)
+- [ ] Malls, supermarkets and restaurants from the places lane: add a `bustle` to each crowd def

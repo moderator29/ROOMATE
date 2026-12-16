@@ -11,8 +11,11 @@ import { PASTIMES } from '@roomate/content';
 import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
 import type { CrowdPerson } from './crowd.js';
 
-/** `case`: a rolling suitcase, pulled along; only ever carried, never picked by `PASTIMES`. */
-export type Pastime = 'phone' | 'coffee' | 'shopping' | 'sweeping' | 'case';
+/**
+ * `case` (a rolling suitcase) and `grit` (a grit bin pushed ahead) are only
+ * ever carried, never picked by `PASTIMES`.
+ */
+export type Pastime = 'phone' | 'coffee' | 'shopping' | 'sweeping' | 'case' | 'grit';
 
 function unit(id: string, salt: string): number {
   return nextRandom(createRng(seedFromString(`${id}:${salt}`))).value;

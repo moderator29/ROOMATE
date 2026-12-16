@@ -43,6 +43,9 @@ import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
+import { createPassers } from './passers.ts';
+import { createSnowCrew } from './snowCrew.ts';
+import { createNudges } from './nudge.ts';
 import {
   reportCharacters,
   spotsOfKind,
@@ -84,6 +87,8 @@ interface CityLifeProps {
    */
   /** Breath clouds in the cold, for everybody near the lens (`WINTER.breath`). */
   readonly breathe?: boolean;
+  /** Snow on the ground: the crew is out clearing the steps and gritting (`SNOW_CREW`). */
+  readonly snowCrew?: boolean;
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -122,11 +127,19 @@ export function CityLife({
   weather,
   onSky,
   breathe = false,
+  snowCrew = false,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  /* The people simply out, kept round the camera (`passers.ts`). */
+  const passers = useMemo(() => createPassers(layout.def.seed, ground), [layout.def.seed, ground]);
+  const everyone = useRef<CrowdPerson[]>([]);
+  /* In the snow, the crew clearing the shop steps (`snowCrew.ts`). */
+  const crew = useMemo(() => createSnowCrew(layout.def.seed, ground), [layout.def.seed, ground]);
+  const crewNear = useRef<CrowdPerson[]>([]);
+  const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
@@ -171,10 +184,31 @@ export function CityLife({
     cost.current.total += simMs;
     cost.current.ticks += 1;
     crowd.current = stepped.state;
-    people.current = stepped.snapshot.people;
-    reportCharacters(presence, people.current);
-
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
+    passers.step({
+      dt: frozen ? 0 : dt,
+      hour,
+      viewer: viewerRef.current,
+      vehicles: vehicles.current,
+      cast: cast.current,
+      weather: stepped.snapshot.weather,
+      snow: snowCrew,
+    });
+    if (snowCrew) {
+      crew.near(viewerRef.current, crewNear.current);
+    } else {
+      crewNear.current.length = 0;
+    }
+    const all = everyone.current;
+    all.length = 0;
+    for (const person of stepped.snapshot.people) all.push(person);
+    for (const person of passers.people) all.push(person);
+    for (const person of crewNear.current) all.push(person);
+    reportCharacters(presence, all);
+    /* Whoever an impatient car has crept up on, hopping back and telling it off. */
+    nudges.step(all, vehicles.current, frozen ? 0 : dt);
+    people.current = all;
+
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
     // A state write a frame would re-render the scene sixty times a second;
     // the lamps only have to know when the light has actually moved.
@@ -200,7 +234,7 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population}
+        capacity={CROWD.population + passers.capacity + crew.capacity}
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={CITY_CROWD_LITE}

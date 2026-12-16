@@ -1,6 +1,6 @@
 # Interface: HUD, phone, buttons and flows
 
-293 items: 229 film, 64 later. Done 1, in progress 1, assigned 54, open 236, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
+298 items: 232 film, 66 later. Done 1, in progress 1, assigned 54, open 241, parked 1. How to read the columns, the statuses and the old ids: [the index](README.md).
 
 ## The title, the front door and the character select
 
@@ -501,3 +501,15 @@ The first-run tour in the flat as played, read in `apps/client/src/screens/FlatC
 | UI-291 | "Before the day turns" is wrong.                   | S    | M      | UI   | film  | open   | Say what the card shows: "This card tracks it. The day it is due is on it." Or fill in the real day from the quest ("Due on day 2").                                                                                                                                    | new      |
 | UI-292 | Four "Got it" cards in a row.                      | S    | M      | UI   | later | open   | After the two doing steps, needs, quest, the way out and the last card are all read-and-tap (`welcomeSteps.ts:94-120`). Clear "Watch your needs" the first time a bar drops a band, and "The way out" the first time the pause opens; keep a tap only on the last card. | new      |
 | UI-293 | "Step back home" from inside the home.             | S    | L      | UI   | later | open   | The way-out card says "Pause here for settings, or to step back home" (`copy.ts:360`) while the player is standing in the flat. Say "Pause here for settings, the map and the menu.".                                                                                   | new      |
+
+## Wave 113 (16 December): toasts as played
+
+Toasts as played, read in `apps/client/src/state/toasts.ts`, `ui/Toast.tsx` and `ui/Toast.module.css` on integration. The three most player-visible items, with file and line: (1) Every toast lasts 2.6 seconds, however long it is (`state/toasts.ts:19`). Refusals from the sim and lines like "Tour skipped. It all lives in the pause menu." are gone before a player reads them (UI-292). (2) On a phone held sideways three toasts stack from the bottom edge towards the middle (`ui/Toast.tsx:18`, `Toast.module.css:5`), over the game the middle belongs to (UI-293). (3) A burst loses its first toast early. Each clock starts when the toast is pushed (`toasts.ts:35`) and the host shows only the newest three (`Toast.tsx:150`), so the comment's "a fourth queues behind them" is not what happens: the oldest is pushed off unread (UI-294).
+
+| Id     | Item                                           | Size | Impact | Lane | Round | Status | How to build                                                                                                                                                                         | Replaces |
+| ------ | ---------------------------------------------- | ---- | ------ | ---- | ----- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| UI-294 | Every toast lasts 2.6 seconds, however long.   | S    | H      | UI   | film  | open   | Set the life from the words: about 1.2 seconds plus 60 ms a character, from 2.6 to 6 seconds, and hold it while a finger is on the toast. Same idea as UI-203 for bubbles.           | new      |
+| UI-295 | Three toasts climb into the middle of a phone. | S    | M      | UI   | film  | open   | Below 500 px tall, show one toast at a time and swap the next one in place. Keep three on tablet and desktop.                                                                        | new      |
+| UI-296 | A burst loses its first toast early.           | S    | M      | UI   | film  | open   | Make the queue real: keep every pushed toast, show the oldest ones first, and start each one's clock when it appears, not when it is pushed (`toasts.ts:35`).                        | new      |
+| UI-297 | The same line stacks three times.              | S    | L      | UI   | later | open   | Pressing a refused action three times shows three identical toasts. When the newest toast says the same thing, restart its clock and add a small "×3" instead.                       | new      |
+| UI-298 | Toasts run out while the tab is hidden.        | S    | L      | UI   | later | open   | A toast pushed as the player switches away is gone when they come back (`window.setTimeout`, `toasts.ts:35`). Pause the clocks on `visibilitychange`, as the game loop already does. | new      |

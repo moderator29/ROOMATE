@@ -561,6 +561,7 @@ export function StreetScene({
           parked={parked}
           walkersRef={walkers}
           viewerRef={viewer}
+          snow={winter}
           {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
         />
         <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />

@@ -11,6 +11,7 @@
  */
 
 import type { VenueKind } from './venues.js';
+import type { VehicleKindId } from '../transit/vehicles.js';
 import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
 import { MALL_CASTING } from '../mall/people.js';
 
@@ -1438,6 +1439,37 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+} as const;
+
+/**
+ * The plough: on a snow day some of the pickups on the road wear a blade
+ * and a roof beacon (`world/life/Ploughs.tsx`). Only the look changes: it
+ * drives, yields and stops like every other pickup.
+ */
+export const SNOW_PLOUGH = {
+  kinds: ['pickup'] as readonly VehicleKindId[],
+  /** The share of those that are ploughs, picked by vehicle id. */
+  share: 0.5,
+  blade: {
+    /** Across the road, as a multiple of the vehicle's width. */
+    widthOfVehicle: 1.18,
+    heightM: 0.5,
+    thickM: 0.07,
+    /** In front of the bumper, metres. */
+    aheadM: 0.32,
+    /** Off the road, metres, to the blade's bottom edge. */
+    liftM: 0.08,
+    /** Angled across the road so it throws the snow to the kerb, radians. */
+    angle: 0.3,
+    colour: '#e59a1c',
+  },
+  beacon: {
+    radiusM: 0.09,
+    heightM: 0.12,
+    colour: '#ffb21e',
+    /** Flashes a second. */
+    hz: 1.6,
+  },
 } as const;
 
 /**

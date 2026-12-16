@@ -15,13 +15,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { ACESFilmicToneMapping, Color, Vector3 } from 'three';
 import {
+  CITY_CROWD_LITE,
   GRAPHICS_TIERS,
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   RIVERSIDE_CENTRAL,
+  STATION_BUSTLE,
   STATION_CITY,
   type GraphicsTier,
 } from '@roomate/content';
-import { clockAt } from '@roomate/sim';
+import { clockAt, type CrowdPerson } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../film/asked.ts';
 import { SHOT_CLOCK } from '../../film/shotClock.ts';
@@ -37,6 +39,7 @@ import { RankTaxis } from './RankTaxis.tsx';
 import { CityTowers } from '../city/CityTowers.tsx';
 import { Train } from './Train.tsx';
 import { stationPeople } from './stationPeople.ts';
+import { createStationBustle } from './stationBustle.ts';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
 
@@ -124,6 +127,50 @@ function Clock({
     minuteRef.current += Math.min(delta, 0.25) / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
   });
   return null;
+}
+
+/** The platform edges: the calm few who stood there are now the moving boarders. */
+const PLATFORM_SIDE_Z = RIVERSIDE_CENTRAL.concourse.gateLineZ - 5;
+
+/**
+ * The station's people: the calm few seated and standing (`stationPeople`)
+ * and the commuters moving round them (`stationBustle`), on the station's
+ * own clock, drawn by the street's crowd renderer.
+ */
+function StationCrowd({
+  interior,
+  minuteRef,
+  viewerRef,
+}: {
+  readonly interior: boolean;
+  readonly minuteRef: { readonly current: number };
+  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+}): React.JSX.Element {
+  const bustle = useMemo(
+    () =>
+      createStationBustle(
+        stationPeople(interior).filter(
+          (p: CrowdPerson) => p.activity !== 'standing' || p.z > PLATFORM_SIDE_Z,
+        ),
+      ),
+    [interior],
+  );
+  const peopleRef = useRef<readonly CrowdPerson[]>(bustle.people);
+  peopleRef.current = bustle.people;
+  const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
+  useFrame(() => {
+    const minute = minuteRef.current;
+    bustle.step(minute, (((minute % 1440) + 1440) % 1440) / 60);
+  });
+  return (
+    <Crowd
+      peopleRef={peopleRef}
+      capacity={STATION_BUSTLE.capacity}
+      viewerRef={viewerRef}
+      rolesRef={rolesRef}
+      lite={CITY_CROWD_LITE}
+    />
+  );
 }
 
 /** Day: a sun with soft shadows, sky fill and a studio of light shapes for reflections. Night: lamps. */
@@ -228,11 +275,7 @@ export function RailHarness(): React.JSX.Element {
   const night = hour >= 19 || hour < 6;
   const minuteRef = useRef(DAY + hour * 60 + minute);
   const [cost, setCost] = useState<RenderCost | null>(null);
-  const people = useMemo(() => stationPeople(view === 'interior'), [view]);
-  const peopleRef = useRef(people);
-  peopleRef.current = people;
   const viewerRef = useRef({ x: SHOTS[view].eye[0], z: SHOTS[view].eye[2] });
-  const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
   const background = night ? '#0b1220' : '#bcd4e6';
 
   return (
@@ -273,7 +316,7 @@ export function RailHarness(): React.JSX.Element {
           interior={view === 'interior'}
           tier={tier}
         />
-        <Crowd peopleRef={peopleRef} capacity={64} viewerRef={viewerRef} rolesRef={rolesRef} />
+        <StationCrowd interior={view === 'interior'} minuteRef={minuteRef} viewerRef={viewerRef} />
         {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
         <FilmSlot stage="station" />
         <Measure onSample={setCost} />

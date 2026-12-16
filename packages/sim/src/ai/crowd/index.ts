@@ -9,3 +9,4 @@ export * from './crowd.js';
 export type { CrowdPost } from './posts.js';
 export * from './conversation.js';
 export * from './pastime.js';
+export * from './vehicles.js';

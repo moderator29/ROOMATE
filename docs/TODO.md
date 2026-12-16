@@ -9964,3 +9964,16 @@ Origin: `docs/refs/chat-prompts/2026-12-15-motto-everywhere-comedy-library-again
 - [ ] Busy background life: streets, moving traffic, stations, mall, airport; none in the flat (city-life lead)
 - [ ] A mall beat in Film 2 v2 (Film 2)
 - [ ] The same fixes applied in Film 1 and Film 3 (film leads)
+
+## City life: the busy city (16 December, after Film 2 v1)
+
+The founder: "more characters around… city vibes busy people… malls airports streets road… not everywhere though like home… the flow cars moving".
+
+- [x] Streets: 450 townsfolk, commuters waiting at stops at the rush, evening crowd; talking pairs and threes (conversation system); welded far figure past 36 m
+- [x] Traffic: 42 vehicles at the busiest hour (cars, vans, deliveries, buses, cabs), lights and crossings as before; the crowd steps round vehicles
+- [x] Tests: density by hour, never empty at 3 am, nobody inside a moving vehicle at the evening rush
+- [ ] Street stills by day and night with traffic (`docs/screens/city-life/`)
+- [ ] Station: commuters moving through the hall, gates and platforms; boarding and alighting with the trains
+- [ ] Airport: travellers with rolling cases in the check-in queue, at security, at the gate seats, walking to and from the gates
+- [ ] Mall: density check and stills (the flows builder owns purchase and staff)
+- [ ] Test: no extras in the flat

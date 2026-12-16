@@ -318,7 +318,12 @@ describe('somebody standing still is standing there for a reason', () => {
     const onThePavement =
       enRoute.filter((person) => person.reason !== null && person.reason !== 'waiting').length /
       enRoute.length;
-    expect(onThePavement).toBeGreaterThan(0.08);
+    /*
+     * One in thirteen since the commuters joined (16 December): somebody
+     * with a train to catch does not stop to look in a window, and that
+     * is the point of them. Still several times the one in sixty.
+     */
+    expect(onThePavement).toBeGreaterThan(0.06);
     expect(onThePavement).toBeLessThan(0.2);
     const anywhere = enRoute.filter((person) => person.reason !== null).length / enRoute.length;
     expect(anywhere).toBeLessThan(0.3);

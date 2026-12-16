@@ -255,6 +255,50 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
     ],
   },
   /*
+   * The rush (the founder, 16 December: "city vibes, busy people around…
+   * the flow"). Somebody who rides to work: out of the door, a wait at the
+   * stop, the ride, and the same again at six. These are the people who
+   * make eight in the morning and six at night look like eight and six,
+   * and the only role that ever waits at a `transport` stop.
+   */
+  {
+    id: 'commuter',
+    workwear: null,
+    weight: 24,
+    pace: 1.45,
+    stops: [
+      { fromHour: 7.9, at: 'transport' },
+      { fromHour: 8.5, at: 'work' },
+      { fromHour: 12.4, at: 'cafe' },
+      { fromHour: 13.1, at: 'work' },
+      { fromHour: 17.8, at: 'transport' },
+      { fromHour: 18.3, at: 'browse' },
+      { fromHour: 18.6, at: 'errand' },
+      { fromHour: 19.3, at: 'home' },
+    ],
+  },
+  /*
+   * Out for the evening: a coffee, a look in the windows, a photograph of
+   * the fountain, a chat on the square, home before midnight. Low weight;
+   * it is what keeps the Row from emptying the moment the shops shut.
+   */
+  {
+    id: 'evening-out',
+    workwear: null,
+    weight: 12,
+    pace: 1.05,
+    stops: [
+      { fromHour: 10, at: 'home' },
+      { fromHour: 15.5, at: 'browse' },
+      { fromHour: 16.5, at: 'cafe' },
+      { fromHour: 18, at: 'photo' },
+      { fromHour: 19, at: 'green' },
+      { fromHour: 20.5, at: 'cafe' },
+      { fromHour: 22, at: 'browse' },
+      { fromHour: 23.2, at: 'home' },
+    ],
+  },
+  /*
    * The two night roles.
    *
    * Measured, not guessed: with the six day roles above, every citizen in
@@ -354,8 +398,17 @@ export const CROWD = {
    * `packages/world/src/district/crowdSpacing.test.ts`: on average one to
    * two people within twelve metres of a door, at most fourteen at the
    * busiest stall at six in the evening.
+   *
+   * Raised to 450 on 16 December, on the founder's newer word after Film 2
+   * v1: "city vibes busy people around… streets road… not everywhere
+   * though like home". Measured in the same test: people in a street view
+   * on average 1.2/2.6/3.2 at eight, one and six (from 0.9/1.4/1.7), still
+   * nobody in a standing knot and every pair its own gap. The commuter and
+   * evening-out roles above are what put the extra people on the pavement
+   * at the rush rather than all day. The furthest are the welded far
+   * figure (`CITY_CROWD_LITE`), so the triangles stay about where they were.
    */
-  population: 210,
+  population: 450,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -443,6 +496,12 @@ export const CROWD = {
      * queue only lengthens; turned, it spreads into a loose group.
      */
     partSkewRadians: 1.2,
+    /**
+     * How close, centre to centre, a passer-by comes to a roommate playing
+     * a scene in the street: a shoulder's width and a step, so the extras
+     * pass behind and around the cast and never through them.
+     */
+    castClearMetres: 1.1,
   },
   /**
    * Where people stand once they get somewhere, and how many of them
@@ -1306,6 +1365,16 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
  * until they are `nearReleaseMetres` away, so somebody walking along the
  * edge of the circle does not flicker between the two.
  */
+/**
+ * The busy city's people furthest off, drawn as the welded far figure
+ * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
+ * hundred, where a figure is a dozen pixels. The coast has done this since
+ * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
+ * the airport do it since they got busy (16 December), so more than twice
+ * the people cost about the triangles the quiet street did.
+ */
+export const CITY_CROWD_LITE = { fromMetres: 36, cell: 0.11 } as const;
+
 export const CROWD_LOD = {
   nearCount: 10,
   nearRadiusMetres: 16,

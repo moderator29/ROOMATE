@@ -75,6 +75,8 @@ import {
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
+import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
+import type { Pastime } from './pastime.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -139,6 +141,12 @@ export interface CrowdPerson {
    * to the speaker and shows the turns (`conversationBeat`).
    */
   readonly talk?: CrowdTalk;
+  /**
+   * What a place's passing crowd has in hand for the whole visit (a case
+   * through the airport), over whatever `pastimeOf` would pick. Left out on
+   * the street.
+   */
+  readonly carry?: Pastime;
 }
 
 export interface CrowdTalk {
@@ -233,6 +241,17 @@ export interface CrowdStepInput {
    * to photograph the same street in three weathers; the game does not.
    */
   readonly weather?: WeatherId;
+  /**
+   * The vehicles on the road this frame (`vehicles.ts`). Left out, the
+   * crowd is drawn as if the road were empty, which is what every place
+   * without traffic wants.
+   */
+  readonly vehicles?: readonly CrowdVehicle[];
+  /**
+   * The roommates playing a scene here, if any (`vehicles.ts`): the crowd
+   * keeps walking and steps round them, instead of being hidden.
+   */
+  readonly cast?: readonly CrowdCastSpot[];
 }
 
 export function createCrowd(
@@ -696,6 +715,33 @@ interface Candidate {
  * citizens are always visited in index order, so two machines stepping the
  * same seed with the same steps hold the same crowd.
  */
+/**
+ * Anybody the spacing left inside a vehicle or in a roommate playing a
+ * scene, stepped out, with the step folded into their stored offset so it
+ * eases back once the way is clear. Seated people and keepers are never in
+ * the road, and stay put.
+ */
+function stepAsideFor(
+  spaced: { people: CrowdPerson[]; spread: Record<string, SpreadOffset> },
+  planned: readonly CrowdPerson[],
+  vehicles: readonly CrowdVehicle[] | undefined,
+  cast: readonly CrowdCastSpot[] | undefined,
+): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
+  const noVehicles = vehicles === undefined || vehicles.length === 0;
+  const noCast = cast === undefined || cast.length === 0;
+  if (noVehicles && noCast) return spaced;
+  const people = spaced.people.map((person, i) => {
+    if (person.activity === 'sitting' || person.index === KEEPER_INDEX) return person;
+    const round = noCast ? person : clearOfCast(cast, person.x, person.z);
+    const clear = noVehicles ? round : clearOfVehicles(vehicles, round.x, round.z);
+    if (clear.x === person.x && clear.z === person.z) return person;
+    const plan = planned[i];
+    if (plan !== undefined) spaced.spread[person.id] = { x: clear.x - plan.x, z: clear.z - plan.z };
+    return { ...person, x: clear.x, z: clear.z };
+  });
+  return { people, spread: spaced.spread };
+}
+
 export function stepCrowd(
   state: CrowdState,
   input: CrowdStepInput,
@@ -1030,7 +1076,12 @@ export function stepCrowd(
     }
   }
 
-  const spaced = easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks);
+  const spaced = stepAsideFor(
+    easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks),
+    people,
+    input.vehicles,
+    input.cast,
+  );
   const snapshot: CrowdSnapshot = {
     people: spaced.people,
     flows: [...flows.entries()]

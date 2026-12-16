@@ -154,3 +154,6 @@ export * from './city/frontage.js';
 export * from './props/kit.js';
 export * from './materials/library.js';
 export * from './arrival.js';
+export * from './film/meetRoommates.js';
+export * from './film/meetFlat.js';
+export * from './film/meetTakes.js';

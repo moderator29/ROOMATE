@@ -228,9 +228,9 @@ export const FLIGHT_RIDE_LENS = {
   belt: {
     aisleX: 0.08,
     clearM: 0.8,
-    y: 1.12,
+    y: 1.05,
     ahead: 0.42,
-    aimY: 0.3,
+    aimY: 0.28,
     aimAhead: 0.16,
     fov: 48,
     frameM: 0.95,

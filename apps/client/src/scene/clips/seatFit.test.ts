@@ -32,8 +32,18 @@ import { backDepth, beltFit } from './seatMeasure.testkit.ts';
 
 /** How far a measurement may stray, metres. */
 const SNUG_M = 0.015;
+/** How far a knee joint may stand past a cushion's front edge: the edge rolls under it. */
+const KNEE_OVER_EDGE_M = 0.03;
 /** Fur gives: how far it may press into an armrest or a backrest. */
 const FUR_M = 0.03;
+
+/** Clips sat in, and moments through them: the belt done up and the sip, not only their first frame. */
+const SEATED_MOMENTS: readonly (readonly [string, number])[] = [
+  ['seated', 0],
+  ['seated-doze', 0],
+  ...[0, 0.6, 1.2, 1.85, 2.4].map((t) => ['seat-belt', t] as const),
+  ...[0, 1.9, 2.7].map((t) => ['seated-sip', t] as const),
+];
 
 const CAST = CHARACTERS.flatMap((c) => (c.model === null ? [] : [{ id: c.id, model: c.model }]));
 
@@ -56,9 +66,9 @@ function sat(id: CharacterId): PosedBody {
 
 describe.each(CAST)('$id in a seat', ({ id }) => {
   it('has his hips at the seat height and place, whatever his build', () => {
-    for (const clip of ['seated', 'seated-sip', 'seated-doze', 'seat-belt']) {
-      const hip = bodies.get(id)?.pose(clip, 0).hip;
-      expect(hip?.y, `${clip} hip height`).toBeCloseTo(SEAT_HIP_M, 1);
+    for (const [clip, at] of SEATED_MOMENTS) {
+      const hip = bodies.get(id)?.pose(clip, at).hip;
+      expect(hip?.y, `${clip}@${at} hip height`).toBeCloseTo(SEAT_HIP_M, 1);
       expect(Math.abs((hip?.y ?? 0) - SEAT_HIP_M), `${clip} hip height`).toBeLessThan(SNUG_M);
       expect(Math.abs(hip?.x ?? 1), `${clip} hip across`).toBeLessThan(SNUG_M);
       expect(Math.abs((hip?.z ?? 1) - SEATED_HIP_AHEAD_M), `${clip} hip ahead`).toBeLessThan(
@@ -109,8 +119,20 @@ describe.each(FLYERS.map((id) => ({ id })))('$id in a plane seat', ({ id }) => {
     expect(over, 'hip bone over the cushion').toBeGreaterThan(0.02);
     expect(over, 'hip bone over the cushion').toBeLessThan(0.08);
     const hipZ = hip.z + cabinSitForward(id);
-    expect(hipZ, 'hips over the cushion, not off its front').toBeLessThan(0.49);
-    expect(hipZ).toBeGreaterThan(0.03);
+    expect(hipZ, 'hips over the cushion, not off its front').toBeLessThan(C.cushionFrontAhead);
+    expect(hipZ).toBeGreaterThan(C.cushionBackAhead);
+  });
+
+  it('has his thighs on the cushion as far as his knees, not hanging off its edge', () => {
+    const ahead = cabinSitForward(id);
+    for (const bone of ['mixamorigLeftLeg', 'mixamorigRightLeg']) {
+      const knee = sat(id).joint(bone);
+      if (knee === undefined) throw new Error(`no ${bone}`);
+      const kneeZ = knee.elements[14] + ahead;
+      expect(kneeZ, `${bone} over the cushion's front edge`).toBeLessThan(
+        C.cushionFrontAhead + KNEE_OVER_EDGE_M,
+      );
+    }
   });
 
   it('has his back on the backrest, not through it', () => {

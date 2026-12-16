@@ -60,6 +60,7 @@ export function wallX(y: number): number {
 /** A seat's parts across: the cushion and back between the armrests, the shell a little wider. */
 const W = C.seatWidth;
 const CUSHION_W = W - 0.03;
+const CUSHION_DEPTH = C.cushionFrontAhead - C.cushionBackAhead;
 
 /** One seat, its back at `z`, facing the nose. */
 function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
@@ -67,7 +68,12 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
   add(
     parts,
     'cloth',
-    tint(put(softBox(CUSHION_W, 0.11, 0.46, 10), { at: [x, C.cushionY - 0.05, z + 0.26] }), cloth),
+    tint(
+      put(softBox(CUSHION_W, 0.11, CUSHION_DEPTH, 10), {
+        at: [x, C.cushionY - 0.05, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
+      }),
+      cloth,
+    ),
     tint(
       put(softBox(CUSHION_W, 0.66, 0.1, 10), {
         at: [x, (C.cushionY + C.backTopY) / 2 + 0.02, z],
@@ -101,7 +107,12 @@ function seat(parts: CabinParts, x: number, z: number, accent: boolean): void {
       K.plastic,
     ),
     tint(put(softBox(W * 0.6, 0.26, 0.02, 6), { at: [x, 0.66, backZ - 0.045] }), K.plastic),
-    tint(put(softBox(W - 0.02, 0.05, 0.4, 6), { at: [x, C.cushionY - 0.13, z + 0.24] }), K.dark),
+    tint(
+      put(softBox(W - 0.02, 0.05, CUSHION_DEPTH - 0.06, 6), {
+        at: [x, C.cushionY - 0.13, z + (C.cushionBackAhead + C.cushionFrontAhead) / 2],
+      }),
+      K.dark,
+    ),
   );
   add(
     parts,

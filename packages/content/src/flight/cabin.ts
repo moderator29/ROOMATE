@@ -40,6 +40,15 @@ export const AIRLINER_CABIN = {
    * origin on the floor, the `seated` clip puts his soles flat on it.
    */
   cushionY: SEAT_CUSHION_M,
+  /**
+   * The cushion's back and front edges, ahead of the seat back. A raccoon's
+   * back stands a hand off his hips, so he sits well forward; a person's
+   * cushion stopped short of his knees and from the aisle his thighs
+   * looked to hover over its edge (Film 3, 16 December). It reaches under
+   * his knees.
+   */
+  cushionBackAhead: 0.03,
+  cushionFrontAhead: 0.64,
   /** The armrests' top, above the cushion. */
   armrestAbove: 0.18,
   backTopY: 1.12,

@@ -138,7 +138,7 @@ function drawLine(g: Pen, face: SignFace, x0: number, y0: number, w: number, h: 
 /** A directory: a title, then one row per entry. */
 function drawRows(g: Pen, face: SignFace, rows: readonly SignRow[], w: number, h: number): void {
   const tone = SIGN_TONES[face.tone];
-  const rowH = Math.min(h / (rows.length + 1.6), w * 0.24);
+  const rowH = Math.min(h / (rows.length + 1.6), w * 0.17);
   const pad = rowH * 0.2;
   g.fillStyle = tone.ink;
   g.textAlign = 'left';

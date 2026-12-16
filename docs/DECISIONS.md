@@ -4041,3 +4041,9 @@ The seated clips lowered every body by The Boss's amount, so taller-legged bodie
 - **The cabin wears it too:** printed headrest covers (cream, indigo foot, the name and crown), two indigo panels with the ring mark and the gold name on each bulkhead, and gold wings on the crew member's chest (`kit-crew-wings`, the one badge the work kit allows, because the airline is ours). The covers and bulkheads share one 512 by 640 canvas texture: two draw calls for the whole cabin's brand.
 - **The no-logo rule still stands for everything else.** Only ROOMATE's own name and mark may appear, and only on the airline. `content/flight/livery.test.ts` checks every carrier is named ROOMATE and every livery is painted in the brand's colours with gold as the accent.
 - **The atlas band is sized to the body**, so a metre round the fuselage is about as many pixels as a metre along it; the old turboprop titles were squeezed to half their width.
+
+## 16 December 2026: one wayfinding sign kit for every place
+
+- Signs are data (`packages/content/src/wayfinding/`), drawn by one client module into one atlas per place. A place's signs are worked out from its own measurements and the network, so an exit number is an entrance and a platform sign names the network's real next stop. No new dependency.
+- Tones are fixed: exits dark with warm yellow, platforms navy with white, facilities slate, streets green, floor paint white or yellow. Numbers, arrows and our own pictograms carry the meaning; words are short plain English.
+- Riverside Central gets half-height platform gates (open-air islands, so not full-height screen doors), driven by the train's own platform show.

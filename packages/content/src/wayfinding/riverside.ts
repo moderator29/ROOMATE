@@ -402,7 +402,7 @@ export function riversidePlatformSigns(): PlacedSign[] {
   for (const track of RIVERSIDE_TRACKS) {
     const { edgeZ, inward } = trackEdge(track);
     /* Under the canopy over the edge, read along the platform. */
-    for (const x of [-34, -4, 26]) {
+    for (const x of [-15, 15, 45]) {
       out.push({
         kind: 'hanging',
         at: [x * track.heading, 3.55, edgeZ + inward * 1.6],

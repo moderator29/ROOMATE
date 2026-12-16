@@ -33,3 +33,6 @@ tools/pixabay/.cache/
 
 # Prop kit (Lane G): Poly Haven texture downloads, refilled by `pnpm props build`.
 tools/props/.cache/
+
+# Rendered pitch films are large; they are delivered, not committed.
+docs/films/*.mp4

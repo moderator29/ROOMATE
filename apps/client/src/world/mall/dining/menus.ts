@@ -356,10 +356,13 @@ function fizz(p: Place, x: number, y: number, z: number, cup: Rgb): void {
   p.cyl('goods', x + 0.01, y + 0.13, z, 0.005, 0.1, N.red);
 }
 
-/** Steam off a hot dish: three soft puffs rising and drifting. */
+/**
+ * Steam off a hot dish: two small puffs just over the bowl. Kept small, so
+ * near the lens they read as steam and never as a grey shape over a diner.
+ */
 function steamOff(p: Place, x: number, y: number, z: number): void {
-  for (let i = 0; i < 3; i += 1)
-    p.ball('glass', x + i * 0.02, y + 0.06 + i * 0.09, z, 0.04 + i * 0.015, 0.8);
+  for (let i = 0; i < 2; i += 1)
+    p.ball('glass', x + i * 0.015, y + 0.04 + i * 0.05, z, 0.018 + i * 0.008, 0.8);
 }
 
 const condimentCaddy: TablewarePiece = (p, _c, top) => {

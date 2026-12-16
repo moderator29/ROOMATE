@@ -17,7 +17,14 @@
  * sim wallet when the player confirms.
  */
 
-import { CLOCK, clockLabel, t, tailwayLine, type TailwayLine } from '@roomate/content';
+import {
+  CLOCK,
+  WAY_CHOICE,
+  clockLabel,
+  t,
+  tailwayLine,
+  type TailwayLine,
+} from '@roomate/content';
 import {
   minutesAtSpeed,
   planJourneys,
@@ -226,10 +233,14 @@ export function waysTo(
     (best, way) => (best === null || way.minutes < best.minutes ? way : best),
     null,
   );
-  /* Walking is the practical choice unless something is much quicker. */
+  /* Walking is the practical choice unless something is much quicker, or the walk is long. */
   const walking = usable.find((way) => way.kind === 'walk');
   const pick =
-    walking !== undefined && quickest !== null && walking.minutes <= quickest.minutes * 1.5 + 2
+    walking !== undefined &&
+    quickest !== null &&
+    (walking === quickest ||
+      (walking.minutes <= quickest.minutes * WAY_CHOICE.walkSlack + WAY_CHOICE.walkGraceMinutes &&
+        walking.minutes <= WAY_CHOICE.walkMostMinutes))
       ? walking
       : quickest;
   return ways

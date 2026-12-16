@@ -230,7 +230,7 @@ const tapping: { id: string; at: { x: number; y: number } | null; done: boolean 
 };
 
 /** How long the thumb takes to come in before it presses, seconds. */
-const TAP_REACH_S = 0.28;
+const TAP_REACH_S = 0.5;
 
 /**
  * A tap on a control by test id: the thumb comes in from below, presses it
@@ -242,15 +242,52 @@ async function tapAt(
   t: number,
   height: number,
 ): Promise<Drawn['thumb']> {
+  const since = t - touch.fromS;
+  const target = page.locator(`[data-testid="${touch.tap}"]`).first();
   if (tapping.id !== `${touch.tap}@${String(touch.fromS)}`) {
-    const box = await page.locator(`[data-testid="${touch.tap}"]`).first().boundingBox();
     tapping.id = `${touch.tap}@${String(touch.fromS)}`;
-    tapping.at = box === null ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     tapping.done = false;
+  }
+  /* A row below the fold: its list scrolls it up, eased, while the thumb comes in. */
+  if (!tapping.done && (await target.count()) > 0) {
+    await target.evaluate(
+      (el, k) => {
+        let box: HTMLElement | null = el.parentElement;
+        while (
+          box !== null &&
+          !(
+            box.scrollHeight > box.clientHeight + 1 &&
+            /auto|scroll/.test(getComputedStyle(box).overflowY)
+          )
+        ) {
+          box = box.parentElement;
+        }
+        if (box === null) return;
+        const data = box.dataset;
+        if (data.film2From === undefined) {
+          const r = el.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          data.film2From = String(box.scrollTop);
+          data.film2To = String(box.scrollTop + r.top + r.height / 2 - (b.top + b.height / 2));
+        }
+        const from = Number(data.film2From);
+        const to = Number(data.film2To);
+        const e = k * k * (3 - 2 * k);
+        box.scrollTop = from + (to - from) * e;
+        if (k >= 1) {
+          delete data.film2From;
+          delete data.film2To;
+        }
+      },
+      clamp01(since / TAP_REACH_S),
+    );
+  }
+  if (!tapping.done || tapping.at === null) {
+    const box = (await target.count()) > 0 ? await target.boundingBox() : null;
+    tapping.at = box === null ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   }
   if (tapping.at === null) return null;
   const { x, y } = tapping.at;
-  const since = t - touch.fromS;
   if (!tapping.done && since >= TAP_REACH_S) {
     await page.mouse.click(x, y);
     tapping.done = true;

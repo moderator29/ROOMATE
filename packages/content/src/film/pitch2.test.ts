@@ -5,8 +5,9 @@ const total = PITCH2_SHOTS.reduce((sum, shot) => sum + shot.seconds, 0);
 
 describe('film 2, The City Never Sleeps', () => {
   it('shoots enough for a three-minute cut, and not twice that', () => {
+    /* The played train ride is shot whole (the game plays all of it) and cut down in the edit. */
     expect(total).toBeGreaterThanOrEqual(165);
-    expect(total).toBeLessThanOrEqual(230);
+    expect(total).toBeLessThanOrEqual(330);
   });
 
   it('ends the night in Number 14’s lift, its presses in order and inside the shot', () => {

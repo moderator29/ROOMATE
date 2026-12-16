@@ -1052,6 +1052,23 @@ const PLAY_STREET: Pitch2Shot = {
   ],
 };
 
+/**
+ * The train, played: Go, the airport row, and the ride the game plays on its
+ * own from there. Platform, doors, a seat, the carriage (the arguing pair,
+ * the calm pair, the can), the far platform, and out. Nothing staged.
+ */
+const PLAY_TRAIN: Pitch2Shot = {
+  id: 'play-train',
+  stage: 'play',
+  page: 'index.html',
+  seconds: 66,
+  query: 'at=home-kerb&debug=1&hour=19.2&season=winter&weather=sleet',
+  touches: [
+    { fromS: 0.7, toS: 1.5, tap: 'go-slot' },
+    { fromS: 2.3, toS: 3.1, tap: 'go-to-riverside-international' },
+  ],
+};
+
 /** The film in order. */
 export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   SNOWBALL,
@@ -1065,6 +1082,7 @@ export const PITCH2_SHOTS: readonly Pitch2Shot[] = [
   STATION_AERIAL,
   STATION_HALL,
   TRAIN_DOOR,
+  PLAY_TRAIN,
   TRAIN_SEAT,
   CLUB_AERIAL,
   CLUB_STREET,

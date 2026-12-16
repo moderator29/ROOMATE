@@ -86,3 +86,15 @@ export const TRAVEL_LANDING = {
   maxM: 30,
   directions: 16,
 } as const;
+
+/**
+ * Which way the Go sheet's one tap takes. Walking is the practical choice
+ * while it is close to the quickest (within `walkSlack` times it, plus
+ * `walkGraceMinutes`), but never past `walkMostMinutes`: nobody walks
+ * eighteen minutes to the airport with a train there in sixteen.
+ */
+export const WAY_CHOICE = {
+  walkSlack: 1.5,
+  walkGraceMinutes: 2,
+  walkMostMinutes: 15,
+} as const;

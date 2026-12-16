@@ -1,8 +1,9 @@
 /**
  * An order at a brand's counter, decided.
  *
- * What a player names is a brand, a menu line, how many and a request id:
- * never a price. The price is read from the brand's own menu in content, the
+ * What a player names is a brand, a menu line or a shelf item, how many and
+ * a request id: never a price. The price is read from the brand's own menu
+ * or its shelf price (`unitLines`: the catalogue times its multiplier), the
  * brand must be open on the clock the caller owns, and the wallet is debited
  * in one step or not at all. A repeat request id returns the first receipt
  * and moves nothing, so a double tap on a phone buys one coffee.
@@ -11,11 +12,12 @@
  * room; the client runs the same rule for a solo game.
  */
 
-import { brandById, COUNTER_LINES, COUNTER_ORDER } from '@roomate/content';
+import { brandById, COUNTER_LINES, COUNTER_ORDER, mallTenantById } from '@roomate/content';
 import type { CounterRefusal } from '@roomate/shared';
 import type { SimClock } from '../clock/clock.js';
 import { debit, type Txn, type Wallet } from '../economy/wallet.js';
 import { isOpenAt } from '../navigation/hours.js';
+import { unitLines } from '../mall/browse.js';
 
 /** What the till printed. Kept so a repeat tap can be answered with it. */
 export interface CounterReceipt {
@@ -82,9 +84,11 @@ export function orderAtCounter(input: CounterOrderInput): CounterOrderResult {
     }
     return { ok: true, wallet, receipts, receipt: earlier, txn: undefined, repeat: true };
   }
-  const brand = brandById(brandId);
+  /* A city brand, or one of the mall's own shops. */
+  const brand = mallTenantById(brandId);
   if (brand === undefined) return refuse('unknown');
-  const line = brand.menu?.find((entry) => entry.id === lineId);
+  /* The menu, and the shelves: a shop's till sells what is on its shelves at its own price. */
+  const line = unitLines(brand).find((entry) => entry.id === lineId);
   if (line === undefined) return refuse('not-on-menu');
   if (!Number.isInteger(count) || count < 1 || count > COUNTER_ORDER.maxCount) {
     return refuse('count');

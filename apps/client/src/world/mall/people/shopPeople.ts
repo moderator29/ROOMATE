@@ -36,7 +36,7 @@ export interface StillPerson {
 }
 
 /** A unit-local spot, placed in the mall. */
-function place(contract: UnitContract, u: number, d: number): { x: number; z: number } {
+export function place(contract: UnitContract, u: number, d: number): { x: number; z: number } {
   const { front } = contract;
   const alongX = front.nz !== 0;
   return {
@@ -46,7 +46,7 @@ function place(contract: UnitContract, u: number, d: number): { x: number; z: nu
 }
 
 /** A unit-local direction as a facing in the mall. */
-function face(contract: UnitContract, du: number, dd: number): number {
+export function face(contract: UnitContract, du: number, dd: number): number {
   const { front } = contract;
   const alongX = front.nz !== 0;
   const dx = (alongX ? du : 0) - front.nx * dd;
@@ -144,11 +144,15 @@ function unitPeople(
 }
 
 /** Everybody in every let unit that trades at this hour. */
-export function shopPeople(hour: number, busy: number): StillPerson[] {
+export function shopPeople(
+  hour: number,
+  busy: number,
+  skip: readonly string[] = [],
+): StillPerson[] {
   const out: StillPerson[] = [];
   MALL_UNITS.forEach((unit, index) => {
     const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
-    if (brand === undefined || !openAt(brand, hour * 60)) return;
+    if (brand === undefined || !openAt(brand, hour * 60) || skip.includes(unit.id)) return;
     const contract = unitContract(unit);
     /* The same seed `buildShopFronts` fits the unit with, so the marks are on the fit that was built. */
     const marks = fitMarks(contract, brand, index * 7);

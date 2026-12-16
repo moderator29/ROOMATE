@@ -1,6 +1,7 @@
-import { brandById, COUNTER_ORDER } from '@roomate/content';
+import { brandById, brandShelfStock, COUNTER_ORDER, MALL_TENANTS } from '@roomate/content';
 import { describe, expect, it } from 'vitest';
 import { openWallet } from '../economy/wallet.js';
+import { brandShelfPrice } from '../mall/browse.js';
 import { isMealReceipt, orderAtCounter, type CounterOrderInput } from './counterOrder.js';
 
 const crumbcoat = brandById('crumbcoat');
@@ -53,6 +54,20 @@ describe('orderAtCounter', () => {
     if (!first.ok) throw new Error(first.reason);
     const other = order({ wallet: first.wallet, receipts: first.receipts, count: 3 });
     expect(other.ok).toBe(false);
+  });
+
+  it("sells what is on a shop's shelves at the till, at the shelf price, never the order's", () => {
+    const shop = MALL_TENANTS.find((b) => brandShelfStock(b).length > 0);
+    const item = shop === undefined ? undefined : brandShelfStock(shop)[0];
+    if (shop === undefined || item === undefined) throw new Error('no shop with shelves');
+    const done = order({ brandId: shop.id, lineId: item.id, count: 2 });
+    if (!done.ok) throw new Error(done.reason);
+    expect(done.receipt.paidMinor).toBe(brandShelfPrice(shop, item.price) * 2);
+    expect(done.wallet.balanceMinor).toBe(10_000 - done.receipt.paidMinor);
+    expect(order({ brandId: shop.id, lineId: line.id })).toMatchObject({
+      ok: false,
+      code: 'not-on-menu',
+    });
   });
 
   it('refuses an unknown brand, a line from another menu, a bad count, a shut door', () => {

@@ -81,6 +81,24 @@ export interface PlacedModel {
   readonly scale: number;
 }
 
+/**
+ * The floor a standing fit piece takes, in the world: what people walk round
+ * (`mallUnitSpots`). Only pieces that reach down near the floor and up past
+ * the ankles count; boards on the walls and tape on the floor do not.
+ */
+export interface FitFootprint {
+  readonly x: number;
+  readonly z: number;
+  readonly halfX: number;
+  readonly halfZ: number;
+}
+
+/** A piece counts as standing in the way when its foot is below this and its top above `STEP_OVER_M`. */
+const STANDS_BELOW_M = 0.9;
+const STEP_OVER_M = 0.1;
+/** The floor a gallery model takes, half a side, at scale 1: chairs, tables, sofas alike. */
+const MODEL_HALF_M = 0.45;
+
 /** Unit-local placing: `u` along the front from its middle, `d` inward from the glass, `y` up from the floor. */
 export interface Fitter {
   readonly w: number;
@@ -115,6 +133,7 @@ export function fitter(
   brand?: Brand,
   marks?: FitMark[],
   models?: PlacedModel[],
+  footprints?: FitFootprint[],
 ): Fitter {
   const { front, frontage, depth, floorY } = contract;
   const alongX = front.nz !== 0;
@@ -127,9 +146,13 @@ export function fitter(
     depth,
     floor: floorY,
     put(key, u, y, d, su, sy, sd, colour) {
-      if (b === null) return;
       const x = front.x + (alongX ? u : 0) - front.nx * d;
       const z = front.z + (alongX ? 0 : u) - front.nz * d;
+      if (footprints !== undefined && y - sy / 2 < STANDS_BELOW_M && y + sy / 2 > STEP_OVER_M) {
+        const [ax, az] = alongX ? [su, sd] : [sd, su];
+        footprints.push({ x, z, halfX: ax / 2, halfZ: az / 2 });
+      }
+      if (b === null) return;
       const options = colour === undefined ? {} : { colour };
       if (alongX) b.box(key, x, floorY + y, z, su, sy, sd, options);
       else b.box(key, x, floorY + y, z, sd, sy, su, options);
@@ -142,6 +165,15 @@ export function fitter(
       marks?.push(spot);
     },
     model(piece) {
+      if (footprints !== undefined) {
+        const half = MODEL_HALF_M * (piece.scale ?? 1);
+        footprints.push({
+          x: front.x + (alongX ? piece.u : 0) - front.nx * piece.d,
+          z: front.z + (alongX ? 0 : piece.u) - front.nz * piece.d,
+          halfX: half,
+          halfZ: half,
+        });
+      }
       if (models === undefined) return;
       const wx = (alongX ? piece.du : 0) - front.nx * piece.dd;
       const wz = (alongX ? 0 : piece.du) - front.nz * piece.dd;

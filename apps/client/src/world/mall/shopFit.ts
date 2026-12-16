@@ -23,6 +23,7 @@ import {
   stackTable,
   type Builder,
   type Fit,
+  type FitFootprint,
   type FitMark,
   type PlacedModel,
   type Fitter,
@@ -369,6 +370,17 @@ export function fitMarks(contract: UnitContract, brand: Brand, seed: number): Fi
   const marks: FitMark[] = [];
   fitFor(contract, brand)(fitter(null, contract, brand, marks), brand, seed);
   return marks;
+}
+
+/** What a unit's fit stands on its floor, in the world: what its people walk round. */
+export function fitFootprints(contract: UnitContract, brand: Brand, seed: number): FitFootprint[] {
+  const footprints: FitFootprint[] = [];
+  fitFor(contract, brand)(
+    fitter(null, contract, brand, undefined, undefined, footprints),
+    brand,
+    seed,
+  );
+  return footprints;
 }
 
 function fitFor(contract: UnitContract, brand: Brand): Fit {

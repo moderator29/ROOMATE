@@ -296,15 +296,18 @@ function rotaStaff(hour: number): { still: StillPerson[]; moving: MovingPerson[]
   return { still, moving };
 }
 
-/** Everybody in the mall at an hour of the day. */
-export function mallCast(hour: number): MallCast {
+/**
+ * Everybody in the mall at an hour of the day. The shops in `ownFlows` run
+ * their own day (`ShopFlowPeople`), so their people are left out here.
+ */
+export function mallCast(hour: number, ownFlows: readonly string[] = []): MallCast {
   const busy = mallBusyAt(hour);
   const rand = seeded(`glasswharf:${Math.floor(hour)}`);
   const staff = rotaStaff(hour);
   return {
     still: [
       ...staff.still,
-      ...shopPeople(hour, busy),
+      ...shopPeople(hour, busy, ownFlows),
       ...sitters(busy, rand),
       ...talkers(busy, rand),
       ...kioskPeople(hour, busy, rand),

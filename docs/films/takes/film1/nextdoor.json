@@ -21,7 +21,17 @@
       "sound": "door-close"
     },
     {
-      "at": 2.85,
+      "at": 3.05,
+      "sound": "knock",
+      "gain": 0.22
+    },
+    {
+      "at": 3.52,
+      "sound": "knock",
+      "gain": 0.2
+    },
+    {
+      "at": 3.99,
       "sound": "knock",
       "gain": 0.22
     },

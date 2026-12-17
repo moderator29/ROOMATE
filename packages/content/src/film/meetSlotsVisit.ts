@@ -76,20 +76,13 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
         blocking: [
           { from: 0, to: 0.5, at: DOOR_3B, facing: 0 },
           { from: 0.5, to: KNOCK, path: [DOOR_3B, [12.1, 1.7], AT_3C] },
+          /* Facing 3C: three soft raps with the knuckles, then he waits square to it. */
           {
             from: KNOCK,
-            to: 3.4,
-            at: AT_3C,
-            facing: 180,
-            clip: 'press-button',
-            expression: 'neutral',
-          },
-          {
-            from: 3.4,
             to: OPENS,
             at: AT_3C,
             facing: 180,
-            clip: 'look-around',
+            clip: 'door-knock',
             expression: 'suspicious',
           },
           { from: OPENS, to: 4.6, path: [AT_3C, ASIDE_3C] },
@@ -180,7 +173,10 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
     { at: 0, sound: 'door-open' },
     { at: 1.7, sound: 'door-close' },
     /* Two or three knuckle taps, soft: under the music and the room. */
-    { at: KNOCK + 0.35, sound: 'knock', gain: 0.22 },
+    /* The three raps of `door-knock`, on its fist beats, kept soft. */
+    { at: KNOCK + 0.55, sound: 'knock', gain: 0.22 },
+    { at: KNOCK + 1.02, sound: 'knock', gain: 0.2 },
+    { at: KNOCK + 1.49, sound: 'knock', gain: 0.22 },
     { at: OPENS - 0.25, sound: 'door-unlock', gain: 0.4 },
     { at: OPENS, sound: 'door-open', gain: 0.5 },
   ],

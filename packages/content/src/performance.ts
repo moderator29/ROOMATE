@@ -22,8 +22,8 @@ export const RENDER_QUALITY = {
    * it, back up. The gap between them is deliberate: a single threshold
    * makes a device sitting near it flicker between two pixel ratios.
    */
-  dropBelowFps: 45,
-  raiseAboveFps: 58,
+  dropBelowFps: 35,
+  raiseAboveFps: 50,
   /** How long a sample is, and how long to wait before moving again. */
   sampleMs: 1000,
   holdMs: 4000,

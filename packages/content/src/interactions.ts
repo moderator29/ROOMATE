@@ -95,7 +95,7 @@ export const REST = {
    */
   sitHipShare: 0.1935,
   /** How far the hip bone stays above the cushion: the backside under it. */
-  sitHipOverSeatM: 0.045,
+  sitHipOverSeatM: 0.07,
   /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of

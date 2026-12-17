@@ -53,6 +53,8 @@ export const ACTING_CLIPS = [
   /* Buttons: a lift's floor, a doorbell. One firm press, or every button at once. */
   'press-button',
   'button-mash',
+  /* A knock at a door: three raps facing it, then waiting square to it. */
+  'door-knock',
 ] as const;
 export type ActingClip = (typeof ACTING_CLIPS)[number];
 

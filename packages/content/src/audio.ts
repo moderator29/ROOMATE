@@ -370,7 +370,7 @@ export const AUDIO_MIX = {
    * `sfx` is the world bus (SOUND.md §4): the key keeps its old name so a
    * saved setting carries over. Ambience and voices have their own buses.
    */
-  defaults: { master: 1, music: 0.7, sfx: 0.9, ambience: 0.8, voice: 1 },
+  defaults: { master: 1, music: 0.7, sfx: 0.9, ambience: 0.8, voice: 0 },
   /**
    * Seconds a music bed takes to fade in or out.
    *

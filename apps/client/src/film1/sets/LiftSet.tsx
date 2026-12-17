@@ -74,8 +74,8 @@ const SHOTS: readonly Shot[] = [
     to: T(10.3),
     drift: 0.004,
     keys: [
-      { t: T(5.6), pos: [-0.52, 1.4, -0.1], look: [0.12, 1.02, -0.85], fov: 62 },
-      { t: T(10.3), pos: [-0.56, 1.39, -0.08], look: [0.12, 1.02, -0.8], fov: 64 },
+      { t: T(5.6), pos: [-0.6, 1.46, -0.04], look: [0.12, 1.0, -0.85], fov: 72 },
+      { t: T(10.3), pos: [-0.62, 1.45, -0.04], look: [0.12, 1.0, -0.8], fov: 74 },
     ],
   },
   /* From the back corner: the doors open on the twelfth floor and he walks out. */

@@ -351,8 +351,8 @@ export const MEET_LOBBY: MeetSlotTake = {
     /* The desk's figure is a prop, not one of our raccoons: the desk stands empty at lunch. */
     struck: ['concierge'],
     camera: [
-      { t: 0, target: [6.0, 0.8, 5.6], azimuth: 30, pitch: 20, distance: 6.4 },
-      { t: 3.75, target: [5.2, 0.8, 4.2], azimuth: 26, pitch: 18, distance: 5.6 },
+      { t: 0, target: [6.0, 0.8, 5.6], azimuth: 30, pitch: 28, distance: 6.4 },
+      { t: 3.75, target: [4.9, 0.8, 4.0], azimuth: 26, pitch: 32, distance: 5.4 },
       /* At the lifts: the call, the wait. */
       { t: 3.8, target: [3.6, 0.9, 1.2], azimuth: 40, pitch: 10, distance: 3.0, cut: true },
       { t: LOBBY_END, target: [3.4, 0.9, 1.1], azimuth: 44, pitch: 10, distance: 2.6 },
@@ -566,8 +566,8 @@ export const MEET_STUDIO: MeetSlotTake = {
     struck: [],
     camera: [
       /* Her studio: the light off the river, the balcony, him on her sofa already. */
-      { t: 0, target: [4.6, 0.8, 3.9], azimuth: 14, pitch: 20, distance: 5.0 },
-      { t: STUDIO_END, target: [4.6, 0.8, 4.1], azimuth: 20, pitch: 16, distance: 4.3 },
+      { t: 0, target: [5.2, 0.8, 4.0], azimuth: 14, pitch: 20, distance: 5.4 },
+      { t: STUDIO_END, target: [5.1, 0.8, 4.2], azimuth: 18, pitch: 17, distance: 4.9 },
     ],
   },
   script: script('freeloader', 10 * 60 + 55, STUDIO_END, 'Studio 12A', [{ from: 0, to: 3.8 }]),

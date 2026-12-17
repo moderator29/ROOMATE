@@ -1,0 +1,7 @@
+# 17 December 2026, 06:40: faults seen across Films 1 and 3 (and the same in 2)
+
+Word for word:
+
+"I need some quick fixes and clean stuffs first of all if the characters are sitting on a couch their leg is standing on top of it or it's showing like it's inside the chair like wtf so bad same as the gym bros character it's sitting on top the box to press it look the leg too they're also many many more flaws in plane look at the character that's at the back face showing in the front lie are the characters not flow look make it more flexible bro make their body like human is it possible for me to be talking and then another human face disappear from back and come front or are you getting it also the knocking does not feel like they knocking watch their video look at what our character turn too that's very bad that's not good many little bugs but this are the few I caught and I need fixed asap check for few more fix and resend video ASAP.... can't the fix be done asap it's across the 3 films I have watched rn"
+
+Images (circled in red): sofa sitters with legs standing on or inside the cushion (Film 1, 1:36 and 1:22), a subtitle bar sitting at the bottom edge, plane passengers whose faces/heads pass through seat backs and each other (Film 3, 1:48), gym box with the sitter's legs through it (Film 3, 0:18). Screen recording: a sleeper curled on an airport seat, body folding through the seat and cloth. Saved beside this file.

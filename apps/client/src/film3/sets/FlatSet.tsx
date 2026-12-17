@@ -20,6 +20,14 @@ type Who = 'freeloader' | 'gymbro' | 'billpayer' | 'nightowl' | 'boss';
 const CASE = { x: 5.35, z: 2.95 } as const;
 /** The top of the shut lid, where the Gym Bro sits. */
 const LID_TOP = 0.42;
+/**
+ * Where on the lid he sits: back from the front edge, so the thighs lie
+ * along the lid and the knees land on the lip, the shins hanging down the
+ * outside and the feet on the floor, never through the shell.
+ */
+const SIT_Z = CASE.z + 0.1;
+/** The floor line the others keep clear of: the case's footprint and a body's radius. */
+const KEEP_X = CASE.x + 0.39 + 0.42;
 
 const SHOTS: readonly Shot[] = [
   /* The hook: low on the case as the Gym Bro bounces and it bursts. */
@@ -127,13 +135,13 @@ export function FlatSet(): React.JSX.Element {
       stand(bp, 6.35, 1.75, -0.7);
       faceTo(bp, CASE.x, CASE.z);
       act(bp, t < burst ? 'listen' : 'facepalm', 'frustrated');
-      stand(no, 6.3, 4.4, -2.6);
+      stand(no, 6.9, 4.5, -2.6);
       act(no, 'double-take', 'surprised');
       stand(boss, 2.1, 1.4, 1.2);
       act(boss, 'phone', 'happy');
       if (t < burst) {
         const bounce = Math.abs(Math.sin(t * 8.5)) * 0.07;
-        sit(gb, CASE.x, LID_TOP + 0.02 + bounce, CASE.z + 0.02, 0);
+        sit(gb, CASE.x, LID_TOP + 0.02 + bounce, SIT_Z, 0);
         act(gb, null, 'frustrated');
         lid.current = 0.08;
         squash.current = 1;
@@ -156,15 +164,15 @@ export function FlatSet(): React.JSX.Element {
         9.0,
         [
           [8.6, 2.6],
-          [7.4, 3.3],
-          [6.05, 3.2],
+          [7.6, 3.5],
+          [KEEP_X, 3.45],
         ],
         -Math.PI / 2,
       );
       act(fl, t < 9.0 ? null : 'carry', t < 12.2 ? 'smug' : 'happy');
       if (t >= 12.2) act(fl, 'talk', 'smug');
     } else if (t < 15.0) {
-      stand(fl, 6.0, 3.2, -Math.PI / 2 - 0.2);
+      stand(fl, KEEP_X, 3.45, -Math.PI / 2 - 0.2);
       act(fl, 'push', 'frustrated');
     } else if (t < 23.8) {
       walk(
@@ -173,14 +181,14 @@ export function FlatSet(): React.JSX.Element {
         15.0,
         16.0,
         [
-          [6.0, 3.2],
-          [6.25, 3.75],
+          [KEEP_X, 3.45],
+          [6.45, 3.95],
         ],
         -2.2,
       );
       act(fl, t < 21.9 ? 'hands-hips' : 'caught-freeze', t < 21.9 ? 'smug' : 'guilty');
     } else {
-      stand(fl, 6.25, 3.75, -2.4);
+      stand(fl, 6.45, 3.95, -2.4);
       act(fl, 'talk', 'smug');
     }
     toaster.current = t >= 12.9;
@@ -198,16 +206,23 @@ export function FlatSet(): React.JSX.Element {
       stand(gb, 3.2, 3.4, Math.PI / 2);
       act(gb, t >= 15.4 ? 'talk' : 'listen', t >= 15.4 ? 'happy' : 'neutral');
     } else if (t < 16.9) {
+      /* In front of the case, square to it, never into it. */
       walk(gb, t, 16.0, 16.9, [
         [3.2, 3.4],
-        [4.6, 3.55],
-        [CASE.x, 3.45],
+        [4.6, 3.95],
+        [CASE.x, 3.85],
       ]);
+      act(gb, null, 'happy');
+    } else if (t < 17.4) {
+      /* Hops up and backs onto the lid: he rises over the front edge, he does not pass through it. */
+      const u = smooth(t, 16.9, 17.4);
+      const hop = Math.sin(u * Math.PI) * 0.18;
+      sit(gb, CASE.x, LID_TOP + 0.02 + hop, 3.85 + (SIT_Z - 3.85) * u, 0);
       act(gb, null, 'happy');
     } else {
       const bounce =
         t < 19.2 ? Math.abs(Math.sin((t - 16.9) * 7.5)) * 0.06 * (1 - smooth(t, 18.6, 19.2)) : 0;
-      sit(gb, CASE.x, LID_TOP + 0.02 + bounce, CASE.z + 0.02, 0);
+      sit(gb, CASE.x, LID_TOP + 0.02 + bounce, SIT_Z, 0);
       act(gb, null, t < 19.5 ? 'frustrated' : t < 21.8 ? 'happy' : 'smug');
     }
     lid.current =

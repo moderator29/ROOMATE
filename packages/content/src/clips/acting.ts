@@ -568,6 +568,72 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
       k(1, STAND, L_HAND_ON_HIP, { head: { x: 4 } }),
     ],
   },
+  /*
+   * A knock at a door, facing it: the fist comes up to chest height, the
+   * forearm swings in and raps three times (the elbow drives it, the body
+   * leans in a touch on each rap), then the paw drops and he waits square
+   * to the door, hands down, head up. 2.8 s, played once.
+   */
+  'door-knock': {
+    seconds: 2.8,
+    loop: false,
+    keys: [
+      k(0, STAND, { head: { x: 2 } }),
+      k(0.35, STAND, {
+        spine: { x: 3 },
+        head: { x: 2 },
+        rArm: { dir: [-0.2, -0.45, 0.87] },
+        rFore: { dir: [-0.12, 0.55, 0.83] },
+        rHand: { x: -10 },
+      }),
+      k(0.55, STAND, {
+        spine: { x: 7 },
+        head: { x: 3 },
+        rArm: { dir: [-0.14, -0.3, 0.94] },
+        rFore: { dir: [-0.05, 0.1, 0.99] },
+        rHand: { x: -14 },
+        at: [0, 0, 0.02],
+      }),
+      k(0.78, STAND, {
+        spine: { x: 3 },
+        head: { x: 2 },
+        rArm: { dir: [-0.2, -0.45, 0.87] },
+        rFore: { dir: [-0.12, 0.55, 0.83] },
+        rHand: { x: -10 },
+      }),
+      k(1.02, STAND, {
+        spine: { x: 7 },
+        head: { x: 3 },
+        rArm: { dir: [-0.14, -0.3, 0.94] },
+        rFore: { dir: [-0.05, 0.1, 0.99] },
+        rHand: { x: -14 },
+        at: [0, 0, 0.02],
+      }),
+      k(1.25, STAND, {
+        spine: { x: 3 },
+        head: { x: 2 },
+        rArm: { dir: [-0.2, -0.45, 0.87] },
+        rFore: { dir: [-0.12, 0.55, 0.83] },
+        rHand: { x: -10 },
+      }),
+      k(1.49, STAND, {
+        spine: { x: 7 },
+        head: { x: 3 },
+        rArm: { dir: [-0.14, -0.3, 0.94] },
+        rFore: { dir: [-0.05, 0.1, 0.99] },
+        rHand: { x: -14 },
+        at: [0, 0, 0.02],
+      }),
+      k(1.85, STAND, {
+        spine: { x: 2 },
+        head: { x: 2 },
+        rArm: { dir: [-0.2, -0.7, 0.68] },
+        rFore: { dir: [-0.1, 0.4, 0.9] },
+      }),
+      k(2.3, STAND, { head: { x: 2 } }),
+      k(2.8, STAND, { head: { x: 2 } }),
+    ],
+  },
   /* Every button on the panel, fast, the paw hopping up the column. */
   'button-mash': {
     seconds: 0.4,

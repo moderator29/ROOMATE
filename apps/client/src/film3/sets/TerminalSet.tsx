@@ -13,7 +13,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { GATE_SEAT_Y } from '@roomate/content';
-import { Actors, act, faceTo, lie, motionAt, sit, stand, walk, type Cast } from '../cast.tsx';
+import { Actors, act, faceTo, motionAt, sit, stand, walk, type Cast } from '../cast.tsx';
 import { filmSeconds, smooth } from '../clock.ts';
 import { ShotCamera, type Shot } from '../ShotCamera.tsx';
 import { Suitcase } from '../props/Suitcase.tsx';
@@ -317,7 +317,8 @@ export function TerminalSet(): React.JSX.Element {
       act(no, 'look-around', t >= 82.0 ? 'yawn' : 'sleepy');
     } else {
       /* Gate 2. */
-      lie(no, NAP.x, GATE_SEAT_Y, NAP.z, Math.PI / 2);
+      /* Dozing upright in his own seat: curled on the row he went through the cushions and the cloth. */
+      sit(no, NAP.x, GATE_SEAT_Y, NAP.z, Math.PI);
       act(no, null, 'asleep');
       sit(bp, 39.4, GATE_SEAT_Y, 18.4, Math.PI);
       act(bp, null, t >= 89.4 && t < 90.8 ? 'yawn' : 'sleepy');

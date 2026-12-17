@@ -45,6 +45,7 @@ import { trainRiders, type Rider } from './trainRiders.ts';
 import { STOP_X } from './Platforms.tsx';
 import { useStationMaterials } from './stationMaterials.ts';
 import '../transit/harness.css';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 const DAY = 1440;
 const FORECOURT_LIGHT = STATION_CITY.lamps.forecourt;
@@ -375,6 +376,7 @@ export function RailHarness(): React.JSX.Element {
         />
         {/* Film 2's station and train shots (`&film=pitch2&shot=`), in the station's own frame. */}
         <FilmSlot stage="station" />
+        <WorldLens />
         <Measure onSample={setCost} />
       </Canvas>
       {showPanel && (

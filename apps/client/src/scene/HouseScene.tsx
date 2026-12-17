@@ -44,6 +44,7 @@ import { Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import { WorldLens } from '../film4/WorldLens.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
@@ -343,6 +344,7 @@ export function HouseScene({
         {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         {children}
+        <WorldLens />
       </ModelBoundary>
     </Canvas>
   );

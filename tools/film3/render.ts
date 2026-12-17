@@ -4,7 +4,7 @@
  *
  *   nice npx tsx tools/film3/render.ts --from 0 --to 180 --out seg-000.mp4 \
  *     [--url http://127.0.0.1:5173] [--size 1280x592] [--every 1] [--stills 90,120]
- *     [--stills-only] [--scout 900,2400]
+ *     [--stills-only] [--scout 900,2400] [--clean]
  *
  * `--from` and `--to` are frames at 30 a second, `--to` not included. The
  * page is opened at the first frame of the set `--from` falls in and stepped
@@ -190,6 +190,16 @@ async function main(): Promise<void> {
     await context.addInitScript({
       content: `var __name = (f) => f; (${takeClock.toString()})();`,
     });
+    if (process.argv.includes('--clean')) {
+      /* Picture only, for film 4's character moments: no captions, titles or card over it. */
+      await context.addInitScript({
+        content: `document.addEventListener('DOMContentLoaded', () => {
+          const style = document.createElement('style');
+          style.textContent = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }';
+          document.head.appendChild(style);
+        });`,
+      });
+    }
     const page = await context.newPage();
     const problems: string[] = [];
     page.on('pageerror', (e) => problems.push(e.message));

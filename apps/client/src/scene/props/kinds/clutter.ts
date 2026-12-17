@@ -121,21 +121,34 @@ export function slippers(o: InteriorObjectDef): Part[] {
 /**
  * A laundry basket.
  *
- * Form from sheet 08: a cream woven box with a banded weave round its
- * middle, a flared rim and a mound of washing in three colours heaped over
- * the edge rather than two flat cloths lying in it.
+ * Form from sheet 08: a cream woven tub, oval, flaring to a rolled rim,
+ * with banded weave round its sides and a mound of washing in three colours
+ * heaped over the edge. Round, never a box: 16 December, the founder's
+ * frame read the old rounded box as a crate.
  */
 export function basket(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  const r = w / 2;
+  const oval: [number, number, number] = [1, 1, d / w];
+  /* The tub's radius at a height up it: it flares from the foot to the rim. */
+  const at = (y: number): number => r * (0.84 + 0.16 * (y / h));
+  const bands = [0.22, 0.42, 0.62, 0.82].map((share) =>
+    cylinder(
+      PROPS.applianceShade,
+      [0, h * share, 0],
+      [at(h * share) + 0.006, at(h * share) + 0.006, h * 0.07],
+      {
+        scale: oval,
+      },
+    ),
+  );
   return [
-    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
-    // The weave, proud of the sides so it catches the light on its own.
-    round(PROPS.applianceShade, [0, h * 0.42, 0], [w + 0.012, h * 0.26, d + 0.012]),
-    /* The rim stands a couple of millimetres proud of the weave. Flush, its
-       top face and the basket's were the same plane and the same size, and
-       two up-facing surfaces at one depth is a coin toss the depth buffer
-       re-tosses every time the camera moves — a lid that blinks. */
-    round(PROPS.applianceShade, [0, h - 0.018, 0], [w + 0.03, 0.044, d + 0.03]),
+    cylinder(PROPS.applianceWhite, [0, h / 2, 0], [r, r * 0.84, h], { scale: oval }),
+    ...bands,
+    /* The rolled rim stands proud of the tub's top, so the two never share a plane. */
+    cylinder(PROPS.applianceShade, [0, h - 0.016, 0], [r + 0.016, r + 0.016, 0.04], {
+      scale: oval,
+    }),
     // Washing heaped over the edge, three colours deep.
     round(PROPS.linenBlue, [-w * 0.12, h + 0.028, 0], [w * 0.56, 0.095, d * 0.72]),
     round(PROPS.buntingA, [w * 0.18, h + 0.062, d * 0.08], [w * 0.4, 0.085, d * 0.5]),

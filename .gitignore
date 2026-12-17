@@ -37,3 +37,4 @@ tools/props/.cache/
 # Rendered pitch films are large; they are delivered, not committed.
 docs/films/*.mp4
 docs/films/takes/**/*.mp4
+docs/films/film1-chunks/

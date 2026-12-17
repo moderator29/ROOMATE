@@ -120,6 +120,8 @@ export const TOOL_LOOK = {
     spray: '#5aa0c8',
     sprayCap: '#f1efe6',
     basket: '#d8c3a0',
+    basketWeave: '#b8956a',
+    basketHandle: '#4a3a2a',
     can: '#5f9f7a',
     rug: '#c46a4f',
     rugStripe: '#f0e2c4',

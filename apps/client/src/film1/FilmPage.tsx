@@ -22,6 +22,7 @@ import { pendingStarted } from '../film3/loading.ts';
 import { filmBusy } from './loading.ts';
 import { Overlays } from './overlay/Overlays.tsx';
 import { SlotCard } from './sets/SlotCard.tsx';
+import { registerDirectorCamera } from '../scene/nearFade.ts';
 
 type SetModule = Promise<{ default: ComponentType }>;
 
@@ -40,6 +41,8 @@ const LOADERS: Readonly<Partial<Record<MeetSetId, () => SetModule>>> = {
   morning: flat('morning'),
   night: flat('night'),
   ride: () => import('./sets/RideSet.tsx').then((m) => ({ default: m.RideSet })),
+  cab: () => import('./sets/CabSet.tsx').then((m) => ({ default: m.CabSet })),
+  lift: () => import('./sets/LiftSet.tsx').then((m) => ({ default: m.LiftSet })),
   mall: () => import('./sets/MallSet.tsx').then((m) => ({ default: m.MallSet })),
   evening: flat('evening'),
   endcard: () => import('./sets/EndCardSet.tsx').then((m) => ({ default: m.EndCardSet })),
@@ -78,6 +81,9 @@ function Pending(): null {
 export function FilmPage(): React.JSX.Element {
   const frames = Math.round(MEET_SECONDS * MEET_FPS);
   const stepped = useMemo(() => query().has('step'), []);
+
+  /* A film's camera is placed on purpose: every body drawn solid, none faded. */
+  useEffect(() => registerDirectorCamera(), []);
 
   useEffect(() => {
     const control: FilmControl = {

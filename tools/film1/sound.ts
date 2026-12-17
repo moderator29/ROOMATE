@@ -173,6 +173,8 @@ const PLACES: Readonly<Record<MeetSetId, readonly (readonly [string, number])[]>
   bedroom: [['tone-room', 0.24]],
   laundry: [['tone-room', 0.24]],
   landlord: [['tone-room', 0.24]],
+  nextdoor: [['tone-next-door', 0.22]],
+  nurseflat: [['tone-room', 0.2]],
   stairwell: [['tone-next-door', 0.22]],
   street: [
     ['tone-street', 0.32],
@@ -181,6 +183,17 @@ const PLACES: Readonly<Record<MeetSetId, readonly (readonly [string, number])[]>
   ride: [
     ['tone-street', 0.32],
     ['wind-light', 0.14],
+  ],
+  cab: [
+    ['tone-street', 0.22],
+    ['car-drive', 0.16],
+  ],
+  lobby: [['tone-atrium', 0.16]],
+  lift: [['tone-room', 0.1]],
+  friend: [['tone-next-door', 0.16]],
+  studio: [
+    ['tone-balcony', 0.14],
+    ['tone-room', 0.14],
   ],
   mall: [
     ['tone-atrium', 0.3],
@@ -235,8 +248,8 @@ function score(): MusicPlan {
       lowpass: 2200,
     },
     {
-      from: at('stairwell').from,
-      to: at('ride').to,
+      from: at('nextdoor').from,
+      to: at('studio').to,
       levels: { keys: 0.9, bass: 0.9, drums: 0.9, bells: 0.4 },
     },
     { from: at('mall').from, to: at('mall').to, levels: { ...full, bells: 0.6 } },
@@ -324,6 +337,18 @@ function placedFoley(into: Stereo): void {
   into.add(sound('car-start'), ride.from + 5.4, 0.5, 0.1);
   into.add(sound('car-pull-away'), ride.from + 6.4, 0.7, 0.3);
   into.add(sound('car-drive'), ride.from + 9.0, 0.4, 0);
+  /* Plan B: the cab brakes in, his door bridges the cut, and the ride. */
+  const cab = meetSet('cab');
+  into.add(sound('car-pass'), cab.from + 0.6, 0.35, -0.4);
+  into.add(sound('car-stop'), cab.from + 2.6, 0.5, -0.2);
+  into.add(sound('car-door-open'), cab.from + 4.6, 0.45, 0.2);
+  into.add(sound('car-door'), cab.from + 5.05, 0.5, 0);
+  /* The lift, from the machine's own times (`LiftSet.tsx`): doors, hum, chime, doors. */
+  const lift = meetSet('lift');
+  into.add(sound('lift-door-close'), lift.from + 0.8, 0.45, 0);
+  into.add(sound('lift-ride'), lift.from + 1.85, 0.4, 0);
+  into.add(sound('lift-ding'), lift.from + 8.5, 0.4, 0);
+  into.add(sound('lift-door-open'), lift.from + 9.8, 0.45, 0);
   const mall = meetSet('mall');
   into.add(sound('error'), mall.from + 13.5, 0.45, 0.3);
   into.add(sound('till'), mall.from + 19.6, 0.55, 0.3);
@@ -351,7 +376,7 @@ function takeCues(into: Stereo): void {
     const take = readTake(ROOT, slot);
     if (take === null) continue;
     const from = meetSet(slot).from;
-    for (const c of take.cues) into.add(sound(c.sound), from + c.at, 0.6, 0);
+    for (const c of take.cues) into.add(sound(c.sound), from + c.at, c.gain ?? 0.6, 0);
   }
 }
 

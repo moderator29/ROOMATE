@@ -1622,6 +1622,62 @@
       "charactersBefore": 14570,
       "charactersAfter": 14570,
       "note": "takes 1, 2: 68 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:38:47.439Z",
+      "what": "takes F1-51",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 47 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:38:51.187Z",
+      "what": "takes F1-52",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 30 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:38:55.183Z",
+      "what": "takes F1-53",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 41 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:38:59.712Z",
+      "what": "takes F1-54",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 40 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:39:05.036Z",
+      "what": "takes F1-55",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 53 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:39:08.563Z",
+      "what": "takes F1-56",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 31 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:39:13.347Z",
+      "what": "takes F1-57",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 56 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:39:22.269Z",
+      "what": "takes F1-58",
+      "charactersBefore": 14995,
+      "charactersAfter": 14995,
+      "note": "takes 1: 23 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

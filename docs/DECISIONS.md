@@ -4149,6 +4149,16 @@ The user's later word the same day replaces the guest-first entry above. Every p
 - Pick-your-raccoon on the landing page carries straight into the game after sign-up.
 - Hosted Supabase changes (tables for codes and usernames) are written as migrations in the repo and applied only with the founder's word.
 
+## 16 December 2026: Film 1 visits, next door and across town (Lane 2)
+
+- **Next door is 3C, the Night Nurse.** She is the one neighbour who answers (`building/neighbours.ts`). Her flat is a new interior, `homes/number-14-3c.ts`: warm lamps at noon behind blackout curtains, scrubs on the stand, the first-aid case, and a sideboard of spare lamps. That pays off the lamp running gag from the landlord take ("New lamp. Then rent. Mostly lamp.").
+- **The friend is the Boss Lady at Studio 12A, Tern House, Tower Quay.** The visit is the Freeloader's Plan B after the car leaves without him: a cab, the lobby, the lift up, the bell. It folds into the existing story rather than adding a new trip. She has a voice already; the Influencer has none.
+- **The Night Nurse speaks with the airport announcer's voice** (warm, polished), so no new voice design is spent. Eight lines cost 321 ElevenLabs characters.
+- **Door talk is bubbles with voices, not captions** (`MeetSlotTake.bubbles`), as the founder asked. The two-shots are framed from the corridor side so the bubbles and both faces sit in frame against the doors' wall.
+- **The lift ride is the game's cabin on the shared lift machine,** replayed at the film's frame rate (`LiftSet.tsx`). Tern House gets express-car tuning (`TERN_LIFT_TUNING`, 7 m/s), so twelve floors take eight seconds.
+- **Meshy was not used:** every prop the visits needed already exists.
+- **The AC-remote gag is cut:** it has no beat in any take, and building one is not small.
+
 ## 16 December 2026: the user approves technical changes directly
 
 The user said, in the main chat: "I'm the one don't be referring to founder for technical stuffs I'm the one doing it all". The user, in the main session, gives the word for technical steps (database migrations, environment settings, deploys). The accounts migration (usernames and email codes) is approved: apply it to the hosted Supabase project once lane 7's migration is reviewed and tested.

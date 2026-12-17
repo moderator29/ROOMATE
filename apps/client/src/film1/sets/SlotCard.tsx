@@ -10,8 +10,13 @@ const PLACES: Readonly<Record<string, string>> = {
   bedroom: 'The bedroom clean-up',
   laundry: 'The laundry',
   landlord: 'The landlord knocks',
+  nextdoor: 'Next door for a lamp',
+  nurseflat: 'Inside Flat 3C',
   stairwell: 'The stairwell and the neighbours',
   street: 'Market Row in the sleet',
+  lobby: 'Tern House lobby',
+  friend: 'The bell at 12A',
+  studio: 'Inside Studio 12A',
   roof: 'The roof at dusk',
 };
 

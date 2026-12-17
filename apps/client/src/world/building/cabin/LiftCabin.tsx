@@ -402,7 +402,21 @@ function landingShown(car: CabinCar): number {
 }
 
 /** The landing round the doors, dressed for the floor the car stands at. */
-function Landing({ car }: { readonly car: CabinCar }): React.JSX.Element {
+/** What the landing's wall says, ground floor and upper floors: Number 14's unless a film says. */
+export interface LandingSigns {
+  readonly ground: string;
+  readonly upper: string;
+}
+
+const NUMBER_14_SIGNS: LandingSigns = { ground: 'Number 14', upper: 'Flats 3A to 3D' };
+
+function Landing({
+  car,
+  signs,
+}: {
+  readonly car: CabinCar;
+  readonly signs: LandingSigns;
+}): React.JSX.Element {
   const fonts = useFonts();
   const [stop, setStop] = useState(car.state.stop);
   useFrame(() => {
@@ -413,8 +427,8 @@ function Landing({ car }: { readonly car: CabinCar }): React.JSX.Element {
   const floorMap = useMemo(() => (ground ? terrazzo() : carpet()), [ground]);
   const plate = car.lift.stops[stop]?.plate ?? '';
   const sign = useMemo(
-    () => landingSign(plate, ground ? 'Number 14' : 'Flats 3A to 3D'),
-    [plate, ground, fonts],
+    () => landingSign(plate, ground ? signs.ground : signs.upper),
+    [plate, ground, fonts, signs],
   );
   const wall = ground ? '#e6dccb' : '#d7cdbd';
   const WALL_W = 7;
@@ -514,10 +528,20 @@ function Landing({ car }: { readonly car: CabinCar }): React.JSX.Element {
  * The car and its landing. Steps the machine every frame and plays its
  * sounds: the doors, the ding as it comes level, the hum while it moves.
  */
-export function LiftCabin({ car }: { readonly car: CabinCar }): React.JSX.Element {
+export function LiftCabin({
+  car,
+  driven = false,
+  signs = NUMBER_14_SIGNS,
+}: {
+  readonly car: CabinCar;
+  /** A film steps the car on its own clock, and mixes the sound itself: the cabin only draws. */
+  readonly driven?: boolean;
+  readonly signs?: LandingSigns;
+}): React.JSX.Element {
   const root = useRef<Group>(null);
   const humming = useRef(false);
   useFrame((_, delta) => {
+    if (driven) return;
     for (const event of stepCabin(car, Math.min(delta, 0.1))) {
       if (event.kind === 'chime') playSound('liftDing', { gain: 0.6 });
       if (event.kind === 'doors-open') playSound('liftDoorOpen');
@@ -533,7 +557,7 @@ export function LiftCabin({ car }: { readonly car: CabinCar }): React.JSX.Elemen
   return (
     <group ref={root}>
       <Car car={car} />
-      <Landing car={car} />
+      <Landing car={car} signs={signs} />
     </group>
   );
 }

@@ -21,7 +21,7 @@ import type { MeetSlotTake } from './meetSlots.js';
 import { sweepBeats } from './sweepBlocking.js';
 
 /** A close-up from in front of whoever is at `at`, facing `facing` degrees. */
-function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.3): ShotKey {
+function face(t: number, at: PlanPoint, facing: number, height = 0.84, distance = 1.9): ShotKey {
   return { t, target: [at[0], height, at[1]], azimuth: facing, pitch: 7, distance, cut: true };
 }
 
@@ -34,7 +34,7 @@ function panAt(from: number, to: number): number {
 
 const BED_DOOR: PlanPoint = [6.0, 6.25];
 const BOSS_MARK: PlanPoint = [5.85, 6.95];
-const BED_SOCK: PlanPoint = [5.65, 7.3];
+const BED_SOCK: PlanPoint = [5.72, 7.26];
 const BED_SWEEP = { from: 10.6, to: 17.2 } as const;
 const BED_SWEEPING = sweepBeats('bedroom-b', BED_SWEEP.from, BED_SWEEP.to, 'frustrated');
 const BED_END = 20.0;
@@ -119,26 +119,26 @@ export const MEET_BEDROOM: MeetSlotTake = {
     struck: CEILING_FIXTURES,
     camera: [
       /* The room from the window wall: the bed, the mess, her in the door. */
-      { t: 0, target: [6.1, 0.6, 7.3], azimuth: 350, pitch: 30, distance: 3.3 },
-      { t: 3.25, target: [6.0, 0.6, 7.2], azimuth: 352, pitch: 30, distance: 3.1 },
-      face(3.3, BOSS_MARK, 40),
-      { t: 6.75, target: [BOSS_MARK[0], 0.84, BOSS_MARK[1]], azimuth: 44, pitch: 7, distance: 1.2 },
+      { t: 0, target: [6.1, 0.6, 7.2], azimuth: 20, pitch: 30, distance: 3.2 },
+      { t: 3.25, target: [6.0, 0.6, 7.1], azimuth: 24, pitch: 30, distance: 3.0 },
+      face(3.3, BOSS_MARK, 40, 0.84, 2.0),
+      { t: 6.75, target: [BOSS_MARK[0], 0.84, BOSS_MARK[1]], azimuth: 44, pitch: 9, distance: 1.9 },
       /* Him, under the covers, not moving for this. */
-      { t: 6.8, target: [6.8, 0.62, 7.1], azimuth: 320, pitch: 24, distance: 1.6, cut: true },
-      { t: 10.35, target: [6.8, 0.62, 7.1], azimuth: 326, pitch: 24, distance: 1.45 },
+      { t: 6.8, target: [6.8, 0.62, 7.2], azimuth: 300, pitch: 26, distance: 2.3, cut: true },
+      { t: 10.35, target: [6.8, 0.62, 7.2], azimuth: 304, pitch: 26, distance: 2.15 },
       /* She sweeps his floor; he eats the evidence behind her. */
-      { t: 10.4, target: [5.9, 0.35, 7.35], azimuth: 15, pitch: 38, distance: 2.7, cut: true },
-      { t: BED_SWEEP.to - 0.05, target: [5.7, 0.3, 7.25], azimuth: 20, pitch: 40, distance: 2.4 },
+      { t: 10.4, target: [6.1, 0.45, 7.4], azimuth: 100, pitch: 28, distance: 2.8, cut: true },
+      { t: BED_SWEEP.to - 0.05, target: [6.0, 0.4, 7.0], azimuth: 106, pitch: 28, distance: 2.6 },
       /* And the last thing on his floor. */
       {
         t: BED_SWEEP.to,
-        target: [5.35, 0.4, 7.3],
-        azimuth: 30,
-        pitch: 22,
-        distance: 1.8,
+        target: [5.85, 0.4, 7.1],
+        azimuth: 80,
+        pitch: 20,
+        distance: 2.0,
         cut: true,
       },
-      { t: BED_END, target: [5.35, 0.45, 7.3], azimuth: 34, pitch: 20, distance: 1.6 },
+      { t: BED_END, target: [5.85, 0.45, 7.1], azimuth: 84, pitch: 20, distance: 1.9 },
     ],
   },
   script: {
@@ -309,26 +309,26 @@ export const MEET_LAUNDRY: MeetSlotTake = {
     camera: [
       /* The nook from Bedroom C's side: the washer, the two of them. */
       { t: 0, target: [13.1, 0.55, 5.55], azimuth: 345, pitch: 22, distance: 3.0 },
-      face(2.0, WASHER_MARK, 20, 0.86, 1.2),
+      face(2.0, WASHER_MARK, 20, 0.86, 1.8),
       {
         t: 4.85,
         target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
         azimuth: 24,
-        pitch: 7,
-        distance: 1.1,
+        pitch: 8,
+        distance: 1.7,
       },
-      face(4.9, GYM_MARK, 15, 0.8, 1.6),
-      { t: 7.35, target: [GYM_MARK[0], 0.78, GYM_MARK[1]], azimuth: 18, pitch: 7, distance: 1.5 },
-      /* Wide down the corridor: the Freeloader eating at the far end. */
-      { t: 7.4, target: [12.3, 0.6, 5.5], azimuth: 330, pitch: 20, distance: 3.6, cut: true },
-      { t: 12.05, target: [12.3, 0.6, 5.5], azimuth: 334, pitch: 20, distance: 3.4 },
-      face(12.1, WASHER_MARK, 330, 0.86, 1.2),
+      face(4.9, GYM_MARK, 15, 0.8, 2.1),
+      { t: 7.35, target: [GYM_MARK[0], 0.78, GYM_MARK[1]], azimuth: 18, pitch: 8, distance: 2.0 },
+      /* Down the corridor from the nook: the Freeloader eating at the far end. */
+      { t: 7.4, target: [11.4, 0.7, 5.5], azimuth: 90, pitch: 34, distance: 2.6, cut: true },
+      { t: 12.05, target: [11.2, 0.7, 5.5], azimuth: 90, pitch: 32, distance: 2.7 },
+      face(12.1, WASHER_MARK, 330, 0.86, 1.8),
       {
         t: 13.35,
         target: [WASHER_MARK[0], 0.86, WASHER_MARK[1]],
         azimuth: 332,
-        pitch: 7,
-        distance: 1.15,
+        pitch: 8,
+        distance: 1.75,
       },
       /* Broom guitar, then the knock. */
       { t: 13.4, target: [12.9, 0.6, 5.5], azimuth: 350, pitch: 18, distance: 2.6, cut: true },
@@ -548,8 +548,14 @@ export const MEET_LANDLORD: MeetSlotTake = {
     struck: [...CEILING_FIXTURES, 'lamp-floor'],
     camera: [
       /* The whisper, close. */
-      face(0, HALL_BOSS, 90, 0.86, 1.25),
-      { t: 1.95, target: [HALL_BOSS[0], 0.86, HALL_BOSS[1]], azimuth: 94, pitch: 7, distance: 1.2 },
+      face(0, HALL_BOSS, 90, 0.86, 1.8),
+      {
+        t: 1.95,
+        target: [HALL_BOSS[0], 0.86, HALL_BOSS[1]],
+        azimuth: 94,
+        pitch: 8,
+        distance: 1.75,
+      },
       /* Everybody finds a place: wide, from the window wall. */
       { t: 2.0, target: [3.6, 0.6, 2.7], azimuth: 205, pitch: 32, distance: 5.2, cut: true },
       { t: CARD - 0.05, target: [3.4, 0.6, 2.7], azimuth: 208, pitch: 32, distance: 5.0 },
@@ -564,21 +570,21 @@ export const MEET_LANDLORD: MeetSlotTake = {
       },
       { t: DONE - 0.05, target: [ON_MAT[0], 0.9, ON_MAT[1]], azimuth: 84, pitch: 6, distance: 1.8 },
       /* What he saw. */
-      { t: DONE, target: [5.4, 0.25, 4.6], azimuth: 135, pitch: 18, distance: 1.6, cut: true },
-      { t: STANDS - 0.05, target: [5.4, 0.25, 4.6], azimuth: 132, pitch: 18, distance: 1.4 },
-      face(STANDS, TAIL_HIDE, 250, 0.8, 1.6),
+      { t: DONE, target: [5.4, 0.3, 4.6], azimuth: 135, pitch: 18, distance: 2.1, cut: true },
+      { t: STANDS - 0.05, target: [5.4, 0.3, 4.6], azimuth: 132, pitch: 18, distance: 1.95 },
+      face(STANDS, TAIL_HIDE, 250, 0.8, 2.0),
       {
         t: LEAVES - 0.05,
         target: [TAIL_HIDE[0], 0.8, TAIL_HIDE[1]],
         azimuth: 246,
         pitch: 8,
-        distance: 1.5,
+        distance: 1.9,
       },
       /* He goes; the room comes out. */
       { t: LEAVES, target: [2.6, 0.7, 2.6], azimuth: 200, pitch: 26, distance: 4.4, cut: true },
       { t: LAMP_LINE - 0.05, target: [2.6, 0.7, 2.4], azimuth: 204, pitch: 26, distance: 4.2 },
-      face(LAMP_LINE, [2.6, 1.6], 330, 0.86, 1.4),
-      { t: LANDLORD_END, target: [2.6, 0.86, 1.6], azimuth: 334, pitch: 7, distance: 1.25 },
+      face(LAMP_LINE, [2.6, 1.6], 330, 0.86, 1.9),
+      { t: LANDLORD_END, target: [2.6, 0.86, 1.6], azimuth: 334, pitch: 8, distance: 1.8 },
     ],
   },
   script: {

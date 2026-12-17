@@ -11,10 +11,12 @@ import {
   FLOOR_PATCHES,
   MEET_SETS,
   MEET_SLOT_TAKES,
+  MEET_SLOT_WORDS,
   MEET_TAKE_SLOTS,
   sweepBeats,
 } from '../../packages/content/src/index.ts';
 import { sweepStand } from '../../packages/sim/src/clean/floorDirt.ts';
+import { FILM1_LINES } from '../voiceover/film1.ts';
 
 const lengths = JSON.parse(readFileSync('tools/voiceover/lengths.json', 'utf8')) as Record<
   string,
@@ -92,4 +94,15 @@ describe('film 1 slot takes', () => {
       expect(Math.hypot((a[0] + b[0]) / 2 - at.x, (a[1] + b[1]) / 2 - at.z)).toBeLessThan(0.01);
     },
   );
+});
+
+describe('film 1 slot captions', () => {
+  it('captions every voiced slot line with the words that were voiced', () => {
+    for (const slot of slots) {
+      for (const voice of MEET_SLOT_TAKES[slot]?.voices ?? []) {
+        const voiced = FILM1_LINES.find((line) => line.id === voice.id);
+        expect(MEET_SLOT_WORDS[voice.id], voice.id).toBe(voiced?.words);
+      }
+    }
+  });
 });

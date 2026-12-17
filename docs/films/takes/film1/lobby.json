@@ -1,0 +1,22 @@
+{
+  "slot": "lobby",
+  "seconds": 7.6,
+  "lines": [],
+  "cues": [
+    {
+      "at": 6.05,
+      "sound": "lift-ding",
+      "gain": 0.45
+    },
+    {
+      "at": 6.9,
+      "sound": "lift-door-open",
+      "gain": 0.5
+    }
+  ],
+  "title": {
+    "at": 0.6,
+    "place": "Tern House",
+    "detail": "Tower Quay · 10:52"
+  }
+}

@@ -34,4 +34,5 @@ export const MEET_TAKES: Readonly<Partial<Record<string, number>>> = {
   'F1-32': 3.1,
   'F1-33': 2.42,
   'F1-34': 4.26,
+  'F1-55': 3.72,
 };

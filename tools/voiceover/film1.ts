@@ -70,4 +70,14 @@ export const FILM1_LINES: readonly VoiceJob[] = [
   line('F1-48', 'nightowl', 'Is it raining or snowing?', 1.8, ['[curious]']),
   line('F1-49', 'billpayer', 'Yes.', 0.8, ['[deadpan]']),
   line('F1-50', 'gymbro', 'I meant to do that.', 1.6, ['[proudly]']),
+  /* Next door: the Bill-Payer at 3C, the Night Nurse in the announcer's warm voice. */
+  line('F1-51', 'billpayer', 'Hi. Sorry. Could we borrow a lamp?', 3.0, ['[sheepishly]']),
+  line('F1-52', 'announcer', 'Again? Come in, then.', 2.0, ['[amused]']),
+  line('F1-53', 'announcer', 'I keep spares now. Just for you.', 2.6, ['[warmly]']),
+  line('F1-54', 'billpayer', 'You are the best neighbour.', 2.0, ['[gratefully]']),
+  /* Left on the kerb: a cab to a friend at Tower Quay. */
+  line('F1-55', 'freeloader', 'Tower Quay, please. And step on it. Gently.', 3.2, ['[grandly]']),
+  line('F1-56', 'freeloader', 'They left without me.', 1.8, ['[sulking]']),
+  line('F1-57', 'bosslady', 'Of course they did. Shoes on. We are shopping.', 3.2, ['[briskly]']),
+  line('F1-58', 'freeloader', 'Best. Friend.', 1.4, ['[happily]']),
 ];

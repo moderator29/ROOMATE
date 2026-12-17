@@ -22,7 +22,11 @@ for (const slot of MEET_TAKE_SLOTS) {
     slot,
     seconds: take.scene.seconds,
     lines: take.voices.map((voice) => ({ id: voice.id, at: round(voice.at) })),
-    cues: take.sounds.map((cue) => ({ at: round(cue.at), sound: cue.sound })),
+    cues: take.sounds.map((cue) => ({
+      at: round(cue.at),
+      sound: cue.sound,
+      ...(cue.gain === undefined ? {} : { gain: cue.gain }),
+    })),
     ...(take.title === undefined ? {} : { title: take.title }),
   };
   const path = join(TAKES_DIR, `${slot}.json`);

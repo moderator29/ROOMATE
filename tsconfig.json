@@ -17,6 +17,12 @@
       "path": "./packages/copilot"
     },
     {
+      "path": "./packages/accounts"
+    },
+    {
+      "path": "./packages/waitlist"
+    },
+    {
       "path": "./api"
     },
     {

@@ -9,6 +9,9 @@
  * night lifts off the street, the eyebrow decodes, the headline rises line
  * by line while the crown line draws out of it, then the lede, the keys,
  * the rule and the motto, and a beat later one light pass crosses the gold.
+ *
+ * When a Film 4 loop is set in `heroLoop.ts`, it takes the live street's
+ * place: one moving background, never two.
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -21,6 +24,8 @@ import { useSiteAccount } from '../account/siteAccount.ts';
 import { Decode } from '../Decode.tsx';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink, scrollToSection } from '../SiteLink.tsx';
+import { HeroLoop } from './HeroLoop.tsx';
+import { HERO_LOOP } from './heroLoop.ts';
 import { useClock, useParallax } from './heroMotion.ts';
 import styles from './hero.module.css';
 
@@ -29,9 +34,13 @@ const HeroScene = lazy(async () => {
   return { default: module.HeroScene };
 });
 
+function stillness(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** True when the browser can give us WebGL 2 and nobody asked for stillness. */
 function canLive(): boolean {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (stillness()) return false;
   try {
     return document.createElement('canvas').getContext('webgl2') !== null;
   } catch {
@@ -57,8 +66,10 @@ export function Hero(): React.JSX.Element {
   const clock = useClock();
 
   /* The scene is asked for after the first paint, never before it. */
+  const [film] = useState(() => (stillness() ? null : HERO_LOOP));
+
   useEffect(() => {
-    if (!canLive()) return;
+    if (film !== null || !canLive()) return;
     const start = (): void => {
       setLive(true);
     };
@@ -68,7 +79,7 @@ export function Hero(): React.JSX.Element {
       if (idle !== undefined) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [film]);
 
   const signedIn = status === 'signedIn';
   const again = signedIn || returning;
@@ -93,6 +104,7 @@ export function Hero(): React.JSX.Element {
               decoding="async"
             />
           </picture>
+          {film === null ? null : <HeroLoop clip={film} />}
           {live ? (
             <Suspense fallback={null}>
               <div className={sceneReady ? styles.liveOn : styles.live}>

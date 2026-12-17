@@ -2842,3 +2842,11 @@ Fucking love you I like the 1-5 you suggest add few more and let round up and 5 
 ````text
 Okay good please can we add more facials expressions in the films and in the game too you get the founder love it when i showed him so we add more and flow well and in the films that characters actions would flow well it should be the light of it that attract and addictive you feel me and flow well you get what I mean ?! can it be done quick ? And feel alive real life vibes quality level!!! Many many more you feel me ?!
 ````
+
+## Follow-up 17 (Film 4 review of v1, with three screenshots and a screen recording)
+
+Images: `film4-fault-car-hands-static.png`, `film4-fault-seated-legs-tram.png`, `film4-fault-bodies-clip-through.png`.
+
+```text
+Let at all this bugs image 1 that character suppose hand supposed to be animated and hold up the steering etc you see the flow is static flow, image 2 look at character sitting the leg is like it's on the chair not like it actually sitting down same as in some are make it flow healthy okay and last one you see the 1 seconds videos you see the character and the flow of it bad entering inside each other you see the fault fix it and we good on the video film4 with the other fixes should be done fast okay ?! And clean
+```

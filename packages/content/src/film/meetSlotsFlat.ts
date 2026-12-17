@@ -489,7 +489,8 @@ const LANDLORD_BILL: readonly Blocking[] = [
 ];
 
 const LANDLORD_LANDLORD: readonly Blocking[] = [
-  { from: 0, to: DOOR_OPENS, at: OUTSIDE, facing: 90, expression: 'neutral' },
+  /* Facing the door: three raps, then he waits square to it, not turned away. */
+  { from: 0, to: DOOR_OPENS, at: OUTSIDE, facing: 90, clip: 'door-knock', expression: 'neutral' },
   { from: DOOR_OPENS, to: CARD, path: [OUTSIDE, ON_MAT], expression: 'neutral' },
   {
     from: CARD,
@@ -627,6 +628,10 @@ export const MEET_LANDLORD: MeetSlotTake = {
     { id: 'F1-47', who: 'boss', at: LAMP_LINE + 0.3 },
   ],
   sounds: [
+    /* The three raps of `door-knock`, on its fist beats. */
+    { at: 0.55, sound: 'knock' },
+    { at: 1.02, sound: 'knock' },
+    { at: 1.49, sound: 'knock' },
     { at: DOOR_OPENS, sound: 'door-open' },
     { at: SHUT - 0.3, sound: 'door-close' },
   ],

@@ -163,6 +163,7 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'load-bag': ['carry', 'reach'],
   'press-button': ['reach'],
   'button-mash': ['reach'],
+  'door-knock': ['reach'],
   /* The chore clips (`clips/chores.ts`). */
   'pick-up': ['reach'],
   'sweep-floor': ['scrub'],

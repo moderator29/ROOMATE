@@ -99,3 +99,16 @@ A chunk takes about 8 minutes of lock time, plus a pre-roll from the start of it
 - Segment 10, the coast: no humans (the crowd is all raccoons now), and no extreme fur close-up on "It is a tan".
 - Segment 03, the drive: a very close fur shot.
 - Segment 08, take-off: the window view. TakeoffSet has no faces to set.
+
+
+## State at pause (17 December, 00:35)
+
+- Film 3 v2 (with the rig fixes from lane5-sea) is `/tmp/claude-0/s/645978994928/scratchpad/f3v1/ROOMATE-Film3-Take-Off-v2.mp4`, and its sheet is `ROOMATE-Film3-contact-sheet-v2.jpg` in the same folder.
+- **Train fix, done.** The two standing riders who argue at the pole stood 0.96 m apart, so their faces met when they leaned in. They are now 1.32 m apart (`packages/content/src/rail/ride.ts`, `row-a` and `row-b`). Frames 3892–4092 are re-rendered as `c100/f03892.mp4` and `c100/f03992.mp4`, and the faces are clear. The old chunks are in `c100/old-train/`.
+- **Remaining: cut v3.** It needs no browser. In the commands below, `F` is the chunk folder (`/tmp/claude-0/s/645978994928/scratchpad/f3n`) and `O` is the output folder (`/tmp/claude-0/s/645978994928/scratchpad/f3v1`).
+  1. Join the picture:
+     `npx tsx tools/film3/join.ts --out $F/picture.mp4 /tmp/claude-0/s/645978994928/scratchpad/ft3/final/seg-00.mp4 $(ls $F/c100/f*.mp4 | sort) /tmp/claude-0/s/645978994928/scratchpad/ft3/final/seg-13.mp4`
+  2. Add the sound:
+     `npx tsx tools/film3/sound.ts --picture $F/picture.mp4 --out $O/ROOMATE-Film3-Take-Off-v3.mp4`
+  3. Make the contact sheet: run `sheet.sh` over frames taken every 10 s or so.
+- All 59 picture chunks are in `/tmp/claude-0/s/645978994928/scratchpad/f3n/c100/` (frames 180–5820, with no gaps). The dev server is on port 5744, and chunks render with `run4.sh` under `/tmp/roomate-render-film4.lock`.

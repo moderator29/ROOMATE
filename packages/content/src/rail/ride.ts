@@ -138,7 +138,7 @@ export const TRAIN_PASSENGERS: readonly TrainPassenger[] = [
   {
     id: 'row-a',
     who: 'techbro',
-    place: { kind: 'stand', x: DOOR_X + 6.2 - 0.48, z: TRACK_Z + 0.25, facing: Math.PI / 2 },
+    place: { kind: 'stand', x: DOOR_X + 6.2 - 0.66, z: TRACK_Z + 0.25, facing: Math.PI / 2 },
     clips: [
       { clip: 'argue', seconds: 2.4 },
       { clip: 'argue-point', seconds: 3.2 },
@@ -149,7 +149,7 @@ export const TRAIN_PASSENGERS: readonly TrainPassenger[] = [
   {
     id: 'row-b',
     who: 'influencer',
-    place: { kind: 'stand', x: DOOR_X + 6.2 + 0.48, z: TRACK_Z + 0.15, facing: -Math.PI / 2 },
+    place: { kind: 'stand', x: DOOR_X + 6.2 + 0.66, z: TRACK_Z + 0.15, facing: -Math.PI / 2 },
     clips: [
       { clip: 'hands-hips', seconds: 2.4 },
       { clip: 'argue', seconds: 4.8 },

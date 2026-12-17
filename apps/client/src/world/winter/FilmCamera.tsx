@@ -37,10 +37,15 @@ function glide(u: number): number {
   return (u - edge / 2) / (1 - edge);
 }
 
+/** The key time a moment of the film plays: the whole move eases in and out. */
+export function keyTimeAt(film: FilmDef, seconds: number): number {
+  return film.seconds * glide(Math.min(1, Math.max(0, seconds / film.seconds)));
+}
+
 /** Where on the spline a moment falls: keys are spaced in time, not evenly. */
 export function splineAt(film: FilmDef, seconds: number): number {
   const keys = film.keys;
-  const t = film.seconds * glide(Math.min(1, Math.max(0, seconds / film.seconds)));
+  const t = keyTimeAt(film, seconds);
   for (let i = 0; i < keys.length - 1; i += 1) {
     const a = keys[i];
     const b = keys[i + 1];

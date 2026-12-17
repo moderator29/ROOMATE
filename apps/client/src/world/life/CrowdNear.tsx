@@ -34,6 +34,7 @@ import {
   BODY_FEEL,
   CROWD,
   CROWD_MODEL_SPECIES,
+  FACE_RIGS,
   MOVEMENT,
   LOOK_SCALE,
   PASTIMES,
@@ -58,6 +59,9 @@ import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
 import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts';
+import { installFace, type FaceSlots } from '../../scene/face/faceMesh.ts';
+import { FaceDriver } from '../../scene/face/faceDriver.ts';
+import { crowdFace, crowdTalk } from './crowdFace.ts';
 
 /** What `Crowd.tsx` writes into a slot each frame. */
 export interface NearSlot {
@@ -129,6 +133,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     () => new FurDriver(index * CROWD.near.seedStride + CROWD.near.seedOffset + 101),
     [index],
   );
+  /* The face (`crowdFace.ts`): eased between what the person is doing, on this slot's material. */
+  const face = useRef<FaceSlots | null>(null);
+  const faceDriver = useRef<FaceDriver | null>(null);
+  const faceSeconds = useRef(0);
+  const laughs = useRef(0);
+  const lastTalk = useRef<NearSlot['talk']>(null);
 
   useEffect(() => {
     scene.traverse((child) => {
@@ -139,7 +149,16 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     /* Townsfolk have no tail, and their hair is not ears. */
     fur.current =
       CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene, `crowd-${model}`) : null;
+    /* Townsfolk models are not characters, and have no face rig. */
+    const rig = Object.entries(FACE_RIGS).find(([id]) => id === model)?.[1];
+    face.current = rig === undefined ? null : installFace(scene, rig, `crowd-${model}`);
+    faceDriver.current =
+      face.current === null || rig === undefined
+        ? null
+        : new FaceDriver(rig, index * CROWD.near.seedStride + CROWD.near.seedOffset + 211);
     return () => {
+      face.current = null;
+      faceDriver.current = null;
       material.dispose();
       mixer.stopAllAction();
       near.ready[index] = null;
@@ -173,6 +192,8 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       }
       playing.current = 'idle';
       sat.current = slot.activity === 'sitting' ? 1 : 0;
+      faceSeconds.current = 0;
+      lastTalk.current = null;
     }
 
     const speed = slot.speed;
@@ -273,6 +294,20 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     if (act === 'laugh') {
       group.position.y +=
         TALK_FEEL.laughBounceM * Math.abs(Math.sin(beat * TALK_FEEL.laughHz * Math.PI));
+    }
+    if (face.current !== null && faceDriver.current !== null) {
+      faceSeconds.current += delta;
+      /* Each new laugh is a punchline landing: the face bursts. */
+      if (act === 'laugh' && lastTalk.current !== 'laugh') laughs.current += 1;
+      lastTalk.current = act;
+      faceDriver.current.update(
+        delta,
+        crowdFace(slot, faceSeconds.current),
+        face.current,
+        null,
+        0,
+        { talk: crowdTalk(slot, faceSeconds.current), burst: laughs.current },
+      );
     }
     clipPose.keep();
 

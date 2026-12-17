@@ -34,41 +34,54 @@ const whole = (shot: string, join: Join, joinS: number): Piece => ({
   joinS,
 });
 
+/*
+ * Dissolves are eight frames (0.27 s): long enough to soften a cut, too short
+ * to read as two raccoons over each other. The dips to black stay longer.
+ */
 export const EDIT: readonly Piece[] = [
   /* The hook: calm blue dusk on the Row, then a snowball on the lens. */
   whole('snowball', 'cut', 0),
   { shot: 'card-open', from: 0, to: 4.8, join: 'fadewhite', joinS: 0.5 },
-  whole('city-aerial', 'fade', 0.7),
-  whole('hero-corner', 'fade', 0.5),
+  { shot: 'city-aerial', from: 0.5, to: 7, join: 'fade', joinS: 0.27 },
+  whole('hero-corner', 'fade', 0.27),
   /* The same street, now in the player's hands. */
   whole('play-street', 'cut', 0),
-  { shot: 'dusk-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.6 },
-  { shot: 'market-row', from: 0, to: 16, join: 'fade', joinS: 0.5 },
+  { shot: 'dusk-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.27 },
+  { shot: 'market-row', from: 0, to: 14.6, join: 'fade', joinS: 0.27 },
+  /* Supper upstairs in the mall: in through Long Pull's door, then across Doughwheel. */
+  whole('noodle-bar', 'fade', 0.27),
+  whole('pizza-room', 'fade', 0.27),
   whole('square', 'smoothleft', 0.4),
   /* "Run!" and straight into the station: cut on the action. */
-  { shot: 'station-aerial', from: 0.5, to: 6.5, join: 'cut', joinS: 0 },
-  whole('station-hall', 'fade', 0.4),
-  whole('train-door', 'cut', 0),
-  whole('train-seat', 'smoothleft', 0.4),
-  { shot: 'club-aerial', from: 0.5, to: 6.5, join: 'fade', joinS: 0.7 },
-  whole('club-street', 'fade', 0.5),
+  { shot: 'station-aerial', from: 1, to: 6.5, join: 'cut', joinS: 0 },
+  whole('station-hall', 'fade', 0.27),
+  /* The played ride brings the train in: the door gag starts with the doors open. */
+  { shot: 'train-door', from: 4, to: 14.8, join: 'cut', joinS: 0 },
+  /*
+   * The train, played: Go and the airport row, then the ride the game plays
+   * by itself (`trainRideBeats`, from 2.85 s): the train in and its doors,
+   * the walk to a seat and the sit, the carriage, the far platform and out.
+   */
+  { shot: 'play-train', from: 0.3, to: 3.2, join: 'cut', joinS: 0 },
+  { shot: 'play-train', from: 9.4, to: 14, join: 'fade', joinS: 0.27 },
+  { shot: 'play-train', from: 17.4, to: 21.8, join: 'cut', joinS: 0 },
+  { shot: 'play-train', from: 28.3, to: 32.2, join: 'cut', joinS: 0 },
+  { shot: 'play-train', from: 64.4, to: 70.4, join: 'fade', joinS: 0.27 },
+  { shot: 'club-aerial', from: 1, to: 6.5, join: 'fade', joinS: 0.27 },
+  whole('club-street', 'fade', 0.27),
   /* Through the door: a dip to black and into the noise. */
   { shot: 'club-inside', from: 0, to: 16.8, join: 'fadeblack', joinS: 0.4 },
   /* The flash freezes into the photo they will never post. */
   { shot: 'club-inside', from: 16.8, to: 17.9, join: 'fadewhite', joinS: 0.15, photo: true },
   { shot: 'club-inside', from: 16.8, to: 23.2, join: 'fadewhite', joinS: 0.15 },
-  { shot: 'late-aerial', from: 0.8, to: 6.5, join: 'fadeblack', joinS: 0.8 },
+  /* In below the darkest roofs: the first second and a half is nearly black. */
+  { shot: 'late-aerial', from: 2.3, to: 6.5, join: 'fadeblack', joinS: 0.5 },
   /* Into the walk with the crew already close: no two calm shots back to back. */
-  { shot: 'walk-home', from: 3.2, to: 20.4, join: 'fade', joinS: 0.5 },
-  /* Up in the lift: in, the tail, the doors shut; then the ding on three, out, and the rent. */
-  { shot: 'lift-ride', from: 0, to: 8.45, join: 'fade', joinS: 0.4 },
-  {
-    shot: 'lift-ride',
-    from: 12.8,
-    to: pitch2Shot('lift-ride')?.seconds ?? 0,
-    join: 'cut',
-    joinS: 0,
-  },
+  { shot: 'walk-home', from: 4.2, to: 16.85, join: 'fade', joinS: 0.27 },
+  /* The preview's render still has the old cut-in over her head here: it is left out. */
+  { shot: 'walk-home', from: 18.3, to: 20.4, join: 'cut', joinS: 0 },
+  /* Up in the lift, from inside: in, the press, the tail, the doors, the ride, the ding, out, the rent. */
+  whole('lift-ride', 'fade', 0.27),
   whole('card-close', 'fade', 0.8),
 ];
 

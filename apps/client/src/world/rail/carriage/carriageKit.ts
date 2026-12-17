@@ -243,13 +243,30 @@ function benches(parts: CarriageParts): void {
         );
       }
     }
-    /* The sill rail below the windows, and the cove above them. */
+    /*
+     * The sill rail below the windows, broken at every doorway: run across
+     * an open door it read as a bar the boarders walked through (the
+     * founder's "line like demarcation", Film 2 v1). And the cove above.
+     */
     const cove = coveMiddle(side);
-    add(
-      parts,
-      'plastic',
-      tint(put(box(T.carLength - 0.4, 0.06, 0.04), { at: [0, 0.97, side * (W - 0.09)] }), c.lining),
-    );
+    let railFrom = -T.carLength / 2 + 0.2;
+    for (const end of [
+      ...CARRIAGE_DOOR_X.map((d) => d - T.doorWidth / 2 - 0.03),
+      T.carLength / 2 - 0.2,
+    ]) {
+      if (end - railFrom > 0.05)
+        add(
+          parts,
+          'plastic',
+          tint(
+            put(box(end - railFrom, 0.06, 0.04), {
+              at: [(railFrom + end) / 2, 0.97, side * (W - 0.09)],
+            }),
+            c.lining,
+          ),
+        );
+      railFrom = end + T.doorWidth + 0.06;
+    }
     add(
       parts,
       'lining',

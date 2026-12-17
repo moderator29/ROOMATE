@@ -193,6 +193,12 @@ Ready-to-fix findings from waves 18–36 (`docs/recommendations/`). Each lane pi
   - [ ] Re-film the train as the full real flow when the flows-builder's commit lands.
   - [ ] Re-film the street, station and market in the sleet when the world-life commit lands.
   - [ ] Number 14's ride in play draws the 3D cabin, not only the floor indicator (the cabin is built: `world/building/cabin/`).
+  - [x] v1 preview joined (3:18, -14 LUFS) and reviewed by the founder: 6.5/10.
+  - [x] v2 fixes at source: the close-up framer (`film/closeLens.ts`) never puts a lens in or right behind a body; the Go sheet offers the train (`WAY_CHOICE`); the lift films inside the car (press, tail in the doors, the count, every button); dissolves are 8 frames; the lobby letterboxes read as letterboxes.
+  - [ ] v2: play-train (Go sheet, doors, seats, ride, out) rendered and cut to the footage.
+  - [ ] v2: re-render the dialogue shots once the faces commit (mouths, near-fade) merges, so they render once.
+  - [ ] v2: the mall beat in the train-seat slot, in one of the new unique malls when the places commit lands; the market and club use their unique versions too.
+  - [ ] v2: wider establishing shots with the new crowds behind the dialogue; trim to 3:20; join, mix, review every 2 s.
 - [ ] **Film 2 (A, sent back 16 December):** station-aerial reads blocky (black boxes, window grids). The hero-corner walker looks human. A grey low-poly lump sits on a post in market-row. The club dancers have green faces. station-hall needs a re-render.
 - [x] **Shop kit send-backs (G, 16 December):** security gates get a frame, a plinth, a faint antenna grid and a soft LED strip; paper bags get gussets, a folded cuff, creases and a soft base. Re-rendered in `docs/screens/prop-kit/shop.jpg`.
 - [x] **Shop kit, round two (G):** ten more shop and food court props, 30 in all, shortlisted for review (`docs/screens/prop-kit/shop.jpg`): trolley, fitting booth, shoe display, pictogram menu boards, napkin dispenser, fixed-stool table, lidded bin, price rail, mannequin bust, cash wrap.

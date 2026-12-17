@@ -19,6 +19,8 @@ const TITLES: Readonly<Record<string, Omit<ShotTitle, 'at' | 'seconds'> & Partia
   square: { place: 'Fairlight Square', detail: '18:24. Lights on.' },
   'station-aerial': { place: 'Riverside Central', detail: 'Moss Line, platform 3', at: 1 },
   'train-seat': { place: 'The Moss Line', detail: 'Across town, eastbound' },
+  /* Over the platform, once the Go sheet has gone: the ride he just chose. */
+  'play-train': { place: 'Your train', detail: 'Go. The airport. Sit down.', at: 9.2 },
   'club-street': { place: 'The Deep End', detail: '21:30. The old baths.' },
   'play-street': { place: 'Your turn', detail: 'Same street. Your thumbs.' },
   'walk-home': { place: 'Number 14', detail: 'Home by one. Roughly.' },

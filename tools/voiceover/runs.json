@@ -1624,6 +1624,20 @@
       "note": "takes 1, 2: 68 characters of text"
     },
     {
+      "at": "2026-12-16T14:34:09.370Z",
+      "what": "takes F2-37",
+      "charactersBefore": 14831,
+      "charactersAfter": 14831,
+      "note": "takes 1, 2: 88 characters of text"
+    },
+    {
+      "at": "2026-12-16T14:34:13.548Z",
+      "what": "takes F2-38",
+      "charactersBefore": 14831,
+      "charactersAfter": 14831,
+      "note": "takes 1, 2: 23 characters of text"
+    },
+    {
       "at": "2026-12-16T14:38:47.439Z",
       "what": "takes F1-51",
       "charactersBefore": 14995,

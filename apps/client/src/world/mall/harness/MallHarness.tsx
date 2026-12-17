@@ -41,6 +41,11 @@ import { ShopFlowPeople } from '../../shopflow/ShopFlowPeople.tsx';
 import { mallUnitSpots } from '../../shopflow/mallUnitSpots.ts';
 import { mallTextureBytes } from '../mallBudget.ts';
 import { MALL_VIEWS, isMallView, type MallView } from '../views.ts';
+import { FilmSlot } from '../../../film/FilmSlot.tsx';
+import { pitch2ShotAsked } from '../../../film/asked.ts';
+
+/** Whether the page was opened for a film shot (`&film=pitch2&shot=`). */
+const filming = pitch2ShotAsked() !== null;
 import '../../../styles/global.css';
 import './harness.css';
 import { WorldLens } from '../../../film4/WorldLens.tsx';
@@ -237,7 +242,9 @@ export function MallHarness(): React.JSX.Element {
         )}
         <MallOutside hour={hour} />
         <CameraSensor into={sensed} viewer={viewer} />
-        <OrbitControls target={target} enableDamping={false} />
+        {/* A film shot drives the lens itself (`film/FilmTwo.tsx`); the orbit would fight it. */}
+        {filming ? null : <OrbitControls target={target} enableDamping={false} />}
+        <FilmSlot stage="mall" />
         <WorldLens />
         <Measure onSample={onSample} />
       </Canvas>

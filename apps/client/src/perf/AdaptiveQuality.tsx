@@ -26,12 +26,12 @@ import { useProfile, type GraphicsQuality } from '../state/profile.ts';
  * Every number this component works to is a product decision — the frame
  * rate the game is held to, and what it is allowed to give up to get there
  * — so they live in `packages/content` and this reads them.
- * On mobile (<= 1024px), cap the pixel ratio to 1.5 for performance.
+ * On mobile (<= 1024px), cap the pixel ratio to 1.0 for maximum performance.
  */
 const isMobile = typeof window !== 'undefined' && window.innerWidth <= 1024;
-const LADDER = isMobile ? [1.5, 1] : RENDER_QUALITY.ladder;
+const LADDER = isMobile ? [1, 0.75] : RENDER_QUALITY.ladder;
 const PINNED: Readonly<Record<Exclude<GraphicsQuality, 'auto'>, number>> = isMobile
-  ? { low: 1, medium: 1, high: 1.5 }
+  ? { low: 0.75, medium: 0.75, high: 1 }
   : RENDER_QUALITY.pinned;
 const {
   dropBelowFps: DROP_BELOW_FPS,

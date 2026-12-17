@@ -10118,7 +10118,15 @@ Branch `lane5-sea`. Picked up `worktree-agent-a6d76c47b59ae4750` (harbour, marin
 
 3. [~] Jetty walk and drive: the inherited cycle is verified; the couple now sits in the new cockpit's seats (dash, gauges, screen, throttle, bolstered seats).
    `jetty` and `drive` review shots added. Left: a follow camera for the drive, and walking the yacht's interior. Parked for the films.
-4. [ ] Film 4 (world showcase flythrough), when main sends the brief.
+4. [~] Film 4, "The World" (founder follow-ups 10 to 14): about 5 min, 67 shots, drone lines and eye-level walks through every place, day into night, each place's own sound and the game's own tannoy calls, and the ROOMATE card with "Coming soon".
+   - [x] Shot list `WORLD_SHOTS` (content), `WorldLens` on every stage page (director camera, overlays hidden), `tools/film4/render.ts` (24 fps native, one take per run under `flock /tmp/roomate-render-film4.lock`, strongest first) and `tools/film4/cut.ts` (dissolves, crown over the opener, card, mix at -14 LUFS, contact sheet).
+   - [x] Dropped after scouting as prototype-looking: the transit harness, the park and dusk-corner districts, the architecture preview.
+   - [x] Takes in `docs/films/takes/film4/` (kept on disk, git-ignored); blank takes refused (`blank.ts`); title cards drawn by ffmpeg so the edit needs no browser.
+   - [x] Founder follow-up 17: driver's paws on the wheel (`scene/pawGrip.ts`, two-bone grip) and seated forward for the whole ride (no pop); crowd riders sit knee-down (`CrowdNear` bends the legs); moments that open inside a body skipped or left out.
+   - [x] Character moments from film 3's acted sets (packing, protein-bar, passport, blinds, window-seat, take-off, the flat); tomato and next-year rendering.
+   - [x] Cut `docs/films/film4-world.mp4` and its contact sheet (v4: 67 shots, 5 min 4 s, -14 LUFS).
+   - [ ] Left out, to redo later: train interior (riders slide through the parked carriage even on a frozen clock), trolley (lens through a head), Film 3's car moments tail and the-map (Film 3's own car rig still holds the paws off the wheel), toaster (lens inside a body).
+5. [ ] Superyachts from the founder's aerial refs (follow-up 11): three models with hull colour variants, spa sun decks, tenders, guests. Queued after Film 4.
 
 ## Lane 2 — street life (16 December, afternoon)
 

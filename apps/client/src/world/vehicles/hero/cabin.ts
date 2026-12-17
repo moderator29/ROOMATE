@@ -615,6 +615,9 @@ export function buildCabin(): CabinParts {
   return parts;
 }
 
+/** The steering wheel rim's radius, metres, to the middle of its padding. */
+export const STEERING_RIM_M = 0.175;
+
 /**
  * The steering wheel, centred on its own hub with its face towards -Z:
  * a padded rim, three spokes, a hub with an amber ring. The caller tilts
@@ -626,7 +629,7 @@ export function buildSteeringWheel(): CabinParts {
   const rim = turned(
     Array.from({ length: 11 }, (_, i): Pair => {
       const a = (i / 10) * Math.PI * 2;
-      return [0.175 + Math.cos(a) * 0.022, Math.sin(a) * 0.017];
+      return [STEERING_RIM_M + Math.cos(a) * 0.022, Math.sin(a) * 0.017];
     }),
     44,
   );

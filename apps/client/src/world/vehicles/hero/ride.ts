@@ -16,6 +16,7 @@
 
 import {
   HERO_CAR,
+  HERO_DRIVER_FORWARD_M,
   HERO_DOORS,
   HERO_SEATS,
   carSeatRow,
@@ -69,7 +70,11 @@ export function seatRest(seat: HeroSeat): RestFrame {
   const s = HERO_CAR.seats[seat];
   const f = HERO_CAR.fit;
   return {
-    origin: { x: s.x * f, y: HERO_CAR.floorY * f, z: s.z * f + 0.04 },
+    origin: {
+      x: s.x * f,
+      y: HERO_CAR.floorY * f,
+      z: s.z * f + 0.04 + (seat === 'driver' ? HERO_DRIVER_FORWARD_M : 0),
+    },
     head: { x: s.x * f, z: s.z * f },
     facing: 0,
     pose: 'sit',

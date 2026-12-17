@@ -12,6 +12,7 @@ import {
   type HandTool,
 } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import type { Vector3 } from 'three';
 
 /** What the rig reads each frame. Driven players update this without rendering. */
 export interface Motion {
@@ -85,6 +86,12 @@ export interface Motion {
   burst?: number;
   /** Counts nods: each rise nods the head once (`NOD`). */
   nod?: number;
+  /**
+   * Where the paws close, left then right, in the world: a steering wheel's
+   * rim. Drawn over the clip (`pawGrip.ts`). Null or unset leaves the paws
+   * to the clip.
+   */
+  grip?: readonly [Vector3, Vector3] | null;
 }
 
 /** Where a raccoon's eyes are above his feet, metres: aim `lookAt` here to meet them. */

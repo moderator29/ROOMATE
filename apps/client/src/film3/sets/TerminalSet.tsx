@@ -307,7 +307,7 @@ export function TerminalSet(): React.JSX.Element {
       /* Gate 2. */
       /* Dozing upright in his own seat: curled on the row he went through the cushions and the cloth. */
       sit(no, NAP.x, GATE_SEAT_Y, NAP.z, Math.PI);
-      act(no, 'seated-doze', 'asleep');
+      act(no, null, 'asleep');
       sit(bp, 39.4, GATE_SEAT_Y, 18.4, Math.PI);
       act(bp, null, 'sleepy');
       sit(fl, 37.6, GATE_SEAT_Y, 20.7, 0);

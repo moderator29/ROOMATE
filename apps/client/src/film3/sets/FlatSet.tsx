@@ -25,7 +25,7 @@ const LID_TOP = 0.42;
  * along the lid and the knees land on the lip, the shins hanging down the
  * outside and the feet on the floor, never through the shell.
  */
-const SIT_Z = CASE.z - 0.12;
+const SIT_Z = CASE.z + 0.1;
 /** The floor line the others keep clear of: the case's footprint and a body's radius. */
 const KEEP_X = CASE.x + 0.39 + 0.42;
 

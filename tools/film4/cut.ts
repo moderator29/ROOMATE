@@ -48,6 +48,7 @@ const TRIM: Readonly<Record<string, number>> = {
   'check-in': 3.4,
   packing: 2.9,
   'window-seat': 3.4,
+  tomato: 2.5,
   gate: 3.2,
   platform: 3.8,
   beach: 3.4,
@@ -67,6 +68,8 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   'trolley',
   /* The riders slide through the carriage even on a frozen clock. */
   'train',
+  /* Film 3's own car still holds the driver's paws off the wheel. */
+  'tail',
   ...(process.env.FILM4_LEAVE_OUT ?? '').split(',').filter((id) => id !== ''),
 ]);
 /**

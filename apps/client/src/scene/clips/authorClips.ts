@@ -387,8 +387,8 @@ const SHAKEN: readonly BodyPart[] = [
   'neck',
 ];
 
-/** One clip, built on one rig. */
-export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): AnimationClip {
+/** One clip's tracks, built on one rig. */
+function buildTracks(def: AuthoredClipDef, rig: RigRest): KeyframeTrack[] {
   const solved = def.keys.map((key) => solve(rig, key.pose));
   const frames = Math.round(def.seconds * FPS) + 1;
   const times = new Float32Array(frames);
@@ -500,7 +500,25 @@ export function buildClip(name: string, def: AuthoredClipDef, rig: RigRest): Ani
       new QuaternionKeyframeTrack(`${bone.name}.quaternion`, Array.from(times), Array.from(values)),
     );
   }
-  return new AnimationClip(name, def.seconds, tracks);
+  return tracks;
+}
+
+/**
+ * A clip that is worked out the first time somebody plays it. There are
+ * dozens and a raccoon plays a handful: building every one for every model
+ * the moment it arrived held the whole page still. The mixer reads a clip's
+ * tracks only when it makes the action, so nothing else can tell. It is
+ * worked out from the source body, which has to stay at rest: whoever wants
+ * to pose a raccoon poses a clone of it, as `CharacterRig` does.
+ */
+function clipWhenPlayed(name: string, def: AuthoredClipDef, rig: RigRest): AnimationClip {
+  const clip = new AnimationClip(name, def.seconds, []);
+  let tracks: KeyframeTrack[] | null = null;
+  Object.defineProperty(clip, 'tracks', {
+    enumerable: true,
+    get: () => (tracks ??= buildTracks(def, rig)),
+  });
+  return clip;
 }
 
 /** The lowest floor joint's height, in the model's own space, as posed now. */
@@ -661,6 +679,7 @@ function measureMouth(
   if (head === undefined) return null;
   const skull = intoRoot(root, head.getWorldPosition(new Vector3())).clone();
   const v = new Vector3();
+  const toRoot = new Matrix4().copy(root.matrixWorld).invert();
   let best = null as Vector3 | null;
   root.traverse((child) => {
     if (!(child instanceof SkinnedMesh)) return;
@@ -668,7 +687,7 @@ function measureMouth(
     const position = mesh.geometry.getAttribute('position');
     if (position === undefined) return;
     for (let i = 0; i < position.count; i += 1) {
-      intoRoot(root, mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
+      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).applyMatrix4(toRoot);
       if (Math.abs(v.x - skull.x) * metres > MOUTH_HALF_WIDTH_M) continue;
       const up = (v.y - skull.y) * metres;
       if (up < -MOUTH_BELOW_SKULL_M || up > MOUTH_ABOVE_SKULL_M) continue;
@@ -685,38 +704,43 @@ function measureMouth(
 const swing = new Quaternion();
 const shinWorld = new Quaternion();
 const footWorld = new Quaternion();
+const swung = new Quaternion();
+const parentInverse = new Quaternion();
 const parentWorld = new Quaternion();
 const sideways = new Vector3();
 const LEVEL_UP = new Vector3(0, 1, 0);
 
-/** The lowest of these joints, in the model's own space. */
-function lowestOf(root: Object3D, joints: readonly Object3D[]): number {
-  root.updateMatrixWorld(true);
-  return Math.min(...joints.map((joint) => intoRoot(root, joint.getWorldPosition(at)).y));
+/**
+ * The lowest of these joints, in the model's own space, from the world
+ * matrices as they stand: whoever moved a bone has already carried it down.
+ * Posing the whole body again for each of the eighteen steps of a swing was
+ * most of the cost of putting a raccoon on screen.
+ */
+function lowestOf(toRoot: Matrix4, joints: readonly Object3D[]): number {
+  let low = Infinity;
+  for (const joint of joints) {
+    low = Math.min(low, at.setFromMatrixPosition(joint.matrixWorld).applyMatrix4(toRoot).y);
+  }
+  return low;
+}
+
+/** How the leg about to be swung stands now, in the world: read once, before the first step of a swing. */
+function readSwing(leg: SeatLeg): void {
+  leg.foot.getWorldQuaternion(footWorld);
+  leg.shin.getWorldQuaternion(shinWorld);
+  leg.shin.parent?.getWorldQuaternion(parentInverse).invert();
 }
 
 /**
- * Swings one shin forward about the knee by `angle` (radians) from its
- * local rotation `shinLocal`, the foot kept level as it was.
+ * Swings one shin forward about the knee by `angle` (radians) from where
+ * `readSwing` found it, the foot kept level as it was.
  */
-function swingShin(
-  leg: SeatLeg,
-  shinLocal: Quaternion,
-  footLocal: Quaternion,
-  angle: number,
-): void {
-  leg.shin.quaternion.copy(shinLocal);
-  leg.foot.quaternion.copy(footLocal);
-  leg.shin.updateWorldMatrix(true, true);
-  leg.foot.getWorldQuaternion(footWorld);
-  leg.shin.getWorldQuaternion(shinWorld);
-  const parent = leg.shin.parent;
-  if (parent === null) return;
-  parent.getWorldQuaternion(parentWorld);
+function swingShin(leg: SeatLeg, angle: number): void {
   swing.setFromAxisAngle(sideways, angle);
-  shinWorld.premultiply(swing);
-  leg.shin.quaternion.copy(parentWorld.invert().multiply(shinWorld));
-  leg.foot.quaternion.copy(shinWorld.clone().invert().multiply(footWorld));
+  swung.multiplyQuaternions(swing, shinWorld);
+  leg.shin.quaternion.multiplyQuaternions(parentInverse, swung);
+  leg.foot.quaternion.copy(swung).invert().multiply(footWorld);
+  leg.shin.updateWorldMatrix(false, true);
 }
 
 /**
@@ -746,6 +770,7 @@ function fitSeat(
   sideways.crossVectors(seat.forward, LEVEL_UP).normalize();
   /* Into world space for the swing: the model's own space may sit under a turned parent. */
   sideways.transformDirection(root.matrixWorld);
+  const toRoot = new Matrix4().copy(root.matrixWorld).invert();
   const target = new Vector3();
   const now = new Vector3();
   intended.forEach((want, f) => {
@@ -765,24 +790,24 @@ function fitSeat(
     parent.worldToLocal(now);
     parent.worldToLocal(target);
     hips.bone.position.add(target.sub(now));
+    hips.bone.updateWorldMatrix(false, true);
     values.set([hips.bone.position.x, hips.bone.position.y, hips.bone.position.z], f * 3);
     for (const leg of seat.legs) {
       const shinTrack = byPart.get(leg.shinPart);
       const footTrack = byPart.get(leg.footPart);
       if (shinTrack === undefined || footTrack === undefined || leg.contacts.length === 0) continue;
-      if (lowestOf(root, leg.contacts) >= seat.contactFloor) continue;
-      const shinLocal = leg.shin.quaternion.clone();
-      const footLocal = leg.foot.quaternion.clone();
+      if (lowestOf(toRoot, leg.contacts) >= seat.contactFloor) continue;
+      readSwing(leg);
       /* Bisect the swing: through the floor at nought, clear of it at the far end. */
       let low = 0;
       let high = SHIN_SWING_MAX;
       for (let i = 0; i < 18; i += 1) {
         const mid = (low + high) / 2;
-        swingShin(leg, shinLocal, footLocal, mid);
-        if (lowestOf(root, leg.contacts) < seat.contactFloor) low = mid;
+        swingShin(leg, mid);
+        if (lowestOf(toRoot, leg.contacts) < seat.contactFloor) low = mid;
         else high = mid;
       }
-      swingShin(leg, shinLocal, footLocal, high);
+      swingShin(leg, high);
       const s = leg.shin.quaternion;
       const t = leg.foot.quaternion;
       shinTrack.values.set([s.x, s.y, s.z, s.w], f * 4);
@@ -963,7 +988,7 @@ function fitReach(
 
 const built = new WeakMap<Object3D, readonly AnimationClip[]>();
 
-/** Every authored clip, built for this model once and shared. */
+/** Every authored clip for this model, each built once, when first played, and shared. */
 export function authoredClips(
   source: Object3D,
   fileClips: readonly AnimationClip[] = [],
@@ -974,7 +999,7 @@ export function authoredClips(
   const clips =
     rig === null
       ? []
-      : Object.entries(AUTHORED_CLIP_DEFS).map(([name, def]) => buildClip(name, def, rig));
+      : Object.entries(AUTHORED_CLIP_DEFS).map(([name, def]) => clipWhenPlayed(name, def, rig));
   built.set(source, clips);
   return clips;
 }

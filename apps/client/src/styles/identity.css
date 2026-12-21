@@ -105,52 +105,68 @@
   --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
 
-  /* ---------- The public site (docs/LANDING-BRIEF.md, 16 December) ---------- */
+  /* ---------- The public site (21 December: "one window is always on") ---------- */
   /*
-   * The landing, the guide and the legal pages are a brand surface, so they
-   * are drawn in the identity colours rather than the game's charcoal: the
-   * ROOMATE night violet, its gold, and a warm cream for text. Every text
-   * pair clears 4.5:1 on --site-night-1 (cream 16.9, soft 9.1, faint 5.0);
-   * gold carries only the one important key and the crown.
+   * Outside is a snowlit blue night, inside is lamplight on plaster, and the
+   * page walks between the two. Three grounds, each with its own ink:
    *
-   *   cinema   a scene arriving: the hero, a chapter, a curtain. Long and
-   *            calm at both ends, the way a film cut breathes.
-   *   film     the opening's whole choreography, crown to call to action.
+   *   night     the street. Blue, sampled from the game's own dusk; never violet.
+   *   snow      daylight on the pavement. Dark ink on cold white.
+   *   plaster   indoors. Dark ink on warm wall.
+   *
+   * `sections.module.css` re-points --site-text and friends per ground, so a
+   * component never asks which one it is standing on. Every text pair clears
+   * 4.5:1. Gold carries the one important key, the crown and lit windows.
+   *
+   *   cinema   a scene arriving. Long and calm at both ends.
+   *   film     a longer choreography, hero and curtain.
    */
-  --site-night-0: #0b0818;
-  --site-night-1: #120d26;
-  --site-night-2: #1a1336;
-  --site-night-3: #241b47;
-  --site-text: #f6f1e7;
-  --site-text-soft: #bdb6cf;
-  --site-text-faint: #8f88a8;
-  --site-line: color-mix(in srgb, #f6f1e7 10%, transparent);
-  --site-line-strong: color-mix(in srgb, #f6f1e7 22%, transparent);
+  --site-night-0: #070b17;
+  --site-night-1: #0c1224;
+  --site-night-2: #141c34;
+  --site-night-3: #202b4b;
+  --site-snow: #eef2f7;
+  --site-snow-shade: #d9e1ec;
+  --site-plaster: #f5ead9;
+  --site-plaster-shade: #e7d4ba;
+  --site-ink: #101a30;
+  --site-ink-soft: #435069;
+  --site-door: #1d4a3f;
+  --site-brick: #a5452e;
+  --site-text: #f7f3ea;
+  --site-text-soft: #bcc5da;
+  --site-text-faint: #8e99b5;
+  --site-surface: var(--site-night-2);
+  --site-line: color-mix(in srgb, var(--site-text) 12%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-text) 26%, transparent);
   --site-gold: var(--c-identity-gold);
   --site-gold-light: #ffd978;
-  --site-gold-deep: #cf8a10;
+  --site-gold-deep: #b9770a;
   --site-on-gold: #1a1208;
-  --site-violet: #8f7cf0;
+  --site-sky: #8fb4ff;
   --site-dusk: #ff9a5c;
-  --site-scrim: #07050f;
-  --site-font-display: 'Sora', 'Baloo 2', system-ui, sans-serif;
+  --site-scrim: #050812;
+  --site-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --site-font-text: 'Manrope', system-ui, sans-serif;
-  --site-font-headline: 'Bricolage Grotesque', 'Sora', system-ui, sans-serif;
+  --site-font-headline: var(--site-font-display);
   /*
-   * The site's type scale, fluid between a phone held sideways (390 px
-   * tall, so the hero headline follows the height as well as the width)
-   * and a wide desktop. Nothing reads under 14 px.
+   * The type scale, fluid from a 360 px phone to a 1920 px desk. The big
+   * sizes also follow the height, so a phone on its side still fits a
+   * headline. Nothing reads under 14 px.
    */
-  --site-t-hero: clamp(2.1rem, min(5.6vw, 9.6vh), 5.4rem);
-  --site-t-title: clamp(1.9rem, min(4.6vw, 9vh), 3.9rem);
-  --site-t-heading: clamp(1.2rem, 1.9vw, 1.6rem);
-  --site-t-lede: clamp(1rem, 1.25vw, 1.2rem);
+  --site-t-mega: clamp(3.5rem, min(13vw, 24vh), 12rem);
+  --site-t-hero: clamp(2.875rem, min(7.2vw, 13.5vh), 7rem);
+  --site-t-title: clamp(2.25rem, min(5.4vw, 11vh), 5rem);
+  --site-t-heading: clamp(1.375rem, 2.1vw, 2rem);
+  --site-t-lede: clamp(1.0625rem, 1.35vw, 1.3125rem);
   --site-t-body: 1rem;
-  --site-t-small: 0.875rem;
+  --site-t-small: 0.9375rem;
   --site-t-caption: 0.875rem;
-  --site-gutter: clamp(20px, 5vw, 72px);
-  --site-max: 1320px;
-  --site-section: clamp(88px, 14vh, 168px);
+  --site-gutter: clamp(20px, 5.5vw, 96px);
+  --site-max: 1440px;
+  --site-section: clamp(88px, 13vw, 208px);
+  --site-r: 16px;
+  --site-r-lg: 28px;
   --motion-cinema: 900ms;
   --motion-film: 1400ms;
   --ease-cinema: cubic-bezier(0.7, 0, 0.2, 1);

@@ -76,8 +76,6 @@ export function Gameplay(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead
           id="gameplay-title"
-          number={GAMEPLAY.number}
-          kicker={GAMEPLAY.kicker}
           title={GAMEPLAY.title}
           lede={GAMEPLAY.lede}
         />

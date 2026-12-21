@@ -4,7 +4,7 @@
  */
 
 import { cx } from '../../ui/cx.ts';
-import { NEWS } from '../copy/sections.ts';
+import { NEWS } from '../copy/story.ts';
 import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -16,10 +16,7 @@ export function News(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead
           id="news-title"
-          number={NEWS.number}
-          kicker={NEWS.kicker}
           title={NEWS.title}
-          lede={NEWS.lede}
         />
         <Reveal as="ul" className={styles.grid}>
           {NEWS.items.map((item, index) => (
@@ -34,7 +31,6 @@ export function News(): React.JSX.Element {
                 </div>
                 <div className={styles.words}>
                   <p className={styles.meta}>
-                    <span className={styles.tag}>{item.tag}</span>
                     <time dateTime={item.dateTime}>{item.date}</time>
                   </p>
                   <h3 className={styles.title}>{item.title}</h3>

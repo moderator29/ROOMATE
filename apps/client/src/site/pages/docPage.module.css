@@ -55,7 +55,7 @@
     ),
     radial-gradient(
       70% 90% at 80% 0%,
-      color-mix(in srgb, var(--site-violet) 30%, transparent),
+      color-mix(in srgb, var(--site-sky) 30%, transparent),
       transparent 70%
     );
 }
@@ -232,9 +232,9 @@
 .draft {
   margin-bottom: 28px;
   padding: 16px 18px;
-  border: 1px dashed var(--site-violet);
+  border: 1px dashed var(--site-sky);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--site-violet) 10%, transparent);
+  background: color-mix(in srgb, var(--site-sky) 10%, transparent);
 }
 
 .draft strong {
@@ -303,14 +303,14 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
-  border-left: 2px solid var(--site-violet);
+  border-left: 2px solid var(--site-sky);
   border-radius: 0 12px 12px 0;
-  background: color-mix(in srgb, var(--site-violet) 8%, transparent);
+  background: color-mix(in srgb, var(--site-sky) 8%, transparent);
   color: var(--site-text);
 }
 
 .reviewLabel {
-  color: var(--site-violet);
+  color: var(--site-sky);
   font-size: var(--site-t-caption);
   font-weight: 700;
   letter-spacing: 0.12em;

@@ -49,7 +49,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--site-gold), var(--site-violet) 60%, transparent);
+  background: linear-gradient(90deg, var(--site-gold), var(--site-sky) 60%, transparent);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 2.2s var(--ease-cinema);
@@ -116,8 +116,8 @@
 }
 
 .building::after {
-  background: var(--site-violet);
-  box-shadow: 0 0 12px var(--site-violet);
+  background: var(--site-sky);
+  box-shadow: 0 0 12px var(--site-sky);
 }
 
 .planned::after {

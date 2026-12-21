@@ -54,7 +54,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'devices',
         question: 'What can I play it on?',
         answer: [
-          'A phone held sideways, a tablet or a computer, in a modern browser. On a phone, the game asks you to turn it sideways: that is how it is played.',
+          'A phone, a tablet or a computer, in a modern browser. Hold the phone upright or turn it sideways: both work.',
           'You can also add it to your home screen, and it opens full screen like an app.',
         ],
       },

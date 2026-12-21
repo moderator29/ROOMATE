@@ -67,7 +67,7 @@ const GUIDE: DocContent = {
       blocks: [
         p('Press Play. The game opens in your browser; there is nothing to download.'),
         p(
-          'On a phone, hold it sideways. ROOMATE is played in landscape, and if you hold the phone upright the game asks you to turn it.',
+          'On a phone, hold it whichever way you like. Upright is the usual way to play; turn it sideways and you see more of the city.',
         ),
         p(
           'You are dealt your raccoon, then you dress it. You can play straight away as a guest, and your flat is saved on that device. Make an account to keep your flat on every device and to play with friends.',

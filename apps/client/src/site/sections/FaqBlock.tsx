@@ -5,7 +5,7 @@
 
 import { ChevronRight, Plus } from '../../ui/icons/site.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
-import { FAQ_BLOCK } from '../copy/sections.ts';
+import { FAQ_BLOCK } from '../copy/story.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
@@ -23,8 +23,6 @@ export function FaqBlock(): React.JSX.Element {
         <div>
           <SectionHead
             id="faq-title"
-            number={FAQ_BLOCK.number}
-            kicker={FAQ_BLOCK.kicker}
             title={FAQ_BLOCK.title}
           />
           <SiteLink href="/faq" className={shared.ghostKey} testId="site-faq-all">

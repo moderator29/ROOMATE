@@ -7,7 +7,8 @@
 
 import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { COMING, STATUS_LABEL, type Status } from '../copy/sections.ts';
+import { STATUS_LABEL, type Status } from '../copy/sections.ts';
+import { COMING } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
@@ -26,12 +27,10 @@ export function Coming(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead
           id="coming-title"
-          number={COMING.number}
-          kicker={COMING.kicker}
           title={COMING.title}
           lede={COMING.lede}
         />
-        <div className={styles.filters} role="group" aria-label={COMING.filterLabel}>
+        <div className={styles.filters} role="group" aria-label={COMING.pick}>
           {[null, ...STAGES].map((stage) => (
             <button
               key={stage ?? 'all'}
@@ -42,7 +41,7 @@ export function Coming(): React.JSX.Element {
                 setOnly(stage);
               }}
             >
-              {stage === null ? COMING.all : STATUS_LABEL[stage]}
+              {stage === null ? COMING.key : STATUS_LABEL[stage]}
             </button>
           ))}
         </div>

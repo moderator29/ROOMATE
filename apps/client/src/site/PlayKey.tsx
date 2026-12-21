@@ -1,11 +1,10 @@
 /**
  * The gold key: the one important action on every site page. It is a link
- * to `/play` (it works with no script, and opens in a new tab on request),
- * pressed in the page it closes the crown curtain from where it was
- * pressed. On a desktop pointer it leans a few pixels toward the cursor.
+ * to `/play` (it works with no script, and opens in a new tab on request);
+ * pressed in the page it closes the curtain from where it was pressed.
  */
 
-import { useRef, type MouseEvent, type PointerEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { cx } from '../ui/cx.ts';
 import { ChevronRight } from '../ui/icons/site.ts';
 import { useCurtain } from './curtain/curtainStore.ts';
@@ -22,8 +21,6 @@ export interface PlayKeyProps {
   readonly testId?: string | undefined;
 }
 
-const LEAN_PX = 6;
-
 export function PlayKey({
   label,
   line,
@@ -33,7 +30,6 @@ export function PlayKey({
   testId,
 }: PlayKeyProps): React.JSX.Element {
   const close = useCurtain((s) => s.close);
-  const key = useRef<HTMLAnchorElement>(null);
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
@@ -43,32 +39,15 @@ export function PlayKey({
     close(route, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
 
-  const onMove = (event: PointerEvent<HTMLAnchorElement>): void => {
-    if (event.pointerType !== 'mouse' || key.current === null) return;
-    const box = key.current.getBoundingClientRect();
-    const dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
-    const dy = (event.clientY - (box.top + box.height / 2)) / (box.height / 2);
-    key.current.style.setProperty('--lean-x', `${(dx * LEAN_PX).toFixed(1)}px`);
-    key.current.style.setProperty('--lean-y', `${(dy * LEAN_PX * 0.6).toFixed(1)}px`);
-  };
-
-  const onLeave = (): void => {
-    key.current?.style.setProperty('--lean-x', '0px');
-    key.current?.style.setProperty('--lean-y', '0px');
-  };
-
   return (
     <a
-      ref={key}
       href={`/play#${route}`}
       className={cx(styles.key, styles[size], className)}
       onClick={onClick}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
       data-testid={testId}
     >
       <span className={styles.text}>
-        <span className={styles.label}>{label}</span>
+        <span>{label}</span>
         {line === undefined ? null : <span className={styles.line}>{line}</span>}
       </span>
       <span className={styles.arrow} aria-hidden="true">

@@ -6,7 +6,7 @@
 import { BookOpen, UserPlus } from '../../ui/icons/site.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { Crown } from '../brand/Crown.tsx';
-import { FINAL } from '../copy/sections.ts';
+import { FINAL } from '../copy/story.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { SiteLink } from '../SiteLink.tsx';
 import { useInView } from '../useInView.ts';
@@ -23,7 +23,6 @@ export function Final(): React.JSX.Element {
         <img className={styles.picture} src="/media/hero-still.webp" alt="" loading="lazy" />
         <span className={styles.shade} aria-hidden="true" />
         <Crown size={44} reveal={seen} className={styles.crown} />
-        <p className={styles.kicker}>{FINAL.kicker}</p>
         <h2 id="final-title" className={styles.title}>
           {FINAL.title}
         </h2>

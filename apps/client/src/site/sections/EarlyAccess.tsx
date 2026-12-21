@@ -7,7 +7,7 @@
 import { useState, type FormEvent } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { Check, ChevronRight, Mail } from '../../ui/icons/site.ts';
-import { EARLY } from '../copy/sections.ts';
+import { EARLY } from '../copy/story.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -67,8 +67,6 @@ export function EarlyAccess(): React.JSX.Element {
       <div className={cx(shared.inner, styles.wrap)}>
         <SectionHead
           id="early-title"
-          number={EARLY.number}
-          kicker={EARLY.kicker}
           title={EARLY.title}
           lede={EARLY.lede}
         />

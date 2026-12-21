@@ -1,47 +1,25 @@
 /**
  * Seven in the morning on Market Row.
  *
- * The greeting is set across the whole street, behind the flatmates and in
- * front of the city, so the words stand in the world. Each flatmate is its
- * own cut-out: tap one and it says where it was. As the page leaves, the
- * layers part at their own depths and the street comes closer.
+ * The greeting is set across the whole street, over the sky and behind the
+ * flatmates' ears: the scene is one render in two aligned files and the
+ * words go between them. Tap a flatmate and it says where it was. As the
+ * page leaves, the street comes closer and the words sink behind it.
  */
 
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { useScene } from '../day/useScene.ts';
-import { HERO_CAST, HERO_PLATE } from '../media/landingPictures.ts';
+import { HERO_CAST, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
+import { placed } from '../media/place.ts';
+import place from '../media/place.module.css';
+import scene from '../media/scene.module.css';
+import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
 import styles from './hero.module.css';
-
-/** A bank of snow in front of the flatmates, lit from the left. The words stand on it. */
-function Drift({
-  className,
-  box,
-  shape,
-}: {
-  readonly className: string | undefined;
-  readonly box: string;
-  readonly shape: string;
-}): React.JSX.Element {
-  const id = useId();
-  return (
-    <svg className={className} viewBox={box} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0.35">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="var(--site-snow)" />
-          <stop offset="0.8" stopColor="var(--site-snow-shade)" />
-          <stop offset="1" stopColor="var(--site-snow)" />
-        </linearGradient>
-      </defs>
-      <path d={shape} fill={`url(#${id})`} />
-    </svg>
-  );
-}
 
 export function Hero(): React.JSX.Element {
   const signedIn = useSiteAccount((s) => s.status === 'signedIn');
@@ -49,15 +27,17 @@ export function Hero(): React.JSX.Element {
   const returning = useSiteAccount((s) => s.returning);
   const [talking, setTalking] = useState<string | null>(null);
   const section = useRef<HTMLElement>(null);
-  const plate = useRef<HTMLDivElement>(null);
-  const words = useRef<HTMLHeadingElement>(null);
-  const cast = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLDivElement>(null);
+  const front = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
 
   useScene(section, (p) => {
-    if (plate.current === null || words.current === null || cast.current === null) return;
-    plate.current.style.transform = `translate3d(0, ${(p * 10).toFixed(2)}%, 0) scale(${(1 + p * 0.12).toFixed(4)})`;
-    words.current.style.transform = `translate3d(0, ${(p * 46).toFixed(2)}%, 0)`;
-    cast.current.style.transform = `translate3d(0, ${(p * -4).toFixed(2)}%, 0) scale(${(1 + p * 0.1).toFixed(4)})`;
+    const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
+    if (back.current !== null) back.current.style.transform = near;
+    if (front.current !== null) front.current.style.transform = near;
+    if (title.current !== null) {
+      title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
+    }
   });
 
   return (
@@ -68,22 +48,20 @@ export function Hero(): React.JSX.Element {
       aria-labelledby="hero-title"
       data-testid="site-hero"
     >
-      <div className={styles.stage}>
-        <div ref={plate} className={styles.plate}>
-          <picture>
-            <source media="(orientation: portrait)" srcSet={HERO_PLATE.tall} />
-            <img src={HERO_PLATE.wide} alt="" fetchPriority="high" decoding="async" />
-          </picture>
+      <div className={cx(scene.stage, styles.stage)}>
+        <div ref={back} className={cx(scene.box, styles.box)}>
+          <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
         </div>
+        <span className={styles.dawn} aria-hidden="true" />
 
         <h1
           id="hero-title"
-          ref={words}
+          ref={title}
           className={styles.title}
           aria-label={HERO.headline.join(' ')}
         >
           {HERO.headline.map((word, index) => (
-            <span key={word} className={styles.word}>
+            <span key={word} className={styles.word} aria-hidden="true">
               <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
                 {word}
               </span>
@@ -91,17 +69,24 @@ export function Hero(): React.JSX.Element {
           ))}
         </h1>
 
-        <div ref={cast} className={styles.cast} role="group" aria-label={HERO.castLabel}>
+        <div
+          ref={front}
+          className={cx(scene.box, styles.box, styles.front)}
+          role="group"
+          aria-label={HERO.castLabel}
+        >
+          <TwoWay picture={HERO_CAST} alt="" className={scene.picture} first />
           {HERO.cast.map((member, index) => {
+            const spot = HERO_SPOTS[member.id];
             const on = talking === member.id;
+            if (spot === undefined) return null;
             return (
               <button
                 key={member.id}
                 type="button"
-                className={cx(styles.member, on && styles.memberOn)}
-                style={vars({ '--i': String(index) })}
+                className={cx(place.rect, styles.member)}
+                style={placed(spot)}
                 aria-label={member.name}
-                aria-expanded={on}
                 aria-describedby={on ? 'hero-says' : undefined}
                 onClick={() => {
                   setTalking(on ? null : member.id);
@@ -117,22 +102,10 @@ export function Hero(): React.JSX.Element {
                     {member.line}
                   </span>
                 ) : null}
-                <img src={HERO_CAST[member.id]} alt="" width={384} height={557} />
               </button>
             );
           })}
         </div>
-
-        <Drift
-          className={styles.driftWide}
-          box="0 0 1440 460"
-          shape="M0 62C96 30 226 34 338 98c96 55 150 146 262 196 128 57 300 40 452 44 150 4 262 40 388 26v96H0Z"
-        />
-        <Drift
-          className={styles.driftTall}
-          box="0 0 390 320"
-          shape="M0 26c54-20 104-12 158 6 74 24 142 8 232-20v308H0Z"
-        />
 
         <div className={styles.words}>
           <p className={styles.turn}>{HERO.turn}</p>

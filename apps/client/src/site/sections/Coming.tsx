@@ -1,82 +1,73 @@
 /**
- * What's coming: the roadmap as three stages on one track (in the game,
- * being built, planned) with a light that runs along it when it is reached,
- * and the work under each stage. A filter narrows it to one stage. The list
- * lives in `copy/sections.ts`, so moving a thing on is one word.
+ * Eight in the evening: a building across the road with its lights on.
+ *
+ * Every window is a thing. A lit one is in the game today, a half-lit one
+ * is being built and a dark one is only planned. They come on one after
+ * another as the building is reached; a tap opens the blind and says what
+ * is inside. The list is `copy/story.ts`, so moving a thing on is one word.
  */
 
 import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
+import { vars } from '../../ui/style.ts';
 import { STATUS_LABEL, type Status } from '../copy/sections.ts';
 import { COMING } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
-import { StatusBadge } from './StatusBadge.tsx';
 import shared from './sections.module.css';
 import styles from './coming.module.css';
 
-const STAGES: readonly Status[] = ['available', 'building', 'planned'];
+const ORDER: readonly Status[] = ['available', 'building', 'planned'];
 
 export function Coming(): React.JSX.Element {
-  const [ref, seen] = useInView<HTMLDivElement>();
-  const [only, setOnly] = useState<Status | null>(null);
-  const stages = only === null ? STAGES : STAGES.filter((stage) => stage === only);
-
+  const [ref, seen] = useInView<HTMLUListElement>('0px 0px -25% 0px');
+  const [open, setOpen] = useState<string | null>(null);
   return (
-    <section id="s-coming" className={shared.section} aria-labelledby="coming-title">
-      <div className={shared.inner}>
+    <section
+      id="s-coming"
+      className={cx(shared.section, shared.evening, styles.coming)}
+      aria-labelledby="coming-title"
+    >
+      <div className={cx(shared.inner, styles.top)}>
         <SectionHead
           id="coming-title"
           title={COMING.title}
           lede={COMING.lede}
+          className={styles.head}
         />
-        <div className={styles.filters} role="group" aria-label={COMING.pick}>
-          {[null, ...STAGES].map((stage) => (
-            <button
-              key={stage ?? 'all'}
-              type="button"
-              className={cx(styles.filter, only === stage && styles.filterOn)}
-              aria-pressed={only === stage}
-              onClick={() => {
-                setOnly(stage);
-              }}
-            >
-              {stage === null ? COMING.key : STATUS_LABEL[stage]}
-            </button>
+        <ul className={styles.key} aria-label={COMING.key}>
+          {ORDER.map((status) => (
+            <li key={status} className={cx(shared.badge, shared[status])}>
+              {COMING.meaning[status]}
+            </li>
           ))}
-        </div>
-
-        <div ref={ref} className={cx(styles.track, seen && styles.trackOn)}>
-          <span className={styles.rail} aria-hidden="true">
-            <span className={styles.railFill} />
-          </span>
-          <div className={styles.stages} data-count={stages.length}>
-            {stages.map((stage, column) => (
-              <div key={stage} className={styles.stage}>
-                <p className={styles.stageHead}>
-                  <span className={cx(styles.node, styles[stage])} aria-hidden="true" />
-                  {STATUS_LABEL[stage]}
-                </p>
-                <ul className={styles.items}>
-                  {COMING.items
-                    .filter((item) => item.status === stage)
-                    .map((item, row) => (
-                      <li
-                        key={item.id}
-                        className={styles.item}
-                        style={{ '--i': column * 3 + row } as React.CSSProperties}
-                      >
-                        <StatusBadge status={item.status} className={styles.badge} />
-                        <h3 className={styles.itemTitle}>{item.title}</h3>
-                        <p className={styles.itemBody}>{item.body}</p>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
+        </ul>
       </div>
+      <ul ref={ref} className={cx(styles.house, seen && styles.on)} aria-label={COMING.pick}>
+        {COMING.items.map((item, index) => {
+          const chosen = open === item.id;
+          return (
+            <li key={item.id} style={vars({ '--i': String((index * 7) % 10) })}>
+              <button
+                type="button"
+                className={cx(styles.window, styles[item.status], chosen && styles.open)}
+                aria-expanded={chosen}
+                onClick={() => {
+                  setOpen(chosen ? null : item.id);
+                }}
+                data-testid={`site-coming-${item.id}`}
+              >
+                <span className={styles.light} aria-hidden="true" />
+                <span className={styles.name}>{item.title}</span>
+                <span className={styles.inside} hidden={!chosen}>
+                  {item.body}
+                </span>
+                <span className={styles.status}>{STATUS_LABEL[item.status]}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

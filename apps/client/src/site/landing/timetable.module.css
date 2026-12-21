@@ -38,18 +38,24 @@
   font-weight: 650;
 }
 
+.close {
+  composes: press from '../keys.module.css';
+}
+
+.key {
+  composes: press from '../keys.module.css';
+}
+
 .close,
 .key {
   min-height: 48px;
   padding: 0 20px;
-  border: 0;
   border-radius: var(--site-r);
   background: var(--site-ink);
   color: var(--site-snow);
   font-family: var(--site-font-text);
   font-size: 1rem;
   font-weight: 650;
-  cursor: pointer;
 }
 
 .key {
@@ -82,7 +88,7 @@
 }
 
 .time {
-  color: #2b4468;
+  color: var(--site-ink-soft);
   font-size: 0.62em;
   font-stretch: 100%;
   font-variant-numeric: tabular-nums;

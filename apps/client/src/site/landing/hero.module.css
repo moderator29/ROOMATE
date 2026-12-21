@@ -1,11 +1,11 @@
 /*
- * Seven in the morning. Four layers in one stage: the street, the greeting,
- * the flatmates and the way in. Everything that moves is a transform.
+ * Seven in the morning. The street, the greeting, the flatmates in front of
+ * the greeting, and the way in, set straight on the snow.
  */
 
 .hero {
   position: relative;
-  height: 135svh;
+  height: 140svh;
   background: var(--site-snow);
   color: var(--site-ink);
 }
@@ -13,46 +13,35 @@
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
-  min-height: 560px;
-  overflow: hidden;
 }
 
-.plate {
-  position: absolute;
-  inset: 0;
+.box {
+  --fx: 0.8;
+  --fy: 0.6;
+
+  transform-origin: 68% 70%;
   will-change: transform;
 }
 
-.plate img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 100%;
-}
-
-/* The sun coming up over the picture, once. */
-.plate::after {
-  content: '';
+/* The light coming up over the street, once. */
+.dawn {
   position: absolute;
   inset: 0;
   background: var(--site-evening);
   opacity: 0;
-  animation: sunrise var(--motion-film) var(--ease-smooth) both;
+  pointer-events: none;
+  animation: dawn var(--motion-film) var(--ease-smooth) both;
 }
 
 /* ---------- The greeting ---------- */
 
 .title {
   position: absolute;
-  top: clamp(88px, 13svh, 170px);
+  top: clamp(84px, 11.5svh, 150px);
   right: 0;
   left: 0;
   margin: 0;
-  padding: 0 var(--site-gutter);
-  color: var(--site-ink);
-  font-size: min(10.7vw, 34svh);
+  font-size: min(12vw, 34svh);
   font-stretch: var(--site-wide);
   font-weight: 850;
   line-height: 0.82;
@@ -76,63 +65,24 @@
 .wordInner {
   display: inline-block;
   animation: rise var(--motion-film) var(--ease-enter) both;
-  animation-delay: calc(120ms + var(--i) * 110ms);
+  animation-delay: calc(80ms + var(--i) * 110ms);
 }
 
 /* ---------- The flatmates ---------- */
 
-.cast {
-  position: absolute;
-  right: 3vw;
-  bottom: 9svh;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  height: 60svh;
-  transform-origin: 60% 100%;
-  will-change: transform;
+.front {
+  pointer-events: none;
 }
 
 .member {
-  position: relative;
-  height: 100%;
-  margin: 0 -5.6svh;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  animation: arrive var(--motion-film) var(--ease-enter) both;
-  animation-delay: calc(360ms + var(--i) * 110ms);
-}
-
-.member:nth-child(2),
-.member:nth-child(4) {
-  height: 92%;
-}
-
-.member img {
-  display: block;
-  width: auto;
-  height: 100%;
-  transform-origin: 50% 100%;
-  transition: transform var(--motion-smooth) var(--ease-smooth);
-}
-
-.memberOn img {
-  transform: scale(1.05);
-}
-
-@media (hover: hover) {
-  .member:hover img {
-    transform: scale(1.03);
-  }
+  composes: press from '../keys.module.css';
+  pointer-events: auto;
 }
 
 .says {
   position: absolute;
   z-index: 2;
-  bottom: 96%;
+  bottom: 88%;
   left: 50%;
   width: max-content;
   max-width: min(260px, 56vw);
@@ -156,39 +106,18 @@
   transform-origin: 100% 100%;
 }
 
-/* ---------- The snow they stand in, and the words stand on ---------- */
-
-.driftWide,
-.driftTall {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
-.driftWide {
-  height: 53svh;
-}
-
-.driftTall {
-  display: none;
-  height: 38svh;
-}
-
 /* ---------- The way in ---------- */
 
 .words {
   position: absolute;
-  bottom: clamp(32px, 7svh, 88px);
-  left: var(--site-gutter);
-  max-width: min(31vw, 560px);
+  bottom: clamp(28px, 6svh, 72px);
+  left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  width: min(32vw, 580px);
 }
 
 .turn {
   margin: 0;
-  font-size: clamp(1.75rem, 2.7vw, 3.5rem);
+  font-size: clamp(1.625rem, 2.6vw, 3.25rem);
   font-stretch: var(--site-wide);
   font-weight: 800;
   line-height: 1;
@@ -197,8 +126,8 @@
 }
 
 .lede {
-  max-width: 27rem;
-  margin: 20px 0 28px;
+  max-width: 26rem;
+  margin: 18px 0 26px;
   font-size: var(--site-t-lede);
   font-weight: 500;
   line-height: 1.4;
@@ -208,7 +137,7 @@
 .turn,
 .lede,
 .go {
-  animation: settle var(--motion-cinema) var(--ease-enter) 720ms both;
+  animation: settle var(--motion-cinema) var(--ease-enter) 620ms both;
 }
 
 .go {
@@ -223,22 +152,15 @@
   font-weight: 500;
 }
 
-@keyframes sunrise {
+@keyframes dawn {
   from {
-    opacity: 0.75;
+    opacity: 0.6;
   }
 }
 
 @keyframes rise {
   from {
     transform: translateY(110%);
-  }
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(18%);
   }
 }
 
@@ -256,11 +178,19 @@
   }
 }
 
-/* A phone held upright: two lines of greeting, the flat in the middle, Play under the thumb. */
+/* Upright: two lines of greeting, the flatmates under it, Play under the thumb. */
 @media (max-aspect-ratio: 1/1) {
+  .box {
+    --fx: 0.5;
+    --fy: 0;
+
+    transform-origin: 50% 60%;
+  }
+
   .title {
-    top: clamp(76px, 11svh, 150px);
-    font-size: min(17.6vw, 19svh);
+    top: 10.5svh;
+    left: var(--site-gutter);
+    font-size: min(18vw, 11.5svh);
     line-height: 0.86;
     text-align: left;
   }
@@ -271,38 +201,22 @@
     margin-left: -0.06em;
   }
 
-
-
-  .cast {
-    right: 0;
-    bottom: 32svh;
-    left: 0;
-    justify-content: center;
-    height: min(37svh, 76vw);
-  }
-
-  .member {
-    margin: 0 -8.6vw;
-  }
-
-  .driftWide {
-    display: none;
-  }
-
-  .driftTall {
-    display: block;
-  }
-
   .words {
     right: var(--site-gutter);
-    bottom: max(20px, env(safe-area-inset-bottom, 0px));
-    max-width: none;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+
+  .turn {
+    font-size: min(5.6vw, 3.4svh, 3rem);
+    white-space: nowrap;
   }
 
   .lede {
-    max-width: 32rem;
-    margin: 10px 0 18px;
-    font-size: 1.0625rem;
+    max-width: 34rem;
+    margin: 8px 0 14px;
+    font-size: clamp(1rem, 2.1svh, 1.375rem);
+    line-height: 1.35;
   }
 
   .play {
@@ -312,30 +226,28 @@
 
 /* A phone on its side: short, so the greeting shrinks and the lede goes. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .stage {
-    min-height: 0;
-  }
-
   .title {
-    top: 56px;
-    font-size: min(10vw, 30svh);
+    top: 58px;
+    font-size: min(9.5vw, 24svh);
   }
 
   .words {
     bottom: 16px;
+    width: 38vw;
   }
 
   .turn {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
   }
 
   .lede {
-    margin: 6px 0 12px;
+    margin: 6px 0 10px;
     font-size: 0.9375rem;
+    line-height: 1.3;
   }
 
-  .cast {
-    height: 60svh;
+  .play {
+    min-height: 52px;
   }
 }
 
@@ -344,9 +256,8 @@
     height: auto;
   }
 
-  .plate::after,
+  .dawn,
   .wordInner,
-  .member,
   .turn,
   .lede,
   .go,

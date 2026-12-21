@@ -1,0 +1,39 @@
+/*
+ * A full-screen picture as a box with the picture's own shape, so anything
+ * placed on it in per cent stays on the thing it points at, whatever the
+ * screen crops. The stage is a size container; the box always covers it.
+ */
+
+.stage {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.box {
+  --w: max(100cqw, 177.78cqh);
+  --h: max(100cqh, 56.25cqw);
+
+  position: absolute;
+  top: calc((100cqh - var(--h)) * var(--fy, 0.5));
+  left: calc((100cqw - var(--w)) * var(--fx, 0.5));
+  width: var(--w);
+  height: var(--h);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .box {
+    --w: max(100cqw, 50cqh);
+    --h: max(100cqh, 200cqw);
+  }
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

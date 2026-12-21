@@ -118,6 +118,11 @@
    *   cinema   a scene arriving. Long and calm at both ends.
    *   film     a longer choreography, the hero and the blinds.
    */
+  /* The official mark's own colours, from public/brand/wordmark.svg. */
+  --c-mark-ink: #120e26;
+  --c-mark-shade: #c8830d;
+  --c-mark-pearl: #fff6e4;
+  --site-pearl-light: #fff6da;
   --site-snow: #f3f7fc;
   --site-snow-shade: #dde7f3;
   --site-noon: #c4def7;
@@ -129,12 +134,15 @@
   --site-sunrise: #ffd3bd;
   --site-sunrise-shade: #fbb999;
   --site-evening: #1f3a78;
+  --site-evening-shade: #2c4a90;
   --site-night-0: #050a17;
   --site-night-1: #0d1730;
   --site-night-2: #16244a;
   --site-night-3: #243565;
   --site-ink: #0d1730;
   --site-ink-soft: #37435e;
+  /* Soft text on the warm hours. */
+  --site-ink-warm: #3a2410;
   --site-text: #ffffff;
   --site-text-soft: #ccd6ec;
   --site-text-faint: #9dabc9;
@@ -158,7 +166,7 @@
    * headline. Nothing reads under 14 px.
    */
   --site-t-mega: clamp(3rem, 16.4vw, 19rem);
-  --site-t-title: clamp(2.125rem, min(6vw, 13vh), 6.5rem);
+  --site-t-title: max(min(11.4vw, 13vh, 3.5rem), clamp(2.125rem, min(6vw, 13vh), 6.5rem));
   --site-t-hero: var(--site-t-title);
   --site-t-heading: clamp(1.375rem, 2.2vw, 2.25rem);
   --site-t-lede: clamp(1.125rem, 1.45vw, 1.5rem);

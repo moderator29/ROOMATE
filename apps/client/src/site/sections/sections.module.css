@@ -24,7 +24,7 @@
 .sunrise {
   --site-text: var(--site-ink);
   --site-text-soft: var(--site-ink-soft);
-  --site-text-faint: #46536f;
+  --site-text-faint: var(--site-ink-soft);
   --site-line: color-mix(in srgb, var(--site-ink) 16%, transparent);
   --site-line-strong: color-mix(in srgb, var(--site-ink) 40%, transparent);
 
@@ -45,30 +45,30 @@
 
 .plaster {
   --site-surface: var(--site-plaster-shade);
-  --site-text-soft: #4a3d24;
-  --site-text-faint: #5a4a2c;
+  --site-text-soft: var(--site-ink-warm);
+  --site-text-faint: var(--site-ink-warm);
 
   background: var(--site-plaster);
 }
 
 .dusk {
   --site-surface: var(--site-dusk-shade);
-  --site-text-soft: #3a1f0c;
-  --site-text-faint: #3a1f0c;
+  --site-text-soft: var(--site-ink-warm);
+  --site-text-faint: var(--site-ink-warm);
 
   background: var(--site-dusk);
 }
 
 .sunrise {
   --site-surface: var(--site-sunrise-shade);
-  --site-text-soft: #4b2c22;
-  --site-text-faint: #5b382c;
+  --site-text-soft: var(--site-ink-warm);
+  --site-text-faint: var(--site-ink-warm);
 
   background: var(--site-sunrise);
 }
 
 .evening {
-  --site-surface: #2c4a90;
+  --site-surface: var(--site-evening-shade);
 
   background: var(--site-evening);
 }
@@ -202,20 +202,19 @@
 /* ---------- The quiet key ---------- */
 
 .ghostKey {
+  composes: press from '../keys.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 52px;
   padding: 0 24px;
-  border: 0;
   border-radius: var(--site-r);
   background: color-mix(in srgb, var(--site-text) 10%, transparent);
   color: var(--site-text);
   font-family: var(--site-font-display);
   font-size: 1.0625rem;
   font-weight: 650;
-  cursor: pointer;
   transition:
     color var(--motion-state) var(--ease-smooth),
     background-color var(--motion-state) var(--ease-smooth),

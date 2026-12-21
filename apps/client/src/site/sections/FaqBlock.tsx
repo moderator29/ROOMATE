@@ -1,13 +1,15 @@
 /**
- * Four questions on the landing, opened in place, and the way to the full
- * FAQ page. Native disclosure, so it works by keyboard and without script.
+ * Three in the morning: the questions people lie awake with. Choosing one
+ * opens the fridge, and the answer is in the light. On a wide screen the
+ * open door stands beside the questions; on a phone it opens under the one
+ * that was asked.
  */
 
-import { ChevronRight, Plus } from '../../ui/icons/site.ts';
+import { useState } from 'react';
+import { cx } from '../../ui/cx.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
 import { FAQ_BLOCK } from '../copy/story.ts';
 import { SiteLink } from '../SiteLink.tsx';
-import { Reveal } from './Reveal.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './faq.module.css';
@@ -17,40 +19,41 @@ const ITEMS = FAQ.flatMap((group) => group.items).filter((item) =>
 );
 
 export function FaqBlock(): React.JSX.Element {
+  const [open, setOpen] = useState(ITEMS[0]?.id);
   return (
-    <section id="s-faq" className={shared.section} aria-labelledby="faq-title">
-      <div className={`${shared.inner} ${styles.layout}`}>
-        <div>
-          <SectionHead
-            id="faq-title"
-            title={FAQ_BLOCK.title}
-          />
-          <SiteLink href="/faq" className={shared.ghostKey} testId="site-faq-all">
-            {FAQ_BLOCK.all}
-            <ChevronRight size={16} />
-          </SiteLink>
-        </div>
-        <Reveal className={styles.list}>
-          {ITEMS.map((item, index) => (
-            <details
-              key={item.id}
-              className={styles.item}
-              style={{ '--i': index } as React.CSSProperties}
-            >
-              <summary className={styles.question}>
-                {item.question}
-                <span className={styles.sign} aria-hidden="true">
-                  <Plus size={18} />
-                </span>
-              </summary>
-              <div className={styles.answer}>
-                {item.answer.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-            </details>
-          ))}
-        </Reveal>
+    <section id="s-faq" className={cx(shared.section, shared.late)} aria-labelledby="faq-title">
+      <div className={shared.inner}>
+        <SectionHead id="faq-title" title={FAQ_BLOCK.title} className={styles.head} />
+        <ul className={styles.list}>
+          {ITEMS.map((item) => {
+            const on = item.id === open;
+            return (
+              <li key={item.id}>
+                <h3 className={styles.ask}>
+                  <button
+                    type="button"
+                    className={styles.question}
+                    aria-expanded={on}
+                    aria-controls={`faq-${item.id}`}
+                    onClick={() => {
+                      setOpen(item.id);
+                    }}
+                  >
+                    {item.question}
+                  </button>
+                </h3>
+                <div id={`faq-${item.id}`} className={styles.fridge} hidden={!on}>
+                  {item.answer.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <SiteLink href="/faq" className={shared.ghostKey} testId="site-faq-all">
+          {FAQ_BLOCK.all}
+        </SiteLink>
       </div>
     </section>
   );

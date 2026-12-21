@@ -10,10 +10,10 @@
 import type { Status } from './sections.ts';
 
 export const FLAT = {
-  title: 'Flat 3B. Mind the dishes.',
-  lede: 'Home, technically. Four raccoons, one fridge and a rota nobody follows.',
+  title: 'This is your flat. Sorry.',
+  lede: 'Four raccoons, one fridge and a rota nobody follows.',
   hint: 'Tap anything that looks suspicious.',
-  sceneLabel: 'Flat 3B at night, seen from the window, with the flatmates at home',
+  sceneLabel: 'Flat 3B seen from the window: a kitchen, a sofa and the flatmates',
   spotsLabel: 'Things in the flat',
   spots: [
     {
@@ -39,85 +39,30 @@ export const FLAT = {
   ],
 } as const;
 
-export interface DayMoment {
-  readonly id: string;
-  /** Minutes after midnight, for the clock's hands. */
-  readonly at: number;
-  readonly time: string;
-  readonly title: string;
-  readonly line: string;
-}
-
-export const DAY = {
-  title: 'One day in 3B',
-  lede: 'Drag the clock, or just keep scrolling.',
-  dial: 'Time of day in the flat',
-  sceneLabel: 'The flat at',
-  moments: [
-    {
-      id: 'morning',
-      at: 7 * 60,
-      time: '07:00',
-      title: 'The bathroom queue',
-      line: 'Four raccoons, one shower. Being first is a personality.',
-    },
-    {
-      id: 'midday',
-      at: 13 * 60,
-      time: '13:00',
-      title: 'Somebody has to work',
-      line: 'Take a shift and earn the rent. The Freeloader wishes you luck.',
-    },
-    {
-      id: 'evening',
-      at: 18 * 60 + 30,
-      time: '18:30',
-      title: 'Dinner, allegedly',
-      line: 'You bought it and you cooked it. You will be eating a quarter of it.',
-    },
-    {
-      id: 'night',
-      at: 22 * 60,
-      time: '22:00',
-      title: 'House meeting',
-      line: 'Chores are on the agenda. So is what happened to the yoghurt.',
-    },
-    {
-      id: 'late',
-      at: 27 * 60,
-      time: '03:00',
-      title: 'One window still on',
-      line: 'Everyone is asleep. The fridge light says otherwise.',
-    },
-  ] satisfies readonly DayMoment[],
-} as const;
-
 /** The weekly rent on the flat. `story.test.ts` holds it to `ECONOMY`. */
 export const RENT_COINS = 1200;
 
 export const TOGETHER = {
-  title: 'Bring real roommates. Split a real bill.',
-  lede: 'Invite friends into your flat. Same kitchen, same mess, same rent day.',
-  bill: 'Flat 3B, weekly rent',
-  rent: 'Rent',
-  people: 'Split between',
-  each: 'Each of you owes',
-  coins: 'coins',
-  fewer: 'One roommate fewer',
-  more: 'One roommate more',
+  title: 'Rent is due. Who has it?',
+  lede: 'Bring real friends into the flat and split a 1200 coin week. Tap one to send them home.',
+  friendsLabel: 'Who is home on rent day',
+  friends: [
+    { id: 'bosslady', name: 'The Boss Lady' },
+    { id: 'freeloader', name: 'The Freeloader' },
+    { id: 'boss', name: 'The Boss' },
+    { id: 'nightowl', name: 'The Night Owl' },
+  ],
+  each: 'coins each',
+  nobody: 'coins, and nobody home',
+  /** By how many are home, none first. */
   verdicts: [
+    'Nobody home. The landlord knocks anyway.',
     'Just you. Peaceful. Expensive.',
-    'Two of you. One of you will do the dishes.',
-    'Three of you. That is a majority vote waiting to happen.',
+    'Two of you. One does the dishes. Not that one.',
+    'Three of you. Every argument has a winner.',
     'A full flat. Cheapest rent, longest bathroom queue.',
   ],
-  points: [
-    { id: 'household', text: 'Share one household: the flat, the fridge and the bills.' },
-    { id: 'friends', text: 'Add friends, chat in the flat and send each other coins.' },
-    { id: 'saves', text: 'Sign in and the flat follows you to any device.' },
-  ],
   invite: 'Make an account to invite friends',
-  rules: 'Read the house rules',
 } as const;
 
 export interface RoadmapItem {
@@ -129,7 +74,7 @@ export interface RoadmapItem {
 
 export const COMING = {
   title: 'Lights on means it is in the game.',
-  lede: 'Our building site, honestly drawn. No dates until they are real.',
+  lede: 'No dates until they are real. Tap a window to look in.',
   pick: 'What is in the game and what is being built',
   key: 'What the windows mean',
   meaning: {
@@ -139,39 +84,15 @@ export const COMING = {
   } satisfies Readonly<Record<Status, string>>,
   items: [
     {
-      id: 'seasons',
-      title: 'Seasonal events',
-      body: 'The city dressed for the time of year, with things to do that only happen then.',
-      status: 'planned',
+      id: 'flat',
+      title: 'Life in Flat 3B',
+      body: 'Needs, chores, bills, rent day and four flatmates with schedules.',
+      status: 'available',
     },
     {
       id: 'nightlife',
-      title: 'Lampside after dark',
-      body: 'Bars, a club in the old baths, a queue at the door and tickets.',
-      status: 'building',
-    },
-    {
-      id: 'districts',
-      title: 'New districts',
-      body: 'The coast at Saltmere, a lake resort, a park and a station quarter.',
-      status: 'building',
-    },
-    {
-      id: 'mall',
-      title: 'The mall',
-      body: 'Three floors of shops, escalators and a food court.',
-      status: 'building',
-    },
-    {
-      id: 'pets',
-      title: 'Pets',
-      body: 'A cat and a dog with their own habits, and opinions about the sofa.',
-      status: 'building',
-    },
-    {
-      id: 'actions',
-      title: 'Real physical actions',
-      body: 'Raccoons that actually pick things up, sit properly and carry the shopping.',
+      title: 'The Lampside district',
+      body: 'More nights out, a tram ride away. The Deep End club is open already.',
       status: 'building',
     },
     {
@@ -181,10 +102,22 @@ export const COMING = {
       status: 'available',
     },
     {
-      id: 'cars',
-      title: 'Cars with makers and plates',
-      body: 'A showroom on Motor Row, keys, and a car that drives the city.',
-      status: 'available',
+      id: 'pets',
+      title: 'Pets',
+      body: 'A cat and a dog with their own habits, and opinions about the sofa.',
+      status: 'building',
+    },
+    {
+      id: 'seasons',
+      title: 'Seasonal events',
+      body: 'The city dressed for the time of year, with things to do that only happen then.',
+      status: 'planned',
+    },
+    {
+      id: 'districts',
+      title: 'New districts',
+      body: 'The rest of Saltmere, a lake resort and a park. The beach is open already.',
+      status: 'building',
     },
     {
       id: 'travel',
@@ -193,10 +126,22 @@ export const COMING = {
       status: 'available',
     },
     {
-      id: 'flat',
-      title: 'Life in Flat 3B',
-      body: 'Needs, chores, bills, rent day and four flatmates with schedules.',
+      id: 'actions',
+      title: 'Real physical actions',
+      body: 'Raccoons that actually pick things up, sit properly and carry the shopping.',
+      status: 'building',
+    },
+    {
+      id: 'cars',
+      title: 'Cars with makers and plates',
+      body: 'A showroom on Motor Row, keys, and a car that drives the city.',
       status: 'available',
+    },
+    {
+      id: 'mall',
+      title: 'The mall',
+      body: 'Three floors and escalators, beside the food court you can eat in today.',
+      status: 'building',
     },
   ] satisfies readonly RoadmapItem[],
 } as const;
@@ -212,7 +157,7 @@ export interface NewsItem {
 
 /** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
 export const NEWS = {
-  title: 'News from the building',
+  title: 'Said on the stairs',
   items: [
     {
       id: 'upright',
@@ -250,11 +195,11 @@ export const NEWS = {
 } as const;
 
 export const EARLY = {
-  title: 'Get your name on the bell',
+  title: 'Get your name on the bell.',
   lede: 'Leave an email. We write when new places open, and never more than that.',
   label: 'Email address',
   placeholder: 'you@example.com',
-  join: 'Put me on the list',
+  join: 'Ring',
   sending: 'Sending',
   sent: 'Check your inbox. One tap on the link and you are on the list.',
   confirmed: 'You are on the list. See you in the city.',
@@ -263,19 +208,28 @@ export const EARLY = {
   failed: 'Could not reach the list just now.',
   retry: 'Try again',
   privacy: 'We only use it for early access. Read the privacy policy.',
-  bells: ['The landlord. Do not ring.', '1A', '2A', '3B. Ring twice. Then text.'],
+  hint: 'Your bell is the gold one.',
+  bells: [
+    {
+      id: 'landlord',
+      name: 'The Landlord',
+      answer: 'The Landlord says the rent was due yesterday.',
+    },
+    { id: 'one', name: '1A', answer: '1A is pretending to be out. The telly is on.' },
+    { id: 'flat', name: '3B', answer: '3B says the door is broken. It is not broken.' },
+  ],
   yours: 'You, soon',
 } as const;
 
 export const FAQ_BLOCK = {
-  title: 'Before you sign the lease',
+  title: 'Questions people ask at 3am',
   all: 'Read every answer',
 } as const;
 
 export const FINAL = {
-  title: 'Your room is ready. Sort of.',
-  lede: 'Free in your browser, on a phone, a tablet or a computer.',
+  title: 'New day. Your turn.',
+  lede: 'Free in your browser. Phone, tablet or computer.',
   play: 'Play now',
   create: 'Create account',
-  guide: 'Read how to play',
+  sceneLabel: 'Four raccoons on the step of No. 14, looking at you',
 } as const;

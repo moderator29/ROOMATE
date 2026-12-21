@@ -1,4 +1,6 @@
 .main {
+  /* A wide thing in one section never widens the phone's page. */
+  overflow-x: clip;
   outline: none;
 }
 

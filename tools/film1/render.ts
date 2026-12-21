@@ -296,7 +296,8 @@ async function peek(options: Options): Promise<void> {
         Math.max(0, frame - lead),
       );
       await settle(at.page, at.inFlight, at.turns);
-      for (let f = Math.max(0, frame - lead); f <= frame; f += 1) await advance(at, f, 1, f < frame - 1);
+      for (let f = Math.max(0, frame - lead); f <= frame; f += 1)
+        await advance(at, f, 1, f < frame - 1);
       const path = options.out.replace(/\.jpg$/, `-${String(frame).padStart(5, '0')}.jpg`);
       await at.page.screenshot({ path, type: 'jpeg', quality: 88 });
       console.log(

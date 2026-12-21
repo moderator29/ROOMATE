@@ -70,6 +70,7 @@ import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
+import { knockSpot, startKnock } from './playerKnock.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
@@ -640,8 +641,23 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          playSound('knock');
-          refuse(knockLine(neighbour, clock.minuteOfDay / 60));
+          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const door = interior.objects.find((object) => object.id === portal.objectId);
+          const spot = door === undefined ? null : knockSpot(door, characterId);
+          if (spot === null) {
+            playSound('knock');
+            refuse(line);
+            return;
+          }
+          startKnock(
+            spot,
+            () => {
+              playSound('knock');
+            },
+            () => {
+              refuse(line);
+            },
+          );
           return;
         }
         // A shut door rattles; it does not beep.
@@ -666,7 +682,7 @@ export function FlatGame({
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
-    [take, refuse, clock, inMend, pushToast],
+    [take, refuse, clock, inMend, pushToast, interior, characterId],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */

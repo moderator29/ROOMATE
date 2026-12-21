@@ -1,4 +1,7 @@
-/* Holds the page open under the hero while the sections arrive. */
+.main {
+  outline: none;
+}
+
 .wait {
   min-height: 100vh;
 }

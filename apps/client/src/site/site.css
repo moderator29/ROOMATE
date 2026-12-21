@@ -14,14 +14,14 @@ html[data-surface='site'] #root {
 }
 
 html[data-surface='site'] {
-  background: var(--site-night-1);
-  scroll-padding-top: 72px;
-  color-scheme: dark;
+  background: var(--site-snow);
+  scroll-padding-top: 0;
+  color-scheme: light;
 }
 
 html[data-surface='site'] body {
-  background: var(--site-night-1);
-  color: var(--site-text);
+  background: var(--site-snow);
+  color: var(--site-ink);
   font-family: var(--site-font-text);
   font-size: 1rem;
   line-height: 1.6;
@@ -33,7 +33,7 @@ html[data-surface='site'] body {
 
 html[data-surface='site'] ::selection {
   background: color-mix(in srgb, var(--site-gold) 40%, transparent);
-  color: var(--site-text);
+  color: inherit;
 }
 
 html:where([data-surface='site']) :where(a) {
@@ -44,13 +44,14 @@ html:where([data-surface='site']) :where(a) {
 html[data-surface='site'] a:focus-visible,
 html[data-surface='site'] button:focus-visible,
 html[data-surface='site'] [tabindex]:focus-visible {
-  outline: 2px solid var(--site-gold);
+  outline: 3px solid currentcolor;
   outline-offset: 3px;
   box-shadow: none;
 }
 
 html:where([data-surface='site']) :where(h1, h2, h3) {
   font-family: var(--site-font-display);
+  font-stretch: var(--site-wide);
 }
 
 .site-visually-hidden {

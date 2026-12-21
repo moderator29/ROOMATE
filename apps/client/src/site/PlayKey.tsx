@@ -6,14 +6,11 @@
 
 import type { MouseEvent } from 'react';
 import { cx } from '../ui/cx.ts';
-import { ChevronRight } from '../ui/icons/site.ts';
 import { useCurtain } from './curtain/curtainStore.ts';
 import styles from './playKey.module.css';
 
 export interface PlayKeyProps {
   readonly label: string;
-  /** A second, smaller line under the label. */
-  readonly line?: string | undefined;
   /** The game route to open on. */
   readonly route?: string | undefined;
   readonly size?: 'compact' | 'hero' | undefined;
@@ -23,7 +20,6 @@ export interface PlayKeyProps {
 
 export function PlayKey({
   label,
-  line,
   route = 'play',
   size = 'hero',
   className,
@@ -46,13 +42,7 @@ export function PlayKey({
       onClick={onClick}
       data-testid={testId}
     >
-      <span className={styles.text}>
-        <span>{label}</span>
-        {line === undefined ? null : <span className={styles.line}>{line}</span>}
-      </span>
-      <span className={styles.arrow} aria-hidden="true">
-        <ChevronRight size={size === 'hero' ? 20 : 16} />
-      </span>
+      <span className={styles.label}>{label}</span>
     </a>
   );
 }

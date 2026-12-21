@@ -100,6 +100,7 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
+import { bodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
@@ -112,7 +113,7 @@ import {
   startDrape,
   type DrapeGrid,
 } from './duvet.ts';
-import { fitRestFrame, lieStage } from './restFit.ts';
+import { fitRestFrame, lieStage, seatOrigin, type SeatedAt, type SitDrawing } from './restFit.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
@@ -148,19 +149,14 @@ function GlbRig({
   lie,
   player = false,
   framed = false,
-  sitHip,
+  sit = null,
 }: {
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
   /** Never faded either, but not the player: a film's actors, framed on purpose. */
   readonly framed?: boolean;
-  /**
-   * Written each frame he is in the `sit` clip: how far his hip bone is
-   * held above his own origin, in metres, as this body and this clip draw
-   * it. The seat is fitted to that, so his backside is on the cushion
-   * whatever the character, the build or the clip.
-   */
-  readonly sitHip?: { current: number | null };
+  /** What the seat and his skeleton tell each other (`SitDrawing`): null where nobody sits. */
+  readonly sit?: { readonly current: SitDrawing } | null;
   /** Set while getting into bed: the clip the staging wants under him. */
   readonly lie?: { readonly current: LieDrawing };
   readonly url: string;
@@ -258,6 +254,8 @@ function GlbRig({
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   const seatedBend = useRef(0);
+  /** His ankle over his sole, before the build scales him: read standing. */
+  const ankleOver = useRef(0.1);
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
@@ -426,6 +424,11 @@ function GlbRig({
           applyNormalisation(group, n);
           stance.current = 1;
           seated.current = true;
+          const feet = legs[0]?.foot;
+          if (feet && lean.current) {
+            lean.current.updateWorldMatrix(true, true);
+            ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
+          }
         }
       }
       // Keep the raccoon out of sight until it has been seated, rather than
@@ -499,7 +502,8 @@ function GlbRig({
         delta,
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
-        talking: (motion.current.talk ?? 0) > 0.05 && !authoredNow,
+        talking:
+          (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
         lookAt: lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
@@ -520,19 +524,34 @@ function GlbRig({
           MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
           (motion.current.talk ?? 0) > 0.05,
         );
-      }
-      seatedBend.current = MathUtils.damp(
-        seatedBend.current,
-        current.current === 'sit' ? 1 : 0,
-        6,
-        delta,
-      );
-      const facingRoot = lean.current?.parent;
-      if (facingRoot && legs.length > 0 && seatedBend.current > 0.001) {
-        facingRoot.getWorldQuaternion(facingTurn);
-        bendLegs(legs, facingAhead.set(0, 0, 1).applyQuaternion(facingTurn), seatedBend.current);
+        fur.current.roomateFurTuck.value = Math.max(
+          sit?.current.weight ?? 0,
+          lie?.current.tip ?? 0,
+          clipSits(current.current) ? 1 : 0,
+        );
       }
       if (lean.current) lean.current.position.y = lift;
+      /*
+       * On a seat his legs are a sitter's whatever clip has the rest of him:
+       * a phone call, a wag of the finger and a flex are all authored on
+       * their feet, and played on a sofa they stood him up in the cushion.
+       */
+      const facingRoot = lean.current?.parent;
+      if (sit !== null && facingRoot && legs.length > 0) {
+        const bent = current.current === 'sleep-sofa' ? 0 : sit.current.weight;
+        seatedBend.current = MathUtils.damp(seatedBend.current, bent, 12, delta);
+        if (seatedBend.current > 0.001) {
+          facingRoot.updateWorldMatrix(true, true);
+          facingRoot.getWorldQuaternion(facingTurn);
+          facingRoot.getWorldScale(rigScale);
+          bendLegs(
+            legs,
+            facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
+            seatedBend.current,
+            sit.current.floorY + ankleOver.current * rigScale.y,
+          );
+        }
+      }
       const grip = motion.current.grip ?? null;
       gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
       if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
@@ -550,7 +569,13 @@ function GlbRig({
     // An action only holds while they are standing on the spot. The moment
     // they move it drops, so no clip plays over a walk.
     /* A bed is staged by the outer rig: the `lie` clip is a sleep on the knees. */
-    const acting: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
+    const staged: Pose | null = action === 'lie' ? (lie?.current.pose ?? 'lie') : action;
+    /*
+     * The generated `sit` is a man lowering himself: its hips hang up to a
+     * quarter of a metre behind him, in the backrest, and its head pokes
+     * forward. The authored one sits up, on every body alike.
+     */
+    const acting = staged === 'sit' && (actions['seated'] ?? null) !== null ? 'seated' : staged;
     /*
      * A named clip (`motion.clip`) wins while he stands still, over an action
      * too: a sofa sleep is asked for with the sit action and the sleep-sofa
@@ -669,16 +694,27 @@ function GlbRig({
     }
 
     const root = lean.current?.parent ?? null;
-    if (sitHip && hipBone && root) {
-      if (current.current === 'sit' || current.current === 'sleep-sofa') {
-        /* Off the drawn bones, in the world: scale, build and clip included.
-           Eased, because the held span of the clip shifts about a little. */
-        root.getWorldPosition(atRoot);
-        const over = worldY(hipBone) - atRoot.y;
-        sitHip.current =
-          sitHip.current === null ? over : MathUtils.damp(sitHip.current, over, 6, delta);
+    if (sit !== null && hipBone && root) {
+      if (sit.current.weight > 0) {
+        /* Off the drawn bones, in the world: scale, build and clip included. */
+        root.getWorldQuaternion(facingTurn);
+        facingAhead.set(0, 0, 1).applyQuaternion(facingTurn);
+        hipBone.getWorldPosition(atBone).sub(root.getWorldPosition(atRoot));
+        const drawn = {
+          over: atBone.y,
+          ahead: atBone.dot(facingAhead),
+          aside: atBone.x * facingAhead.z - atBone.z * facingAhead.x,
+          thigh: legs[0] === undefined ? 0.2 : boneLength(legs[0].thigh, legs[0].shin),
+        };
+        const was = sit.current.hip ?? drawn;
+        sit.current.hip = {
+          over: MathUtils.damp(was.over, drawn.over, 20, delta),
+          ahead: MathUtils.damp(was.ahead, drawn.ahead, 20, delta),
+          aside: MathUtils.damp(was.aside, drawn.aside, 20, delta),
+          thigh: drawn.thigh,
+        };
       } else {
-        sitHip.current = null;
+        sit.current.hip = null;
       }
     }
 
@@ -703,6 +739,16 @@ function GlbRig({
   );
 }
 
+/** Whether a clip has him sat on something: his tail goes up his back out of its way. */
+function clipSits(name: Pose | CharacterClip): boolean {
+  return name === 'sit' || (isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true);
+}
+
+function boneLength(from: Object3D, to: Object3D): number {
+  return from.getWorldPosition(fromBone).distanceTo(to.getWorldPosition(toBone));
+}
+
+const rigScale = new Vector3();
 const fromBone = new Vector3();
 const toBone = new Vector3();
 const atBone = new Vector3();
@@ -805,6 +851,11 @@ function tiltOf(hips: Object3D, head: Object3D): number {
   const length = up.length();
   if (length <= 0) return 0;
   return (Math.acos(MathUtils.clamp(up.y / length, -1, 1)) * 180) / Math.PI;
+}
+
+/** The floor he stands on, in the world: his own group's zero. */
+function worldFloor(group: Object3D): number {
+  return group.parent === null ? 0 : group.parent.getWorldPosition(atRoot).y;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */
@@ -934,12 +985,18 @@ export function CharacterRig({
   useEffect(() => {
     setMounted(true);
   }, []);
-  /** Where this body's hips are held in the `sit` clip, read off the rig. */
-  const sitHip = useRef<number | null>(null);
-  /** The origin height that put him on this seat, kept while he gets up. */
-  const seatedY = useRef<number | null>(null);
+  /** How far onto a seat he is, and where the drawn hips are, read back off the rig. */
+  const sit = useRef<SitDrawing>({ weight: 0, floorY: 0, hip: null });
+  /** The origin that put him on this seat, kept while he gets up. */
+  const seatedAt = useRef<SeatedAt | null>(null);
   /** The pieces of his own look the model does not carry (`CHARACTER_TRIMMINGS`). */
   const trimmings = CHARACTER_TRIMMINGS[characterId];
+  /** Where he stands, for the doors: see `bodiesHere.ts`. */
+  const spot = useMemo(
+    () => ({ x: motion.current.x, z: motion.current.z, resting: false }),
+    [motion],
+  );
+  useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
 
@@ -949,6 +1006,9 @@ export function CharacterRig({
     const here = motion.current;
     const wanted = here.rest ?? null;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
+    spot.x = here.x;
+    spot.z = here.z;
+    spot.resting = wanted !== null;
     // The anchor is held after the raccoon lets go of it, so getting up is
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.
@@ -980,7 +1040,8 @@ export function CharacterRig({
 
     if (seat === null || k <= 0.001) {
       anchor.current = null;
-      seatedY.current = null;
+      seatedAt.current = null;
+      sit.current.weight = 0;
       settled.current = 0;
       lie.current.tip = 0;
       lie.current.pose = null;
@@ -999,6 +1060,8 @@ export function CharacterRig({
       g.rotation.y = here.facing;
     } else if (lying) {
       const stage = lieStage(seat, here, k, heightM);
+      sit.current.weight = stage.pose === 'sit' ? 1 - MathUtils.smoothstep(stage.tip, 0, 0.3) : 0;
+      sit.current.floorY = worldFloor(g);
       g.position.set(stage.x, stage.y, stage.z);
       g.rotation.y = stage.facing;
       lie.current.tip = stage.tip;
@@ -1086,24 +1149,21 @@ export function CharacterRig({
       }
     } else {
       /*
-       * Seated by the hips, not by a share of the height: the founder saw
-       * raccoons standing on chairs, because the generated `sit` clips hold
-       * the hips higher over the feet than the one the share was read from.
-       * The cushion's surface is the sim's origin plus its sink; the origin
-       * goes under it by the hip height this body really has in the clip.
+       * Seated by the hips, not by a share of the height: whatever the clip
+       * does with them, the origin goes where it puts them on the cushion,
+       * and forward until his knees clear the front of it (`seatOrigin`).
        */
-      const over = sitHip.current;
-      if (wanted !== null && over !== null) {
-        seatedY.current = Math.max(
-          0,
-          wanted.origin.y + REST.sitSink - (over - REST.sitHipOverSeatM),
-        );
-      }
-      const seatY = seatedY.current ?? seat.origin.y;
+      const exact = seat.exact === true;
+      sit.current.weight = exact ? 0 : k;
+      sit.current.floorY = seat.front === 'along' ? seat.origin.y + REST.sitSink : 0;
+      sit.current.floorY += worldFloor(g);
+      const hip = sit.current.hip;
+      if (wanted !== null && !exact && hip !== null) seatedAt.current = seatOrigin(wanted, hip);
+      const at = seatedAt.current ?? seat.origin;
       g.position.set(
-        MathUtils.lerp(here.x, seat.origin.x, k),
-        MathUtils.lerp(0, seatY, k),
-        MathUtils.lerp(here.z, seat.origin.z, k),
+        MathUtils.lerp(here.x, at.x, k),
+        MathUtils.lerp(0, at.y, k),
+        MathUtils.lerp(here.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
       if (cover.current) cover.current.visible = false;
@@ -1134,7 +1194,7 @@ export function CharacterRig({
             lie={lie}
             player={player}
             framed={framed}
-            sitHip={sitHip}
+            sit={sit}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a

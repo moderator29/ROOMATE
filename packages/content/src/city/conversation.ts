@@ -110,7 +110,7 @@ export const PASTIMES = {
  */
 export const FUR_LIFE = {
   /** The tail is looked for in this band round the hips: below, above. */
-  tailBand: [0.14, 0.1] as const,
+  tailBand: [0.32, 0.1] as const,
   /** It counts as a tail when it reaches this far past the small of the back. */
   tailMinReach: 0.08,
   /** Its hinge sits this share of its reach inside the back. */
@@ -127,6 +127,10 @@ export const FUR_LIFE = {
   /** The tail's lift, at rest and on the move. */
   lift: 0.06,
   walkLift: 0.1,
+  /** Sat down it folds up his back: how much of its length and width shows, and how thick it lies. */
+  tuckUp: 0.5,
+  tuckIn: 0.55,
+  tuckFlat: 0.2,
   /** An ear's twitch: how far, how quick, and how often each ear goes. */
   twitch: 0.45,
   twitchSeconds: 0.22,

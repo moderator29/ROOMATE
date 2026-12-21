@@ -93,9 +93,11 @@ export const REST = {
    * once people come in several sizes the drop under a seat has to follow
    * the body, so the client works it out from this (`restFit.ts`).
    */
+  /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
+  lieEdgeInM: 0.12,
   sitHipShare: 0.1935,
   /** How far the hip bone stays above the cushion: the backside under it. */
-  sitHipOverSeatM: 0.07,
+  sitHipOverSeatM: 0.14,
   /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of
@@ -193,9 +195,17 @@ export const REST = {
    * which is where its top is.
    */
   seat: {
-    chairSurfaceY: 0.445,
+    chairSurfaceY: 0.49,
     chairSlab: 0.05,
     stoolFraction: 1,
+    /** Anchor to front edge where nobody says: a dining chair's. */
+    frontM: 0.23,
+    /** Kinds whose box says nothing about where the seat ends. */
+    frontOf: { 'deck-steps': 0.6, wheelchair: 0.22, lounger: 'along' } as Readonly<
+      Record<string, number | 'along'>
+    >,
+    /** How far his knee joint passes the front edge: the calf and its fur behind it. */
+    kneeClearM: 0.08,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

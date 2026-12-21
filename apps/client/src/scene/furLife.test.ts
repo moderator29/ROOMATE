@@ -59,6 +59,7 @@ describe('a raccoon’s tail and ears', () => {
     const uniforms: FurUniforms = {
       roomateFurTail: { value: 0 },
       roomateFurLift: { value: 0 },
+      roomateFurTuck: { value: 0 },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -92,6 +93,7 @@ describe('a raccoon’s tail and ears', () => {
     const uniforms = (tail: number): FurUniforms => ({
       roomateFurTail: { value: tail },
       roomateFurLift: { value: 0 },
+      roomateFurTuck: { value: 0 },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },

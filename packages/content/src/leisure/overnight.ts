@@ -343,8 +343,8 @@ const LOBBY_PIECES: readonly Piece[] = [
     solid: true,
     restAt: [
       /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
-      { x: 0.81, z: 6.72, surfaceY: 0.52, facing: 90, pose: 'sit' },
-      { x: 0.81, z: 7.68, surfaceY: 0.52, facing: 90, pose: 'sit' },
+      { x: 0.81, z: 6.72, surfaceY: 0.43, facing: 90, pose: 'sit' },
+      { x: 0.81, z: 7.68, surfaceY: 0.43, facing: 90, pose: 'sit' },
     ],
   },
   {
@@ -365,7 +365,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 6.4,
     size: [0.9, 0.85, 0.85],
     solid: true,
-    seatY: 0.42,
+    seatY: 0.47,
     facing: -90,
   }),
   seat({
@@ -376,7 +376,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 8.0,
     size: [0.9, 0.85, 0.85],
     solid: true,
-    seatY: 0.42,
+    seatY: 0.47,
     facing: -90,
   }),
   {
@@ -536,7 +536,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 7.6,
     size: [0.48, 0.48, 0.85],
     solid: true,
-    seatY: 0.46,
+    seatY: 0.48,
     facing: 90,
   }),
   seat({
@@ -547,7 +547,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 7.6,
     size: [0.48, 0.48, 0.85],
     solid: true,
-    seatY: 0.46,
+    seatY: 0.48,
     facing: -90,
   }),
   {
@@ -567,7 +567,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 10.8,
     size: [0.48, 0.48, 0.85],
     solid: true,
-    seatY: 0.46,
+    seatY: 0.48,
     facing: 90,
   }),
   seat({
@@ -578,7 +578,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     z: 7.4,
     size: [0.9, 0.85, 0.85],
     solid: true,
-    seatY: 0.42,
+    seatY: 0.47,
     facing: -90,
   }),
   {
@@ -927,7 +927,7 @@ const ROOM_PIECES: readonly Piece[] = [
     x: 5.0,
     z: 1.0,
     size: [0.48, 0.48, 0.85],
-    seatY: 0.46,
+    seatY: 0.48,
     facing: 180,
   }),
   {
@@ -947,7 +947,7 @@ const ROOM_PIECES: readonly Piece[] = [
     z: 1.2,
     size: [0.9, 0.85, 0.85],
     solid: true,
-    seatY: 0.42,
+    seatY: 0.47,
     facing: -135,
   }),
   {
@@ -1435,7 +1435,7 @@ const ROOF_PIECES: readonly Piece[] = [
       z: 3.0,
       size: [0.48, 0.48, 0.85],
       solid: true,
-      seatY: 0.46,
+      seatY: 0.48,
       facing,
     }),
   ),
@@ -1460,7 +1460,7 @@ const ROOF_PIECES: readonly Piece[] = [
       z: 3.0,
       size: [0.48, 0.48, 0.85],
       solid: true,
-      seatY: 0.46,
+      seatY: 0.48,
       facing,
     }),
   ),
@@ -1684,7 +1684,7 @@ const ROOF_PIECES: readonly Piece[] = [
     restAt: [-0.547, 0, 0.547].map((dx): RestAnchor => ({
       x: 2.25 + dx,
       z: 17.2,
-      surfaceY: 0.48,
+      surfaceY: 0.4,
       facing: 180,
       pose: 'sit',
     })),

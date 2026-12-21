@@ -22,11 +22,18 @@ import {
   Bone,
   Group,
   type Matrix4,
+  type Object3D,
   SkinnedMesh,
   Vector3,
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
+import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import { tuckedPositions } from '../furLife.ts';
+import type { RestFrame } from '@roomate/sim';
+import { seatOrigin } from '../restFit.ts';
+import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { tailOnHips } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');
@@ -45,6 +52,8 @@ export interface PosedBody {
 export interface LoadedBody {
   /** The body in a clip at a time: an authored clip by name, or one of the file's own. */
   pose(clip: string, seconds?: number): PosedBody;
+  /** The body sat on a seat as `CharacterRig` sits it, in the room the frame is in. */
+  sit(frame: RestFrame, clip?: string, seconds?: number): PosedBody;
 }
 
 /** The shipped file without its textures or its compression, as the loader can read in Node. */
@@ -69,6 +78,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     new GLTFLoader().parse(bytes, '', done, fail);
   });
   const scene = gltf.scene;
+  tailOnHips(scene);
   /* Built before anything has posed the bones, as in the game. */
   const clips: readonly AnimationClip[] = [
     ...gltf.animations,
@@ -77,6 +87,8 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
   const wrapper = new Group();
   wrapper.add(scene);
+  const root = new Group();
+  root.add(wrapper);
   const meshes: SkinnedMesh[] = [];
   scene.traverse((child) => {
     if (child instanceof SkinnedMesh) meshes.push(child as SkinnedMesh);
@@ -96,40 +108,77 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     const mixer = new AnimationMixer(scene);
     mixer.clipAction(clip).play();
     mixer.setTime(seconds);
-    wrapper.updateMatrixWorld(true);
+    root.updateMatrixWorld(true);
     const out = read();
     mixer.stopAllAction();
     mixer.uncacheRoot(scene);
     return out;
   };
 
+  const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const at = (bone: Object3D | undefined): Vector3 =>
+    bone?.getWorldPosition(new Vector3()) ?? new Vector3();
+  let ankleOver = 0;
   posedIn('idle', 0, () => {
     applyNormalisation(wrapper, measureNormalisation(wrapper));
+    root.updateMatrixWorld(true);
+    ankleOver = at(legs[0]?.foot).y;
   });
 
+  const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
+  const tucked = meshes.map((mesh, i) => tuckedPositions(mesh) ?? upright[i]);
+  const readBody = (seated: boolean): PosedBody => {
+    /* The tail goes up his back while he sits, as the shader draws it. */
+    meshes.forEach((mesh, i) => {
+      const drawn = (seated ? tucked : upright)[i];
+      if (drawn !== undefined) mesh.geometry.setAttribute('position', drawn);
+    });
+    const points: Vector3[] = [];
+    const v = new Vector3();
+    for (const mesh of meshes) {
+      const count = mesh.geometry.getAttribute('position').count;
+      for (let i = 0; i < count; i += 1) {
+        mesh.getVertexPosition(i, v);
+        points.push(v.clone().applyMatrix4(mesh.matrixWorld));
+      }
+    }
+    const joints = new Map<string, Matrix4>();
+    scene.traverse((child) => {
+      if (child instanceof Bone) joints.set(child.name, child.matrixWorld.clone());
+    });
+    return {
+      points,
+      joint: (bone) => joints.get(bone),
+      hip: at(hipBone),
+      toes: toeBones.map(at),
+    };
+  };
+
   return {
-    pose(name: string, seconds = 0): PosedBody {
-      return posedIn(name, seconds, () => {
-        const points: Vector3[] = [];
-        const v = new Vector3();
-        for (const mesh of meshes) {
-          const count = mesh.geometry.getAttribute('position').count;
-          for (let i = 0; i < count; i += 1) {
-            mesh.getVertexPosition(i, v);
-            points.push(v.clone().applyMatrix4(mesh.matrixWorld));
-          }
-        }
-        const joints = new Map<string, Matrix4>();
-        scene.traverse((child) => {
-          if (child instanceof Bone) joints.set(child.name, child.matrixWorld.clone());
+    pose: (name, seconds = 0) =>
+      posedIn(name, seconds, () =>
+        readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),
+      ),
+    sit: (frame, name = 'seated', seconds = 0) =>
+      posedIn(name, seconds, () => {
+        const hip = at(hipBone);
+        const origin = seatOrigin(frame, {
+          over: hip.y,
+          ahead: hip.z,
+          aside: hip.x,
+          thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
         });
-        return {
-          points,
-          joint: (bone) => joints.get(bone),
-          hip: hipBone.getWorldPosition(new Vector3()),
-          toes: toeBones.map((bone) => bone.getWorldPosition(new Vector3())),
-        };
-      });
-    },
+        root.position.set(origin.x, origin.y, origin.z);
+        root.rotation.y = frame.facing;
+        root.updateMatrixWorld(true);
+        const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
+        const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
+        bendLegs(legs, facing, 1, floor + ankleOver);
+        const out = readBody(true);
+        root.position.set(0, 0, 0);
+        root.rotation.y = 0;
+        root.updateMatrixWorld(true);
+        return out;
+      }),
   };
 }

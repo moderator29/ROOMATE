@@ -13,9 +13,11 @@
 import { Clock3 } from '../../ui/icons/index.ts';
 import {
   CHARACTERS,
+  MEET_LINES,
   MEET_MOTTO,
   MEET_ROSTER,
   MEET_STARS,
+  MEET_TAKES,
   MEET_TITLES,
   MORNING_LAPSE,
   ROSTER_CUT,
@@ -24,6 +26,7 @@ import {
   getCharacter,
   meetSet,
   starStarts,
+  type MeetLine,
   type VoicedRaccoon,
 } from '@roomate/content';
 import { smooth, useFilmFrame, window01 } from '../clock.ts';
@@ -222,6 +225,31 @@ function Titles({ t }: { readonly t: number }): React.JSX.Element | null {
   );
 }
 
+/* ------------------------------------------------------------ captions */
+
+export function lineSeconds(line: MeetLine): number {
+  return MEET_TAKES[line.id] ?? 2.4;
+}
+
+function Caption({ t }: { readonly t: number }): React.JSX.Element | null {
+  const line = MEET_LINES.find((l) => span(t, l.at, l.at + lineSeconds(l) + 0.25));
+  if (line === undefined) return null;
+  const end = line.at + lineSeconds(line) + 0.25;
+  const k = window01(t, line.at, end, 0.12);
+  const colour = accent(line.who);
+  return (
+    <div
+      className={styles['caption']}
+      style={{ opacity: k, transform: `translate(-50%, ${String((1 - k) * 8)}px)` }}
+    >
+      <span className={styles['captionName']} style={{ background: colour, color: inkOn(colour) }}>
+        {NAMES[line.who]}
+      </span>
+      <span className={styles['captionText']}>{line.text}</span>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------ the time-lapse */
 
 const MORNING = meetSet('morning');
@@ -269,6 +297,7 @@ export function Overlays(): React.JSX.Element {
       <RosterTag t={t} />
       <Titles t={t} />
       <Lapse t={t} />
+      <Caption t={t} />
       <Motto t={t} />
       <Dip t={t} />
     </div>

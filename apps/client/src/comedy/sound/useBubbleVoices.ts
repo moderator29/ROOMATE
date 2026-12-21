@@ -1,19 +1,16 @@
 /**
- * Every speech bubble in the flat gets its speaker's babble: the flat's own
+ * Every speech bubble in the flat moves its speaker's mouth: the flat's own
  * lines and a comedy bit's, as each one appears (`hud/SpeechLayer.tsx`).
- * A thought is a soft hum, a shout is louder and higher, a question rises.
- * A flatmate across the flat is quieter than one beside the player.
+ * Nobody is heard; the words are in the bubble.
  */
 
 import { useEffect, useRef } from 'react';
 import { SPEECH_TIMING, VOICES, type CharacterId } from '@roomate/content';
 import type { Bubble } from '../../game/store.ts';
-import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { isSelf } from '../names.ts';
 import { speak } from './player.ts';
-import { moodOf, panOf } from './timeline.ts';
-import { hearingAt } from './useSceneSound.ts';
+import { moodOf } from './timeline.ts';
 import { LOCAL_SPEAKER } from '../../scene/acting/castActing.ts';
 
 /** A bubble older than this when first seen is not spoken: it was up before we listened. */
@@ -42,15 +39,12 @@ export function useBubbleVoices(bubbles: readonly (Bubble & { readonly holdMs?: 
       heard.current.add(bubble.id);
       if (now - bubble.bornAt > FRESH_MS) continue;
       const who = voiceOf(bubble.actorId, own);
-      const agent = useGameStore.getState().agents.find((one) => one.id === bubble.actorId);
       speak({
         who,
         text: bubble.text,
         tone: bubble.tone,
         mood: moodOf(bubble.text, bubble.tone, null),
         maxSeconds: (bubble.holdMs ?? SPEECH_TIMING.holdSeconds * 1000) / 1000,
-        gain: agent === undefined ? 1 : Math.max(0.35, hearingAt(agent.x, agent.z)),
-        pan: agent === undefined ? 0 : panOf(who),
         actorId: speakerKey(bubble.actorId),
       });
     }

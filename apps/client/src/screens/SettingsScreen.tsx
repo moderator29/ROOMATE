@@ -26,11 +26,9 @@ import { CAMERA_VIEW_ORDER, t, type CameraViewId } from '@roomate/content';
 import { playSound, unlockAudio } from '../audio/index.ts';
 import {
   GRAPHICS_QUALITIES,
-  ORIENTATIONS,
   TEXT_SIZES,
   useProfile,
   type GraphicsQuality,
-  type OrientationChoice,
   type TextSize,
 } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -50,11 +48,6 @@ const TEXT_LABEL: Record<TextSize, string> = {
   regular: t('settings.text.regular'),
   large: t('settings.text.large'),
   larger: t('settings.text.larger'),
-};
-
-const ORIENTATION_LABEL: Record<OrientationChoice, string> = {
-  landscape: t('settings.orientation.sideways'),
-  portrait: t('settings.orientation.upright'),
 };
 
 /**
@@ -177,27 +170,6 @@ export function SettingsScreen(): React.JSX.Element {
         <div className={styles.pane}>
           {section === 'view' ? (
             <div className={styles.section} key="view">
-              <Panel title={t('settings.screen.heading')}>
-                <div className={styles.group}>
-                  <span className={styles.label}>{t('settings.orientation.label')}</span>
-                  <div className={styles.segments}>
-                    <SegmentedControl
-                      label={t('settings.orientation.label')}
-                      options={ORIENTATIONS.map((how) => ({
-                        id: how,
-                        label: ORIENTATION_LABEL[how],
-                      }))}
-                      value={settings.orientation}
-                      onChange={(how) => {
-                        setSetting('orientation', how);
-                      }}
-                      block
-                      testId="orientation-control"
-                    />
-                  </div>
-                  <p className={styles.note}>{t('settings.orientation.note')}</p>
-                </div>
-              </Panel>
               <Panel title={t('settings.camera.heading')}>
                 <div className={styles.group}>
                   <span className={styles.label}>{t('settings.camera.label')}</span>

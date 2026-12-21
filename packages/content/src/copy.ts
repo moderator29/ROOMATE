@@ -419,20 +419,8 @@ export const SHELL_COPY = {
   'settings.about.credits.art': 'Raccoons: modelled for ROOMATE. No ripped art, no brands.',
   'settings.haptics.unsupported': 'This device does not offer vibration.',
 
-  // Turning the phone. Landscape is the default; upright is a choice.
-  'rotate.title': 'Turn your phone',
-  'rotate.line': 'ROOMATE is played sideways.',
-  'rotate.hint': 'Change your mind any time, in Settings.',
-  'rotate.action.upright': 'Play upright instead',
-  'rotate.art': 'A phone turning on its side',
-
-  // Settings: how you hold it, and what the camera does
+  // Settings: what the camera does
   'settings.view.heading': 'View',
-  'settings.screen.heading': 'Screen',
-  'settings.orientation.label': 'How you hold it',
-  'settings.orientation.sideways': 'Sideways',
-  'settings.orientation.upright': 'Upright',
-  'settings.orientation.note': 'Sideways is how the game is built. Upright works too.',
   'settings.camera.heading': 'Camera',
   'settings.camera.label': 'View',
   'settings.camera.note': 'Changes the moment you pick it. Pinch to zoom either way.',

@@ -1,3 +1,17 @@
+# MOBILE, LANDING AND FILMS (from 21 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-21-mobile-first-landing-revamp.md`. Base branch `fix-21dec`.
+
+- [x] Rotate card, orientation setting and lock removed; babble removed; pixel ratio floor restored.
+- [ ] `frame`: frame cost on phones (draw calls, triangles, shadows, script time, React churn)
+- [ ] `load`: time to playable, long tasks, shader stalls, asset weight, memory
+- [ ] `upright`: every screen and the HUD at 390x844, 360x740, 820x1180; e2e follows
+- [ ] `bodies`: doors, collision, sitting, clipping, knocking, camera through walls
+- [ ] `films`: Films 1, 2 and 3 rendered again with the fixes
+- [ ] `landing`: hero, navigation, motion, page structure (Play key contrast, 539 px overflow on a 390 px phone)
+- [ ] `media`: HD stills and clips, characters, world, docs and legal pages
+- [ ] Two independent audits, fixes, then main on the founder's word
+
 # THE PITCH: two videos (from 15 December 2026, about 12:50)
 
 The founder will pitch with two videos:

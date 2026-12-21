@@ -11,6 +11,8 @@
 export const RENDER_QUALITY = {
   /** The pixel ratios the renderer may use on `auto`, best first. */
   ladder: [2, 1.5, 1],
+  /** The same on a phone or tablet. Never under 1: below it faces and signs turn to mush. */
+  handheldLadder: [1.5, 1.25, 1],
   /**
    * What the Settings screen's graphics choice pins the pixel ratio to.
    * `auto` walks the ladder; the other three take the decision off the game

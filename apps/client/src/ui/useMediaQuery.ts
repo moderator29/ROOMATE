@@ -58,10 +58,7 @@ export function useIsShort(): boolean {
   return useMediaQuery(SHORT_QUERY);
 }
 
-/**
- * The phone is upright. True only on a screen narrow enough to be a phone or
- * a small tablet: a desktop window dragged tall is not a phone to be turned.
- */
+/** A phone or small tablet held upright: the way most players start. */
 export const UPRIGHT_QUERY = '(orientation: portrait) and (max-width: 860px)';
 
 export function useIsUpright(): boolean {

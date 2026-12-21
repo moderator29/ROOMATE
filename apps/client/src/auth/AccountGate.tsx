@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { t } from '@roomate/content';
 import { LoadingState, NightCity } from '../ui/index.ts';
-import { RotateCard } from '../overlay/RotateCard.tsx';
 import { AccountCard } from './AccountCard.tsx';
 import { applyAccountRaccoon } from './applyAccountRaccoon.ts';
 import { askReadiness, useReadiness } from './readiness.ts';
@@ -46,7 +45,6 @@ export function AccountGate({ children }: { readonly children: ReactNode }): Rea
         <div className={styles.gateWait}>
           <LoadingState title={t('account.restoring')} size={26} testId="account-starting" />
         </div>
-        <RotateCard />
       </div>
     );
   }
@@ -63,7 +61,6 @@ export function AccountGate({ children }: { readonly children: ReactNode }): Rea
         start={status === 'signedIn' ? 'username' : 'welcome'}
         onClose={stay}
       />
-      <RotateCard />
     </div>
   );
 }

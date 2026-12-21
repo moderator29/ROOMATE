@@ -62,18 +62,6 @@ export type TextSize = (typeof TEXT_SIZES)[number];
 /** Which bottom corner the thumb stick sits in. */
 export const STICK_SIDES = ['left', 'right'] as const;
 
-/**
- * Which way the player holds the phone.
- *
- * Landscape is the default and the way the game is built; upright is an
- * opt-in the founder asked for on 2026-12-08, reachable from the rotate
- * card itself as well as from Settings. It does not lay a screen out — the
- * stylesheets answer the viewport, not this — it decides whether a phone
- * held upright is asked to turn or simply played.
- */
-export const ORIENTATIONS = ['landscape', 'portrait'] as const;
-export type OrientationChoice = (typeof ORIENTATIONS)[number];
-
 /** Who may reach the player about coins. Same three on both Den rows. */
 export const REACH_CHOICES = ['anyone', 'friends', 'nobody'] as const;
 export type ReachChoice = (typeof REACH_CHOICES)[number];
@@ -139,8 +127,6 @@ const settingsSchema = z
     textSize: z.enum(TEXT_SIZES).catch('regular'),
     /** Which bottom corner the thumb stick sits in. */
     stickSide: z.enum(STICK_SIDES).catch('left'),
-    /** Sideways or upright. Sideways is the game; upright is allowed. */
-    orientation: z.enum(ORIENTATIONS).catch('landscape'),
     /** The named camera view, over the one ladder in `packages/content`. */
     cameraView: z.enum(CAMERA_VIEW_ORDER_TUPLE).catch(DEFAULT_CAMERA_VIEW),
     highContrast: z.boolean().catch(false),
@@ -178,7 +164,6 @@ const settingsSchema = z
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
-    orientation: 'landscape',
     cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,
@@ -353,7 +338,6 @@ const DEFAULTS: PersistedProfile = {
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
-    orientation: 'landscape',
     cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,
@@ -390,47 +374,6 @@ const DEFAULTS: PersistedProfile = {
 export function parseProfile(stored: unknown): PersistedProfile {
   const result = persistedSchema.safeParse(stored);
   return result.success ? result.data : DEFAULTS;
-}
-
-/** Set for this tab only when the player chose to play upright. */
-const UPRIGHT_KEY = 'roomate.upright.session';
-
-/**
- * "Play upright" lasts one session (DECISIONS, 14 December night): it is a
- * way out for a player who cannot turn the phone right now, not a setting
- * to keep. A reload in the same tab keeps it; the next visit asks to be
- * turned again.
- */
-export function sessionOrientation(
-  stored: Settings['orientation'],
-  uprightThisSession: boolean,
-): Settings['orientation'] {
-  return stored === 'portrait' && !uprightThisSession ? 'landscape' : stored;
-}
-
-function uprightThisSession(): boolean {
-  try {
-    return window.sessionStorage.getItem(UPRIGHT_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function rememberUpright(upright: boolean): void {
-  try {
-    if (upright) window.sessionStorage.setItem(UPRIGHT_KEY, '1');
-    else window.sessionStorage.removeItem(UPRIGHT_KEY);
-  } catch {
-    // Without session storage the choice simply ends with the page.
-  }
-}
-
-function readForSession(): PersistedProfile {
-  const profile = read();
-  const orientation = sessionOrientation(profile.settings.orientation, uprightThisSession());
-  return orientation === profile.settings.orientation
-    ? profile
-    : { ...profile, settings: { ...profile.settings, orientation } };
 }
 
 function read(): PersistedProfile {
@@ -545,7 +488,7 @@ export interface ProfileStore extends PersistedProfile {
 }
 
 export const useProfile = create<ProfileStore>((set, get) => ({
-  ...readForSession(),
+  ...read(),
 
   setIdentity: (identity) => {
     set({ ...identity, created: true });
@@ -562,7 +505,6 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   },
 
   setSetting: (key, value) => {
-    if (key === 'orientation') rememberUpright(value === 'portrait');
     set({ settings: { ...get().settings, [key]: value } });
     write(snapshot(get()));
   },

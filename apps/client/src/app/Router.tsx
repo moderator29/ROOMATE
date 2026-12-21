@@ -37,8 +37,6 @@ import { CastScreen, SpinScreen } from '../screens/spin/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { GameReveal } from './GameReveal.tsx';
 import { motionMs } from '../ui/motion.ts';
-import { lockLandscape } from './orientationLock.ts';
-import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useMusicBed } from '../audio/useMusicBed.ts';
 import { useSoundscape } from '../audio/useSoundscape.ts';
 import { useStoryCue } from '../audio/useStoryCue.ts';
@@ -283,26 +281,6 @@ export function Router(): React.JSX.Element {
     const ms = reducedMotion ? 0 : crossingMs(kind);
     setLeaving(ms === 0 ? null : { route: shown, kind, ms });
   }
-  const orientation = useProfile((s) => s.settings.orientation);
-
-  /*
-   * The one chance the web gives us to keep the phone sideways: a lock is
-   * only legal in full screen and full screen is only legal on a gesture,
-   * so it is asked for on the first tap of the session and never again.
-   * Android in a tab is the only place it does anything — an installed
-   * Android app gets it from the manifest, and no iPhone can be turned by
-   * a web page at all. Failure is the normal case and is swallowed.
-   */
-  useEffect(() => {
-    if (orientation !== 'landscape') return;
-    const ask = (): void => {
-      void lockLandscape();
-    };
-    window.addEventListener('pointerdown', ask, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', ask);
-    };
-  }, [orientation]);
 
   useEffect(() => startRouteSync(), []);
   useEffect(() => rememberLastAction(), []);
@@ -354,9 +332,6 @@ export function Router(): React.JSX.Element {
           data-testid="flow-veil"
         />
       ) : null}
-      {/* Over every screen: a phone held upright is asked to turn, unless
-          its owner has said they would rather play that way. */}
-      <RotateCard />
       <SaveNotice />
       {/* The card at the end of a sim day, over whatever screen is up. */}
       <LightsOut />

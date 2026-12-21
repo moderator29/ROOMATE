@@ -8,9 +8,13 @@
 
 import { Camera, Hand, Luggage, Plane, PlaneTakeoff, ScanLine } from '../../ui/icons/index.ts';
 import {
+  CHARACTERS,
   TAKE_OFF_FPS,
+  TAKE_OFF_LINES,
   TAKE_OFF_SETS,
   TAKE_OFF_TITLES,
+  takeOffLineSeconds,
+  type VoicedRaccoon,
 } from '@roomate/content';
 import { RaccoonMark } from '../../ui/index.ts';
 import { smooth, useFilmFrame, window01 } from '../clock.ts';
@@ -25,6 +29,25 @@ import {
   type RouteMap,
 } from './overlayScript.ts';
 import styles from './overlays.module.css';
+
+const NAMES: Readonly<Record<VoicedRaccoon, string>> = {
+  freeloader: 'Freeloader',
+  gymbro: 'Gym Bro',
+  billpayer: 'Bill-Payer',
+  boss: 'Boss',
+  nightowl: 'Night Owl',
+};
+
+function accent(who: VoicedRaccoon): string {
+  return CHARACTERS.find((c) => c.id === who)?.accentColour ?? '#f5b427';
+}
+
+/** Dark ink on a light accent, cream on a dark one. */
+function inkOn(hex: string): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum > 140 ? '#0f1012' : '#f2f0eb';
+}
 
 function span(t: number, from: number, to: number): boolean {
   return t >= from && t < to;
@@ -90,6 +113,29 @@ function Titles({ t }: { readonly t: number }): React.JSX.Element | null {
       <span className={styles['titleRule']} style={{ transform: `scaleX(${String(k)})` }} />
       <p className={styles['titlePlace']}>{title.place}</p>
       <p className={styles['titleDetail']}>{title.detail}</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ captions */
+
+function Caption({ t }: { readonly t: number }): React.JSX.Element | null {
+  const line = TAKE_OFF_LINES.find((l) => span(t, l.at, l.at + takeOffLineSeconds(l)));
+  if (line === undefined) return null;
+  const end = line.at + takeOffLineSeconds(line);
+  const k = window01(t, line.at, end, 0.14);
+  return (
+    <div
+      className={styles['caption']}
+      style={{ opacity: k, transform: `translate(-50%, ${String((1 - k) * 8)}px)` }}
+    >
+      <span
+        className={styles['captionName']}
+        style={{ background: accent(line.who), color: inkOn(accent(line.who)) }}
+      >
+        {NAMES[line.who]}
+      </span>
+      <span className={styles['captionText']}>{line.text}</span>
     </div>
   );
 }
@@ -454,6 +500,7 @@ export function Overlays(): React.JSX.Element {
       {map === undefined ? null : <Route t={t} map={map} />}
       {moment === undefined ? null : <Hud t={t} moment={moment} />}
       <Titles t={t} />
+      <Caption t={t} />
       <Motto t={t} />
       <EndCard t={t} />
       <Dips t={t} />

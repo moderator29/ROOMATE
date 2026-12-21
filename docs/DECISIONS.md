@@ -4215,3 +4215,9 @@ Builds the entry above. What was decided, and why.
   - The username check is added `not valid` and the case-blind index `if not exists`, so the migration cannot fail over a handle written under the older rule.
 - **Migration** `supabase/migrations/20261216200000_roomate_accounts.sql`, written, **not applied**. It was checked on a throwaway local Postgres 16 with a stand-in `auth` schema: every function was called, the lockdown holds (anon and authenticated are refused the table and the functions, and players cannot write `handle`).
 - **Early access is a confirmed email list, server-side only** (coordinator, 16 Dec). `packages/waitlist` (zod, built to `dist` like `copilot`) serves `api/waitlist.ts`: join answers 202 whether or not the address is new, so the list never reveals who is on it; the mail goes through Resend's HTTP API with no new npm dependency; the database keeps only a sha256 of each token, and the table is closed to every client role (`supabase/migrations/20261216190000_roomate_waitlist.sql`, to be applied by the coordinator). Missing keys answer 503 and the form shows a friendly retry. `RESEND_API_KEY` and `WAITLIST_FROM` are empty lines in `.env.example` for the founder to fill on ROOMATE's own Resend account.
+
+## 21 December 2026: upright is the main hold; no babble; pixel ratio floor
+
+- The rotate card, the orientation setting and the landscape lock are deleted; the manifest says `any`. The founder's order. Phone upright 390x844 is the main target (CLAUDE.md section 3).
+- The raccoons' babble no longer plays in the game. Mouths still move with the bubble. The 17 December change that set the voice slider to 0 had muted players' voice chat instead, and is undone. The films' captions, removed the same day by mistake, are back.
+- The renderer never drops under a pixel ratio of 1 (17 December had set phones to 1 and 0.75, which blurred the game without removing the cause of the lag).

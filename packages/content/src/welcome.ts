@@ -53,9 +53,6 @@ export const WELCOME_COPY = {
 
   'front.loading.aria': 'Loading the flat',
   'front.tip.label': 'Tip',
-
-  'front.rotate.title': 'Turn it sideways',
-  'front.rotate.line': 'ROOMATE plays like a console game, phone on its side.',
 } as const;
 
 export type WelcomeCopyId = keyof typeof WELCOME_COPY;

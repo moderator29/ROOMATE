@@ -59,7 +59,7 @@ export function SpeechLayer(): React.JSX.Element | null {
   /* A bit's lines land in the same bubbles as the flat's, with their own hold. */
   const joke = useComedyView((s) => s.bubbles);
   const bubbles: readonly Line[] = useMemo(() => [...flat, ...joke], [flat, joke]);
-  /* Every line is heard as well as read: the speaker's own babble. */
+  /* The speaker's mouth moves to his line. No voice: the words are read. */
   useBubbleVoices(bubbles);
   const [leaving, setLeaving] = useState<readonly number[]>([]);
 

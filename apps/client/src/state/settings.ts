@@ -52,12 +52,6 @@ export function applySettings(settings: Settings): void {
   root.dataset['text'] = settings.textSize;
   root.dataset['contrast'] = settings.highContrast ? 'high' : 'normal';
   root.dataset['quality'] = settings.quality;
-  /*
-   * Which way the player means to hold the phone. The stylesheets lay out
-   * against the viewport and never read this; the rotate card does, and so
-   * does the orientation lock, which only tries when the answer is sideways.
-   */
-  root.dataset['orientation'] = settings.orientation;
   setHapticsEnabled(settings.haptics);
 }
 

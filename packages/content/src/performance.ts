@@ -26,7 +26,27 @@ export const RENDER_QUALITY = {
    */
   dropBelowFps: 35,
   raiseAboveFps: 50,
+  /**
+   * Samples in a row under `dropBelowFps`, with the ratio already at its
+   * lowest, before the renderer eases off what it draws (`EASED`). It stays
+   * eased for the session: coming back up would only make it slow again.
+   */
+  easeAfterSamples: 5,
   /** How long a sample is, and how long to wait before moving again. */
   sampleMs: 1000,
   holdMs: 4000,
+} as const;
+
+/**
+ * How the merged city (towers, roads) is cut up so what is off screen is
+ * not drawn (`perf/tileGeometry.ts` in the client). Measured over 32 views
+ * down Market Row on 21 December: in one piece, 495,000 triangles in view
+ * and 332,000 in the sun's shadow map; at these numbers 159,000 and 75,000,
+ * for about 48 more draw calls.
+ */
+export const MERGED_TILES = {
+  /** Side of a tile, metres. */
+  tileM: 120,
+  /** A part with fewer triangles than this stays whole. */
+  wholeUnder: 8000,
 } as const;

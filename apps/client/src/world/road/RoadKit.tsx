@@ -2,7 +2,7 @@
  * A road network, drawn: the road kit's one entry point for a scene.
  *
  * Give it a `RoadNetwork` (content data) and it lays out, builds and draws
- * the whole thing in seven meshes, one per material. Lights on the road
+ * the whole thing, a few tiles for each of its seven materials. Lights on the road
  * (streetlamps, signal heads, shop fronts) are handed in as plain points
  * and reach the road's materials through `useRoadLights`, not as scene
  * lights, so a street of thirty lamps costs no more draw calls than a street
@@ -50,25 +50,23 @@ export function RoadKit({
   useEffect(() => setRoadWetness(wetness), [wetness]);
   useEffect(
     () => () => {
-      for (const g of Object.values(geometries)) g.dispose();
+      for (const tiles of Object.values(geometries)) for (const tile of tiles) tile.dispose();
     },
     [geometries],
   );
   return (
     <group>
-      {ORDER.map((part) => {
-        const geometry = geometries[part];
-        if (!geometry) return null;
-        return (
+      {ORDER.flatMap((part) =>
+        (geometries[part] ?? []).map((tile) => (
           <mesh
-            key={part}
-            geometry={geometry}
+            key={tile.id}
+            geometry={tile}
             material={materials[part]}
             receiveShadow
             castShadow={CASTS.has(part)}
           />
-        );
-      })}
+        )),
+      )}
     </group>
   );
 }

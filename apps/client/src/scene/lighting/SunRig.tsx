@@ -28,6 +28,8 @@ import {
 } from 'three';
 import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
+import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useShadowCadence } from '../../render/useShadowCadence.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
 
@@ -56,14 +58,14 @@ const FLOOR_BOUNCE = new Color(PALETTE.floorPale);
 /**
  * Shadows, matched to the references: wide and soft, and never black.
  *
- * `radius` is in shadow-map texels, so it only means the same thing at a
- * fixed map size — the two belong together. `intensity` leaves a fifth of the
+ * `radius` is in shadow-map texels, so it is scaled to the tier's map size. `intensity` leaves a fifth of the
  * fill in the darkest part of a shadow, which is what stops a chair leg
  * reading as a hole cut in the floor.
  */
 const SHADOW = {
-  mapSize: 2048,
+  /** The blur, in texels, on a map of `radiusAt` texels: scaled with the map, it looks the same. */
   radius: 4.5,
+  radiusAt: 2048,
   intensity: 0.78,
   bias: -0.0008,
   normalBias: 0.02,
@@ -112,6 +114,8 @@ export function SunRig({
   const bounce = useRef<AmbientLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const aim = useRef<Object3D>(null);
+  const { homeShadowMapSize, shadowEvery } = useGraphicsTier().settings;
+  useShadowCadence(sun, shadowEvery);
 
   // The hemisphere's underside is the ground outside; indoors it is the pale
   // plank floor, so it is pulled most of the way there.
@@ -140,10 +144,14 @@ export function SunRig({
   useEffect(() => {
     const light = sun.current;
     if (!light) return;
-    light.shadow.radius = SHADOW.radius;
+    light.shadow.radius = SHADOW.radius * (homeShadowMapSize / SHADOW.radiusAt);
     light.shadow.intensity = SHADOW.intensity;
     light.shadow.normalBias = SHADOW.normalBias;
-  }, []);
+    /* A map already made keeps its old size until it is let go. */
+    light.shadow.map?.dispose();
+    light.shadow.map = null;
+    light.shadow.needsUpdate = true;
+  }, [homeShadowMapSize]);
 
   // The room breathes: a very slow swell on the fill, far too slow to notice
   // directly and just enough that a still frame never looks frozen.
@@ -179,7 +187,7 @@ export function SunRig({
         color={sky.sun}
         intensity={sky.sunIntensity * sunScale}
         castShadow={sunScale > 0}
-        shadow-mapSize={[SHADOW.mapSize, SHADOW.mapSize]}
+        shadow-mapSize={[homeShadowMapSize, homeShadowMapSize]}
         shadow-camera-left={-reach}
         shadow-camera-right={reach}
         shadow-camera-top={reach}

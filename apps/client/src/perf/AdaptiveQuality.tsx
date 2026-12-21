@@ -1,13 +1,15 @@
 /**
  * Keeping the frame rate up on a phone.
  *
- * Three jobs, all inside the canvas:
+ * Four jobs, all inside the canvas:
  *
  * 1. Cap the pixel ratio at 2 — above that a phone renders four times the
  *    pixels for no visible gain.
  * 2. Drop the ratio a step when the frame rate sags, and put it back when the
  *    scene recovers, with a hold in between so it cannot oscillate.
- * 3. Stop rendering entirely while the tab is hidden, and start again on
+ * 3. Still slow at the lowest ratio, draw less of what does not show
+ *    (`EASED`), once, for the session.
+ * 4. Stop rendering entirely while the tab is hidden, and start again on
  *    return.
  *
  * Behind `?debug=1` it also opens the budget harness's probe
@@ -21,6 +23,7 @@ import { RENDER_QUALITY } from '@roomate/content';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useBudgetProbe } from './useBudgetProbe.ts';
 import { useProfile } from '../state/profile.ts';
+import { useEased } from '../render/graphicsTier.ts';
 
 /*
  * Every number this component works to is a product decision — the frame
@@ -35,6 +38,7 @@ const {
   raiseAboveFps: RAISE_ABOVE_FPS,
   sampleMs: SAMPLE_MS,
   holdMs: HOLD_MS,
+  easeAfterSamples: EASE_AFTER,
 } = RENDER_QUALITY;
 
 export function AdaptiveQuality(): null {
@@ -48,6 +52,8 @@ export function AdaptiveQuality(): null {
   const frames = useRef(0);
   const sampleStart = useRef(performance.now());
   const changedAt = useRef(0);
+  /** Slow samples in a row with nothing left to give on the ladder. */
+  const slowAtFloor = useRef(0);
 
   useBudgetProbe();
 
@@ -117,6 +123,10 @@ export function AdaptiveQuality(): null {
     // move the ratio under their feet.
     if (quality !== 'auto') return;
     if (now - changedAt.current < HOLD_MS) return;
+
+    const atFloor = step.current >= LADDER.length - 1;
+    slowAtFloor.current = atFloor && fps < DROP_BELOW_FPS ? slowAtFloor.current + 1 : 0;
+    if (slowAtFloor.current >= EASE_AFTER) useEased.setState({ eased: true });
 
     const device = window.devicePixelRatio || 1;
     if (fps < DROP_BELOW_FPS && step.current < LADDER.length - 1) {

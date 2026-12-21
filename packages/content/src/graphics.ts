@@ -26,6 +26,17 @@ export interface TierSettings {
    * afford a 236-metre shadow map at a resolution that reads.
    */
   readonly shadowReach: number;
+  /**
+   * The flat's own shadow map edge, in texels. It covers the whole home from
+   * one fixed sun, so it is sized apart from the street's.
+   */
+  readonly homeShadowMapSize: number;
+  /**
+   * The sun's shadow map is redrawn every this many frames. Everything that
+   * casts is drawn again for it, which was two thirds of the flat's frame
+   * (21 December); only the people move, and theirs is then a frame late.
+   */
+  readonly shadowEvery: number;
   /** The post-processing stack. Off on `low`. */
   readonly post: boolean;
   /** Screen-space ambient occlusion in corners and under things. */
@@ -42,6 +53,8 @@ export interface TierSettings {
    * so 4 costs them little.
    */
   readonly postSamples: number;
+  /** Edge smoothing as a filter over the picture: three more full-screen passes. */
+  readonly edgeFilter: boolean;
 }
 
 export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
@@ -49,33 +62,50 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     shadows: false,
     shadowMapSize: 512,
     shadowReach: 18,
+    homeShadowMapSize: 1024,
+    shadowEvery: 3,
     post: false,
     ambientOcclusion: false,
     bloom: false,
     surfaceMaps: false,
     postSamples: 0,
+    edgeFilter: false,
   },
   mid: {
     shadows: true,
     shadowMapSize: 1024,
     shadowReach: 24,
+    homeShadowMapSize: 1024,
+    shadowEvery: 2,
     post: true,
     ambientOcclusion: false,
     bloom: true,
     surfaceMaps: true,
     postSamples: 4,
+    /* Four samples a pixel already smooth the edges. */
+    edgeFilter: false,
   },
   high: {
     shadows: true,
     shadowMapSize: 2048,
     shadowReach: 34,
+    homeShadowMapSize: 2048,
+    shadowEvery: 1,
     post: true,
     ambientOcclusion: true,
     bloom: true,
     surfaceMaps: true,
     postSamples: 4,
+    edgeFilter: true,
   },
 };
+
+/**
+ * What `auto` gives up when a device is still slow at its lowest pixel
+ * ratio. Only what can change without rebuilding a shader or the post
+ * stack, so easing off is never a hitch of its own, and nothing here blurs.
+ */
+export const EASED: Partial<TierSettings> = { shadowEvery: 4 };
 
 /** The light out of doors: how hard the sky's image lights the street. */
 export const CITY_LIGHT = {

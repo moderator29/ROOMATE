@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo } from 'react';
 import {
+  type BufferGeometry,
   Color,
   type Material,
   DataTexture,
@@ -122,6 +123,31 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
   rooms.set(facade, behind);
   painted.set(facade, made);
   return made;
+}
+
+/** One material's tiles, each culled on its own. */
+function Tiles({
+  tiles,
+  material,
+  shadows,
+}: {
+  readonly tiles: readonly BufferGeometry[];
+  readonly material: Material;
+  readonly shadows: boolean;
+}): React.JSX.Element {
+  return (
+    <>
+      {tiles.map((tile) => (
+        <mesh
+          key={tile.id}
+          geometry={tile}
+          material={material}
+          castShadow={shadows}
+          receiveShadow={shadows}
+        />
+      ))}
+    </>
+  );
 }
 
 interface CityTowersProps {
@@ -256,45 +282,22 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
 
   useEffect(
     () => () => {
-      for (const geometry of geometries.facades.values()) geometry.dispose();
-      geometries.metal.dispose();
-      geometries.glow.dispose();
-      geometries.matte.dispose();
-      geometries.stone.dispose();
+      const { facades, metal: frames, glow: lights, matte: roofs, stone: piers } = geometries;
+      for (const tiles of [...facades.values(), frames, lights, roofs, piers])
+        for (const tile of tiles) tile.dispose();
     },
     [geometries],
   );
 
   return (
     <group>
-      {[...geometries.facades.entries()].map(([facade, geometry]) => (
-        <mesh
-          key={facade}
-          geometry={geometry}
-          material={facadeMaterial(facade)}
-          castShadow={shadows}
-          receiveShadow={shadows}
-        />
+      {[...geometries.facades.entries()].map(([facade, tiles]) => (
+        <Tiles key={facade} tiles={tiles} material={facadeMaterial(facade)} shadows={shadows} />
       ))}
-      <mesh
-        geometry={geometries.metal}
-        material={metal}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
-      <mesh geometry={geometries.glow} material={glow} />
-      <mesh
-        geometry={geometries.matte}
-        material={matte}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
-      <mesh
-        geometry={geometries.stone}
-        material={stone}
-        castShadow={shadows}
-        receiveShadow={shadows}
-      />
+      <Tiles tiles={geometries.metal} material={metal} shadows={shadows} />
+      <Tiles tiles={geometries.glow} material={glow} shadows={false} />
+      <Tiles tiles={geometries.matte} material={matte} shadows={shadows} />
+      <Tiles tiles={geometries.stone} material={stone} shadows={shadows} />
     </group>
   );
 }

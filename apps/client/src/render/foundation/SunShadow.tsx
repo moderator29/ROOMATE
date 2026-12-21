@@ -14,6 +14,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { DirectionalLight, Object3D } from 'three';
 import { CITY_LIGHT, type TierSettings } from '@roomate/content';
+import { useShadowCadence } from '../useShadowCadence.ts';
 import { fitShadow } from './shadowFit.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -38,6 +39,8 @@ export function SunShadow({
   const scene = useThree((state) => state.scene);
   const light = useMemo(() => new DirectionalLight(), []);
   const target = useMemo(() => new Object3D(), []);
+  const held = useMemo(() => ({ current: light }), [light]);
+  const due = useShadowCadence(held, settings.shadowEvery);
 
   useEffect(() => {
     light.target = target;
@@ -67,6 +70,8 @@ export function SunShadow({
   }, [light, settings]);
 
   useFrame(() => {
+    /* The map and the light move together, or every shadow would slide between redraws. */
+    if (!due.current) return;
     const fit = fitShadow(focusRef.current, toSun, settings.shadowReach, settings.shadowMapSize);
     light.position.set(...fit.position);
     target.position.set(...fit.target);

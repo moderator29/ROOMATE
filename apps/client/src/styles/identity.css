@@ -163,7 +163,7 @@
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   :root {
     --ctl-pad: 12px;
   }

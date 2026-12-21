@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { feedback, useOpenCloseFeedback } from './feedback.ts';
+import { SheetHandle } from './SheetHandle.tsx';
 import { useDismissable } from './useDismissable.ts';
 import { usePresence } from './usePresence.ts';
 import styles from './Sheet.module.css';
@@ -22,8 +23,9 @@ export interface SheetProps {
 }
 
 /**
- * Secondary content that slides in over the screen: a bottom sheet on a
- * phone, a side panel from 768px up, where there is room beside the game.
+ * Secondary content that slides in over the screen: a bottom sheet held
+ * upright, with a handle to pull it shut, and a side panel on a window wider
+ * than it is tall, where there is room beside the game.
  *
  * Drawn into the document body rather than where it is written. `Screen`
  * puts its scrolling middle and its fixed footer in two stacking contexts,
@@ -66,7 +68,7 @@ export function Sheet({
         ref={panel}
         data-testid={testId}
       >
-        <div className={styles.grabber} aria-hidden="true" />
+        <SheetHandle onClose={onClose} />
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <button

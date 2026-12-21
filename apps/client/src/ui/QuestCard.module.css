@@ -103,7 +103,7 @@
  * quest is the line a player acts on, so it is the one drawn; the quest's
  * name stays for a screen reader and is on the phone and the journey card.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .card {
     gap: var(--s-1);
     min-height: var(--chip);

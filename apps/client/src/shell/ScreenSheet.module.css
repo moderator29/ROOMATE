@@ -1,7 +1,8 @@
 /*
- * The one page frame: a side sheet on the right edge over the dimmed world.
+ * The one page frame: a sheet over the dimmed world, on the bottom edge held
+ * upright (the last block below) and on the right edge otherwise.
  *
- * Widths, phone landscape first. At 844 and 780 the sheet takes at most 62%
+ * Side widths. At 844 and 780 the sheet takes at most 62%
  * (critique A-1), so a third of the screen is always the world. A tablet
  * and a desktop widen it in steps, never to the full width.
  */
@@ -161,20 +162,57 @@
 }
 
 /* The phone held sideways: the body's air tightens. */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .inner {
     gap: var(--s-3);
     padding-top: var(--s-3);
   }
 }
 
-/* Upright on purpose: the sheet is the whole width. */
-@media (max-aspect-ratio: 1 / 1) {
+/*
+ * Held upright: a tall sheet on the bottom edge. The strip of the world
+ * above it is the way back as well as the picture, and it is what says this
+ * is a page over the game rather than another app.
+ */
+@media (orientation: portrait) {
   .sheet,
   .wide {
+    top: calc(var(--safe-top) + 52px);
+    left: 0;
     width: 100%;
+    max-width: 760px;
     min-width: 0;
+    margin: 0 auto;
     border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--c-cream) 16%, transparent);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -18px 48px -16px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
+    overflow: hidden;
+    animation-name: enterUp;
+  }
+
+  /* The sheet starts below the notch, so its header does not clear it again. */
+  .sheet > header {
+    padding-top: var(--s-2);
+  }
+
+  .scrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c-scrim-deep) 10%, transparent) 0%,
+      color-mix(in srgb, var(--c-scrim-deep) 60%, transparent) 30%
+    );
+  }
+
+  .inner {
+    padding-bottom: calc(var(--s-6) + var(--safe-bottom));
+  }
+}
+
+@keyframes enterUp {
+  from {
+    opacity: 0;
+    transform: translateY(9%);
   }
 }
 

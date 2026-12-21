@@ -191,7 +191,7 @@
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .layout {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);

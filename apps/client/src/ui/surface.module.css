@@ -136,3 +136,15 @@
   font-size: var(--t-small);
   line-height: 1;
 }
+
+/* Held upright a chip that is pressed is drawn at the size it answers to. */
+@media (orientation: portrait) {
+  .reachChip {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+  }
+
+  .reachChip::after {
+    content: none;
+  }
+}

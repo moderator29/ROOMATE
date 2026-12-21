@@ -1,10 +1,10 @@
 /*
  * The phone: a side sheet shaped like a device the raccoon is holding.
  *
- * CLAUDE.md §3 — a landscape screen is 390 pixels tall, so this never slides
- * up from the bottom and never eats the horizon. It comes in from the side
- * the thumb is not steering with, it is the full height between the safe
- * insets, and every row in it clears 44px with type at 14px or more.
+ * Held sideways it comes in from the side the thumb is not steering with, the
+ * full height between the safe insets. Held upright it is lifted into view
+ * from the bottom edge, the width of the hand holding it (the last block of
+ * this file). Every row clears 44px with type at 14px or more.
  *
  * Its finish is the game's light, polished one (ART-DIRECTION, Interface:
  * "bright and warm, not a dark console menu"; recommendations UI-081): a
@@ -484,7 +484,7 @@
  * the type, which stays at the 14px floor, and never the targets, which
  * stay at 44. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   /*
    * Short screens have width to spare and none to waste downwards, so the
    * device takes a little more of it — but never so much that the game
@@ -512,4 +512,40 @@
 .screenFlush {
   padding: 0;
   overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  .phone,
+  :global(html[data-stick='right']) .phone {
+    --phone-control: 48px;
+
+    top: auto;
+    right: var(--s-2);
+    left: var(--s-2);
+    width: auto;
+    max-width: 440px;
+    height: min(76dvh, 680px);
+    max-height: calc(100dvh - var(--safe-top) - 72px);
+    margin: 0 auto;
+    border-radius: 28px;
+    animation-name: phoneUp;
+  }
+
+  .phone.leaving {
+    animation-name: phoneDown;
+  }
+}
+
+@keyframes phoneUp {
+  from {
+    transform: translateY(24%);
+    opacity: 0;
+  }
+}
+
+@keyframes phoneDown {
+  to {
+    transform: translateY(18%);
+    opacity: 0;
+  }
 }

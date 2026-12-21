@@ -64,7 +64,6 @@ test('two players message each other, then start a group by invitation', async (
   browser,
 }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
 
@@ -153,7 +152,6 @@ test('two players message each other, then start a group by invitation', async (
 
 test('a ticket for tonight is the box office answer, never a guess', async ({ browser }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const size = `${String(viewport.width)}x${String(viewport.height)}`;
   const ada = await player(browser, viewport, 'Ada', 'boss');

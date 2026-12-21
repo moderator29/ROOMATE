@@ -56,13 +56,6 @@ async function backToTheFlat(page: Page): Promise<void> {
   await expect(page.getByTestId('hud')).toBeVisible();
 }
 
-/*
- * Landscape only. ROOMATE is played sideways, and at 390x844 the game shows
- * the rotate card instead of the flat — which is the right answer there and
- * not a journey a player ever takes.
- */
-test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-
 /* Three legs out of the flat and three back, and each return draws the room
    again: on a desktop viewport that is well past the default budget. */
 test.setTimeout(240_000);

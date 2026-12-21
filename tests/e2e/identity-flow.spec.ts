@@ -60,11 +60,6 @@ async function motionOf(
   });
 }
 
-test.beforeEach(({ page }) => {
-  const view = page.viewportSize();
-  test.skip(view !== null && view.height > view.width, 'Upright only proves the rotate card.');
-});
-
 test('first page to game hands over under the veil', async ({ page }) => {
   test.setTimeout(120_000);
   await seed(page);

@@ -106,7 +106,6 @@ test('two players meet on the landing, and in a flat after an invite', async ({
   browser,
 }, info) => {
   test.skip(noServer, 'Needs a server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
 
   const ada = await player(browser, viewport, 'Ada', 'boss');
@@ -273,7 +272,6 @@ test('Coin goes from one player to the raccoon in front of them', async ({ brows
 
 test('with no server the game plays, offline, with a retry', async ({ browser }, info) => {
   test.skip(!noServer, 'Run with E2E_NO_SERVER=1 against a build with no server.');
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const ada = await player(browser, viewport, 'Ada', 'boss');
   await ada.goto('/#play');

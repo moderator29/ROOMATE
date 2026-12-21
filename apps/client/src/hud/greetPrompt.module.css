@@ -51,7 +51,7 @@
  * capped at 96 px and cut to "The Bi..." with an ellipsis. The button is as
  * wide as the longest short name needs, and no wider than fits at 780.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   /* Two classes, so it outweighs the action button's own caps. */
   .greet.greet {
     max-width: 176px;

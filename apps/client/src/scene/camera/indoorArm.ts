@@ -74,8 +74,9 @@ export function indoorArm(
   wanted: number,
   ceiling: number,
   pitchDegrees: number,
+  aimHeight: number = CAMERA_INDOOR.aimHeight,
 ): number {
-  const aimY = focus[1] + CAMERA_INDOOR.aimHeight;
+  const aimY = focus[1] + aimHeight;
   const capped = Math.min(wanted, armUnderCeiling(aimY, ceiling, pitchDegrees));
   const kept = armInsideFlat(rooms, [focus[0], focus[2]], toward, capped);
   return Math.max(CAMERA_INDOOR.minArm, kept);

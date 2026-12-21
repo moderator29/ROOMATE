@@ -43,7 +43,7 @@
   text-overflow: ellipsis;
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .chip {
     justify-content: center;
     min-width: var(--key);

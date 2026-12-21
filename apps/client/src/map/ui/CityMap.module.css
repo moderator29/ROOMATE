@@ -1044,7 +1044,7 @@
 
 /* ---------- Short and wide screens ---------- */
 
-@media (max-height: 420px) {
+@media (max-height: 420px) and (orientation: landscape) {
   .preview {
     height: 84px;
   }
@@ -1333,4 +1333,62 @@
 
 .searchClear > button::before {
   display: none;
+}
+
+/*
+ * Held upright: the map over the top half and the list on a sheet along the
+ * bottom, the shape every map on a phone has. Pulled down, the sheet keeps
+ * its handle, the way back and the search in sight; pulled up, or searched,
+ * it opens again. The levels stand over the map, the zoom keys on its corner.
+ */
+@media (orientation: portrait) {
+  .sheet {
+    --sheet-h: 54%;
+
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: 760px;
+    height: var(--sheet-h);
+    margin: 0 auto;
+    padding-bottom: var(--safe-bottom);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .sheetHidden {
+    transform: translateY(calc(100% - 80px));
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .topRight {
+    right: 0;
+    left: 0;
+    justify-content: center;
+  }
+
+  /* The handle does this job here. */
+  .topRight > [data-testid='map-sheet-toggle'] {
+    display: none;
+  }
+
+  .levelButton {
+    min-width: 84px;
+    height: 44px;
+  }
+
+  .levelButton::after {
+    content: none;
+  }
+
+  .zoomStack {
+    bottom: calc(54% + 12px);
+    transition: bottom var(--m-base) var(--m-ease);
+  }
+
+  .sheet[data-rest='peek'] ~ .zoomStack {
+    bottom: 92px;
+  }
 }

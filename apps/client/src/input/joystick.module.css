@@ -73,6 +73,25 @@
   opacity: 0;
 }
 
+/*
+ * Held upright the zone is the lower left: nearly half the width, so the
+ * pad has room to stand under a thumb anywhere in it, and no higher than a
+ * thumb reaches. The arc has the other half (`hud/hud.module.css`).
+ */
+@media (orientation: portrait) {
+  .zone {
+    width: min(46vw, 340px);
+    height: 38%;
+  }
+
+  .resting {
+    left: var(--s-4);
+    bottom: var(--s-4);
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pad,
   .knob {

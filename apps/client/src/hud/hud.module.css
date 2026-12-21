@@ -892,7 +892,7 @@
  * left narrows to what three meters and four faces need.
  * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   /* Two classes: the key family's own display landed later and won, so the
      gear stayed on a phone held sideways. */
   .iconButton.settingsButton {
@@ -1581,7 +1581,7 @@
  * it is being done to stands down; the name already says it, and the panel
  * it came from is two inches away.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .running {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'mark text stop';
@@ -1718,20 +1718,6 @@
   color: var(--hud-ink);
 }
 
-/*
- * Held upright, which is the rotate card's size and never a layout, but a
- * browser that does not report it turned must still not stack the two top
- * corners on each other: the left line drops under the right one and wraps.
- */
-@media (max-width: 600px) {
-  .topLeft {
-    top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
-    width: auto;
-    max-width: calc(100vw - var(--s-3) * 2);
-    flex-wrap: wrap;
-  }
-}
-
 /* --- design system v2 (docs/BUILD-FLOW.md, ruling 4) ---------------------- */
 
 /*
@@ -1849,5 +1835,276 @@
 @media (hover: hover) {
   :global(:root[data-comedy-staged]) [data-testid='hud-hide']:hover {
     opacity: 1;
+  }
+}
+
+/* --- held upright --------------------------------------------------------- */
+
+/*
+ * The main way the game is played. Two slim rows along the top and an arc
+ * under the right thumb; everything between them is the room.
+ *
+ *   row 1   how you are, the hour and the purse, the phone, pause
+ *   row 2   the one thing asked of you: the quest, or the rent
+ *   corner  one large key for whatever is in reach, with Go, the actions
+ *           wheel and the marks round it (`--arc-*` in tokens.css)
+ *
+ * What is rare (settings, hiding the buttons, Nosy, playing together) is
+ * behind pause, so row 1 fits a 360 px phone with nothing cut.
+ */
+@media (orientation: portrait) {
+  .topRight {
+    left: calc(var(--safe-left) + var(--s-3) + 104px + var(--s-2));
+    right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2));
+  }
+
+  .topRight .chip {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--key);
+    justify-content: center;
+    gap: var(--s-1);
+    border-radius: var(--hud-radius);
+  }
+
+  .chip .pill {
+    gap: 6px;
+  }
+
+  .clockPill .clockDay,
+  .topRight [data-testid='streak-chip'],
+  .topRight [data-testid='hud-hide'][aria-pressed='false'],
+  .iconButton.settingsButton {
+    display: none;
+  }
+
+  .topRight > :not(.chip) {
+    flex: none;
+  }
+
+  /* With the buttons away the key back stands alone, by pause. */
+  .topRight [data-testid='hud-hide'][aria-pressed='true'] {
+    margin-left: auto;
+  }
+
+  .topLeft {
+    right: calc(var(--safe-right) + var(--s-3));
+    width: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    /* The empty half of row 1 belongs to the chips beside it. */
+    pointer-events: none;
+  }
+
+  .topLeft .status {
+    pointer-events: none;
+  }
+
+  .topLeft .status > * {
+    pointer-events: auto;
+  }
+
+  .statusChip {
+    justify-content: space-between;
+    width: 104px;
+    padding: 0 var(--s-2) 0 6px;
+  }
+
+  .statusCard {
+    width: min(300px, calc(100vw - var(--s-3) * 2 - var(--safe-left) - var(--safe-right)));
+    padding: var(--s-2) var(--s-3) var(--s-3);
+  }
+
+  .topLeft .cards {
+    max-width: 100%;
+  }
+
+  /* The wheel, at the top left of the arc. */
+  .hud > .radial {
+    right: calc(var(--safe-right) + var(--arc-c) + var(--arc-d));
+    bottom: calc(var(--safe-bottom) + var(--arc-c) + var(--arc-d));
+  }
+
+  :global(html[data-stick='right']) .hud > .radial {
+    right: auto;
+    left: calc(var(--safe-left) + var(--arc-c) + var(--arc-d));
+  }
+
+  /* The corner itself: a box the size of the main key. */
+  .actions {
+    right: calc(var(--safe-right) + var(--s-4));
+    bottom: calc(var(--safe-bottom) + var(--s-4));
+    display: block;
+    width: var(--arc-main);
+    height: var(--arc-main);
+    pointer-events: none;
+  }
+
+  .hud > .actions {
+    pointer-events: none;
+  }
+
+  .actions > * {
+    pointer-events: auto;
+  }
+
+  :global(html[data-stick='right']) .actions {
+    right: auto;
+    left: calc(var(--safe-left) + var(--s-4));
+  }
+
+  /* The marks, straight above the main key, fanning up the edge. */
+  .emoteWrap,
+  :global(html[data-stick='right']) .emoteWrap {
+    position: absolute;
+    left: calc(50% - var(--bar-key) / 2);
+    bottom: calc(50% + var(--arc-r) - var(--bar-key) / 2);
+    flex-direction: column;
+  }
+
+  .actions .iconButton {
+    width: var(--bar-key);
+    height: var(--bar-key);
+  }
+
+  .actions .iconButton,
+  .radial [data-testid='radial-centre'] {
+    border-radius: 50%;
+  }
+
+  /* The main key: a mark and its verb, on as many as two lines. */
+  .actions > .actionButton {
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: var(--arc-main);
+    max-width: none;
+    height: var(--arc-main);
+    padding: var(--s-1);
+    border-width: 2px;
+    border-radius: 26px;
+    background: var(--hud-glass-press);
+    line-height: 1.08;
+    text-align: center;
+  }
+
+  .actions > .actionButton svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+
+  .actions > .actionButton > span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * Doing something: the main key becomes its ring with the way out in it,
+   * and what is being done is one plate above the arc.
+   */
+  .actions > .running {
+    position: absolute;
+    inset: 0;
+    display: block;
+    max-width: none;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    backdrop-filter: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .running .ring,
+  .running .ring svg {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .running .walkMark {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 2px solid color-mix(in srgb, var(--c-gold) 70%, transparent);
+  }
+
+  .running .walkMark svg {
+    opacity: 0;
+  }
+
+  .running .stopButton {
+    position: absolute;
+    inset: 10px;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--hud-glass-press);
+    box-shadow: none;
+    color: var(--hud-ink);
+  }
+
+  .running .doingText {
+    position: absolute;
+    right: 0;
+    bottom: calc(50% + var(--arc-r) + var(--bar-key) / 2 + var(--s-2));
+    width: max-content;
+    max-width: min(220px, 52vw);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--hud-edge);
+    border-radius: var(--hud-radius);
+    background: var(--hud-glass);
+    backdrop-filter: var(--hud-blur);
+  }
+
+  :global(html[data-stick='right']) .running .doingText {
+    right: auto;
+    left: 0;
+  }
+
+  /* Lines nobody in shot is saying: over the arc, under the middle. */
+  .selfBubbles {
+    bottom: calc(var(--safe-bottom) + 236px);
+  }
+
+  .roomTitle {
+    top: calc(var(--safe-top) + 132px);
+  }
+}
+
+/* A 360 px phone keeps the same row by showing two faces, not three. */
+@media (orientation: portrait) and (max-width: 379px) {
+  .faces > :nth-child(3) {
+    display: none;
+  }
+
+  .statusChip {
+    width: 92px;
+  }
+
+  .topRight {
+    left: calc(var(--safe-left) + var(--s-3) + 92px + var(--s-2));
+  }
+}
+
+/* An upright tablet has the width for the day and the keys at the end. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .topRight .chip {
+    flex: 0 1 auto;
+    margin-left: auto;
+    padding: 0 var(--s-3);
+  }
+
+  .clockPill .clockDay {
+    display: inline;
   }
 }

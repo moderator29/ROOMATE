@@ -157,7 +157,7 @@
  * place, so nothing moves under a thumb. Lighter, too: a charcoal plate
  * rather than a slab of cream, so the room shows through.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .stack {
     flex-flow: row wrap;
     justify-content: flex-end;

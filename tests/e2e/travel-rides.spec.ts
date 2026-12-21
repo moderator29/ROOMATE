@@ -43,10 +43,6 @@ const STILLS: readonly {
 test.describe.configure({ mode: 'serial' });
 
 test('the train and the flight, at their key beats', async ({ page }, info) => {
-  test.skip(
-    info.project.name === 'phone-upright',
-    'A harness, not a layout: the four playing sizes only.',
-  );
   test.setTimeout(STILLS.length * (SETTLE_MS + 60_000));
   await mkdir(OUT, { recursive: true });
   for (const still of STILLS) {

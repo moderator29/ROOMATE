@@ -41,7 +41,7 @@ import {
 } from '../../ui/icons/index.ts';
 import { formatCoins, t, tt } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
-import { feedback, tap, vars } from '../../ui/index.ts';
+import { SheetHandle, feedback, tap, vars } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
@@ -252,6 +252,7 @@ export function Phone(): React.JSX.Element | null {
         style={inset > 0 ? { bottom: `${String(inset + 8)}px` } : undefined}
         data-testid="phone"
       >
+        <SheetHandle onClose={hide} />
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
           {/* The flat's Jar, never the player's own coins (those are the

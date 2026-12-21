@@ -1,0 +1,35 @@
+/*
+ * The grab handle of a bottom sheet (`SheetHandle.tsx`). Drawn only while
+ * the window is upright, which is the only time a sheet stands on the
+ * bottom edge. The strip is a thumb tall; the bar in it is what is seen.
+ */
+.handle {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .handle {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: 22px;
+    margin-bottom: -6px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .handle::before {
+    content: '';
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentcolor 34%, transparent);
+  }
+
+  /* The header under the handle drags the sheet too, so it never scrolls. */
+  .handle ~ header {
+    touch-action: none;
+  }
+}

@@ -68,11 +68,8 @@ async function measure(
   expect(stop.y + stop.height, `${testId} way out, bottom edge`).toBeLessThanOrEqual(size.height);
 }
 
-test('the doing card fits the screen, walking over and doing it', async ({ page }, info) => {
+test('the doing card fits the screen, walking over and doing it', async ({ page }) => {
   test.setTimeout(300_000);
-  // Held upright the game shows the rotate card over everything, so there is
-  // no HUD to measure and nothing to tap. CLAUDE.md §3.
-  test.skip(info.project.name === 'phone-upright', 'Upright is the rotate prompt, not a layout.');
   const size = page.viewportSize();
   if (!size) throw new Error('This spec needs a fixed viewport.');
   await mkdir(OUT, { recursive: true });

@@ -48,7 +48,7 @@
  * A phone held sideways: the key is the glyph, 36 px to the eye; its word
  * stays for a screen reader (design system v2).
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .key > button > span:last-child {
     position: absolute;
     width: 1px;
@@ -223,4 +223,42 @@
 
 .shut {
   composes: shut from '../ui/family.module.css';
+}
+
+/*
+ * Held upright, indoors: Go stands at the left end of the action arc
+ * (`hud.module.css`), a round key like the others, its word read aloud.
+ * Out of doors there is no arc and it keeps the corner.
+ */
+@media (orientation: portrait) {
+  :global(html):has([data-testid='hud-actions']) .key {
+    right: calc(var(--safe-right) + var(--arc-c) + var(--arc-r) - var(--bar-key) / 2);
+    bottom: calc(var(--safe-bottom) + var(--arc-c) - var(--bar-key) / 2);
+  }
+
+  :global(html[data-stick='right']):has([data-testid='hud-actions']) .key {
+    right: auto;
+    left: calc(var(--safe-left) + var(--arc-c) + var(--arc-r) - var(--bar-key) / 2);
+  }
+
+  .key > button {
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .key > button > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The open wheel's pills need the corner to themselves. */
+  :global(html):has([data-testid='radial-centre'][aria-expanded='true']) .key {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

@@ -118,7 +118,6 @@ function centreX(box: { x: number; width: number } | null): number {
 test('a typed line and a voice note land over the sender, in the other browser', async ({
   browser,
 }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   const viewport = info.project.use.viewport ?? { width: 844, height: 390 };
   const shape = {
     viewport,

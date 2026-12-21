@@ -45,8 +45,7 @@ function size(page: Page): string {
 test.describe('comedy on screen', () => {
   test.setTimeout(480_000);
 
-  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }) => {
     await openBit(page, BIT);
     const at = size(page);
 

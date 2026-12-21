@@ -31,7 +31,7 @@ import {
 } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { holdDismiss } from '../../ui/dismissStack.ts';
-import { cx, useReducedMotion } from '../../ui/index.ts';
+import { SheetHandle, cx, useReducedMotion } from '../../ui/index.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
@@ -93,6 +93,8 @@ const CITY_TOP_PX = 48;
 const STREET_SPAN_M = 110;
 const PLACE_SPAN_M = 46;
 const FLY_MS = 420;
+/** What of the sheet still shows when it is pulled down, upright: `.sheetHidden`. */
+const SHEET_PEEK_PX = 80;
 
 const LEVELS: readonly {
   readonly id: Exclude<MapLevelId, 'destination'>;
@@ -129,11 +131,21 @@ export function CityMap(): React.JSX.Element {
 
   const root = useRef<HTMLDivElement | null>(null);
   const sheet = useRef<HTMLElement | null>(null);
-  const [size, setSize] = useState({ width: 844, height: 390, sheet: 300 });
+  const [size, setSize] = useState({ width: 844, height: 390, sheet: 300, sheetHeight: 0 });
   const [sheetOpen, setSheetOpen] = useState(true);
+  /* Upright the sheet stands on the bottom edge and takes height; sideways
+     it stands on the left and takes width. */
+  const upright = size.height > size.width;
   const viewport: MapViewport = useMemo(
-    () => ({ width: size.width, height: size.height, inset: sheetOpen ? size.sheet + 12 : 0 }),
-    [size, sheetOpen],
+    () =>
+      upright
+        ? {
+            width: size.width,
+            height: size.height - (sheetOpen ? size.sheetHeight : SHEET_PEEK_PX),
+            inset: 0,
+          }
+        : { width: size.width, height: size.height, inset: sheetOpen ? size.sheet + 12 : 0 },
+    [size, sheetOpen, upright],
   );
 
   const onStreet = self !== null && place.split('/').length === 3;
@@ -176,11 +188,15 @@ export function CityMap(): React.JSX.Element {
         width: element.clientWidth,
         height: element.clientHeight,
         sheet: sheet.current?.offsetWidth ?? 300,
+        sheetHeight: sheet.current?.offsetHeight ?? 0,
       };
       setSize(next);
       if (!fitted.current && next.width > 0) {
         fitted.current = true;
-        const vp = { width: next.width, height: next.height, inset: next.sheet + 12 };
+        const vp =
+          next.height > next.width
+            ? { width: next.width, height: next.height - next.sheetHeight, inset: 0 }
+            : { width: next.width, height: next.height, inset: next.sheet + 12 };
         setCamera(
           place.startsWith(MARKET_ROW_LAYOUT.def.id)
             ? fitBounds(ROW_BOUNDS, vp, 24, CITY_TOP_PX)
@@ -412,10 +428,19 @@ export function CityMap(): React.JSX.Element {
         aria-label={t('tab.map')}
         data-map-ui
         data-testid="map-sheet"
+        data-rest={sheetOpen ? 'open' : 'peek'}
       >
+        <SheetHandle
+          onClose={() => {
+            setSheetOpen(false);
+          }}
+          onOpen={() => {
+            setSheetOpen(true);
+          }}
+        />
         {view === 'list' ? (
           <>
-            <div className={styles.sheetHead}>
+            <header className={styles.sheetHead}>
               <MapIconButton
                 icon={<ArrowLeft size={18} strokeWidth={2.4} />}
                 label={t('nav.back.game')}
@@ -427,6 +452,9 @@ export function CityMap(): React.JSX.Element {
                 <input
                   type="search"
                   value={search}
+                  onFocus={() => {
+                    setSheetOpen(true);
+                  }}
                   onChange={(event) => {
                     setSearch(event.target.value);
                   }}
@@ -447,7 +475,7 @@ export function CityMap(): React.JSX.Element {
                   </span>
                 ) : null}
               </label>
-            </div>
+            </header>
             <PlaceList
               tab={tab}
               onTab={setTab}

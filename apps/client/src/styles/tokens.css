@@ -552,8 +552,7 @@ html[data-motion='reduced'] {
 }
 
 /*
- * The short screen: a phone held sideways, which CLAUDE.md section 3 makes
- * the main target. 390 pixels of height is less than half what the scale
+ * The short screen: a phone held sideways. 390 pixels of height is less than half what the scale
  * above was drawn against, so the type comes down a step and the three
  * largest spacing steps tighten. 14px stays the floor it always was —
  * --t-small and --t-body both land on it and neither goes under.

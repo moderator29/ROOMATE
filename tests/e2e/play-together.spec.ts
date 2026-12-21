@@ -26,6 +26,7 @@
 
 import { existsSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { playTogether } from './helpers/together.ts';
 
 const SLOW = 90_000;
 test.setTimeout(600_000);
@@ -114,7 +115,9 @@ test('two players meet on the landing, and in a flat after an invite', async ({
   // The flat alone: no room, and the offer to play together.
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await expect(ada.getByTestId('play-together')).toBeVisible();
+  if (viewport.width > viewport.height) {
+    await expect(ada.getByTestId('play-together')).toBeVisible();
+  }
 
   // Out on the landing, both of them: a shared place, joined by itself.
   await walkOnto(ada, /\/f\d+$/);
@@ -154,8 +157,8 @@ test('two players meet on the landing, and in a flat after an invite', async ({
    */
   await ada.keyboard.press('Escape');
   await walkHome(ada);
-  await expect(ada.getByTestId('play-together')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await expect(ada.getByTestId('pause-button')).toBeVisible({ timeout: SLOW });
+  await playTogether(ada);
   await expect(ada.getByTestId('copy-invite')).toBeVisible({ timeout: SLOW });
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })

@@ -14,6 +14,7 @@
  */
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { playTogether } from './helpers/together.ts';
 
 const SLOW = 90_000;
 test.setTimeout(600_000);
@@ -72,7 +73,7 @@ test('two players message each other, then start a group by invitation', async (
 
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await playTogether(ada);
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();
@@ -158,7 +159,7 @@ test('a ticket for tonight is the box office answer, never a guess', async ({ br
 
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await playTogether(ada);
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();

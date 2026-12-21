@@ -1369,9 +1369,8 @@
     justify-content: center;
   }
 
-  .search input,
-  .searchClear {
-    min-height: 44px;
+  .search {
+    height: 46px;
   }
 
   /* The handle does this job here. */

@@ -17,6 +17,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy';
+import { playTogether } from './helpers/together.ts';
 
 /** A rectangle on screen, in CSS pixels. */
 interface Box {
@@ -603,7 +604,7 @@ test.describe('HUD layout', () => {
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
     await openFlat(page, 'left');
     await answerAnyBeat(page);
-    await page.getByTestId('play-together').click();
+    await playTogether(page);
     const chip = page.getByTestId('net-here');
     // The chip is there at once, reading "Connecting"; what matters is
     // whether it gets to "connected", so this is polled rather than read.

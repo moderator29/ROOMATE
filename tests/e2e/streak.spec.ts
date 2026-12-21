@@ -42,6 +42,13 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
 }
 
+/* Held upright the count is on the profile and the front door instead: the
+   two rows along the top are the hour, the purse and the way out. */
+test.skip(
+  ({ viewport }) => viewport !== null && viewport.height > viewport.width,
+  'The HUD has no streak chip upright.',
+);
+
 test('the chip shows the kept count, and steps aside for the phone', async ({ page }) => {
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');

@@ -15,6 +15,7 @@
 
 import { existsSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { playTogether } from './helpers/together.ts';
 
 const SLOW = 90_000;
 test.setTimeout(600_000);
@@ -82,7 +83,7 @@ test.afterEach(async () => {
 async function meet(ada: Page, bo: Page, debug = false): Promise<void> {
   await ada.goto('/#play');
   await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
-  await ada.getByTestId('play-together').click();
+  await playTogether(ada);
   await expect(ada.getByTestId('copy-invite')).toBeVisible({ timeout: SLOW });
   await expect
     .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })

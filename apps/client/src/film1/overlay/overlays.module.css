@@ -281,6 +281,10 @@
   backdrop-filter: blur(6px);
 }
 
+.caption[data-beside='sheet'] {
+  left: 33%;
+}
+
 .captionName {
   flex: none;
   padding: calc(var(--u) * 4) calc(var(--u) * 10);

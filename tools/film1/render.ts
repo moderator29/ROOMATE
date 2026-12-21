@@ -255,12 +255,7 @@ async function open(options: Options, frame: number): Promise<Opened> {
 }
 
 /** One step, then a wait on the real clock if something started loading mid-set. */
-async function advance(
-  at: Opened,
-  frame: number,
-  count: number,
-  blind = false,
-): Promise<void> {
+async function advance(at: Opened, frame: number, count: number, blind = false): Promise<void> {
   await step(at.page, frame, count, blind);
   if (
     at.inFlight.count > 0 ||

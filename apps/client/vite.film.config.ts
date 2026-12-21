@@ -35,10 +35,7 @@ export default mergeConfig(
       chunkSizeWarningLimit: 10_000,
       rollupOptions: {
         input: Object.fromEntries(
-          pages.map((page) => [
-            page,
-            fileURLToPath(new URL(`./${page}.html`, import.meta.url)),
-          ]),
+          pages.map((page) => [page, fileURLToPath(new URL(`./${page}.html`, import.meta.url))]),
         ),
       },
     },

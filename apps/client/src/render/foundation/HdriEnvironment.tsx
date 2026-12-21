@@ -78,9 +78,13 @@ export function HdriEnvironment({
   useEffect(() => {
     if (!wanted) return;
     let live = true;
-    // On mobile (≤1024px), force 256 resolution even for backgrounds to save bandwidth
-    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 1024;
-    const size = isMobile ? '256' : (background ? '1k' : '256');
+    /*
+     * Light is a blur by the time it reaches a surface, so it comes from the
+     * small file on every device. A sky that is looked at needs the sharp
+     * one, on a phone as much as anywhere: at 256 across a whole horizon a
+     * phone shows about 30 pixels of it.
+     */
+    const size: HdriSize = background ? '1k' : '256';
     loadSky(gl, hdri, size)
       .then((loaded) => {
         if (live) setSky(loaded);

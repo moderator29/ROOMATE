@@ -1,39 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
 import { SaveNotice } from '../screens/parts/SaveNotice.tsx';
-import {
-  BootScreen,
-  CharacterTestScreen,
-  CreateCharacterScreen,
-  EventsScreen,
-  FriendsScreen,
-  HomeScreen,
-  InventoryScreen,
-  PlaceScreen,
-  WardrobeScreen,
-  LeaderboardScreen,
-  ProfileScreen,
-  JarScreen,
-  SendScreen,
-  AskScreen,
-  TrailScreen,
-  StashScreen,
-  PapersScreen,
-  SettingsScreen,
-  ShopScreen,
-  StatsScreen,
-  WelcomeScreen,
-} from '../screens/index.ts';
-import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
-import { CityMap } from '../map/ui/CityMap.tsx';
-import { WorkScreen } from '../screens/work/index.ts';
-import { ForecourtScreen } from '../screens/yard/index.ts';
-import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
-import { LarderScreen } from '../screens/larder/index.ts';
-import { HelpScreen } from '../screens/help/HelpScreen.tsx';
+import { BootScreen } from '../screens/BootScreen.tsx';
+import { LightsOut } from '../screens/den/LightsOut.tsx';
+import { useLifeInStep } from '../screens/life/lifeStore.ts';
 import { rememberLastAction } from '../support/context.ts';
 import { listenForWorldNotices } from '../audio/worldNotices.ts';
-import { CastScreen, SpinScreen } from '../screens/spin/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { GameReveal } from './GameReveal.tsx';
 import { motionMs } from '../ui/motion.ts';
@@ -46,6 +18,8 @@ import { useStartRoute } from '../state/welcome.ts';
 import { FrontDoor } from '../welcome/FrontDoor.tsx';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
+import { usePlayerIn } from '../perf/playerFirst.ts';
+import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import styles from './Router.module.css';
 import '../shell/motion.css';
 import '../shell/material.css';
@@ -56,20 +30,63 @@ import '../shell/material.css';
 
 /**
  * The flat pulls in the whole game, so it only loads once a player asks for
- * it. It must also never be reached through `screens/index.ts`: a static
- * re-export there put the game in the title screen's first download
- * (944 KB of script, `docs/perf/BUDGETS.md`).
+ * it. It must also never be reached through a static import: that put the
+ * game in the title screen's first download (944 KB of script,
+ * `docs/perf/BUDGETS.md`).
  */
-const FlatScreen = lazy(async () => {
-  const module = await import('../screens/FlatScreen.tsx');
-  return { default: module.FlatScreen };
-});
+const loadFlat = (): Promise<typeof import('../screens/FlatScreen.tsx')> =>
+  loadChunk(() => import('../screens/FlatScreen.tsx'));
+
+const FlatScreen = lazy(async () => ({ default: (await loadFlat()).FlatScreen }));
 
 /** The kerb draws the street's cars, so it loads the fleet only when a player goes to it. */
 const KerbScreen = lazy(async () => {
-  const module = await import('../screens/transit/KerbScreen.tsx');
+  const module = await loadChunk(() => import('../screens/transit/KerbScreen.tsx'));
   return { default: module.KerbScreen };
 });
+
+/** The menus, one chunk for all of them (`screens/menus.ts` says why). */
+type Menus = typeof import('../screens/menus.ts');
+const loadMenus = (): Promise<Menus> => loadChunk(() => import('../screens/menus.ts'));
+
+/** Every menu is a page of its own here: what a screen can be handed, it does without. */
+function menu(name: keyof Menus): React.LazyExoticComponent<React.ComponentType> {
+  return lazy(async () => ({ default: (await loadMenus())[name] as React.ComponentType }));
+}
+
+const AskScreen = menu('AskScreen');
+const CastScreen = menu('CastScreen');
+const CharacterTestScreen = menu('CharacterTestScreen');
+const CityMap = menu('CityMap');
+const CreateCharacterScreen = menu('CreateCharacterScreen');
+const DenScreen = menu('DenScreen');
+const EventsScreen = menu('EventsScreen');
+const ForecourtScreen = menu('ForecourtScreen');
+const FriendsScreen = menu('FriendsScreen');
+const HelpScreen = menu('HelpScreen');
+const HomeScreen = menu('HomeScreen');
+const InventoryScreen = menu('InventoryScreen');
+const JarScreen = menu('JarScreen');
+const LarderScreen = menu('LarderScreen');
+const LeaderboardScreen = menu('LeaderboardScreen');
+const LifeScreen = menu('LifeScreen');
+const MilepostsScreen = menu('MilepostsScreen');
+const PapersScreen = menu('PapersScreen');
+const PlaceScreen = menu('PlaceScreen');
+const ProfileScreen = menu('ProfileScreen');
+const SendScreen = menu('SendScreen');
+const SettingsScreen = menu('SettingsScreen');
+const ShopScreen = menu('ShopScreen');
+const SpinScreen = menu('SpinScreen');
+const StashScreen = menu('StashScreen');
+const StatsScreen = menu('StatsScreen');
+const TrailScreen = menu('TrailScreen');
+const WardrobeScreen = menu('WardrobeScreen');
+const WelcomeScreen = menu('WelcomeScreen');
+const WorkScreen = menu('WorkScreen');
+
+/** Longest the warm-up waits for a quiet moment, in milliseconds. */
+const WARM_UP_MS = 4_000;
 
 /** Maps a route to its screen. Every route has one; there is no fallback. */
 function Page({ route }: { readonly route: Route }): React.JSX.Element {
@@ -165,11 +182,7 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'forecourt':
       return <ForecourtScreen />;
     case 'kerb':
-      return (
-        <Suspense fallback={<SceneLoading />}>
-          <KerbScreen />
-        </Suspense>
-      );
+      return <KerbScreen />;
     case 'spin':
       return <SpinScreen />;
     case 'cast':
@@ -180,19 +193,17 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <HelpScreen />;
     case 'play':
       return (
-        <Suspense fallback={<SceneLoading />}>
-          <GameReveal>
-            <FlatScreen
-              characterId={characterId}
-              onSettings={() => {
-                go('settings');
-              }}
-              onLeave={() => {
-                go('home');
-              }}
-            />
-          </GameReveal>
-        </Suspense>
+        <GameReveal>
+          <FlatScreen
+            characterId={characterId}
+            onSettings={() => {
+              go('settings');
+            }}
+            onLeave={() => {
+              go('home');
+            }}
+          />
+        </GameReveal>
       );
   }
 }
@@ -282,6 +293,23 @@ export function Router(): React.JSX.Element {
     setLeaving(ms === 0 ? null : { route: shown, kind, ms });
   }
 
+  /*
+   * What comes next is fetched while the first screen is being read, so
+   * neither a menu nor the flat opens onto a wait. On the way into the flat
+   * nothing is warmed until the player is in: the flat needs the line.
+   */
+  const playerIn = usePlayerIn(true);
+  const busy = route === 'boot' || (route === 'play' && !playerIn);
+  useEffect(() => {
+    if (busy) return;
+    return whenIdle(() => {
+      /* A warm-up that fails says nothing: the screen itself asks again. */
+      loadMenus()
+        .then(loadFlat)
+        .catch(() => undefined);
+    }, WARM_UP_MS);
+  }, [busy]);
+
   useEffect(() => startRouteSync(), []);
   useEffect(() => rememberLastAction(), []);
   useEffect(() => listenForWorldNotices(), []);
@@ -318,11 +346,15 @@ export function Router(): React.JSX.Element {
           aria-hidden="true"
           inert
         >
-          <Page route={leaving.route} />
+          <Suspense fallback={null}>
+            <Page route={leaving.route} />
+          </Suspense>
         </div>
       )}
       <div key={route} className={cx(styles.page, inClass)}>
-        <Page route={route} />
+        <Suspense fallback={<SceneLoading />}>
+          <Page route={route} />
+        </Suspense>
       </div>
       {veil ? (
         <div

@@ -30,6 +30,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { blindDraws, mayGoBlind } from '../film/blind.ts';
 
 const FPS = 30;
 const FFMPEG = '/usr/bin/ffmpeg';
@@ -50,6 +51,10 @@ interface Options {
   readonly page: string;
   /** Frames a peek steps through before its still: enough for a once-clip to reach its pose. */
   readonly lead: number;
+  /** Draw every frame on the way to `from`, to check the undrawn way against. */
+  readonly sighted: boolean;
+  /** Seconds after which the stretch stops where it is and is written: a turn on a shared machine. */
+  readonly budget: number;
 }
 
 function option(args: readonly string[], name: string): string | undefined {
@@ -82,6 +87,8 @@ function readOptions(args: readonly string[]): Options {
     query: option(args, 'query') ?? '',
     page: option(args, 'page') ?? 'film1.html',
     lead: Math.max(1, Number(option(args, 'lead') ?? 6)),
+    sighted: args.includes('--sighted'),
+    budget: Number(option(args, 'budget') ?? Infinity),
   };
 }
 
@@ -93,6 +100,7 @@ interface FilmControl {
 type Stepped = typeof globalThis & {
   roomateFilm?: FilmControl;
   __filmStep?: (count?: number) => void;
+  __filmBlind?: boolean;
 };
 
 /**
@@ -178,14 +186,16 @@ async function settle(page: Page, inFlight: { count: number }): Promise<void> {
 }
 
 /** One frame on: the film's frame, then the page's animation frames. */
-async function step(page: Page, frame: number, count = 1): Promise<void> {
+async function step(page: Page, frame: number, count = 1, blind = false): Promise<void> {
   await page.evaluate(
-    ([f, n]) => {
+    ([f, n, unseen]) => {
       const g = globalThis as Stepped;
+      g.__filmBlind = unseen;
       g.roomateFilm?.go(f);
       g.__filmStep?.(n);
+      g.__filmBlind = false;
     },
-    [frame, count] as const,
+    [frame, count, blind] as const,
   );
 }
 
@@ -222,7 +232,7 @@ async function open(options: Options, frame: number): Promise<Opened> {
   });
   /* tsx names functions with a helper the page does not have: give it one. */
   await context.addInitScript({
-    content: `var __name = (f) => f; (${takeClock.toString()})();`,
+    content: `var __name = (f) => f; (${takeClock.toString()})(); (${blindDraws.toString()})();`,
   });
   const page = await context.newPage();
   const problems: string[] = [];
@@ -245,8 +255,13 @@ async function open(options: Options, frame: number): Promise<Opened> {
 }
 
 /** One step, then a wait on the real clock if something started loading mid-set. */
-async function advance(at: Opened, frame: number, count: number): Promise<void> {
-  await step(at.page, frame, count);
+async function advance(
+  at: Opened,
+  frame: number,
+  count: number,
+  blind = false,
+): Promise<void> {
+  await step(at.page, frame, count, blind);
   if (
     at.inFlight.count > 0 ||
     (await at.page.evaluate(() => (globalThis as Stepped).roomateFilm?.busy() ?? false))
@@ -279,6 +294,10 @@ async function peek(options: Options): Promise<void> {
   }
 }
 
+function seconds(since: number): string {
+  return ((Date.now() - since) / 1000).toFixed(0);
+}
+
 /**
  * Renders frames `from` to `to` into `frames`. The page opens at the first
  * frame of the set `from` falls in and is stepped from there. If the browser
@@ -288,6 +307,7 @@ async function peek(options: Options): Promise<void> {
 async function renderFrames(options: Options, frames: string): Promise<number> {
   let shot = 0;
   let resume = -1;
+  const started = Date.now();
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const probe = await open(options, options.from);
     const setStart = Math.round(setOf(probe.sets, options.from).from * FPS);
@@ -306,15 +326,19 @@ async function renderFrames(options: Options, frames: string): Promise<number> {
           await probe.page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
           await settle(probe.page, probe.inFlight);
         }
-        await advance(probe, frame, frame < begin ? 1 : stride);
+        const blind = !options.sighted && mayGoBlind(frame, first, begin);
+        await advance(probe, frame, frame < begin ? 1 : stride, blind);
         if (frame < begin) continue;
         await probe.page.screenshot({ path: join(frames, `${String(shot).padStart(5, '0')}.png`) });
         shot += 1;
+        if (shot === 1) console.log(`first frame after ${seconds(started)} s`);
         resume = frame + stride;
         if (shot % 60 === 0) console.log(`frame ${String(frame)} (${String(shot)} shot)`);
+        if (Date.now() - started > options.budget * 1000) break;
       }
       for (const p of [...new Set(probe.problems)].slice(0, 20))
         console.log('page:', p.slice(0, 300));
+      console.log(`${String(shot)} frames shot in ${seconds(started)} s`);
       return shot;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

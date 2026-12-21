@@ -141,12 +141,12 @@ function heldAt(s: number): number {
 
 /** Faces on the punchlines: the owner's "At 3am?", the sauce, the thief's face. */
 const NIGHT_CLOSE: readonly ShotKey[] = [
-  { t: 17.7, target: [10.1, 0.86, 2.28], azimuth: -100, pitch: 6, distance: 1.25, cut: true },
-  { t: 19.6, target: [10.1, 0.86, 2.28], azimuth: -104, pitch: 6, distance: 1.15 },
+  { t: 17.7, target: [10.1, 0.86, 2.28], azimuth: -58, pitch: 6, distance: 1.25, cut: true },
+  { t: 19.6, target: [10.1, 0.86, 2.28], azimuth: -62, pitch: 6, distance: 1.15 },
   { t: 19.9, target: [9.35, 0.95, 2.0], azimuth: 10, pitch: 22, distance: 3.4, cut: true },
   { t: 22.9, target: [9.25, 0.95, 1.95], azimuth: 14, pitch: 20, distance: 3.0 },
-  { t: 22.95, target: [10.1, 0.86, 2.28], azimuth: -98, pitch: 6, distance: 1.2, cut: true },
-  { t: 24.5, target: [10.1, 0.86, 2.28], azimuth: -102, pitch: 6, distance: 1.1 },
+  { t: 22.95, target: [10.1, 0.86, 2.28], azimuth: -56, pitch: 6, distance: 1.2, cut: true },
+  { t: 24.5, target: [10.1, 0.86, 2.28], azimuth: -60, pitch: 6, distance: 1.1 },
   { t: 24.55, target: [8.65, 0.84, 1.62], azimuth: 22, pitch: 5, distance: 1.05, cut: true },
   { t: 25.9, target: [8.65, 0.84, 1.62], azimuth: 26, pitch: 5, distance: 0.95 },
 ];
@@ -197,6 +197,7 @@ const AT_BATH = 9.4;
 const LAPSE = 11.6;
 const LAPSE_BP = 12.2;
 const LAPSE_FL = 15.2;
+const CLOSE_FL = 16.2;
 const GIVES_UP = 19.6;
 const PHONE = 20.2;
 const CAT = 29.4;
@@ -283,10 +284,20 @@ const MORNING_FREELOADER: readonly Blocking[] = [
   },
   {
     from: LAPSE_FL,
-    to: GIVES_UP,
+    to: CLOSE_FL,
     at: QUEUE_3,
     facing: 90,
     expression: 'sleepy',
+    clip: 'talk',
+    carry: ['face-towel'],
+  },
+  /* He gives up out loud, turned out of the line to say it to us. */
+  {
+    from: CLOSE_FL,
+    to: GIVES_UP,
+    at: QUEUE_3,
+    facing: 158,
+    expression: 'smug',
     clip: 'talk',
     carry: ['face-towel'],
   },
@@ -345,10 +356,17 @@ const MORNING_CAMERA: readonly ShotKey[] = [
   { t: LAPSE - 0.05, target: [9.95, 0.92, 7.0], azimuth: 164, pitch: 8, distance: 1.9 },
   /* The time-lapse: locked off down the corridor while the queue grows. */
   { t: LAPSE, target: [9.6, 0.75, 5.6], azimuth: -62, pitch: 18, distance: 3.6, cut: true },
-  { t: 16.0, target: [9.6, 0.75, 5.6], azimuth: -62, pitch: 18, distance: 3.6 },
+  { t: CLOSE_FL - 0.05, target: [9.6, 0.75, 5.6], azimuth: -62, pitch: 18, distance: 3.6 },
   /* The Freeloader gives up, close. */
-  { t: 16.2, target: [9.05, 0.82, 5.5], azimuth: -70, pitch: 6, distance: 1.25, cut: true },
-  { t: GIVES_UP, target: [9.05, 0.82, 5.5], azimuth: -74, pitch: 6, distance: 1.15 },
+  {
+    t: CLOSE_FL,
+    target: [9.05, 0.82, 5.5],
+    azimuth: 165,
+    pitch: 6,
+    distance: 1.25,
+    cut: true,
+  },
+  { t: GIVES_UP, target: [9.05, 0.82, 5.5], azimuth: 161, pitch: 6, distance: 1.15 },
   /* The group chat on the phone, over the queue. */
   { t: PHONE, target: [10.1, 0.85, 5.4], azimuth: 200, pitch: 22, distance: 3.0, cut: true },
   { t: CAT - 0.05, target: [10.1, 0.85, 5.4], azimuth: 206, pitch: 22, distance: 3.2 },
@@ -562,7 +580,7 @@ const EVENING_FREELOADER: readonly Blocking[] = [
     from: CAT_SPOT + 0.6,
     to: EVENING_END,
     at: [3.95, 3.45],
-    facing: 180,
+    facing: 340,
     clip: 'double-take',
     expression: 'surprised',
   },
@@ -598,32 +616,33 @@ const EVENING_CAMERA: readonly ShotKey[] = [
   { t: 0, target: [4.2, 0.8, 3.4], azimuth: 200, pitch: 22, distance: 4.4 },
   { t: ROW - 0.05, target: [4.2, 0.8, 3.4], azimuth: 198, pitch: 22, distance: 4.2 },
   /* The Bill-Payer, over the sofa. */
-  { t: ROW, target: [4.2, 0.9, 2.95], azimuth: 10, pitch: 8, distance: 1.9, cut: true },
-  { t: GAINS - 0.05, target: [4.2, 0.9, 2.95], azimuth: 8, pitch: 8, distance: 1.6 },
+  { t: ROW, target: [4.2, 0.9, 2.95], azimuth: 2, pitch: 12, distance: 1.9, cut: true },
+  { t: GAINS - 0.05, target: [4.2, 0.9, 2.95], azimuth: 0, pitch: 12, distance: 1.6 },
   face(GAINS, GYM_SIDE, 150),
   { t: STORIES - 0.05, target: [2.85, 0.9, 3.55], azimuth: 150, pitch: 6, distance: 1.1 },
-  face(STORIES, [4.7, 3.9], 180, 0.62),
-  { t: ATTENTION - 0.05, target: [4.7, 0.62, 3.9], azimuth: 184, pitch: 6, distance: 1.1 },
-  face(ATTENTION, [3.75, 3.9], 180, 0.62),
-  { t: SHARES - 0.05, target: [3.75, 0.62, 3.9], azimuth: 176, pitch: 6, distance: 1.1 },
+  /* From between the two standing, so nobody's shoulder is in it. */
+  face(STORIES, [4.7, 3.9], 158, 0.62),
+  { t: ATTENTION - 0.05, target: [4.7, 0.62, 3.9], azimuth: 155, pitch: 6, distance: 1.1 },
+  face(ATTENTION, [3.75, 3.9], 203, 0.62),
+  { t: SHARES - 0.05, target: [3.75, 0.62, 3.9], azimuth: 206, pitch: 6, distance: 1.1 },
   face(SHARES, BOSS_SIDE, 210),
   { t: 15.4, target: [5.55, 0.9, 3.55], azimuth: 214, pitch: 6, distance: 1.1 },
   /* Her eye-roll: the reaction, cut in. */
-  face(15.45, BILLS_SPOT, 20),
-  { t: HUG_LINE + 1.2, target: [4.2, 0.86, 2.95], azimuth: 16, pitch: 6, distance: 1.25 },
+  face(15.45, BILLS_SPOT, 0),
+  { t: HUG_LINE + 1.2, target: [4.2, 0.86, 2.95], azimuth: 2, pitch: 6, distance: 1.25 },
   /* The hug, wide and warm. */
   { t: HUG, target: [4.2, 0.85, 3.3], azimuth: 196, pitch: 18, distance: 3.6, cut: true },
   { t: CAT_SPOT, target: [4.2, 0.8, 3.5], azimuth: 192, pitch: 20, distance: 3.2 },
   /* And the warm spot on the sofa is taken. */
   {
     t: CAT_SPOT + 0.05,
-    target: [3.9, 0.55, 3.85],
-    azimuth: 180,
-    pitch: 14,
-    distance: 1.7,
+    target: [3.82, 0.72, 3.72],
+    azimuth: 318,
+    pitch: 34,
+    distance: 2.5,
     cut: true,
   },
-  { t: EVENING_END, target: [3.9, 0.55, 3.85], azimuth: 178, pitch: 12, distance: 1.4 },
+  { t: EVENING_END, target: [3.82, 0.72, 3.72], azimuth: 322, pitch: 33, distance: 2.2 },
 ];
 
 export const MEET_EVENING: MeetFlatSet = {

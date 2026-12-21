@@ -36,6 +36,7 @@ import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { isInterior } from './cameraLadder.ts';
 import { useCameraLevel } from './cameraView.ts';
+import { readShotAim } from './shotAim.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
@@ -111,6 +112,12 @@ function CameraEye({
 }): null {
   useFrame(({ camera }) => {
     eye.current = [camera.position.x, camera.position.y, camera.position.z];
+    /* A staged shot says what it is of. A low lens aimed at a face met head height past the far wall, and lost it. */
+    const shot = readShotAim(camera.userData);
+    if (shot !== null) {
+      aim.current = shot;
+      return;
+    }
     // Where the view's centre passes a raccoon's head height: what the shot
     // is of. The floor hit ran on past the far wall on a low push-in, and the
     // wall behind the actors was cut away with the ones in front of them.

@@ -270,7 +270,7 @@
 .caption {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--u) * 40);
+  bottom: calc(var(--u) * 60);
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 12);

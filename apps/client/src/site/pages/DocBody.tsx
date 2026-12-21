@@ -6,7 +6,6 @@ import styles from './docPage.module.css';
 
 function Controls(): React.JSX.Element {
   return (
-    <div className={styles.tableWrap}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -19,13 +18,12 @@ function Controls(): React.JSX.Element {
           {CONTROL_BINDINGS.map((control) => (
             <tr key={control.id}>
               <th scope="row">{control.name}</th>
-              <td>{control.touch}</td>
-              <td>{control.keysWords}</td>
+              <td data-label={DOC_TEXT.controlsTouch}>{control.touch}</td>
+              <td data-label={DOC_TEXT.controlsKeys}>{control.keysWords}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
   );
 }
 
@@ -56,12 +54,9 @@ function Block({ block }: { readonly block: DocBlock }): React.JSX.Element {
 export function DocBody({ doc }: { readonly doc: DocContent }): React.JSX.Element {
   return (
     <>
-      {doc.sections.map((section, index) => (
+      {doc.sections.map((section) => (
         <section key={section.id} id={section.id} className={styles.section} tabIndex={-1}>
-          <h2 className={styles.sectionTitle}>
-            <span className={styles.sectionIndex}>{String(index + 1).padStart(2, '0')}</span>
-            {section.title}
-          </h2>
+          <h2>{section.title}</h2>
           {section.blocks.map((block, at) => (
             <Block key={`${section.id}-${String(at)}`} block={block} />
           ))}

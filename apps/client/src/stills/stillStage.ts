@@ -5,7 +5,7 @@
  * clips and faces.
  */
 
-import type { AnimHint, CharacterClip, CharacterId, Expression } from '@roomate/content';
+import type { AnimHint, CharacterClip, CharacterId, Expression, HandTool } from '@roomate/content';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -31,11 +31,27 @@ export interface StillActor {
   readonly talk?: number;
   /** Sat down: the height of the seat under him, metres. */
   readonly seat?: number;
+  /** What his paw is closed on. */
+  readonly held?: HandTool;
+}
+
+/** A ploughed ridge of snow, for the foreground of a winter street. */
+export interface StillBank {
+  readonly x: number;
+  readonly y?: number;
+  readonly z: number;
+  /** Degrees about the upright, 0 lies along x. */
+  readonly turn?: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly seed?: number;
 }
 
 export interface StillSpec {
   readonly cam?: StillLens;
   readonly cast?: readonly StillActor[];
+  readonly banks?: readonly StillBank[];
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */
   readonly outdoor?: boolean;
 }
@@ -52,14 +68,12 @@ declare global {
       set: (spec: StillSpec) => void;
       /** Every raccoon drawn, by its head, and the camera the page itself chose. */
       find: () => { heads: StillFinding[]; eye: Vec3; toward: Vec3; ready: boolean };
+      /** The raccoons as a white shape on black, the bank before them cut out, as a PNG. */
+      matte: () => string;
+      /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
+      boxes: () => { id: string; box: readonly [number, number, number, number] }[];
       /** What a ray straight down from a point lands on: the floor's height. */
       floor: (x: number, y: number, z: number) => number | null;
     };
   }
-}
-
-/** The photographer's stage was asked for: `&film=still`. */
-export function stillAsked(): boolean {
-  if (typeof window === 'undefined' || !import.meta.env.DEV) return false;
-  return new URLSearchParams(window.location.search).get('film') === 'still';
 }

@@ -16,6 +16,7 @@ import { vars } from '../../ui/style.ts';
 import { WORLD } from '../copy/sections.ts';
 import { Still } from '../media/Still.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
 import { paintCity } from '../world/mapPaint.ts';
 import { SHEET, pinAt } from '../world/mapPlan.ts';
@@ -119,10 +120,9 @@ export function WorldExplorer(): React.JSX.Element {
     const strip = rail.current;
     const child = strip?.children[index];
     if (strip === null || !(child instanceof HTMLElement)) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     strip.scrollTo({
       left: child.offsetLeft - (strip.clientWidth - child.offsetWidth) / 2,
-      behavior: still ? 'auto' : 'smooth',
+      behavior: lessMotion() ? 'auto' : 'smooth',
     });
   };
 
@@ -160,7 +160,7 @@ export function WorldExplorer(): React.JSX.Element {
   return (
     <section
       id="s-world"
-      className={cx(shared.section, shared.snow, shared['noon'], styles.world)}
+      className={cx(shared.section, shared.noon, styles.world)}
       aria-labelledby="world-title"
     >
       <div className={shared.inner}>

@@ -57,7 +57,7 @@ async function main(): Promise<void> {
       const base = join(OUT, `${id}-${String(w)}`);
       await scaled
         .clone()
-        .avif({ quality: entry.avif ?? 58, effort: 6, chromaSubsampling: '4:4:4' })
+        .avif({ quality: entry.avif ?? 58, effort: 3, chromaSubsampling: '4:4:4' })
         .toFile(`${base}.avif`);
       await scaled
         .clone()

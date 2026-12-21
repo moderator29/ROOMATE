@@ -36,8 +36,8 @@ export interface Place {
 }
 
 export const WORLD = {
-  title: 'It snowed. We only cleared the good bits.',
-  lede: 'Colour means you can walk in today. White means we are still digging.',
+  title: 'Go outside. It gets bigger.',
+  lede: 'It snowed. Colour means you can walk in today. White means we are still digging.',
   mapLabel: 'Map of the city. Drag to look around, or press a place.',
   key: 'Not to scale. Neither is the rent.',
   pick: 'Places in the city',
@@ -167,7 +167,7 @@ export const WORLD = {
       alt: 'Raccoons on the lawns of a park by the water',
       things: ['Lawns, benches and a lake'],
     },
-  ] satisfies readonly Place[],
+  ] as readonly Place[],
 } as const;
 
 export interface TraitDef {
@@ -176,7 +176,7 @@ export interface TraitDef {
 }
 
 export const CHARACTERS = {
-  title: 'Meet the people who ate your food.',
+  title: 'These are your flatmates. Sorry.',
   lede: 'Push the queue along. They will not like it.',
   queue: 'The raccoons, in a queue. Drag it, or use the arrows.',
   previous: 'Previous raccoon',
@@ -203,6 +203,8 @@ export interface Clip {
   readonly id: string;
   readonly title: string;
   readonly line: string;
+  /** Where its subject stands across the frame, for the upright cut. */
+  readonly at: string;
 }
 
 export const GAMEPLAY = {
@@ -213,4 +215,48 @@ export const GAMEPLAY = {
   next: 'Next clip',
   pause: 'Pause the clips',
   play: 'Play the clips',
+  clips: [
+    {
+      id: 'door',
+      title: 'Outside number 14',
+      line: 'Four flatmates. One key. Guess who has it.',
+      at: '50%',
+    },
+    {
+      id: 'flat',
+      title: 'House meeting',
+      line: 'Nobody called it. Everybody came.',
+      at: '40%',
+    },
+    {
+      id: 'check-in',
+      title: 'The queue at check-in',
+      line: 'Four raccoons, no passports, one basketball.',
+      at: '36%',
+    },
+    {
+      id: 'gate',
+      title: 'Gate one',
+      line: 'It was his protein bar. It was in your pocket.',
+      at: '42%',
+    },
+    {
+      id: 'take-off',
+      title: 'Take-off',
+      line: 'Seat belts on. Shoes were never on.',
+      at: '46%',
+    },
+    {
+      id: 'kiosk',
+      title: 'The Salty Gull',
+      line: 'Three stools, one ice cream, no change.',
+      at: '52%',
+    },
+    {
+      id: 'club',
+      title: 'The Deep End',
+      line: 'They drained the pool. Nobody left.',
+      at: '30%',
+    },
+  ] satisfies readonly Clip[],
 } as const;

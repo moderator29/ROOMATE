@@ -21,6 +21,7 @@ import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
 import { Still } from '../media/Still.tsx';
 import { SiteLink } from '../SiteLink.tsx';
+import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -63,8 +64,7 @@ export function Characters(): React.JSX.Element {
     const line = queue.current;
     const one = line?.children[index];
     if (line === null || !(one instanceof HTMLElement)) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    line.scrollTo({ left: index * one.offsetWidth, behavior: still ? 'auto' : 'smooth' });
+    line.scrollTo({ left: index * one.offsetWidth, behavior: lessMotion() ? 'auto' : 'smooth' });
   };
 
   return (

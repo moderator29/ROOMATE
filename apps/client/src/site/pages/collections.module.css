@@ -1,220 +1,165 @@
-/* The collections: dense, quiet grids that let the game's own pictures speak. */
-
-.lede {
-  margin: -4px 0 18px;
-  color: var(--site-text-soft);
-}
+/* The collections: things laid out on the snow, not put in boxes. */
 
 .group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin: 26px 0 12px;
-  color: var(--site-text-faint);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-caption);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  gap: 8px 16px;
+  margin: 2.2em 0 0.6em;
+  font-size: var(--site-t-heading);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
 .raccoons,
-.places,
 .chips,
+.places,
 .garage,
+.paints,
 .makers {
-  display: grid;
-  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* ---------- The cast, standing in rows ---------- */
+
 .raccoons {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 200px), 1fr));
+  gap: 40px 16px;
 }
 
 .raccoon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 14px 12px 16px;
-  border: 1px solid var(--site-line);
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--site-night-2), var(--site-night-1));
-  text-align: center;
-  transition:
-    border-color var(--motion-state) var(--ease-smooth),
-    transform var(--motion-smooth) var(--ease-cinema);
+  display: grid;
+  align-content: start;
 }
 
-.raccoon:hover {
-  border-color: color-mix(in srgb, var(--site-gold) 50%, transparent);
-  transform: translateY(-3px);
+.raccoon .cut {
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  transition: transform var(--motion-smooth) var(--ease-chaos);
+  transform-origin: 50% 94%;
 }
 
-.raccoon img {
-  width: 96px;
-  height: 96px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, var(--site-night-3), var(--site-night-1));
-  object-fit: cover;
+@media (hover: hover) {
+  .raccoon:hover .cut {
+    transform: scale(1.05, 0.97);
+  }
 }
 
-.raccoon strong {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-body);
+.raccoon strong,
+.place strong {
+  font-size: 1.125rem;
+  font-weight: 800;
 }
 
-.tagline {
+.raccoon span,
+.raccoon em {
   color: var(--site-text-soft);
   font-size: var(--site-t-small);
-  line-height: 1.4;
+  font-style: normal;
+  line-height: 1.45;
 }
 
-.tag {
-  margin-top: 6px;
-  color: var(--site-gold-light);
-  font-size: var(--site-t-caption);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.raccoon em {
+  margin-top: 4px;
+  color: var(--site-ink);
+  font-weight: 700;
 }
+
+/* ---------- The rail ---------- */
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 28px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px 0 8px;
-  border: 1px solid var(--site-line);
-  border-radius: 999px;
-  color: var(--site-text);
-  font-size: var(--site-t-small);
+  gap: 10px;
 }
 
 .swatch {
-  width: 24px;
-  height: 24px;
-  border: 3px solid;
+  width: 22px;
+  height: 22px;
+  border: 4px solid;
   border-radius: 50%;
 }
 
-.places {
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-}
+/* ---------- Places ---------- */
 
 .place {
-  padding: 14px 16px;
-  border: 1px solid var(--site-line);
-  border-radius: 16px;
-  background: var(--site-night-1);
-}
-
-.placeTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.placeTop strong {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--site-line);
 }
 
 .place p {
-  margin: 6px 0 0;
-  font-size: var(--site-t-small);
-  line-height: 1.5;
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--site-text-soft);
 }
 
+/* ---------- Vehicles ---------- */
+
 .kinds {
-  display: grid;
-  gap: 0;
   margin: 0;
-  border: 1px solid var(--site-line);
-  border-radius: 16px;
 }
 
 .kinds > div {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.4fr) 1fr;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--site-line);
-}
-
-.kinds > div:last-child {
-  border-bottom: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--site-line);
 }
 
 .kinds dt {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .kinds dt em {
-  color: var(--site-text-faint);
-  font-size: var(--site-t-small);
+  color: var(--site-text-soft);
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .kinds dd {
-  margin: 0;
-}
-
-.garage {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  margin: 2px 0 0;
+  color: var(--site-text-soft);
+  line-height: 1.55;
 }
 
 .model {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px;
-  border: 1px solid var(--site-line);
-  border-radius: 18px;
-  background: linear-gradient(160deg, var(--site-night-2), var(--site-night-1));
+  display: grid;
+  gap: 4px;
+  padding: 24px 0;
+  border-top: 2px solid var(--site-ink);
+}
+
+.model > strong {
+  font-size: var(--site-t-heading);
+  font-stretch: var(--site-wide);
+  font-weight: 800;
 }
 
 .maker {
-  color: var(--site-gold-light);
-  font-size: var(--site-t-caption);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.model strong {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-heading);
+  color: var(--site-text-soft);
 }
 
 .paints {
   display: flex;
-  gap: 6px;
-  margin: 4px 0;
-  padding: 0;
-  list-style: none;
+  gap: 8px;
+  margin: 6px 0;
 }
 
-.paints span[aria-hidden] {
+.paints li > span:first-child {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--site-line-strong);
   border-radius: 50%;
 }
@@ -225,127 +170,97 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .specs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
   margin: 0;
-  font-size: var(--site-t-small);
 }
 
 .specs dt {
-  color: var(--site-text-faint);
+  color: var(--site-text-soft);
+  font-size: var(--site-t-caption);
 }
 
 .specs dd {
   margin: 0;
-  color: var(--site-text);
-}
-
-.makers {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  font-weight: 750;
 }
 
 .makers li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--site-line);
-  font-size: var(--site-t-small);
+  display: grid;
+  padding: 14px 0;
+  border-top: 1px solid var(--site-line);
 }
 
-.makers strong {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-body);
+.makers span {
+  color: var(--site-text-soft);
 }
+
+/* ---------- Clips and stills ---------- */
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  gap: 40px;
 }
 
 .media {
   margin: 0;
 }
 
-.media figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
-  padding-top: 8px;
-  font-size: var(--site-t-small);
-}
-
-.media figcaption strong {
-  color: var(--site-text);
-  font-family: var(--site-font-display);
+.mediaPlay {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .mediaFrame {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--site-line);
-  border-radius: 14px;
-  background: var(--site-night-2);
+  border-radius: var(--site-r);
   object-fit: cover;
-}
-
-.mediaPlay {
-  composes: skip from '../../ui/family.module.css';
-}
-
-.mediaPlay.mediaPlay {
-  position: relative;
-  display: block;
-  width: 100%;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-}
-
-.mediaPlay img {
-  transition: transform var(--motion-cinema) var(--ease-cinema);
-}
-
-.mediaPlay:hover img {
-  transform: scale(1.04);
 }
 
 .playDot {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  bottom: 16px;
+  left: 16px;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--site-gold);
-  color: var(--site-on-gold);
-  transform: translate(-50%, -50%);
-  transition: transform var(--motion-smooth) var(--ease-cinema);
+  background: var(--site-ink);
+  color: #fff;
 }
 
-.mediaPlay:hover .playDot {
-  transform: translate(-50%, -50%) scale(1.08);
+.media figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding-top: 12px;
+}
+
+.media figcaption strong {
+  font-weight: 800;
+}
+
+.media figcaption > span {
+  color: var(--site-text-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .raccoon,
-  .mediaPlay img,
-  .playDot {
+  .raccoon .cut {
     transition: none;
   }
 }

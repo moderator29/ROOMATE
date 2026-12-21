@@ -14,7 +14,7 @@ import { CatmullRomCurve3, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { worldShot, type WorldKey, type WorldShot } from '@roomate/content';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { worldShotAsked } from './asked.ts';
-import { stillAsked } from '../stills/stillStage.ts';
+import { stillAsked } from '../stills/stillAsked.ts';
 
 /** The site's photographer (`tools/stills/`): its own chunk, and only a development build ever asks for it. */
 const StillStage = lazy(() =>

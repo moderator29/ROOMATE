@@ -15,6 +15,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 
 const SIZES = [
   { width: 360, height: 740 },
@@ -190,7 +191,7 @@ for (const size of SIZES) {
       await seed(page);
       await page.goto('/?debug=1#play');
       await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 180_000 });
-      await page.waitForTimeout(6000);
+      await answerAnyBeat(page);
       check(await faults(page), `play ${label}`);
 
       for (const [open, sheet] of [

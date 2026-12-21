@@ -1347,7 +1347,7 @@
 
     top: auto;
     right: 0;
-    bottom: 0;
+    bottom: var(--keyboard, 0px);
     left: 0;
     width: 100%;
     max-width: 760px;
@@ -1367,6 +1367,11 @@
     right: 0;
     left: 0;
     justify-content: center;
+  }
+
+  .search input,
+  .searchClear {
+    min-height: 44px;
   }
 
   /* The handle does this job here. */

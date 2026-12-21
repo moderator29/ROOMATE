@@ -297,7 +297,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 10vh;
+  height: 10dvh;
   background: var(--v2-letterbox);
   animation: barIn 180ms var(--ease-out) both;
 }
@@ -477,5 +477,58 @@
   .bars::after,
   .dot {
     animation: none;
+  }
+}
+
+/*
+ * Held upright the choice stands along the bottom edge, as wide as the hand:
+ * every answer on one line of its own, whole, with the scene above it. The
+ * HUD has stepped back for it, so the corner is free.
+ */
+@media (orientation: portrait) {
+  .sheet {
+    top: auto;
+    right: var(--s-3);
+    bottom: calc(var(--safe-bottom) + var(--s-3));
+    left: var(--s-3);
+    width: auto;
+    max-width: 520px;
+    max-height: 60dvh;
+    margin: 0 auto;
+    overflow-y: auto;
+    border-radius: 20px;
+    animation-name: sheetUp;
+  }
+
+  .answer {
+    min-height: 52px;
+    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  }
+
+  .answerIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .answerLabel {
+    font-size: var(--t-body);
+    white-space: normal;
+  }
+
+  .chips {
+    top: calc(var(--safe-top) + 116px);
+    left: calc(var(--safe-left) + var(--s-3));
+    max-width: min(320px, 74vw);
+  }
+
+  .clipChip {
+    bottom: calc(var(--safe-bottom) + 212px);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }

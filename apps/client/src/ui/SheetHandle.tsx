@@ -6,6 +6,8 @@ import styles from './SheetHandle.module.css';
 const CLOSE_SHARE = 0.28;
 /** Or how fast it is let go, in pixels a millisecond: a flick closes from anywhere. */
 const FLICK = 0.55;
+/** Longer than any sheet's way out. */
+const CLOSED_BY_MS = 600;
 /** Under this many pixels it is still a tap. */
 const SLOP = 6;
 
@@ -80,6 +82,10 @@ export function SheetHandle({ onClose, onOpen }: SheetHandleProps): React.JSX.El
            is closing leaves from where the thumb let it go. */
         if (calls.current.onOpen !== undefined) sheet.style.translate = '';
         calls.current.onClose();
+        /* If its owner kept it open after all, it goes back where it was. */
+        window.setTimeout(() => {
+          if (!sheet.inert) settle();
+        }, CLOSED_BY_MS);
         return;
       }
       if (dy < -SLOP) calls.current.onOpen?.();

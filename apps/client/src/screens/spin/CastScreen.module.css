@@ -216,3 +216,18 @@
     mask-image: linear-gradient(180deg, var(--c-ink) calc(100% - 32px), transparent);
   }
 }
+
+/* Held upright there is height for the whole cast at once: no strip. */
+@media (orientation: portrait) {
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    overflow: visible;
+    mask-image: none;
+  }
+
+  .tile {
+    width: 100%;
+    height: 100%;
+  }
+}

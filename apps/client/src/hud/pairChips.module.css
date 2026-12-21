@@ -226,3 +226,12 @@
   position: absolute;
   inset: calc(-1 * var(--key-reach));
 }
+
+/* Held upright they stand over the action arc (`hud.module.css`). */
+@media (orientation: portrait) {
+  .dock {
+    bottom: calc(
+      var(--safe-bottom) + var(--arc-c) + var(--arc-r) + var(--bar-key) / 2 + var(--s-3)
+    );
+  }
+}

@@ -127,7 +127,7 @@ test.describe('the outfits drawer', () => {
     expect(wear?.height ?? 0).toBeGreaterThanOrEqual(36);
   });
 
-  test('never prints a key or a card with its own words cut off', async ({ page }) => {
+  test('never prints a key or a card with its own words cut off', async ({ page }, info) => {
     await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
     await expect(page.getByTestId('outfit-card-1')).toBeVisible();
@@ -151,7 +151,7 @@ test.describe('the outfits drawer', () => {
     expect(clipped, `on ${info.project.name}`).toEqual([]);
   });
 
-  test('shot', async ({ page }) => {
+  test('shot', async ({ page }, info) => {
     const errors: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());

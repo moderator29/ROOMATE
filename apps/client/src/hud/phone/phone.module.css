@@ -525,7 +525,7 @@
     width: auto;
     max-width: 440px;
     height: min(76dvh, 680px);
-    max-height: calc(100dvh - var(--safe-top) - 72px);
+    max-height: calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px));
     margin: 0 auto;
     border-radius: 28px;
     animation-name: phoneUp;

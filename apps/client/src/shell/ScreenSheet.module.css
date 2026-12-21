@@ -178,6 +178,7 @@
   .sheet,
   .wide {
     top: calc(var(--safe-top) + 52px);
+    bottom: var(--keyboard, 0px);
     left: 0;
     width: 100%;
     max-width: 760px;

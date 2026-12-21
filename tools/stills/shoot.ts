@@ -1,0 +1,146 @@
+/**
+ * The site's photographer: opens a page of the running client, stands its
+ * camera and its raccoons where a plan asks, and writes PNGs.
+ *
+ *   flock -w 1500 /tmp/roomate-render.lock npx tsx tools/stills/shoot.ts <plan.json> \
+ *     [--only a,b] [--size 960x540] [--out <dir>] [--url http://127.0.0.1:5207]
+ *
+ * A plan is one page and many frames of it, so a place loads once. The
+ * page's clock is taken over (`tools/film4/pageClock.ts`), so a plan gives
+ * the same picture every time. The interface is hidden; what is left is the
+ * game's own canvas on its high quality setting. Software GL, offline:
+ * nothing here says anything about a frame rate on a device.
+ */
+
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { Page } from '@playwright/test';
+import { takeClock } from '../film4/pageClock.ts';
+import { flag, launch, seedScript } from '../perf/browser.ts';
+import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
+
+interface PlanShot {
+  readonly name: string;
+  readonly spec: StillSpec;
+  /** `[width, height]` over `--size`'s height; absent, `--size` itself. */
+  readonly aspect?: readonly [number, number];
+  /** Frames stepped before the shutter, for a clip to reach its pose. */
+  readonly steps?: number;
+}
+interface Plan {
+  readonly page: string;
+  readonly query: string;
+  readonly shots: readonly PlanShot[];
+  /** Print what is standing in the scene. */
+  readonly find?: boolean;
+  /** Pages with no still stage of their own: leave the camera alone. */
+  readonly own?: boolean;
+}
+type Stage = typeof globalThis & {
+  __filmStep?: (ms?: number) => void;
+  roomateStill?: {
+    set: (spec: StillSpec) => void;
+    find: () => unknown;
+    floor: (x: number, y: number, z: number) => number | null;
+  };
+};
+
+const FRAME_MS = 1000 / 60;
+
+async function step(page: Page, count: number): Promise<void> {
+  for (let i = 0; i < count; i += 1) {
+    await page.evaluate((ms) => (globalThis as Stage).__filmStep?.(ms), FRAME_MS);
+  }
+}
+
+async function main(): Promise<void> {
+  const planPath = process.argv[2];
+  if (planPath === undefined) throw new Error('shoot.ts <plan.json>');
+  const plan = JSON.parse(readFileSync(planPath, 'utf8')) as Plan;
+  const only = flag('only')?.split(',');
+  const out = resolve(flag('out') ?? 'docs/screens/d21-media/raw');
+  const url = flag('url') ?? 'http://127.0.0.1:5207';
+  const [w = 960, h = 540] = (flag('size') ?? '960x540').split('x').map(Number);
+  mkdirSync(out, { recursive: true });
+  const began = Date.now();
+  const since = (): string => `${((Date.now() - began) / 1000).toFixed(0)}s`;
+
+  const browser = await launch();
+  try {
+    /* The scene loads and settles small; only the shutter's own frames are drawn full size. */
+    const context = await browser.newContext({
+      viewport: { width: 480, height: 270 },
+      deviceScaleFactor: 1,
+    });
+    await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
+    await context.addInitScript({ content: seedScript('high') });
+    await context.addInitScript({
+      content: `document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.textContent = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }';
+        document.head.appendChild(style);
+      });`,
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(170_000);
+    const problems = new Set<string>();
+    page.on('pageerror', (e) => problems.add(e.message.slice(0, 200)));
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.add(m.text().slice(0, 200));
+    });
+    let inFlight = 0;
+    page.on('request', () => (inFlight += 1));
+    page.on('requestfinished', () => (inFlight -= 1));
+    page.on('requestfailed', () => (inFlight -= 1));
+    await page.goto(`${url}/${plan.page}?film=still&${plan.query}`);
+
+    const shots = plan.shots.filter((s) => only === undefined || only.includes(s.name));
+    const first = shots[0];
+    let quiet = 0;
+    let frames = 0;
+    let staged = false;
+    while (frames < 60 || quiet < 25) {
+      if ((Date.now() - began) / 1000 > 140) {
+        for (const p of [...problems].slice(0, 6)) console.log('page:', p);
+        throw new Error(`Never finished loading: ${String(inFlight)} in flight, staged ${String(staged)}.`);
+      }
+      await step(page, 1);
+      frames += 1;
+      if (!staged && first !== undefined) {
+        staged = await page.evaluate((spec) => {
+          const still = (globalThis as Stage).roomateStill;
+          still?.set(spec);
+          return still !== undefined;
+        }, first.spec);
+      }
+      await page.waitForTimeout(50);
+      quiet = inFlight > 0 || (!staged && plan.own !== true) ? 0 : quiet + 1;
+    }
+    console.log(`loaded ${since()}, ${String(frames)} frames`);
+    if (plan.find === true)
+      console.log(JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.find())));
+    for (const shot of shots) {
+      await page.setViewportSize({ width: 480, height: 270 });
+      await page.evaluate((spec) => (globalThis as Stage).roomateStill?.set(spec), shot.spec);
+      await step(page, shot.steps ?? 60);
+      for (let i = 0; i < 60 && inFlight > 0; i += 1) {
+        await page.waitForTimeout(100);
+        await step(page, 1);
+      }
+      const size =
+        shot.aspect === undefined
+          ? { width: w, height: h }
+          : { width: Math.round((h * shot.aspect[0]) / shot.aspect[1]), height: h };
+      await page.setViewportSize(size);
+      await page.waitForTimeout(400);
+      await step(page, 4);
+      await page.screenshot({ path: join(out, `${shot.name}.png`) });
+      console.log(`${shot.name} ${since()}`);
+    }
+    for (const p of [...problems].slice(0, 6)) console.log('page:', p);
+  } finally {
+    await browser.close();
+  }
+}
+
+await main();

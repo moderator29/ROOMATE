@@ -14,7 +14,7 @@
   background:
     radial-gradient(
       120% 80% at 70% 0%,
-      color-mix(in srgb, var(--site-violet) 22%, transparent),
+      color-mix(in srgb, var(--site-sky) 22%, transparent),
       transparent 60%
     ),
     var(--site-night-0);
@@ -703,7 +703,7 @@
     transparent 250deg,
     color-mix(in srgb, var(--site-gold) 80%, transparent) 300deg,
     var(--site-gold-light) 320deg,
-    color-mix(in srgb, var(--site-violet) 70%, transparent) 345deg,
+    color-mix(in srgb, var(--site-sky) 70%, transparent) 345deg,
     transparent 360deg
   );
   mask:
@@ -811,7 +811,7 @@
   height: 14px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--site-violet) 80%, transparent),
+    color-mix(in srgb, var(--site-sky) 80%, transparent),
     transparent 70%
   );
   filter: blur(2px);

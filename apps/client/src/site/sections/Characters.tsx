@@ -56,8 +56,6 @@ export function Characters(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead
           id="characters-title"
-          number={CHARACTERS.number}
-          kicker={CHARACTERS.kicker}
           title={CHARACTERS.title}
           lede={CHARACTERS.lede}
         />

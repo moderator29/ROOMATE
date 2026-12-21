@@ -14,7 +14,7 @@
  * place: one moving background, never two.
  */
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { ChevronRight, ChevronDown, MapPin } from '../../ui/icons/site.ts';
 import { Crown } from '../brand/Crown.tsx';
@@ -28,11 +28,6 @@ import { HeroLoop } from './HeroLoop.tsx';
 import { HERO_LOOP } from './heroLoop.ts';
 import { useClock, useParallax } from './heroMotion.ts';
 import styles from './hero.module.css';
-
-const HeroScene = lazy(async () => {
-  const module = await import('./HeroScene.tsx');
-  return { default: module.HeroScene };
-});
 
 function stillness(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,17 +100,6 @@ export function Hero(): React.JSX.Element {
             />
           </picture>
           {film === null ? null : <HeroLoop clip={film} />}
-          {live ? (
-            <Suspense fallback={null}>
-              <div className={sceneReady ? styles.liveOn : styles.live}>
-                <HeroScene
-                  onReady={() => {
-                    setSceneReady(true);
-                  }}
-                />
-              </div>
-            </Suspense>
-          ) : null}
           <span className={styles.veil} />
         </div>
         <span className={styles.shadeSide} aria-hidden="true" />

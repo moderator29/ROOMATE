@@ -28,7 +28,7 @@ html[data-surface='site'] body {
   touch-action: auto;
   -webkit-user-select: text;
   user-select: text;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html[data-surface='site'] ::selection {
@@ -36,7 +36,7 @@ html[data-surface='site'] ::selection {
   color: var(--site-text);
 }
 
-html[data-surface='site'] a {
+html:where([data-surface='site']) :where(a) {
   color: inherit;
   text-decoration: none;
 }
@@ -49,9 +49,7 @@ html[data-surface='site'] [tabindex]:focus-visible {
   box-shadow: none;
 }
 
-html[data-surface='site'] h1,
-html[data-surface='site'] h2,
-html[data-surface='site'] h3 {
+html:where([data-surface='site']) :where(h1, h2, h3) {
   font-family: var(--site-font-display);
 }
 

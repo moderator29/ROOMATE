@@ -1,49 +1,48 @@
 /*
- * What every landing section shares: the frame, the head, the status
- * badges and the reveal. One section's own layout lives in its own sheet.
+ * What every section shares: the frame, the three grounds, the head, the
+ * reveal, the status label and the quiet key. A section's own layout lives
+ * in its own sheet.
+ *
+ * Grounds: put `.snow` or `.plaster` beside `.section` and every colour
+ * token inside re-points itself (styles/identity.css). Night is the default.
  */
 
 .section {
   position: relative;
   padding: var(--site-section) max(var(--site-gutter), env(safe-area-inset-right, 0px))
     var(--site-section) max(var(--site-gutter), env(safe-area-inset-left, 0px));
-  scroll-margin-top: 72px;
+  background: var(--site-night-1);
+  color: var(--site-text);
+  scroll-margin-top: 0;
 }
 
-/* Between sections a gold hairline draws itself out from the middle as it scrolls in. */
-.section + .section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(var(--site-max), 88%);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--site-gold) 70%, transparent),
-    transparent
-  );
-  transform: translateX(-50%) scaleX(1);
-  animation: divide linear both;
-  animation-timeline: view();
-  animation-range: entry 0% entry 80%;
+.snow,
+.plaster {
+  --site-text: var(--site-ink);
+  --site-text-soft: var(--site-ink-soft);
+  --site-text-faint: #56627a;
+  --site-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-ink) 30%, transparent);
+
+  color: var(--site-text);
 }
 
-@keyframes divide {
-  from {
-    transform: translateX(-50%) scaleX(0);
-    opacity: 0;
-  }
+.snow {
+  --site-surface: var(--site-snow-shade);
+
+  background: var(--site-snow);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .section + .section::before {
-    animation: none;
-  }
+.plaster {
+  --site-surface: var(--site-plaster-shade);
+  --site-text-soft: #57503f;
+  --site-text-faint: #665d49;
+
+  background: var(--site-plaster);
 }
 
 .inner {
+  width: 100%;
   max-width: var(--site-max);
   margin: 0 auto;
 }
@@ -51,8 +50,9 @@
 /* ---------- The head ---------- */
 
 .head {
-  max-width: 46rem;
-  margin-bottom: clamp(28px, 5vh, 56px);
+  max-width: 17ch;
+  margin-bottom: clamp(32px, 5vw, 72px);
+  font-size: var(--site-t-title);
 }
 
 .headCentre {
@@ -61,88 +61,66 @@
   text-align: center;
 }
 
-.headCentre .kicker {
-  justify-content: center;
-}
-
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 16px;
-  color: var(--site-gold-light);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-caption);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0;
-  transition: opacity var(--motion-cinema) var(--ease-smooth);
-}
-
-.number {
-  color: var(--site-text-faint);
-}
-
-.kickerLine {
-  width: 36px;
-  height: 1px;
-  background: var(--site-gold);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--motion-cinema) var(--ease-cinema) 120ms;
-}
-
 .title {
   margin: 0;
-  overflow: hidden;
+  color: var(--site-text);
   font-family: var(--site-font-headline);
   font-size: var(--site-t-title);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--site-text);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
-.titleInner {
-  display: block;
-  transform: translateY(105%);
-  transition: transform var(--motion-film) var(--ease-cinema) 120ms;
+/* Each word waits below its own line, then rises. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.08em 0.05em 0.16em 0;
+  margin: -0.08em -0.05em -0.16em 0;
+  vertical-align: top;
+}
+
+.wordInner {
+  display: inline-block;
+  transform: translateY(115%);
+  transition: transform var(--motion-cinema) var(--ease-enter);
+  transition-delay: calc(var(--i, 0) * 45ms);
 }
 
 .lede {
-  margin: 16px 0 0;
+  max-width: 34rem;
+  margin: 1.25em 0 0;
   color: var(--site-text-soft);
   font-size: var(--site-t-lede);
-  line-height: 1.55;
+  line-height: 1.5;
+  text-wrap: pretty;
   opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity var(--motion-cinema) var(--ease-smooth) 360ms,
-    transform var(--motion-cinema) var(--ease-smooth) 360ms;
+  transition: opacity var(--motion-cinema) var(--ease-smooth) 260ms;
 }
 
-.shown .kicker,
+.headCentre .lede {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.shown .wordInner {
+  transform: none;
+}
+
 .shown .lede {
   opacity: 1;
-  transform: none;
-}
-
-.shown .kickerLine,
-.shown .titleInner {
-  transform: none;
 }
 
 /* ---------- The reveal ---------- */
 
 .reveal > * {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(28px);
   transition:
     opacity var(--motion-cinema) var(--ease-smooth),
-    transform var(--motion-cinema) var(--ease-cinema);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    transform var(--motion-cinema) var(--ease-enter);
+  transition-delay: calc(var(--i, 0) * 70ms);
 }
 
 .reveal.shown > * {
@@ -150,83 +128,92 @@
   transform: none;
 }
 
-/* ---------- Status badges ---------- */
+/* ---------- Status ---------- */
 
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 26px;
-  padding: 0 11px;
-  border: 1px solid var(--site-line-strong);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--site-night-0) 70%, transparent);
-  backdrop-filter: blur(8px);
-  color: var(--site-text);
-  font-family: var(--site-font-display);
+  gap: 8px;
+  color: inherit;
   font-size: var(--site-t-caption);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
   white-space: nowrap;
 }
 
+/* A little window: lit, half lit or dark. */
 .badge::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--site-text-faint);
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  background: currentcolor;
+  opacity: 0.35;
 }
 
 .available::before {
   background: var(--site-gold);
-  box-shadow: 0 0 10px var(--site-gold);
+  opacity: 1;
 }
 
 .building::before {
-  background: var(--site-violet);
-  box-shadow: 0 0 10px var(--site-violet);
+  background: linear-gradient(0deg, var(--site-gold) 50%, currentcolor 50%);
+  opacity: 0.8;
 }
 
-.planned::before {
-  background: transparent;
-  border: 1px solid var(--site-text-soft);
-}
-
-/* ---------- Shared keys ---------- */
+/* ---------- The quiet key ---------- */
 
 .ghostKey {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 0 22px;
-  border: 1px solid var(--site-line-strong);
-  border-radius: 999px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 2px solid var(--site-line-strong);
+  border-radius: var(--site-r);
+  background: transparent;
   color: var(--site-text);
   font-family: var(--site-font-display);
-  font-size: var(--site-t-small);
-  font-weight: 600;
-  text-decoration: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
   transition:
     border-color var(--motion-state) var(--ease-smooth),
-    background var(--motion-state) var(--ease-smooth),
+    background-color var(--motion-state) var(--ease-smooth),
     transform var(--motion-state) var(--ease-smooth);
 }
 
 .ghostKey svg {
+  flex: none;
   transition: transform var(--motion-state) var(--ease-smooth);
 }
 
-.ghostKey:hover {
-  border-color: var(--site-gold);
-  background: color-mix(in srgb, var(--site-gold) 8%, transparent);
-}
+@media (hover: hover) {
+  .ghostKey:hover {
+    border-color: var(--site-text);
+    background: color-mix(in srgb, var(--site-text) 8%, transparent);
+  }
 
-.ghostKey:hover svg {
-  transform: translateX(4px);
+  .ghostKey:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .ghostKey:active {
-  transform: scale(0.97);
+  transform: translateY(2px);
+}
+
+.ghostKey:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordInner,
+  .lede,
+  .reveal > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

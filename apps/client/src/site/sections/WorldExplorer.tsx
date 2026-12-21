@@ -26,8 +26,6 @@ export function WorldExplorer(): React.JSX.Element {
       <div className={shared.inner}>
         <SectionHead
           id="world-title"
-          number={WORLD.number}
-          kicker={WORLD.kicker}
           title={WORLD.title}
           lede={WORLD.lede}
         />

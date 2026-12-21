@@ -74,11 +74,7 @@ export function Gameplay(): React.JSX.Element {
   return (
     <section id="s-gameplay" className={shared.section} aria-labelledby="gameplay-title">
       <div className={shared.inner}>
-        <SectionHead
-          id="gameplay-title"
-          title={GAMEPLAY.title}
-          lede={GAMEPLAY.lede}
-        />
+        <SectionHead id="gameplay-title" title={GAMEPLAY.title} lede={GAMEPLAY.lede} />
         <div ref={ref} className={styles.player}>
           <div className={styles.screen}>
             <video

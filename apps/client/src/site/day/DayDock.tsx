@@ -1,10 +1,10 @@
 /**
  * The dock: what time it is on the page, a day you can drag, and Play.
  *
- * It comes up once the hero's own Play key has gone and never leaves the
- * thumb's reach. The day is a native range input over the drawing, so it is
- * dragged with a finger, a mouse or the arrow keys; dragging it runs the
- * page through its hours.
+ * It is small while the hero's own Play key is on screen, and grows a key
+ * of its own when that one has gone. The day is a native range input over
+ * the drawing, so a finger, a mouse or the arrow keys run the page through
+ * its hours. Pressing the time opens the timetable.
  */
 
 import { useEffect, useState } from 'react';
@@ -12,11 +12,15 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { NAV, STOPS } from '../copy/landing.ts';
+import { setMenu } from '../landing/menuStore.ts';
 import { PlayKey } from '../PlayKey.tsx';
 import { clockText, DAY_END, DAY_START, goToTime, startDay, useDay } from './dayClock.ts';
 import styles from './dayDock.module.css';
 
 const LENGTH = DAY_END - DAY_START;
+/** Between these the page is dark, so the dock turns light. */
+const DARK = 19 * 60 + 30;
+const LIGHT = 30 * 60 + 30;
 
 export function DayDock(): React.JSX.Element {
   const minutes = useDay((s) => s.minutes);
@@ -41,16 +45,28 @@ export function DayDock(): React.JSX.Element {
   const label = STOPS.find((item) => item.id === stop)?.label ?? '';
   return (
     <div
-      className={cx(styles.dock, up && styles.up)}
-      inert={!up}
+      className={cx(
+        styles.dock,
+        up && styles.up,
+        minutes >= DARK && minutes < LIGHT && styles.night,
+      )}
       role="region"
       aria-label={NAV.dock}
       data-testid="site-dock"
     >
-      <p className={styles.now}>
+      <button
+        type="button"
+        className={styles.now}
+        aria-haspopup="dialog"
+        aria-label={`${NAV.menu}. ${clockText(minutes)}, ${label}`}
+        onClick={() => {
+          setMenu(true);
+        }}
+        data-testid="site-dock-menu"
+      >
         <time className={styles.clock}>{clockText(minutes)}</time>
         <span className={styles.where}>{label}</span>
-      </p>
+      </button>
       <div
         className={styles.day}
         style={vars({ '--at': ((minutes - DAY_START) / LENGTH).toFixed(4) })}
@@ -79,12 +95,9 @@ export function DayDock(): React.JSX.Element {
           data-testid="site-dial"
         />
       </div>
-      <PlayKey
-        label={again ? NAV.continue : NAV.play}
-        size="compact"
-        className={styles.play}
-        testId="site-dock-play"
-      />
+      <div className={styles.go} inert={!up}>
+        <PlayKey label={again ? NAV.continue : NAV.play} size="compact" testId="site-dock-play" />
+      </div>
     </div>
   );
 }

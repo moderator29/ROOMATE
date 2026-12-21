@@ -9,8 +9,10 @@ import { Coming } from './Coming.tsx';
 import { EarlyAccess } from './EarlyAccess.tsx';
 import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
+import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
 import { News } from './News.tsx';
+import { Together } from './Together.tsx';
 import { WorldExplorer } from './WorldExplorer.tsx';
 
 export function Below(): React.JSX.Element {
@@ -21,13 +23,15 @@ export function Below(): React.JSX.Element {
   }, []);
   return (
     <>
-      <WorldExplorer />
+      <Flat />
       <Characters />
+      <WorldExplorer />
       <Gameplay />
+      <Together />
       <Coming />
       <News />
-      <FaqBlock />
       <EarlyAccess />
+      <FaqBlock />
       <Final />
     </>
   );

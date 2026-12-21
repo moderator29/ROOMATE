@@ -54,11 +54,7 @@ export function Characters(): React.JSX.Element {
   return (
     <section id="s-characters" className={shared.section} aria-labelledby="characters-title">
       <div className={shared.inner}>
-        <SectionHead
-          id="characters-title"
-          title={CHARACTERS.title}
-          lede={CHARACTERS.lede}
-        />
+        <SectionHead id="characters-title" title={CHARACTERS.title} lede={CHARACTERS.lede} />
         <Reveal className={styles.panel}>
           <div
             ref={railRef}

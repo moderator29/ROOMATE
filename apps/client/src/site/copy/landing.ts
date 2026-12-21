@@ -73,7 +73,7 @@ export const HERO = {
   /** Two words across the whole street. */
   headline: ['Good', 'morning.'],
   turn: 'Someone ate your breakfast.',
-  lede: 'ROOMATE is a raccoon life sim. Share a flat, split the rent, survive the day. Free in your browser.',
+  lede: 'A raccoon life sim about sharing a flat, splitting the rent and surviving the day. Free in your browser.',
   play: 'Play now',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',
@@ -82,11 +82,12 @@ export const HERO = {
     { id: 'bosslady', name: 'The Boss Lady', line: 'I labelled it. In capital letters.' },
     { id: 'freeloader', name: 'The Freeloader', line: 'What breakfast? This is my breakfast.' },
     { id: 'boss', name: 'The Boss', line: 'I would like it noted that I was asleep.' },
-    { id: 'nightowl', name: 'The Night Owl', line: 'It is morning? Again?' },
+    { id: 'fourth', name: 'The Bill-Payer', line: 'I paid for that breakfast.' },
   ],
 } as const;
 
 export const FOOTER = {
+  label: 'The rest of the site',
   columns: [
     {
       title: 'The game',

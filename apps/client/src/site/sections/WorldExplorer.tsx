@@ -24,11 +24,7 @@ export function WorldExplorer(): React.JSX.Element {
   return (
     <section id="s-world" className={shared.section} aria-labelledby="world-title">
       <div className={shared.inner}>
-        <SectionHead
-          id="world-title"
-          title={WORLD.title}
-          lede={WORLD.lede}
-        />
+        <SectionHead id="world-title" title={WORLD.title} lede={WORLD.lede} />
         <Reveal className={styles.explorer}>
           <div className={styles.stage}>
             {WORLD.districts.map((district) => (

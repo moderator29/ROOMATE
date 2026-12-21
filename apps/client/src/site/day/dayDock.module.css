@@ -1,39 +1,75 @@
 /* The dock: one ink slab, the time, a day you can drag, and Play. */
 
 .dock {
+  --ground: var(--site-ink);
+
   position: fixed;
   z-index: 30;
-  right: 0;
+  right: max(var(--site-gutter), env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  left: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: clamp(14px, 2vw, 32px);
+  grid-template-columns: auto minmax(0, 1fr) 0;
   align-items: center;
-  width: min(100% - 24px, 980px);
-  margin: 0 auto;
-  padding: 8px 8px 8px 20px;
-  border-radius: 18px;
-  background: var(--site-ink);
-  color: #ffffff;
-  transform: translateY(calc(100% + 40px));
-  transition: transform var(--motion-cinema) var(--ease-enter);
+  width: 420px;
+  height: 52px;
+  padding: 0 14px 0 18px;
+  border-radius: 16px;
+  background: var(--ground);
+  color: var(--site-snow);
+  transition:
+    background-color var(--motion-smooth) var(--ease-smooth),
+    color var(--motion-smooth) var(--ease-smooth),
+    width var(--motion-smooth) var(--ease-smooth),
+    height var(--motion-smooth) var(--ease-smooth),
+    right var(--motion-smooth) var(--ease-smooth);
+  animation: arrive var(--motion-cinema) var(--ease-enter) 900ms both;
 }
 
 .up {
-  transform: none;
+  right: calc(50vw - min(50vw - 12px, 490px));
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: min(100vw - 24px, 980px);
+  height: 64px;
+  padding-right: 8px;
+}
+
+.night {
+  --ground: var(--site-snow);
+
+  color: var(--site-ink);
+}
+
+.go {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-smooth) var(--ease-smooth);
+}
+
+.up .go {
+  margin-left: clamp(12px, 2vw, 32px);
+  opacity: 1;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
 }
 
 .now {
+  composes: press from '../keys.module.css';
+  min-height: 44px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   margin: 0;
+  text-align: left;
   white-space: nowrap;
 }
 
 .clock {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   font-stretch: var(--site-wide);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
@@ -51,6 +87,7 @@
 .day {
   position: relative;
   height: 48px;
+  margin-left: 16px;
 }
 
 /* The day, drawn as its own light. */
@@ -67,9 +104,9 @@
     var(--site-noon) 20%,
     var(--site-plaster) 33%,
     var(--site-dusk) 45%,
-    #3f63b8 56%,
-    #263f80 72%,
-    #1d2f5e 84%,
+    var(--site-evening) 56%,
+    var(--site-night-3) 72%,
+    var(--site-evening) 88%,
     var(--site-sunrise)
   );
   transform: translateY(-50%);
@@ -82,7 +119,8 @@
   width: 2px;
   height: 4px;
   margin-left: -1px;
-  background: #7f8fb3;
+  background: currentcolor;
+  opacity: 0.5;
 }
 
 .sun {
@@ -92,7 +130,7 @@
   width: 24px;
   height: 24px;
   margin-top: -12px;
-  border: 5px solid var(--site-ink);
+  border: 5px solid var(--ground);
   border-radius: 50%;
   background: var(--site-gold);
   box-sizing: border-box;
@@ -126,8 +164,15 @@
 
 @media (max-width: 760px) {
   .dock {
-    gap: 12px;
-    padding-left: 16px;
+    right: 20px;
+    width: calc(100vw - 40px);
+    height: 48px;
+  }
+
+  .up {
+    right: 12px;
+    width: calc(100vw - 24px);
+    height: 64px;
   }
 
   .where {
@@ -135,13 +180,29 @@
   }
 
   .clock {
-    font-size: 1.3125rem;
+    font-size: 1.25rem;
   }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
   .dock {
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    width: min(100% - 24px, 640px);
+    width: 300px;
+    height: 44px;
+  }
+
+  .up {
+    width: min(100vw - 24px, 640px);
+    height: 58px;
+  }
+
+  .where {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
   }
 }

@@ -13,6 +13,6 @@ const host = document.getElementById('root');
 const query = new URLSearchParams(window.location.search);
 if (host !== null) {
   createRoot(host).render(
-    query.get('set') === 'studio' ? <StudioSet /> : <FlatSet query={query} />,
+    query.get('set') === 'studio' ? <StudioSet query={query} /> : <FlatSet query={query} />,
   );
 }

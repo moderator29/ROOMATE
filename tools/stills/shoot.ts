@@ -77,7 +77,7 @@ async function main(): Promise<void> {
     await context.addInitScript({
       content: `document.addEventListener('DOMContentLoaded', () => {
         const style = document.createElement('style');
-        style.textContent = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }';
+        style.textContent = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } html, body, body * { background-color: transparent !important; }';
         document.head.appendChild(style);
       });`,
     });
@@ -87,6 +87,15 @@ async function main(): Promise<void> {
     page.on('pageerror', (e) => problems.add(e.message.slice(0, 200)));
     page.on('console', (m) => {
       if (m.type() === 'error') problems.add(m.text().slice(0, 200));
+    });
+    /* A file saved while the shutter is open must not reload the set. */
+    let loading = true;
+    await page.routeWebSocket(/.*/, (socket) => {
+      const server = socket.connectToServer();
+      server.onMessage((message) => {
+        if (loading && String(message).includes('full-reload')) socket.send(message);
+        if (String(message).includes('"connected"')) socket.send(message);
+      });
     });
     let inFlight = 0;
     page.on('request', () => (inFlight += 1));
@@ -104,18 +113,28 @@ async function main(): Promise<void> {
         for (const p of [...problems].slice(0, 6)) console.log('page:', p);
         throw new Error(`Never finished loading: ${String(inFlight)} in flight, staged ${String(staged)}.`);
       }
-      await step(page, 1);
-      frames += 1;
-      if (!staged && first !== undefined) {
-        staged = await page.evaluate((spec) => {
-          const still = (globalThis as Stage).roomateStill;
-          still?.set(spec);
-          return still !== undefined;
-        }, first.spec);
+      try {
+        await step(page, 1);
+        if (!staged && first !== undefined) {
+          staged = await page.evaluate((spec) => {
+            const still = (globalThis as Stage).roomateStill;
+            still?.set(spec);
+            return still !== undefined;
+          }, first.spec);
+        }
+      } catch (error) {
+        /* The dev server reloads the page the first time it bundles a library. */
+        if (!String(error).includes('Execution context')) throw error;
+        staged = false;
+        quiet = 0;
+        inFlight = 0;
+        await page.waitForLoadState('domcontentloaded');
       }
+      frames += 1;
       await page.waitForTimeout(50);
       quiet = inFlight > 0 || (!staged && plan.own !== true) ? 0 : quiet + 1;
     }
+    loading = false;
     console.log(`loaded ${since()}, ${String(frames)} frames`);
     if (plan.find === true)
       console.log(JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.find())));
@@ -134,7 +153,10 @@ async function main(): Promise<void> {
       await page.setViewportSize(size);
       await page.waitForTimeout(400);
       await step(page, 4);
-      await page.screenshot({ path: join(out, `${shot.name}.png`) });
+      await page.screenshot({
+        path: join(out, `${shot.name}.png`),
+        omitBackground: plan.query.includes('set=studio'),
+      });
       console.log(`${shot.name} ${since()}`);
     }
     for (const p of [...problems].slice(0, 6)) console.log('page:', p);

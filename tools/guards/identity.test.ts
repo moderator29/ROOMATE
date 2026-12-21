@@ -124,7 +124,7 @@ describe('one motion language', () => {
     'ui/family.module.css',
     'app/Router.module.css',
     'app/GameReveal.module.css',
-    'app/FlowMark.module.css',
+    'app/SceneLoading.module.css',
   ];
 
   it.each(MOTION_SHEETS)('%s writes no raw duration or curve', (sheet) => {

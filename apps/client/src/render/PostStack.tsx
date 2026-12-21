@@ -41,6 +41,7 @@ import {
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
+import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
 /** The occlusion pass, once fetched: only the high tier draws it, so only it downloads it. */
@@ -151,6 +152,8 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
    * across the stack and read off once it is done.
    */
   useFrame((_, delta) => {
+    /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
+    if (drawingHeld()) return;
     gl.info.autoReset = false;
     gl.info.reset();
     composer.render(delta);

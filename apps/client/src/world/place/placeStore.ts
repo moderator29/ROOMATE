@@ -16,6 +16,7 @@
 import { create } from 'zustand';
 import { HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
+import { beginWorld } from '../../perf/worldLoad.ts';
 import { landingFor } from './arrive.ts';
 import { standingAt } from '../venue/stands.ts';
 
@@ -96,6 +97,8 @@ export const usePlace = create<PlaceState>((set, get) => ({
       get().refuse(portal.shutLine ?? portal.label);
       return;
     }
+    /* The place on the other side starts from nothing, whatever this one had reached. */
+    beginWorld('code');
     set({
       place: portal.to,
       landing: landing ?? landingFor(portal),

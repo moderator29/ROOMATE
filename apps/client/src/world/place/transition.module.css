@@ -15,10 +15,11 @@
   display: grid;
   place-items: center;
   background: var(--c-night-deep);
-  animation:
-    crossIn var(--dur-base) var(--ease) both,
-    crossOut var(--dur-base) var(--ease) forwards;
-  animation-delay: 0ms, var(--hold);
+  animation: crossIn var(--dur-base) var(--ease) both;
+}
+
+.scrim[data-leaving] {
+  animation: crossOut var(--dur-base) var(--ease) forwards;
 }
 
 .card {
@@ -72,8 +73,9 @@
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--c-gold);
-  animation: fill linear forwards;
-  animation-duration: var(--hold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease);
 }
 
 @keyframes crossIn {
@@ -94,16 +96,6 @@
   }
 }
 
-@keyframes fill {
-  from {
-    width: 6%;
-  }
-
-  to {
-    width: 100%;
-  }
-}
-
 @keyframes nudge {
   0%,
   100% {
@@ -117,10 +109,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scrim {
-    animation:
-      crossIn 1ms linear both,
-      crossOut 1ms linear forwards;
-    animation-delay: 0ms, var(--hold);
+    animation: crossIn 1ms linear both;
+  }
+
+  .scrim[data-leaving] {
+    animation: crossOut 1ms linear forwards;
   }
 
   .arrow {

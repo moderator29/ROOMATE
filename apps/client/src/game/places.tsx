@@ -12,13 +12,15 @@
  */
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type * as StreetModule from '../world/StreetScene.tsx';
+import type * as AirportModule from './airportPlace.ts';
+import type * as OvernightModule from './overnightPlace.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
-const street = (): Promise<typeof import('../world/StreetScene.tsx')> =>
+const street = (): Promise<typeof StreetModule> =>
   loadChunk(() => import('../world/StreetScene.tsx'));
-const airport = (): Promise<typeof import('./airportPlace.ts')> =>
-  loadChunk(() => import('./airportPlace.ts'));
-const overnight = (): Promise<typeof import('./overnightPlace.ts')> =>
+const airport = (): Promise<typeof AirportModule> => loadChunk(() => import('./airportPlace.ts'));
+const overnight = (): Promise<typeof OvernightModule> =>
   loadChunk(() => import('./overnightPlace.ts'));
 
 /** Fetches the street's code ahead of the front door. A failure is met at the door. */

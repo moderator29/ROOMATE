@@ -18,6 +18,8 @@ import { useStartRoute } from '../state/welcome.ts';
 import { FrontDoor } from '../welcome/FrontDoor.tsx';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
+import type * as FlatModule from '../screens/FlatScreen.tsx';
+import type * as MenusModule from '../screens/menus.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import styles from './Router.module.css';
@@ -34,7 +36,7 @@ import '../shell/material.css';
  * game in the title screen's first download (944 KB of script,
  * `docs/perf/BUDGETS.md`).
  */
-const loadFlat = (): Promise<typeof import('../screens/FlatScreen.tsx')> =>
+const loadFlat = (): Promise<typeof FlatModule> =>
   loadChunk(() => import('../screens/FlatScreen.tsx'));
 
 const FlatScreen = lazy(async () => ({ default: (await loadFlat()).FlatScreen }));
@@ -46,7 +48,7 @@ const KerbScreen = lazy(async () => {
 });
 
 /** The menus, one chunk for all of them (`screens/menus.ts` says why). */
-type Menus = typeof import('../screens/menus.ts');
+type Menus = typeof MenusModule;
 const loadMenus = (): Promise<Menus> => loadChunk(() => import('../screens/menus.ts'));
 
 /** Every menu is a page of its own here: what a screen can be handed, it does without. */

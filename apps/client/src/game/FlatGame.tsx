@@ -75,6 +75,7 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
@@ -738,6 +739,7 @@ export function FlatGame({
               focusRef={focus}
               motionRef={motion}
             >
+              <WorldWarmUp />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>
@@ -820,6 +822,7 @@ export function FlatGame({
               own static `dpr`, which is the one part of §3 that was holding.
             */}
               <AdaptiveQuality />
+              <WorldWarmUp key={place} />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors

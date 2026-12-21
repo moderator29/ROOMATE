@@ -1,10 +1,12 @@
 /*
- * What every section shares: the frame, the three grounds, the head, the
- * reveal, the status label and the quiet key. A section's own layout lives
- * in its own sheet.
+ * What every section shares: the frame, the hours of the day it can stand
+ * in, the head, the reveal, the status label and the quiet key. A section's
+ * own layout lives in its own sheet.
  *
- * Grounds: put `.snow` or `.plaster` beside `.section` and every colour
- * token inside re-points itself (styles/identity.css). Night is the default.
+ * Hours: put one of `.snow` (07:00 to 09:00), `.noon`, `.plaster` (three in
+ * the afternoon), `.dusk`, `.evening`, `.late` or `.sunrise` beside
+ * `.section`, and every colour token inside re-points itself
+ * (styles/identity.css). Plain `.section` is night.
  */
 
 .section {
@@ -13,16 +15,18 @@
     var(--site-section) max(var(--site-gutter), env(safe-area-inset-left, 0px));
   background: var(--site-night-1);
   color: var(--site-text);
-  scroll-margin-top: 0;
 }
 
 .snow,
-.plaster {
+.noon,
+.plaster,
+.dusk,
+.sunrise {
   --site-text: var(--site-ink);
   --site-text-soft: var(--site-ink-soft);
-  --site-text-faint: #56627a;
-  --site-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
-  --site-line-strong: color-mix(in srgb, var(--site-ink) 30%, transparent);
+  --site-text-faint: #46536f;
+  --site-line: color-mix(in srgb, var(--site-ink) 16%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-ink) 40%, transparent);
 
   color: var(--site-text);
 }
@@ -33,12 +37,46 @@
   background: var(--site-snow);
 }
 
+.noon {
+  --site-surface: var(--site-noon-shade);
+
+  background: var(--site-noon);
+}
+
 .plaster {
   --site-surface: var(--site-plaster-shade);
-  --site-text-soft: #57503f;
-  --site-text-faint: #665d49;
+  --site-text-soft: #4a3d24;
+  --site-text-faint: #5a4a2c;
 
   background: var(--site-plaster);
+}
+
+.dusk {
+  --site-surface: var(--site-dusk-shade);
+  --site-text-soft: #3a1f0c;
+  --site-text-faint: #3a1f0c;
+
+  background: var(--site-dusk);
+}
+
+.sunrise {
+  --site-surface: var(--site-sunrise-shade);
+  --site-text-soft: #4b2c22;
+  --site-text-faint: #5b382c;
+
+  background: var(--site-sunrise);
+}
+
+.evening {
+  --site-surface: #2c4a90;
+
+  background: var(--site-evening);
+}
+
+.late {
+  --site-surface: var(--site-night-1);
+
+  background: var(--site-night-0);
 }
 
 .inner {
@@ -50,7 +88,7 @@
 /* ---------- The head ---------- */
 
 .head {
-  max-width: 17ch;
+  max-width: 15ch;
   margin-bottom: clamp(32px, 5vw, 72px);
   font-size: var(--site-t-title);
 }
@@ -66,9 +104,10 @@
   color: var(--site-text);
   font-family: var(--site-font-headline);
   font-size: var(--site-t-title);
+  font-stretch: var(--site-wide);
   font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -169,16 +208,16 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 24px;
-  border: 2px solid var(--site-line-strong);
+  border: 0;
   border-radius: var(--site-r);
-  background: transparent;
+  background: color-mix(in srgb, var(--site-text) 10%, transparent);
   color: var(--site-text);
   font-family: var(--site-font-display);
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
   transition:
-    border-color var(--motion-state) var(--ease-smooth),
+    color var(--motion-state) var(--ease-smooth),
     background-color var(--motion-state) var(--ease-smooth),
     transform var(--motion-state) var(--ease-smooth);
 }
@@ -190,8 +229,7 @@
 
 @media (hover: hover) {
   .ghostKey:hover {
-    border-color: var(--site-text);
-    background: color-mix(in srgb, var(--site-text) 8%, transparent);
+    background: color-mix(in srgb, var(--site-text) 18%, transparent);
   }
 
   .ghostKey:hover svg {
@@ -200,7 +238,7 @@
 }
 
 .ghostKey:active {
-  transform: translateY(2px);
+  transform: scale(var(--press-scale));
 }
 
 .ghostKey:disabled {

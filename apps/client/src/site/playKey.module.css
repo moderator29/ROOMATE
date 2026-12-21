@@ -1,48 +1,58 @@
 /*
- * The gold key. A solid keycap: flat gold, dark ink (10.4:1), a deep edge
- * under it, and it goes down when it is pressed. Gold marks the one
- * important action and nothing else (CLAUDE.md §5).
+ * The gold key: the one important action. A flat slab of gold with ink wide
+ * type on it (11:1), and nothing round it. Under the pointer the ink rises
+ * from the bottom edge and the label turns gold.
  */
 
 .key {
-  --edge: 5px;
-
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   min-height: 48px;
   padding: 0 22px;
+  overflow: hidden;
   border-radius: var(--site-r);
   background: var(--site-gold);
-  box-shadow: 0 var(--edge) 0 var(--site-gold-deep);
   color: var(--site-on-gold);
   font-family: var(--site-font-display);
+  font-size: 1.0625rem;
+  font-stretch: var(--site-wide);
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1;
   white-space: nowrap;
-  transform: translateY(calc(var(--edge) * -1));
   transition:
-    transform var(--motion-press) var(--ease-smooth),
-    box-shadow var(--motion-press) var(--ease-smooth),
-    background-color var(--motion-state) var(--ease-smooth);
+    color var(--motion-smooth) var(--ease-smooth),
+    transform var(--motion-press) var(--ease-smooth);
   -webkit-tap-highlight-color: transparent;
+}
+
+.key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--site-ink);
+  transform: translateY(101%);
+  transition: transform var(--motion-smooth) var(--ease-smooth);
+}
+
+.label {
+  position: relative;
 }
 
 @media (hover: hover) {
   .key:hover {
-    background: var(--site-gold-light);
+    color: var(--site-gold);
   }
 
-  .key:hover .arrow {
-    transform: translateX(4px);
+  .key:hover::before {
+    transform: none;
   }
 }
 
 .key:active {
-  box-shadow: 0 0 0 var(--site-gold-deep);
-  transform: none;
+  transform: scale(var(--press-scale));
 }
 
 .key:focus-visible {
@@ -51,38 +61,11 @@
 }
 
 .hero {
-  min-height: 64px;
-  padding: 0 32px;
-  font-size: 1.375rem;
+  min-height: clamp(68px, 6vw, 96px);
+  padding: 0 clamp(36px, 4vw, 72px);
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
 }
 
 .compact {
-  --edge: 3px;
-
-  min-height: 44px;
-  padding: 0 16px;
-  gap: 6px;
-  border-radius: 12px;
-  font-size: 1rem;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.line {
-  margin-top: 2px;
-  font-family: var(--site-font-text);
-  font-size: var(--site-t-caption);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.arrow {
-  display: grid;
-  place-items: center;
-  margin-right: -6px;
-  transition: transform var(--motion-state) var(--ease-smooth);
+  min-height: 48px;
 }

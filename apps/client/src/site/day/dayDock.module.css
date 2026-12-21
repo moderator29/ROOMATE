@@ -1,0 +1,147 @@
+/* The dock: one ink slab, the time, a day you can drag, and Play. */
+
+.dock {
+  position: fixed;
+  z-index: 30;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 2vw, 32px);
+  align-items: center;
+  width: min(100% - 24px, 980px);
+  margin: 0 auto;
+  padding: 8px 8px 8px 20px;
+  border-radius: 18px;
+  background: var(--site-ink);
+  color: #ffffff;
+  transform: translateY(calc(100% + 40px));
+  transition: transform var(--motion-cinema) var(--ease-enter);
+}
+
+.up {
+  transform: none;
+}
+
+.now {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.clock {
+  font-size: 1.5rem;
+  font-stretch: var(--site-wide);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.where {
+  width: 9.5em;
+  overflow: hidden;
+  font-size: var(--site-t-small);
+  font-weight: 550;
+  text-overflow: ellipsis;
+}
+
+.day {
+  position: relative;
+  height: 48px;
+}
+
+/* The day, drawn as its own light. */
+.line {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  left: 12px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--site-snow),
+    var(--site-noon) 20%,
+    var(--site-plaster) 33%,
+    var(--site-dusk) 45%,
+    #3f63b8 56%,
+    #263f80 72%,
+    #1d2f5e 84%,
+    var(--site-sunrise)
+  );
+  transform: translateY(-50%);
+}
+
+.line i {
+  position: absolute;
+  top: -6px;
+  left: calc(var(--at) * 100%);
+  width: 2px;
+  height: 4px;
+  margin-left: -1px;
+  background: #7f8fb3;
+}
+
+.sun {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border: 5px solid var(--site-ink);
+  border-radius: 50%;
+  background: var(--site-gold);
+  box-sizing: border-box;
+  transform: translateX(calc(var(--at) * (100cqw - 24px)));
+}
+
+.day {
+  container-type: inline-size;
+}
+
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.range:active {
+  cursor: grabbing;
+}
+
+.day:has(.range:focus-visible) {
+  outline: 3px solid var(--site-gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .dock {
+    gap: 12px;
+    padding-left: 16px;
+  }
+
+  .where {
+    display: none;
+  }
+
+  .clock {
+    font-size: 1.3125rem;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .dock {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: min(100% - 24px, 640px);
+  }
+}

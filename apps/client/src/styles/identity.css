@@ -105,68 +105,71 @@
   --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
 
-  /* ---------- The public site (21 December: "one window is always on") ---------- */
+  /* ---------- The public site (21 December: "the page is one day") ---------- */
   /*
-   * Outside is a snowlit blue night, inside is lamplight on plaster, and the
-   * page walks between the two. Three grounds, each with its own ink:
-   *
-   *   night     the street. Blue, sampled from the game's own dusk; never violet.
-   *   snow      daylight on the pavement. Dark ink on cold white.
-   *   plaster   indoors. Dark ink on warm wall.
-   *
-   * `sections.module.css` re-points --site-text and friends per ground, so a
-   * component never asks which one it is standing on. Every text pair clears
-   * 4.5:1. Gold carries the one important key, the crown and lit windows.
+   * The landing starts at seven on a snowy morning and scroll is time. The
+   * ground under each section is the light at that hour, so the page goes
+   * from snow through noon, warm afternoon and dusk to a blue night and
+   * back to sunrise. `sections.module.css` has one class per hour and each
+   * re-points --site-text and friends, so a component never asks what time
+   * it is. Every text pair clears 4.5:1. Gold carries the Play key, the
+   * crown and lit windows, and nothing else.
    *
    *   cinema   a scene arriving. Long and calm at both ends.
-   *   film     a longer choreography, hero and curtain.
+   *   film     a longer choreography, the hero and the blinds.
    */
-  --site-night-0: #070b17;
-  --site-night-1: #0c1224;
-  --site-night-2: #141c34;
-  --site-night-3: #202b4b;
-  --site-snow: #eef2f7;
-  --site-snow-shade: #d9e1ec;
-  --site-plaster: #f5ead9;
-  --site-plaster-shade: #e7d4ba;
-  --site-ink: #101a30;
-  --site-ink-soft: #435069;
-  --site-door: #1d4a3f;
-  --site-brick: #a5452e;
-  --site-text: #f7f3ea;
-  --site-text-soft: #bcc5da;
-  --site-text-faint: #8e99b5;
+  --site-snow: #f3f7fc;
+  --site-snow-shade: #dde7f3;
+  --site-noon: #c4def7;
+  --site-noon-shade: #a9cdf0;
+  --site-plaster: #ffe2ae;
+  --site-plaster-shade: #f7cd86;
+  --site-dusk: #ff9b54;
+  --site-dusk-shade: #ee8238;
+  --site-sunrise: #ffd3bd;
+  --site-sunrise-shade: #fbb999;
+  --site-evening: #1f3a78;
+  --site-night-0: #050a17;
+  --site-night-1: #0d1730;
+  --site-night-2: #16244a;
+  --site-night-3: #243565;
+  --site-ink: #0d1730;
+  --site-ink-soft: #37435e;
+  --site-text: #ffffff;
+  --site-text-soft: #ccd6ec;
+  --site-text-faint: #9dabc9;
   --site-surface: var(--site-night-2);
-  --site-line: color-mix(in srgb, var(--site-text) 12%, transparent);
-  --site-line-strong: color-mix(in srgb, var(--site-text) 26%, transparent);
-  --site-gold: var(--c-identity-gold);
-  --site-gold-light: #ffd978;
+  --site-line: color-mix(in srgb, var(--site-text) 14%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-text) 32%, transparent);
+  --site-gold: #ffc02e;
+  --site-gold-light: #ffd467;
   --site-gold-deep: #b9770a;
-  --site-on-gold: #1a1208;
+  --site-on-gold: var(--site-ink);
   --site-sky: #8fb4ff;
-  --site-dusk: #ff9a5c;
   --site-scrim: #050812;
-  --site-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --site-font-text: 'Manrope', system-ui, sans-serif;
-  --site-font-headline: var(--site-font-display);
+  --site-font-text: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
+  --site-font-display: var(--site-font-text);
+  --site-font-headline: var(--site-font-text);
+  /* Titles are cut wide. Set beside any display size. */
+  --site-wide: 125%;
   /*
    * The type scale, fluid from a 360 px phone to a 1920 px desk. The big
    * sizes also follow the height, so a phone on its side still fits a
    * headline. Nothing reads under 14 px.
    */
-  --site-t-mega: clamp(3.5rem, min(13vw, 24vh), 12rem);
-  --site-t-hero: clamp(2.875rem, min(7.2vw, 13.5vh), 7rem);
-  --site-t-title: clamp(2.25rem, min(5.4vw, 11vh), 5rem);
-  --site-t-heading: clamp(1.375rem, 2.1vw, 2rem);
-  --site-t-lede: clamp(1.0625rem, 1.35vw, 1.3125rem);
-  --site-t-body: 1rem;
+  --site-t-mega: clamp(3rem, 16.4vw, 19rem);
+  --site-t-title: clamp(2.125rem, min(6vw, 13vh), 6.5rem);
+  --site-t-hero: var(--site-t-title);
+  --site-t-heading: clamp(1.375rem, 2.2vw, 2.25rem);
+  --site-t-lede: clamp(1.125rem, 1.45vw, 1.5rem);
+  --site-t-body: 1.0625rem;
   --site-t-small: 0.9375rem;
   --site-t-caption: 0.875rem;
-  --site-gutter: clamp(20px, 5.5vw, 96px);
-  --site-max: 1440px;
-  --site-section: clamp(88px, 13vw, 208px);
-  --site-r: 16px;
-  --site-r-lg: 28px;
+  --site-gutter: clamp(20px, 4.2vw, 88px);
+  --site-max: 1760px;
+  --site-section: clamp(104px, 14vw, 240px);
+  --site-r: 10px;
+  --site-r-lg: 24px;
   --motion-cinema: 900ms;
   --motion-film: 1400ms;
   --ease-cinema: cubic-bezier(0.7, 0, 0.2, 1);

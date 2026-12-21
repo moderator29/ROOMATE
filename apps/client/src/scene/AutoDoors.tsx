@@ -7,9 +7,9 @@
  * sound. It writes straight to the hinge transforms each frame and keeps no
  * React state, like `PropAnimator`.
  *
- * Who counts: the player (`focusRef`) and every roommate the household AI
- * moves (`agents`). The leaf never blocks the sim: the doorway stays open in
- * the obstacle grid, so a door is feel, never a gate.
+ * Who counts: everybody drawn (`bodiesHere`) and whoever the camera follows.
+ * A leaf is wide open before a body can touch it (`openAtLeast`) and is
+ * never drawn through one (`clearAngle`).
  */
 
 import { useMemo, useRef } from 'react';
@@ -17,22 +17,27 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MeshStandardMaterial, type Group, type Object3D } from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
-import { useGameStore } from '../game/store.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
-import { doorObjectAngle, doorways, easeSwing, sideOf, type Doorway } from './autoDoors.ts';
+import {
+  doorObjectAngle,
+  doorways,
+  easeSwing,
+  inwardReach,
+  inwardSide,
+  leafAt,
+  objectLeaf,
+  opensOnApproach,
+  sideOf,
+  advance,
+  type Doorway,
+  type Swing,
+} from './autoDoors.ts';
+import { bodiesHere } from './bodiesHere.ts';
+import { clearAngle, type FloorSpot } from './leafClear.ts';
 import { fadeNearCamera } from './camera/wallFade.ts';
 
 const DEG = Math.PI / 180;
-
-interface Swing {
-  /** Linear progress, 0 shut to 1 open; the leaf shows it eased. */
-  open: number;
-  /** Seconds it still stands open after the last person left. */
-  hold: number;
-  /** The side it swings to, fixed from the moment it starts to open. */
-  side: 1 | -1;
-}
 
 interface AutoDoorsProps {
   readonly walls: readonly WallDef[];
@@ -46,34 +51,6 @@ interface AutoDoorsProps {
 /** The node a door object's leaf hangs on, as the prop registry names it. */
 const DOOR_NODE = 'door';
 
-/** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
-function advance(
-  swing: Swing,
-  x: number,
-  z: number,
-  people: readonly (readonly [number, number])[],
-  step: number,
-): readonly [number, number] | null {
-  let nearest: readonly [number, number] | null = null;
-  let best: number = AUTO_DOOR.reach;
-  for (const person of people) {
-    const d = Math.hypot(person[0] - x, person[1] - z);
-    if (d < best) {
-      best = d;
-      nearest = person;
-    }
-  }
-  if (nearest !== null) {
-    swing.hold = AUTO_DOOR.holdSeconds;
-    swing.open = Math.min(1, swing.open + step / AUTO_DOOR.openSeconds);
-  } else if (swing.hold > 0) {
-    swing.hold -= step;
-  } else if (swing.open > 0) {
-    swing.open = Math.max(0, swing.open - step / AUTO_DOOR.closeSeconds);
-  }
-  return nearest;
-}
-
 export function AutoDoors({
   walls,
   cut,
@@ -82,7 +59,7 @@ export function AutoDoors({
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
   const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
-  const front = useMemo(() => objects.filter((o) => o.kind === 'door'), [objects]);
+  const front = useMemo(() => objects.filter(opensOnApproach), [objects]);
   const scene = useThree((state) => state.scene);
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
@@ -91,24 +68,25 @@ export function AutoDoors({
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.1);
     const [px, , pz] = focusRef.current;
-    const people: (readonly [number, number])[] = [[px, pz]];
-    for (const agent of useGameStore.getState().agents) people.push([agent.x, agent.z]);
+    const bodies = [...bodiesHere()];
+    const people: FloorSpot[] = [{ x: px, z: pz }, ...bodies.filter((body) => !body.resting)];
 
     let open = 0;
     for (const door of list) {
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
-      const nearest = advance(swing, door.x, door.z, people, step);
-      if (wasShut && nearest !== null) swing.side = sideOf(door, nearest[0], nearest[1]);
+      const nearest = advance(swing, door.x, door.z, people, step, AUTO_DOOR);
+      if (wasShut && nearest !== null) swing.side = sideOf(door, nearest.x, nearest.z);
       cue(wasShut, swing, door.x, door.z, px, pz);
       swings.current.set(door.id, swing);
       if (swing.open > 0) open += 1;
 
       const leaves = hinges.current.get(door.id);
       if (leaves === undefined) continue;
-      const angle = easeSwing(swing.open) * AUTO_DOOR.swing * DEG * swing.side;
+      const want = easeSwing(swing.open) * AUTO_DOOR.swing * DEG;
       leaves.forEach((hinge, index) => {
-        hinge.rotation.y = index === 0 ? angle : -angle;
+        const side = index === 0 ? swing.side : flip(swing.side);
+        hinge.rotation.y = side * clearAngle(leafAt(door, index), side, want, bodies);
       });
     }
 
@@ -124,7 +102,7 @@ export function AutoDoors({
         continue;
       }
       const wasShut = swing.open <= 0;
-      advance(swing, object.x, object.z, people, step);
+      advance(swing, object.x, object.z, people, step, inwardReach(object));
       cue(wasShut, swing, object.x, object.z, px, pz);
       swings.current.set(object.id, swing);
       setApproachOpen(object.id, swing.open);
@@ -135,7 +113,12 @@ export function AutoDoors({
         leaf = scene.getObjectByName(object.id)?.getObjectByName(DOOR_NODE);
         if (leaf !== undefined) leafOf.current.set(object.id, leaf);
       }
-      if (leaf !== undefined) leaf.rotation.y = doorObjectAngle(object, swing.open);
+      if (leaf !== undefined) {
+        const want = doorObjectAngle(object, swing.open);
+        const side = inwardSide(object);
+        leaf.rotation.y =
+          side * clearAngle(objectLeaf(object, leaf.position), side, Math.abs(want), bodies);
+      }
     }
 
     perfStats.doorsHung = list.length + front.length;
@@ -158,6 +141,8 @@ export function AutoDoors({
     </group>
   );
 }
+
+const flip = (side: 1 | -1): 1 | -1 => (side === 1 ? -1 : 1);
 
 /** The soft sound as a door starts to open and as it settles shut. */
 function cue(wasShut: boolean, swing: Swing, x: number, z: number, px: number, pz: number): void {

@@ -65,6 +65,16 @@ function inside(blocker: CameraBlocker, point: Point3, margin: number, headroom:
   );
 }
 
+/**
+ * How much air there is between him and a building, metres; under nought by as
+ * much as he is inside its eaves. The lens is asked for no more than that:
+ * somebody at a shop front stood nearer to it than the margin, so every way
+ * out was shut from its first step, and the lens came down onto his head.
+ */
+function airAt(blocker: CameraBlocker, { x, z }: Point3): number {
+  return Math.max(blocker.minX - x, x - blocker.maxX, blocker.minZ - z, z - blocker.maxZ);
+}
+
 /** How far from a footprint a camera has to stay, and how finely to look. */
 export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
@@ -128,6 +138,7 @@ export function clearCameraFraction(
       look.z < blocker.maxZ + reach,
   );
   if (near.length === 0) return 1;
+  const margins = near.map((blocker) => Math.min(clearance.margin, airAt(blocker, look) - 1e-6));
 
   let clear = 1;
   for (let step = 1; step <= clearance.samples; step += 1) {
@@ -137,7 +148,11 @@ export function clearCameraFraction(
       y: look.y + offset.y * t,
       z: look.z + offset.z * t,
     };
-    if (near.some((blocker) => inside(blocker, at, clearance.margin, clearance.roofHeadroom))) {
+    if (
+      near.some((blocker, i) =>
+        inside(blocker, at, margins[i] ?? clearance.margin, clearance.roofHeadroom),
+      )
+    ) {
       clear = (step - 1) / clearance.samples;
       break;
     }

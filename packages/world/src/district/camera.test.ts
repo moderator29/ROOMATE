@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
+import { servesOutside, streetCounterOf } from './crowdGround.js';
 import { generateDistrict } from './generate.js';
+import { facingRadians } from './kit.js';
 import {
   cameraBlockersOf,
   clearCameraFraction,
@@ -52,6 +54,24 @@ describe('the camera stays out of the walls', () => {
     const look = { x: building.entrance.x, y: 0.6, z: building.entrance.z };
     const over = { x: 0, y: building.floors * building.floorHeight + 40, z: 0 };
     expect(clearCameraFraction(blockers, look, over)).toBe(1);
+  });
+
+  it('keeps its whole length behind somebody at a shop front, along the wall and out from it', () => {
+    for (const building of layout.buildings.filter(({ place }) => servesOutside(place))) {
+      const { stand } = streetCounterOf(building);
+      const inward = facingRadians(building.entrance.facing);
+      const look = { x: stand.x, y: 1.2, z: stand.z };
+      const arm = (way: number): number =>
+        clearCameraFraction(blockers, look, {
+          x: Math.sin(way) * 4.9,
+          y: 0.95,
+          z: Math.cos(way) * 4.9,
+        });
+      expect(arm(inward + Math.PI), `${building.id}, from the road`).toBe(1);
+      expect(arm(inward + Math.PI / 2), `${building.id}, along the wall`).toBe(1);
+      expect(arm(inward - Math.PI / 2), `${building.id}, along it the other way`).toBe(1);
+      expect(arm(inward), `${building.id}, from inside`).toBeLessThan(0.5);
+    }
   });
 });
 

@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
 import { FAQ_BLOCK } from '../copy/story.ts';
-import { BOWL, CUTOUT } from '../media/landingPictures.ts';
+import { BOWL, CAST_CUT } from '../media/landingPictures.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -60,7 +60,7 @@ export function FaqBlock(): React.JSX.Element {
                   </div>
                   <img
                     className={styles.caught}
-                    src={CUTOUT(AWAKE[index % AWAKE.length] ?? AWAKE[0])}
+                    src={CAST_CUT(AWAKE[index % AWAKE.length] ?? AWAKE[0])}
                     alt=""
                     loading="lazy"
                     decoding="async"

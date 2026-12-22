@@ -19,7 +19,7 @@ import { useSiteAccount } from '../account/siteAccount.ts';
 import { ACTS } from '../characters/acts.ts';
 import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
-import { CUTOUT, POKED } from '../media/landingPictures.ts';
+import { CAST_CUT } from '../media/landingPictures.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
@@ -146,7 +146,7 @@ export function Characters(): React.JSX.Element {
                   >
                     <span className={styles.pose}>
                       <img
-                        src={CUTOUT(one.id)}
+                        src={CAST_CUT(one.id)}
                         alt=""
                         loading="lazy"
                         decoding="async"
@@ -157,7 +157,7 @@ export function Characters(): React.JSX.Element {
                     {isFront ? (
                       <span className={cx(styles.pose, styles.second)}>
                         <img
-                          src={POKED(one.id)}
+                          src={CAST_CUT(one.id, act.second)}
                           alt=""
                           loading="lazy"
                           decoding="async"

@@ -2,8 +2,8 @@
  * Seven in the morning on Market Row.
  *
  * The greeting is set across the whole street, over the sky and behind the
- * flatmates' ears: the scene is one render in two aligned files and the
- * words go between them. Tap a flatmate and it says where it was. As the
+ * flatmates' ears: the empty street and the four of them are two aligned
+ * files and the words go between. Tap a flatmate and it says where it was. As the
  * page leaves, the street comes closer and the words sink behind it.
  */
 
@@ -13,12 +13,13 @@ import { vars } from '../../ui/style.ts';
 import { HERO } from '../copy/landing.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { lessMotion, useScene } from '../day/useScene.ts';
-import { HERO_CAST, HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
+import { HERO_SCENE, HERO_SPOTS } from '../media/landingPictures.ts';
 import { placed } from '../media/place.ts';
 import place from '../media/place.module.css';
 import scene from '../media/scene.module.css';
 import { TwoWay } from '../media/TwoWay.tsx';
 import { PlayKey } from '../PlayKey.tsx';
+import { HeroCast } from './HeroCast.tsx';
 import { loosen } from './looseLetters.ts';
 import { Snowfall } from './Snowfall.tsx';
 import { SnowTrail } from './SnowTrail.tsx';
@@ -114,7 +115,7 @@ export function Hero(): React.JSX.Element {
           role="group"
           aria-label={HERO.castLabel}
         >
-          <TwoWay picture={HERO_CAST} alt="" className={scene.picture} first />
+          <HeroCast />
           {HERO.cast.map((member, index) => {
             const spot = HERO_SPOTS[member.id];
             const on = talking === member.id;

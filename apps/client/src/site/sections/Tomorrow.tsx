@@ -11,7 +11,7 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { TOMORROW } from '../copy/story.ts';
 import { lessMotion, span, useScene } from '../day/useScene.ts';
-import { CUTOUT } from '../media/landingPictures.ts';
+import { CAST_CUT } from '../media/landingPictures.ts';
 import scene from '../media/scene.module.css';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -113,7 +113,7 @@ export function Tomorrow(): React.JSX.Element {
               className={cx(styles.peek, top % 2 === 1 && styles.right)}
               aria-hidden="true"
             >
-              <img src={CUTOUT(page.who)} alt="" decoding="async" />
+              <img src={CAST_CUT(page.who)} alt="" decoding="async" />
             </span>
           )}
           <span className={styles.shade} aria-hidden="true" />

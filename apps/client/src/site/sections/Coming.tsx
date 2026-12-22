@@ -13,7 +13,7 @@ import { vars } from '../../ui/style.ts';
 import { STATUS_LABEL, type Status } from '../copy/sections.ts';
 import { COMING } from '../copy/story.ts';
 import { useInView } from '../useInView.ts';
-import { CUTOUT, WINDOW_FRAME } from '../media/landingPictures.ts';
+import { CAST_CUT, WINDOW_FRAME } from '../media/landingPictures.ts';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './coming.module.css';
@@ -72,7 +72,7 @@ export function Coming(): React.JSX.Element {
                     <span className={styles.room}>
                       {home === undefined ? null : (
                         <img
-                          src={CUTOUT(home.who)}
+                          src={CAST_CUT(home.who)}
                           alt=""
                           loading="lazy"
                           decoding="async"

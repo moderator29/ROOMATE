@@ -5,6 +5,7 @@
  */
 
 import { createRoot } from 'react-dom/client';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import { FlatSet } from './FlatSet.tsx';
 import { StudioSet } from './StudioSet.tsx';

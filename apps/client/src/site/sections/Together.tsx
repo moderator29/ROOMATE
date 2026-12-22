@@ -13,7 +13,7 @@ import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { RENT_COINS, TOGETHER } from '../copy/story.ts';
-import { CUTOUT, YOU } from '../media/landingPictures.ts';
+import { CAST_CUT, YOU } from '../media/landingPictures.ts';
 import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
 import { SectionHead } from './SectionHead.tsx';
@@ -99,7 +99,7 @@ export function Together(): React.JSX.Element {
                     }}
                     data-testid={`site-rent-${friend.id}`}
                   >
-                    <img src={CUTOUT(friend.id)} alt="" loading="lazy" decoding="async" />
+                    <img src={CAST_CUT(friend.id)} alt="" loading="lazy" decoding="async" />
                   </button>
                 </li>
               );

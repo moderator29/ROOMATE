@@ -1441,9 +1441,10 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
- * How wide a walker goes round the camera (`world/life/roundLens.ts`): this
+ * How wide a walker goes round the camera (`world/life/sidestep.ts`): this
  * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
- * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres.
+ * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres;
+ * and how fast they are ever moved for it, metres a second on top of their walk.
  */
 export const LENS_BERTH = {
   besideM: 1.15,
@@ -1451,6 +1452,23 @@ export const LENS_BERTH = {
   fullM: 1.8,
   holdM: 1.9,
   behindM: 3.4,
+  stepMps: 1.6,
+} as const;
+
+/**
+ * How people on routes of their own go round each other
+ * (`world/life/sidestep.ts`): shoulder to shoulder, how far ahead they begin
+ * to give way and where they are all the way over, the most anybody moves, how
+ * far apart two floors are, and how far from the player it is worth working
+ * out. Metres.
+ */
+export const SIDESTEP = {
+  shoulderM: 0.66,
+  aheadM: 2,
+  fullM: 0.5,
+  mostM: 0.45,
+  storeyM: 1,
+  seenM: 25,
 } as const;
 
 /**

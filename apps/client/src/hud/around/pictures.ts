@@ -1,58 +1,21 @@
 import type { InteractionTargetKind } from '@roomate/content';
+import { interactionsForKind } from '@roomate/sim';
+import files from './pictures.json';
 
-/** Every kind of thing with a picture of its own (`pnpm object-pictures`). */
-export const PICTURED: readonly InteractionTargetKind[] = [
-  'ac-split',
-  'air-con',
-  'basin',
-  'basket',
-  'bed',
-  'bin-bag',
-  'books',
-  'bottle',
-  'bowl',
-  'chair',
-  'clock',
-  'coffee-table',
-  'cooker',
-  'counter',
-  'cupboard',
-  'desk',
-  'door',
-  'drying-rack',
-  'fridge',
-  'glazing',
-  'kettle',
-  'lamp',
-  'laptop',
-  'mirror',
-  'mug',
-  'picture',
-  'pinboard',
-  'plant',
-  'rail',
-  'rug',
-  'shelf',
-  'shower',
-  'sideboard',
-  'sink',
-  'slippers',
-  'sofa',
-  'standing-fan',
-  'stool',
-  'table',
-  'toilet',
-  'tv',
-  'tv-stand',
-  'wardrobe',
-  'washer',
-];
+/**
+ * Which picture shows which thing, by interior and then by the thing's own
+ * id (`pnpm object-pictures`). Two things that look the same share a file.
+ */
+const FILES: Readonly<Record<string, Readonly<Record<string, string>>>> = files;
 
-const HAS = new Set<InteractionTargetKind>(PICTURED);
+/** Whether a kind of thing is worth a picture: there is something to do with it. */
+export function hasPicture(kind: InteractionTargetKind): boolean {
+  /* A socket is a dot on a wall: its verb's mark says more. */
+  return kind !== 'socket' && interactionsForKind(kind).length > 0;
+}
 
-/** The thing itself, or null for one with no picture: its verb's mark stands in. */
-export function pictureOf(kind: InteractionTargetKind): string | null {
-  /* A window is the same window with or without its curtain. */
-  const shown = kind === 'window' ? 'glazing' : kind;
-  return HAS.has(shown) ? `/assets/objects/${shown}.webp` : null;
+/** The very thing standing there, or null for one with no picture: its verb's mark stands in. */
+export function pictureOf(interior: string, objectId: string): string | null {
+  const file = FILES[interior]?.[objectId];
+  return file === undefined ? null : `/assets/objects/${file}.webp`;
 }

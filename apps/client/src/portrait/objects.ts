@@ -2,14 +2,15 @@
  * The object booth: `/objects.html`, a developer page, never shipped.
  *
  * `tools/portraits/render-objects.ts` drives it and writes one small picture
- * for every kind of thing a home gives the player something to do with. The
- * list of what is around him shows the thing itself, and a second live 3D
- * view beside the flat is not a price a phone should pay for that.
+ * for every thing in every interior that gives the player something to do.
+ * The list of what is around him shows the thing itself, and a second live
+ * 3D view beside the flat is not a price a phone should pay for that.
  *
- * What is drawn is what stands in the room: the approved model fitted to the
- * object's own box, or the code-built parts where no model is approved. It
- * is shot the way a catalogue shoots it, on nothing. No clock and no chance:
- * the same model gives the same picture.
+ * What is drawn is what stands in that room, by the room's own rule
+ * (`scene/props/drawnAs.ts`) and in the room's own colours: the approved
+ * model fitted to the object's box, or the code-built parts. It is shot the
+ * way a catalogue shoots it, on nothing. No clock and no chance: the same
+ * room gives the same pictures.
  */
 
 import {
@@ -26,25 +27,24 @@ import {
   type Object3D,
   PerspectiveCamera,
   Scene,
+  Texture,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
-  DUPLEX_GROUND,
-  DUPLEX_UPPER,
-  FLAT_3B,
-  FLAT_3C,
-  LANDLORD_HOME,
-  NUMBER_14_GROUND,
-  furnitureModelFor,
+  INTERIORS,
   furnitureModelUrl,
+  swapColour,
   type FurnitureModel,
+  type InteriorDef,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { interactionsForKind } from '@roomate/sim';
+import { hasPicture } from '../hud/around/pictures.ts';
+import { modelInRoom } from '../scene/props/drawnAs.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
+import { interiorSwap } from '../scene/props/swap.ts';
 import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
 import { paintedMaterialFor } from '../scene/props/materials.ts';
 import { createStudioEnvironment } from '../scene/studio/studioEnvironment.ts';
@@ -60,21 +60,15 @@ const FOV = 26;
 const MARGIN = 1.04;
 const DEG = Math.PI / 180;
 
-/** The player's own flat first: the picture is of his sofa, not of another. */
-const HOMES = [FLAT_3B, FLAT_3C, DUPLEX_GROUND, DUPLEX_UPPER, NUMBER_14_GROUND, LANDLORD_HOME];
+interface Subject {
+  readonly home: InteriorDef;
+  readonly object: InteriorObjectDef;
+}
 
-/** A socket is a dot on a wall, and a curtained window is shown by the plain one. */
-const NO_PICTURE: ReadonlySet<string> = new Set(['socket', 'window']);
-
-const subjects = new Map<string, InteriorObjectDef>();
-for (const home of HOMES)
-  for (const object of home.objects) {
-    if (NO_PICTURE.has(object.kind)) continue;
-    /* A shelf dressed from the kit is a cooker hood: his shelf is a plain one. */
-    const hood = object.kind === 'shelf' && object.kit !== undefined;
-    if (!subjects.has(object.kind) && !hood && interactionsForKind(object.kind).length > 0)
-      subjects.set(object.kind, object);
-  }
+const subjects = new Map<string, Subject>();
+for (const home of Object.values(INTERIORS))
+  for (const object of home.objects)
+    if (hasPicture(object.kind)) subjects.set(`${home.id}/${object.id}`, { home, object });
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -109,9 +103,15 @@ async function fromModel(object: InteriorObjectDef, look: FurnitureModel): Promi
   return fitted;
 }
 
-function fromParts(object: InteriorObjectDef): Object3D {
+/** The code-built one, in the interior's own colours. */
+function fromParts({ home, object }: Subject): Object3D {
   const subject = new Group();
-  const parts = placeParts(BUILDERS[object.kind](object), composeMatrix([0, 0, 0], [0, 0, 0]));
+  const swap = interiorSwap(home.id, home.style);
+  const painted = BUILDERS[object.kind](object).map((part) => ({
+    ...part,
+    colour: swapColour(swap, part.colour),
+  }));
+  const parts = placeParts(painted, composeMatrix([0, 0, 0], [0, 0, 0]));
   for (const { surface, opacity, geometry } of paintParts(parts)) {
     /* The lamp's light on the floor and the shade under a chair are the room's. */
     if (surface === 'pool' || surface === 'soft') continue;
@@ -174,11 +174,26 @@ function frame(subject: Object3D): PerspectiveCamera {
   return camera;
 }
 
-async function shoot(kind: string): Promise<string> {
-  const object = subjects.get(kind);
-  if (object === undefined) throw new Error(`Nothing of this kind to shoot: ${kind}`);
-  const look = furnitureModelFor(object);
-  const subject = look === undefined ? fromParts(object) : await fromModel(object, look);
+/** Gives the card back what one model was holding: hundreds are shot in one page. */
+function letGo(subject: Object3D): void {
+  subject.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const { geometry, material } = child as Mesh;
+    geometry.dispose();
+    for (const one of Array.isArray(material) ? material : [material]) {
+      for (const value of Object.values(one) as unknown[])
+        if (value instanceof Texture) value.dispose();
+      one.dispose();
+    }
+  });
+}
+
+async function shoot(id: string): Promise<string> {
+  const wanted = subjects.get(id);
+  if (wanted === undefined) throw new Error(`Nothing by this id to shoot: ${id}`);
+  const { object } = wanted;
+  const look = modelInRoom(object, BUILDERS[object.kind](object));
+  const subject = look === undefined ? fromParts(wanted) : await fromModel(object, look);
   const scene = new Scene();
   scene.environment = surroundings;
   scene.environmentIntensity = 0.55;
@@ -190,16 +205,19 @@ async function shoot(kind: string): Promise<string> {
   scene.add(key, rim);
   scene.updateMatrixWorld(true);
   renderer.render(scene, frame(subject));
-  return renderer.domElement.toDataURL('image/png');
+  const url = renderer.domElement.toDataURL('image/png');
+  /* The painted parts share the room's materials; a model's are its own copy. */
+  if (look !== undefined) letGo(subject);
+  return url;
 }
 
 declare global {
   interface Window {
     /** What the tool asks first, and what it calls once per picture. */
     roomateObjects?: readonly string[];
-    roomateObject?: (kind: string) => Promise<string>;
+    roomateObject?: (id: string) => Promise<string>;
   }
 }
 
-window.roomateObjects = [...subjects.keys()].sort();
+window.roomateObjects = [...subjects.keys()];
 window.roomateObject = shoot;

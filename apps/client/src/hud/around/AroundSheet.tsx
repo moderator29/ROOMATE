@@ -8,8 +8,10 @@
 
 import {
   ACTION_COPY,
+  FLAT_3B,
   NEED_DISPLAY,
   formatNumber,
+  interiorAt,
   objectHeading,
   objectLabel,
   t,
@@ -20,6 +22,7 @@ import type { Interactable } from '@roomate/sim';
 import { ArrowRight } from '../../ui/icons/index.ts';
 import { Sheet, vars } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
 import { markFor } from '../verbIcon.ts';
 import { bestNow, type Why } from './bestNow.ts';
 import { pictureOf } from './pictures.ts';
@@ -42,7 +45,8 @@ function Thing({
   readonly def: InteractionDef;
 }): React.JSX.Element {
   const Mark = markFor(def.id, def.verb);
-  const picture = pictureOf(item.kind);
+  const interior = usePlace((s) => interiorAt(s.place)?.id ?? FLAT_3B.id);
+  const picture = pictureOf(interior, item.objectId);
   return (
     <span className={styles.thing} aria-hidden>
       {picture === null ? (
@@ -80,6 +84,7 @@ export function AroundSheet({
   const needs = useGameStore((s) => s.needs);
   const cleanliness = useGameStore((s) => s.household.cleanliness);
   const around = [...near, ...far];
+  const first = around[0];
   const reach = new Set(near.map((item) => item.objectId));
   const best = open ? bestNow(around, needs, cleanliness) : null;
   /* One thing to do with each thing first, so the top of the list is a room and

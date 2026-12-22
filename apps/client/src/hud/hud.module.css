@@ -1341,7 +1341,7 @@
 .plateAnchor {
   --plate-open: calc(var(--near, 0) * (1 - var(--thumb, 0)));
 
-  opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)));
+  opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)) * (1 - var(--under, 0)));
   /*
    * No transition on this. The distance part of it already moves smoothly,
    * because `--near` is rewritten every frame; the rest is the raccoon

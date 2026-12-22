@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MARGIN } from './anchorFit.ts';
-import { holdInside, underControl, type Box, type PlayArea } from './holdInside.ts';
+import { holdInside, underBar, underControl, type Box, type PlayArea } from './holdInside.ts';
 
 const STICK: Box = { left: 16, right: 116, top: 712, bottom: 812 };
 const KEYS: Box = { left: 234, right: 374, top: 690, bottom: 828 };
@@ -66,5 +66,13 @@ describe('a label over the world', () => {
   it('is not drawn for somebody out of shot', () => {
     expect(holdInside(-30, 400, BUBBLE, AREA)).toBeNull();
     expect(holdInside(200, 900, BUBBLE, AREA)).toBeNull();
+  });
+
+  it('never shows a name through a bar along the top', () => {
+    const plate = { width: 110, height: 40 };
+    expect(underBar(120, 80, plate, AREA.bands)).toBe(true);
+    expect(underBar(120, 110, plate, AREA.bands)).toBe(true);
+    expect(underBar(120, 130, plate, AREA.bands)).toBe(false);
+    expect(underBar(330, 80, plate, AREA.bands)).toBe(false);
   });
 });

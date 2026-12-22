@@ -16,10 +16,7 @@ import { Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
-  BREEZE,
-  DEVICE_OF_KIND,
   arrivesLate,
-  furnitureModelFor,
   LATE_DRESSING,
   PALETTE,
   swapColour,
@@ -41,6 +38,7 @@ import {
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { hangsOnWall } from './wallMounts.ts';
 import { BUILDERS } from './registry.ts';
+import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { useDressingHere } from '../../perf/arriveLate.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
@@ -188,21 +186,14 @@ export function Scenery({
       const build = BUILDERS[object.kind];
       const world = objectMatrix(object);
       const shadow = contactShadow(object);
-      // Only a prop a player can act on keeps its moving parts out of the
-      // merge. A bedside lamp nobody can switch on is a mesh like any other.
-      const animatable =
-        (object.verbs?.length ?? 0) > 0 ||
-        DEVICE_OF_KIND[object.kind] !== undefined ||
-        (BREEZE.swaying as readonly string[]).includes(object.id);
+      const animatable = isAnimatable(object);
       const built = build(object);
       /*
-       * A kind with an approved model is drawn from it, keeping only its
-       * contact shadow and any light pool from the build, unless something animates a named
-       * part of it (a fan's blades, a lamp's light): those stay built until
-       * the model carries the same names.
+       * A kind with an approved model is drawn from it (`drawnAs.ts`), keeping
+       * only its contact shadow and any light pool from the build.
        */
-      const model = furnitureModelFor(object);
-      if (model !== undefined && !(animatable && built.some((part) => part.node))) {
+      const model = modelInRoom(object, built);
+      if (model !== undefined) {
         real.push({ object, model });
         /* The model is the fitting; the warm pool it throws on the floor stays built. */
         const kept = built.filter((part) => part.surface === 'pool');

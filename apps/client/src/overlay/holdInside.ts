@@ -85,6 +85,19 @@ export function underControl(
   );
 }
 
+/** Whether a plate hung by its foot at `x`, `y` would show through a bar along the top. */
+export function underBar(
+  x: number,
+  y: number,
+  size: { readonly width: number; readonly height: number },
+  bands: readonly Band[],
+): boolean {
+  const half = size.width / 2;
+  return bands.some(
+    (one) => one.right > x - half && one.left < x + half && one.bottom > y - size.height,
+  );
+}
+
 const CONTROLS = [
   '[data-testid="joystick-pad"]',
   '[data-testid="hud-actions"]',

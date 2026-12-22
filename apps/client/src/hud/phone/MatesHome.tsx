@@ -7,14 +7,15 @@
 import { ChevronRight, Footprints, Users } from '../../ui/icons/index.ts';
 import { t, type CharacterId } from '@roomate/content';
 import { contactKind } from '@roomate/sim';
-import { ReactionMark, tap, vars } from '../../ui/index.ts';
-import { IconButton, Portrait } from '../../kit/index.ts';
+import { RaccoonMark, ReactionMark, tap, vars } from '../../ui/index.ts';
+import { IconButton } from '../../kit/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { usePhone } from '../../state/phone.ts';
 import { usePhoneBook } from '../../state/phoneBook.ts';
 import { MARK_COPY } from '../markCopy.ts';
 import { ContactAvatar, presenceLabel } from './ContactAvatar.tsx';
 import type { Contact } from './contacts.ts';
+import { moodFace } from './moodFace.ts';
 import { ownReason, useLastSaid } from './lastSaid.ts';
 import { Tonight } from './Tonight.tsx';
 import styles from './mates.module.css';
@@ -60,7 +61,12 @@ export function MatesHome({ contacts, onFriends, onWalkTo }: MatesHomeProps): Re
                 data-testid={`phone-mate-${mate.id}`}
               >
                 <span className={styles.face}>
-                  <Portrait characterId={mate.id} size="l" label="" />
+                  <RaccoonMark
+                    characterId={mate.id}
+                    size={72}
+                    mood={moodFace(mate, goal)}
+                    title=""
+                  />
                   <span className={styles.mood}>
                     <ReactionMark
                       mark={mate.mark}

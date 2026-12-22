@@ -32,11 +32,11 @@ Session A is coordinated from the main session; session B by its lead (`session_
 
 ## Who is running, 22 December 11:00 UTC (this replaces the lists below where they differ)
 
-All on one model family, four sessions, 28 with the leads.
+All on one model family, four sessions, 29 with the leads.
 
 - **Coordinator session (1 + 7):** frame, HUD (`d21-upright`), bodies, media, load (`d21-*`); walk, everyday (`d22-*`).
 - **Session C (1 + 7)**, replaces session B, which a usage limit stopped: motion, world, design, commerce, controls, backend, garments (`t22-*`), lead `t22-lead`.
-- **Session D (1 + 6):** map, nav, life, games, areas, landing (`t23-*`), lead `t23-lead`.
+- **Session D (1 + 7):** map, nav, life, games, games2, areas, landing (`t23-*`), lead `t23-lead`.
 - **Session E (1 + 4):** places, districts, drive, goods (`d22-*`), lead `t24-lead`.
 
 **One owner each**

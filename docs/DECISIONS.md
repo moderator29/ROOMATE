@@ -4445,3 +4445,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The claim cap is a number of its own in content** (`PURSE_SERVER.claimCapMinor`, 2,260.01 Coin) and does not follow a wage raise. **This replaces the ruling earlier the same day that it is computed from the tables.** The computation lives in `claimCap.test.ts` only, to say how far the two have drifted: nothing today.
 - **No money switch can be turned on for players until every path is closed.** `COIN_PATHS` lists the paths, a guard holds the list to the client's code, and a live server ignores the five money switches while one is open and says so at the start. On a developer's machine they can be tried one at a time.
 - **The hourly ceiling on earning is 3,200 Coin** (was 1,500): a sim day is 36 real minutes, one hour can touch three of them, and the best day there is would have been refused.
+
+- **Work pays a fixed wage.** The server cannot see a game being played, so no Coin rides on a score a phone reports. Skill earns the best score, a stamp and standing at that job, which opens better shifts. Wages move from the device to the server behind a switch, one payment per run.
+- **An activity is offered only when it can be played.** The 22 December audit (`docs/team/t23/games.md` on `t23-games`) found 15 of 17 activities out of reach and every game at 3 or under. They stay hidden until each is a real game of 40 to 90 seconds, then get a desk where they belong.
+- **One finger system:** the joints in `scene/handheld` (everyday lane), for every hand, held or empty.
+- **Sheets over play follow the clock** (`ground="clock"`): daylight in the day, ink from 18:42 to 06:12. Full screens stay on daylight; creation stays on ink, as a stage over a live scene. The city map turns with the hour.
+- **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
+- **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.

@@ -312,6 +312,8 @@ const FITTINGS: readonly InteriorObjectDef[] = [
 export const FORKYARD: InteriorDef = {
   id: 'forkyard',
   name: 'Forkyard',
+  style: 'hall',
+  ceiling: 4.6,
   finish: {
     lower: '#d8cbb4',
     upper: '#f2ece1',

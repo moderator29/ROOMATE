@@ -104,7 +104,7 @@ test('a brand new player: Play opens the flat', async ({ page }) => {
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
+  await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
 
   expect(errors, errors.join(' | ')).toEqual([]);
 });

@@ -33,6 +33,9 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+        env:
+          # The whole repository in one typed pass needs more than Node's default heap.
+          NODE_OPTIONS: --max-old-space-size=8192
 
       - name: Format check
         run: pnpm format:check

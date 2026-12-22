@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo } from 'react';
 import {
+  type BufferGeometry,
   Color,
   type Material,
   DataTexture,
@@ -34,8 +35,11 @@ import {
   TOWER_NIGHT,
   TOWER_ROOMS,
   PBR_SETS,
+  TOWER_RELIEF_NEAR_M,
   type TowerFacade,
 } from '@roomate/content';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile, NearTile } from '../../render/levelTiles.ts';
 import { TileBatch } from '../../render/TileBatch.tsx';
 import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
@@ -146,6 +150,19 @@ export function CityTowers({
   far,
 }: CityTowersProps): React.JSX.Element {
   const geometries = useMemo(() => towerGeometries(boxes, far), [boxes, far]);
+  /* The boxes themselves always; what stands proud of them only from near to. */
+  const proud = useMemo(() => {
+    const { metal: frames, matte: roofs, relief } = geometries;
+    const always = (tiles: readonly BufferGeometry[]): readonly LevelTile[] =>
+      tiles.map((tile) => ({ near: tile, far: tile }));
+    const nearTo = (tiles: readonly BufferGeometry[]): readonly NearTile[] =>
+      tiles.map((tile) => ({ near: tile, far: null }));
+    return {
+      metal: [...always(frames), ...nearTo(relief.metal)],
+      matte: [...always(roofs), ...nearTo(relief.matte)],
+      stone: nearTo(relief.stone),
+    };
+  }, [geometries]);
   const metal = useMemo(
     () =>
       withHaze(
@@ -269,8 +286,16 @@ export function CityTowers({
 
   useEffect(
     () => () => {
-      const { facades, metal: frames, glow: lights, matte: roofs, stone: piers } = geometries;
-      for (const tiles of [...facades.values(), frames, lights, roofs, piers])
+      const { facades, metal: frames, glow: lights, matte: roofs, relief } = geometries;
+      for (const tiles of [
+        ...facades.values(),
+        frames,
+        lights,
+        roofs,
+        relief.metal,
+        relief.matte,
+        relief.stone,
+      ])
         for (const tile of tiles) tile.dispose();
     },
     [geometries],
@@ -282,10 +307,10 @@ export function CityTowers({
       {[...geometries.facades.entries()].map(([facade, tiles]) => (
         <TileBatch key={facade} tiles={tiles} material={facadeMaterial(facade)} {...both} />
       ))}
-      <TileBatch tiles={geometries.metal} material={metal} {...both} />
+      <LevelTileBatch tiles={proud.metal} material={metal} {...both} nearM={TOWER_RELIEF_NEAR_M} />
       <TileBatch tiles={geometries.glow} material={glow} castShadow={false} receiveShadow={false} />
-      <TileBatch tiles={geometries.matte} material={matte} {...both} />
-      <TileBatch tiles={geometries.stone} material={stone} {...both} />
+      <LevelTileBatch tiles={proud.matte} material={matte} {...both} nearM={TOWER_RELIEF_NEAR_M} />
+      <LevelTileBatch tiles={proud.stone} material={stone} {...both} nearM={TOWER_RELIEF_NEAR_M} />
     </group>
   );
 }

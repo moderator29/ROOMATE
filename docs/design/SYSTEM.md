@@ -106,7 +106,7 @@ Rules. **Out is always quicker than in.** One thing moves at a time. Nothing app
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- **One coin mark.** The crown from the wordmark on a gold disc: the brand's coin (`public/brand/coin.svg`) drawn flat for the interface (gold face, darker rim, the crown in ink; no gradient, no outline) so it reads at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The letter-in-a-circle the kit first shipped and the Lucide coins in older screens are retired as screens move over.
+- **One coin mark.** ROOMATE's R in ink on a gold disc with a darker rim: flat, three colours, no gradient and no outline, heavy enough to read at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The crown belongs to the logo, so `public/brand/coin.svg` is not used for money. Older screens that still show that file or the Lucide coins move to the kit's `Coin` as they are touched.
 
 ## 5. Components
 

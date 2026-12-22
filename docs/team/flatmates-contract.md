@@ -36,7 +36,22 @@ interface FlatmatesSource {
 - **`local`**: built from the device's own `AgentsState`, as now. Used with no room.
 - **`room`**: built from `state.flatmates` in the room's state. Used in a flat's room when `state.flatmatesLive` is true.
 
-`apps/client/src/net/flatmates.ts` (mine, in `net` only, like `net/holds.ts`) will be the `room` source. Choosing between the two and drawing from them is the bodies lane's.
+`apps/client/src/net/flatmates.ts` is the `room` source, built and tested, in `net` only: it imports nothing from `scene/` and nothing in `scene/` imports it. `HouseConnection` binds it on join and unbinds it on leave.
+
+**The exact call the bodies lane makes**, once, where it builds the flat's cast today:
+
+```ts
+import { flatmatesSource } from '../net/flatmates.ts';
+
+const source = flatmatesSource(localFlatmates); // localFlatmates: the device's own sim, as a FlatmatesSource
+const flatmates = useSyncExternalStore(source.subscribe, source.flatmates);
+```
+
+- `localFlatmates` is the one thing bodies writes: the device's `AgentsState` behind the same two functions (`flatmates()` and `subscribe()`), each agent as a `FlatmateView`.
+- `source.flatmates()` answers the room's flatmates in a flat whose room runs them (`state.flatmatesLive`), and the device's everywhere else: solo, offline, a shared place, a server with the switch off. It changes over by itself on join and leave and tells its subscribers.
+- In a room that runs them, **stop stepping the local agents**: `roomFlatmates.live` (same file) says so. Nothing else needs to know.
+- A view with `staged: true` is in a comedy bit: play the stage's directions for that raccoon and ignore the view until it is false.
+- A view that has not changed is the same object as last time, so a component per flatmate draws again only for its own.
 
 ## What the room publishes
 
@@ -156,4 +171,4 @@ flatmates?: {
 ## Open, for the coordinator
 
 - `stepAgents` taking several players: who makes that change, and when. The limit above is what it costs until then.
-- The shared protocol's character list does not have `bosslady`, who is one of the four flatmates in content. The room sends a flatmate's id as content names it, so nothing here is blocked, but a player cannot join as her and anything typed against the shared list will not accept her.
+- Settled: the shared protocol's character list has no `bosslady` because she is not playable yet (`playable: false` in content, with the landlord). The room names a flatmate as content does, so she is carried all the same. `apps/server/src/roster.test.ts` holds the two lists together: every playable character is in the protocol, and the two left out are named.

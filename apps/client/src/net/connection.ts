@@ -81,6 +81,7 @@ import {
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
 import { holds } from './holds.ts';
+import { roomFlatmates } from './flatmates.ts';
 
 const ROOM_NAME = 'house';
 
@@ -533,6 +534,7 @@ export class HouseConnection {
   #attach(room: Room): void {
     this.#room = room;
     holds.bind(room);
+    roomFlatmates.bind(room);
 
     // The SDK reconnects by itself, but only once a room has been up for five
     // seconds. A player who loses signal in a lift ten seconds after joining
@@ -736,6 +738,7 @@ export class HouseConnection {
     room.onLeave((code) => {
       this.#stopPinging();
       holds.bind(null);
+      roomFlatmates.bind(null);
       if (this.#closed) return;
       if (code === 4290) {
         this.#setStatus('failed', {
@@ -975,6 +978,7 @@ export class HouseConnection {
     const room = this.#room;
     this.#room = null;
     holds.bind(null);
+    roomFlatmates.bind(null);
     this.#setStatus('idle');
     if (room) await room.leave(true);
   }

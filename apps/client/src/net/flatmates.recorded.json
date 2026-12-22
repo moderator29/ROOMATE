@@ -1,0 +1,859 @@
+{
+  "recorded": "From apps/server/src/rooms/flatmates.ts, seed 7, a flat opening at 07:00: the views after each step that changed one. Positions rounded to what the wire carries.",
+  "frames": [
+    {
+      "what": "the flat has just opened",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "idle",
+          "atX": 2,
+          "atZ": 3.4000000953674316,
+          "walking": false,
+          "toX": 2,
+          "toZ": 3.4000000953674316,
+          "objectId": "",
+          "verb": "",
+          "seat": 0,
+          "since": 1860,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "idle",
+          "atX": 1.399999976158142,
+          "atZ": 1.899999976158142,
+          "walking": false,
+          "toX": 1.399999976158142,
+          "toZ": 1.899999976158142,
+          "objectId": "",
+          "verb": "",
+          "seat": 0,
+          "since": 1860,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "idle",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": false,
+          "toX": 2.4000000953674316,
+          "toZ": 2.200000047683716,
+          "objectId": "",
+          "verb": "",
+          "seat": 0,
+          "since": 1860,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "idle",
+          "atX": 1.399999976158142,
+          "atZ": 2.700000047683716,
+          "walking": false,
+          "toX": 1.399999976158142,
+          "toZ": 2.700000047683716,
+          "objectId": "",
+          "verb": "",
+          "seat": 0,
+          "since": 1860,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 0: boss, billpayer, freeloader, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2,
+          "atZ": 3.4000000953674316,
+          "walking": true,
+          "toX": 2.125,
+          "toZ": 5.125,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 1.399999976158142,
+          "atZ": 1.899999976158142,
+          "walking": true,
+          "toX": 2.625,
+          "toZ": 1.875,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 1.399999976158142,
+          "atZ": 2.700000047683716,
+          "walking": true,
+          "toX": 1.375,
+          "toZ": 3.875,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 3: billpayer, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2,
+          "atZ": 3.4000000953674316,
+          "walking": true,
+          "toX": 2.125,
+          "toZ": 5.125,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 2.683755874633789,
+          "atZ": 1.7075934410095215,
+          "walking": true,
+          "toX": 2.875,
+          "toZ": 1.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.5333333333333,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 1.6363775730133057,
+          "atZ": 3.938305616378784,
+          "walking": true,
+          "toX": 2.125,
+          "toZ": 4.625,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.5333333333333,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 4: boss, billpayer changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.121547698974609,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.6666666666665,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 2.782257318496704,
+          "atZ": 1.7075934410095215,
+          "walking": true,
+          "toX": 2.875,
+          "toZ": 0.875,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.6666666666665,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 1.6363775730133057,
+          "atZ": 3.938305616378784,
+          "walking": true,
+          "toX": 2.125,
+          "toZ": 4.625,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.5333333333333,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 5: boss, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.154666900634766,
+          "walking": true,
+          "toX": 5.625,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 2.782257318496704,
+          "atZ": 1.7075934410095215,
+          "walking": true,
+          "toX": 2.875,
+          "toZ": 0.875,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.6666666666665,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 1.9846144914627075,
+          "atZ": 4.296810626983643,
+          "walking": true,
+          "toX": 2.125,
+          "toZ": 5.375,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 8: billpayer, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.154666900634766,
+          "walking": true,
+          "toX": 5.625,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.8597981929779053,
+          "walking": true,
+          "toX": 3.125,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.1999999999998,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 2.326692819595337,
+          "atZ": 5.545485973358154,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 5.625,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.1999999999998,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 9: billpayer, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.154666900634766,
+          "walking": true,
+          "toX": 5.625,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.8159598112106323,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.3333333333333,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "walking",
+          "atX": 2.4000000953674316,
+          "atZ": 2.200000047683716,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.625,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1860.1333333333332,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 2.3383066654205322,
+          "atZ": 5.98533296585083,
+          "walking": true,
+          "toX": 2.375,
+          "toZ": 7.375,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.3333333333333,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 13: freeloader, bosslady changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.154666900634766,
+          "walking": true,
+          "toX": 5.625,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.8159598112106323,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.3333333333333,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "walking",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": true,
+          "toX": 2.875,
+          "toZ": 7.875,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 14: billpayer, bosslady changed; billpayer is in a bit",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 2.267376661300659,
+          "atZ": 5.154666900634766,
+          "walking": true,
+          "toX": 5.625,
+          "toZ": 5.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1860.8,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.7083154916763306,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": true
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 33: boss changed; billpayer is in a bit",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 5.744051456451416,
+          "atZ": 5.568746089935303,
+          "walking": true,
+          "toX": 5.875,
+          "toZ": 5.625,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.533333333333,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.7083154916763306,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": true
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 34: boss changed; billpayer is in a bit",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 5.8145904541015625,
+          "atZ": 5.568746089935303,
+          "walking": true,
+          "toX": 5.875,
+          "toZ": 6.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.6666666666665,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.7083154916763306,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": true
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 35: billpayer changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 5.8145904541015625,
+          "atZ": 5.568746089935303,
+          "walking": true,
+          "toX": 5.875,
+          "toZ": 6.375,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.6666666666665,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.6926920413970947,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.7999999999997,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 37: boss changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "walking",
+          "atX": 5.862483501434326,
+          "atZ": 6.3065361976623535,
+          "walking": true,
+          "toX": 4.840000152587891,
+          "toZ": 6.949999809265137,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1865.0666666666664,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.6926920413970947,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.7999999999997,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    },
+    {
+      "what": "step 38: boss changed",
+      "flatmates": {
+        "boss": {
+          "id": "boss",
+          "activity": "using",
+          "atX": 5.862483501434326,
+          "atZ": 6.3065361976623535,
+          "walking": false,
+          "toX": 5.862483501434326,
+          "toZ": 6.3065361976623535,
+          "objectId": "laptop-desk-b",
+          "verb": "work",
+          "seat": 0,
+          "since": 1865.1999999999998,
+          "staged": false
+        },
+        "billpayer": {
+          "id": "billpayer",
+          "activity": "walking",
+          "atX": 3.030088186264038,
+          "atZ": 0.6926920413970947,
+          "walking": true,
+          "toX": 5.375,
+          "toZ": 0.625,
+          "objectId": "laptop-table",
+          "verb": "work",
+          "seat": 0,
+          "since": 1864.7999999999997,
+          "staged": false
+        },
+        "freeloader": {
+          "id": "freeloader",
+          "activity": "using",
+          "atX": 1.2000000476837158,
+          "atZ": 7.829999923706055,
+          "walking": false,
+          "toX": 1.2000000476837158,
+          "toZ": 7.829999923706055,
+          "objectId": "bed-a",
+          "verb": "sleep",
+          "seat": 0,
+          "since": 1861.8666666666666,
+          "staged": false
+        },
+        "bosslady": {
+          "id": "bosslady",
+          "activity": "using",
+          "atX": 2.663870334625244,
+          "atZ": 7.635146617889404,
+          "walking": false,
+          "toX": 2.663870334625244,
+          "toZ": 7.635146617889404,
+          "objectId": "desk-a",
+          "verb": "work",
+          "seat": 0,
+          "since": 1862,
+          "staged": false
+        }
+      }
+    }
+  ]
+}

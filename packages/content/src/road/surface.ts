@@ -31,6 +31,11 @@ export const ASPHALT = {
   /** Patches per 100 square metres at full wear. */
   patchDensity: 0.9,
   normalStrength: 0.9,
+  /**
+   * The photographed set is a fresh, coarse, near-black mix. Lifted to the
+   * grey of a road with years of tyres on it, its stones pressed flat.
+   */
+  photo: { lift: 1.5, normal: 0.42 },
 } as const;
 
 /** Concrete footway slabs. */

@@ -2792,6 +2792,14 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
 5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).
 
+## 22 December: districts (districts lane)
+
+1. **A bridge you can walk.** Join Tower Quay to Market Row with a river bridge and a boulevard, so the map journey becomes a five-minute walk with the skyline growing. Needs district streaming (stage 2 of `docs/world/DISTRICTS-PLAN.md`). Large (a week).
+2. **The clock strikes.** On the hour the Meridian Clock chimes and the pigeons on the square lift; at rent hour it tolls once, slowly. Small (half a day, one sound).
+3. **Ledger Coffee sells coffee.** Make the kiosk a real counter with the commerce lane's `buyOnce`, a cup the raccoon carries and drinks, and an energy bump. Medium (two days, needs the cup prop and the drink clip).
+4. **Lunch hour.** At noon the lobbies empty onto the quay benches and the kiosk queue triples; at six the towers' windows go dark floor by floor. Medium (the crowd's timetable already exists on Market Row).
+5. **The viewer shows something.** Looking through the quay viewer pushes the camera in on the far bank for five seconds, where one window has a raccoon waving. Small (a day).
+
 ## 22 December 2026: recommendations lane, the top 5 of the upgrades list
 
 The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a top 30 and twenty small things. It was made from the pictures in `docs/screens/` and the code, and it cites this file where an idea was already here. These five change what the founder sees first.

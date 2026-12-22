@@ -8,6 +8,7 @@
 
 import { FRONTAGE, FRONTAGE_AREAS, FRONTAGE_SCALE } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout } from '@roomate/world';
+import { HOME_LANDMARK } from '../marketRowLayout.ts';
 import type { StreetPiece } from '../road/furnish.ts';
 
 /** A model from the gallery, stood at a point and turned. */
@@ -109,6 +110,16 @@ export function planFrontage(
     const pick = pickOf(b.id, 1);
     shop += 1;
     if (keepClear(front.x, front.z)) continue;
+    if (b.landmarkId === HOME_LANDMARK) {
+      /* Flats, not a shop: a pair of pots by the step and the tenants' parcel lockers along the wall. */
+      const pots = at(door + F.home.potsM, 0.4);
+      built.push({ kind: 'planters', x: pots.x, z: pots.z, facing: front.facing, pick });
+      blocks.push(square(pots.x, pots.z, 0.45));
+      const lockers = at(door + F.home.lockersM, 0.24);
+      built.push({ kind: 'lockers', x: lockers.x, z: lockers.z, facing: front.facing, pick });
+      blocks.push(square(lockers.x, lockers.z, 0.65));
+      continue;
+    }
     if (shop % F.terraceEvery === 0 && b.width >= 7) {
       /* A café terrace: tables in a row along the glass, two chairs each, a parasol, a heater. */
       const t = F.terrace;

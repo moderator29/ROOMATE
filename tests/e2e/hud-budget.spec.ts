@@ -18,6 +18,9 @@ const SHEET = 0.55;
 /** Seconds of the flat's clock the first run is watched for. */
 const WATCH_SECONDS = 30;
 
+/** The loading cover is gone this long after the HUD is up, on this slow machine. */
+const COVER_LIFTS_MS = 20_000;
+
 function profile(done: readonly string[], skipped: boolean): string {
   return JSON.stringify({
     name: 'Scrapper',
@@ -37,8 +40,12 @@ async function open(page: Page, address: string, saved: string): Promise<void> {
   await page.goto(address);
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 90_000 });
-  /* The loading cover is not the interface: count from when it has lifted. */
-  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 60_000 });
+  /* The loading cover is not the interface, so the count starts once it has
+     lifted; it has to lift, or this would pass by never starting. */
+  await expect(
+    page.getByTestId('game-reveal'),
+    `the loading cover has lifted ${String(COVER_LIFTS_MS / 1000)} seconds after the HUD is up`,
+  ).toHaveCount(0, { timeout: COVER_LIFTS_MS });
 }
 
 interface Cover {
@@ -109,7 +116,7 @@ test.describe('the interface leaves the game to be seen', () => {
   test.setTimeout(300_000);
   test.skip(({ viewport }) => viewport?.width !== 390, 'The budget is set at 390x844.');
 
-  test("a new player's first half minute stays inside the budget, with no scene", async ({
+  test("a new player's first half minute after the loading cover stays inside the budget, with no scene", async ({
     page,
   }, info) => {
     await open(
@@ -126,7 +133,9 @@ test.describe('the interface leaves the game to be seen', () => {
       await expect(page.getByTestId('comedy-choice')).toHaveCount(0);
       await page.waitForTimeout(3000);
     }
+    console.log(readings.join('\n'));
     info.annotations.push({ type: 'cover', description: readings.join('\n') });
+    expect(readings.length, 'it was measured').toBeGreaterThan(3);
     expect(worst, readings.join('\n')).toBeLessThanOrEqual(PLAY);
   });
 
@@ -136,6 +145,7 @@ test.describe('the interface leaves the game to be seen', () => {
     await page.waitForTimeout(1500);
     const now = await covered(page);
     const reading = `${(now.share * 100).toFixed(1)}%: ${now.biggest}`;
+    console.log(reading);
     info.annotations.push({ type: 'cover', description: reading });
     expect(now.share, reading).toBeLessThanOrEqual(SHEET);
   });

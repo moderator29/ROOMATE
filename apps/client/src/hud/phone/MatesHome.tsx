@@ -66,7 +66,9 @@ export function MatesHome({ unread, unseen, onOpen, onPeople }: MatesHomeProps):
               }}
               data-testid={`phone-app-${id}`}
             >
-              <Icon size={20} aria-hidden />
+              <span className={styles.mateIcon}>
+                <Icon size={20} aria-hidden />
+              </span>
               <span className={styles.mateWord}>{word}</span>
               {count > 0 ? (
                 <span
@@ -77,7 +79,7 @@ export function MatesHome({ unread, unseen, onOpen, onPeople }: MatesHomeProps):
                   {count}
                 </span>
               ) : null}
-              <ChevronRight size={18} aria-hidden />
+              <ChevronRight className={styles.mateChevron} size={18} aria-hidden />
             </button>
           </li>
         ))}

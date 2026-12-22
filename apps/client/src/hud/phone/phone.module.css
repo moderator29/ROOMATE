@@ -185,6 +185,8 @@
 /* --- the five places ----------------------------------------------------- */
 
 .places {
+  --place-face: 46px;
+
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--s-1);
@@ -213,10 +215,11 @@
 .tileIcon {
   display: grid;
   place-items: center;
-  width: var(--phone-control);
-  height: var(--phone-control);
-  border-radius: var(--rm-r-m);
+  width: var(--place-face);
+  height: var(--place-face);
+  border-radius: var(--rm-r-l);
   background: var(--phone-raised);
+  box-shadow: var(--hud-rim), var(--shadow-ambient);
   color: var(--phone-text);
   transition:
     transform var(--motion-press) var(--ease-smooth),
@@ -230,6 +233,8 @@
 }
 
 .tile:active .tileIcon {
+  background: var(--phone-hover);
+  box-shadow: var(--hud-pressed);
   transform: scale(0.94);
 }
 
@@ -265,7 +270,14 @@
 /* The count sits on the place's icon, not the tile's corner. */
 .badge {
   top: -3px;
-  right: calc(50% - var(--phone-control) / 2 - 8px);
+  right: calc(50% - var(--place-face) / 2 - 8px);
+}
+
+/* Upright the sheet is the width of the phone: the five fill it. */
+@media (orientation: portrait) {
+  .places {
+    --place-face: 56px;
+  }
 }
 
 /* --- messages ------------------------------------------------------------ */
@@ -333,11 +345,12 @@
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 48px;
-  padding: 0 var(--s-3);
+  min-height: 56px;
+  padding: 0 var(--s-3) 0 var(--s-2);
   border: 0;
   border-radius: var(--rm-r-m);
   background: var(--phone-raised);
+  box-shadow: var(--hud-rim);
   color: var(--phone-text);
   text-align: start;
   cursor: pointer;
@@ -350,8 +363,25 @@
 }
 
 .mateRow:active {
+  box-shadow: var(--hud-pressed);
   background: var(--phone-hover);
   transform: translateY(1px);
+}
+
+/* The same face as a place's, smaller: a list is the same phone. */
+.mateIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--rm-r-m);
+  background: var(--phone-hover);
+}
+
+.mateChevron {
+  flex: none;
+  color: var(--phone-muted);
 }
 
 .mateWord {

@@ -159,9 +159,9 @@
   color: var(--hud-quiet);
 }
 
-/* While a need is fine it is only a mark; its level speaks when it is low. */
-.need[data-level='ok'] .mini {
-  display: none;
+/* Three marks in one ink look alike: the level under each tells them apart. */
+.need[data-level='ok'] .miniFill {
+  background: var(--hud-quiet);
 }
 
 .need[data-level='low'] svg {

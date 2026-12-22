@@ -269,7 +269,7 @@ export function WayOut({
           onClick={() => {
             setOpen(true);
           }}
-          disabled={busy}
+          busy={busy}
           testId="go-key"
         />
       </div>

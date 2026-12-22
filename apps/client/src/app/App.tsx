@@ -3,6 +3,7 @@ import { Router } from './Router.tsx';
 import { AccountGate } from '../auth/AccountGate.tsx';
 import { SceneLoading } from './SceneLoading.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
+import { useGameViewport } from '../platform/useGameViewport.ts';
 
 /**
  * The app is the shell router.
@@ -30,6 +31,7 @@ const DevRoutes = import.meta.env.DEV
   : null;
 
 export function App(): React.JSX.Element {
+  useGameViewport();
   const query = new URLSearchParams(window.location.search);
 
   if (query.has('viewer')) {

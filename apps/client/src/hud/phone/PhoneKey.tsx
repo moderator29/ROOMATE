@@ -10,14 +10,11 @@
 
 import { Smartphone } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
-import { cx } from '../../ui/cx.ts';
-import { feedback } from '../../ui/index.ts';
+import { IconButton } from '../../kit/index.ts';
 import { unreadCount, usePhone } from '../../state/phone.ts';
 import { usePhoneBook } from '../../state/phoneBook.ts';
 import { unreadTotal } from '@roomate/sim';
 import { useFlatThread } from './useFlatThread.ts';
-import styles from '../hud.module.css';
-import own from './phone.module.css';
 
 export function PhoneKey(): React.JSX.Element {
   const show = usePhone((s) => s.show);
@@ -31,24 +28,14 @@ export function PhoneKey(): React.JSX.Element {
     ) + chats;
 
   return (
-    <button
-      type="button"
-      className={cx(styles.iconButton, own.key)}
-      aria-label={
-        unread > 0 ? `${t('phone.open')}, ${t('phone.unread', { count: unread })}` : t('phone.open')
-      }
-      onClick={() => {
-        feedback('open');
-        show();
-      }}
-      data-testid="phone-key"
-    >
-      <Smartphone size={18} strokeWidth={2} aria-hidden />
-      {unread > 0 ? (
-        <span className={own.keyMark} data-testid="phone-key-unread" aria-hidden>
-          {unread}
-        </span>
-      ) : null}
-    </button>
+    <IconButton
+      icon={Smartphone}
+      size="s"
+      label={t('phone.open')}
+      count={unread}
+      onClick={show}
+      feedback="open"
+      testId="phone-key"
+    />
   );
 }

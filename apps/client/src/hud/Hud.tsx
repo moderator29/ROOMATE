@@ -48,7 +48,8 @@ import { useSlotBelow } from './useSlotBelow.ts';
 import { ConfrontationLayer } from '../screens/confrontation/index.ts';
 import { useChatStore } from './chat/chatStore.ts';
 import { JourneySheet } from '../screens/journey/index.ts';
-import { RadialMenu, type RadialAction } from '../ui/index.ts';
+import { IconButton } from '../kit/index.ts';
+import { RadialMenu, useIsUpright, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -87,6 +88,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
   /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
   const phoneOpen = usePhone((s) => s.open);
+  const upright = useIsUpright();
   useStreakKeeper();
   useSlotBelow(left, hidden);
   useEffect(() => {
@@ -163,7 +165,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   ];
 
   return (
-    <div className={styles.hud} data-phase={phase} data-testid="hud">
+    <div className={styles.hud} data-rm="ink" data-phase={phase} data-testid="hud">
       {/* Over everything, including the canvas, until the room is drawn. */}
       <Curtain />
 
@@ -199,7 +201,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         */}
         {focused || hidden ? null : (
           <>
-            {phoneOpen ? null : <StreakChip />}
+            {phoneOpen || upright ? null : <StreakChip />}
             {phoneOpen ? null : (
               <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
                 <ClockPill />
@@ -213,15 +215,15 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused || hidden ? null : <HudSlot id="nosy" />}
         {focused ? null : <HideHudKey />}
         {hidden ? null : (
-          <button
-            type="button"
-            className={cx(styles.iconButton, styles.settingsButton)}
-            aria-label={t('hud.settings')}
-            onClick={onSettings}
-            disabled={onSettings === undefined}
-          >
-            <Settings size={18} aria-hidden />
-          </button>
+          <span className={styles.settingsButton}>
+            <IconButton
+              icon={Settings}
+              size="s"
+              label={t('hud.settings')}
+              onClick={onSettings}
+              disabled={onSettings === undefined}
+            />
+          </span>
         )}
       </div>
 
@@ -247,7 +249,14 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
              pills together, so the five stack straight up from it instead:
              a pill and a gap apart, and the first clear of the key. */
           column={48}
-          centreIcon={<Sparkles size={20} aria-hidden />}
+          centreIcon={
+            <>
+              <Sparkles size={18} aria-hidden />
+              <span className={styles.keyWord} aria-hidden>
+                {t('hud.wheel.key')}
+              </span>
+            </>
+          }
           centreLabel={t('hud.wheel.label')}
           /* One gold per screen: the contextual action pill beside this is
              the primary, so the wheel steps back to the panel colours. */

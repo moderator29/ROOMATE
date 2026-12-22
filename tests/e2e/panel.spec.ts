@@ -23,14 +23,6 @@ import { walkTo } from './helpers/walk.ts';
 
 const OUT = 'docs/screens/panel';
 
-/*
- * Landscape only. At 390x844 the rotate card is over the whole game, which
- * is the right answer there and is also an overlay: every press in this
- * spec would be aimed at the back of a card asking for the phone to be
- * turned. Upright is proof of that card, never a layout.
- */
-test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-
 /** The kitchen side of flat 3B: the sink, the cooker and the counter. */
 const KITCHEN = { x: 1.5, z: 1.6 };
 

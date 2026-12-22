@@ -543,3 +543,10 @@
     animation: none;
   }
 }
+
+/* A bottom sheet is as tall as what is in it, so the talk says how tall. */
+@media (orientation: portrait) {
+  .sheet {
+    height: min(54dvh, 520px, calc(100dvh - var(--safe-top) - 190px - var(--keyboard, 0px)));
+  }
+}

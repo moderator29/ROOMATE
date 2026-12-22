@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cx } from '../ui/index.ts';
+import { SheetHandle, cx } from '../ui/index.ts';
 import { SubHeader } from '../screens/SubHeader.tsx';
 import { WorldBackdrop } from './WorldBackdrop.tsx';
 import { useWorldPhase } from './useWorldPhase.ts';
@@ -34,8 +34,9 @@ export interface ScreenSheetProps {
 
 /**
  * The one page frame (critique A-5, DECISIONS 14 December A-1): every
- * screen below Home is a side sheet standing on the right edge, over the
- * dimmed world, with the back key in its header.
+ * screen below Home is a sheet over the dimmed world with the back key in
+ * its header: on the bottom edge held upright, with a handle to pull it
+ * shut, and on the right edge of a window wider than it is tall.
  *
  * - **The world stays visible.** The left of the screen is the world at
  *   its own hour; a tap there is the same as the back key.
@@ -74,6 +75,7 @@ export function ScreenSheet({
         )}
         aria-label={title}
       >
+        <SheetHandle onClose={onBack} />
         <SubHeader title={title} onBack={onBack} right={right} />
         <div className={styles.body}>
           <div className={styles.inner}>{children}</div>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { COAST_ARRIVAL, COAST_BEACH, COAST_LAYOUT } from '@roomate/content';
-import { moveWithCollision } from '@roomate/sim';
+import { isWalkable, moveWithCollision } from '@roomate/sim';
+import { BAR_FURNITURE } from '../beach/BeachBar.tsx';
+import { beachDetails } from '../beach/beachDetails.ts';
+import { beachLayout } from '../beach/beachLayout.ts';
 import { coastGroundY, coastObstacles } from './coastGround.ts';
 
 const L = COAST_LAYOUT;
@@ -68,5 +71,28 @@ describe('walking at Gull Point', () => {
     at = walk(at, { x, z: -40 });
     expect(at.z).toBeLessThan(-39.9);
     expect(coastGroundY(at.x, at.z)).toBeLessThan(0);
+  });
+
+  it('stands him inside nothing that is drawn on the beach or round the bar', () => {
+    const layout = beachLayout();
+    const details = beachDetails(layout);
+    const drawn = [
+      ...BAR_FURNITURE,
+      ...details.deckChairs.map((at) => ({ ...at, what: 'deck chair' })),
+      ...details.surfboards.map((at) => ({ ...at, what: 'surfboard' })),
+      ...layout.loungers.map((at) => ({ ...at, what: 'lounger' })),
+      ...layout.umbrellas.map((at) => ({ ...at, what: 'umbrella' })),
+      { ...details.iceCream, what: 'ice-cream cart' },
+    ];
+    const o = coastObstacles();
+    const soft = drawn.filter(({ x, z }) => isWalkable(x, z, RADIUS, o)).map(({ what }) => what);
+    expect(soft).toEqual([]);
+  });
+
+  it('still lets him walk up to the bar and between its tables', () => {
+    const { bar } = COAST_BEACH;
+    const front = bar.z - bar.depth / 2;
+    const at = walk({ x: bar.x - 3.6, z: front - 8 }, { x: bar.x - 3.6, z: front - 1.6 });
+    expect(at.z).toBeGreaterThan(front - 1.7);
   });
 });

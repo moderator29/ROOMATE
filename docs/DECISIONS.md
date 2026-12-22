@@ -4250,3 +4250,17 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **The system has no uppercase label, glass, gradient, nested card, pill badge or outline button**, and `tools/guards/oneLook.test.ts` lets the counts of those in the rest of the client only fall.
 - **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
 - **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.
+
+## 22 December 2026: bodies take up room (lane `bodies`)
+
+- **Doors open for whoever may go through them, before he gets there**, stop against a body, and stay open while somebody stands in the way. A locked door stays shut, and one being knocked at stays shut until the knock is done.
+- **A knock is a walk to a chosen thing.** It goes through `resolveDrive` like any approach, so a scene or a push on the stick calls it off.
+- **One body to a seat, and a cabin seat is 0.74 m wide.** Raccoon heads are wider than a real airline seat, so the seat gives, not the head. The hero car's rear outer seats moved out for the same reason (0.42 to 0.53 m from the middle).
+- **Short legs hang.** A sitter's hips are on the cushion and his feet hang if they do not reach the floor. The tail stands beside the hip, never through it.
+- **Lying down:** `front` runs from the pillow to the foot, the pillow's height is measured from the drawn bed, and a sofa is got onto from the front only.
+- **Brows keep their own colour** on every raccoon. **Flat door numbers** use numerals drawn on a 7 by 5 grid, so an 8 is not read as a backwards E.
+- **Graphics tiers never change what is solid.** Collision takes no tier, so two players in one place always meet the same furniture.
+- **Two bodies are never in the same place.** Roommates ask for elbow room before they use a thing (`elbowRoom.ts`). Staged scenes are walked once before they play and everybody is given a step aside (`keepApart.ts`). In live play indoors the same rule runs each frame (`makeWay.ts`).
+- **In live play only the drawing steps aside.** The mover, the server and the quests keep the true position, so a body can never shut anybody in a room. In the corridor, which is narrower than two heads, ears may touch by up to 10 cm.
+- **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
+- **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.

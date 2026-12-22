@@ -3,8 +3,8 @@
   display: inline-block;
   max-width: 220px;
   padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-m);
+  border: 0;
+  border-radius: 14px;
   background: var(--c-cream);
   color: var(--c-ink);
   font-size: var(--t-small);
@@ -17,12 +17,11 @@
 .bubble::after {
   content: '';
   position: absolute;
-  bottom: -8px;
+  bottom: -5px;
   width: 13px;
   height: 13px;
+  border-radius: 0 0 3px;
   background: var(--c-cream);
-  border-right: var(--outline-w) solid var(--c-ink);
-  border-bottom: var(--outline-w) solid var(--c-ink);
   transform: rotate(45deg);
 }
 
@@ -41,18 +40,33 @@
  * box slides and the tail slides back the other way (`--tail`, written by
  * `overlay/anchorFit.ts`), so it still points at him.
  */
+/* Whoever said it is out of shot: there is nobody to point at. */
+.none::after {
+  content: none;
+}
+
 .centre::after {
   left: calc(50% + var(--tail, 0px));
   margin-left: -7px;
 }
 
 .speaker {
-  display: block;
-  font-family: var(--font-display);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-text);
   font-size: var(--t-small);
-  color: var(--c-gold-ink);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 800;
+}
+
+/* The raccoon's own colour, so two voices are told apart at a glance. */
+.speaker::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, var(--c-ink));
 }
 
 @keyframes popIn {
@@ -233,14 +247,9 @@
  * was said, quietly, to somebody.
  */
 .whisper {
-  border-style: dashed;
+  border: 1.5px dashed var(--c-ink);
   box-shadow: none;
   opacity: 0.92;
-}
-
-.whisper::after {
-  border-right-style: dashed;
-  border-bottom-style: dashed;
 }
 
 /*
@@ -282,7 +291,6 @@
 }
 
 .waving i {
-  background: var(--c-violet);
   animation: talk var(--dur-pulse) var(--ease-io) infinite;
 }
 

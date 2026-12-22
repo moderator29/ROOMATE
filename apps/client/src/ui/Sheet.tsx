@@ -1,9 +1,11 @@
 import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
+import { IconButton } from '../kit/index.ts';
 import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
-import { feedback, useOpenCloseFeedback } from './feedback.ts';
+import { useOpenCloseFeedback } from './feedback.ts';
+import { SheetHandle } from './SheetHandle.tsx';
 import { useDismissable } from './useDismissable.ts';
 import { usePresence } from './usePresence.ts';
 import styles from './Sheet.module.css';
@@ -22,8 +24,9 @@ export interface SheetProps {
 }
 
 /**
- * Secondary content that slides in over the screen: a bottom sheet on a
- * phone, a side panel from 768px up, where there is room beside the game.
+ * Secondary content that slides in over the screen: a bottom sheet held
+ * upright, with a handle to pull it shut, and a side panel on a window wider
+ * than it is tall, where there is room beside the game.
  *
  * Drawn into the document body rather than where it is written. `Screen`
  * puts its scrolling middle and its fixed footer in two stacking contexts,
@@ -31,6 +34,10 @@ export interface SheetProps {
  * middle one — so on a phone the screen's own action bar sat on top of the
  * sheet, over the sheet's buttons, and the player could not press them. A
  * portal takes the sheet out of that argument entirely.
+ *
+ * It wears the kit's sheet and does what `kit/Sheet` does not yet: it stands
+ * on the keyboard, a flick closes it, and an upright tablet keeps it along
+ * the bottom edge. When the kit has those three this file goes.
  */
 export function Sheet({
   open,
@@ -56,6 +63,7 @@ export function Sheet({
       />
       <div
         className={cx(styles.panel, finish === 'light' && styles.light, leaving && styles.panelOut)}
+        data-rm={finish === 'light' ? 'day' : 'ink'}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -66,20 +74,10 @@ export function Sheet({
         ref={panel}
         data-testid={testId}
       >
-        <div className={styles.grabber} aria-hidden="true" />
+        <SheetHandle onClose={onClose} />
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={() => {
-              feedback('none');
-              onClose();
-            }}
-            aria-label={t('kit.sheet.close')}
-          >
-            <X size={20} strokeWidth={2.6} />
-          </button>
+          <IconButton icon={X} label={t('kit.sheet.close')} onClick={onClose} feedback="none" />
         </header>
         <div className={styles.body}>{children}</div>
       </div>

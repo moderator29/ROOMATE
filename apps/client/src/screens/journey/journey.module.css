@@ -7,8 +7,7 @@
  * content, the meters are the shared NeedBar at its own height, and the only
  * thing that grows is the gap between the two blocks on the right.
  *
- * A side sheet, never a bottom one. CLAUDE.md section 3: a landscape screen
- * is short, so a panel that rose from the bottom would eat the horizon.
+ * A side sheet there, and a bottom sheet held upright (the last block).
  */
 
 /* ------------------------------------------------------------ the sheet */
@@ -369,5 +368,33 @@
   .scrim,
   .meterRow {
     animation: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .sheet {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100dvh - var(--safe-top) - 72px);
+    margin: 0 auto;
+    padding-top: 0;
+    border-left: 0;
+    border-top: 1px solid var(--c-night-edge);
+    border-radius: 20px 20px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation-name: riseIn;
+  }
+
+  .sheetOut {
+    animation-name: riseIn;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(100%);
   }
 }

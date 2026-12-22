@@ -79,10 +79,7 @@ const settle = (page: Page): Promise<void> => page.waitForTimeout(600);
 
 test.describe.configure({ timeout: 150_000 });
 
-test('the map reads the city, the district and the street, and finds places', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('the map reads the city, the district and the street, and finds places', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
   const size = `${viewport.width}x${viewport.height}`;
@@ -186,10 +183,7 @@ test('the map reads the city, the district and the street, and finds places', as
   expect(errors).toEqual([]);
 });
 
-test('go here: confirm, pay only on setting off, travel, arrive at the door', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('go here: confirm, pay only on setting off, travel, arrive at the door', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
   const size = `${viewport.width}x${viewport.height}`;
@@ -261,8 +255,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   expect(errors).toEqual([]);
 });
 
-test('a fare the purse cannot take is refused, walking stays free', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('a fare the purse cannot take is refused, walking stays free', async ({ page }) => {
   const errors = watchConsole(page);
   await seed(page, 500);
   await page.goto('/#map');

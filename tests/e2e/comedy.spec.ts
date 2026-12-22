@@ -45,8 +45,7 @@ function size(page: Page): string {
 test.describe('comedy on screen', () => {
   test.setTimeout(480_000);
 
-  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }) => {
     await openBit(page, BIT);
     const at = size(page);
 
@@ -68,10 +67,12 @@ test.describe('comedy on screen', () => {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
-    /* The sheet keeps to the right edge: the middle is the scene. */
+    /* The sheet keeps to an edge, the right one or the bottom one: the
+       middle is the scene. */
     const sheetBox = await sheet.boundingBox();
-    const width = page.viewportSize()?.width ?? 0;
-    expect((sheetBox?.x ?? 0) + (sheetBox?.width ?? 0) / 2).toBeGreaterThan(width / 2);
+    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+    if (height > width) expect(sheetBox?.y ?? 0).toBeGreaterThan(height * 0.4);
+    else expect((sheetBox?.x ?? 0) + (sheetBox?.width ?? 0) / 2).toBeGreaterThan(width / 2);
     await jpegShot(page, `${OUT}/choice-${at}.jpg`);
 
     await answers.first().click();

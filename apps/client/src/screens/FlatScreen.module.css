@@ -19,7 +19,10 @@
 
 /* The last key of the top-right row, in the corner. */
 .pause {
-  composes: iconKey from '../ui/family.module.css';
+  --rm-quiet: var(--hud-glass);
+  --rm-quiet-hover: var(--rm-ink-800);
+  --rm-quiet-press: var(--rm-ink-700);
+
   position: absolute;
   /*
    * Above the showcase's letterbox bars (18): a staged beat hides the HUD
@@ -31,7 +34,6 @@
   right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
-  /* The HUD's quiet plate: `--hud-glass` in tokens.css. */
 }
 
 /*
@@ -42,15 +44,6 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-}
-
-/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-
-/* Drawn at `--key`, pressed at 44 (design system v2). */
-.pause::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--key-reach));
 }
 
 .menu {

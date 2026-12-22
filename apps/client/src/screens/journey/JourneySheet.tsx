@@ -1,10 +1,6 @@
 /**
- * Your Journey, as a side sheet over the flat.
- *
- * A side sheet and not a bottom one: CLAUDE.md section 3. A phone held
- * sideways is 390px tall, so a panel that rose from the bottom would cover
- * the horizon and the raccoon standing on it. This comes in from the right,
- * over the right thumb, and leaves the middle of the screen alone.
+ * Your Journey, as a sheet over the flat: from the bottom edge held upright,
+ * and from the right on a wider window, where it leaves the raccoon in sight.
  *
  * It is drawn into the body rather than where it is written, for the reason
  * `ui/Sheet.tsx` gives: the HUD's action bar is in its own stacking context
@@ -14,7 +10,7 @@
 import { createPortal } from 'react-dom';
 import { X } from '../../ui/icons/index.ts';
 import { j } from '@roomate/content';
-import { cx, feedback, usePresence } from '../../ui/index.ts';
+import { SheetHandle, cx, feedback, usePresence } from '../../ui/index.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { useProfile } from '../../state/profile.ts';
 import { JourneyCard } from './JourneyCard.tsx';
@@ -56,7 +52,8 @@ export function JourneySheet({ open, onClose }: JourneySheetProps): React.JSX.El
         ref={panel}
         data-testid="journey-sheet"
       >
-        <div className={styles.head}>
+        <SheetHandle onClose={onClose} />
+        <header className={styles.head}>
           <h2 className={styles.badge}>{j('journey.title')}</h2>
           <button
             type="button"
@@ -70,7 +67,7 @@ export function JourneySheet({ open, onClose }: JourneySheetProps): React.JSX.El
           >
             <X size={20} strokeWidth={2.6} aria-hidden />
           </button>
-        </div>
+        </header>
         <JourneyCard
           summary={view.summary}
           characterId={characterId}

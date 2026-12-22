@@ -58,7 +58,7 @@
  * back what it can: the block padding halves and the bar is the height of
  * its own 44px back button and nothing more. SHORT_QUERY, ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .header {
     padding-block: var(--s-2);
     padding-top: calc(var(--s-2) + var(--safe-top));

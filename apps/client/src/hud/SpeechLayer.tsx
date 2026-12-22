@@ -20,7 +20,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SPEECH_TIMING, type CharacterId } from '@roomate/content';
+import { CHARACTERS, SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
@@ -114,7 +114,9 @@ export function SpeechLayer(): React.JSX.Element | null {
        */
       /* An open choice sheet is the right edge while it is up. */
       const sheet = document.querySelector('[data-testid="comedy-choice"]');
-      const sheetRight = sheet === null ? 0 : width - sheet.getBoundingClientRect().left + MARGIN;
+      /* Held upright the sheet is along the bottom and takes no edge. */
+      const sheetLeft = sheet?.getBoundingClientRect().left ?? width;
+      const sheetRight = sheet === null || sheetLeft < width / 2 ? 0 : width - sheetLeft + MARGIN;
       /* The notch, when the phone is turned so it is on the left: the box stays clear of it. */
       const safe = safeSides();
       const inset: AnchorInset = {
@@ -185,7 +187,12 @@ export function SpeechLayer(): React.JSX.Element | null {
               key={bubble.id}
               className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
             >
-              <SpeechBubble text={bubble.text} tone={bubble.tone} {...speakerOf(bubble.actorId)} />
+              <SpeechBubble
+                text={bubble.text}
+                tail="none"
+                tone={bubble.tone}
+                {...speakerOf(bubble.actorId)}
+              />
             </span>
           ))}
         </div>
@@ -227,7 +234,9 @@ export function SpeechLayer(): React.JSX.Element | null {
  * `speaker` is optional and `exactOptionalPropertyTypes` will not take an
  * explicit undefined for it.
  */
-function speakerOf(actorId: string): { speaker?: string } {
+function speakerOf(actorId: string): { speaker?: string; colour?: string } {
   const roommate = useGameStore.getState().roommates.find((r) => r.id === (actorId as CharacterId));
-  return roommate === undefined ? {} : { speaker: roommate.name };
+  if (roommate === undefined) return {};
+  const colour = CHARACTERS.find((one) => one.id === roommate.id)?.accentColour;
+  return { speaker: roommate.name, ...(colour === undefined ? {} : { colour }) };
 }

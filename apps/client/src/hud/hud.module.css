@@ -752,24 +752,6 @@
   color: var(--id-text-soft);
 }
 
-/*
- * The name of the thing a group of verbs belongs to. It shared the body
- * line's class, so "the rug" sat at the same weight as the copy under it
- * and the grouping did not read. A heading looks like a heading: the
- * display face, small caps, gold, and a hairline under it.
- */
-.sheetGroup {
-  margin: var(--s-2) 0 0;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--rm-text-soft);
-}
-
-.sheetGroup:first-child {
-  margin-top: 0;
-}
-
 .choice {
   composes: row from '../ui/family.module.css';
   display: grid;
@@ -781,17 +763,6 @@
   text-align: left;
   font-size: var(--t-small);
   animation: rise var(--dur-base) var(--ease) backwards;
-}
-
-.verbs {
-  composes: list from '../ui/panelRow.module.css';
-}
-
-/* One thing to do: its mark, its name and its joke. */
-.verb {
-  composes: own from '../ui/family.module.css';
-  composes: row from '../ui/panelRow.module.css';
-  animation: rise var(--motion-enter) var(--ease-enter) backwards;
 }
 
 .choiceNumber {
@@ -912,7 +883,6 @@
   .needRow,
   .cards,
   .choice,
-  .verb,
   .bubbleSlot,
   .actionButton,
   .offer,

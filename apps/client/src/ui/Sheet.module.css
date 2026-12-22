@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--rm-scrim);
+  /* A light dim: he can still see his flat. */
+  background: color-mix(in srgb, var(--rm-ink-950) 24%, transparent);
   animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
@@ -24,14 +25,14 @@
   box-shadow: var(--rm-e-2);
 }
 
-/* Paper: the night tokens renamed to the device's, so everything inside turns light. */
+/* Daylight: the night tokens renamed to the device's, so everything inside turns light. */
 .light {
   composes: light from './finish.module.css';
 }
 
 .panel.light {
-  background: var(--c-device-screen);
-  color: var(--c-device-ink);
+  background: var(--rm-surface);
+  color: var(--rm-text);
 }
 
 /*

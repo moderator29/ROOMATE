@@ -22,10 +22,12 @@ import {
   UserPlus,
   X,
 } from '../../ui/icons/index.ts';
-import { formatCoins, t } from '@roomate/content';
+import { formatCoins, t, type CharacterId } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
-import { IconButton } from '../../kit/index.ts';
+import { IconButton, Tabs } from '../../kit/index.ts';
 import { SheetHandle, feedback, tap } from '../../ui/index.ts';
+import { useGround } from '../../ui/useGround.ts';
+import { useHearRoommates } from './lastSaid.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
@@ -56,9 +58,13 @@ const ABOVE: Readonly<Record<PhoneApp, PhoneApp>> = {
   home: 'home',
   mates: 'home',
   nosy: 'home',
-  messages: 'mates',
-  notices: 'mates',
+  messages: 'home',
+  notices: 'home',
 };
+
+/** The three sections of Mates. Inside a conversation there are none to change. */
+const MATES_TABS = ['mates', 'messages', 'notices'] as const;
+type MatesTab = (typeof MATES_TABS)[number];
 
 /** Arrow keys walk the row of places. */
 const STEP: Readonly<Record<string, number>> = {
@@ -67,6 +73,11 @@ const STEP: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
   ArrowUp: -1,
 };
+
+/** "Messages 3": the count in the word, so the ear gets it too. */
+function counted(word: string, count: number): string {
+  return count > 0 ? `${word} ${String(count)}` : word;
+}
 
 function walkTiles(event: React.KeyboardEvent<HTMLDivElement>): void {
   const step = STEP[event.key];
@@ -77,7 +88,12 @@ function walkTiles(event: React.KeyboardEvent<HTMLDivElement>): void {
   tiles[(at + step + tiles.length) % tiles.length]?.focus({ preventScroll: true });
 }
 
-export function Phone(): React.JSX.Element | null {
+export interface PhoneProps {
+  /** Walks him over to a roommate. Only the flat has one to walk to. */
+  readonly onWalkTo?: (id: CharacterId) => void;
+}
+
+export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
   const open = usePhone((s) => s.open);
   const app = usePhone((s) => s.app);
   const seen = usePhone((s) => s.read);
@@ -93,6 +109,8 @@ export function Phone(): React.JSX.Element | null {
   const clock = useGameStore((s) => s.clock);
   const balance = useGameStore((s) => s.household.balance);
   const thread = useFlatThread();
+  const ground = useGround();
+  useHearRoommates();
   /* The phone's own OS look, while it is out. */
   useActivityTheme('phone', open);
   const panel = useDismissable(open, hide);
@@ -134,6 +152,7 @@ export function Phone(): React.JSX.Element | null {
     seen,
   );
   const unread = flatUnread + unreadTotal(book);
+  const tab = MATES_TABS.find((one) => one === app && chat.kind === 'list');
   const inChat = app === 'messages' && chat.kind !== 'list';
   const openThread =
     app === 'messages' && chat.kind === 'thread' ? findThread(book, chat.id) : undefined;
@@ -159,9 +178,9 @@ export function Phone(): React.JSX.Element | null {
             ? t('phone.invite.title')
             : app === 'messages' && chat.kind === 'group'
               ? t('phone.msgs.group')
-              : app === 'mates'
-                ? t('phone.place.mates')
-                : t(`phone.app.${app}`);
+              : app === 'nosy'
+                ? t('phone.app.nosy')
+                : t('phone.place.mates');
 
   return createPortal(
     <>
@@ -171,12 +190,8 @@ export function Phone(): React.JSX.Element | null {
         aria-hidden="true"
       />
       <div
-        className={cx(
-          styles.phone,
-          (app === 'home' || app === 'mates') && styles.home,
-          leaving && styles.leaving,
-        )}
-        data-rm="ink"
+        className={cx(styles.phone, app === 'home' && styles.home, leaving && styles.leaving)}
+        data-rm={ground}
         role="dialog"
         aria-modal="true"
         aria-label={t('phone.open')}
@@ -289,6 +304,22 @@ export function Phone(): React.JSX.Element | null {
           />
         </header>
 
+        {tab === undefined ? null : (
+          <div className={styles.tabs}>
+            <Tabs<MatesTab>
+              items={[
+                { id: 'mates', label: t('phone.mates.people') },
+                { id: 'messages', label: counted(t('phone.app.messages'), unread) },
+                { id: 'notices', label: counted(t('phone.app.notices'), unseenNotices) },
+              ]}
+              value={tab}
+              onChange={goTo}
+              label={t('phone.mates.sections')}
+              testId="phone-mates-tabs"
+            />
+          </div>
+        )}
+
         <div
           className={cx(
             styles.screen,
@@ -333,12 +364,18 @@ export function Phone(): React.JSX.Element | null {
 
           {app === 'mates' ? (
             <MatesHome
-              unread={unread}
-              unseen={unseenNotices}
-              onOpen={goTo}
-              onPeople={() => {
+              contacts={contacts}
+              onFriends={() => {
                 leave('friends');
               }}
+              onWalkTo={
+                onWalkTo === undefined
+                  ? undefined
+                  : (id) => {
+                      hide();
+                      onWalkTo(id);
+                    }
+              }
             />
           ) : null}
 

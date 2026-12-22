@@ -1,90 +1,132 @@
 /**
- * Mates, on the phone: Messages and Notices first, then the people and what
- * is on tonight.
- *
- * The two lists are the phone's own. They stand here until the Mates place
- * carries them as its first two sections (`places-sheet-contract.md`).
+ * Mates opens on the people: each face, how he feels about you, what he is
+ * up to and where, and the last thing he said. Tap him to talk; the key on
+ * his row walks you over. Everybody else, and tonight, stand under them.
  */
 
-import { Bell, ChevronRight, MessageSquare, Users } from '../../ui/icons/index.ts';
-import { t } from '@roomate/content';
-import { tap } from '../../ui/index.ts';
-import type { PhoneApp } from '../../state/phone.ts';
+import { ChevronRight, Footprints, Users } from '../../ui/icons/index.ts';
+import { t, type CharacterId } from '@roomate/content';
+import { contactKind } from '@roomate/sim';
+import { ReactionMark, tap, vars } from '../../ui/index.ts';
+import { IconButton, Portrait } from '../../kit/index.ts';
+import { useGameStore } from '../../game/store.ts';
+import { usePhone } from '../../state/phone.ts';
+import { usePhoneBook } from '../../state/phoneBook.ts';
+import { MARK_COPY } from '../markCopy.ts';
+import { ContactAvatar, presenceLabel } from './ContactAvatar.tsx';
+import type { Contact } from './contacts.ts';
+import { ownReason, useLastSaid } from './lastSaid.ts';
 import { Tonight } from './Tonight.tsx';
-import styles from './phone.module.css';
+import styles from './mates.module.css';
 
 export interface MatesHomeProps {
-  readonly unread: number;
-  readonly unseen: number;
-  readonly onOpen: (app: PhoneApp) => void;
-  readonly onPeople: () => void;
+  readonly contacts: readonly Contact[];
+  /** Everyone in the building and beyond: friends and their codes. */
+  readonly onFriends: () => void;
+  /** Walks him over to a roommate. Not given where there is nobody to walk to. */
+  readonly onWalkTo?: ((id: CharacterId) => void) | undefined;
 }
 
-export function MatesHome({ unread, unseen, onOpen, onPeople }: MatesHomeProps): React.JSX.Element {
-  const rows = [
-    {
-      id: 'messages',
-      icon: MessageSquare,
-      word: t('phone.app.messages'),
-      count: unread,
-      said: t('phone.unread', { count: unread }),
-      go: () => {
-        onOpen('messages');
-      },
-    },
-    {
-      id: 'notices',
-      icon: Bell,
-      word: t('phone.app.notices'),
-      count: unseen,
-      said: t('phone.notices.unseen', { count: unseen }),
-      go: () => {
-        onOpen('notices');
-      },
-    },
-    {
-      id: 'people',
-      icon: Users,
-      word: t('phone.mates.people'),
-      count: 0,
-      said: '',
-      go: onPeople,
-    },
-  ] as const;
+export function MatesHome({ contacts, onFriends, onWalkTo }: MatesHomeProps): React.JSX.Element {
+  const roommates = useGameStore((s) => s.roommates);
+  const agents = useGameStore((s) => s.agents);
+  const said = useLastSaid();
+  const openDirect = usePhoneBook((s) => s.openDirect);
+  const openChat = usePhone((s) => s.openChat);
+  const players = contacts.filter(
+    (contact) => contactKind(contact.key) === 'player' && contact.presence !== 'offline',
+  );
+
+  const talk = (key: Contact['key'], name: string) => (): void => {
+    tap();
+    openChat({ kind: 'thread', id: openDirect(key, name) });
+  };
 
   return (
-    <>
-      <ul className={styles.mates} data-testid="phone-mates">
-        {rows.map(({ id, icon: Icon, word, count, said, go }) => (
-          <li key={id}>
+    <div className={styles.page} data-testid="phone-mates">
+      {roommates.length === 0 && players.length === 0 ? (
+        <p className={styles.nobody}>{t('hud.roommates.alone')}</p>
+      ) : null}
+      <ul className={styles.list}>
+        {roommates.map((mate, index) => {
+          const goal = agents.find((agent) => agent.id === mate.id)?.goal ?? null;
+          const line = said[mate.id] ?? ownReason(mate.id, goal);
+          return (
+            <li key={mate.id} className={styles.mate} style={vars({ '--i': String(index) })}>
+              <button
+                type="button"
+                className={styles.talk}
+                onClick={talk(`cast:${mate.id}`, mate.name)}
+                data-testid={`phone-mate-${mate.id}`}
+              >
+                <span className={styles.face}>
+                  <Portrait characterId={mate.id} size="l" label="" />
+                  <span className={styles.mood}>
+                    <ReactionMark
+                      mark={mate.mark}
+                      size="s"
+                      plain
+                      label={t(MARK_COPY[mate.mark], { name: mate.name })}
+                    />
+                  </span>
+                </span>
+                <span className={styles.text}>
+                  <span className={styles.name}>{mate.name}</span>
+                  <span className={styles.doing}>{mate.doing}</span>
+                  {line === null ? null : <q className={styles.said}>{line}</q>}
+                </span>
+              </button>
+              {onWalkTo === undefined ? null : (
+                <IconButton
+                  icon={Footprints}
+                  label={t('phone.mates.walk', { name: mate.name })}
+                  variant="quiet"
+                  onClick={() => {
+                    onWalkTo(mate.id);
+                  }}
+                  testId={`phone-mate-walk-${mate.id}`}
+                />
+              )}
+            </li>
+          );
+        })}
+        {players.map((player, index) => (
+          <li
+            key={player.key}
+            className={styles.mate}
+            style={vars({ '--i': String(roommates.length + index) })}
+          >
             <button
               type="button"
-              className={styles.mateRow}
-              onClick={() => {
-                tap();
-                go();
-              }}
-              data-testid={`phone-app-${id}`}
+              className={styles.talk}
+              onClick={talk(player.key, player.name)}
+              data-testid="phone-mate-player"
             >
-              <span className={styles.mateIcon}>
-                <Icon size={20} aria-hidden />
+              <span className={styles.face}>
+                <ContactAvatar contact={player} />
               </span>
-              <span className={styles.mateWord}>{word}</span>
-              {count > 0 ? (
-                <span
-                  className={styles.mateCount}
-                  aria-label={said}
-                  data-testid={`phone-${id}-count`}
-                >
-                  {count}
-                </span>
-              ) : null}
-              <ChevronRight className={styles.mateChevron} size={18} aria-hidden />
+              <span className={styles.text}>
+                <span className={styles.name}>{player.name}</span>
+                <span className={styles.doing}>{presenceLabel(player)}</span>
+              </span>
             </button>
           </li>
         ))}
       </ul>
       <Tonight />
-    </>
+      <button
+        type="button"
+        className={styles.friends}
+        onClick={() => {
+          tap();
+          onFriends();
+        }}
+        data-testid="phone-app-people"
+      >
+        <Users size={20} aria-hidden />
+        <span>{t('phone.mates.friends')}</span>
+        <ChevronRight size={18} aria-hidden />
+      </button>
+    </div>
   );
 }

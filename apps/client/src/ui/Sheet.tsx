@@ -7,6 +7,7 @@ import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { useOpenCloseFeedback } from './feedback.ts';
 import { SheetHandle } from './SheetHandle.tsx';
+import { useGround } from './useGround.ts';
 import { useDismissable } from './useDismissable.ts';
 import { usePresence } from './usePresence.ts';
 import styles from './Sheet.module.css';
@@ -20,8 +21,8 @@ export interface SheetProps {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly testId?: string;
-  /** Night glass (the default) or the phone's paper (`ui/finish.module.css`). */
-  readonly finish?: 'night' | 'light';
+  /** Daylight at any hour. Left out, the game's clock decides (`useGround`). */
+  readonly finish?: 'light';
   /**
    * A long list over the game: held upright it opens at half the height with
    * the list scrolling in it, and a pull up on the handle makes it tall.
@@ -51,9 +52,11 @@ export function Sheet({
   onClose,
   children,
   testId,
-  finish = 'night',
+  finish,
   half = false,
 }: SheetProps): React.JSX.Element | null {
+  const hour = useGround();
+  const ground = finish === 'light' ? 'day' : hour;
   const panel = useDismissable(open, onClose);
   const { mounted, state } = usePresence(open, EXIT_MS);
   const [tall, setTall] = useState(false);
@@ -74,11 +77,11 @@ export function Sheet({
       <div
         className={cx(
           styles.panel,
-          finish === 'light' && styles.light,
+          ground === 'day' && styles.light,
           half && !tall && styles.half,
           leaving && styles.panelOut,
         )}
-        data-rm={finish === 'light' ? 'day' : 'ink'}
+        data-rm={ground}
         role="dialog"
         aria-modal="true"
         aria-label={title}

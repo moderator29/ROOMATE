@@ -48,6 +48,8 @@ export interface GameApi {
   ) => void;
   /** Drop an automatic walk. The player taking the stick back sends this. */
   readonly cancelApproach: () => void;
+  /** Walk over to a roommate, wherever he is in the flat, and say hello if you never have. */
+  readonly walkTo: (characterId: CharacterId) => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**

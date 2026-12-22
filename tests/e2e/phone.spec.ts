@@ -80,7 +80,7 @@ test.describe('the phone', () => {
     // The flat's news, pinned on top of Messages. Day one in a clean flat
     // still has the keys message on it, so there is always something real.
     await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
+    await page.getByRole('tab', { name: /^Messages/ }).click();
     await expect(page.getByTestId('phone-threads')).toBeVisible();
     await page.getByTestId('phone-thread-flat').click();
     await expect(page.getByTestId('phone-message').first()).toBeVisible();
@@ -88,7 +88,7 @@ test.describe('the phone', () => {
     // Reading it clears the mark, and it stays cleared.
     await page.getByTestId('phone-back').click();
     await expect(page.getByTestId('phone-unread')).toHaveCount(0);
-    await page.getByTestId('phone-back').click();
+    await page.getByRole('tab', { name: 'People' }).click();
     await expect(page.getByTestId('phone-mates')).toBeVisible();
     await jpegShot(page, `${OUT}/mates-${size}.jpg`);
 
@@ -108,7 +108,7 @@ test.describe('the phone', () => {
     await openFlat(page);
     await page.getByTestId('phone-key').click();
     await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
+    await page.getByRole('tab', { name: /^Messages/ }).click();
     await page.getByTestId('phone-new-group').click();
     await expect(page.getByTestId('phone-group-make')).toBeDisabled();
     await page.getByTestId('phone-group-name').fill('The Flat Crew');
@@ -141,9 +141,8 @@ test.describe('the phone', () => {
 
     // Mates lives on the phone: its lists, then Back to the places.
     await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-notices').click();
+    await page.getByRole('tab', { name: /^Notices/ }).click();
     await expect(page.getByTestId('phone-notices-empty')).toBeVisible();
-    await page.getByTestId('phone-back').click();
     await page.getByTestId('phone-back').click();
     await expect(page.getByTestId('phone-places')).toBeVisible();
 
@@ -185,7 +184,7 @@ test.describe.serial('a message on the phone', () => {
     await openFlat(page);
     await page.getByTestId('phone-key').click();
     await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
+    await page.getByRole('tab', { name: /^Messages/ }).click();
     await expect(page.getByTestId('phone-threads')).toBeVisible();
 
     // Who to message: the cast in the flat, each with a presence dot read
@@ -231,7 +230,7 @@ test.describe.serial('a message on the phone', () => {
     await answerAnyBeat(page);
     await page.getByTestId('phone-key').click();
     await page.getByTestId('phone-place-mates').click();
-    await page.getByTestId('phone-app-messages').click();
+    await page.getByRole('tab', { name: /^Messages/ }).click();
     await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);
     await jpegShot(page, `${OUT}/messages-${size}.jpg`);
     await page.getByTestId('phone-thread-row').click();

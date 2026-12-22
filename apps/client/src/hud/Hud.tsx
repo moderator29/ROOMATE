@@ -281,7 +281,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         {focused ? null : panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}
       </div>
 
-      <Phone />
+      <Phone onWalkTo={game.walkTo} />
       <StreakMilestone />
       {/* A bit's catch cam, five-way choice, chips and Clip it. */}
       <ComedyLayer />

@@ -6,8 +6,8 @@
  * from the bottom edge, the width of the hand holding it (the last block of
  * this file). Every row clears 44px with type at 14px or more.
  *
- * It wears the kit's ink sheet, like every other panel over the game: no
- * device frame, one icon family on one tile, off-white for the one action.
+ * It stands on daylight by day and on ink from evening to dawn, like every
+ * other panel over the game (`ui/useGround.ts`): no device frame, one icon family on one tile, off-white for the one action.
  * It arrives and leaves on the motto's smooth curve. Its controls make no
  * sound.
  */
@@ -16,7 +16,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--c-overlay) 70%, transparent);
+  /* The same light dim as any sheet's. */
+  background: color-mix(in srgb, var(--rm-ink-950) 24%, transparent);
   animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
@@ -27,7 +28,7 @@
 }
 
 /*
- * Every colour the phone's apps use is named here once, off the kit's ink
+ * Every colour the phone's apps use is named here once, off the kit's
  * roles; the context-theme layer may tint accents through these variables,
  * never the surfaces.
  */
@@ -35,7 +36,7 @@
   --phone-bg: var(--rm-surface);
   --phone-raised: var(--rm-surface-raised);
   --phone-sunken: var(--rm-surface-sunken);
-  --phone-hover: var(--rm-ink-700);
+  --phone-hover: color-mix(in srgb, var(--rm-text) 10%, var(--rm-surface-raised));
   --phone-line: var(--rm-line);
   --phone-text: var(--rm-text);
   --phone-muted: var(--rm-text-soft);
@@ -168,8 +169,7 @@
 }
 
 .back:focus-visible,
-.tile:focus-visible,
-.mateRow:focus-visible {
+.tile:focus-visible {
   outline: 2px solid var(--phone-focus);
   outline-offset: -2px;
 }
@@ -337,57 +337,6 @@
 
 /* --- mates ---------------------------------------------------------------- */
 
-.mates {
-  composes: list from '../../ui/panelRow.module.css';
-}
-
-.mates + * {
-  margin-top: var(--s-2);
-}
-
-.mateRow {
-  composes: own from '../../ui/family.module.css';
-  composes: row from '../../ui/panelRow.module.css';
-}
-
-@media (hover: hover) {
-  .mateRow:hover {
-    background: var(--phone-hover);
-  }
-}
-
-.mateRow:active {
-  box-shadow: var(--hud-pressed);
-  background: var(--phone-hover);
-  transform: translateY(1px);
-}
-
-.mateIcon {
-  composes: mark from '../../ui/panelRow.module.css';
-}
-
-.mateChevron {
-  composes: end from '../../ui/panelRow.module.css';
-}
-
-.mateWord {
-  composes: name from '../../ui/panelRow.module.css';
-  flex: 1;
-}
-
-.mateCount {
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--rm-bad-600);
-  color: var(--phone-badge-ink);
-  font-size: var(--t-small);
-  font-weight: 800;
-}
-
 /* --- motion -------------------------------------------------------------- */
 
 @keyframes phoneIn {
@@ -527,4 +476,14 @@
     transform: translateY(18%);
     opacity: 0;
   }
+}
+
+/* People, Messages, Notices: one row under the header, in its gutter. */
+.tabs {
+  padding: 0 var(--s-4);
+}
+
+/* And what they open stands in the same gutter. */
+.tabs + .screen:not(.screenFlush) {
+  padding: var(--s-3) var(--s-4);
 }

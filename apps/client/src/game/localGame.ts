@@ -192,6 +192,7 @@ import type { GameApi } from './types.ts';
 import { useComedy } from '../state/comedy.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { NO_CHOICE_HOLD, secondsToAnswer, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
+import { mateAsPlace, visitStep } from './visit.ts';
 import { arriveAt, justIn, stepArrival, stillArriving, type Arrival } from './arrival.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
@@ -331,6 +332,8 @@ interface LocalState {
   } | null;
   /** The walk up to an action, while the flat is driving one. */
   approach: ApproachState | null;
+  /** The roommate that walk is towards, when it is a visit and not a verb. */
+  visiting: CharacterId | null;
   /** What that walk wants the legs to do this frame. */
   steer: MoveInput | null;
   /** The sim minute the walk was last stepped, for the give-up test. */
@@ -598,6 +601,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     facing: 0,
     action: null,
     approach: null,
+    visiting: null,
     steer: null,
     approachMinute: 0,
     actionEvent: null,
@@ -1129,7 +1133,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             objectId: state.approach.objectId,
             verb: state.approach.verb,
             tag: interactionFor(home, state.approach.objectId, state.approach.verb)?.tag ?? '',
-            objectName: objectNameOf(home, state.approach.objectId),
+            objectName:
+              state.visiting === null
+                ? objectNameOf(home, state.approach.objectId)
+                : getCharacter(state.visiting).name,
             phase: state.approach.phase,
           }
         : null,
@@ -1268,6 +1275,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   function clearApproach(): void {
     state.approach = null;
+    state.visiting = null;
     state.steer = null;
   }
 
@@ -1363,8 +1371,42 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     push();
   }
 
+  /** Beside him: a stranger gets his hello, and anybody else gets the chips. */
+  function reach(mate: CharacterId, nowMs: number): void {
+    const inReach = greetablesInRange(state.agents.agents, here(), state.met);
+    if (inReach.includes(mate)) {
+      api.greet(mate);
+      return;
+    }
+    note('finish', nowMs);
+    push();
+  }
+
+  function planVisit(mate: CharacterId, at: { readonly x: number; readonly z: number }): void {
+    /* No verb waits at the end of this one: `visiting` answers for it. */
+    const step = stepApproach(planApproach(home, here(), mateAsPlace(mate, at), 'sit'), here(), 0);
+    if (step.kind !== 'moving') return;
+    state.approach = step.approach;
+    state.visiting = mate;
+    state.steer = step.intent;
+    state.approachMinute = simMinute();
+  }
+
+  /** True when the visit is settled for this frame and there is no more to step. */
+  function visitSettled(mate: CharacterId, nowMs: number): boolean {
+    const at = state.agents.agents.find((one) => one.id === mate)?.mover;
+    if (at === undefined || state.approach === null) return false;
+    const next = visitStep(here(), at, state.approach.aim);
+    if (next === 'replan') planVisit(mate, at);
+    if (next !== 'there') return false;
+    clearApproach();
+    reach(mate, nowMs);
+    return true;
+  }
+
   /** One frame of the walk, driven by the mover's own position. */
   function stepTowardsAction(nowMs: number): void {
+    if (state.visiting !== null && visitSettled(state.visiting, nowMs)) return;
     const approach = state.approach;
     if (!approach) return;
     const minute = simMinute();
@@ -1378,8 +1420,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const step = stepApproach(approach, here(), elapsed);
     if (step.kind === 'arrived') {
+      const mate = state.visiting;
       clearApproach();
-      startAction(approach.objectId, approach.verb, nowMs);
+      if (mate !== null) reach(mate, nowMs);
+      else startAction(approach.objectId, approach.verb, nowMs);
       return;
     }
     if (step.kind === 'stuck') {
@@ -2078,6 +2122,20 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         api.interact(offer.objectId, 'tidy');
         return;
       }
+      push();
+    },
+    walkTo: (characterId: CharacterId) => {
+      const nowMs = performance.now();
+      const at = state.agents.agents.find((one) => one.id === characterId)?.mover;
+      if (at === undefined) return;
+      clearApproach();
+      if (visitStep(here(), at, at) === 'there') {
+        reach(characterId, nowMs);
+        return;
+      }
+      abandonAction();
+      planVisit(characterId, at);
+      note('approach', nowMs);
       push();
     },
     greet: (characterId: CharacterId) => {

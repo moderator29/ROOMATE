@@ -8,7 +8,7 @@
  * panel the HUD opens.
  */
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy.ts';
 
 const PROFILE = JSON.stringify({
@@ -29,8 +29,8 @@ const PANELS: readonly {
 }[] = [
   { name: 'the places', open: ['phone-key'] },
   { name: 'Mates', open: ['phone-key', 'phone-place-mates'] },
-  { name: 'Messages', open: ['phone-key', 'phone-place-mates', 'phone-app-messages'] },
-  { name: 'Notices', open: ['phone-key', 'phone-place-mates', 'phone-app-notices'] },
+  { name: 'Messages', open: ['phone-key', 'phone-place-mates', 'tab:messages'] },
+  { name: 'Notices', open: ['phone-key', 'phone-place-mates', 'tab:notices'] },
   { name: 'Nosy', open: ['phone-key', 'phone-app-nosy'] },
   { name: 'pause', open: ['pause-button'] },
   { name: 'Go', open: ['go-key'] },
@@ -39,6 +39,13 @@ const PANELS: readonly {
   { name: 'Actions', open: ['radial-centre'], shut: 'radial-centre' },
   { name: 'reactions', open: ['emote-button'], shut: 'emote-button' },
 ];
+
+/** A key by its test id, or `tab:<id>` for a section of the open panel. */
+function keyOf(page: Page, key: string): Locator {
+  return key.startsWith('tab:')
+    ? page.locator(`[role="tab"][data-id="${key.slice(4)}"]`)
+    : page.getByTestId(key);
+}
 
 /** Every box from the page down to the HUD that has been scrolled, and by how much. */
 function moved(page: Page): Promise<readonly string[]> {
@@ -99,7 +106,7 @@ test.describe('the game behind a panel', () => {
     const opened: string[] = [];
     for (const { name, open, shut } of PANELS) {
       if ((await page.getByTestId(open[0] ?? '').count()) === 0) continue;
-      for (const key of open) await page.getByTestId(key).first().dispatchEvent('click');
+      for (const key of open) await keyOf(page, key).first().dispatchEvent('click');
       await page.waitForTimeout(350);
       expect.soft(await moved(page), `${name} is open`).toEqual([]);
       opened.push(name);

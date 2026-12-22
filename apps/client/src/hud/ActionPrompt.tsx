@@ -21,27 +21,25 @@
  * cancel.
  */
 
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Footprints, type IconComponent } from '../ui/icons/index.ts';
+import { useEffect, useRef, useState } from 'react';
+import type { IconComponent } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
-  VERB_LABEL,
   getCharacter,
-  objectHeading,
   objectLabel,
   objectSubtitle,
   type CharacterId,
   type InteractionVerb,
   t,
 } from '@roomate/content';
-import { Sheet, haptic, tap, usePresence } from '../ui/index.ts';
+import { haptic, tap, usePresence } from '../ui/index.ts';
 import { Portrait } from '../kit/index.ts';
+import { AroundSheet } from './around/AroundSheet.tsx';
 import { DoingCard } from './DoingCard.tsx';
 import { useInShot } from './useInShot.ts';
 import { markFor } from './verbIcon.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
-import row from '../ui/panelRow.module.css';
 import styles from './hud.module.css';
 
 export interface ActionPromptProps {
@@ -277,26 +275,22 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
-  const verbsOf = (group: { readonly item: (typeof around)[number] }): string =>
-    group.item.interactions.map((def) => def.id).join();
+  const verbsOf = (item: (typeof around)[number]): string =>
+    item.interactions.map((def) => def.id).join();
+  const isFar = (item: (typeof around)[number]): boolean =>
+    !nearby.some((near) => near.objectId === item.objectId);
 
-  /** Everything on offer, in reach first, each with its verbs. */
-  const groups = around
-    .map((item) => ({
-      item,
-      name: objectLabel(item.kind),
-      far: !nearby.some((near) => near.objectId === item.objectId),
-    }))
-    .filter((group) => group.item.interactions.length > 0)
+  const shown = around
+    .filter((item) => item.interactions.length > 0)
     /* Two pairs of slippers offering the same thing are one line: the nearer. */
     .filter(
-      (group, index, all) =>
-        all.findIndex((other) => other.name === group.name && verbsOf(other) === verbsOf(group)) ===
-        index,
+      (item, index, all) =>
+        all.findIndex(
+          (other) =>
+            objectLabel(other.kind) === objectLabel(item.kind) && verbsOf(other) === verbsOf(item),
+        ) === index,
     );
-  const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
-  /** Some of it is a walk away, which the footprints mark and one line explains. */
-  const someFar = groups.some((group) => group.far);
+  const total = shown.reduce((sum, item) => sum + item.interactions.length, 0);
 
   const run = (objectId: string, verb: InteractionVerb): void => {
     tap();
@@ -326,63 +320,15 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         }
       />
 
-      <Sheet
+      <AroundSheet
         open={sheetOpen}
-        title={
-          groups.length > 1
-            ? ACTION_COPY.aroundYou
-            : (objectHeading(target.kind) ?? VERB_LABEL[first.verb])
-        }
+        near={shown.filter((item) => !isFar(item))}
+        far={shown.filter(isFar)}
         onClose={() => {
           setSheetOpen(false);
         }}
-        testId="verb-sheet"
-        half
-      >
-        <div className={styles.verbs}>
-          {someFar ? <p className={styles.sheetLine}>{ACTION_COPY.goToHint}</p> : null}
-          {groups.map((group, groupIndex) => (
-            <Fragment key={group.item.objectId}>
-              {groups.length > 1 && group.name !== undefined ? (
-                <h3 className={styles.sheetGroup}>{objectHeading(group.item.kind)}</h3>
-              ) : null}
-              {group.item.interactions.map((def, index) => {
-                const Mark = markFor(def.id, def.verb);
-                return (
-                  <button
-                    key={`${group.item.objectId}-${def.id}`}
-                    type="button"
-                    className={styles.verb}
-                    data-testid={group.far ? 'choice-far' : 'choice-near'}
-                    /* The stagger reads as one list, not one list per object,
-                       so it keeps counting across the groups. Capped so a
-                       kitchen full of things is not half a second late. */
-                    style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
-                    onClick={() => {
-                      setSheetOpen(false);
-                      run(group.item.objectId, def.verb);
-                    }}
-                  >
-                    <span className={row.mark} aria-hidden>
-                      <Mark size={20} />
-                    </span>
-                    <span className={row.text}>
-                      <span className={row.name}>{def.tag}</span>
-                      {/* Flavour, and it has to read as flavour, not as an order. */}
-                      <span className={row.line}>{def.label}</span>
-                    </span>
-                    {group.far ? (
-                      <span className={row.end} aria-hidden>
-                        <Footprints size={18} />
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </Fragment>
-          ))}
-        </div>
-      </Sheet>
+        onPick={run}
+      />
     </>
   );
 }

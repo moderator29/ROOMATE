@@ -44,7 +44,7 @@ test('a text field in the flat keeps W, A, S, D and every other game key', async
    */
   await page.getByTestId('phone-key').click({ force: true });
   await page.getByTestId('phone-place-mates').click({ force: true });
-  await page.getByTestId('phone-app-messages').click({ force: true });
+  await page.getByRole('tab', { name: /^Messages/ }).click({ force: true });
   await page.getByTestId('phone-new-chat').click({ force: true });
   await page.getByTestId('phone-contact').first().click({ force: true });
   await expect(page.getByTestId('phone-conversation')).toBeVisible();

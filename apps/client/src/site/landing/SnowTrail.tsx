@@ -139,9 +139,15 @@ export function SnowTrail(): React.JSX.Element {
       if (marks.length > MOST_POINTS) marks.shift();
       if (frame === 0) frame = window.requestAnimationFrame(draw);
     };
+    /* A mouse would otherwise pick the picture up and carry it off. */
+    const stay = (event: Event): void => {
+      event.preventDefault();
+    };
+    stage.addEventListener('dragstart', stay);
     stage.addEventListener('pointerdown', mark, { passive: true });
     stage.addEventListener('pointermove', mark, { passive: true });
     return () => {
+      stage.removeEventListener('dragstart', stay);
       stage.removeEventListener('pointerdown', mark);
       stage.removeEventListener('pointermove', mark);
       window.cancelAnimationFrame(frame);

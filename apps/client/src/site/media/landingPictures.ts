@@ -61,5 +61,12 @@ export const FLAT_FIRST = { wide: [52, 45], tall: [46, 52] } as const;
 /** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
 export const YOU = `${AT}/you.webp`;
 
-/** Full-length flatmates on nothing, for the rent. */
-export const CUTOUT = (id: string): string => `/assets/portraits/${id}-body.png`;
+/** Everybody at full length on nothing, all standing on one line, with their own shadow. */
+export const CUTOUT = (id: string): string => `${AT}/cast/${id}.webp`;
+
+/** The same raccoon, poked. One of them has not got a second pose. */
+export const POKED = (id: string): string =>
+  id === 'cryptodegen' ? CUTOUT(id) : `${AT}/cast/${id}-poked.webp`;
+
+/** The breakfast somebody ate. */
+export const BOWL = `${AT}/bowl.webp`;

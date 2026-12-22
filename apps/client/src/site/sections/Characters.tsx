@@ -19,7 +19,7 @@ import { useSiteAccount } from '../account/siteAccount.ts';
 import { ACTS } from '../characters/acts.ts';
 import { profiles } from '../characters/profiles.ts';
 import { CHARACTERS } from '../copy/sections.ts';
-import { Still } from '../media/Still.tsx';
+import { CUTOUT, POKED } from '../media/landingPictures.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { lessMotion } from '../day/useScene.ts';
 import { useInView } from '../useInView.ts';
@@ -30,7 +30,6 @@ import styles from './characters.module.css';
 
 /** Who is at the front to begin with: one with company on both sides. */
 const START = 2;
-const SIZES = '(max-width: 700px) 70vw, 420px';
 
 export function Characters(): React.JSX.Element {
   const cast = useMemo(() => profiles(), []);
@@ -146,21 +145,23 @@ export function Characters(): React.JSX.Element {
                     }}
                   >
                     <span className={styles.pose}>
-                      <Still
-                        id={act.still}
-                        spare={one.body}
+                      <img
+                        src={CUTOUT(one.id)}
                         alt=""
-                        sizes={SIZES}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
                         className={styles.cut}
                       />
                     </span>
                     {isFront ? (
                       <span className={cx(styles.pose, styles.second)}>
-                        <Still
-                          id={act.poked}
-                          spare={one.body}
+                        <img
+                          src={POKED(one.id)}
                           alt=""
-                          sizes={SIZES}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
                           className={styles.cut}
                         />
                       </span>

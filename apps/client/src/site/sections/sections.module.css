@@ -146,6 +146,48 @@
   }
 }
 
+/*
+ * Orange straight into blue is mud. Dusk goes down through rose and violet,
+ * the way a sky does, on both sides of the join.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dusk::after,
+    .evening::before {
+      animation-name: sunset;
+    }
+
+    /* Not before its turn: a short section wears both sheets at once. */
+    .dusk::after {
+      animation-fill-mode: forwards;
+    }
+  }
+}
+
+@keyframes sunset {
+  from {
+    background: var(--site-dusk);
+    opacity: 1;
+  }
+
+  35% {
+    background: color-mix(in oklch, var(--site-dusk) 65%, var(--site-evening));
+  }
+
+  60% {
+    background: color-mix(in oklch, var(--site-dusk) 36%, var(--site-evening));
+  }
+
+  80% {
+    background: color-mix(in oklch, var(--site-dusk) 14%, var(--site-evening));
+  }
+
+  to {
+    background: var(--site-evening);
+    opacity: 1;
+  }
+}
+
 @keyframes hour-leaves {
   from {
     opacity: 1;

@@ -52,16 +52,14 @@
 .share {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: calc(var(--name) + var(--cat) * 0.3);
   margin: 0;
 }
 
+/* Centred by a transform, so a count that changes its width moves no layout. */
 .number {
-  display: block;
+  position: absolute;
+  bottom: calc(var(--name) + var(--cat) * 0.3);
+  left: 50%;
   font-size: min(96cqh, 142cqw / var(--digits));
   font-stretch: var(--site-wide);
   font-weight: 900;
@@ -69,7 +67,7 @@
   letter-spacing: -0.07em;
   text-indent: -0.05em;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
 }
 
 .each {
@@ -214,13 +212,6 @@
   animation: due var(--motion-cinema) var(--ease-enter);
 }
 
-@keyframes due {
-  from {
-    opacity: 0;
-    transform: translateY(0.18em);
-  }
-}
-
 @media (max-width: 380px) {
   .foot > button {
     padding: 0 16px;
@@ -233,9 +224,9 @@
     --cat: min(27cqw, 42cqh);
   }
 
-  .share {
-    justify-content: center;
-    padding-bottom: calc(var(--name) + var(--cat) * 1.05);
+  .number {
+    bottom: calc(50% + (var(--name) + var(--cat) * 1.05) / 2);
+    transform: translate(-50%, 50%);
   }
 
   .friends {

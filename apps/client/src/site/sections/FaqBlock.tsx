@@ -2,14 +2,15 @@
  * Three in the morning: the questions people lie awake with. Choosing one
  * opens the fridge: a dark room, one tall beam of light with the answer in
  * it, and whoever was already standing there. On a wide screen the light
- * fills the right side; on a phone it opens under the question.
+ * fills the right side; on a phone it opens under the question. The missing
+ * breakfast is in there too, behind one of them.
  */
 
 import { useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { FAQ, FAQ_ON_LANDING } from '../copy/faq.ts';
 import { FAQ_BLOCK } from '../copy/story.ts';
-import { CUTOUT } from '../media/landingPictures.ts';
+import { BOWL, CUTOUT } from '../media/landingPictures.ts';
 import { SiteLink } from '../SiteLink.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
@@ -24,6 +25,7 @@ const AWAKE = ['freeloader', 'nightowl', 'bosslady', 'boss'] as const;
 
 export function FaqBlock(): React.JSX.Element {
   const [open, setOpen] = useState(ITEMS[0]?.id);
+  const [found, setFound] = useState(false);
   return (
     <section
       id="s-faq"
@@ -63,6 +65,24 @@ export function FaqBlock(): React.JSX.Element {
                     loading="lazy"
                     decoding="async"
                   />
+                  {item.id === FAQ_BLOCK.bowl.on ? (
+                    <button
+                      type="button"
+                      className={styles.bowl}
+                      aria-label={FAQ_BLOCK.bowl.label}
+                      onClick={() => {
+                        setFound(true);
+                      }}
+                      data-testid="site-bowl"
+                    >
+                      <img src={BOWL} alt="" loading="lazy" decoding="async" />
+                    </button>
+                  ) : null}
+                  {item.id === FAQ_BLOCK.bowl.on && found ? (
+                    <p className={styles.owns} role="status">
+                      {FAQ_BLOCK.bowl.says}
+                    </p>
+                  ) : null}
                 </div>
               </li>
             );

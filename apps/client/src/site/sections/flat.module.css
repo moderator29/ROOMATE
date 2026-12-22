@@ -14,7 +14,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 100svh;
+  height: 130svh;
   background: var(--site-snow);
   content: '';
   pointer-events: none;
@@ -26,7 +26,7 @@
     .flat::after {
       animation: whiten linear both;
       animation-timeline: view();
-      animation-range: exit 0% exit 70%;
+      animation-range: contain 93% exit 32%;
     }
   }
 }
@@ -62,19 +62,21 @@
 }
 
 .brick {
-  clip-path: polygon(
-    evenodd,
-    0 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 0,
-    var(--x) var(--y),
-    var(--x) var(--y2),
-    var(--x2) var(--y2),
-    var(--x2) var(--y),
-    var(--x) var(--y)
-  );
+  /* Two bands of nothing, across and down: the hole is where they cross. A
+     clip-path would be cheaper, but at some sizes Chrome then takes the wall
+     for a whole one and never paints the room behind it. */
+  mask-image:
+    linear-gradient(
+      90deg,
+      var(--site-ink) var(--x),
+      transparent var(--x) var(--x2),
+      var(--site-ink) var(--x2)
+    ),
+    linear-gradient(
+      var(--site-ink) var(--y),
+      transparent var(--y) var(--y2),
+      var(--site-ink) var(--y2)
+    );
 }
 
 /* The glazing bars stay in front of the room. */

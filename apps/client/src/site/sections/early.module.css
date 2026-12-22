@@ -230,6 +230,15 @@ button.row {
   }
 }
 
+/* Beside each other they are one screen, whatever the screen. */
+@media (min-width: 901px) {
+  .porch {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+  }
+}
+
 /* A phone on its side: the words on the left, the panel on the right. */
 @media (max-height: 560px) and (min-width: 640px) {
   .porch {

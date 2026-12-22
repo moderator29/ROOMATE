@@ -10,12 +10,14 @@ const REACH = 0.85;
 const SHOVE = 0.34;
 const TIP_DEG = 16;
 const BACK_MS = 900;
-const SPRING = 'cubic-bezier(0.2, 1.7, 0.35, 1)';
 
 /** Makes every `[data-letter]` in the title loose; returns how to stop. */
 export function loosen(area: HTMLElement, title: HTMLElement): () => void {
   const letters = [...title.querySelectorAll<HTMLElement>('[data-letter]')];
   const pushed = new WeakMap<HTMLElement, Animation>();
+  const css = getComputedStyle(title);
+  const out = css.getPropertyValue('--ease-enter').trim();
+  const back = css.getPropertyValue('--ease-chaos').trim();
   let last = 0;
   const push = (event: PointerEvent): void => {
     /* One look at the letters every other frame is plenty. */
@@ -38,11 +40,11 @@ export function loosen(area: HTMLElement, title: HTMLElement): () => void {
         letter,
         letter.animate(
           [
-            { transform: 'none', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+            { transform: 'none', easing: out },
             {
               transform: `translate(${(dx * go).toFixed(1)}px, ${(dy * go).toFixed(1)}px) rotate(${tip.toFixed(1)}deg)`,
               offset: 0.18,
-              easing: SPRING,
+              easing: back,
             },
             { transform: 'none' },
           ],

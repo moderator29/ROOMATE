@@ -1210,6 +1210,7 @@ export const SHELL_COPY = {
   'travel.arrived.free': 'Cost you nothing but time',
   'travel.arrived.time': 'Day {day}, {time}',
   'travel.arrived.walkin': 'Walk in',
+  'travel.arrived.walkup': 'Walk up to the door',
   'travel.arrived.stay': 'Stay on the map',
   'travel.refuse.here': 'You are already here.',
   'travel.refuse.shut': 'Not open to visitors yet.',

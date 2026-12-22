@@ -21,7 +21,7 @@ import { LaneFixtures } from './LaneFixtures.tsx';
 import { LaneCars } from './LaneCars.tsx';
 import { LaneFolk } from './LaneFolk.tsx';
 
-/** How many lamps light the ground at night: the nearest to where the viewer stands. */
+/** How many lamps light the ground at night, unless a place asks for fewer: the nearest to where the viewer stands. */
 const LIT_LAMPS = 8;
 
 export interface LeafyLaneViewProps {
@@ -32,6 +32,8 @@ export interface LeafyLaneViewProps {
   readonly hour: number;
   /** Where the viewer is, for which lamps throw real light after dark. */
   readonly focus: { readonly x: number; readonly z: number };
+  /** How many street lamps throw real light. */
+  readonly lamps?: number;
   /** People and cars: off for a bare architecture shot. */
   readonly life?: boolean;
 }
@@ -81,6 +83,7 @@ export function LeafyLaneView({
   night,
   hour,
   focus,
+  lamps = LIT_LAMPS,
   life = true,
 }: LeafyLaneViewProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
@@ -121,8 +124,8 @@ export function LeafyLaneView({
           (a, b) =>
             Math.hypot(a.x - focus.x, a.z - focus.z) - Math.hypot(b.x - focus.x, b.z - focus.z),
         )
-        .slice(0, LIT_LAMPS),
-    [lane, focus.x, focus.z],
+        .slice(0, lamps),
+    [lane, lamps, focus.x, focus.z],
   );
 
   return (

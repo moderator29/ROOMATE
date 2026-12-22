@@ -64,6 +64,7 @@ import {
   REST,
   LOOK_SCALE,
   STRIDES,
+  HEAD_ACTS,
   GAIT_FEEL,
   CARRY_WEIGHT,
   GAIT_MANNER,
@@ -139,7 +140,7 @@ import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
-import { keepForegroundAt } from './camera/foregroundFade.ts';
+import { keepForegroundAt, keepSeatOf } from './camera/foregroundFade.ts';
 import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
@@ -715,6 +716,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      headActs: (HEAD_ACTS as readonly string[]).includes(current.current),
       standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
       acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
@@ -1886,6 +1888,7 @@ export function CharacterRig({
     [characterId, makesWay, motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
+  useEffect(() => () => keepSeatOf(spot, null), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
   /** Up on the pavement or down on the road (`walk/ground.ts`). */
@@ -1952,6 +1955,9 @@ export function CharacterRig({
     }
     const k = settled.current;
     const tipper = buildGroup.current;
+
+    /* What he sits on is not cleared from in front of the lens with him on it. */
+    if (!player) keepSeatOf(spot, seat === null || k <= 0.001 ? null : seat.origin);
 
     if (seat === null || k <= 0.001) {
       anchor.current = null;

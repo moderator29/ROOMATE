@@ -19,7 +19,9 @@ import {
   FERN_CLOSE,
   FERN_CLOSE_ARRIVAL,
   FERN_CLOSE_ORIGIN,
+  FERN_CLOSE_PORCHES,
   LAMPS,
+  PORCH_LIGHT,
   getWeather,
 } from '@roomate/content';
 import { lampGlow } from '@roomate/sim';
@@ -35,6 +37,8 @@ const CLOSE = { ...FERN_CLOSE, walkers: 3 } as const;
 const SKY_RADIUS = 92;
 /** The light follows the season's own hour a quarter of an hour at a time, not every tick. */
 const STEPS_AN_HOUR = 4;
+/** Two fewer street lamps throw light than on the lane alone: the doors' own two take their place. */
+const STREET_LAMPS = 6;
 
 export function FernClosePlace({
   focusRef,
@@ -64,8 +68,21 @@ export function FernClosePlace({
       />
       <GameSky hour={hour} radius={SKY_RADIUS} />
       <group position={[-FERN_CLOSE_ORIGIN.x, 0, -FERN_CLOSE_ORIGIN.z]}>
-        <LeafyLaneView def={CLOSE} night={night} hour={hour} focus={lit} />
+        <LeafyLaneView def={CLOSE} night={night} hour={hour} focus={lit} lamps={STREET_LAMPS} />
       </group>
+      {/* Over each front door, by the season's own dark: every visit begins on one of these steps. */}
+      {night > 0.2
+        ? FERN_CLOSE_PORCHES.map(({ id, x, z }) => (
+            <pointLight
+              key={id}
+              position={[x, PORCH_LIGHT.up, z]}
+              color={PORCH_LIGHT.colour}
+              intensity={PORCH_LIGHT.candela * night}
+              distance={PORCH_LIGHT.reach}
+              decay={2}
+            />
+          ))
+        : null}
     </>
   );
 }

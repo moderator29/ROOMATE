@@ -31,6 +31,7 @@ import {
   TERN_LANDING_12,
   TERN_LOBBY,
   kitchen3amPlay,
+  streetScenePassing,
   type CharacterId,
   type DirectedScene,
   type InteriorDef,
@@ -201,6 +202,15 @@ describe('the scripted beats', () => {
   const scripts: [string, Script, (typeof PITCH2_SHOTS)[number] | null][] = [
     ['gate', GATE_SCENE, null],
     ['street', STREET_SCENE, null],
+    ['the street in the game', streetScenePassing('boss'), null],
+    /* The player can be any of its five, and somebody else then takes that part. */
+    ...(['techbro', 'student', 'banker', 'influencer', 'musician'] as const).map(
+      (player): [string, Script, null] => [
+        `the street in the game, played as the ${player}`,
+        streetScenePassing(player),
+        null,
+      ],
+    ),
   ];
   for (const shot of PITCH2_SHOTS) {
     if (shot.scene !== undefined) scripts.push([`film 2 ${shot.id}`, shot.scene, shot]);
@@ -211,7 +221,7 @@ describe('the scripted beats', () => {
         ? layBeats(script.beats, { cast: script.roles, level: 0 })
         : scriptScene(script);
     const flat = script === GATE_SCENE ? FLAT_3B : null;
-    const slide = script === STREET_SCENE ? STREET_SCENE.ice.slideM : undefined;
+    const slide = 'ice' in script ? script.ice.slideM : undefined;
     const blocking = blockScene(laid.directions, script, flat, laid.endMs, slide);
     const lead = shot?.scene?.fromS ?? 0;
     const seconds = shot?.seconds ?? laid.endMs / 1000;

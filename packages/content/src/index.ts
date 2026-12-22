@@ -56,6 +56,7 @@ export * from './graphics.js';
 export * from './render/look.js';
 export * from './render/citySky.js';
 export * from './render/homeLight.js';
+export * from './render/eveningHome.js';
 export * from './perf/budgets.js';
 export * from './perf/vehicleBudgets.js';
 export * from './perf/assetBudgets.js';

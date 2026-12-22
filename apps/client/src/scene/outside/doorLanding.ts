@@ -39,7 +39,7 @@ export interface DoorOut {
 /** A place with a roof of its own building over it: a close or a street has none. */
 function isIndoors(place: string): boolean {
   const there = interiorAt(place);
-  return there !== null && interiorSetting(there.id).ownGrounds !== true;
+  return there !== null && interiorSetting(there.id).openAir !== true;
 }
 
 /** A home's doors onto a landing indoors, in the walls that are drawn behind the room. */

@@ -14,10 +14,17 @@
  * no ids. `wallFadeAt` is the same test in TypeScript, for the tests.
  */
 
-import { Vector3, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { CAMERA_INDOOR } from '@roomate/content';
 
 type Vec3 = readonly [number, number, number];
+/** The room he is in, on the plan: `[west, east, north, south]` lines of its walls. */
+export type FadeRoom = readonly [number, number, number, number];
+
+/** Nobody has said which room: no wall is spared. */
+export const NO_ROOM: FadeRoom = [-1e6, 1e6, -1e6, 1e6];
+/** How far into the room from a wall's own line its face, its trim and what hangs on it reach. */
+const WALL_REACH = 0.3;
 
 /** The shared uniforms, written each frame by `WallFade`. */
 export const wallFadeUniforms = {
@@ -28,7 +35,25 @@ export const wallFadeUniforms = {
   uFadeMargin: { value: CAMERA_INDOOR.fadeMargin },
   uFadeSoft: { value: CAMERA_INDOOR.fadeSoftness },
   uFadeMost: { value: CAMERA_INDOOR.fadeMost },
+  /** `FadeRoom`, set by a home that knows its rooms. */
+  uFadeRoom: { value: new Vector4(...NO_ROOM) },
 };
+
+/**
+ * Whether a point is on a wall of his own room that the lens stands inside
+ * of. Such a wall can be nearer the lens than he is, along his side, and is
+ * never between the two of them: taken away it left the street showing past
+ * a ragged edge wherever he stood against an outside wall.
+ */
+export function wallSpared(point: Vec3, eye: Vec3, room: FadeRoom): boolean {
+  const [west, east, north, south] = room;
+  return (
+    (point[0] < west + WALL_REACH && eye[0] > west + WALL_REACH) ||
+    (point[0] > east - WALL_REACH && eye[0] < east - WALL_REACH) ||
+    (point[2] < north + WALL_REACH && eye[2] > north + WALL_REACH) ||
+    (point[2] > south - WALL_REACH && eye[2] < south - WALL_REACH)
+  );
+}
 
 /**
  * How faded a point on a wall is, 0 (whole) to `fadeMost`: how far it sits
@@ -41,7 +66,9 @@ export function wallFadeAt(
   focus: Vec3,
   strength = 1,
   { fadeMargin, fadeSoftness, fadeMost } = CAMERA_INDOOR,
+  room: FadeRoom = NO_ROOM,
 ): number {
+  if (wallSpared(point, eye, room)) return 0;
   const dx = focus[0] - eye[0];
   const dz = focus[2] - eye[2];
   const span = Math.hypot(dx, dz);
@@ -63,6 +90,7 @@ uniform float uFadeStrength;
 uniform float uFadeMargin;
 uniform float uFadeSoft;
 uniform float uFadeMost;
+uniform vec4 uFadeRoom;
 float wallFadeBayer(vec2 p) {
   ivec2 q = ivec2(mod(p, 4.0));
   int i = q.x + q.y * 4;
@@ -75,7 +103,14 @@ const FRAGMENT_BODY = /* glsl */ `
 if (uFadeStrength > 0.0) {
   vec2 fadeLine = uFadeFocus.xz - uFadeEye.xz;
   float fadeSpan = length(fadeLine);
-  if (fadeSpan > 0.001) {
+  vec2 fadeAt = ${VARYING}.xz;
+  const float fadeReach = ${WALL_REACH.toFixed(3)};
+  bool fadeSpared =
+    (fadeAt.x < uFadeRoom.x + fadeReach && uFadeEye.x > uFadeRoom.x + fadeReach) ||
+    (fadeAt.x > uFadeRoom.y - fadeReach && uFadeEye.x < uFadeRoom.y - fadeReach) ||
+    (fadeAt.y < uFadeRoom.z + fadeReach && uFadeEye.z > uFadeRoom.z + fadeReach) ||
+    (fadeAt.y > uFadeRoom.w - fadeReach && uFadeEye.z < uFadeRoom.w - fadeReach);
+  if (fadeSpan > 0.001 && !fadeSpared) {
     float before = dot(uFadeFocus.xz - ${VARYING}.xz, fadeLine) / fadeSpan;
     float fade = smoothstep(0.0, 1.0, clamp((before - uFadeMargin) / max(uFadeSoft, 0.001), 0.0, 1.0));
     if (fade * uFadeMost * uFadeStrength > wallFadeBayer(gl_FragCoord.xy)) discard;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_INDOOR } from '@roomate/content';
-import { wallFadeAt } from './wallFade.ts';
+import { NO_ROOM, wallFadeAt, wallSpared, type FadeRoom } from './wallFade.ts';
 
 const EYE = [0, 2.2, 4] as const;
 const FOCUS = [0, 0.85, 0] as const;
@@ -46,5 +46,29 @@ describe('near walls fade, never cut', () => {
 
   it('is off when the rig turns it off (the map stops)', () => {
     expect(wallFadeAt([0, 1.2, 2.5], EYE, FOCUS, 0)).toBe(0);
+  });
+
+  describe('in a room whose walls are known', () => {
+    /* He stands against the outside wall, in the north-west; the lens is past the south and east walls. */
+    const room: FadeRoom = [0, 5.6, 12.6, 18];
+    const eye = [6, 2.16, 18.4] as const;
+    const him = [0.8, 0.7, 13.6] as const;
+    const at = (x: number, z: number): number =>
+      wallFadeAt([x, 1.2, z], eye, him, 1, CAMERA_INDOOR, room);
+
+    it('keeps the wall along his side, right down to the corner nearest the lens', () => {
+      for (let z = 12.7; z < 17.6; z += 0.1) expect(at(0.15, z), z.toFixed(1)).toBe(0);
+      expect(wallFadeAt([0.15, 1.2, 17], eye, him)).toBe(1);
+    });
+
+    it('still takes away the walls the lens is outside of', () => {
+      expect(at(5.6, 16)).toBe(1);
+      expect(at(3, 18)).toBe(1);
+      expect(wallSpared([5.6, 1.2, 16], eye, room)).toBe(false);
+    });
+
+    it('spares nothing where nobody has said which room it is', () => {
+      expect(wallSpared([0.15, 1.2, 17], eye, NO_ROOM)).toBe(false);
+    });
   });
 });

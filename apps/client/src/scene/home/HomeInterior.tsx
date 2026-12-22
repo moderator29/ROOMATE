@@ -29,7 +29,7 @@ import { Scenery } from '../props/Prop.tsx';
 import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
-import { wallFadeUniforms } from '../camera/wallFade.ts';
+import { NO_ROOM, wallFadeUniforms } from '../camera/wallFade.ts';
 import { BodyShades } from './BodyShades.tsx';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
@@ -148,6 +148,14 @@ export function HomeInterior({
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);
   const room = home.rooms.find((r) => r.id === here) ?? home.rooms[0];
+  /* A wall of his own room that the lens stands inside of is never in the way. */
+  useEffect(() => {
+    if (room === undefined) return undefined;
+    wallFadeUniforms.uFadeRoom.value.set(room.x[0], room.x[1], room.z[0], room.z[1]);
+    return () => {
+      wallFadeUniforms.uFadeRoom.value.set(...NO_ROOM);
+    };
+  }, [room]);
   return (
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}

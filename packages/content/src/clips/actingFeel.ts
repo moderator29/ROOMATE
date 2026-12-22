@@ -13,6 +13,12 @@ export const LOOK_AT = {
   eyes: 0.2,
   /** The most the neck and head turn, radians either way: past it the body should turn. */
   maxYaw: 1.1,
+  /**
+   * The furthest a face is ever turned from its own chest, radians, by
+   * everything together: the clip, the look and the feeling. Each was inside
+   * its own limit and the sum went right round (the Freeloader, 22 December).
+   */
+  mostYaw: 1.13,
   /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
   sippingShare: 0.1,
   /** The same for the feeling's own lean of his back. */

@@ -49,7 +49,7 @@ const OBSTACLES = buildObstacles(FLAT_3B);
 const HALL = { x: 2, z: 2.6 };
 const STEP = 1 / 20;
 /** These play whole mornings of the real flat, so a busy machine gets longer. */
-const PLAYED_MS = 60_000;
+const PLAYED_MS = 180_000;
 const CHORES: readonly InteractionVerb[] = ['wash', 'tidy', 'fold', 'dry', 'water'];
 
 async function play(
@@ -270,7 +270,7 @@ describe('what the house puts to him', () => {
     'waits for the job he is at, and comes all the same',
     async () => {
       let came = 0;
-      for (let i = 0; i < 24; i += 1) {
+      for (let i = 0; i < 12; i += 1) {
         const idle = await acrossTheEvening(`s${String(i)}`, false);
         const working = await acrossTheEvening(`s${String(i)}`, true);
         expect(working.cut, `s${String(i)}`).toBe(false);

@@ -161,6 +161,13 @@ export const FUR_LIFE = {
     longestFrame: 0.1,
   },
   /**
+   * How far a tail may swing before it caves in, measured on each model
+   * (`tailRoom`): never past `most` radians, looked for in steps this big,
+   * and only while it keeps this share of its volume. The first `free` of
+   * that is untouched; the rest eases off.
+   */
+  room: { most: 1.2, step: 0.05, keeps: 0.88, free: 0.5 },
+  /**
    * A big belly (`GaitManner.belly`), hung on a spring of its own: where its
    * middle is off the hips (up, forward) and how far round it reaches (across,
    * up, deep), then how far it goes to either side, up and down with a step

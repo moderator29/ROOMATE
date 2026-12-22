@@ -17,6 +17,7 @@ import {
   FurDriver,
   followFur,
   injectFur,
+  shadeInside,
   installFur,
   markFur,
   type FurUniforms,
@@ -176,6 +177,16 @@ describe('a raccoon’s tail and ears', () => {
     expect(shader.vertexShader.split('uniform float roomateFurTail;').length - 1).toBe(1);
     expect(shader.vertexShader.split('float tailW').length - 1).toBe(1);
     expect(shader.uniforms['roomateFurTail']).toBe(second.roomateFurTail);
+  });
+
+  it('shades the inside of his sleeves, once however often it is asked', () => {
+    const shader = { fragmentShader: 'void main() {\n#include <map_fragment>\n}' };
+    shadeInside(shader);
+    shadeInside(shader);
+    expect(shader.fragmentShader.split('!gl_FrontFacing').length - 1).toBe(1);
+    expect(shader.fragmentShader.indexOf('!gl_FrontFacing')).toBeGreaterThan(
+      shader.fragmentShader.indexOf('#include <map_fragment>'),
+    );
   });
 
   it('compiles once on a material installed twice (a crowd slot re-mounted)', () => {

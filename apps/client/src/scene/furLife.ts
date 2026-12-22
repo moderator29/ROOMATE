@@ -202,6 +202,20 @@ export function injectFur(
 }
 
 /**
+ * The inside of him is in shade. His skin is drawn on both sides, so up a
+ * sleeve the back of the cloth was as bright as its front, and a gaping hem
+ * read as a torn flap.
+ */
+export function shadeInside(shader: { fragmentShader: string }): void {
+  const shade = `if (!gl_FrontFacing) diffuseColor.rgb *= ${FUR_LIFE.insideShade.toFixed(2)};`;
+  if (shader.fragmentShader.includes(shade)) return;
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    `#include <map_fragment>\n  ${shade}`,
+  );
+}
+
+/**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns
  * the uniforms a `FurDriver` writes, or null when there is nothing to move.
@@ -246,6 +260,7 @@ const installed = new WeakMap<Material, FurUniforms>();
 function chainFur(material: Material, made: FurUniforms): void {
   joinFamily(material, 'fur', (shader) => {
     injectFur(shader, made);
+    shadeInside(shader);
   });
   material.needsUpdate = true;
 }

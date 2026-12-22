@@ -115,6 +115,19 @@ export interface GiftRequest {
 }
 
 /**
+ * The name a session goes by in the wallet's own checks.
+ *
+ * Those checks want a username, which starts with a letter or a digit. A
+ * session id is random and about one in thirty starts with `-` or `_`:
+ * used raw, every gift to that player was refused as a bad name (found when
+ * a test's random id happened to start with one). A fixed letter in front
+ * makes every session id a name, and keeps two different ids different.
+ */
+function handleOf(sessionId: string): string {
+  return normaliseUsername(`p${sessionId}`);
+}
+
+/**
  * Decide one gift, in the order a player would feel the refusals.
  *
  * The last check is `reviewSend` from `packages/sim` — the same review the
@@ -150,7 +163,7 @@ export function reviewGift(request: GiftRequest): GiftVerdict {
   if (tally.totalMinor + gift.amountMinor > GIFT_GUARD.dayCapMinor) {
     return { ok: false, code: 'day-cap' };
   }
-  const toName = normaliseUsername(request.toId);
+  const toName = handleOf(request.toId);
   const already = tally.perPlayer[toName] ?? 0;
   if (already + gift.amountMinor > GIFT_GUARD.perPlayerDayCapMinor) {
     return { ok: false, code: 'player-cap' };
@@ -162,7 +175,7 @@ export function reviewGift(request: GiftRequest): GiftVerdict {
     gift.amountMinor,
     gift.note,
     dayOf(request.now),
-    request.from.muted.map(normaliseUsername),
+    request.from.muted.map(handleOf),
   );
   if (!canSend(review)) {
     const stop = review.findings.find((finding) => finding.level === 'stop');
@@ -209,7 +222,7 @@ export function noteGift(
   now: number,
 ): SocialState {
   const tally = tallyFor(state, now);
-  const toName = normaliseUsername(toId);
+  const toName = handleOf(toId);
   return {
     ...state,
     lastGiftAt: now,

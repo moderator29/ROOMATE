@@ -40,6 +40,25 @@ function ask(overrides: Partial<GiftRequest> = {}): GiftRequest {
   };
 }
 
+describe('a session id is random', () => {
+  it('can be given to whatever it starts with: a dash, an underscore, a capital', () => {
+    for (const toId of ['-Ab3dE_9x', '_zzZ-0aQ1', 'Q-_-_-_-q', 'bbbbbbbbb']) {
+      expect(reviewGift(ask({ toId })), toId).toMatchObject({ ok: true });
+    }
+  });
+
+  it('still keeps the day’s tally per player, and a mute, for such an id', () => {
+    const toId = '_zzZ-0aQ1';
+    const given = noteGift(freshSocial(NOW), toId, GIFT_GUARD.perPlayerDayCapMinor, NOW);
+    const later = NOW + GIFT_GUARD.cooldownMs + 1;
+    expect(reviewGift(ask({ toId, from: given, now: later }))).toEqual({
+      ok: false,
+      code: 'player-cap',
+    });
+    expect(reviewGift(ask({ toId: 'bbbbbbbbb', from: given, now: later })).ok).toBe(true);
+  });
+});
+
 describe('the price of a gift comes from the server', () => {
   it('reads every amount out of its own table', () => {
     expect(priceOf('brew')?.amountMinor).toBe(brew.amountMinor);

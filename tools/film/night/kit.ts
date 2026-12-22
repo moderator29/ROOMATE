@@ -69,6 +69,33 @@ function mouth(who: string, said: readonly Said[], t: number): number {
   return 0;
 }
 
+/** Who is speaking at `t`, if anybody. */
+function speaker(said: readonly Said[], t: number): string | undefined {
+  const now = said.find((one) => t >= one.t - TURN_S && t < one.t + lineOf(one.id).seconds);
+  return now === undefined ? undefined : lineOf(now.id).who;
+}
+
+/** He turns to be seen this long before he speaks. */
+const TURN_S = 0.3;
+/** How far beside the lens a speaker looks, metres: at a friend, not at the viewer. */
+const BESIDE_M = 0.45;
+
+/** Just beside the lens, at a raccoon's height, so whoever speaks shows his face. */
+function besideLens(cam: StillLens): StillLens['pos'] {
+  const [x, , z] = cam.pos;
+  const [dx, dz] = [cam.look[0] - x, cam.look[2] - z];
+  const far = Math.hypot(dx, dz);
+  return [
+    x + (dz / far) * BESIDE_M,
+    SPEAKER_EYES_M + (cam.look[1] - SPEAKER_CHEST_M),
+    z - (dx / far) * BESIDE_M,
+  ];
+}
+
+/** Where a standing speaker's gaze goes, over the height a lens usually aims at, metres. */
+const SPEAKER_EYES_M = 1.1;
+const SPEAKER_CHEST_M = 0.95;
+
 /** A lens held or moved from `t` on, until the next one cuts in. */
 export interface Cut {
   readonly t: number;
@@ -122,16 +149,24 @@ export function staged({ seconds, stage, cuts, beats = [], said = [], flash }: S
     seconds,
     at: (t) => {
       const spec = specAt(stage, beats, t);
+      const cam = lensAt(cuts, seconds, t);
+      const talking = speaker(said, t);
       const lit = flash === undefined || t < flash ? 0 : Math.max(0, 1 - (t - flash) / FLASH.dies);
       return {
         ...spec,
-        cam: lensAt(cuts, seconds, t),
+        cam,
         ...(lit === 0
           ? {}
           : { light: { ...spec.light, fill: (spec.light?.fill ?? 0) + FLASH.fill * lit } }),
         ...(spec.cast === undefined
           ? {}
-          : { cast: spec.cast.map((one) => ({ ...one, talk: mouth(one.id, said, t) })) }),
+          : {
+              cast: spec.cast.map((one) => ({
+                ...one,
+                ...(one.id === talking ? { look: besideLens(cam) } : {}),
+                talk: mouth(one.id, said, t),
+              })),
+            }),
       };
     },
     captions: said.map(({ id, t }) => {

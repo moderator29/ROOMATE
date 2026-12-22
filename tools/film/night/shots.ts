@@ -194,8 +194,9 @@ const KEY: FilmShot = {
         actor('billpayer', STEP.x - 0.5, STEP.z + 0.35, 15, { y: PAVE, face: 'sleepy' }),
         actor('boss', STEP.x + 0.35, STEP.z - 0.1, 10, { y: PAVE, face: 'cheeky' }),
         actor('gymbro', STEP.x + 1.25, STEP.z + 0.2, 350, { y: PAVE, face: 'deadpan' }),
-        actor('freeloader', STEP.x + 2.1, STEP.z + 0.45, 335, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', STEP.x + 2.1, STEP.z + 0.45, 335, { y: PAVE, face: 'happy' }),
       ],
+      light: { fill: 14 },
     },
     said: [
       { id: 'F2-33', t: 0.2 },
@@ -292,7 +293,11 @@ const ROW: FilmShot = {
 
 /* ------------------------------------------------------------ the station */
 
-/** The middle car's three doorways, one raccoon each (`HERO_TRAIN_DOORS`). */
+/**
+ * Platform 1: the last Copper Line train to Larkhill leaves at 00:30. The
+ * platform is laid out as platform 3 is, twenty metres further over. The
+ * second car's three doorways, one raccoon each.
+ */
 const DOORS = [13.65, 19.85, 26.05] as const;
 const TRAIN: FilmShot = {
   id: 'last-train',
@@ -303,10 +308,10 @@ const TRAIN: FilmShot = {
     seconds: 8,
     stage: {
       cast: [
-        actor('boss', DOORS[0], -31.7, 180, { face: 'gasp' }),
-        actor('billpayer', DOORS[1], -31.75, 180, { face: 'deadpan' }),
-        actor('freeloader', DOORS[2], -31.7, 180, { face: 'giggle' }),
-        actor('gymbro', DOORS[1], -34.9, 0, { face: 'gasp' }),
+        actor('boss', DOORS[0], -51.7, 180, { face: 'gasp' }),
+        actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
+        actor('freeloader', DOORS[2], -51.7, 180, { face: 'giggle' }),
+        actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
       ],
     },
     said: [
@@ -315,13 +320,13 @@ const TRAIN: FilmShot = {
     ],
     beats: [{ t: 5.9, cast: { gymbro: { face: 'sad', clip: null } } }],
     cuts: [
-      { t: 0, from: lens([15.6, 1.15, -36.2], [13.75, 0.85, -31.9], 36) },
+      { t: 0, from: lens([15.6, 1.15, -56.2], [13.75, 0.85, -51.9], 36) },
       {
         t: 2.7,
-        from: lens([20.9, 1.12, -36.9], [19.75, 0.78, -32.6], 32),
-        to: lens([20.7, 1.1, -36.4], [19.75, 0.8, -32.6], 30),
+        from: lens([20.9, 1.12, -56.9], [19.75, 0.78, -52.6], 32),
+        to: lens([20.7, 1.1, -56.4], [19.75, 0.8, -52.6], 30),
       },
-      { t: 5.9, from: lens([18.3, 1.05, -33.0], [19.85, 0.95, -34.9], 34) },
+      { t: 5.9, from: lens([18.3, 1.05, -53], [19.85, 0.95, -54.9], 34) },
     ],
   }),
 };

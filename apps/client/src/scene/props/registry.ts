@@ -7,7 +7,7 @@
  * thing in `packages/content` moves the art and the collision together.
  */
 
-import type { GoodsObjectKind, InteriorObjectDef, ObjectKind } from '@roomate/content';
+import type { BuiltKind, InteriorObjectDef } from '@roomate/content';
 import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
@@ -44,8 +44,6 @@ const withLook =
  * they walk into a shop, so `ShopGoods.tsx` draws those and is fetched with
  * the place (`tools/guards/goodsLoadLate.test.ts` keeps it so).
  */
-export type BuiltKind = Exclude<ObjectKind, GoodsObjectKind>;
-
 export const BUILDERS: Record<BuiltKind, PropBuilder> = {
   ...FOOD_BUILDERS,
 

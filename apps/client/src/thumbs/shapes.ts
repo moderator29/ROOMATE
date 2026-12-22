@@ -7,8 +7,13 @@
  * with no model of its own has no picture, and `Thumb` draws nothing.
  */
 
-import { FOOD_PROPS, hasOwnObject, isGoodsKind, placeableFor } from '@roomate/content';
-import type { BuiltKind } from '../scene/props/registry.ts';
+import {
+  type BuiltKind,
+  FOOD_PROPS,
+  hasOwnObject,
+  isGoodsKind,
+  placeableFor,
+} from '@roomate/content';
 
 /** What the prop builders need to draw one free-standing object. */
 export interface PropShape {
@@ -23,9 +28,11 @@ export interface PropShape {
 export function propShapeFor(itemId: string): PropShape | undefined {
   if (hasOwnObject(itemId)) {
     const own = placeableFor(itemId);
+    if (own === undefined) return undefined;
+    const { kind } = own;
     /* No placeable is drawn by a shop good's maker: those come late, with the shop. */
-    if (own === undefined || isGoodsKind(own.kind)) return undefined;
-    return { ...own, kind: own.kind };
+    if (isGoodsKind(kind)) return undefined;
+    return { ...own, kind };
   }
   const food = FOOD_PROPS[itemId];
   if (food === undefined) return undefined;

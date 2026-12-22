@@ -1,4 +1,4 @@
-import type { BuiltKind } from '../../scene/props/registry.ts';
+import type { BuiltKind } from '@roomate/content';
 
 /** One food or thing placed in a still: on the floor, or held by a raccoon. */
 export interface StillFood {

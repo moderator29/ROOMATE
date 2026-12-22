@@ -11,6 +11,7 @@
  * every list here and fails by name when one does not fit.
  */
 
+import type { ObjectKind } from '../apartment/types.js';
 import type { GoodsId, GoodsKind } from './goods.js';
 
 export interface GoodsStocked {
@@ -257,6 +258,9 @@ export const GOODS_BAY_NAMES = Object.keys(GOODS_BAYS) as readonly GoodsBayName[
 
 /** A room object that is the shop's goods: one thing, or a stocked bay of them. */
 export type GoodsObjectKind = GoodsKind | GoodsBayKind;
+
+/** Every other object: what the client can build from the first screen on. */
+export type BuiltKind = Exclude<ObjectKind, GoodsObjectKind>;
 
 /** Whether an object is drawn from the shop's goods, which are fetched with the shop. */
 export const isGoodsKind = (kind: string): kind is GoodsObjectKind => kind.startsWith('goods-');

@@ -70,3 +70,46 @@ export const SEAT_BODY_DEFAULT: SeatBody = {
 export function seatBody(who: CharacterId): SeatBody {
   return SEAT_BODY[who] ?? SEAT_BODY_DEFAULT;
 }
+
+/** The heights over his hip bone, metres, that `SEAT_SPINE` is read at. */
+export const SPINE_HEIGHTS_M = [-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] as const;
+
+/**
+ * The line of his back, sat straight: metres behind his hip bone at each of
+ * `SPINE_HEIGHTS_M`, down the middle of him with his tail left out. It is
+ * what a backrest meets when he leans back on it (`reclineFor`), and it is
+ * read off the shipped models by `seatFit.test.ts`.
+ */
+export const SEAT_SPINE: Readonly<Partial<Record<CharacterId, readonly number[]>>> = {
+  boss: [0.23, 0.22, 0.21, 0.16, 0.25, 0.26, 0.25, 0.23, 0.25],
+  billpayer: [0.14, 0.13, 0.14, 0.15, 0.19, 0.2, 0.21, 0.21, 0.23],
+  freeloader: [0.08, 0.09, 0.1, 0.1, 0.15, 0.17, 0.16, 0.15, 0.18],
+  bosslady: [0.07, 0.09, 0.12, 0.12, 0.12, 0.15, 0.15, 0.15, 0.18],
+  landlord: [0.19, 0.21, 0.24, 0.26, 0.27, 0.26, 0.25, 0.25, 0.24],
+  cryptodegen: [0.15, 0.15, 0.17, 0.15, 0.14, 0.15, 0.18, 0.21, 0.21],
+  nightowl: [0.19, 0.18, 0.23, 0.26, 0.25, 0.19, 0.18, 0.25, 0.29],
+  gymbro: [0.15, 0.2, 0.21, 0.21, 0.2, 0.19, 0.19, 0.24, 0.29],
+  rider: [0.09, 0.07, 0.1, 0.12, 0.12, 0.17, 0.17, 0.16, 0.18],
+  shopkeeper: [0.14, 0.15, 0.16, 0.15, 0.14, 0.19, 0.19, 0.19, 0.22],
+  cook: [0.09, 0.1, 0.1, 0.1, 0.16, 0.17, 0.17, 0.19, 0.2],
+  server: [0.13, 0.13, 0.09, 0.12, 0.16, 0.21, 0.21, 0.21, 0.29],
+  caretaker: [0.1, 0.09, 0.09, 0.13, 0.14, 0.17, 0.16, 0.14, 0.22],
+  meterreader: [0.09, 0.07, 0.06, 0.1, 0.09, 0.15, 0.15, 0.15, 0.14],
+  nurse: [0.12, 0.13, 0.15, 0.11, 0.12, 0.14, 0.14, 0.13, 0.16],
+  student: [0.07, 0.09, 0.12, 0.12, 0.12, 0.15, 0.15, 0.15, 0.18],
+  influencer: [0.17, 0.26, 0.26, 0.26, 0.19, 0.22, 0.27, 0.28, 0.25],
+  musician: [0.1, 0.06, 0.12, 0.16, 0.17, 0.18, 0.17, 0.17, 0.15],
+  techbro: [0.08, 0.08, 0.08, 0.06, 0.11, 0.17, 0.17, 0.18, 0.2],
+  banker: [0.08, 0.09, 0.1, 0.1, 0.12, 0.13, 0.14, 0.14, 0.17],
+};
+
+const SPINE_DEFAULT: readonly number[] = [0.13, 0.13, 0.14, 0.15, 0.16, 0.18, 0.18, 0.18, 0.21];
+
+export function seatSpine(who: CharacterId): readonly number[] {
+  return SEAT_SPINE[who] ?? SPINE_DEFAULT;
+}
+
+/** How far his seat and the small of his back reach behind his hip bone. */
+export function seatOfBack(who: CharacterId): number {
+  return Math.max(...seatSpine(who).slice(0, 4));
+}

@@ -65,7 +65,7 @@ export type AnimHint = (typeof ANIM_HINTS)[number];
  * `packages/sim/src/interact/rest.ts`.
  */
 export const REST = {
-  /** Seconds to lower onto a seat, and to get back up off one. */
+  /** Seconds to ease onto a seat his legs lie out on, and back up off it (`seat.sitDown` for the rest). */
   settleSeconds: 0.6,
   riseSeconds: 0.45,
   /**
@@ -329,6 +329,109 @@ export const REST = {
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.08,
+    /**
+     * How much of a seat's depth is behind his back: the backrest, and on
+     * the boucle sofa the scatter cushions he leans on. Asked by the piece of
+     * the kit that draws it, then its kind and look, then its kind; one not
+     * named has nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
+     */
+    backShareOf: {
+      sofa: 0.595,
+      'sofa/open': 0.31,
+      'kit/luxe/rattan-sofa': 0.3,
+      armchair: 0.175,
+      chair: 0.235,
+      'waiting-bench': 0.145,
+      'gate-seats': 0.16,
+      'park-bench': 0.26,
+      wheelchair: 0.28,
+    } as Readonly<Record<string, number>>,
+    /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
+    backSlopeOf: { 'sofa/open': 0.55 } as Readonly<Record<string, number>>,
+    /**
+     * Leaning back on it (`scene/seatedSpine.ts`): his pelvis rolls back until
+     * his back is on the backrest, between `softLeast` and `softMost` degrees in
+     * upholstery and up to `hardMost` on anything firm. His chest gives back this share of the lean
+     * (`curl`) and his neck and head this one (`level`), so he looks at the room.
+     */
+    recline: {
+      softLeast: 7,
+      softMost: 34,
+      hardMost: 14,
+      curl: 0.5,
+      level: 0.4,
+      /** Of the lean left while a clip has him doing something, and how fast he leans. */
+      busyShare: 0.4,
+      rate: 5,
+    },
+    /**
+     * The way down onto it (`scene/seatStage.ts`, beats in `clips/sit.ts`):
+     * how long, and to get up; where his hips are stood in front of it, past
+     * its front edge; how far they are back and down when he is bent; how far
+     * the cushion gives as he lands; and how much too far he leans back
+     * before he settles.
+     */
+    sitDown: {
+      inSeconds: 2.1,
+      outSeconds: 1.5,
+      /** Times as fast when he has already been sent somewhere. */
+      hurry: 2.2,
+      standOffM: 0.12,
+      /** How far his hips drop while he steps round, so a planted leg reaches. */
+      stepDipM: 0.025,
+      crouchShare: { back: 0.2, down: 0.3 },
+      giveSoftM: 0.035,
+      giveHardM: 0.006,
+      springGain: 1.7,
+      overLean: 0.16,
+    },
+    /** How much of its sway his tail keeps while it is folded up beside him. */
+    tailStirs: 0.08,
+    /** In upholstery his calf dents the front edge: how far past it his knee joint stops. */
+    kneeClearSoftM: 0.045,
+    /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
+    hipOverSoftM: 0.09,
+    soft: ['sofa', 'armchair'] as readonly string[],
+    /**
+     * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
+     * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
+     * what to build to; nothing may pass the `most` values except the kinds
+     * meant to be high or long.
+     */
+    cut: {
+      cushionM: 0.3,
+      depthM: 0.35,
+      /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
+      widthM: 0.75,
+      armrestM: 0.48,
+      mostCushionM: 0.34,
+      mostDepthM: 0.4,
+      except: [
+        'stool',
+        'bar-stool',
+        'lounger',
+        'exam-bed',
+        'deck-steps',
+        'wheelchair',
+      ] as readonly string[],
+    },
+  },
+  /**
+   * Everything else a body touches, cut for a raccoon like `seat.cut`:
+   * heights over the floor, metres. Measured off all twenty bodies on
+   * 22 December; elbows hang at 0.52 to 0.71 standing and 0.56 to 0.67 sat
+   * on a firm 0.30 seat.
+   */
+  cutFor: {
+    bedTopM: 0.34,
+    tableM: 0.56,
+    tableKneeRoomM: 0.5,
+    worktopM: 0.6,
+    /** How far in from the front edge a paw comes down: taps, hob and board belong within it. */
+    worktopReachM: 0.15,
+    stoolM: 0.45,
+    footrestM: 0.28,
+    doorHandleM: 0.62,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

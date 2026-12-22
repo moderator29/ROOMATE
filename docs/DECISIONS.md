@@ -4392,3 +4392,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: how a raccoon sits (lane `motion`)
+
+- **He slouches, because a straight back cannot reach.** With his knees past the front edge of a seat 0.30 high and 0.35 deep his hips stop short of the backrest. His pelvis rolls back until his own back meets the drawn slope (7 to 34 degrees in upholstery, up to 14 on anything firm), his chest gives back half of it and his head levels off.
+- **The lean is worked out per body from a measured table** (`SEAT_SPINE`), never one angle for everybody, and no body is rescaled.
+- **Sitting down takes 2.1 seconds and getting up 1.5**, 0.7 when he has already been sent somewhere. It was 0.6 and 0.45, which was a slide.
+- **What places a staged body runs after his clip**, called by the body itself. The rig joined the frame loop before the model did, so a clip could overwrite planted feet.
+- **Taken from `d21-bodies`, not merged:** the open sofa's model and data, `REST.seat` and `REST.cutFor`, `seatMeasure.ts` and its test, the seat part of `rest.ts` and `restFit.ts`, and the sofa points in `kindPoints.ts`. The glass house's two sofas now have their stand point on the floor in front of them.

@@ -103,8 +103,6 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   washer: model('rm-washer-graphite'),
 };
 
-/** A single bed: the oak frame, so the two bedrooms are not twins. */
-/** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
 /**
  * The single bed, cut into named parts (`tools/world/split-bed.ts`): the
  * model is unchanged to look at, but its made duvet and its pillow are nodes
@@ -115,6 +113,10 @@ const SINGLE_BED: FurnitureModel = { ...model('rm-bed-double-oak'), stands: 0.97
 /** The names of a cut bed's parts, inside the group named for the bed's object id. */
 export const BED_NODES = { frame: 'frame', duvet: 'duvet', pillow: 'pillow-1' } as const;
 
+/** The house sofa less its scatter cushions, which filled half of a seat cut for a raccoon. */
+const OPEN_SOFA = model('rm-sofa-boucle-open');
+
+/** A lamp standing on the floor and tall: the floor lamp, not the desk lamp. */
 const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
 
 /**
@@ -144,6 +146,7 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
   }
   if (object.kind === 'bed' && object.width <= 1.25) return SINGLE_BED;
+  if (object.kind === 'sofa' && object.look === 'open') return OPEN_SOFA;
   /* An island keeps its built waterfall ends and seating overhang. */
   if (object.kind === 'counter' && object.look === 'island') return undefined;
   return FURNITURE_MODELS[object.kind];
@@ -155,6 +158,7 @@ export const FURNITURE_ASSETS: readonly string[] = [
     ...Object.values(FURNITURE_MODELS).map((m) => m.asset),
     FLOOR_LAMP.asset,
     SINGLE_BED.asset,
+    OPEN_SOFA.asset,
   ]),
 ];
 

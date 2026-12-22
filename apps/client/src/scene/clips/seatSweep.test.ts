@@ -108,7 +108,8 @@ describe('every seat, every body', () => {
             said(`cushion drawn at ${String(top?.toFixed(2))}, content says ${surface.toFixed(2)}`);
           }
           const over = body.hip.y - surface;
-          if (over < 0.1 || over > 0.18) said(`hips ${over.toFixed(2)} over the cushion`);
+          const meant = frame.hipOver ?? REST.sitHipOverSeatM;
+          if (Math.abs(over - meant) > 0.04) said(`hips ${over.toFixed(2)} over the cushion`);
           for (const side of ['Left', 'Right']) {
             const knee = place(body, `${side}Leg`);
             const ankle = place(body, `${side}Foot`);

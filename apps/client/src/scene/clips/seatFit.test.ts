@@ -24,6 +24,8 @@ import {
   SEAT_BODY,
   SEAT_CUSHION_M,
   SEAT_HIP_M,
+  SEAT_SPINE,
+  SPINE_HEIGHTS_M,
   cabinSitForward,
   type CharacterId,
 } from '@roomate/content';
@@ -100,6 +102,18 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
       expect(Math.abs((table?.lap[i] ?? 0) - r), `lap outline at ${i * 15} degrees`).toBeLessThan(
         0.012,
       );
+    });
+  });
+
+  it('matches the line of his back that a sofa meets', () => {
+    const body = sat(id);
+    const middle = body.points.filter((v) => Math.abs(v.x) < 0.06);
+    SPINE_HEIGHTS_M.forEach((height, i) => {
+      const band = middle.filter((v) => Math.abs(v.y - body.hip.y - height) <= 0.025);
+      const reach = Math.max(0, ...band.map((v) => body.hip.z - v.z));
+      /* A thin band with no fur in it says nothing: the table takes its neighbours' middle. */
+      if (reach === 0) return;
+      expect(Math.abs((SEAT_SPINE[id]?.[i] ?? 0) - reach), `back at ${height}`).toBeLessThan(0.012);
     });
   });
 });

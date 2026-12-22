@@ -29,12 +29,21 @@ import {
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
-import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CHARACTERS,
+  REST,
+  isAuthoredClip,
+  seatOfBack,
+  seatSpine,
+  type CharacterId,
+} from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
-import { seatOrigin } from '../restFit.ts';
+import { reclineFor, seatForward, seatOrigin } from '../restFit.ts';
 import { findArms, restPaws } from '../pawGrip.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { findTrunk, leanBack } from '../seatedSpine.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
 import { onTheMark } from './onTheMark.ts';
@@ -129,6 +138,9 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const trunk = findTrunk((name) => scene.getObjectByName(name.replace(':', '')));
+  /* A body with no model in the cast (a test's own file) sits like the stand-in. */
+  const who: CharacterId = CHARACTERS.find(({ model }) => model === url)?.id ?? 'boss';
   const arms = findArms((name) => scene.getObjectByName(name.replace(':', '')));
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
@@ -178,17 +190,27 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     sit: (frame, name = 'seated', seconds = 0) =>
       posedIn(name, seconds, () => {
         const hip = at(hipBone);
-        const origin = seatOrigin(frame, {
+        const drawn = {
           over: hip.y,
           ahead: hip.z,
           aside: hip.x,
           thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
-        });
+          back: seatOfBack(who),
+        };
+        const origin = seatOrigin(frame, drawn);
         root.position.set(origin.x, origin.y, origin.z);
         root.rotation.y = frame.facing;
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
+        const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
+        if (trunk !== null) {
+          leanBack(
+            trunk,
+            facing,
+            name === 'seated' ? recline : recline * REST.seat.recline.busyShare,
+          );
+        }
         bendLegs(legs, facing, 1, floor + ankleOver);
         if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
         const out = readBody(true);

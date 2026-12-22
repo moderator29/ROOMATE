@@ -13,6 +13,7 @@ export * from './interact/catalogue.js';
 export * from './interact/interact.js';
 export * from './interact/approach.js';
 export * from './interact/rest.js';
+export * from './interact/seatMeasure.js';
 export * from './interact/gesture.js';
 export * from './interact/targets.js';
 export * from './interact/feet.js';

@@ -19,6 +19,16 @@ What, why, size, and where it stands. Newest at the bottom of each part.
 | Sleeping turned the other way now and then, and on his back for some characters | Everybody asleep alike reads as a rule | 1 day | next |
 | A yawn and droopy walk on the way to bed when tired | The beat before the bed is part of going to bed | 1 day | next |
 
+## Sitting
+
+| What | Why | Size | State |
+|---|---|---|---|
+| Sitting down in beats, back on the backrest by his own measured back, knees over the edge | The founder's sofa picture: bolt upright on the lip with air behind him | 1 day | built |
+| Every seat's stand point on the floor in front of it, one per seat | From beside an arm he cuts the corner of the sofa on his way round | half a day, with `bodies` | next |
+| A seated stance each: an arm along the backrest, a paw on his belly, a swinging foot | Everybody slumped alike is a row of dolls | 1 day | next |
+| The cushion dents under him and stays dented a moment | He gives, the cushion does not | half a day, with `world` | next |
+| His tail round his hip and along his thigh when he leans back | Stood up his back it is squashed between him and the cushion | half a day, `furLife.ts` | next |
+
 ## Tools
 
 | What | Why | Size | State |

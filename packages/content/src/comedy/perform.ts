@@ -113,6 +113,7 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   'bed-in-right': ['lie'],
   'bed-sleep': ['lie'],
   'bed-sleep-right': ['lie'],
+  'seat-in': ['sit'],
   ...standFallbacks(),
   'sleep-sofa': ['sit'],
   argue: ['push', 'reach'],

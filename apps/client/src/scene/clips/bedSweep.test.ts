@@ -30,7 +30,8 @@ describe('everywhere to lie down', () => {
       const frame = restFrameFor(object, 'lie', 0);
       const alongDepth = Math.round((anchor.facing - object.rotation) / 90) % 2 === 0;
       const [long, wide] = alongDepth ? [object.depth, object.width] : [object.width, object.depth];
-      expect(frame?.across, name).toBeGreaterThan(0.6);
+      /* A sofa cut for a raccoon is for sitting: napping on one, an elbow is over the edge. */
+      expect(frame?.across, name).toBeGreaterThan(object.look === 'open' ? 0.4 : 0.6);
       expect(frame?.across, name).toBeLessThanOrEqual(wide + 1e-6);
       expect(frame?.front, name).toBeGreaterThan(1.2);
       expect(frame?.front, name).toBeLessThan(long);

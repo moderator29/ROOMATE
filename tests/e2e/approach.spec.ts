@@ -72,7 +72,7 @@ test('the wheel walks the raccoon across the flat and then does the chore', asyn
   // Chores are never under the spawn point, so this is always a walk first.
   const walking = page.getByTestId('action-approaching');
   await expect(walking).toBeVisible({ timeout: 10_000 });
-  await expect(walking).toContainText(/Walking over|Getting into position/);
+  await expect(walking).toContainText(/Walking to|Getting into position/);
 
   // ...and the walk ends in the action it was for.
   const running = page.getByTestId('action-running');

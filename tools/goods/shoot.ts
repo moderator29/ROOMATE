@@ -1,5 +1,11 @@
 /**
- * Photographs the goods stage: `tsx tools/goods/shoot.ts <base> <out-dir> <name>=<query>@<w>x<h>[x<density>] ...`
+ * Photographs the goods stage: `tsx tools/goods/shoot.ts <base> <out-dir> <shot> ...`
+ *
+ * A shot is `<name>=<query>@<w>x<h>[x<density>]`, or `@near`, `@far` or
+ * `@bays` for all of them (`sheets.ts`). Hold the render lock:
+ *
+ *   flock -w 2400 /tmp/roomate-render.lock timeout 175 \
+ *     pnpm exec tsx tools/goods/shoot.ts http://localhost:5199 /tmp/goods @bays
  *
  * Opens `/goods.html` once for each size, waits until the page says it is
  * ready (never a fixed time), then shows and saves one view after another on
@@ -10,8 +16,16 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch } from '../perf/browser.ts';
+import { SHEETS } from './sheets.ts';
 
-const [base, out, ...shots] = process.argv.slice(2);
+function sheet(name: string): string[] {
+  const list = SHEETS[name];
+  if (list === undefined) throw new Error(`no such sheet: @${name}`);
+  return list();
+}
+
+const [base, out, ...asked] = process.argv.slice(2);
+const shots = asked.flatMap((one) => (one.startsWith('@') ? sheet(one.slice(1)) : [one]));
 if (base === undefined || out === undefined || shots.length === 0) {
   throw new Error('usage: shoot.ts <base-url> <out-dir> <name>=<query>@<w>x<h> ...');
 }

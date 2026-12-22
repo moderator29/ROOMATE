@@ -531,13 +531,14 @@ const beanBag: GoodsMaker = (fine, [cloth = T.mustard, seams = T.ink]) => {
   /* Six seams, each laid along a column of the cloth's own points so it never dips under. */
   const lines = Array.from({ length: 6 }, (_, i): BufferGeometry => {
     const a = (i / 6 + 1 / 12) * Math.PI * 2;
-    const run = eased(outline, fine ? 3 : 1)
+    const run = eased(outline, 3)
       .slice(2)
       .filter(([r]) => r > 0.02)
       .map(([r, y]): At => [Math.sin(a) * r, y, Math.cos(a) * r]);
-    return rod(run, fine ? 0.0042 : 0.006, fine ? run.length : 3, 3);
+    return rod(run, 0.0042, run.length, 3);
   });
-  return [matte(cloth, sag(body)), ...lines.map((line) => matte(seams, sag(line)))];
+  /* Across the shop the seams are thinner than a pixel, and would only flicker. */
+  return [matte(cloth, sag(body)), ...(fine ? lines.map((line) => matte(seams, sag(line))) : [])];
 };
 
 const floorCushion: GoodsMaker = (fine, [cloth = T.brick, piping = T.cream]) => [

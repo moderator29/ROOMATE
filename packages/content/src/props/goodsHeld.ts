@@ -362,7 +362,7 @@ export const GOODS_HELD: Readonly<Record<string, GoodsHeld>> = {
   },
   'bath-mat': {
     take: { by: 'two-paw', at: [0, 0.041, 0] },
-    solid: { kind: 'block', size: [0.308, 0.102, 0.182], at: [0, 0, 0] },
+    solid: { kind: 'block', size: [0.31, 0.102, 0.182], at: [0, 0, 0] },
   },
   'ironing-board': {
     take: { by: 'two-paw', at: [0, 0.229, 0] },

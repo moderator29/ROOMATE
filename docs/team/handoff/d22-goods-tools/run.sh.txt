@@ -1,5 +1,0 @@
-#!/bin/bash
-cd /home/user/ROOMATE/.claude/worktrees/d22-goods
-S=/tmp/claude-0/s/645978994928/scratchpad/gp
-if [ "$1" = atlas ]; then for i in 1 2 3; do timeout 100 npx tsx $S/atlas.ts 2>&1 | tail -3 | grep ok && break; done; shift; fi
-[ -n "$1" ] && npx tsx --tsconfig apps/client/tsconfig.local-goods.json $S/pre.ts "$@" 2>&1 | tail -6

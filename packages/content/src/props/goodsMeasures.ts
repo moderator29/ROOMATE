@@ -75,7 +75,7 @@ export const GOODS_MEASURES: Readonly<
   'wastepaper-bin': [0.225, 0.225, 0.26, 996],
   'bathroom-set': [0.25, 0.095, 0.163, 1328],
   'shower-curtain': [0.37, 0.12, 0.392, 1104],
-  'bath-mat': [0.308, 0.182, 0.102, 916],
+  'bath-mat': [0.31, 0.182, 0.102, 916],
   'ironing-board': [0.96, 0.252, 0.573, 510],
   'drying-rack': [0.695, 0.421, 0.466, 1140],
   'door-stop': [0.173, 0.061, 0.113, 260],

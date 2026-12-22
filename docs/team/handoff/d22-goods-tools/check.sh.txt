@@ -1,4 +1,0 @@
-cd /home/user/ROOMATE/.claude/worktrees/d22-goods/
-S=/tmp/claude-0/s/645978994928/scratchpad
-npx prettier --write apps/client/src/scene/props/goods/*.ts packages/content/src/props/goods*.ts| grep -v unchanged; npx tsc -p apps/client/tsconfig.local-goods.json | grep -v "test.ts" 
-NODE_OPTIONS=--max-old-space-size=2048 pnpm goods:measure > $S/m.log 2>&1; grep -E "FAIL|Tests |Error:|expected" $S/m.log | sort | uniq -c|head -30

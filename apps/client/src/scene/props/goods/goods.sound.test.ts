@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { GOODS_IDS, GOODS_PROPS, type GoodsId } from '@roomate/content';
+import { spun } from './form.ts';
 import { goodsPieces } from './index.ts';
 import { ART, type LabelId } from './labelArt.ts';
 import { contrast, PATTERNS, type Piece, READABLE } from './piece.ts';
@@ -55,6 +56,26 @@ describe('a good is put together', () => {
         expect(contrast(colour), `${String(label)} on ${colour}`).toBeGreaterThanOrEqual(READABLE);
       }
     });
+  });
+});
+
+describe('a label on a squared bottle', () => {
+  it('is laid by distance round the skin, so no letter is pulled wider than its neighbour', () => {
+    const shape = spun(
+      [
+        [0.05, 0],
+        [0.05, 0.1],
+      ],
+      6,
+      { square: 4, deep: 0.8, arc: 1.7 },
+    );
+    const spots = shape.getAttribute('position');
+    const uv = shape.getAttribute('uv');
+    const pulled = Array.from({ length: 6 }, (_, i) => {
+      const far = Math.hypot(spots.getX(i + 1) - spots.getX(i), spots.getZ(i + 1) - spots.getZ(i));
+      return far / (uv.getX(i + 1) - uv.getX(i));
+    });
+    expect(Math.max(...pulled) / Math.min(...pulled)).toBeCloseTo(1, 3);
   });
 });
 

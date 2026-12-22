@@ -38,7 +38,11 @@ export const sameGood = (itemId: string): string => SAME_AS[itemId] ?? itemId;
  * Made, and not good enough to charge for: neither sold nor shelved until it
  * is right. The code stays; each says what is wrong with it.
  */
-export const GOODS_HELD_BACK: Readonly<Record<string, string>> = {};
+export const GOODS_HELD_BACK: Readonly<Record<string, string>> = {
+  'fishing-rod': 'The boot on its line reads as a brown lump stuck to the rod.',
+  'nail-clippers': 'Too small and plain to tell what they are, even close to.',
+  'telescope-small': 'Shown end on, it is a ball on three legs.',
+};
 
 /** Whether the shop has a model of this thing that is fit to sell. */
 export function hasGoodsModel(itemId: string): boolean {

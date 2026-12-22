@@ -112,17 +112,28 @@ export function spun(outline: Outline, around: number, section: Section = {}): B
 
   const full = arc === undefined;
   const sweep = arc ?? Math.PI * 2;
+  /* Zero is the front; turning runs towards +x. */
+  const ways = Array.from({ length: around + 1 }, (_, i): [number, number] => {
+    const a = full ? (i / around) * sweep : -sweep / 2 + (i / around) * sweep;
+    return [sway(Math.sin(a), 2 / square), sway(Math.cos(a), 2 / square) * deep];
+  });
+  /*
+   * How far round the skin each point is: even steps of angle are uneven steps
+   * along a squared side, and a label laid by angle has its letters pulled apart.
+   */
+  let walked = 0;
+  const along = ways.map(([x, z], i) => {
+    const [x0, z0] = ways[i - 1] ?? [x, z];
+    walked += Math.hypot(x - x0, z - z0);
+    return walked;
+  });
   const spots: number[] = [];
   const uvs: number[] = [];
   for (const { r, y, v } of rows) {
-    for (let i = 0; i <= around; i += 1) {
-      const u = i / around;
-      const a = full ? u * sweep : -sweep / 2 + u * sweep;
-      /* Zero is the front; turning runs towards +x. */
-      const [s, c] = [Math.sin(a), Math.cos(a)];
-      spots.push(sway(s, 2 / square) * r, y, sway(c, 2 / square) * r * deep);
-      uvs.push(u, v);
-    }
+    ways.forEach(([x, z], i) => {
+      spots.push(x * r, y, z * r);
+      uvs.push((along[i] ?? 0) / walked, v);
+    });
   }
   const ring = around + 1;
   const index: number[] = [];

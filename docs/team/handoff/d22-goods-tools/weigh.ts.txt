@@ -1,4 +1,0 @@
-import { GOODS_IDS, GOODS_PROPS } from '@roomate/content';
-import { GOODS_MAKERS } from '/home/user/ROOMATE/.claude/worktrees/d22-goods/apps/client/src/scene/props/goods/index.ts';
-const tri=(s:any)=>(s.index?s.index.count:s.getAttribute('position').count)/3;
-for(const id of GOODS_IDS){ for(const fine of [true,false]){ const p=GOODS_MAKERS[id](fine,GOODS_PROPS[id].ways[0]!); const t=p.map(x=>tri(x.shape)); const sum=t.reduce((a,b)=>a+b,0); if(sum>(fine?2000:300)) console.log(id,fine?'NEAR':'far',sum, t.map((n,i)=>n).join(' ')); } }

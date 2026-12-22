@@ -576,7 +576,7 @@ const bathMat: GoodsMaker = (fine, [cloth = T.cobalt, stripe = T.white]) => {
           i % 2 === 0 ? stripe : cloth,
           set(
             drum(fine, r, 0.002, 0, { near: 18, far: 8 }),
-            [side * 0.15 + (side > 0 ? i * 0.0012 : -0.0012 - i * 0.0012), 0.05, 0],
+            [side * 0.15 + (side > 0 ? 0.0024 + i * 0.0012 : -0.0012 - i * 0.0012), 0.05, 0],
             [0, 0, Math.PI / 2],
           ),
         ),

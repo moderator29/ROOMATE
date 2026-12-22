@@ -50,8 +50,12 @@
   ],
   "rewrites": [
     {
-      "source": "/(play|guide|faq|collections|privacy|terms|rules)",
+      "source": "/play",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:page(guide|faq|collections|privacy|terms|rules)",
+      "destination": "/:page.html"
     }
   ]
 }

@@ -11,23 +11,29 @@ import {
 } from '@roomate/sim';
 import { crowdGroundFor } from '@roomate/world';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { marketRowFrontage } from '../marketRowSolid.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
+import { createClearLane } from './clearLane.ts';
 import { createCounterQueue } from './counterQueue.ts';
 import { createPassers } from './passers.ts';
 import { createSnowCrew } from './snowCrew.ts';
+import { pavementNow, streetWallPlaces } from './streetWallPlaces.ts';
 
 const crossings = pedCrossings(districtRoads(MARKET_ROW_LAYOUT));
 const ground = {
   ...crowdGroundFor(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
   crossings: crossings.filter(({ nodeId }) => nodeId === null),
 };
+const putOut = marketRowFrontage().blocks;
+export const pavement = pavementNow(MARKET_ROW_LAYOUT, ground, putOut);
+export const places = streetWallPlaces(MARKET_ROW_LAYOUT, ground, crossings, putOut);
 
 /** Everybody the street draws round `viewer`, `seconds` after `hour`. */
 export function streetAt(
   hour: number,
   viewer: { readonly x: number; readonly z: number },
-  seconds: number,
+  seconds = 30,
 ): CrowdPerson[] {
   const seed = MARKET_ROW.seed;
   const crew = createSnowCrew(seed, ground);
@@ -41,6 +47,7 @@ export function streetAt(
     ),
   );
   const passers = createPassers(seed, ground, crossings);
+  const lane = createClearLane(places);
   let clock = createClock(3, hour);
   let state = createCrowd(seed, ground, clock);
   const all: CrowdPerson[] = [];
@@ -72,6 +79,7 @@ export function streetAt(
     all.push(...near);
     queue.near({ viewer, hour, density: snapshot.weather.density }, near);
     all.push(...near);
+    lane.step(all, dt);
   }
   return all;
 }

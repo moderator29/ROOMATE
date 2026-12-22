@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PAVEMENT_ROOM, RACCOON_WIDTH_M } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { clearWidth } from './pavementLane.ts';
-import { pavement, places, streetAt } from './everybodyOut.testkit.ts';
+import { pavement, places, streetAt } from './streetPeople.testkit.ts';
 
 const { slices, things, blocks } = pavement;
 

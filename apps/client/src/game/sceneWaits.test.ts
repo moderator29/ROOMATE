@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CLOCK,
   COMEDY_TUNING,
+  EVICTION_NOTICE,
   FLAT_3B,
   TOUR,
   bitById,
@@ -56,7 +57,7 @@ async function play(
   day: number,
   hour: number,
   seed: string,
-  { touring = false, behindTheDoor = false } = {},
+  { touring = false, behindTheDoor = false, owing = false } = {},
 ) {
   const { createLocalGame } = await import('./localGame.ts');
   const { useGameStore } = await import('./store.ts');
@@ -70,7 +71,11 @@ async function play(
   useGameStore.setState({
     clock: { day, minuteOfDay: hour * 60 },
     needs: { ...held.needs, hunger: 40 },
-    household: { ...held.household, cleanliness: 50 },
+    household: {
+      ...held.household,
+      cleanliness: 50,
+      ...(owing ? { balance: 0, rentPaidThroughDay: 0 } : {}),
+    },
   });
   const game = createLocalGame({ spawn: HALL, playerId: 'boss', seed });
   game.start();
@@ -321,5 +326,23 @@ describe('the 3am thief', () => {
     flat.run(1);
     expect(useLarder.getState().meals).toHaveLength(0);
     expect(flat.hud().needs.hunger).toBeGreaterThan(before + 15);
+  });
+});
+
+describe('somebody who wants a word', () => {
+  it('is heard at the door, and waits until his paws are free', async () => {
+    const flat = await play(16, 10, 'a', { owing: true });
+    flat.game.interactNearest(CHORES);
+    expect(busy(flat)).toBe(true);
+    const knocked = flat.run(90, () =>
+      flat.hud().bubbles.some(({ text }) => text === EVICTION_NOTICE.coming),
+    );
+    expect(knocked).toBeLessThan(90);
+    expect(busy(flat)).toBe(true);
+    flat.run(90, () => !busy(flat) || flat.hud().confrontation !== null);
+    expect(flat.hud().confrontation).toBeNull();
+    const waited = flat.run(60, () => flat.hud().confrontation !== null);
+    expect(flat.hud().confrontation?.def.id).toBe(EVICTION_NOTICE.id);
+    expect(waited).toBeGreaterThan(1);
   });
 });

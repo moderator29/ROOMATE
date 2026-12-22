@@ -1373,10 +1373,6 @@
   left: 0;
 }
 
-.sayAnchor {
-  animation: pop var(--dur-base) var(--ease-back);
-}
-
 /*
  * Narrow on purpose. A bubble over a raccoon's head is read in a glance at
  * the room, not in a paragraph, and a wide one covers the flat behind it.
@@ -1409,6 +1405,8 @@
  * Driven through the custom property rather than an attribute selector, the
  * same way the nameplates fade. Unseen until it has been placed once: a line
  * said while the picture stands still would sit in the corner under the bars.
+ * No animation here for the same reason: the anchor's transform is where the
+ * speaker is. The bubble pops by itself.
  */
 .sayAnchor {
   opacity: calc(1 - var(--off, 1));

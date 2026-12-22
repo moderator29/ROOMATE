@@ -14,6 +14,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { SPEECH_TIMING } from '@roomate/content';
 import { useGameStore, type AgentView } from '../game/store.ts';
+import { playerBody } from '../scene/cameraView.ts';
 import { speaking } from '../scene/camera/speakerTurn.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import { WHOLE, sceneRoom, shotOf, type Rect, type Shot } from './choiceShot.ts';
@@ -26,6 +27,8 @@ const BODY = { feet: 0, chin: 1, crown: 1.7, half: 0.4 } as const;
 /** How fast the shot arrives and leaves: most of the way in a third of a second. */
 const EASE = 7;
 const SETTLED = 0.5;
+/** Slower than this, in metres a second, he has stopped. */
+const STANDING = 0.1;
 
 const point = new Vector3();
 
@@ -70,18 +73,23 @@ function noteWhereHeIs(card: Element | null, him: Rect | null): void {
   card.dataset['playerBox'] = [him.left, him.top, him.right, him.bottom].map(Math.round).join(' ');
 }
 
-/** The last of the others to have spoken, while his line is up: in a scene, or answering the player. */
+/**
+ * Who the picture is to have in it beside the player: the last of the others
+ * to have spoken in a scene, whoever is answering him, or the one he has
+ * stopped beside and is offered a word with.
+ */
 function lastToSpeak(): AgentView | undefined {
   const id = useComedyView
     .getState()
     .bubbles.filter((one) => !isSelf(one.actorId))
     .at(-1)?.actorId;
-  const { agents, spokeTo } = useGameStore.getState();
+  const { agents, spokeTo, pair, action } = useGameStore.getState();
   const answering =
     spokeTo !== null && performance.now() - spokeTo.at < SPEECH_TIMING.holdSeconds * 1000
       ? spokeTo.id
       : undefined;
-  const who = id ?? answering;
+  const beside = playerBody.speed < STANDING && action === null ? pair?.id : undefined;
+  const who = id ?? answering ?? beside;
   return who === undefined ? undefined : agents.find((one) => one.id === who);
 }
 

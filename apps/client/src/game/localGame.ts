@@ -27,6 +27,7 @@ import {
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
   confrontation,
+  type ConfrontationDef,
   FLAT_ARGUMENT,
   GOAL_LABEL,
   GESTURES,
@@ -282,6 +283,9 @@ const MEAL_VERB = 'eat';
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 /** The absolute sim minute a new raccoon arrives: the opening showcase counts from here. */
 const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
+
+/** Sim minutes somebody at the door waits for a free moment before they stop waiting. */
+const CALLER_WAITS_MINUTES = 60;
 
 /** He has done what one of the tour's first two cards asks, whichever card is up. */
 function learned(step: 'move' | 'interact'): void {
@@ -1025,6 +1029,45 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return { def, offers: offersFor(def, context), owedMinor: context.arrears.owedMinor };
   }
 
+  /** Somebody who wants a word, waiting until the player's paws are free. */
+  let caller: { readonly def: ConfrontationDef; readonly since: number } | null = null;
+
+  /** They are heard at once, from the door or across the room; the sheet comes when he is free. */
+  function comeCalling(def: ConfrontationDef): void {
+    if (caller !== null) return;
+    caller = { def, since: simMinute() };
+    const nowMs = performance.now();
+    const here = state.agents.agents.some((one) => one.id === def.speaker);
+    if (here) say(def.coming, nowMs, def.speaker);
+    else say(def.coming, nowMs, 'local', 'think');
+  }
+
+  /** Opens it, in the first quiet moment, or after an hour of never having one. */
+  function answerCaller(): void {
+    if (caller === null || state.confrontationId !== null || hasHim()) return;
+    if (leftAlone() && simMinute() - caller.since < CALLER_WAITS_MINUTES) return;
+    const { def } = caller;
+    caller = null;
+    if (def.id === EVICTION_NOTICE.id) {
+      /* He paid while the landlord was on the stairs. */
+      if (!rentNoticeDue()) return;
+      state.landlord = serveNotice(state.landlord, state.clock.day);
+    }
+    state.confrontationId = def.id;
+    state.confrontOutcome = null;
+    state.confrontRefusal = null;
+  }
+
+  function rentNoticeDue(): boolean {
+    return noticeDue(
+      state.landlord,
+      state.household.rentPaidThroughDay,
+      state.clock.day,
+      state.household.lateFeesMinor,
+      state.household.rentMinor,
+    ).due;
+  }
+
   /**
    * The landlord, on the day the rent did not get paid.
    *
@@ -1047,19 +1090,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       react('rent-due', 'local');
     }
     if (state.confrontationId !== null || state.pendingEvent) return;
-    const check = noticeDue(
-      state.landlord,
-      state.household.rentPaidThroughDay,
-      state.clock.day,
-      state.household.lateFeesMinor,
-      state.household.rentMinor,
-    );
-    if (!check.due) return;
-    state.landlord = serveNotice(state.landlord, state.clock.day);
+    if (!rentNoticeDue()) return;
     react('door-knock', 'local');
-    state.confrontationId = EVICTION_NOTICE.id;
-    state.confrontOutcome = null;
-    state.confrontRefusal = null;
+    comeCalling(EVICTION_NOTICE);
   }
 
   /**
@@ -1078,9 +1111,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.rng = check.rng;
     if (!check.due) return;
     state.roommateDay = state.clock.day;
-    state.confrontationId = PIZZA_CONFRONTATION.id;
-    state.confrontOutcome = null;
-    state.confrontRefusal = null;
+    comeCalling(PIZZA_CONFRONTATION);
   }
 
   function push(): void {
@@ -1922,6 +1953,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       owed = { ...owed, phase: true };
     }
     if ((owed.phase || owed.argument) && !leftAlone()) rollHouse(nextClock);
+    answerCaller();
     showTheTour();
 
     const quests = stepQuests(state.quests, questContext());

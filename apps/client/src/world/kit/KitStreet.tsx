@@ -19,7 +19,16 @@ import {
 } from 'three';
 import type { DistrictKit } from '@roomate/content';
 import { projectedMaterial, surfaceMaterial } from '../districts/surfaceMaterial.ts';
-import { addKitBuilding, KIT_KEYS, kitBatches, type KitKey, type KitPlot } from './kitBuilding.ts';
+import {
+  addKitBuilding,
+  KIT_KEYS,
+  kitBatches,
+  kitRoomLevels,
+  type KitKey,
+  type KitPlot,
+} from './kitBuilding.ts';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import { addKitCounter, type KitCounterSpot } from './kitCounter.ts';
 import {
   BRICK_TILE_M,
@@ -37,6 +46,11 @@ export const KIT_TILE_M = 64;
 const SLACK_M = 12;
 
 type Geometries = Partial<Record<KitKey, BufferGeometry>>;
+
+/** The rooms of a tile's shops, each as built beside the camera and plain across the road. */
+function roomsOf(tile: Tile): readonly LevelTile[] {
+  return tile.plots.flatMap((plot) => kitRoomLevels(plot) ?? []);
+}
 
 interface Tile {
   readonly id: string;
@@ -75,7 +89,7 @@ function tilesOf(plots: readonly KitPlot[], counters: readonly KitCounterSpot[])
 
 function build(tile: Tile, kit: DistrictKit, full: boolean): Geometries {
   const batches = kitBatches();
-  for (const plot of tile.plots) addKitBuilding(batches, plot, kit, full);
+  for (const plot of tile.plots) addKitBuilding(batches, plot, kit, full, false);
   if (full) for (const counter of tile.counters) addKitCounter(batches, counter);
   const out: Geometries = {};
   for (const key of KIT_KEYS) {
@@ -132,6 +146,10 @@ export function KitStreet({
     void kit;
     return new Map<string, Geometries>();
   }, [tiles, kit]);
+  const rooms = useMemo(() => {
+    void tiles;
+    return new Map<string, readonly LevelTile[]>();
+  }, [tiles]);
   const [levels, setLevels] = useState<ReadonlyMap<string, Level>>(() => new Map());
   const levelsRef = useRef(levels);
 
@@ -139,8 +157,14 @@ export function KitStreet({
     () => () => {
       for (const set of cache.values()) for (const g of Object.values(set)) g.dispose();
       cache.clear();
+      for (const levels of rooms.values())
+        for (const { near, far } of levels) {
+          near.dispose();
+          far.dispose();
+        }
+      rooms.clear();
     },
-    [cache],
+    [cache, rooms],
   );
 
   useFrame(() => {
@@ -250,6 +274,19 @@ export function KitStreet({
     if (set === undefined) {
       set = build(tile, kit, level === 'full');
       cache.set(cacheKey, set);
+    }
+    if (level === 'full') {
+      const shops = rooms.get(tile.id) ?? roomsOf(tile);
+      rooms.set(tile.id, shops);
+      drawn.push(
+        <LevelTileBatch
+          key={`${cacheKey}:rooms`}
+          tiles={shops}
+          material={materials.room}
+          castShadow={false}
+          receiveShadow={false}
+        />,
+      );
     }
     for (const key of KIT_KEYS) {
       const geometry = set[key];

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Box3 } from 'three';
+import { Box3, Vector3 } from 'three';
 import { DISTRICT_KITS, MARKET_ROW_KIT } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import {
@@ -7,6 +7,7 @@ import {
   KIT_KEYS,
   kitBatches,
   kitPlotHeight,
+  kitRoomLevels,
   type KitPlot,
 } from './kitBuilding.ts';
 import { addKitCounter, KIT_COUNTER } from './kitCounter.ts';
@@ -136,5 +137,24 @@ describe('every district kit', () => {
       expect(banner.words.length).toBeLessThanOrEqual(4);
       for (const word of banner.words) expect(word.length).toBeLessThanOrEqual(8);
     }
+  });
+
+  it('keeps a shop across the road under two fifths of the stock it shows up close', () => {
+    let near = 0;
+    let far = 0;
+    for (const plot of plan.plots) {
+      const levels = kitRoomLevels(plot);
+      if (levels === null) continue;
+      near += (levels.near.index?.count ?? 0) / 3;
+      far += (levels.far.index?.count ?? 0) / 3;
+      levels.near.computeBoundingBox();
+      levels.far.computeBoundingBox();
+      const apart = levels.near.boundingBox?.min.distanceTo(
+        levels.far.boundingBox?.min ?? new Vector3(Infinity),
+      );
+      expect(apart).toBeLessThan(0.05);
+    }
+    expect(near).toBeGreaterThan(0);
+    expect(far).toBeLessThan(near * 0.4);
   });
 });

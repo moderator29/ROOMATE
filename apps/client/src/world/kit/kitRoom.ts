@@ -46,6 +46,8 @@ export interface ShopRoom {
   readonly seed: number;
   /** The shop's own colour, for its counter and its shelves' edges. */
   readonly paint: string;
+  /** Seen from across the road: the same room and colours, its stock in blocks. */
+  readonly plain?: boolean;
 }
 
 type V3 = readonly [number, number, number];
@@ -89,6 +91,10 @@ class Room {
     /* One low over the till: whoever serves has a lit counter behind their dark head. */
     const till = tillOf(room);
     if (till !== null) this.lamps.push([till.x, 1.62, till.z + 0.1]);
+  }
+
+  get plain(): boolean {
+    return this.room.plain === true;
   }
 
   roll(): number {
@@ -160,7 +166,7 @@ class Room {
     glow = 0,
     open = false,
   ): void {
-    const g = new CylinderGeometry(top, r, h, sides, 1, open);
+    const g = new CylinderGeometry(top, r, h, this.plain ? Math.min(sides, 5) : sides, 1, open);
     g.translate(at[0], at[1] + h / 2, at[2]);
     this.add(g, colour, glow);
   }
@@ -204,9 +210,11 @@ function shell(r: Room): void {
   const dado = wall.clone().multiplyScalar(0.58);
   const flat = (w: number, h: number, sx: number, sy: number): PlaneGeometry =>
     new PlaneGeometry(w, h, sx, sy);
-  const along = Math.max(4, Math.round(span / 0.7));
+  /* Fewer points to hang the light on when it is seen from across the road. */
+  const fine = r.plain ? 0.5 : 1;
+  const along = Math.max(3, Math.round((span / 0.7) * fine));
   /* Boards: each its own tone, running back from the street. */
-  const boards = Math.max(4, Math.round(span / 0.34));
+  const boards = Math.max(4, Math.round((span / 0.34) * fine));
   r.box([mid, 0.055, (front + back) / 2], [span, 0.01, deep], IRON);
   const floor = col(FLOOR[seed % FLOOR.length] ?? '#8a6a4a');
   for (let k = 0; k < boards; k += 1) {
@@ -268,6 +276,18 @@ function shelves(
   r.box([(from + to) / 2, head, z + 0.025], [width + 0.08, 0.05, depth + 0.05], WOOD);
   levels.forEach((y, level) => {
     r.box([(from + to) / 2, y, z], [width, 0.035, depth], WOOD);
+    if (r.plain) {
+      const blocks = Math.max(1, Math.round(width / 0.36));
+      for (let k = 0; k < blocks; k += 1) {
+        const h = 0.15 + r.roll() * 0.13;
+        r.box(
+          [from + (width * (k + 0.5)) / blocks, y + 0.018 + h / 2, z + 0.03],
+          [width / blocks - 0.05, h, 0.2],
+          stock(r.roll()),
+        );
+      }
+      return;
+    }
     let x = from + 0.07;
     let guard = 0;
     while (x < to - 0.1 && guard < 90) {
@@ -301,7 +321,7 @@ function counter(r: Room, x: number, z: number, width: number): void {
   const paint = col(r.room.paint);
   r.box([x, 0.4, z], [width, 0.7, 0.46], paint);
   r.box([x, 0.77, z], [width + 0.1, 0.05, 0.56], WOOD);
-  const panels = Math.max(2, Math.round(width / 0.5));
+  const panels = r.plain ? 0 : Math.max(2, Math.round(width / 0.5));
   for (let k = 0; k < panels; k += 1) {
     r.box(
       [x - width / 2 + (width * (k + 0.5)) / panels, 0.42, z + 0.238],
@@ -327,7 +347,7 @@ function dressForm(r: Room, x: number, y: number, z: number, cloth: Color): void
       [0.12, 0.96],
       [0.05, 0.99],
     ].map(([w, h]) => new Vector2(w, h)),
-    14,
+    r.plain ? 6 : 14,
   );
   coat.scale(1, 1, 0.74);
   coat.translate(x, y, z);
@@ -364,6 +384,10 @@ function crate(
       0,
       tilt,
     );
+  }
+  if (r.plain) {
+    r.box([x, y + 0.09, z], [w - 0.04, 0.06, d - 0.04], fruit, 0, tilt);
+    return;
   }
   const across = Math.max(3, Math.round(w / 0.12));
   for (let row = 0; row < 3; row += 1) {
@@ -428,8 +452,8 @@ function clothesShop(r: Room): void {
   r.box([(x0 + x1) / 2, rail, back + 0.3], [x1 - x0 - 0.5, 0.025, 0.025], IRON);
   const count = Math.round((x1 - x0 - 0.8) / 0.13);
   for (let k = 0; k < count; k += 1) {
-    if (r.roll() > 0.88) continue;
-    const g = new BoxGeometry(0.055, 0.62, 0.34);
+    if (r.roll() > 0.88 || (r.plain && k % 3 !== 1)) continue;
+    const g = new BoxGeometry(r.plain ? 0.3 : 0.055, 0.62, 0.34);
     const at = g.getAttribute('position');
     for (let i = 0; i < at.count; i += 1) if (at.getY(i) > 0) at.setZ(i, at.getZ(i) * 0.62);
     g.computeVertexNormals();
@@ -570,6 +594,14 @@ function bookshop(r: Room): void {
       r.box([x + s * 0.44, 0.3, back + 1.35], [0.06, 0.5, 0.52], WOOD_DARK);
     for (let k = 0; k < 8; k += 1) {
       const high = 2 + Math.floor(r.roll() * 4);
+      if (r.plain) {
+        r.box(
+          [x - 0.36 + (k % 4) * 0.24, 0.585 + high * 0.018, back + 1.2 + Math.floor(k / 4) * 0.3],
+          [0.17, high * 0.036, 0.24],
+          stock(r.roll()),
+        );
+        continue;
+      }
       for (let j = 0; j < high; j += 1)
         r.box(
           [x - 0.36 + (k % 4) * 0.24, 0.603 + j * 0.036, back + 1.2 + Math.floor(k / 4) * 0.3],

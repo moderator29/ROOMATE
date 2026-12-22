@@ -19,7 +19,8 @@ import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape } from '
 import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
-import { buildShopRoom, ROOM_DEPTH } from './kitRoom.ts';
+import type { LevelTile } from '../../render/levelTiles.ts';
+import { buildShopRoom, ROOM_DEPTH, type ShopRoom } from './kitRoom.ts';
 import { roomUv, shopUv, signUv, BANNER_SHAPE, bannerUv } from './kitTextures.ts';
 
 export type KitKey =
@@ -249,6 +250,8 @@ interface Frame {
   readonly trim: Color;
   readonly frame: Color;
   readonly full: boolean;
+  /** Whether a shop's room goes in with its walls, or is drawn apart (`kitRoomLevels`). */
+  readonly rooms: boolean;
   /** The street face, local z. */
   readonly zf: number;
 }
@@ -605,6 +608,47 @@ function banner(f: Frame, slot: number, side: -1 | 1): void {
     );
 }
 
+/** The room behind a shop's glass, in the plot's own metres. */
+function roomOf(plot: KitPlot, shop: KitShop, plain = false): ShopRoom {
+  const style = plot.style;
+  const cut = style.shopfront;
+  const pil = cut === 'lobby' ? 0.7 : cut === 'modern' ? 0.3 : 0.42;
+  const open = plot.width - pil * 2;
+  const doorW = cut === 'lobby' ? 2.2 : 1.02;
+  const front = plot.depth / 2 - style.reveal;
+  return {
+    x0: -open / 2 + SKIN,
+    x1: open / 2 - SKIN,
+    ceiling: shopHead(style) - SKIN,
+    front,
+    back: front - roomDepth(plot),
+    door: Math.max(-open / 2 + doorW / 2 + 0.2, Math.min(open / 2 - doorW / 2 - 0.2, plot.doorX)),
+    doorWidth: doorW,
+    riser: cut === 'traditional' ? 0.44 : 0.14,
+    display: shop.display,
+    seed: plot.seed,
+    paint: shop.ground,
+    plain,
+  };
+}
+
+/** A shop's room on its own, as built and plain, in the district's metres; null for a house. */
+export function kitRoomLevels(plot: KitPlot): LevelTile | null {
+  const { shop } = plot;
+  if (shop === null) return null;
+  const made = (plain: boolean): BufferGeometry => {
+    const batches = kitBatches();
+    const site = new Site(batches, plot);
+    buildShopRoom(roomOf(plot, shop, plain), (geometry) => {
+      site.addPainted('room', geometry);
+    });
+    const geometry = batches.room.build() ?? new BufferGeometry();
+    geometry.setIndex([...Array(geometry.getAttribute('position').count).keys()]);
+    return geometry;
+  };
+  return { near: made(false), far: made(true) };
+}
+
 /** The ground floor when it trades. */
 function shopfront(f: Frame, ground: number, shop: KitShop): void {
   const { site, plot } = f;
@@ -669,24 +713,10 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
         [pil, head, front - back],
         f.wall,
       );
-    buildShopRoom(
-      {
-        x0: -open / 2 + SKIN,
-        x1: open / 2 - SKIN,
-        ceiling: head - SKIN,
-        front,
-        back,
-        door: dx,
-        doorWidth: doorW,
-        riser,
-        display: shop.display,
-        seed: plot.seed,
-        paint: shop.ground,
-      },
-      (geometry) => {
+    if (f.rooms)
+      buildShopRoom(roomOf(plot, shop), (geometry) => {
         site.addPainted('room', geometry);
-      },
-    );
+      });
   }
   if (cut === 'arcade') {
     /* Arches on piers, the glass behind them. */
@@ -966,6 +996,7 @@ export function addKitBuilding(
   plot: KitPlot,
   kit: DistrictKit,
   full: boolean,
+  rooms = true,
 ): void {
   const style = plot.style;
   const r = (k: number): number => hash2(plot.seed * 0.73 + k, k * 2.17 + 0.3);
@@ -981,6 +1012,7 @@ export function addKitBuilding(
     trim,
     frame,
     full,
+    rooms,
     zf: plot.depth / 2,
   };
   const ground = plot.shop === null ? style.storey + 0.35 : style.shopHeight;

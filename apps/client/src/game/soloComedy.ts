@@ -23,6 +23,7 @@ import {
   fittingsAfter,
   isRentDay,
   openComedyDesk,
+  sceneMinute,
   seedFromString,
   stepBin,
   tickComedyDesk,
@@ -119,12 +120,45 @@ export function soloScene(flat: SoloFlat, solo: SoloComedy): ComedyScene {
   };
 }
 
-/** One look at the flat: the bin moves on, and the desk may start or close a bit. */
-export function tickSolo(solo: SoloComedy, flat: SoloFlat): { solo: SoloComedy; turn: DeskTurn } {
+function binMoved(solo: SoloComedy, flat: SoloFlat): SoloComedy {
   const occupants = 1 + flat.agents.length;
   const binHours =
     solo.at === null ? solo.binHours : stepBin(solo.binHours, solo.at, flat.clock, occupants);
-  const moved: SoloComedy = { ...solo, binHours, at: flat.clock };
+  return { ...solo, binHours, at: flat.clock };
+}
+
+/**
+ * The flat while the player is out of it, on a ride or anywhere else: the bin
+ * still fills, and nothing starts, times out or is answered for them.
+ */
+export function tickSoloAway(solo: SoloComedy, flat: SoloFlat): SoloComedy {
+  return binMoved(solo, flat);
+}
+
+/**
+ * The player is home again. A bit they left before answering is asked from the
+ * top, with its whole time to answer; `setup` is that part, or null.
+ */
+export function askAgain(
+  solo: SoloComedy,
+  clock: SimClock,
+): { solo: SoloComedy; setup: ComedyStage | null } {
+  const { director } = solo.desk;
+  const run = director.running;
+  if (run === null) return { solo, setup: null };
+  const startedAt = sceneMinute({ day: clock.day, minute: Math.floor(clock.minuteOfDay) });
+  return {
+    solo: {
+      ...solo,
+      desk: { ...solo.desk, director: { ...director, running: { ...run, startedAt } } },
+    },
+    setup: run.setup,
+  };
+}
+
+/** One look at the flat: the bin moves on, and the desk may start or close a bit. */
+export function tickSolo(solo: SoloComedy, flat: SoloFlat): { solo: SoloComedy; turn: DeskTurn } {
+  const moved = binMoved(solo, flat);
   const turn = tickComedyDesk(moved.desk, soloScene(flat, moved));
   return { solo: { ...moved, desk: turn.desk }, turn };
 }

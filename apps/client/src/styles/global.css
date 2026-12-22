@@ -106,9 +106,13 @@ h3 {
  * A player who asks their phone for less motion gets none. The duration
  * tokens already collapse to zero; this stops any keyframe animation that
  * runs on its own clock.
+ *
+ * One thing is let through: a mark that says "working" (`data-working`: a
+ * spinner, a running bar). It is the only sign that a wait is not a freeze,
+ * and it turns on the spot; nothing about it travels across the screen.
  */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not([data-working]),
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
@@ -123,7 +127,7 @@ h3 {
 }
 
 /* The same, chosen in Settings rather than in the operating system. */
-html[data-motion='reduced'] *,
+html[data-motion='reduced'] *:not([data-working]),
 html[data-motion='reduced'] *::before,
 html[data-motion='reduced'] *::after {
   animation-duration: 0.001ms !important;

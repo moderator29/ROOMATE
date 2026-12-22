@@ -47,6 +47,7 @@ export function Progress({
       >
         <div
           className={cx(styles.fill, styles[tone], !known && styles.running)}
+          data-working={known ? undefined : ''}
           style={known ? vars({ '--rm-share': String(share) }) : undefined}
         />
       </div>

@@ -189,11 +189,37 @@ export function footprintBounds(
   return { minX: x - halfX, maxX: x + halfX, minZ: z - halfZ, maxZ: z + halfZ };
 }
 
+/** Clear of the walker by this much, metres, so touching is not overlapping. */
+const TOUCH_M = 0.001;
+
+/**
+ * The part of a vehicle's box that is clear of a walker leaning on it: the
+ * face they overlap least is drawn back to them, so they can step away and
+ * no further in. Null when their middle is inside it.
+ */
+function outsideOf(box: Bounds, x: number, z: number, radius: number): Bounds | null {
+  const reach = radius + TOUCH_M;
+  const beyond = {
+    west: box.minX - x,
+    east: x - box.maxX,
+    north: box.minZ - z,
+    south: z - box.maxZ,
+  };
+  const most = Math.max(beyond.west, beyond.east, beyond.north, beyond.south);
+  if (most <= 0) return null;
+  if (most === beyond.west) return { ...box, minX: x + reach };
+  if (most === beyond.east) return { ...box, maxX: x - reach };
+  if (most === beyond.north) return { ...box, minZ: z + reach };
+  return { ...box, maxZ: z - reach };
+}
+
 /**
  * The walls a walker at (x, z) steps against, with every vehicle within
  * `nearM` added as one more box. A vehicle the walker is already inside
  * (one that came on to the road where they stood) is left out, so it pushes
- * nobody into a wall and traps nobody: they simply walk out of it.
+ * nobody into a wall and traps nobody: they simply walk out of it. One that
+ * only touches them is held at their side (`outsideOf`): left out as well,
+ * a car that brushed past was a car they could then walk through.
  */
 export function withVehicles(
   obstacles: Obstacles,
@@ -207,9 +233,10 @@ export function withVehicles(
   for (const box of footprints) {
     if (x < box.minX - nearM || x > box.maxX + nearM) continue;
     if (z < box.minZ - nearM || z > box.maxZ + nearM) continue;
-    if (circleHitsBounds(x, z, radius, box)) continue;
+    const solid = circleHitsBounds(x, z, radius, box) ? outsideOf(box, x, z, radius) : box;
+    if (solid === null) continue;
     boxes ??= [...obstacles.boxes];
-    boxes.push(box);
+    boxes.push(solid);
   }
   return boxes === null ? obstacles : { ...obstacles, boxes };
 }

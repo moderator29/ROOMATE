@@ -12,15 +12,15 @@ import {
   VEHICLE_KINDS,
   VEHICLE_MAKERS,
   catalogueItem,
+  type CharacterId,
 } from '@roomate/content';
-import { WORLD, type Status } from '../copy/sections.ts';
+import type { Status } from '../copy/sections.ts';
 
 export interface RaccoonCard {
-  readonly id: string;
+  readonly id: CharacterId;
   readonly name: string;
   readonly tagline: string;
   readonly playable: boolean;
-  readonly head: string;
 }
 
 export function raccoons(): readonly RaccoonCard[] {
@@ -29,7 +29,6 @@ export function raccoons(): readonly RaccoonCard[] {
     name: c.name,
     tagline: c.tagline,
     playable: c.playable,
-    head: `/assets/portraits/${c.id}-head.png`,
   }));
 }
 
@@ -90,12 +89,15 @@ export interface PlaceCard {
 const leaf = (id: string): string => id.slice(id.lastIndexOf('/') + 1);
 const depth = (id: string): number => id.split('/').length;
 
-/** Open is in the game; a listed district the world explorer shows as being built says so here too. */
+/**
+ * The districts the seed lists as shut whose streets are already built in the
+ * game's code. The ids are the seed places'.
+ */
+const BUILDING: ReadonlySet<string> = new Set(['lampside', 'the-green', 'saltmere']);
+
 function asStatus(status: string, id = ''): Status {
   if (status === 'open') return 'available';
-  return WORLD.districts.some((d) => d.id === id && d.status === 'building')
-    ? 'building'
-    : 'planned';
+  return BUILDING.has(id) ? 'building' : 'planned';
 }
 
 export function venues(): readonly PlaceCard[] {

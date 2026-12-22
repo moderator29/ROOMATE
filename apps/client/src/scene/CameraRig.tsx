@@ -50,7 +50,7 @@ import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
 import { orbitReturn } from '../input/orbitGesture.ts';
-import { indoorArm } from './camera/indoorArm.ts';
+import { indoorArm, pitchInside } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
@@ -590,6 +590,18 @@ export function CameraRig({
 
     if (cutNow) look.current.copy(wantedPoint.current);
     else look.current.lerp(wantedPoint.current, ease * slack);
+    /* His back to an outer wall: the lens climbs over him rather than going through it. */
+    if (lowShare > 0 && !manual && shot === null) {
+      const bearing = (easedYaw.current * Math.PI) / 180;
+      const steep = pitchInside(
+        rooms ?? [],
+        [look.current.x, look.current.z],
+        [Math.sin(bearing), Math.cos(bearing)],
+        framed,
+        pitch,
+      );
+      pitch += (steep - pitch) * lowShare;
+    }
     const offset = cameraOffset(framed, pitch, easedYaw.current);
     /*
      * The way back, with the buildings in it. A wanted offset that runs

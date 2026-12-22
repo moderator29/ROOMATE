@@ -1,183 +1,188 @@
-.player {
-  display: grid;
-  gap: 16px;
+/* A strip of film, edge to edge: no frame, no panel, square to the screen's sides. */
+
+.reel {
+  overflow: clip;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
 }
 
-.screen {
-  position: relative;
-  aspect-ratio: 1280 / 592;
-  min-height: 240px;
-  overflow: hidden;
-  border: 1px solid var(--site-line);
-  border-radius: clamp(18px, 2.4vw, 28px);
-  background: var(--site-night-1);
-  isolation: isolate;
+.across {
+  padding-right: max(var(--site-gutter), env(safe-area-inset-right, 0px));
+  padding-left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
 
-.video {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  animation: fadeIn var(--motion-cinema) var(--ease-smooth) both;
+/* A set height, not a least one: the frame below measures itself against it. */
+.first {
+  height: 100svh;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-}
+/* Whatever height the title and the keys leave, so a frame always fits whole. */
+.window {
+  --shape: 1.7778;
 
-/* A faint scanline sheen, the screen of the game rather than a poster. */
-.scan {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    0deg,
-    color-mix(in srgb, var(--site-night-0) 88%, transparent) 0%,
-    transparent 46%
-  );
-  pointer-events: none;
-}
-
-.caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  max-width: 34rem;
-  padding: clamp(16px, 3vw, 32px);
-  animation: rise var(--motion-cinema) var(--ease-cinema) both;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-.tag,
-.thumbTag {
-  color: var(--site-gold-light);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-caption);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.clipTitle {
-  margin: 6px 0 4px;
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-heading);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--site-text);
-}
-
-.clipLine {
-  margin: 0;
-  color: var(--site-text-soft);
-  font-size: var(--site-t-body);
-}
-
-.controls {
-  position: absolute;
-  right: clamp(12px, 2vw, 24px);
-  bottom: clamp(12px, 2vw, 24px);
-  display: flex;
-  gap: 8px;
-}
-
-.control {
-  composes: iconKey from '../../ui/family.module.css';
-}
-
-.control.control {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--site-line-strong);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--site-night-0) 60%, transparent);
-  backdrop-filter: blur(10px);
-  color: var(--site-text);
-}
-
-.control.control:hover {
-  border-color: var(--site-gold);
+  flex: 1;
+  min-height: 150px;
+  container-type: size;
 }
 
 .strip {
-  display: grid;
-  grid-auto-columns: minmax(180px, 1fr);
-  grid-auto-flow: column;
-  gap: 10px;
+  --frame: min(84cqw, calc(100cqh * var(--shape)), 1280px);
+
+  position: relative;
+  display: flex;
+  gap: 8px;
   margin: 0;
-  padding: 0 0 4px;
+  padding: 0 calc((100% - var(--frame)) / 2);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
-.thumb {
-  composes: chipPressable from '../../ui/family.module.css';
+.strip::-webkit-scrollbar {
+  display: none;
 }
 
-.thumb.thumb {
-  position: relative;
+.frame {
+  flex: none;
+  width: var(--frame);
+  scroll-snap-align: center;
+}
+
+.frame video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--site-line);
-  border-radius: 14px;
-  background: var(--site-night-2);
-  text-align: left;
-  transition:
-    border-color var(--motion-state) var(--ease-smooth),
-    transform var(--motion-state) var(--ease-smooth);
-}
-
-.thumb img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  aspect-ratio: var(--shape);
+  background: var(--site-plaster-shade);
   object-fit: cover;
-  filter: brightness(0.6) saturate(0.8);
-  transition:
-    filter var(--motion-state) var(--ease-smooth),
-    transform var(--motion-smooth) var(--ease-smooth);
+  object-position: var(--at) 50%;
 }
 
-.thumb.thumb:hover img {
-  filter: brightness(0.85);
-  transform: scale(1.05);
-}
-
-.thumb.thumbOn {
-  border-color: var(--site-gold);
-}
-
-.thumb.thumbOn img {
-  filter: none;
-}
-
-.thumbText {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  left: 10px;
+.plate {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-small);
-  font-weight: 600;
-  text-shadow: 0 1px 6px var(--site-scrim);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.words {
+  min-width: 0;
+  animation: change var(--motion-smooth) var(--ease-enter);
+}
+
+@keyframes change {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.words h3 {
+  margin: 0;
+  font-size: var(--site-t-heading);
+  font-stretch: var(--site-wide);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.words p {
+  max-width: 40ch;
+  min-height: 2.7em;
+  margin: 4px 0 0;
+  color: var(--site-text-soft);
+  font-size: var(--site-t-body);
+  line-height: 1.35;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+
+.keys button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--site-ink);
+  color: var(--site-snow);
+  cursor: pointer;
+  transition: opacity var(--motion-state) var(--ease-smooth);
+}
+
+.keys button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Upright, each frame is taller than it is wide, framed on its own subject. */
+@media (max-aspect-ratio: 1/1) {
+  .window {
+    --shape: 0.8;
+  }
+}
+
+/* A desk: the title on one line, so the film gets the height. */
+@media (min-width: 1000px) and (min-height: 561px) {
+  .first {
+    --site-t-title: min(3.5vw, 4.5rem);
+  }
+
+  .first h2,
+  .first > .across:first-child p {
+    max-width: none;
+  }
+}
+
+/* A phone on its side: the words on the left, the film on the right. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .first {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(250px, 36%) minmax(0, 1fr);
+  }
+
+  .window {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .plate {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 0;
+  }
+
+  .first .across {
+    padding-right: 16px;
+  }
+
+  .first > .across:first-child p,
+  .words p {
+    display: none;
+  }
+
+  .keys button {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.step {
+  composes: press from '../keys.module.css';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    animation: none;
+  }
 }

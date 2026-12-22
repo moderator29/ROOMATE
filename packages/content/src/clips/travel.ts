@@ -140,12 +140,32 @@ function unbelt(base: KeyPose): AuthoredClipDef {
   };
 }
 
-/** Sat in a car, belted, looking out of the windows now and then. */
+/** A paw off the lap, pointing something out ahead. */
+const POINT_AHEAD: KeyPose = {
+  rArm: { dir: [-0.16, -0.5, 0.85] },
+  rFore: { dir: [0.1, 0.42, 0.9] },
+  rHand: { x: 4 },
+};
+/** Paws brought together over the lap. */
+const PAWS_MET: KeyPose = {
+  lArm: { dir: [0.16, -0.84, 0.52] },
+  rArm: { dir: [-0.16, -0.84, 0.52] },
+  lFore: { dir: [-0.42, -0.2, 0.88] },
+  rFore: { dir: [0.42, -0.2, 0.88] },
+};
+/** A paw lifted off his knee, and patted back down on it. */
+const PAT: KeyPose = { lFore: { dir: [0.02, -0.28, 0.96] }, lHand: { x: 12 } };
+
+/**
+ * Sat in a car, belted. He looks out of the windows, pats his knee along to
+ * something, points a thing out and folds his paws: only his head used to
+ * move, and a car full of still paws reads as a car full of dolls.
+ */
 function carSeated(legs: KeyPose): AuthoredClipDef {
   return {
     free: true,
     seat: true,
-    seconds: 6,
+    seconds: 12,
     loop: true,
     breath: { degrees: 2.5, seconds: 3 },
     keys: [
@@ -153,8 +173,19 @@ function carSeated(legs: KeyPose): AuthoredClipDef {
       k(1.6, SEATED, legs, { head: { x: 2, y: 22 } }),
       k(2.8, SEATED, legs, { head: { x: 4, y: 18 } }),
       k(3.6, SEATED, legs),
-      k(4.6, SEATED, legs, { head: { x: -2, y: -16 }, spine: { y: -3 } }),
-      k(6, SEATED, legs),
+      k(3.9, SEATED, legs, PAT, { head: { x: 7 } }),
+      k(4.15, SEATED, legs, { head: { x: 3 } }),
+      k(4.4, SEATED, legs, PAT, { head: { x: 7 } }),
+      k(4.65, SEATED, legs, { head: { x: 3 } }),
+      k(4.9, SEATED, legs, PAT, { head: { x: 7 } }),
+      k(5.15, SEATED, legs),
+      k(6.2, SEATED, legs, { head: { x: -2, y: -16 }, spine: { x: -6, y: -3 } }),
+      k(6.7, SEATED, legs, POINT_AHEAD, { head: { x: -2, y: -10 } }),
+      k(7.5, SEATED, legs, POINT_AHEAD, { head: { x: 0, y: 14 } }),
+      k(8.2, SEATED, legs),
+      k(8.9, SEATED, legs, PAWS_MET),
+      k(11.2, SEATED, legs, PAWS_MET, { head: { x: 2, y: 14 } }),
+      k(12, SEATED, legs),
     ],
   };
 }

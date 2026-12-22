@@ -103,52 +103,94 @@
   --ease-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --ease-chaos: cubic-bezier(0.3, 1.7, 0.5, 0.9);
 
-  /* ---------- The public site (docs/LANDING-BRIEF.md, 16 December) ---------- */
+  /* ---------- The public site (21 December: "the page is one day") ---------- */
   /*
-   * The landing, the guide and the legal pages are a brand surface, so they
-   * are drawn in the identity colours rather than the game's charcoal: the
-   * ROOMATE night violet, its gold, and a warm cream for text. Every text
-   * pair clears 4.5:1 on --site-night-1 (cream 16.9, soft 9.1, faint 5.0);
-   * gold carries only the one important key and the crown.
+   * The landing starts at seven on a snowy morning and scroll is time. The
+   * ground under each section is the light at that hour, so the page goes
+   * from snow through noon, warm afternoon and dusk to a blue night and
+   * back to sunrise. `sections.module.css` has one class per hour and each
+   * re-points --site-text and friends, so a component never asks what time
+   * it is. Every text pair clears 4.5:1. Gold carries the Play key, the
+   * crown and lit windows, and nothing else.
    *
-   *   cinema   a scene arriving: the hero, a chapter, a curtain. Long and
-   *            calm at both ends, the way a film cut breathes.
-   *   film     the opening's whole choreography, crown to call to action.
+   *   cinema   a scene arriving. Long and calm at both ends.
+   *   film     a longer choreography, the hero and the blinds.
    */
-  --site-night-0: #0b0818;
-  --site-night-1: #120d26;
-  --site-night-2: #1a1336;
-  --site-night-3: #241b47;
-  --site-text: #f6f1e7;
-  --site-text-soft: #bdb6cf;
-  --site-text-faint: #8f88a8;
-  --site-line: color-mix(in srgb, #f6f1e7 10%, transparent);
-  --site-line-strong: color-mix(in srgb, #f6f1e7 22%, transparent);
-  --site-gold: var(--c-identity-gold);
-  --site-gold-light: #ffd978;
-  --site-gold-deep: #cf8a10;
-  --site-on-gold: #1a1208;
-  --site-violet: #8f7cf0;
-  --site-dusk: #ff9a5c;
-  --site-scrim: #07050f;
-  --site-font-display: 'Sora', 'Baloo 2', system-ui, sans-serif;
-  --site-font-text: 'Manrope', system-ui, sans-serif;
-  --site-font-headline: 'Bricolage Grotesque', 'Sora', system-ui, sans-serif;
+  /* The official mark's own colours, from public/brand/wordmark.svg. */
+  --c-mark-ink: #120e26;
+  --c-mark-shade: #c8830d;
+  --c-mark-pearl: #fff6e4;
+
+  /* GROUNDS: one per hour, flat. `-shade` is the same light on a second plane. */
+  --site-snow: #f3f7fc; /* 07:00, and every light surface */
+  --site-snow-shade: #dde7f3;
+  --site-noon: #c4def7; /* 12:00 */
+  --site-noon-shade: #a9cdf0;
+  --site-plaster: #ffe2ae; /* 15:00 */
+  --site-plaster-shade: #f7cd86;
+  --site-dusk: #ff9b54; /* 18:00 */
+  --site-dusk-shade: #ee8238;
+  --site-evening: #1f3a78; /* 20:00 */
+  --site-evening-shade: #2c4a90;
+  --site-night-1: #0d1730; /* 22:00, and ink surfaces such as the dock */
+  --site-night-2: #16244a; /* raised on night */
+  --site-night-3: #243565; /* raised again */
+  --site-night-0: #050a17; /* 03:00 */
+  --site-sunrise: #ffd3bd; /* 07:00 again */
+  --site-sunrise-shade: #fbb999;
+  --site-pearl-light: #fff6da; /* lamplight: a lit room, a note, a bubble */
+
+  /* TYPE COLOURS: ink on light grounds, snow or `--site-text*` on dark ones. */
+  --site-ink: #0d1730;
+  --site-ink-soft: #37435e;
+  --site-ink-warm: #3a2410; /* soft text on plaster, dusk and sunrise */
   /*
-   * The site's type scale, fluid between a phone held sideways (390 px
-   * tall, so the hero headline follows the height as well as the width)
-   * and a wide desktop. Nothing reads under 14 px.
+   * What a component reads. They are set for night here; every hour class in
+   * `sections.module.css` points them at the ink above. So on an INK surface
+   * inside a day section, use `--site-snow`, not `--site-text`.
    */
-  --site-t-hero: clamp(2.1rem, min(5.6vw, 9.6vh), 5.4rem);
-  --site-t-title: clamp(1.9rem, min(4.6vw, 9vh), 3.9rem);
-  --site-t-heading: clamp(1.2rem, 1.9vw, 1.6rem);
-  --site-t-lede: clamp(1rem, 1.25vw, 1.2rem);
-  --site-t-body: 1rem;
-  --site-t-small: 0.875rem;
+  --site-text: #ffffff;
+  --site-text-soft: #ccd6ec;
+  --site-text-faint: #9dabc9;
+  --site-surface: var(--site-night-2);
+  --site-line: color-mix(in srgb, var(--site-text) 14%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-text) 32%, transparent);
+
+  /* GOLD: the one important action, the crown, coins and lit windows. */
+  --site-gold: #ffc02e;
+  --site-gold-light: #ffd467; /* the same key, hovered */
+  --site-gold-deep: #b9770a; /* gold as text on a light ground */
+  --site-on-gold: var(--site-ink);
+  --site-sky: #8fb4ff; /* focus ring on dark grounds */
+  --site-scrim: #050812;
+
+  /* TYPE: one family. Titles are its wide cut, set beside any display size. */
+  --site-font-text: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
+  --site-font-display: var(--site-font-text);
+  --site-font-headline: var(--site-font-text);
+  --site-wide: 125%;
+  /*
+   * The scale, fluid from a 360 px phone to a 1920 px desk. The big sizes
+   * also follow the height, so a phone on its side still fits a headline.
+   * Nothing reads under 14 px.
+   */
+  --site-t-mega: clamp(3rem, 16.4vw, 19rem);
+  --site-t-title: max(min(11.4vw, 13vh, 3.5rem), clamp(2.125rem, min(6vw, 13vh), 6.5rem));
+  --site-t-hero: var(--site-t-title);
+  --site-t-heading: clamp(1.375rem, 2.2vw, 2.25rem);
+  --site-t-lede: clamp(1.125rem, 1.45vw, 1.5rem);
+  --site-t-body: 1.0625rem;
+  --site-t-small: 0.9375rem;
   --site-t-caption: 0.875rem;
-  --site-gutter: clamp(20px, 5vw, 72px);
-  --site-max: 1320px;
-  --site-section: clamp(88px, 14vh, 168px);
+
+  /* ROOM */
+  --site-gutter: clamp(20px, 4.2vw, 88px);
+  --site-max: 1760px;
+  --site-section: clamp(104px, 14vw, 240px);
+  /* The dock's height and its air. No content may rest inside it. */
+  --site-dock: calc(96px + env(safe-area-inset-bottom, 0px));
+  --site-r: 10px; /* keys, bubbles, pictures */
+  --site-r-lg: 24px; /* one large panel per screen at most */
   --motion-cinema: 900ms;
   --motion-film: 1400ms;
   --ease-cinema: cubic-bezier(0.7, 0, 0.2, 1);

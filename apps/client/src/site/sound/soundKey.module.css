@@ -1,39 +1,20 @@
-.key {
-  composes: iconKey from '../../ui/family.module.css';
-}
+/* The sound key: the word's own size, no ring and no disc. */
 
-.key.key {
+.key {
+  composes: press from '../keys.module.css';
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--site-line-strong);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--site-night-0) 35%, transparent);
-  color: var(--site-text-soft);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-state) var(--ease-out),
-    color var(--motion-state) var(--ease-out),
-    transform var(--motion-press) var(--ease-out);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--site-r);
+  transition: transform var(--motion-press) var(--ease-smooth);
 }
 
-.key.key:hover {
-  border-color: var(--site-gold);
-  color: var(--site-text);
+.key:active {
+  transform: scale(var(--press-scale));
 }
 
-.key.key:active {
-  transform: scale(0.94);
-}
-
-.key.key:focus-visible {
-  outline: 2px solid var(--site-gold);
-  outline-offset: 3px;
-}
-
-.key.keyOn {
-  border-color: color-mix(in srgb, var(--site-gold) 60%, transparent);
-  color: var(--site-gold-light);
+.keyOn {
+  background: var(--site-gold);
+  color: var(--site-ink);
 }

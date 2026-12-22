@@ -1,27 +1,26 @@
 /**
- * The crown curtain (docs/LANDING-BRIEF.md §6). The night grows out of the
- * key that was pressed until it fills the screen, the crown draws itself in
- * the middle and a gold hairline runs under it while the game arrives. The
- * game's own loading card is the same night, so nothing flashes between.
+ * The blinds: the way from the page into the game. Eight slats close over
+ * the page from the top, the mark lands on them, and the game takes over on
+ * the same night colour, so nothing flashes between.
  */
 
 import { useEffect } from 'react';
 import { vars } from '../../ui/style.ts';
-import { Crown } from '../brand/Crown.tsx';
+import { RoomateMark } from '../brand/RoomateMark.tsx';
 import { useCurtain } from './curtainStore.ts';
 import styles from './curtain.module.css';
 
 const CLOSE_MS = 720;
+const SLATS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 export interface CurtainProps {
-  /** The still version for the game's first frame: no growing, no timer. */
+  /** The still version for the game's first frame: already closed, no timer. */
   readonly held?: boolean | undefined;
   readonly label: string;
 }
 
 export function Curtain({ held = false, label }: CurtainProps): React.JSX.Element | null {
   const state = useCurtain((s) => s.state);
-  const origin = useCurtain((s) => s.origin);
   const closed = useCurtain((s) => s.closed);
 
   useEffect(() => {
@@ -34,22 +33,19 @@ export function Curtain({ held = false, label }: CurtainProps): React.JSX.Elemen
   }, [held, state, closed]);
 
   if (!held && state !== 'closing') return null;
-  const x = origin === null ? '50%' : `${String(Math.round(origin.x))}px`;
-  const y = origin === null ? '50%' : `${String(Math.round(origin.y))}px`;
   return (
     <div
       className={held ? styles.held : styles.curtain}
-      style={vars({ '--from-x': x, '--from-y': y })}
       role="status"
       aria-label={label}
       data-testid="site-curtain"
     >
-      <div className={styles.stack}>
-        <Crown size={72} reveal={!held} />
-        <span className={styles.track} aria-hidden="true">
-          <span className={styles.run} />
-        </span>
-      </div>
+      <span className={styles.slats} aria-hidden="true">
+        {SLATS.map((slat) => (
+          <i key={slat} style={vars({ '--i': String(slat) })} />
+        ))}
+      </span>
+      <RoomateMark height={104} label={label} className={styles.mark} />
     </div>
   );
 }

@@ -10,9 +10,8 @@
 import { COAST_BEACH, COAST_LAYOUT } from '@roomate/content';
 import type { Bounds, Obstacles } from '@roomate/sim';
 import type { CameraBlocker } from '@roomate/world';
-import { BAR_DECK_Y } from '../beach/BeachBar.tsx';
 import { ICE_CREAM } from '../beach/beachDetails.ts';
-import { beachLayout, sandY } from '../beach/beachLayout.ts';
+import { BAR_DECK_Y, beachLayout, sandY } from '../beach/beachLayout.ts';
 
 const L = COAST_LAYOUT;
 const B = COAST_BEACH;
@@ -59,9 +58,11 @@ const box = (minX: number, maxX: number, minZ: number, maxZ: number): Bounds => 
   maxZ,
 });
 
-/** What a raccoon walks round, and the edges of where he can go. */
-/** What he walks round at Gull Point; `rentalShare` as the beach was laid out for this tier. */
-export function coastObstacles(rentalShare = 1): Obstacles {
+/**
+ * What a raccoon walks round, and the edges of where he can go. The same on
+ * every device: it takes no graphics tier, so nothing solid can depend on one.
+ */
+export function coastObstacles(): Obstacles {
   const boxes: Bounds[] = [];
   const arena = box(B.busy.fromX, B.busy.toX + 14, B.waterlineZ + 0.6, P.backZ - 0.2);
 
@@ -93,7 +94,7 @@ export function coastObstacles(rentalShare = 1): Obstacles {
   boxes.push(box(ICE_CREAM.x - 0.85, ICE_CREAM.x + 0.85, ICE_CREAM.z - 0.5, ICE_CREAM.z + 0.5));
 
   /* The umbrellas' poles and the loungers under them. */
-  const layout = beachLayout(rentalShare);
+  const layout = beachLayout();
   for (const u of layout.umbrellas) boxes.push(box(u.x - 0.15, u.x + 0.15, u.z - 0.15, u.z + 0.15));
   for (const l of layout.loungers) boxes.push(box(l.x - 0.36, l.x + 0.36, l.z - 0.95, l.z + 0.95));
   return { boxes, arena };

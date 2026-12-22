@@ -1,0 +1,298 @@
+[
+  {
+    "id": "boss",
+    "name": "The Boss",
+    "tagline": "Runs the flat. Pays for none of it.",
+    "head": "/assets/portraits/boss-head.png",
+    "body": "/assets/portraits/boss-body.png",
+    "playable": true,
+    "flatmate": true,
+    "accent": "#d9a227",
+    "personality": {
+      "name": "Hustler",
+      "blurb": "Three jobs, one nap, zero regrets."
+    },
+    "greeting": "Good, you are up. We need to talk about rent.",
+    "traits": {
+      "tidiness": 0.7,
+      "temper": 0.75,
+      "appetite": 0.5,
+      "work": 0.7,
+      "fun": 0.35
+    }
+  },
+  {
+    "id": "billpayer",
+    "name": "The Bill-Payer",
+    "tagline": "Keeps the lights on. Keeps the receipts.",
+    "head": "/assets/portraits/billpayer-head.png",
+    "body": "/assets/portraits/billpayer-body.png",
+    "playable": true,
+    "flatmate": true,
+    "accent": "#2f3a56",
+    "personality": {
+      "name": "Chill",
+      "blurb": "Nothing is urgent. Rent day is a rumour."
+    },
+    "greeting": "Morning. Have you seen what the gas is costing us?",
+    "traits": {
+      "tidiness": 0.9,
+      "temper": 0.35,
+      "appetite": 0.55,
+      "work": 0.6,
+      "fun": 0.45
+    }
+  },
+  {
+    "id": "freeloader",
+    "name": "The Freeloader",
+    "tagline": "Eats your food. Calls it sharing.",
+    "head": "/assets/portraits/freeloader-head.png",
+    "body": "/assets/portraits/freeloader-body.png",
+    "playable": true,
+    "flatmate": true,
+    "accent": "#f0a92b",
+    "personality": {
+      "name": "Night owl",
+      "blurb": "Awake at three. Useless at nine."
+    },
+    "greeting": "Hey. Is there any food left, or did you eat it?",
+    "traits": {
+      "tidiness": 0.25,
+      "temper": 0.5,
+      "appetite": 0.7,
+      "work": 0.25,
+      "fun": 0.75
+    }
+  },
+  {
+    "id": "bosslady",
+    "name": "The Boss Lady",
+    "tagline": "Runs the whole flat. Nobody appointed her.",
+    "head": "/assets/portraits/bosslady-head.png",
+    "body": "/assets/portraits/bosslady-body.png",
+    "playable": false,
+    "flatmate": true,
+    "accent": "#6b3f8f",
+    "personality": {
+      "name": "In charge",
+      "blurb": "Writes the rota. Nobody asked."
+    },
+    "greeting": null,
+    "traits": {
+      "tidiness": 0.95,
+      "temper": 0.8,
+      "appetite": 0.5,
+      "work": 0.6,
+      "fun": 0.35
+    }
+  },
+  {
+    "id": "landlord",
+    "name": "The Landlord",
+    "tagline": "Knocks on rent day. Never on any other.",
+    "head": "/assets/portraits/landlord-head.png",
+    "body": "/assets/portraits/landlord-body.png",
+    "playable": false,
+    "flatmate": false,
+    "accent": "#8d3b34",
+    "personality": null,
+    "greeting": "Afternoon. I am here about the arrears.",
+    "traits": null
+  },
+  {
+    "id": "cryptodegen",
+    "name": "The Crypto Degen",
+    "tagline": "Up all night. Down every morning.",
+    "head": "/assets/portraits/cryptodegen-head.png",
+    "body": "/assets/portraits/cryptodegen-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#4ba14c",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "nightowl",
+    "name": "The Night Owl",
+    "tagline": "Awake at four. Useless at ten.",
+    "head": "/assets/portraits/nightowl-head.png",
+    "body": "/assets/portraits/nightowl-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#363252",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "gymbro",
+    "name": "The Gym Bro",
+    "tagline": "Lifts the sofa. Never the dishes.",
+    "head": "/assets/portraits/gymbro-head.png",
+    "body": "/assets/portraits/gymbro-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#db5c41",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "rider",
+    "name": "The Delivery Rider",
+    "tagline": "Always two minutes away. Always.",
+    "head": "/assets/portraits/rider-head.png",
+    "body": "/assets/portraits/rider-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#50b844",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "shopkeeper",
+    "name": "The Shopkeeper",
+    "tagline": "Knows your order. Knows your tab.",
+    "head": "/assets/portraits/shopkeeper-head.png",
+    "body": "/assets/portraits/shopkeeper-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#eec8a4",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "cook",
+    "name": "The Cook",
+    "tagline": "Feeds the street. Tastes everything first.",
+    "head": "/assets/portraits/cook-head.png",
+    "body": "/assets/portraits/cook-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#fd8116",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "server",
+    "name": "The Server",
+    "tagline": "Remembers every face. Forgets no bill.",
+    "head": "/assets/portraits/server-head.png",
+    "body": "/assets/portraits/server-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#e48819",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "caretaker",
+    "name": "The Caretaker",
+    "tagline": "Fixes the lift. Eventually.",
+    "head": "/assets/portraits/caretaker-head.png",
+    "body": "/assets/portraits/caretaker-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#7b4871",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "meterreader",
+    "name": "The Meter Man",
+    "tagline": "Comes for the numbers. Stays for the gossip.",
+    "head": "/assets/portraits/meterreader-head.png",
+    "body": "/assets/portraits/meterreader-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#3d4fa8",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "nurse",
+    "name": "The Night Nurse",
+    "tagline": "Off a double shift. Still kinder than you.",
+    "head": "/assets/portraits/nurse-head.png",
+    "body": "/assets/portraits/nurse-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#549397",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "student",
+    "name": "The Student",
+    "tagline": "Owes three essays and half the rent.",
+    "head": "/assets/portraits/student-head.png",
+    "body": "/assets/portraits/student-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#29463d",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "influencer",
+    "name": "The Influencer",
+    "tagline": "Films the flat. Cleans none of it.",
+    "head": "/assets/portraits/influencer-head.png",
+    "body": "/assets/portraits/influencer-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#fd85b7",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "musician",
+    "name": "The Musician",
+    "tagline": "Practises at midnight. Apologises at noon.",
+    "head": "/assets/portraits/musician-head.png",
+    "body": "/assets/portraits/musician-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#f44e4f",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "techbro",
+    "name": "The Tech Bro",
+    "tagline": "Has an app for the bins. It does not work.",
+    "head": "/assets/portraits/techbro-head.png",
+    "body": "/assets/portraits/techbro-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#ae9593",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  },
+  {
+    "id": "banker",
+    "name": "The Banker",
+    "tagline": "Counts your coins. Lends you none.",
+    "head": "/assets/portraits/banker-head.png",
+    "body": "/assets/portraits/banker-body.png",
+    "playable": true,
+    "flatmate": false,
+    "accent": "#2d273b",
+    "personality": null,
+    "greeting": null,
+    "traits": null
+  }
+]

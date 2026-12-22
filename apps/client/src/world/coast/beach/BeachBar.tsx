@@ -21,7 +21,7 @@ import {
   type Texture,
 } from 'three';
 import { COAST_BEACH } from '@roomate/content';
-import { sandY } from './beachLayout.ts';
+import { BAR_DECK_Y } from './beachLayout.ts';
 import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
 const BAR = COAST_BEACH.bar;
@@ -29,8 +29,6 @@ const COPY = COAST_BEACH.copy;
 const BEACH_MENU = COAST_BEACH.menu;
 const TYPE = '"Baloo 2", "Nunito", system-ui, sans-serif';
 
-/** The deck's height above the sand at the bar's middle. */
-export const BAR_DECK_Y = sandY(BAR.x, BAR.z) + 0.22;
 /** Where the person serving stands, behind the counter, and the stools in front. */
 export const BAR_SERVER = { x: BAR.x - 1.2, z: BAR.z + 0.55 } as const;
 export const BAR_SECOND = { x: BAR.x + 1.6, z: BAR.z + 0.7 } as const;

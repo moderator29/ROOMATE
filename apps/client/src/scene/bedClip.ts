@@ -16,8 +16,22 @@
 
 import { type Material, Mesh, type Object3D, Plane, Vector3 } from 'three';
 
+/**
+ * Where "behind his back" starts, in the bed's frame: the side of his line
+ * his back is on (+1 towards +x), a point behind his hips and one behind his head.
+ */
+export interface BehindHim {
+  x: number;
+  z: number;
+  headX: number;
+  headZ: number;
+  side: number;
+}
+
 export interface BedClip {
   readonly plane: Plane;
+  /** Behind his back: his tail, which cannot be laid down, is not drawn in bed. */
+  readonly back: Plane;
   /** Shared materials swapped for his own copies while he is in bed: what was there, and what was put. */
   readonly swapped: Map<Mesh, { was: Material | Material[]; put: Material | Material[] }>;
   /** His own materials that carry the plane. */
@@ -25,11 +39,11 @@ export interface BedClip {
 }
 
 export function createBedClip(): BedClip {
-  return { plane: new Plane(), swapped: new Map(), clipped: new Set() };
+  return { plane: new Plane(), back: new Plane(), swapped: new Map(), clipped: new Set() };
 }
 
 function clip(material: Material, bed: BedClip): void {
-  material.clippingPlanes = [bed.plane];
+  material.clippingPlanes = [bed.plane, bed.back];
   material.clipShadows = true;
   material.needsUpdate = true;
   bed.clipped.add(material);
@@ -68,11 +82,28 @@ const normal = new Vector3();
  * The plane at `zCut` in `frame` (the rig's outer group, feet at +z, head
  * at -z): what is towards the head is drawn, what is towards the feet is not.
  */
-export function placeBedClip(bed: BedClip, frame: Object3D, zCut: number): void {
+export function placeBedClip(
+  bed: BedClip,
+  frame: Object3D,
+  zCut: number,
+  back: BehindHim,
+): void {
   frame.updateWorldMatrix(true, false);
   point.set(0, 0, zCut).applyMatrix4(frame.matrixWorld);
   normal.set(0, 0, -1).transformDirection(frame.matrixWorld);
   bed.plane.setFromNormalAndCoplanarPoint(normal, point);
+  /*
+   * And behind his back, a line from behind his hips to behind his head:
+   * what is beyond it on that side is not drawn.
+   */
+  const along = Math.hypot(back.headX - back.x, back.headZ - back.z) || 1;
+  /* Square to that line, turned to point at his front. */
+  const squareX = (back.headZ - back.z) / along;
+  const squareZ = -(back.headX - back.x) / along;
+  const front = squareX * -back.side >= 0 ? 1 : -1;
+  point.set(back.x, 0, back.z).applyMatrix4(frame.matrixWorld);
+  normal.set(squareX * front, 0, squareZ * front).transformDirection(frame.matrixWorld);
+  bed.back.setFromNormalAndCoplanarPoint(normal, point);
 }
 
 /** Up again: his own materials lose the plane, the shared ones come back. */

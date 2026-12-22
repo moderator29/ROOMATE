@@ -1,5 +1,5 @@
-import type { Mesh, Object3D } from 'three';
-import { BED_NODES } from '@roomate/content';
+import { Color, Mesh, type Material, type Object3D } from 'three';
+import { BED_NODES, REST } from '@roomate/content';
 import type { DrapeGrid, DrapeMesh } from './duvet.ts';
 
 /**
@@ -27,6 +27,32 @@ function hideMade(root: Object3D): void {
 }
 
 /**
+ * The made duvet in the duvet's own colour (`REST.cover.colour`), so the
+ * cover a sleeper pulls up is the same cloth as the one the bed was made
+ * with. The duvet's meshes get materials of their own: the bed's frame and
+ * pillow share theirs and stay as they are. Gives back what it made.
+ */
+function tintMade(root: Object3D): Material[] {
+  const made: Material[] = [];
+  const tone = new Color(REST.cover.colour);
+  root.traverse((node) => {
+    if (node.name !== BED_NODES.duvet) return;
+    node.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      const mesh = child as Mesh;
+      const own = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => {
+        const copy = m.clone();
+        if ('color' in copy && copy.color instanceof Color) copy.color.copy(tone);
+        made.push(copy);
+        return copy;
+      });
+      mesh.material = Array.isArray(mesh.material) ? own : (own[0] ?? mesh.material);
+    });
+  });
+  return made;
+}
+
+/**
  * A piece of furniture's model is in the scene under `root`. If it is a bed
  * with a made duvet of its own, it is known from now until the returned
  * function is called, and if it was slept in it is shown that way.
@@ -34,6 +60,7 @@ function hideMade(root: Object3D): void {
 export function bedMounted(id: string, root: Object3D): () => void {
   if (root.getObjectByName(BED_NODES.duvet) === undefined) return () => undefined;
   beds.set(id, root);
+  const tinted = tintMade(root);
   const cover = left.get(id);
   if (cover !== undefined) {
     hideMade(root);
@@ -42,6 +69,7 @@ export function bedMounted(id: string, root: Object3D): () => void {
   return () => {
     if (beds.get(id) === root) beds.delete(id);
     left.get(id)?.mesh.removeFromParent();
+    for (const material of tinted) material.dispose();
   };
 }
 

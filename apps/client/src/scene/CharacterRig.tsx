@@ -118,11 +118,18 @@ import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { bedIdOf, leaveCover, takeCover } from './sleptIn.ts';
-import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
+import {
+  clipUnder,
+  createBedClip,
+  placeBedClip,
+  releaseBedClip,
+  type BehindHim,
+} from './bedClip.ts';
 import {
   bodyVertexCount,
   clipLine,
   drapeMesh,
+  dropBeyond,
   joinReads,
   layFold,
   readBody,
@@ -950,10 +957,9 @@ const BODY_ARRIVED_S = MODEL_ARRIVAL.fadeMs / 1000 + 0.25;
 /** No body to drape over: the cover lies flat. */
 const NOBODY = new Float32Array(0);
 
-/** A bed's own made duvet: its nodes, its colours, and how wide one sleeper's part of it is. */
+/** A bed's own made duvet: its nodes and how wide one sleeper's part of it is. */
 interface MadeDuvet {
   readonly nodes: readonly Object3D[];
-  readonly colours: { readonly colour: string; readonly sheetColour: string } | null;
   readonly across: number | undefined;
   /** The bed it is the duvet of, where that bed is known (`sleptIn.ts`). */
   readonly bedId: string | null;
@@ -970,8 +976,8 @@ const bedAt = new Vector3();
 /**
  * The made duvet of the bed this sleeper is in: of every bed's duvet in the
  * scene (`BED_NODES`), the nearest to him, if it is near enough to be his.
- * A bed drawn without one (a ward bed, a lounger) gives none, and the cover
- * is then drawn in its own colours across the whole bed.
+ * A bed drawn without one (a ward bed) gives none, and the cover is then
+ * drawn across the whole bed.
  */
 function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | undefined): MadeDuvet {
   sleeper.getWorldPosition(bedAt);
@@ -986,21 +992,10 @@ function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | unde
     }
   });
   const found = nearest as Object3D | null;
-  if (found === null) return { nodes: [], colours: null, across, bedId: null, foot: undefined };
-  const shades: string[] = [];
-  found.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    const material = (child as Mesh).material;
-    const first = Array.isArray(material) ? material[0] : material;
-    if (first !== undefined && 'color' in first && first.color instanceof Color) {
-      shades.push(`#${first.color.getHexString()}`);
-    }
-  });
-  const [colour, sheetColour] = shades;
+  if (found === null) return { nodes: [], across, bedId: null, foot: undefined };
   const drawn = drawnDuvet(found, sleeper);
   return {
     nodes: [found],
-    colours: colour === undefined ? null : { colour, sheetColour: sheetColour ?? colour },
     across: drawn?.across ?? across,
     bedId: bedIdOf(found),
     foot: drawn?.foot,
@@ -1093,6 +1088,66 @@ const bedTurn = new Quaternion();
 const shift = new Vector3();
 
 /** The bones a bed is solved from (`bedStage.ts`). */
+const pillowBox = new Box3();
+const pillowMiddle = new Vector3();
+
+/**
+ * How far down the bed from the frame's pillow point the drawn pillow's
+ * middle is, the way he lies, or null where no pillow is drawn near it. A
+ * model's pillow is rarely where its footprint says: his head lay against
+ * the headboard with the pillow in front of his chest.
+ */
+function drawnPillowAhead(scene: Object3D, frame: RestFrame): number | null {
+  let nearest: number | null = null;
+  let least: number = REST.bed.pillowWithinM;
+  scene.traverse((child) => {
+    if (child.name !== BED_NODES.pillow) return;
+    pillowBox.setFromObject(child);
+    if (pillowBox.isEmpty()) return;
+    pillowBox.getCenter(pillowMiddle);
+    const dx = pillowMiddle.x - frame.head.x;
+    const dz = pillowMiddle.z - frame.head.z;
+    const away = Math.hypot(dx, dz);
+    if (away >= least) return;
+    least = away;
+    nearest = dx * Math.sin(frame.facing) + dz * Math.cos(frame.facing);
+  });
+  return nearest;
+}
+
+const backFrom = new Vector3();
+const backTo = new Vector3();
+
+/**
+ * Where "behind his back" starts, in the bed's frame: which side of his
+ * line his back is on, and how far out from it his tail is cut.
+ */
+function behindHim(
+  body: Object3D,
+  frame: Object3D,
+  bones: BedBoneSet | null,
+  into: BehindHim,
+): void {
+  body.updateWorldMatrix(true, false);
+  frame.worldToLocal(body.localToWorld(backFrom.set(0, 0, 0)));
+  frame.worldToLocal(body.localToWorld(backTo.set(0, 0, 1)));
+  /* His front is the way his own +z points; his back is the other side. */
+  const side = backTo.x - backFrom.x > 0 ? -1 : 1;
+  into.side = side;
+  if (bones === null) {
+    into.x = into.headX = 10 * side;
+    into.z = 0;
+    into.headZ = -1;
+    return;
+  }
+  frame.worldToLocal(bones.hips.getWorldPosition(backTo));
+  into.x = backTo.x + REST.bed.tailCutM * side;
+  into.z = backTo.z;
+  frame.worldToLocal(bones.head.getWorldPosition(backTo));
+  into.headX = backTo.x + REST.bed.tailCutAtHeadM * side;
+  into.headZ = backTo.z;
+}
+
 interface BedBoneSet {
   readonly hips: Object3D;
   readonly chest: Object3D;
@@ -1284,6 +1339,39 @@ export function CharacterRig({
   /** How far up a slept-in bed's cover was left, and how far up his own was last frame. */
   const slept = useRef<number | null>(null);
   const coverWas = useRef(1);
+  /**
+   * The lying frame moved down the bed so his cheek is on the drawn pillow.
+   * Found once for a pillow point; the frame itself is new every frame.
+   */
+  const pillowed = useRef<{ x: number; z: number; ahead: number } | null>(null);
+  const pillowFrame = useRef<{ from: RestFrame; to: RestFrame } | null>(null);
+  const onHisPillow = (frame: RestFrame): RestFrame => {
+    if (frame.pose !== 'lie' || frame.covered !== true) return frame;
+    if (pillowFrame.current?.from === frame) return pillowFrame.current.to;
+    const was = pillowed.current;
+    const found =
+      was !== null && was.x === frame.head.x && was.z === frame.head.z
+        ? was
+        : {
+            x: frame.head.x,
+            z: frame.head.z,
+            ahead: (drawnPillowAhead(scene, frame) ?? -REST.bed.cheekDownM) + REST.bed.cheekDownM,
+          };
+    pillowed.current = found;
+    if (Math.abs(found.ahead) < 1e-4) return frame;
+    const dx = Math.sin(frame.facing) * found.ahead;
+    const dz = Math.cos(frame.facing) * found.ahead;
+    const to: RestFrame = {
+      ...frame,
+      origin: { x: frame.origin.x + dx, y: frame.origin.y, z: frame.origin.z + dz },
+      head: { x: frame.head.x + dx, z: frame.head.z + dz },
+      front: typeof frame.front === 'number' ? Math.max(0, frame.front - found.ahead) : frame.front,
+    };
+    pillowFrame.current = { from: frame, to };
+    return to;
+  };
+  /** Where behind his back starts, this frame. */
+  const behind = useMemo<BehindHim>(() => ({ x: 0, z: 0, headX: 0, headZ: -1, side: 1 }), []);
   const scene = useThree((state) => state.scene);
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
@@ -1393,7 +1481,7 @@ export function CharacterRig({
     // the settle run backwards from where it was sitting rather than a cut
     // back to the floor.
     const heightM = CHARACTER_HEIGHT_M * scale[1];
-    if (wanted) anchor.current = fitRestFrame(wanted, heightM);
+    if (wanted) anchor.current = onHisPillow(fitRestFrame(wanted, heightM));
     const seat = anchor.current;
     const target = wanted === null ? 0 : 1;
     if (born.current) {
@@ -1648,7 +1736,7 @@ export function CharacterRig({
             dropMaterials(was.mesh);
             layStrip(was.grid, REST.cover.sheetColour);
           }
-          const tuning = look.colours === null ? REST.cover : { ...REST.cover, ...look.colours };
+          const tuning = REST.cover;
           /* A new body (the model in place of the capsule) starts the reads again. */
           const size = bodyVertexCount(tipper);
           const changed = size !== bodySize.current;
@@ -1670,7 +1758,8 @@ export function CharacterRig({
           if (drape.current === null || again) {
             if (again) {
               g.updateMatrixWorld(true);
-              const points = readBody(tipper, g);
+              behindHim(tipper, g, bedBones.current, behind);
+              const points = dropBeyond(readBody(tipper, g), behind.x, behind.side);
               if (first) readFor.current = 0;
               if (first || changed || still) {
                 reads.current = [points];
@@ -1727,16 +1816,13 @@ export function CharacterRig({
           const back = MathUtils.clamp((laid.zFoot - REST.bed.turnBackM) / span, 0, 1);
           const hips = MathUtils.clamp((laid.zFoot - hipZ) / span, 0, 1);
           /*
-           * Getting up he pushes it back as he comes up onto his elbow: over
-           * that whole rise, not in the instant before it.
+           * Getting up he pushes it right back before he rises, while he is
+           * still lying: nothing of him has to come up through it.
            */
-          const pulled = leaving
-            ? MathUtils.smoothstep(k, BED_BEATS.elbowHeld, 1 - REST.bed.coverShare * 0.3)
-            : moment.cover;
+          const pulled = leaving ? MathUtils.smoothstep(k, BED_BEATS.over, 0.99) : moment.cover;
           const edge = coverEdge(k, pulled, back, hips, slept.current ?? 1);
           /* Getting up he pushes it down past his hips and no further, and it does not come back up. */
-          const rest = MathUtils.lerp(back, Math.max(back, hips), REST.cover.left.share);
-          const up = leaving ? Math.min(coverWas.current, Math.max(edge, rest)) : edge;
+          const up = leaving ? Math.min(coverWas.current, Math.max(edge, back)) : edge;
           coverWas.current = up;
           const upTo = Math.ceil(rows * up);
           sheet.geometry.setDrawRange(0, upTo * perRow);
@@ -1762,7 +1848,8 @@ export function CharacterRig({
           clipUnder(tipper, bed);
           clipping.current = true;
           const cut = laid.zFoot - (laid.zFoot - clipLine(laid, REST.cover)) * coverUp.current;
-          placeBedClip(bed, g, cut);
+          behindHim(tipper, g, bedBones.current, behind);
+          placeBedClip(bed, g, cut, behind);
         } else if (clipping.current) {
           releaseBedClip(bed);
           clipping.current = false;

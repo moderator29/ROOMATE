@@ -11,6 +11,7 @@
  */
 
 import { coins } from './money.js';
+import { PROPS } from './palette.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
@@ -126,7 +127,7 @@ export const REST = {
     /** How flat he has to be before the cover starts to come up, 0 to 1. */
     from: 0.9,
     /** Fabric over the highest point of him: a breath's rise and a little air. */
-    clearance: 0.022,
+    clearance: 0.03,
     /** Its own thickness where it lies flat on the made bed, over that bed's folds. */
     thick: 0.04,
     /** Beyond his sides, before it tucks into the mattress. */
@@ -138,7 +139,7 @@ export const REST = {
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 12,
+    smoothing: 6,
     /**
      * How far the cloth drops per softening pass where nothing holds it up,
      * metres: its weight, so it sags between shoulder, hip and feet and lies
@@ -146,15 +147,15 @@ export const REST = {
      */
     sag: 0.02,
     /** How fast the cloth falls away from the nearest part of him, metres per metre. */
-    fall: 2.2,
+    fall: 3,
     /**
      * The share of his depth the cloth follows below the turned-back edge.
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.72,
+    squash: 0.85,
     /** Passes that smooth it into one form where he is not drawn under it. */
-    settle: 2,
+    settle: 1,
     /** Metres below the turned edge over which the cloth comes down to that share. */
     edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
@@ -167,22 +168,38 @@ export const REST = {
      * much darker a steep side is, how much darker per metre down in a
      * hollow, and the most either may take away.
      */
-    shade: { slope: 0.2, valley: 2.5, most: 0.3 },
+    shade: { slope: 0.3, valley: 2, most: 0.34 },
     /**
      * The part turned back towards the foot, lying doubled on the rest: no
      * fold under `fromM` of turned cloth, `depthM` deep and `layers` of the
      * duvet thick at its most, creased by `creaseM` so it is cloth, not a plank.
      */
-    turned: { fromM: 0.05, depthM: 0.3, layers: 2.2, creaseM: 0.006 },
+    turned: { fromM: 0.05, depthM: 0.3, layers: 2.6, creaseM: 0.012 },
     /**
-     * Getting up he pushes it down to here, a share of the way from where it
-     * is turned back to his hips, and it is left there: a bed that was slept
-     * in. What is left lies this share of the height it had over him.
+     * Getting up he pushes it right back to where it is turned back to get
+     * in, clear of his legs, and it is left there: a bed that was slept in.
+     * What is left lies this share of the height it had over him.
      */
-    left: { share: 0.45, rumple: 0.5 },
-    /** The bed's own bedding, turned back up over him: the made bed's colours. */
-    colour: '#e7e4e1',
-    sheetColour: '#f6f4f0',
+    left: { rumple: 0.5 },
+    /**
+     * Its top edge is not a ruler: beside him, where nothing holds it up, it
+     * falls away this much more gently than the rest (`edgeFall`, metres per
+     * metre) and hangs this far back towards the foot (`edgeSagM`) over the
+     * last `edgeBandM` of it.
+     */
+    edgeFall: 2.4,
+    edgeSagM: 0.06,
+    edgeBandM: 0.2,
+    /**
+     * The duvet's colour, a prop colour from the room's palette: its muted
+     * bedding blue on top and its linen underneath, which is what shows
+     * where it is turned back. Sheet and pillow stay off-white. A made
+     * duvet is given the same tone when its bed is mounted (`sleptIn.ts`).
+     */
+    colour: PROPS.linenBlue,
+    sheetColour: PROPS.linen,
+    /** How much darker the stitched seam is where the turned sheet meets the duvet. */
+    seam: 0.8,
   },
   /**
    * In bed, 22 December: where the body goes on each beat of `bed-in`
@@ -203,6 +220,22 @@ export const REST = {
     elbowLean: 0.56,
     /** The kinds of thing with bedding to get under. On anything else he lies on top, uncovered. */
     coveredKinds: ['bed', 'hotel-bed', 'hospital-bed'] as readonly string[],
+    /**
+     * His tail is part of his hips and cannot be laid down: in bed, what of
+     * him is further behind his back than this is not drawn, and the cover
+     * is not held up by it.
+     */
+    tailCutM: 0.11,
+    /** Behind his head the cut stands this far off instead, so nothing of his head is ever lost to it. */
+    tailCutAtHeadM: 0.24,
+    /**
+     * His head goes to the pillow as it is drawn, not to where the footprint
+     * says a pillow would be: the middle of his head this far down the bed
+     * from the pillow's middle, so it is his cheek that is in the middle of
+     * it. A pillow further than `pillowWithinM` from the frame's is another bed's.
+     */
+    cheekDownM: 0.1,
+    pillowWithinM: 1.2,
     /** Half a bed's width where the frame does not say: a single. */
     halfAcrossM: 0.5,
     /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */
@@ -212,7 +245,7 @@ export const REST = {
     /** The pillow's top over the mattress, squashed under a head. */
     pillowM: 0.07,
     /** How much of a pillow's height is left under a head: the rest is squashed. */
-    pillowSquash: 0.65,
+    pillowSquash: 0.4,
     /** Turned back, the duvet's edge is this far past where his feet will lie, towards the foot. */
     turnBackM: 0.06,
     /** How far a body sinks into bedding. */

@@ -109,9 +109,9 @@ describe('the draped duvet', () => {
     const at = (z: number): number => h[Math.round((grid.zFoot - z) / dz) * grid.nx + mid] ?? 0;
     /* He is 0.22 high at his humps: nothing of the cloth stands over that and its own clearance. */
     expect(Math.max(...h)).toBeLessThanOrEqual(0.2 + REST.cover.clearance + 1e-6);
-    /* Along his line it rises and falls without a cliff: five centimetres a cell at most. */
+    /* Along his line it rises and falls without a cliff: eight centimetres a cell at most. */
     for (let z = -0.1; z > -0.5; z -= dz) {
-      expect(Math.abs(at(z) - at(z - dz))).toBeLessThan(0.05);
+      expect(Math.abs(at(z) - at(z - dz))).toBeLessThan(0.08);
     }
     /* It follows him: up over each hump and down between them, not one board from end to end. */
     expect(at(-0.25)).toBeGreaterThan(REST.cover.thick * 1.5);
@@ -186,16 +186,19 @@ describe('the draped duvet', () => {
     const edgeZ = -((edge - 1) * dz);
     const mid = Math.floor(strip.cols / 2);
     const pile = REST.cover.thick * REST.cover.turned.layers;
-    for (let s = 1; s < strip.rows - 1; s++) {
+    /* Past the rounded turn at the edge (the first rows), and short of the lip at the far end. */
+    for (let s = 3; s < strip.rows - 1; s++) {
       const v = (s * strip.cols + mid) * 3;
       const z = strip.positions[v + 2] ?? 0;
-      expect(z).toBeGreaterThanOrEqual(edgeZ - 1e-6);
-      expect(z).toBeLessThanOrEqual(edgeZ + REST.cover.turned.depthM + 1e-6);
+      const wander = REST.cover.turned.creaseM * 2;
+      expect(z).toBeGreaterThanOrEqual(edgeZ - wander - 1e-6);
+      expect(z).toBeLessThanOrEqual(edgeZ + REST.cover.turned.depthM + wander + 1e-6);
       /* On top of the cover under it, by no more than the doubled cloth. */
       const row = Math.min(grid.nz, Math.max(1, Math.round(edge - (z - edgeZ) / dz)));
       const under = mesh.positions[(row * cols + mid) * 3 + 1] ?? 0;
       const over = (strip.positions[v + 1] ?? 0) - under;
-      expect(over).toBeGreaterThan(pile * 0.5);
+      /* Fullest near the turn, thinning to the far end, never down to nothing. */
+      expect(over).toBeGreaterThan(pile * 0.4);
       expect(over).toBeLessThan(pile + 0.02);
     }
   });

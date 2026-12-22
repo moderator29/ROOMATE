@@ -61,31 +61,31 @@ export const BED_STEPS = {
 export const BED_IN_SECONDS = 4;
 
 /**
- * Asleep on his left side, calm: nearly straight down the bed, the under
- * paw out on the mattress in front of his chest, the top arm down along his
- * side under the cover. Nothing at his face.
+ * Asleep on his left side, calm: nearly straight down the bed, both arms
+ * down in front of him under the cover. Nothing at his face, nothing
+ * sticking out.
  */
 const CURLED: KeyPose = {
-  spine: { x: 6, z: -3 },
-  chest: { x: 5 },
-  upperChest: { x: 2 },
+  spine: { x: 2, z: -3 },
+  chest: { x: 2 },
+  upperChest: { x: 1 },
   neck: { x: 2, z: 6 },
   /* Chin a little tucked, the head tipped up off the mattress onto the pillow. */
   head: { x: 2, z: 10, y: 4 },
-  /* The under arm: forward and a little down, the paw on the mattress below the pillow. */
-  lArm: { dir: [0.25, -0.45, 0.86] },
-  lFore: { dir: [0.05, 0.3, 0.95] },
-  lHand: { x: -10 },
+  /* The under arm: forward and down, the forearm folded in front of his middle, the paw loose. */
+  lArm: { dir: [0.2, -0.55, 0.81] },
+  lFore: { dir: [0.0, -0.55, 0.84] },
+  lHand: { x: -24 },
   /* The top arm: down along his side, the forearm over his middle. */
   rArm: { dir: [0.15, -0.92, 0.36] },
   rFore: { dir: [0.3, -0.75, 0.59] },
   rHand: { x: -8 },
   /* Knees only a little bent, the top one a touch further so it rests ahead of the other. */
-  lThigh: { x: -8, z: 4 },
-  lShin: { x: 18 },
+  lThigh: { x: 6, z: 4 },
+  lShin: { x: 14 },
   lFoot: { x: 22 },
-  rThigh: { x: -18, z: 8 },
-  rShin: { x: 30 },
+  rThigh: { x: -6, z: 8 },
+  rShin: { x: 24 },
   rFoot: { x: 26 },
 };
 
@@ -155,6 +155,13 @@ const BED_IN: AuthoredClipDef = {
     /* Landed: a little back, then forward as the mattress gives. */
     k(at(BED_BEATS.up), ON_EDGE, { spine: { x: -6 }, head: { x: 6 } }),
     k(at(0.355), ON_EDGE, { spine: { x: 12 }, chest: { x: 6 }, head: { x: -6 } }),
+    /* Elbows bend first, paws into his lap: the arms never swing out straight. */
+    k(at(0.368), ON_EDGE, {
+      lArm: { dir: [0.5, -0.78, 0.38] },
+      lFore: { dir: [-0.2, 0.1, 0.97] },
+      rArm: { dir: [-0.5, -0.78, 0.38] },
+      rFore: { dir: [0.2, 0.1, 0.97] },
+    }),
     /* Up through bent elbows: paws in front of his chest, never an arm straight out. */
     k(at(0.383), ON_EDGE, {
       spine: { x: 2 },
@@ -212,10 +219,11 @@ const BED_IN: AuthoredClipDef = {
       lFore: { dir: [0.5, -0.6, 0.62] },
       rArm: { dir: [-0.3, -0.6, 0.74] },
       rFore: { dir: [0.2, -0.3, 0.93] },
-      lThigh: { x: -74, z: 4 },
-      rThigh: { x: -70, z: 0 },
-      lShin: { x: 66 },
-      rShin: { x: 50 },
+      /* Knees high and shins out: his feet go over the edge of the mattress, never through it. */
+      lThigh: { x: -92, z: 4 },
+      rThigh: { x: -84, z: 0 },
+      lShin: { x: 44 },
+      rShin: { x: 36 },
       lFoot: { x: 20 },
       rFoot: { x: 24 },
     }),
@@ -278,14 +286,10 @@ const BED_SLEEP: AuthoredClipDef = {
     k(7.1, CURLED, {
       head: { x: 8, z: 4, y: 0 },
       spine: { x: 9, z: -5 },
-      lFore: { dir: [0.2, 0.1, 0.97] },
       rThigh: { x: -36, z: 8 },
       rShin: { x: 50 },
     }),
-    k(8.1, CURLED, {
-      head: { x: 5, z: 8, y: 6 },
-      lFore: { dir: [0.12, 0.2, 0.97] },
-    }),
+    k(8.1, CURLED, { head: { x: 5, z: 8, y: 6 } }),
     k(9.2, CURLED),
     k(12.6, CURLED),
   ],

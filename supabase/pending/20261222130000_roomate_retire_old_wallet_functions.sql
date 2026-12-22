@@ -37,9 +37,18 @@
 -- They become read-only history. Dropping them is a separate decision for
 -- the user, after any balance worth keeping has been carried over.
 --
--- Not touched: keep_streak_day and the streak tables. A streak milestone
--- still pays into the old wallet through its own function; moving streak pay
--- onto the server purse is its own piece of work (purse-contract.md, open).
+-- keep_streak_day IS NOT READY AND MUST NOT BE SWITCHED ON AS IT IS.
+-- (20261214230000_roomate_daily_streaks.sql.) It pays six prizes into
+-- public.wallets, which no screen can spend from, any signed-in browser may
+-- call it without playing, and no money switch of the game server covers it.
+-- That file is recorded as never applied to the hosted project (docs/TODO.md,
+-- 14 December), and that has not been looked at since, so it is treated as
+-- applied: it is not edited, and the change is the revoke below. Counting
+-- days and paying for them is the game server's (purse-contract.md). Before
+-- this runs, apps/client/src/lib/streak.ts must no longer call it.
+--
+-- Rows in public.streak_milestones mean the OLD wallet was paid. Whether any
+-- exist on the live project is the coordinator's to answer first.
 
 revoke all on function public.buy_item(text) from public, anon, authenticated;
 revoke all on function public.sell_item(text) from public, anon, authenticated;
@@ -48,6 +57,8 @@ revoke all on function public.send_coin(uuid, bigint) from public, anon, authent
 drop function if exists public.buy_item(text);
 drop function if exists public.sell_item(text);
 drop function if exists public.send_coin(uuid, bigint);
+
+revoke all on function public.keep_streak_day(integer) from public, anon, authenticated;
 
 -- The older spin. The exact signatures are in
 -- 20261215020000_roomate_character_spin.sql; check them against that file

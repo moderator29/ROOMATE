@@ -494,6 +494,8 @@ The game server connects as a database role of its own that can do exactly this:
 4. Railway > the game server > Variables > `PURSE_DATABASE_URL` = the project's **session pooler** connection string (Supabase > Connect), with the user and password replaced by the role from step 2. Remove `PURSE_DIR`.
 5. Check: `/health` answers, buy something, restart the server, and the balance is unchanged.
 
+Later, for the founder's word: `supabase/pending/20261222170000_roomate_days_before.sql` lets the game server read how many days a signed-in player had played, so his count carries over. Not to be applied yet; its first lines say what must come before it.
+
 To take it back: remove `PURSE_DATABASE_URL` (purses fall back to `PURSE_DIR` or memory; balances written to Postgres stay there), then `drop role roomate_game_server;`.
 
 **Also the founder's, when the client is ready:** `PURSE_CLAIM_OPEN=1` switches on the one-time claim of a browser's old save. Leave it unset until the lead says the client sends the whole save.

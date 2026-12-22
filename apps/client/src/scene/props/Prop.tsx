@@ -519,12 +519,7 @@ function LateDressing({
   return (
     <>
       {modelled.map(({ object, model, on }) => (
-        <ModelBoundary
-          key={object.id}
-          name={object.id}
-          late
-          onShown={landed}
-        >
+        <ModelBoundary key={object.id} name={object.id} late onShown={landed}>
           <FurnitureModelView object={object} model={model} level={level} on={on} />
         </ModelBoundary>
       ))}

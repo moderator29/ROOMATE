@@ -244,6 +244,8 @@ function showroom(
   const interior: InteriorDef = {
     id: prefix,
     name,
+    style: 'showroom',
+    ceiling: 4.2,
     finish: { ...floorFinish, dado: 1.0, grooves: false },
     width: WIDTH,
     depth: DEPTH,

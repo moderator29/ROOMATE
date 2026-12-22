@@ -130,7 +130,8 @@
   min-height: var(--hud-key);
   border: 0;
   border-radius: var(--hud-radius);
-  background: var(--hud-glass);
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
 }
 
 /* Drawn at `--hud-key`, pressed at 44 (design system v2). */

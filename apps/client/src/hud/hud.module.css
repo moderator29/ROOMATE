@@ -739,6 +739,15 @@
   transition: stroke-dashoffset var(--dur-base) var(--ease);
 }
 
+/* On the HUD's glass it is being earned: gold on ink, at every hour. */
+.running .ringTrack {
+  stroke: var(--hud-raised);
+}
+
+.running .ringFill {
+  stroke: var(--hud-gold);
+}
+
 /* --- sheet contents ------------------------------------------------------ */
 
 .sheetLine {
@@ -2288,12 +2297,17 @@
     height: 100% !important;
   }
 
+  /* Drawn round the key, and thinner for being larger. */
+  .running .ring circle {
+    stroke-width: 4;
+  }
+
   .running .walkMark {
     position: absolute;
     inset: 0;
     width: auto;
     height: auto;
-    border: 2px solid var(--hud-gold);
+    border: 3px solid var(--hud-gold);
   }
 
   .running .walkMark svg {

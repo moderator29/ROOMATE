@@ -40,7 +40,7 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 **The cast cut-outs and the bowl**
 
 - Cut out of the studio, with a soft shadow drawn under the feet. A few poses are 5 to 9% smaller, to fit the arms in. The Boss has the painted brows off.
-- The bowl of cereal is built for the website. There is no cereal in the shop yet.
+- The bowl of cereal is built for the website. The shop sells the box it comes from, not the bowl.
 
 **The front of No. 14**
 

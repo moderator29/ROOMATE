@@ -6,11 +6,13 @@
 
 import { useEffect } from 'react';
 import { t } from '@roomate/content';
-import { Button, IconButton } from '../ui/index.ts';
+import { Button } from '../ui/index.ts';
+import { IconButton } from '../kit/index.ts';
 import { MottoSignOff } from '../motto/MottoSignOff.tsx';
 import { Clapperboard, Download, RotateCcw, Share2, X } from '../ui/icons/index.ts';
 import { replayLast } from './stage.ts';
 import { canRecordClips, recordClip } from './clip/recordClip.ts';
+import { MoveCard } from './MoveCard.tsx';
 import { useComedyView } from './useComedyView.ts';
 import styles from './comedy.module.css';
 
@@ -62,20 +64,19 @@ export function ClipIt(): React.JSX.Element | null {
 
   if (clip.kind === 'ready' || clip.kind === 'failed') {
     return (
-      <section
-        className={styles.clipSheet}
-        aria-label={t('comedy.clip.title')}
-        data-testid="comedy-clip"
-      >
-        <div className={styles.clipHead}>
-          <h2 className={styles.ask}>{t('comedy.clip.title')}</h2>
+      <MoveCard
+        title={t('comedy.clip.title')}
+        label={t('comedy.clip.title')}
+        aside={
           <IconButton
-            icon={<X size={20} aria-hidden />}
+            icon={X}
             label={t('comedy.clip.close')}
             onClick={closeClip}
             testId="comedy-clip-close"
           />
-        </div>
+        }
+        testId="comedy-clip"
+      >
         {clip.kind === 'ready' ? (
           <>
             <video className={styles.preview} src={clip.url} controls playsInline muted loop />
@@ -119,7 +120,7 @@ export function ClipIt(): React.JSX.Element | null {
           </>
         )}
         <MottoSignOff />
-      </section>
+      </MoveCard>
     );
   }
 

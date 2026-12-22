@@ -1,6 +1,6 @@
 import { ShoppingBag } from './icons/index.ts';
-import { Coin } from '../kit/Price.tsx';
 import { formatCoins, SHELL_COPY } from '@roomate/content';
+import { Coin } from '../kit/index.ts';
 import { feedback } from './feedback.ts';
 import { useCountUp } from './useCountUp.ts';
 import styles from './CoinChip.module.css';
@@ -25,8 +25,8 @@ export interface CoinChipProps {
  * number, so the chip reads the same in every country and still fits a
  * 360px phone. The number rolls to its new value and is re-formatted every
  * frame, so 800 to 2,400 visibly runs up and lands on 2.4K. The mark is
- * the kit's one coin, so two balances on one screen never look like two
- * currencies; the label says whose each one is.
+ * the one coin (`tools/guards/oneCoin.test.ts`), so two balances on one
+ * screen never look like two currencies; the label says whose each one is.
  *
  * The trailing button goes to the shop. It used to be a plus labelled "Get
  * more coins", which promised something the shop cannot do — it only spends

@@ -11,6 +11,7 @@
  */
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/hud';
 
@@ -68,11 +69,8 @@ async function measure(
   expect(stop.y + stop.height, `${testId} way out, bottom edge`).toBeLessThanOrEqual(size.height);
 }
 
-test('the doing card fits the screen, walking over and doing it', async ({ page }, info) => {
+test('the doing card fits the screen, walking over and doing it', async ({ page }) => {
   test.setTimeout(300_000);
-  // Held upright the game shows the rotate card over everything, so there is
-  // no HUD to measure and nothing to tap. CLAUDE.md §3.
-  test.skip(info.project.name === 'phone-upright', 'Upright is the rotate prompt, not a layout.');
   const size = page.viewportSize();
   if (!size) throw new Error('This spec needs a fixed viewport.');
   await mkdir(OUT, { recursive: true });
@@ -93,7 +91,7 @@ test('the doing card fits the screen, walking over and doing it', async ({ page 
    * is not this card's, and a spec that cannot start is a spec that proves
    * nothing.
    */
-  await page.getByTestId('action-button').click({ timeout: 30_000 });
+  await openVerbs(page);
   await page
     .getByTestId('verb-sheet')
     .getByTestId('choice-far')

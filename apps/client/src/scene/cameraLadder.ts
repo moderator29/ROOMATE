@@ -15,13 +15,17 @@
 import {
   CAMERA,
   CAMERA_LADDER,
-  CAMERA_STREET,
   ladderIndexOf,
   type CameraLevel,
   type CameraStop,
   type NearWalls,
 } from '@roomate/content';
-import { distanceForAspect, pitchForAspect, readableDistance } from './cameraFraming.ts';
+import {
+  distanceForAspect,
+  pitchForAspect,
+  readableDistance,
+  streetLens,
+} from './cameraFraming.ts';
 
 /** The framing at one point on the ladder. */
 export interface Framing {
@@ -148,7 +152,7 @@ const STREET_CLOSE = 0.65;
 /**
  * The camera out of doors, anywhere on the ladder.
  *
- * At and below `STREET_REST` it is the low street camera of `CAMERA_STREET`
+ * At and below `STREET_REST` it is the low street camera (`streetLens`)
  * (closer at the character stop). Between there and the building stop it
  * eases — distance in log space, pitch, lens and aim together — onto the
  * ladder's own framing, so a pinch out lifts from a street-level view to
@@ -157,12 +161,7 @@ const STREET_CLOSE = 0.65;
 export function streetFramingAt(position: number, aspect: number): StreetFraming {
   const held = Math.min(Math.max(position, 0), CAMERA_LADDER.length - 1);
   const building = ladderIndexOf('building');
-  const street = {
-    distance: CAMERA_STREET.distance,
-    pitch: CAMERA_STREET.pitch,
-    fov: CAMERA_STREET.fov,
-    aimLift: CAMERA_STREET.aimLift,
-  };
+  const street = streetLens(aspect);
   const level = levelAt(held);
   const nearWalls = stopAt(Math.round(held)).nearWalls;
   if (held === STREET_REST) return { ...street, level, nearWalls };

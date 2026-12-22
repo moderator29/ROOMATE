@@ -1,0 +1,372 @@
+[
+  {
+    "name": "day",
+    "size": "844x390",
+    "drawCalls": 95,
+    "triangles": 126977,
+    "programs": 58,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 6.8,
+        "box": [
+          462,
+          230,
+          490,
+          257
+        ]
+      },
+      {
+        "share": 14.1,
+        "box": [
+          482,
+          151,
+          516,
+          206
+        ]
+      },
+      {
+        "share": 19.8,
+        "box": [
+          397,
+          159,
+          448,
+          236
+        ]
+      }
+    ]
+  },
+  {
+    "name": "evening",
+    "size": "844x390",
+    "drawCalls": 91,
+    "triangles": 127079,
+    "programs": 56,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 6.7,
+        "box": [
+          453,
+          227,
+          490,
+          253
+        ]
+      },
+      {
+        "share": 14.2,
+        "box": [
+          482,
+          151,
+          516,
+          207
+        ]
+      },
+      {
+        "share": 20.2,
+        "box": [
+          394,
+          158,
+          445,
+          237
+        ]
+      }
+    ]
+  },
+  {
+    "name": "day",
+    "size": "820x1180",
+    "drawCalls": 92,
+    "triangles": 118210,
+    "programs": 61,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 7.1,
+        "box": [
+          538,
+          670,
+          632,
+          754
+        ]
+      },
+      {
+        "share": 13.2,
+        "box": [
+          584,
+          451,
+          698,
+          607
+        ]
+      },
+      {
+        "share": 20.6,
+        "box": [
+          325,
+          475,
+          480,
+          717
+        ]
+      }
+    ]
+  },
+  {
+    "name": "day",
+    "size": "1180x820",
+    "drawCalls": 111,
+    "triangles": 123148,
+    "programs": 65,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 6.2,
+        "box": [
+          674,
+          479,
+          727,
+          530
+        ]
+      },
+      {
+        "share": 14,
+        "box": [
+          716,
+          319,
+          791,
+          434
+        ]
+      },
+      {
+        "share": 19.8,
+        "box": [
+          540,
+          336,
+          644,
+          498
+        ]
+      }
+    ]
+  },
+  {
+    "name": "living-day",
+    "size": "390x844",
+    "drawCalls": 65,
+    "triangles": 119119,
+    "programs": 52,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 6.8,
+        "box": [
+          284,
+          501,
+          341,
+          558
+        ]
+      },
+      {
+        "share": 14,
+        "box": [
+          317,
+          318,
+          386,
+          436
+        ]
+      },
+      {
+        "share": 19.8,
+        "box": [
+          142,
+          347,
+          256,
+          514
+        ]
+      }
+    ]
+  },
+  {
+    "name": "living-evening",
+    "size": "390x844",
+    "drawCalls": 63,
+    "triangles": 119349,
+    "programs": 52,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 7.2,
+        "box": [
+          285,
+          501,
+          342,
+          562
+        ]
+      },
+      {
+        "share": 14.2,
+        "box": [
+          315,
+          317,
+          392,
+          437
+        ]
+      },
+      {
+        "share": 20.2,
+        "box": [
+          138,
+          346,
+          253,
+          516
+        ]
+      }
+    ]
+  },
+  {
+    "name": "kitchen-evening",
+    "size": "390x844",
+    "drawCalls": 87,
+    "triangles": 119270,
+    "programs": 50,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 3.9,
+        "box": [
+          -475,
+          388,
+          -413,
+          422
+        ]
+      },
+      {
+        "share": 13.3,
+        "box": [
+          4,
+          307,
+          99,
+          419
+        ]
+      },
+      {
+        "share": 20.1,
+        "box": [
+          142,
+          347,
+          255,
+          516
+        ]
+      }
+    ]
+  },
+  {
+    "name": "kitchen-day",
+    "size": "390x844",
+    "drawCalls": 91,
+    "triangles": 119168,
+    "programs": 55,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 3.8,
+        "box": [
+          -470,
+          388,
+          -412,
+          421
+        ]
+      },
+      {
+        "share": 13.5,
+        "box": [
+          4,
+          306,
+          98,
+          419
+        ]
+      },
+      {
+        "share": 19.5,
+        "box": [
+          141,
+          346,
+          254,
+          511
+        ]
+      }
+    ]
+  },
+  {
+    "name": "day",
+    "size": "390x844",
+    "drawCalls": 66,
+    "triangles": 119121,
+    "programs": 53,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 7.4,
+        "box": [
+          285,
+          493,
+          361,
+          556
+        ]
+      },
+      {
+        "share": 13.8,
+        "box": [
+          320,
+          320,
+          396,
+          436
+        ]
+      },
+      {
+        "share": 20.4,
+        "box": [
+          135,
+          341,
+          250,
+          513
+        ]
+      }
+    ]
+  },
+  {
+    "name": "day",
+    "size": "1440x900",
+    "drawCalls": 123,
+    "triangles": 146176,
+    "programs": 67,
+    "within": true,
+    "raccoons": [
+      {
+        "share": 6.3,
+        "box": [
+          812,
+          525,
+          870,
+          582
+        ]
+      },
+      {
+        "share": 13.9,
+        "box": [
+          860,
+          353,
+          942,
+          478
+        ]
+      },
+      {
+        "share": 19.4,
+        "box": [
+          658,
+          370,
+          776,
+          544
+        ]
+      }
+    ]
+  }
+]

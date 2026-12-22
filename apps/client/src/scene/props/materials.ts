@@ -15,7 +15,7 @@
  */
 
 import { INTERIOR_TEXTURES, type InteriorTextureId } from '@roomate/content';
-import { dressInterior, worldMapped } from '../interiorTextures.ts';
+import { dressInterior, OWN_UVS, worldMapped } from '../interiorTextures.ts';
 import {
   Color,
   type Material,
@@ -30,6 +30,7 @@ import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 import { labelSheet } from './food/labels.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
+import { takeSeat } from '../seatDent.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
 export const swayTime = { value: 0 };
@@ -277,7 +278,7 @@ function physical(
   vertexColors: boolean,
 ): MeshStandardMaterial {
   const look = PROP_SURFACES[kind];
-  const glass = kind === 'glass';
+  const glass = kind === 'glass' || kind === 'pane';
   const material = new MeshStandardMaterial({
     color: new Color(colour),
     vertexColors,
@@ -286,7 +287,7 @@ function physical(
     envMap: environment,
     envMapIntensity: look.env,
     transparent: glass,
-    opacity: glass ? PROP_SURFACES.glass.opacity : 1,
+    opacity: kind === 'glass' || kind === 'pane' ? PROP_SURFACES[kind].opacity : 1,
     depthWrite: !glass,
   });
   reflective.push(material);
@@ -294,8 +295,13 @@ function physical(
 }
 
 /** A surface with a highlight on it: a worktop, a mirror, a pane of glass. */
-function polished(colour: string, glass: boolean, vertexColors = false): MeshStandardMaterial {
-  const material = physical(colour, glass ? 'glass' : 'gloss', vertexColors);
+function polished(
+  colour: string,
+  kind: 'gloss' | 'glass' | 'pane',
+  vertexColors = false,
+): MeshStandardMaterial {
+  const glass = kind !== 'gloss';
+  const material = physical(colour, kind, vertexColors);
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     cut(shader, false);
@@ -317,7 +323,7 @@ export interface GlassEdge {
  * seen by its sides, where one looks along it and not through.
  */
 export function edgedGlass(edge: GlassEdge): MeshStandardMaterial {
-  const material = polished(UNPAINTED, true, true);
+  const material = polished(UNPAINTED, 'glass', true);
   const plain = material.onBeforeCompile.bind(material);
   const tint = { value: new Color(edge.colour) };
   material.onBeforeCompile = (shader, renderer) => {
@@ -347,6 +353,31 @@ function light(colour: string, sway: boolean, vertexColors = false): MeshStandar
   return material;
 }
 
+/** How far a flame's tip strays and stretches, in metres. */
+const FLAME = { stray: 0.012, stretch: 0.03 } as const;
+
+/** Fire, moved in the shader: each flame is held at its foot (v = 0) and wanders at its tip. */
+function burning(): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['uSwayTime'] = swayTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uSwayTime;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         float lick = uv.y * uv.y;
+         float seed = floor(position.x * 14.0) + floor(position.z * 40.0) * 0.7;
+         transformed.x += lick * ${FLAME.stray.toFixed(3)} *
+           (sin(uSwayTime * 8.3 + seed * 2.1) + 0.6 * sin(uSwayTime * 13.7 + seed));
+         transformed.y += lick * ${FLAME.stretch.toFixed(3)} *
+           (sin(uSwayTime * 6.1 + seed * 1.7) + 0.5 * sin(uSwayTime * 11.3 + seed * 3.0));`,
+      );
+  };
+  material.customProgramCacheKey = () => 'roomate-flame';
+  return material;
+}
+
 /** White, so a vertex colour multiplied by it comes out as itself. */
 const UNPAINTED = '#ffffff';
 
@@ -354,6 +385,7 @@ const UNPAINTED = '#ffffff';
  * A wall in a real surface: the set's maps tiled in world metres, the
  * part's own colour multiplied in, lit physically so the plaster's tooth
  * and the slats' grooves catch the light. It takes part in the cutaway.
+ * Velvet and leather are worn by curved things, which bring UVs of their own.
  */
 function textured(id: InteriorTextureId): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
@@ -367,7 +399,7 @@ function textured(id: InteriorTextureId): MeshStandardMaterial {
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     cut(shader, false);
-    worldMapped(shader, INTERIOR_TEXTURES[id].metres);
+    if (!OWN_UVS.has(id)) worldMapped(shader, INTERIOR_TEXTURES[id].metres);
   };
   material.customProgramCacheKey = () => `roomate-${id}`;
   return material;
@@ -383,7 +415,8 @@ function textured(id: InteriorTextureId): MeshStandardMaterial {
  */
 export function paintedMaterialFor(surface: Surface, opacity: number, wall = false): Material {
   /* Decals and light are never a wall: they keep the shared material. */
-  const fades = wall && surface !== 'glow' && surface !== 'soft' && surface !== 'pool';
+  const fades =
+    wall && surface !== 'glow' && surface !== 'flame' && surface !== 'soft' && surface !== 'pool';
   const key = `painted|${surface}|${surface === 'pool' ? opacity : 1}${fades ? '|wall' : ''}`;
   const found = cache.get(key);
   if (found) return found;
@@ -391,14 +424,27 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  } else if (surface === 'gloss' || surface === 'glass') {
-    material = polished(UNPAINTED, surface === 'glass', true);
+  } else if (surface === 'flame') {
+    material = burning();
+  } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
+    material = polished(UNPAINTED, surface, true);
   } else if (surface === 'print') {
     const printed = light(UNPAINTED, false, true);
     printed.map = labelSheet();
     material = printed;
-  } else if (surface === 'plaster' || surface === 'oak-slats') {
+  } else if (
+    surface === 'plaster' ||
+    surface === 'oak-slats' ||
+    surface === 'old-brick' ||
+    surface === 'timber'
+  ) {
     material = textured(surface);
+  } else if (surface === 'cloth') {
+    material = textured('velvet');
+    takeSeat(material);
+  } else if (surface === 'leather') {
+    material = textured('leather');
+    takeSeat(material);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,
@@ -429,8 +475,8 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
-  } else if (surface === 'gloss' || surface === 'glass') {
-    material = polished(colour, surface === 'glass');
+  } else if (surface === 'gloss' || surface === 'glass' || surface === 'pane') {
+    material = polished(colour, surface);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       color: new Color(colour),

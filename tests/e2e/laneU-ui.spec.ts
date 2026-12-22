@@ -46,7 +46,6 @@ const STATE_IDS = [
   'chip',
   'choice',
   'menurow',
-  'tile',
   'field',
   'toggle',
 ] as const;
@@ -115,10 +114,6 @@ test.describe('the component kit', () => {
 
   test('every state, on the controls a player meets most', async ({ page, context }, testInfo) => {
     const size = testInfo.project.name;
-    // Upright is not a layout: the rotate card is the only thing it proves,
-    // and the kit is only ever drawn on a screen held sideways.
-    test.skip(size === 'phone-upright', 'the kit is only drawn in landscape');
-
     const errors = await openGallery(page);
 
     for (const id of STATE_IDS) {
@@ -131,8 +126,8 @@ test.describe('the component kit', () => {
     await matrix.screenshot({ path: `${OUT}/states-${size}.png` });
 
     // The refused column has to be visibly refused, not merely inert: an
-    // opacity of 1 on a disabled control is the bug this lane found on
-    // OptionTile, where the only signal was a cursor no phone has.
+    // opacity of 1 on a disabled control is a bug this lane found once,
+    // where the only signal was a cursor no phone has.
     for (const id of STATE_IDS) {
       const refused = page.locator(`[data-testid="st-${id}-refused"]`);
       const opacity = await refused.evaluate((node) => {
@@ -150,8 +145,6 @@ test.describe('the component kit', () => {
 
   test('the kit, top to bottom', async ({ page }, testInfo) => {
     const size = testInfo.project.name;
-    test.skip(size === 'phone-upright', 'the kit is only drawn in landscape');
-
     const errors = await openGallery(page);
     await unroll(page);
     for (const [name, heading] of ROWS) {

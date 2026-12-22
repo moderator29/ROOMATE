@@ -10,6 +10,7 @@
  * Nothing here knows about three.js or about a country.
  */
 
+import { MARKINGS } from '@roomate/content';
 import { createRng, nextRandom, seedFromString, type RngState } from '@roomate/sim';
 import type {
   Bounds,
@@ -406,6 +407,21 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
 const PARKED_HALF_LENGTH = 2.6;
 const ZONE_ACROSS = 4;
 
+/**
+ * How far from the middle of a block's side a parked car's middle stands. The
+ * zebra is there (`districtNetwork.ts` in the client paints it): half its
+ * length, half a car, and a pace for whoever waits at its kerb.
+ */
+const ZEBRA_CLEAR = MARKINGS.zebra.length / 2 + PARKED_HALF_LENGTH + 0.6;
+
+/** The same kerb point, moved along its kerb until the zebra is free of it. */
+function offTheZebra(block: Rect, point: RingPoint): RingPoint {
+  const middle = point.axis === 'x' ? block.x + block.width / 2 : block.z + block.depth / 2;
+  const from = point[point.axis] - middle;
+  if (Math.abs(from) >= ZEBRA_CLEAR) return point;
+  return { ...point, [point.axis]: middle + (from < 0 ? -ZEBRA_CLEAR : ZEBRA_CLEAR) };
+}
+
 /** True when a parked car at this kerb point would stand in the zone. */
 function inKerbZone(zone: KerbZone, point: RingPoint): boolean {
   const alongX = point.axis === 'x';
@@ -563,8 +579,9 @@ function dressBlocks(
       const step = run / count;
       const ring = perimeter(block, entry.offset, step);
       for (let i = 0; i < Math.min(count, ring.length); i += 1) {
-        const point = ring[i];
-        if (point === undefined) continue;
+        const rolled = ring[i];
+        if (rolled === undefined) continue;
+        const point = entry.kind === 'car' ? offTheZebra(block, rolled) : rolled;
         const jitter = between(rng, -0.6, 0.6);
         rng = jitter.state;
         const scale = between(rng, 0.85, 1.2);

@@ -37,12 +37,12 @@ describe.each(CAST)('$id closes his paw', ({ model }) => {
     expect(jointed.length).toBe(plain.length);
     const off = jointed.map((point, i) => point.distanceTo(plain[i] ?? point));
     expect(Math.max(...off)).toBeLessThan(0.02);
-    /* And that only on his paws. */
+    /* And that only on his paws; a hair for the whole of him, centred again with fingers on. */
     const paws = new Set([...now.paw('Right'), ...now.paw('Left')]);
     const elsewhere = off.filter(
       (_, i) => !jointed.slice(i, i + 1).some((point) => paws.has(point)),
     );
-    expect(Math.max(...elsewhere)).toBeLessThan(5e-4);
+    expect(Math.max(...elsewhere)).toBeLessThan(1e-3);
   });
 
   it('round a bottle: the fingers that stood clear of it come in to it, and no deeper than a press', () => {

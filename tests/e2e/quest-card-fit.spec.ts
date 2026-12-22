@@ -53,6 +53,10 @@ test('the quest card shows its whole line', async ({ page }, testInfo) => {
   await page.waitForSelector('canvas', { timeout: 120_000 });
 
   const condition = page.getByTestId('quest-condition');
+  /* A new job stands open for a moment, then folds: open it again to measure. */
+  const toggle = page.getByTestId('quest-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false', { timeout: 30_000 });
+  await toggle.click();
   await expect(condition).toBeVisible();
 
   // Every line the game can put in this card. They live in

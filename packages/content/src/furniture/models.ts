@@ -77,10 +77,12 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   /* Meshy made the leather grey; ref 16's chairs are warm tan. */
   chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
   armchair: model('rm-armchair-boucle'),
-  'coffee-table': model('rm-coffee-table-round'),
+  /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
+  'coffee-table': model('ph-coffee-table-round-01'),
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
-  'tv-stand': model('ph-modern-wooden-cabinet'),
+  /* The kit's own low oak unit: the slatted cabinet shimmered under the set. */
+  'tv-stand': model('kit-living-media-unit-oak'),
   bookcase: model('ph-wooden-display-shelves-01'),
   'shop-shelf': model('ph-steel-frame-shelves-01'),
   plant: model('ph-potted-plant-04', 'height'),
@@ -102,8 +104,15 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   washer: model('rm-washer-graphite'),
 };
 
-/** A single bed: the oak frame, so the two bedrooms are not twins. */
+/**
+ * The single bed, cut into named parts (`tools/world/split-bed.ts`): the
+ * model is unchanged to look at, but its made duvet and its pillow are nodes
+ * of their own, so a sleeper's cover can take the made duvet's place.
+ */
 const SINGLE_BED: FurnitureModel = { ...model('rm-bed-double-oak'), stands: 0.97 };
+
+/** The names of a cut bed's parts, inside the group named for the bed's object id. */
+export const BED_NODES = { frame: 'frame', duvet: 'duvet', pillow: 'pillow-1' } as const;
 
 /** The house sofa less its scatter cushions, which filled half of a seat cut for a raccoon. */
 const OPEN_SOFA = model('rm-sofa-boucle-open');
@@ -117,8 +126,32 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
  * where it is placed, so the data, the shop and the footprints keep the one
  * kind they already share.
  */
+/**
+ * Whether a wall object is a framed picture: a `picture` with no kit piece,
+ * or one that used to hold a print. A wall clock or a plaster relief is a
+ * `picture` by kind too, and keeps its own model.
+ */
+export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit'>): boolean {
+  return object.kind === 'picture' && (object.kit === undefined || object.kit.includes('/print-'));
+}
+
+/**
+ * The rebuilt home's own picks from the gallery: pieces no kit id names,
+ * because the prop kit's list is generated.
+ */
+const LOFT_MODELS: Readonly<Record<string, FurnitureModel>> = {
+  'loft/lounge-chair': model('ph-mid-century-lounge-chair'),
+  'loft/ukulele': model('ph-ukulele-01', 'height'),
+};
+
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
+  /* The loft's own pieces are built to a raccoon's sizes (`props/kinds/loft.ts`). */
+  if (object.look === 'loft') return undefined;
+  /* A framed picture is a built frame with a photograph of the game in it (`scene/WallArt.tsx`). */
+  if (isPhotoFrame(object)) return undefined;
   if (object.kit !== undefined) {
+    const picked = LOFT_MODELS[object.kit];
+    if (picked !== undefined) return picked;
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) return model(piece.gallery);
   }

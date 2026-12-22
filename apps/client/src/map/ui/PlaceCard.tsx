@@ -24,8 +24,8 @@ import { paintCity } from '../draw/paintCity.ts';
 import { plainFrame } from '../draw/projection.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
 import { closedWords, districtOpen } from '../closed.ts';
-import { placeSpan } from '../cityView.ts';
-import { viewAt } from '../motion.ts';
+import { closeUpOf, placeSpan } from '../cityView.ts';
+import { fitView, viewAt } from '../motion.ts';
 import { stillOf, stillSource } from '../pictures.ts';
 import { discoveryRewardOf } from '../placePurpose.ts';
 import { paintPortrait } from '../draw/landmarks/portrait.ts';
@@ -77,11 +77,12 @@ function DrawnPicture({
       paintPortrait(ctx, shut, PICTURE, palette);
       return;
     }
-    const size = REGISTRY.places.get(record.place)?.size.width ?? 60;
-    const span = record.kind === 'district' ? size * 0.62 : placeSpan(record.place, 34);
     const frame = plainFrame(PICTURE.width, PICTURE.height);
     paintCity(ctx, {
-      view: viewAt(record.point, span, frame),
+      view:
+        record.kind === 'district'
+          ? fitView(closeUpOf(record.place), frame, { margin: 4, closest: 2.6 })
+          : viewAt(record.point, placeSpan(record.place, 34), frame),
       frame,
       palette,
       drawing: cityDrawing(),

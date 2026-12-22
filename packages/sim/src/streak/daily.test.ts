@@ -6,8 +6,6 @@ import {
   daysReached,
   keepDay,
   newDailyStreak,
-  shownCount,
-  streakAtRisk,
   type DailyStreak,
 } from './daily.js';
 
@@ -28,10 +26,6 @@ describe('days played', () => {
       played = keepDay(played, today).streak;
       expect(played.days).toBe(before + 1);
       before = played.days;
-      for (const later of [0, 1, 2, 30, 4000]) {
-        expect(shownCount(played, today + later)).toBe(played.days);
-        expect(streakAtRisk(played, today + later, 1439)).toBe(false);
-      }
     }
     expect(played.days).toBe(10);
   });

@@ -73,7 +73,7 @@
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .panel {
     gap: var(--s-2);
     padding: var(--s-4);

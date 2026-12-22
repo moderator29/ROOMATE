@@ -1,12 +1,13 @@
 /*
- * The device plate: the right edge, above the action keys, never across the
- * middle. Compact on purpose (the founder: "the bigger buttons should be
+ * The device plate: one chip on the right edge under the top row, its rows
+ * only while it is open. Compact on purpose (the founder: "the bigger buttons should be
  * smaller"), but every key is 44 px and every word 14 px.
  */
 
 .plate {
   position: absolute;
-  top: calc(var(--safe-top) + 64px);
+  /* The second line of the top strip, level with the objective. */
+  top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
   right: calc(var(--safe-right) + var(--s-3));
   z-index: 3;
   display: grid;
@@ -23,8 +24,11 @@
 }
 
 .comfort {
+  composes: own from '../../ui/family.module.css';
   composes: row from '../../ui/surface.module.css';
+  position: relative;
   pointer-events: auto;
+  cursor: pointer;
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
@@ -40,9 +44,31 @@
 
 .comfort {
   padding: 2px var(--s-3);
-  min-height: 28px;
-  display: grid;
-  place-items: center;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+/* It always stands, so it is the HUD's quiet glass (`hud.module.css`). */
+.plate .comfort {
+  background: var(--hud-still);
+  box-shadow: var(--hud-rim);
+}
+
+/* Drawn small, pressed at 44 px. */
+.comfort::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.turn {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.turned {
+  transform: rotate(180deg);
 }
 
 /* The word wears the band: blue for cold, jade for right, coral for hot. */

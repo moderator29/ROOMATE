@@ -16,6 +16,7 @@ import {
   CanvasTexture,
   InstancedBufferAttribute,
   Color,
+  CircleGeometry,
   CylinderGeometry,
   type InstancedMesh,
   Matrix4,
@@ -35,8 +36,10 @@ import { buttonPieces, trafficHeadPieces, walkHeadPieces, type HeadPiece } from 
 const POLE = new CylinderGeometry(1, 1, 1, 10);
 POLE.translate(0, 0.5, 0);
 const BOX = new BoxGeometry(1, 1, 1);
-const LENS = new CylinderGeometry(1, 1, 1, 16);
-LENS.rotateX(Math.PI / 2);
+/* The lit face alone, looking out of the head: its back is inside the housing. */
+const LENS = new CircleGeometry(1, 16);
+LENS.rotateY(Math.PI);
+LENS.translate(0, 0, -0.5);
 
 /** A walking or standing figure, white on clear, for the pedestrian lenses. */
 function figure(walking: boolean): CanvasTexture {

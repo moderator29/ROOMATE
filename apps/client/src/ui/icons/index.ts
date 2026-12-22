@@ -10,6 +10,8 @@
 import * as Lucide from 'lucide-react';
 import { familyIcon } from './family.tsx';
 
+export { Coins } from './coin.ts';
+
 export type { LucideIcon as IconComponent } from 'lucide-react';
 export { ICON_DEFAULT, ICON_STEPS, familyStroke, snapIconSize, type IconStep } from './family.tsx';
 
@@ -83,7 +85,6 @@ export const CloudRain = familyIcon(Lucide.CloudRain);
 export const CloudSnow = familyIcon(Lucide.CloudSnow);
 export const CloudUpload = familyIcon(Lucide.CloudUpload);
 export const Coffee = familyIcon(Lucide.Coffee);
-export const Coins = familyIcon(Lucide.Coins);
 export const Compass = familyIcon(Lucide.Compass);
 export const Cookie = familyIcon(Lucide.Cookie);
 export const CookingPot = familyIcon(Lucide.CookingPot);
@@ -98,6 +99,7 @@ export const Download = familyIcon(Lucide.Download);
 export const DraftingCompass = familyIcon(Lucide.DraftingCompass);
 export const Drama = familyIcon(Lucide.Drama);
 export const Dumbbell = familyIcon(Lucide.Dumbbell);
+export const Droplets = familyIcon(Lucide.Droplets);
 export const Ear = familyIcon(Lucide.Ear);
 export const Ellipsis = familyIcon(Lucide.Ellipsis);
 export const Eye = familyIcon(Lucide.Eye);
@@ -154,6 +156,7 @@ export const MessageSquare = familyIcon(Lucide.MessageSquare);
 export const MessageSquarePlus = familyIcon(Lucide.MessageSquarePlus);
 export const Mic = familyIcon(Lucide.Mic);
 export const MicOff = familyIcon(Lucide.MicOff);
+export const GlassWater = familyIcon(Lucide.GlassWater);
 export const Milk = familyIcon(Lucide.Milk);
 export const Minus = familyIcon(Lucide.Minus);
 export const MonitorSmartphone = familyIcon(Lucide.MonitorSmartphone);
@@ -241,6 +244,7 @@ export const ThumbsDown = familyIcon(Lucide.ThumbsDown);
 export const ThumbsUp = familyIcon(Lucide.ThumbsUp);
 export const Ticket = familyIcon(Lucide.Ticket);
 export const Timer = familyIcon(Lucide.Timer);
+export const Toilet = familyIcon(Lucide.Toilet);
 export const TrafficCone = familyIcon(Lucide.TrafficCone);
 export const TrainFront = familyIcon(Lucide.TrainFront);
 export const TramFront = familyIcon(Lucide.TramFront);

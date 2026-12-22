@@ -14,6 +14,7 @@
  */
 
 import { REST, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+import { kindRestAnchors } from './points.js';
 import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
 
 /**
@@ -63,6 +64,7 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
   if (pose !== 'sit') return [];
+  if (object.kind === 'toilet') return kindAnchors(object);
   if (object.kind !== 'chair' && object.kind !== 'stool') return [];
   /*
    * A chair's seat is a slab at a fixed height and its height is the top of
@@ -81,6 +83,19 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
       pose: 'sit',
     },
   ];
+}
+
+/**
+ * The seat its kind has in the one table of places to sit (`KIND_POINTS`),
+ * for a piece no home writes anchors on: a toilet is sat on in the same
+ * place wherever it stands. Until 22 December no toilet had one, and he sat
+ * down on nothing beside it.
+ */
+function kindAnchors(object: RestObject): readonly RestAnchor[] {
+  const { kind, x, z, width, depth, height, rotation, elevation } = object;
+  if (width === undefined || depth === undefined) return [];
+  const piece = { id: kind, kind, x, z, width, depth, height, rotation };
+  return kindRestAnchors(elevation === undefined ? piece : { ...piece, elevation }, 'sit');
 }
 
 /**
@@ -133,8 +148,15 @@ export interface RestFrame {
    * line is the edge he sits on to get in.
    */
   readonly across?: number | undefined;
+  /** Lying, how wide the mattress is and how far it runs from the pillow, where its frame stands out past it. */
+  readonly mattress?: { readonly across: number; readonly front: number } | undefined;
   /** Lying, how high the drawn pillow stands over the surface, metres. */
   readonly pillowM?: number | undefined;
+  /**
+   * Lying, whether the thing has bedding to get under: a bed does, a sofa or
+   * a lounger does not, and nobody is drawn under a cover there.
+   */
+  readonly covered?: boolean | undefined;
   /**
    * The origin is exactly where his soles go (a car's footwell floor) and a
    * free clip puts his hips on the seat: the rig does not drop it under
@@ -150,8 +172,13 @@ export interface RestFrame {
   readonly front?: number | 'along' | undefined;
   /** Sitting, metres from the anchor back to what his back rests on; absent with nothing there. */
   readonly back?: number | undefined;
+  /** Sitting, that backrest's slope away from him (metres back per metre up) and its top over the cushion. */
+  readonly backSlope?: number | undefined;
+  readonly backTop?: number | undefined;
   /** Sitting, how high his hip bone rides over the cushion, where it is not `REST.sitHipOverSeatM`. */
   readonly hipOver?: number | undefined;
+  /** Sitting, the table he is sat up to: its top over the floor, and how far ahead of the anchor it begins. */
+  readonly table?: { readonly topY: number; readonly nearM: number } | undefined;
 }
 
 /**
@@ -197,20 +224,91 @@ export function restFrameFor(
   if (anchor === undefined) return undefined;
   const frame = restFrame(anchor);
   if (frame.pose === 'sit') {
+    const measure = seatAt(object, anchor);
     return {
       ...frame,
       front: REST.seat.frontOf[object.kind] ?? toEdge(object, anchor),
-      back: seatAt(object, anchor).backM ?? undefined,
+      back: measure.backM ?? undefined,
+      backSlope: measure.backSlope,
+      backTop: measure.backTopM,
       hipOver: REST.seat.soft.includes(object.kind) ? REST.seat.hipOverSoftM : undefined,
     };
   }
   const [left, right] = [toEdge(object, anchor, 90), toEdge(object, anchor, -90)];
+  const front = toEdge(object, anchor);
+  const across = left === undefined || right === undefined ? undefined : 2 * Math.min(left, right);
+  const inside = REST.bed.mattressOf[object.kind];
   return {
     ...frame,
-    front: toEdge(object, anchor),
-    across: left === undefined || right === undefined ? undefined : 2 * Math.min(left, right),
+    front,
+    across,
+    mattress:
+      inside === undefined || across === undefined || front === undefined
+        ? undefined
+        : {
+            across: across * inside.across,
+            front: front - (object.depth ?? 0) * inside.footShare,
+          },
     pillowM: anchor.pillowM ?? 0,
+    covered: REST.bed.coveredKinds.includes(object.kind),
   };
+}
+
+/** What a table needs to say to be sat at. */
+type TableObject = Pick<
+  RestObject,
+  'kind' | 'x' | 'z' | 'width' | 'depth' | 'height' | 'rotation'
+> & { readonly elevation?: number | undefined };
+
+/**
+ * The same seat, knowing the table it is drawn up to, if there is one among
+ * `objects`: something with a top he can lay his arms on, close in front.
+ */
+export function atTable(frame: RestFrame, objects: readonly TableObject[]): RestFrame {
+  const { kinds, nearMostM, overLeastM, overMostM } = REST.seat.table;
+  if (frame.pose !== 'sit') return frame;
+  const seatY = frame.origin.y + REST.sitSink;
+  let nearest: number = nearMostM;
+  let best: NonNullable<RestFrame['table']> | null = null;
+  for (const object of objects) {
+    const topY = (object.elevation ?? 0) + object.height;
+    if (!kinds.includes(object.kind) || topY - seatY < overLeastM || topY - seatY > overMostM)
+      continue;
+    const nearM = reachOf(frame, object);
+    if (nearM === null || nearM > nearest) continue;
+    nearest = nearM;
+    best = { topY, nearM };
+  }
+  return best === null ? frame : { ...frame, table: best };
+}
+
+/** How far ahead of the anchor a thing's box begins, or null where he does not face it. */
+function reachOf(frame: RestFrame, object: TableObject): number | null {
+  const turn = object.rotation * DEG;
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const local = (x: number, z: number): readonly [number, number] => [
+    x * cos - z * sin,
+    x * sin + z * cos,
+  ];
+  const from = local(frame.head.x - object.x, frame.head.z - object.z);
+  const along = local(Math.sin(frame.facing), Math.cos(frame.facing));
+  let near = 0;
+  let far = Infinity;
+  const axes = [
+    { half: (object.width ?? 0) / 2, at: from[0], way: along[0] },
+    { half: (object.depth ?? 0) / 2, at: from[1], way: along[1] },
+  ];
+  for (const { half, at, way } of axes) {
+    if (Math.abs(way) < 1e-6) {
+      if (Math.abs(at) > half) return null;
+      continue;
+    }
+    const a = (-half - at) / way;
+    const b = (half - at) / way;
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  return near > 0 && near < far ? near : null;
 }
 
 /**

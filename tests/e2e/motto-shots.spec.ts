@@ -5,7 +5,7 @@
  * At every playing size: the title's two beats, the calm loading states,
  * the Settings foot, the end-of-day card's sign-off, and in the flat the
  * "Never smooth." stamp on a real comedy bit's sting, the clip sheet's
- * sign-off and the pause sheet's foot. Upright is the rotate card only.
+ * sign-off and the pause sheet's foot.
  *
  * The end-of-day card and the clip sheet are reached by setting their
  * stores through the dev server's own modules: a sim day is thirty-six
@@ -52,16 +52,7 @@ function size(page: Page): string {
 test.describe('the motto', () => {
   test.setTimeout(900_000);
 
-  test('upright asks to be turned', async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone-upright', 'Only the upright phone.');
-    await seed(page);
-    await page.goto('/#title');
-    await expect(page.getByTestId('rotate-card')).toBeVisible({ timeout: 30_000 });
-    await jpegShot(page, `${OUT}/rotate-${size(page)}.jpg`);
-  });
-
-  test('boot, title in two beats, the front door loading card', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('boot, title in two beats, the front door loading card', async ({ page }) => {
     await seed(page);
     const at = size(page);
     await page.goto('/play');
@@ -91,8 +82,7 @@ test.describe('the motto', () => {
     await jpegShot(page, `${OUT}/loading-${at}.jpg`);
   });
 
-  test('first run: the motto beat, then Start your life in gold', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('first run: the motto beat, then Start your life in gold', async ({ page }) => {
     const fresh = JSON.stringify({
       settings: { stickSide: 'left', muted: true },
       welcome: { done: [], skipped: true },
@@ -137,8 +127,7 @@ test.describe('the motto', () => {
     expect(cut).toBe(false);
   });
 
-  test('settings foot and the end-of-day sign-off', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('settings foot and the end-of-day sign-off', async ({ page }) => {
     await seed(page);
     const at = size(page);
     await page.goto('/#settings');
@@ -185,8 +174,7 @@ test.describe('the motto', () => {
     await jpegShot(page, `${OUT}/end-card-${at}.jpg`);
   });
 
-  test('in the flat: the stamp, the clip sheet and the pause foot', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('in the flat: the stamp, the clip sheet and the pause foot', async ({ page }) => {
     await seed(page);
     const at = size(page);
     await page.goto('/?comedy=midnight-thief&pace=5#play');

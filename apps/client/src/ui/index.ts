@@ -7,7 +7,6 @@
  */
 
 export { ActionTag, type ActionTagProps } from './ActionTag.tsx';
-export { AlertCard, type AlertCardProps } from './AlertCard.tsx';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge.tsx';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';
@@ -35,7 +34,6 @@ export {
   type NeedTone,
 } from './NeedBar.tsx';
 export { NightCity, type NightCityProps } from './NightCity.tsx';
-export { OptionTile, type OptionTileProps } from './OptionTile.tsx';
 export { Panel, type PanelProps, type PanelTone } from './Panel.tsx';
 export {
   PlayerListPanel,
@@ -44,6 +42,7 @@ export {
 } from './PlayerListPanel.tsx';
 export { QuestCard, type QuestCardProps } from './QuestCard.tsx';
 export { RaccoonMark, type RaccoonMarkProps } from './RaccoonMark.tsx';
+export type { MoodFace } from './moodFaces.ts';
 export { RadialMenu, type RadialAction, type RadialMenuProps } from './RadialMenu.tsx';
 export { ReactionMark, type ReactionMarkProps } from './ReactionMark.tsx';
 export { Screen, type ScreenProps } from './Screen.tsx';
@@ -52,6 +51,7 @@ export {
   type SegmentOption,
   type SegmentedControlProps,
 } from './SegmentedControl.tsx';
+export { SheetHandle } from './SheetHandle.tsx';
 export { Sheet, type SheetProps } from './Sheet.tsx';
 export { Skeleton, type SkeletonProps } from './Skeleton.tsx';
 export { Slider, type SliderProps } from './Slider.tsx';

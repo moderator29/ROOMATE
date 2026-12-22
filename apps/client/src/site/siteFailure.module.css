@@ -1,37 +1,54 @@
+/* Something broke: plain snow, one line, one key. */
+
 .failure {
   display: grid;
-  place-content: center;
-  gap: var(--s-4);
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
   min-height: 100svh;
   padding: var(--site-gutter);
-  text-align: center;
+  background: var(--site-snow);
+  color: var(--site-ink);
 }
 
 .title {
+  max-width: 14ch;
+  margin: 0;
   font-size: var(--site-t-title);
-  letter-spacing: -0.03em;
+  font-stretch: var(--site-wide);
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
 }
 
 .line {
-  color: var(--site-text-soft);
+  max-width: 34rem;
+  margin: 0;
+  font-size: var(--site-t-lede);
 }
 
 .keys {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-3);
+  align-items: center;
+  gap: 24px;
 }
 
 .retry {
-  composes: control primary from '../ui/family.module.css';
+  composes: press from './keys.module.css';
+  min-height: 64px;
+  padding: 0 32px;
+  border-radius: var(--site-r);
+  background: var(--site-gold);
+  color: var(--site-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
 .play {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--s-4);
-  color: var(--site-text-soft);
   text-decoration: underline;
+  text-underline-offset: 0.25em;
 }

@@ -1,0 +1,113 @@
+/**
+ * What the site's photographer asks a page to stage (`tools/stills/`):
+ * development builds only, behind `&film=still`. A spec is the camera, and
+ * any raccoons placed in the shot, on the game's own rig with its own
+ * clips and faces.
+ */
+
+import type { StillFood } from './food/FoodStage.tsx';
+import type {
+  AnimHint,
+  CharacterClip,
+  CharacterId,
+  Expression,
+  HandTool,
+  Outfit,
+} from '@roomate/content';
+
+export type Vec3 = readonly [number, number, number];
+
+export interface StillLens {
+  readonly pos: Vec3;
+  readonly look: Vec3;
+  readonly fov: number;
+}
+
+export interface StillActor {
+  readonly id: CharacterId;
+  readonly x: number;
+  readonly z: number;
+  /** Height of the floor he stands on, metres. */
+  readonly y?: number;
+  /** Degrees, 0 is +Z. */
+  readonly facing: number;
+  readonly speed?: number;
+  readonly clip?: CharacterClip | null;
+  readonly action?: AnimHint | null;
+  readonly face?: Expression | null;
+  readonly look?: Vec3;
+  readonly talk?: number;
+  /** Sat down: the height of the seat under him, metres. */
+  readonly seat?: number;
+  /** What his paw is closed on. */
+  readonly held?: HandTool;
+  /** Things from the wardrobe, by where they are worn. */
+  readonly worn?: Outfit;
+  /** The size of the shadow under the feet outdoors, against the player's own. */
+  readonly shadow?: number;
+  /** Leaves off the brows the game paints over the fur, as on the approved sheet. */
+  readonly browless?: boolean;
+  /** Drawn apart in the matte's blue, so this one can be finished on their own. */
+  readonly apart?: boolean;
+}
+
+/** A ploughed ridge of snow, for the foreground of a winter street. */
+export interface StillBank {
+  readonly x: number;
+  readonly y?: number;
+  readonly z: number;
+  /** Degrees about the upright, 0 lies along x. */
+  readonly turn?: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly seed?: number;
+  /** Points of the mesh to a metre: fewer for a whole road under snow. */
+  readonly grain?: number;
+  /** How far in from each end it takes to reach its full height, metres. */
+  readonly slope?: number;
+  /** Below 1 the ends rise fast and then roll over, like a shoulder. Default 1. */
+  readonly round?: number;
+  /** Where somebody walked, in the bank's own metres: along it, across it. */
+  readonly prints?: readonly (readonly [number, number])[];
+}
+
+export interface StillSpec {
+  readonly cam?: StillLens;
+  readonly cast?: readonly StillActor[];
+  readonly banks?: readonly StillBank[];
+  /** The food pilot: on the floor, or in a paw. */
+  readonly food?: readonly StillFood[];
+  /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
+  readonly without?: readonly string[];
+  /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
+  readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
+  /** Trimmings the cast leaves off for this picture. */
+  readonly unworn?: readonly string[];
+  /** Under a sky rather than a room's lamps: softer reflections on the fur. */
+  readonly outdoor?: boolean;
+}
+
+/** What is standing in the scene, for aiming a shot. */
+export interface StillFinding {
+  readonly name: string;
+  readonly head: Vec3;
+}
+
+declare global {
+  interface Window {
+    roomateStill?: {
+      set: (spec: StillSpec) => void;
+      /** Every raccoon drawn, by its head, and the camera the page itself chose. */
+      find: () => { heads: StillFinding[]; eye: Vec3; toward: Vec3; ready: boolean };
+      /** The raccoons as a white shape on black, the bank before them cut out, as a PNG. */
+      matte: () => string;
+      /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
+      boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** The page's own top-level parts, by name, with how much each draws. */
+      parts: () => string[];
+      /** What a ray straight down from a point lands on: the floor's height. */
+      floor: (x: number, y: number, z: number) => number | null;
+    };
+  }
+}

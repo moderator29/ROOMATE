@@ -46,7 +46,6 @@ import {
   SEED_DISTRICT,
   interiorAt,
   levelOf,
-  messObjects,
   knockLine,
   neighbourAtDoor,
   type CharacterId,
@@ -172,7 +171,8 @@ import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
-import { useSteadyList } from './useSteadyList.ts';
+import { Live, useSceneHour } from './Live.tsx';
+import { useMess } from './useMess.ts';
 import { useProfile } from '../state/profile.ts';
 import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
 import {
@@ -323,10 +323,8 @@ export function FlatGame({
    * It goes through the flat's own merged prop path, so a filthy flat and a
    * spotless one cost the same draw calls (`scene/props/mess.test.ts`).
    */
-  const cleanliness = useGameStore((s) => s.household.cleanliness);
-  const mess = useMemo(() => messObjects({ cleanliness }), [cleanliness]);
-  /* Steady: a new list here merges the whole flat again (`useSteadyList.ts`). */
-  const scenery = useSteadyList(useMemo(() => [...placed, ...mess], [placed, mess]));
+  const mess = useMess();
+  const scenery = useMemo(() => [...placed, ...mess], [placed, mess]);
   const wardrobe = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
   /* Mid-change into slippers, what is on his feet follows the bend (`footwearSwap.ts`). */
   const outfit = useFootwearSwap(wardrobe);
@@ -451,18 +449,22 @@ export function FlatGame({
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
   const mendStay = useMend((s) => s.stay);
-  const bedClock = useGameStore((s) => s.clock);
-  const inBed = inMend && MEND_BED_REST !== null && mendLying(mendStay, bedClock);
+  /* Yes or no, not the clock itself: this component draws the world, and must not
+     render again each time the minute moves (`Live.tsx`). */
+  const inBed = useGameStore(
+    (s) => inMend && MEND_BED_REST !== null && mendLying(mendStay, s.clock),
+  );
   /*
    * Once the desk calls him, the nurse on her rounds comes for him and walks
    * him to bed one. Before the flat's clock starts there is no stage to read.
    */
-  const clockStarted = bedClock.day !== 1 || bedClock.minuteOfDay !== 0;
-  const called =
-    inMend &&
-    mendStay !== null &&
-    clockStarted &&
-    stayStage(mendStay, simMinute(bedClock)) === 'called';
+  const called = useGameStore(
+    ({ clock }) =>
+      inMend &&
+      mendStay !== null &&
+      (clock.day !== 1 || clock.minuteOfDay !== 0) &&
+      stayStage(mendStay, simMinute(clock)) === 'called',
+  );
   const mendLead = useMemo<LeadRequest | null>(
     () => (called ? { route: 'bed', player: motion } : null),
     [called],
@@ -555,20 +557,18 @@ export function FlatGame({
   );
   /* Security closes the way airside until the pass is scanned. */
   const walkable = useSecurityLine(inAirport, motion, obstacles);
-  const clock = useGameStore((s) => s.clock);
   /*
    * The Mend's staff from the rota, re-read every five sim minutes: who is
    * on the desk, the pharmacy and the rounds is the hour's answer, so the
    * night shift is on at night (Lane 22, `CAST-AT-WORK.md` §6).
    */
-  const rotaStep = Math.floor(rotaMinute(clock) / AT_WORK.auditStepMinutes);
+  const rotaStep = useGameStore((s) => Math.floor(rotaMinute(s.clock) / AT_WORK.auditStepMinutes));
   const mendCrowd = useMemo(() => {
     const place = workplaceById(MEND_WORKPLACE_ID);
     if (place === undefined) return MEND_CROWD;
     return staffCrowd(MEND_CROWD, place, rotaStep * AT_WORK.auditStepMinutes, MEND_ROUNDS);
   }, [rotaStep]);
   const coinsMinor = useProfile((s) => s.coinsMinor);
-  const needs = useGameStore((s) => s.needs);
   const pushToast = useToasts((s) => s.push);
   const buyAt = useThings((s) => s.buyAt);
 
@@ -585,7 +585,8 @@ export function FlatGame({
   useEffect(() => {
     if (orderCounter === null) setOrdering(null);
   }, [orderCounter]);
-  const commerceLight = inCommerce ? commerceHour(clock.minuteOfDay) : undefined;
+  const sceneHour = useSceneHour();
+  const commerceLight = inCommerce ? commerceHour(sceneHour * 60) : undefined;
 
   /* The story hears where the raccoon gets to, and the flat hears the story. */
   useStoryWhereabouts({ place, at: motion, counter });
@@ -602,6 +603,7 @@ export function FlatGame({
    */
   const onBuyHere = useCallback(
     (venueId: string, itemId: string, count: number) => {
+      const { clock } = useGameStore.getState();
       const done = buyAt(
         venueId,
         itemId,
@@ -615,12 +617,13 @@ export function FlatGame({
       if (venue !== undefined) tellStory({ type: 'bought', place: venue.place, count });
       return { ok: true as const, paidMinor: done.paidMinor };
     },
-    [buyAt, clock.day, clock.minuteOfDay],
+    [buyAt],
   );
 
   /** Taking a portal: the sound, then the store, which mounts the far side. */
   const onTake = useCallback(
     (portal: PortalDef): void => {
+      const { clock } = useGameStore.getState();
       /*
        * The Mend's door asks the stay first: an unpaid bill holds it, and a
        * place in the queue is given up on the way out, out loud.
@@ -685,7 +688,7 @@ export function FlatGame({
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
-    [take, refuse, clock, inMend, pushToast],
+    [take, refuse, inMend, pushToast],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */
@@ -723,7 +726,7 @@ export function FlatGame({
               start={start}
               arrivals={arrivals}
               input={driver}
-              hours={clock.minuteOfDay / 60}
+              hours={sceneHour}
               focusRef={focus}
               motionRef={motion}
             />
@@ -862,8 +865,8 @@ export function FlatGame({
                       <PlacePeople crowd={AIRPORT_CROWD} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />
-                      <AirportWorld minute={airportMinute} hour={clock.minuteOfDay / 60} />
-                      <AirportShell hour={clock.minuteOfDay / 60} />
+                      <AirportWorld minute={airportMinute} hour={sceneHour} />
+                      <AirportShell hour={sceneHour} />
                     </Suspense>
                   ) : null}
                   <DeskKiosks place={place} />
@@ -915,14 +918,18 @@ export function FlatGame({
         takes that corner while they are driving.
       */}
         {driving || showcaseOn ? null : (
-          <WayOut
-            place={place}
-            portals={walkThrough}
-            hour={clock.minuteOfDay / 60}
-            extras={placed}
-            block={levelOf(place) !== null}
-            onTake={onTake}
-          />
+          <Live>
+            {(clock) => (
+              <WayOut
+                place={place}
+                portals={walkThrough}
+                hour={clock.minuteOfDay / 60}
+                extras={placed}
+                block={levelOf(place) !== null}
+                onTake={onTake}
+              />
+            )}
+          </Live>
         )}
         <LiftPanel
           place={place}
@@ -938,66 +945,92 @@ export function FlatGame({
           }}
         />
         {atCounter === null && !driving ? (
-          <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
+          <Live>
+            {(clock) => <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />}
+          </Live>
         ) : null}
         {ordering === null && !driving ? (
-          <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />
+          <Live>
+            {(clock) => <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />}
+          </Live>
         ) : null}
         {inMend && !driving ? (
           <Suspense fallback={null}>
-            <MendVisit
-              at={motion}
-              clock={clock}
-              needs={needs}
-              coinsMinor={coinsMinor}
-              game={game}
-            />
+            <Live>
+              {(clock, needs) => (
+                <MendVisit
+                  at={motion}
+                  clock={clock}
+                  needs={needs}
+                  coinsMinor={coinsMinor}
+                  game={game}
+                />
+              )}
+            </Live>
           </Suspense>
         ) : null}
         {!driving ? (
-          <ActivityDesk
-            place={place}
-            at={motion}
-            clock={clock}
-            needs={needs}
-            coinsMinor={coinsMinor}
-            game={game}
-            characterId={characterId}
-          />
+          <Live>
+            {(clock, needs) => (
+              <ActivityDesk
+                place={place}
+                at={motion}
+                clock={clock}
+                needs={needs}
+                coinsMinor={coinsMinor}
+                game={game}
+                characterId={characterId}
+              />
+            )}
+          </Live>
         ) : null}
         {inAirport && !driving && riding === null ? (
           <Suspense fallback={null}>
-            <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />
+            <Live>
+              {(clock) => <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />}
+            </Live>
           </Suspense>
         ) : null}
         {inOvernight && !driving ? (
           <Suspense fallback={null}>
-            <OvernightVisit
-              place={place}
-              at={motion}
-              clock={clock}
-              coinsMinor={coinsMinor}
-              game={game}
-            />
+            <Live>
+              {(clock) => (
+                <OvernightVisit
+                  place={place}
+                  at={motion}
+                  clock={clock}
+                  coinsMinor={coinsMinor}
+                  game={game}
+                />
+              )}
+            </Live>
           </Suspense>
         ) : null}
-        <CounterPanel
-          venue={atCounter}
-          clock={clock}
-          balanceMinor={coinsMinor}
-          onClose={() => {
-            setAtCounter(null);
-          }}
-          onBuy={onBuyHere}
-        />
-        <OrderPanel
-          slot={ordering}
-          clock={clock}
-          balanceMinor={coinsMinor}
-          onClose={() => {
-            setOrdering(null);
-          }}
-        />
+        <Live>
+          {(clock) => (
+            <CounterPanel
+              venue={atCounter}
+              clock={clock}
+              balanceMinor={coinsMinor}
+              onClose={() => {
+                setAtCounter(null);
+              }}
+              onBuy={onBuyHere}
+            />
+          )}
+        </Live>
+        <Live>
+          {(clock) => (
+            <OrderPanel
+              slot={ordering}
+              clock={clock}
+              balanceMinor={coinsMinor}
+              onClose={() => {
+                setOrdering(null);
+              }}
+            />
+          )}
+        </Live>
         {/* Seated on a flight there is nowhere to walk. */}
         {showcaseOn || riding !== null ? null : (
           <Joystick onChange={input.setStick} side={stickSide} />

@@ -60,6 +60,8 @@ export type Surface =
   | 'glass'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
+  /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
+  | 'print'
   | 'oak-slats';
 
 export type PartShape =
@@ -77,7 +79,9 @@ export type PartShape =
   /** A flat patch lying on the floor: rugs, light pools, contact shadows. */
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
-  | { readonly form: 'disc'; readonly radius: number };
+  | { readonly form: 'disc'; readonly radius: number }
+  /** Shaped once by its own builder and kept; every use of it is a copy. */
+  | { readonly form: 'made'; readonly geometry: BufferGeometry };
 
 export interface PartExtra {
   /** Rotation in radians, applied about the part's own centre. */
@@ -208,6 +212,8 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       plane.rotateX(-Math.PI / 2);
       return plane;
     }
+    case 'made':
+      return shape.geometry.clone();
     case 'disc': {
       const circle = new CircleGeometry(shape.radius, 14);
       circle.rotateX(-Math.PI / 2);
@@ -239,6 +245,8 @@ interface Template {
   readonly position: ArrayLike<number>;
   readonly normal: ArrayLike<number>;
   readonly uv: ArrayLike<number>;
+  /** Red, green and blue a vertex, where a made shape comes shaded: the part's colour is laid over it. */
+  readonly shade: ArrayLike<number> | null;
 }
 
 /**
@@ -249,8 +257,15 @@ interface Template {
 const templates = new Map<string, Template>();
 /** Shapes kept before the store is emptied and starts again; a home uses a few hundred. */
 const MAX_TEMPLATES = 4_000;
+/** Made shapes are told apart by the geometry itself: writing one out as text costs more than building it. */
+const madeTemplates = new WeakMap<BufferGeometry, Template>();
 
 function templateFor(shape: PartShape): Template {
+  if (shape.form === 'made') {
+    const kept = madeTemplates.get(shape.geometry) ?? templateOf(shape);
+    madeTemplates.set(shape.geometry, kept);
+    return kept;
+  }
   const key = JSON.stringify(shape);
   const known = templates.get(key);
   if (known !== undefined) return known;
@@ -264,11 +279,18 @@ function templateOf(shape: PartShape): Template {
   const built = geometryFor(shape);
   // Extruded shapes arrive flattened already, so only index the ones that are.
   const flat = built.index ? built.toNonIndexed() : built;
+  const shaded = flat.hasAttribute('color') ? flat.getAttribute('color') : null;
   return {
     count: flat.getAttribute('position').count,
     position: flat.getAttribute('position').array,
     normal: flat.getAttribute('normal').array,
     uv: flat.getAttribute('uv').array,
+    shade:
+      shaded === null
+        ? null
+        : Float32Array.from({ length: shaded.count * 3 }, (_, i) =>
+            shaded.getComponent(Math.floor(i / 3), i % 3),
+          ),
   };
 }
 
@@ -343,9 +365,9 @@ function bakeGroups(
         normal[at * 3 + 1] = wy / long;
         normal[at * 3 + 2] = wz / long;
         if (channels > 0) {
-          painted[at * channels] = colour.r;
-          painted[at * channels + 1] = colour.g;
-          painted[at * channels + 2] = colour.b;
+          painted[at * channels] = colour.r * (template.shade?.[v * 3] ?? 1);
+          painted[at * channels + 1] = colour.g * (template.shade?.[v * 3 + 1] ?? 1);
+          painted[at * channels + 2] = colour.b * (template.shade?.[v * 3 + 2] ?? 1);
           if (channels === 4) painted[at * channels + 3] = alpha;
         }
       }

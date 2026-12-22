@@ -1,182 +1,457 @@
-.filters {
+/* Eight in the evening: the front of a building, ten windows, ten things. */
+
+.coming {
+  padding-bottom: 0;
+}
+
+.top {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 28px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px 64px;
+  margin-bottom: clamp(40px, 5vw, 80px);
 }
 
-.filter {
-  composes: chipPressable from '../../ui/family.module.css';
+.head {
+  flex: 0 1 60%;
+  max-width: 60%;
+  margin-bottom: 0;
 }
 
-.filter.filter {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--site-line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--site-text-soft);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-small);
-  font-weight: 600;
-}
-
-.filter.filter:hover {
-  color: var(--site-text);
-}
-
-.filter.filterOn {
-  border-color: var(--site-gold);
-  background: var(--site-gold);
-  color: var(--site-on-gold);
-}
-
-.track {
-  position: relative;
-}
-
-.rail {
-  position: absolute;
-  top: 9px;
-  right: 0;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--site-line);
-}
-
-.railFill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--site-gold), var(--site-violet) 60%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 2.2s var(--ease-cinema);
-}
-
-.trackOn .railFill {
-  transform: scaleX(1);
-}
-
-.stages {
+.key {
   display: grid;
-  gap: 24px;
-}
-
-@media (min-width: 900px) {
-  .stages[data-count='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .stages[data-count='1'] .items {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
-}
-
-@media (max-width: 899px) {
-  .rail {
-    display: none;
-  }
-}
-
-.stageHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  color: var(--site-text);
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-small);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.node {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--site-line-strong);
-  border-radius: 50%;
-  background: var(--site-night-0);
-}
-
-.node::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-}
-
-.available::after {
-  background: var(--site-gold);
-  box-shadow: 0 0 12px var(--site-gold);
-}
-
-.building::after {
-  background: var(--site-violet);
-  box-shadow: 0 0 12px var(--site-violet);
-}
-
-.planned::after {
-  border: 1px solid var(--site-text-soft);
-}
-
-.items {
-  display: flex;
-  flex-direction: column;
   gap: 12px;
-  margin: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
 }
 
-.item {
-  padding: 18px 20px;
-  border: 1px solid var(--site-line);
-  border-radius: 18px;
-  background: linear-gradient(170deg, var(--site-night-2), var(--site-night-1));
+/* The building fills the screen from edge to edge, snow along its roof. */
+.house {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 64px) clamp(16px, 3.6vw, 76px);
+  padding: clamp(36px, 4.4vw, 84px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
+    max(calc(var(--site-dock) + 24px), 8vw);
+  margin: 0 calc(-1 * var(--site-gutter));
+  border-top: 14px solid var(--site-snow);
+  background: url('/media/landing/wall-night.webp') center top / 900px auto;
+  list-style: none;
+}
+
+.window {
+  composes: press from '../keys.module.css';
+  display: block;
+  width: 100%;
+  color: var(--site-snow);
+  text-align: center;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 772 / 780;
+}
+
+.frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* What is behind the glass; the numbers are the hole in the frame's picture. */
+.glass,
+.note {
+  position: absolute;
+  top: 13.89%;
+  left: 15.01%;
+  width: 70.18%;
+  height: 77.29%;
+  overflow: hidden;
+}
+
+.glass {
+  container-type: size;
+  background: linear-gradient(118deg, transparent 42%, var(--site-night-2) 42% 58%, transparent 58%)
+    var(--site-night-1);
+}
+
+.room {
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity var(--motion-cinema) var(--ease-smooth),
-    transform var(--motion-cinema) var(--ease-cinema),
-    border-color var(--motion-state) var(--ease-smooth);
-  transition-delay: calc(300ms + var(--i, 0) * 70ms), calc(300ms + var(--i, 0) * 70ms), 0ms;
+  transition: opacity var(--motion-state) var(--ease-standard);
+  transition-delay: calc(400ms + var(--i) * 130ms);
 }
 
-.trackOn .item {
+.on .room {
   opacity: 1;
-  transform: none;
 }
 
-.item:hover {
-  border-color: var(--site-line-strong);
+/* Somebody is in: a warm wall, curtains, and whoever it is against the light. */
+.available .room {
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--site-pearl-light),
+    var(--site-plaster) 55%,
+    var(--site-plaster-shade)
+  );
 }
 
-.badge {
-  margin-bottom: 10px;
+.available .room::before,
+.available .room::after {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 17%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--site-evening) 0 5cqw,
+    var(--site-evening-shade) 5cqw 8cqw
+  );
+  content: '';
 }
 
-.itemTitle {
-  margin: 0 0 6px;
-  font-family: var(--site-font-display);
-  font-size: var(--site-t-body);
-  font-weight: 700;
-  color: var(--site-text);
+.available .room::before {
+  left: 0;
 }
 
-.itemBody {
-  margin: 0;
+.available .room::after {
+  right: 0;
+}
+
+.somebody {
+  position: absolute;
+  bottom: -34cqh;
+  left: 50%;
+  width: 76cqw;
+  max-width: none;
+  height: auto;
+  filter: brightness(0);
+  opacity: 0.82;
+  translate: -50% 0;
+}
+
+/* Small silent scenes, each at its own pace. The section leaving stops them. */
+.on .somebody[data-does='dance'] {
+  animation: dance 1.2s var(--ease-smooth) infinite;
+}
+
+.on .somebody[data-does='duck'] {
+  animation: duck 7s var(--ease-smooth) infinite;
+}
+
+.on .somebody[data-does='pace'] {
+  animation: pace 9s linear infinite;
+}
+
+.on .somebody[data-does='scold'] {
+  animation: scold 3.6s var(--ease-smooth) infinite;
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    transform: translate(-9%, 0) rotate(-7deg);
+  }
+
+  25%,
+  75% {
+    transform: translate(0, -7%);
+  }
+
+  50% {
+    transform: translate(9%, 0) rotate(7deg);
+  }
+}
+
+@keyframes duck {
+  0%,
+  52%,
+  100% {
+    transform: none;
+  }
+
+  58%,
+  80% {
+    transform: translateY(62%);
+  }
+
+  86%,
+  92% {
+    transform: translateY(38%);
+  }
+}
+
+@keyframes pace {
+  0% {
+    transform: translateX(-92%);
+  }
+
+  12%,
+  36% {
+    transform: translate(-30%, -2%);
+  }
+
+  24%,
+  48% {
+    transform: translateX(10%);
+  }
+
+  49%,
+  50% {
+    transform: translateX(100%);
+  }
+
+  51% {
+    transform: translateX(100%) scaleX(-1);
+  }
+
+  75% {
+    transform: translate(0, -2%) scaleX(-1);
+  }
+
+  99% {
+    transform: translateX(-92%) scaleX(-1);
+  }
+
+  100% {
+    transform: translateX(-92%);
+  }
+}
+
+@keyframes scold {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+
+  50%,
+  62%,
+  74% {
+    transform: translate(7%, -4%) rotate(5deg);
+  }
+
+  56%,
+  68% {
+    transform: translate(4%, 0) rotate(1deg);
+  }
+}
+
+/* Being built: the blind is most of the way down over a bare bulb. */
+.building .room {
+  background:
+    repeating-linear-gradient(var(--site-evening) 0 6cqh, var(--site-evening-shade) 6cqh 7cqh) 0 0 /
+      100% 63% no-repeat,
+    radial-gradient(
+      circle at 50% 76%,
+      var(--site-snow) 0 4cqw,
+      var(--site-pearl-light) 5cqw,
+      var(--site-plaster-shade) 60cqw
+    );
+}
+
+/* The blind that comes down with the answer written on it. */
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  background: var(--site-pearl-light);
+  color: var(--site-ink);
+  font-size: clamp(0.875rem, 1.16vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.24;
+  animation: blind var(--motion-cinema) var(--ease-enter);
+}
+
+.note[hidden] {
+  display: none;
+}
+
+.name {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.status {
+  display: block;
+  margin-top: 6px;
   color: var(--site-text-soft);
-  font-size: var(--site-t-small);
-  line-height: 1.55;
+  font-size: var(--site-t-caption);
+  font-weight: 650;
+}
+
+.available .status {
+  color: var(--site-plaster);
+}
+
+@media (hover: hover) {
+  .window:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.16em;
+  }
+}
+
+@keyframes blind {
+  from {
+    transform: translateY(-101%);
+  }
+}
+
+@media (max-width: 900px) {
+  .head {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .house {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Four to a row, and the last two in the middle. */
+  .house > li {
+    width: 21%;
+  }
+}
+
+@media (max-width: 700px) {
+  .coming {
+    padding-top: 72px;
+  }
+
+  .top {
+    margin-bottom: 24px;
+  }
+
+  /* Every window says which it is, so the key would only say it twice. */
+  .key {
+    display: none;
+  }
+
+  .house {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+    padding-top: 22px;
+  }
+
+  /* Two rows and their names clear of the dock on the first screen. */
+  .frame {
+    width: min(100%, 14.5svh);
+    margin: 0 auto;
+  }
+
+  .house > li {
+    width: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .railFill {
+  .on .somebody {
+    animation: none !important;
+  }
+
+  .room {
+    opacity: 1;
     transition: none;
+  }
+
+  .note {
+    animation: none;
+  }
+}
+
+/* A small phone: the same two rows, a little closer. */
+@media (max-width: 700px) and (max-height: 780px) {
+  .coming {
+    padding-top: 52px;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+
+  .house {
+    gap: 12px 28px;
+    padding-top: 16px;
+  }
+
+  .frame {
+    width: min(100%, 13svh);
+  }
+
+  .name {
+    margin-top: 6px;
+  }
+
+  .status {
+    margin-top: 2px;
+  }
+}
+
+/* A phone on its side: the title is one line, so the first row is on the screen. */
+@media (max-height: 560px) {
+  .coming {
+    --site-t-title: min(4vw, 2.125rem);
+
+    padding-top: 40px;
+  }
+
+  .head {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .head h2 {
+    white-space: nowrap;
+  }
+
+  .head p {
+    max-width: none;
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+
+  .key {
+    display: none;
+  }
+
+  .house {
+    gap: 18px 24px;
+    padding-top: 16px;
+  }
+
+  .frame {
+    width: min(100%, 27svh);
+    margin: 0 auto;
+  }
+
+  .name {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .status {
+    margin-top: 2px;
   }
 }

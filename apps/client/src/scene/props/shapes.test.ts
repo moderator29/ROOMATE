@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { Color } from 'three';
+import { BoxGeometry, BufferAttribute, Color } from 'three';
 import {
   composeMatrix,
   geometryFor,
@@ -38,6 +38,18 @@ describe('baking parts', () => {
         for (let i = 0; i < want.length; i += 1) expect(got[i]).toBeCloseTo(want[i] ?? NaN, 5);
       }
     }
+  });
+
+  it('lays a part’s colour over the shading a made shape came with', () => {
+    const geometry = new BoxGeometry(1, 1, 1);
+    const count = geometry.getAttribute('position').count;
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 3).fill(0.5), 3));
+    const part: Part = { shape: { form: 'made', geometry }, colour: '#ff0000', at: [0, 0, 0] };
+    const [mesh] = paintParts([{ part, matrix: composeMatrix([0, 0, 0], [0, 0, 0]) }]);
+    const colour = mesh?.geometry.getAttribute('color');
+    expect(colour?.count).toBe(36);
+    expect(colour?.getX(0)).toBeCloseTo(0.5, 5);
+    expect(colour?.getY(0)).toBe(0);
   });
 
   it('paints each part its own colour in one mesh', () => {

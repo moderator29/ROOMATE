@@ -1,221 +1,37 @@
-/*
- * The mark in motion (docs/LANDING-BRIEF.md §3 and §6). The opening runs
- * once: the crown strokes on and drops onto its O, the letters rise, and a
- * single light pass crosses the gold. Hovering the mark runs the light pass
- * again. Nothing loops and nothing spins; reduced motion shows the mark
- * finished.
- */
+/* The official mark. It is never recoloured or recut; only the crown moves, once. */
 
-.mark,
-.crown {
+.mark {
   display: block;
   overflow: visible;
 }
 
-.light {
-  color: var(--site-text);
-}
-
-.dark {
-  color: var(--site-night-1);
-}
-
-/* ---------- The wordmark ---------- */
-
-.markCrown {
+.crown {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-.letters {
-  transform-box: fill-box;
-}
-
-.markShine {
-  transform: translateX(0);
-}
-
-.mark:hover .markShine {
-  animation: pass var(--motion-film) var(--ease-cinema) both;
-}
-
-.reveal .letters {
-  animation: rise var(--motion-cinema) var(--ease-enter) 260ms both;
-}
-
-.reveal .markCrown {
-  animation: perch var(--motion-film) var(--ease-enter) 120ms both;
-}
-
-.reveal .markShine {
-  animation: pass var(--motion-film) var(--ease-cinema) 1250ms both;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18%);
-    clip-path: inset(0 0 100% 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    clip-path: inset(0 0 0 0);
-  }
+.reveal .crown {
+  animation: perch var(--motion-film) var(--ease-enter) 500ms both;
 }
 
 @keyframes perch {
   0% {
     opacity: 0;
-    transform: translateY(-70%) rotate(-14deg) scale(0.8);
+    transform: translateY(-90%) rotate(-24deg);
   }
 
   55% {
     opacity: 1;
-    transform: translateY(4%) rotate(3deg) scale(1.02);
+    transform: translateY(5%) rotate(4deg);
   }
 
   100% {
-    opacity: 1;
-    transform: translateY(0) rotate(0) scale(1);
+    transform: none;
   }
 }
 
-@keyframes pass {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(6800px);
-  }
-}
-
-/* ---------- The crown alone ---------- */
-
-.shine {
-  transform: translateX(0);
-}
-
-.crown:hover .shine {
-  animation: crownPass var(--motion-film) var(--ease-cinema) both;
-}
-
-.reveal .crownLine path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw var(--motion-film) var(--ease-cinema) both;
-}
-
-.reveal .crownFill {
-  animation: fillIn var(--motion-cinema) var(--ease-enter) 700ms both;
-}
-
-.reveal .crownLine {
-  animation: lineOut var(--motion-cinema) var(--ease-exit) 1300ms both;
-}
-
-.reveal .shine {
-  animation: crownPass var(--motion-film) var(--ease-cinema) 1500ms both;
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes fillIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes lineOut {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes crownPass {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(48px);
-  }
-}
-
-/* The crown line (`Flourish.tsx`): a hairline drawn out to a jewel and a crown. */
-.flourish {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  vertical-align: middle;
-}
-
-.flourishStroke {
-  display: block;
-  width: clamp(48px, 8vw, 132px);
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--site-gold));
-  transform-origin: left center;
-  animation: stretch var(--motion-cinema) var(--ease-cinema) both;
-}
-
-.flourishJewel,
-.ruleJewel {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--site-gold);
-  transform: rotate(45deg);
-  animation: jewel var(--motion-cinema) var(--ease-smooth) both;
-}
-
-.flourishCrown {
-  display: inline-flex;
-  animation: jewel var(--motion-cinema) var(--ease-smooth) both;
-}
-
-.rule {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: min(360px, 100%);
-}
-
-.ruleSide,
-.ruleSideEnd {
-  display: block;
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--site-line-strong));
-  transform-origin: right center;
-  animation: stretch var(--motion-cinema) var(--ease-cinema) both;
-}
-
-.ruleSideEnd {
-  background: linear-gradient(90deg, var(--site-line-strong), transparent);
-  transform-origin: left center;
-}
-
-@keyframes stretch {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes jewel {
-  from {
-    opacity: 0;
-    scale: 0.4;
+@media (prefers-reduced-motion: reduce) {
+  .reveal .crown {
+    animation: none;
   }
 }

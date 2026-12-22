@@ -30,6 +30,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
 
 const DEG = Math.PI / 180;
@@ -166,6 +167,19 @@ export function FurnitureModelView({
       fadeSeconds === undefined ? [] : placed.tiles.flatMap((tile) => ownMaterials(tile.copy)),
     [placed, fadeSeconds],
   );
+  /* Furniture stands still, so the sun's shadow of it is kept between frames. */
+  useEffect(() => {
+    const releases: (() => void)[] = [];
+    for (const { copy } of placed.tiles)
+      copy.traverse((child) => {
+        const release = child instanceof Mesh ? stillCaster(child as Mesh) : undefined;
+        if (release !== undefined) releases.push(release);
+      });
+    return () => {
+      for (const release of releases) release();
+    };
+  }, [placed]);
+
   const age = useRef(0);
   useEffect(() => {
     age.current = 0;

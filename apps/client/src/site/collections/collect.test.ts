@@ -6,7 +6,7 @@ describe('collections', () => {
     expect(venues().map((v) => v.id)).toEqual(VENUE_IDS);
   });
 
-  it('lists every raccoon with a portrait path and every wearable with a name', () => {
+  it('lists every raccoon and every wearable with a name', () => {
     expect(raccoons().length).toBeGreaterThanOrEqual(20);
     for (const group of wearables()) {
       for (const item of group.items) expect(item.name).not.toBe('');

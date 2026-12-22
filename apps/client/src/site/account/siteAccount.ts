@@ -4,9 +4,9 @@
  * Two facts decide the gold key: whether this device has a flat saved
  * (then it says Continue), and whether somebody is signed in (then the
  * account keys give way to their name). The first is one storage read.
- * The second needs the account client, which is large, so it is woken when
- * the page is idle or the moment somebody reaches for Sign in, and mirrored
- * here by `AccountEntry`.
+ * The second needs the account client, which is large, so it is woken on a
+ * quiet page only where somebody has signed in before, or the moment
+ * somebody reaches for Sign in, and mirrored here by `AccountEntry`.
  */
 
 import type { CharacterId } from '@roomate/content';
@@ -18,6 +18,12 @@ import { create } from 'zustand';
  * `siteAccount.test.ts` holds the two together.
  */
 export const FLAT_SAVE_KEY = 'roomate.flat.v1';
+
+/**
+ * The mark every signed-in visit leaves. It must match `KEY` in
+ * `auth/activity.ts`; the same test holds it.
+ */
+export const SIGNED_IN_KEY = 'roomate.auth.lastActive';
 
 export type SiteAccountStatus = 'unknown' | 'guest' | 'signedIn';
 export type CardStart = 'signin' | 'signup';
@@ -47,19 +53,27 @@ export interface SiteAccountStore {
   readonly closeCard: () => void;
 }
 
-function hasFlatSave(): boolean {
+/** Where `auth/pendingRaccoon.ts` keeps a pick: with none there, its code is not fetched. */
+const PICK_KEY = 'roomate.pending.raccoon';
+
+function holds(key: string): boolean {
   try {
-    return window.localStorage.getItem(FLAT_SAVE_KEY) !== null;
+    return window.localStorage.getItem(key) !== null;
   } catch {
     /* Storage refused: a first visit, as far as anyone can tell. */
     return false;
   }
 }
 
+/** Whether anybody has been signed in here, so the account client is worth its weight. */
+export function mayBeSignedIn(): boolean {
+  return holds(SIGNED_IN_KEY);
+}
+
 export const useSiteAccount = create<SiteAccountStore>((set) => ({
   status: 'unknown',
   name: '',
-  returning: hasFlatSave(),
+  returning: holds(FLAT_SAVE_KEY),
   card: null,
   start: 'signin',
   awake: false,
@@ -80,6 +94,7 @@ export const useSiteAccount = create<SiteAccountStore>((set) => ({
     );
   },
   recallPick: () => {
+    if (!holds(PICK_KEY)) return;
     void import('../../auth/pendingRaccoon.ts').then(({ pendingRaccoon }) => {
       const saved = pendingRaccoon();
       if (saved !== null) set({ pick: saved });

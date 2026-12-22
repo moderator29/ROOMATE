@@ -1,12 +1,11 @@
 /** The collections page: every raccoon, outfit, place, vehicle and clip, in words. */
 
 export const COLLECTIONS_PAGE = {
-  kicker: 'Collections',
   title: 'Everything in the city, in one place.',
   intro:
     'Every raccoon, every outfit, every place and every set of wheels, each marked honestly: in the game today, being built, or planned.',
-  updated: '16 December 2026',
-  updatedIso: '2026-12-16',
+  updated: '21 December 2026',
+  updatedIso: '2026-12-21',
 } as const;
 
 export const COLLECTIONS_TEXT = {

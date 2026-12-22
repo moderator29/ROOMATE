@@ -1,11 +1,12 @@
 /** Fern Close from the air: trees, drives, and one red dot going up a path. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, onHead, walk, type FilmShot } from '../shot.ts';
+import { glide, onHead, walk, type ActedShot } from '../shot.ts';
 
-export const HOMES: readonly FilmShot[] = [
+export const HOMES: readonly ActedShot[] = [
   {
     id: 'lane',
+    stage: 'acted',
     page: 'homes.html',
     query: 'lane=fern-close&view=drone&hour=15&tier=high',
     seconds: 3,

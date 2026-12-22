@@ -2,7 +2,7 @@
 
 import type { CharacterId } from '../../../packages/content/src/index.ts';
 import type { StillActor, StillSpec } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, onHead, walk, type FilmShot } from '../shot.ts';
+import { glide, onHead, walk, type ActedShot } from '../shot.ts';
 
 const PAGE = { page: 'rail.html', query: 'view=interior&panel=off&hour=13' } as const;
 
@@ -33,7 +33,7 @@ const ABOARD: readonly StillActor[] = [
 ];
 
 /** Afternoon sun, low through the glass on the far side of the track. */
-const SUN: StillSpec['sun'] = {
+const SUN: NonNullable<StillSpec['sun']> = {
   from: [28, 24],
   at: [19.5, 0.5, -32],
   power: 3.2,
@@ -67,10 +67,11 @@ function aboard(t: number): StillSpec {
   };
 }
 
-export const RAIL: readonly FilmShot[] = [
+export const RAIL: readonly ActedShot[] = [
   {
     ...PAGE,
     id: 'platform',
+    stage: 'acted',
     seconds: 3.5,
     at: (t) => {
       const s = walk(
@@ -129,6 +130,7 @@ export const RAIL: readonly FilmShot[] = [
     /* The whole car, and the one empty seat in it. */
     ...PAGE,
     id: 'taken-wide',
+    stage: 'acted',
     seconds: 1.8,
     at: (t) => ({
       ...aboard(0),
@@ -145,6 +147,7 @@ export const RAIL: readonly FilmShot[] = [
     /* From the doorway: him, and the chair he has never seen before in his life. */
     ...PAGE,
     id: 'taken',
+    stage: 'acted',
     seconds: 4,
     at: (t) => ({
       ...aboard(t),

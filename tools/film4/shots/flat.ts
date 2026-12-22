@@ -1,7 +1,7 @@
 /** Flat 3B after midnight: everybody asleep, a gap at the table, and at last a chair in it. */
 
 import type { StillActor, StillSpec } from '../../../apps/client/src/stills/stillStage.ts';
-import { ease, glide, onHead, sitting, walk, type FilmShot } from '../shot.ts';
+import { ease, glide, onHead, sitting, walk, type ActedShot } from '../shot.ts';
 
 /** One of the table's four chairs is away: the flat is one short, as they told him. */
 const PAGE = {
@@ -44,10 +44,11 @@ const ASLEEP: readonly StillActor[] = [
 
 const LIGHT: StillSpec['light'] = { fill: 1 };
 
-export const FLAT: readonly FilmShot[] = [
+export const FLAT: readonly ActedShot[] = [
   {
     ...PAGE,
     id: 'hush',
+    stage: 'acted',
     seconds: 4,
     at: (t) => {
       const s = walk(
@@ -84,6 +85,7 @@ export const FLAT: readonly FilmShot[] = [
   {
     ...PAGE,
     id: 'sits',
+    stage: 'acted',
     seconds: 5,
     at: (t) => {
       const { actor, chair } = sitting(GAP, {

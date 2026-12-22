@@ -1,6 +1,6 @@
 /** Gull Point: the chair at the edge of the sea, the sun going down, and still not home. */
 
-import { ease, glide, sitting, type FilmShot } from '../shot.ts';
+import { ease, glide, sitting, type ActedShot } from '../shot.ts';
 
 /** Out past the wet sand, where the water comes over the chair's feet. */
 const SPOT = { x: -20, y: -1.84, z: -46, turn: 190 } as const;
@@ -8,9 +8,10 @@ const SPOT = { x: -20, y: -1.84, z: -46, turn: 190 } as const;
 /** The end of the mole, the lit harbour before him. Its height is read off the drawn stone. */
 const QUAY = { x: 97.5, y: 0.6, z: -102.6, turn: 45 } as const;
 
-export const COAST: readonly FilmShot[] = [
+export const COAST: readonly ActedShot[] = [
   {
     id: 'sunset',
+    stage: 'acted',
     page: 'coast.html',
     query: 'district=coast&panel=off&hour=17&minute=50',
     seconds: 5,
@@ -59,6 +60,7 @@ export const COAST: readonly FilmShot[] = [
   },
   {
     id: 'harbour',
+    stage: 'acted',
     page: 'coast.html',
     query: 'district=coast&panel=off&hour=20&minute=30',
     seconds: 3,

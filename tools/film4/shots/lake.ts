@@ -1,7 +1,7 @@
 /** The Green in winter: the ducks queue for the one hole in the ice, and he queues behind them. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { ease, glide, onHead, sitting, walk, type FilmShot } from '../shot.ts';
+import { ease, glide, onHead, sitting, walk, type ActedShot } from '../shot.ts';
 
 const PAGE = {
   page: 'districts.html',
@@ -20,9 +20,10 @@ const COUNTER = { x: 14.55, z: 2.05, y: 0.42, turn: 184 } as const;
 /** The end of the ducks' queue, a place behind the last of them, and the floor there. */
 const END = { x: 46.9, z: 44.95, y: 2.9, turn: -135 } as const;
 
-export const LAKE: readonly FilmShot[] = [
+export const LAKE: readonly ActedShot[] = [
   {
     id: 'tub',
+    stage: 'acted',
     ...PAGE,
     seconds: 3.5,
     at: (t) => {
@@ -52,6 +53,7 @@ export const LAKE: readonly FilmShot[] = [
   },
   {
     id: 'queue',
+    stage: 'acted',
     ...PAGE,
     seconds: 5,
     at: (t) => {
@@ -90,6 +92,7 @@ export const LAKE: readonly FilmShot[] = [
   },
   {
     id: 'biscuit',
+    stage: 'acted',
     ...PAGE,
     seconds: 3.5,
     at: (t) => {

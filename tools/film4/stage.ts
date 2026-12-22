@@ -18,8 +18,8 @@ import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 import { flag, launch, seedScript } from '../perf/browser.ts';
 import { worktreePort } from '../dev/worktree.ts';
 import { takeClock } from './pageClock.ts';
-import type { FilmShot } from './shot.ts';
-import { SHOTS } from './shots/index.ts';
+import type { ActedShot } from './shot.ts';
+import { ACTED } from './shots/index.ts';
 
 type Stage = typeof globalThis & {
   __filmStep?: (ms?: number) => void;
@@ -44,7 +44,7 @@ const set = (page: Page, spec: StillSpec): Promise<void> =>
 const step = (page: Page, ms = 1000 / FPS): Promise<void> =>
   page.evaluate((m) => (globalThis as Stage).__filmStep?.(m), ms);
 
-async function load(page: Page, url: string, first: FilmShot, since: () => number): Promise<void> {
+async function load(page: Page, url: string, first: ActedShot, since: () => number): Promise<void> {
   let flying = 0;
   page.on('request', () => (flying += 1));
   page.on('requestfinished', () => (flying -= 1));
@@ -86,11 +86,11 @@ async function load(page: Page, url: string, first: FilmShot, since: () => numbe
 async function main(): Promise<void> {
   const ids = (flag('shots') ?? '').split(',');
   const shots = ids.map((id) => {
-    const shot = SHOTS.find((s) => s.id === id);
+    const shot = ACTED.find((s) => s.id === id);
     if (shot === undefined) throw new Error(`no shot ${id}`);
     return shot;
   });
-  const groups = new Map<string, FilmShot[]>();
+  const groups = new Map<string, ActedShot[]>();
   for (const shot of shots) {
     const key = `${shot.page}?${shot.query}`;
     groups.set(key, [...(groups.get(key) ?? []), shot]);
@@ -104,7 +104,7 @@ async function main(): Promise<void> {
   const since = (): number => (Date.now() - began) / 1000;
   const browser = await launch();
   /** One page of the game: loaded, and every moment asked of it drawn. */
-  const visit = async (first: FilmShot, group: readonly FilmShot[]): Promise<void> => {
+  const visit = async (first: ActedShot, group: readonly ActedShot[]): Promise<void> => {
     const context = await browser.newContext({ viewport: SMALL, deviceScaleFactor: 1 });
     await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
     await context.addInitScript({ content: seedScript('high') });

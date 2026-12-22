@@ -5,6 +5,7 @@
  * frame can be drawn alone.
  */
 
+import type { FilmShot } from '../film/shot.ts';
 import type {
   StageChair,
   StillActor,
@@ -13,13 +14,11 @@ import type {
   Vec3,
 } from '../../apps/client/src/stills/stillStage.ts';
 
-export interface FilmShot {
-  readonly id: string;
-  readonly page: string;
-  readonly query: string;
-  readonly seconds: number;
+/** A shot on the photographer's stage: the lens and the cast at any second. */
+export type ActedShot = FilmShot & {
+  readonly stage: 'acted';
   readonly at: (t: number) => StillSpec;
-}
+};
 
 export const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 const clamp01 = (u: number): number => Math.min(1, Math.max(0, u));

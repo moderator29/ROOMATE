@@ -1,6 +1,6 @@
 /** Glasswharf: the chair goes up the escalator on its own step, and he goes up behind it. */
 
-import type { FilmShot } from '../shot.ts';
+import type { ActedShot } from '../shot.ts';
 
 /** The up escalator from the ground floor: where it starts, its length and its rise, metres. */
 const UP = { x: -21.93, z: -0.88, run: 11.93, rise: 5.5 } as const;
@@ -10,9 +10,10 @@ const STEP = 0.014;
 
 const heightAt = (along: number): number => (UP.rise * along) / UP.run + STEP;
 
-export const MALL: readonly FilmShot[] = [
+export const MALL: readonly ActedShot[] = [
   {
     id: 'escalator',
+    stage: 'acted',
     page: 'mall.html',
     query: 'view=escalator&panel=off&hour=14',
     seconds: 4,

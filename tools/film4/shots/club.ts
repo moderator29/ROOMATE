@@ -1,12 +1,13 @@
 /** The Deep End: a full floor, one red chair in the light, and him asleep on it. */
 
-import { glide, sitting, type FilmShot } from '../shot.ts';
+import { glide, sitting, type ActedShot } from '../shot.ts';
 
 const SPOT = { x: 2, y: -1.15, z: -0.3, turn: -88 } as const;
 
-export const CLUB: readonly FilmShot[] = [
+export const CLUB: readonly ActedShot[] = [
   {
     id: 'dance-floor',
+    stage: 'acted',
     page: 'nightlife.html',
     query: 'inside=deep-end&panel=off',
     seconds: 5,

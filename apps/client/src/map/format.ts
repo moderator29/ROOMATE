@@ -10,6 +10,7 @@ import { CLOCK, clockLabel, formatNumber, t } from '@roomate/content';
 import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomate/sim';
 import { closedWords, districtOpen } from './closed.ts';
 import type { DestinationStage } from '@roomate/content';
+import { dayOneClock } from '../state/firstMorning.ts';
 
 /** `tight` is for a chip, where "about" is one sign. */
 export function distanceLabel(metres: number, basis: DistanceBasis, tight = false): string {
@@ -80,7 +81,7 @@ export function openingWord(
  */
 export function mapMinute(clock: { readonly day: number; readonly minuteOfDay: number }): number {
   const started = clock.minuteOfDay > 0 || clock.day > CLOCK.startDay;
-  return started ? clock.minuteOfDay : CLOCK.startHour * 60;
+  return started ? clock.minuteOfDay : dayOneClock().minuteOfDay;
 }
 
 /** Every minute of the day at which some door opens or shuts, in order. */

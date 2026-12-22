@@ -19,6 +19,7 @@ const base = flag('base-url') ?? 'http://localhost:4173';
 const runs = Number(flag('runs') ?? '3');
 const throttle = Number(flag('throttle') ?? '4');
 const out = flag('out');
+const shots = flag('shots');
 const PATIENCE_MS = 170_000;
 
 /** The page's own notebook: its long tasks, and when each thing was first on screen. */
@@ -43,7 +44,7 @@ const NOTEBOOK = `
     const scene = q('showcase-on')?.dataset.phase ?? '';
     if (scene !== seen.scene) mark('scene ' + (scene || 'over'));
     seen.scene = scene;
-    const line = [...document.querySelectorAll('[data-testid="scene-bubble"]')]
+    const line = [...document.querySelectorAll('[data-testid="scene-line"]')]
       .map((one) => one.textContent).join(' ').trim();
     if (line !== seen.line && line !== '') mark('line ' + line);
     seen.line = line;
@@ -105,20 +106,35 @@ async function play(): Promise<{ stretches: Stretch[]; notes: Notes; wire: Wire[
   began = timestamp * 1000 - (await page.evaluate(() => performance.now()));
   for (const [i, one] of wire.entries()) wire[i] = { ...one, at: one.at - began };
   const from = await page.evaluate(() => performance.now());
+  /* What a stuck run was looking at. */
+  const watching = setInterval(() => {
+    void page
+      .evaluate<Notes>('window.__opening')
+      .then(({ marks }) => {
+        console.log(marks.at(-1));
+      })
+      .catch(() => undefined);
+  }, 15_000);
   await page.getByTestId('site-hero-play').click();
   await attached(page, '[data-testid="showcase-on"][data-phase="choosing"]');
-  const answer = page.getByTestId('comedy-choice-own-it');
+  const answer = page.getByTestId('comedy-answer-own-it');
   await answer.waitFor({ timeout: PATIENCE_MS });
   await page.waitForTimeout(1_500);
   await answer.click();
   await attached(page, '[data-testid="showcase-on"]', 'detached');
   await page.waitForTimeout(4_000);
   const notes = await page.evaluate<Notes>('window.__opening');
+  if (shots !== undefined) await page.screenshot({ path: `${shots}/end.png` });
+  clearInterval(watching);
   await browser.close();
 
   const when = (name: string): number =>
     notes.marks.find(([at, one]) => at >= from && one.startsWith(name))?.[0] ?? Number.NaN;
-  const firstPicture = Math.max(when('scene intro'), when('door revealing'), orZero(when('curtain gone')));
+  const firstPicture = Math.max(
+    when('scene intro'),
+    when('door revealing'),
+    orZero(when('curtain gone')),
+  );
   const points: readonly (readonly [string, number])[] = [
     ['play to the door', from],
     ['door to the first picture', when('door holding')],

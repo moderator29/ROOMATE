@@ -61,8 +61,8 @@ export type ObjectiveDef =
       readonly places: readonly string[];
       /** Only these count, by catalogue id. Left out, anything does. */
       readonly items?: readonly string[];
-      /** Said over the counter once it is bought. */
-      readonly said?: readonly SceneLine[];
+      /** What the keeper says to it, in place of his goodbye. */
+      readonly said?: string;
       readonly label: string;
     }
   | {

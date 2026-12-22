@@ -31,6 +31,7 @@ import {
   type FareQuote,
   type TransitRefusal,
 } from '@roomate/sim';
+import { dayOneClock } from '../../state/firstMorning.ts';
 
 /** Walking pace, taken from the travel table rather than invented again. */
 const WALK_SPEED_KPH = TRAVEL_MODES.find((mode) => mode.id === 'walk')?.speedKph ?? 4.6;
@@ -55,7 +56,7 @@ export interface Offer {
  */
 export function kerbMinute(minuteOfDay: number, day: number): number {
   const started = minuteOfDay > 0 || day > CLOCK.startDay;
-  return started ? minuteOfDay : CLOCK.startHour * 60;
+  return started ? minuteOfDay : dayOneClock().minuteOfDay;
 }
 
 /** Where a kerb is, in district metres. The player starts outside their door. */

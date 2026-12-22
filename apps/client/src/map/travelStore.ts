@@ -23,13 +23,7 @@ import {
   type JourneyPlan,
   type TravelRefusal,
 } from '@roomate/sim';
-import {
-  advanceMinutes,
-  clockPhase,
-  createClock,
-  type CityPoint,
-  type WalletClock,
-} from '@roomate/sim';
+import { advanceMinutes, clockPhase, type CityPoint, type WalletClock } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { flatRunning } from '../state/feed.ts';
 import { dayBegun, spendMinutes } from '../state/oneClock.ts';
@@ -38,6 +32,7 @@ import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { nodeOf, reachable, targetFor } from './travelWorld.ts';
+import { dayOneClock } from '../state/firstMorning.ts';
 
 /** What the player is told when a journey will not start. */
 const REFUSAL_COPY: Readonly<Record<TravelRefusal, string>> = {
@@ -131,7 +126,7 @@ function playbackFor(minutes: number): number {
  */
 function clockNow(): { day: number; minuteOfDay: number } {
   const clock = useGameStore.getState().clock;
-  if (clock.day === 1 && clock.minuteOfDay === 0) return createClock();
+  if (clock.day === 1 && clock.minuteOfDay === 0) return dayOneClock();
   return clock;
 }
 

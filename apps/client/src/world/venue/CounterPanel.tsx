@@ -51,7 +51,12 @@ export interface CounterPanelProps {
     itemId: string,
     count: number,
   ) =>
-    | { readonly ok: true; readonly paidMinor: number }
+    | {
+        readonly ok: true;
+        readonly paidMinor: number;
+        /** The keeper's word on it, when he has one of his own for this. */
+        readonly says?: string;
+      }
     | { readonly ok: false; readonly reason: string };
 }
 
@@ -128,7 +133,7 @@ export function CounterPanel({
     tap();
     const done = onBuy(venue.id, chosen, count);
     if (done.ok) {
-      setSaid(keeperLine(venue.keeper, 'farewell', clock.minuteOfDay));
+      setSaid(done.says ?? keeperLine(venue.keeper, 'farewell', clock.minuteOfDay));
       setCount(1);
     } else {
       setSaid(done.reason);

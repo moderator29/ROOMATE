@@ -8,7 +8,7 @@
  * chosen ending to its last beat and hands over (`useShowcase`).
  */
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BREAKFAST_ASK_SECONDS,
@@ -23,7 +23,7 @@ import {
 } from '@roomate/content';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
-import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { placeComing, useWorldLoad } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
 import { useComedyView } from '../useComedyView.ts';
 import { answerNothing } from './answerNothing.ts';
@@ -74,8 +74,8 @@ function played(
 
 /** Nothing plays behind the front door: it waits for the flat to be drawn, however long that is. */
 function roomInSight(): boolean {
-  const { stage, curtainUp } = useWorldLoad.getState();
-  return stage === 'ready' && !curtainUp;
+  const { stage, curtainUp, doorShut } = useWorldLoad.getState();
+  return stage === 'ready' && !curtainUp && !doorShut;
 }
 
 export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.JSX.Element | null {
@@ -96,7 +96,6 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
     askedFor.current = 0;
     if (import.meta.env.DEV) window.__showcaseClock = sceneClock;
     /* Only a new run starts the clock again: an ending plays on from the question. */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
 
   useFrame((_, delta) => {
@@ -132,10 +131,28 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
   if (show === null) return null;
   return (
     /* Its own boundary: a raccoon still loading must not take the flat with it. */
-    <Suspense fallback={null}>
-      <DirectedStage scene={show.scene} room={room} driven />
-    </Suspense>
+    <>
+      <CastComing />
+      <Suspense fallback={null}>
+        <DirectedStage scene={show.scene} room={room} driven />
+      </Suspense>
+    </>
   );
+}
+
+/** Keeps the door shut until the whole cast is in: a scene cannot open on three of four. */
+function CastComing(): null {
+  const here = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    here.current = placeComing();
+    return () => {
+      here.current?.();
+    };
+  }, []);
+  useFrame(() => {
+    if (sceneClock.ready) here.current?.();
+  });
+  return null;
 }
 
 /** Where the player stands at the end of the ending being played: where control comes back. */

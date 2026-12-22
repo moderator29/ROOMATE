@@ -55,6 +55,7 @@ import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
+import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { StoryCardSlot } from '../story/missions/index.ts';
 
 export interface HudProps {
@@ -84,6 +85,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
    */
   const confronted = useGameStore((s) => s.confrontation !== null);
   const focused = confronted || journeyOpen;
+  const staging = useShowcase((s) => s.run !== null);
   /* The buttons put away for a look at the room (benchmark 05). */
   const hidden = useHudHidden((s) => s.hidden);
   /* Sideways the phone carries its own hour and purse; the chip would sit half under it. */
@@ -243,7 +245,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
 
       <RoomTitle />
       {/* A roommate's small talk does not share the screen with an eviction. */}
-      {focused ? null : <SpeechLayer />}
+      {/* A staged scene has its own bubbles, and nobody talks over them. */}
+      {focused || staging ? null : <SpeechLayer />}
       {/* The choices, beside the pair, in the world: lesson 8 of the
           experience references. `PairChips.tsx` says why they live there
           and not in a sheet. */}

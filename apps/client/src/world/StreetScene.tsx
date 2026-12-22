@@ -48,7 +48,7 @@ import {
   type CharacterId,
   isWetWeather,
 } from '@roomate/content';
-import { clockHour, createClock, signalSeconds, type MoverState } from '@roomate/sim';
+import { clockHour, signalSeconds, type MoverState } from '@roomate/sim';
 import { weatherToday } from './weatherNow.ts';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
@@ -126,6 +126,7 @@ import { HeroVehicles, fleetOnly, splitOwned } from './vehicles/index.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
+import { dayOneClock } from '../state/firstMorning.ts';
 import { mendFrontInstances } from './hospital/mendFront.ts';
 import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
@@ -210,7 +211,7 @@ export function StreetScene({
     const held = useGameStore.getState().clock;
     /* Day one, minute zero is the store's "no day has started" sentinel, and
        `localGame.startClock` reads it the same way. */
-    const clock = held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+    const clock = held.day === 1 && held.minuteOfDay === 0 ? dayOneClock() : held;
     opened.current = {
       hour: hours ?? asked ?? clockHour(clock) + (clock.minuteOfDay % 60) / 60,
       day: hours === undefined ? clock.day : day,

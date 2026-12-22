@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SEED_PLACES } from '../city/places.js';
-import { CHAPTERS, CHAPTER_ONE } from './chapterOne.js';
+import { venueById, venueStock } from '../city/venues.js';
+import { foodFor } from '../larder/food.js';
+import { PURSE } from '../economy.js';
+import { BREAKFAST_FOOD, CHAPTERS, CHAPTER_ONE } from './chapterOne.js';
 import { speakerName, STORY_COPY } from './index.js';
 import type { SceneLine } from './types.js';
 
@@ -11,6 +14,11 @@ const MISSIONS = CHAPTERS.flatMap((chapter) => chapter.missions);
 function linesOf(): readonly SceneLine[] {
   return MISSIONS.flatMap((mission) => [
     ...mission.opening,
+    ...mission.objectives.flatMap((one): SceneLine[] =>
+      one.kind === 'buy' && one.said !== undefined
+        ? [{ speaker: 'keeper-mirek', line: one.said }]
+        : [],
+    ),
     ...mission.closing,
     ...(mission.decisions ?? []).flatMap((decision) => [
       decision.prompt,
@@ -56,8 +64,10 @@ describe('every mission answers the directive', () => {
     for (const mission of MISSIONS) {
       expect(PLACES.has(mission.place), `${mission.id} at ${mission.place}`).toBe(true);
       expect(mission.objectives.length, mission.id).toBeGreaterThan(0);
-      expect(mission.opening.length, mission.id).toBeGreaterThan(0);
-      expect(mission.closing.length, mission.id).toBeGreaterThan(0);
+      /* One the flat begins itself is all in its scene: it says nothing of its own. */
+      const said = mission.quiet === true ? [0, 0] : [1, 1];
+      expect(Math.min(1, mission.opening.length), mission.id).toBe(said[0]);
+      expect(Math.min(1, mission.closing.length), mission.id).toBe(said[1]);
       expect(Number.isInteger(mission.rewardMinor) && mission.rewardMinor >= 0).toBe(true);
     }
   });
@@ -96,15 +106,36 @@ describe('every mission answers the directive', () => {
   });
 
   it('chains each mission to one that comes before it', () => {
-    const order = MISSIONS.map((mission) => mission.id);
-    for (const [index, mission] of MISSIONS.entries()) {
+    const offered = MISSIONS.filter((mission) => mission.quiet !== true);
+    const order = offered.map((mission) => mission.id);
+    for (const [index, mission] of offered.entries()) {
       const after = mission.trigger.after;
       if (index === 0) expect(after).toBeNull();
       else expect(order.indexOf(after ?? ''), mission.id).toBe(index - 1);
     }
   });
 
-  it('makes chapter one five missions long, as the bible says', () => {
-    expect(CHAPTER_ONE.missions.map((mission) => mission.order)).toEqual([1, 2, 3, 4, 5]);
+  it('makes chapter one breakfast, and then the five missions of the bible', () => {
+    expect(CHAPTER_ONE.missions.map((mission) => mission.order)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(CHAPTER_ONE.missions.map((mission) => mission.quiet ?? false)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('sells what it asks for at the shop it sends him to, for less than half his pocket', () => {
+    const shop = venueById('corner-shop');
+    if (shop === undefined) throw new Error('no corner shop');
+    const shelf = venueStock(shop);
+    for (const id of BREAKFAST_FOOD) {
+      const item = shelf.find((one) => one.id === id);
+      expect(item, id).toBeDefined();
+      expect((item?.price ?? Infinity) * shop.priceMultiplier, id).toBeLessThan(PURSE.start / 2);
+      expect(foodFor(id), id).toBeDefined();
+    }
   });
 });

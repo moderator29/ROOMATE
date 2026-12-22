@@ -22,6 +22,7 @@ import {
   CULPRIT_CHOICES,
   bitById,
   BREAKFAST_ROLES,
+  BREAKFAST_HOUR,
   BREAKFAST_MISSION,
   breakfastAnswers,
   breakfastBitId,
@@ -103,7 +104,6 @@ import {
   type ActivitySession,
   type MendStay,
   clockPhase,
-  createClock,
   createDirector,
   createHousehold,
   createNeeds,
@@ -150,7 +150,6 @@ import {
   showcaseDue,
   beginQuietly,
   startShowcase,
-  type StoryState,
   startStoryBit,
   stepApproach,
   stillInHand,
@@ -213,6 +212,7 @@ import { useComedyView } from '../comedy/useComedyView.ts';
 import { NO_CHOICE_HOLD, secondsToAnswer, stepChoiceHold, type ChoiceHold } from './choiceHold.ts';
 import { mateAsPlace, visitStep } from './visit.ts';
 import { arriveAt, justIn, stepArrival, stillArriving, type Arrival } from './arrival.ts';
+import { breakfastWaits, dayOneClock } from '../state/firstMorning.ts';
 import { useStorySave } from '../state/storySave.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
@@ -285,14 +285,15 @@ const MEAL_VERB = 'eat';
  * trade, explained where the number is.
  */
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
-/** The absolute sim minute a new raccoon arrives: the opening showcase counts from here. */
-const ARRIVED_MINUTE = CLOCK.startDay * 1440 + CLOCK.startHour * 60;
+/**
+ * The absolute sim minute a new raccoon arrives: the opening showcase counts
+ * from here. One whose day began with breakfast has been there since then.
+ */
+const arrivedMinute = ({ breakfast }: SoloComedy): number =>
+  CLOCK.startDay * 1440 + (breakfast === null ? CLOCK.startHour : BREAKFAST_HOUR) * 60;
 
 /** The showcase run that brings breakfast home. No desk started it, so it has a name of its own. */
 const BREAKFAST_HOME_RUN = 'breakfast-home';
-
-/** A story nobody has begun. */
-const untold = (story: StoryState): boolean => story.active === null && story.done.length === 0;
 
 /**
  * True while the first-run coach is still teaching the stick or the action
@@ -317,6 +318,8 @@ function isCulpritChoice(choice: ChoiceKind): choice is CulpritChoice {
   return (CULPRIT_CHOICES as readonly ChoiceKind[]).includes(choice);
 }
 
+/** Played seconds after a scene before a move is his own. */
+const STEPS_DOWN_S = 1;
 const PUSH_INTERVAL_MS = 125;
 
 /**
@@ -555,7 +558,7 @@ function resumeFlat(): FlatSave {
   const resumed: FlatSave = running
     ? { ...lasting, clock: held.clock, household: held.household, needs: held.needs }
     : (saved ?? {
-        clock: createClock(),
+        clock: dayOneClock(),
         household: createHousehold(),
         needs: createNeeds(),
       });
@@ -1571,14 +1574,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /* After a reload the flat's comedy memory comes back from the save; in the tab, from the store. */
   const savedComedy =
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
-  /* A flat nobody has lived in yet: it opens on the breakfast, alone. */
-  const firstMorning =
-    readFlatSave() === null &&
-    untold(useStorySave.getState().story) &&
-    useComedy.getState().soloFlat === null &&
-    state.clock.day === CLOCK.startDay;
+  /* Asked before anything is written down: once the day is saved, it has begun. */
+  const firstMorning = breakfastWaits() && state.clock.day === CLOCK.startDay;
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
+  /** Seconds left of being put where a scene with bodies ended. */
+  let staging = 0;
   const soloShop: SoloShop = {
     buy: (buyableId) => useThings.getState().buy(buyableId, wholeMinute(state.clock)).ok,
     cook: (recipeId) => useLarder.getState().cookRecipe(recipeId, 'cooker', state.clock.day).ok,
@@ -1711,7 +1712,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* Nothing else is funny until there is something to eat. */
     if (solo.breakfast === 'errand') return breakfastHome(solo);
     const scene = soloScene(soloFlat(), solo);
-    const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
+    const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, arrivedMinute(solo));
     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
     if (due === null || justIn(arrival)) return solo;
     if (due.kind === 'opening' && stillCoaching()) return solo;
@@ -1861,6 +1862,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       );
     }
 
+    /* A scene put him where he stands: he has not walked there. */
+    if (staging > 0) {
+      staging -= dtSeconds;
+      arrival = { ...arriveAt(state.x, state.z), seconds: arrival.seconds };
+    }
     arrival = stepArrival(arrival, dtSeconds, state.x, state.z);
     /* He has walked: that was the whole of the first lesson. */
     if (arrival.walked && coachStep() === 'move') useProfile.getState().completeWelcomeStep('move');
@@ -1998,7 +2004,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();
 
     /* The night showcase is a scene, not time: the flat's clock holds while it plays. */
-    if (useShowcase.getState().run === null && !readingChoice(nowMs)) stepSim(dt, nowMs);
+    if (useShowcase.getState().run !== null) staging = STEPS_DOWN_S;
+    else if (!readingChoice(nowMs)) stepSim(dt, nowMs);
     if (knockIn !== null) {
       knockIn -= dt;
       if (knockIn <= 0) {

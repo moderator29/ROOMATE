@@ -38,6 +38,8 @@ export interface HomeLightLook {
     readonly intensity: number;
     /** Where it comes from, relative to the middle of the flat, in metres. */
     readonly from: readonly [number, number, number];
+    /** How soft the edges of its shadows are. Left out, 5: a hazy sun or a moon. */
+    readonly softness?: number;
   };
   readonly lamps: readonly PracticalLamp[];
   /** The bulb inside an open fridge, scaled by how far the door is open. */
@@ -125,9 +127,9 @@ export const DAY_HOME: HomeLightLook = {
  */
 export const MORNING_HOME: HomeLightLook = {
   ...DAY_HOME,
-  fillScale: 0.5,
+  fillScale: 0.64,
   sunScale: 0,
-  key: { colour: '#ffb673', intensity: 5.2, from: [-4.2, 4.7, -9] },
+  key: { colour: '#ffb673', intensity: 5.2, from: [-4.2, 4.7, -9], softness: 1.6 },
 };
 
 /**

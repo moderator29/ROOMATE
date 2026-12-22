@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { FLAT_3B } from '../apartment/flat-3b.js';
+import { CHARACTERS, PLAYABLE_CHARACTER_IDS, type CharacterId } from '../characters.js';
+import { ROOMMATES } from '../roommates.js';
+import {
+  breakfastAnswers,
+  breakfastHomePlay,
+  breakfastPlay,
+  breakfastTable,
+  calledToHisFace,
+  castBreakfast,
+  clearedForBreakfast,
+  wearsCrumbs,
+  type BreakfastCast,
+} from './breakfast.js';
+import type { DirectedScene } from './directed.js';
+
+const TABLE = breakfastTable(FLAT_3B.objects);
+if (TABLE === undefined) throw new Error('no table');
+
+/** Every flat a raccoon can wake up in: himself, and any three of those who may live there. */
+const FLATS: readonly BreakfastCast[] = PLAYABLE_CHARACTER_IDS.flatMap((you) => {
+  const others = ROOMMATES.map((mate) => mate.id).filter((id) => id !== you);
+  const homes =
+    others.length === 3 ? [others] : others.map((away) => others.filter((id) => id !== away));
+  return homes.map((home) => {
+    const cast = castBreakfast(you, home);
+    if (cast === null) throw new Error(`${you} has nobody to be accused by: ${home.join()}`);
+    return cast;
+  });
+});
+
+const PARTS = ['you', 'accuser', 'clue', 'crumbs'] as const;
+
+/** Whatever is said is long enough to read, and whoever says it is on the screen. */
+function plays(scene: DirectedScene): void {
+  for (const member of scene.cast) {
+    expect(member.blocking[0]?.from).toBe(0);
+    member.blocking.forEach((beat, i) => {
+      expect(beat.to).toBeGreaterThan(beat.from);
+      const next = member.blocking[i + 1];
+      if (next !== undefined) expect(next.from).toBeCloseTo(beat.to, 5);
+    });
+    expect(member.blocking.at(-1)?.to).toBeGreaterThanOrEqual(scene.seconds);
+  }
+  scene.lines.forEach((line, i) => {
+    for (const one of line.text.split(/(?<=[.?]) /)) {
+      expect(one.split(/\s+/).length, one).toBeLessThanOrEqual(12);
+    }
+    expect(line.to - line.from).toBeGreaterThan(1);
+    const next = scene.lines[i + 1];
+    if (next !== undefined) expect(next.from).toBeGreaterThanOrEqual(line.to);
+    expect(line.to).toBeLessThanOrEqual(scene.seconds);
+  });
+  scene.camera.forEach((key, i) => {
+    expect(key.t).toBeGreaterThanOrEqual(scene.camera[i - 1]?.t ?? 0);
+    expect(key.cut).toBe(true);
+  });
+}
+
+describe('breakfast, for every raccoon a player can be', () => {
+  it('casts four different raccoons, the right accuser and the right clue', () => {
+    expect(FLATS.length).toBeGreaterThan(PLAYABLE_CHARACTER_IDS.length);
+    for (const cast of FLATS) {
+      expect(new Set(PARTS.map((part) => cast[part])).size).toBe(4);
+      const at = PARTS.map((part) => cast[part]);
+      if (cast.you !== 'bosslady' && at.includes('bosslady')) {
+        expect(cast.accuser).toBe('bosslady');
+      } else expect(cast.accuser).toBe('boss');
+      if (cast.you !== 'billpayer' && at.includes('billpayer')) {
+        expect(cast.clue).toBe('billpayer');
+      } else expect(cast.clue).toBe('boss');
+      if (at.includes('freeloader')) expect(wearsCrumbs(cast)).toBe('freeloader');
+    }
+  });
+
+  it('gets from the first picture to the laugh in under twenty seconds, and then asks', () => {
+    for (const cast of FLATS) {
+      const { scene, asksAt } = breakfastPlay(cast, TABLE, null);
+      plays(scene);
+      expect(scene.lines).toHaveLength(4);
+      expect(scene.lines.at(-1)?.to, cast.you).toBeLessThan(20);
+      expect(asksAt).toBe(scene.seconds);
+      /* His own name, on the box and in her mouth. */
+      const name = calledToHisFace(cast.you);
+      expect(scene.lines[2]?.text).toContain(name);
+      expect(scene.props.find((prop) => prop.kind === 'cereal-box')?.label).toBe(name);
+    }
+  });
+
+  it('puts the crumbs on one chin, from the first moment to the last', () => {
+    for (const cast of FLATS) {
+      const { scene } = breakfastPlay(cast, TABLE, { choice: 'blame' });
+      for (const member of scene.cast) {
+        const has = member.blocking.map((beat) => (beat.crumbs ?? 0) > 0);
+        expect(new Set(has)).toEqual(new Set([member.id === wearsCrumbs(cast)]));
+      }
+    }
+  });
+
+  it('answers every answer, and nothing, and always ends on the shop', () => {
+    for (const cast of FLATS) {
+      const answers = breakfastAnswers(cast.you);
+      expect(answers).toHaveLength(4);
+      for (const { label } of answers) expect(label.length, label).toBeLessThanOrEqual(24);
+      for (const choice of [...answers.map((one) => one.kind), null]) {
+        const { scene, asksAt } = breakfastPlay(cast, TABLE, { choice });
+        plays(scene);
+        const after = scene.lines.filter((line) => line.from >= asksAt);
+        expect(after.length).toBeGreaterThanOrEqual(3);
+        expect(after.at(-1)?.text).toContain('The Late Shelf');
+      }
+    }
+  });
+
+  it('never calls the player he when it is he who is being told', () => {
+    const blamed = (id: CharacterId): boolean =>
+      breakfastAnswers(id).some((one) => one.label === 'Look at his chin.');
+    for (const id of PLAYABLE_CHARACTER_IDS) expect(blamed(id)).toBe(id !== 'freeloader');
+  });
+
+  it('brings it home with one line, said by whoever it was', () => {
+    for (const cast of FLATS) {
+      const { scene } = breakfastHomePlay(cast, TABLE);
+      plays(scene);
+      expect(scene.lines).toHaveLength(1);
+      expect(scene.lines[0]?.who).toBe(cast.you === 'freeloader' ? cast.accuser : cast.crumbs);
+      expect(scene.props[0]).toMatchObject({ standing: true, label: calledToHisFace(cast.you) });
+    }
+  });
+});
+
+describe('the table it is played on', () => {
+  it('is cleared of what lives on it and of the chairs they stand in, and of nothing else', () => {
+    const cleared = clearedForBreakfast(FLAT_3B.objects);
+    const gone = FLAT_3B.objects.filter((one) => !cleared.includes(one));
+    expect(gone.length).toBeGreaterThan(2);
+    expect(gone.length).toBeLessThan(9);
+    for (const one of gone) {
+      expect(['laptop', 'mug', 'bowl', 'books', 'standing-fan', 'chair']).toContain(one.kind);
+    }
+    expect(cleared).toContain(TABLE);
+  });
+
+  it('is left alone in a home with none', () => {
+    const bare = FLAT_3B.objects.filter((one) => one.kind !== 'table');
+    expect(clearedForBreakfast(bare)).toBe(bare);
+  });
+
+  it('has nobody standing in it', () => {
+    for (const cast of FLATS.slice(0, 4)) {
+      for (const member of breakfastPlay(cast, TABLE, null).scene.cast) {
+        const [x, z] = member.blocking[0]?.at ?? [0, 0];
+        const inside =
+          Math.abs(x - TABLE.x) < TABLE.width / 2 + 0.25 &&
+          Math.abs(z - TABLE.z) < TABLE.depth / 2 + 0.25;
+        expect(inside, `${member.id} at ${String(x)}, ${String(z)}`).toBe(false);
+      }
+    }
+  });
+});
+
+it('knows everybody by the name on his door', () => {
+  for (const { id, name } of CHARACTERS) expect(name).toContain(calledToHisFace(id));
+});

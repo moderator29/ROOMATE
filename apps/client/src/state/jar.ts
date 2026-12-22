@@ -28,7 +28,6 @@ import { readFlatSave } from './flatSave.ts';
 import {
   askFor,
   cancelRequest,
-  createClock,
   credit,
   debit,
   declineRequest,
@@ -74,6 +73,7 @@ import { reportSaveIssue } from './saveHealth.ts';
 import { tellStory } from '../story/missions/bus.ts';
 import { useNotices } from './notices.ts';
 import { canSendCoin } from './sendCoin.ts';
+import { dayOneClock } from './firstMorning.ts';
 
 const STORAGE_KEY = 'roomate.jar.v1';
 
@@ -859,7 +859,7 @@ export function useJarClock(): WalletClock {
    */
   const stopped = clock.day === 1 && clock.minuteOfDay === 0;
   const resting = useMemo(
-    () => (stopped ? (readFlatSave()?.clock ?? createClock()) : null),
+    () => (stopped ? (readFlatSave()?.clock ?? dayOneClock()) : null),
     [stopped],
   );
   const now = resting ?? clock;

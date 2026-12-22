@@ -557,7 +557,7 @@ function Bubble({
       <Html zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
         <div className={styles.anchor}>
           <div ref={card} className={styles.card}>
-            <SpeechBubble text={line.text} tail="centre" tone={line.tone} />
+            <SpeechBubble text={line.text} tail="centre" tone={line.tone} testId="scene-line" />
           </div>
         </div>
       </Html>

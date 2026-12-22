@@ -76,6 +76,40 @@ const LAUNCH = {
 const PORT = worktreePort();
 const LOCAL_URL = `http://localhost:${String(PORT)}`;
 
+const BASE_URL = process.env['E2E_BASE_URL'] ?? LOCAL_URL;
+
+/**
+ * Every spec starts as somebody whose first morning is over: the flat of a
+ * raccoon with nothing saved opens on "Breakfast", a scene with a question in
+ * it, and a spec about the map or the stick is not about that. The story has
+ * begun and nothing else has: no day, no profile, the clock at 14:00. The
+ * first morning itself is `breakfast.spec.ts`, which starts with an empty
+ * browser.
+ */
+const HAD_BREAKFAST = {
+  cookies: [],
+  origins: [
+    {
+      origin: new URL(BASE_URL).origin,
+      localStorage: [
+        {
+          name: 'roomate.story.v1',
+          value: JSON.stringify({
+            version: 1,
+            active: null,
+            done: ['c1-breakfast'],
+            owed: [],
+            paid: [],
+            flags: [],
+            choices: {},
+            trust: {},
+          }),
+        },
+      ],
+    },
+  ],
+};
+
 export default defineConfig({
   testDir: './tests/e2e',
   globalSetup: './tests/e2e/worktree-guard.ts',
@@ -88,7 +122,8 @@ export default defineConfig({
   ...(process.env['CI'] ? { workers: 1 } : {}),
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
-    baseURL: process.env['E2E_BASE_URL'] ?? LOCAL_URL,
+    baseURL: BASE_URL,
+    storageState: HAD_BREAKFAST,
     trace: 'off',
     launchOptions: LAUNCH,
   },

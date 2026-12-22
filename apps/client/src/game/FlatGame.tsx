@@ -35,6 +35,8 @@ import {
   APPROACH,
   clearedForBreakfast,
   BREAKFAST_HOUR,
+  BREAKFAST_LIGHT_UNTIL,
+  BREAKFAST_MISSION,
   DEAD_OF_NIGHT_HOME,
   MORNING_HOME,
   KITCHEN_3AM,
@@ -85,6 +87,7 @@ import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { ShowcaseStage } from '../comedy/showcase/ShowcaseStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
+import { useWaking } from '../comedy/showcase/useWaking.ts';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { useKitchen } from '../state/kitchen.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
@@ -145,6 +148,7 @@ import { useToasts } from '../state/toasts.ts';
 import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
 import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
+import { useStorySave } from '../state/storySave.ts';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { landingFor } from '../world/place/arrive.ts';
@@ -194,6 +198,7 @@ import {
   useStoryTrust,
   useStoryWhereabouts,
 } from '../story/missions/index.ts';
+import { saidOver } from '../story/missions/saidOver.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
 
@@ -290,7 +295,14 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showing = useShowcase((s) => s.run?.play.kind ?? null);
-  const showcaseOn = showing !== null && inFlat;
+  /* Still to open on the breakfast: the cast is on its way, and nobody else is put in the room first. */
+  const waking = useWaking() && inFlat;
+  const showcaseOn = (showing !== null || waking) && inFlat;
+  /* The light he woke up in stays while he is out for breakfast, and goes with the last word on it. */
+  const errand = useStorySave((s) => s.story.active?.id === BREAKFAST_MISSION);
+  const firstLight = useGameStore(
+    (s) => errand && inFlat && s.clock.minuteOfDay < BREAKFAST_LIGHT_UNTIL * 60,
+  );
   const outside = sceneFor(place) === 'street';
   const onGreen = sceneFor(place) === 'green';
   const inMend = place === HOSPITAL;
@@ -321,8 +333,10 @@ export function FlatGame({
   /* The first morning is played on the table, so what lives on the table is put away for it. */
   const interior = useMemo(
     () =>
-      showing === 'breakfast' ? { ...home, objects: clearedForBreakfast(home.objects) } : home,
-    [home, showing],
+      waking || showing === 'breakfast' || showing === 'breakfast-home'
+        ? { ...home, objects: clearedForBreakfast(home.objects) }
+        : home,
+    [home, showing, waking],
   );
   // A brand venue's own kitchen, espresso machine or freezers (Lane 29).
   useVenueSound(place);
@@ -659,9 +673,15 @@ export function FlatGame({
       if (!done.ok) return { ok: false as const, reason: done.reason };
       playSound('till');
       const venue = venueById(venueId);
+      /* Asked first: once it is told, the errand has moved on. */
+      const says = saidOver(itemId);
       if (venue !== undefined)
         tellStory({ type: 'bought', place: venue.place, count, item: itemId });
-      return { ok: true as const, paidMinor: done.paidMinor };
+      return {
+        ok: true as const,
+        paidMinor: done.paidMinor,
+        ...(says === null ? {} : { says }),
+      };
     },
     [buyAt],
   );
@@ -837,7 +857,9 @@ export function FlatGame({
                 ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME }
                 : showcaseOn
                   ? { hours: BREAKFAST_HOUR, homeLight: MORNING_HOME }
-                  : {})}
+                  : firstLight
+                    ? { homeLight: MORNING_HOME }
+                    : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
@@ -866,7 +888,7 @@ export function FlatGame({
               ) : null}
               {showcaseOn ? (
                 <>
-                  <ShowcaseStage room={interior} />
+                  {showing === null ? <PlaceComing /> : <ShowcaseStage room={interior} />}
                   {/* The real larder on the fridge's shelves, not the film's stock. */}
                   <ContainerContents objects={interior.objects} />
                 </>

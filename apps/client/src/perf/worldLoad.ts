@@ -20,6 +20,8 @@ export interface WorldLoad {
   readonly fraction: number;
   /** The flat's curtain (`hud/Curtain.tsx`) is over the room: true until it has fully lifted. */
   readonly curtainUp: boolean;
+  /** The front door he came to is still in front of the game: true until he has stepped through it. */
+  readonly doorShut: boolean;
   /** Goes up each time anything at all arrives, even when the bar cannot move for it. */
   readonly news: number;
   /** A file asked for since `begin` will not come. */
@@ -35,6 +37,7 @@ export const useWorldLoad = create<WorldLoad>(() => ({
   stage: 'code',
   fraction: 0,
   curtainUp: false,
+  doorShut: false,
   news: 0,
   failed: false,
   lost: false,

@@ -54,7 +54,7 @@ export const CHAPTER_ONE: ChapterDef = {
           count: 1,
           places: [],
           items: BREAKFAST_FOOD,
-          said: [{ speaker: 'keeper-mirek', line: 'Cereal. For 3B. Again.' }],
+          said: 'Cereal. For 3B. Again.',
           label: 'Cereal, eggs or milk',
         },
         { kind: 'arrive', id: 'breakfast-home', place: HOME_UNIT, label: 'Take breakfast home' },

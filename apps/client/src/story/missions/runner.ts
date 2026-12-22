@@ -226,9 +226,6 @@ export const useStoryRunner = create<StoryRunner>((set, get) => {
       playSound('storyArrive');
     } else if (step.finishedObjective !== null) {
       playSound('storyNext');
-      if (step.finishedObjective.kind === 'buy') {
-        after.push(...linesOf(step.finishedObjective.said ?? [], null));
-      }
       after.push(...decisionStages(step.state));
     }
     if (after.length > 0) set({ queue: [...get().queue, ...after] });

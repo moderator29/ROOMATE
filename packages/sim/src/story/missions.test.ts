@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BREAKFAST_MISSION,
   CHAPTERS,
   CORNER_SHOP,
   HOME_UNIT,
@@ -10,6 +11,7 @@ import {
 } from '@roomate/content';
 import {
   abandonMission,
+  beginQuietly,
   canChoose,
   claimReward,
   createStoryState,
@@ -235,6 +237,54 @@ describe('checkpoints, cancelling and resuming', () => {
   });
 });
 
+describe('breakfast: a mission the flat begins itself', () => {
+  const sent = (): StoryState => beginQuietly(createStoryState(), CHAPTERS, BREAKFAST_MISSION);
+  const cereal: StoryEvent = {
+    type: 'bought',
+    place: CORNER_SHOP,
+    count: 1,
+    item: 'breakfast-cereal',
+  };
+
+  it('is never offered, and holds everything else until breakfast is home', () => {
+    expect(nextMission(createStoryState(), CHAPTERS, NOON)?.id).toBe('c1-key-and-note');
+    let state = sent();
+    expect(state.active).toEqual({ id: BREAKFAST_MISSION, step: 0, count: 0, opened: true });
+    expect(nextMission(state, CHAPTERS, NOON)).toBeNull();
+    state = report(state, { type: 'arrived', place: CORNER_SHOP });
+    state = report(state, cereal);
+    expect(nextMission(state, CHAPTERS, NOON)).toBeNull();
+    state = report(state, { type: 'arrived', place: HOME_UNIT });
+    expect(state.done).toEqual([BREAKFAST_MISSION]);
+    expect(state.owed).toEqual([]);
+    expect(nextMission(state, CHAPTERS, NOON)?.id).toBe('c1-key-and-note');
+  });
+
+  it('counts breakfast from any shop, and nothing that is not breakfast', () => {
+    const elsewhere = report(sent(), { ...cereal, place: MARKET_BUILDING });
+    expect(elsewhere.active?.step).toBe(2);
+    const candle = report(sent(), { ...cereal, item: 'scented-candle' });
+    expect(candle.active?.step).toBe(0);
+    const unnamed = report(sent(), { type: 'bought', place: CORNER_SHOP, count: 1 });
+    expect(unnamed.active?.step).toBe(0);
+  });
+
+  it('can be let go, and the story goes on without it', () => {
+    const left = abandonMission(sent(), CHAPTERS);
+    expect(left.ok).toBe(true);
+    if (left.ok) expect(nextMission(left.state, CHAPTERS, NOON)?.id).toBe('c1-key-and-note');
+  });
+
+  it('never takes the place of what is in hand, and never comes twice', () => {
+    const busy = begin(createStoryState());
+    expect(beginQuietly(busy, CHAPTERS, BREAKFAST_MISSION)).toBe(busy);
+    const done = { ...createStoryState(), done: [BREAKFAST_MISSION] };
+    expect(beginQuietly(done, CHAPTERS, BREAKFAST_MISSION)).toBe(done);
+    const offered = createStoryState();
+    expect(beginQuietly(offered, CHAPTERS, 'c1-key-and-note')).toBe(offered);
+  });
+});
+
 describe('chapter one, end to end', () => {
   it('plays from the note to the knock and owes every reward once', () => {
     let state = begin(createStoryState());
@@ -258,7 +308,7 @@ describe('chapter one, end to end', () => {
 });
 
 describe('the story hears the flat: did and paid', () => {
-  const base = CHAPTERS[0]?.missions[0];
+  const base = CHAPTERS[0]?.missions.find((mission) => mission.quiet !== true);
   if (base === undefined) throw new Error('chapter one has no mission');
   const chores: ChapterDef = {
     number: 9,

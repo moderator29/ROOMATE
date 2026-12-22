@@ -71,7 +71,7 @@ export function HomeLights({ look, objects, centre }: HomeLightsProps): React.JS
         shadow-camera-far={40}
         shadow-bias={-0.0006}
         shadow-normalBias={0.02}
-        shadow-radius={5}
+        shadow-radius={look.key.softness ?? 5}
       />
       {lamps.map(({ lamp, object }) => (
         <pointLight

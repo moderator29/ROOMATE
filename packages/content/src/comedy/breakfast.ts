@@ -25,8 +25,14 @@ import type { BitDef, BitRole, CallbackDef, ChoiceDef, ChoiceKind, RippleDef } f
 /** Real seconds he has to answer. It is the first thing he ever reads here, and there are four of them. */
 export const BREAKFAST_ASK_SECONDS = 60;
 
-/** The hour it is lit at, and the hour a new flat's clock begins (`CLOCK.startHour`). */
+/** Whether a new raccoon's first day opens on it. Off, the flat opens as it did before there was one. */
+export const BREAKFAST_OPENS: boolean = true;
+
+/** The hour of it: what it is lit at, and when that day begins. */
 export const BREAKFAST_HOUR = 8;
+
+/** The hour that light is gone by, however long he takes over the shopping. */
+export const BREAKFAST_LIGHT_UNTIL = 11;
 
 export type BreakfastChoice = 'own-it' | 'excuse' | 'blame' | 'amends';
 export type BreakfastPart = 'you' | 'accuser' | 'clue' | 'crumbs';
@@ -82,7 +88,7 @@ interface Said {
   readonly clip?: CharacterClip;
   readonly face?: Expression;
   /** Whom he says it to. The player, unless it says. */
-  readonly to?: BreakfastPart | 'table';
+  readonly to?: BreakfastPart | 'table' | 'us';
   readonly tone?: DirectedLine['tone'];
   /** Seconds of nothing before it. */
   readonly pause?: number;
@@ -113,7 +119,7 @@ function opening(cast: BreakfastCast): readonly Said[] {
         'Full at midnight. I was up. Managing.',
       ),
       face: byBoss(cast.clue, 'deadpan', 'smug') as Expression,
-      to: 'table',
+      to: 'us',
     },
     {
       part: 'accuser',
@@ -230,10 +236,10 @@ export function breakfastAnswers(
 
 /** Where each stands, in metres from the middle of the table. */
 const MARKS: Readonly<Record<BreakfastPart, PlanPoint>> = {
-  you: [-1.15, 0.2],
+  you: [-0.96, -0.02],
   accuser: [0.35, -0.85],
   clue: [-0.55, -0.9],
-  crumbs: [1.15, 0.1],
+  crumbs: [1, -0.08],
 };
 
 /** The top of a table over the floor, in metres. */
@@ -264,13 +270,13 @@ interface Shot {
 const ON: Readonly<Record<BreakfastPart, Shot>> = {
   you: { azimuth: 112, pitch: 8, distance: 3.5, at: 0.98 },
   accuser: { azimuth: 6, pitch: 9, distance: 3.6, at: 1 },
-  clue: { azimuth: 20, pitch: 9, distance: 3.4, at: 1 },
+  clue: { azimuth: 8, pitch: 7, distance: 3.5, at: 1.1 },
   crumbs: { azimuth: -28, pitch: 9, distance: 3.2, at: 0.95 },
 };
 /** From the middle of the table: its box, bowl and all four of them, on an upright phone. */
-const ALL_FOUR: Shot = { azimuth: 24, pitch: 13, distance: 4.9, at: 0.92, fov: 52 };
+const ALL_FOUR: Shot = { azimuth: 7, pitch: 10, distance: 3.9, at: 1, fov: 71 };
 /** Low over the box, his name on it, and the accuser behind it saying so. */
-const THE_NAME: Shot = { azimuth: 6, pitch: 8, distance: 2.5, at: 1.02 };
+const THE_NAME: Shot = { azimuth: -20, pitch: 7, distance: 2.7, at: 1.06 };
 /** Everybody who matters over the answers, which take the foot of the screen. */
 const ASKED: Shot = { azimuth: 110, pitch: 10, distance: 4.5, at: 0.27 };
 
@@ -303,12 +309,12 @@ const ON_A_TABLE: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['laptop', 'mug'
 /** Things on the floor by it that somebody would have to stand behind. */
 const IN_THE_WAY: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['standing-fan']);
 
-/** A chair pushed in on the far side of the table, where the two of them stand. */
-const farChair = (one: InteriorObjectDef, table: InteriorObjectDef): boolean =>
+/** A chair they stand in, or that stands in front of one of them: only the near one on his own side stays. */
+const inTheScene = (one: InteriorObjectDef, table: InteriorObjectDef): boolean =>
   one.kind === 'chair' &&
-  one.z < table.z &&
   Math.abs(one.x - table.x) < 1.2 &&
-  table.z - one.z < 1.2;
+  Math.abs(one.z - table.z) < 1.2 &&
+  (one.z < table.z || one.x > table.x);
 
 /** The home with its table cleared for the scene. The things come back when it is over. */
 export function clearedForBreakfast(
@@ -322,7 +328,7 @@ export function clearedForBreakfast(
     (one) =>
       !(ON_A_TABLE.has(one.kind) && near(one, 1, 0.7)) &&
       !(IN_THE_WAY.has(one.kind) && near(one, 2, 2)) &&
-      !farChair(one, table),
+      !inTheScene(one, table),
   );
 }
 
@@ -396,15 +402,22 @@ export function breakfastPlay(
         expression: 'suspicious',
       });
     }
+    /** Whoever he says it to, or the lens he is filmed through. */
+    const towards = (to: Said['to']): PlanPoint => {
+      if (to !== 'us') return point(to ?? 'you');
+      const [x, z] = point(part);
+      const round = (ON[part].azimuth * Math.PI) / 180;
+      return [x + Math.sin(round), z + Math.cos(round)];
+    };
     let watching: PlanPoint = point('table');
     for (const line of lines) {
       const speaks = line.part === part;
       stand(line.from, {
-        look: speaks ? point(line.to ?? 'you') : watching,
+        look: speaks ? towards(line.to) : watching,
         ...busy,
         expression: part === 'you' ? 'surprised' : part === 'crumbs' ? 'neutral' : 'suspicious',
       });
-      watching = speaks ? point(line.to ?? 'you') : point(line.part);
+      watching = speaks ? towards(line.to) : point(line.part);
       stand(line.to_, {
         look: watching,
         ...(speaks && (line.clip !== undefined || own !== 'billpayer')
@@ -448,12 +461,17 @@ export function breakfastPlay(
     distance: 2.3,
     cut: true,
   });
+  /* Between the box and her, so both are in it. */
+  const nameShot = (t: number): ShotKey => {
+    const key = shot(t, 'table', THE_NAME);
+    return { ...key, target: [table.x + 0.1, THE_NAME.at, table.z - 0.2] };
+  };
   const camera: ShotKey[] = [shot(0, 'table', ALL_FOUR)];
   for (const line of lines) {
     /* A breath before he speaks, so the cut is on the look and not on the word. */
     const t = line.from - BREATH_S / 2;
     const named = line.part === 'accuser' && line.pause !== undefined && line.from < asksAt;
-    camera.push(named ? shot(t, 'table', THE_NAME) : shot(t, line.part, ON[line.part]));
+    camera.push(named ? nameShot(t) : shot(t, line.part, ON[line.part]));
   }
   camera.push(shot((first.at(-1)?.to_ ?? 0) + 0.15, 'you', ON.you));
   camera.push(shot(asksAt - 0.01, 'you', ASKED));
@@ -492,7 +510,7 @@ export function breakfastPlay(
           id: 'breakfast-box',
           kind: 'cereal-box',
           at: [table.x - 0.16, TABLE_TOP, table.z + 0.06],
-          turn: 7,
+          turn: -9,
           label: calledToHisFace(cast.you),
         },
         {

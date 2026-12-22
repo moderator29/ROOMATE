@@ -2,7 +2,8 @@
  * The flat's two showcase bits: the ones a player is guaranteed to see,
  * rather than left to the desk's dice (`packages/sim` `comedy/showcase.ts`).
  *
- * - **The opening.** A new raccoon moves in at 14:00 (`CLOCK.startHour`).
+ * - **The opening.** A new raccoon moves in at 14:00 (`CLOCK.startHour`),
+ *   or has been there since "Breakfast" at eight.
  *   The strongest daytime bit the flat can cast fires within the first three
  *   real minutes, so the first thing a new player learns is that these
  *   raccoons are funny.

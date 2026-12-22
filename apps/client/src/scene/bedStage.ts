@@ -201,14 +201,21 @@ export function bedMoment(
 
 /**
  * How far up the bed the duvet's edge is, as a share of the way from the
- * foot of the mattress to his chest. Made, it is at the top (1). As he backs
+ * foot of the mattress to his chest. Made, it is at the top (1); slept in,
+ * it is where the last sleeper left it (`made`). As he backs
  * up to the bed it is turned back to `back`, past where his feet will be.
  * Once he is down (`cover` rising from 0) it comes up to his hips, where
  * his paw takes it, and then to his chest with the paw.
  */
-export function coverEdge(k: number, cover: number, back: number, hips: number): number {
+export function coverEdge(
+  k: number,
+  cover: number,
+  back: number,
+  hips: number,
+  made = 1,
+): number {
   const turned = smooth(BED_BEATS.backed, BED_BEATS.crouched, k);
-  if (cover <= 0) return mix(1, back, turned);
+  if (cover <= 0) return mix(made, back, turned);
   const reach = REST.bed.pull.reachShare;
   const taken = Math.max(back, hips);
   return cover < reach

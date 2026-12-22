@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { REST } from '@roomate/content';
-import { clipLine, drapeHeights, drapeMesh, joinReads, squashAt, startDrape } from './duvet.ts';
+import {
+  clipLine,
+  drapeHeights,
+  drapeMesh,
+  joinReads,
+  layFold,
+  squashAt,
+  startDrape,
+  startFold,
+} from './duvet.ts';
 
 const HEIGHT = 1;
 
@@ -152,5 +161,33 @@ describe('the draped duvet', () => {
     const last = (rows - 1) * cols * 3;
     expect(mesh.colours[first]).not.toBeCloseTo(mesh.colours[last] ?? 0, 3);
     expect(mesh.index.length).toBe((rows - 1) * (cols - 1) * 6);
+  });
+
+  it('folds what is turned back onto the rest, and nothing once it is up', () => {
+    const grid = startDrape(body(), HEIGHT, REST.cover);
+    const mesh = drapeMesh(grid, REST.cover);
+    const strip = startFold(grid);
+    /* Up at his chest nothing is turned back: no fold. */
+    expect(layFold(strip, mesh, grid, REST.cover, grid.nz, 0)).toBe(false);
+    /* Turned back to his knees: a doubled layer on the cover, footwards of the edge. */
+    const edge = Math.round(grid.nz * 0.4);
+    expect(layFold(strip, mesh, grid, REST.cover, edge, 0.6)).toBe(true);
+    const cols = grid.nx + 2;
+    const dz = (grid.zFoot - grid.zTop) / (grid.nz - 1);
+    const edgeZ = -((edge - 1) * dz);
+    const mid = Math.floor(strip.cols / 2);
+    const pile = REST.cover.thick * REST.cover.turned.layers;
+    for (let s = 1; s < strip.rows - 1; s++) {
+      const v = (s * strip.cols + mid) * 3;
+      const z = strip.positions[v + 2] ?? 0;
+      expect(z).toBeGreaterThanOrEqual(edgeZ - 1e-6);
+      expect(z).toBeLessThanOrEqual(edgeZ + REST.cover.turned.depthM + 1e-6);
+      /* On top of the cover under it, by no more than the doubled cloth. */
+      const row = Math.min(grid.nz, Math.max(1, Math.round(edge - (z - edgeZ) / dz)));
+      const under = mesh.positions[(row * cols + mid) * 3 + 1] ?? 0;
+      const over = (strip.positions[v + 1] ?? 0) - under;
+      expect(over).toBeGreaterThan(pile * 0.5);
+      expect(over).toBeLessThan(pile + 0.02);
+    }
   });
 });

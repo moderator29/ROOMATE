@@ -19,6 +19,7 @@ import {
   LoopOnce,
   LoopRepeat,
   MathUtils,
+  DoubleSide,
   Mesh,
   PerspectiveCamera,
   Quaternion,
@@ -27,7 +28,7 @@ import {
   type AnimationAction,
   type Camera,
   type WebGLRenderer,
-  type MeshStandardMaterial,
+  MeshStandardMaterial,
   type Group,
   type Object3D,
 } from 'three';
@@ -40,6 +41,7 @@ import {
   clipChain,
   MODEL_ARRIVAL,
   BED_BEATS,
+  BED_NODES,
   BED_IN_SECONDS,
   BED_STEPS,
   isStandClip,
@@ -108,7 +110,6 @@ import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { keepForegroundAt } from './camera/foregroundFade.ts';
-import { bedDuvetNodes } from './props/kinds/fine.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
@@ -121,9 +122,13 @@ import {
   clipLine,
   drapeMesh,
   joinReads,
+  layFold,
   readBody,
   startDrape,
+  startFold,
   type DrapeGrid,
+  type DrapeMesh,
+  type FoldStrip,
 } from './duvet.ts';
 import { fitRestFrame, seatOrigin, type SeatedAt, type SitDrawing } from './restFit.ts';
 import {
@@ -942,24 +947,28 @@ interface MadeDuvet {
   readonly nodes: readonly Object3D[];
   readonly colours: { readonly colour: string; readonly sheetColour: string } | null;
   readonly across: number | undefined;
+  /** The cover the last sleeper left on it, if the bed was slept in. */
+  readonly left: Mesh | null;
 }
+
+/** What a slept-in bed's cover is called, in the bed's own group. */
+const SLEPT_IN = 'slept-in';
 
 const nodeAt = new Vector3();
 const bedAt = new Vector3();
 
 /**
  * The made duvet of the bed this sleeper is in: of every bed's duvet in the
- * scene (`BED_NODE`), the nearest to him, if it is near enough to be his.
+ * scene (`BED_NODES`), the nearest to him, if it is near enough to be his.
  * A bed drawn without one (a ward bed, a lounger) gives none, and the cover
  * is then drawn in its own colours across the whole bed.
  */
 function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | undefined): MadeDuvet {
-  const names = across === undefined ? [] : bedDuvetNodes(across);
   sleeper.getWorldPosition(bedAt);
   let nearest: Object3D | null = null;
   let least = MADE_DUVET_WITHIN_M;
   scene.traverse((child) => {
-    if (!names.includes(child.name)) return;
+    if (child.name !== BED_NODES.duvet) return;
     const away = child.getWorldPosition(nodeAt).distanceTo(bedAt);
     if (away < least) {
       least = away;
@@ -967,7 +976,7 @@ function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | unde
     }
   });
   const found = nearest as Object3D | null;
-  if (found === null) return { nodes: [], colours: null, across };
+  if (found === null) return { nodes: [], colours: null, across, left: null };
   const shades: string[] = [];
   found.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -981,9 +990,49 @@ function findMadeDuvet(scene: Object3D, sleeper: Object3D, across: number | unde
   return {
     nodes: [found],
     colours: colour === undefined ? null : { colour, sheetColour: sheetColour ?? colour },
-    /* A double's duvet is in two halves: his is half the bed. */
-    across: across === undefined ? undefined : across / names.length,
+    across,
+    left: (found.parent?.children.find((child) => child.name === SLEPT_IN) as Mesh | undefined) ?? null,
   };
+}
+
+/** A cover's cloth and what it is made of, given back. */
+function throwAway(mesh: Mesh): void {
+  mesh.removeFromParent();
+  mesh.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const part = child as Mesh;
+    part.geometry.dispose();
+    for (const material of Array.isArray(part.material) ? part.material : [part.material])
+      material.dispose();
+  });
+}
+
+/** The same cloth on a mesh of its own, with its own material. */
+function clothOf(mesh: Mesh): Mesh {
+  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  const copy = new Mesh(mesh.geometry, material?.clone());
+  copy.castShadow = true;
+  copy.receiveShadow = true;
+  return copy;
+}
+
+/**
+ * Leave the cover on the bed as it lies: the bed was slept in and stays that
+ * way. The cloth goes to a mesh of the bed's own, and the rig's two start
+ * again from nothing.
+ */
+function leaveSleptIn(sheet: Mesh, fold: Mesh | null, made: MadeDuvet, up: number): void {
+  const bed = made.nodes[0]?.parent;
+  if (bed === null || bed === undefined) return;
+  const left = clothOf(sheet);
+  left.name = SLEPT_IN;
+  left.userData.up = up;
+  sheet.updateWorldMatrix(true, false);
+  sheet.matrixWorld.decompose(left.position, left.quaternion, left.scale);
+  if (fold?.visible === true) left.add(clothOf(fold));
+  bed.attach(left);
+  sheet.geometry = new BufferGeometry();
+  if (fold !== null) fold.geometry = new BufferGeometry();
 }
 
 /** A made duvet further than this from where he lies is some other bed's. */
@@ -1168,6 +1217,14 @@ export function CharacterRig({
   const draped = useRef<'flat' | 'body' | null>(null);
   const madeDuvet = useRef<MadeDuvet | null>(null);
   const madeHidden = useRef(false);
+  /** The turned-back fold on the cover, the cover's own shape, and the row the fold was last laid at. */
+  const fold = useRef<Mesh>(null);
+  const strip = useRef<FoldStrip | null>(null);
+  const shapedCover = useRef<DrapeMesh | null>(null);
+  const foldAt = useRef(-1);
+  /** How far up a slept-in bed's cover was left, and how far up his own was last frame. */
+  const slept = useRef<number | null>(null);
+  const coverWas = useRef(1);
   const scene = useThree((state) => state.scene);
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
@@ -1323,12 +1380,22 @@ export function CharacterRig({
         tipper.position.set(0, 0, 0);
         tipper.scale.set(scale[0], scale[1], scale[2]);
       }
-      if (cover.current) cover.current.visible = false;
       if (madeDuvet.current !== null) {
-        for (const node of madeDuvet.current.nodes) node.visible = true;
+        /* Up and away: the cover stays where he pushed it, on the bed that has no made one now. */
+        if (cover.current && drape.current !== null && madeDuvet.current.nodes.length > 0) {
+          leaveSleptIn(cover.current, fold.current, madeDuvet.current, coverWas.current);
+        } else {
+          for (const node of madeDuvet.current.nodes) node.visible = true;
+        }
         madeDuvet.current = null;
         madeHidden.current = false;
       }
+      if (cover.current) cover.current.visible = false;
+      if (fold.current) fold.current.visible = false;
+      slept.current = null;
+      coverWas.current = 1;
+      strip.current = null;
+      shapedCover.current = null;
       draped.current = null;
       drape.current = null;
       if (clipping.current) {
@@ -1485,7 +1552,9 @@ export function CharacterRig({
          */
         if (bedBones.current !== null) bodyFor.current += delta;
         const arrived = bodyFor.current > BODY_ARRIVED_S;
-        const coverOn = k > BED_BEATS.backed && arrived;
+        /* Getting up, it is not put away: it lies where he left it until he is gone. */
+        const leaving = target === 0;
+        const coverOn = (k > BED_BEATS.backed || (leaving && drape.current !== null)) && arrived;
         const down = k >= BED_BEATS.over && arrived;
         if (!coverOn) {
           drape.current = null;
@@ -1493,6 +1562,11 @@ export function CharacterRig({
         } else {
           if (madeDuvet.current === null) madeDuvet.current = findMadeDuvet(scene, g, seat.across);
           const look = madeDuvet.current;
+          if (look.left !== null && look.left.parent !== null) {
+            const was: unknown = look.left.userData.up;
+            slept.current = typeof was === 'number' ? was : null;
+            throwAway(look.left);
+          }
           const tuning = look.colours === null ? REST.cover : { ...REST.cover, ...look.colours };
           /* A new body (the model in place of the capsule) starts the reads again. */
           const size = bodyVertexCount(tipper);
@@ -1542,6 +1616,18 @@ export function CharacterRig({
             sheet.geometry.dispose();
             sheet.geometry = geometry;
             sheet.position.set(0, shaped.origin.y, shaped.origin.z);
+            shapedCover.current = shaped;
+            strip.current = startFold(drape.current);
+            foldAt.current = -1;
+            if (fold.current) {
+              const turned = new BufferGeometry();
+              turned.setAttribute('position', new BufferAttribute(strip.current.positions, 3));
+              turned.setIndex(new BufferAttribute(strip.current.index, 1));
+              fold.current.geometry.dispose();
+              fold.current.geometry = turned;
+              const cloth = fold.current.material;
+              if (cloth instanceof MeshStandardMaterial) cloth.color.set(tuning.sheetColour);
+            }
           }
         }
         if (draped.current === 'body') readFor.current += delta;
@@ -1552,21 +1638,41 @@ export function CharacterRig({
           madeHidden.current = laid !== null;
           for (const node of madeDuvet.current.nodes) node.visible = laid === null;
         }
-        sheet.scale.set(1, breath, 1);
+        /* Nobody under it once his legs are out: what is left of the rise sinks. */
+        const rise =
+          draped.current === 'body'
+            ? MathUtils.lerp(REST.cover.left.rumple, 1, moment.legsUp)
+            : 1;
+        sheet.scale.set(1, breath * rise, 1);
+        if (laid === null && fold.current) fold.current.visible = false;
         if (laid !== null) {
           /* Rows run from the foot: so many of them are up. */
           const rows = laid.nz + 1;
           const perRow = (laid.nx + 1) * 6;
           const span = laid.zFoot - laid.zTop;
           const hipZ = -heightM * (REST.lieHeadShare - REST.bed.hipFromHeadShare);
-          const up = coverEdge(
-            k,
-            moment.cover,
-            MathUtils.clamp((laid.zFoot - REST.bed.turnBackM) / span, 0, 1),
-            MathUtils.clamp((laid.zFoot - hipZ) / span, 0, 1),
-          );
-          sheet.geometry.setDrawRange(0, Math.ceil(rows * up) * perRow);
+          const back = MathUtils.clamp((laid.zFoot - REST.bed.turnBackM) / span, 0, 1);
+          const hips = MathUtils.clamp((laid.zFoot - hipZ) / span, 0, 1);
+          const edge = coverEdge(k, moment.cover, back, hips, slept.current ?? 1);
+          /* Getting up he pushes it down past his hips and no further, and it does not come back up. */
+          const rest = MathUtils.lerp(back, Math.max(back, hips), REST.cover.left.share);
+          const up = leaving ? Math.min(coverWas.current, Math.max(edge, rest)) : edge;
+          coverWas.current = up;
+          const upTo = Math.ceil(rows * up);
+          sheet.geometry.setDrawRange(0, upTo * perRow);
           coverUp.current = up;
+          const turned = fold.current;
+          const lay = strip.current;
+          const shaped = shapedCover.current;
+          if (turned && lay !== null && shaped !== null && upTo !== foldAt.current) {
+            foldAt.current = upTo;
+            turned.visible = layFold(lay, shaped, laid, REST.cover, upTo, (1 - up) * span);
+            const spots = turned.geometry.getAttribute('position');
+            if (turned.visible && spots !== undefined) {
+              spots.needsUpdate = true;
+              turned.geometry.computeVertexNormals();
+            }
+          }
         }
         /*
          * Under the cloth he is not drawn: the cut follows the duvet up
@@ -1616,6 +1722,10 @@ export function CharacterRig({
       {/* The duvet in bed: its shape is draped over him once he lies down. */}
       <mesh ref={cover} visible={false} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.95} />
+        {/* The part of it turned back towards the foot, doubled over on the rest. */}
+        <mesh ref={fold} visible={false} castShadow receiveShadow>
+          <meshStandardMaterial roughness={0.95} side={DoubleSide} />
+        </mesh>
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>

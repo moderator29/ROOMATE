@@ -122,6 +122,8 @@ describe('getting into bed', () => {
     expect(coverEdge(BED_BEATS.over, 0, back, hips)).toBeCloseTo(back, 6);
     expect(coverEdge(1, REST.bed.pull.reachShare, back, hips)).toBeCloseTo(hips, 6);
     expect(coverEdge(1, 1, back, hips)).toBe(1);
+    /* A slept-in bed starts from where its cover was left, not from made. */
+    expect(coverEdge(0, 0, back, hips, 0.4)).toBeCloseTo(0.4, 6);
     /* And it only ever moves one way at a time on the way in. */
     let last = coverEdge(BED_BEATS.over, 0, back, hips);
     for (let i = 1; i <= 50; i++) {

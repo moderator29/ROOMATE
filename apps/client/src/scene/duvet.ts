@@ -32,6 +32,13 @@ export interface DrapeTuning {
   readonly settle: number;
   readonly edgeBlend: number;
   readonly fold: { readonly depth: number; readonly roll: number; readonly slope: number };
+  /** The part turned back towards the foot: how deep it lies, how many layers thick, how creased. */
+  readonly turned: {
+    readonly fromM: number;
+    readonly depthM: number;
+    readonly layers: number;
+    readonly creaseM: number;
+  };
   readonly colour: string;
   readonly sheetColour: string;
 }
@@ -393,4 +400,80 @@ export function readBody(root: Object3D, frame: Object3D): Float32Array {
     }
   });
   return Float32Array.from(out);
+}
+
+/** Rows of cloth along the turned-back fold. */
+const FOLD_ROWS = 8;
+
+/** The duvet's turned-back part: a doubled layer lying on the cover at its edge. */
+export interface FoldStrip {
+  readonly positions: Float32Array;
+  readonly index: Uint32Array;
+  readonly cols: number;
+  readonly rows: number;
+}
+
+/** The strip for one drape, laid nowhere yet (`layFold`). */
+export function startFold(grid: DrapeGrid): FoldStrip {
+  const cols = grid.nx + 2;
+  const rows = FOLD_ROWS + 3;
+  const index = new Uint32Array((rows - 1) * (cols - 1) * 6);
+  let o = 0;
+  for (let r = 0; r < rows - 1; r++) {
+    for (let j = 0; j < cols - 1; j++) {
+      const a = r * cols + j;
+      const c = a + cols;
+      index.set([a, c, a + 1, a + 1, c, c + 1], o);
+      o += 6;
+    }
+  }
+  return { positions: new Float32Array(rows * cols * 3), index, cols, rows };
+}
+
+/**
+ * Lay the fold on the cover where its edge now is. `edge` is the cover's
+ * mesh row the edge is at and `turnedM` how much cloth is turned back: the
+ * more of it, the deeper and thicker the fold, and none at all once the
+ * cover is up at his chest. Written into the strip's own positions, in the
+ * cover's frame. False when there is nothing to draw.
+ */
+export function layFold(
+  strip: FoldStrip,
+  shaped: DrapeMesh,
+  grid: DrapeGrid,
+  t: DrapeTuning,
+  edge: number,
+  turnedM: number,
+): boolean {
+  const lay = t.turned;
+  if (turnedM < lay.fromM) return false;
+  const { nx, nz } = grid;
+  const meshCols = nx + 2;
+  const dz = (grid.zFoot - grid.zTop) / (nz - 1);
+  const depth = Math.min(lay.depthM, turnedM);
+  const pile = t.thick * lay.layers * Math.min(1, turnedM / lay.depthM);
+  const at = Math.min(nz, Math.max(1, edge));
+  const edgeZ = -((at - 1) * dz);
+  const top = (row: number, i: number): number =>
+    shaped.positions[(Math.min(nz, Math.max(1, row)) * meshCols + i + 1) * 3 + 1] ?? 0;
+  for (let s = 0; s < strip.rows; s++) {
+    const nose = s === 0;
+    const lip = s === strip.rows - 1;
+    const along = nose ? 0 : Math.min(1, (s - 1) / (FOLD_ROWS - 1));
+    const back = along * depth;
+    const row = Math.round(at - back / dz);
+    for (let j = 0; j < strip.cols; j++) {
+      const closing = j === 0 || j === strip.cols - 1;
+      const i = Math.min(nx - 1, Math.max(0, j - 1));
+      const v = (s * strip.cols + j) * 3;
+      /* Soft cloth, not a plank: it does not lie dead level. */
+      const crease = lay.creaseM * Math.sin(i * 0.9 + s * 1.7) * Math.sin(i * 0.23 + 1);
+      const under = top(row, i);
+      strip.positions[v] = -grid.half + i * ((grid.half * 2) / (nx - 1));
+      strip.positions[v + 1] =
+        nose || lip || closing ? under + 0.003 : under + pile * (1 - 0.25 * along) + crease;
+      strip.positions[v + 2] = nose ? edgeZ - pile * 0.45 : lip ? edgeZ + back + pile * 0.3 : edgeZ + back;
+    }
+  }
+  return true;
 }

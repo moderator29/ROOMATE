@@ -29,6 +29,7 @@ export interface RestObject {
   readonly elevation?: number | undefined;
   /** Across the thing: for a bed, how wide the duvet may be. */
   readonly width?: number | undefined;
+  readonly depth?: number | undefined;
   readonly restAt?: readonly RestAnchor[] | undefined;
 }
 
@@ -122,6 +123,13 @@ export interface RestFrame {
    * the cushion the way it does for the `sit` clip.
    */
   readonly exact?: boolean | undefined;
+  /**
+   * Metres from the anchor to the seat's front edge, the way he faces. The
+   * rig brings his hips forward until his knees clear it, so his shins hang
+   * in front of the cushion and never through it. `along` is a seat his legs
+   * lie out on.
+   */
+  readonly front?: number | 'along' | undefined;
 }
 
 /**
@@ -157,6 +165,25 @@ export function restFrame(anchor: RestAnchor): RestFrame {
   };
 }
 
+/** How far it is from an anchor to the edge of its object, the way it faces. */
+function seatFront(object: RestObject, anchor: RestAnchor): number | 'along' | undefined {
+  const known = REST.seat.frontOf[object.kind];
+  if (known !== undefined) return known;
+  if (object.width === undefined || object.depth === undefined) return undefined;
+  const turn = object.rotation * DEG;
+  const dx = anchor.x - object.x;
+  const dz = anchor.z - object.z;
+  /* The anchor and the way it faces, in the object's own axes. */
+  const u = dx * Math.cos(turn) - dz * Math.sin(turn);
+  const v = dx * Math.sin(turn) + dz * Math.cos(turn);
+  const local = anchor.facing * DEG - turn;
+  const au = Math.sin(local);
+  const av = Math.cos(local);
+  const alongU = Math.abs(au) < 1e-3 ? Infinity : (Math.sign(au) * object.width * 0.5 - u) / au;
+  const alongV = Math.abs(av) < 1e-3 ? Infinity : (Math.sign(av) * object.depth * 0.5 - v) / av;
+  return Math.max(0, Math.min(alongU, alongV));
+}
+
 /** The frame for one raccoon's seat on one object, if it has one at all. */
 export function restFrameFor(
   object: RestObject,
@@ -166,9 +193,8 @@ export function restFrameFor(
   const anchor = restAnchorAt(object, anim, seat);
   if (anchor === undefined) return undefined;
   const frame = restFrame(anchor);
-  return frame.pose === 'lie' && object.width !== undefined
-    ? { ...frame, across: object.width }
-    : frame;
+  if (frame.pose === 'sit') return { ...frame, front: seatFront(object, anchor) };
+  return object.width === undefined ? frame : { ...frame, across: object.width };
 }
 
 /**

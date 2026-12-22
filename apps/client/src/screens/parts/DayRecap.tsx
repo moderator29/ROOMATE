@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useInputHold } from '../../input/useInputHold.ts';
 import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
   DAY_CHORE_TARGET,
@@ -316,6 +317,8 @@ export function DayRecap({ onLeave }: DayRecapProps): React.JSX.Element | null {
     setShowingWeek(false);
   }, [pending?.day]);
 
+  /* The recap covers the flat: nobody walks under it. */
+  useInputHold(pending !== null);
   if (pending === null) return null;
 
   // Rent day closes a lease: the day is read first, then the week it ends.

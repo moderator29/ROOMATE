@@ -1260,7 +1260,7 @@ const PIECES: readonly Piece[] = [
     solid: true,
 
     // Sat on the edge, legs over the side, facing the doctor's stool.
-    restAt: [{ x: 13.0, z: 8.55, surfaceY: 0.72, facing: 0, pose: 'sit' }],
+    restAt: [{ x: 13.0, z: 8.55, surfaceY: 0.69, facing: 0, pose: 'sit' }],
   },
   {
     id: 'mend-exam-stool',

@@ -14,9 +14,17 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three';
-import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX, type CharacterId } from '@roomate/content';
+import {
+  AIRLINER_CABIN as C,
+  REST,
+  SEATED_HIP_AHEAD_M,
+  SEAT_HIP_M,
+  cabinRowZ,
+  cabinSeatX,
+  type CharacterId,
+} from '@roomate/content';
 import { AirlinerCabin } from '../../world/airport/cabin/AirlinerCabin.tsx';
-import { SeatedRaccoon } from '../../world/airport/cabin/CabinPeople.tsx';
+import { SeatedRaccoon, cabinSeatOrigin } from '../../world/airport/cabin/CabinPeople.tsx';
 import { wallX } from '../../world/airport/cabin/cabinKit.ts';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
 import type { MotionRef } from '../../scene/motion.ts';
@@ -51,9 +59,19 @@ const FILLERS: readonly (readonly [number, number, CharacterId])[] = [
   [17, 1, 'shopkeeper'],
 ];
 
+/** Everybody this film seats, for the cabin's own crowd to leave those seats alone. */
+const SEATED = [
+  ...FILLERS.map(([row, seat, who]) => ({ row, seat, who })),
+  ...(Object.keys(SEATS) as Who[]).map((who) => ({ row: SEATS[who][0], seat: SEATS[who][1], who })),
+];
+
 function seatZ(row: number): number {
   return cabinRowZ(row) + C.sitForward;
 }
+
+/** The window-blind war is filmed from where row 15's heads are: they are off the set for it. */
+const BACK_ROW_FROM = 112.15;
+const OFF_SET_Y = -8;
 
 /** Over the seat backs of the row ahead, looking back at a seat's face. */
 function faceCam(row: number, seat: number, dx = 0, lean = 0): readonly [number, number, number] {
@@ -83,11 +101,16 @@ const GROUND_SHOTS: readonly Shot[] = [
     ],
   },
   {
-    from: 112.15,
+    from: BACK_ROW_FROM,
     to: 116.2,
     drift: 0.006,
     keys: [
-      { t: 112.15, pos: faceCam(BACK, 1, -0.05), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 46 },
+      {
+        t: BACK_ROW_FROM,
+        pos: faceCam(BACK, 1, -0.05),
+        look: [1.3, 1.06, seatZ(BACK) + 0.05],
+        fov: 46,
+      },
       { t: 116.2, pos: faceCam(BACK, 1, -0.02), look: [1.3, 1.06, seatZ(BACK) + 0.05], fov: 42 },
     ],
   },
@@ -174,7 +197,10 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     const t = filmSeconds();
     for (const who of Object.keys(SEATS) as Who[]) {
       const [row, seat] = SEATS[who];
-      sit(cast[who], cabinSeatX(seat), C.cushionY, seatZ(row), 0);
+      const [x, z] = cabinSeatOrigin(row, seat, who);
+      /* As the passengers sit: his back on the backrest, however long his legs. */
+      const y = !home && row === FRONT && t >= BACK_ROW_FROM ? OFF_SET_Y : 0;
+      sit(cast[who], x, y + SEAT_HIP_M - REST.sitHipOverSeatM, z + SEATED_HIP_AHEAD_M, 0, 0);
     }
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     if (home) {
@@ -201,7 +227,7 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
       <hemisphereLight args={['#f6f3ee', '#8a8f96', 1.4]} />
       <directionalLight position={[2, 6, 3]} intensity={0.8} color="#eef4ff" />
       <ambientLight intensity={0.35} />
-      <AirlinerCabin airborne={home} />
+      <AirlinerCabin airborne={home} seated={SEATED} />
       {FILLERS.map(([row, seat, who]) => (
         <SeatedRaccoon key={`${String(row)}-${String(seat)}`} row={row} seat={seat} who={who} />
       ))}

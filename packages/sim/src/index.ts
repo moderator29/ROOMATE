@@ -46,6 +46,7 @@ export * from './ai/types.js';
 export { findPath, navGridFor, type NavGrid } from './ai/navigate.js';
 export * from './ai/schedule.js';
 export * from './ai/reservations.js';
+export { bodyOfAgent, hasElbowRoom, placeIsFree } from './ai/elbowRoom.js';
 export * from './ai/memory.js';
 export * from './comedy/index.js';
 export * from './ai/respond.js';

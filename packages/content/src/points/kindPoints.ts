@@ -77,9 +77,11 @@ export const POINT_TUNING = {
   minSeatSpacing: 0.5,
 } as const;
 
-const SEAT_Y = 0.445;
-const SOFT_SEAT_Y = 0.42;
+const SEAT_Y = 0.49;
+const SOFT_SEAT_Y = 0.46;
 const BENCH_Y = 0.48;
+/** The park bench's slats are lower than an indoor bench's pad. */
+const PARK_BENCH_Y = 0.4;
 const MATTRESS_Y = 0.56;
 const BED_MATTRESS_SHARE = 0.55;
 const BED_DUVET_OVER = 0.23;
@@ -134,13 +136,13 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   toilet: [seat(0.42, { dv: 0.05 })],
   sofa: [
     /* Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. */
-    seat(0.52, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
+    seat(0.43, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
     /* A nap runs along it, head on one arm. */
-    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.52, facing: 270, clip: 'lie' },
+    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.43, facing: 270, clip: 'lie' },
   ],
   banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
   'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],
-  'park-bench': [seatRow(BENCH_Y, 0.62, 0.08)],
+  'park-bench': [seatRow(PARK_BENCH_Y, 0.62, 0.08)],
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],
   'picnic-table': [

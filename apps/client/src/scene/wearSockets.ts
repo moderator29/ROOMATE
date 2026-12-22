@@ -22,7 +22,7 @@
  */
 
 import { Box3, Matrix4, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
-import { CHARACTER_HEIGHT_M } from './normaliseCharacter.ts';
+import { CHARACTER_HEIGHT_M, FAR_LEVEL } from './normaliseCharacter.ts';
 
 export type Vec3 = [number, number, number];
 
@@ -237,7 +237,9 @@ export function mountFor(root: Object3D, socket: string): SocketMount {
 export function characterFit(root: Object3D): number {
   BOX.makeEmpty();
   root.traverse((child) => {
-    if (child instanceof SkinnedMesh) BOX.expandByObject(child);
+    if (child instanceof SkinnedMesh && child.userData[FAR_LEVEL] !== true) {
+      BOX.expandByObject(child);
+    }
   });
   if (BOX.isEmpty()) return 1;
   BOX.getSize(SIZE);

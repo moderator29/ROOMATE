@@ -38,6 +38,9 @@ import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { turnTowards, yawTowards } from '../../scene/pets/catPlace.ts';
 import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { setDoorOpen } from '../../game/doorSwing.ts';
+import { doorObjectAngle, inwardSide, objectLeaf, opensOnApproach } from '../../scene/autoDoors.ts';
+import { bodiesHere } from '../../scene/bodiesHere.ts';
+import { clearAngle } from '../../scene/leafClear.ts';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import { directedSound } from '../sound/timeline.ts';
 import { useSceneSound } from '../sound/useSceneSound.ts';
@@ -303,7 +306,13 @@ function Witness({
 }
 
 /** Doors on their cues: the leaf turns and `doorOpen` says how far, for the light and the shelves. */
-function Doors({ scene }: { readonly scene: DirectedScene }): null {
+function Doors({
+  scene,
+  objects,
+}: {
+  readonly scene: DirectedScene;
+  readonly objects: readonly InteriorObjectDef[];
+}): null {
   const root = useThree((state) => state.scene);
   useEffect(
     () => () => {
@@ -322,8 +331,15 @@ function Doors({ scene }: { readonly scene: DirectedScene }): null {
       setDoorOpen(cue.objectId, open);
       const container = containerFor(cue.objectId);
       const leaf = root.getObjectByName(cue.objectId)?.getObjectByName('door');
-      if (leaf !== undefined && container !== undefined) {
-        leaf.rotation.y = open * container.swingDegrees * DEG;
+      if (leaf === undefined) continue;
+      const door = objects.find((object) => object.id === cue.objectId && object.kind === 'door');
+      if (container !== undefined) leaf.rotation.y = open * container.swingDegrees * DEG;
+      else if (door !== undefined && (open > 0 || !opensOnApproach(door))) {
+        /* A flat's door on its cue, held off whoever stands in its swing. */
+        const side = inwardSide(door);
+        const angle = Math.abs(doorObjectAngle(door, open));
+        leaf.rotation.y =
+          side * clearAngle(objectLeaf(door, leaf.position), side, angle, [...bodiesHere()]);
       }
     }
   });
@@ -566,7 +582,7 @@ export function DirectedStage({
     <>
       <Director scene={scene} locate={locate} driven={driven} />
       <Sound scene={scene} floor={floor} />
-      <Doors scene={scene} />
+      <Doors scene={scene} objects={objects} />
       <FeetReading />
       <ModelBoundary name="directed cast" broken={<MarkReady />} fade={false}>
         <Ready urls={urls} />

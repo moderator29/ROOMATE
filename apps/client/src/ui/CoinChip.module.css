@@ -12,9 +12,9 @@
 }
 
 .coin {
+  --rm-coin: 18px;
+
   display: block;
-  flex: none;
-  color: var(--c-earned);
 }
 
 .label {

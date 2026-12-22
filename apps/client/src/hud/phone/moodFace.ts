@@ -1,4 +1,3 @@
-import type { CharacterId } from '@roomate/content';
 import type { AgentView, Roommate } from '../../game/store.ts';
 import type { MoodFace } from '../../ui/index.ts';
 import { castPresence } from './contacts.ts';

@@ -24,15 +24,15 @@ import {
 } from '../../ui/icons/index.ts';
 import { formatCoins, t, type CharacterId } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
-import { IconButton, Tabs } from '../../kit/index.ts';
+import { IconButton, Tabs, useGround } from '../../kit/index.ts';
 import { SheetHandle, feedback, tap } from '../../ui/index.ts';
-import { useGround } from '../../ui/useGround.ts';
 import { useHearRoommates } from './lastSaid.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useRouter, type Route } from '../../state/router.ts';
+import { usePlayNet } from '../../net/play/playStore.ts';
 import { usePhone, unreadCount, type PhoneApp } from '../../state/phone.ts';
 import { useNotices } from '../../state/notices.ts';
 import { Notices } from './Notices.tsx';
@@ -109,7 +109,7 @@ export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
   const clock = useGameStore((s) => s.clock);
   const balance = useGameStore((s) => s.household.balance);
   const thread = useFlatThread();
-  const ground = useGround();
+  const ground = useGround('clock', open);
   useHearRoommates();
   /* The phone's own OS look, while it is out. */
   useActivityTheme('phone', open);
@@ -191,7 +191,7 @@ export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
       />
       <div
         className={cx(styles.phone, app === 'home' && styles.home, leaving && styles.leaving)}
-        data-rm={ground}
+        {...ground}
         role="dialog"
         aria-modal="true"
         aria-label={t('phone.open')}
@@ -367,6 +367,10 @@ export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
               contacts={contacts}
               onFriends={() => {
                 leave('friends');
+              }}
+              onTogether={() => {
+                hide();
+                usePlayNet.getState().host();
               }}
               onWalkTo={
                 onWalkTo === undefined

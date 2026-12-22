@@ -21,6 +21,7 @@ import { NeverSmooth } from '../motto/NeverSmooth.tsx';
 import { followComedy } from './feed.ts';
 import { useRestingKeys } from './restingKeys.ts';
 import { stopComedy } from './stage.ts';
+import { useCardOwed } from './cardOwed.ts';
 import { useComedyView } from './useComedyView.ts';
 
 /** How long after the flat opens the harness stages its bit. */
@@ -51,15 +52,16 @@ export function ComedyLayer(): React.JSX.Element {
 
 /** Dims the HUD in place while a bit has the room (`hud.module.css`). */
 function useStandDown(): void {
-  const staged = useComedyView((s) => s.catchCam !== null || s.choice !== null);
+  const staged = useComedyView((s) => s.catchCam !== null);
+  const owed = useCardOwed();
   useEffect(() => {
-    if (!staged) return;
+    if (!staged && !owed) return;
     const root = document.documentElement;
     root.dataset.comedyStaged = '';
     return () => {
       delete root.dataset.comedyStaged;
     };
-  }, [staged]);
+  }, [staged, owed]);
 }
 
 /** The bit `?comedy=` asks for, in a dev build; null otherwise. */

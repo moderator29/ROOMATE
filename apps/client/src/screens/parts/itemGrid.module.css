@@ -272,6 +272,8 @@
 
 /* A price is a gold coin mark and a number, never a currency symbol. */
 .coin {
+  --rm-coin: 18px;
+
   display: inline-block;
   vertical-align: -3px;
   margin-right: var(--s-1);

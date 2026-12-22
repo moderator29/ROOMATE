@@ -174,12 +174,16 @@ function frame(subject: Object3D): PerspectiveCamera {
   return camera;
 }
 
-/** Gives the card back what one model was holding: hundreds are shot in one page. */
-function letGo(subject: Object3D): void {
+/**
+ * Gives the card back what one subject was holding: hundreds are shot in one
+ * page. A model's paint is its own copy; the painted parts share the room's.
+ */
+function letGo(subject: Object3D, ownPaint: boolean): void {
   subject.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     const { geometry, material } = child as Mesh;
     geometry.dispose();
+    if (!ownPaint) return;
     for (const one of Array.isArray(material) ? material : [material]) {
       for (const value of Object.values(one) as unknown[])
         if (value instanceof Texture) value.dispose();
@@ -206,18 +210,21 @@ async function shoot(id: string): Promise<string> {
   scene.updateMatrixWorld(true);
   renderer.render(scene, frame(subject));
   const url = renderer.domElement.toDataURL('image/png');
-  /* The painted parts share the room's materials; a model's are its own copy. */
-  if (look !== undefined) letGo(subject);
+  letGo(subject, look !== undefined);
   return url;
 }
 
 declare global {
   interface Window {
     /** What the tool asks first, and what it calls once per picture. */
-    roomateObjects?: readonly string[];
+    roomateObjects?: readonly (readonly [id: string, looks: string])[];
     roomateObject?: (id: string) => Promise<string>;
   }
 }
 
-window.roomateObjects = [...subjects.keys()];
+/** Two things with the same `looks` make the same picture, wherever they stand. */
+window.roomateObjects = [...subjects].map(([id, { home, object }]) => {
+  const drawn = { ...object, id: '', x: 0, z: 0 };
+  return [id, JSON.stringify([drawn, interiorSwap(home.id, home.style)])];
+});
 window.roomateObject = shoot;

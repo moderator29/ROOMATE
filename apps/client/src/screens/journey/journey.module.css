@@ -21,8 +21,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: 108px;
+  height: 108px;
   overflow: hidden;
   border-radius: var(--rm-r-l);
   background: var(--rm-surface-raised);
@@ -36,13 +36,21 @@
   min-width: 0;
 }
 
+/* How he is comes first; the day it is on stands under it. */
+.how {
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-heading);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
+  text-wrap: balance;
+}
+
 .day {
   font-family: var(--rm-font);
-  font-size: var(--t-title);
-  font-stretch: var(--rm-wide);
-  font-weight: var(--rm-fw-display);
+  font-size: var(--t-body);
+  font-weight: var(--rm-fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1.05;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -74,7 +82,7 @@
   background: var(--rm-surface-raised);
   box-shadow: var(--hud-rim);
   animation: enter var(--motion-enter) var(--ease-enter) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation-delay: calc(var(--i) * 40ms);
 }
 
 .low {
@@ -121,7 +129,6 @@
   background: var(--meter-tone);
   transform: scaleX(var(--fill));
   transform-origin: left;
-  transition: transform var(--motion-flow) var(--ease-smooth);
 }
 
 /* --- what he is after ---------------------------------------------------- */

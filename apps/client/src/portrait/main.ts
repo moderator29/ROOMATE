@@ -58,6 +58,7 @@ import {
   STAGE_LIGHTS,
   getCharacter,
   type CharacterId,
+  type FaceRig,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -290,7 +291,9 @@ function measureLocalBox(root: Group): Box3 {
 /** Turns a bone about a world axis, on top of its pose, whatever its parents are doing. */
 function lean(bone: Object3D | undefined, axis: Vector3, degrees: number): void {
   if (bone?.parent == null) return;
-  const local = axis.clone().applyQuaternion(bone.parent.getWorldQuaternion(new Quaternion()).invert());
+  const local = axis
+    .clone()
+    .applyQuaternion(bone.parent.getWorldQuaternion(new Quaternion()).invert());
   bone.quaternion.premultiply(
     new Quaternion().setFromAxisAngle(local, MathUtils.degToRad(degrees)),
   );
@@ -303,14 +306,33 @@ const SETTLE = { frames: 60, step: 0.05, patience: 40, within: 0.02 } as const;
 /** How much of the room's posture the head keeps in a still. */
 const STILL_LEAN = { nod: 0.45, tilt: 0.8 } as const;
 
+/** How bright an eyelid is behind dark glass, against the fur of his muzzle. */
+const LID_BEHIND_GLASS = 0.24;
+
+/**
+ * Asleep behind dark glasses is only a raccoon in dark glasses. In a still
+ * his lids are lit enough to be seen through them, shut.
+ */
+function rigFor(characterId: CharacterId, mood: MoodFace): FaceRig | undefined {
+  const rig = FACE_RIGS[characterId];
+  if (rig?.lens == null || mood !== 'asleep') return rig;
+  const lid = new Color(rig.mouth.muzzle).multiplyScalar(LID_BEHIND_GLASS).getHex();
+  return {
+    ...rig,
+    eye: { ...rig.eye, style: rig.eye.style === 'hidden' ? 'tinted' : rig.eye.style },
+    lens: { ...rig.lens, colour: lid },
+  };
+}
+
 /**
  * Puts a feeling on him, with the game's own face and the game's own posture,
  * so the still is the face he is wearing in the room.
  */
 function feel(characterId: CharacterId, root: Object3D, mood: MoodFace): void {
-  const rig = FACE_RIGS[characterId];
+  const rig = rigFor(characterId, mood);
   const slots = rig === undefined ? null : installFace(root, rig, characterId);
   if (rig !== undefined && slots !== null) {
+    if (mood === 'asleep') slots.style.y = 1;
     const driver = new FaceDriver(rig, 1);
     const ahead = { x: 0, y: 0 };
     for (let i = 0; i < SETTLE.frames + SETTLE.patience; i += 1) {
@@ -319,9 +341,6 @@ function feel(characterId: CharacterId, root: Object3D, mood: MoodFace): void {
       if (i >= SETTLE.frames && Math.abs(slots.a.x - driver.dials().lid) < SETTLE.within) break;
     }
   }
-  /* Asleep behind dark glasses is only a raccoon in dark glasses: they have
-     slid down his nose, the way the game lowers them, and the shut eyes show. */
-  if (slots !== null && rig?.lens != null && (mood === 'asleep' || mood === 'sleepy')) slots.f.x = 1;
   const posture = EXPRESSION_POSTURE[mood];
   if (posture === undefined) return;
   /* The head alone, and less of it: a bowed body hides the face the still is of. */
@@ -482,5 +501,8 @@ window.roomateMood = async (id: string, mood: string): Promise<string> => {
   const face = MOOD_FACES.find((one) => one === mood);
   if (face === undefined) throw new Error(`Unknown mood: ${mood}`);
   const [characterId, head] = askedFor(id, 'head');
+  /* A fresh raccoon each time: a face is put on a model once, and the lean stays. */
+  if (current !== null) release(current.subject);
+  current = null;
   return shoot(characterId, head, face);
 };

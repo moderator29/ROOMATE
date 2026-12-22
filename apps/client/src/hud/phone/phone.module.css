@@ -7,7 +7,7 @@
  * this file). Every row clears 44px with type at 14px or more.
  *
  * It stands on daylight by day and on ink from evening to dawn, like every
- * other panel over the game (`ui/useGround.ts`): no device frame, one icon family on one tile, off-white for the one action.
+ * other panel over the game (`kit/useGround.ts`): no device frame, one icon family on one tile, off-white for the one action.
  * It arrives and leaves on the motto's smooth curve. Its controls make no
  * sound.
  */

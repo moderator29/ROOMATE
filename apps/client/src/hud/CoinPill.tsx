@@ -4,8 +4,7 @@
  * It shows what the player can spend, the same figure the Jar calls theirs
  * and the desks charge (DECISIONS, 14 December late night: which purse the
  * top bar shows). The house purse is the Jar's and the rent screens', where
- * it is labelled "house". The mark is the one coin, the crown coin in the
- * gold disc (`/brand/coin.svg`).
+ * it is labelled "house". The mark is the kit's one coin.
  *
  * A balance that swaps one number for another is a label. Coins arriving
  * should feel like coins arriving: three fly up from the job that paid them,
@@ -18,6 +17,7 @@
 
 import { formatCoins, formatCoinsFull, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
+import { Coin } from '../kit/index.ts';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp, vars } from '../ui/index.ts';
 import { yoursMinor } from '../state/jar.ts';
@@ -108,18 +108,12 @@ export function CoinPill(): React.JSX.Element {
        */
       data-testid="flat-coins"
     >
-      <img className={styles.coinMark} src="/brand/coin.svg" alt="" width={18} height={18} />
+      <Coin className={styles.coinMark} />
       {flying
         ? FLIGHT.map((coin) => (
-            <img
-              key={coin}
-              className={styles.coinFlight}
-              style={vars({ '--i': String(coin) })}
-              src="/brand/coin.svg"
-              alt=""
-              width={18}
-              height={18}
-            />
+            <span key={coin} className={styles.coinFlight} style={vars({ '--i': String(coin) })}>
+              <Coin className={styles.coinMark} />
+            </span>
           ))
         : null}
       <span className={styles.figure}>{purse(shown)}</span>

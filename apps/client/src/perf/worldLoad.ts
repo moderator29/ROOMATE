@@ -70,3 +70,31 @@ export function holdDrawing(on: boolean): void {
 export function drawingHeld(): boolean {
   return held;
 }
+
+/*
+ * Pictures a scene takes of itself, a mirror for its glass, draw everything
+ * in it at once. Behind the card they wait until each shader has been drawn
+ * with, or they undo the point of using them a few at a time.
+ */
+let warming = false;
+const waiting = new Set<() => void>();
+
+/** Runs `take` now, or once the world being got ready can bear it. Returns what calls it off. */
+export function whenWarm(take: () => void): () => void {
+  if (!warming) {
+    take();
+    return () => undefined;
+  }
+  waiting.add(take);
+  return () => {
+    waiting.delete(take);
+  };
+}
+
+export function setWarming(on: boolean): void {
+  warming = on;
+  if (on) return;
+  const due = [...waiting];
+  waiting.clear();
+  for (const take of due) take();
+}

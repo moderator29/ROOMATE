@@ -1,4 +1,5 @@
 import { t } from '@roomate/content';
+import { Coin } from '../kit/index.ts';
 import { ChevronDown, Flag } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { Unfold } from './Unfold.tsx';
@@ -73,7 +74,7 @@ export function QuestCard({
             {condition}
           </p>
           <p className={styles.reward}>
-            <img src="/brand/coin.svg" alt="" width={16} height={16} />
+            <Coin className={styles.coin} />
             {t('hud.quest.reward')} <strong>{reward}</strong>
           </p>
         </div>

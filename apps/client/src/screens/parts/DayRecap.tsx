@@ -24,6 +24,7 @@ import {
 import { WeekRecap } from './WeekRecap.tsx';
 import { useComedyView } from '../../comedy/useComedyView.ts';
 import { actorName } from '../../comedy/names.ts';
+import { Coin } from '../../kit/index.ts';
 import styles from './DayRecap.module.css';
 
 export interface DayRecapProps {
@@ -65,9 +66,7 @@ function Row({
       </span>
       <span className={styles.rowLabel}>{label}</span>
       <span className={styles.rowValue}>
-        {coin ? (
-          <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-        ) : null}
+        {coin ? <Coin className={styles.coin} /> : null}
         {value}
       </span>
       {hint === undefined ? null : <span className={styles.rowHint}>{hint}</span>}

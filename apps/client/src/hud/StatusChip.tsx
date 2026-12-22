@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Route } from '../ui/icons/index.ts';
+import { Backpack, ChevronDown, Route } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
 import { haptic, needLevel, useFlashOnChange, useIsUpright, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -22,6 +22,7 @@ import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
 import { NEED_ICON, NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
+import { PocketsSheet } from './pockets/PocketsSheet.tsx';
 import { StreakChip } from './streak/StreakChip.tsx';
 import styles from './hud.module.css';
 
@@ -80,6 +81,7 @@ export interface StatusChipProps {
 export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
   const [open, setOpen] = useState(false);
+  const [pockets, setPockets] = useState(false);
   const upright = useIsUpright();
   const spoken = formatList(
     HUD_METERS.map((meter) => `${meter.label} ${String(Math.round(meters[meter.key]))}`),
@@ -115,6 +117,18 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         <NeedsPanel />
         {/* Upright the top row has no room for it; it is read here. */}
         {upright ? <StreakChip /> : null}
+        <button
+          type="button"
+          className={styles.statusRow}
+          onClick={() => {
+            setOpen(false);
+            setPockets(true);
+          }}
+          data-testid="pockets-open"
+        >
+          <Backpack size={16} aria-hidden />
+          {t('flat.pockets.title')}
+        </button>
         {onJourney === undefined ? null : (
           <button
             type="button"
@@ -130,6 +144,12 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
           </button>
         )}
       </Unfold>
+      <PocketsSheet
+        open={pockets}
+        onClose={() => {
+          setPockets(false);
+        }}
+      />
     </div>
   );
 }

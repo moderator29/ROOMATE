@@ -14,6 +14,7 @@ import {
 } from '@roomate/content';
 import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
 import { Badge, Button, Chip, EmptyState, Modal, Sheet, TabBar, vars } from '../ui/index.ts';
+import { Coin } from '../kit/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
@@ -145,13 +146,7 @@ export function InventoryScreen(): React.JSX.Element {
                 notes={[
                   <>
                     {t('inventory.worth')}
-                    <img
-                      className={styles.coin}
-                      src="/brand/coin.svg"
-                      alt=""
-                      width={16}
-                      height={16}
-                    />
+                    <Coin className={styles.coin} />
                     {formatCoinsFull(worth)}
                   </>,
                 ]}
@@ -288,7 +283,7 @@ export function InventoryScreen(): React.JSX.Element {
               <dd className={styles.receiptValue}>{formatNumber(open.count)}</dd>
               <dt className={styles.receiptLabel}>{t('inventory.paid')}</dt>
               <dd className={styles.receiptValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                <Coin className={styles.coin} />
                 {formatCoinsFull(open.paidMinor)}
               </dd>
               <dt className={styles.receiptLabel}>{SHELF[open.place].label}</dt>
@@ -448,7 +443,7 @@ export function InventoryScreen(): React.JSX.Element {
               <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
               <span className={styles.line}>{t('inventory.sell.line')}</span>
               <span className={styles.price}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                <Coin className={styles.coin} />
                 {formatCoinsFull(sellPriceMinor(selling.itemId))}
               </span>
             </div>

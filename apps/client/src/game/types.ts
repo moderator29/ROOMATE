@@ -19,8 +19,12 @@ import type { CharacterId, InteractionVerb, NeedKey, PairApproachId } from '@roo
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
-  /** Called every frame with the local player's predicted position. */
-  readonly onMove: (state: MoverState) => void;
+  /**
+   * Called every frame with the local player's predicted position, and how
+   * many seconds of that frame `autoWalk` was really walking him: nothing
+   * while a scene or a door knock has him.
+   */
+  readonly onMove: (state: MoverState, walkedSeconds: number) => void;
   /**
    * The intent the flat is steering the player with while it walks them up
    * to something, or null while the player has the stick.

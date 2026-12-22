@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 100" role="img">
 <title>Add coins</title>
-<g transform="translate(-2.18 -0.18) scale(4.18)">
-<circle cx="12" cy="12" r="11" fill="#8a5a00"/>
-<circle cx="12" cy="12" r="8.5" fill="#ffc02e"/>
-<path d="M9.5 16V8h3.2a2.4 2.4 0 0 1 0 4.8H9.5m3 0 2.2 3.2" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><linearGradient id="goldFace" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f5b427"/>
+  <stop offset="0.62" stop-color="#f5b427"/>
+  <stop offset="1" stop-color="#c8830d"/>
+</linearGradient></defs>
+<circle cx="48" cy="50" r="46" fill="#c8830d" stroke="#120e26" stroke-width="6.44"/>
+<circle cx="48" cy="50" r="37.72" fill="url(#goldFace)" stroke="#120e26" stroke-width="3.68"/>
+<g transform="translate(22.24 29.39) scale(0.52)">
+  <path d="M10,60L4,18C4,12 10,10 14,15L31,34L44,9C47,3 53,3 56,9L69,34L86,15C90,10 96,12 96,18L90,60Z" fill="#120e26"/>
+  <path d="M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z" fill="#120e26"/>
 </g>
-<circle cx="134" cy="50" r="32" fill="#ffc02e" stroke="#8a5a00" stroke-width="7"/>
-<path d="M134,34V66M118,50H150" stroke="#8a5a00" stroke-width="11" stroke-linecap="round"/>
+<circle cx="134" cy="50" r="32" fill="url(#goldFace)" stroke="#120e26" stroke-width="7"/>
+<path d="M134,34V66M118,50H150" stroke="#120e26" stroke-width="11" stroke-linecap="round"/>
 </svg>

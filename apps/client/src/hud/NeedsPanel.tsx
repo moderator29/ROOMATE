@@ -59,7 +59,7 @@ interface CountedNeedBarProps {
 }
 
 function CountedNeedBar({ meterKey, label, value, step }: CountedNeedBarProps): React.JSX.Element {
-  const shown = useCountUp(Math.round(value), 420);
+  const shown = useCountUp(Math.round(value), 420, 0);
   const moved = useFlashOnChange(Math.round(value), 520);
   const Icon = NEED_ICON[meterKey];
 

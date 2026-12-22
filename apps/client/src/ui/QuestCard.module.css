@@ -142,6 +142,10 @@
   color: var(--hud-quiet);
 }
 
+.coin {
+  --rm-coin: 16px;
+}
+
 .reward strong {
   color: var(--hud-gold);
 }

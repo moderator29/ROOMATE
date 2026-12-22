@@ -21,7 +21,8 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import type { JourneySummary } from '@roomate/sim';
-import { Meter, RaccoonMark, cx, needLevel, vars } from '../../ui/index.ts';
+import { Meter, RaccoonMark, cx, needLevel, useCountUp, vars } from '../../ui/index.ts';
+import { faceOf, howHeIs } from './howHeIs.ts';
 import styles from './journey.module.css';
 
 const ICON = {
@@ -47,6 +48,49 @@ export interface JourneyCardProps {
   readonly testId?: string;
 }
 
+interface MeterCardProps {
+  readonly meterKey: HudMeterKey;
+  readonly label: string;
+  /** 0 to 100. */
+  readonly value: number;
+  readonly index: number;
+}
+
+/** One figure and its bar, which run up together as the card opens. */
+function MeterCard({ meterKey, label, value, index }: MeterCardProps): React.JSX.Element {
+  const Icon = ICON[meterKey];
+  const whole = Math.round(value);
+  const shown = useCountUp(whole, 420, 0);
+  const level = needLevel(whole / 100);
+  return (
+    <li
+      className={cx(
+        styles.meterRow,
+        level === 'low' && styles.low,
+        level === 'empty' && styles.critical,
+      )}
+      style={vars({ '--i': String(index), '--fill': String(shown / 100) })}
+      data-testid={`journey-meter-${meterKey}`}
+    >
+      <span className={styles.meterTop}>
+        <Icon size={18} aria-hidden />
+        <span className={styles.meterValue}>{formatPercent(shown)}</span>
+      </span>
+      <span
+        className={styles.meterTrack}
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={whole}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <span className={styles.meterFill} />
+      </span>
+      <span className={styles.meterName}>{label}</span>
+    </li>
+  );
+}
+
 export function JourneyCard({
   summary,
   characterId,
@@ -60,9 +104,12 @@ export function JourneyCard({
     <div className={styles.card} data-testid={testId}>
       <div className={styles.hero}>
         <span className={styles.portrait}>
-          <RaccoonMark characterId={characterId} size={72} title={name} />
+          <RaccoonMark characterId={characterId} size={96} mood={faceOf(meters)} title={name} />
         </span>
         <span className={styles.dayBlock}>
+          <span className={styles.how} data-testid="journey-how">
+            {howHeIs(meters)}
+          </span>
           <span
             className={styles.day}
             data-testid="journey-day"
@@ -85,39 +132,9 @@ export function JourneyCard({
       </div>
 
       <ul className={styles.meters} aria-label={j('journey.needs')}>
-        {HUD_METERS.map((meter, index) => {
-          const Icon = ICON[meter.key];
-          const value = Math.round(meters[meter.key]);
-          const level = needLevel(value / 100);
-          return (
-            <li
-              key={meter.key}
-              className={cx(
-                styles.meterRow,
-                level === 'low' && styles.low,
-                level === 'empty' && styles.critical,
-              )}
-              style={vars({ '--i': String(index), '--fill': String(value / 100) })}
-              data-testid={`journey-meter-${meter.key}`}
-            >
-              <span className={styles.meterTop}>
-                <Icon size={18} aria-hidden />
-                <span className={styles.meterValue}>{formatPercent(value)}</span>
-              </span>
-              <span
-                className={styles.meterTrack}
-                role="progressbar"
-                aria-label={meter.label}
-                aria-valuenow={value}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <span className={styles.meterFill} />
-              </span>
-              <span className={styles.meterName}>{meter.label}</span>
-            </li>
-          );
-        })}
+        {HUD_METERS.map(({ key, label }, index) => (
+          <MeterCard key={key} meterKey={key} label={label} value={meters[key]} index={index} />
+        ))}
       </ul>
 
       <section

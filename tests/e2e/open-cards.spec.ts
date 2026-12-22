@@ -1,0 +1,145 @@
+/**
+ * A card that asks something is never over the player it asks, and the room's
+ * own controls are never under it.
+ *
+ * Found in the running flat on 22 December: "The Inspection" stood across the
+ * raccoon, with the fan and the air over its top edge. One flat is opened, and
+ * the window is turned through every playing size while the card stands. Where
+ * the player is comes from the camera that draws him (`ChoiceFrame.tsx`).
+ */
+
+import { expect, test, type Page } from '@playwright/test';
+import { jpegShot } from './helpers/jpegShot.ts';
+
+const PROFILE = JSON.stringify({
+  name: 'Scrapper',
+  characterId: 'freeloader',
+  created: true,
+  coinsMinor: 25_000,
+  settings: { stickSide: 'left', muted: true },
+  welcome: { done: [], skipped: true },
+  coached: true,
+});
+
+const SIZES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+  { width: 844, height: 390 },
+  { width: 820, height: 1180 },
+  { width: 1180, height: 820 },
+  { width: 1440, height: 900 },
+] as const;
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+interface Seen {
+  readonly card: Box;
+  /** Null until the camera has framed him once. */
+  readonly player: Box | null;
+  /** The fans and the air, while they can be seen at all. */
+  readonly controls: Box | null;
+}
+
+const EVENT = {
+  defId: 'open-cards-spec',
+  title: 'The Tap',
+  line: 'The kitchen tap has started dripping. Loudly. On purpose, it feels like.',
+  day: 1,
+  choices: [
+    { id: 'fix', label: 'Have a go at it with a spanner', chance: 0.4 },
+    { id: 'towel', label: 'Put a towel under it' },
+    { id: 'blame', label: 'Ask who touched it last' },
+  ],
+};
+
+async function look(page: Page, testId: string): Promise<Seen> {
+  return page.evaluate((id) => {
+    const boxOf = (element: Element): Box => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return { left, top, right, bottom };
+    };
+    const card = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    if (card === null) throw new Error(`${id} is not open`);
+    const [left, top, right, bottom] = (card.dataset['playerBox'] ?? '').split(' ').map(Number);
+    const controls = document.querySelector('[data-testid="device-panel"]');
+    const seen = controls?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return {
+      card: boxOf(card),
+      player:
+        left === undefined || top === undefined || right === undefined || bottom === undefined
+          ? null
+          : { left, top, right, bottom },
+      controls: controls !== null && seen === true ? boxOf(controls) : null,
+    };
+  }, testId);
+}
+
+const touches = (a: Box, b: Box | null): boolean =>
+  b !== null && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** What is wrong with the picture, in words; nothing when it is right. */
+function wrongWith({ card, player, controls }: Seen, width: number): string[] {
+  const out: string[] = [];
+  if (player === null) out.push('the picture never found the player');
+  if (touches(card, player)) out.push('the card is over the player');
+  if (touches(card, controls)) out.push('the room controls are under the card');
+  if (player !== null && (player.left < 0 || player.right > width || player.top < 0)) {
+    out.push('the player is off the screen');
+  }
+  return out;
+}
+
+async function holdsAtEverySize(page: Page, testId: string): Promise<void> {
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(async () => wrongWith(await look(page, testId), size.width), {
+        message: `${testId} at ${String(size.width)}x${String(size.height)}`,
+        timeout: 20_000,
+      })
+      .toEqual([]);
+    await jpegShot(
+      page,
+      `docs/screens/d21-upright/cards/${testId}-${String(size.width)}x${String(size.height)}.jpg`,
+    );
+  }
+}
+
+test('an open card is clear of the player and of the room controls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'It turns the window itself: once is enough.');
+  test.setTimeout(420_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
+     window.localStorage.removeItem('roomate.comedy.v1');`,
+  );
+  await page.goto('/?comedy=inspection&pace=5#play');
+  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 180_000 });
+  await holdsAtEverySize(page, 'comedy-choice');
+
+  /* One of the flat's own events, held open over the running game. */
+  await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
+  await page.evaluate(async (event) => {
+    const { useGameStore } = (await import('/src/game/store.ts' as string)) as {
+      useGameStore: {
+        getState: () => { pendingEvent: unknown };
+        setState: (next: { pendingEvent: unknown }) => void;
+        subscribe: (then: () => void) => void;
+      };
+    };
+    const hold = (): void => {
+      if (useGameStore.getState().pendingEvent !== event) {
+        useGameStore.setState({ pendingEvent: event });
+      }
+    };
+    useGameStore.subscribe(hold);
+    hold();
+  }, EVENT);
+  await expect(page.getByTestId('event-sheet')).toBeVisible();
+  await holdsAtEverySize(page, 'event-sheet');
+});

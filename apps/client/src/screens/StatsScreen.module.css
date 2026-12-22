@@ -104,6 +104,8 @@
 }
 
 .coin {
+  --rm-coin: 16px;
+
   display: inline-block;
   vertical-align: -2px;
   margin-right: 2px;

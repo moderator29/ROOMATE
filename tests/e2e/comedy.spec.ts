@@ -56,7 +56,9 @@ test.describe('comedy on screen', () => {
     const sheet = page.getByTestId('comedy-choice');
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     const answers = sheet.getByRole('button');
+    /* Four answers and the key to the fifth. */
     await expect(answers).toHaveCount(5);
+    await expect(page.getByTestId('comedy-answer-more')).toBeVisible();
     /* The HUD rests where it stands: dimmed, still there, and doing nothing. */
     await expect(page.getByTestId('hud-strip')).toHaveCount(1);
     const phone = page.getByTestId('phone-key');

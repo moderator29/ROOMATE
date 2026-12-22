@@ -7,7 +7,7 @@ import { moodFace } from './moodFace.ts';
 
 const PUBLIC = fileURLToPath(new URL('../../../public', import.meta.url));
 
-describe('the face on a roommate\'s row', () => {
+describe("the face on a roommate's row", () => {
   it('shuts his eyes when he is asleep, whatever he thinks of you', () => {
     expect(moodFace({ doing: 'Asleep · Bedroom', mark: 'heart' }, 'sleep')).toBe('asleep');
   });

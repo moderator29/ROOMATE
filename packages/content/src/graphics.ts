@@ -141,8 +141,13 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
   },
 };
 
-/** The share of `crowdNear` kept on a device that has been slow for a while. */
-export const STRAINED_CROWD_SHARE = 0.5;
+/**
+ * How near the camera, in metres, a passer-by keeps the full model on a
+ * device that has been slow for a while, and how far off it is let go. Fewer
+ * people, but never the ones beside the player: halving the count instead put
+ * the far copy, all facets, six metres from the lens.
+ */
+export const STRAINED_CROWD_NEAR = { radius: 11, release: 14 } as const;
 
 /**
  * How far the player walks before the street's shadow map moves with them,

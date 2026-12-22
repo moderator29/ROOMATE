@@ -4,12 +4,14 @@
  * his row walks you over. Everybody else, and tonight, stand under them.
  */
 
-import { ChevronRight, Footprints, Users } from '../../ui/icons/index.ts';
-import { t, type CharacterId } from '@roomate/content';
+import { ChevronRight, Footprints, UserPlus, Users } from '../../ui/icons/index.ts';
+import { isPrivateFlat, mp, t, type CharacterId } from '@roomate/content';
 import { contactKind } from '@roomate/sim';
-import { RaccoonMark, ReactionMark, tap, vars } from '../../ui/index.ts';
-import { IconButton } from '../../kit/index.ts';
+import { RaccoonMark, ReactionMark, tap, useIsUpright, vars } from '../../ui/index.ts';
+import { IconButton, Row } from '../../kit/index.ts';
 import { useGameStore } from '../../game/store.ts';
+import { usePlayNet } from '../../net/play/playStore.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
 import { usePhone } from '../../state/phone.ts';
 import { usePhoneBook } from '../../state/phoneBook.ts';
 import { MARK_COPY } from '../markCopy.ts';
@@ -24,16 +26,28 @@ export interface MatesHomeProps {
   readonly contacts: readonly Contact[];
   /** Everyone in the building and beyond: friends and their codes. */
   readonly onFriends: () => void;
+  /** Opens the flat to others, and puts the phone away so he sees them arrive. */
+  readonly onTogether: () => void;
   /** Walks him over to a roommate. Not given where there is nobody to walk to. */
   readonly onWalkTo?: ((id: CharacterId) => void) | undefined;
 }
 
-export function MatesHome({ contacts, onFriends, onWalkTo }: MatesHomeProps): React.JSX.Element {
+export function MatesHome({
+  contacts,
+  onFriends,
+  onTogether,
+  onWalkTo,
+}: MatesHomeProps): React.JSX.Element {
   const roommates = useGameStore((s) => s.roommates);
   const agents = useGameStore((s) => s.agents);
   const said = useLastSaid();
   const openDirect = usePhoneBook((s) => s.openDirect);
   const openChat = usePhone((s) => s.openChat);
+  /* A wider window has the HUD's own chip for this (`PlayNetBar`). */
+  const upright = useIsUpright();
+  const inFlat = usePlace((s) => isPrivateFlat(s.place));
+  const alone = usePlayNet((s) => !s.hosting && s.flatCode === null);
+  const canInvite = upright && inFlat && alone;
   const players = contacts.filter(
     (contact) => contactKind(contact.key) === 'player' && contact.presence !== 'offline',
   );
@@ -120,6 +134,14 @@ export function MatesHome({ contacts, onFriends, onWalkTo }: MatesHomeProps): Re
         ))}
       </ul>
       <Tonight />
+      {canInvite ? (
+        <Row
+          icon={UserPlus}
+          title={mp('net.open')}
+          onClick={onTogether}
+          testId="phone-mates-together"
+        />
+      ) : null}
       <button
         type="button"
         className={styles.friends}

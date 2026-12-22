@@ -24,6 +24,7 @@ import { cellDay, rentWeekOf } from './eventsWeek.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { TonightPanel } from '../world/nightlife/tickets/TonightPanel.tsx';
+import { Coin } from '../kit/index.ts';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
 import { useSavedDay } from './lifekit/useSavedDay.ts';
@@ -144,7 +145,7 @@ export function EventsScreen(): React.JSX.Element {
                     <span className={styles.dayNumber}>{day}</span>
                     <span className={styles.dayMark} aria-hidden="true">
                       {rentDay ? (
-                        <img src="/brand/coin.svg" alt="" width={16} height={16} />
+                        <Coin className={styles.coin} />
                       ) : done ? (
                         <Check size={16} strokeWidth={3} />
                       ) : null}
@@ -157,7 +158,7 @@ export function EventsScreen(): React.JSX.Element {
               <span className={styles.rentTitle}>{t('events.rent.title')}</span>
               <span className={styles.note}>{t('events.rent.line')}</span>
               <span className={styles.rentAmount}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                <Coin className={styles.coin} />
                 {formatCoinsFull(rentMinor)}
               </span>
             </div>
@@ -189,13 +190,7 @@ export function EventsScreen(): React.JSX.Element {
                   <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                   <span className={styles.note}>
                     {t('events.quest.due.n', { day: quest.dueDay })} · {t('events.quest.reward')}{' '}
-                    <img
-                      className={styles.coin}
-                      src="/brand/coin.svg"
-                      alt=""
-                      width={16}
-                      height={16}
-                    />
+                    <Coin className={styles.coin} />
                     {formatCoinsFull(quest.reward)}
                   </span>
                 </li>
@@ -276,14 +271,7 @@ export function EventsScreen(): React.JSX.Element {
                       target: formatNumber(DAY_CHORE_TARGET),
                     })}
                     {' · '}
-                    {formatPercent(day.cleanliness)} ·{' '}
-                    <img
-                      className={styles.coin}
-                      src="/brand/coin.svg"
-                      alt=""
-                      width={16}
-                      height={16}
-                    />
+                    {formatPercent(day.cleanliness)} · <Coin className={styles.coin} />
                     {formatCoinsFull(day.balanceEnd)}
                   </span>
                   <span className={styles.logLine}>{day.line}</span>

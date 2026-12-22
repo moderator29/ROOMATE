@@ -11,7 +11,7 @@ export async function answerAnyBeat(page: Page): Promise<void> {
   const choice = page.getByTestId('comedy-choice');
   await page.addLocatorHandler(choice, async () => {
     /* Forced: a loaded test machine draws too few frames for "stable". */
-    await choice.locator('[data-testid^="comedy-answer-"]').first().click({ force: true });
+    await choice.getByRole('button').first().click({ force: true });
   });
   await expect(page.locator('html[data-comedy-staged]')).toHaveCount(0, { timeout: 60_000 });
 }

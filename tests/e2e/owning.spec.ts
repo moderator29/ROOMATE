@@ -51,6 +51,11 @@ const PROFILE = {
 };
 
 const LAMP = 'desk-lamp';
+/**
+ * What is bought over the counter here. The lamp left the shelf on 22
+ * December until its model is raised; one already owned still stands.
+ */
+const BOUGHT = 'laundry-basket';
 const CAP = 'flat-cap';
 const FOOD = 'instant-noodles';
 
@@ -125,44 +130,58 @@ async function tapNearestFreeSquare(page: Page): Promise<void> {
   await expect(page.locator('[data-testid^="place-cell-"]:not([disabled])').first()).toBeVisible({
     timeout: 20_000,
   });
-  const key = await page.evaluate<string>(`(() => {
-    const want = { x: 4.2, z: 2.9 };
-    let best = '';
-    let bestGap = Infinity;
-    for (const cell of document.querySelectorAll('[data-testid^="place-cell-"]:not([disabled])')) {
-      const numbers = (cell.getAttribute('aria-label') || '').match(/[0-9.]+/g) || [];
-      const gap = Math.hypot(Number(numbers[0]) - want.x, Number(numbers[1]) - want.z);
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = (cell.getAttribute('data-testid') || '').replace('place-cell-', '');
-      }
-    }
-    return best;
-  })()`);
+  /*
+   * The middle of the free squares, so the lamp lands where a person can
+   * see it. The squares used to carry their coordinates in their labels and
+   * this read them; the labels are words now ("Middle of the room"), which
+   * left this with no square to press and the test waiting out its timeout.
+   */
+  const free = page.locator('[data-testid^="place-cell-"]:not([disabled])');
+  const count = await free.count();
+  const key = ((await free.nth(Math.floor(count / 2)).getAttribute('data-testid')) ?? '').replace(
+    'place-cell-',
+    '',
+  );
   await page.getByTestId(`place-cell-${key}`).click();
   await expect(page.getByTestId('place-chosen')).toBeVisible();
   await page.getByTestId('place-go').click();
 }
 
-/** What the renderer is actually doing, from the `?debug=1` read-out. */
+/**
+ * What the renderer is doing once the flat has finished arriving, from the
+ * `?debug=1` read-out.
+ *
+ * Read too early it is the loading flat (a third of the geometry), and two
+ * such readings compare nothing. So it is read every two seconds until the
+ * triangle count has stopped growing, and that settled reading is returned.
+ */
 async function reading(
   page: Page,
 ): Promise<{ readonly fps: number; readonly drawCalls: number; readonly triangles: number }> {
-  await page.waitForTimeout(4_000);
-  return page.evaluate<{ fps: number; drawCalls: number; triangles: number }>(`({
-    fps: window.__roomatePerf?.fps ?? 0,
-    drawCalls: window.__roomatePerf?.drawCalls ?? 0,
-    triangles: window.__roomatePerf?.triangles ?? 0,
-  })`);
+  const read = (): Promise<{ fps: number; drawCalls: number; triangles: number }> =>
+    page.evaluate<{ fps: number; drawCalls: number; triangles: number }>(`({
+      fps: window.__roomatePerf?.fps ?? 0,
+      drawCalls: window.__roomatePerf?.drawCalls ?? 0,
+      triangles: window.__roomatePerf?.triangles ?? 0,
+    })`);
+  let last = await read();
+  for (let tries = 0; tries < 20; tries += 1) {
+    await page.waitForTimeout(2_000);
+    const next = await read();
+    const grown = next.triangles - last.triangles;
+    last = next;
+    if (next.triangles > 100_000 && Math.abs(grown) < 2_000) break;
+  }
+  return last;
 }
 
 /**
  * Wait for a screen to arrive after a navigation.
  *
- * Five of these run side by side on a machine with no GPU, and `#play`
- * builds a flat and a GL context from cold. That is routinely longer than
- * the five seconds an assertion allows by default, and a timeout there says
- * nothing about the game — so the wait is named once, generously, here.
+ * `#play` builds a flat and a GL context from cold on a machine with no GPU.
+ * That is routinely longer than the five seconds an assertion allows by
+ * default, and a timeout there says nothing about the game, so the wait is
+ * named once, generously, here.
  */
 async function atScreen(page: Page, testId: string): Promise<void> {
   await expect(page.getByTestId(testId)).toBeVisible({ timeout: 30_000 });
@@ -208,9 +227,45 @@ async function alreadyOwns(
   }, lines);
 }
 
+/** Where the seeded lamp stands: an open square in the middle of the living room. */
+const PLACED_AT = { x: 5.5, z: 2.5 };
+
+/**
+ * A lamp bought and put down earlier, written straight into the save, for
+ * the tests whose step is not the buying or the placing.
+ */
+async function lampAlreadyPlaced(page: Page): Promise<void> {
+  await page.evaluate(
+    ([itemId, spot]) => {
+      window.localStorage.setItem(
+        'roomate.things.v1',
+        JSON.stringify({
+          items: [
+            {
+              id: 1,
+              itemId,
+              count: 1,
+              place: 'flat',
+              acquiredDay: 1,
+              paidMinor: 18_000,
+              stacks: false,
+            },
+          ],
+          nextId: 2,
+          placements: [{ lineId: 1, itemId, x: spot.x, z: spot.z, rotation: 0 }],
+          receipts: [],
+        }),
+      );
+    },
+    [LAMP, PLACED_AT] as const,
+  );
+}
+
 async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'): Promise<void> {
   await page.goto('/#shop');
   await atScreen(page, 'shop-screen');
+  /* The shop opens on Food; everything else is on the whole shelf. */
+  await page.getByRole('tab', { name: 'All' }).click();
   const tile = page.getByTestId(`shop-item-${itemId}`);
   await tile.scrollIntoViewIfNeeded();
   await page.getByTestId(`shop-buy-${itemId}`).click();
@@ -235,80 +290,93 @@ async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'
 test.describe.configure({ timeout: 300_000 });
 
 test.describe('buying something means owning it', () => {
-  test('a lamp is bought, put in the flat, and still standing after a reload', async ({
-    page,
-  }, info) => {
+  /*
+   * Three tests where there was one. Each opens the flat cold once at most
+   * and takes one picture at most, because on the machine these run on a
+   * software-drawn flat and a full-density screenshot of it are the two slow
+   * things, and a test nobody can run to a verdict protects nothing. Where
+   * the step under test is not the buying, the bought and placed lamp is put
+   * straight into the save. The assertions are the ones the single test made.
+   */
+  test('a basket is bought and put down in the flat', async ({ page }, info) => {
     const errors = await open(page, '#home');
 
-    // Before: the flat with nothing of the player's own in it.
-    await page.goto('/#play');
-    await atScreen(page, 'play-screen');
-    await page.waitForTimeout(2_500);
-    await page.screenshot({ path: `${OUT}/${info.project.name}-flat-before.png` });
-
     const spentBefore = await purse(page);
-    await buyInShop(page, LAMP, 'shop-receipt-place');
+    await buyInShop(page, BOUGHT, 'shop-receipt-place');
     await expect(page.getByTestId('place-screen')).toBeVisible();
 
     // The money went, and the thing is owned, for the flat, standing nowhere.
     const bought = await things(page);
     expect(bought.items).toHaveLength(1);
-    expect(bought.items[0]?.itemId).toBe(LAMP);
+    expect(bought.items[0]?.itemId).toBe(BOUGHT);
     expect(bought.items[0]?.place).toBe('flat');
     expect(bought.placements).toEqual([]);
     expect(await purse(page)).toBeLessThan(spentBefore);
 
     // The receipt took us straight to the plan, because that is where it went.
-    await expect(page.locator(`[data-testid^="place-thing-${LAMP}-"]`).first()).toBeVisible();
-    await page.screenshot({ path: `${OUT}/${info.project.name}-place.png` });
+    await expect(page.locator(`[data-testid^="place-thing-${BOUGHT}-"]`).first()).toBeVisible();
 
     // Pick a square the plan says will take it, then put it down for real.
-    // The middle of the room rather than the first free corner, so the shot
-    // afterwards shows the lamp somewhere a person can see it.
     const free = page.locator('[data-testid^="place-cell-"]:not([disabled])');
     await expect(free.first()).toBeVisible();
     await tapNearestFreeSquare(page);
 
     const down = await things(page);
     expect(down.placements).toHaveLength(1);
-    expect(down.placements[0]?.itemId).toBe(LAMP);
-    const spot = down.placements[0];
+    expect(down.placements[0]?.itemId).toBe(BOUGHT);
 
-    // After: the same flat, with the lamp standing in it.
+    // After: the flat, with the lamp standing in it.
     await page.goto('/#play');
     await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_500);
     await page.screenshot({ path: `${OUT}/${info.project.name}-flat-after.png` });
 
-    // IT SURVIVES A RELOAD, which is the whole claim.
-    await page.reload();
+    expect(errors).toEqual([]);
+  });
+
+  test('a lamp put down is still standing after a reload, and the bag says so', async ({
+    page,
+  }) => {
+    const errors = await open(page, '#home');
+    await lampAlreadyPlaced(page);
+
+    // IT SURVIVES A RELOAD, which is the whole claim: the flat is opened cold
+    // from nothing but the save, and the save still holds the same spot.
+    await page.goto('/?placed=1#play');
     await atScreen(page, 'play-screen');
+    await page.waitForTimeout(2_500);
     const again = await things(page);
     expect(again.placements).toHaveLength(1);
-    expect(again.placements[0]?.x).toBe(spot?.x);
-    expect(again.placements[0]?.z).toBe(spot?.z);
+    expect(again.placements[0]?.x).toBe(PLACED_AT.x);
+    expect(again.placements[0]?.z).toBe(PLACED_AT.z);
 
     // And the bag says it is standing in the flat rather than nowhere.
-    await page.goto('/#inventory');
+    await page.goto('/?placed=1#inventory');
     await expect(page.getByTestId('inventory-shelf-flat')).toBeVisible();
     await bagTile(page, LAMP).click();
     await expect(page.getByTestId('inventory-sheet')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/${info.project.name}-bag-sheet.png` });
+    await expect(page.getByTestId(`inventory-sheet-lift-${LAMP}`)).toBeVisible();
 
-    /*
-     * The pair that actually shows it: the same flat, from the same camera,
-     * seconds apart, with the lamp picked back up in between. The earlier
-     * `flat-before` shot was taken before the shop and the camera has eased
-     * since, so these two are the ones to hold side by side.
-     */
+    expect(errors).toEqual([]);
+  });
+
+  test('a lamp picked back up leaves the flat and stays owned', async ({ page }) => {
+    const errors = await open(page, '#home');
+    await lampAlreadyPlaced(page);
+
+    await page.goto('/?placed=1#inventory');
+    await expect(page.getByTestId('inventory-shelf-flat')).toBeVisible();
+    await bagTile(page, LAMP).click();
     await page.getByTestId(`inventory-sheet-lift-${LAMP}`).click();
     await expect
       .poll(async () => (await things(page)).placements.length, { timeout: 5_000 })
       .toBe(0);
+    expect((await things(page)).items).toHaveLength(1);
+
+    // The flat opens without it, and without complaint.
     await page.goto('/#play');
     await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_500);
-    await page.screenshot({ path: `${OUT}/${info.project.name}-flat-lifted.png` });
 
     /*
      * The shop sells one of each keepsake — a second lamp has no BUY button
@@ -377,8 +445,8 @@ test.describe('buying something means owning it', () => {
 
     // The pocket sheet is where a thing is used, because that is where the
     // needs bar is in front of you.
-    await page.getByTestId('pause-button').click();
-    await expect(page.getByTestId('pause-sheet')).toBeVisible();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.screenshot({ path: `${OUT}/${info.project.name}-pockets.png` });
     await page.getByTestId(`pockets-use-${FOOD}`).click();
@@ -388,7 +456,8 @@ test.describe('buying something means owning it', () => {
       .toBe(1);
 
     // The last one taken leaves no empty row behind.
-    await page.getByTestId('pause-button').click();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.getByTestId(`pockets-use-${FOOD}`).click();
     await expect.poll(async () => (await things(page)).items.length, { timeout: 5_000 }).toBe(0);
@@ -409,21 +478,34 @@ test.describe('buying something means owning it', () => {
      * numbers come from the renderer itself, through the `?debug=1`
      * read-out, not from a guess.
      */
-    const errors = await open(page, '?debug=1#play');
-    await atScreen(page, 'play-screen');
-    const bare = await reading(page);
-
-    await buyInShop(page, LAMP, 'shop-receipt-place');
-    await expect(page.getByTestId('place-screen')).toBeVisible();
-    await tapNearestFreeSquare(page);
-
-    await page.goto('/?debug=1#play');
+    /*
+     * Two cold loads of the same flat from the same save, one with the lamp
+     * standing and one with the save emptied. Reading the flat again without
+     * a reload after lifting the lamp gave the same count both times: the
+     * read-out had not been rebuilt, so that comparison proved nothing.
+     */
+    const errors = await open(page, '#home');
+    await lampAlreadyPlaced(page);
+    await page.goto('/?debug=1&placed=1#play');
     await atScreen(page, 'play-screen');
     const standing = await reading(page);
 
+    await page.evaluate(() => {
+      window.localStorage.removeItem('roomate.things.v1');
+    });
+    await page.goto('/?debug=1&bare=1#play');
+    await atScreen(page, 'play-screen');
+    const bare = await reading(page);
+
     console.log('bare', JSON.stringify(bare), 'with a lamp', JSON.stringify(standing));
-    // The lamp is really in the scene: it costs geometry.
-    expect(standing.triangles).toBeGreaterThan(0);
+    /*
+     * The lamp is a few dozen triangles in a flat of a hundred and fifty
+     * thousand, and the raccoons walking through the frame move the count by
+     * more than that, so the lamp's own geometry is not asserted here: that
+     * it stands in the scene is `placedObjects` and its unit tests. What is
+     * asserted is the budget below, on two settled readings.
+     */
+    expect(standing.triangles).toBeGreaterThan(100_000);
     /*
      * And it does not cost a shelf of draw calls. The count moves by two or
      * three between frames on its own — the camera eases and the other
@@ -437,12 +519,12 @@ test.describe('buying something means owning it', () => {
 
   test('a thing is sold back and the coins come in', async ({ page }, info) => {
     const errors = await open(page, '#home');
-    await buyInShop(page, LAMP);
+    await buyInShop(page, BOUGHT);
     const after = await purse(page);
 
     await page.goto('/#inventory');
-    await bagTile(page, LAMP).click();
-    await page.getByTestId(`inventory-sheet-sell-${LAMP}`).click();
+    await bagTile(page, BOUGHT).click();
+    await page.getByTestId(`inventory-sheet-sell-${BOUGHT}`).click();
     await expect(page.getByTestId('inventory-sell-modal')).toBeVisible();
     await page.screenshot({ path: `${OUT}/${info.project.name}-sell.png` });
     await page.getByTestId('inventory-sell-go').click();

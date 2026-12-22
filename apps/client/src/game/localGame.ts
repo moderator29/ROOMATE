@@ -336,8 +336,6 @@ interface LocalState {
   visiting: CharacterId | null;
   /** What that walk wants the legs to do this frame. */
   steer: MoveInput | null;
-  /** The sim minute the walk was last stepped, for the give-up test. */
-  approachMinute: number;
   actionEvent: ActionEvent | null;
   pendingEvent: EventInstance | null;
   eventOutcome: string | null;
@@ -603,7 +601,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     approach: null,
     visiting: null,
     steer: null,
-    approachMinute: 0,
     actionEvent: null,
     pendingEvent: null,
     eventOutcome: null,
@@ -1353,7 +1350,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return;
     }
     const approach = planApproach(home, here(), object, verb);
-    const step = stepApproach(approach, here(), 0);
+    const step = stepApproach(approach, here(), 0, obstacles);
     if (step.kind === 'stuck') {
       say(ACTION_COPY.cannotReach, nowMs);
       note('refuse', nowMs);
@@ -1366,7 +1363,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     state.approach = step.approach;
     state.steer = step.intent;
-    state.approachMinute = simMinute();
     note('approach', nowMs);
     push();
   }
@@ -1384,12 +1380,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   function planVisit(mate: CharacterId, at: { readonly x: number; readonly z: number }): void {
     /* No verb waits at the end of this one: `visiting` answers for it. */
-    const step = stepApproach(planApproach(home, here(), mateAsPlace(mate, at), 'sit'), here(), 0);
+    const step = stepApproach(
+      planApproach(home, here(), mateAsPlace(mate, at), 'sit'),
+      here(),
+      0,
+      obstacles,
+    );
     if (step.kind !== 'moving') return;
     state.approach = step.approach;
     state.visiting = mate;
     state.steer = step.intent;
-    state.approachMinute = simMinute();
   }
 
   /** True when the visit is settled for this frame and there is no more to step. */
@@ -1405,20 +1405,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   }
 
   /** One frame of the walk, driven by the mover's own position. */
-  function stepTowardsAction(nowMs: number): void {
+  function stepTowardsAction(walkedSeconds: number, nowMs: number): void {
     if (state.visiting !== null && visitSettled(state.visiting, nowMs)) return;
     const approach = state.approach;
     if (!approach) return;
-    const minute = simMinute();
-    // Clamped: one long frame is one step's worth of standing still, not
-    // three sim minutes of it. See APPROACH.maxStallStepMinutes.
-    const elapsed = Math.min(
-      Math.max(0, minute - state.approachMinute),
-      APPROACH.maxStallStepMinutes,
-    );
-    state.approachMinute = minute;
-
-    const step = stepApproach(approach, here(), elapsed);
+    /* The mover's own time, not the clock's: see `APPROACH.giveUpMinutes`. */
+    const elapsed = (walkedSeconds * 60) / CLOCK.secondsPerSimHour;
+    const step = stepApproach(approach, here(), elapsed, obstacles);
     if (step.kind === 'arrived') {
       const mate = state.visiting;
       clearApproach();
@@ -1936,7 +1929,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);
     },
-    onMove: (mover: MoverState) => {
+    onMove: (mover: MoverState, walkedSeconds: number) => {
       state.x = mover.x;
       state.z = mover.z;
       state.facing = mover.facing;
@@ -1957,7 +1950,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         note('cancel', nowMs);
         push();
       }
-      stepTowardsAction(nowMs);
+      stepTowardsAction(walkedSeconds, nowMs);
     },
     autoWalk: () => state.steer,
     interact: (objectId: string, verb: InteractionVerb) => {

@@ -1,24 +1,11 @@
 /**
- * Pause.
+ * Pause: a breath, and three doors.
  *
- * It used to be a dimmed screen with a Resume button on it, which teaches
- * nothing: a player who opened it because they were lost closed it just as
- * lost. The founder's note on 2026-12-07 was "pause can pause to see more
- * ways to understand the game", and `docs/FEEL.md` section 9 turns that into
- * the rule this screen is built to — pause is where you find out what is
- * owed, what is due, who lives here, what each of them wants, and where
- * everything is.
- *
- * So, in the order a lost player needs them: the way back in, the rent, the
- * job the game is asking for, one sentence if you are still stuck, the
- * people, the map of every screen, and only then the way out.
- *
- * Reading order is top to bottom, and the ways out are last, so the key
- * that ends the session is furthest from the one that resumes it.
- *
- * `Sheet` draws it from the bottom edge held upright and from the right side
- * on a wider window. Upright it also holds what the HUD's two rows have no
- * place for: playing together, Nosy, and hiding the buttons.
+ * It had become the drawer everything without a home went into: the rent,
+ * the week, the people, the pockets and a list of every screen. Each of
+ * those has its own place now (the Jar, the objective, Mates, his pockets,
+ * Places and the map), so what is left is read in one look: the way back in,
+ * where he stands, settings, help and the way out.
  */
 
 import { useState } from 'react';
@@ -27,9 +14,7 @@ import {
   Brush,
   CircleHelp,
   Compass,
-  Ear,
   EyeOff,
-  Smartphone,
   Gamepad2,
   Heart,
   House,
@@ -37,33 +22,33 @@ import {
   LifeBuoy,
   Play,
   Settings,
-  Users,
+  type IconComponent,
 } from '../../ui/icons/index.ts';
-import { isPrivateFlat, mp, t, tp } from '@roomate/content';
-import { Button, Sheet, useIsUpright } from '../../ui/index.ts';
-import { usePlayNet } from '../../net/play/playStore.ts';
-import { usePlace } from '../../world/place/placeStore.ts';
+import { formatNumber, t, tp } from '@roomate/content';
+import { formatClock } from '@roomate/sim';
+import { Button, Sheet } from '../../ui/index.ts';
+import { Icon, List, Row } from '../../kit/index.ts';
+import { useGameStore } from '../../game/store.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
-import { openPlaces } from '../../hud/phone/placesHome.ts';
 import { useHudHidden } from '../../hud/hudHidden.ts';
-import { useNosy } from '../../copilot/nosyStore.ts';
-import { Pockets } from '../parts/Pockets.tsx';
-import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
-import { WayMap } from './WayMap.tsx';
+import { needLabel, nextStep } from './nextStep.ts';
+import { rentStanding } from './rent.ts';
 import { MottoSignOff } from '../../motto/MottoSignOff.tsx';
 import styles from './pause.module.css';
 
-/** The four things a new player has to be told, in the order they need them. */
-const HELP: readonly {
+interface HelpLine {
   readonly id: string;
-  readonly icon: React.JSX.Element;
+  readonly icon: IconComponent;
   readonly line: string;
-}[] = [
-  { id: 'move', icon: <Gamepad2 size={18} strokeWidth={2.4} />, line: t('flat.help.move') },
-  { id: 'interact', icon: <Brush size={18} strokeWidth={2.4} />, line: t('flat.help.interact') },
-  { id: 'needs', icon: <Heart size={18} strokeWidth={2.4} />, line: t('flat.help.needs') },
-  { id: 'rent', icon: <HandCoins size={18} strokeWidth={2.4} />, line: t('flat.help.rent') },
+}
+
+/** The four things a new player has to be told, in the order they need them. */
+const HELP: readonly HelpLine[] = [
+  { id: 'move', icon: Gamepad2, line: t('flat.help.move') },
+  { id: 'interact', icon: Brush, line: t('flat.help.interact') },
+  { id: 'needs', icon: Heart, line: t('flat.help.needs') },
+  { id: 'rent', icon: HandCoins, line: t('flat.help.rent') },
 ];
 
 export interface PauseSheetProps {
@@ -75,6 +60,48 @@ export interface PauseSheetProps {
   readonly onLeave: () => void;
 }
 
+/** The hour he stopped at, and how long the rent leaves him. */
+function WhereHeStands(): React.JSX.Element {
+  const clock = useGameStore((s) => s.clock);
+  const daysUntilRent = useGameStore((s) => s.daysUntilRent);
+  const { balance, rentPaidThroughDay, rentMinor } = useGameStore((s) => s.household);
+  const { dueIn, late } = rentStanding({
+    day: clock.day,
+    daysUntilRent,
+    rentPaidThroughDay,
+    balance,
+    rentMinor,
+  });
+  let rent = tp('pause.rent.due', { days: formatNumber(dueIn) });
+  if (dueIn === 1) rent = tp('pause.rent.due.one');
+  if (dueIn <= 0) rent = tp('pause.rent.due.today');
+  if (late) rent = tp('pause.rent.late');
+  return (
+    <p className={styles.where} data-testid="pause-where">
+      <span>{tp('pause.day', { day: formatNumber(clock.day), clock: formatClock(clock) })}</span>
+      <span>{rent}</span>
+    </p>
+  );
+}
+
+/** One sentence for a player who still does not know what to do. */
+function NextStep(): React.JSX.Element {
+  const needs = useGameStore((s) => s.needs);
+  const { cleanliness, balance, rentMinor } = useGameStore((s) => s.household);
+  const step = nextStep({ needs, cleanliness, balance, rentMinor });
+  return (
+    <div className={styles.next} data-testid="pause-next">
+      <Icon icon={Compass} size="l" />
+      <p>
+        <strong>{tp('pause.next.title')}</strong>
+        {step.kind === 'need'
+          ? tp('pause.next.need', { need: needLabel(step.need) })
+          : tp(`pause.next.${step.kind}`)}
+      </p>
+    </div>
+  );
+}
+
 export function PauseSheet({
   open,
   onResume,
@@ -84,74 +111,72 @@ export function PauseSheet({
   const [helping, setHelping] = useState(false);
   const go = useRouter((s) => s.go);
   const resetTour = useProfile((s) => s.resetWelcome);
-  /* The offer the HUD's own chip makes on a wider window (`PlayNetBar`). */
-  const upright = useIsUpright();
-  const place = usePlace((s) => s.place);
-  const alone = usePlayNet((s) => !s.hosting && s.flatCode === null);
-  const canInvite = upright && alone && isPrivateFlat(place);
+
+  const close = (): void => {
+    setHelping(false);
+    onResume();
+  };
+  /** Shuts the sheet first, so the next screen never opens over it. */
+  const closeThen = (then: () => void) => (): void => {
+    close();
+    then();
+  };
 
   return (
     <Sheet
       open={open}
       title={helping ? t('flat.help.title') : tp('pause.title')}
-      onClose={() => {
-        setHelping(false);
-        onResume();
-      }}
+      onClose={close}
       testId="pause-sheet"
     >
       {helping ? (
         <div className={styles.stack} data-testid="pause-help">
+          <NextStep />
           <ul className={styles.help}>
             {HELP.map((item) => (
-              <li key={item.id} className={styles.helpRow}>
-                <span className={styles.helpIcon} aria-hidden="true">
-                  {item.icon}
-                </span>
-                <span>{item.line}</span>
+              <li key={item.id}>
+                <Icon icon={item.icon} size="l" />
+                {item.line}
               </li>
             ))}
           </ul>
-          {/* The tour, as an offer rather than a toll gate: it used to sit
-              between Play and the flat, eleven cards deep. */}
+          <List>
+            {/* Asked for again, given again: a tour that opened on its own
+                last card would be a button that does nothing. */}
+            <Row
+              icon={Compass}
+              title={tp('pause.tour')}
+              detail={tp('pause.tour.note')}
+              onClick={closeThen(() => {
+                resetTour();
+                go('welcome');
+              })}
+              testId="pause-tour"
+            />
+            {/* The request screen keeps the flat's place and the last thing
+                touched, so the report arrives with its context. */}
+            <Row
+              icon={LifeBuoy}
+              title={t('help.row')}
+              detail={t('help.row.line')}
+              onClick={closeThen(() => {
+                go('help');
+              })}
+              testId="pause-report"
+            />
+            <Row
+              icon={EyeOff}
+              title={tp('pause.hide')}
+              onClick={closeThen(() => {
+                if (!useHudHidden.getState().hidden) useHudHidden.getState().toggle();
+              })}
+              testId="pause-hide"
+            />
+          </List>
           <Button
             variant="secondary"
             block
-            icon={<Compass size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              // Asked for again, given again: a tour that opened on its own
-              // last card would be a button that does nothing.
-              resetTour();
-              setHelping(false);
-              onResume();
-              go('welcome');
-            }}
-            testId="pause-tour"
-          >
-            {tp('pause.tour')}
-          </Button>
-          <p className={styles.note}>{tp('pause.tour.note')}</p>
-          {/* Stuck in a way the four lines cannot fix: a bug, a player, a
-              question. The request screen keeps the flat's place and the
-              last thing touched, so the report arrives with its context. */}
-          <Button
-            variant="secondary"
-            block
-            icon={<LifeBuoy size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              setHelping(false);
-              onResume();
-              go('help');
-            }}
-            testId="pause-report"
-          >
-            {t('help.row')}
-          </Button>
-          <p className={styles.note}>{t('help.row.line')}</p>
-          <Button
-            variant="secondary"
-            block
-            icon={<ArrowLeft size={18} strokeWidth={2.6} />}
+            icon={<ArrowLeft size={18} />}
             onClick={() => {
               setHelping(false);
             }}
@@ -162,129 +187,33 @@ export function PauseSheet({
         </div>
       ) : (
         <div className={styles.stack}>
-          <Button
-            block
-            size="l"
-            icon={<Play size={18} strokeWidth={2.8} />}
-            onClick={onResume}
-            testId="pause-resume"
-          >
+          <WhereHeStands />
+          <Button block size="l" icon={<Play size={18} />} onClick={onResume} testId="pause-resume">
             {tp('pause.resume')}
           </Button>
-          {/* The two ways out sit at the top, not under seven cards (wave 90). */}
-          <div className={styles.topRow}>
-            <Button
-              variant="secondary"
-              block
-              icon={<Settings size={18} strokeWidth={2.6} />}
-              onClick={() => {
-                onResume();
-                onSettings();
-              }}
+          <List>
+            <Row
+              icon={Settings}
+              title={tp('pause.settings')}
+              onClick={closeThen(onSettings)}
               testId="pause-settings"
-            >
-              {tp('pause.settings')}
-            </Button>
-            <Button
-              variant="secondary"
-              block
-              icon={<House size={18} strokeWidth={2.6} />}
+            />
+            <Row
+              icon={CircleHelp}
+              title={tp('pause.help')}
               onClick={() => {
-                onResume();
-                onLeave();
+                setHelping(true);
               }}
+              testId="pause-help-open"
+            />
+            <Row
+              icon={House}
+              title={tp('pause.leave')}
+              detail={tp('pause.note')}
+              onClick={closeThen(onLeave)}
               testId="pause-leave"
-            >
-              {tp('pause.leave')}
-            </Button>
-          </div>
-
-          {canInvite ? (
-            <Button
-              variant="secondary"
-              block
-              icon={<Users size={18} strokeWidth={2.6} />}
-              onClick={() => {
-                onResume();
-                usePlayNet.getState().host();
-              }}
-              testId="pause-together"
-            >
-              {mp('net.open')}
-            </Button>
-          ) : null}
-
-          <p className={styles.lead}>{tp('pause.lead')}</p>
-
-          <RentCard onLeave={onResume} />
-          <TodayCard onLeave={onResume} />
-          <NextCard />
-          <section className={styles.pockets}>
-            <h3 className={styles.pocketsTitle}>{t('flat.pockets.title')}</h3>
-            <Pockets onUsed={onResume} />
-          </section>
-
-          <FlatCard onLeave={onResume} />
-
-          <section className={styles.ways}>
-            <h3 className={styles.pocketsTitle}>{tp('pause.ways.title')}</h3>
-            <WayMap onLeave={onResume} />
-          </section>
-
-          {/*
-            On a phone held sideways the top edge keeps three things: the
-            hour and the purse, the phone, and this menu (wave 53). The hide
-            key and Nosy's ear live here instead, one tap behind pause.
-          */}
-          <Button
-            variant="secondary"
-            block
-            icon={<Smartphone size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              openPlaces();
-            }}
-            testId="pause-places"
-          >
-            {tp('pause.places')}
-          </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<EyeOff size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              if (!useHudHidden.getState().hidden) useHudHidden.getState().toggle();
-            }}
-            testId="pause-hide"
-          >
-            {tp('pause.hide')}
-          </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<Ear size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              onResume();
-              useNosy.getState().setOpen(true, true);
-            }}
-            testId="pause-nosy"
-          >
-            {tp('pause.nosy')}
-          </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<CircleHelp size={18} strokeWidth={2.6} />}
-            onClick={() => {
-              setHelping(true);
-            }}
-            testId="pause-help-open"
-          >
-            {tp('pause.help')}
-          </Button>
-
-          <p className={styles.note}>{tp('pause.note')}</p>
+            />
+          </List>
           {/* Pause is the calm; the motto signs it off in small type. */}
           <MottoSignOff size="foot" />
         </div>

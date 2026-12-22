@@ -1,5 +1,6 @@
 import { ShoppingBag } from './icons/index.ts';
 import { formatCoins, SHELL_COPY } from '@roomate/content';
+import { Coin } from '../kit/index.ts';
 import { feedback } from './feedback.ts';
 import { useCountUp } from './useCountUp.ts';
 import styles from './CoinChip.module.css';
@@ -37,7 +38,7 @@ export function CoinChip({ amountMinor, onAdd, testId, label }: CoinChipProps): 
 
   return (
     <div className={styles.chip} data-testid={testId}>
-      <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+      <Coin className={styles.coin} />
       {label === undefined ? null : <span className={styles.label}>{label}</span>}
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (

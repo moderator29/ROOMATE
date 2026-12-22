@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
-import { IconButton } from '../kit/index.ts';
+import { IconButton, useGround, type GroundAsk } from '../kit/index.ts';
 import { X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { useOpenCloseFeedback } from './feedback.ts';
 import { SheetHandle } from './SheetHandle.tsx';
-import { useGround } from './useGround.ts';
 import { useDismissable } from './useDismissable.ts';
 import { usePresence } from './usePresence.ts';
 import styles from './Sheet.module.css';
@@ -21,8 +20,8 @@ export interface SheetProps {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly testId?: string;
-  /** Daylight at any hour. Left out, the game's clock decides (`useGround`). */
-  readonly finish?: 'light';
+  /** Left out, the city's lamps decide as it opens: daylight by day, ink at night. */
+  readonly ground?: GroundAsk;
   /**
    * A long list over the game: held upright it opens at half the height with
    * the list scrolling in it, and a pull up on the handle makes it tall.
@@ -52,11 +51,10 @@ export function Sheet({
   onClose,
   children,
   testId,
-  finish,
+  ground = 'clock',
   half = false,
 }: SheetProps): React.JSX.Element | null {
-  const hour = useGround();
-  const ground = finish === 'light' ? 'day' : hour;
+  const stands = useGround(ground, open);
   const panel = useDismissable(open, onClose);
   const { mounted, state } = usePresence(open, EXIT_MS);
   const [tall, setTall] = useState(false);
@@ -77,11 +75,11 @@ export function Sheet({
       <div
         className={cx(
           styles.panel,
-          ground === 'day' && styles.light,
+          stands['data-rm'] === 'day' && styles.light,
           half && !tall && styles.half,
           leaving && styles.panelOut,
         )}
-        data-rm={ground}
+        {...stands}
         role="dialog"
         aria-modal="true"
         aria-label={title}

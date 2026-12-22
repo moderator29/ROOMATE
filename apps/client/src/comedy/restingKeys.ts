@@ -9,6 +9,7 @@
  */
 
 import { useEffect } from 'react';
+import { useCardOwed } from './cardOwed.ts';
 import { useComedyView } from './useComedyView.ts';
 
 /** What rests: every HUD piece marked with it (`Hud.tsx`, the stick, Go). */
@@ -18,7 +19,7 @@ const RESTING = '[data-hud-rest]';
 const LIVE = '[data-hud-live]';
 
 export function useRestingKeys(): void {
-  const owed = useComedyView((s) => s.choice !== null);
+  const owed = useCardOwed();
   useEffect(() => {
     if (!owed) return;
     const stop = (event: Event): void => {

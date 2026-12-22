@@ -355,11 +355,11 @@
  * coins") for a screen reader, and the Jar's total lives in the phone.
  */
 
-/* The one coin: the crown coin in the gold disc. */
+/* The kit's one coin, at the size of the icons beside it. */
 .coinMark {
-  flex: none;
-  width: var(--icon);
-  height: var(--icon);
+  --rm-coin: var(--icon);
+
+  display: block;
 }
 
 .clockPill {
@@ -750,31 +750,6 @@
   margin: 0;
   font-size: var(--t-small);
   color: var(--id-text-soft);
-}
-
-.choice {
-  composes: row from '../ui/family.module.css';
-  display: grid;
-  grid-template-columns: 26px 1fr;
-  align-items: center;
-  gap: var(--s-3);
-  width: 100%;
-  padding: var(--s-3);
-  text-align: left;
-  font-size: var(--t-small);
-  animation: rise var(--dur-base) var(--ease) backwards;
-}
-
-.choiceNumber {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--id-ink-3);
-  color: var(--id-text);
-  font-family: var(--font-display);
-  font-weight: 800;
 }
 
 /* --- speech -------------------------------------------------------------- */
@@ -2099,6 +2074,16 @@
 }
 
 :global(:root[data-comedy-staged] [data-world-rest]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/*
+ * The room's own controls hang down the edge a card or a side sheet comes in
+ * on, so while anything is open they step right out rather than lie under it.
+ */
+:global(:root:is([data-comedy-staged], [data-places]) [data-hud-rest='aside']),
+:global(:root:has([aria-modal='true']) [data-hud-rest='aside']) {
   opacity: 0;
   visibility: hidden;
 }

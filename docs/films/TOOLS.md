@@ -50,3 +50,14 @@ Keep faces and anything that must be read between 16% and 72% of the height: a p
 - A take cut short goes on at its first missing frame. The frame before is drawn again and compared (50 dB); if it differs, the take starts over.
 - The finished film has exactly the frames it was planned with, -14 LUFS within half a unit and no peak over -1 dBTP, both measured on the finished file.
 - `join.ts` writes three contact sheets: a still a second, both sides of every cut, and the middle of every caption.
+
+## A second machine
+
+Shots do not depend on each other, so a list can be split. Whole shots only: never two halves of one shot on two machines.
+
+1. Pack the frozen build and send it: `tar czf game.tgz -C <parent> <build folder>`. It holds its own `REVISION`; nothing is built again on the other side.
+2. On the other machine: this repository at that revision, `pnpm install --frozen-lockfile`, Chromium for Playwright, `ffmpeg`. Then `npx tsx tools/film/serve.ts <build folder> 5301`.
+3. Give it its share: `npx tsx tools/film/take.ts --film world=<list.ts> --work <folder> --only shot-a,shot-b`.
+4. Bring back `<folder>/world/takes/*.mp4` with its `BUILD` file, and put the takes beside the others. `cmp` the two `BUILD` files first: they must be the same to the byte.
+
+A machine with a graphics card draws edges and shadows a shade differently from the software renderer. Give it all shots of one scene, look at both sides of the first join on the joins sheet, and if the difference shows, let one kind of machine draw the whole film.

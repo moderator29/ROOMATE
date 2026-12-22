@@ -353,7 +353,7 @@ export class FaceDriver {
     slots.d.set(n.mouthSkew, n.mouthWobble, mouth.teeth, n.tongue);
     slots.e.set(n.blush, n.sweat, Math.max(n.sauce, sauce), this.seconds);
     slots.f.x = peer;
-    slots.g.set(n.tears, n.sparkle, 0, 0);
+    slots.g.set(n.tears, n.sparkle, n.cheeksIn, 0);
   }
 }
 

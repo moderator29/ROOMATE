@@ -35,6 +35,7 @@ import {
   type Swing,
 } from './autoDoors.ts';
 import { bodiesHere } from './bodiesHere.ts';
+import { LEVER_HEIGHT_M, leverGeometry } from './props/doorLever.ts';
 import { clearAngle, type FloorSpot } from './leafClear.ts';
 import { fadeNearCamera } from './camera/wallFade.ts';
 
@@ -232,15 +233,15 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
             >
               <boxGeometry args={[span, tall, thickness]} />
             </mesh>
-            {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none.
-                It casts nothing: two centimetres of handle was a draw call a door in the shadow map. */}
+            {/* A black lever on both faces, at his elbow by the free edge; a cut leaf has none.
+                It casts nothing: a hand's breadth of handle was a draw call a door in the shadow map. */}
             {!door.cut && (
               <mesh
-                position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]}
+                position={[reach * (span - AUTO_DOOR.lever.edge), LEVER_HEIGHT_M - gap, 0]}
+                rotation={[0, reach === 1 ? 0 : Math.PI, 0]}
+                geometry={leverGeometry()}
                 material={materials.pull}
-              >
-                <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
-              </mesh>
+              />
             )}
             {/* The edge band the eye reads as a solid door rather than a board. */}
             <mesh position={[reach * (span - 0.004), tall / 2, 0]} material={materials.edge}>

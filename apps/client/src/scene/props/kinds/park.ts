@@ -43,7 +43,8 @@ function plank(colour: string, at: Vec3, size: Vec3): Part {
 export function parkBench(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const seatY = h * 0.47;
-  const slat = Math.min(0.1, d / 5);
+  /* Four slats from the back to the front edge: at a set width they hung 9 cm out over a shallow bench. */
+  const pitch = (d - 0.13) / 4;
   const ends: Part[] = [];
   for (const side of [-1, 1] as const) {
     const x = side * (w / 2 - 0.06);
@@ -56,7 +57,11 @@ export function parkBench(o: InteriorObjectDef): Part[] {
     );
   }
   const seat = [0, 1, 2, 3].map((i) =>
-    plank(PALETTE.woodWarm, [0, seatY, -d / 2 + 0.16 + i * (slat + 0.035)], [w - 0.08, 0.05, slat]),
+    plank(
+      PALETTE.woodWarm,
+      [0, seatY, -d / 2 + 0.12 + pitch * (i + 0.5)],
+      [w - 0.08, 0.05, pitch - 0.03],
+    ),
   );
   const back = [0, 1, 2].map((i) =>
     plank(PALETTE.woodWarm, [0, seatY + 0.16 + i * 0.15, -d / 2 + 0.11], [w - 0.08, 0.11, 0.05]),

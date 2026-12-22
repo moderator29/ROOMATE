@@ -53,7 +53,10 @@ export function StyleFrame(): React.JSX.Element {
     }),
     [scene.struck],
   );
-  const objects = useMemo(() => [...set.objects, ...scene.dressing], [set, scene.dressing]);
+  const room = useMemo(
+    () => ({ ...set, objects: [...set.objects, ...scene.dressing] }),
+    [set, scene.dressing],
+  );
   return (
     <div style={{ height: '100%' }} data-testid="style-frame">
       <HouseScene
@@ -67,7 +70,7 @@ export function StyleFrame(): React.JSX.Element {
         }
         outside="winter"
       >
-        <DirectedStage scene={scene} objects={objects} />
+        <DirectedStage scene={scene} room={room} />
         <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
       </HouseScene>
     </div>

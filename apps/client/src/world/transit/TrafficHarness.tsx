@@ -9,7 +9,7 @@
  * puts vehicles on it.
  *
  * `?hours=` the sim hour, `?view=` street or block, `?walker=1` stands a
- * raccoon-sized blocker in the carriageway so the stopping can be seen,
+ * raccoon in the carriageway so the stopping can be seen,
  * `?panel=off` takes the read-out away for a clean picture; `?eye=` six
  * numbers, the camera and the point it looks at, stands it anywhere.
  */
@@ -26,6 +26,7 @@ import {
 } from '@roomate/content';
 import { trafficCapacity } from '@roomate/sim';
 import { generateDistrict } from '@roomate/world';
+import { CharacterRig, useStaticMotion } from '../../scene/CharacterRig.tsx';
 import { DistrictView } from '../DistrictView.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
@@ -125,6 +126,13 @@ export function TrafficHarness(): React.JSX.Element {
     blocker ? [blockerAt] : [],
   );
 
+  /* Facing the far kerb. */
+  const crossing = useStaticMotion(
+    blockerAt.x,
+    blockerAt.z,
+    (Math.atan2(street.dirZ, -street.dirX) * 180) / Math.PI,
+  );
+
   const [cost, setCost] = useState<RenderCost | null>(null);
   const [sample, setSample] = useState<TrafficSample | null>(null);
 
@@ -171,12 +179,7 @@ export function TrafficHarness(): React.JSX.Element {
           viewerRef={viewerRef}
           onSample={setSample}
         />
-        {blocker ? (
-          <mesh position={[blockerAt.x, 0.5, blockerAt.z]}>
-            <boxGeometry args={[0.7, 1, 0.5]} />
-            <meshLambertMaterial color="#6b5a46" flatShading />
-          </mesh>
-        ) : null}
+        {blocker ? <CharacterRig characterId="freeloader" motion={crossing} framed /> : null}
         <WorldLens />
         <Measure onSample={setCost} />
       </Canvas>

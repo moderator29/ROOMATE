@@ -29,14 +29,22 @@ import {
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
-import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CHARACTERS,
+  REST,
+  SEAT_BODY_DEFAULT,
+  isAuthoredClip,
+  seatBody,
+} from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
 import { findArms, restPaws } from '../pawGrip.ts';
-import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from '../seatedLegs.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
+import { onTheMark } from './onTheMark.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');
 
@@ -52,6 +60,10 @@ export interface PosedBody {
 }
 
 export interface LoadedBody {
+  /** The clips in the model's own file. */
+  /** Every clip he can play, the authored ones too. */
+  readonly has: ReadonlySet<string>;
+  readonly own: readonly { readonly name: string; readonly seconds: number }[];
   /** The body in a clip at a time: an authored clip by name, or one of the file's own. */
   pose(clip: string, seconds?: number): PosedBody;
   /** The body sat on a seat as `CharacterRig` sits it, in the room the frame is in. */
@@ -88,7 +100,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   mendWeights(gltf.scene);
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [
-    ...gltf.animations,
+    ...onTheMark(gltf.animations),
     ...authoredClips(gltf.scene, gltf.animations),
   ];
   const scene = cloneSkeleton(gltf.scene);
@@ -124,14 +136,18 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const who = CHARACTERS.find(({ model }) => model === url);
+  const { back: backReach } = who === undefined ? SEAT_BODY_DEFAULT : seatBody(who.id);
   const arms = findArms((name) => scene.getObjectByName(name.replace(':', '')));
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
   let ankleOver = 0;
+  let soles: Sole[] = [];
   posedIn('idle', 0, () => {
     applyNormalisation(wrapper, measureNormalisation(wrapper));
     root.updateMatrixWorld(true);
     ankleOver = at(legs[0]?.foot).y;
+    soles = readSoles(legs, root);
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
@@ -164,6 +180,8 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   return {
+    has: new Set(clips.map((clip) => clip.name)),
+    own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>
       posedIn(name, seconds, () =>
         readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),
@@ -176,13 +194,14 @@ export async function loadBody(url: string): Promise<LoadedBody> {
           ahead: hip.z,
           aside: hip.x,
           thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
+          back: backReach,
         });
         root.position.set(origin.x, origin.y, origin.z);
         root.rotation.y = frame.facing;
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
-        bendLegs(legs, facing, 1, floor + ankleOver);
+        bendLegs(legs, facing, 1, floor + ankleOver, soles);
         if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
         const out = readBody(true);
         root.position.set(0, 0, 0);

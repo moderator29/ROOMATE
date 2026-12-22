@@ -31,6 +31,38 @@ export function findLegs(find: (name: string) => Object3D | undefined): Leg[] {
   return legs.length === 2 ? legs : [];
 }
 
+/** One foot as he stands on it: which way it is turned, and how far its toes reach. */
+export interface Sole {
+  /** The foot's turn with him facing +z. */
+  readonly turn: Quaternion;
+  /** Ankle to the front of the foot or shoe, in metres. */
+  readonly reach: number;
+  /** This ankle over the left one, metres: a boot need not match its fellow. */
+  readonly above: number;
+}
+
+/** The shoe goes on past the toe joint: ankle to tip, over ankle to joint. */
+const TIP_PAST_TOE = 1.9;
+
+/**
+ * Both soles, read while he stands with them flat. `root` is what turns to
+ * face where he faces, so the reading holds whichever way that is.
+ */
+export function readSoles(legs: readonly Leg[], root: Object3D): Sole[] {
+  const facing = root.getWorldQuaternion(new Quaternion()).invert();
+  const left = legs[0]?.foot.getWorldPosition(new Vector3()).y ?? 0;
+  return legs.map(({ foot }) => {
+    const toe = foot.children[0];
+    const joint =
+      toe === undefined ? 0 : toe.getWorldPosition(b).distanceTo(foot.getWorldPosition(a));
+    return {
+      turn: foot.getWorldQuaternion(new Quaternion()).premultiply(facing),
+      reach: joint * TIP_PAST_TOE,
+      above: foot.getWorldPosition(a).y - left,
+    };
+  });
+}
+
 /** How far below level the thigh rests, in radians, feet down and feet off the floor. */
 const THIGH_DROP = 0.05;
 const THIGH_HANG = 0.2;
@@ -55,7 +87,7 @@ const world = new Quaternion();
 const parent = new Quaternion();
 
 /** Turns `bone` so the line from it to `child` points along `target`. */
-export function aim(bone: Object3D, child: Object3D, target: Vector3, weight: number): void {
+function aim(bone: Object3D, child: Object3D, target: Vector3, weight: number): void {
   bone.getWorldPosition(a);
   child.getWorldPosition(b);
   from.subVectors(b, a);
@@ -79,6 +111,7 @@ const HANG_FULL_M = 0.08;
 /** How far the knees open to each side, as a share of the thigh. */
 const KNEE_SPLAY = 0.2;
 
+const UP = new Vector3(0, 1, 0);
 const side = new Vector3();
 const knee = new Vector3();
 const footWas = [new Quaternion(), new Quaternion()] as const;
@@ -91,20 +124,24 @@ const footWas = [new Quaternion(), new Quaternion()] as const;
  * low seat a hanging shin would go through the floor, so with `ankleY`, the
  * height his ankles are at when his soles are down, each shin swings out in
  * front just enough to stand its foot on the floor instead. A foot that
- * reaches the floor keeps the way the clip held it, so a flat sole stays
- * flat; one that does not hangs, toes down.
+ * reaches the floor lies on it as it does when he stands (`soles`, or the
+ * way the clip held it where nobody read them); one that does not hangs,
+ * toes down, and never further down than there is air under it.
  */
 export function bendLegs(
   legs: readonly Leg[],
   forward: Vector3,
   weight: number,
   ankleY = -Infinity,
+  soles?: readonly Sole[],
 ): void {
   if (weight <= 0.001) return;
   ahead.copy(forward).setY(0).normalize();
   side.set(ahead.z, 0, -ahead.x);
   legs.forEach((leg, index) => {
     const which = index === 0 ? 0 : 1;
+    const sole = soles?.[which];
+    const downY = ankleY + (sole?.above ?? 0);
     const was = footWas[which];
     leg.foot.getWorldQuaternion(was);
     leg.thigh.getWorldPosition(a);
@@ -112,7 +149,7 @@ export function bendLegs(
     leg.foot.getWorldPosition(b);
     const shinLength = knee.distanceTo(b);
     /* 0 with a foot on the floor, 1 with the whole ankle's drop under it. */
-    const air = MathUtils.clamp((a.y - shinLength - ankleY) / HANG_FULL_M, 0, 1);
+    const air = MathUtils.clamp((a.y - shinLength - downY) / HANG_FULL_M, 0, 1);
     const thighDrop = MathUtils.lerp(THIGH_DROP, THIGH_HANG, air);
     want
       .copy(ahead)
@@ -122,14 +159,20 @@ export function bendLegs(
       .normalize();
     aim(leg.thigh, leg.shin, want, weight);
     leg.shin.getWorldPosition(knee);
-    const reach = MathUtils.clamp((knee.y - ankleY) / Math.max(1e-4, shinLength), 0, 1);
+    const reach = MathUtils.clamp((knee.y - downY) / Math.max(1e-4, shinLength), 0, 1);
     const drop = Math.min(reach, Math.cos(SHIN_AHEAD[which] * air));
     want
       .copy(ahead)
       .multiplyScalar(Math.sqrt(1 - drop * drop))
       .setY(-drop);
     aim(leg.shin, leg.foot, want, weight);
-    if (air > 0) was.premultiply(turn.setFromAxisAngle(side, TOES_DOWN[which] * air));
+    let droop = TOES_DOWN[which] * air;
+    if (sole !== undefined) {
+      was.setFromAxisAngle(UP, Math.atan2(ahead.x, ahead.z)).multiply(sole.turn);
+      const under = Math.max(0, leg.foot.getWorldPosition(b).y - downY);
+      droop = Math.min(droop, Math.asin(Math.min(1, under / Math.max(sole.reach, 1e-4))));
+    }
+    if (droop > 0) was.premultiply(turn.setFromAxisAngle(side, droop));
     turnTo(leg.foot, was, weight);
   });
 }

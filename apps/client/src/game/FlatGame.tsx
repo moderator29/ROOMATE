@@ -679,7 +679,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {

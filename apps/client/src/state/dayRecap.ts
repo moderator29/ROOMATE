@@ -13,7 +13,7 @@
  * flat.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { z } from 'zod';
 import {
@@ -30,6 +30,7 @@ import {
   t,
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
+import { roomHousehold } from '../net/household.ts';
 import { useProfile } from './profile.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
@@ -294,15 +295,6 @@ export function dayTurned(before: ClockSample, now: ClockSample): boolean {
   return now.day === before.day + 1 && now.minuteOfDay < before.minuteOfDay;
 }
 
-/**
- * Watches the sim for a day turning, for as long as the flat is on screen.
- *
- * Roommate activity is sampled rather than totalled: the store only ever
- * reports what each of them is doing right now, so the recap counts those
- * readings and reports whichever activity each of them spent most of the day
- * on. It is an observation, which is exactly what the player's own evening
- * would be.
- */
 export interface WeekSummary {
   /** The sim day the lease week ended on. */
   readonly endDay: number;
@@ -388,6 +380,11 @@ export interface SummariseInput {
   readonly mates: readonly { readonly id: string; readonly name: string; readonly doing: string }[];
   /** The jar's movements, in the order they were seen. */
   readonly ledger: readonly LedgerLine[];
+  /**
+   * What the server has already paid for the day, when the server is the one
+   * that pays. Left out, this device pays its own bonus for a clean day.
+   */
+  readonly serverBonusMinor?: number;
 }
 
 /**
@@ -405,7 +402,8 @@ export function summariseDay(input: SummariseInput): DaySummary {
     rentMinor: input.rentMinor ?? ECONOMY.rentAmount,
   });
   const { grade, line } = gradeFor(score, input.began.day);
-  const bonus = input.cleanliness >= ECONOMY.grimyBelow ? PURSE.dayBonus : 0;
+  const ownBonus = input.cleanliness >= ECONOMY.grimyBelow ? PURSE.dayBonus : 0;
+  const bonus = input.serverBonusMinor ?? ownBonus;
 
   return {
     day: input.began.day,
@@ -486,87 +484,103 @@ const LEDGER_LABEL = {
   household: 'Somebody in the flat',
 } as const;
 
-export function useDayWatch(): void {
-  const record = useDayRecap((s) => s.record);
-  const addCoins = useProfile((s) => s.addCoins);
-  const addStats = useProfile((s) => s.addStats);
-  const start = useRef<Reading>(reading(useGameStore.getState()));
-  const tally = useRef(new Map<string, Map<string, number>>());
-  const ledger = useRef<LedgerLine[]>([]);
-  const seen = useRef<Reading>(reading(useGameStore.getState()));
-  const seenClock = useRef<ClockSample>(useGameStore.getState().clock);
-  const lastAction = useRef<string | null>(null);
-  const lastOutcome = useRef<string | null>(null);
+/**
+ * Watches the sim for a day turning, and settles the day that ended.
+ *
+ * Roommate activity is sampled rather than totalled: the store only ever
+ * reports what each of them is doing right now, so the recap counts those
+ * readings and reports whichever activity each of them spent most of the day
+ * on. It is an observation, which is exactly what the player's own evening
+ * would be.
+ *
+ * One side pays the day's bonus. In a flat whose room pays it, or on a day a
+ * room has already paid for, the coins are in the player's purse on the
+ * server and this device only reports them. Everywhere else it pays them.
+ */
+export function watchDays(): () => void {
+  let start: Reading = reading(useGameStore.getState());
+  let tally = new Map<string, Map<string, number>>();
+  let ledger: LedgerLine[] = [];
+  let seen: Reading = reading(useGameStore.getState());
+  let seenClock: ClockSample = useGameStore.getState().clock;
+  let lastAction: string | null = null;
+  let lastOutcome: string | null = null;
 
-  useEffect(() => {
-    const unsubscribe = useGameStore.subscribe((state) => {
-      // Watch the jar between pushes, so the recap can show where the day's
-      // money actually went rather than one number for the whole day.
-      const sample = reading(state);
-      const before = seenClock.current;
-      seenClock.current = state.clock;
-      const outcomeChanged = state.eventOutcome !== lastOutcome.current;
-      if (state.action !== null) lastAction.current = state.action.label;
-      if (sample.balance !== seen.current.balance && sample.day === seen.current.day) {
-        ledger.current = [
-          ...ledger.current,
-          {
-            minute: Math.round(state.clock.minuteOfDay),
-            ...ledgerLabel(state, seen.current, sample, lastAction.current, outcomeChanged),
-            amount: sample.balance - seen.current.balance,
-          },
-        ].slice(-LEDGER_MAX);
-        lastAction.current = state.action === null ? null : lastAction.current;
-      }
-      lastOutcome.current = state.eventOutcome;
-      seen.current = sample;
+  return useGameStore.subscribe((state) => {
+    // Watch the jar between pushes, so the recap can show where the day's
+    // money actually went rather than one number for the whole day.
+    const sample = reading(state);
+    const before = seenClock;
+    seenClock = state.clock;
+    const outcomeChanged = state.eventOutcome !== lastOutcome;
+    if (state.action !== null) lastAction = state.action.label;
+    if (sample.balance !== seen.balance && sample.day === seen.day) {
+      ledger = [
+        ...ledger,
+        {
+          minute: Math.round(state.clock.minuteOfDay),
+          ...ledgerLabel(state, seen, sample, lastAction, outcomeChanged),
+          amount: sample.balance - seen.balance,
+        },
+      ].slice(-LEDGER_MAX);
+      lastAction = state.action === null ? null : lastAction;
+    }
+    lastOutcome = state.eventOutcome;
+    seen = sample;
 
-      for (const mate of state.roommates) {
-        if (mate.doing === '') continue;
-        const counts = tally.current.get(mate.id) ?? new Map<string, number>();
-        counts.set(mate.doing, (counts.get(mate.doing) ?? 0) + 1);
-        tally.current.set(mate.id, counts);
-      }
+    for (const mate of state.roommates) {
+      if (mate.doing === '') continue;
+      const counts = tally.get(mate.id) ?? new Map<string, number>();
+      counts.set(mate.doing, (counts.get(mate.doing) ?? 0) + 1);
+      tally.set(mate.id, counts);
+    }
 
-      const now = reading(state);
-      const began = start.current;
-      if (now.day <= began.day) {
-        // Still the same day, or a fresh game that has reset the clock.
-        if (now.day < began.day) start.current = now;
-        return;
-      }
-      if (!dayTurned(before, state.clock)) {
-        // The clock was set, not run: start the day from here.
-        start.current = now;
-        tally.current = new Map();
-        ledger.current = [];
-        return;
-      }
+    const now = reading(state);
+    const began = start;
+    if (now.day <= began.day) {
+      // Still the same day, or a fresh game that has reset the clock.
+      if (now.day < began.day) start = now;
+      return;
+    }
+    if (!dayTurned(before, state.clock)) {
+      // The clock was set, not run: start the day from here.
+      start = now;
+      tally = new Map();
+      ledger = [];
+      return;
+    }
 
-      const summary = summariseDay({
-        began,
-        now,
-        cleanliness: state.household.cleanliness,
-        needs: state.needs,
-        daysUntilRent: state.daysUntilRent,
-        rentMinor: state.household.rentMinor,
-        mates: mostSeen(tally.current, state.roommates),
-        ledger: ledger.current,
-      });
-
-      record(summary);
-      if (summary.purseEarned > 0) addCoins(summary.purseEarned, t('jar.note.cut'));
-      addStats({
-        daysSurvived: 1,
-        choresDone: summary.choresDone,
-        ...(summary.rentPaid ? { rentPaid: 1 } : {}),
-        coinsEarnedMinor: summary.purseEarned,
-      });
-
-      start.current = now;
-      tally.current = new Map();
-      ledger.current = [];
+    const serverBonusMinor = roomHousehold.takeBonusPaidMinor();
+    const serverPays = roomHousehold.live || serverBonusMinor > 0;
+    const summary = summariseDay({
+      began,
+      now,
+      cleanliness: state.household.cleanliness,
+      needs: state.needs,
+      daysUntilRent: state.daysUntilRent,
+      rentMinor: state.household.rentMinor,
+      mates: mostSeen(tally, state.roommates),
+      ledger,
+      ...(serverPays ? { serverBonusMinor } : {}),
     });
-    return unsubscribe;
-  }, [record, addCoins, addStats]);
+
+    useDayRecap.getState().record(summary);
+    const ownPay = summary.purseEarned - (serverPays ? serverBonusMinor : 0);
+    if (ownPay > 0) useProfile.getState().addCoins(ownPay, t('jar.note.cut'));
+    useProfile.getState().addStats({
+      daysSurvived: 1,
+      choresDone: summary.choresDone,
+      ...(summary.rentPaid ? { rentPaid: 1 } : {}),
+      coinsEarnedMinor: summary.purseEarned,
+    });
+
+    start = now;
+    tally = new Map();
+    ledger = [];
+  });
+}
+
+/** `watchDays`, for as long as the component that calls it is on screen. */
+export function useDayWatch(): void {
+  useEffect(() => watchDays(), []);
 }

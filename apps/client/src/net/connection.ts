@@ -83,6 +83,7 @@ import { serverUrl } from './config.ts';
 import { holds } from './holds.ts';
 import { roomFlatmates } from './flatmates.ts';
 import { devices } from './devices.ts';
+import { roomHousehold } from './household.ts';
 
 const ROOM_NAME = 'house';
 
@@ -537,6 +538,7 @@ export class HouseConnection {
     holds.bind(room);
     roomFlatmates.bind(room);
     devices.bind(room);
+    roomHousehold.bind(room);
 
     // The SDK reconnects by itself, but only once a room has been up for five
     // seconds. A player who loses signal in a lift ten seconds after joining
@@ -742,6 +744,7 @@ export class HouseConnection {
       holds.bind(null);
       roomFlatmates.bind(null);
       devices.bind(null);
+      roomHousehold.bind(null);
       if (this.#closed) return;
       if (code === 4290) {
         this.#setStatus('failed', {
@@ -983,6 +986,7 @@ export class HouseConnection {
     holds.bind(null);
     roomFlatmates.bind(null);
     devices.bind(null);
+    roomHousehold.bind(null);
     this.#setStatus('idle');
     if (room) await room.leave(true);
   }

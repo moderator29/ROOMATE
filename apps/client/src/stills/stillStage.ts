@@ -57,6 +57,16 @@ export interface StillActor {
   readonly worn?: Outfit;
 }
 
+/** The World's red chair (`film4/ChairProp.tsx`): where its feet are, and how it is held. */
+export interface StageChair {
+  readonly at: Vec3;
+  /** Degrees about the upright: 0, its front is to +Z. */
+  readonly turn: number;
+  /** Degrees its front goes down, and its right side. */
+  readonly tilt?: number;
+  readonly roll?: number;
+}
+
 /** A ploughed ridge of snow, for the foreground of a winter street. */
 export interface StillBank {
   readonly x: number;
@@ -82,6 +92,7 @@ export interface StillSpec {
   readonly cam?: StillLens;
   readonly cast?: readonly StillActor[];
   readonly banks?: readonly StillBank[];
+  readonly chair?: StageChair;
   /** The food pilot: on the floor, or in a paw. */
   readonly food?: readonly StillFood[];
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */

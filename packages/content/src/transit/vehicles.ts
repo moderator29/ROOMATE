@@ -590,25 +590,37 @@ export const DRIVING = {
  * going somewhere, and it comes back to the bonnet the moment it stops.
  */
 export const DRIVE_VIEW = {
-  /** Seconds of travel the camera looks ahead by, at full speed. */
-  leadSeconds: 1.35,
-  /** The most it ever runs ahead, in metres, whatever the vehicle. */
-  leadMaxM: 9,
-  /** How quickly the lead eases in and out, in milliseconds. */
-  leadEaseMs: 420,
-  /** Metres above the road the camera aims while driving. */
+  /** Metres above the road that stand for the car, for whatever watches it. */
   aimHeightM: 1.1,
   /**
-   * The chase view. On foot the street camera sits a few metres behind a
-   * raccoon; behind a car that is a frame full of door. So while he drives
-   * the arm is this many times longer and tipped this much further down,
-   * eased in as he gets in and out again as he steps out, and the bearing
-   * comes round behind the car this quickly.
+   * The chase view (`apps/client/src/world/transit/chase.ts`): a lens on a
+   * stiff arm behind the car. Measured on the hatchback on 22 December: low
+   * enough to look in under the back edge of the roof, high enough to see
+   * over the boot, so his head is in the rear window and the road is ahead.
+   * `backM` and `upM` are from the middle of the car on the road, for a car
+   * `carM` long; a longer one takes the arm back by the difference.
    */
-  chaseDistanceScale: 2.2,
-  chasePitchLiftDeg: 7,
-  chaseEaseMs: 700,
-  chaseYawEaseMs: 420,
+  chase: {
+    carM: 4.6,
+    /** A phone held upright, and a wide screen; between them it is blended. */
+    upright: { backM: 9.2, upM: 2.6, pitchDeg: 10.3, fov: 70 },
+    wide: { backM: 6.4, upM: 2.2, pitchDeg: 8.5, fov: 55 },
+    /** Flat out it sits this much further back, and opens this many degrees. */
+    paceArm: 0.14,
+    paceFovDeg: 6,
+    paceEaseMs: 650,
+    /** Coming round behind the car in a corner, and coming in as he gets in. */
+    turnMs: 420,
+    easeMs: 700,
+    /** Backing faster than this for this long, it looks out of the back; going forward again, it comes round. */
+    backMps: 0.6,
+    backSeconds: 0.7,
+    /** Never nearer the bodywork than this; with no room for it, over the roof by `roofM`. */
+    offCarM: 0.7,
+    roofM: 0.45,
+    /** With a wall behind, the arm is never shorter than this share. */
+    shortest: 0.3,
+  },
   /**
    * How far below the sim's eye line the driver's own origin is put, in
    * metres.

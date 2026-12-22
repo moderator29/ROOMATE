@@ -84,14 +84,6 @@ export const DRIVE_FEEL = {
     roadM: 0.0035,
     roadWaveM: [3.1, 1.27] as const,
   },
-  /** The view breathes: it sits back and opens up with speed, and settles as he slows. */
-  breathe: {
-    /** Degrees of view added flat out. */
-    fovDeg: 7,
-    /** The arm longer by this share flat out. */
-    arm: 0.16,
-    easeMs: 650,
-  },
   /**
    * What the car leaves in the air. Exhaust shows in the cold only, thick
    * while it idles and in one good puff as it pulls away; a wet road throws

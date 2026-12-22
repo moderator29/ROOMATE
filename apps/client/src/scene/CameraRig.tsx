@@ -38,7 +38,6 @@ import {
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
-  DRIVE_FEEL,
   DRIVE_VIEW,
   ROOM_FRAME,
   INTERIOR_KIT,
@@ -65,7 +64,6 @@ import {
   farPlaneFor,
   followFraction,
   pitchForAspect,
-  streetBearing,
 } from './cameraFraming.ts';
 import {
   STREET_REST,
@@ -86,6 +84,13 @@ import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import { registerPlayCamera } from './nearFade.ts';
+import {
+  LOOK_AHEAD,
+  chaseLens,
+  chaseShot,
+  clearOfCar,
+  stepLookBack,
+} from '../world/transit/chase.ts';
 import './worldMarks.css';
 
 /**
@@ -257,8 +262,11 @@ export function CameraRig({
   const easedDistance = useRef<number | null>(null);
   /** The push-in while a chore runs, eased in and out. */
   const easedPush = useRef(1);
-  /** How far into the chase view the camera is, 0 on foot to 1 at the wheel. */
+  /** How far into the chase view the camera is, 0 on foot to 1 at the wheel; and how it is turned. */
   const chase = useRef(0);
+  const chaseWay = useRef(0);
+  const chaseClear = useRef(1);
+  const lookingBack = useRef(LOOK_AHEAD);
   /** How near flat out the drive is, eased: the view opens up with it. */
   const pace = useRef(0);
   /** The last world-mark opacity written to the document. */
@@ -391,19 +399,7 @@ export function CameraRig({
       // camera: the stop still decides the framing and the clamps still have
       // the last word, so no view can put the lens inside a wall or lose the
       // raccoon off the end of the screen.
-      /* At the wheel the view pulls back and tips down to a chase view, eased both ways. */
-      const chaseWanted = outdoors && driveView.active ? 1 : 0;
-      chase.current = reducedMotion
-        ? chaseWanted
-        : chase.current +
-          (chaseWanted - chase.current) * (1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chaseEaseMs));
-      pitch = Math.min(
-        Math.max(
-          framing.pitch + view.pitchOffset + DRIVE_VIEW.chasePitchLiftDeg * chase.current,
-          4,
-        ),
-        88,
-      );
+      pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
       /*
        * Indoors, a room smaller than the frame brings the camera in until it
        * fills it: a bedroom shot is the bedroom, not the building's outside
@@ -430,15 +426,6 @@ export function CameraRig({
           (fitWanted - fit.current) * (1 - Math.exp((-delta * 1000) / ROOM_FRAME.fitEaseMs));
       const fitted = framing.distance * easedPush.current * view.distanceScale * fit.current;
       framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
-      /* The chase arm is measured for a car, not for a raccoon's readable size. */
-      framed *= 1 + (DRIVE_VIEW.chaseDistanceScale - 1) * chase.current;
-      /* It breathes with the pace: a little further back and a little wider flat out. */
-      const breathe = DRIVE_FEEL.breathe;
-      const paceWanted = driveView.active && !reducedMotion ? driveView.pace : 0;
-      pace.current +=
-        (paceWanted - pace.current) * (1 - Math.exp((-delta * 1000) / breathe.easeMs));
-      framed *= 1 + breathe.arm * pace.current;
-      fov += breathe.fovDeg * pace.current;
       /*
        * The low indoor camera: an arm from his chest, as long as the stop
        * asks, held under the ceiling and inside the flat. Blended into the
@@ -562,17 +549,11 @@ export function CameraRig({
        */
       const behind = (playerFacing.radians * 180) / Math.PI + 180;
       const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
-      /* A car has no "walking towards the camera": back on the stick is the
-         brake, so the view stays behind the car all the way round a corner. */
-      if (
-        followYaw.current === null ||
-        driveView.active ||
-        facingAway <= CAMERA_STREET.followWithinDegrees
-      ) {
+      if (followYaw.current === null || facingAway <= CAMERA_STREET.followWithinDegrees) {
         followYaw.current = behind;
       }
       wantedYaw = followYaw.current;
-      yawEaseMs = driveView.active ? DRIVE_VIEW.chaseYawEaseMs : CAMERA_STREET.yawEaseMs;
+      yawEaseMs = CAMERA_STREET.yawEaseMs;
     }
     /*
      * Outdoors, a fixed bearing is a frame of wall as often as it is a
@@ -581,25 +562,38 @@ export function CameraRig({
      */
     if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
       const now = performance.now();
-      if (driveView.active || now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
+      if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
         yawCheckedAt.current = now;
         const wanted = wantedYaw;
-        streetYaw.current = streetBearing(driveView.active, wanted, () =>
-          openCameraYaw(
-            blockers,
-            { x: look.current.x, y: look.current.y, z: look.current.z },
-            framed,
-            pitch,
-            [wanted, wanted + 90, wanted + 180, wanted + 270],
-            streetYaw.current,
-          ),
+        streetYaw.current = openCameraYaw(
+          blockers,
+          { x: look.current.x, y: look.current.y, z: look.current.z },
+          framed,
+          pitch,
+          [wanted, wanted + 90, wanted + 180, wanted + 270],
+          streetYaw.current,
         );
       }
       wantedYaw = streetYaw.current;
       /* The house view holds its bearing with no easing at all, because
          indoors it never changes. Out here it does. */
-      if (!driveView.active) yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
+      yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
     }
+    /*
+     * At the wheel the nose decides, corners and all, or the boot while he
+     * backs: never an open quarter, which kept looking at the car's door.
+     */
+    if (outdoors && driveView.active) {
+      const { car, speedMps } = driveView;
+      lookingBack.current = stepLookBack(lookingBack.current, speedMps, delta);
+      const nose = (car.facing * 180) / Math.PI + (lookingBack.current.back ? 180 : 0);
+      if (chase.current === 0) chaseWay.current = easedYaw.current + 180;
+      const turn = ((((nose - chaseWay.current + 540) % 360) + 360) % 360) - 180;
+      chaseWay.current +=
+        turn * (reducedMotion ? 1 : 1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chase.turnMs));
+      wantedYaw = chaseWay.current - 180;
+      yawEaseMs = 0;
+    } else lookingBack.current = LOOK_AHEAD;
     /*
      * The player's own turn, on top of whatever bearing the rig wants. It
      * stays while he stands; once he has been walking a while it eases back,
@@ -683,6 +677,48 @@ export function CameraRig({
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
     camera.lookAt(look.current);
+
+    /* The chase view, laid over the view on foot and eased in and out of it (`transit/chase.ts`). */
+    const riding = outdoors && driveView.active && shot === null;
+    const chaseEase = reducedMotion ? 1 : 1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chase.easeMs);
+    chase.current += ((riding ? 1 : 0) - chase.current) * chaseEase;
+    if (!riding && chase.current < 0.002) chase.current = 0;
+    if (chase.current > 0 && 'isPerspectiveCamera' in camera) {
+      const paceWanted = riding && !reducedMotion ? driveView.pace : 0;
+      pace.current +=
+        (paceWanted - pace.current) * (1 - Math.exp((-delta * 1000) / DRIVE_VIEW.chase.paceEaseMs));
+      const { car } = driveView;
+      const lens = chaseLens(aspect, pace.current, car.length);
+      const bearing = ((easedYaw.current + 180) * Math.PI) / 180;
+      /* The buildings behind it: the arm comes in fast and goes out slowly. */
+      const wanted = clearCameraFraction(
+        blockers ?? [],
+        { x: car.x, y: lens.upM, z: car.z },
+        { x: -Math.sin(bearing) * lens.backM, y: 0, z: -Math.cos(bearing) * lens.backM },
+      );
+      const armMs =
+        wanted < chaseClear.current ? CAMERA_FEEL.wallPullInMs : CAMERA_FEEL.wallEaseOutMs;
+      chaseClear.current += (wanted - chaseClear.current) * (1 - Math.exp((-delta * 1000) / armMs));
+      const drawn = chaseShot(
+        car,
+        { ...lens, pitchDeg: lens.pitchDeg + orbit.current.tilt },
+        bearing,
+        Math.min(chaseClear.current, wanted),
+      );
+      const k = chase.current * chase.current * (3 - 2 * chase.current);
+      camera.position.lerp(held.set(drawn.eye.x, drawn.eye.y, drawn.eye.z), k);
+      /* On its way in or out of the view it may pass over the car, and never through it. */
+      camera.position.y = Math.max(
+        camera.position.y,
+        clearOfCar(camera.position.x, camera.position.z, car),
+      );
+      camera.lookAt(held.set(drawn.look.x, drawn.look.y, drawn.look.z).lerp(look.current, 1 - k));
+      camera.fov = fov + (drawn.fov - fov) * k;
+      camera.updateProjectionMatrix();
+    } else {
+      pace.current = 0;
+      chaseClear.current = 1;
+    }
 
     /* The near-wall fade follows the low camera in and out (`camera/wallFade.ts`). */
     const fadeWanted = indoors && !manual ? lowShare : 0;

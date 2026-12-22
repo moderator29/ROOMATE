@@ -67,8 +67,12 @@ export const playerFacing = { radians: 0 };
  */
 export const driveView = {
   active: false,
-  /** How near flat out he is going, 0 to 1: the view opens up with it (`DRIVE_FEEL.breathe`). */
+  /** How near flat out he is going, 0 to 1: the view opens up with it. */
   pace: 0,
+  /** Metres a second, negative backing: backing, the view looks out of the back. */
+  speedMps: 0,
+  /** The car itself, this frame: the lens is bolted to it and kept out of it. */
+  car: { x: 0, z: 0, facing: 0, length: 4, width: 2, height: 1.5 },
 };
 
 /** What the world can show the camera. Implemented by the world lane. */

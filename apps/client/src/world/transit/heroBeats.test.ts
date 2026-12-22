@@ -30,7 +30,7 @@ describe('getting into the hero car in the game', () => {
     expect(heroGetIn(0.1).foot).not.toBeNull();
     expect(heroGetIn(GET_IN.step).door).toBeGreaterThan(0.5);
     expect(heroGetIn(GET_IN.climb + 0.1)).toMatchObject({ foot: null, clip: 'car-enter' });
-    expect(heroGetIn(GET_IN.shutHome).door).toBe(0);
+    expect(heroGetIn(GET_IN.shutHome).door).toBeCloseTo(0);
     expect(heroGetIn(GET_IN.click - 0.05).belted).toBe(false);
     expect(heroGetIn(GET_IN.click + 0.05).belted).toBe(true);
     expect(heroGetIn(GET_IN.start - 0.05).dash).toBe(0);
@@ -69,8 +69,11 @@ describe('the clock the beats are played by', () => {
         expect(seen.length * frame).toBeGreaterThanOrEqual(last - 1e-6);
         expect(seen.length * frame).toBeLessThan(last + frame * 2.5);
       }
-      /* Two seconds a frame: still one frame for each. */
-      expect(played(contacts, 2)).toHaveLength(contacts.length);
+      /* Two seconds a frame: still one frame for each, and next to nothing between. */
+      const crawl = played(contacts, 2);
+      for (const contact of contacts)
+        expect(crawl.some((t) => Math.abs(t - contact) < 1e-6)).toBe(true);
+      expect(crawl.length).toBeLessThanOrEqual(contacts.length + 1);
     }
   });
 

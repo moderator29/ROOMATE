@@ -171,9 +171,6 @@ export function DriveSeat({
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
   const spin = useRef(0);
-  /* How far ahead the camera is looking, eased, so pulling away does not
-     throw the lens up the road and stopping does not snatch it back. */
-  const lead = useRef(0);
   /* Read in the frame loop without making the drive re-render on a press. */
   const brakeRef = useRef(braking);
   brakeRef.current = braking;
@@ -195,7 +192,6 @@ export function DriveSeat({
   useEffect(() => {
     state.current = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
     spin.current = 0;
-    lead.current = 0;
     entering.current = BEAT_START;
     leaving.current = BEAT_START;
     walk.current = null;
@@ -461,21 +457,20 @@ export function DriveSeat({
             grip: held,
           };
 
-    /*
-     * The camera. It aims at the cabin and runs ahead of it in proportion to
-     * the speed, which is what makes a drive read as going somewhere; the
-     * lead eases, so the lens never snaps. `docs/FEEL.md` §7: the raccoon is
-     * never lost — he is in the cabin the aim is on.
-     */
-    const wanted =
-      Math.sign(next.speedMps) *
-      Math.min(DRIVE_VIEW.leadMaxM, Math.abs(next.speedMps) * DRIVE_VIEW.leadSeconds) *
-      share;
-    lead.current +=
-      (wanted - lead.current) * (1 - Math.exp((-seconds * 1000) / DRIVE_VIEW.leadEaseMs));
-    focusRef.current[0] = next.x + Math.sin(next.facing) * lead.current;
+    /* The camera is bolted to the car (`chase.ts`); this is where the rest of the scene looks for him. */
+    focusRef.current[0] = next.x;
     focusRef.current[1] = DRIVE_VIEW.aimHeightM;
-    focusRef.current[2] = next.z + Math.cos(next.facing) * lead.current;
+    focusRef.current[2] = next.z;
+    driveView.speedMps = next.speedMps;
+    Object.assign(driveView.car, {
+      x: next.x,
+      z: next.z,
+      facing: next.facing,
+      length: kind.length,
+      width: kind.width,
+      /* Body, cabin and the air under it; on two wheels, him. */
+      height: kind.wheels === 2 ? 1.8 : kind.height + kind.cabinHeight + 0.3,
+    });
     /* The over-the-shoulder view follows this; driving, the shoulder is the
        car's. A camera still pinned to the raccoon's last heading on foot
        would frame the side of the car all the way down the Row. */

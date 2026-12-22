@@ -248,9 +248,13 @@ function frontSeat(parts: CabinParts, x: number, z: number): void {
       tint(put(softBox(0.1, 0.56, 0.12, 10), { at: [side * 0.205, 0.3, -0.02] }), c.vinyl),
     );
   }
-  const headrest = [tint(put(softBox(0.27, 0.17, 0.1, 12), { at: [0, 0.79, -0.06] }), c.vinyl)];
+  /*
+   * Low and slim, for a raccoon's neck: at a person's height it stood in
+   * front of his whole head from behind, and the car looked empty.
+   */
+  const headrest = [tint(put(softBox(0.24, 0.1, 0.08, 12), { at: [0, 0.695, -0.06] }), c.vinyl)];
   const posts = [-0.07, 0.07].map((dx) =>
-    tint(rod([dx, 0.62, -0.06], [dx, 0.72, -0.06], 0.007, 6), c.metal),
+    tint(rod([dx, 0.6, -0.06], [dx, 0.67, -0.06], 0.007, 6), c.metal),
   );
   const lean = { turn: [-0.26, 0, 0] as const, at: [x, seatY - 0.02, z - 0.23] as const };
   add(parts, 'vinyl', ...[...back.slice(0, 1), ...backVinyl, ...headrest].map((g) => put(g, lean)));

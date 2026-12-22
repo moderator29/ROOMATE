@@ -17,8 +17,11 @@ export interface PriceProps {
   readonly size?: 's' | 'm' | 'l';
   /** The price before a discount, struck through beside the new one. */
   readonly wasMinor?: number | undefined;
-  /** The exact figure (12,400) instead of the compact one (12.4K). */
-  readonly exact?: boolean;
+  /**
+   * Shorten to 12.4K. Only for a balance glanced at in the HUD: a price, a
+   * debt and a total are always written in full.
+   */
+  readonly compact?: boolean;
   readonly testId?: string | undefined;
 }
 
@@ -31,10 +34,10 @@ export function Price({
   tone = 'plain',
   size = 'm',
   wasMinor,
-  exact = false,
+  compact = false,
   testId,
 }: PriceProps): React.JSX.Element {
-  const format = exact ? formatCoinsFull : formatCoins;
+  const format = compact && tone !== 'short' ? formatCoins : formatCoinsFull;
   if (amountMinor === 0 && tone === 'plain') {
     return (
       <span className={cx(styles.price, styles[size], styles.free)} data-testid={testId}>

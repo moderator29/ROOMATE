@@ -1,0 +1,116 @@
+/*
+ * The day bar. The line is six flat steps of light, midnight to midnight,
+ * each as long as that part of the day; the sun is the one gold thing on it.
+ */
+
+.day {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-4);
+  min-width: 0;
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+}
+
+.hero {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--rm-sp-3);
+}
+
+.now {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--rm-sp-3);
+  white-space: nowrap;
+}
+
+.clock {
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.hero .line {
+  flex: none;
+}
+
+.clockHero {
+  composes: numeral from './type.module.css';
+}
+
+.label {
+  composes: label from './type.module.css';
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+}
+
+.hero .label {
+  font-size: var(--rm-fs-lead);
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  min-width: 96px;
+  height: 24px;
+  container-type: inline-size;
+}
+
+.hours {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  height: 6px;
+  margin-top: -3px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.night {
+  flex: 6;
+  background: var(--rm-hour-night);
+}
+
+.morning {
+  flex: 4;
+  background: var(--rm-hour-morning);
+}
+
+.noon {
+  flex: 4;
+  background: var(--rm-hour-noon);
+}
+
+.afternoon {
+  flex: 3;
+  background: var(--rm-hour-afternoon);
+}
+
+.dusk {
+  flex: 3;
+  background: var(--rm-hour-dusk);
+}
+
+.evening {
+  flex: 4;
+  background: var(--rm-hour-evening);
+}
+
+.sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border: 5px solid var(--rm-surface);
+  border-radius: var(--rm-r-round);
+  background: var(--rm-gold-500);
+  transform: translateX(calc(var(--rm-at) * (100cqw - 24px)));
+  transition: transform var(--rm-dur-slow) var(--rm-ease-move);
+}

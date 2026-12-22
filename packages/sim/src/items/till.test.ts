@@ -2,11 +2,13 @@
  * One intent, one charge: the rule a double tap, a retry and a reload lean on.
  */
 
-import { describe, expect, it } from 'vitest';
-import { SHOP_ITEMS, TILL, buyable } from '@roomate/content';
+import { describe, expect, it, vi } from 'vitest';
+import type * as Content from '@roomate/content';
+import { BRANDS, MARKET_ROW_MARKET, SHOP_ITEMS, TILL, buyable } from '@roomate/content';
+import { unitLines } from '../mall/browse.js';
 import { ledgerBalances, openWallet, type WalletClock } from '../economy/wallet.js';
 import { countOf, emptyInventory } from './owned.js';
-import { priceOf, scaledPriceMinor } from './price.js';
+import { priceAt, priceOf, scaledPriceMinor } from './price.js';
 import {
   buyOnce,
   isIntentId,
@@ -15,6 +17,17 @@ import {
   type PurchaseIntent,
   type Till,
 } from './till.js';
+
+/*
+ * These tests are about the till's own rules, not about what is on a shelf today, and
+ * they need things to buy that no shop sells yet (nothing worn has a fitted
+ * model). So every catalogue thing is treated as on sale here; the sale rule
+ * itself is tested in `packages/sim/src/items/tillSale.test.ts`.
+ */
+vi.mock('@roomate/content', async (importOriginal) => ({
+  ...(await importOriginal<typeof Content>()),
+  onSale: () => true,
+}));
 
 const AT: WalletClock = { day: 2, minuteOfDay: 600 };
 const FOOD = 'instant-noodles';
@@ -205,5 +218,41 @@ describe('one price', () => {
     expect(scaledPriceMinor(3_500, 1.28)).toBe(4_500);
     expect(scaledPriceMinor(100, 0.1)).toBe(100);
     expect(priceOf('a-yacht')).toBeUndefined();
+  });
+});
+
+describe('one price path for every seller', () => {
+  it('a brand shelf tag is the price the path gives', () => {
+    let checked = 0;
+    for (const brand of BRANDS) {
+      if (brand.shelves === undefined) continue;
+      for (const line of unitLines(brand)) {
+        if (line.kind !== 'shelf') continue;
+        expect(priceAt(line.id, { kind: 'brand', id: brand.id }), `${brand.id} ${line.id}`).toBe(
+          line.priceMinor,
+        );
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it('a market stall prices by its own multiplier and the market index', () => {
+    for (const stall of MARKET_ROW_MARKET.stalls) {
+      for (const itemId of stall.itemIds) {
+        const base = buyable(itemId)?.priceMinor;
+        if (base === undefined) continue;
+        expect(priceAt(itemId, { kind: 'stall', id: stall.id }), `${stall.id} ${itemId}`).toBe(
+          scaledPriceMinor(base, stall.priceMultiplier * MARKET_ROW_MARKET.priceIndex),
+        );
+      }
+    }
+  });
+
+  it('the corner shop is the catalogue price, and an unknown seller has no price', () => {
+    expect(priceAt(FOOD, { kind: 'shop' })).toBe(price(FOOD));
+    expect(priceAt(FOOD, { kind: 'venue', id: 'no-such-venue' })).toBeUndefined();
+    expect(priceAt(FOOD, { kind: 'brand', id: 'no-such-brand' })).toBeUndefined();
+    expect(priceAt(FOOD, { kind: 'stall', id: 'no-such-stall' })).toBeUndefined();
   });
 });

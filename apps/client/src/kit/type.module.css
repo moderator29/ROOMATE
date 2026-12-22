@@ -70,10 +70,20 @@
   line-height: 1.2;
 }
 
-/* A price, a count, a clock: digits that do not jump as they change. */
+/* A price or a count in a line of text: the text face, set strong. */
 .number {
   font-size: var(--rm-fs-body);
   font-weight: var(--rm-fw-strong);
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+/* The huge figure: the hour, a reward, the price that is the point. */
+.numeral {
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-numeral);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--rm-text);
 }

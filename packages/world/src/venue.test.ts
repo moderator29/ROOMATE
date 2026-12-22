@@ -10,7 +10,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   VENUES,
+  WORN_MODELS,
   catalogueItem,
+  forSale,
   shutLine,
   slotFor,
   venueById,
@@ -54,6 +56,8 @@ describe('a venue stocks from the one catalogue', () => {
       const stock = venueStock(shop).map((item) => item.id);
       for (const staple of shop.staples ?? []) {
         expect(catalogueItem(staple), `${shop.id} declares ${staple}`).toBeDefined();
+        /* A staple that is worn waits for its fitted model like anything else. */
+        if (!forSale(staple)) continue;
         expect(stock, `${shop.id} declares ${staple} and does not carry it`).toContain(staple);
       }
     }
@@ -90,8 +94,14 @@ describe('a venue stocks from the one catalogue', () => {
        `buyVehicle` in `packages/sim`. It is a venue for its door, its
        keeper and its hours. */
     const shelved = VENUES.filter((shop) => shop.kind !== 'dealer');
+    let bare = 0;
     for (const shop of shelved) {
       const stock = venueStock(shop);
+      /* A stall that sells only clothes has a bare rail until clothes are fitted. */
+      if (stock.length === 0 && Object.keys(WORN_MODELS).length === 0) {
+        bare += 1;
+        continue;
+      }
       expect(stock.length, `${shop.id} has an empty shop`).toBeGreaterThan(20);
       signatures.add(
         stock
@@ -100,7 +110,7 @@ describe('a venue stocks from the one catalogue', () => {
           .join(','),
       );
     }
-    expect(signatures.size).toBe(shelved.length);
+    expect(signatures.size).toBe(shelved.length - bare);
   });
 
   it('never lists the same line twice on one counter', () => {
@@ -117,33 +127,34 @@ describe('a venue stocks from the one catalogue', () => {
   });
 });
 
-describe('everything a raccoon can wear, somebody sells', () => {
+describe('nothing worn is sold until its model is fitted', () => {
   /*
-   * The customisation route is only a route if the first step exists. Every
-   * accessory shelf in the city takes the cheap end of its drawer, so three
-   * modelled, wearable things — a backpack, a shoulder bag, a pair of
-   * glasses — were in the catalogue and in no venue's stock at any hour.
+   * Every hat, bag and pair of glasses in the game was boxes and spheres
+   * built in code, and none sat right on a head. A worn thing reaches a
+   * counter the day `WORN_MODELS` holds its fitted model, and not before.
    */
-  const SOLD_SOMEWHERE = [
-    'backpack-day',
-    'shoulder-bag',
-    'tote-bag',
-    'round-glasses',
-    'dark-sunglasses',
-    'baseball-cap',
-  ];
-
-  it('puts the bags, the frames and a cap on a counter', () => {
-    for (const id of SOLD_SOMEWHERE) {
-      const stocked = VENUES.filter((one) => venueStocks(one, id)).map((one) => one.id);
-      expect(stocked, `${id} is wearable and nobody sells it`).not.toHaveLength(0);
+  it('keeps every worn thing off every counter unless it has a fitted model', () => {
+    for (const shop of VENUES) {
+      for (const item of venueStock(shop)) {
+        if (slotFor(item.id) === undefined) continue;
+        expect(item.id in WORN_MODELS, `${shop.id} sells ${item.id} unfitted`).toBe(true);
+      }
     }
   });
 
-  it('sells a bag out of the one catalogue, under the catalogue name', () => {
+  it('refuses the unfitted backpack at the stall, and moves nothing', () => {
     const stall = venue('clothing-stall');
-    const pack = venueStock(stall).find((item) => item.id === 'backpack-day');
-    expect(pack?.name).toBe(catalogueItem('backpack-day')?.name);
+    const start = holdings();
+    const done = buyAtVenue(start, {
+      venue: stall,
+      stock: venueStockLines(stall),
+      itemId: 'backpack-day',
+      count: 1,
+      at: AT(9),
+      carrying: 0,
+    });
+    expect(done.ok ? '' : done.code).toBe('not-stocked');
+    expect(start.inventory.items).toHaveLength(0);
   });
 });
 
@@ -258,28 +269,6 @@ describe('standing at a counter and buying from it', () => {
     expect(done.holdings.inventory.items.length).toBe(1);
     expect(done.holdings.wallet.balanceMinor).toBeLessThan(before.wallet.balanceMinor);
     expect(done.leftMinor).toBe(done.holdings.wallet.balanceMinor);
-  });
-
-  it('buys the backpack off the stall and leaves it owned and wearable', () => {
-    /*
-     * The whole first half of the customisation route in one call: the
-     * money leaves, the line arrives, and what arrives is the thing the
-     * wardrobe will put on the raccoon's back.
-     */
-    const stall = venue('clothing-stall');
-    const done = buyAtVenue(holdings(), {
-      venue: stall,
-      stock: venueStockLines(stall),
-      itemId: 'backpack-day',
-      count: 1,
-      at: AT(9),
-      carrying: 0,
-    });
-    expect(done.ok, 'the stall would not sell a backpack').toBe(true);
-    if (!done.ok) return;
-    const bought = done.holdings.inventory.items[0];
-    expect(bought?.itemId).toBe('backpack-day');
-    expect(slotFor('backpack-day')).toBe('back');
   });
 
   it('refuses at a shut door, and says when it opens', () => {

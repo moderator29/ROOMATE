@@ -6,23 +6,11 @@
   gap: var(--rm-sp-4);
 }
 
-/* The raccoon, on a sunken floor so he reads against daylight. */
+/* The stage fills this box; the box is what has a height. */
 .stage {
-  position: relative;
+  height: 260px;
   border-radius: var(--rm-r-l);
-  background: var(--rm-surface-sunken);
   overflow: hidden;
-}
-
-.hint {
-  composes: small from '../../kit/type.module.css';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--rm-sp-2);
-  text-align: center;
-  color: var(--rm-text-faint);
-  pointer-events: none;
 }
 
 .picture {
@@ -74,6 +62,10 @@
 }
 
 @media (max-height: 560px) {
+  .stage {
+    height: 150px;
+  }
+
   .picture {
     height: 110px;
   }

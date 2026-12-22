@@ -1,108 +1,77 @@
-import { useState } from 'react';
-import {
-  brandForVenue,
-  formatCoinsFull,
-  formatNumber,
-  SHOP_CATEGORY_LABEL,
-  SHOP_CATEGORY_LINE,
-  SHOP_ITEMS,
-  forSale,
-  t,
-  showsOn,
-  wearableFor,
-  type CharacterId,
-  type ShopCategory,
-  type ShopItemDef,
-} from '@roomate/content';
-import { Badge, Button, Chip, EmptyState, TabBar, cx, feedback, vars } from '../ui/index.ts';
-import { SHELL_TABS } from './navigation.tsx';
+/**
+ * The shop: a short shelf of real things, each a true picture of itself.
+ *
+ * Built on the design kit, on daylight (docs/design/SYSTEM.md). Only things
+ * with real art are listed (`shopShelves` in `packages/content`), so the
+ * grid is a few large cards rather than a long list of stand-ins. A card
+ * opens the till; the till buys through the one purse under one intent id.
+ *
+ * The screen does no money maths. What a thing costs is `priceOf`, whether
+ * the purse covers it is `reviewPurchase`, and what is left comes back on
+ * the receipt.
+ */
+
+import { useMemo, useState } from 'react';
+import { formatCoinsFull, shopShelves, t, type Buyable, type ShelfId } from '@roomate/content';
+import { priceOf, reviewPurchase } from '@roomate/sim';
+import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
+import { ArrowLeft, BadgeCheck } from '../ui/icons/index.ts';
+import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
-import { useJarClock } from '../state/jar.ts';
-import { isRoute, useRouter } from '../state/router.ts';
+import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
+import { useRouter } from '../state/router.ts';
+import { useEscapeBack } from '../state/useEscapeBack.ts';
 import { useToasts } from '../state/toasts.ts';
-import { useSession } from '../auth/index.ts';
-import { LiveShop } from './account/LiveShop.tsx';
-import { TillSheet, type TillView } from './shop/TillSheet.tsx';
-import { purseSource } from '../state/purse.ts';
 import { newIntentId } from '../state/intent.ts';
 import { purse } from '../state/onePurse.ts';
-import { ItemThumb } from '../thumbs/index.ts';
-import { ItemIcon } from './parts/itemIcons.tsx';
-import { PlaceMark } from './lifekit/PlaceMark.tsx';
-import { ScreenSheet } from '../shell/ScreenSheet.tsx';
-import { Coins } from './parts/Coins.tsx';
-import { LifeLayout } from './lifekit/LifeLayout.tsx';
-import { LifeSection } from './lifekit/LifeSection.tsx';
-import { BadgeCheck, Store } from './lifekit/icons.ts';
-import styles from './parts/itemGrid.module.css';
+import { TillSheet, type TillView } from './shop/TillSheet.tsx';
+import styles from './shop/shop.module.css';
 
-type Filter = ShopCategory | 'all';
+type Filter = ShelfId | 'all';
 
-/** The corner shop is The Late Shelf: its tile heads the summary. */
-const shopBrand = brandForVenue('corner-shop');
-
-/**
- * The shelves, read off the catalogue rather than typed out here: a new
- * category in `packages/content` puts a new chip on the shop by itself.
- */
-const CATEGORIES: readonly ShopCategory[] = [...new Set(SHOP_ITEMS.map((item) => item.category))];
-
-const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
-  { id: 'all', label: t('shop.filter.all') },
-  ...CATEGORIES.map((id) => ({ id, label: SHOP_CATEGORY_LABEL[id] })),
-];
-
-/**
- * The corner shop, spending the one game purse (DECISIONS, 16 December).
- *
- * Signed in or not, play spends the purse the HUD shows: the local
- * catalogue, bought out of the coins the Jar keeps. An account is a way to
- * keep a flat, never a gate in front of one, and never a second purse in
- * the same street. The live shop, on the server's stock and the account
- * wallet, opens only under purse B (`state/purse.ts`).
- */
 export function ShopScreen(): React.JSX.Element {
-  const signedIn = useSession((s) => s.status) === 'signedIn';
-  return signedIn && purseSource() === 'account' ? <LiveShop /> : <LocalShop />;
-}
-
-/**
- * The guest shop.
- *
- * Stock from `packages/content`, bought with the coins in the local purse. A
- * keepsake can be owned once; food can be stocked up. Nothing here costs
- * real money and nothing is a surprise: the price is on the tile and the
- * purchase is confirmed before a coin moves.
- */
-function LocalShop(): React.JSX.Element {
+  useEscapeBack();
+  useJarInStep();
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const coinsMinor = useProfile((s) => s.coinsMinor);
-  const owned = useProfile((s) => s.owned);
   const characterId = useProfile((s) => s.characterId);
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);
-  const [paying, setPaying] = useState(false);
+  const inventory = useThings((s) => s.inventory);
+  const wallet = useJar((s) => s.wallet);
   const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
   const [till, setTill] = useState<TillView | null>(null);
+  const [paying, setPaying] = useState(false);
 
-  const shown = SHOP_ITEMS.filter(
-    (item) => forSale(item.id) && (filter === 'all' || item.category === filter),
+  const shelves = useMemo(() => shopShelves(), []);
+  const tabs = useMemo<readonly { readonly id: Filter; readonly label: string }[]>(
+    () => [
+      { id: 'all', label: t('shop.filter.all') },
+      ...shelves.map((shelf) => ({ id: shelf.id, label: shelf.label })),
+    ],
+    [shelves],
   );
+  const shown: readonly Buyable[] =
+    filter === 'all'
+      ? shelves.flatMap((shelf) => shelf.items)
+      : (shelves.find((shelf) => shelf.id === filter)?.items ?? []);
 
-  /*
-   * One purchase path, and the screen does none of the maths.
-   *
-   * `buy` goes through `buyItem` in `packages/sim`: the wallet is debited and
-   * the line is written together or not at all, the place the thing lands is
-   * decided off the catalogue, and what is left comes back from the wallet
-   * rather than being worked out here. A refusal is the wallet's own sentence.
+  /**
+   * How many coins short the purse is for the thing on the till. Asked of
+   * the same rule the purchase runs, against the wallet as it stands: reading
+   * it here must not write a catch-up line in the middle of a render.
    */
-  const confirm = (item: ShopItemDef, intentId: string): void => {
+  const shortBy = (itemId: string): number => {
+    const review = reviewPurchase({ wallet, inventory }, itemId);
+    return !review.ok && review.code === 'short' ? review.shortByMinor : 0;
+  };
+
+  const confirm = (item: Buyable, intentId: string): void => {
     if (paying) return;
     setPaying(true);
     void purse()
@@ -145,135 +114,84 @@ function LocalShop(): React.JSX.Element {
   };
 
   return (
-    <ScreenSheet
-      title={t('shop.title')}
-      onBack={() => {
-        back();
-      }}
-      right={<Coins exact amountMinor={coinsMinor} size="row" testId="shop-purse" />}
-      rail={
-        <TabBar
-          items={SHELL_TABS}
-          activeId="shop"
-          onSelect={(id) => {
-            if (isRoute(id)) go(id);
+    <Surface ground="day" className={styles.screen} testId="shop-screen">
+      <header className={styles.header}>
+        <IconButton
+          icon={ArrowLeft}
+          label={t('shop.back')}
+          onClick={() => {
+            back();
           }}
+          testId="shop-back"
         />
-      }
-      size="wide"
-      testId="shop-screen"
-    >
-      <LifeLayout
-        summary={
-          <>
-            {shopBrand === undefined ? null : <PlaceMark brand={shopBrand} testId="shop-brand" />}
-            <p className={styles.shelfLine}>
-              {filter === 'all'
-                ? t('shop.count.n', { count: formatNumber(shown.length) })
-                : SHOP_CATEGORY_LINE[filter]}
-            </p>
-            <div className={styles.shelves} role="group" aria-label={t('shop.heading')}>
-              {FILTERS.map((option) => (
-                <Chip
-                  key={option.id}
-                  selected={filter === option.id}
-                  onClick={() => {
-                    setFilter(option.id);
-                  }}
-                  testId={`shop-filter-${option.id}`}
-                >
-                  {option.label}
-                </Chip>
-              ))}
-            </div>
-          </>
-        }
-      >
-        <LifeSection
-          title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]}
-          count={shown.length}
-        >
-          {shown.length === 0 ? (
-            <EmptyState
-              icon={<Store size={40} strokeWidth={2} />}
-              title={t('shop.empty.title')}
-              line={t('shop.empty.line')}
-              testId="shop-empty"
-            />
-          ) : (
-            <ul className={styles.grid}>
-              {shown.map((item, index) => {
-                const held = owned[item.id] ?? 0;
-                const keepsakeOwned = !item.consumable && held > 0;
-                const short = coinsMinor < item.price;
-                return (
-                  <li
-                    key={item.id}
-                    className={styles.tile}
-                    style={vars({ '--i': String(index) })}
-                    data-testid={`shop-item-${item.id}`}
+        <h1 className={styles.title}>{t('shop.title')}</h1>
+        <span className={styles.purse}>
+          <Price amountMinor={coinsMinor} testId="shop-purse" />
+        </span>
+      </header>
+
+      {tabs.length > 2 ? (
+        <div className={styles.tabs}>
+          <Tabs
+            items={tabs}
+            value={filter}
+            onChange={setFilter}
+            label={t('shop.heading')}
+            testId="shop-tabs"
+          />
+        </div>
+      ) : null}
+
+      <main className={styles.body}>
+        {shown.length === 0 ? (
+          <EmptyState
+            characterId={characterId}
+            title={t('shop.empty.title')}
+            detail={t('shop.empty.line')}
+            testId="shop-empty"
+          />
+        ) : (
+          <ul className={styles.grid}>
+            {shown.map((item) => {
+              const price = priceOf(item.id) ?? item.priceMinor;
+              const short = coinsMinor < price;
+              return (
+                <li key={item.id} data-testid={`shop-item-${item.id}`}>
+                  <Card
+                    flush
+                    className={styles.card}
+                    ariaLabel={`${item.name}, ${formatCoinsFull(price)}`}
+                    onClick={() => {
+                      setTill({ stage: 'ask', item, intentId: newIntentId() });
+                    }}
+                    testId={`shop-buy-${item.id}`}
                   >
-                    <div className={styles.tileHead}>
-                      <span className={styles.art} aria-hidden="true">
-                        <ItemThumb
-                          kind="prop"
-                          id={item.id}
-                          fallback={<ItemIcon icon={item.icon} size={22} />}
-                        />
-                      </span>
+                    <span className={styles.picture}>
+                      <Thumb itemId={item.id} size="l" />
+                    </span>
+                    <span className={styles.words}>
                       <span className={styles.name}>{item.name}</span>
-                      <span className={styles.line}>
-                        {hiddenOn(item.id, characterId) ? t('shop.noShow') : item.line}
-                      </span>
-                    </div>
-                    <div className={styles.foot}>
-                      <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
-                        <img
-                          className={styles.coin}
-                          src="/brand/coin.svg"
-                          alt=""
-                          width={16}
-                          height={16}
-                        />
-                        {formatCoinsFull(item.price)}
-                      </span>
-                      {item.consumable && held > 0 ? (
-                        <Badge tone="quiet" label={t('shop.held.n', { count: formatNumber(held) })}>
-                          {t('shop.held.badge', { count: formatNumber(held) })}
-                        </Badge>
-                      ) : null}
-                      {keepsakeOwned ? (
-                        <span className={styles.ownedTag}>
-                          <BadgeCheck size={18} aria-hidden />
+                      <Price amountMinor={price} tone={short ? 'short' : 'plain'} />
+                      {inventory.items.some((line) => line.itemId === item.id) ? (
+                        <span className={styles.owned}>
+                          <BadgeCheck size={16} aria-hidden />
                           {t('shop.owned')}
                         </span>
-                      ) : (
-                        <Button
-                          size="s"
-                          variant="secondary"
-                          disabled={short}
-                          onClick={() => {
-                            setTill({ stage: 'ask', item, intentId: newIntentId() });
-                          }}
-                          testId={`shop-buy-${item.id}`}
-                        >
-                          {short ? t('shop.short') : t('shop.buy')}
-                        </Button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </LifeSection>
-      </LifeLayout>
+                      ) : null}
+                    </span>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </main>
 
       <TillSheet
         view={till}
         paying={paying}
         purseMinor={coinsMinor}
-        shortByMinor={till?.stage === 'ask' ? Math.max(0, till.item.price - coinsMinor) : 0}
+        shortByMinor={till?.stage === 'ask' ? shortBy(till.item.id) : 0}
         characterId={characterId}
         build={playerBuild}
         outfit={outfit}
@@ -293,15 +211,6 @@ function LocalShop(): React.JSX.Element {
           go('inventory');
         }}
       />
-    </ScreenSheet>
+    </Surface>
   );
-}
-
-/**
- * A wearable this raccoon cannot be drawn in: eyewear over his own. Still on
- * sale, because the player may switch raccoons, but the tile says so.
- */
-function hiddenOn(itemId: string, characterId: CharacterId): boolean {
-  const slot = wearableFor(itemId)?.slot;
-  return slot !== undefined && !showsOn(characterId, slot);
 }

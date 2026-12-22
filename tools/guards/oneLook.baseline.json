@@ -1,0 +1,101 @@
+{
+  "app": {
+    "gradient": 6,
+    "uppercase": 2,
+    "letterspacing": 2
+  },
+  "comedy": {
+    "uppercase": 2,
+    "letterspacing": 1,
+    "glass": 2
+  },
+  "copilot": {
+    "glass": 3,
+    "gradient": 2
+  },
+  "dev": {
+    "gradient": 6,
+    "letterspacing": 4,
+    "uppercase": 2
+  },
+  "film1": {
+    "uppercase": 2,
+    "letterspacing": 5,
+    "glass": 4,
+    "gradient": 4
+  },
+  "film2card": {
+    "letterspacing": 2,
+    "gradient": 1
+  },
+  "film3": {
+    "letterspacing": 2,
+    "glass": 2,
+    "gradient": 6
+  },
+  "hud": {
+    "uppercase": 8,
+    "letterspacing": 10,
+    "glass": 7,
+    "gradient": 1
+  },
+  "input": {
+    "glass": 1,
+    "uppercase": 1
+  },
+  "map": {
+    "letterspacing": 1,
+    "glass": 3,
+    "gradient": 1
+  },
+  "motto": {
+    "uppercase": 1,
+    "letterspacing": 3,
+    "glass": 2,
+    "gradient": 1
+  },
+  "net": {
+    "gradient": 1,
+    "letterspacing": 1,
+    "glass": 4
+  },
+  "perf": {
+    "letterspacing": 1,
+    "glass": 1
+  },
+  "screens": {
+    "uppercase": 22,
+    "letterspacing": 24,
+    "gradient": 30,
+    "glass": 1
+  },
+  "shell": {
+    "glass": 1,
+    "gradient": 5
+  },
+  "story": {
+    "glass": 3,
+    "uppercase": 3,
+    "letterspacing": 4
+  },
+  "thumbs": {
+    "gradient": 3
+  },
+  "ui": {
+    "letterspacing": 10,
+    "glass": 4,
+    "uppercase": 7,
+    "gradient": 9
+  },
+  "welcome": {
+    "uppercase": 3,
+    "letterspacing": 3,
+    "glass": 4,
+    "gradient": 5
+  },
+  "world": {
+    "gradient": 6,
+    "uppercase": 31,
+    "letterspacing": 7
+  }
+}

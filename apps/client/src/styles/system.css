@@ -60,10 +60,24 @@
   --rm-sky-600: #1d4fc4;
   --rm-sky-300: #8fb4ff;
 
+  /*
+   * ---------- Palette: the day ----------
+   * The light at each part of the day, from the landing page, as flat steps:
+   * morning snow, noon, warm afternoon, dusk, evening, night.
+   */
+  --rm-hour-morning: #dde7f3;
+  --rm-hour-noon: #a9cdf0;
+  --rm-hour-afternoon: #f7cd86;
+  --rm-hour-dusk: #ee8238;
+  --rm-hour-evening: #2c4a90;
+  --rm-hour-night: #243565;
+
   /* ---------- Type ---------- */
   --rm-font: 'Mona Sans', 'Mona Sans Wait', system-ui, sans-serif;
   /* Display is the same family cut wide; text sits at its normal width. */
   --rm-wide: 125%;
+  /* The huge figure: a clock, a reward, a price that is the point. */
+  --rm-fs-numeral: 4rem;
   --rm-fs-display: 2.5rem;
   --rm-fs-title: 1.75rem;
   --rm-fs-heading: 1.25rem;
@@ -174,9 +188,9 @@
   --rm-fill-press: var(--rm-ink-950);
   --rm-on-fill: var(--rm-day-0);
   /* The quiet control: a tint of the ground. */
-  --rm-quiet: color-mix(in srgb, var(--rm-ink-900) 7%, transparent);
-  --rm-quiet-hover: color-mix(in srgb, var(--rm-ink-900) 12%, transparent);
-  --rm-quiet-press: color-mix(in srgb, var(--rm-ink-900) 18%, transparent);
+  --rm-quiet: color-mix(in srgb, var(--rm-ink-900) 10%, transparent);
+  --rm-quiet-hover: color-mix(in srgb, var(--rm-ink-900) 15%, transparent);
+  --rm-quiet-press: color-mix(in srgb, var(--rm-ink-900) 21%, transparent);
   --rm-off: var(--rm-day-100);
   --rm-on-off: var(--rm-ink-400);
   --rm-earned: var(--rm-gold-800);
@@ -202,9 +216,9 @@
   --rm-fill-hover: var(--rm-day-100);
   --rm-fill-press: var(--rm-day-200);
   --rm-on-fill: var(--rm-ink-900);
-  --rm-quiet: color-mix(in srgb, var(--rm-day-0) 10%, transparent);
-  --rm-quiet-hover: color-mix(in srgb, var(--rm-day-0) 16%, transparent);
-  --rm-quiet-press: color-mix(in srgb, var(--rm-day-0) 22%, transparent);
+  --rm-quiet: color-mix(in srgb, var(--rm-day-0) 13%, transparent);
+  --rm-quiet-hover: color-mix(in srgb, var(--rm-day-0) 19%, transparent);
+  --rm-quiet-press: color-mix(in srgb, var(--rm-day-0) 25%, transparent);
   --rm-off: var(--rm-ink-800);
   --rm-on-off: var(--rm-ink-450);
   --rm-earned: var(--rm-gold-500);
@@ -220,6 +234,7 @@
 /* Tablet and desktop have the room for the larger step. */
 @media (min-width: 768px) and (min-height: 600px) {
   :root {
+    --rm-fs-numeral: 6rem;
     --rm-fs-display: 3.5rem;
     --rm-fs-title: 2.125rem;
     --rm-fs-heading: 1.375rem;
@@ -232,6 +247,7 @@
 /* A phone on its side: height is what ran out. 14 px stays the floor. */
 @media (max-height: 560px) {
   :root {
+    --rm-fs-numeral: 3rem;
     --rm-fs-display: 1.75rem;
     --rm-fs-title: 1.375rem;
     --rm-fs-heading: 1.125rem;

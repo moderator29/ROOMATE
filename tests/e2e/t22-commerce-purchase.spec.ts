@@ -1,12 +1,13 @@
 /**
  * The purchase path, end to end, the way a player meets it.
  *
- * Buy a cap with two taps landing on Buy at once, and it is charged once.
- * Put it on from the receipt, reload the page, and it is still owned, still
- * worn, the purse is still right and the Trail holds exactly one line for
- * it. Then the game itself is opened and the scene is asked what it is
- * dressing the raccoon in. A purchase the player cannot afford says how many
- * coins are missing and moves nothing.
+ * Buy a lamp with two taps landing on Buy at once, and it is charged once.
+ * Reload the page, and it is still owned, the purse is still right and the
+ * Trail holds exactly one line for it. A cap the player already owns is put
+ * on in the wardrobe, survives a reload, and the game itself is asked what
+ * it is dressing the raccoon in. A purchase the player cannot afford says
+ * how many coins are missing and moves nothing. Nothing worn is on the
+ * shelf: no worn thing has a fitted model yet.
  *
  * Run: flock -w 1500 /tmp/roomate-render.lock tools/dev/heavy.sh \
  *   pnpm exec playwright test tests/e2e/t22-commerce-purchase.spec.ts --project=phone-upright --trace off
@@ -16,7 +17,7 @@ import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 const OUT = 'docs/screens/t22-commerce/after';
-const CAP_PRICE = 12_000;
+const LAMP_PRICE = 18_000;
 const START = 125_000;
 
 function profile(coinsMinor: number): Record<string, unknown> {
@@ -50,15 +51,34 @@ function profile(coinsMinor: number): Record<string, unknown> {
   };
 }
 
+/** A cap bought before caps were taken off the shelf: owned, in the bag. */
+const OWNED_CAP = {
+  items: [
+    {
+      id: 1,
+      itemId: 'flat-cap',
+      count: 1,
+      place: 'carried',
+      acquiredDay: 1,
+      paidMinor: 12_000,
+      stacks: false,
+    },
+  ],
+  nextId: 2,
+  placements: [],
+  receipts: [],
+};
+
 /** Seed the save once per tab, so a reload reads what the game wrote. */
 async function seed(page: Page, coinsMinor: number): Promise<void> {
   await page.addInitScript(
-    (stored: string) => {
+    ([stored, things]) => {
       if (window.sessionStorage.getItem('seeded') !== null) return;
       window.sessionStorage.setItem('seeded', '1');
-      window.localStorage.setItem('roomate.profile.v2', stored);
+      window.localStorage.setItem('roomate.profile.v2', stored ?? '');
+      window.localStorage.setItem('roomate.things.v1', things ?? '');
     },
-    JSON.stringify(profile(coinsMinor)),
+    [JSON.stringify(profile(coinsMinor)), JSON.stringify(OWNED_CAP)],
   );
 }
 
@@ -90,10 +110,11 @@ async function shot(page: Page, name: string): Promise<void> {
     path: `${OUT}/${name}-${String(size.width)}x${String(size.height)}.jpg`,
     type: 'jpeg',
     quality: 84,
+    scale: 'css',
   });
 }
 
-test('a cap is charged once, survives a reload, and is on the raccoon in the game', async ({
+test('a lamp is charged once and survives a reload; an owned cap is worn in the game', async ({
   page,
 }) => {
   test.setTimeout(420_000);
@@ -101,9 +122,13 @@ test('a cap is charged once, survives a reload, and is on the raccoon in the gam
   await page.goto('/#shop');
   await expect(page.getByTestId('shop-screen')).toBeVisible();
 
-  await page.getByTestId('shop-buy-flat-cap').click();
+  /* Nothing worn has a fitted model, so nothing worn is on the shelf. */
+  await expect(page.getByTestId('shop-item-desk-lamp')).toBeVisible();
+  await expect(page.getByTestId('shop-item-flat-cap')).toHaveCount(0);
+  await expect(page.getByTestId('shop-item-instant-noodles')).toHaveCount(0);
+
+  await page.getByTestId('shop-buy-desk-lamp').click();
   await expect(page.getByTestId('shop-confirm')).toBeVisible();
-  await shot(page, 'm1-01-till');
 
   /* Two taps in the same instant, faster than any thumb. */
   await page.getByTestId('shop-confirm').evaluate((button: HTMLElement) => {
@@ -113,61 +138,51 @@ test('a cap is charged once, survives a reload, and is on the raccoon in the gam
 
   await expect.poll(async () => (await save(page)).receipts.length, { timeout: 10_000 }).toBe(1);
   let held = await save(page);
-  expect(held.coinsMinor).toBe(START - CAP_PRICE);
-  expect(held.lines.filter((line) => line.itemId === 'flat-cap')).toHaveLength(1);
-  expect(held.ledger.filter((line) => line.note === 'Flat cap')).toHaveLength(1);
-
-  /* The second tap may have landed on the receipt's own button. Either way: worn. */
-  if (await page.getByTestId('shop-receipt-wear').isVisible()) {
-    await shot(page, 'm1-02-receipt');
-    await page.getByTestId('shop-receipt-wear').click();
-  }
-  await expect(page.getByTestId('wardrobe-screen')).toBeVisible();
-  await expect(page.getByTestId('wardrobe-off-head')).toBeVisible();
-  await page.waitForTimeout(4000);
-  await shot(page, 'm1-03-wardrobe-worn');
+  expect(held.coinsMinor).toBe(START - LAMP_PRICE);
+  expect(held.lines.filter((line) => line.itemId === 'desk-lamp')).toHaveLength(1);
+  expect(held.ledger.filter((line) => line.note === 'Desk lamp')).toHaveLength(1);
+  await expect(page.getByTestId('shop-receipt')).toBeVisible();
+  await expect(page.getByTestId('shop-receipt-paid')).toContainText('180');
+  await expect(page.getByTestId('shop-receipt-left')).toContainText('1,070');
 
   await page.reload();
-  await expect(page.getByTestId('wardrobe-screen')).toBeVisible();
-  await expect(page.getByTestId('wardrobe-off-head')).toBeVisible();
-  await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Flat cap');
+  await expect(page.getByTestId('shop-screen')).toBeVisible();
+  await expect(page.getByTestId('shop-item-desk-lamp')).toContainText('Owned');
   held = await save(page);
-  expect(held.coinsMinor).toBe(START - CAP_PRICE);
-  expect(held.lines).toEqual([expect.objectContaining({ itemId: 'flat-cap', place: 'worn' })]);
+  expect(held.coinsMinor).toBe(START - LAMP_PRICE);
   expect(held.receipts).toHaveLength(1);
 
-  /* The shop will not sell it twice after the reload either. */
-  await page.goto('/?again=1#shop');
-  await expect(page.getByTestId('shop-item-flat-cap')).toContainText('Owned');
-  await expect(page.getByTestId('shop-buy-flat-cap')).toHaveCount(0);
-
-  /* The Trail is the ledger: one line for the cap, and the sum is the purse. */
-  await page.goto('/?again=2#trail');
+  /* The Trail is the ledger: one line for the lamp, at a real hour. */
+  await page.goto('/?again=1#trail');
   await expect(page.getByTestId('trail-screen')).toBeVisible();
-  await expect(page.getByText('Flat cap')).toHaveCount(1);
-  await shot(page, 'm1-04-trail');
+  await expect(page.getByText('Desk lamp')).toHaveCount(1);
+  await expect(page.getByTestId('trail-screen')).not.toContainText('00:00');
+  await shot(page, 'm2-trail');
+
+  /* The cap he already owns: on in the wardrobe, still on after a reload. */
+  await page.goto('/?again=2#wardrobe');
+  await expect(page.getByTestId('wardrobe-screen')).toBeVisible();
+  await page.getByTestId('wardrobe-wear-flat-cap').click();
+  await expect(page.getByTestId('wardrobe-off-head')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Flat cap');
+  held = await save(page);
+  expect(held.lines).toContainEqual(expect.objectContaining({ itemId: 'flat-cap', place: 'worn' }));
 
   /* The game itself: the scene says what it is dressing him in. */
   await page.goto('/?again=3#play');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-worn', /flat-cap/, {
     timeout: 240_000,
   });
-  await page.waitForSelector('canvas', { timeout: 120_000 });
-  await page.waitForTimeout(25_000);
-  await shot(page, 'm1-05-in-game');
 });
 
 test('a thing the player cannot afford says how short, and moves nothing', async ({ page }) => {
-  await seed(page, CAP_PRICE + 500);
+  await seed(page, 10_000);
   await page.goto('/#shop');
-  await page.getByTestId('shop-buy-instant-noodles').click();
-  await page.getByTestId('shop-confirm').click();
-  await expect(page.getByTestId('shop-receipt')).toBeVisible();
-  await page.getByTestId('shop-receipt-keep').click();
-
-  /* 90 coins left: the cap's button now says so and cannot be pressed. */
-  await expect(page.getByTestId('shop-buy-flat-cap')).toBeDisabled();
+  await page.getByTestId('shop-buy-desk-lamp').click();
+  await expect(page.getByTestId('shop-till-short')).toContainText('80');
+  await expect(page.getByTestId('shop-confirm')).toBeDisabled();
   const held = await save(page);
-  expect(held.coinsMinor).toBe(CAP_PRICE + 500 - 3_500);
-  expect(held.receipts).toHaveLength(1);
+  expect(held.coinsMinor).toBe(10_000);
+  expect(held.receipts).toHaveLength(0);
 });

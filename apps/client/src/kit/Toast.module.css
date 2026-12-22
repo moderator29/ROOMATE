@@ -20,7 +20,7 @@
   min-height: 56px;
   padding: var(--rm-sp-2) var(--rm-sp-2) var(--rm-sp-2) var(--rm-sp-4);
   border-radius: var(--rm-r-m);
-  background: var(--rm-surface);
+  background: var(--rm-ink-700);
   box-shadow: var(--rm-e-3);
   color: var(--rm-text);
   font-family: var(--rm-font);

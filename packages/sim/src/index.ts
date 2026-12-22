@@ -46,6 +46,7 @@ export * from './ai/schedule.js';
 export * from './ai/reservations.js';
 export { bodyOfAgent, hasElbowRoom, placeIsFree } from './ai/elbowRoom.js';
 export { keepApart, stepAside, type ApartPlan, type StagedBody } from './ai/keepApart.js';
+export { makeWay, NO_WAY, type WayState } from './ai/makeWay.js';
 export * from './ai/memory.js';
 export * from './comedy/index.js';
 export * from './ai/respond.js';

@@ -43,7 +43,7 @@ export interface ApartPlan {
 const NONE: StepAside = { x: 0, z: 0 };
 
 /** One raccoon in the walk-through. */
-interface Walker {
+export interface Walker {
   body: StagedBody;
   x: number;
   z: number;
@@ -100,7 +100,7 @@ function pushFrom(a: Walker, b: Walker): Push | null {
 }
 
 /** Moves everybody until nobody is in anybody, or as near as the room allows. */
-function settle(walkers: readonly Walker[], free: (x: number, z: number) => boolean): void {
+export function settle(walkers: readonly Walker[], free: (x: number, z: number) => boolean): void {
   for (let pass = 0; pass < STAGE_ROOM.passes; pass += 1) {
     let clear = true;
     for (let i = 0; i < walkers.length; i += 1) {

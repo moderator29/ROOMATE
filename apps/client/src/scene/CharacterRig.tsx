@@ -49,6 +49,7 @@ import {
   getCharacter,
   STAND_IN_MODEL,
   type CharacterBuild,
+  STAGE_ROOM,
   type CharacterId,
 } from '@roomate/content';
 import {
@@ -101,7 +102,7 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
-import { bodyHere } from './bodiesHere.ts';
+import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
@@ -151,6 +152,7 @@ function GlbRig({
   player = false,
   framed = false,
   sit = null,
+  aside,
 }: {
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
@@ -158,6 +160,8 @@ function GlbRig({
   readonly framed?: boolean;
   /** What the seat and his skeleton tell each other (`SitDrawing`): null where nobody sits. */
   readonly sit?: { readonly current: SitDrawing } | null;
+  /** The step aside he is taking, which his feet walk (`MakeWay.tsx`). */
+  readonly aside?: BodyHere['aside'];
   /** Set while getting into bed: the clip the staging wants under him. */
   readonly lie?: { readonly current: LieDrawing };
   readonly url: string;
@@ -439,7 +443,9 @@ function GlbRig({
       group.visible = seated.current;
     }
 
-    const speed = motion.current.speed;
+    /* A step aside is walked, not slid; a hair's breadth is not a step. */
+    const stepping = aside !== undefined && aside.speed > STEP_ASIDE_SPEED ? aside.speed : 0;
+    const speed = Math.max(motion.current.speed, stepping);
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
@@ -939,9 +945,14 @@ export interface CharacterRigProps {
   readonly carrying?: readonly string[] | undefined;
   /** The player's own raccoon, which the near fade never touches. */
   readonly player?: boolean;
+  /** He steps aside for others (`MakeWay.tsx`). Left out for anybody a scene has placed. */
+  readonly makesWay?: boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
 }
+
+/** Metres a second from which a step aside takes his feet with it. */
+const STEP_ASIDE_SPEED = 0.5;
 
 /** A steady share, 0 to 1, that is each raccoon's own. */
 function ownShare(id: string): number {
@@ -959,6 +970,7 @@ export function CharacterRig({
   carrying,
   player = false,
   framed = false,
+  makesWay = false,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
@@ -1015,10 +1027,10 @@ export function CharacterRig({
   const seatedAt = useRef<SeatedAt | null>(null);
   /** The pieces of his own look the model does not carry (`CHARACTER_TRIMMINGS`). */
   const trimmings = CHARACTER_TRIMMINGS[characterId];
-  /** Where he stands, for the doors: see `bodiesHere.ts`. */
+  /** Where he stands, for the doors and for the others: see `bodiesHere.ts`. */
   const spot = useMemo(
-    () => ({ x: motion.current.x, z: motion.current.z, resting: false, knocking: false }),
-    [motion],
+    () => bodyAt(characterId, makesWay, motion.current),
+    [characterId, makesWay, motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
@@ -1030,8 +1042,16 @@ export function CharacterRig({
     const here = motion.current;
     const wanted = here.rest ?? null;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
-    spot.x = here.x;
-    spot.z = here.z;
+    const on = wanted === null ? here : { ...wanted.origin, facing: wanted.facing };
+    spot.told.x = on.x;
+    spot.told.z = on.z;
+    spot.told.facing = on.facing;
+    spot.told.clip =
+      here.clip ?? here.action ?? (here.speed > STAGE_ROOM.passingSpeed ? 'walk' : null);
+    /* On his feet he is drawn a step aside from anybody he would be inside. */
+    const stood = { x: here.x + spot.aside.x, z: here.z + spot.aside.z };
+    spot.x = stood.x;
+    spot.z = stood.z;
     spot.resting = wanted !== null;
     spot.knocking = here.clip === 'door-knock';
     // The anchor is held after the raccoon lets go of it, so getting up is
@@ -1081,10 +1101,10 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
-      g.position.set(here.x, 0, here.z);
+      g.position.set(stood.x, 0, stood.z);
       g.rotation.y = here.facing;
     } else if (lying) {
-      const stage = lieStage(seat, here, k, heightM);
+      const stage = lieStage(seat, { ...here, ...stood }, k, heightM);
       sit.current.weight = stage.pose === 'sit' ? 1 - MathUtils.smoothstep(stage.tip, 0, 0.3) : 0;
       sit.current.floorY = worldFloor(g);
       g.position.set(stage.x, stage.y, stage.z);
@@ -1186,9 +1206,9 @@ export function CharacterRig({
       if (wanted !== null && !exact && hip !== null) seatedAt.current = seatOrigin(wanted, hip);
       const at = seatedAt.current ?? seat.origin;
       g.position.set(
-        MathUtils.lerp(here.x, at.x, k),
+        MathUtils.lerp(stood.x, at.x, k),
         MathUtils.lerp(0, at.y, k),
-        MathUtils.lerp(here.z, at.z, k),
+        MathUtils.lerp(stood.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
       if (cover.current) cover.current.visible = false;
@@ -1220,6 +1240,7 @@ export function CharacterRig({
             player={player}
             framed={framed}
             sit={sit}
+            aside={spot.aside}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a

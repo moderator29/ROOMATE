@@ -65,6 +65,11 @@ const DoorSheet = lazy(async () => {
   return { default: module.DoorSheet };
 });
 
+const PassingSheet = lazy(async () => {
+  const module = await import('../dev/PassingSheet.tsx');
+  return { default: module.PassingSheet };
+});
+
 const Showcase = lazy(async () => {
   const module = await import('../dev/Showcase.tsx');
   return { default: module.Showcase };
@@ -135,6 +140,14 @@ export function App(): React.JSX.Element {
     return (
       <Suspense fallback={<SceneLoading />}>
         <DoorSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (isDev && query.has('passing')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <PassingSheet query={query} />
       </Suspense>
     );
   }

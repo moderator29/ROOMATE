@@ -265,6 +265,7 @@ export function LocalPlayer({
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

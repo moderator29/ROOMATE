@@ -73,7 +73,7 @@ export const HERO = {
   /** Two words across the whole street. */
   headline: ['Good', 'morning.'],
   turn: 'Someone ate your breakfast.',
-  lede: 'A raccoon life sim about sharing a flat, splitting the rent and surviving the day. Free in your browser.',
+  lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
   play: 'Play now',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',

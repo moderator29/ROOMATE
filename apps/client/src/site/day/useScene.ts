@@ -3,7 +3,7 @@
  * section. `paint` writes transforms and opacity straight onto elements, so
  * a scene never re-renders React while it moves. It runs only while the
  * section is on screen. When the reader asked for less motion it is called
- * once with 1, and the stylesheet lays the scene out without the pin.
+ * once with `still`, and the stylesheet lays the scene out without the pin.
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
@@ -21,6 +21,7 @@ export function span(value: number, from: number, to: number): number {
 export function useScene(
   section: RefObject<HTMLElement | null>,
   paint: (progress: number) => void,
+  still = 1,
 ): void {
   const latest = useRef(paint);
   useEffect(() => {
@@ -30,7 +31,7 @@ export function useScene(
     const node = section.current;
     if (node === null) return;
     if (lessMotion()) {
-      latest.current(1);
+      latest.current(still);
       return;
     }
     let frame = 0;
@@ -61,5 +62,5 @@ export function useScene(
       window.removeEventListener('resize', ask);
       window.cancelAnimationFrame(frame);
     };
-  }, [section]);
+  }, [section, still]);
 }

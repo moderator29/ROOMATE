@@ -50,7 +50,6 @@
   position: relative;
   margin: 8px 34px 28px 0;
   color: var(--site-ink);
-  perspective: 1200px;
 }
 
 /* The cabinet: cold steel round a lit box. */
@@ -77,7 +76,7 @@
   border: 10px solid var(--site-noon-shade);
   border-radius: 0 18px 18px 0;
   background: var(--site-snow-shade);
-  transform: rotateY(68deg);
+  transform: perspective(900px) rotateY(58deg);
   transform-origin: 0 50%;
   animation: swing var(--motion-cinema) var(--ease-enter);
 }
@@ -124,14 +123,14 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  height: clamp(56px, 5.4vw, 96px);
+  height: clamp(56px, 6vw, 112px);
   padding: 0 clamp(14px, 1.6vw, 28px);
 }
 
 .food i {
   display: block;
   width: 1.9em;
-  font-size: clamp(14px, 1.3vw, 22px);
+  font-size: clamp(14px, 1.5vw, 28px);
 }
 
 .label {
@@ -181,7 +180,7 @@
 
 @keyframes swing {
   from {
-    transform: rotateY(180deg);
+    transform: perspective(900px) rotateY(150deg);
   }
 }
 
@@ -208,7 +207,7 @@
   .fridge {
     position: absolute;
     top: calc(-1 * clamp(80px, 9vw, 170px));
-    right: 70px;
+    right: clamp(90px, 7vw, 130px);
     bottom: 0;
     left: 50%;
     margin: 0;

@@ -31,14 +31,18 @@ export function Hero(): React.JSX.Element {
   const front = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
-  useScene(section, (p) => {
-    const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
-    if (back.current !== null) back.current.style.transform = near;
-    if (front.current !== null) front.current.style.transform = near;
-    if (title.current !== null) {
-      title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
-    }
-  });
+  useScene(
+    section,
+    (p) => {
+      const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
+      if (back.current !== null) back.current.style.transform = near;
+      if (front.current !== null) front.current.style.transform = near;
+      if (title.current !== null) {
+        title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
+      }
+    },
+    0,
+  );
 
   return (
     <section

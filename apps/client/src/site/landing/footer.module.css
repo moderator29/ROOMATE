@@ -1,10 +1,10 @@
-/* The end: ink, large links, and the mark as wide as the page. */
+/* The end: the same snow the page began on, large links, and the mark as wide as the page. */
 
 .footer {
   padding: clamp(64px, 8vw, 140px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
-    calc(110px + env(safe-area-inset-bottom, 0px));
-  background: var(--site-night-1);
-  color: var(--site-text);
+    calc(var(--site-dock) + 14px);
+  background: var(--site-snow);
+  color: var(--site-ink);
 }
 
 .columns {
@@ -23,7 +23,7 @@
 
 .columnTitle {
   margin: 0 0 10px;
-  color: var(--site-text-faint);
+  color: var(--site-ink-soft);
   font-size: var(--site-t-small);
   font-weight: 600;
 }
@@ -60,7 +60,7 @@
 }
 
 .motto span {
-  color: var(--site-text-soft);
+  color: var(--site-ink-soft);
 }
 
 .motto span:not([hidden]) {
@@ -90,14 +90,14 @@
   gap: 8px 32px;
   max-width: var(--site-max);
   margin: 0 auto;
-  color: var(--site-text-soft);
+  color: var(--site-ink-soft);
   font-size: var(--site-t-small);
 }
 
 .top {
   composes: press from '../keys.module.css';
   min-height: 44px;
-  color: var(--site-text);
+  color: var(--site-ink);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;

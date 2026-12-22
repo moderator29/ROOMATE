@@ -88,8 +88,8 @@
   max-width: min(260px, 56vw);
   padding: 14px 18px;
   border-radius: var(--site-r) var(--site-r) var(--site-r) 0;
-  background: var(--site-ink);
-  color: var(--site-snow);
+  background: var(--site-pearl-light);
+  color: var(--site-ink);
   font-family: var(--site-font-text);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -226,6 +226,22 @@
   }
 }
 
+/* A tablet held upright: the picture runs taller than the screen, so it moves up. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  .box {
+    --fy: 0.3;
+  }
+
+  .title {
+    top: 8.5svh;
+  }
+
+  .play {
+    width: auto;
+    min-width: 50%;
+  }
+}
+
 /* A phone on its side: short, so the greeting shrinks and the lede goes. */
 @media (max-height: 480px) and (orientation: landscape) {
   .title {
@@ -235,6 +251,10 @@
 
   .box {
     --fy: 1;
+  }
+
+  .says {
+    bottom: 72%;
   }
 
   .words {

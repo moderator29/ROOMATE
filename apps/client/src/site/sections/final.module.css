@@ -69,12 +69,14 @@
   letter-spacing: -0.06em;
 }
 
-@media (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 3/5) {
   .create {
     width: 100%;
     min-height: 48px;
   }
+}
 
+@media (max-aspect-ratio: 1/1) {
   .left b,
   .right b {
     font-size: 62vw;

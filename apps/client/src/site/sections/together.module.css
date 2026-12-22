@@ -167,7 +167,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-aspect-ratio: 1/1) {
   .share,
   .friends {
     --cat: min(34cqw, 42cqh);

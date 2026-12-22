@@ -252,6 +252,7 @@
     position: static;
     width: auto;
     padding: 120px var(--site-gutter) 48px;
+    color: var(--site-ink);
   }
 
   .room {

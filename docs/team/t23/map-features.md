@@ -2,7 +2,7 @@
 
 Read on `6845c6a73`. "Life branch" is `origin/t23-life` at `0f63b87b0`, which is not in the base yet.
 
-**The short answer.** The flatmates cannot be the first faces to move: they have no position outside Flat 3B. The city's residents can. They have one on the life branch, minute by minute, and the street draws them from it. Build the faces with the residents, then send the flatmates out.
+**The short answer.** The flatmates cannot be the first faces to move: they have no position outside Flat 3B. The city's residents can. They have one on the life branch, minute by minute, and the street draws them from it. So the flatmates are sent out for real first, by one timetable that everybody reads, and the residents join when their branch is in the base.
 
 ## a. What the map does today
 
@@ -31,25 +31,31 @@ Read on `6845c6a73`. "Life branch" is `origin/t23-life` at `0f63b87b0`, which is
 | Reviews                       | No                          |                                                                                                                                          | Writing them                                                                                                                                                                                                                                                |
 | Weather                       | **Yes**                     | `world/weatherNow.ts:24`                                                                                                                 | It holds for the whole day, so a front cannot pass over                                                                                                                                                                                                     |
 
-**One fault to fix first.** The game stops while the map is open (`app/Router.tsx:162`, `game/useGame.ts`), but the map's trains run on. Close it and that time never happened. A face followed for a minute would jump back. The minutes watched on the map must be spent in the game.
+**One fault, fixed in step 1.** The game stops while the map is open (`app/Router.tsx:162`, `game/useGame.ts`), but the map's trains run on. Close it and that time never happened. A face followed for a minute would jump back. The minutes watched on the map must be spent in the game.
 
-## c. The order
+## c. The order, agreed on 22 December
 
 S is a small step, M a middling one, L a large one.
 
-1. **One clock** (S). Minutes watched on the map are kept when it closes.
-2. **Faces** (M, needs the life branch). The residents move along the pavement they really walk; the Landlord stands where he is; the flatmates show at 3B, because they are there. Tap one: the map follows, and the card says what they are doing, from their own timetable.
-3. **The flatmates go out** (M, changes the flat). They follow the jobs already written, leave by the door and come back. The flat must lose them while they are out, or the map would lie. **The lead decides:** quiet weekday mornings at home, and most of their workplaces are not built.
-4. **Landlord radar** (S). His real place, blurred on purpose. The card says it is a guess.
-5. **Place cards** (M). Who is in now, busy hours counted from the timetables, two funny reviews signed by residents.
-6. **His day in paw prints** (S). Places and times, today only, kept on his device.
-7. **Saved places with his own names** (S).
-8. **His car and its routes** (M). The car where he left it, and a way by car. With navigation's work.
-9. **His taxi on its way** (M). It starts from a real kerb and takes real streets, for the wait he is already given.
-10. **A peek before going** (S). Four pictures exist; elsewhere the map draws the place.
-11. **Depth, glow and weather** (M). More lean up close, light spilling from windows onto snow, ferries and planes. Weather that passes over needs weather by the hour first.
-12. **Tuesday gets out** (M). She must really leave the flat before anybody can look for her.
-13. **Food on its way** (L). Needs a delivery in the game first. No tracker until then.
+1. **One clock** (S). Done. Minutes watched on the map are lived: the hour, his needs, the flat, the trains. A slow or hidden tab adds none.
+2. **Depth and glow** (M). After dark the windows glow and spill light on the snow, lamps have soft pools, and the lean shows how tall the houses are. Today's snow, sleet or rain falls over the map. The day look stays as it is.
+3. **The flatmates go out, and the faces** (M to L). One timetable, a pure rule in `packages/sim`, read by the flat, the street, the place and the map.
+   - Jobs at the two built workplaces at their written hours, and short errands to places that are open. One out at a time, and at least two at home.
+   - Nobody leaves who is needed by a chapter, an event or a rota task.
+   - His chores wait for him, and the others say so.
+   - He is seen leaving by the door, met on the way or there, and seen coming back through the door with something from where he was: sent for milk, back with a lamp. No money event is faked.
+   - A save from before still loads.
+   - Faces move along the real pavement. Tap one: the map follows, the card says what he is doing in one true line, and offers one thing: go there, or a word from him. The Landlord stands where he is.
+   - Built to take anybody with a timetable. The residents join when they are in the base.
+4. **Food on its way** (L). A half page first: paid on the phone, carried along the street by a courier the map shows, rung for at 3B, and eaten then. Paid once, by the money path that exists.
+5. **Landlord radar** (S). His real place, blurred on purpose. The card says it is a guess.
+6. **His day in paw prints** (S).
+7. **Place cards** (M). Who is in, and two reviews signed by raccoons.
+8. **Saved places with his own names** (S).
+9. **His car** where he left it, ways by car, the driving ribbon and navigation's open items (M).
+10. **His taxi on its way** (M).
+11. The peek before going, the smell over Number 14, the way round the Landlord, who is still up.
+12. Tuesday outside, and weather by the hour. Each needs something in the game first.
 
 ## Three that could only be ROOMATE
 

@@ -1,6 +1,7 @@
 # The movement stick (t23-stick)
 
 ## Decisions
+
 - **Move is the default**, for a new player and for every older save. Fixed and Off are in Settings, Controls. "Off" is the founder's word for it: nothing is drawn, and it works as Move does.
 - **The centre is towed.** Past the rim it follows one travel behind the thumb, so a turn back is felt from the first pixel. Full speed never needs a longer stretch.
 - **Near the edge of the glass the travel shortens** to the room there is (never under 22 px), so full speed towards the edge can still be reached.
@@ -11,9 +12,11 @@
 - `hud-layout.spec.ts` holds the drawn pad out of the middle now, not the invisible zone, which covers nothing.
 
 ## For other lanes
+
 - `<Joystick onChange />` reads the side, mode, size, strength and feel from the profile. Pass nothing else.
 - Numbers: `packages/content/src/controls.ts`. Rules: `apps/client/src/input/stick.ts`.
 
 ## Known limits
+
 - A pinch with one finger inside the zone walks him and turns the camera instead of zooming. Both fingers have to be off the zone.
 - iPhones offer web pages no vibration, so the run is seen there and not felt.

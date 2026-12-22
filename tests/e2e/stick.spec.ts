@@ -45,8 +45,16 @@ class Fingers {
   async to(...points: readonly Point[]): Promise<void> {
     await this.send('touchMove', points);
   }
-  async up(...left: readonly Point[]): Promise<void> {
-    await this.send('touchEnd', left);
+  /** All of them lift. */
+  async up(): Promise<void> {
+    await this.send('touchEnd', []);
+  }
+  /** The second one lifts and the first stays down: the browser is told which is going. */
+  async secondUp(at: Point): Promise<void> {
+    await this.cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [{ id: 1, x: at.x, y: at.y }],
+    });
   }
   private async send(type: 'touchStart' | 'touchMove' | 'touchEnd', points: readonly Point[]) {
     await this.cdp.send('Input.dispatchTouchEvent', {
@@ -180,7 +188,7 @@ test('Move: it comes along with the thumb and answers a turn back at once', asyn
     expect(await push(page)).toBeGreaterThan(0.5);
     const pause = await middle(page, 'pause-button');
     await hand.down({ x: from.x, y: from.y - 30 }, pause);
-    await hand.up({ x: from.x, y: from.y - 30 });
+    await hand.secondUp(pause);
     await expect(page.getByTestId('pause-sheet')).toHaveCount(1, { timeout: 30_000 });
     expect(await push(page), 'and the open sheet stops him').toBe(0);
     await hand.up();

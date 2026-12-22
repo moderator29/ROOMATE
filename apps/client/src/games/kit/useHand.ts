@@ -7,15 +7,11 @@ import type { GameControl, GameSpec } from './spec.ts';
 
 interface Touch {
   readonly id: number;
-  readonly startX: number;
-  readonly startY: number;
-  readonly at: number;
   /** Where the finger and the hand were when they last agreed. */
   x: number;
   y: number;
   handX: number;
   handY: number;
-  moved: boolean;
 }
 
 export type GlassHandlers = Pick<
@@ -35,32 +31,26 @@ export function useGlass<State, Event>(
   useEffect(() => {
     if (!on) touch.current = null;
   }, [on]);
-  const drags = control === 'slide' || control === 'stir' || control === 'stir-tap';
+  const drags = control === 'slide' || control === 'stir' || control === 'tap-stir';
+  const taps = control === 'tap' || control === 'tap-stir';
 
   return {
     onPointerDown: (event) => {
       if (!on || control === 'none') return;
       event.currentTarget.setPointerCapture(event.pointerId);
       const { hand } = handle.current;
-      if (control === 'tap') hand.taps += 1;
+      if (taps) hand.taps += 1;
       touch.current = {
         id: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        at: event.timeStamp,
         x: event.clientX,
         y: event.clientY,
         handX: hand.x,
         handY: hand.y,
-        moved: false,
       };
     },
     onPointerMove: (event) => {
       const from = touch.current;
       if (!drags || from === null || from.id !== event.pointerId) return;
-      const far = Math.hypot(event.clientX - from.startX, event.clientY - from.startY);
-      if (far > GAME_KIT.tap.pixels) from.moved = true;
-      if (control === 'stir-tap' && !from.moved) return;
       const { hand } = handle.current;
       const askedX = from.handX + (event.clientX - from.x) / GAME_KIT.thumbReach;
       const askedY = from.handY - (event.clientY - from.y) / GAME_KIT.thumbReach;
@@ -77,11 +67,7 @@ export function useGlass<State, Event>(
       }
     },
     onPointerUp: (event) => {
-      const from = touch.current;
-      if (from === null || from.id !== event.pointerId) return;
-      touch.current = null;
-      const brief = event.timeStamp - from.at <= GAME_KIT.tap.seconds * 1000;
-      if (control === 'stir-tap' && brief && !from.moved) handle.current.hand.taps += 1;
+      if (touch.current?.id === event.pointerId) touch.current = null;
     },
     onPointerCancel: () => {
       touch.current = null;
@@ -147,7 +133,7 @@ export function useKeys<State, Event>(
         if (event.repeat || event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
         if (key === 'Enter' && (game.act?.(run.state) ?? null) !== null) hand.acts += 1;
-        else if (game.control(run.state).endsWith('tap')) hand.taps += 1;
+        else if (game.control(run.state).startsWith('tap')) hand.taps += 1;
         return;
       }
       if (WAYS[key] === undefined || game.keys === undefined) return;

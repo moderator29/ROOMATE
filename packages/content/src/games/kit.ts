@@ -7,8 +7,6 @@ export const GAME_KIT = {
   handSteps: 100,
   /** Pixels of thumb from the middle to the end: a comfortable half-swing. */
   thumbReach: 130,
-  /** Where one thumb does two things, a touch this short and this still is a tap. */
-  tap: { seconds: 0.2, pixels: 10 },
   /** Seconds a word stands over the game. */
   popSeconds: 0.9,
   /** Seconds a line about how it is going stays up. */

@@ -132,13 +132,13 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 
 `<GameScreen game runId onEvent result onFirst onLeave onBroken>` does the rest: loading, one start, the count, the pause (Escape, P, a hidden tab), the best score, the card, going again. `onFirst` is called once, with the first run's end, when the player leaves; `onLeave` if he left before finishing one; `onBroken` if it cannot be drawn.
 
-| `control`  | Thumb                                                                                        | Keys           |
-| ---------- | -------------------------------------------------------------------------------------------- | -------------- |
-| `slide`    | side to side from anywhere                                                                   | arrows or A, D |
-| `stir`     | across and up from anywhere                                                                  | arrows or WASD |
-| `tap`      | counted the moment it lands                                                                  | Space          |
-| `stir-tap` | one thumb for both: a touch under 0.2 s that moves under 10 px is a tap, counted as it lifts | both           |
-| `none`     | nothing                                                                                      |                |
+| `control`  | Thumb                                                                                 | Keys           |
+| ---------- | ------------------------------------------------------------------------------------- | -------------- |
+| `slide`    | side to side from anywhere                                                            | arrows or A, D |
+| `stir`     | across and up from anywhere                                                           | arrows or WASD |
+| `tap`      | counted the moment it lands                                                           | Space          |
+| `tap-stir` | one thumb for both: every touch is a tap the moment it lands, and drags on from there | both           |
+| `none`     | nothing                                                                               |                |
 
 - A drag goes on from where the hand was, not from the middle, so lifting the thumb and putting it down again never throws the spoon.
 - The gold button sits above the glass, so pressing it is never a drag or a tap. Enter presses it.
@@ -146,4 +146,30 @@ Scores against `docs/design/THE-LEVEL.md`, by the lane that built it:
 - `countFrom: 3` counts down before the run and before every retry. The porter leaves it out: his first second is the van opening.
 - Cast: `pawTargets()` for `motion.grip`, `react(motion, 'laugh' | 'wince' | 'duck' | 'point', since)`, `ease`, `standing`. Set: `Dress`, `Steam`.
 - In development `window.gameHandle` is the run and the hand, and `?gamepace=4` runs it faster.
-- **Proved by the porter:** `slide`, the loop, start, pause, card, retry. **Built and not yet used by any game:** `stir`, `tap`, `stir-tap`, `act`, the count, the card's picture. Their rules side is tested (`kit.test.ts`); their feel on glass is not.
+- **Proved by the porter:** `slide`, the loop, start, pause, card, retry. **Built and not yet used by any game:** `stir`, `tap`, `tap-stir`, `act`, the count, the card's picture. Their rules side is tested (`kit.test.ts`); their feel on glass is not.
+
+## 9. The fifteen activities nobody can reach
+
+**None of them can open today.** Each is a row of data: a price, a length and a few jokes, run by a timer with a grade at the end. Read from the code on 22 December; the places were not walked for this list. "Soon" is how soon each could be a real game on the kit, 1 first.
+
+| Soon | Activity           | The verb                                                | Where it should open                                                                                                                    | What exists today                                                                                                                   |
+| ---- | ------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Arcade             | Keep the beat, aim and let go, sort. One cabinet a game | **Tilt Hall**, the mall, level 1: walk up to a cabinet                                                                                  | The unit is fitted: two rows of lit boxes and a counter. No screen shows anything. The data calls it High Score Hall, at Tower Quay |
+| 2    | Bowling            | Aim and let go                                          | **Tilt Hall**, two lanes along the back wall; else its own unit                                                                         | No lane, ball or pin anywhere                                                                                                       |
+| 3    | Basketball         | Aim and let go                                          | The Green: a court off the loop path, free, no desk                                                                                     | Data only. The areas lane has courts down for later                                                                                 |
+| 4    | Paddleboard        | Alternate thumbs, balance                               | The Green instead of the sea: the areas lane is building a bathtub to paddle, and asked for the rules. The board at Gull Point after it | Gull Point's beach, bar and lifeguard are built. No board                                                                           |
+| 5    | Gym workout        | Keep the beat, hold steady                              | Sweat Equity, the mall, level 1                                                                                                         | The brand and the unit; a set of machines and people using them, on a developer page only                                           |
+| 6    | Football           | Aim and let go: penalties, a flatmate in goal           | The Green, on the grass by the court                                                                                                    | Data only                                                                                                                           |
+| 7    | Rooftop event      | Keep the beat, a dance floor                            | The Overnight's roof, by its lift                                                                                                       | The roof, bar and pool are built. Best done with `games2`'s night out, not twice                                                    |
+| 8    | Tennis             | Keep the beat, side to side                             | The Green, second court                                                                                                                 | Data only, and a racket in the catalogue's data                                                                                     |
+| 9    | Lane swim          | Keep the beat: stroke and breath                        | The Overnight's pool, by its shower                                                                                                     | The pool and its lane spots are there. A swimming body is not                                                                       |
+| 10   | Sky gym            | The gym again                                           | Nowhere                                                                                                                                 | A second copy of the gym at another price. **Drop it**                                                                              |
+| 11   | Sky pool           | The lane swim again                                     | Nowhere                                                                                                                                 | The same. **Drop it**                                                                                                               |
+| 12   | Jog round the loop | None: it is walking                                     | The Green's Long Waddle, as something that happens there                                                                                | Path built by the areas lane. A place to be, not a game                                                                             |
+| 13   | Picnic             | None                                                    | A blanket on The Green to sit on                                                                                                        | The same                                                                                                                            |
+| 14   | Beach day          | None                                                    | Gull Point, as sitting on the sand                                                                                                      | The beach is built. The same                                                                                                        |
+| 15   | Cinema             | None: watching                                          | Quiet Please, the mall, level 2, as an evening out with flatmates and whispers                                                          | The brand and unit. A film to watch does not exist                                                                                  |
+
+**For Tilt Hall, three:** a cabinet with one game in it first, a second cabinet once that is a 7, and bowling along the back if the unit is deep enough (it is 15 m wide in the plan; a lane needs about 9 m of depth with the run-up). Asked of the mall's owner: a spot to stand in front of one named cabinet, its screen as a separate mesh, and the back wall kept clear.
+
+**Four are not games and should stop being called activities:** jog, picnic, beach day, cinema. They belong to whoever owns the place. **Two are copies and should go.** That leaves nine.

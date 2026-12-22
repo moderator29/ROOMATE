@@ -21,7 +21,7 @@ import type { BuildingRecord, DistrictLayout } from '@roomate/world';
 import { hash2 } from '../districts/noise.ts';
 import { streetCounters } from '../venue/stands.ts';
 import type { KitPlot } from './kitBuilding.ts';
-import type { KitCounterSpot } from './kitCounter.ts';
+import { KIT_COUNTER, type KitCounterSpot } from './kitCounter.ts';
 import { BANNER_SLOTS, DISPLAYS, type Banner, type SignBoard } from './kitTextures.ts';
 
 /** The buildings the kit draws, by the generator's own ids. */
@@ -232,7 +232,7 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
       x: counter.x,
       z: counter.z,
       facing: counter.facing,
-      width: 2.6,
+      width: KIT_COUNTER.width,
       paint: plot.shop?.ground ?? '#22413b',
       display: plot.shop?.display ?? DISPLAYS.grocer,
     });

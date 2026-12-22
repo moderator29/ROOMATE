@@ -62,7 +62,7 @@ export function landformHeight(spec: LandformSpec, lx: number, lz: number): numb
   return Math.max(land, body * granite * (0.45 + crag * 0.95));
 }
 
-interface Built {
+export interface Built {
   readonly ground: BufferGeometry;
   readonly crowns: Matrix4[];
   readonly crownColours: Color[];
@@ -96,8 +96,8 @@ function graniteColour(
 }
 
 /** One weathered boulder, faceted: an icosahedron pushed in and out by noise, flatter underneath. */
-function chunkyBoulder(): BufferGeometry {
-  const geometry = new IcosahedronGeometry(1, 1);
+function chunkyBoulder(detail: 0 | 1): BufferGeometry {
+  const geometry = new IcosahedronGeometry(1, detail);
   const pos = geometry.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -111,7 +111,12 @@ function chunkyBoulder(): BufferGeometry {
 }
 
 /** Boulders along a granite shore: where the land meets the water, all the way round. */
-function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): void {
+function placeBoulders(
+  spec: LandformSpec,
+  eyes: CrownDraw['eyes'],
+  out: Matrix4[],
+  colours: Color[],
+): void {
   const granite = spec.granite ?? 0;
   if (granite <= 0) return;
   const rand = seeded(Math.round(spec.seed * 1000) + 31);
@@ -121,6 +126,12 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
   const samples = Math.min(700, Math.round(perimeter / 6));
   const q = new Quaternion();
   const axis = new Vector3();
+  const put = (m: Matrix4, colour: Color): void => {
+    const at = [m.elements[12], m.elements[13] + 2, m.elements[14]] as const;
+    if (eyes?.every((eye) => buriedM(spec, eye, at) > BURIED_M) === true) return;
+    out.push(m);
+    colours.push(colour);
+  };
   for (let i = 0; i < samples; i++) {
     const a = ((i + rand() * 0.8) / samples) * Math.PI * 2;
     const dx = Math.cos(a) * spec.rx;
@@ -136,14 +147,14 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
       const lz = dz * off;
       const width = 3 + rand() * 4;
       q.setFromAxisAngle(axis.set(0, 1, 0), rand() * Math.PI);
-      out.push(
+      put(
         new Matrix4().compose(
           new Vector3(spec.x + lx * cos + lz * sin, spec.level - 1, spec.z - lx * sin + lz * cos),
           q,
           new Vector3(width, 6 + rand() * granite * 0.45, width * (0.7 + rand() * 0.5)),
         ),
+        GRANITE.clone().lerp(GRANITE_DARK, 0.3 + rand() * 0.4),
       );
-      colours.push(GRANITE.clone().lerp(GRANITE_DARK, 0.3 + rand() * 0.4));
     }
     for (let k = 0; k < 3; k++) {
       const out1 = r + (rand() - 0.2) * (12 / Math.max(spec.rx, spec.rz));
@@ -152,7 +163,7 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
       const size = 1.1 + rand() * rand() * 4.6;
       axis.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize();
       q.setFromAxisAngle(axis, rand() * Math.PI);
-      out.push(
+      put(
         new Matrix4().compose(
           new Vector3(
             spec.x + lx * cos + lz * sin,
@@ -166,13 +177,45 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
             size * (0.8 + rand() * 0.6),
           ),
         ),
+        GRANITE.clone().lerp(GRANITE_DARK, 0.2 + rand() * 0.6),
       );
-      colours.push(GRANITE.clone().lerp(GRANITE_DARK, 0.2 + rand() * 0.6));
     }
   }
 }
 
-function build(specs: readonly LandformSpec[], share: number, groundStep: number): Built {
+/** A crown is left out only where the hill stands this far over the line to it, metres. */
+const BURIED_M = 5;
+/** How far from a crown towards the eye the hill is looked at, metres: closest together where the crest is. */
+const CREST_M = [12, 25, 40, 60, 85, 120, 165, 220, 290, 380] as const;
+
+/** How deep the hill itself buries a point on it, seen from an eye, metres: nought or less is in plain view. */
+export function buriedM(
+  spec: LandformSpec,
+  eye: readonly [number, number, number],
+  top: readonly [number, number, number],
+): number {
+  const cos = Math.cos(spec.turn);
+  const sin = Math.sin(spec.turn);
+  const [ex, ey, ez] = eye;
+  const [tx, ty, tz] = top;
+  const far = Math.hypot(ex - tx, ez - tz);
+  let deepest = -Infinity;
+  for (const out of CREST_M) {
+    if (out >= far) break;
+    const t = out / far;
+    const dx = tx + (ex - tx) * t - spec.x;
+    const dz = tz + (ez - tz) * t - spec.z;
+    const h = spec.level + landformHeight(spec, dx * cos - dz * sin, dx * sin + dz * cos);
+    deepest = Math.max(deepest, h - (ty + (ey - ty) * t));
+    if (deepest > BURIED_M) break;
+  }
+  return deepest;
+}
+
+export function buildLand(
+  specs: readonly LandformSpec[],
+  { share, groundStep = 6, clump = 1, eyes }: CrownDraw,
+): Built {
   const parts: BufferGeometry[] = [];
   const crowns: Matrix4[] = [];
   const crownColours: Color[] = [];
@@ -227,29 +270,31 @@ function build(specs: readonly LandformSpec[], share: number, groundStep: number
       if (h < Math.max(4, (spec.granite ?? 0) * 1.15)) continue;
       const slope = Math.abs(landformHeight(spec, lx + 3, lz) - h) / 3;
       if (slope > 0.8) continue;
-      const size = spec.crown * (0.7 + rand() * 0.6);
+      const size = spec.crown * clump * (0.7 + rand() * 0.6);
       const m = new Matrix4();
       q.setFromAxisAngle(up, rand() * Math.PI * 2);
       m.compose(
         new Vector3(
           spec.x + lx * cos + lz * sin,
-          spec.level + h + size * 0.55,
+          /* A clump sits down into the hill: raised like a single tree, the crest's stood off it. */
+          spec.level + h + (size * 0.55) / clump,
           spec.z - lx * sin + lz * cos,
         ),
         q,
         new Vector3(size, size * (spec.conifer ? 2.4 : 0.85), size),
       );
-      crowns.push(m);
-      crownColours.push(
-        new Color(spec.conifer ? '#27402a' : '#31492a').offsetHSL(
-          (rand() - 0.5) * 0.03,
-          0,
-          (rand() - 0.5) * 0.08,
-        ),
+      const colour = new Color(spec.conifer ? '#27402a' : '#31492a').offsetHSL(
+        (rand() - 0.5) * 0.03,
+        0,
+        (rand() - 0.5) * 0.08,
       );
       placed++;
+      const top = [m.elements[12], m.elements[13] + size * 0.5, m.elements[14]] as const;
+      if (eyes?.every((eye) => buriedM(spec, eye, top) > BURIED_M) === true) continue;
+      crowns.push(m);
+      crownColours.push(colour);
     }
-    placeBoulders(spec, boulders, boulderColours);
+    placeBoulders(spec, eyes, boulders, boulderColours);
   }
   const ground = mergeGeometries(parts);
   for (const p of parts) p.dispose();
@@ -267,6 +312,15 @@ export interface CrownDraw {
   readonly detail: 0 | 1;
   /** Metres between the ground's grid lines, over the default six. */
   readonly groundStep?: number;
+  /** The shore's boulders' subdivision, over the default one: nought where nobody comes near them. */
+  readonly boulderDetail?: 0 | 1;
+  /** Each crown stands for a clump this many times as wide, over the default one. */
+  readonly clump?: number;
+  /**
+   * Everywhere the hills are looked at from, metres. A crown that none of
+   * these can see over the ridge in front of it is not planted.
+   */
+  readonly eyes?: readonly (readonly [number, number, number])[] | undefined;
 }
 
 const ALL_CROWNS: CrownDraw = { share: 1, detail: 1 };
@@ -278,14 +332,12 @@ export function Landforms({
   readonly specs: readonly LandformSpec[];
   readonly crowns?: CrownDraw;
 }): React.JSX.Element {
-  const groundStep = crowns.groundStep ?? 6;
-  const built = useMemo(
-    () => build(specs, crowns.share, groundStep),
-    [specs, crowns.share, groundStep],
-  );
+  const built = useMemo(() => buildLand(specs, crowns), [specs, crowns]);
   const conifer = specs.some((s) => s.conifer);
   const crownGeometry = useMemo(
-    () => (conifer ? new ConeGeometry(0.5, 1, 7) : new IcosahedronGeometry(0.55, crowns.detail)),
+    () =>
+      /* A conifer stands on its hem: its underside was half of its triangles and faced the ground. */
+      conifer ? new ConeGeometry(0.5, 1, 7, 1, true) : new IcosahedronGeometry(0.55, crowns.detail),
     [conifer, crowns.detail],
   );
   const groundMaterial = useMemo(
@@ -298,7 +350,8 @@ export function Landforms({
   );
   const crownsRef = useRef<InstancedMesh>(null);
   const bouldersRef = useRef<InstancedMesh>(null);
-  const boulderGeometry = useMemo(chunkyBoulder, []);
+  const boulderDetail = crowns.boulderDetail ?? 1;
+  const boulderGeometry = useMemo(() => chunkyBoulder(boulderDetail), [boulderDetail]);
   const boulderMaterial = useMemo(
     () => new MeshStandardMaterial({ roughness: 0.88, metalness: 0, flatShading: true }),
     [],

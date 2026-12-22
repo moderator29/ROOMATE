@@ -249,7 +249,7 @@ function addLot(b: Batches, lot: Lot, look: StreetLook, detail: BlockDetail): vo
         (variant + 1) / 4,
         1,
       ]);
-      if (lot.far !== true) b.glass.quad([x, y, out(plain ? 0.08 : 0.03)], ww, wh, turn);
+      b.glass.quad([x, y, out(plain ? 0.08 : 0.03)], ww, wh, turn);
       if (plain) {
         /* The frame is a border behind the room. */
         b.frames.quad([x, y, out(0.02)], ww + 0.18, wh + 0.18, turn, undefined, WHITE);
@@ -311,8 +311,8 @@ function addLot(b: Batches, lot: Lot, look: StreetLook, detail: BlockDetail): vo
           turn,
           [variant / 4, 0, (variant + 1) / 4, 1],
         );
+        b.glass.quad(at(u, sill + 0.7, plain ? 0.08 : 0.03), 1.2, 1.4, turn);
         if (plain) continue;
-        b.glass.quad(at(u, sill + 0.7, 0.03), 1.2, 1.4, turn);
         const p = at(u, sill - 0.04, 0.07);
         const along = Math.abs(Math.sin(turn)) < 0.5;
         b.accents.box(p, along ? [1.4, 0.08, 0.14] : [0.14, 0.08, 1.4], accent);

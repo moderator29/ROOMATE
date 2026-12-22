@@ -33,8 +33,12 @@ const LANDING = 'mainland/riverside/market-row/block-a/number-14/f3';
 const FLAT = `${LANDING}/flat-3b`;
 
 /** The ways from where he comes in: the lane by the table to the kitchen, and round to bed. */
-const FIRST_STEPS: Where = { x: 5.5, z: 1.8 };
-const THROUGH_TO_THE_KITCHEN: readonly Where[] = [FIRST_STEPS, { x: 9.0, z: 1.8 }];
+const FIRST_STEPS: readonly Where[] = [
+  { x: 5.6, z: 3 },
+  { x: 5.6, z: 1.8 },
+];
+const BY_THE_TELEVISION: Where = { x: 4.8, z: 1.8 };
+const THROUGH_TO_THE_KITCHEN: readonly Where[] = [...FIRST_STEPS, { x: 9.0, z: 1.8 }];
 const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
 const TO_BED: readonly Where[] = [
   { x: 9.0, z: 1.8 },
@@ -199,7 +203,7 @@ async function still(page: Page, info: TestInfo, name: string): Promise<void> {
 
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 390, 'A first life is played upright.');
 
-test('he says who he is, and is shown round in three cards', async ({ page }, info) => {
+test('he says who he is, and finds his feet', async ({ page }, info) => {
   const errors = listen(page);
   await page.goto('/?debug=1');
   await throughTheDoor(page);
@@ -211,8 +215,22 @@ test('he says who he is, and is shown round in three cards', async ({ page }, in
   const card = page.getByTestId('flat-coach');
   await expect(card).toContainText('Find your feet', { timeout: 60_000 });
   await still(page, info, '2-first-card');
-  await walkLeg(page, FIRST_STEPS, 12, 0.4);
+  for (const step of FIRST_STEPS) await walkLeg(page, step, 8, 0.3);
+  const got = await where(page);
+  await expect(card, `He got to ${got.x.toFixed(1)}, ${got.z.toFixed(1)}`).toContainText(
+    'Paws on things',
+    { timeout: 30_000 },
+  );
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he puts his paws on something, and is done being shown round', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  const card = page.getByTestId('flat-coach');
   await expect(card).toContainText('Paws on things', { timeout: 60_000 });
+  await walkLeg(page, BY_THE_TELEVISION, 8, 0.3);
   await page.getByTestId('action-button').click({ timeout: 60_000 });
   await expect(card).toContainText('How you are doing', { timeout: 60_000 });
   await still(page, info, '3-last-card');

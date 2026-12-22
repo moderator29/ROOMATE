@@ -80,7 +80,7 @@ test.describe('comedy on screen', () => {
     await expect(sheet).toBeHidden();
 
     /* Owning it: the player's own line, in the stack over the stick side. */
-    const line = page.getByTestId('speech-layer').getByText('Sorry. I will replace it tomorrow.');
+    const line = page.getByTestId('speech-world').getByText('Sorry. I will replace it tomorrow.');
     await expect(line).toBeVisible({ timeout: 60_000 });
     await jpegShot(page, `${OUT}/line-${at}.jpg`);
 

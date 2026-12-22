@@ -17,6 +17,7 @@ import { ChevronDown, Route } from '../ui/icons/index.ts';
 import { HUD_METERS, NEED_ALERT, formatList, j, t, type HudMeterKey } from '@roomate/content';
 import { haptic, needLevel, useFlashOnChange, useIsUpright, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { Unfold } from '../ui/Unfold.tsx';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
 import { NEED_ICON, NeedsPanel } from './NeedsPanel.tsx';
@@ -92,7 +93,8 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         aria-expanded={open}
         aria-label={`${open ? t('hud.status.close') : t('hud.status.open')}: ${spoken}`}
         onClick={() => {
-          setOpen((was) => !was);
+          haptic(open ? 'close' : 'open');
+          setOpen(!open);
         }}
         data-testid="hud-status-toggle"
       >
@@ -103,28 +105,31 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         </span>
         <ChevronDown className={styles.statusCaret} size={14} aria-hidden />
       </button>
-      {open ? (
-        <div className={cx(styles.card, styles.statusCard)} data-testid="hud-status-card">
-          <RoommatePanel />
-          <NeedsPanel />
-          {/* Upright the top row has no room for it; it is read here. */}
-          {upright ? <StreakChip /> : null}
-          {onJourney === undefined ? null : (
-            <button
-              type="button"
-              className={styles.statusRow}
-              onClick={() => {
-                setOpen(false);
-                onJourney();
-              }}
-              data-testid="journey-open"
-            >
-              <Route size={16} aria-hidden />
-              {j('journey.open')}
-            </button>
-          )}
-        </div>
-      ) : null}
+      <Unfold
+        open={open}
+        from="above"
+        className={cx(styles.card, styles.statusCard)}
+        testId="hud-status-card"
+      >
+        <RoommatePanel />
+        <NeedsPanel />
+        {/* Upright the top row has no room for it; it is read here. */}
+        {upright ? <StreakChip /> : null}
+        {onJourney === undefined ? null : (
+          <button
+            type="button"
+            className={styles.statusRow}
+            onClick={() => {
+              setOpen(false);
+              onJourney();
+            }}
+            data-testid="journey-open"
+          >
+            <Route size={16} aria-hidden />
+            {j('journey.open')}
+          </button>
+        )}
+      </Unfold>
     </div>
   );
 }

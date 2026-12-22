@@ -129,6 +129,8 @@ describe('the list of what to do with a roommate', () => {
     await press('pair-toggle');
     expect(byTestId('pair-list')).not.toBeNull();
     await patch({ pair: beside('billpayer') });
+    /* The old list folds away first. */
+    await pass(200);
     expect(byTestId('pair-list')).toBeNull();
 
     await press('pair-toggle');

@@ -89,7 +89,7 @@ export function ClockPill(): React.JSX.Element {
         {t('hud.clock.day', { day: formatNumber(clock.day) })}
       </span>
       <span className={cx(styles.clockDivider, styles.clockDay)} aria-hidden />
-      <span>{formatClock(clock)}</span>
+      <span className={styles.figure}>{formatClock(clock)}</span>
       {/* The hour and the sky have names as well as an icon, where there
           is room for them. On a phone the icon says both in 16 pixels. */}
       <span key={phase} className={styles.phaseWord}>

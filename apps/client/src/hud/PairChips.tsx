@@ -25,9 +25,10 @@
 
 import { useEffect, useState } from 'react';
 import { getCharacter, t, type CharacterId, type PairApproachId } from '@roomate/content';
-import { ChipIcon, tap } from '../ui/index.ts';
+import { ChipIcon, haptic } from '../ui/index.ts';
 import { ChevronUp, Lock } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
+import { Unfold } from '../ui/Unfold.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
 import type { GameApi } from '../game/types.ts';
@@ -84,7 +85,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   if (offers.length === 0) return null;
 
   const take = (id: PairApproachId): void => {
-    tap();
+    haptic('select');
     setOpenFor(null);
     game.pairAct(pair.id, id);
   };
@@ -92,7 +93,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   return (
     <div className={styles.layer} data-testid="pair-chips" data-hud-rest="">
       <div className={styles.dock}>
-        {open ? (
+        <Unfold open={open} from="below" className={styles.sheet}>
           <ul className={styles.stack} data-testid="pair-list">
             {offers.map((offer) => (
               <li key={offer.chip.id}>
@@ -115,7 +116,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
               </li>
             ))}
           </ul>
-        ) : null}
+        </Unfold>
         <button
           type="button"
           className={styles.head}
@@ -123,7 +124,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
           aria-label={open ? t('hud.pair.close') : t('hud.pair.open', { name: pair.name })}
           data-testid="pair-toggle"
           onClick={() => {
-            tap();
+            haptic(open ? 'close' : 'open');
             setOpenFor(open ? null : pair.id);
           }}
         >

@@ -65,7 +65,7 @@ export function TagProjector(): null {
       const left = (PROJECTED.x * 0.5 + 0.5) * size.width;
       let top = (-PROJECTED.y * 0.5 + 0.5) * size.height;
 
-      const reserves = !(marksOff && options.fadesWithMarks === true);
+      const reserves = options.measures !== true && !(marksOff && options.fadesWithMarks === true);
       for (let step = 0; reserves && step < MAX_STEPS; step += 1) {
         const clash = placed.some(
           (other) => Math.abs(other.left - left) < CLEAR_X && Math.abs(other.top - top) < CLEAR_Y,

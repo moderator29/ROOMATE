@@ -39,4 +39,30 @@ describe('where bubbles over heads may stand', () => {
       null,
     ]);
   });
+
+  describe('and the player', () => {
+    /* The kitchen on 22 December: a line drawn across his legs. */
+    const HIM = { left: 120, right: 250, top: 400, bottom: 630 };
+
+    it('is never written across: the line goes over his head when that is nearer', () => {
+      expect(settleBubbles([box(90, 420)], [ROW], FLOOR, HIM)).toEqual([400 - BUBBLE_GAP - 60]);
+    });
+
+    it('goes under his feet when that is nearer and there is room', () => {
+      expect(settleBubbles([box(90, 610)], [ROW], 800, HIM)).toEqual([630 + BUBBLE_GAP]);
+    });
+
+    it('goes over him when the keys take the room under him', () => {
+      expect(settleBubbles([box(90, 560)], [ROW], FLOOR, HIM)).toEqual([400 - BUBBLE_GAP - 60]);
+    });
+
+    it('gives way when there is no room either side of him', () => {
+      const close = { ...HIM, top: 90 };
+      expect(settleBubbles([box(90, 420)], [ROW], FLOOR, close)).toEqual([null]);
+    });
+
+    it('does not move a line that stands beside him', () => {
+      expect(settleBubbles([box(260, 450)], [ROW], FLOOR, HIM)).toEqual([450]);
+    });
+  });
 });

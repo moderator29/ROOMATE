@@ -231,7 +231,6 @@
   width: min(240px, calc(25vw - var(--s-3)));
   min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
-  animation: rise var(--dur-base) var(--ease);
 }
 
 /* The way to the journey card, as the last line of the status card. */
@@ -546,7 +545,36 @@
   gap: var(--s-2);
   padding: 0 var(--s-3);
   font-size: var(--t-body);
-  animation: pop var(--dur-base) var(--ease);
+  animation: keyIn var(--motion-enter) var(--ease-enter) backwards;
+}
+
+/* What the key offers now: the mark and its word hand over inside it. */
+.offer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  animation: offerIn var(--motion-enter) var(--ease-enter) backwards;
+}
+
+.offerWord {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes keyIn {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes offerIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .actionSub {
@@ -868,6 +896,7 @@
   .choice,
   .bubbleSlot,
   .actionButton,
+  .offer,
   .roomTitle,
   .running,
   .walkMark {
@@ -1083,7 +1112,7 @@
 /* No gold edge: gold is the coin and the earned figure, never a border. */
 .coinUp {
   transform: scale(1.1);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+  color: var(--hud-gold);
 }
 
 .coinDown {
@@ -1093,48 +1122,82 @@
 
 .coinDelta {
   position: absolute;
-  /* Above the chip, not across it: the figure underneath is still counting
-     and the delta must not sit on top of the digits it is explaining. */
-  bottom: calc(100% - 4px);
-  right: var(--s-3);
+  /* Under the chip: over it is off the glass, and across it would sit on
+     the digits it is explaining. */
+  top: calc(100% + var(--s-1));
+  right: 0;
+  z-index: 1;
   white-space: nowrap;
-  padding: 2px var(--s-2);
-  border: 2px solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: var(--id-glass);
+  padding: 3px var(--s-2);
+  border-radius: var(--hud-radius);
+  background: var(--hud-glass-press);
+  box-shadow: var(--shadow-ambient);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
   line-height: 1.2;
   color: var(--c-earned);
   pointer-events: none;
-  animation: floatUp var(--dur-slower) var(--ease-out) forwards;
+  animation: hangs 1100ms var(--ease-enter) both;
 }
 
 .coinDeltaDown {
   color: var(--c-coral-text);
 }
 
-@keyframes floatUp {
+@keyframes hangs {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.9);
+    transform: translateY(-8px) scale(0.9);
   }
 
-  18% {
+  24%,
+  80% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateY(-12px) scale(1);
+    transform: none;
   }
 
   to {
     opacity: 0;
-    transform: translateY(-22px) scale(0.98);
+    transform: translateY(-4px);
   }
+}
+
+/* Up from under the objective card to the coin: quick away, and slowing as
+   it lands, each a beat behind the last. */
+.coinFlight {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: 0;
+  pointer-events: none;
+  animation: coinFlies 420ms var(--ease-smooth) both;
+  animation-delay: calc(var(--i) * 80ms);
+}
+
+@keyframes coinFlies {
+  from {
+    opacity: 0;
+    transform: translate(calc(-96px - var(--i) * 14px), calc(72px + var(--i) * 10px)) scale(0.6);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* Figures that change stand still: every digit is as wide as the next. */
+.figure {
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- a need falling ------------------------------------------------------ */
@@ -1311,6 +1374,12 @@
   /* Over the plates and the action tags: somebody talking is the most
      interesting thing in the room. */
   z-index: 5;
+}
+
+.bodyMark {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 .sayAnchor {
@@ -2140,13 +2209,17 @@
     text-align: center;
   }
 
-  .actions > .actionButton svg {
-    flex: none;
-    width: 24px;
-    height: 24px;
+  .actionButton .offer {
+    flex-direction: column;
+    gap: 2px;
+    max-width: 100%;
   }
 
-  .actions > .actionButton > span {
+  .actionButton .offer svg {
+    flex: none;
+  }
+
+  .actionButton .offerWord {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2247,4 +2320,71 @@
   .clockPill .clockDay {
     display: inline;
   }
+}
+
+/* --- the finish ----------------------------------------------------------- */
+
+/*
+ * What makes a flat plate read as a made thing: a hair of light along its top
+ * edge, a shadow that is close under it and wide below, and a press that goes
+ * down fast and comes back slower. One material for every key and plate, so
+ * nothing on the glass looks like it came from another set.
+ */
+.card,
+.pill,
+.running,
+.hud .iconButton,
+.hud .statusChip,
+.radial [data-testid='radial-centre'] {
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.chip .pill {
+  box-shadow: none;
+}
+
+.hud button.actionButton {
+  box-shadow: var(--hud-gold-rim), var(--hud-shadow);
+}
+
+.hud button.actionButton[data-walking] {
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+}
+
+.hud .iconButton,
+.hud .statusChip,
+.hud button.actionButton,
+.radial [data-testid='radial-centre'],
+.coinKey {
+  transition:
+    transform var(--motion-enter) var(--ease-enter),
+    background-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+}
+
+.hud .iconButton:active:not(:disabled),
+.hud .statusChip:active:not(:disabled),
+.hud button.actionButton:active:not(:disabled),
+.radial [data-testid='radial-centre']:active,
+.coinKey:active {
+  transform: scale(0.94);
+  transition-duration: var(--motion-press);
+}
+
+.hud .iconButton:active:not(:disabled),
+.hud .statusChip:active:not(:disabled),
+.radial [data-testid='radial-centre']:active {
+  background: var(--hud-raised);
+  box-shadow: var(--hud-pressed);
+}
+
+.hud button.actionButton:active:not(:disabled) {
+  box-shadow: var(--hud-pressed);
+}
+
+/* Shut for now: it keeps its place and its word, and gives up its height. */
+.hud .iconButton:disabled,
+.hud button.actionButton:disabled {
+  box-shadow: none;
 }

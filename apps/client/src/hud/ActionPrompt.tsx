@@ -23,7 +23,7 @@
  */
 
 import { Fragment, useEffect, useState } from 'react';
-import { Footprints, Hand, UserRound } from '../ui/icons/index.ts';
+import { Footprints, Hand, UserRound, type IconComponent } from '../ui/icons/index.ts';
 import {
   ACTION_COPY,
   VERB_LABEL,
@@ -37,7 +37,6 @@ import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { DoingCard } from './DoingCard.tsx';
 import { useGameStore } from '../game/store.ts';
-import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 
@@ -45,21 +44,48 @@ export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
-/** The key that offers a roommate. Who it is stands on the tab above it (`PairChips.tsx`). */
-function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
+interface MainKeyProps {
+  readonly icon: IconComponent;
+  readonly word: string;
+  /** What it acts on, for the ear: the eye has the thing itself in front of it. */
+  readonly about?: string | undefined;
+  readonly spoken?: string;
+  readonly testId: string;
+  /** The thing is across the room: he walks there first. */
+  readonly walking?: boolean;
+  readonly onPress: () => void;
+}
+
+/**
+ * The one gold key. It stays where it is while what it offers changes: the
+ * mark and the word hand over inside it, so walking through a room never
+ * makes the key itself come and go.
+ */
+function MainKey({
+  icon: Icon,
+  word,
+  about,
+  spoken,
+  testId,
+  walking = false,
+  onPress,
+}: MainKeyProps): React.JSX.Element {
   return (
     <button
       type="button"
       className={styles.actionButton}
-      data-testid="greet-button"
-      aria-label={t('hud.greet.to', { name: getCharacter(id).name })}
-      onClick={() => {
-        tap();
-        game.greet(id);
-      }}
+      data-testid={testId}
+      data-walking={walking ? 'true' : undefined}
+      aria-label={spoken}
+      onClick={onPress}
     >
-      <UserRound size={20} aria-hidden />
-      <span aria-hidden>{t('hud.greet')}</span>
+      <span key={`${testId}-${word}`} className={styles.offer}>
+        <Icon size={28} aria-hidden />
+        <span className={styles.offerWord}>
+          {word}
+          {about === undefined ? null : <span className={styles.actionSub}>{about}</span>}
+        </span>
+      </span>
     </button>
   );
 }
@@ -122,14 +148,28 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    * the opening quest's hello has been said.
    */
   const stranger = greetable[0];
-  const hello = stranger === undefined ? null : greetButton(stranger, game);
   /*
    * One offer at a time. A stranger standing in front of you outranks the
    * post on the mat: two gold pills side by side was two primaries on a
    * 390 pixel screen, and the bar is one slim row of keys.
    */
   /* Not over a list he is choosing from: a passer-by never takes it away. */
-  if (hello !== null && !sheetOpen) return hello;
+  if (stranger !== undefined && !sheetOpen) {
+    return (
+      <>
+        <MainKey
+          icon={UserRound}
+          word={t('hud.greet')}
+          spoken={t('hud.greet.to', { name: getCharacter(stranger).name })}
+          testId="greet-button"
+          onPress={() => {
+            tap();
+            game.greet(stranger);
+          }}
+        />
+      </>
+    );
+  }
 
   /*
    * What he can act on, then what he would have to walk to.
@@ -184,31 +224,22 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.actionButton}
-        data-testid="action-button"
-        data-walking={walking ? 'true' : undefined}
-        onClick={() => {
+      {/* Footprints rather than a hand when the thing is across the room:
+          the key is an offer to walk there, and tapping it does both. */}
+      <MainKey
+        icon={walking ? Footprints : Hand}
+        word={first.tag}
+        about={walking ? (name ?? ACTION_COPY.goToKicker) : sub}
+        testId="action-button"
+        walking={walking}
+        onPress={() => {
           if (total > 1) {
             setSheetOpen(true);
             return;
           }
           run(target.objectId, first.verb);
         }}
-      >
-        {/* Footprints rather than a hand when the thing is across the room:
-            the button is an offer to walk there, and tapping it does both. */}
-        {walking ? <Footprints size={20} aria-hidden /> : <Hand size={20} aria-hidden />}
-        <span>
-          {first.tag}
-          {walking ? (
-            <span className={styles.actionSub}>{name ?? ACTION_COPY.goToKicker}</span>
-          ) : sub === undefined ? null : (
-            <span className={styles.actionSub}>{sub}</span>
-          )}
-        </span>
-      </button>
+      />
 
       <Sheet
         open={sheetOpen}

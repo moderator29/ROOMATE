@@ -454,6 +454,14 @@
   --hud-gold: var(--rm-gold-500);
   --hud-gold-press: var(--rm-gold-600);
   --hud-gold-ink: var(--rm-ink-900);
+  /* The finish: light along the top edge, a near and a far shadow, pressed in. */
+  --hud-rim: inset 0 1px 0 color-mix(in srgb, var(--rm-day-0) 13%, transparent);
+  --hud-gold-rim:
+    inset 0 1px 0 color-mix(in srgb, var(--rm-day-0) 62%, transparent),
+    inset 0 -2px 0 var(--rm-gold-600),
+    0 6px 18px -6px color-mix(in srgb, var(--rm-gold-500) 50%, transparent);
+  --hud-shadow: 0 1px 2px rgb(5 10 23 / 40%), var(--shadow-ambient);
+  --hud-pressed: inset 0 2px 5px rgb(5 10 23 / 45%);
   --hud-radius: var(--rm-r-m);
   /* What a HUD key is drawn at; a thumb still gets 44. */
   --hud-key: var(--rm-ctl-s);

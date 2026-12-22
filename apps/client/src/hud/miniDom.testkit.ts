@@ -95,6 +95,9 @@ export class MiniElement extends MiniNode {
   setAttribute(name: string, value: unknown): void {
     this.attributes.set(name, String(value));
   }
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null;
+  }
   getAttributeNames(): string[] {
     return [...this.attributes.keys()];
   }

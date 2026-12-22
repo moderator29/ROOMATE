@@ -1,6 +1,7 @@
 import { t } from '@roomate/content';
 import { ChevronDown, Coins, Flag } from './icons/index.ts';
 import { cx } from './cx.ts';
+import { Unfold } from './Unfold.tsx';
 import styles from './QuestCard.module.css';
 
 export interface QuestCardProps {
@@ -60,13 +61,13 @@ export function QuestCard({
         </span>
         <span className={styles.name}>{name}</span>
         {progressLabel === undefined ? null : (
-          <span className={styles.count} data-testid="quest-count">
+          <span key={progressLabel} className={styles.count} data-testid="quest-count">
             {progressLabel}
           </span>
         )}
         <ChevronDown className={styles.caret} size={14} aria-hidden />
       </button>
-      {open ? (
+      <Unfold open={open} from="within">
         <div className={styles.brief}>
           <p className={styles.condition} data-testid="quest-condition">
             {condition}
@@ -76,7 +77,7 @@ export function QuestCard({
             {t('hud.quest.reward')} <strong>{reward}</strong>
           </p>
         </div>
-      ) : null}
+      </Unfold>
     </article>
   );
 }

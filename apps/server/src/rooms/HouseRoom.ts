@@ -140,6 +140,7 @@ import {
   type BarOrderIntent,
 } from '@roomate/shared';
 import { HoldState, HouseState, PlayerState } from './schema.js';
+import { noteTick } from './tickStats.js';
 import {
   NO_HOLDS,
   claimHold,
@@ -966,7 +967,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#publishCalendar();
 
     this.setSimulationInterval(() => {
+      const began = performance.now();
       this.#tick(TICK_MS / 1000);
+      noteTick(performance.now() - began);
     }, TICK_MS);
   }
 

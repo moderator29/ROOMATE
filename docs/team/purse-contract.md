@@ -89,27 +89,25 @@ PurseClaimLocal = { intentId, statedMinor, owned?: { itemId, count, worn? }[] /*
 - The same id again: the first answer, `replayed: true`, nothing written. This holds for every entry a purse has ever had, across restarts: the id is looked up in the marks, which are never trimmed. (The receipt book keeps 120; an older replay still answers, without `receipt`.)
 - The same id for a different thing or count: `mismatch`.
 
-**Refusal codes on the wire** are `PURSE_REFUSALS` in `packages/shared`, and nothing else:
+**Refusal codes on the wire** are `PURSE_REFUSALS` in `packages/shared`, and nothing else. `till.ts` imports the type from there, so a till's code is already a wire code and the server maps nothing.
 
-| Code           | Meaning                                     | From the till's code    |
-| -------------- | ------------------------------------------- | ----------------------- |
-| `unknown`      | Nobody sells that, or no rule for that type | `unknown`               |
-| `invalid`      | The ask makes no sense                      | `bad-intent`, `refused` |
-| `short`        | Not enough; `shortByMinor` says by how much | `short`                 |
-| `owned`        | Owned once, and already owned               | `owned`                 |
-| `mismatch`     | That id was used for something else         | `mismatch`              |
-| `done-already` | A once-only earning already paid            |                         |
-| `limit`        | Earning faster than the game can pay        |                         |
-| `claimed`      | The one-time claim was used                 |                         |
-| `not-open`     | The claim is switched off on this server    |                         |
-
-**Difference to settle.** `till.ts` has two codes the wire does not (`bad-intent`, `refused`); the server maps both to `invalid`. One set would be cleaner: commerce renames them to `invalid` in `till.ts`, or says why the screen needs them apart and they join `PURSE_REFUSALS`. Lead to rule.
+| Code           | Meaning                                                          |
+| -------------- | ---------------------------------------------------------------- |
+| `unknown`      | Nobody sells that, no rule for that type, or a venue nobody runs |
+| `invalid`      | The ask makes no sense                                           |
+| `short`        | Not enough; `shortByMinor` says by how much                      |
+| `owned`        | Owned once, and already owned                                    |
+| `mismatch`     | That id was used for something else                              |
+| `done-already` | A once-only earning already paid                                 |
+| `limit`        | Earning faster than the game can pay                             |
+| `claimed`      | The one-time claim was used                                      |
+| `not-open`     | The claim is switched off on this server                         |
 
 ## 7. Price
 
-One function in `packages/sim`, written by commerce, computes the price: catalogue price times the venue's multiplier. The screen and the server both call it. The client never sends a price; a body with one fails its schema.
+One function computes the price: `priceOf(itemId, multiplier)` in `packages/sim/src/items/price.ts` (commerce). The screen and the server both call it. The client never sends a price; a body with one fails its schema.
 
-**Open.** That function does not exist yet. Today the server calls `buyOnce(till, intent, at)` with no unit price, which is the catalogue price, and ignores `params.venueId`. When commerce names the function, the server passes its result as `unitPriceMinor`. Until then a venue with a multiplier would show one price and charge another: do not ship a multiplier before the function.
+Built: with `params.venueId`, the server looks the venue up in content (`venueById`), prices with that venue's `priceMultiplier`, and passes the result to `buyOnce` as `unitPriceMinor`. With no `venueId` it is the catalogue price. A `venueId` the server does not know answers `unknown`. Open: market stalls and mall brands keep their multipliers in other tables (`city/market.ts`, brand shelves); a purchase there needs its venue found the same way before it can be sold. Commerce to say which lookups the screens use.
 
 ## 8. Earning
 
@@ -128,11 +126,33 @@ Open: streak milestones and the spin, which move to the server whole. **What no 
 
 `purseClaimLocal` carries what the browser held: its balance and what it owned. Once per player.
 
-- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus seven days of a full house of chores and the day bonus, worked out from the economy tables (2,000 Coin today). The ledger line records the stated and the granted figure.
+- **Balance**: the lesser of what is stated and the cap replaces the starting balance. The cap is `honestClaimCapMinor()` in `packages/sim/src/purse/claimCap.ts`: the starting purse plus seven days of a full house of chores, the day bonus, and the day's two proper shifts at the average shift's plain pay, worked out from the economy and work tables (4,846.69 Coin today). The ledger line records the stated and the granted figure.
 - **Things**: every stated line the catalogue sells is carried over at no cost. A thing owned once is one. Other things are held to 99 a line. What was worn goes on, one to a slot. Unknown ids are dropped and counted in the line's label.
 - **Switched off.** The server refuses with `not-open`, and does not use the claim up, unless `PURSE_CLAIM_OPEN=1`. It stays off until the client sends the whole save, so no wardrobe can vanish.
 
 Commerce's half: build the `owned` list from `roomate.things.v1`, send the claim on first run after the update, and on `ok: true` mark the local save claimed and stop spending from it.
+
+## 10a. The spin
+
+Decided by the server, for accounts and guests alike (built: `apps/server/src/purse/spin.ts`, `packages/shared/src/spin.ts`).
+
+| What          | Room message                | HTTP                | Answer                                                                                              |
+| ------------- | --------------------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
+| Where I stand | `spinState`                 | `GET /spin`         | `SpinState { characterId, spins, pending, nextSpinAt, last }`                                       |
+| Begin         | `spinBegin`                 | `POST /spin/begin`  | `{ ok: true, commit: { ordinal, commit, accountId } }` or `{ ok: false, code: 'wait', nextSpinAt }` |
+| Reveal        | `spinReveal { clientSeed }` | `POST /spin/reveal` | `{ ok: true, proof }` or `{ ok: false, code: 'no-spin' }`                                           |
+
+- The server fixes a secret and sends its sha256 (`commit`) before the device's seed is known. Beginning again before the reveal returns the same promise.
+- `proof` is `{ ordinal, commit, accountId, characterId, secret, clientSeed, digest }`. The device checks `sha256(secret) === commit` and `drawFrom(SPIN_ENTRANTS, sha256(secret:clientSeed:accountId)) === characterId`, exactly as `verifySpin` does today.
+- A re-spin waits `SPIN_RULES.respinWaitDays` after the last reveal.
+- The dealt raccoon is the player's `characterId` in every room, whatever the join options say.
+- Over a room the answers arrive as `spinStateAnswer`, `spinBeginAnswer`, `spinRevealAnswer`; `null` for a visit or a failed write.
+
+**To delete on the client when the screen calls this** (the owner of `apps/client/src/screens/spin`, with commerce): `deviceSpin` and `devSpin` in `spinService.ts`, `state/deal.ts` as the source of the raccoon, and `lib/spin.ts` with its Supabase calls. The database's `character_spins` and its functions are then unused and go in the migration that retires the old wallet.
+
+## 10b. Giving coins to another player
+
+A gift is one write to the giver's purse: the coins leave and are recorded as owed to the taker in the same record. The server then writes them into the taker's purse, marked with the transfer's id so that a repeat does nothing, and clears the debt. A process that dies in between leaves the debt in the record; it is paid the next time that purse is read. There is no refund path, except that coins owed to a visit that has ended come back. The taker's line is `transfer-in`, the giver's `transfer-out`.
 
 ## 11. Deleted with this, and still to delete
 
@@ -142,7 +162,7 @@ To delete when its replacement is live, by whoever owns the file: `apps/client/s
 
 ## 12. Open, in order
 
-1. The price function (commerce), then the server passes it.
+1. Venue lookups for market stalls and mall brands (commerce says which; backend prices through them).
 2. The client mirror and the claim's client half (commerce); then the claim switch goes on.
 3. The door reads `worn` from the purse instead of the client's `wearing` (backend, once wardrobes are claimed).
 4. Streak and spin on the server (backend).

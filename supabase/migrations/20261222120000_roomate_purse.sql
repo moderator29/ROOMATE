@@ -1,11 +1,13 @@
 -- The server purse (docs/team/purse-contract.md, docs/DECISIONS.md 22 Dec 2026).
 --
 -- NEVER RUN AGAINST THE HOSTED PROJECT. Written on 22 December 2026 on a
--- machine with no Postgres server; nobody has applied it anywhere a player
--- can reach. It is exercised only by CI, which applies every migration to a
--- throwaway Postgres 16 and runs tools/db/purse.test.sql. Apply it to the
--- hosted project only on the user's word, after reading the test plan at the
--- bottom of this file.
+-- machine with no Postgres server, so its author never ran it by hand, and
+-- nobody has applied it anywhere a player can reach. The only place it has
+-- run is CI, which applies every migration to a throwaway Postgres 16 and
+-- runs tools/db/purse.test.sql: that passed on the commit that added this
+-- file. A plain Postgres with a stub for Supabase's auth is not Supabase.
+-- Apply it to the hosted project only on the user's word, after the test
+-- plan at the bottom of this file.
 --
 -- What it is for. The game server keeps one purse per player: the coins, the
 -- ledger, what is owned and worn, the spin. Today it keeps them as files on

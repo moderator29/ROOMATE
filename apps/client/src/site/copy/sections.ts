@@ -200,6 +200,13 @@ export interface Clip {
 }
 
 export const GAMEPLAY = {
+  title: 'Nobody told them they were being filmed.',
+  lede: 'Scenes from the game, staged for the camera. Everybody overacted.',
+  reel: 'Clips from the game. Swipe or use the arrows.',
+  previous: 'Previous clip',
+  next: 'Next clip',
+  pause: 'Pause the clips',
+  play: 'Play the clips',
   clips: [
     {
       id: 'flat',

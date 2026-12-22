@@ -23,6 +23,7 @@ import { COMMONEST_BUILD, MALL_CROWD } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { CrowdEar } from '../../../audio/CrowdEar.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
+import { isLeftOut } from '../../life/farCopy.ts';
 import { bagGeometry, cartGeometry } from './propGeometry.ts';
 import { mallCast, type MovingPerson } from './mallCast.ts';
 import { nearestFirst } from './nearestFirst.ts';
@@ -175,7 +176,8 @@ export function MallPeople({
           p.z - Math.sin(p.facing) * side,
         );
         s.rotation.setFromAxisAngle(s.up, p.facing + swing);
-        s.scale.setScalar(h);
+        /* No bag without its shopper (`life/farCopy.ts`). */
+        s.scale.setScalar(isLeftOut(who.id) ? 0 : h);
         s.matrix.compose(s.position, s.rotation, s.scale);
         bagMeshNow.setMatrixAt(i, s.matrix);
       });
@@ -192,7 +194,7 @@ export function MallPeople({
           p.z + Math.cos(p.facing) * 0.7,
         );
         s.rotation.setFromAxisAngle(s.up, p.facing);
-        s.scale.setScalar(1);
+        s.scale.setScalar(isLeftOut(who.id) ? 0 : 1);
         s.matrix.compose(s.position, s.rotation, s.scale);
         cartMeshNow.setMatrixAt(i, s.matrix);
       });

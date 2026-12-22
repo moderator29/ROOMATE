@@ -1584,9 +1584,24 @@ export const CROWD_LOD = {
    * by side do not trade the slot every frame.
    */
   nearSwapMarginMetres: 3,
+  /**
+   * The same, for somebody close enough that the far copy may not be drawn:
+   * he is left out without a full model, so a small lead is enough, and none
+   * at all against a holder who can still be drawn as the far copy.
+   */
+  nearSwapCloseMetres: 0.75,
+  /** A full model is fetched for anybody this near with none to hold yet, metres. */
+  nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
   farTexturePx: 256,
+  /**
+   * How near the lens the far copy may be drawn, metres: it starts to go at
+   * `leaveM`, is never drawn inside `neverM`, and comes back past `backM`.
+   * Somebody nearer than that with no full model is left out: one figure
+   * fewer is better than a broken one beside the lens (22 December).
+   */
+  farFromLens: { neverM: 6, leaveM: 7, backM: 8, fadeS: 0.25 },
   /** The near copy's texture is cut to this on load; the files are 1024. */
   nearTexturePx: 512,
   /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */

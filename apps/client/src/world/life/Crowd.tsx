@@ -34,12 +34,13 @@
  * somebody wearing it comes near.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
   Color,
+  DefaultLoadingManager,
   Euler,
   Frustum,
   Matrix4,
@@ -64,10 +65,11 @@ import {
 } from '@roomate/content';
 import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
+import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
-import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
+import { FRAME, bakeFar, packed, type RideFit } from './crowdBake.ts';
 import type { RideLink } from './rideLink.ts';
-import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear, type NearBands } from './nearTier.ts';
@@ -111,13 +113,42 @@ interface CrowdProps {
   readonly ride?: RideLink | undefined;
 }
 
+/** The longest a place's door is kept shut for the people beside it, milliseconds. */
+const DOOR_MS = 4_000;
+
+/**
+ * Keeps a place that is being got ready (`perf/WorldWarmUp.tsx`) waiting for
+ * the full models of the people beside the lens, as one more file still on
+ * its way: they are then there when the door opens, and nobody is seen to
+ * arrive. Calling what it returns says they are in.
+ */
+function useDoorHeld(on: boolean): { current: (() => void) | null } {
+  const settled = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    if (!on) return undefined;
+    const item = 'crowd: beside the lens';
+    DefaultLoadingManager.itemStart(item);
+    const done = (): void => {
+      if (settled.current !== done) return;
+      settled.current = null;
+      window.clearTimeout(timer);
+      DefaultLoadingManager.itemEnd(item);
+    };
+    const timer = window.setTimeout(done, DOOR_MS);
+    settled.current = done;
+    return done;
+  }, [on]);
+  return settled;
+}
+
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
   // The player's own model is fetched first; see `perf/playerFirst.ts`.
   const go = usePlayerFirst();
+  const settled = useDoorHeld(go);
   if (!go) return null;
   return (
     <ModelBoundary name="crowd">
-      <CrowdDrawn {...props} />
+      <CrowdDrawn {...props} settled={settled} />
     </ModelBoundary>
   );
 }
@@ -137,6 +168,8 @@ const NEAR_BANDS: NearBands = {
   radius: CROWD_LOD.nearRadiusMetres,
   release: CROWD_LOD.nearReleaseMetres,
   swapMargin: CROWD_LOD.nearSwapMarginMetres,
+  close: CROWD_LOD.farFromLens.leaveM,
+  closeMargin: CROWD_LOD.nearSwapCloseMetres,
 };
 const STRAINED_BANDS: NearBands = { ...NEAR_BANDS, ...STRAINED_CROWD_NEAR };
 
@@ -184,6 +217,8 @@ interface Drawn {
   model: CrowdModelId;
   /** Where they are drawn this frame: see `giveWay`. */
   readonly at: { x: number; z: number };
+  /** How solid their far copy is (`farCopy.ts`); undefined until their first frame. */
+  solid: number | undefined;
 }
 
 /** Where in the baked pedal stroke a crank angle is, in frames from the top. */
@@ -296,7 +331,10 @@ function CrowdDrawn({
   lite,
   umbrellas = 0,
   ride,
-}: CrowdProps): React.JSX.Element {
+  settled,
+}: CrowdProps & {
+  readonly settled: { readonly current: (() => void) | null };
+}): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
   const liteCell = lite?.cell;
   const liteFrom = lite?.fromMetres ?? Infinity;
@@ -355,6 +393,13 @@ function CrowdDrawn({
     [brollyParts],
   );
   const drawn = useRef(new Map<string, Drawn>());
+  useEffect(() => {
+    const people = drawn.current;
+    return () => {
+      for (const id of people.keys()) leaveOut(id, false);
+    };
+  }, []);
+  const fetched = useRef(new Set<CrowdModelId>());
   /* Nobody in the street is drawn as the raccoon the player is. */
   const characterId = useProfile((state) => state.characterId);
   const playerModelRef = useRef<CrowdModelId | null>(null);
@@ -392,6 +437,8 @@ function CrowdDrawn({
       colour: new Color(),
       white: new Color('#ffffff'),
       coat: new Color(),
+      lens: new Vector3(),
+      chest: new Vector3(),
       tilt: new Euler(0, 0, 0, 'YXZ'),
     }),
     [],
@@ -408,7 +455,8 @@ function CrowdDrawn({
     const playerModel = playerModelRef.current;
     const roles = rolesRef.current;
     const seen = new Set<string>();
-    const visible: { person: CrowdPerson; d: number; info: Drawn }[] = [];
+    const visible: { person: CrowdPerson; d: number; fromLens: number; info: Drawn }[] = [];
+    lensIn(camera, farMesh, s.lens);
 
     for (const person of people) {
       if (visible.length >= capacity) break;
@@ -432,6 +480,7 @@ function CrowdDrawn({
             castRef?.current.get(person.id) ??
             castAvoiding(person.id, roles.get(person.id), nearby),
           at: { x: person.x, z: person.z },
+          solid: undefined,
         };
         drawn.current.set(person.id, info);
       }
@@ -446,6 +495,9 @@ function CrowdDrawn({
       visible.push({
         person,
         d: Math.hypot(person.x - viewer.x, person.z - viewer.z, gap),
+        fromLens: s.lens.distanceTo(
+          s.chest.set(info.at.x, (person.floorY ?? 0) + height / 2, info.at.z),
+        ),
         info,
       });
     }
@@ -456,23 +508,20 @@ function CrowdDrawn({
       talkBegan.current,
       state.clock.elapsedTime,
     );
-    saidRef.current = bubblesFor(visible, talking, viewer);
 
     /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
-    const cam = camera.position;
     const holders = chooseNear(
       near.slots.map((slot) => slot?.id ?? null),
-      visible.map(({ person, info }) => ({
-        id: person.id,
-        d: Math.hypot(
-          info.at.x - cam.x,
-          (person.floorY ?? 0) + (FIGURE_HEIGHT_M * person.look.height) / 2 - cam.y,
-          info.at.z - cam.z,
-        ),
-      })),
+      visible.map(({ person, fromLens }) => ({ id: person.id, d: fromLens })),
       useRelief.getState().strained ? STRAINED_BANDS : NEAR_BANDS,
     );
+    /* All taken: his model is fetched now, so that he has it the moment one is free. */
+    for (const { info, fromLens } of visible) {
+      if (fromLens > CROWD_LOD.nearFetchMetres || fetched.current.has(info.model)) continue;
+      fetched.current.add(info.model);
+      useGLTF.preload(nearUrl(info.model));
+    }
 
     const wanted = near.slots.map((_, i) => byId.get(holders[i] ?? '')?.info.model ?? null);
     if (wanted.some((model, i) => model !== null && model !== shown.current[i])) {
@@ -496,7 +545,10 @@ function CrowdDrawn({
       if (id !== null) holderOf.set(id, i);
     });
 
-    for (const { person, info } of visible) {
+    const shownNow: typeof visible = [];
+    let farNearestM = Infinity;
+    for (const entry of visible) {
+      const { person, info, fromLens } = entry;
       const m = modelIndex(info.model);
       const height = FIGURE_HEIGHT_M * person.look.height;
       const girth = person.look.girth;
@@ -549,8 +601,15 @@ function CrowdDrawn({
         near.slots[slotIndex] = slot;
       }
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
+      /* Never a far copy beside the lens: he is left out, with his shadow and all he holds. */
+      info.solid = farSolid(drawnNear ? 1 : info.solid, fromLens, delta);
+      const out = !drawnNear && info.solid === 0;
+      leaveOut(person.id, out);
+      if (out) continue;
+      shownNow.push(entry);
 
       if (!drawnNear) {
+        farNearestM = Math.min(farNearestM, fromLens);
         let a: number = FRAME.idle;
         let b: number = FRAME.idle;
         let blend = 0;
@@ -580,11 +639,11 @@ function CrowdDrawn({
         s.position.set(info.at.x, y, info.at.z);
         s.scale.set(height * girth, height * breath, height * girth);
         s.matrix.compose(s.position, s.rotation, s.scale);
-        const away = Math.hypot(info.at.x - camera.position.x, info.at.z - camera.position.z);
-        if (liteMesh !== null && liteData !== null && away >= liteFrom) {
+        const w = packed(blend, info.solid);
+        if (liteMesh !== null && liteData !== null && fromLens >= liteFrom) {
           liteMesh.setMatrixAt(liteCount, s.matrix);
           liteMesh.setColorAt(liteCount, s.colour);
-          liteData.set([m, a, b, blend], liteCount * 4);
+          liteData.set([m, a, b, w], liteCount * 4);
           liteCount += 1;
         } else {
           farMesh.setMatrixAt(farCount, s.matrix);
@@ -592,7 +651,7 @@ function CrowdDrawn({
           bakeData[farCount * 4] = m;
           bakeData[farCount * 4 + 1] = a;
           bakeData[farCount * 4 + 2] = b;
-          bakeData[farCount * 4 + 3] = blend;
+          bakeData[farCount * 4 + 3] = w;
           farCount += 1;
         }
       }
@@ -639,11 +698,30 @@ function CrowdDrawn({
       }
     }
 
+    saidRef.current = bubblesFor(shownNow, talking, viewer);
+    /* Everybody close with a slot is in his full model: the door may open. */
+    if (
+      settled.current !== null &&
+      visible.every(({ person, fromLens }) => {
+        const slot = holderOf.get(person.id);
+        return (
+          fromLens >= CROWD_LOD.farFromLens.backM ||
+          slot === undefined ||
+          near.ready[slot] === person.id
+        );
+      })
+    )
+      settled.current();
+
     near.slots.forEach((_, i) => {
       if ((holders[i] ?? null) === null) near.slots[i] = null;
     });
     if (drawn.current.size > capacity * 2) {
-      for (const id of [...drawn.current.keys()]) if (!seen.has(id)) drawn.current.delete(id);
+      for (const id of [...drawn.current.keys()]) {
+        if (seen.has(id)) continue;
+        drawn.current.delete(id);
+        leaveOut(id, false);
+      }
     }
 
     /* The riders: always the full far figure, hips on the saddle. */
@@ -701,6 +779,8 @@ function CrowdDrawn({
     }
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
     perfStats.crowdFar = farCount;
+    perfStats.crowdFarNearestM = farNearestM;
+    perfStats.crowdLeftOut = visible.length - shownNow.length;
     perfStats.crowdUmbrellas = brollyCount;
   });
 

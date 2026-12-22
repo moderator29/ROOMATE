@@ -123,7 +123,7 @@ export interface FarBake {
   readonly lite: FarLite | null;
   readonly geometry: BufferGeometry;
   readonly material: MeshLambertMaterial;
-  /** Per instance: model, frame A, frame B, blend. Written every frame. */
+  /** Per instance: model, frame A, frame B, `packed` blend. Written every frame. */
   readonly bakeAttribute: InstancedBufferAttribute;
   readonly seat: readonly number[];
   /** Seconds in each model's walk clip, so the flipbook plays at its pace. */
@@ -452,7 +452,19 @@ function atlasOf(gltfs: readonly GLTF[], cells: number): CanvasTexture {
   return texture;
 }
 
+/** Steps between a figure drawn whole and one not drawn. */
+const SOLID_STEPS = 16;
+
+/**
+ * The blend between two frames, 0 to 1, with how solid the figure is, 0 to 1,
+ * in the one number the attribute had left.
+ */
+export function packed(blend: number, solid: number): number {
+  return blend + 2 * Math.round((1 - solid) * SOLID_STEPS);
+}
+
 const VERTEX_HEAD = /* glsl */ `
+varying float vCrowdGone;
 uniform highp sampler2D uCrowdPos;
 uniform highp sampler2D uCrowdNormal;
 uniform highp sampler2D uCrowdIndex;
@@ -470,6 +482,9 @@ ivec2 crowdAt( float i ) {
 `;
 
 const VERTEX_FETCH = /* glsl */ `
+float crowdSteps = floor( aBake.w * 0.5 );
+float crowdBlend = aBake.w - crowdSteps * 2.0;
+vCrowdGone = crowdSteps / ${SOLID_STEPS}.0;
 int crowdModel = int( aBake.x + 0.5 );
 float crowdVertex = texelFetch( uCrowdIndex, crowdAt( aBake.x * uCrowdCorners + position.x ), 0 ).r;
 float crowdKeep = step( 0.0, crowdVertex );
@@ -481,18 +496,23 @@ float crowdB = crowdBase + aBake.z * crowdCount + crowdVertex;
 vec3 crowdPosition = mix(
   texelFetch( uCrowdPos, crowdAt( crowdA ), 0 ).xyz,
   texelFetch( uCrowdPos, crowdAt( crowdB ), 0 ).xyz,
-  aBake.w
+  crowdBlend
 ) * crowdKeep;
 vec3 crowdNormal = normalize( mix(
   texelFetch( uCrowdNormal, crowdAt( crowdA ), 0 ).xyz,
   texelFetch( uCrowdNormal, crowdAt( crowdB ), 0 ).xyz,
-  aBake.w
+  crowdBlend
 ) + vec3( 0.0, 1e-4, 0.0 ) );
 vec2 crowdUv = texelFetch( uCrowdUv, crowdAt( uCrowdUvBase[ crowdModel ] + crowdVertex ), 0 ).xy;
 #ifdef USE_MAP
   vec2 crowdCell = vec2( mod( aBake.x, uCrowdCells ), floor( aBake.x / uCrowdCells ) );
   vMapUv = ( crowdCell + clamp( crowdUv, 0.002, 0.998 ) ) / uCrowdCells;
 #endif
+`;
+
+/** Going and coming, over a quarter of a second: the draw is opaque, so pixels are left out. */
+const FRAGMENT_GONE = /* glsl */ `
+if ( vCrowdGone > 0.0 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) < vCrowdGone ) discard;
 `;
 
 /**
@@ -654,6 +674,9 @@ export function bakeFar(
           'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
         )
         .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vCrowdGone;')
+        .replace('#include <map_fragment>', `${FRAGMENT_GONE}\n#include <map_fragment>`);
     };
     return material;
   };

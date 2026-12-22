@@ -23,14 +23,20 @@ const SHEETS: Readonly<Record<string, Drawn>> = {
   cook: 'hidden',
   cryptodegen: 'hint',
   freeloader: 'read',
-  gymbro: 'hint',
+  /* A hint on his sheet too faint to measure (0.03 over the lens): drawn dark. */
+  gymbro: 'hidden',
   influencer: 'hidden',
   landlord: 'none',
   meterreader: 'none',
   musician: 'hidden',
   nightowl: 'hint',
   nurse: 'read',
-  rider: 'hint',
+  /*
+   * His sheet draws sunglasses with a hint of an eye, and his model carries no
+   * glasses at all, only the mask. A rig cannot draw a frame, so until he is
+   * given the glasses he is listed as the model is: bare eyes.
+   */
+  rider: 'none',
   server: 'hidden',
   shopkeeper: 'hidden',
   student: 'read',

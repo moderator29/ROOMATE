@@ -24,8 +24,8 @@ if (base === undefined || outDir === undefined || ids === undefined) {
 mkdirSync(outDir, { recursive: true });
 
 const DISTANCES = [
-  { name: 'close', width: 560, height: 900, scale: 2 },
-  { name: 'far', width: 240, height: 760, scale: 1 },
+  { name: 'close', width: 560, height: 900, scale: 2, settle: 800 },
+  { name: 'far', width: 240, height: 760, scale: 1, settle: 2500 },
 ] as const;
 
 const bundled = '/opt/pw-browsers/chromium';
@@ -53,7 +53,7 @@ for (const id of ids.split(',')) {
       undefined,
       { timeout: 60_000 },
     );
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(distance.settle);
     await stage.screenshot({ path: join(outDir, `${id}-${distance.name}.png`) });
     console.log(`saved ${id}-${distance.name}.png`);
     await page.close();

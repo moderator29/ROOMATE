@@ -128,6 +128,9 @@ export const TOOL_LOOK = {
     mostLean: 0.32,
     clear: 0.012,
     leastTall: 0.6,
+    /** It lies against his leg, so it hangs out to his side by this angle, radians, and this far, metres. */
+    outBy: 0.34,
+    outM: 0.05,
   },
   colours: {
     handle: '#b98a5a',

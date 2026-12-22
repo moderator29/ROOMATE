@@ -328,6 +328,7 @@ export function toolsNow(
 
 const UP = new Vector3(0, 1, 0);
 const ACROSS = new Vector3(1, 0, 0);
+const ALONG = new Vector3(0, 0, 1);
 const ahead = new Vector3();
 const upper = new Vector3();
 const lower = new Vector3();
@@ -451,6 +452,11 @@ export function HeldTools({
             const pawAhead = ahead.dot(reach.subVectors(paw, feetAt)) / size;
             tilt.setFromAxisAngle(ACROSS, sackHang(sack.current, pawAhead, delta).lean);
             group.quaternion.multiply(tilt);
+            /* Out to his right, off his leg. */
+            tilt.setFromAxisAngle(ALONG, -TOOL_LOOK.sack.outBy);
+            group.quaternion.multiply(tilt);
+            side.set(ahead.z, 0, -ahead.x);
+            group.position.addScaledVector(side, -TOOL_LOOK.sack.outM * size);
             group.scale.y *= sackSag((paw.y - floorY) / size);
           }
         }

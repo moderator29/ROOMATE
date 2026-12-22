@@ -297,6 +297,8 @@ export const STREET_COUNTER = {
     counter: { out: -1.32, along: 0 },
     keeper: { out: -1.87, along: 0 },
     stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0 },
+    /** From its middle back: the keeper's, and nobody else's. */
+    behind: 0.6,
   },
   cart: {
     width: 1.5,
@@ -304,7 +306,10 @@ export const STREET_COUNTER = {
     counter: { out: 0.32 - ENTRANCE_OUT_M, along: 0 },
     keeper: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: -1.16 },
     stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 1.16 },
+    behind: 0.35,
   },
+  /** How far to each side people on the pavement start to walk round it. */
+  approach: 0.6,
 } as const;
 
 interface Spot {
@@ -317,6 +322,7 @@ export interface StreetCounter {
   readonly kind: 'hatch' | 'cart';
   readonly width: number;
   readonly depth: number;
+  readonly behind: number;
   /** Radians: the way the counter's own front faces, toward the road. */
   readonly facing: number;
   readonly at: Spot;
@@ -346,6 +352,7 @@ export function streetCounterOf(
     kind,
     width: plan.width,
     depth: plan.depth,
+    behind: plan.behind,
     facing: inward + Math.PI,
     at: at(plan.counter),
     keeper: at(plan.keeper),
@@ -576,12 +583,14 @@ function counterBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
     ({ place }) => place !== null && servesOutside(place) && venueAt(place)?.kind !== 'market',
   );
   return shops.map((building) => {
-    const { at, width, depth, facing } = streetCounterOf(building);
+    const { at, width, depth, facing, behind } = streetCounterOf(building);
     return {
       ...at,
       halfAlong: width / 2 + STREET_COUNTER_CLEAR_M,
       halfThrough: depth / 2 + STREET_COUNTER_CLEAR_M,
       facing,
+      behind,
+      approach: STREET_COUNTER.approach,
     };
   });
 }

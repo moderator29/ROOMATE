@@ -73,10 +73,12 @@ for (const size of sizeList.split(',')) {
       .waitForFunction(
         () =>
           /* Pictures are rendered as they come near the screen: ask of those on it. */
-          [...document.querySelectorAll('[data-art="loading"]')].every((well) => {
-            const box = well.getBoundingClientRect();
-            return box.bottom < 0 || box.top > window.innerHeight;
-          }) &&
+          Array.from(document.querySelectorAll<HTMLElement>('[data-art="loading"]')).every(
+            (well) => {
+              const box = well.getBoundingClientRect();
+              return box.bottom < 0 || box.top > window.innerHeight;
+            },
+          ) &&
           document
             .getAnimations()
             .every(

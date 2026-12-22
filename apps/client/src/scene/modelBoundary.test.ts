@@ -10,7 +10,8 @@ import { act, createRoot, extend, type RootStore, useThree } from '@react-three/
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshStandardMaterial, type Scene, type WebGLRenderer } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
-import { ModelBoundary, ShownAtOnce } from './ModelBoundary.tsx';
+import { beginWorld, worldReady } from '../perf/worldLoad.ts';
+import { ModelBoundary, type ModelBoundaryProps, ShownAtOnce } from './ModelBoundary.tsx';
 
 /* Before anything is imported: without a window the renderer's hooks join in later than in a browser. */
 vi.hoisted(() => {
@@ -47,6 +48,7 @@ interface Stage {
 async function stage(
   frameloop: 'never' | 'demand',
   around: (model: ReactNode) => ReactNode = (model) => model,
+  fade: ModelBoundaryProps['fade'] = true,
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
   let seen: { opacity: number } | null = null;
@@ -97,7 +99,7 @@ async function stage(
   });
   let store: RootStore | undefined;
   await act(async () => {
-    store = root.render(around(h(ModelBoundary, { name: 'a raccoon', children: h(Model) })));
+    store = root.render(around(h(ModelBoundary, { name: 'a raccoon', fade, children: h(Model) })));
     await Promise.resolve();
   });
   if (store === undefined) throw new Error('No scene.');
@@ -158,5 +160,24 @@ describe('a late model', () => {
     const after = (await page.frame(MODEL_ARRIVAL.fadeMs * 3))?.opacity ?? 1;
     expect(after).toBeGreaterThan(0);
     expect(after).toBeLessThan(0.5);
+  });
+});
+
+describe('a thing the door waits for', () => {
+  it('is there at once behind the door, so it is ready when the door opens', async () => {
+    beginWorld('files');
+    const page = await stage('demand', undefined, 'once open');
+    await page.land();
+    expect(await page.frame()).toEqual({ opacity: 1 });
+  });
+
+  it('fades in if the door had to open without it', async () => {
+    beginWorld('files');
+    const page = await stage('demand', undefined, 'once open');
+    worldReady();
+    await page.land();
+    expect(await page.frame()).toBeNull();
+    await page.built();
+    expect((await page.frame())?.opacity).toBe(0);
   });
 });

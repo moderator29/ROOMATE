@@ -85,9 +85,17 @@ function turnTowards(at: Vector3, end: Vector3, to: Vector3, weight: number): Qu
   return turn.setFromUnitVectors(was, aimAt.lerpVectors(was, aimAt, weight).normalize());
 }
 
-/** Puts a turn in the world on a bone whose parent is held `parent` in the world. */
+/**
+ * Puts a turn in the world on a bone whose parent is held `parent` in the
+ * world. Made one long again each time: where no clip sets the arm afresh
+ * between frames, a turn a hair too long would otherwise double itself.
+ */
 function turnBone(bone: Object3D, parent: Quaternion, by: Quaternion): void {
-  bone.quaternion.premultiply(parent).premultiply(by).premultiply(undo.copy(parent).invert());
+  bone.quaternion
+    .premultiply(parent)
+    .premultiply(by)
+    .premultiply(undo.copy(parent).invert())
+    .normalize();
 }
 
 /**

@@ -21,8 +21,12 @@ const CODE_CHANGES_WITH: Readonly<Record<string, readonly string[]>> = {
   'scene/fabric.ts': ['`roomate-fabric-${kind}`'],
   /* Which raccoon wears gold or shades, and their exposure, are written in. */
   'scene/studio/characterMaterial.ts': ['`roomate-character-${characterId}`'],
-  /* Leaves sway and solid things do not; a wall's tile size is written in. */
-  'scene/props/materials.ts': ['cacheKey(sway)', '`roomate-${id}`'],
+  /* Leaves sway and solid things do not; a wall's tile size and a glass edge's strength are written in. */
+  'scene/props/materials.ts': [
+    'cacheKey(sway)',
+    '`roomate-${id}`',
+    '`roomate-edged-glass|${String(edge.power)}|${String(edge.opacity)}`',
+  ],
   /* Sizes in metres written in as numbers. */
   'world/city/worldTiled.ts': ['`roomate-stone-${tileMetres}`'],
   'world/sea/boats/boatLettering.ts': ['`boat-plate-${sx}-${sy}`'],

@@ -75,6 +75,31 @@ describe('approach', () => {
     expect(Math.hypot(step.intent.x, step.intent.z)).toBeCloseTo(APPROACH.turnTilt, 5);
   });
 
+  it('walks back when something moves him off the spot while he turns', () => {
+    const cooker = object('cooker');
+    const spot = interactSpot(cooker);
+    let mover = { x: spot.x, z: spot.z, facing: 0, speed: 0 };
+    let approach = planApproach(FLAT_3B, mover, cooker, 'open');
+    const first = stepApproach(approach, mover, 0, OBSTACLES);
+    expect(first.kind === 'moving' && first.approach.phase).toBe('turning');
+    if (first.kind !== 'moving') return;
+    /* Shoved a metre back, and already facing the cooker: the old code said he had arrived. */
+    approach = first.approach;
+    mover = { x: spot.x, z: spot.z + 1, facing: Math.PI, speed: 0 };
+    for (let frame = 0; frame < 600; frame += 1) {
+      const step = stepApproach(approach, mover, 1 / 90, OBSTACLES);
+      if (step.kind !== 'moving') {
+        expect(step.kind).toBe('arrived');
+        break;
+      }
+      approach = step.approach;
+      mover = stepMovement(mover, step.intent, 1 / 60, OBSTACLES);
+    }
+    expect(Math.hypot(mover.x - spot.x, mover.z - spot.z)).toBeLessThanOrEqual(
+      APPROACH.leaveMetres,
+    );
+  });
+
   it('keeps walking on a route that goes away from the target first', () => {
     // Out of the far bedroom, the laundry basket is reached by heading away
     // from it down the corridor. Measured as "distance to the spot", that

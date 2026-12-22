@@ -58,6 +58,7 @@
     "perf:shaders": "tsx tools/perf/shaders.ts",
     "perf:chunks": "tsx tools/perf/open-chunks.ts",
     "perf:frame": "tsx tools/perf/frame.ts",
+    "perf:input": "tsx tools/perf/input.ts",
     "perf:memory": "tsx tools/perf/memory.ts",
     "perf:first-load": "tsx tools/perf/first-load.ts",
     "perf:render": "tsx tools/perf/render.ts",

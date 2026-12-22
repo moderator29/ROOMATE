@@ -38,7 +38,7 @@ export function Nav({ current, overHero = false }: NavProps): React.JSX.Element 
         className={cx(
           styles.bar,
           overHero && styles.over,
-          overHero && hello().look === 'night' && styles.overNight,
+          overHero && (hello().look === 'night' || hello().look === 'evening') && styles.overNight,
         )}
         data-testid="site-nav"
       >

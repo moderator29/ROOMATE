@@ -10,7 +10,8 @@ import {
   Uint16BufferAttribute,
 } from 'three';
 import { measureNormalisation } from '../scene/normaliseCharacter.ts';
-import { attachLods, characterLodUrls } from './characterLod.ts';
+import { SHADOW_ONLY_LAYER } from '../render/shadowOnly.ts';
+import { attachLods, castLight, characterLodUrls } from './characterLod.ts';
 
 function rigged(name: string): { root: Group; mesh: SkinnedMesh; bones: Bone[] } {
   const root = new Group();
@@ -71,5 +72,38 @@ describe('character far levels', () => {
     far.mesh.geometry.scale(3, 3, 3);
     expect(attachLods(raccoon.root, [far.root])[0]).toHaveLength(1);
     expect(measureNormalisation(raccoon.root).measuredHeight).toBeCloseTo(alone);
+  });
+});
+
+describe('the shadow a light level throws for him', () => {
+  const dressed = () => {
+    const raccoon = rigged('body');
+    raccoon.mesh.castShadow = true;
+    const coat = rigged('coat').mesh;
+    coat.castShadow = true;
+    raccoon.root.add(coat);
+    const levels = attachLods(raccoon.root, [rigged('body').root, rigged('body').root]);
+    return { raccoon, coat, levels };
+  };
+
+  it('is cast by one mesh only the sun sees, on his own bones', () => {
+    const { raccoon, coat, levels } = dressed();
+    const made = castLight([raccoon.mesh, coat], levels);
+    expect(made).toHaveLength(1);
+    const mesh = made?.[0];
+    expect(mesh?.castShadow).toBe(true);
+    expect(mesh?.layers.mask).toBe(1 << SHADOW_ONLY_LAYER);
+    expect(mesh?.skeleton.bones).toEqual(raccoon.bones);
+    expect(mesh?.geometry).toBe(levels[1]?.[0]?.geometry);
+    expect(raccoon.mesh.castShadow).toBe(false);
+    expect(levels.flat().some((lod) => lod.castShadow)).toBe(false);
+    expect(coat.castShadow).toBe(true);
+  });
+
+  it('is not made for somebody who throws none', () => {
+    const { raccoon, coat, levels } = dressed();
+    raccoon.mesh.castShadow = false;
+    expect(castLight([raccoon.mesh, coat], levels)).toBeNull();
+    expect(raccoon.root.children).toHaveLength(5);
   });
 });

@@ -17,10 +17,10 @@
 
 import { catalogueItem } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
-import { hasOwnObject } from './placeables.js';
+import { fitToSell } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
 import { wearableFor, type WearSlot } from './wearables.js';
-import { WORN_MODELS } from './wornModels.js';
+import { isReleased } from './wornModels.js';
 
 export interface MissingWearable {
   readonly id: string;
@@ -110,8 +110,6 @@ export const MISSING_WEARABLES: readonly MissingWearable[] = [
   { id: 'pyjama-set', slot: 'body' },
 ];
 
-const MISSING = new Set(MISSING_WEARABLES.map((entry) => entry.id));
-
 /** Whether this thing is worn at all, by either list that can say so. */
 function isWornThing(itemId: string): boolean {
   return wearableFor(itemId) !== undefined || catalogueItem(itemId)?.wearSlot !== undefined;
@@ -120,17 +118,19 @@ function isWornThing(itemId: string): boolean {
 /**
  * Whether a shelf or a counter may offer this item.
  *
- * - A worn thing needs a fitted model in `WORN_MODELS`: a mesh of boxes that
- *   shows is not enough to charge for.
- * - Food and drink are the one exception to "no art, no sale"
- *   (`foodWithoutArt.ts`): sold as a name and a price, with no picture.
- * - Everything else needs an object that is truly it (`hasOwnObject`).
+ * - A worn thing needs a fitted model that has been released
+ *   (`isReleased`): a mesh of boxes is not enough to charge for, and neither
+ *   is real cloth nobody has passed yet. The list above plays no part: it
+ *   says what the scene cannot draw, and the registry says what is sold.
+ * - Food and drink with a model are sold with their picture; food without
+ *   one is the one exception to "no art, no sale" (`foodWithoutArt.ts`).
+ * - Everything else needs an object that is truly it good enough to
+ *   charge for (`fitToSell`).
  *
  * `onSale` in `art.ts` is the same answer for the till, and adds the meals a
  * brand serves; `art.test.ts` holds the two together.
  */
 export function forSale(itemId: string): boolean {
-  if (MISSING.has(itemId)) return false;
-  if (isWornThing(itemId)) return itemId in WORN_MODELS;
-  return sellableWithoutArt(itemId) || itemId in FOOD_PROPS || hasOwnObject(itemId);
+  if (isWornThing(itemId)) return isReleased(itemId);
+  return sellableWithoutArt(itemId) || itemId in FOOD_PROPS || fitToSell(itemId);
 }

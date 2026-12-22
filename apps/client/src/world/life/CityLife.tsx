@@ -154,7 +154,16 @@ export function CityLife({
     [layout, market, crossings],
   );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
-  const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  /*
+   * Planned once a street, not once a render: everybody's whole day is a
+   * tenth of a second of work, and handed straight to `useRef` it was done
+   * again, and dropped, each time the lamps or the sky moved on.
+   */
+  const opening = useMemo(
+    () => createCrowd(layout.def.seed, ground, start),
+    [layout.def.seed, ground, start],
+  );
+  const crowd = useRef(opening);
   /* The people simply out, kept round the camera (`passers.ts`). */
   const passers = useMemo(
     () => createPassers(layout.def.seed, ground, crossings),
@@ -186,10 +195,10 @@ export function CityLife({
   // A new district, or a new hour from the harness, starts the street again.
   useEffect(() => {
     clock.current = start;
-    crowd.current = createCrowd(layout.def.seed, ground, start);
-    roles.current = rolesOf(crowd.current);
+    crowd.current = opening;
+    roles.current = rolesOf(opening);
     people.current = [];
-  }, [ground, layout.def.seed, start]);
+  }, [opening, start]);
 
   useFrame(({ clock: three }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);

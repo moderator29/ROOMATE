@@ -263,12 +263,14 @@
   }
 }
 
-/* Less motion: the door is simply gone and the place is there. */
+/*
+ * Less motion: the door is simply gone and the place is there. The line under
+ * it still glows while nothing is measured, or the wait would look like a crash.
+ */
 @media (prefers-reduced-motion: reduce) {
   .open .plane,
   .leaf,
   .slides .whole,
-  .unmeasured,
   .feet {
     animation: none;
   }

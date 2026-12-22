@@ -191,6 +191,7 @@ export function Threshold({
           {someoneIn ? <span className={styles.feet} /> : null}
           <span
             className={cx(styles.fill, fraction === undefined && styles.unmeasured)}
+            data-working={fraction === undefined ? '' : undefined}
             style={
               fraction === undefined
                 ? undefined

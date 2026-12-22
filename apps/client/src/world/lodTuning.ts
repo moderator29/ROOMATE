@@ -23,4 +23,7 @@ export const DISTRICT_LOD: LodTuning = {
  * stay a few dozen; small enough that what is behind the camera is a tile
  * of its own and is skipped.
  */
-export const DISTRICT_TILE_M = 60;
+export const DISTRICT_TILE_M = 90;
+
+/** A batch lighter than this many triangles is not cut into tiles: one call beats what culling it saves. */
+export const DISTRICT_WHOLE_UNDER = 3_000;

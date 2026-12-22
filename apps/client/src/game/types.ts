@@ -132,6 +132,11 @@ export interface GameApi {
    */
   readonly chooseConfrontation: (choiceId: string) => void;
   readonly dismissConfrontation: () => void;
+  /**
+   * Back from a screen that was over the game. The day went on under it (the
+   * map lives the minutes, a shift is worked), so the day is read again.
+   */
+  readonly catchUp: () => void;
   /** Starts and stops the loop. The hook owns these. */
   readonly start: () => void;
   readonly stop: () => void;

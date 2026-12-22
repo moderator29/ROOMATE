@@ -22,6 +22,14 @@
   pointer-events: none;
 }
 
+/*
+ * The game, waiting under a screen the player opened from it. Its size is
+ * kept, so its canvas is not made again when he comes back.
+ */
+.resting {
+  visibility: hidden;
+}
+
 .inForward {
   position: relative;
   z-index: 1;

@@ -170,11 +170,6 @@ export const WORLD = {
   ] as readonly Place[],
 } as const;
 
-export interface TraitDef {
-  readonly id: 'tidiness' | 'temper' | 'appetite' | 'work' | 'fun';
-  readonly label: string;
-}
-
 export const CHARACTERS = {
   title: 'These are your flatmates. Also sorry.',
   lede: 'Push the queue along. They will not like it.',
@@ -185,18 +180,10 @@ export const CHARACTERS = {
   inCity: 'You will meet this one',
   flatmate: 'Lives in 3B',
   poke: 'Poke',
-  traits: 'Living with this one',
   all: 'See everybody',
   moveIn: 'Move in as',
   yours: 'This is you now',
   yoursNote: 'Make an account and they move in with you.',
-  traitLabels: [
-    { id: 'tidiness', label: 'Tidiness' },
-    { id: 'temper', label: 'Temper' },
-    { id: 'appetite', label: 'Appetite' },
-    { id: 'work', label: 'Work' },
-    { id: 'fun', label: 'Fun' },
-  ] satisfies readonly TraitDef[],
 } as const;
 
 export interface Clip {
@@ -217,16 +204,16 @@ export const GAMEPLAY = {
   play: 'Play the clips',
   clips: [
     {
+      id: 'flat',
+      title: 'House meeting',
+      line: 'Nobody called it. Everybody came.',
+      at: '58%',
+    },
+    {
       id: 'gate',
       title: 'Gate one',
       line: 'It was his protein bar. It was in your pocket.',
-      at: '42%',
-    },
-    {
-      id: 'kiosk',
-      title: 'The Salty Gull',
-      line: 'Three stools, one ice cream, no change.',
-      at: '52%',
+      at: '32%',
     },
     {
       id: 'check-in',
@@ -235,22 +222,10 @@ export const GAMEPLAY = {
       at: '36%',
     },
     {
-      id: 'flat',
-      title: 'House meeting',
-      line: 'Nobody called it. Everybody came.',
-      at: '72%',
-    },
-    {
-      id: 'take-off',
-      title: 'Take-off',
-      line: 'Seat belts on. Shoes were never on.',
-      at: '46%',
-    },
-    {
       id: 'club',
       title: 'The Deep End',
       line: 'They drained the pool. Nobody left.',
-      at: '30%',
+      at: '46%',
     },
   ] satisfies readonly Clip[],
 } as const;

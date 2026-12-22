@@ -224,9 +224,30 @@
 }
 
 @media (max-width: 700px) {
+  .coming {
+    padding-top: 72px;
+  }
+
+  .top {
+    margin-bottom: 24px;
+  }
+
+  /* Every window says which it is, so the key would only say it twice. */
+  .key {
+    display: none;
+  }
+
   .house {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+    padding-top: 22px;
+  }
+
+  /* Two rows and their names clear of the dock on the first screen. */
+  .frame {
+    width: min(100%, 14.5svh);
+    margin: 0 auto;
   }
 
   .house > li {
@@ -242,5 +263,39 @@
 
   .note {
     animation: none;
+  }
+}
+
+/* A small phone: the same two rows, a little closer. */
+@media (max-width: 700px) and (max-height: 780px) {
+  .coming {
+    padding-top: 52px;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+
+  .house {
+    gap: 12px 28px;
+    padding-top: 16px;
+  }
+
+  .frame {
+    width: min(100%, 13svh);
+  }
+
+  .name {
+    margin-top: 6px;
+  }
+
+  .status {
+    margin-top: 2px;
+  }
+}
+
+@media (max-height: 560px) {
+  .key {
+    display: none;
   }
 }

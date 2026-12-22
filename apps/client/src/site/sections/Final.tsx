@@ -88,9 +88,14 @@ export function Final(): React.JSX.Element {
           </div>
         </div>
         <span ref={left} className={styles.left} aria-hidden="true">
+          <i className={styles.lamp} />
+          <i className={styles.handle} />
           <b>1</b>
         </span>
         <span ref={right} className={styles.right} aria-hidden="true">
+          <i className={styles.lamp} />
+          <i className={styles.handle} />
+          <i className={styles.letters} />
           <b>4</b>
         </span>
       </div>

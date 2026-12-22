@@ -5,7 +5,7 @@
  * finger, the arrows or the keyboard. Poke the one in front and they change
  * their pose and say the first thing they say in the game.
  *
- * Names, lines and the habits bars come from the game's own tables
+ * Names and lines come from the game's own tables
  * (`characters/profiles.ts`). A playable raccoon can be picked here: the
  * pick waits on this device and sign-up carries it onto the account
  * (`auth/pendingRaccoon.ts`).
@@ -214,20 +214,7 @@ export function Characters(): React.JSX.Element {
           </p>
         </div>
         <div className={styles.habits}>
-          {chosen.personality === null ? null : <p>{chosen.personality.blurb}</p>}
-          {chosen.traits === null ? null : (
-            <dl aria-label={CHARACTERS.traits}>
-              {CHARACTERS.traitLabels.map((trait) => (
-                <div key={trait.id}>
-                  <dt>{trait.label}</dt>
-                  <dd
-                    style={vars({ '--level': String(chosen.traits?.[trait.id] ?? 0) })}
-                    aria-label={`${String(Math.round((chosen.traits?.[trait.id] ?? 0) * 10))} of 10`}
-                  />
-                </div>
-              ))}
-            </dl>
-          )}
+          <p>{chosen.personality?.blurb ?? chosen.greeting}</p>
         </div>
         <div className={styles.keys}>
           {chosen.playable ? (

@@ -519,7 +519,20 @@
   }
 
   .hour.on .note {
-    animation: slap 560ms var(--ease-smooth) 120ms both;
+    animation:
+      slap 560ms var(--ease-smooth) 120ms both,
+      draught 5200ms var(--ease-smooth) 900ms infinite alternate;
+  }
+}
+
+/* Stuck along the top only, so the rest of it stirs. */
+@keyframes draught {
+  from {
+    transform: rotate(var(--lean));
+  }
+
+  to {
+    transform: rotate(calc(var(--lean) - 1.2deg)) skewX(0.8deg);
   }
 }
 

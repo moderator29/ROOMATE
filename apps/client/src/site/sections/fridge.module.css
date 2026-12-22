@@ -457,6 +457,8 @@
 }
 
 .warning {
+  --lean: -3deg;
+
   position: absolute;
   top: 84px;
   left: 12%;
@@ -474,7 +476,7 @@
   font-weight: 850;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  transform: rotate(-3deg);
+  transform: rotate(var(--lean));
 }
 
 .warning .signed {
@@ -576,7 +578,94 @@
 
 /* What you were sent out for, on lined paper. */
 .list {
+  --lean: 3deg;
+
   display: none;
+}
+
+/*
+ * What moves by itself: the light behind a door nobody shut properly, one
+ * weak magnet, and the paper in the draught.
+ */
+.leaf::after {
+  position: absolute;
+  top: -8px;
+  right: 3%;
+  left: 20%;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--site-plaster) 60%,
+    var(--site-pearl-light) 88%,
+    transparent
+  );
+  content: '';
+}
+
+.open .leaf::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaf::after {
+    animation: ajar 5200ms linear infinite;
+  }
+
+  .magnets span:nth-child(5) {
+    animation: slip-down 7s var(--ease-smooth) infinite;
+  }
+
+  .list,
+  .warning {
+    transform-origin: 50% 0;
+    animation: draught 5600ms var(--ease-smooth) infinite alternate;
+  }
+}
+
+@keyframes ajar {
+  from,
+  42%,
+  46%,
+  70%,
+  to {
+    opacity: 1;
+  }
+
+  44%,
+  48% {
+    opacity: 0.25;
+  }
+
+  60% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes slip-down {
+  from,
+  12% {
+    transform: rotate(-7deg);
+  }
+
+  70% {
+    transform: translateY(0.16em) rotate(9deg);
+  }
+
+  78%,
+  to {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes draught {
+  from {
+    transform: rotate(var(--lean));
+  }
+
+  to {
+    transform: rotate(calc(var(--lean) + 1.6deg)) skewX(-0.8deg);
+  }
 }
 
 /* ---------- Wide ---------- */
@@ -607,7 +696,7 @@
     font-size: 1.25rem;
     font-weight: 750;
     line-height: 37px;
-    transform: rotate(4deg);
+    transform: rotate(var(--lean));
   }
 
   /* One round magnet at the top. */
@@ -684,17 +773,16 @@
   }
 
   .list {
-    top: 44px;
-    left: 47%;
-    width: 220px;
+    top: 62px;
+    left: 62%;
+    width: 240px;
   }
 
   .magnets {
-    right: 12%;
-    bottom: 60px;
-    left: auto;
-    gap: 14px;
-    font-size: 6.5rem;
+    bottom: 46px;
+    left: 6%;
+    gap: 16px;
+    font-size: 8.25rem;
   }
 
   .handle {

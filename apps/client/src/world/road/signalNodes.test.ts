@@ -29,16 +29,17 @@ describe('signal nodes off the road kit', () => {
     expect(junctions.map((j) => j.id).sort()).toEqual(signalled.map((n) => n.id).sort());
   });
 
-  it('puts the stop line behind the zebra, and every pole between the two', () => {
+  it('puts the stop line behind the zebra, and every pole at the corner the zebra leaves from', () => {
     for (const node of nodes) {
       const stop = node.stopM ?? 0;
       const zebraFar = stop - MARKINGS.stopBack;
       expect(zebraFar - MARKINGS.zebra.length - CROSSING.fromMouth).toBeGreaterThan(6);
       for (const pole of poles.filter((p) => p.nodeId === node.id)) {
-        /* Along its own arm, the pole stands past the zebra and short of the line. */
+        /* Along its own arm: out of the junction, and not yet at the zebra. */
         const along = Math.max(Math.abs(pole.at.x - node.x), Math.abs(pole.at.z - node.z));
-        expect(along).toBeGreaterThan(zebraFar - 0.01);
-        expect(along).toBeLessThan(stop);
+        const zebraNear = zebraFar - MARKINGS.zebra.length;
+        expect(along).toBeLessThan(zebraNear);
+        expect(along).toBeGreaterThan(zebraNear - CROSSING.fromMouth);
       }
     }
   });

@@ -14,6 +14,14 @@ const OWL = actor('nightowl', 4.2, 3.9, 180, {
   clip: 'seated-doze',
   face: 'asleep',
 });
+const OWL_SHOES = {
+  id: 'owl-shoes',
+  prop: { kind: 'slippers', width: 0.36, depth: 0.28, height: 0.1 },
+  x: 3.35,
+  y: 0.012,
+  z: 3.15,
+  turn: 25,
+} as const;
 const OWL_LENS = lens([4.0, 1.0, 1.35], [4.4, 0.56, 3.9], 38);
 
 const PLAN: FilmShot = {
@@ -25,29 +33,35 @@ const PLAN: FilmShot = {
     seconds: 8,
     stage: {
       cast: [
-        actor('boss', 3.05, 1.75, 300, { clip: 'talk', face: 'cheeky' }),
-        actor('billpayer', 2.0, 1.75, 75, { clip: 'listen', face: 'deadpan' }),
-        actor('gymbro', 1.35, 3.6, 95, { clip: 'pose-flex', face: 'cheeky' }),
-        actor('freeloader', 1.5, 2.65, 100, { face: 'happy', look: [4.2, 0.8, 3.9] }),
+        actor('boss', 2.3, 2.3, 85, { clip: 'talk', face: 'cheeky' }),
+        actor('billpayer', 1.75, 1.6, 80, {
+          clip: 'listen',
+          face: 'deadpan',
+          look: [2.3, 0.9, 2.3],
+        }),
+        actor('gymbro', 1.2, 3.65, 95, { clip: 'pose-arms-folded', face: 'cheeky' }),
+        actor('freeloader', 1.45, 2.85, 95, { face: 'happy', look: [4.2, 0.8, 3.9] }),
         OWL,
       ],
+      /* He came from outside, early: his things are where he stepped out of them. */
+      food: [OWL_SHOES],
     },
     said: [
       { id: 'F2-01', t: 0.35 },
       { id: 'F2-19', t: 5.15 },
     ],
     beats: [
-      { t: 4.6, cast: { boss: { clip: 'listen', facing: 60 } } },
+      { t: 4.6, cast: { boss: { clip: 'listen', facing: 70, look: [4.2, 0.8, 3.9] } } },
       { t: 5.0, cast: { nightowl: { face: 'sleepy' } } },
       { t: 6.75, cast: { nightowl: { face: 'asleep' } } },
       {
         t: 6.9,
         over: 1.1,
         cast: {
-          boss: { clip: 'sneak', speed: 0.8, facing: 280, x: 2.35, z: 2.1, face: 'cheeky' },
-          billpayer: { clip: 'sneak', speed: 0.8, facing: 290, x: 1.3, z: 2.05 },
-          gymbro: { clip: 'sneak', speed: 0.8, facing: 215, x: 1.05, z: 3.15 },
-          freeloader: { clip: 'sneak', speed: 0.8, facing: 270, x: 0.75, z: 2.65 },
+          boss: { clip: 'sneak', speed: 0.8, facing: 275, x: 1.55, z: 2.4, face: 'cheeky' },
+          billpayer: { clip: 'sneak', speed: 0.8, facing: 300, x: 1.05, z: 2.0 },
+          gymbro: { clip: 'sneak', speed: 0.8, facing: 200, x: 0.95, z: 3.2 },
+          freeloader: { clip: 'sneak', speed: 0.8, facing: 268, x: 0.7, z: 2.75 },
         },
       },
     ],
@@ -68,22 +82,27 @@ const UNREAD: FilmShot = {
   stage: 'acted',
   page: 'stills.html',
   query: `${FLAT}&hour=23.5`,
-  ...staged({ seconds: 2.6, stage: { cast: [OWL] }, cuts: [{ t: 0, from: OWL_LENS }] }),
+  ...staged({
+    seconds: 2.6,
+    stage: { cast: [OWL], food: [OWL_SHOES] },
+    cuts: [{ t: 0, from: OWL_LENS }],
+  }),
 };
 
 /* ----------------------------------------------------------- the Deep End */
 
 const CLUB = 'inside=deep-end&panel=off';
 /** Shoulders touching at the pool's edge; one raccoon's width is free at the right. */
+const AT_PHONE = [-13, 1.0, -0.05] as const;
 const PALS = [
-  actor('gymbro', -9.2, -1.35, 275, { face: 'crying-laughing' }),
-  actor('billpayer', -9.3, -0.78, 272, { face: 'happy' }),
-  actor('boss', -9.15, -0.12, 270, { face: 'crying-laughing' }),
-  actor('freeloader', -9.35, 0.52, 266, { face: 'giggle' }),
+  actor('gymbro', -9.2, -1.35, 275, { face: 'giggle', look: AT_PHONE }),
+  actor('billpayer', -9.3, -0.78, 272, { face: 'happy', look: AT_PHONE }),
+  actor('boss', -9.15, -0.12, 270, { face: 'cheeky', look: AT_PHONE }),
+  actor('freeloader', -9.35, 0.52, 266, { face: 'giggle', look: AT_PHONE }),
 ];
 /** From the phone that takes the picture; its own light is the flash. */
 const PHONE_LENS = lens([-13, 1.0, -0.05], [-9, 0.78, -0.05], 34);
-const PHONE_LAMP = 9;
+const PHONE_LAMP = 34;
 
 const HOOK: FilmShot = {
   id: 'hook-photo',
@@ -94,7 +113,7 @@ const HOOK: FilmShot = {
     seconds: 3.2,
     stage: { cast: PALS, light: { fill: PHONE_LAMP } },
     said: [{ id: 'F2-30', t: 0.15 }],
-    beats: [{ t: 2.2, cast: { boss: { face: 'cheeky' } } }],
+    flash: 2.25,
     cuts: [{ t: 0, from: PHONE_LENS }],
   }),
 };
@@ -107,15 +126,15 @@ const DANCE: FilmShot = {
   ...staged({
     seconds: 4.6,
     stage: {
-      cast: [actor('gymbro', -5.2, 0.35, 285, { y: -1.15, clip: 'dance-party', face: 'cheeky' })],
-      light: { fill: 6 },
+      cast: [actor('gymbro', -1.5, -0.7, 0, { y: -1.15, clip: 'dance-party', face: 'cheeky' })],
+      light: { fill: 16 },
     },
     said: [{ id: 'F2-26', t: 0.5 }],
     cuts: [
       {
         t: 0,
-        from: lens([-7.1, -0.45, 1.3], [-4.9, -0.5, 0.2], 44),
-        to: lens([-6.9, -0.45, 0.9], [-4.9, -0.5, 0.25], 38),
+        from: lens([-1.75, -0.35, 3.4], [-1.45, -0.42, -0.7], 42),
+        to: lens([-1.65, -0.4, 2.7], [-1.45, -0.4, -0.7], 38),
       },
     ],
   }),
@@ -134,6 +153,7 @@ const PHOTO: FilmShot = {
       { id: 'F2-31', t: 2.75 },
       { id: 'F2-32', t: 5.0 },
     ],
+    flash: 2.4,
     beats: [
       { t: 2.0, cast: { gymbro: { clip: 'dance-party', face: 'cheeky' } } },
       { t: 2.6, cast: { boss: { face: 'frustrated', facing: 310 }, gymbro: { clip: null } } },
@@ -320,16 +340,90 @@ const MAP: FilmShot = {
   ],
 };
 
+/* ------------------------------------------------------------ the stall */
+
+/** The coffee cart in front of the market hall: its keeper stands at 35, 18.85. */
+const CART = { x: 35, z: 18.85 } as const;
+const SAMPLE: FilmShot = {
+  id: 'sample',
+  stage: 'acted',
+  page: 'index.html',
+  query: `${STREET}&at=home-kerb&${away(20, 18.75)}&hour=17.33`,
+  ...staged({
+    seconds: 6.3,
+    stage: {
+      cast: [
+        actor('freeloader', CART.x - 0.5, CART.z + 2.1, 200, {
+          y: PAVE,
+          face: 'giggle',
+          held: 'mug',
+        }),
+        actor('billpayer', CART.x + 0.45, CART.z + 2.3, 250, { y: PAVE, face: 'deadpan' }),
+      ],
+    },
+    said: [
+      { id: 'F2-05', t: 0.8 },
+      { id: 'F2-07', t: 3.4 },
+    ],
+    beats: [{ t: 2.4, cast: { freeloader: { face: 'guilty' }, billpayer: { face: 'eye-roll' } } }],
+    cuts: [
+      {
+        t: 0,
+        from: lens([CART.x + 3.6, 1.3, CART.z + 5.2], [CART.x - 0.1, 0.95, CART.z + 1.6], 36),
+        to: lens([CART.x + 2.9, 1.25, CART.z + 4.8], [CART.x - 0.1, 0.95, CART.z + 1.8], 34),
+      },
+      {
+        t: 3.2,
+        from: lens([CART.x - 0.9, 1.15, CART.z + 4.3], [CART.x + 0.45, 1.0, CART.z + 2.3], 32),
+      },
+    ],
+  }),
+};
+
+/* ------------------------------------------------------ the friend's home */
+
+const GLASS = 'set=flat&home=glasshouse&outside=winter';
+const seated = (id: Parameters<typeof actor>[0], thing: string, seat: number): typeof OWL =>
+  actor(id, 0, 0, 0, { on: { home: 'glasshouse', thing, seat } });
+
+const AFTERS: FilmShot = {
+  id: 'afters',
+  stage: 'acted',
+  page: 'stills.html',
+  query: `${GLASS}&hour=2.5`,
+  ...staged({
+    seconds: 4.8,
+    stage: {
+      cast: [
+        { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle' },
+        { ...seated('boss', 'sofa-long', 0), face: 'cheeky', clip: 'seated-talk' },
+        { ...seated('billpayer', 'sofa-long', 1), face: 'giggle' },
+        { ...seated('gymbro', 'chair-woven-1', 0), face: 'giggle' },
+        { ...seated('freeloader', 'sofa-return', 0), face: 'giggle' },
+      ],
+    },
+    cuts: [
+      {
+        t: 0,
+        from: lens([5.2, 1.1, 1.5], [2.2, 0.62, 3.6], 44),
+        to: lens([4.7, 1.0, 1.6], [2.3, 0.6, 3.5], 40),
+      },
+    ],
+  }),
+};
+
 export const SHOTS: readonly FilmShot[] = [
   HOOK,
   PLAN,
   ROW,
+  SAMPLE,
   ROPE,
   DANCE,
   PHOTO,
   UNREAD,
   TRAIN,
   MAP,
+  AFTERS,
   WALK,
   KEY,
 ];

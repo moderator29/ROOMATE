@@ -104,10 +104,15 @@ export interface Staged {
   readonly cuts: readonly Cut[];
   readonly beats?: readonly Beat[];
   readonly said?: readonly Said[];
+  /** The second the phone's flash goes off: three frames up and out. */
+  readonly flash?: number;
 }
 
+/** How bright the flash is at its height, and seconds it takes to die. */
+const FLASH = { fill: 260, dies: 0.16 } as const;
+
 /** An acted shot's `at`, and the captions and voices that go with its lines. */
-export function staged({ seconds, stage, cuts, beats = [], said = [] }: Staged): {
+export function staged({ seconds, stage, cuts, beats = [], said = [], flash }: Staged): {
   readonly seconds: number;
   readonly at: (t: number) => StillSpec;
   readonly captions: readonly Caption[];
@@ -117,9 +122,13 @@ export function staged({ seconds, stage, cuts, beats = [], said = [] }: Staged):
     seconds,
     at: (t) => {
       const spec = specAt(stage, beats, t);
+      const lit = flash === undefined || t < flash ? 0 : Math.max(0, 1 - (t - flash) / FLASH.dies);
       return {
         ...spec,
         cam: lensAt(cuts, seconds, t),
+        ...(lit === 0
+          ? {}
+          : { light: { ...spec.light, fill: (spec.light?.fill ?? 0) + FLASH.fill * lit } }),
         ...(spec.cast === undefined
           ? {}
           : { cast: spec.cast.map((one) => ({ ...one, talk: mouth(one.id, said, t) })) }),

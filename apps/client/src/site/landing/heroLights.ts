@@ -21,12 +21,20 @@ export function lightOf(look: HourLook): TwoWays {
   return LIGHTS[look] ?? LIGHTS.morning;
 }
 
+/** Which type each light is written over in: `.head` in `hero.module.css` says the same. */
+export const TYPE: Readonly<Record<HourLook, 'ink' | 'snow'>> = {
+  morning: 'ink',
+  afternoon: 'ink',
+  evening: 'snow',
+  night: 'snow',
+};
+
 /**
- * The road that has to be plain and dark behind "A raccoon life sim", in per
- * cent of the picture: left, top, width, height. The line stands inside it on
- * every screen; `heroContrast.test.ts` reads the pictures' own pixels there.
+ * The sky that has to be plain behind "A raccoon life sim", in per cent of the
+ * picture: left, top, width, height. The line stands inside it on every
+ * screen; `heroContrast.test.ts` reads the pictures' own pixels there.
  */
-export const CALM_ROAD: { readonly wide: Rect; readonly tall: Rect } = {
-  wide: [3, 60, 25, 25],
-  tall: [3, 72, 51, 13],
+export const CLEAR_SKY: { readonly wide: Rect; readonly tall: Rect } = {
+  wide: [37, 7, 29, 16],
+  tall: [22, 11, 56, 23],
 };

@@ -1,7 +1,8 @@
 /**
  * The line on the hero is read straight off a photograph, with no shade
- * behind it, so the photograph has to be dark enough. This looks at every
- * pixel of the road the line can stand on, in every light there is a frame for.
+ * behind it, so the sky has to be plain enough. This looks at every pixel of
+ * the sky the line can stand in, in every light there is a frame for, against
+ * the type that light is written over in: ink by day, snow after sunset.
  */
 
 import { createHash } from 'node:crypto';
@@ -9,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import type { Rect } from '../media/landingPictures.ts';
-import { CALM_ROAD, LIGHTS } from './heroLights.ts';
+import { CLEAR_SKY, LIGHTS, TYPE } from './heroLights.ts';
 
 const LEAST = 4.5;
 
@@ -29,15 +30,22 @@ const linear = (value: number): number => {
 const light = (r: number, g: number, b: number): number =>
   0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
-/** The type's own colour, `--site-snow`, not pure white. */
-function snow(): number {
-  const sheet = readFileSync(new URL('../../styles/identity.css', import.meta.url), 'utf8');
-  const hex = /--site-snow: #([0-9a-f]{6});/.exec(sheet)?.[1] ?? '000000';
+const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+/** The type's own colour, `--site-ink` or `--site-snow`, not pure black or white. */
+function type(name: 'ink' | 'snow'): number {
+  const sheet = read('../../styles/identity.css');
+  const hex = new RegExp(`--site-${name}: #([0-9a-f]{6});`).exec(sheet)?.[1];
+  if (hex === undefined) throw new Error(`no --site-${name}`);
   const part = (at: number): number => Number.parseInt(hex.slice(at, at + 2), 16);
   return light(part(0), part(2), part(4));
 }
 
-async function worst(picture: Buffer, [left, top, width, height]: Rect): Promise<number> {
+async function worst(
+  picture: Buffer,
+  [left, top, width, height]: Rect,
+  over: number,
+): Promise<number> {
   const image = sharp(picture);
   const size = await image.metadata();
   const { data, info } = await image
@@ -50,20 +58,25 @@ async function worst(picture: Buffer, [left, top, width, height]: Rect): Promise
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  let lightest = 0;
+  let least = Infinity;
   for (let at = 0; at < data.length; at += info.channels) {
-    lightest = Math.max(lightest, light(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0));
+    const behind = light(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
+    least = Math.min(least, (Math.max(over, behind) + 0.05) / (Math.min(over, behind) + 0.05));
   }
-  return (snow() + 0.05) / (lightest + 0.05);
+  return least;
 }
 
-for (const [hour, frame] of Object.entries(LIGHTS)) {
+for (const hour of ['morning', 'afternoon', 'evening', 'night'] as const) {
+  const frame = LIGHTS[hour];
+  if (frame === undefined) continue;
   for (const shape of ['tall', 'wide'] as const) {
     it(`reads at 4.5 to 1 or better on the ${shape} ${hour} frame`, async () => {
       const picture = file(frame[shape]);
       const id = createHash('sha256').update(picture).digest('hex').slice(0, 16);
       if (BEFORE_THE_LINE.has(id)) return;
-      expect(await worst(picture, CALM_ROAD[shape])).toBeGreaterThanOrEqual(LEAST);
+      expect(await worst(picture, CLEAR_SKY[shape], type(TYPE[hour]))).toBeGreaterThanOrEqual(
+        LEAST,
+      );
     });
   }
 }
@@ -73,7 +86,14 @@ it('would refuse the frames it excuses, so it is looking at the right place', as
     const picture = file(LIGHTS.morning[shape]);
     const id = createHash('sha256').update(picture).digest('hex').slice(0, 16);
     if (BEFORE_THE_LINE.has(id)) {
-      expect(await worst(picture, CALM_ROAD[shape])).toBeLessThan(LEAST);
+      expect(await worst(picture, CLEAR_SKY[shape], type(TYPE.morning))).toBeLessThan(LEAST);
     }
+  }
+});
+
+it('writes in the colour the page does', () => {
+  const css = read('./hero.module.css');
+  for (const [hour, name] of Object.entries(TYPE)) {
+    expect(css.includes(`.stage[data-look='${hour}'] .head`), hour).toBe(name === 'snow');
   }
 });

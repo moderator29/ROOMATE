@@ -100,7 +100,7 @@ export const HERO = {
   },
   play: 'Play now',
   /** Just above the key: the one line a stranger needs before pressing it. */
-  what: 'A raccoon life sim. Free in your browser.',
+  what: ['A raccoon life sim.', 'Free in your browser.'],
   continue: 'Keep playing',
   signedInAs: 'Signed in as',
   castLabel: 'Your flatmates. Tap one.',

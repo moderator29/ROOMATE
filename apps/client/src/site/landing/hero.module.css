@@ -23,8 +23,8 @@
   user-select: none;
 }
 
-.stage[data-look='evening'] .title,
-.stage[data-look='night'] .title {
+.stage[data-look='evening'] .head,
+.stage[data-look='night'] .head {
   color: var(--site-snow);
 }
 
@@ -88,24 +88,37 @@
 }
 
 /*
- * In the gap of sky the street leaves, pinned to the picture. Three lines,
- * with "ate your" on the middle one; two where there is less sky than that.
+ * In the gap of sky the street leaves, pinned to the picture: what the game is
+ * in the clearest of it, then the headline over the four. Three lines, with
+ * "ate your" on the middle one; two where there is less sky than that.
  */
-.title {
+.head {
   position: absolute;
   /* Never above the screen, however short the window crops the picture. */
-  top: max(8%, calc(12px + (var(--h) - 100cqh) * var(--fy)));
+  top: max(8%, calc(14px + var(--h) * 0.013 + (var(--h) - 100cqh) * var(--fy)));
   left: 51.4%;
+  font-size: min(var(--w) * 0.053, 9.5cqh);
+  text-align: center;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.title {
   margin: 0;
-  font-size: calc(var(--w) * 0.058);
+  font-size: inherit;
   font-stretch: var(--site-wide);
   font-weight: 850;
   line-height: 0.88;
   letter-spacing: -0.05em;
-  text-align: center;
-  white-space: nowrap;
-  translate: -50% 0;
   will-change: transform;
+}
+
+/* Dark by day and light by night, with the headline (`heroLights.ts`). */
+.what {
+  margin: 0 0 0.45em;
+  font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .word {
@@ -114,6 +127,12 @@
   padding: 0.1em 0.06em 0.3em;
   margin: -0.1em -0.06em -0.3em;
   vertical-align: top;
+}
+
+/* Where it is two lines, it is a sentence to each. */
+.sentence {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 /* The gaps between the words: whichever set is a block is where it breaks. */
@@ -182,17 +201,6 @@
   justify-items: start;
   gap: 12px;
   animation: settle var(--motion-cinema) var(--ease-enter) 700ms both;
-}
-
-/* On the road itself, so it is snow by day and by night: asphalt is dark at every hour. */
-.what {
-  max-width: 17em;
-  margin: 0;
-  color: var(--site-snow);
-  font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
-  font-weight: 700;
-  line-height: 1.25;
-  text-wrap: balance;
 }
 
 /* ---------- Under the picture ---------- */
@@ -270,7 +278,7 @@
   }
 
   /* Clear of the bar at the top of the screen, however much sky is cropped. */
-  .title {
+  .head {
     top: max(11.5%, calc(86px + (var(--h) - 100cqh) * var(--fy)));
     left: calc(50% - (50% - var(--fx) * 100%) * (1 - 100cqw / var(--w)));
     font-size: min(var(--w) * 0.146, 14.6cqw);
@@ -283,6 +291,13 @@
 
   .play {
     width: 100%;
+  }
+
+  .what {
+    max-width: 11em;
+    margin-inline: auto;
+    font-size: min(1.1875rem, 5.3cqw);
+    white-space: normal;
   }
 }
 
@@ -298,7 +313,7 @@
  * lines, "Someone ate" over "your breakfast."
  */
 @media (min-aspect-ratio: 27/50) and (max-aspect-ratio: 1/1) {
-  .title {
+  .head {
     font-size: calc(var(--w) * 0.104);
   }
 
@@ -318,7 +333,7 @@
     --fy: 0.8;
   }
 
-  .title {
+  .head {
     font-size: min(var(--w) * 0.088, 6.4cqh);
   }
 
@@ -326,12 +341,33 @@
     width: auto;
     min-width: 50%;
   }
+
+  .what {
+    max-width: none;
+  }
 }
 
 /* A phone on its side: short, so everything is a size down. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .title {
-    font-size: min(var(--w) * 0.05, 11cqh);
+  .head {
+    font-size: min(var(--w) * 0.05, 8.6cqh);
+  }
+
+  .what {
+    max-width: 11em;
+    margin-inline: auto;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .breakThree {
+    display: inline;
+  }
+
+  .breakTwo {
+    display: block;
+    height: 0;
   }
 
   .says {

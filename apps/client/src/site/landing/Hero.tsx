@@ -122,35 +122,43 @@ export function Hero(): React.JSX.Element {
           <span className={styles.dawn} aria-hidden="true" />
 
           <div className={cx(scene.box, styles.box, styles.sky)}>
-            <h1
-              id="hero-title"
-              ref={title}
-              className={styles.title}
-              aria-label={HERO.title.join(' ')}
-            >
-              {HERO.title.map((word, index) => (
-                <Fragment key={word}>
-                  <span className={styles.word} aria-hidden="true">
-                    <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
-                      {[...word].map((letter, at) => (
-                        <span
-                          key={`${letter}-${String(at)}`}
-                          className={styles.letter}
-                          data-letter=""
-                        >
-                          {letter}
-                        </span>
-                      ))}
+            <div className={styles.head}>
+              <p className={styles.what}>
+                {HERO.what.map((sentence) => (
+                  <Fragment key={sentence}>
+                    <span className={styles.sentence}>{sentence}</span>{' '}
+                  </Fragment>
+                ))}
+              </p>
+              <h1
+                id="hero-title"
+                ref={title}
+                className={styles.title}
+                aria-label={HERO.title.join(' ')}
+              >
+                {HERO.title.map((word, index) => (
+                  <Fragment key={word}>
+                    <span className={styles.word} aria-hidden="true">
+                      <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
+                        {[...word].map((letter, at) => (
+                          <span
+                            key={`${letter}-${String(at)}`}
+                            className={styles.letter}
+                            data-letter=""
+                          >
+                            {letter}
+                          </span>
+                        ))}
+                      </span>
                     </span>
-                  </span>
-                  <span className={index === 1 ? styles.breakTwo : styles.breakThree}> </span>
-                </Fragment>
-              ))}
-            </h1>
+                    <span className={index === 1 ? styles.breakTwo : styles.breakThree}> </span>
+                  </Fragment>
+                ))}
+              </h1>
+            </div>
           </div>
 
           <div className={styles.go} data-hero-end="">
-            <p className={styles.what}>{HERO.what}</p>
             <PlayKey
               label={signedIn || returning ? HERO.continue : HERO.play}
               className={styles.play}

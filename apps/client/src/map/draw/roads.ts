@@ -9,7 +9,14 @@
  * they say `drivable: false`.
  */
 
-import { RING_ROAD, ROAD_CLASSES, carriagewayWidth, type RoadClassId } from '@roomate/content';
+import {
+  SEED_CITY,
+  streetName,
+  RING_ROAD,
+  ROAD_CLASSES,
+  carriagewayWidth,
+  type RoadClassId,
+} from '@roomate/content';
 import { REGISTRY } from '../registry.ts';
 import { KIT_DISTRICTS, type KitDistrict } from './kitDistricts.ts';
 import { smoothLine } from './shapes.ts';
@@ -186,7 +193,8 @@ function toRing(from: CityPoint, to: CityPoint): CityPoint {
 
 /** A kit district's network, moved to city metres and joined end to end. */
 function kitRoads(entry: KitDistrict): readonly DrawnRoad[] {
-  const origin = REGISTRY.places.get(`mainland/riverside/${entry.id}`)?.position ?? { x: 0, z: 0 };
+  const address = `${SEED_CITY}/${entry.id}`;
+  const origin = REGISTRY.places.get(address)?.position ?? { x: 0, z: 0 };
   const network = entry.roads();
   const nodes = new Map(network.nodes.map((node) => [node.id, node]));
   return network.segments.flatMap((segment): DrawnRoad[] => {
@@ -201,7 +209,7 @@ function kitRoads(entry: KitDistrict): readonly DrawnRoad[] {
     return [
       {
         id: `${entry.id}/${segment.id}`,
-        name: entry.roadNames.find((known) => segment.id.startsWith(known.starts))?.name ?? null,
+        name: streetName(address, segment.id),
         rank: RANK[segment.classId],
         points: points.length > 2 ? smoothLine(points, 6) : points,
         width: carriagewayWidth(segment.classId),

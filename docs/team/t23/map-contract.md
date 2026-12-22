@@ -42,6 +42,15 @@ Scale the canvas to its pixel ratio first; both painters work in screen pixels. 
 | `waysTo(record, from, minute, minuteOfDay, balance)` in `ways.ts`             | every way there, with time and fare                                                                                      |
 | `startJourney(record, way, at)` in `startJourney.ts`                          | sets off: the fare leaves the purse, `useTravel` runs the trip. False means refused; the reason is `useTravel().refusal` |
 
+## Street names
+
+```ts
+import { streetName } from '@roomate/content';
+streetName(district, id); // 'Quay Street', or null
+```
+
+`district` is the whole address (`mainland/riverside/tower-quay`). `id` is either a `StreetSegment` id (`street-n2`) or the id of any piece of the district's `RoadNetwork` (`<district>-n2-0`, `<district>-out-e2-w`, `quay-street-mid`), so a next-turn strip can pass the segment it is about to join. Names are at most `STREET_NAME_MAX` (16) letters. The table is `STREET_NAMES` in `packages/content/src/city/streetNames.ts`, the only place a street's name is typed. Null for the avenues between districts: they are not laid yet. `road.name` in the drawing is the same name.
+
 ## Opening a district
 
-A district built from a kit joins the map with one entry in `draw/kitDistricts.ts`: its kit, its `RoadNetwork`, its street names, and its plots through `plotsAsSolids`. Its sketch then stops being drawn. Its status comes from the place tree.
+A district built from a kit joins the map with one entry in `draw/kitDistricts.ts`: its kit, its `RoadNetwork`, and its plots through `plotsAsSolids`. Name its streets in `STREET_NAMES`, or `streetNames.test.ts` fails. Its sketch then stops being drawn. Its status comes from the place tree.

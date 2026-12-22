@@ -288,7 +288,8 @@ export const STREET_KIT = {
     side: ['tree', 'utility'],
     gated: ['tree', 'tree'],
   },
-  bench: { length: 1.8, depth: 0.55, seatY: 0.45, backY: 0.82 },
+  /** Cut for raccoons: the seat's top and the armrest's, metres. */
+  bench: { length: 1.8, depth: 0.38, seatY: 0.3, armY: 0.48 },
   /** Along the kerb from the bench to its bin. */
   binBesideBench: 1.4,
   bin: { radius: 0.24, height: 0.95 },

@@ -36,6 +36,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { TileBatch } from '../../render/TileBatch.tsx';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
+import { BENCH_SLAT, benchPieces } from './streetBench.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
 import { libraryParameters } from '../../scene/materials/sharedMaterial.ts';
@@ -88,7 +89,7 @@ const COLUMN_BASE = new CylinderGeometry(0.62, 1, 1, 10, 1, true);
 const HOOD = new SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 /* A box with its edges eased, a metre each way; and a bench slat a metre long. */
 const SOFT = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
-const SLAT = new RoundedBoxGeometry(1, 0.035, 0.1, 1, 0.012);
+const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.012);
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
 
 const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
@@ -187,43 +188,12 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
         },
       ];
     }
-    case 'bench': {
-      const b = K.bench;
-      const parts: Part[] = [];
-      /* Slats with gaps between them, dished at the seat and leaning at the back. */
-      for (let k = 0; k < 4; k += 1) {
-        const z = -b.depth / 2 + 0.07 + k * 0.125;
-        const y = b.seatY - (k === 1 || k === 2 ? 0.012 : 0);
-        parts.push({ geometry: SLAT, ...timber, local: m4(0, y, z, b.length, 1, 1) });
-      }
-      for (let k = 0; k < 3; k += 1) {
-        const y = b.seatY + 0.13 + k * 0.125;
-        const z = b.depth / 2 - 0.05 + k * 0.022;
-        parts.push({
-          geometry: SLAT,
-          ...timber,
-          local: m4(0, y, z, b.length, 1, 1, 0, Math.PI / 2 - 0.18),
-        });
-      }
-      /* Two cast ends: legs, an arm, and the upright the back slats bolt to. */
-      for (const side of [-1, 1] as const) {
-        const x = side * (b.length / 2 - 0.12);
-        const iron = (y: number, z: number, h: number, d: number, tilt = 0): void => {
-          parts.push({
-            geometry: SOFT,
-            material: steel,
-            local: m4(x, y, z, 0.05, h, d, 0, tilt),
-          });
-        };
-        iron(b.seatY / 2, -b.depth / 2 + 0.07, b.seatY, 0.05, 0.08);
-        iron(b.seatY / 2, b.depth / 2 - 0.06, b.seatY, 0.05, -0.12);
-        iron(b.seatY - 0.045, 0, 0.045, b.depth - 0.04);
-        iron(b.seatY + 0.24, b.depth / 2 - 0.02, 0.5, 0.045, 0.18);
-        iron(b.seatY + 0.21, -0.02, 0.035, b.depth - 0.1);
-        iron(b.seatY + 0.1, -b.depth / 2 + 0.08, 0.22, 0.04);
-      }
-      return parts;
-    }
+    case 'bench':
+      return benchPieces().map(({ role, at: [x, y, z], size: [w, h, d], tilt }): Part =>
+        role === 'seat' || role === 'back'
+          ? { geometry: SLAT, ...timber, local: m4(x, y, z, w, 1, 1, 0, tilt) }
+          : { geometry: SOFT, material: steel, local: m4(x, y, z, w, h, d, 0, tilt) },
+      );
     case 'bin': {
       const r = K.bin.radius;
       const h = K.bin.height;

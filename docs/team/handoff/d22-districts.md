@@ -2,7 +2,9 @@
 
 The lane keeps **Market Row, Fern Close and Tower Quay**. Waterfront is with t23-areas; Lampside and Airport Edge are with places. t23-map draws from this lane's data and t23-areas builds with this kit (`docs/world/DISTRICTS-PLAN.md`, section 9).
 
-**There is no score yet.** No picture of the running game shows the work below. The gate still stands: Market Row's first 30 m, day and night at 390x844, at 8 or better by the eight lines at the end, before anything rolls out.
+**First pair taken 22 December, 10:39 UTC: day 5, night 4.** `docs/screens/d22-districts/row-day-390x844-v1.jpg` and `row-night-390x844-v1.jpg`. Nothing rolls out before the pair is 8.
+
+Measured with `perf:frame` on the same stand, middle of the spread, mid tier, before the bench was recut: day 141 calls and 657,480 triangles; night 152 calls and 609,901. The limits are 150 calls and about 350,000 triangles. The largest owners by day are the street furniture (146,000), kit buildings (79,000), kerb snow (75,000) and frontage (66,000). Every eased box in the street furniture is 108 triangles.
 
 ## Done, and what proves it
 
@@ -19,11 +21,9 @@ The one that failed, "halves the relief, and leaves every painted wall standing"
 
 ## Not proven
 
-- **Nothing here has been seen in the game**: glass, room light, night lamps, asphalt lift, sign text, keepers, people on the pavement, parked cars.
-- **Typecheck of the last commits: not run to an end.** It was clean on the tree of `ac463917`. After the snow change it was killed twice for memory. Run it first.
-- `perf:frame` not run. The aim is 150 calls and 350,000 triangles a view; the figure before this work was 149 calls and 363,000 by day. Seven buildings in full detail add to that.
-- `towerQuay` far-level budget test timed out earlier under load and was not run again. Full suite, end-to-end and console check: not run.
-- Awning lines are written to the sign sheet; nobody has read one on screen.
+- Full suite, end-to-end and console check: not run. Typecheck of the merged tree is clean, and the two tests that had timed out pass (the Tower Quay one in 4.6 s of its 5).
+- Motion on the Row: only stills have been looked at.
+- The recut bench has not been seen in the game.
 
 ## Commands
 
@@ -52,7 +52,8 @@ Put the pair beside `docs/screens/d21-frame/street-day-390x844-after.jpg` and `s
 - Do not edit client code while a shot is loading: the hot reload spoils it.
 - `kerbSnow.test.ts` limits how steep an end may be (`steepest: 1.15`). More crumb or lump breaks it; lower those numbers, not the limit.
 - `MARKET_ROW_REBUILT` drives the street wall, the signs and the box dressing. A building added there loses its wall, fascia and roof plant together. Its wall boxes also leave the camera blockers; the layout's own blocker for it stays.
-- `STREET_KIT.bench.seatY` is still 0.45. The raccoon's seat is about 0.30. Find who sits on it before changing it.
+- Nobody sits on the street furniture's benches: `MARKET_ROW_LAYOUT` leaves the generator's benches out, so the crowd's ground has no bench seats. Seat people at `STREET_KIT.bench.seatY` (0.30, `streetBench.test.ts`).
+- `shoot-street.ts` once saved the loading card as a finished picture. It now waits for the card to go and fails if it does not. Still open every picture.
 
 ## Next three steps
 

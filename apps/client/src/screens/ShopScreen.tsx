@@ -24,6 +24,7 @@ import {
 import { priceOf, reviewPurchase } from '@roomate/sim';
 import { Card, EmptyState, IconButton, Price, Surface, Tabs, Thumb } from '../kit/index.ts';
 import { ArrowLeft, Backpack, BadgeCheck, Utensils } from '../ui/icons/index.ts';
+import { cx } from '../ui/cx.ts';
 import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
@@ -191,7 +192,7 @@ export function ShopScreen(): React.JSX.Element {
                     }}
                     testId={`shop-buy-${item.id}`}
                   >
-                    <span className={styles.picture}>
+                    <span className={cx(styles.picture, item.consumable && styles.packshot)}>
                       <Thumb itemId={item.id} size="l" />
                     </span>
                     <span className={styles.words}>

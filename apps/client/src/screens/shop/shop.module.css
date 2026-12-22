@@ -65,6 +65,11 @@
   background: var(--rm-surface-sunken);
 }
 
+/* Food is a cut-out with no room behind it, so it keeps air around it. */
+.packshot {
+  padding: var(--rm-sp-3);
+}
+
 /* The picture fills its card edge to edge: a room corner has no margin. */
 .picture > span {
   width: 100%;

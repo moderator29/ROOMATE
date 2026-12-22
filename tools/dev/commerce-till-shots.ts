@@ -68,19 +68,28 @@ for (const size of sizeList.split(',')) {
    * card still moving. Never a count of seconds.
    */
   const settled = async (): Promise<void> => {
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-art="loading"]') === null &&
-        document
-          .getAnimations()
-          .every(
-            (motion) =>
-              motion.playState !== 'running' ||
-              motion.effect?.getComputedTiming().iterations === Infinity,
-          ),
-      undefined,
-      { timeout: 90_000 },
-    );
+    /* A picture that never arrives is a fault to see, not a reason to stop. */
+    await page
+      .waitForFunction(
+        () =>
+          /* Pictures are rendered as they come near the screen: ask of those on it. */
+          [...document.querySelectorAll('[data-art="loading"]')].every((well) => {
+            const box = well.getBoundingClientRect();
+            return box.bottom < 0 || box.top > window.innerHeight;
+          }) &&
+          document
+            .getAnimations()
+            .every(
+              (motion) =>
+                motion.playState !== 'running' ||
+                motion.effect?.getComputedTiming().iterations === Infinity,
+            ),
+        undefined,
+        { timeout: 40_000 },
+      )
+      .catch(() => {
+        console.log(`${size}: a picture on screen was still rendering after 40 s`);
+      });
   };
 
   await page.goto(`${base}/#shop`);
@@ -118,7 +127,9 @@ for (const size of sizeList.split(',')) {
     } else {
       await page.locator('[data-testid="shop-confirm-keep"]').click();
     }
-    await page.locator('[data-testid="shop-confirm"]').waitFor({ state: 'detached', timeout: 20_000 });
+    await page
+      .locator('[data-testid="shop-confirm"]')
+      .waitFor({ state: 'detached', timeout: 20_000 });
   }
   if (errors.length > 0)
     console.log(`${size} console errors:\n  ${[...new Set(errors)].join('\n  ')}`);

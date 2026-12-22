@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import type { SkinnedMesh } from 'three';
 import { characterIdSchema } from '@roomate/shared';
 import {
   ANIM_HINTS,
@@ -195,6 +196,35 @@ function RestDriver({
   const rise = Number(query.get('rise') ?? 'NaN');
   const placed = useRef(false);
   const since = useRef(query.has('settled') ? 1 : 0);
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    /* What every skinned mesh is drawn with, for a script that wants to know why a body looks wrong. */
+    const read = (): string[] => {
+      const out: string[] = [];
+      scene.traverse((child) => {
+        const mesh = child as SkinnedMesh;
+        if (!mesh.isSkinnedMesh) return;
+        const first = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        if (first === undefined) return;
+        out.push(
+          [
+            mesh.name,
+            mesh.visible ? 'shown' : 'hidden',
+            `opacity ${first.opacity.toFixed(2)}`,
+            first.transparent ? 'blended' : 'solid',
+            `planes ${first.clippingPlanes?.length ?? 0}`,
+            first.userData['ownedByRig'] === true ? 'own' : 'shared',
+            first.userData['bedCopy'] === true ? 'bed copy' : '',
+          ].join(' '),
+        );
+      });
+      return out;
+    };
+    (globalThis as Record<string, unknown>)['__roomateSkins'] = read;
+    return () => {
+      delete (globalThis as Record<string, unknown>)['__roomateSkins'];
+    };
+  }, [scene]);
   useFrame((_, delta) => {
     if (object === undefined) return;
     const stand = object.interactAt;

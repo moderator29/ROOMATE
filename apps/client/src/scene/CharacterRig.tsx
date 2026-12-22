@@ -39,6 +39,7 @@ import {
   FACE_DRAW,
   FACE_RIGS,
   clipChain,
+  MODEL_ARRIVAL,
   BED_BEATS,
   BED_IN_SECONDS,
   bedClips,
@@ -896,6 +897,8 @@ function tiltOf(hips: Object3D, head: Object3D): number {
   return (Math.acos(MathUtils.clamp(up.y / length, -1, 1)) * 180) / Math.PI;
 }
 
+/** A late model's fade-in, and a little over. */
+const BODY_ARRIVED_S = MODEL_ARRIVAL.fadeMs / 1000 + 0.25;
 const UPWARD = new Vector3(0, 1, 0);
 const ACROSS_BED = new Vector3(1, 0, 0);
 const bedTurn = new Quaternion();
@@ -1058,6 +1061,11 @@ export function CharacterRig({
   /** The bed he is getting into, kept while the frame and where he came from are the same. */
   const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
   const bedBones = useRef<BedBoneSet | null>(null);
+  /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
+  const readAsleep = useRef(false);
+  const coverUp = useRef(0);
+  /** Seconds his bones have been there to read. */
+  const bodyFor = useRef(0);
   /** His ankle over his sole, read while he still stands. */
   const ankleM = useRef(0);
   /** How far his body slopes from his propped head down to his hips, once lying. */
@@ -1171,6 +1179,8 @@ export function CharacterRig({
       lie.current.tuck = 0;
       planned.current = null;
       bedBones.current = null;
+      bodyFor.current = 0;
+      readAsleep.current = false;
       slope.current = REST.bed.slopeGuess;
       if (tipper) {
         tipper.quaternion.identity();
@@ -1263,22 +1273,37 @@ export function CharacterRig({
        */
       const sheet = cover.current;
       if (sheet && tipper) {
-        const flatNow = k >= BED_BEATS.over;
+        /*
+         * Not until his model has finished arriving: a late model fades in on
+         * see-through copies of its materials (`ModelBoundary`), and a cut
+         * taken from those drew him invisible under the cover.
+         */
+        if (bedBones.current !== null) bodyFor.current += delta;
+        const flatNow = k >= BED_BEATS.over && bodyFor.current > BODY_ARRIVED_S;
         if (!flatNow) {
           drape.current = null;
         } else {
           /* A new body (the model in place of the capsule) starts the reads again. */
           const size = bodyVertexCount(tipper);
           const changed = size !== bodySize.current;
+          /* Once he is still, read him again from nothing: where his paw went pulling it up is not him. */
+          const still = asleep && !readAsleep.current;
+          if (still) {
+            readAsleep.current = true;
+            reads.current = [];
+            readFor.current = 0;
+            nextRead.current = 0;
+          }
           if (
             drape.current === null ||
             changed ||
+            still ||
             (readFor.current < REST.cover.readSeconds && readFor.current >= nextRead.current)
           ) {
             g.updateMatrixWorld(true);
             const points = readBody(tipper, g);
             if (drape.current === null) readFor.current = 0;
-            if (drape.current === null || changed) {
+            if (drape.current === null || changed || still) {
               reads.current = [points];
               bodySize.current = size;
               readFor.current = Math.min(readFor.current, 0.8);
@@ -1288,6 +1313,7 @@ export function CharacterRig({
             drape.current = startDrape(joinReads(reads.current), heightM, REST.cover, {
               mattressY: seat.origin.y - REST.lieLift - g.position.y,
               across: seat.across,
+              foot: plan.foot,
             });
             nextRead.current = readFor.current + 0.5;
             const shaped = drapeMesh(drape.current, REST.cover);
@@ -1309,7 +1335,17 @@ export function CharacterRig({
           /* Rows run from the foot: so many of them are up. */
           const rows = drape.current.nz + 1;
           const perRow = (drape.current.nx + 1) * 6;
-          sheet.geometry.setDrawRange(0, Math.ceil(rows * pulled) * perRow);
+          /* Quickly up to his hips, where his paw takes it, then up to his chest with the paw. */
+          const laid = drape.current;
+          const hipZ = -heightM * (REST.lieHeadShare - REST.bed.hipFromHeadShare);
+          const toHip = MathUtils.clamp((laid.zFoot - hipZ) / (laid.zFoot - laid.zTop), 0, 1);
+          const { reachShare } = REST.bed.pull;
+          const up =
+            pulled < reachShare
+              ? (pulled / reachShare) * toHip
+              : toHip + ((pulled - reachShare) / (1 - reachShare)) * (1 - toHip);
+          sheet.geometry.setDrawRange(0, Math.ceil(rows * up) * perRow);
+          coverUp.current = up;
         }
         /*
          * Under the cloth he is not drawn: the cut follows the duvet up
@@ -1319,7 +1355,7 @@ export function CharacterRig({
         if (grid !== null && pulled > 0.01) {
           if (!clipping.current || flatNow) clipUnder(tipper, bed);
           clipping.current = true;
-          const cut = grid.zFoot - (grid.zFoot - clipLine(grid, REST.cover)) * pulled;
+          const cut = grid.zFoot - (grid.zFoot - clipLine(grid, REST.cover)) * coverUp.current;
           placeBedClip(bed, g, cut);
         } else if (clipping.current) {
           releaseBedClip(bed);

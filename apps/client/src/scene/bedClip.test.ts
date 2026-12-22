@@ -3,28 +3,26 @@ import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { clipUnder, createBedClip, releaseBedClip } from './bedClip.ts';
 
 describe('the cut under the cover', () => {
-  it('leaves nothing cut once he is up, a far level that arrived in bed included', () => {
+  it('leaves nothing cut once he is up, and a material given since stays', () => {
     const body = new Group();
+    /* The see-through copy a late model fades in with is what he wears when the cut first lands. */
+    const fadingIn = new MeshStandardMaterial({ transparent: true, opacity: 0 });
+    const skin = new Mesh(new BoxGeometry(), fadingIn);
+    body.add(skin);
+    const bed = createBedClip();
+    clipUnder(body, bed);
+
+    /* Then the rig gives him his own material, and the cut follows it. */
     const own = new MeshStandardMaterial();
     own.userData['ownedByRig'] = true;
-    const near = new Mesh(new BoxGeometry(), own);
-    body.add(near);
-    const bed = createBedClip();
+    skin.material = own;
     clipUnder(body, bed);
     expect(own.clippingPlanes).toHaveLength(1);
 
-    /* The far level lands while he is asleep, wearing a copy of the cut material. */
-    const copied = own.clone();
-    const far = new Mesh(new BoxGeometry(), copied);
-    body.add(far);
-    expect(copied.clippingPlanes).toHaveLength(1);
-    clipUnder(body, bed);
-
     releaseBedClip(bed);
-    expect(near.material).toBe(own);
-    expect(far.material).toBe(copied);
+    expect(skin.material).toBe(own);
     expect(own.clippingPlanes).toHaveLength(0);
-    expect(copied.clippingPlanes).toHaveLength(0);
+    expect(own.opacity).toBe(1);
   });
 
   it('gives a shared material back untouched', () => {

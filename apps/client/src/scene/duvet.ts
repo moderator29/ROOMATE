@@ -73,6 +73,8 @@ const FALL = 9;
 export interface DrapeBed {
   readonly mattressY: number;
   readonly across?: number | undefined;
+  /** How far past his feet's own point the mattress runs: the cover goes to its foot. */
+  readonly foot?: number | undefined;
 }
 
 /**
@@ -88,7 +90,7 @@ export function startDrape(
   t: DrapeTuning,
   bed?: DrapeBed,
 ): DrapeGrid {
-  const zFoot = t.footMargin;
+  const zFoot = bed?.foot === undefined ? t.footMargin : Math.max(t.footMargin, bed.foot - INSIDE);
   const zTop = -heightM * t.reachShare;
   let widest = 0;
   const lows: number[] = [];

@@ -134,11 +134,11 @@ export const REST = {
     /** Past his toes, before it tucks in at the foot. */
     footMargin: 0.26,
     /** Feet to where it stops below his chin. */
-    reachShare: 0.4,
+    reachShare: 0.54,
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 20,
+    smoothing: 34,
     /**
      * How far the cloth drops per softening pass where nothing holds it up,
      * metres: its weight, so it sags between shoulder, hip and feet and lies
@@ -160,9 +160,9 @@ export const REST = {
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
     fold: { depth: 0.08, roll: 0.018, slope: 0.9 },
-    /** His own blanket, on top of the made bed: a colour the bedding is not. */
-    colour: '#6c86a8',
-    sheetColour: '#f1ece2',
+    /** The bed's own bedding, turned back up over him: the made bed's colours. */
+    colour: '#e7e4e1',
+    sheetColour: '#f6f4f0',
   },
   /**
    * In bed, 22 December: where the body goes on each beat of `bed-in`
@@ -176,7 +176,7 @@ export const REST = {
     /** Stood with his back to the bed: his hip bone this far outside its edge. */
     standOffM: 0.26,
     /** Sat on the edge: his hip bone this far in from it. */
-    edgeInM: 0.2,
+    edgeInM: 0.04,
     /** Half a bed's width where the frame does not say: a single. */
     halfAcrossM: 0.5,
     /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */
@@ -205,8 +205,12 @@ export const REST = {
     slopeMost: 0.6,
     /** How high the hop over the edge of the mattress goes. */
     hopM: 0.07,
+    /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */
+    faceShiftM: 0.07,
     /** The cover is pulled up over this share of getting in, ending at the end. */
-    coverShare: 0.16,
+    coverShare: 0.17,
+    /** Of that pull, the share spent bringing it up to his hips, where his paw takes it. */
+    pull: { reachShare: 0.38 },
   },
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,

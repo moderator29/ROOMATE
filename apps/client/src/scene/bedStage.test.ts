@@ -80,7 +80,7 @@ describe('getting into bed', () => {
 
   it('ends on his side with his head on the pillow and nothing in the mattress', () => {
     const { bones } = bodyAt(plan, 1);
-    expect(bones.head.x).toBeCloseTo(bed.head.x, 5);
+    expect(bones.head.x).toBeCloseTo(bed.head.x + REST.bed.faceShiftM * plan.side, 5);
     expect(bones.head.z).toBeCloseTo(bed.head.z, 5);
     const top = plan.mattressY - REST.bed.sinkM;
     expect(bones.hips.y - body.hipSide).toBeGreaterThanOrEqual(top - 1e-6);

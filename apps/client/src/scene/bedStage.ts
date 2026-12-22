@@ -48,6 +48,8 @@ export interface BedPlan {
   readonly mattressY: number;
   /** Half the mattress's width, across him. */
   readonly half: number;
+  /** From `anchor` on to the foot of the mattress, or undefined where the bed does not say. */
+  readonly foot: number | undefined;
 }
 
 export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan {
@@ -70,11 +72,16 @@ export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan 
       y: mattressY,
       z: frame.head.z + ahead.z * reach,
     },
-    pillow: { x: frame.head.x, z: frame.head.z },
+    /* A little towards the side he faces: his back and hips are the bulk behind his head. */
+    pillow: {
+      x: frame.head.x + out.x * REST.bed.faceShiftM,
+      z: frame.head.z + out.z * REST.bed.faceShiftM,
+    },
     edgeStand: { x: middle.x + out.x * stand, z: middle.z + out.z * stand },
     edgeSit: { x: middle.x + out.x * sit, z: middle.z + out.z * sit },
     mattressY,
     half,
+    foot: typeof frame.front === 'number' ? frame.front - reach : undefined,
   };
 }
 

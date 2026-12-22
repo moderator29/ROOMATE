@@ -127,7 +127,7 @@ export interface RestFrame {
    * Metres from the anchor to the seat's front edge, the way he faces. The
    * rig brings his hips forward until his knees clear it, so his shins hang
    * in front of the cushion and never through it. `along` is a seat his legs
-   * lie out on.
+   * lie out on. For a bed it is from the pillow to the foot of the mattress.
    */
   readonly front?: number | 'along' | undefined;
 }
@@ -193,8 +193,10 @@ export function restFrameFor(
   const anchor = restAnchorAt(object, anim, seat);
   if (anchor === undefined) return undefined;
   const frame = restFrame(anchor);
-  if (frame.pose === 'sit') return { ...frame, front: seatFront(object, anchor) };
-  return object.width === undefined ? frame : { ...frame, across: object.width };
+  const front = seatFront(object, anchor);
+  if (frame.pose === 'sit') return { ...frame, front };
+  /* Lying, `front` is from the pillow to the foot of the mattress: how far a cover may reach. */
+  return object.width === undefined ? frame : { ...frame, across: object.width, front };
 }
 
 /**

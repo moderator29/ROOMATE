@@ -68,13 +68,14 @@ const CURLED: KeyPose = {
 
 /** Sat on the edge of the bed, legs hanging, a paw each side on the mattress. */
 const ON_EDGE: KeyPose = {
-  spine: { x: 6 },
-  chest: { x: 4 },
-  head: { x: -2 },
-  lArm: { dir: [0.62, -0.76, 0.18] },
-  lFore: { dir: [0.2, -0.97, 0.1] },
-  rArm: { dir: [-0.62, -0.76, 0.18] },
-  rFore: { dir: [-0.2, -0.97, 0.1] },
+  spine: { x: -4 },
+  chest: { x: 2 },
+  head: { x: 4 },
+  /* A paw each side, a little behind him on the mattress, taking some of his weight. */
+  lArm: { dir: [0.62, -0.74, -0.25] },
+  lFore: { dir: [0.2, -0.97, -0.1] },
+  rArm: { dir: [-0.62, -0.74, -0.25] },
+  rFore: { dir: [-0.2, -0.97, -0.1] },
   lThigh: { x: -84, z: 8 },
   rThigh: { x: -84, z: -8 },
   lShin: { x: 88 },
@@ -129,12 +130,13 @@ const BED_IN: AuthoredClipDef = {
       lFore: { dir: [0.2, -0.97, -0.1] },
       rArm: { dir: [-0.42, -0.86, -0.28] },
       rFore: { dir: [-0.2, -0.97, -0.1] },
-      lThigh: { x: -40, z: 6 },
-      rThigh: { x: -40, z: -6 },
-      lShin: { x: 30 },
-      rShin: { x: 30 },
-      lFoot: { x: 30 },
-      rFoot: { x: 30 },
+      /* Knees up as he goes: he lands sat, never stood. */
+      lThigh: { x: -70, z: 6 },
+      rThigh: { x: -70, z: -6 },
+      lShin: { x: 70 },
+      rShin: { x: 70 },
+      lFoot: { x: 20 },
+      rFoot: { x: 20 },
     }),
     /* Landed: a little back, then forward as the mattress gives. */
     k(at(BED_BEATS.up), ON_EDGE, { spine: { x: -6 }, head: { x: 6 } }),
@@ -194,8 +196,16 @@ const BED_IN: AuthoredClipDef = {
     }),
     /* Down: the head still a little off the pillow. */
     k(at(BED_BEATS.over), CURLED, { head: { x: 4, z: 2, y: 6 } }),
-    /* A nestle into the pillow, then still. */
-    k(at(0.9), CURLED, { head: { x: 10, z: -12, y: 2 }, spine: { x: 16, z: -3 } }),
+    /* His top paw goes down to his hip for the cover's edge as his head nestles in. */
+    k(at(0.895), CURLED, {
+      head: { x: 8, z: 4, y: 2 },
+      spine: { x: 15, z: -3 },
+      rArm: { dir: [0.25, -0.82, 0.5] },
+      rFore: { dir: [0.3, -0.86, 0.4] },
+      rHand: { x: 10 },
+    }),
+    /* And brings it up to his chest. */
+    k(at(0.975), CURLED, { rFore: { dir: [0.5, 0.6, 0.62] } }),
     k(at(BED_BEATS.done), CURLED),
   ],
 };

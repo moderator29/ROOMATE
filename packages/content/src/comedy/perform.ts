@@ -101,6 +101,10 @@ export const BEAT_EXPRESSION: Readonly<Partial<Record<StageDirection['beat'], Ex
 export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = {
   /* The authored clips, until the characters lane builds them into the rig. */
   'sleep-bed': ['lie'],
+  'bed-in': ['lie'],
+  'bed-in-right': ['lie'],
+  'bed-sleep': ['lie'],
+  'bed-sleep-right': ['lie'],
   'sleep-sofa': ['sit'],
   argue: ['push', 'reach'],
   'argue-point': ['reach'],

@@ -18,7 +18,7 @@
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CanvasTexture, RepeatWrapping, Vector3, type Group, type Object3D } from 'three';
+import { CanvasTexture, Mesh, RepeatWrapping, Vector3, type Group, type Object3D } from 'three';
 import {
   ANIM_HINTS,
   AUTHORED_CLIPS,
@@ -54,6 +54,8 @@ interface MotionReading {
   readonly bones: Readonly<Record<string, readonly [number, number, number]>>;
   /** The lowest of his drawn body, bar a stray hair: metres over the floor. */
   readonly low: number;
+  /** Each mesh under him: whether it is drawn, how solid, and whether anything cuts it. */
+  readonly meshes: readonly string[];
 }
 
 declare global {
@@ -200,7 +202,24 @@ function Actor({
       for (let i = 1; i < drawn.length; i += 3) heights.push(drawn[i] ?? 0);
       heights.sort((a, b) => a - b);
       const low = heights[Math.floor(heights.length * 0.01)] ?? 0;
-      return { origin: [body.current.x, body.current.y, body.current.z], bones, low };
+      const meshes: string[] = [];
+      holder.current?.traverse((child: Object3D) => {
+        if (!(child instanceof Mesh)) return;
+        const mesh = child as Mesh;
+        const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const first = list[0];
+        if (first === undefined) return;
+        meshes.push(
+          [
+            mesh.name || mesh.type,
+            mesh.visible ? 'shown' : 'hidden',
+            `opacity ${first.opacity}`,
+            first.transparent ? 'blended' : 'solid',
+            `planes ${first.clippingPlanes?.length ?? 0}`,
+          ].join(' '),
+        );
+      });
+      return { origin: [body.current.x, body.current.y, body.current.z], bones, low, meshes };
     };
     return () => {
       delete window.motionSet;

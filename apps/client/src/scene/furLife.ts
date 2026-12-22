@@ -460,7 +460,7 @@ export class FurDriver {
     const [across, up, out] = this.belly;
     const side = -Math.sin(step - b.late * Math.PI * 2) * b.across * moving;
     const fall = -Math.cos(step * 2) * b.drop * moving;
-    const on = Math.min(b.most, Math.max(-b.most, -push * b.perPush));
+    const on = b.ahead * moving + Math.min(b.most, Math.max(-b.most, -push * b.perPush));
     for (let i = 0; i < steps; i += 1) {
       spring(across, side, b.rate, b.damping, dt);
       spring(up, fall, b.rate, b.damping, dt);

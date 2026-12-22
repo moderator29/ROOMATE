@@ -169,11 +169,13 @@ export const FUR_LIFE = {
   belly: {
     at: [0.04, 0.1] as const,
     reach: [0.21, 0.2, 0.18] as const,
-    across: 0.022,
-    drop: 0.024,
+    across: 0.034,
+    drop: 0.036,
+    /** Carried this far out ahead of him while he walks. */
+    ahead: 0.03,
     /** Share of his height per metre a second a second of push. */
     perPush: 0.0035,
-    most: 0.04,
+    most: 0.05,
     /** How long after his hips the side to side goes, as a share of a stride. */
     late: 0.12,
     rate: 13,

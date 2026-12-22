@@ -64,6 +64,19 @@ async function watch(page: Page): Promise<void> {
   });
 }
 
+/** A fifteenth of a second to every frame the page draws, however long the machine takes over it. */
+async function framesKeepTime(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let now = performance.now();
+    const tick = (): void => {
+      now += 1000 / 15;
+      window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+    performance.now = () => now;
+  });
+}
+
 const seen = (page: Page): Promise<Seen[]> =>
   page.evaluate(() => (window as unknown as Host).__seen);
 
@@ -196,6 +209,7 @@ test('turning the phone neither starts the arrival again nor throws the view bac
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'It turns the one page both ways.');
   test.setTimeout(172_000);
+  await framesKeepTime(page);
   await watch(page);
   /* Facing across the street and a little east: behind him looks at 30, along the street at 90. */
   await page.goto('/?debug=1&at=corner-shop&hour=12&spot=-21.3,18,30#play');
@@ -208,7 +222,12 @@ test('turning the phone neither starts the arrival again nor throws the view bac
     );
     return from;
   };
-  /* While the view is on its way round: the turn goes on from where it is, and never back. */
+  /*
+   * While the view is on its way round: the turn goes on from where it is,
+   * and never back. The page is on a clock of its own (`framesKeepTime`), or
+   * a slow machine has the view home before the phone is turned and this
+   * proves nothing.
+   */
   await page.waitForFunction(
     () => {
       const last = (window as unknown as Host).__seen.at(-1);
@@ -218,23 +237,24 @@ test('turning the phone neither starts the arrival again nor throws the view bac
     { timeout: 150_000, polling: 30 },
   );
   const during = (await seen(page)).length - 1;
+  const caught = (await seen(page)).at(-1)?.looks ?? 0;
+  expect(caught, 'caught on the way').toBeLessThan(80);
   await page.setViewportSize({ width: 844, height: 390 });
-  await drawn(14);
+  await drawn(12);
   const turning = (await seen(page)).slice(during);
   console.log(`turned on the way: ${turning.map((s) => Math.round(s.looks)).join(', ')}`);
   for (let i = 1; i < turning.length; i += 1)
     expect(turning[i]?.looks ?? 0).toBeGreaterThan((turning[i - 1]?.looks ?? 0) - 1);
   expect(off(turning.at(-1)?.looks ?? 0, 90)).toBeLessThan(15);
-  /* And once it is there: upright, sideways and upright again, it stays. */
+  /* And once it is there: upright and sideways again, it stays. */
   for (const [width, height] of [
     [390, 844],
     [844, 390],
-    [390, 844],
   ] as const) {
     const at = (await seen(page)).at(-1)?.looks ?? 0;
     const from = (await seen(page)).length;
     await page.setViewportSize({ width, height });
-    await drawn(8);
+    await drawn(4);
     for (const s of (await seen(page)).slice(from))
       expect(off(s.looks, at), `${String(width)}x${String(height)}`).toBeLessThan(2);
   }

@@ -24,6 +24,7 @@ import { FacadeLife, chimneyParts } from './life/FacadeLife.tsx';
 import { Pigeons } from './life/Pigeons.tsx';
 import { winterAsked } from './winter/season.ts';
 import { winterSky } from './winter/light.ts';
+import { coldOfAir } from '../scene/lighting/outdoorSun.ts';
 import { StreetStory } from './winter/StreetStory.tsx';
 import { Breath } from './winter/Breath.tsx';
 import { ColdIdle } from './winter/ColdIdle.tsx';
@@ -307,6 +308,7 @@ export function StreetScene({
    * reference is a street after rain — and soaked when it is raining. One
    * uniform every ground material shares, so this is not a recompile.
    */
+  const cloud = weather.id === 'bright' ? 0 : 1;
   const wetness = isWetWeather(weather.id)
     ? CITY_LIGHT.wetInRain
     : CITY_LIGHT.wetByDay + (CITY_LIGHT.wetByNight - CITY_LIGHT.wetByDay) * sky.night;
@@ -500,11 +502,17 @@ export function StreetScene({
          * fog. It replaces the old hemisphere and ambient fill, which lit
          * every face the same and left the street without shade.
          */}
-        <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
+        <RenderFoundation district="downtown" hour={sky.hour} cloud={cloud} focusRef={focusRef} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
-        {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
+        {winter ? (
+          <Winter
+            sleet={weather.id === 'sleet'}
+            clear={weather.id === 'bright'}
+            cold={coldOfAir(sky.hour)}
+          />
+        ) : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
@@ -545,7 +553,12 @@ export function StreetScene({
             hour={sky.hour}
             far={farTower}
           />
-          <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
+          <TowerShadows
+            boxes={MARKET_ROW_CITY_BOXES}
+            hour={sky.hour}
+            cloud={cloud}
+            focusRef={focusRef}
+          />
           <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
           <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
         </group>
@@ -693,7 +706,7 @@ export function StreetScene({
         <CityPost
           settings={settings}
           hour={sky.hour}
-          night={sky.night}
+          tier={tier}
           winter={winter}
           clear={weather.id === 'bright'}
         />

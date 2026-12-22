@@ -731,26 +731,17 @@ export const LAMPS = {
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  /**
-   * How wide the pool lies, and how hard.
-   *
-   * Three metres at four tenths was a smudge: reference
-   * `06-night-market-neon.png` reads because the light on the ground is the
-   * brightest thing in the lower half of the frame, not because the lamp
-   * head is visible. Measured by eye on the phone at 390x844, where the
-   * pavement is about four metres across in frame.
-   */
+  /** How wide the pool lies, metres. */
   radiusMetres: 4.6,
-  poolOpacity: 0.62,
   /**
-   * The share of that pool still painted, now that the road kit lights the
-   * carriageway and footways from every lamp (`world/DistrictView.tsx`).
-   * Painted at full strength on top of that light, the pavement went flat
-   * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
-   * wash keeps the block ground behind the footway from reading as dark.
+   * How much brighter the ground is in the middle of a pool, as a share of
+   * what it already shows. The road and footways are lit from every lamp by
+   * their own material (`world/DistrictView.tsx`); this is for the ground
+   * that is not, and it multiplies: wet asphalt stays near black, snow and
+   * pale stone come up warm. Until 22 December it was a flat orange added
+   * over everything, and the road between the lamps went brown.
    */
-  /* 0.3 until 16 December (follow-up 6: warm pools that read from the street camera). */
-  poolShareWithRealLight: 0.5,
+  poolLift: 0.8,
 } as const;
 
 /**

@@ -1,35 +1,35 @@
 /**
  * What downtown draws behind and over the street: the sky and the grade.
  *
- * Where the post stack runs, the render foundation's physical sky
- * (`docs/design/RENDER-FOUNDATION.md`) is the sky, with the far ground
- * under its horizon; elsewhere, and until it is made, the panorama is. The
- * downtown grade goes on the post stack either way.
+ * One painted sky at every hour and in every weather: the dome the coast and
+ * the parks stand under (`sea/SkyDome.tsx`), in the city's own colours, with
+ * its sun where the street's light comes from. It is one draw call, made
+ * after everything solid. The physical sky that used to be here on a bright
+ * day was navy at dawn, and its air pass drew a pale line round every tower.
  */
 
 import { useMemo, type ComponentProps } from 'react';
+import type { DeviceTier } from '@roomate/content';
 import { PostStack } from '../../render/PostStack.tsx';
-import { FarGround } from '../../render/foundation/FarGround.tsx';
-import { useGradeLut, useLook } from '../../render/foundation/hooks.ts';
-import { usePhysicalSky } from '../../render/foundation/usePhysicalSky.ts';
-import { CitySky } from './CitySky.tsx';
+import { HOUR_STEP, useGradeLut, useLook } from '../../render/foundation/hooks.ts';
+import { Dome } from '../sea/SkyDome.tsx';
 import { winterGrade } from '../winter/winterLook.ts';
-import { WinterSky } from '../winter/WinterSky.tsx';
+import { citySkyAt } from './citySky.ts';
 
 interface CityPostProps {
   readonly settings: ComponentProps<typeof PostStack>['settings'];
   readonly hour: number;
-  readonly night: number;
+  readonly tier?: DeviceTier;
   /** Winter: the hour's grade turned cold (`WINTER.grade`). */
   readonly winter?: boolean;
-  /** A bright day: in winter too the sky is the clean physical blue, not the snow sky. */
+  /** A bright day: the sun and the blue show; otherwise a lid of cloud is over them. */
   readonly clear?: boolean;
 }
 
 export function CityPost({
   settings,
   hour,
-  night,
+  tier = 'mid',
   winter = false,
   clear = false,
 }: CityPostProps): React.JSX.Element {
@@ -39,20 +39,12 @@ export function CityPost({
     [winter, look.grade],
   );
   const lut = useGradeLut(grade);
-  /* Winter paints its own snow sky (`WinterSky`); on a bright winter day the
-     physical blue is right (follow-up 3, 16 December: "sun clear, shining"). */
-  const snowSky = winter && !clear;
-  const sky = usePhysicalSky(hour, look.band, settings.post && !snowSky);
+  const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
+  const sky = useMemo(() => citySkyAt(step, clear), [step, clear]);
   return (
     <>
-      {sky !== undefined ? (
-        <FarGround />
-      ) : snowSky ? (
-        <WinterSky hour={hour} />
-      ) : (
-        <CitySky hour={hour} night={night} />
-      )}
-      {settings.post ? <PostStack settings={settings} lut={lut} sky={sky} /> : null}
+      <Dome sky={sky} tier={tier} />
+      {settings.post ? <PostStack settings={settings} lut={lut} /> : null}
     </>
   );
 }

@@ -373,7 +373,7 @@ export const TOWER_NIGHT = {
 
 /**
  * Downtown's sky backdrop: which panorama an hour shows, and how bright.
- * Hours on the sim clock; `apps/client/src/world/city/CitySky.tsx` reads it.
+ * Hours on the sim clock; `apps/client/src/world/city/CityTowers.tsx` reads it.
  */
 export const CITY_SKY = {
   dawnFrom: 5.5,
@@ -381,7 +381,6 @@ export const CITY_SKY = {
   dayTo: 17,
   goldenFrom: 17,
   duskFrom: 19.5,
-  intensity: { day: 0.9, golden: 0.85, dusk: 0.7 },
   /** At full night the dusk panorama keeps this share, so stars of light stay. */
   nightShare: 0.25,
   /**

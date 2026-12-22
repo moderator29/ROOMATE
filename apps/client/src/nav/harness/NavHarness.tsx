@@ -62,10 +62,6 @@ function byHimself(own: InputSource, at: GuidePoseRef): InputSource {
   };
 }
 
-/**
- * The street's signal clock, kept a second time: the same start and the same
- * ticks as `CityLife` gives the poles, until the street lends its own.
- */
 /** The nearest thing the scene has standing on the road to where the drive says the car is. */
 let carInScene: () => readonly [number, number, number] | null = () => null;
 
@@ -99,6 +95,10 @@ function SceneProbe(): null {
   return null;
 }
 
+/**
+ * The street's signal clock, kept a second time: the same start and the same
+ * ticks as `CityLife` gives the poles, until the street lends its own.
+ */
 function SignalClockTwin({ hour }: { readonly hour: number }): null {
   const seconds = useRef(0);
   const clock = useRef(createClock(2, hour));
@@ -114,6 +114,7 @@ function SignalClockTwin({ hour }: { readonly hour: number }): null {
 interface NavStage {
   readonly stand: (x: number, z: number, facing: number, to: string) => void;
   readonly toPoint: (x: number, z: number) => void;
+  readonly toPlace: (to: string) => void;
   readonly stop: () => void;
   /** Hold this way at the wheel whatever the route says; null gives the way back. */
   readonly detour: (x: number | null, z: number) => void;
@@ -157,6 +158,9 @@ export function NavHarness(): React.JSX.Element {
       },
       toPoint: (x, z) => {
         useGuide.getState().toPoint(SEED_DISTRICT, { x, z });
+      },
+      toPlace: (to) => {
+        useGuide.getState().toPlace(`${SEED_DISTRICT}/${to}`);
       },
       stop: () => {
         useGuide.getState().stop();

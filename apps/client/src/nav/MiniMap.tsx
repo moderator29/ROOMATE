@@ -53,26 +53,25 @@ const ICONS: Readonly<Record<GuideStep['say'], IconComponent>> = {
 const NO_CARS: readonly ParkedVehicle[] = [];
 const fill = (line: string, key: string, value: string): string => line.replace(`{${key}}`, value);
 
-/** The next thing to do in words, and how far off it is. */
-export function sayStep(step: GuideStep, inM: number): { far: string; words: string } {
+/**
+ * The next thing to do: how far off, the few words that fit beside the arrow,
+ * and the whole of it for a screen reader.
+ */
+export function sayStep(
+  step: GuideStep,
+  inM: number,
+): { far: string; words: string; aloud: string } {
   const copy = GUIDE_COPY.step[step.say];
   const near = Math.round(inM);
-  const metres =
-    near < 3
-      ? 0
-      : near < 20
-        ? near
-        : near < 100
-          ? Math.round(near / 5) * 5
-          : Math.round(near / 10) * 10;
+  const tens = near < 100 ? 5 : 10;
+  const metres = near < 3 ? 0 : near < 20 ? near : Math.round(near / tens) * tens;
+  const by = step.by === null ? copy.near : fill(copy.by, 'by', step.by);
+  const into =
+    step.onto === null ? null : fill(fill(GUIDE_COPY.into, 'turn', copy.near), 'street', step.onto);
   return {
     far: metres === 0 ? GUIDE_COPY.now : fill(GUIDE_COPY.metres, 'metres', String(metres)),
-    words:
-      step.onto !== null
-        ? fill(fill(GUIDE_COPY.into, 'turn', copy.near), 'street', step.onto)
-        : step.by === null
-          ? copy.near
-          : fill(copy.by, 'by', step.by),
+    words: step.onto ?? by,
+    aloud: into ?? by,
   };
 }
 
@@ -80,6 +79,8 @@ interface Said {
   readonly icon: IconComponent;
   readonly far: string;
   readonly words: string;
+  /** The whole of it, where `words` leaves some to the picture. */
+  readonly aloud?: string;
   readonly wait?: boolean;
 }
 
@@ -112,8 +113,8 @@ function said(status: GuideStatus, steps: readonly GuideStep[], note: string | n
   const turns = steps.filter((step) => step.say !== 'cross');
   const next = following === null ? null : nextStep(turns, following.along);
   if (next === null) return null;
-  const { far, words } = sayStep(next.step, next.inM);
-  return { icon: ICONS[next.step.say], far, words: note ?? words };
+  const { far, words, aloud } = sayStep(next.step, next.inM);
+  return { icon: ICONS[next.step.say], far, words: note ?? words, aloud: note ?? aloud };
 }
 
 /** The map for the HUD's `map` slot: on foot in the street, and indoors. */
@@ -290,7 +291,9 @@ function Map({
       data-status={status}
       data-testid={mode === 'drive' ? 'drive-map' : 'mini-map'}
       aria-label={
-        line === null ? GUIDE_COPY.openMap : `${GUIDE_COPY.openMap}. ${line.words}, ${line.far}`
+        line === null
+          ? GUIDE_COPY.openMap
+          : `${GUIDE_COPY.openMap}. ${line.aloud ?? line.words}, ${line.far}`
       }
       onClick={() => {
         go('map');

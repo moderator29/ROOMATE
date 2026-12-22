@@ -234,7 +234,13 @@ function drawn(
     }
   };
   if (start.turnsRound) {
-    turns.push({ way: 'back', along: 0, at: { x: car.x, z: car.z }, onto: start.lane.segment });
+    /* Said until he is round and rolling the right way, not only before he has begun. */
+    turns.push({
+      way: 'back',
+      along: GUIDE_DRIVE.turnRoundM,
+      at: { x: car.x, z: car.z },
+      onto: start.lane.segment,
+    });
   }
   const until = chain.length === 0 ? bay.along : start.lane.metres;
   /* Out of the kerb and into the lane over a few metres, not sideways. */
@@ -254,6 +260,11 @@ function drawn(
     put(sliceLine(next.points, 0, k === chain.length - 1 ? bay.along : next.metres));
     lane = next;
   });
+  /* Turning round comes before the junction, however near the junction is. */
+  const [round, after] = turns;
+  if (round?.way === 'back' && after !== undefined && after.along <= round.along) {
+    turns[0] = { ...round, along: after.along / 2 };
+  }
   /* Pull in over the last few metres. */
   const last = points[points.length - 1];
   const from = points[points.length - 2];

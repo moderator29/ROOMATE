@@ -153,6 +153,10 @@ describe('at the wheel', () => {
       driveRoute(must(net), { x: -30, z: -1.7, facing: -Math.PI / 2 }, { x: 60, z: 9 }),
     );
     expect(must(route.turns[0]).way).toBe('back');
+    /* It is what is said at the start, and stops being said once he is on his way. */
+    const steps = stepsOf(AREA, route, 'The Shed');
+    expect(must(nextStep(steps, 0)).step.say).toBe('back');
+    expect(must(nextStep(steps, 12)).step.say).not.toBe('back');
   });
 
   test('does not park on another car, on the crossing or in a junction', () => {

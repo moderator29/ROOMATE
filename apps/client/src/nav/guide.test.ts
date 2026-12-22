@@ -160,6 +160,7 @@ test('the words name the corner when there is one', () => {
   ).toEqual({
     far: '45 m',
     words: 'Left at Green Crate',
+    aloud: 'Left at Green Crate',
   });
   expect(sayStep({ say: 'left', along: 50, at, by: null, onto: null, junction: null }, 1).far).toBe(
     'Now',
@@ -168,8 +169,8 @@ test('the words name the corner when there is one', () => {
     sayStep(
       { say: 'left', along: 50, at, by: 'Green Crate', onto: 'Plumb Lane', junction: null },
       43,
-    ).words,
-  ).toBe('Left into Plumb Lane');
+    ),
+  ).toMatchObject({ words: 'Plumb Lane', aloud: 'Left into Plumb Lane' });
 });
 
 describe('getting in and getting out', () => {

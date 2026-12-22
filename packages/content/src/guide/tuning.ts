@@ -37,6 +37,8 @@ export const GUIDE_DRIVE = {
   signalCostM: 8,
   /** Setting off against the way the car points: it has to turn round first. */
   wrongWayCostM: 70,
+  /** Metres of the way over which turning round is still the thing to say. */
+  turnRoundM: 7,
   /** A metre walked from the car counts as this many driven. */
   walkWorth: 3,
   /** The road is given up this far short of the edge of the walkable world. */

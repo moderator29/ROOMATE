@@ -187,6 +187,53 @@ for (const size of sizeList.split(',')) {
     .waitForSelector('[data-testid="flat-curtain"]', { state: 'detached', timeout: 60_000 })
     .catch(() => undefined);
 
+  const strip = process.env['SHOOT_STRIP'];
+  if (strip !== undefined && strip !== '') {
+    /*
+     * `SHOOT_STRIP=x1,z1,x2,z2`: he walks that leg in short steps and a still
+     * is taken every other step, so a piece going and coming back as he
+     * passes behind it can be seen frame by frame.
+     */
+    const [ax = 0, az = 0, bx = 0, bz = 0] = strip.split(',').map(Number);
+    const count = 12;
+    const cells: string[] = [];
+    for (let i = 0; i <= count; i += 1) {
+      const x = ax + ((bx - ax) * i) / count;
+      const z = az + ((bz - az) * i) / count;
+      await page.evaluate(
+        ({ px, pz, facing }) => {
+          (
+            window as unknown as { __roomatePlace?: (x: number, z: number, f: number) => void }
+          ).__roomatePlace?.(px, pz, facing);
+        },
+        { px: x, pz: z, facing: Math.atan2(bx - ax, bz - az) },
+      );
+      await afterFrames(page, 2);
+      if (i % 2 === 1) continue;
+      const hidden = await page.evaluate(
+        () => (window as unknown as { __roomateBlocked?: () => number }).__roomateBlocked?.() ?? -1,
+      );
+      const shot = await page.screenshot({ type: 'jpeg', quality: 60 });
+      cells.push(
+        `<figure><img src="data:image/jpeg;base64,${shot.toString('base64')}"><figcaption>${x.toFixed(2)}, ${z.toFixed(2)}: ${String(hidden)} of 3 in front</figcaption></figure>`,
+      );
+    }
+    const sheet = await context.newPage();
+    await sheet.setViewportSize({ width: Math.ceil(w * 0.45 * cells.length + 80), height: 500 });
+    await sheet.setContent(
+      `<style>body{margin:8px;background:#14182b;color:#fff;font:13px sans-serif;display:flex;gap:6px}figure{margin:0}img{width:${String(Math.round(w * 0.45))}px;display:block}figcaption{padding:4px 0}</style>${cells.join('')}`,
+    );
+    await sheet.screenshot({
+      path: join(outDir, `${label}-strip-${size}.jpg`),
+      type: 'jpeg',
+      quality: 72,
+      fullPage: true,
+    });
+    console.log(`${size} strip ${strip}: ${String(cells.length)} frames`);
+    await context.close();
+    continue;
+  }
+
   if (process.env['SHOOT_ROUTE'] === '1') {
     let steps = 0;
     let any = 0;

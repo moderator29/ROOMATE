@@ -218,6 +218,26 @@ export function coverEdge(k: number, cover: number, back: number, hips: number, 
 }
 
 /**
+ * A lying frame moved down the bed so his cheek is on the pillow as it is
+ * drawn. `drawnAhead` is how far down the bed from the frame's pillow point
+ * the drawn pillow's middle is, the way he lies, or null where none is
+ * drawn: a model's pillow is rarely where its footprint says, and his head
+ * lay against the headboard with the pillow in front of his chest.
+ */
+export function onDrawnPillow(frame: RestFrame, drawnAhead: number | null): RestFrame {
+  if (drawnAhead === null) return frame;
+  const ahead = drawnAhead + REST.bed.cheekDownM;
+  const dx = Math.sin(frame.facing) * ahead;
+  const dz = Math.cos(frame.facing) * ahead;
+  return {
+    ...frame,
+    origin: { x: frame.origin.x + dx, y: frame.origin.y, z: frame.origin.z + dz },
+    head: { x: frame.head.x + dx, z: frame.head.z + dz },
+    front: typeof frame.front === 'number' ? Math.max(0, frame.front - ahead) : frame.front,
+  };
+}
+
+/**
  * Whether a cover is drawn over him this frame (`on`) and whether he is
  * under it (`under`): only then is the part of him below its edge not drawn
  * (`bedClip.ts`). Never where there is no bedding: on a sofa he lies on top
@@ -318,7 +338,7 @@ export function bedShift(
   for (const ankle of bones.ankles) onFloor = Math.min(onFloor, ankle.y - body.ankle - floorY);
   if (!Number.isFinite(onFloor)) onFloor = 0;
   const bed = floorY + plan.mattressY - REST.bed.sinkM;
-  const { lying, legsUp } = moment;
+  const { lying } = moment;
   const hipsOver = over(bones.hips, mix(body.seat, body.hipSide, lying), bed, 1);
   const headOver = over(bones.head, body.headSide, bed + plan.pillowM, lying);
   let onBed = Math.min(hipsOver, headOver);
@@ -332,10 +352,11 @@ export function bedShift(
       (bones.hips.z - bones.head.z) * Math.sin(plan.facing);
     rest.skew = -Math.atan2(aside, Math.max(0.2, apart));
   }
-  for (const knee of bones.knees) onBed = Math.min(onBed, over(knee, REST.bed.kneeM, bed, legsUp));
-  for (const ankle of bones.ankles) {
-    onBed = Math.min(onBed, over(ankle, REST.bed.footM, bed, legsUp));
-  }
+  /*
+   * His hips, chest and head carry him. His legs do not: a knee or an ankle
+   * that would be in the mattress is turned up onto it (`bedLegs.ts`), where
+   * it once lifted all of him and he slept propped on one foot.
+   */
   const dy =
     mix(-onFloor, -onBed, moment.lift) + moment.hop * REST.bed.hopM * (1 - lying) - moment.dip;
   return into.set(moment.x - pinX, dy, moment.z - pinZ);

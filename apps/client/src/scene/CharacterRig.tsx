@@ -120,13 +120,8 @@ import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { bedIdOf, leaveCover, takeCover } from './sleptIn.ts';
 import { withoutParts } from './meshSkip.ts';
-import {
-  clipUnder,
-  createBedClip,
-  placeBedClip,
-  releaseBedClip,
-  type BehindHim,
-} from './bedClip.ts';
+import { restLegOn } from './bedLegs.ts';
+import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
   bodyVertexCount,
   clipLine,
@@ -149,6 +144,7 @@ import {
   bedShift,
   coverEdge,
   coverNow,
+  onDrawnPillow,
   createBedMoment,
   type BedPlan,
   type BedRest,
@@ -180,6 +176,8 @@ interface LieDrawing {
   time: number | null;
   /** How far his tail is folded up his back, out of the mattress's way. */
   tuck: number;
+  /** How far his tail is laid down along his legs instead, once he lies. */
+  tail: number;
 }
 
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
@@ -589,11 +587,20 @@ function GlbRig({
           MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
           (motion.current.talk ?? 0) > 0.05,
         );
+        /* Lying down his tail lies down too, back and down along his legs; sat, it stands up beside his hip. */
+        const laid = lie?.current.tail ?? 0;
         fur.current.roomateFurTuck.value = Math.max(
           sit?.current.weight ?? 0,
-          lie?.current.tuck ?? 0,
+          (lie?.current.tuck ?? 0) * (1 - laid),
           clipSits(current.current) ? 1 : 0,
         );
+        if (laid > 0) {
+          fur.current.roomateFurLift.value = MathUtils.lerp(
+            fur.current.roomateFurLift.value,
+            REST.bed.tailLaid,
+            laid,
+          );
+        }
       }
       if (lean.current) lean.current.position.y = lift;
       /*
@@ -1155,7 +1162,7 @@ function behindHim(
   body: Object3D,
   frame: Object3D,
   bones: BedBoneSet | null,
-  into: BehindHim,
+  into: { x: number; side: number },
 ): void {
   body.updateWorldMatrix(true, false);
   frame.worldToLocal(body.localToWorld(backFrom.set(0, 0, 0)));
@@ -1164,17 +1171,11 @@ function behindHim(
   const side = backTo.x - backFrom.x > 0 ? -1 : 1;
   into.side = side;
   if (bones === null) {
-    into.x = into.headX = 10 * side;
-    into.z = 0;
-    into.headZ = -1;
+    into.x = 10 * side;
     return;
   }
   frame.worldToLocal(bones.hips.getWorldPosition(backTo));
   into.x = backTo.x + REST.bed.tailCutM * side;
-  into.z = backTo.z;
-  frame.worldToLocal(bones.head.getWorldPosition(backTo));
-  into.headX = backTo.x + REST.bed.tailCutAtHeadM * side;
-  into.headZ = backTo.z;
 }
 
 interface BedBoneSet {
@@ -1337,7 +1338,7 @@ export function CharacterRig({
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
-  const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0 });
+  const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
   const moment = useMemo(createBedMoment, []);
   /** The bed he is getting into, kept while the frame and where he came from are the same. */
   const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
@@ -1372,7 +1373,7 @@ export function CharacterRig({
    * The lying frame moved down the bed so his cheek is on the drawn pillow.
    * Found once for a pillow point; the frame itself is new every frame.
    */
-  const pillowed = useRef<{ x: number; z: number; ahead: number } | null>(null);
+  const pillowed = useRef<{ x: number; z: number; ahead: number | null } | null>(null);
   const pillowFrame = useRef<{ from: RestFrame; to: RestFrame } | null>(null);
   const onHisPillow = (frame: RestFrame): RestFrame => {
     if (frame.pose !== 'lie' || frame.covered !== true) return frame;
@@ -1381,21 +1382,9 @@ export function CharacterRig({
     const found =
       was !== null && was.x === frame.head.x && was.z === frame.head.z
         ? was
-        : {
-            x: frame.head.x,
-            z: frame.head.z,
-            ahead: (drawnPillowAhead(scene, frame) ?? -REST.bed.cheekDownM) + REST.bed.cheekDownM,
-          };
+        : { x: frame.head.x, z: frame.head.z, ahead: drawnPillowAhead(scene, frame) };
     pillowed.current = found;
-    if (Math.abs(found.ahead) < 1e-4) return frame;
-    const dx = Math.sin(frame.facing) * found.ahead;
-    const dz = Math.cos(frame.facing) * found.ahead;
-    const to: RestFrame = {
-      ...frame,
-      origin: { x: frame.origin.x + dx, y: frame.origin.y, z: frame.origin.z + dz },
-      head: { x: frame.head.x + dx, z: frame.head.z + dz },
-      front: typeof frame.front === 'number' ? Math.max(0, frame.front - found.ahead) : frame.front,
-    };
+    const to = onDrawnPillow(frame, found.ahead);
     pillowFrame.current = { from: frame, to };
     return to;
   };
@@ -1409,7 +1398,7 @@ export function CharacterRig({
   };
   useEffect(() => glassesOn, []);
   /** Where behind his back starts, this frame. */
-  const behind = useMemo<BehindHim>(() => ({ x: 0, z: 0, headX: 0, headZ: -1, side: 1 }), []);
+  const behind = useMemo(() => ({ x: 0, side: 1 }), []);
   const scene = useThree((state) => state.scene);
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
@@ -1553,6 +1542,7 @@ export function CharacterRig({
       lie.current.pose = null;
       lie.current.time = null;
       lie.current.tuck = 0;
+      lie.current.tail = 0;
       if (player && planned.current !== null) keepForegroundAt(null);
       planned.current = null;
       bedBones.current = null;
@@ -1620,6 +1610,7 @@ export function CharacterRig({
       const asleep = k >= 1 && target === 1;
       lie.current.tip = moment.lying;
       lie.current.tuck = MathUtils.smoothstep(k, 0, BED_BEATS.backed);
+      lie.current.tail = moment.lying * moment.lying;
       lie.current.pose = asleep ? clips.asleep : clips.into;
       lie.current.time = asleep ? null : k * BED_IN_SECONDS;
       sit.current.weight = 0;
@@ -1709,6 +1700,27 @@ export function CharacterRig({
           }
         } else {
           for (const foot of feet) foot.down = false;
+          /* On the bed his legs lie on it: turned up out of the mattress where the clip has them in it. */
+          if (bones !== null && room !== null && moment.legsUp > 0) {
+            g.updateMatrixWorld(true);
+            const top = room.localToWorld(footGoal.set(0, plan.mattressY - REST.bed.sinkM, 0)).y;
+            for (let i = 0; i < 2; i += 1) {
+              const thigh = bones.thighs[i];
+              const knee = bones.knees[i];
+              const ankle = bones.ankles[i];
+              if (!thigh || !knee || !ankle) continue;
+              restLegOn(
+                thigh,
+                knee,
+                ankle,
+                top,
+                REST.bed.kneeM * scale[1],
+                REST.bed.footM * scale[1],
+                moment.legsUp,
+                legsWere.current,
+              );
+            }
+          }
         }
         lastIn.current = k;
         if (bones === null || room === null) {
@@ -1907,8 +1919,7 @@ export function CharacterRig({
           clipUnder(tipper, bed);
           clipping.current = true;
           const cut = laid.zFoot - (laid.zFoot - clipLine(laid, REST.cover)) * coverUp.current;
-          behindHim(tipper, g, bedBones.current, behind);
-          placeBedClip(bed, g, cut, behind);
+          placeBedClip(bed, g, cut);
         } else if (clipping.current) {
           releaseBedClip(bed);
           clipping.current = false;

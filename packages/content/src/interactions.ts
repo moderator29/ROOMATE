@@ -221,13 +221,17 @@ export const REST = {
     /** The kinds of thing with bedding to get under. On anything else he lies on top, uncovered. */
     coveredKinds: ['bed', 'hotel-bed', 'hospital-bed'] as readonly string[],
     /**
-     * His tail is part of his hips and cannot be laid down: in bed, what of
-     * him is further behind his back than this is not drawn, and the cover
-     * is not held up by it.
+     * His tail as the model holds it is no part of the form a cover lies
+     * over: what of him is further behind his hips than this is left out of
+     * the read the cover is draped on.
      */
     tailCutM: 0.11,
-    /** Behind his head the cut stands this far off instead, so nothing of his head is ever lost to it. */
-    tailCutAtHeadM: 0.24,
+    /**
+     * Lying down his tail is laid down too: turned about its root to run
+     * back and down along his legs on the mattress, by this much (metres down
+     * per metre out from its root). Sat or stood it stands up behind him.
+     */
+    tailLaid: -1.5,
     /**
      * Whose glasses come off in bed. A list of his glasses' triangles
      * (`meshParts.ts`) is not enough: under some there is a whole face with

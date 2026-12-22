@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
+import { clipUnder, createBedClip, releaseBedClip } from './bedClip.ts';
 
 describe('the cut under the cover', () => {
   it('leaves nothing cut once he is up, and a material given since stays', () => {
@@ -17,8 +17,7 @@ describe('the cut under the cover', () => {
     own.userData['ownedByRig'] = true;
     skin.material = own;
     clipUnder(body, bed);
-    /* Two planes: the cut under the cover's edge, and the one behind his back for his tail. */
-    expect(own.clippingPlanes).toHaveLength(2);
+    expect(own.clippingPlanes).toHaveLength(1);
 
     releaseBedClip(bed);
     expect(skin.material).toBe(own);
@@ -37,28 +36,5 @@ describe('the cut under the cover', () => {
     expect(shared.clippingPlanes ?? []).toHaveLength(0);
     releaseBedClip(bed);
     expect(worn.material).toBe(shared);
-  });
-
-  it('cuts his tail behind his back and nothing of his head, whichever side his back is on', () => {
-    for (const side of [1, -1]) {
-      const bed = createBedClip();
-      /* Behind his hips by 11 cm, behind his head by 24: the line between slants. */
-      placeBedClip(bed, new Group(), 0, {
-        side,
-        x: 0.11 * side,
-        z: 0.5,
-        headX: 0.24 * side,
-        headZ: -0.5,
-      });
-      const drawn = (x: number, z: number): boolean =>
-        bed.back.distanceToPoint(new Vector3(x * side, 0.3, z)) > 0;
-      /* His front, his hips' own back, the back of his head: drawn. */
-      expect(drawn(-0.2, 0.5)).toBe(true);
-      expect(drawn(0.08, 0.5)).toBe(true);
-      expect(drawn(0.2, -0.5)).toBe(true);
-      /* A tail standing off behind his hips and behind his shoulders: not. */
-      expect(drawn(0.25, 0.5)).toBe(false);
-      expect(drawn(0.3, 0)).toBe(false);
-    }
   });
 });

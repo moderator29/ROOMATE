@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3, type Quaternion } from 'three';
-import { BED_BEATS, REST, SEAT_BODY_DEFAULT } from '@roomate/content';
+import { BED_BEATS, REST, SEAT_BODY_DEFAULT, seatBody } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
 import {
   bedBody,
@@ -10,6 +10,7 @@ import {
   coverEdge,
   coverNow,
   createBedMoment,
+  onDrawnPillow,
   type BedBones,
   type BedPlan,
 } from './bedStage.ts';
@@ -164,5 +165,44 @@ describe('getting into bed', () => {
     expect(coverNow(true, BED_BEATS.sat, false, true, true)).toEqual({ on: true, under: false });
     /* Getting up, the cover stays where he left it, and he is drawn whole again. */
     expect(coverNow(true, 0.05, true, true, true)).toEqual({ on: true, under: false });
+  });
+
+  it.each([
+    ['the slimmest', 'nurse'],
+    ['the widest', 'boss'],
+  ] as const)('asleep, %s lies ON the mattress: his hips are not held up by a foot', (_who, id) => {
+    const made = bedBody(seatBody(id), 1, 1, 0.09);
+    const moment = bedMoment(plan, standing, 1, createBedMoment());
+    const top = plan.mattressY - REST.bed.sinkM;
+    /* Lying somewhere over the bed, one ankle 20 cm lower than his hip would rest. */
+    const hips = new Vector3(plan.pillow.x, top + 0.5, plan.pillow.z + 0.5);
+    const bones: BedBones = {
+      hips,
+      chest: new Vector3(hips.x, hips.y + 0.02, hips.z - 0.25),
+      head: new Vector3(hips.x, hips.y + 0.12, hips.z - 0.45),
+      knees: [new Vector3(hips.x, hips.y - 0.1, hips.z + 0.2)],
+      ankles: [new Vector3(hips.x, hips.y - made.hipSide - 0.2, hips.z + 0.4)],
+    };
+    const moved = bedShift(plan, moment, bones, made, 0, new Vector3());
+    const over = hips.y + moved.y - top;
+    /* His hip joint rests his own half-width over the mattress, to within a centimetre. */
+    expect(over).toBeGreaterThan(made.hipSide - 0.01);
+    expect(over).toBeLessThan(made.hipSide + 0.01);
+    /* And that is a band a sleeper is in: 5 to 16 cm, not the 27 he was propped at. */
+    expect(over).toBeGreaterThan(0.05);
+    expect(over).toBeLessThan(0.16);
+  });
+
+  it('puts his head on the pillow as it is drawn, not where the footprint says', () => {
+    /* The drawn pillow's middle is 12 cm further down the bed than the frame's pillow point. */
+    const moved = onDrawnPillow(bed, 0.12);
+    const down = 0.12 + REST.bed.cheekDownM;
+    /* Bed A runs towards +z: head and feet both move that far down it, and nothing sideways. */
+    expect(moved.head.z - bed.head.z).toBeCloseTo(down, 6);
+    expect(moved.origin.z - bed.origin.z).toBeCloseTo(down, 6);
+    expect(moved.head.x).toBeCloseTo(bed.head.x, 6);
+    expect(moved.origin.y).toBe(bed.origin.y);
+    /* No pillow drawn near it: the frame is left exactly as it came. */
+    expect(onDrawnPillow(bed, null)).toBe(bed);
   });
 });

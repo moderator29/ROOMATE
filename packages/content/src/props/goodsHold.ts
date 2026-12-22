@@ -65,6 +65,14 @@ export const TAKE_HEIGHT: Readonly<Record<GoodsHold, number>> = {
   'two-paw': 0.4,
 };
 
+/** Metres up a body that is taken lower than half way: the pot, not what stands in it. */
+export const BODY_AT: Readonly<Record<string, number>> = {
+  'toothbrush-set': 0.045,
+  'wooden-spoons': 0.05,
+  'spatula-set': 0.05,
+  'reed-diffuser': 0.035,
+};
+
 /**
  * Where the handle is, for everything taken by one: a point on it, metres.
  * The measure finds the drawn piece nearest to it and takes the handle's real

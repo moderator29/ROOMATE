@@ -5,6 +5,7 @@
 
 import { Vector3 } from 'three';
 import {
+  BODY_AT,
   GOODS_PROPS,
   HANDLE_AT,
   TAKE_HEIGHT,
@@ -101,7 +102,7 @@ export function heldGoods(id: GoodsId): GoodsHeld {
   /* Corners alone are enough for the size of it. */
   const whole = span(pieces.flatMap(({ shape }) => corners(shape)));
   const height = whole.high.y;
-  const y = height * TAKE_HEIGHT[hold];
+  const y = BODY_AT[id] ?? height * TAKE_HEIGHT[hold];
 
   if (hold === 'two-paw')
     return { take: { by: 'two-paw', at: point(0, y, 0) }, solid: block(whole) };

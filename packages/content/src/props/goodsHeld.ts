@@ -82,8 +82,8 @@ export const GOODS_HELD: Readonly<Record<string, GoodsHeld>> = {
     solid: { kind: 'block', size: [0.158, 0.132, 0.093], at: [0, 0, 0] },
   },
   'reed-diffuser': {
-    take: { by: 'wrapped', at: [-0.003, 0.104, 0], radius: 0.018, height: 0.104 },
-    solid: { kind: 'block', size: [0.137, 0.15, 0.074], at: [-0.003, 0.029, 0] },
+    take: { by: 'wrapped', at: [-0.002, 0.035, 0], radius: 0.037, height: 0.035 },
+    solid: { kind: 'block', size: [0.078, 0.11, 0.074], at: [-0.002, 0, 0] },
   },
   'vase-tall': {
     take: { by: 'wrapped', at: [0, 0.132, 0], radius: 0.061, height: 0.132 },
@@ -226,8 +226,8 @@ export const GOODS_HELD: Readonly<Record<string, GoodsHeld>> = {
     solid: { kind: 'block', size: [0.08, 0.084, 0.051], at: [0, 0.006, 0] },
   },
   'toothbrush-set': {
-    take: { by: 'wrapped', at: [-0.001, 0.109, 0.009], radius: 0.005, height: 0.109 },
-    solid: { kind: 'block', size: [0.115, 0.15, 0.082], at: [-0.001, 0.034, 0] },
+    take: { by: 'wrapped', at: [-0.004, 0.045, 0.001], radius: 0.039, height: 0.045 },
+    solid: { kind: 'block', size: [0.085, 0.12, 0.082], at: [-0.003, 0, 0] },
   },
   'toothpaste-tube': {
     take: { by: 'pinched', at: [0.002, 0.024, 0], back: 0, thick: 0.044, thin: 'y' },
@@ -405,12 +405,30 @@ export const GOODS_HELD: Readonly<Record<string, GoodsHeld>> = {
     solid: { kind: 'block', size: [0.11, 0.241, 0.166], at: [0, 0, 0] },
   },
   'wooden-spoons': {
-    take: { by: 'wrapped', at: [-0.002, 0.147, -0.004], radius: 0.031, height: 0.147 },
-    solid: { kind: 'block', size: [0.127, 0.15, 0.112], at: [0, 0.073, 0.002] },
+    take: { by: 'wrapped', at: [-0.004, 0.05, 0.002], radius: 0.052, height: 0.05 },
+    solid: { kind: 'block', size: [0.111, 0.125, 0.112], at: [-0.004, 0, 0.002] },
   },
   'spatula-set': {
-    take: { by: 'wrapped', at: [0.001, 0.145, -0.007], radius: 0.029, height: 0.145 },
-    solid: { kind: 'block', size: [0.153, 0.15, 0.112], at: [0.001, 0.07, 0] },
+    take: { by: 'wrapped', at: [0, 0.05, 0], radius: 0.052, height: 0.05 },
+    solid: {
+      kind: 'round',
+      profile: [
+        [0, 0.049],
+        [0.103, 0.055],
+        [0.109, 0.056],
+        [0.115, 0.054],
+        [0.133, 0.055],
+        [0.139, 0.045],
+        [0.188, 0.056],
+        [0.194, 0.073],
+        [0.206, 0.078],
+        [0.242, 0.091],
+        [0.273, 0.09],
+        [0.279, 0.078],
+        [0.285, 0.06],
+        [0.291, 0.059],
+      ],
+    },
   },
   'can-opener': {
     take: { by: 'byHandle', at: [-0.022, 0.019, 0.034], along: 'z', back: 0.034, top: 0.019 },

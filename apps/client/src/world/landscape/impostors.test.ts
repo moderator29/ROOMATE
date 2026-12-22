@@ -1,6 +1,7 @@
+import { Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 import { impostorCards } from './impostors.ts';
-import { lightBothSides } from './windMaterial.ts';
+import { lightBothSides, plantMaterial } from './windMaterial.ts';
 
 describe('far tree cards', () => {
   const cards = impostorCards(1);
@@ -27,6 +28,24 @@ describe('far tree cards', () => {
       expect(normal.getX(i) * position.getX(i)).toBeGreaterThanOrEqual(0);
       expect(normal.getZ(i) * position.getZ(i)).toBeGreaterThanOrEqual(0);
     }
+  });
+});
+
+describe('the plant material', () => {
+  it('lights both sides of a near leaf alike', () => {
+    const material = plantMaterial(new Texture());
+    const shader = {
+      uniforms: {},
+      vertexShader: '',
+      fragmentShader: '#include <normal_fragment_begin>',
+    };
+    /* A stand-in for three's own shader and renderer: the patch reads only these. */
+    material.onBeforeCompile(
+      shader as unknown as Parameters<typeof material.onBeforeCompile>[0],
+      null as unknown as Parameters<typeof material.onBeforeCompile>[1],
+    );
+    expect(shader.fragmentShader).toContain('normal = normalize( vNormal );');
+    material.dispose();
   });
 });
 

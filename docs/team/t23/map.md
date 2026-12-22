@@ -51,6 +51,21 @@
 - **A walk needs a street.** Market Row and the other districts have no pavement between them, so the map offers a ride there and says nothing of walking (`streets.ts`).
 - **The sheet and keys use the kit's `useGround('clock-live')`,** in one line of `CityMap.tsx`. Until the clock has first run it reads midnight while the map reads 14:00, so there the sheet is told `day`.
 
+## The flatmates' week
+
+The errands and the words are `packages/content/src/outings/errands.ts`; the rule that makes a day of them is `packages/sim/src/outings`; `state/outings.ts` is the one place the flat, the street, the shops and the map ask where somebody is.
+
+**The walks are data** (`outings/paths.ts`): the walking guide's own answer from the front door of the building he lives in to each place. The guide costs a phone more than a second to ask, so it is asked once, here. When the street changes, or the flat moves to another building, `matePath.test.ts` fails. Make them anew with
+
+```
+OUTING_PATHS=write npx vitest run apps/client/src/world/mates/matePath.test.ts
+npx tsc --build packages/content packages/sim
+```
+
+then run `packages/sim/src/outings` again: a longer walk moves the clock times, and Tuesday and Saturday are held to the minute. Put them right with `stay` in `errands.ts`, never by hand in the paths.
+
+**Nobody goes out on moving day** (`OUTINGS.from`), whatever hour it begins at: the first scene ends with the player's own errand to The Late Shelf.
+
 ## The test only a phone can do
 
 The machine this is built on has no graphics chip, so the browser paints the map with the processor and stops for up to 0.3 s (slowed four times) each time a new picture goes up. A phone paints it on its chip. Nobody has measured one yet. On a mid-range Android phone and on an iPhone, held upright, about five minutes:

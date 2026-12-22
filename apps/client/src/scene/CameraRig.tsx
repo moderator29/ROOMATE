@@ -63,6 +63,7 @@ import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+import { RideStage } from './camera/rideLens.ts';
 import {
   arriveHeading,
   followRide,
@@ -77,6 +78,8 @@ import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { cameraStep, holdable } from '../perf/stillMoment.ts';
+import { useNetStore } from '../net/store.ts';
+import { holdsSim, usePause } from '../state/pause.ts';
 import { useProfile } from '../state/profile.ts';
 import {
   cameraOffset,
@@ -558,6 +561,9 @@ export function CameraRig({
   /** The director's request count last frame, so a new cut is seen once. */
   const directorSerial = useRef(useCameraDirector.getState().serial);
 
+  /** A ride's own lens, while one has it (`camera/rideLens.ts`). */
+  const ride = useMemo(() => new RideStage(), []);
+
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
   /*
    * The player's camera view, from Settings. Changing it re-renders this
@@ -584,6 +590,7 @@ export function CameraRig({
 
   useFrame((_, sceneDelta) => {
     const delta = cameraStep(sceneDelta);
+    if ('isPerspectiveCamera' in camera) ride.begin(camera);
     const aspect = size.width / size.height;
     const given = targetRef?.current ?? target;
     /*
@@ -852,6 +859,7 @@ export function CameraRig({
       wantedPoint.current.x = kept.x;
       wantedPoint.current.z = kept.z;
     }
+    fov += ride.widened(delta);
     // The far plane follows the ladder, so climbing above the building does
     // not clip the world off. It never moves while the camera is in the flat.
     const far = Math.max(sceneFar.current, farPlaneFor(framed));
@@ -882,8 +890,9 @@ export function CameraRig({
        * half round. While the camera is in the player's hands nothing turns.
        */
       const steering =
-        orbit.current.held === true ||
-        performance.now() - orbit.current.movedAt < CAMERA_ORBIT.heldForMs;
+        !ride.held &&
+        (orbit.current.held === true ||
+          performance.now() - orbit.current.movedAt < CAMERA_ORBIT.heldForMs);
       const facing = (playerFacing.radians * 180) / Math.PI;
       let way = street.current;
       if (way === null || (!riding && putDown(way, t[0], t[2]))) {
@@ -926,6 +935,7 @@ export function CameraRig({
       walkingMs.current = stepped > 0.002 ? walkingMs.current + delta * 1000 : 0;
       if (
         outdoors &&
+        !ride.held &&
         orbit.current.held !== true &&
         performance.now() - orbit.current.movedAt >= CAMERA_ORBIT.heldForMs
       ) {
@@ -933,7 +943,9 @@ export function CameraRig({
         orbit.current.yaw *= keep;
         orbit.current.tilt *= keep;
       }
-      wantedYaw += orbit.current.yaw;
+      /* A ride that has the lens has his drag too: then this is only what was left of it. */
+      const turned = ride.turn(orbit.current, delta);
+      wantedYaw += turned.yaw;
       /*
        * The first look (`camera/arrival.ts`): a quarter to his front on
        * arrival, held, then eased away; at once if he walks. Taken once,
@@ -968,7 +980,7 @@ export function CameraRig({
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;
       }
-      pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
+      pitch = Math.min(Math.max(pitch + turned.tilt, 4), 88);
     }
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
     if (yawEaseMs <= 0 || reducedMotion || cutNow) {
@@ -1044,6 +1056,19 @@ export function CameraRig({
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
     camera.lookAt(look.current);
+    if (!manual && 'isPerspectiveCamera' in camera) {
+      ride.finish(
+        camera,
+        look.current,
+        orbit.current,
+        aspect,
+        delta,
+        performance.now(),
+        delta > 0 &&
+          inView() &&
+          !holdsSim(usePause.getState().paused, useNetStore.getState().status),
+      );
+    }
 
     /* The near-wall fade follows the low camera in and out (`camera/wallFade.ts`). */
     const fadeWanted = indoors && !manual ? lowShare : 0;

@@ -42,6 +42,24 @@ export function orbitBy(
   return { yaw, tilt };
 }
 
+type Turned = Pick<Orbit, 'yaw' | 'tilt'>;
+
+/**
+ * Where a drag is measured from. The rig may write the turn while a finger
+ * is down (put back to none as he is put down somewhere, or steps out of a
+ * car); the drag then goes on from `now` and from where the finger is, and
+ * does not throw the old turn back in.
+ */
+export function rebased(
+  start: Turned & { readonly x: number; readonly y: number },
+  left: Turned,
+  now: Turned,
+  finger: { readonly x: number; readonly y: number },
+): { x: number; y: number; yaw: number; tilt: number } {
+  if (left.yaw === now.yaw && left.tilt === now.tilt) return { ...start };
+  return { x: finger.x, y: finger.y, yaw: now.yaw, tilt: now.tilt };
+}
+
 /** True once a press has travelled far enough to be a drag rather than a tap. */
 export function isDrag(dx: number, dy: number): boolean {
   return Math.hypot(dx, dy) >= CAMERA_ORBIT.slopPixels;

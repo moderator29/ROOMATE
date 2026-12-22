@@ -98,7 +98,7 @@ export const HERO = {
   cast: [
     { id: 'bosslady', name: 'The Boss Lady', line: 'I labelled it. In capital letters.' },
     { id: 'freeloader', name: 'The Freeloader', line: 'What breakfast? This is my breakfast.' },
-    { id: 'boss', name: 'The Boss', line: 'I would like it noted that I was asleep.' },
+    { id: 'gymbro', name: 'The Gym Bro', line: 'Breakfast? I had eleven eggs. Mine.' },
     { id: 'fourth', name: 'The Bill-Payer', line: 'I paid for that breakfast.' },
   ],
 } as const;

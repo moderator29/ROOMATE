@@ -12,6 +12,7 @@
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Color, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from 'three';
+import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
 import { FRONT_DOOR, SEAFRONT_COLOURS as C, type CharacterId } from '@roomate/content';
 import { useIsUpright } from '../ui/index.ts';
 import { Skyline } from '../world/Skyline.tsx';
@@ -195,6 +196,7 @@ export function TitleScene({
         camera={{ fov, near: 0.1, far: 1900, position: [eye.x, eye.y, eye.z] }}
         onCreated={() => onReady?.()}
       >
+        <LetGoOfCanvas />
         <Drift eye={eye} aim={aim} fov={fov} />
         <Light />
         <StandInSky />

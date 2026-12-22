@@ -40,7 +40,7 @@ const SHOTS: readonly Shot[] = [
     name: 'shop',
     route: 'shop',
     testId: 'shop-screen',
-    tile: '[data-testid="shop-item-desk-lamp"]',
+    tile: '[data-testid="shop-item-instant-noodles"]',
   },
   { name: 'work', route: 'work', testId: 'work-screen' },
   { name: 'larder', route: 'larder', testId: 'larder-screen' },

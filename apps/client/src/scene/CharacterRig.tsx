@@ -714,7 +714,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
-      standing: standing(current.current, motion.current),
+      standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
       acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
       posture: easePosture(
@@ -1461,7 +1461,7 @@ const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
 /** Only standing there, with nothing in his arms or under them: his shoulders may follow a look. */
-function standing(clip: string, motion: Motion): boolean {
+function onlyStanding(clip: string, motion: Motion): boolean {
   const { rest, grip, action } = motion;
   return (
     (clip === 'idle' || isStandClip(clip)) &&

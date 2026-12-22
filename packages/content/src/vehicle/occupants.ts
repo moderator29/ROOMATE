@@ -14,6 +14,8 @@ export const VEHICLE_OCCUPANTS = {
   headAboveHipM: 0.47,
   /** Most riders drawn in one vehicle, the driver included. */
   maxPerVehicle: 8,
+  /** Past this nobody can make out a head behind tinted glass, so none is drawn. */
+  seenWithinM: 60,
   /** Chance, out of 100, that the front passenger's seat is taken. */
   frontPassengerPct: 38,
   /** Chance, out of 100, that each rear seat is taken. */

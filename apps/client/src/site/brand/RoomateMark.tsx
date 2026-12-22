@@ -1,37 +1,29 @@
 import { useId } from 'react';
 import { cx } from '../../ui/cx.ts';
+import { CrownShape, GoldFace, type MarkTone } from './Crown.tsx';
 import {
-  CROWN_BAND,
-  CROWN_JEWEL,
   CROWN_ON_WORDMARK,
-  CROWN_PEAKS,
+  LETTERS,
+  MARK_INK,
+  MARK_SHADE,
   WORDMARK_ASPECT,
-  WORDMARK_LETTERS,
   WORDMARK_VIEWBOX,
 } from './marks.ts';
-import type { MarkTone } from './Crown.tsx';
 import styles from './brand.module.css';
 
 export interface RoomateMarkProps {
   /** Pixels; the width follows the mark's own proportions. */
   readonly height: number;
-  /**
-   * `gold`: cream letters and a gold crown, for the night. `light` and
-   * `dark`: the whole mark in one flat colour (mono), for print, stamps and
-   * light backgrounds.
-   */
+  /** `gold` is the official mark. `light` and `dark` are the official one-colour cut. */
   readonly tone?: MarkTone | undefined;
-  /** The opening: the crown draws, the letters rise, one light pass. */
+  /** The opening: the crown drops onto its O. */
   readonly reveal?: boolean | undefined;
   readonly className?: string | undefined;
   /** The accessible name. The mark is one image, read once. */
   readonly label: string;
 }
 
-/**
- * The ROOMATE wordmark with its crown. The letters are knocked out round the
- * crown so it sits on the O rather than floating over it.
- */
+/** The founder's wordmark (`marks.ts`), drawn in the page so it can move. */
 export function RoomateMark({
   height,
   tone = 'gold',
@@ -39,21 +31,17 @@ export function RoomateMark({
   className,
   label,
 }: RoomateMarkProps): React.JSX.Element {
-  const id = useId().replace(/:/g, '');
-  const gold = tone === 'gold';
-  const crownFill = gold ? `url(#${id}-gold)` : 'currentColor';
-  const letterFill = gold ? 'var(--site-text)' : 'currentColor';
-  const crown = (
-    <>
-      <path d={CROWN_PEAKS} />
-      <path d={CROWN_BAND} />
-      <circle cx={CROWN_JEWEL.cx} cy={CROWN_JEWEL.cy} r={CROWN_JEWEL.r} />
-    </>
+  const id = useId();
+  const letters = (stroke: string, width: number, drop: number): React.JSX.Element => (
+    <g stroke={stroke} strokeWidth={width} transform={`translate(0 ${String(drop)})`}>
+      {LETTERS.map((letter) => (
+        <path key={letter.x} transform={`translate(${String(letter.x)} 0)`} d={letter.d} />
+      ))}
+    </g>
   );
-
   return (
     <svg
-      className={cx(styles.mark, reveal && styles.reveal, styles[tone], className)}
+      className={cx(styles.mark, reveal && styles.reveal, className)}
       viewBox={WORDMARK_VIEWBOX}
       width={Math.round(height * WORDMARK_ASPECT)}
       height={height}
@@ -62,61 +50,38 @@ export function RoomateMark({
       focusable="false"
     >
       <defs>
-        <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--site-gold-light)" />
-          <stop offset="0.5" stopColor="var(--site-gold)" />
-          <stop offset="1" stopColor="var(--site-gold-deep)" />
-        </linearGradient>
-        <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0.4" stopColor="var(--site-text)" stopOpacity="0" />
-          <stop offset="0.5" stopColor="var(--site-gold-light)" stopOpacity="0.9" />
-          <stop offset="0.6" stopColor="var(--site-text)" stopOpacity="0" />
-        </linearGradient>
-        {/* White keeps, black cuts: the crown with a thick edge cuts the O. */}
-        <mask
-          id={`${id}-cut`}
-          maskUnits="userSpaceOnUse"
-          x="-200"
-          y="-1500"
-          width="5800"
-          height="1700"
+        {/* Measured on the whole word, as in the official file. */}
+        <linearGradient
+          id={`${id}-word`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="13"
+          x2="0"
+          y2="87"
         >
-          <rect x="-200" y="-1500" width="5800" height="1700" fill="white" />
-          <g
-            transform={CROWN_ON_WORDMARK}
-            fill="black"
-            stroke="black"
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          >
-            {crown}
-          </g>
-        </mask>
-        <clipPath id={`${id}-all`}>
-          <path d={WORDMARK_LETTERS} />
-          <g transform={CROWN_ON_WORDMARK}>{crown}</g>
-        </clipPath>
+          <stop offset="0" stopColor="var(--c-identity-gold)" />
+          <stop offset="0.62" stopColor="var(--c-identity-gold)" />
+          <stop offset="1" stopColor={MARK_SHADE} />
+        </linearGradient>
+        <GoldFace id={`${id}-crown`} />
       </defs>
-      <g mask={`url(#${id}-cut)`}>
-        <path className={styles.letters} d={WORDMARK_LETTERS} fill={letterFill} />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {tone === 'gold' ? (
+          <>
+            {letters(MARK_INK, 37, 10)}
+            {letters(MARK_INK, 37, 0)}
+            {letters(MARK_SHADE, 26, 10)}
+            {letters(`url(#${id}-word)`, 26, 0)}
+          </>
+        ) : (
+          letters('currentColor', 26, 0)
+        )}
       </g>
       <g transform={CROWN_ON_WORDMARK}>
-        <g className={styles.markCrown} fill={crownFill}>
-          {crown}
+        <g className={styles.crown}>
+          <CrownShape tone={tone} face={`url(#${id}-crown)`} outline={9} />
         </g>
       </g>
-      {gold ? (
-        <g clipPath={`url(#${id}-all)`} aria-hidden="true">
-          <rect
-            className={styles.markShine}
-            x="-1400"
-            y="-1400"
-            width="1400"
-            height="1500"
-            fill={`url(#${id}-shine)`}
-          />
-        </g>
-      ) : null}
     </svg>
   );
 }

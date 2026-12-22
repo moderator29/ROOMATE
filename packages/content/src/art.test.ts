@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FOOD_MODELS, hasArt, onSale } from './art.js';
+import { hasArt, onSale } from './art.js';
+import { FOOD_PROPS } from './props/food.js';
 import { CATALOGUE } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { forSale } from './missingWearables.js';
@@ -24,7 +25,7 @@ describe('what has art', () => {
       if (thing?.wearSlot !== undefined) {
         expect(hasArt(item.id), item.id).toBe(item.id in WORN_MODELS);
       } else if (thing?.consumable === true) {
-        expect(hasArt(item.id), item.id).toBe(item.id in FOOD_MODELS);
+        expect(hasArt(item.id), item.id).toBe(item.id in FOOD_PROPS);
       }
     }
   });
@@ -35,15 +36,30 @@ describe('what has art', () => {
     }
   });
 
-  it('lets food through with no picture, and nothing else', () => {
-    expect(sellableWithoutArt('instant-noodles')).toBe(true);
-    expect(onSale('instant-noodles')).toBe(true);
-    expect(hasArt('instant-noodles')).toBe(false);
+  it('lets food with no model through with no picture, and nothing else', () => {
+    const bare = [...SHOP_ITEMS, ...CATALOGUE].find((item) => sellableWithoutArt(item.id));
+    if (bare !== undefined) {
+      expect(onSale(bare.id)).toBe(true);
+      expect(hasArt(bare.id)).toBe(false);
+    }
     expect(sellableWithoutArt('flat-cap')).toBe(false);
     expect(onSale('flat-cap')).toBe(false);
     expect(sellableWithoutArt('tool-box')).toBe(false);
     expect(onSale('tool-box')).toBe(false);
     expect(onSale('desk-lamp')).toBe(true);
+  });
+
+  it('gives every food in the registry art, a place on the Food shelf, and no plain-list entry', () => {
+    const food = shopShelves().find((shelf) => shelf.id === 'food');
+    for (const id of Object.keys(FOOD_PROPS)) {
+      if (buyable(id) === undefined) continue;
+      expect(hasArt(id), id).toBe(true);
+      expect(sellableWithoutArt(id), id).toBe(false);
+    }
+    const listed = new Set(food?.items.map((item) => item.id));
+    for (const item of [...SHOP_ITEMS, ...CATALOGUE]) {
+      if (item.id in FOOD_PROPS) expect(listed.has(item.id), item.id).toBe(true);
+    }
   });
 
   it('is never something nobody sells', () => {

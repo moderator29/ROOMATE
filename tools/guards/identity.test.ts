@@ -124,7 +124,7 @@ describe('one motion language', () => {
     'ui/family.module.css',
     'app/Router.module.css',
     'app/GameReveal.module.css',
-    'app/FlowMark.module.css',
+    'app/SceneLoading.module.css',
   ];
 
   it.each(MOTION_SHEETS)('%s writes no raw duration or curve', (sheet) => {
@@ -169,7 +169,9 @@ describe('buttons outside the family only go down', () => {
    * and swept screens (Cloud E) had never run under this guard; the 17 they
    * added are listed in docs/TODO.md for Lane 25 and Cloud E. Then 36 with
    * a6cfa434, for Nosy's eleven (Cloud B). Each is a sweep item (IDENTITY.md
-   * §11); the number may fall, never rise.
+   * §11); the number may fall, never rise. The public site left the game's
+   * look on 21 December by the founder's order, so a button under `site/`
+   * may compose from the site's own family, `site/keys.module.css`, instead.
    */
   const BASELINE = 36;
 
@@ -191,7 +193,7 @@ describe('buttons outside the family only go down', () => {
         const sheet = first ? sheets.get(first[1] ?? '') : undefined;
         const css = sheet === undefined ? '' : read(sheet);
         const rule = new RegExp(
-          `\\.${first?.[2] ?? '-'} \\{[^}]*composes:[^;]*family\\.module\\.css`,
+          `\\.${first?.[2] ?? '-'} \\{[^}]*composes:[^;]*${name.startsWith('site/') ? '(?:family|keys)' : 'family'}\\.module\\.css`,
         );
         if (!rule.test(css)) found.push(`${name} ${first?.[2] ?? '(no class)'}`);
       }

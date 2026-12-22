@@ -8,12 +8,18 @@
  * Mount it after the page's own camera, so its frame is the last word.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { worldShot, type WorldKey, type WorldShot } from '@roomate/content';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { worldShotAsked } from './asked.ts';
+import { stillAsked } from '../stills/stillAsked.ts';
+
+/** The site's photographer (`tools/stills/`): its own chunk, and only a development build ever asks for it. */
+const StillStage = lazy(() =>
+  import('../stills/StillStage.tsx').then((m) => ({ default: m.StillStage })),
+);
 
 type Started = typeof globalThis & { roomateWorldStart?: (atSeconds?: number) => void };
 
@@ -168,5 +174,12 @@ export function WorldLens(): React.JSX.Element | null {
     const id = worldShotAsked();
     return id === null ? undefined : worldShot(id);
   }, []);
+  if (stillAsked()) {
+    return (
+      <Suspense fallback={null}>
+        <StillStage />
+      </Suspense>
+    );
+  }
   return shot === undefined ? null : <Lens shot={shot} />;
 }

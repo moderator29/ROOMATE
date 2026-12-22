@@ -202,3 +202,8 @@
 .stage {
   height: 360px;
 }
+
+/* The measuring frame of `tools/design/cast-light.ts`. */
+.stageTall {
+  height: 640px;
+}

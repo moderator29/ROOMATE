@@ -178,6 +178,7 @@ export * from './city/frontage.js';
 export * from './city/streetBanners.js';
 export * from './city/landmarks.js';
 export * from './city/towerTenants.js';
+export * from './props/food.js';
 export * from './props/kit.js';
 export * from './materials/library.js';
 export * from './arrival.js';

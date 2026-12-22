@@ -2,14 +2,15 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 export interface ErrorBoundaryProps {
   readonly children: ReactNode;
-  /** Drawn instead of the children once they have thrown. */
-  readonly fallback: ReactNode;
+  /** Drawn instead of the children once they have thrown; a function is told what. */
+  readonly fallback: ReactNode | ((error: unknown) => ReactNode);
   /** Changing this remounts the children, so a retry is possible. */
   readonly resetKey?: string;
 }
 
 interface ErrorBoundaryState {
   readonly failed: boolean;
+  readonly error?: unknown;
 }
 
 /**
@@ -21,8 +22,8 @@ interface ErrorBoundaryState {
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public override state: ErrorBoundaryState = { failed: false };
 
-  public static getDerivedStateFromError(): ErrorBoundaryState {
-    return { failed: true };
+  public static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { failed: true, error };
   }
 
   public override componentDidUpdate(previous: ErrorBoundaryProps): void {
@@ -37,6 +38,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   public override render(): ReactNode {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    const { fallback } = this.props;
+    return typeof fallback === 'function' ? fallback(this.state.error) : fallback;
   }
 }

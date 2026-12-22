@@ -15,6 +15,7 @@ import {
   viewSky,
   windowViewFor,
   type InteriorDef,
+  type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
@@ -24,6 +25,9 @@ import { ViewHorizon } from './outside/ViewHorizon.tsx';
 
 /** The town's lit windows, as `surround.ts` paints them. */
 const TOWN_GLOW = '#ffd29a';
+
+/** One empty list for good: a new one each time rebuilt everything outside the window. */
+const NOTHING_OF_ITS_OWN: readonly InteriorObjectDef[] = [];
 
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
@@ -59,7 +63,7 @@ export function Surround({
   if (setting.ownGrounds === true) return null;
   return (
     <>
-      <Scenery objects={[]} structure={structure} />
+      <Scenery objects={NOTHING_OF_ITS_OWN} structure={structure} />
       <ViewHorizon
         sky={viewSky(setting.view, phase)}
         glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}

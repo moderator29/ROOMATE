@@ -290,18 +290,22 @@ function ControlBoard(): React.JSX.Element {
 
 function ListBoard({ ground }: { ground: Ground }): React.JSX.Element {
   const [pick, setPick] = useState<string>('fast-kettle');
-  const asked = new URLSearchParams(window.location.search).get('stage');
+  const query = new URLSearchParams(window.location.search);
+  const asked = query.get('stage');
+  const bare = query.get('bare') !== null;
   const stage = CHARACTERS.find((c) => c.id === asked)?.id;
   return (
     <>
       {stage !== undefined ? (
         <Block title="Raccoon stage: the real model, dressed">
-          <div className={styles.stage}>
+          <div className={bare ? styles.stageTall : styles.stage}>
             <RaccoonStage
+              testId="kit-stage"
               characterId={stage}
               name="Biscuit"
               ground={ground}
-              worn={['flat-cap', 'gold-chain']}
+              worn={bare ? [] : ['flat-cap', 'gold-chain']}
+              interactive={!bare}
             />
           </div>
         </Block>

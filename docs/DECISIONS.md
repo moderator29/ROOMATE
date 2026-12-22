@@ -4231,6 +4231,17 @@ Builds the entry above. What was decided, and why.
 - **Branch pushes cost nothing on Vercel**: only `main` builds there (deployment list checked 22 December). No preview is ever requested.
 - **Order of work**: movement and actions first, then controls and camera, HUD and first screens, then shops and wallet, then one street, one avenue and the airport. More cities, countryside, police scenes and driving wait until the core is at the bar.
 
+## 22 December 2026: navigation becomes five places
+
+Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
+
+- The ten bottom tabs, clipped on a phone, become five places with one-word names: **Flat, Me, City, Wallet, Mates**, plus one gear for settings and help. The plan and the five journeys are in `docs/design/JOURNEYS.md` (design lane, session B).
+- Why: ten tabs cannot fit a 360 px phone, several named screens that were empty, and the founder scored the first screens 2 to 2.5.
+- A label is the title of what it opens. A screen is named for what is on it today ("My week" while only the player is ranked, "Flatmates" until another player can be added).
+- Old routes redirect; whoever replaces a screen deletes the old one in the same change.
+- Design owns the shell and routes; the HUD lane owns the one key that opens the places over the paused game.
+- Build order: first open to first night, then Wallet, then the rest.
+
 ## 22 December 2026: one look, daylight and ink (design lane, `t22-design`)
 
 - **One token source and one kit.** `apps/client/src/styles/system.css` (`--rm-*`) and `apps/client/src/kit/` are the shared look every lane builds on; the written rule is `docs/design/SYSTEM.md`. Why a new folder and not an edit of `ui/` in place: the older kit is used by 128 stylesheets and by the HUD session A is rebuilding, and changing it under them would break screens nobody could check in time. Screens move over one at a time; `ui/` and the `--c-*` tokens are deleted when the last one has moved.

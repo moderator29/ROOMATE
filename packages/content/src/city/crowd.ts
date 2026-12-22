@@ -1560,7 +1560,7 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
 /**
  * What the crowd costs, and where it stops paying full price.
  *
- * The nearest `nearCount` people inside `nearRadiusMetres` of the camera are
+ * The nearest `crowdNear` people (by device tier, `GRAPHICS_TIERS`) inside `nearRadiusMetres` of the camera are
  * the full skinned model, each its own draw call. Everybody else is the far
  * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
  * drawn in one call for the whole street. A person keeps their full model
@@ -1569,11 +1569,10 @@ export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
  */
 export const CROWD_LOD = {
   /*
-   * Sixteen full models out to 22 m since 16 December (was ten to 16 m):
+   * Full models out to 22 m since 16 December, sixteen at most (was ten to 16 m):
    * the busy street put many more people at talking distance, and the far
    * copy was reading as a toy beside the full ones at platform distance.
    */
-  nearCount: 16,
   nearRadiusMetres: 22,
   nearReleaseMetres: 25,
   /**

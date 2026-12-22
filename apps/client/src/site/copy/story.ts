@@ -1,0 +1,283 @@
+/**
+ * Every word in the landing's own sections, in page order. The places, the
+ * characters and the clips keep theirs in `sections.ts`.
+ *
+ * The rule is the same in both files: nothing here describes something the
+ * game does not do. What is still being built says so, and nothing carries
+ * a date it was not given.
+ */
+
+import type { Status } from './sections.ts';
+
+export const FLAT = {
+  title: 'This is your flat. Sorry.',
+  lede: 'Four raccoons, one fridge and a rota nobody follows.',
+  hint: 'Tap anything that looks suspicious.',
+  sceneLabel: 'Flat 3B seen from the window: a kitchen, a sofa and the flatmates',
+  spotsLabel: 'Things in the flat',
+  spots: [
+    {
+      id: 'fridge',
+      name: 'The fridge',
+      line: 'Your shelf is the one that is empty. Label your food. It will not help.',
+    },
+    {
+      id: 'cooker',
+      name: 'The cooker',
+      line: 'Cook for one and four turn up. Nobody saw who left the pan.',
+    },
+    {
+      id: 'sofa',
+      name: 'The sofa',
+      line: 'Seats three. Somebody has been asleep on it since Tuesday.',
+    },
+    {
+      id: 'door',
+      name: 'The front door',
+      line: 'On rent day, the landlord knocks. On rent day, nobody is home.',
+    },
+  ],
+} as const;
+
+/** The weekly rent on the flat. `story.test.ts` holds it to `ECONOMY`. */
+export const RENT_COINS = 1200;
+
+/** One rent jar, and nobody but the player reaching for it: how the game works. */
+export const TOGETHER = {
+  /** Written inside the empty outline beside the flatmates. */
+  you: 'you',
+  title: 'Rent is due. Who has it?',
+  lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
+  friendsLabel: 'Ask a flatmate for the rent',
+  friends: [
+    {
+      id: 'bosslady',
+      name: 'The Boss Lady',
+      excuse: '“I manage the rent. I do not pay the rent.”',
+    },
+    { id: 'freeloader', name: 'The Freeloader', excuse: '“I paid last week. In spirit.”' },
+    { id: 'boss', name: 'The Boss', excuse: '“Send me an invoice. To my other address.”' },
+    {
+      id: 'nightowl',
+      name: 'The Night Owl',
+      excuse: '“It is six in the evening. I just woke up.”',
+    },
+  ],
+  theory: 'Five of you in one flat. It is a lovely theory.',
+  each: 'coins each',
+  yours: 'coins, all yours',
+  alone: 'So it is you. It is always you.',
+  invite: 'Make an account, add a real friend',
+} as const;
+
+export interface RoadmapItem {
+  readonly id: string;
+  readonly title: string;
+  readonly body: string;
+  readonly status: Status;
+}
+
+export const COMING = {
+  title: 'Lights on means it is in the game.',
+  lede: 'No dates until they are real. Tap a window to look in.',
+  pick: 'What is in the game and what is being built',
+  key: 'What the windows mean',
+  meaning: {
+    available: 'Light on: play it today',
+    building: 'Half lit: we are building it',
+    planned: 'Dark: planned, not started',
+  } satisfies Readonly<Record<Status, string>>,
+  items: [
+    {
+      id: 'flat',
+      title: 'Life in Flat 3B',
+      body: 'Needs, chores, bills, rent day and four flatmates with schedules.',
+      status: 'available',
+    },
+    {
+      id: 'nightlife',
+      title: 'The Lampside district',
+      body: 'More nights out, a tram ride away. The Deep End club is open already.',
+      status: 'building',
+    },
+    {
+      id: 'weather',
+      title: 'Weather in the city',
+      body: 'Snow on every sill, and sleet when rain and snow fall together.',
+      status: 'available',
+    },
+    {
+      id: 'pets',
+      title: 'Pets',
+      body: 'A cat and a dog with their own habits, and opinions about the sofa.',
+      status: 'building',
+    },
+    {
+      id: 'seasons',
+      title: 'Seasonal events',
+      body: 'The city dressed for the time of year, with things to do only then.',
+      status: 'planned',
+    },
+    {
+      id: 'districts',
+      title: 'New districts',
+      body: 'The rest of Saltmere, a lake resort and a park. The beach is open already.',
+      status: 'building',
+    },
+    {
+      id: 'travel',
+      title: 'Trains and flights',
+      body: 'Check in, board and fly. Or take the train, in a seat that fits a raccoon.',
+      status: 'available',
+    },
+    {
+      id: 'actions',
+      title: 'Real physical actions',
+      body: 'Raccoons that actually pick things up, sit properly and carry the shopping.',
+      status: 'building',
+    },
+    {
+      id: 'cars',
+      title: 'Cars with makers and plates',
+      body: 'Buy one on Motor Row, find it in your garage and drive it.',
+      status: 'available',
+    },
+    {
+      id: 'mall',
+      title: 'The mall',
+      body: 'Three floors and escalators, beside the food court you can eat in today.',
+      status: 'building',
+    },
+  ] satisfies readonly RoadmapItem[],
+} as const;
+
+/**
+ * Coming back. The game counts real days: one is kept when a signed-in
+ * player finishes a day in the flat. The days that pay, and how much, are
+ * `DAILY_STREAK`; `story.test.ts` holds these to it.
+ */
+export const TOMORROW = {
+  title: 'Come back tomorrow.',
+  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days. You may miss one a week.',
+  paidLabel: 'Days in a row that pay, once each',
+  after: (days: number): string => `coins, day ${String(days)}`,
+  day: 'Day',
+  coins: 'coins',
+  tear: 'Tear off a page of the calendar',
+  pages: [
+    { day: 1, who: 'boss', coins: null, line: 'You moved in. Nobody helped with the boxes.' },
+    { day: 2, who: 'freeloader', coins: null, line: 'You came back. They acted surprised.' },
+    { day: 3, who: 'nightowl', coins: 15, line: 'Somebody made you tea. It was your tea.' },
+    { day: 7, who: 'freeloader', coins: 40, line: 'A whole week. You have a side of the sofa.' },
+    { day: 14, who: 'bosslady', coins: 90, line: 'They have started blaming you by name.' },
+    {
+      day: 30,
+      who: 'boss',
+      coins: 200,
+      line: 'A month. The rota has your name on it. Only yours.',
+    },
+    { day: 60, who: 'nightowl', coins: 450, line: 'You know which stair creaks, and why.' },
+    {
+      day: 100,
+      who: 'freeloader',
+      coins: 800,
+      line: 'A hundred days. It was your breakfast all along.',
+    },
+  ],
+} as const;
+
+export interface NewsItem {
+  readonly id: string;
+  readonly date: string;
+  readonly dateTime: string;
+  readonly title: string;
+  readonly body: string;
+  readonly image: string;
+  /** The same picture cut upright, for the side of a desk. */
+  readonly tall?: string;
+}
+
+/** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
+export const NEWS = {
+  title: 'Said on the stairs',
+  /** Shown only on a story less than seven days old on the reader's own clock. */
+  fresh: 'This week',
+  items: [
+    {
+      id: 'upright',
+      date: '21 December 2026',
+      dateTime: '2026-12-21',
+      title: 'Hold your phone however you like',
+      body: 'The game now plays upright. Turn the phone sideways if you want more city.',
+      image: '/media/landing/news-upright.webp',
+      tall: '/media/landing/news-upright-tall.webp',
+    },
+    {
+      id: 'sleet',
+      date: '16 December 2026',
+      dateTime: '2026-12-16',
+      title: 'Sleet comes to the city',
+      body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
+      image: '/media/landing/hero-wide.webp',
+    },
+    {
+      id: 'travel',
+      date: '16 December 2026',
+      dateTime: '2026-12-16',
+      title: 'Seats at raccoon knee height',
+      body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
+      image: '/media/reel/check-in.webp',
+    },
+    {
+      id: 'bosslady',
+      date: '15 December 2026',
+      dateTime: '2026-12-15',
+      title: 'The Boss Lady moves in',
+      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
+      image: '/media/landing/news-bosslady.webp',
+    },
+  ] satisfies readonly NewsItem[],
+} as const;
+
+export const EARLY = {
+  title: 'Get your name on the bell.',
+  lede: 'Leave an email. We write when new places open, and never more than that.',
+  label: 'Email address',
+  placeholder: 'you@example.com',
+  join: 'Ring',
+  sending: 'Sending',
+  sent: 'Check your inbox. One tap on the link and you are on the list.',
+  confirmed: 'You are on the list. See you in the city.',
+  expired: 'That link has expired. Leave your email again for a fresh one.',
+  bad: 'That email does not look right.',
+  failed: 'Could not reach the list just now.',
+  retry: 'Try again',
+  privacy: 'We only use it for early access. Read the privacy policy.',
+  hint: 'Your bell is the gold one.',
+  bells: [
+    {
+      id: 'landlord',
+      name: 'The Landlord',
+      answer: 'The Landlord says the rent was due yesterday.',
+    },
+    { id: 'one', name: '1A', answer: '1A is pretending to be out. The telly is on.' },
+    { id: 'flat', name: '3B', answer: '3B says the door is broken. It is not broken.' },
+  ],
+  yours: 'You, soon',
+} as const;
+
+export const FAQ_BLOCK = {
+  title: 'Questions people ask at 3am',
+  all: 'Read every answer',
+  /** Behind one of the four doors, for whoever opens them all. */
+  bowl: { on: 'friends', label: 'A bowl of cereal', says: 'I was only keeping it cold.' },
+} as const;
+
+export const FINAL = {
+  title: 'Your turn.',
+  turn: 'New day. Same street.',
+  lede: 'They ate it again. Come and do something about it.',
+  play: 'Play now',
+  create: 'Create account',
+  sceneLabel: 'The four flatmates in the snow outside, looking at you',
+} as const;

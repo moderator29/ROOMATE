@@ -5,8 +5,8 @@
  *
  * 1. Cap the pixel ratio at 2 — above that a phone renders four times the
  *    pixels for no visible gain.
- * 2. Drop the ratio a step when the frame rate sags, and put it back when the
- *    scene recovers, with a hold in between so it cannot oscillate.
+ * 2. Give things up in order when the frame rate sags, pixels first, and put
+ *    the pixels back when the scene recovers (`qualitySteps.ts`).
  * 3. Stop rendering entirely while the tab is hidden, and start again on
  *    return.
  *
@@ -15,9 +15,11 @@
  * game scene can be measured.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RENDER_QUALITY } from '@roomate/content';
+import { FRESH_QUALITY, nextQuality } from './qualitySteps.ts';
+import { reliefAllowed, useRelief } from './relief.ts';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useBudgetProbe } from './useBudgetProbe.ts';
 import { useProfile } from '../state/profile.ts';
@@ -30,12 +32,7 @@ import { useProfile } from '../state/profile.ts';
 const HANDHELD = window.matchMedia('(pointer: coarse)').matches;
 const LADDER = HANDHELD ? RENDER_QUALITY.handheldLadder : RENDER_QUALITY.ladder;
 const PINNED = RENDER_QUALITY.pinned;
-const {
-  dropBelowFps: DROP_BELOW_FPS,
-  raiseAboveFps: RAISE_ABOVE_FPS,
-  sampleMs: SAMPLE_MS,
-  holdMs: HOLD_MS,
-} = RENDER_QUALITY;
+const { sampleMs: SAMPLE_MS } = RENDER_QUALITY;
 
 export function AdaptiveQuality(): null {
   const quality = useProfile((state) => state.settings.quality);
@@ -44,12 +41,23 @@ export function AdaptiveQuality(): null {
   const setFrameloop = useThree((state) => state.setFrameloop);
   const invalidate = useThree((state) => state.invalidate);
 
-  const step = useRef(0);
+  const state = useRef(FRESH_QUALITY);
   const frames = useRef(0);
   const sampleStart = useRef(performance.now());
-  const changedAt = useRef(0);
 
   useBudgetProbe();
+
+  /*
+   * The tier is changed on the way out of a scene, so the next one opens in
+   * it. A layout effect, because the next canvas chooses its edge smoothing
+   * once, as it is made: told a moment later it would have none at all.
+   */
+  useLayoutEffect(
+    () => () => {
+      if (state.current.struggling && reliefAllowed()) useRelief.setState({ tierDown: true });
+    },
+    [],
+  );
 
   useEffect(() => {
     exposeStatsForDebug();
@@ -59,7 +67,8 @@ export function AdaptiveQuality(): null {
     const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
     const device = window.devicePixelRatio || 1;
     const ceiling = Math.min(device, asked);
-    step.current = 0;
+    /* Asked once a visit, not at every door: a phone held at 30 frames would blur each time. */
+    state.current = { ...FRESH_QUALITY, pixelsMatter: !useRelief.getState().keepSharp };
     setDpr(ceiling);
     perfStats.dpr = ceiling;
     perfStats.deviceDpr = device;
@@ -83,6 +92,7 @@ export function AdaptiveQuality(): null {
        */
       frames.current = 0;
       sampleStart.current = performance.now();
+      state.current = { ...state.current, slowSince: null };
       invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -114,23 +124,18 @@ export function AdaptiveQuality(): null {
     perfStats.geometries = gl.info.memory.geometries;
 
     // A player who picked a step wants that step. Only `auto` is allowed to
-    // move the ratio under their feet.
+    // move anything under their feet.
     if (quality !== 'auto') return;
-    if (now - changedAt.current < HOLD_MS) return;
-
-    const device = window.devicePixelRatio || 1;
-    if (fps < DROP_BELOW_FPS && step.current < LADDER.length - 1) {
-      step.current += 1;
-    } else if (fps > RAISE_ABOVE_FPS && step.current > 0) {
-      step.current -= 1;
-    } else {
-      return;
+    const was = state.current;
+    const next = nextQuality(was, fps, now, LADDER.length);
+    state.current = next;
+    if (next.step !== was.step) {
+      const ratio = Math.min(window.devicePixelRatio || 1, LADDER[next.step] ?? 1);
+      perfStats.dpr = ratio;
+      setDpr(ratio);
     }
-
-    const next = Math.min(device, LADDER[step.current] ?? 1);
-    changedAt.current = now;
-    perfStats.dpr = next;
-    setDpr(next);
+    if (!next.pixelsMatter && was.pixelsMatter) useRelief.setState({ keepSharp: true });
+    if (next.strained && !was.strained && reliefAllowed()) useRelief.setState({ strained: true });
   });
 
   return null;

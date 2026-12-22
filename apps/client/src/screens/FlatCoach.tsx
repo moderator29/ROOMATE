@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { t } from '@roomate/content';
 import { CoachMark, type CoachAnchor } from '../ui/index.ts';
+import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
@@ -37,6 +38,8 @@ export interface FlatCoachProps {
  */
 export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null {
   const step = useFlatCoachStep();
+  /* Nobody is taught the stick in the middle of a scene that has taken it away. */
+  const staging = useShowcase((s) => s.run !== null);
   const complete = useProfile((s) => s.completeWelcomeStep);
   const skipWelcome = useProfile((s) => s.skipWelcome);
   const push = useToasts((s) => s.push);
@@ -49,7 +52,7 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
     if (action !== null) complete('interact');
   }, [step, action, complete]);
 
-  if (step === null || paused) return null;
+  if (step === null || paused || staging) return null;
   // Nothing to point at yet. The step waits rather than teaching in the dark.
   if (step.id === 'quest' && quest === null) return null;
 

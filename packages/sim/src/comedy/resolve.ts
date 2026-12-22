@@ -228,7 +228,7 @@ export function resolveBit(
   let directions: StageDirection[] = [...answered.directions];
   let cursor = answered.endMs;
   let ripple = resolveRipple(outcome.ripple, cue);
-  for (const id of reactors(run, staging.reactors)) {
+  for (const id of def.alreadySaid === true ? [] : reactors(run, staging.reactors)) {
     const reaction = reactionFor(run.characters[id], def, choice);
     const own: Cue = { ...cue, self: id };
     const laid = layBeats(reaction.beats, own, cursor);

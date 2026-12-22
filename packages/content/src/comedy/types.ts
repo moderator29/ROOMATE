@@ -261,6 +261,7 @@ export const FLAT_SCARS = [
   'fridge-lock',
   'fridge-camera',
   'rota-on-wall',
+  'forms-on-fridge',
   'thermostat-sign',
   'smoke-stain',
   'bathroom-timer',
@@ -393,6 +394,8 @@ export interface BitDef {
   readonly cooldownDays: number;
   /** How readily the director picks it among the eligible. */
   readonly weight: number;
+  /** Everybody in it has their own lines already, so nobody reacts on top of them. */
+  readonly alreadySaid?: true;
 }
 
 /** How one personality meets a moment: its beats and what it leaves. */

@@ -55,6 +55,7 @@ import {
   type StagedCast,
 } from './stager.ts';
 import { STAGE_ACTOR_PREFIX, stagedFeet, type StagedFeet } from './stageFeet.ts';
+import { CerealCrumbs, EmptyBowl, SpiltBox } from './BreakfastThings.tsx';
 import styles from './DirectedStage.module.css';
 
 declare global {
@@ -228,6 +229,7 @@ function Actor({
     m.held = state.held;
     m.expression = state.expression;
     m.sauce = state.sauce;
+    m.crumbs = state.crumbs;
     m.gesture =
       state.gesture === null
         ? null
@@ -364,9 +366,24 @@ function PropPiece({ prop }: { readonly prop: SceneProp }): React.JSX.Element {
   });
   return (
     <group ref={group} position={[...prop.at]} rotation={[0, prop.turn * DEG, 0]}>
-      {prop.kind === 'pizza-box' ? <PizzaBox /> : <PizzaSlice />}
+      <Piece kind={prop.kind} />
     </group>
   );
+}
+
+function Piece({ kind }: { readonly kind: SceneProp['kind'] }): React.JSX.Element {
+  switch (kind) {
+    case 'pizza-box':
+      return <PizzaBox />;
+    case 'pizza-slice':
+      return <PizzaSlice />;
+    case 'cereal-box':
+      return <SpiltBox />;
+    case 'empty-bowl':
+      return <EmptyBowl />;
+    case 'cereal-crumbs':
+      return <CerealCrumbs />;
+  }
 }
 
 const CARDBOARD = '#c99a62';

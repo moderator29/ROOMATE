@@ -8,6 +8,7 @@
 import type { BitDef } from './types.js';
 import { WAVE_1 } from './wave1.js';
 import { FITTING_BITS } from './fittings.js';
+import { BREAKFAST_BITS } from './breakfast.js';
 
 export * from './types.js';
 export * from './tuning.js';
@@ -19,12 +20,16 @@ export * from './directed.js';
 export { KITCHEN_3AM } from './kitchen3am.js';
 export * from './showcase.js';
 export * from './kitchen3amPlay.js';
+export * from './breakfast.js';
 
 /** Every bit the game ships. Waves are appended as they are built. */
 export const COMEDY_BITS: readonly BitDef[] = [...WAVE_1, ...FITTING_BITS];
 
+/** With the ones the story starts itself, which the dice never draw. */
+export const EVERY_BIT: readonly BitDef[] = [...COMEDY_BITS, ...BREAKFAST_BITS];
+
 export function bitById(id: string): BitDef | undefined {
-  return COMEDY_BITS.find((bit) => bit.id === id);
+  return EVERY_BIT.find((bit) => bit.id === id);
 }
 export * from './perform.js';
 export * from './script.js';

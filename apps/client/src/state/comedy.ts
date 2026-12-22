@@ -17,6 +17,7 @@
 import { create } from 'zustand';
 import type { ChoiceKind } from '@roomate/content';
 import type { ComedyStageMessage } from '@roomate/shared';
+import { letGoOf } from '@roomate/sim';
 import type { SoloComedy } from '../game/soloComedy.ts';
 
 /** Parts kept for the stage and the replay: the latest few bits, oldest first. */
@@ -37,6 +38,8 @@ interface ComedyStore {
   readonly keepSolo: (soloFlat: SoloComedy) => void;
   /** Start the solo flat's comedy over, for a new raccoon (`wipeSave`). */
   readonly forgetSolo: () => void;
+  /** Closes the solo flat's bit unanswered: the player let the question go by. */
+  readonly letGo: (runId: string) => void;
   /** The player's answer to the bit waiting on them. False with nobody to take it. */
   readonly answer: (runId: string, choice: ChoiceKind) => boolean;
 }
@@ -51,6 +54,18 @@ export const useComedy = create<ComedyStore>((set, get) => ({
     set(from === 'online' ? { online: answerer } : { solo: answerer }),
   keepSolo: (soloFlat) => set({ soloFlat }),
   forgetSolo: () => set({ soloFlat: null, stages: [] }),
+  letGo: (runId) => {
+    const flat = get().soloFlat;
+    if (flat === null) return;
+    const now = flat.at === null ? 0 : flat.at.day * 1440 + flat.at.minuteOfDay;
+    set({
+      soloFlat: {
+        ...flat,
+        desk: letGoOf(flat.desk, runId, Math.floor(now)),
+        breakfast: flat.breakfast === 'asked' ? 'errand' : flat.breakfast,
+      },
+    });
+  },
   answer: (runId, choice) => {
     const answerer = get().online ?? get().solo;
     if (answerer === null) return false;

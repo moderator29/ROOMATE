@@ -494,6 +494,7 @@ export const SHELL_COPY = {
   'comedy.scar.fridge-lock': 'A padlock on the fridge',
   'comedy.scar.fridge-camera': 'A camera on the fridge',
   'comedy.scar.rota-on-wall': 'A rota on the wall',
+  'comedy.scar.forms-on-fridge': 'Two forms on the fridge',
   'comedy.scar.thermostat-sign': 'A sign on the thermostat',
   'comedy.scar.smoke-stain': 'A smoke stain on the ceiling',
   'comedy.scar.bathroom-timer': 'A timer on the bathroom door',

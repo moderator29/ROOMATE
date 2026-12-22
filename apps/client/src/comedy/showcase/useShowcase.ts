@@ -1,7 +1,8 @@
 /**
- * The flat's night showcase while it plays: the 3am kitchen thief, staged
- * with the real cast (`Kitchen3amStage`), frozen on the catch for the
- * player's answer, then its ending, then control back.
+ * A scene the flat stages with bodies, while it plays: the 3am kitchen thief,
+ * and the breakfast a new raccoon's first day opens on. Staged with the real
+ * cast (`ShowcaseStage`), frozen on the question for the player's answer,
+ * then its ending, then control back.
  *
  * The local game opens it when the desk starts the night bit
  * (`startShowcase`), and while it is open the flat's own clock holds: a
@@ -15,21 +16,40 @@
  */
 
 import { create } from 'zustand';
-import type { CulpritChoice, Kitchen3amCast, PlanPoint, RippleChip } from '@roomate/content';
+import type {
+  BreakfastCast,
+  CulpritChoice,
+  Kitchen3amCast,
+  PlanPoint,
+  RippleChip,
+} from '@roomate/content';
 
 export type ShowcasePhase = 'intro' | 'choosing' | 'ending' | 'handback';
+
+/** Which scene, and who is in it. */
+export type ShowcasePlay =
+  | { readonly kind: 'kitchen-3am'; readonly cast: Kitchen3amCast }
+  | { readonly kind: 'breakfast'; readonly cast: BreakfastCast };
+
+/** What was answered. `null` is somebody who let the question go by. */
+export interface ShowcaseEnding {
+  readonly choice: CulpritChoice | null;
+  readonly landed: boolean;
+}
 
 export interface ShowcaseRun {
   readonly runId: string;
   readonly title: string;
-  readonly cast: Kitchen3amCast;
+  readonly play: ShowcasePlay;
+  /** Come back to in the middle: it opens on the question, not from the top. */
+  readonly atQuestion?: boolean;
   readonly options: readonly { readonly kind: CulpritChoice; readonly label: string }[];
 }
 
 interface ShowcaseState {
   readonly run: ShowcaseRun | null;
   readonly phase: ShowcasePhase;
-  readonly ending: { readonly choice: CulpritChoice; readonly landed: boolean } | null;
+  readonly ending: ShowcaseEnding | null;
   /** The ripple's chips, shown once the ending has played. */
   readonly chips: readonly { readonly who: string; readonly chip: RippleChip }[];
   /** Where the player stands once control is back; bumped each handback. */
@@ -38,7 +58,7 @@ interface ShowcaseState {
   readonly setPhase: (phase: ShowcasePhase) => void;
   readonly land: (
     runId: string,
-    ending: { readonly choice: CulpritChoice; readonly landed: boolean },
+    ending: ShowcaseEnding,
     chips: readonly { readonly who: string; readonly chip: RippleChip }[],
   ) => void;
   readonly close: (at: PlanPoint) => void;

@@ -33,6 +33,7 @@ import {
   MEND_WORKPLACE_ID,
   workplaceById,
   APPROACH,
+  clearedForBreakfast,
   DEAD_OF_NIGHT_HOME,
   KITCHEN_3AM,
   FLAT_3B,
@@ -80,7 +81,7 @@ import { PlaceComing } from '../perf/PlaceComing.tsx';
 import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
-import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
+import { ShowcaseStage } from '../comedy/showcase/ShowcaseStage.tsx';
 import { ShowcaseOverlay } from '../comedy/showcase/ShowcaseOverlay.tsx';
 import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { useKitchen } from '../state/kitchen.ts';
@@ -286,7 +287,8 @@ export function FlatGame({
   const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
-  const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
+  const showing = useShowcase((s) => s.run?.play.kind ?? null);
+  const showcaseOn = showing !== null && inFlat;
   const outside = sceneFor(place) === 'street';
   const onGreen = sceneFor(place) === 'green';
   const inMend = place === HOSPITAL;
@@ -313,7 +315,13 @@ export function FlatGame({
   }, []);
   /* Glasswharf, its food court and the two showrooms: Lane 11's places. */
   const inCommerce = COMMERCE_PLACES.includes(place);
-  const interior = interiorAt(place) ?? FLAT_3B;
+  const home = interiorAt(place) ?? FLAT_3B;
+  /* The first morning is played on the table, so what lives on the table is put away for it. */
+  const interior = useMemo(
+    () =>
+      showing === 'breakfast' ? { ...home, objects: clearedForBreakfast(home.objects) } : home,
+    [home, showing],
+  );
   // A brand venue's own kitchen, espresso machine or freezers (Lane 29).
   useVenueSound(place);
   // Pads when he is barefoot, shoes when the wardrobe says so (Lane 6's `feetOf`).
@@ -822,7 +830,9 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
-              {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
+              {...(showcaseOn && showing === 'kitchen-3am'
+                ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME }
+                : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
@@ -851,7 +861,7 @@ export function FlatGame({
               ) : null}
               {showcaseOn ? (
                 <>
-                  <Kitchen3amStage objects={interior.objects} />
+                  <ShowcaseStage room={interior} />
                   {/* The real larder on the fridge's shelves, not the film's stock. */}
                   <ContainerContents objects={interior.objects} />
                 </>
@@ -960,7 +970,7 @@ export function FlatGame({
         {inFlat ? (
           <>
             <ActionFeedback />
-            <DevicePanel game={game} />
+            {showcaseOn ? null : <DevicePanel game={game} />}
             {/* The object's own voice, under the interface's. */}
             <VerbSounds />
             <WorldTagLayer game={game} />
@@ -1113,7 +1123,7 @@ export function FlatGame({
         {showcaseOn || riding !== null ? null : (
           <Joystick onChange={input.setStick} side={stickSide} />
         )}
-        {inFlat ? <ShowcaseOverlay /> : null}
+        {inFlat ? <ShowcaseOverlay room={interior} /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
         <StickFlag />

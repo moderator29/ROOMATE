@@ -15,7 +15,13 @@
  * kitchen: alone, the kitchen is the player's shopping.
  */
 
-import type { CharacterId, ChoiceKind, FlatFitting, RippleChip } from '@roomate/content';
+import {
+  EVERY_BIT,
+  type CharacterId,
+  type ChoiceKind,
+  type FlatFitting,
+  type RippleChip,
+} from '@roomate/content';
 import {
   applyComedyRipple,
   answerComedy,
@@ -45,6 +51,12 @@ import {
 /** The player's actor id in the solo flat, the one the local game already uses. */
 export const SOLO_PLAYER = 'local';
 
+/**
+ * The first morning (`BREAKFAST` in content), in order: not begun, the
+ * question put, answered and out for the shopping, and home with it.
+ */
+export type Breakfast = 'owed' | 'asked' | 'errand' | 'home';
+
 /** What the solo flat keeps of its comedy between visits. */
 export interface SoloComedy {
   readonly desk: ComedyDesk;
@@ -54,6 +66,8 @@ export interface SoloComedy {
   readonly at: SimClock | null;
   /** Which of the flat's promised bits (`FLAT_SHOWCASE`) have had their turn. */
   readonly showcase: ShowcaseLog;
+  /** How far a new raccoon's first morning has got. Null in a flat that began before there was one. */
+  readonly breakfast: Breakfast | null;
 }
 
 /**
@@ -65,13 +79,14 @@ export function freshSeed(): string {
   return String(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0);
 }
 
-export function openSoloComedy(seed: string): SoloComedy {
+export function openSoloComedy(seed: string, breakfast: Breakfast | null = null): SoloComedy {
   return {
     desk: openComedyDesk(seedFromString(`${seed}:comedy`)),
     binHours: 0,
     fittings: [],
     at: null,
     showcase: NO_SHOWCASE,
+    breakfast,
   };
 }
 
@@ -153,6 +168,7 @@ export function answerSolo(
     SOLO_PLAYER,
     { runId, choice },
     { day: clock.day, minute: Math.floor(clock.minuteOfDay) },
+    EVERY_BIT,
   );
   return done.ok ? { solo: { ...solo, desk: done.desk }, answered: done.answered } : null;
 }

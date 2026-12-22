@@ -1,5 +1,5 @@
 /**
- * The night showcase's screen side: the HUD steps back for the scene, the
+ * A showcase's screen side: the HUD steps back for the scene, the
  * five answers come in from the right edge at the catch (the comedy layer's
  * own `ChoiceSheet`), and at the end the screen dips and the player is
  * handed back their raccoon where the thief ended, with the chips the
@@ -7,14 +7,14 @@
  */
 
 import { useEffect, useState } from 'react';
-import { KITCHEN_3AM_HANDBACK } from '@roomate/content';
+import { KITCHEN_3AM_HANDBACK, type InteriorDef } from '@roomate/content';
 import { useHudHidden } from '../../hud/hudHidden.ts';
 import { useComedyView } from '../useComedyView.ts';
-import { handbackPoint } from './Kitchen3amStage.tsx';
+import { handbackPoint } from './ShowcaseStage.tsx';
 import { useShowcase } from './useShowcase.ts';
 import styles from './Showcase.module.css';
 
-export function ShowcaseOverlay(): React.JSX.Element {
+export function ShowcaseOverlay({ room }: { readonly room: InteriorDef }): React.JSX.Element {
   const run = useShowcase((s) => s.run);
   const phase = useShowcase((s) => s.phase);
   const [dipped, setDipped] = useState(false);
@@ -44,7 +44,7 @@ export function ShowcaseOverlay(): React.JSX.Element {
     setDipped(true);
     const swap = window.setTimeout(() => {
       const show = useShowcase.getState();
-      const at = handbackPoint();
+      const at = handbackPoint(room);
       const chips = show.chips;
       show.close(at ?? [9.3, 2.4]);
       const view = useComedyView.getState();
@@ -54,7 +54,7 @@ export function ShowcaseOverlay(): React.JSX.Element {
     return () => {
       window.clearTimeout(swap);
     };
-  }, [phase]);
+  }, [phase, room]);
 
   return (
     <>

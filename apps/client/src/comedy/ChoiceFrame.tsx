@@ -17,6 +17,7 @@ import { prefersReducedMotion } from '../ui/index.ts';
 import { WHOLE, sceneRoom, shotOf, type Rect, type Shot } from './choiceShot.ts';
 import { cardOwed } from './cardOwed.ts';
 import { isSelf } from './names.ts';
+import { useShowcase } from './showcase/useShowcase.ts';
 import { useComedyView } from './useComedyView.ts';
 
 /** Heights up a raccoon, in metres, and half as wide as he is with his tail. */
@@ -79,7 +80,9 @@ export function ChoiceFrame({
 
   useFrame(({ camera }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    const owed = cardOwed();
+    /* The first morning has a shot of its own for the question. */
+    const directed = useShowcase.getState().run?.play.kind === 'breakfast';
+    const owed = cardOwed() && !directed;
     const now = shot.current;
     if (!owed && now === WHOLE) return;
 

@@ -15,7 +15,13 @@
  * flat is asleep, and the one blamed is the one who wanders in).
  */
 
-import { COMEDY_BITS, FLAT_SHOWCASE, type BitDef, type RoleDef } from '@roomate/content';
+import {
+  COMEDY_BITS,
+  COMEDY_TUNING,
+  FLAT_SHOWCASE,
+  type BitDef,
+  type RoleDef,
+} from '@roomate/content';
 import { createRng, nextInt } from '../core/rng.js';
 import { bitFits, startBit } from './director.js';
 import { castBit } from './cast.js';
@@ -158,4 +164,44 @@ export function startShowcase(
     };
   }
   return { desk: { ...desk, director: { ...director, rng } }, started: null };
+}
+
+/**
+ * Starts a bit the story has cast itself: no dice and no hours, because the
+ * story already knows who is in it. It is the player's answer or nobody's.
+ */
+export function startStoryBit(
+  desk: ComedyDesk,
+  scene: ComedyScene,
+  def: BitDef,
+  cast: BitRun['cast'],
+): ShowcaseStart {
+  const director = desk.director;
+  if (director.running !== null) return { desk, started: null };
+  const run = startBit(def, { cast, bystanders: [] }, scene, desk.memory, director.seed);
+  if (!run.chooserIsPlayer) return { desk, started: null };
+  return {
+    desk: {
+      ...desk,
+      director: {
+        ...director,
+        lastFiredDay: { ...director.lastFiredDay, [run.bitId]: scene.day },
+        running: run,
+      },
+    },
+    started: run,
+  };
+}
+
+/** Closes a bit nobody answered, and leaves nothing behind but the quiet after it. */
+export function letGoOf(desk: ComedyDesk, runId: string, nowMinute: number): ComedyDesk {
+  if (desk.director.running?.runId !== runId) return desk;
+  return {
+    ...desk,
+    director: {
+      ...desk.director,
+      running: null,
+      quietUntil: nowMinute + COMEDY_TUNING.quietMinutes,
+    },
+  };
 }

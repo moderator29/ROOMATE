@@ -21,6 +21,11 @@ import {
   HOME_UNIT,
   CULPRIT_CHOICES,
   bitById,
+  BREAKFAST_ROLES,
+  breakfastAnswers,
+  breakfastBitId,
+  breakfastTable,
+  castBreakfast,
   CLOCK,
   type CulpritChoice,
   DOOR_KNOCK,
@@ -142,6 +147,7 @@ import {
   showcaseDone,
   showcaseDue,
   startShowcase,
+  startStoryBit,
   stepApproach,
   stillInHand,
   takenAlong,
@@ -218,6 +224,7 @@ import {
   landSolo,
   freshSeed,
   openSoloComedy,
+  SOLO_PLAYER,
   soloScene,
   tickSolo,
   type SoloComedy,
@@ -1553,6 +1560,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /* After a reload the flat's comedy memory comes back from the save; in the tab, from the store. */
   const savedComedy =
     useComedy.getState().soloFlat === null ? (readFlatSave()?.comedy ?? null) : null;
+  /* A flat nobody has lived in yet: it opens on the breakfast, alone. */
+  const firstMorning =
+    readFlatSave() === null &&
+    useComedy.getState().soloFlat === null &&
+    state.clock.day === CLOCK.startDay;
   /* How far into this visit the player is: no scene lands on somebody still arriving. */
   let arrival: Arrival = arriveAt(options.spawn.x, options.spawn.z);
   const soloShop: SoloShop = {
@@ -1583,7 +1595,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const runId = landed.stage.runId;
     if (staged(runId) && choice !== undefined && isCulpritChoice(choice)) {
       /* The night showcase plays its own ending; the chips wait for the end of it. */
-      if (choice !== 'own-it') raidTheFridge();
+      if (choice !== 'own-it' && useShowcase.getState().run?.play.kind === 'kitchen-3am')
+        raidTheFridge();
       const chips = landed.stage.directions.flatMap((d) =>
         d.beat === 'chip' ? [{ who: d.who, chip: d.chip }] : [],
       );
@@ -1591,7 +1604,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     } else {
       useComedy.getState().receive(landed.stage);
     }
-    return landed.solo;
+    return landed.solo.breakfast === 'asked'
+      ? { ...landed.solo, breakfast: 'errand' }
+      : landed.solo;
   }
 
   /** The 3am thief ate what was oldest in the fridge: a real line out of the larder. */
@@ -1615,10 +1630,45 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * player's first minutes, and the night's 3am thief, staged with bodies.
    * Only in the flat itself: a player out on the street misses it.
    */
+  /**
+   * A new raccoon's first morning. It opens the flat: there is no wait and
+   * no arrival to sit out, because it is the arrival. Closed in the middle,
+   * it comes back on the question.
+   */
+  function startBreakfast(solo: SoloComedy): SoloComedy {
+    const you = options.playerId ?? 'boss';
+    const cast = castBreakfast(
+      you,
+      state.agents.agents.map((agent) => agent.id),
+    );
+    const def = bitById(breakfastBitId(you));
+    if (cast === null || def === undefined || breakfastTable(home.objects) === undefined) {
+      return { ...solo, breakfast: null };
+    }
+    const begun = startStoryBit(solo.desk, soloScene(soloFlat(), solo), def, {
+      [BREAKFAST_ROLES.you]: SOLO_PLAYER,
+      [BREAKFAST_ROLES.accuser]: cast.accuser,
+      [BREAKFAST_ROLES.clue]: cast.clue,
+      [BREAKFAST_ROLES.crumbs]: cast.crumbs,
+    });
+    if (begun.started === null) return solo;
+    useShowcase.getState().open({
+      runId: begun.started.runId,
+      title: def.title,
+      play: { kind: 'breakfast', cast },
+      atQuestion: solo.breakfast === 'asked',
+      options: breakfastAnswers(you),
+    });
+    return { ...solo, desk: begun.desk, breakfast: 'asked' };
+  }
+
   function startDueShowcase(solo: SoloComedy): SoloComedy {
     if (usePlace.getState().place !== HOME_UNIT || useShowcase.getState().run !== null) {
       return solo;
     }
+    if (solo.breakfast === 'owed' || solo.breakfast === 'asked') return startBreakfast(solo);
+    /* Nothing else is funny until there is something to eat. */
+    if (solo.breakfast === 'errand') return solo;
     const scene = soloScene(soloFlat(), solo);
     const due = showcaseDue(solo.showcase, scene, solo.desk.director.seed, ARRIVED_MINUTE);
     /* A promised bit keeps its own hour, but never lands the moment the flat opens. */
@@ -1649,7 +1699,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     useShowcase.getState().open({
       runId: run.runId,
       title: bitById(run.bitId)?.title ?? '',
-      cast: { thief: options.playerId ?? 'boss', owner, third: witness ?? null },
+      play: {
+        kind: 'kitchen-3am',
+        cast: { thief: options.playerId ?? 'boss', owner, third: witness ?? null },
+      },
       options: (run.setup.choice?.options ?? []).flatMap((o) =>
         isCulpritChoice(o.kind) ? [{ kind: o.kind, label: o.label }] : [],
       ),
@@ -1660,7 +1713,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
-    const before = startDueShowcase(store.soloFlat ?? savedComedy ?? openSoloComedy(playSeed));
+    const before = startDueShowcase(
+      store.soloFlat ?? savedComedy ?? openSoloComedy(playSeed, firstMorning ? 'owed' : null),
+    );
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {

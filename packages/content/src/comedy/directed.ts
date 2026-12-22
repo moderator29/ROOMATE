@@ -61,6 +61,8 @@ export interface Blocking {
   readonly held?: HandTool;
   /** Sauce round his mouth, 0 to 1 (`FaceDials.sauce`): the evidence. */
   readonly sauce?: number;
+  /** Crumbs on his chin, 0 to 1 (`Motion.crumbs`). He has not noticed. */
+  readonly crumbs?: number;
 }
 
 /** A line said over a raccoon's head, as a bubble. */
@@ -83,7 +85,7 @@ export interface DoorCue {
 /** A thing on a surface that is there until somebody takes it. */
 export interface SceneProp {
   readonly id: string;
-  readonly kind: 'pizza-box' | 'pizza-slice';
+  readonly kind: 'pizza-box' | 'pizza-slice' | 'cereal-box' | 'empty-bowl' | 'cereal-crumbs';
   readonly at: readonly [number, number, number];
   /** Degrees about y. */
   readonly turn: number;

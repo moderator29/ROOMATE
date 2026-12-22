@@ -73,6 +73,8 @@ export const soloComedySchema = z.object({
     .nullable(),
   /* Older saves have none: the flat has had no showcase yet. */
   showcase: z.object({ nightDay: z.number().int().min(-1), opened: z.boolean() }).optional(),
+  /* A flat that began before there was a first morning never gets one. */
+  breakfast: z.enum(['owed', 'asked', 'errand', 'home']).nullish(),
 });
 
 export type SoloComedySave = z.infer<typeof soloComedySchema>;
@@ -88,6 +90,7 @@ export function toComedySave(solo: SoloComedy): SoloComedySave {
     fittings: solo.fittings,
     at: solo.at,
     showcase: solo.showcase,
+    breakfast: solo.breakfast,
   };
 }
 
@@ -104,6 +107,7 @@ export function fromComedySave(saved: SoloComedySave): SoloComedy {
     fittings: saved.fittings,
     at: saved.at,
     showcase: saved.showcase ?? NO_SHOWCASE,
+    breakfast: saved.breakfast ?? null,
   };
 }
 

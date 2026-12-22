@@ -54,7 +54,7 @@ export const CLOCK = {
    * evening and the day's recap.
    */
   startDay: 1,
-  startHour: 14,
+  startHour: 8,
   /**
    * Phase boundaries, as the hour each phase begins. Night wraps midnight,
    * which is why it is last and why `nightStart` is the largest number.

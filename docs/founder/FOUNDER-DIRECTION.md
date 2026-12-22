@@ -1,4 +1,11 @@
-# The founder's direction (live, 15 December 2026)
+# The founder's direction (live, 22 December 2026)
+
+**Newest first. 22 December:** a transformation of the whole game, not a tidy-up. He rates it 2 to 2.5 out of 10 and wants 8 everywhere, and to be "in awe" when he next enters. Biggest problem: how raccoons move and do things, sleeping above all. Then every screen premium and compact, the first screens and character creation rebuilt, camera and zoom, the "moves by itself" fault, shops and wardrobe wired to real money, a living city with new homes and shops, a richer map, and a clean-up of everything that looks machine-made. Phones first, tablet, desktop and Steam at the same level, never slower, never `main` without his word. We stay on the web engine. His words: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`; the working brief: `docs/team/TRANSFORMATION.md`.
+
+**21 December:** the phone is held upright; nothing asks for a turn; raccoons are read, not heard.
+
+The page below is from 15 December and still holds where it does not disagree.
+
 
 This is the one page that sums up what the founder wants **now**. His own
 words are in `docs/refs/chat-prompts/` and win over this summary. When he

@@ -225,10 +225,17 @@ Off, for faults of their own: the Cook (6), the Student (7), the Tech Bro (7).
 Left on the list: the Freeloader, Crypto Degen, Rider, Nurse and Banker, 8
 standing but **7 walking**. In a stride a thin dark slit stands out each side
 of the back collar. It is on every wearer, so it is the cloth, not the fit,
-and it is not fixed. The likely cause, measured but not yet proven by a fix:
-the dark sheet that closes the neck hole is flat, 0.38 wide and held by the
-chest bone alone, while the collar round it moves with the shoulders, so its
-edge comes through. The suit is not ready to release until it is gone.
+and it was fixed after these sheets.
+
+**The slit, proven and fixed.** The dark sheet that closes the neck hole was
+cut too big: its edge took the nearest cloth corner in a band of heights, not
+the cloth at its own height, and stood 12 to 35 mm outside the jacket behind
+the shoulders, standing as well as walking. Held stiff by the chest bone it
+moved against the collar too, but that was the smaller part. Its edge now stops
+just short of the cloth at its own height and is moved by that same cloth. On
+the game's own idle and walk it stands 0.0 mm out on all five
+(`liftedStride.test.ts`: five of five fail on the old file). Not yet seen on
+the merged walk, so the scores above stand until it is shot.
 
 ## Which of the 103 inventory items this method can make
 

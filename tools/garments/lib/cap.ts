@@ -72,14 +72,80 @@ export function levelEdge(
 
 /** Sides of the dark floor under a collar. */
 const PLUG_SIDES = 20;
-/** Cloth this near its height is what the floor reaches out to. */
-const PLUG_BAND = 0.04;
+/** The floor stops this far short of the cloth, so its edge is never on the outside of it. */
+const PLUG_SHORT = 0.014;
+
+/** Where the cloth crosses a level, going one way out from a point: how far, and what moves it there. */
+interface Crossing {
+  readonly far: number;
+  readonly moved: ReadonlyMap<number, number>;
+}
+
+/** The nearest cloth in each direction out from `neck`, at one height. */
+function clothAround(
+  cloth: ClothArrays,
+  neck: readonly number[],
+  height: number,
+  angles: readonly number[],
+): (Crossing | undefined)[] {
+  const nearest = new Array<Crossing | undefined>(angles.length).fill(undefined);
+  const place = (v: number, axis: number): number => cloth.position[v * 3 + axis] ?? 0;
+  for (let t = 0; t < cloth.index.length; t += 3) {
+    /* The line the level draws across this triangle: its two ends, each on one edge. */
+    const ends: { x: number; z: number; a: number; b: number; share: number }[] = [];
+    for (let e = 0; e < 3; e += 1) {
+      const a = cloth.index[t + e] ?? 0;
+      const b = cloth.index[t + ((e + 1) % 3)] ?? 0;
+      const over = place(a, 1) - height;
+      const under = place(b, 1) - height;
+      if (over < 0 === under < 0) continue;
+      const share = over / (over - under);
+      ends.push({
+        x: place(a, 0) + (place(b, 0) - place(a, 0)) * share - (neck[0] ?? 0),
+        z: place(a, 2) + (place(b, 2) - place(a, 2)) * share - (neck[2] ?? 0),
+        a,
+        b,
+        share,
+      });
+    }
+    const [from, to] = ends;
+    if (from === undefined || to === undefined) continue;
+    angles.forEach((angle, side) => {
+      const x = Math.cos(angle);
+      const z = Math.sin(angle);
+      const alongX = to.x - from.x;
+      const alongZ = to.z - from.z;
+      const across = z * alongX - x * alongZ;
+      if (Math.abs(across) < 1e-9) return;
+      const far = (from.z * alongX - from.x * alongZ) / across;
+      const on = (x * from.z - z * from.x) / across;
+      if (far <= 0 || on < 0 || on > 1 || far >= (nearest[side]?.far ?? Infinity)) return;
+      const moved = new Map<number, number>();
+      const add = (v: number, part: number): void => {
+        for (let k = 0; k < 4; k += 1) {
+          const joint = cloth.joint[v * 4 + k] ?? 0;
+          moved.set(joint, (moved.get(joint) ?? 0) + (cloth.weight[v * 4 + k] ?? 0) * part);
+        }
+      };
+      for (const [end, part] of [
+        [from, 1 - on],
+        [to, on],
+      ] as const) {
+        add(end.a, (1 - end.share) * part);
+        add(end.b, end.share * part);
+      }
+      nearest[side] = { far, moved };
+    });
+  }
+  return nearest;
+}
 
 /**
  * A dark floor inside a collar, under the throat: looking down past a chin,
  * the inside of a shirt and not the ground. A collar's edge is no clean loop
  * (lapels, a shirt, a tie), so it is a disc of its own, out to the cloth all
- * round. Moved by the chest, and marked as a cap like the rest.
+ * round. Its middle is moved by the chest, and its edge by the cloth it stops
+ * at, so it never comes through a jacket. Marked as a cap like the rest.
  */
 export function plugCollar(
   cloth: ClothArrays,
@@ -88,31 +154,31 @@ export function plugCollar(
   height: number,
   darkUv: readonly [number, number],
 ): void {
-  const reach = new Array<number>(PLUG_SIDES).fill(Infinity);
-  for (let v = 0; v < cloth.position.length / 3; v += 1) {
-    if (Math.abs((cloth.position[v * 3 + 1] ?? 0) - height) > PLUG_BAND) continue;
-    const x = (cloth.position[v * 3] ?? 0) - (neck[0] ?? 0);
-    const z = (cloth.position[v * 3 + 2] ?? 0) - (neck[2] ?? 0);
-    const side = Math.floor(((Math.atan2(z, x) / (2 * Math.PI) + 1) % 1) * PLUG_SIDES);
-    reach[side] = Math.min(reach[side] ?? Infinity, Math.hypot(x, z));
-  }
-  const known = reach.filter((far) => far < Infinity);
-  if (known.length === 0) return;
-  const least = Math.min(...known);
-  const add = (x: number, z: number): number => {
+  const angles = Array.from(
+    { length: PLUG_SIDES },
+    (_, side) => ((side + 0.5) / PLUG_SIDES) * 2 * Math.PI,
+  );
+  const around = clothAround(cloth, neck, height, angles);
+  const least = Math.min(...around.map((at) => at?.far ?? Infinity));
+  if (least === Infinity) return;
+  const add = (x: number, z: number, moved: ReadonlyMap<number, number>): number => {
     const at = cloth.position.length / 3;
     cloth.position.push((neck[0] ?? 0) + x, height, (neck[2] ?? 0) + z);
     cloth.normal.push(0, 1, 0);
     cloth.uv.push(darkUv[0], darkUv[1]);
-    cloth.joint.push(chest, 0, 0, 0);
-    cloth.weight.push(1, 0, 0, 0);
+    const top = [...moved].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const total = top.reduce((sum, [, weight]) => sum + weight, 0) || 1;
+    for (let k = 0; k < 4; k += 1) {
+      cloth.joint.push(top[k]?.[0] ?? 0);
+      cloth.weight.push((top[k]?.[1] ?? 0) / total);
+    }
     return at;
   };
-  const centre = add(0, 0);
-  const ring = reach.map((far, side) => {
-    const angle = ((side + 0.5) / PLUG_SIDES) * 2 * Math.PI;
-    const out = far < Infinity ? far : least;
-    return add(Math.cos(angle) * out, Math.sin(angle) * out);
+  const stiff = new Map([[chest, 1]]);
+  const centre = add(0, 0, stiff);
+  const ring = angles.map((angle, side) => {
+    const out = Math.max((around[side]?.far ?? least) - PLUG_SHORT, 0);
+    return add(Math.cos(angle) * out, Math.sin(angle) * out, around[side]?.moved ?? stiff);
   });
   for (let i = 0; i < PLUG_SIDES; i += 1)
     cloth.index.push(centre, ring[(i + 1) % PLUG_SIDES] ?? 0, ring[i] ?? 0);

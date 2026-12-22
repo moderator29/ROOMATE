@@ -9,18 +9,29 @@
 import {
   GREEN_BENCHES,
   GREEN_DUCKS,
+  GREEN_JETTY,
+  GREEN_LOOP,
   GREEN_PATROL,
   GREEN_PLAN,
   GREEN_SEAT,
+  GREEN_SHORE,
   GREEN_TREES,
   GREEN_TUBS,
+  GREEN_WALK,
+  GREEN_WINTER,
   greenBearing,
+  greenCurve,
+  greenDistance,
+  greenHouse,
+  greenInside,
   greenPoint,
   type GreenPoint,
+  type GreenSpot,
   type SpeciesId,
   type TowerFacade,
 } from '@roomate/content';
 import type { Bounds, Obstacles } from '@roomate/sim';
+import type { Plume } from './Smoke.tsx';
 import {
   towerBoxes,
   type CameraBlocker,
@@ -32,10 +43,8 @@ import { fbm2, hash2 } from '../districts/noise.ts';
 
 const G = GREEN_PLAN;
 
-export interface P {
-  readonly x: number;
-  readonly z: number;
-}
+/** A point on the ground. */
+export type P = GreenSpot;
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const ease = (from: number, to: number, v: number): number => {
@@ -43,160 +52,19 @@ const ease = (from: number, to: number, v: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** A Catmull-Rom curve through the points, `each` pieces between two of them. */
-export function curve(points: readonly P[], closed: boolean, each = 8): P[] {
-  const n = points.length;
-  const at = (i: number): P => {
-    const index = closed ? ((i % n) + n) % n : Math.min(n - 1, Math.max(0, i));
-    return points[index] ?? { x: 0, z: 0 };
-  };
-  const out: P[] = [];
-  const spans = closed ? n : n - 1;
-  for (let i = 0; i < spans; i++) {
-    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    for (let k = 0; k < each; k++) {
-      const t = k / each;
-      const blend = (p: number, q: number, r: number, s: number): number =>
-        0.5 *
-        (2 * q +
-          (r - p) * t +
-          (2 * p - 5 * q + 4 * r - s) * t * t +
-          (3 * q - p - 3 * r + s) * t * t * t);
-      out.push({ x: blend(a.x, b.x, c.x, d.x), z: blend(a.z, b.z, c.z, d.z) });
-    }
-  }
-  if (!closed) out.push(at(n - 1));
-  return out;
-}
-
-/** Metres from a point to a line of points. */
-export function distanceTo(line: readonly P[], closed: boolean, x: number, z: number): number {
-  let best = Infinity;
-  const last = closed ? line.length : line.length - 1;
-  for (let i = 0; i < last; i++) {
-    const a = line[i];
-    const b = line[(i + 1) % line.length];
-    if (a === undefined || b === undefined) continue;
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    const length = dx * dx + dz * dz;
-    const t =
-      length === 0 ? 0 : Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / length));
-    const ex = x - a.x - dx * t;
-    const ez = z - a.z - dz * t;
-    best = Math.min(best, ex * ex + ez * ez);
-  }
-  return Math.sqrt(best);
-}
-
-function inside(line: readonly P[], x: number, z: number): boolean {
-  let odd = false;
-  for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
-    const a = line[i];
-    const b = line[j];
-    if (a === undefined || b === undefined) continue;
-    if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd;
-  }
-  return odd;
-}
-
-export const SHORE: readonly P[] = curve(
-  G.shore.map((point) => greenPoint(point)),
-  true,
-);
-
-/** The path round the lake: the shore, pushed outward and smoothed. */
-export const LOOP: readonly P[] = (() => {
-  const pushed = SHORE.map((p, i): P => {
-    const a = SHORE[(i + SHORE.length - 5) % SHORE.length] ?? p;
-    const b = SHORE[(i + 5) % SHORE.length] ?? p;
-    const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    const nx = (b.z - a.z) / length;
-    const nz = -(b.x - a.x) / length;
-    const out = inside(SHORE, p.x + nx, p.z + nz) ? -1 : 1;
-    return { x: p.x + nx * out * G.loop.out, z: p.z + nz * out * G.loop.out };
-  });
-  /* Behind the boathouse, not through it: the path takes the landward side. */
-  const h = house();
-  const kept = pushed.filter((p) => {
-    const l = h.local(p.x, p.z);
-    return !(Math.abs(l.x) < 7.6 && l.z < 7 && l.z > -13);
-  });
-  const back = curve(
-    [
-      [9.6, -3],
-      [8.3, -6.6],
-      [7.8, -10.4],
-      [6.3, -13.8],
-      [3.6, -15.8],
-      [1.4, -17.2],
-    ].map(([x = 0, z = 0]) => h.world(x, z)),
-    false,
-    4,
-  );
-  /* Put the detour where the shore's own points were taken out. */
-  let cut = 0;
-  let widest = 0;
-  kept.forEach((p, i) => {
-    const next = kept[(i + 1) % kept.length] ?? p;
-    const gap = Math.hypot(next.x - p.x, next.z - p.z);
-    if (gap > widest) {
-      widest = gap;
-      cut = i;
-    }
-  });
-  const from = kept[cut];
-  const first = back[0];
-  const last = back[back.length - 1];
-  if (from === undefined || first === undefined || last === undefined) return kept;
-  const forward =
-    Math.hypot(from.x - first.x, from.z - first.z) < Math.hypot(from.x - last.x, from.z - last.z);
-  const detour = forward ? back : [...back].reverse();
-  const coarse = [...kept.slice(0, cut + 1), ...detour, ...kept.slice(cut + 1)];
-  let line: P[] = coarse;
-  for (let pass = 0; pass < 3; pass++) {
-    line = line.map((p, i) => {
-      const a = line[(i + line.length - 1) % line.length] ?? p;
-      const b = line[(i + 1) % line.length] ?? p;
-      return { x: (a.x + 2 * p.x + b.x) / 4, z: (a.z + 2 * p.z + b.z) / 4 };
-    });
-  }
-  return line;
-})();
-
-export const WALK: readonly P[] = curve(
-  G.walk.through.map((point) => greenPoint(point)),
-  false,
-);
-
-/** The boathouse's own frame: +x to its right, +z out over the lake from its front. */
-export function house(): {
-  readonly at: P;
-  readonly turn: number;
-  readonly world: (x: number, z: number) => P;
-  readonly local: (x: number, z: number) => P;
-} {
-  const at = greenPoint(G.boathouse.at);
-  const turn = greenBearing(Math.PI + G.boathouse.turn);
-  const sin = Math.sin(turn);
-  const cos = Math.cos(turn);
-  return {
-    at,
-    turn,
-    world: (x, z) => ({ x: at.x + x * cos + z * sin, z: at.z - x * sin + z * cos }),
-    local: (x, z) => {
-      const dx = x - at.x;
-      const dz = z - at.z;
-      return { x: dx * cos - dz * sin, z: dx * sin + dz * cos };
-    },
-  };
-}
+/* The park's lines come from content, so the map draws the paths that are here. */
+export const curve = greenCurve;
+export const distanceTo = greenDistance;
+export const house = greenHouse;
+export const SHORE = GREEN_SHORE;
+export const LOOP = GREEN_LOOP;
+export const WALK = GREEN_WALK;
 
 const ISLET = greenPoint(G.islet.at);
 
 /** Metres from the shore: over the water negative, on land (the islet too) positive. */
 export function shoreDistance(x: number, z: number): number {
-  const lake = distanceTo(SHORE, true, x, z) * (inside(SHORE, x, z) ? -1 : 1);
+  const lake = distanceTo(SHORE, true, x, z) * (greenInside(SHORE, x, z) ? -1 : 1);
   return Math.max(lake, G.islet.radius - Math.hypot(x - ISLET.x, z - ISLET.z));
 }
 
@@ -228,7 +96,7 @@ function shaped(x: number, z: number): number {
 
 /** The ground is a grid: even over the park, opening out towards the horizon. */
 export const GRID = (() => {
-  const step = 2;
+  const step = 2.4;
   const axis = (min: number, max: number): number[] => {
     const out: number[] = [];
     for (let v = min; v <= max; v += step) out.push(v);
@@ -303,12 +171,22 @@ export function pathDistance(x: number, z: number): number {
   return Math.min(distanceTo(WALK, false, x, z), distanceTo(LOOP, true, x, z));
 }
 
+/** Whether a point of the boathouse's frame is on the jetty, `inset` metres in from its edges. */
+function onJetty(l: P, inset = 0): boolean {
+  return (
+    Math.abs(l.x - GREEN_JETTY.x) < GREEN_JETTY.width / 2 - inset &&
+    l.z >= GREEN_JETTY.from - 0.6 &&
+    l.z < GREEN_JETTY.to - inset
+  );
+}
+
 /** The deck, the jetty and the bridge stand over the water: where they are, and how high. */
 export function floorAt(x: number, z: number): number {
   const h = house().local(x, z);
   const b = G.boathouse;
   if (Math.abs(h.x) < b.width / 2 && h.z <= 0 && h.z > -b.depth) return b.floor;
   if (Math.abs(h.x) < b.deck.width / 2 && h.z > 0 && h.z < b.deck.depth) return b.floor;
+  if (onJetty(h)) return b.floor - 0.13;
   return groundAt(x, z);
 }
 
@@ -326,9 +204,13 @@ function onOval(
   return { ...here, facing: Math.atan2(next.x - here.x, next.z - here.z) };
 }
 
-export function tubAt(index: number, seconds: number): ReturnType<typeof onOval> {
+export function tubAt(index: number, seconds: number, winter = false): ReturnType<typeof onOval> {
   const tub = GREEN_TUBS[index];
   if (tub === undefined) return { x: 0, z: 0, facing: 0 };
+  if (winter) {
+    const quick = seconds * GREEN_WINTER.skates.quicker;
+    return onOval(tub.at, tub.round, tub.start + (quick / tub.seconds) * Math.PI * 2);
+  }
   return onOval(tub.at, tub.round, tub.start + (seconds / tub.seconds) * Math.PI * 2);
 }
 
@@ -362,6 +244,93 @@ export function patrolAt(seconds: number): DuckAt[] {
   return Array.from({ length: GREEN_PATROL.count }, (_, k): DuckAt => {
     const turn = 1.9 + (seconds / GREEN_PATROL.seconds) * Math.PI * 2 - k * 1.05;
     return { ...onOval(GREEN_PATROL.at, GREEN_PATROL.round, turn), lead: k === 0 };
+  });
+}
+
+/** The hole in the ice, in the district's metres. */
+export const HOLE = { ...greenPoint(GREEN_WINTER.hole.at), radius: GREEN_WINTER.hole.radius };
+
+/** The queue for it: from the hole back to the walk. */
+export const QUEUE: readonly P[] = curve(
+  GREEN_WINTER.queue.line.map((point) => greenPoint(point)),
+  false,
+  6,
+);
+
+/** A place so many metres along the queue, facing the hole, and `aside` metres to the left of it. */
+function inQueue(metres: number, aside = 0): { x: number; z: number; facing: number } {
+  let left = Math.max(0, metres);
+  for (let i = 0; i < QUEUE.length - 1; i++) {
+    const a = QUEUE[i];
+    const b = QUEUE[i + 1];
+    if (a === undefined || b === undefined) break;
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    if (left <= length || i === QUEUE.length - 2) {
+      const t = left / length;
+      const facing = Math.atan2(a.x - b.x, a.z - b.z);
+      return {
+        x: a.x + (b.x - a.x) * t + Math.cos(facing) * aside,
+        z: a.z + (b.z - a.z) * t - Math.sin(facing) * aside,
+        facing,
+      };
+    }
+    left -= length;
+  }
+  return { ...HOLE, facing: 0 };
+}
+
+export interface QueueDuck extends DuckAt {
+  /** In the bath, waiting (and maybe shuffling up), or running back to the end. */
+  readonly doing: 'bathing' | 'waiting' | 'running';
+  /** Ground speed, metres a second, for the waddle. */
+  readonly pace: number;
+}
+
+/**
+ * The ducks and their bath: one in it, one hurrying back to the end, the
+ * rest in line. When a turn is up the head of the queue goes in and the
+ * others close up one after another, front to back, as queues do. Nobody
+ * ever appears or vanishes: the same ducks go round for as long as it runs.
+ */
+export function queueAt(seconds: number): QueueDuck[] {
+  const { ducks, apart, turn, aside } = GREEN_WINTER.queue;
+  const waiting = ducks - 2;
+  const quick = (from: number, to: number, f: number, start: number, length: number): number =>
+    lerp(from, to, ease(start, start + length, f));
+  return Array.from({ length: ducks }, (_, k): QueueDuck => {
+    const age = (((seconds / turn + k) % ducks) + ducks) % ducks;
+    const stage = Math.floor(age);
+    const f = age - stage;
+    if (stage < waiting) {
+      const slot = waiting - 1 - stage;
+      const start = 0.05 + slot * 0.022;
+      const at = inQueue(0.5 + quick(slot + 1, slot, f, start, 0.12) * apart);
+      const moving = f > start && f < start + 0.12;
+      return { ...at, lead: false, doing: 'waiting', pace: moving ? 1 : 0 };
+    }
+    if (stage === waiting) {
+      /* In he goes, and round once, slowly, to be sure of both sides. */
+      const edge = inQueue(0.5);
+      /* Out on the far side: the next one is already standing where he went in. */
+      const exit = inQueue(0.5, aside);
+      const into = ease(0.02, 0.14, f);
+      const out = ease(0.9, 1, f);
+      const spin = edge.facing + f * Math.PI * 2;
+      const middle = { x: HOLE.x + Math.sin(spin) * 0.35, z: HOLE.z + Math.cos(spin) * 0.35 };
+      return {
+        x: lerp(lerp(edge.x, middle.x, into), exit.x, out),
+        z: lerp(lerp(edge.z, middle.z, into), exit.z, out),
+        facing: edge.facing + ease(0.14, 0.9, f) * Math.PI * 2 + out * Math.PI,
+        lead: true,
+        doing: 'bathing',
+        pace: into < 1 || out > 0 ? 1 : 0,
+      };
+    }
+    /* Back to the end of the line, faster than he meant to. */
+    const far = 0.5 + waiting * apart;
+    const at = inQueue(lerp(0.5, far, ease(0, 1, f)), aside * (1 - ease(0.9, 1, f)));
+    const turned = 1 - ease(0.95, 1, f);
+    return { ...at, facing: at.facing + turned * Math.PI, lead: true, doing: 'running', pace: 2.4 };
   });
 }
 
@@ -530,7 +499,7 @@ export function beside(aheadBy: number, right: number): P {
 }
 
 /** Everything low: beds beside the walk, reeds at the water, shrubs at the boathouse. */
-export function greenBeds(): PlantRecord[] {
+export function greenBeds(winter = false): PlantRecord[] {
   const out: PlantRecord[] = [];
   let seed = 4000;
   const add = (species: SpeciesId, p: P, height: number, spread: number): void => {
@@ -539,7 +508,7 @@ export function greenBeds(): PlantRecord[] {
     out.push(plant(species, p.x, p.z, height * grown, spread * grown, seed));
   };
   /* Behind the flowers of each bed: lavender, then something taller and looser. */
-  for (const bed of BEDS) {
+  for (const bed of winter ? [] : BEDS) {
     for (let a = bed.from + 0.1; a < bed.to; a += 0.5) {
       const off = G.walk.width / 2 + 1.25;
       add('lavender', beside(a, bed.side * off), 0.5, 0.6);
@@ -570,7 +539,12 @@ export function greenBeds(): PlantRecord[] {
   /* Round the boathouse's landward sides. */
   const h = house();
   for (let k = 0; k < 9; k++) {
-    add(k % 2 === 0 ? 'hydrangea' : 'round-box', h.world(5.1, -2.2 - k * 1.02), 0.72, 0.8);
+    add(
+      k % 2 === 0 && !winter ? 'hydrangea' : 'round-box',
+      h.world(5.1, -2.2 - k * 1.02),
+      0.72,
+      0.8,
+    );
   }
   return out;
 }
@@ -581,6 +555,12 @@ export interface GreenPerson extends P {
   readonly seatY?: number;
   readonly floorY: number;
 }
+
+/** The park's board beside the walk. */
+export const BOARD = { at: [8.2, 2.3], look: Math.PI + 0.2 } as const;
+
+/** The bandstand: which way it opens, off the arrival's own bearing, and how high its floor is. */
+export const BANDSTAND = { look: Math.PI, floor: G.islet.height + 0.53 } as const;
 
 /** The rug on the lawn: a picnic for two, off the walk to the left. */
 export const RUG = { ...greenPoint([15.4, -5.6]), turn: 0.5 } as const;
@@ -594,8 +574,22 @@ export const DECK_TABLES: readonly P[] = [
 ];
 
 /** Everybody who stays where they are: on the benches, the rug, the deck and the bandstand. */
-export function greenPeople(): GreenPerson[] {
+export function greenPeople(winter = false): GreenPerson[] {
   const out: GreenPerson[] = [];
+  /* The band, standing as the frost found them. */
+  if (winter) {
+    const stage = greenPoint(G.islet.at);
+    const turn = greenBearing(BANDSTAND.look);
+    for (const player of GREEN_WINTER.band) {
+      out.push({
+        x: stage.x + player.x * Math.cos(turn) + player.z * Math.sin(turn),
+        z: stage.z - player.x * Math.sin(turn) + player.z * Math.cos(turn),
+        facing: turn,
+        activity: 'standing',
+        floorY: BANDSTAND.floor,
+      });
+    }
+  }
   GREEN_BENCHES.forEach((bench, i) => {
     const at = greenPoint(bench.at);
     const facing = greenBearing(bench.look);
@@ -610,10 +604,12 @@ export function greenPeople(): GreenPerson[] {
       });
     }
   });
-  for (const [dx, dz, look] of [
-    [-0.45, 0.1, 1.2],
-    [0.5, -0.1, -1.4],
-  ] as const) {
+  for (const [dx, dz, look] of winter
+    ? []
+    : ([
+        [-0.45, 0.1, 1.2],
+        [0.5, -0.1, -1.4],
+      ] as const)) {
     out.push({
       x: RUG.x + dx,
       z: RUG.z + dz,
@@ -671,7 +667,7 @@ export const WALKERS: readonly { readonly from: number; readonly speed: number }
 ).map(([point, speed, behind]) => ({ from: alongLoop(point) + behind, speed }));
 
 /** Solid things, and the lake as a stack of strips a raccoon slides along. */
-export function greenObstacles(): Obstacles {
+export function greenObstacles(winter = false): Obstacles {
   const boxes: Bounds[] = [];
   const strip = 1;
   for (let z = -90; z < 60; z += strip) {
@@ -690,6 +686,7 @@ export function greenObstacles(): Obstacles {
   };
   for (const tree of greenTrees()) post(tree, 0.34);
   for (const bench of GREEN_BENCHES) post(greenPoint(bench.at), 0.55);
+  if (winter) post(greenPoint(GREEN_WINTER.snowcoon.at), 0.4);
   const h = house();
   const b = G.boathouse;
   /* The boathouse stands at an angle: its walls are a run of small boxes. */
@@ -723,6 +720,7 @@ export function wetAt(x: number, z: number): boolean {
   if (shoreAt(x, z) > -0.25) return false;
   const l = house().local(x, z);
   const b = G.boathouse;
+  if (onJetty(l, 0.1)) return false;
   return !(Math.abs(l.x) < b.deck.width / 2 - 0.35 && l.z < b.deck.depth - 0.35 && l.z > -b.depth);
 }
 
@@ -777,4 +775,51 @@ export function greenTowers(): readonly TowerBox[] {
       storey,
     });
   });
+}
+
+/** What gives off smoke or steam: the chimney always; the cups, the coals and the bath in the cold. */
+export function greenPlumes(winter: boolean): readonly Plume[] {
+  const h = house();
+  const b = G.boathouse;
+  const half = b.width / 2;
+  const top = b.floor + b.eaves + half * Math.tan(b.pitch) + 1.15;
+  const chimney = h.world(half * 0.56, -b.depth + 1.6);
+  const out: Plume[] = [
+    {
+      ...chimney,
+      y: top,
+      puffs: winter ? 26 : 12,
+      life: 7,
+      rise: 5.2,
+      size: 1.5,
+      thick: winter ? 0.62 : 0.3,
+    },
+  ];
+  if (!winter) return out;
+  for (const table of DECK_TABLES) {
+    const p = h.world(table.x + 0.2, table.z);
+    out.push({ ...p, y: b.floor + 0.68, puffs: 5, life: 2.6, rise: 0.75, size: 0.26, thick: 0.5 });
+  }
+  for (const x of [-2.9, 3.1]) {
+    out.push({
+      ...h.world(x, 1.5),
+      y: b.floor + 0.62,
+      puffs: 5,
+      life: 3,
+      rise: 1.3,
+      size: 0.4,
+      thick: 0.22,
+    });
+  }
+  out.push({
+    x: HOLE.x,
+    z: HOLE.z,
+    y: G.water.level,
+    puffs: 9,
+    life: 4,
+    rise: 0.9,
+    size: 0.8,
+    thick: 0.3,
+  });
+  return out;
 }

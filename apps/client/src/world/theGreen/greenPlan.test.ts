@@ -6,22 +6,28 @@ import {
   GREEN_PLAN,
   GREEN_SEAT,
   GREEN_TUBS,
+  GREEN_WINTER,
   greenPoint,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
 import { layTexture } from './build.ts';
 import {
+  BANDSTAND,
   ducksAt,
   floorAt,
   greenBeds,
   greenObstacles,
   greenPeople,
+  greenPlumes,
   greenTrees,
   groundAt,
+  HOLE,
   house,
   LOOP,
   patrolAt,
   pathDistance,
+  QUEUE,
+  queueAt,
   shoreAt,
   tubAt,
   WALK,
@@ -107,12 +113,115 @@ describe('The Green', () => {
     }
   });
 
-  it('names every path once', () => {
+  it('follows the season: flowers and picnics in summer, the band and the snow raccoon in winter', () => {
+    const species = (winter: boolean): Set<string> =>
+      new Set(greenBeds(winter).map((p) => p.species));
+    expect(species(false).has('lavender')).toBe(true);
+    expect(species(true).has('lavender')).toBe(false);
+    expect(species(true).has('hydrangea')).toBe(false);
+    const onStage = (winter: boolean): number =>
+      greenPeople(winter).filter((p) => p.floorY === BANDSTAND.floor).length;
+    expect(onStage(false)).toBe(0);
+    expect(onStage(true)).toBe(GREEN_WINTER.band.length);
+    expect(greenPlumes(true).length).toBeGreaterThan(greenPlumes(false).length);
+    const built = greenPoint(GREEN_WINTER.snowcoon.at);
+    expect(isWalkable(built.x, built.z, RADIUS, greenObstacles(true))).toBe(false);
+    expect(isWalkable(built.x, built.z, RADIUS, greenObstacles(false))).toBe(true);
+  });
+
+  it('leaves the walk and the lake path open in winter too', () => {
+    const winter = greenObstacles(true);
+    for (const p of [...WALK.slice(20), ...LOOP]) {
+      expect(isWalkable(p.x, p.z, RADIUS, winter)).toBe(true);
+    }
+  });
+
+  it('keeps the skating tubs out of the ducks’ hole, on the ice and off the deck', () => {
+    const b = GREEN_PLAN.boathouse;
+    for (const t of TIMES) {
+      GREEN_TUBS.forEach((_, i) => {
+        const tub = tubAt(i, t, true);
+        expect(Math.hypot(tub.x - HOLE.x, tub.z - HOLE.z)).toBeGreaterThan(HOLE.radius + 1);
+        expect(shoreAt(tub.x, tub.z)).toBeLessThan(-1);
+        const l = house().local(tub.x, tub.z);
+        expect(Math.abs(l.x) < b.deck.width / 2 + 1 && l.z < b.deck.depth + 1).toBe(false);
+      });
+    }
+  });
+
+  it('cuts the hole in the lake, clear of the shore', () => {
+    expect(shoreAt(HOLE.x, HOLE.z)).toBeLessThan(-HOLE.radius);
+  });
+
+  it('runs one bath, one queue, and the same ducks for ever', () => {
+    let before = queueAt(0);
+    expect(before.length).toBe(GREEN_WINTER.queue.ducks);
+    for (let t = 0.1; t < GREEN_WINTER.queue.turn * GREEN_WINTER.queue.ducks * 1.1; t += 0.1) {
+      const now = queueAt(t);
+      expect(now.filter((d) => d.doing === 'bathing').length).toBeLessThanOrEqual(1);
+      now.forEach((duck, i) => {
+        const was = before[i];
+        if (was === undefined) throw new Error('A duck went missing.');
+        /* Nobody jumps: a tenth of a second is never more than half a metre. */
+        expect(
+          Math.hypot(duck.x - was.x, duck.z - was.z),
+          `duck ${String(i)} at ${String(t)}`,
+        ).toBeLessThan(0.5);
+      });
+      before = now;
+    }
+  });
+
+  it('has room for the whole queue on its line', () => {
+    const { ducks, apart } = GREEN_WINTER.queue;
+    let long = 0;
+    QUEUE.forEach((p, i) => {
+      const next = QUEUE[i + 1];
+      if (next !== undefined) long += Math.hypot(next.x - p.x, next.z - p.z);
+    });
+    expect(0.5 + (ducks - 2) * apart).toBeLessThan(long);
+  });
+
+  it('keeps the queue a queue: waiting ducks never stand on each other', () => {
+    for (const t of TIMES) {
+      const waiting = queueAt(t).filter((d) => d.doing === 'waiting');
+      waiting.forEach((a, i) => {
+        for (const b of waiting.slice(i + 1))
+          expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.45);
+      });
+    }
+  });
+
+  it('names every path once, short enough for a direction', () => {
     const names = GREEN_PATHS.map((path) => path.name);
     expect(new Set(names).size).toBe(names.length);
+    for (const name of names) expect(name.length).toBeLessThanOrEqual(16);
+  });
+
+  it('joins every path to the loop, and closes the loop', () => {
+    const loop = GREEN_PATHS.find((path) => path.kind === 'loop')?.points ?? [];
+    expect(loop[0]).toEqual(loop[loop.length - 1]);
     for (const path of GREEN_PATHS) {
-      expect(path.name.length).toBeGreaterThan(3);
-      expect(path.points.length).toBeGreaterThan(1);
+      if (path.kind === 'loop') continue;
+      const ends = [path.points[0], path.points[path.points.length - 1]];
+      expect(
+        ends.some((end) => loop.some((p) => p.x === end?.x && p.z === end.z)),
+        path.name,
+      ).toBe(true);
+    }
+  });
+
+  it('lets a raccoon walk the jetty line, from the loop over the deck to its end', () => {
+    const line = GREEN_PATHS.find((path) => path.kind === 'jetty')?.points ?? [];
+    for (let i = 0; i < line.length - 1; i++) {
+      const a = line[i] ?? { x: 0, z: 0 };
+      const b = line[i + 1] ?? a;
+      for (let t = 0; t <= 1; t += 0.05) {
+        const at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+        expect(isWalkable(at.x, at.z, RADIUS, obstacles), `${String(i)} ${t.toFixed(2)}`).toBe(
+          true,
+        );
+      }
     }
   });
 });

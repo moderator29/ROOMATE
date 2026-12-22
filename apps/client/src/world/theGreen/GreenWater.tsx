@@ -32,11 +32,11 @@ import {
   Vector4,
   WebGLRenderTarget,
 } from 'three';
-import { GREEN_COLOURS, GREEN_PLAN, GREEN_TUBS } from '@roomate/content';
+import { GREEN_COLOURS, GREEN_PLAN, GREEN_TUBS, greenPoint } from '@roomate/content';
 import { drawingHeld } from '../../perf/worldLoad.ts';
 import { makeDetailNormals } from '../sea/detailNormals.ts';
 import { seaSkyAt } from '../sea/seaSkyState.ts';
-import { DUCK_COUNT, ducksAt, shoreAt, tubAt } from './greenPlan.ts';
+import { DUCK_COUNT, ducksAt, HOLE, queueAt, shoreAt, tubAt } from './greenPlan.ts';
 
 /** The layer the mirror sees. */
 export const REFLECTED = 3;
@@ -52,6 +52,7 @@ export function reflect(root: Object3D): void {
 }
 
 const LEVEL = GREEN_PLAN.water.level;
+const ICE_SKY = new Color();
 const AREA = { minX: -64, minZ: -64, size: 124 } as const;
 const WAKES = GREEN_TUBS.length + DUCK_COUNT;
 
@@ -100,6 +101,20 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uSunDir;
   uniform vec3 uSunColour;
   uniform vec4 uWakes[${WAKES}];
+  #ifdef FROZEN
+    uniform vec3 uHole;
+    uniform vec3 uIceLight;
+    uniform vec4 uRinks[${GREEN_TUBS.length}];
+    uniform vec2 uAhead;
+    float iceHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float iceNoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(iceHash(i), iceHash(i + vec2(1.0, 0.0)), f.x),
+                 mix(iceHash(i + vec2(0.0, 1.0)), iceHash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+  #endif
   varying vec4 vMirror;
   varying vec3 vWorld;
   #include <fog_pars_fragment>
@@ -151,6 +166,46 @@ const FRAGMENT = /* glsl */ `
     float line = smoothstep(lap + 0.32, lap, d) * smoothstep(lap - 0.55, lap, d);
     colour = mix(colour, uFoam, line * 0.42);
 
+    #ifdef FROZEN
+    {
+      /* One hole, with a ragged lip; the rest is ice. */
+      float edge = length(p - uHole.xy) - uHole.z - (iceNoise(p * 2.3) - 0.5) * 0.34;
+      float frozen = smoothstep(-0.03, 0.05, edge);
+      float drift = iceNoise(p * 0.21) * 0.6 + iceNoise(p * 0.63 + 4.0) * 0.28 + iceNoise(p * 2.4) * 0.12;
+      float snowed = smoothstep(0.5, 0.66, drift + 0.16 * smoothstep(3.0, 0.4, d));
+      vec3 deepIce = mix(vec3(0.30, 0.46, 0.56), vec3(0.50, 0.66, 0.74), iceNoise(p * 0.45 + 9.0));
+      /* Cracks: long wandering lines, whiter where two meet. */
+      vec2 bend = p + vec2(iceNoise(p * 0.5), iceNoise(p * 0.5 + 7.0)) * 2.6;
+      float c1 = abs(iceNoise(bend * 0.24) - 0.5);
+      float c2 = abs(iceNoise(bend * 0.52 + 20.0) - 0.5);
+      float cracks = smoothstep(0.014, 0.0, c1) + smoothstep(0.012, 0.0, c2) * 0.6;
+      /* What the skates have cut: three laps a tub, no two quite the same. */
+      float cut = 0.0;
+      for (int i = 0; i < ${GREEN_TUBS.length}; i++) {
+        vec2 o = p - uRinks[i].xy;
+        vec2 q = vec2(dot(o, uAhead), dot(o, vec2(-uAhead.y, uAhead.x))) / uRinks[i].zw;
+        float r = length(q);
+        float wide = (uRinks[i].z + uRinks[i].w) * 0.5;
+        float wobble = (iceNoise(p * 0.9 + float(i) * 5.0) - 0.5) * 0.34;
+        for (int k = -1; k <= 1; k++) {
+          float off = (r - 1.0) * wide + wobble * float(k + 2) * 0.5;
+          cut += smoothstep(0.045, 0.0, abs(off - 0.27)) + smoothstep(0.045, 0.0, abs(off + 0.27));
+        }
+      }
+      vec3 ice = mix(deepIce, vec3(0.80, 0.87, 0.92), clamp(cracks + min(cut, 1.0) * 0.55, 0.0, 1.0));
+      ice = mix(ice, vec3(0.88, 0.92, 0.96), snowed);
+      vec3 lit = ice * uIceLight;
+      /* Polished between the drifts: the park is still in it, softly. */
+      vec2 still = vMirror.xy / vMirror.w + (vec2(iceNoise(p * 5.0), iceNoise(p * 5.0 + 3.0)) - 0.5) * 0.006;
+      vec3 sheen = texture2D(uReflection, clamp(still, 0.002, 0.998)).rgb;
+      lit = mix(lit, sheen, (1.0 - snowed) * mix(0.12, 0.5, pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0)));
+      /* The lip of the hole: broken white, wet underneath. */
+      float lip = smoothstep(0.26, 0.04, edge) * frozen;
+      lit = mix(lit, vec3(0.93, 0.97, 1.0) * uIceLight, lip * 0.75);
+      colour = mix(colour * mix(1.0, 0.55, smoothstep(-0.35, 0.0, edge)), lit, frozen);
+    }
+    #endif
+
     gl_FragColor = vec4(colour, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -162,9 +217,11 @@ export interface GreenWaterProps {
   readonly hours: number;
   /** The scene's clock, shared with the tubs and the ducks so their wakes are under them. */
   readonly secondsRef: { readonly current: number };
+  /** Frozen over, but for the ducks' hole. */
+  readonly winter: boolean;
 }
 
-export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.Element {
+export function GreenWater({ hours, secondsRef, winter }: GreenWaterProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const size = useThree((state) => state.size);
@@ -176,6 +233,7 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
       fog: true,
+      defines: winter ? { FROZEN: '' } : {},
       uniforms: {
         ...UniformsUtils.clone(UniformsLib.fog),
         uMirror: { value: new Matrix4() },
@@ -183,6 +241,20 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
         uNormals: { value: makeDetailNormals(256) },
         uDepth: { value: depthTexture() },
         uTime: { value: 0 },
+        uHole: { value: new Vector3(HOLE.x, HOLE.z, HOLE.radius) },
+        uIceLight: { value: new Color() },
+        uRinks: {
+          value: GREEN_TUBS.map((tub) => {
+            const at = greenPoint(tub.at);
+            return new Vector4(at.x, at.z, tub.round[0], tub.round[1]);
+          }),
+        },
+        uAhead: {
+          value: new Vector2(
+            Math.sin(GREEN_PLAN.arrival.facing),
+            Math.cos(GREEN_PLAN.arrival.facing),
+          ),
+        },
         uShallow: { value: new Color() },
         uDeep: { value: new Color() },
         uFoam: { value: new Color() },
@@ -199,7 +271,7 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
     const eye = new PerspectiveCamera();
     eye.layers.set(REFLECTED);
     return { target, material, geometry, mesh, eye };
-  }, []);
+  }, [winter]);
 
   useEffect(
     () => () => {
@@ -230,6 +302,11 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
     (u['uShallow']?.value as Color).set(GREEN_COLOURS.shallow).multiplyScalar(lit);
     (u['uDeep']?.value as Color).set(GREEN_COLOURS.deep).multiplyScalar(lit);
     (u['uFoam']?.value as Color).copy(sky.horizon).multiplyScalar(0.9);
+    /* Ice and lying snow take the hour's own sun and sky, as the banks beside them do. */
+    (u['uIceLight']?.value as Color)
+      .copy(sky.keyColour)
+      .multiplyScalar(sky.keyIntensity * Math.max(0.12, sky.keyDirection.y) * 0.42)
+      .add(ICE_SKY.copy(sky.fillSky).multiplyScalar(sky.fill * 0.42));
     (u['uSunDir']?.value as Vector3).copy(sky.keyDirection);
     (u['uSunColour']?.value as Color).copy(sky.keyColour).multiplyScalar(sky.keyIntensity);
   }, [made, sky]);
@@ -258,13 +335,20 @@ export function GreenWater({ hours, secondsRef }: GreenWaterProps): React.JSX.El
     const seconds = secondsRef.current;
     if (u['uTime'] !== undefined) u['uTime'].value = seconds;
     const wakes = u['uWakes']?.value as Vector4[];
-    GREEN_TUBS.forEach((_, i) => {
-      const tub = tubAt(i, seconds);
-      wakes[i]?.set(tub.x, tub.z, tub.facing, 3.6);
-    });
-    ducksAt(seconds).forEach((duck, i) => {
-      wakes[GREEN_TUBS.length + i]?.set(duck.x, duck.z, duck.facing, duck.lead ? 1.5 : 1);
-    });
+    if (winter) {
+      /* Only whoever is in the bath makes a ripple. */
+      const bather = queueAt(seconds).find((duck) => duck.doing === 'bathing');
+      if (bather === undefined) wakes[0]?.set(0, 0, 0, 0);
+      else wakes[0]?.set(bather.x, bather.z, bather.facing, 1.5);
+    } else {
+      GREEN_TUBS.forEach((_, i) => {
+        const tub = tubAt(i, seconds);
+        wakes[i]?.set(tub.x, tub.z, tub.facing, 3.6);
+      });
+      ducksAt(seconds).forEach((duck, i) => {
+        wakes[GREEN_TUBS.length + i]?.set(duck.x, duck.z, duck.facing, duck.lead ? 1.5 : 1);
+      });
+    }
 
     /* Lights must be on the layer too, and some of the park arrives after its textures do. */
     if (work.frame % 60 === 0) {

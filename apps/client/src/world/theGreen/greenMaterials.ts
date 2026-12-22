@@ -7,6 +7,7 @@
 import {
   CanvasTexture,
   Color,
+  DoubleSide,
   MeshBasicMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
@@ -15,12 +16,15 @@ import {
   type Texture,
 } from 'three';
 import {
-  GREEN_BOARD,
+  GREEN_BOARDS,
   GREEN_CAFE_NAME,
   GREEN_COLOURS,
   GREEN_SURFACES,
+  GREEN_WINTER,
+  KERB_SNOW,
   type GreenSurfaceId,
 } from '@roomate/content';
+import { addSnowGrain } from '../winter/snowGrain.ts';
 import {
   DISTRICT_TEXTURE_BASE,
   projectedMaterial,
@@ -66,6 +70,13 @@ export type GreenKey =
   | 'planks'
   | 'plain'
   | 'detail'
+  /** Indoors: no snow ever lies on it. */
+  | 'hall'
+  | 'hallPlanks'
+  /** Things on top of the snow, which it does not cover. */
+  | 'crisp'
+  | 'snow'
+  | 'ice'
   | 'glass'
   | 'glow'
   | 'signs';
@@ -79,12 +90,17 @@ export const GREEN_KEYS: readonly GreenKey[] = [
   'planks',
   'plain',
   'detail',
+  'hall',
+  'hallPlanks',
+  'crisp',
+  'snow',
+  'ice',
   'glass',
   'glow',
   'signs',
 ];
 
-/** What the lake shows. Cups, louvres and petals are too small to be missed in it. */
+/** What the lake shows. Cups, louvres, petals and the banks are too small or too low to be missed in it. */
 export const MIRRORS: ReadonlySet<GreenKey> = new Set([
   'boards',
   'tiles',
@@ -110,11 +126,14 @@ export const SIGN_UV = {
   park: [0, 0.25, 0.5, 0.75],
   tubs: [0.5, 0.5, 1, 0.75],
   menu: [0.5, 0.25, 0.75, 0.5],
+  band: [0, 0.125, 0.5, 0.25],
+  bath: [0.5, 0, 1, 0.25],
 } as const satisfies Readonly<Record<string, readonly [number, number, number, number]>>;
 
 const FONT = '"Baloo 2", system-ui, sans-serif';
 
-function paintSigns(g: CanvasRenderingContext2D, size: number): void {
+function paintSigns(g: CanvasRenderingContext2D, size: number, winter: boolean): void {
+  const says = GREEN_BOARDS[winter ? 'winter' : 'summer'];
   const q = size / 4;
   g.clearRect(0, 0, size, size);
   g.textAlign = 'center';
@@ -135,10 +154,10 @@ function paintSigns(g: CanvasRenderingContext2D, size: number): void {
   g.fillRect(0, q, q * 2, q * 0.62);
   g.fillStyle = '#fbf3df';
   g.font = `800 ${String(q * 0.36)}px ${FONT}`;
-  g.fillText(GREEN_BOARD.title, q, q * 1.33);
+  g.fillText(says.title, q, q * 1.33);
   g.fillStyle = '#2d3a34';
   g.font = `700 ${String(q * 0.205)}px ${FONT}`;
-  GREEN_BOARD.lines.forEach((line, i) => {
+  says.lines.forEach((line, i) => {
     g.fillText(line, q, q * (1.86 + i * 0.27));
   });
   /* A duck, stamped at the foot of it like a seal of office. */
@@ -157,10 +176,27 @@ function paintSigns(g: CanvasRenderingContext2D, size: number): void {
   g.fillRect(q * 2, q, q * 2, q);
   g.fillStyle = '#a5432f';
   g.font = `800 ${String(q * 0.46)}px ${FONT}`;
-  g.fillText('TUB HIRE', q * 3, q * 1.4);
+  g.fillText(says.tubs[0], q * 3, q * 1.4);
   g.fillStyle = '#4b4238';
   g.font = `700 ${String(q * 0.19)}px ${FONT}`;
-  g.fillText('Please pull no plugs.', q * 3, q * 1.76);
+  g.fillText(says.tubs[1], q * 3, q * 1.76);
+  /* The band's notice, and the bath's. */
+  g.fillStyle = '#f3e8cd';
+  g.fillRect(0, q * 3, q * 2, q / 2);
+  g.fillStyle = '#a5432f';
+  g.font = `800 ${String(q * 0.24)}px ${FONT}`;
+  g.fillText(GREEN_BOARDS.band[0], q, q * 3.17);
+  g.fillStyle = '#4b4238';
+  g.font = `700 ${String(q * 0.13)}px ${FONT}`;
+  g.fillText(GREEN_BOARDS.band[1], q, q * 3.38);
+  g.fillStyle = '#f7efdc';
+  g.fillRect(q * 2, q * 3, q * 2, q);
+  g.fillStyle = '#2b5145';
+  g.font = `800 ${String(q * 0.5)}px ${FONT}`;
+  g.fillText(GREEN_BOARDS.bath[0], q * 3, q * 3.4);
+  g.fillStyle = '#4b4238';
+  g.font = `700 ${String(q * 0.2)}px ${FONT}`;
+  g.fillText(GREEN_BOARDS.bath[1], q * 3, q * 3.76);
   /* The chalk menu. */
   g.fillStyle = '#26302c';
   g.fillRect(q * 2, q * 2, q, q);
@@ -171,13 +207,13 @@ function paintSigns(g: CanvasRenderingContext2D, size: number): void {
   });
 }
 
-function signTexture(): CanvasTexture | null {
+function signTexture(winter: boolean): CanvasTexture | null {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
   const g = canvas.getContext('2d');
   if (g === null) return null;
-  paintSigns(g, 1024);
+  paintSigns(g, 1024, winter);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
@@ -185,7 +221,7 @@ function signTexture(): CanvasTexture | null {
   void document.fonts
     .load('700 48px "Baloo 2"')
     .then(() => {
-      paintSigns(g, 1024);
+      paintSigns(g, 1024, winter);
       texture.needsUpdate = true;
     })
     .catch(() => undefined);
@@ -194,7 +230,77 @@ function signTexture(): CanvasTexture | null {
 
 export type GreenMaterials = Record<GreenKey, MeshStandardMaterial | MeshBasicMaterial>;
 
-export function greenMaterials(): GreenMaterials {
+/** Never under the street's lying snow: indoors, already snow, or too small to hold any. */
+function bareOfSnow<T extends MeshStandardMaterial>(material: T): T {
+  material.userData['roomateSnow'] = true;
+  return material;
+}
+
+/** Indoors: the pendants are always on, and the whole room is a little their colour. */
+function lampLit(material: MeshStandardMaterial): MeshStandardMaterial {
+  material.emissive.set('#ff9d4d');
+  material.emissiveIntensity = HALL_LAMPS.day;
+  return material;
+}
+
+/** Lying snow with the street's own grain in it (`winter/snowGrain.ts`). */
+function snowMaterial(): MeshStandardMaterial {
+  const snow = bareOfSnow(
+    new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.9,
+      emissive: new Color(KERB_SNOW.glow),
+      side: DoubleSide,
+    }),
+  );
+  snow.onBeforeCompile = addSnowGrain;
+  snow.customProgramCacheKey = () => 'roomate-snow-grain';
+  return snow;
+}
+
+/**
+ * A walked path in winter: packed snow with wet grit showing through where
+ * the feet go.
+ */
+function trodden(gravel: MeshStandardMaterial): MeshStandardMaterial {
+  const before = gravel.onBeforeCompile.bind(gravel);
+  const packed = new Color(GREEN_WINTER.colours.snow).multiplyScalar(0.86);
+  const slush = new Color(GREEN_WINTER.colours.slush).multiplyScalar(0.62);
+  const vec = (c: Color): string => `vec3(${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)})`;
+  gravel.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <color_fragment>',
+        /* glsl */ `
+        #include <color_fragment>
+        vec2 walked = vDistrictWorld.xz;
+        float lie = districtNoise(walked * 1.15) * 0.5 + districtNoise(walked * 3.3) * 0.32 + districtNoise(walked * 11.0) * 0.18;
+        float snowOn = smoothstep(0.4, 0.56, lie);
+        float slushOn = smoothstep(0.3, 0.44, lie) * (1.0 - snowOn);
+        diffuseColor.rgb *= 0.62;
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${vec(slush)}, slushOn * 0.8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${vec(packed)} * (0.9 + 0.1 * districtNoise(walked * 26.0)), snowOn);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        /* glsl */ `
+        #include <roughnessmap_fragment>
+        roughnessFactor = mix(0.5, 0.88, snowOn);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        /* glsl */ `
+        vec3 flatNormal = normal;
+        #include <normal_fragment_maps>
+        normal = normalize(mix(normal, flatNormal, snowOn * 0.85));`,
+      );
+  };
+  gravel.customProgramCacheKey = () => 'green-trodden';
+  return bareOfSnow(gravel);
+}
+
+export function greenMaterials(winter: boolean): GreenMaterials {
   const lawn = surfaceMaterial('grass', {
     tint: GREEN_COLOURS.lawn,
     vertexColors: true,
@@ -203,7 +309,7 @@ export function greenMaterials(): GreenMaterials {
     ao: 0.5,
     scale: 1.1,
   });
-  const signs = new MeshStandardMaterial({ map: signTexture(), roughness: 0.62 });
+  const signs = bareOfSnow(new MeshStandardMaterial({ map: signTexture(winter), roughness: 0.62 }));
   signs.emissiveMap = signs.map;
   const glass = new MeshStandardMaterial({
     color: '#bcd2cd',
@@ -215,24 +321,45 @@ export function greenMaterials(): GreenMaterials {
     depthWrite: false,
   });
   const plain = new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+  const gravel = wearing('gravel', GREEN_COLOURS.gravel, 0.95, 1.6);
+  const indoors = bareOfSnow(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
   return {
-    lawn,
-    gravel: wearing('gravel', GREEN_COLOURS.gravel, 0.95, 2.2),
+    lawn: winter ? snowMaterial() : lawn,
+    gravel: winter ? trodden(gravel) : gravel,
     boards: wearing('boards', GREEN_COLOURS.boards, 0.72, 1),
-    tiles: wearing('tiles', GREEN_COLOURS.tiles, 0.78, 1.2),
+    tiles: bareOfSnow(wearing('tiles', GREEN_COLOURS.tiles, 0.78, 1.2)),
     stone: wearing('stone', '#e8dfcc', 0.92, 1),
     planks: wearing('planks', '#e2c79c', 0.82, 0.9),
     plain,
     detail: plain,
+    hall: lampLit(bareOfSnow(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))),
+    hallPlanks: lampLit(bareOfSnow(wearing('planks', '#e2c79c', 0.82, 0.9))),
+    crisp: indoors,
+    snow: snowMaterial(),
+    ice: new MeshStandardMaterial({
+      color: '#a9d2ea',
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.5,
+      envMapIntensity: 1.8,
+      depthWrite: false,
+    }),
     glass,
     glow: new MeshBasicMaterial({ vertexColors: true }),
     signs,
   };
 }
 
+/** How much the cafe's own lamps light its room, by day and after dark. */
+const HALL_LAMPS = { day: 0.16, night: 0.4 } as const;
+
 /** Lamps, lit rooms and boards come up with the dark. */
 export function lightMaterials(m: GreenMaterials, night: number): void {
   m.glow.color = new Color('#ffffff').multiplyScalar(0.85 + night * 1.9);
+  for (const room of [m.hall, m.hallPlanks]) {
+    if (room instanceof MeshStandardMaterial)
+      room.emissiveIntensity = HALL_LAMPS.day + (HALL_LAMPS.night - HALL_LAMPS.day) * night;
+  }
   if (m.signs instanceof MeshStandardMaterial) {
     m.signs.emissive.set('#ffffff');
     m.signs.emissiveIntensity = night * 0.45;

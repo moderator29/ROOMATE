@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { GREEN_PLAN } from '@roomate/content';
+import { GREEN_PLAN, type WeatherId } from '@roomate/content';
 import { CityTowers } from '../city/CityTowers.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
@@ -16,30 +16,47 @@ import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { BankTrees } from './BankTrees.tsx';
+import { winterSky } from '../winter/light.ts';
+import { winterAsked } from '../winter/season.ts';
+import { Winter } from '../winter/Winter.tsx';
 import { addBoathouse } from './boathouse.ts';
 import { emptyKit, stand } from './build.ts';
 import { GrassNear } from './GrassNear.tsx';
 import { CASTS, GREEN_KEYS, greenMaterials, lightMaterials, MIRRORS } from './greenMaterials.ts';
 import { GreenLife } from './GreenLife.tsx';
-import { ahead, greenBeds, greenTowers, greenTrees, groundAt, house } from './greenPlan.ts';
+import {
+  ahead,
+  greenBeds,
+  greenPlumes,
+  greenTowers,
+  greenTrees,
+  groundAt,
+  house,
+} from './greenPlan.ts';
 import { GreenWater, MIRRORED } from './GreenWater.tsx';
 import { addPaths, lawnGeometry } from './landGeometry.ts';
 import { addPark } from './parkPieces.ts';
+import { Smoke } from './Smoke.tsx';
+import { addRoofSnow, addWinterPark } from './winterPark.ts';
 
 const G = GREEN_PLAN;
 
-function useLand(night: number): React.JSX.Element {
+function useLand(night: number, winter: boolean): React.JSX.Element {
   const meshes = useMemo(() => {
     const kit = emptyKit();
-    addPaths(kit.gravel, kit.plain);
+    addPaths(kit.gravel, kit.plain, winter);
     const h = house();
-    stand(kit, h.at.x, 0, h.at.z, h.turn, addBoathouse);
-    addPark(kit);
+    stand(kit, h.at.x, 0, h.at.z, h.turn, (own) => {
+      addBoathouse(own, winter);
+      if (winter) addRoofSnow(own);
+    });
+    addPark(kit, winter);
+    if (winter) addWinterPark(kit);
     const built = GREEN_KEYS.map((key) => [key, kit[key].build()] as const);
-    const lawn = lawnGeometry();
+    const lawn = lawnGeometry(winter);
     return [['lawn', lawn] as const, ...built.filter(([key]) => key !== 'lawn')];
-  }, []);
-  const materials = useMemo(greenMaterials, []);
+  }, [winter]);
+  const materials = useMemo(() => greenMaterials(winter), [winter]);
   useEffect(() => {
     lightMaterials(materials, night);
   }, [materials, night]);
@@ -65,7 +82,7 @@ function useLand(night: number): React.JSX.Element {
             geometry={geometry}
             material={materials[key]}
             castShadow={CASTS.has(key)}
-            receiveShadow={key !== 'glow' && key !== 'glass'}
+            receiveShadow={key !== 'glow' && key !== 'glass' && key !== 'ice'}
           />
         ),
       )}
@@ -73,14 +90,22 @@ function useLand(night: number): React.JSX.Element {
   );
 }
 
-function Land({ night }: { readonly night: number }): React.JSX.Element {
-  return useLand(night);
+function Land({
+  night,
+  winter,
+}: {
+  readonly night: number;
+  readonly winter: boolean;
+}): React.JSX.Element {
+  return useLand(night, winter);
 }
 
 export interface GreenSceneProps extends DistrictSceneProps {
   /** Where the player is, kept up to date, for the grass at his feet and the crowd. */
   readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
   readonly shadows?: boolean;
+  /** The city's weather today, for what falls. */
+  readonly weather?: WeatherId;
 }
 
 export function GreenScene({
@@ -90,8 +115,12 @@ export function GreenScene({
   frozen,
   viewerRef,
   shadows = true,
+  weather = 'bright',
 }: GreenSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const winter = useMemo(() => winterAsked(), []);
+  const clock = minuteOfDay / 60;
+  /* A winter afternoon is short here exactly as it is on the Row (`winter/light.ts`). */
+  const hours = winter ? winterSky({ hour: clock, night: 0 }).hour : clock;
   const night = hours < 6.2 || hours > 19 ? 1 : hours > 17.8 ? (hours - 17.8) / 1.2 : 0;
   /*
    * Trees across the water are in the mirror; the few round the walk are not,
@@ -101,9 +130,14 @@ export function GreenScene({
     const all = greenTrees();
     const close = (p: { readonly x: number; readonly z: number }): boolean =>
       ahead(p.x, p.z).ahead < 36;
-    return { near: [...all.filter(close), ...greenBeds()], over: all.filter((p) => !close(p)) };
-  }, []);
+    return {
+      near: all.filter(close),
+      over: all.filter((p) => !close(p)),
+    };
+  }, [winter]);
+  const beds = useMemo(() => greenBeds(winter), [winter]);
   const towers = useMemo(greenTowers, []);
+  const plumes = useMemo(() => greenPlumes(winter), [winter]);
   /* Without a player, the camera is who things are measured from. */
   const lens = useRef({ x: viewer.x, z: viewer.z });
   const seconds = useRef(20);
@@ -121,13 +155,19 @@ export function GreenScene({
       <group name={MIRRORED}>
         <SkyDome hours={hours} tier="mid" />
         <CityTowers boxes={towers} night={night} shadows={false} hour={hours} />
-        <BankTrees trees={trees.over} shadows={shadows} />
+        <BankTrees trees={trees.over} shadows={shadows} winter={winter} />
       </group>
-      <Land night={night} />
-      <Planting plants={trees.near} wind={0.3} castShadow={shadows} />
-      <GreenWater hours={hours} secondsRef={seconds} />
-      <GrassNear viewerRef={here} />
-      <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} />
+      <Land night={night} winter={winter} />
+      <BankTrees trees={trees.near} shadows={shadows} winter={winter} />
+      <Planting plants={beds} wind={0.3} />
+      <GreenWater hours={hours} secondsRef={seconds} winter={winter} />
+      {winter ? (
+        <Winter sleet={weather === 'sleet'} clear={weather === 'bright'} />
+      ) : (
+        <GrassNear viewerRef={here} />
+      )}
+      <Smoke plumes={plumes} night={night} />
+      <GreenLife secondsRef={seconds} viewerRef={here} shadows={shadows} winter={winter} />
       {raccoon === null ? null : (
         <StageRaccoon
           characterId="boss"

@@ -7,23 +7,24 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BatchedMesh,
-  type BufferGeometry,
-  Color,
-  DoubleSide,
   InstancedMesh,
   Matrix4,
-  MeshLambertMaterial,
   MeshStandardMaterial,
-  PlaneGeometry,
   Euler,
   Quaternion,
   Vector3,
 } from 'three';
-import { greenPoint, GREEN_PATROL, GREEN_PLAN, GREEN_TUBS, type TubPaint } from '@roomate/content';
+import {
+  GREEN_PATROL,
+  GREEN_PLAN,
+  GREEN_TUBS,
+  GREEN_WINTER,
+  type TubPaint,
+} from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
-import { hash2 } from '../districts/noise.ts';
 import { placePeople, type PersonSpot } from '../districts/people.ts';
 import { Crowd } from '../life/Crowd.tsx';
+import { Breath } from '../winter/Breath.tsx';
 import {
   DUCK_COUNT,
   ducksAt,
@@ -32,6 +33,8 @@ import {
   groundAt,
   onLoop,
   patrolAt,
+  queueAt,
+  shoreAt,
   tubAt,
   WALKERS,
 } from './greenPlan.ts';
@@ -41,30 +44,23 @@ import { reflect } from './GreenWater.tsx';
 type Moving = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
 
 const LEVEL = GREEN_PLAN.water.level;
-
-/** Leaves coming down off the oak over the walk: how many, from how high, how long each takes. */
-const FALL = { count: 16, from: 5.2, seconds: 9 } as const;
-
-function leafGeometry(): BufferGeometry {
-  const g = new PlaneGeometry(0.075, 0.13, 1, 2);
-  const at = g.getAttribute('position');
-  at.setX(0, 0);
-  at.setX(1, 0.004);
-  at.setX(4, -0.006);
-  at.setX(5, 0.006);
-  at.setZ(2, 0.02);
-  at.setZ(3, 0.02);
-  return g;
-}
+/** How much higher a tub stands on its blades than it floats. */
+const RAISED = TUB_DRAUGHT + GREEN_WINTER.skates.lift;
 
 export interface GreenLifeProps {
   readonly secondsRef: { readonly current: number };
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
   readonly shadows: boolean;
+  readonly winter: boolean;
 }
 
-export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): React.JSX.Element {
-  const still = useMemo(greenPeople, []);
+export function GreenLife({
+  secondsRef,
+  viewerRef,
+  shadows,
+  winter,
+}: GreenLifeProps): React.JSX.Element {
+  const still = useMemo(() => greenPeople(winter), [winter]);
   const people = useRef<Moving[]>(
     useMemo(() => {
       const spots: PersonSpot[] = [
@@ -91,7 +87,7 @@ export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): R
   const made = useMemo(() => {
     const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
     const paints: readonly TubPaint[] = ['cream', 'mint', 'rose'];
-    const shapes = paints.map(tubGeometry);
+    const shapes = paints.map((paint) => tubGeometry(paint, winter));
     const vertices = shapes.reduce((sum, g) => sum + g.getAttribute('position').count, 0);
     const tubs = new BatchedMesh(GREEN_TUBS.length, vertices, 0, material);
     const ids = new Map(paints.map((paint, i) => [paint, shapes[i]] as const));
@@ -102,32 +98,24 @@ export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): R
     for (const tub of GREEN_TUBS) tubs.addInstance(placed.get(tub.paint) ?? 0);
     tubs.castShadow = shadows;
     tubs.name = 'green-tubs';
-    const ducks = new InstancedMesh(duckGeometry(), material, DUCK_COUNT + GREEN_PATROL.count);
+    const ducks = new InstancedMesh(
+      duckGeometry(),
+      material,
+      Math.max(DUCK_COUNT + GREEN_PATROL.count, GREEN_WINTER.queue.ducks),
+    );
     ducks.frustumCulled = false;
     ducks.castShadow = shadows;
     ducks.name = 'green-ducks';
-    reflect(tubs);
-    const leafMaterial = new MeshLambertMaterial({ side: DoubleSide });
-    const leaves = new InstancedMesh(leafGeometry(), leafMaterial, FALL.count);
-    leaves.frustumCulled = false;
-    leaves.name = 'green-leaves';
-    const colour = new Color();
-    for (let i = 0; i < FALL.count; i++) {
-      leaves.setColorAt(
-        i,
-        colour.set(['#b9983a', '#8fa63f', '#d9a441', '#7f9c3a'][i % 4] ?? '#8fa63f'),
-      );
-    }
-    return { material, tubs, ducks, leafMaterial, leaves };
-  }, [shadows]);
+    /* Things that move shake it off (`winter/snowCover.ts`). */
+    for (const mesh of [tubs, ducks]) mesh.userData['roomateNoSnow'] = true;
+    if (!winter) reflect(tubs);
+    return { material, tubs, ducks };
+  }, [shadows, winter]);
   useEffect(
     () => () => {
       made.tubs.dispose();
       made.ducks.geometry.dispose();
       made.ducks.dispose();
-      made.leaves.geometry.dispose();
-      made.leaves.dispose();
-      made.leafMaterial.dispose();
       made.material.dispose();
     },
     [made],
@@ -143,13 +131,47 @@ export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): R
     }),
     [],
   );
+  /** The queue for the hole: shuffling up, bathing, or hurrying back with wet feet. */
+  function waitTheirTurn(t: number): void {
+    queueAt(t).forEach((duck, i) => {
+      const step = Math.sin(t * (duck.pace > 1 ? 21 : 11) + i * 1.9) * Math.min(1, duck.pace);
+      /* Standing still, they lean out now and then to see what is taking so long. */
+      const peer = duck.pace === 0 ? Math.max(0, Math.sin(t * 0.7 + i * 2.7) - 0.72) * 0.9 : 0;
+      const bathing = duck.doing === 'bathing';
+      const size = 1.12 + ((i * 7) % 5) * 0.05;
+      const onIce = shoreAt(duck.x, duck.z) < 0;
+      const floor = onIce ? LEVEL : groundAt(duck.x, duck.z);
+      const y = bathing
+        ? LEVEL + Math.sin(t * 6) * 0.02
+        : floor + 0.14 * size + Math.abs(step) * 0.014;
+      work.q.setFromEuler(
+        work.e.set(
+          bathing ? Math.sin(t * 5) * 0.12 : 0,
+          duck.facing + step * 0.09 + peer * 0.5,
+          step * 0.13 + peer * 0.3,
+        ),
+      );
+      work.m.compose(work.at.set(duck.x, y, duck.z), work.q, work.size.setScalar(size));
+      made.ducks.setMatrixAt(i, work.m);
+    });
+    made.ducks.count = GREEN_WINTER.queue.ducks;
+    made.ducks.instanceMatrix.needsUpdate = true;
+  }
+
   useFrame(() => {
     const t = secondsRef.current;
     GREEN_TUBS.forEach((_, i) => {
-      const tub = tubAt(i, t);
-      const bob = Math.sin(t * 1.1 + i * 1.7) * 0.022;
+      const tub = tubAt(i, t, winter);
+      /* Afloat it rolls. On skates it leans into the bend, with a chatter from the ice. */
+      const bob = winter ? RAISED : Math.sin(t * 1.1 + i * 1.7) * 0.022;
       work.q.setFromEuler(
-        work.e.set(Math.sin(t * 0.8 + i) * 0.025, tub.facing, Math.sin(t * 1.05 + i * 2) * 0.035),
+        winter
+          ? work.e.set(Math.sin(t * 17 + i) * 0.004, tub.facing, 0.075)
+          : work.e.set(
+              Math.sin(t * 0.8 + i) * 0.025,
+              tub.facing,
+              Math.sin(t * 1.05 + i * 2) * 0.035,
+            ),
       );
       work.m.compose(
         work.at.set(tub.x, LEVEL - TUB_DRAUGHT + bob, tub.z),
@@ -175,6 +197,10 @@ export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): R
       person.speed = Math.abs(walker.speed);
       person.floorY = floorAt(person.x, person.z) + 0.045;
     });
+    if (winter) {
+      waitTheirTurn(t);
+      return;
+    }
     ducksAt(t).forEach((duck, i) => {
       const bob = Math.sin(t * 2.2 + i * 1.3) * 0.008;
       work.q.setFromEuler(work.e.set(Math.sin(t * 2.4 + i) * 0.04, duck.facing, 0));
@@ -195,40 +221,32 @@ export function GreenLife({ secondsRef, viewerRef, shadows }: GreenLifeProps): R
       made.ducks.setMatrixAt(DUCK_COUNT + i, work.m);
     });
     made.ducks.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < FALL.count; i++) {
-      const run = t / FALL.seconds + hash2(i, 3.3);
-      const turn = Math.floor(run);
-      const down = run - turn;
-      const from = greenPoint([1.5 + hash2(i, turn) * 11, -4.5 + hash2(turn, i + 0.5) * 7]);
-      const swing = Math.sin(down * 17 + i) * 0.38;
-      const x = from.x + swing + down * 0.9;
-      const z = from.z + Math.cos(down * 13 + i) * 0.3 + down * 0.7;
-      work.q.setFromEuler(
-        work.e.set(down * 11 + i, down * 7 + i * 2, Math.sin(down * 17 + i) * 0.9),
-      );
-      /* Each grows out of nothing in the crown and is gone as it lands: no pops. */
-      const size = Math.min(1, down * 12) * Math.min(1, (1 - down) * 14);
-      work.m.compose(
-        work.at.set(x, groundAt(x, z) + 0.06 + (1 - down) * FALL.from, z),
-        work.q,
-        work.size.setScalar(Math.max(0.0001, size)),
-      );
-      made.leaves.setMatrixAt(i, work.m);
-    }
-    made.leaves.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <>
       <primitive object={made.tubs} />
       <primitive object={made.ducks} />
-      <primitive object={made.leaves} />
       <Crowd
         peopleRef={people}
         capacity={people.current.length}
         viewerRef={viewerRef}
         rolesRef={roles}
       />
+      {winter ? (
+        <Breath
+          heads={() =>
+            people.current.map((p) => ({
+              id: p.id,
+              x: p.x,
+              y: p.floorY ?? 0,
+              z: p.z,
+              facing: p.facing,
+            }))
+          }
+          viewerRef={viewerRef}
+        />
+      ) : null}
     </>
   );
 }

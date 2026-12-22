@@ -97,65 +97,8 @@ export function greenPoint([ahead, right]: GreenPoint): { readonly x: number; re
   return { x: x + ahead * sin - right * cos, z: z + ahead * cos + right * sin };
 }
 
-/** A footpath with a name, for the map, the signs and anyone giving directions. */
-export interface GreenPath {
-  readonly id: string;
-  /** `docs/world/NAMING.md`: invented, and the same in any country. */
-  readonly name: string;
-  readonly kind: 'walk' | 'loop' | 'bridge' | 'jetty';
-  readonly width: number;
-  /** In the district's own metres, in order. A `loop` closes on itself. */
-  readonly points: readonly { readonly x: number; readonly z: number }[];
-}
-
 /** The jetty, from the deck out over the lake, in the boathouse's own frame: +x right, +z over the water. */
 export const GREEN_JETTY = { x: -4, from: 4.6, to: 10.6, width: 1.5 } as const;
-
-function jettyPoint(along: number): { readonly x: number; readonly z: number } {
-  const { at, turn } = GREEN_PLAN.boathouse;
-  const base = greenPoint(at);
-  const facing = greenBearing(Math.PI + turn);
-  return {
-    x: base.x + GREEN_JETTY.x * Math.cos(facing) + along * Math.sin(facing),
-    z: base.z - GREEN_JETTY.x * Math.sin(facing) + along * Math.cos(facing),
-  };
-}
-
-/**
- * Every path in the park. There are no roads here, so there is no road
- * network: these lines are what the map draws and names instead. The lake
- * path is given as the shore it follows, `GREEN_PLAN.loop.out` metres out.
- */
-export const GREEN_PATHS: readonly GreenPath[] = [
-  {
-    id: 'crumb-walk',
-    name: 'Crumb Walk',
-    kind: 'walk',
-    width: GREEN_PLAN.walk.width,
-    points: GREEN_PLAN.walk.through.map((point) => greenPoint(point)),
-  },
-  {
-    id: 'the-long-waddle',
-    name: 'The Long Waddle',
-    kind: 'loop',
-    width: GREEN_PLAN.loop.width,
-    points: GREEN_PLAN.shore.map((point) => greenPoint(point)),
-  },
-  {
-    id: 'second-thoughts-bridge',
-    name: 'Second Thoughts Bridge',
-    kind: 'bridge',
-    width: GREEN_PLAN.bridge.width,
-    points: [greenPoint(GREEN_PLAN.bridge.from), greenPoint(GREEN_PLAN.bridge.to)],
-  },
-  {
-    id: 'plug-jetty',
-    name: 'Plug Jetty',
-    kind: 'jetty',
-    width: GREEN_JETTY.width,
-    points: [jettyPoint(GREEN_JETTY.from), jettyPoint(GREEN_JETTY.to)],
-  },
-];
 
 /** A bearing measured from the way he arrives facing, as the district's own. */
 export function greenBearing(off: number): number {
@@ -234,7 +177,7 @@ export const GREEN_DUCKS: readonly {
   { at: [70, 8], round: [5, 3], seconds: 90, count: 4 },
 ];
 
-/** The patrol: ducks on foot, going to and fro over the walk as if checking tickets. */
+/** The summer patrol: ducks on foot, going to and fro over the walk as if checking tickets. */
 export const GREEN_PATROL = { at: [4.1, 1.28], round: [0.75, 0.4], seconds: 46, count: 3 } as const;
 
 export const GREEN_COLOURS = {
@@ -250,10 +193,69 @@ export const GREEN_COLOURS = {
   lamp: '#ffd9a0',
 } as const;
 
-/** The board by the walk. Four short lines, read from the arrival. */
-export const GREEN_BOARD = {
-  title: 'THE GREEN',
-  lines: ['Ducks run this lake.', 'Bread is due Friday.'],
+/** What the park's boards say, by season. Short lines, read from the walk. */
+export const GREEN_BOARDS = {
+  summer: {
+    title: 'THE GREEN',
+    lines: ['Ducks run this lake.', 'Bread is due Friday.'],
+    tubs: ['TUB HIRE', 'Please pull no plugs.'],
+  },
+  winter: {
+    title: 'THE GREEN',
+    lines: ['One duck at a time.', 'Bread is due Friday.'],
+    tubs: ['TUB HIRE', 'Now with skates.'],
+  },
+  band: ['BACK IN SPRING', 'Halfway through the chorus.'],
+  bath: ['BATH', 'Nine seconds each.'],
+} as const satisfies Record<string, unknown>;
+
+/**
+ * Winter at The Green. The lake freezes but for one hole, the ducks queue
+ * for it, the tubs go on skates, and the band did not get inside in time.
+ */
+export const GREEN_WINTER = {
+  /** The one hole in the ice. */
+  hole: { at: [28.8, 3.3], radius: 1.45 },
+  queue: {
+    /** From the hole back up the lawn to the walk, where the tail of it stands. */
+    line: [
+      [27.6, 3.1],
+      [25.4, 2.7],
+      [22.9, 1.8],
+      [20.2, 0.9],
+      [16.6, 0.75],
+      [13, 0.8],
+      [9.6, 1.12],
+      [6, 1.38],
+      [2.4, 1.42],
+    ],
+    ducks: 23,
+    /** Metres kept between two ducks, out of respect. */
+    apart: 1.16,
+    /** Seconds each gets in the bath. */
+    turn: 9,
+    /** How far to the left of the queue a clean duck runs back to the end of it, metres. */
+    aside: 1.1,
+  },
+  /** How much quicker the tubs go round on skates, and how high the blades lift them, metres. */
+  skates: { quicker: 1.9, lift: 0.13 },
+  /** The raccoon somebody made out of snow. */
+  snowcoon: { at: [7.4, -1.65], look: 0.35 },
+  /** The band, each in his block of ice: where on the bandstand, and what he was playing. */
+  band: [
+    { x: -1.1, z: 1.25, plays: 'horn' },
+    { x: 0.35, z: 1.65, plays: 'bass' },
+    { x: 1.45, z: 0.75, plays: 'horn' },
+    { x: 0.1, z: -0.3, plays: 'drum' },
+  ],
+  colours: {
+    snow: '#eef3f8',
+    hollow: '#b7c7da',
+    slush: '#c9cfd6',
+    print: '#a9b9cb',
+    twig: '#c8372c',
+    twigPale: '#dd7a34',
+  },
 } as const;
 
 export const GREEN_CAFE_NAME = 'The Damp Biscuit';

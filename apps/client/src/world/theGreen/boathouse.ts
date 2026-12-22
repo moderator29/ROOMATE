@@ -371,7 +371,7 @@ function slab(
   return g;
 }
 
-function deck(kit: Kit): void {
+function deck(kit: Kit, winter: boolean): void {
   const w = B.deck.width;
   const d = B.deck.depth;
   const y = B.floor;
@@ -446,8 +446,38 @@ function deck(kit: Kit): void {
   kit.plain.box([jetty, by + 0.1, d - 0.1], [1.72, 0.78, 0.05], RED);
   kit.signs.quad([jetty, by + 0.1, d - 0.07], 1.62, 0.7, 0, SIGN_UV.tubs);
   DECK_TABLES.forEach((t, i) => {
-    cafeTable(kit, t.x, y, t.z, i % 2 === 0 ? RED : new Color('#e0a53a'));
+    cafeTable(kit, t.x, y, t.z, winter ? null : i % 2 === 0 ? RED : new Color('#e0a53a'));
   });
+  if (winter) {
+    /* The parasols are in the shed. In their place, a basket of coals between the tables. */
+    for (const x of [-2.9, 3.1]) {
+      kit.crisp.add(
+        new CylinderGeometry(0.3, 0.2, 0.34, 10, 1, true).translate(x, y + 0.42, 1.5),
+        DARK,
+      );
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2;
+        rod(
+          kit.crisp,
+          [x + Math.sin(a) * 0.24, y, 1.5 + Math.cos(a) * 0.24],
+          [x + Math.sin(a) * 0.17, y + 0.3, 1.5 + Math.cos(a) * 0.17],
+          0.02,
+          DARK,
+          5,
+        );
+      }
+      for (let k = 0; k < 9; k++) {
+        const a = k * 2.4;
+        const r = 0.05 + (k % 3) * 0.075;
+        kit.glow.box(
+          [x + Math.sin(a) * r, y + 0.56 + (k % 2) * 0.05, 1.5 + Math.cos(a) * r],
+          [0.11, 0.1, 0.11],
+          new Color(k % 2 === 0 ? '#ff7a2e' : '#ffb04a'),
+          a,
+        );
+      }
+    }
+  }
   /* Lamps on a string, eaves to posts and back. */
   for (const s of [-1, 1] as const) {
     rod(
@@ -495,23 +525,23 @@ function deck(kit: Kit): void {
 function inside(kit: Kit): void {
   const y = B.floor;
   const w = B.width / 2 - THICK;
-  kit.planks.box([0, y - 0.05, -B.depth / 2], [B.width - 0.1, 0.1, B.depth - 0.1], WHITE);
+  kit.hallPlanks.box([0, y - 0.05, -B.depth / 2], [B.width - 0.1, 0.1, B.depth - 0.1], WHITE);
   /* Panelled inner faces, so the room is a room and not the back of its boards. */
   const lining = new Color('#dfd2b4');
   for (const s of [-1, 1] as const) {
-    kit.detail.box([s * (w - 0.02), y + 0.45, -B.depth / 2], [0.05, 0.9, B.depth - 0.4], TRIM);
+    kit.hall.box([s * (w - 0.02), y + 0.45, -B.depth / 2], [0.05, 0.9, B.depth - 0.4], TRIM);
   }
-  kit.detail.box([0, y + 1.65, -B.depth + THICK + 0.03], [w * 2, 3.3, 0.05], lining);
+  kit.hall.box([0, y + 1.65, -B.depth + THICK + 0.03], [w * 2, 3.3, 0.05], lining);
   /* The counter across the back: top 0.80, a front in panels, a glass case of biscuits. */
   const cz = -B.depth + 2.6;
-  kit.detail.box([0.6, y + 0.38, cz], [4.6, 0.76, 0.6], TRIM);
+  kit.hall.box([0.6, y + 0.38, cz], [4.6, 0.76, 0.6], TRIM);
   for (let k = 0; k < 6; k++)
-    kit.detail.box([-1.3 + k * 0.76, y + 0.4, cz + 0.31], [0.6, 0.52, 0.03], new Color('#3d7263'));
-  kit.planks.box([0.6, y + 0.79, cz], [4.8, 0.06, 0.74], OAK);
-  kit.detail.box([-0.7, y + 0.95, cz], [1.2, 0.26, 0.42], CREAM);
+    kit.hall.box([-1.3 + k * 0.76, y + 0.4, cz + 0.31], [0.6, 0.52, 0.03], new Color('#3d7263'));
+  kit.hallPlanks.box([0.6, y + 0.79, cz], [4.8, 0.06, 0.74], OAK);
+  kit.hall.box([-0.7, y + 0.95, cz], [1.2, 0.26, 0.42], CREAM);
   kit.glass.box([-0.7, y + 1.1, cz], [1.3, 0.6, 0.5]);
   for (let k = 0; k < 10; k++) {
-    kit.detail.add(
+    kit.hall.add(
       new CylinderGeometry(0.05, 0.05, 0.03, 10).translate(
         -1.15 + (k % 5) * 0.22,
         y + 1.1,
@@ -520,14 +550,14 @@ function inside(kit: Kit): void {
       k % 3 === 0 ? BRASS : OAK,
     );
   }
-  kit.detail.box([1.7, y + 1.04, cz], [0.7, 0.44, 0.44], new Color('#c9c4bb'));
-  kit.detail.box([1.7, y + 1.29, cz], [0.76, 0.05, 0.48], RED);
+  kit.hall.box([1.7, y + 1.04, cz], [0.7, 0.44, 0.44], new Color('#c9c4bb'));
+  kit.hall.box([1.7, y + 1.29, cz], [0.76, 0.05, 0.48], RED);
   /* Shelves of cups and jars behind it. */
   for (let row = 0; row < 3; row++) {
-    kit.planks.box([0.6, y + 1.3 + row * 0.42, -B.depth + 0.42], [4.4, 0.04, 0.3], OAK);
+    kit.hallPlanks.box([0.6, y + 1.3 + row * 0.42, -B.depth + 0.42], [4.4, 0.04, 0.3], OAK);
     for (let k = 0; k < 13; k++) {
       const tall = 0.11 + ((k * 5 + row * 3) % 4) * 0.035;
-      kit.detail.add(
+      kit.hall.add(
         new CylinderGeometry(0.06, 0.055, tall, 10).translate(
           -1.4 + k * 0.33,
           y + 1.32 + row * 0.42 + tall / 2,
@@ -545,21 +575,18 @@ function inside(kit: Kit): void {
     [-2.5, -4.9],
     [2.5, -4.9],
   ] as const) {
-    cafeTable(kit, x, y, z, null);
-    rod(kit.detail, [x, y + 2.2, z], [x, y + 4.4, z], 0.01, DARK, 5);
-    kit.detail.add(
-      new CylinderGeometry(0.06, 0.26, 0.2, 16, 1, true).translate(x, y + 2.16, z),
-      RED,
-    );
+    cafeTable({ ...kit, detail: kit.hall }, x, y, z, null);
+    rod(kit.hall, [x, y + 2.2, z], [x, y + 4.4, z], 0.01, DARK, 5);
+    kit.hall.add(new CylinderGeometry(0.06, 0.26, 0.2, 16, 1, true).translate(x, y + 2.16, z), RED);
     kit.glow.add(new SphereGeometry(0.085, 10, 8).translate(x, y + 2.07, z), LAMP);
   }
   /* Tie beams, and a retired tub hung from them. */
   for (const z of [-1.6, -4.4, -7.2]) {
-    kit.planks.box([0, y + B.eaves - 0.12, z], [w * 2, 0.2, 0.18], OAK);
+    kit.hallPlanks.box([0, y + B.eaves - 0.12, z], [w * 2, 0.2, 0.18], OAK);
   }
 }
 
-export function addBoathouse(kit: Kit): void {
+export function addBoathouse(kit: Kit, winter = false): void {
   const w = B.width / 2;
   const rise = w * Math.tan(B.pitch);
   const top = B.eaves;
@@ -648,7 +675,8 @@ export function addBoathouse(kit: Kit): void {
           );
       }
       kit.plain.box([s * (w + 0.2), y + 0.44, z], [0.26, 0.2, 1.36], OAK);
-      for (let k = 0; k < 7; k++) {
+      /* Nothing grows in a window box in the snow. */
+      for (let k = 0; k < (winter ? 0 : 7); k++) {
         const petal =
           [RED, new Color('#f2c14e'), new Color('#f6efe2'), new Color('#d9748c')][k % 4] ?? RED;
         kit.detail.add(
@@ -684,6 +712,6 @@ export function addBoathouse(kit: Kit): void {
     Math.PI,
   );
   roof(kit);
-  deck(kit);
+  deck(kit, winter);
   inside(kit);
 }

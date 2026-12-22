@@ -29,7 +29,7 @@ import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { rod } from './boathouse.ts';
 import { stand, type Kit } from './build.ts';
-import { BEDS, beside, groundAt, RUG } from './greenPlan.ts';
+import { BEDS, beside, BOARD, groundAt, RUG } from './greenPlan.ts';
 import { SIGN_UV } from './greenMaterials.ts';
 
 const G = GREEN_PLAN;
@@ -346,8 +346,8 @@ function flower(
   );
 }
 
-/** The beds that open the view, either side of the walk, and what has blown onto the gravel. */
-function bedsAndLeaves(kit: Kit): void {
+/** The beds that open the view, either side of the walk, and a trail of crumbs. */
+function beds(kit: Kit): void {
   const petals = ['#e2503d', '#f4c542', '#fbf4e6', '#ea8fa6', '#e2503d', '#f0893a'].map(
     (c) => new Color(c),
   );
@@ -372,29 +372,21 @@ function bedsAndLeaves(kit: Kit): void {
       }
     }
   }
-  const fallen = ['#b9813a', '#8f9a3f', '#d9a441', '#7f8c3a', '#c9643a'].map((c) => new Color(c));
-  for (let i = 0; i < 240; i++) {
-    const a = -3 + hash2(i, 6.1) * 22;
-    const side = (hash2(i, 7.3) - 0.5) * 2;
-    /* The wind leaves them along the edges. */
-    const p = beside(a, Math.sign(side) * Math.abs(side) ** 0.45 * (G.walk.width / 2 - 0.05));
-    const leaf = new PlaneGeometry(0.05 + hash2(i, 1.9) * 0.045, 0.1 + hash2(i, 8.8) * 0.05, 1, 2);
-    const at = leaf.getAttribute('position');
-    at.setX(0, 0);
-    at.setX(1, 0.004);
-    at.setX(4, -0.006);
-    at.setX(5, 0.006);
-    at.setZ(2, 0.014);
-    at.setZ(3, 0.014);
-    leaf.rotateX(-Math.PI / 2 + (hash2(i, 2.7) - 0.5) * 0.3);
-    leaf.rotateY(hash2(i, 9.9) * Math.PI * 2);
-    leaf.translate(p.x, groundAt(p.x, p.z) + 0.066, p.z);
-    kit.detail.add(leaf, fallen[i % fallen.length]);
+  /* Crumbs, all the way down to the ducks: somebody has been leaving a trail. */
+  for (let i = 0; i < 130; i++) {
+    const p = beside(1.5 + hash2(i, 6.1) * 17, (hash2(i, 7.3) - 0.35) * 0.9);
+    const size = 0.012 + hash2(i, 1.9) * 0.016;
+    kit.detail.box(
+      [p.x, groundAt(p.x, p.z) + 0.056 + size / 2, p.z],
+      [size, size, size * 1.3],
+      new Color(hash2(i, 4) > 0.5 ? '#e8c98f' : '#c99a55'),
+      i,
+    );
   }
 }
 
-export function addPark(kit: Kit): void {
-  bedsAndLeaves(kit);
+export function addPark(kit: Kit, winter = false): void {
+  if (!winter) beds(kit);
   for (const b of GREEN_BENCHES) {
     const p = greenPoint(b.at);
     stand(kit, p.x, groundAt(p.x, p.z), p.z, greenBearing(b.look), bench);
@@ -403,14 +395,14 @@ export function addPark(kit: Kit): void {
     const p = greenPoint(at);
     stand(kit, p.x, groundAt(p.x, p.z) - 0.02, p.z, 0.4, lantern);
   }
-  const sign = greenPoint([8.2, 2.3]);
-  stand(kit, sign.x, groundAt(sign.x, sign.z), sign.z, greenBearing(Math.PI + 0.2), board);
+  const sign = greenPoint(BOARD.at);
+  stand(kit, sign.x, groundAt(sign.x, sign.z), sign.z, greenBearing(BOARD.look), board);
   const can = greenPoint([13.4, 4.9]);
   stand(kit, can.x, groundAt(can.x, can.z), can.z, 0, bin);
   const islet = greenPoint(G.islet.at);
   stand(kit, islet.x, G.islet.height - 0.05, islet.z, greenBearing(0.3), bandstand);
   bridge(kit);
-  stand(kit, RUG.x, groundAt(RUG.x, RUG.z), RUG.z, RUG.turn, picnic);
+  if (!winter) stand(kit, RUG.x, groundAt(RUG.x, RUG.z), RUG.z, RUG.turn, picnic);
 }
 
 const PAINTS: Readonly<Record<TubPaint, readonly [string, string]>> = {
@@ -424,14 +416,33 @@ export const TUB_DRAUGHT = 0.2;
 /** Where a raccoon sits in it, above the water. */
 export const TUB_SEAT = 0.12;
 
+/** Two long blades, curled up at the front, bolted to the claw feet. */
+function addSkates(b: Batch): void {
+  const steel = new Color('#c4ccd4');
+  for (const s of [-1, 1] as const) {
+    const x = s * 0.27;
+    b.box([x, -0.1, 0], [0.028, 0.05, 1.7], steel);
+    const curl = new TorusGeometry(0.11, 0.02, 6, 10, Math.PI * 0.8);
+    curl.rotateY(-Math.PI / 2);
+    curl.rotateX(-Math.PI / 2);
+    curl.translate(x, 0.01, 0.85);
+    b.add(curl, steel);
+    for (const z of [-0.5, 0.5]) {
+      b.add(new CylinderGeometry(0.03, 0.05, 0.16, 8).translate(x, -0.02, z), BRASS);
+      b.add(new SphereGeometry(0.05, 8, 6).translate(x, -0.07, z), BRASS);
+    }
+  }
+}
+
 /** A claw-foot tub, bow to +z: a roll-top rim, taps, and a shower curtain for a sail. */
-export function tubGeometry(paint: TubPaint): BufferGeometry {
+export function tubGeometry(paint: TubPaint, skates = false): BufferGeometry {
   const b = new Batch();
+  if (skates) addSkates(b);
   const [outer, sail] = PAINTS[paint];
   const shell = (points: readonly (readonly [number, number])[], colour: Color): void => {
     const g = new LatheGeometry(
       points.map(([x, y]) => new Vector2(x, y)),
-      28,
+      20,
     );
     const at = g.getAttribute('position');
     for (let i = 0; i < at.count; i++) {
@@ -537,7 +548,7 @@ export function duckGeometry(): BufferGeometry {
     z: number,
     colour: string,
   ): void => {
-    const g = new SphereGeometry(r, r > 0.06 ? 10 : 6, r > 0.06 ? 7 : 4);
+    const g = new SphereGeometry(r, r > 0.06 ? 9 : 5, r > 0.06 ? 6 : 3);
     g.scale(sx, sy, sz);
     g.translate(x, y, z);
     b.add(g, new Color(colour));

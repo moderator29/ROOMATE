@@ -5,7 +5,7 @@
  */
 
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
-import { GREEN_COLOURS, GREEN_PLAN } from '@roomate/content';
+import { GREEN_COLOURS, GREEN_PLAN, GREEN_WINTER } from '@roomate/content';
 import type { Batch } from '../districts/batch.ts';
 import { adopt, layTexture, TILE_METRES } from './build.ts';
 import { fbm2, hash2 } from '../districts/noise.ts';
@@ -14,7 +14,7 @@ import { GRID, groundAt, LOOP, pathDistance, SHORE, shoreAt, WALK, type P } from
 const G = GREEN_PLAN;
 
 /** The lawn, coloured by what it is: worn by the paths, dark and wet at the water, long on the banks. */
-export function lawnGeometry(): BufferGeometry {
+export function lawnGeometry(winter = false): BufferGeometry {
   const { xs, zs, heights, shores } = GRID;
   const w = xs.length;
   const positions = new Float32Array(w * zs.length * 3);
@@ -24,6 +24,9 @@ export function lawnGeometry(): BufferGeometry {
   const deep = new Color(0.62, 0.86, 0.5);
   const mud = new Color('#8b7a5c');
   const at = new Color();
+  const packed = new Color(GREEN_WINTER.colours.snow);
+  const hollow = new Color(GREEN_WINTER.colours.hollow);
+  const grey = new Color(GREEN_WINTER.colours.slush);
   zs.forEach((z, j) => {
     xs.forEach((x, i) => {
       const n = j * w + i;
@@ -33,6 +36,11 @@ export function lawnGeometry(): BufferGeometry {
       at.copy(fresh).lerp(dry, Math.max(0, patch - 0.5) * 1.1);
       at.lerp(deep, Math.min(1, Math.max(0, (d - 12) / 26)) * 0.8);
       if (d < 1.6) at.lerp(mud, Math.min(1, (1.6 - d) / 1.8));
+      if (winter) {
+        /* Wind-packed white, blue in the hollows, thin and grey where it meets the ice. */
+        at.copy(packed).lerp(hollow, Math.max(0, patch - 0.44) * 1.5);
+        if (d < 1.4) at.lerp(grey, Math.min(0.7, (1.4 - d) / 2));
+      }
       colours.set([at.r, at.g, at.b], n * 3);
     });
   });
@@ -133,7 +141,7 @@ function worn(geometry: BufferGeometry, row: number): BufferGeometry {
 }
 
 /** The parts of a line the ribbon is drawn on: the walk stops where it meets the lake path. */
-export function addPaths(gravel: Batch, plain: Batch): void {
+export function addPaths(gravel: Batch, plain: Batch, winter = false): void {
   const edging = new Color(GREEN_COLOURS.edging);
   const pebbles = new Color('#8f8672');
   const paths = [
@@ -153,6 +161,8 @@ export function addPaths(gravel: Batch, plain: Batch): void {
         7,
       ),
     );
+    /* Under the banks in winter: not laid at all. */
+    if (winter) continue;
     /* Setts along both sides, each a stone of its own. */
     let run = 0;
     const count = path.line.length;

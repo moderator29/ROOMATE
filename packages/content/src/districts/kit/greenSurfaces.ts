@@ -15,7 +15,7 @@ export interface GreenSurface {
 }
 
 export const GREEN_SURFACES = {
-  gravel: { source: 'Gravel023', pixels: 1024, metresPerTile: 2.5, contrast: 1.7 },
+  gravel: { source: 'Gravel023', pixels: 1024, metresPerTile: 1.1, contrast: 1.7 },
   boards: { source: 'WoodSiding009', pixels: 512, metresPerTile: 1.5, contrast: 1.2 },
   tiles: { source: 'RoofingTiles012A', pixels: 512, metresPerTile: 2.4, contrast: 1.6 },
   stone: { source: 'Bricks076B', pixels: 512, metresPerTile: 1.6, contrast: 1.1 },

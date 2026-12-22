@@ -19,6 +19,7 @@ export const TILE_METRES: Readonly<Partial<Record<GreenKey, number>>> = {
   tiles: GREEN_SURFACES.tiles.metresPerTile,
   stone: GREEN_SURFACES.stone.metresPerTile,
   planks: GREEN_SURFACES.planks.metresPerTile,
+  hallPlanks: GREEN_SURFACES.planks.metresPerTile,
 };
 
 /**

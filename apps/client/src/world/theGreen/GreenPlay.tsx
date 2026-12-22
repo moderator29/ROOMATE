@@ -10,6 +10,7 @@ import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
+import { useGameStore } from '../../game/store.ts';
 import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
 import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../scene/CameraRig.tsx';
@@ -17,6 +18,8 @@ import { LocalPlayer } from '../../scene/LocalPlayer.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import type { Motion } from '../../scene/motion.ts';
 import { StreetCostProbe } from '../StreetCostProbe.tsx';
+import { weatherToday } from '../weatherNow.ts';
+import { winterAsked } from '../winter/season.ts';
 import { greenCameraBlockers, floorAt, greenObstacles } from './greenPlan.ts';
 import { GreenScene } from './GreenScene.tsx';
 
@@ -46,7 +49,10 @@ export function GreenPlay({
   motionRef,
   children,
 }: GreenPlayProps): React.JSX.Element {
-  const obstacles = useMemo(greenObstacles, []);
+  /* The day he arrives on, as the street takes it: the sky is not rolled again at midnight. */
+  const [day] = useState(() => useGameStore.getState().clock.day);
+  const weather = useMemo(() => weatherToday(day), [day]);
+  const obstacles = useMemo(() => greenObstacles(winterAsked()), []);
   const blockers = useMemo(greenCameraBlockers, []);
   /* The sun is set on arrival: the sky and the crowd are not rebuilt for each tick of the clock. */
   const [arrivedAt] = useState(hours);
@@ -90,6 +96,7 @@ export function GreenPlay({
         viewer={viewer}
         viewerRef={viewerRef}
         raccoon={null}
+        weather={weather.id}
       />
       {/* Behind the door (`docs/design/ARRIVALS.md`): it opens on a park already drawn. */}
       <WorldWarmUp />

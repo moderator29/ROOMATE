@@ -139,6 +139,7 @@ import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
+import { paintSkyAt } from './vehicle/paintSky.ts';
 
 /* The street's fog lies on the ground: installed before anything compiles. */
 installHeightFog();
@@ -624,7 +625,13 @@ export function StreetScene({
             link={bikeRide}
           />
         </group>
-        <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
+        <HeroVehicles
+          parked={owned.models}
+          riding={riding}
+          drivenRef={driven}
+          braking={braking}
+          sky={paintSkyAt(sky.hour)}
+        />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.

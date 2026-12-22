@@ -30,7 +30,7 @@ const STREET_SKY = {
  * shop fronts along the horizon and the glow of the streetlamps above, so a
  * parked car's clearcoat carries a line of light instead of reading as clay.
  */
-const NIGHT_STREET_SKY = {
+export const NIGHT_STREET_SKY = {
   key: 'fleet-street-night',
   width: 64,
   height: 32,

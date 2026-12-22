@@ -25,6 +25,7 @@ import {
 import { footprintBounds } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
+import { NIGHT_STREET_SKY } from '../vehicle/VehicleFleet.tsx';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, poseVehicle } from './vehicle.ts';
 import { PlayerBikes } from './PlayerBike.tsx';
@@ -94,6 +95,8 @@ export interface HeroVehiclesProps {
   readonly drivenRef: { readonly current: DrawnVehicle | null };
   /** True while the brake is held. */
   readonly braking: boolean;
+  /** Which street their paint reflects (`paintSkyAt`). */
+  readonly sky: 'day' | 'night';
 }
 
 export function HeroVehicles({
@@ -101,23 +104,31 @@ export function HeroVehicles({
   riding,
   drivenRef,
   braking,
+  sky,
 }: HeroVehiclesProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
 
   /* Paint and glass need a sky to carry. The street has no environment of
-     its own, so the vehicles are given a plain daylight one. */
+     its own, so the vehicles are given a plain one, by day or by night. */
   useEffect(() => {
-    const sky = createGradientEnvironment(gl, {
-      key: 'vehicles-street',
-      width: 64,
-      height: 32,
-      top: '#9fc4e8',
-      horizon: '#f3efe6',
-      bottom: PALETTE.floorPale,
-      lobe: { colour: '#fff6e0', direction: [0.4, 0.8, 0.45], tightness: 24, gain: 2.2 },
-    });
-    setVehicleEnvironment(sky, 1);
-  }, [gl]);
+    setVehicleEnvironment(
+      createGradientEnvironment(
+        gl,
+        sky === 'night'
+          ? NIGHT_STREET_SKY
+          : {
+              key: 'vehicles-street',
+              width: 64,
+              height: 32,
+              top: '#9fc4e8',
+              horizon: '#f3efe6',
+              bottom: PALETTE.floorPale,
+              lobe: { colour: '#fff6e0', direction: [0.4, 0.8, 0.45], tightness: 24, gain: 2.2 },
+            },
+      ),
+      1,
+    );
+  }, [gl, sky]);
 
   /* The player's own cars at the kerb are solid to walk into, like the road's. */
   const footprintSource = useVehicleSource('owned');

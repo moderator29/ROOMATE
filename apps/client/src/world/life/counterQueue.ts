@@ -53,8 +53,8 @@ export function createCounterQueue(
     const people = Array.from({ length: Q.most }, (_, i): CrowdPerson | null => {
       const look = looks[c * Q.most + i]?.look;
       if (look === undefined) return null;
-      const out = i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * Q.staggerM;
-      const at = Q.firstM + i * Q.spacingM;
+      const out = i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * Q.staggerM - Q.tuckM;
+      const at = i === 0 ? Q.firstM : Q.nextM + (i - 1) * Q.spacingM;
       return {
         id: `queue:${station.id}:${String(i)}`,
         index: 32_000 + c * Q.most + i,

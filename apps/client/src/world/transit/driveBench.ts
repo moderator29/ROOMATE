@@ -8,6 +8,7 @@
  */
 
 import { useDriving } from '../../state/driving.ts';
+import { driveNow } from './driveNav.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { debugEnabled } from '../../perf/stats.ts';
 
@@ -16,6 +17,8 @@ export interface DriveBench {
   pace: number;
   /** The mode, so a still can be taken from any kind of vehicle. */
   readonly driving: typeof useDriving;
+  /** What the map is told, to hold against the panel. */
+  readonly now: typeof driveNow;
   /** Whether the world is drawn yet: `stage` is `ready` when it is. */
   readonly load: typeof useWorldLoad;
 }
@@ -26,7 +29,7 @@ declare global {
   }
 }
 
-const bench: DriveBench = { pace: 1, driving: useDriving, load: useWorldLoad };
+const bench: DriveBench = { pace: 1, driving: useDriving, now: driveNow, load: useWorldLoad };
 
 if (import.meta.env.DEV && typeof window !== 'undefined' && debugEnabled()) {
   window.__drive = bench;

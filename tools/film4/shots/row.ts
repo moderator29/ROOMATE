@@ -1,0 +1,134 @@
+/** Market Row: a chair going along the street above the ploughed snow, all by itself. Then him. */
+
+import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
+import { crane, glide, onHead, walk, type ActedShot } from '../shot.ts';
+
+/** The pavement outside the shops, and its height. */
+const PAVEMENT = { z: 18.85, y: 0.14 } as const;
+
+const NIGHT = {
+  page: 'index.html',
+  query: 'play&at=home-kerb&debug=1&hour=23.8&weather=bright',
+} as const;
+
+/** The street's winter air is milky: real darks again, evenly over the whole frame. */
+const GRADE = { curve: '0/0 0.22/0.05 0.6/0.52 0.9/0.93 1/1', saturation: 1.18 } as const;
+
+export const ROW: readonly ActedShot[] = [
+  {
+    id: 'ridge',
+    stage: 'acted',
+    grade: GRADE,
+    page: 'index.html',
+    query: 'play&at=home-kerb&debug=1&hour=9.6&weather=bright',
+    seconds: 4.5,
+    at: (t) => {
+      const s = walk(
+        [
+          [-34.3, PAVEMENT.z],
+          [-22, PAVEMENT.z],
+        ],
+        1.2,
+        t,
+        -0.6,
+      );
+      const him: StillActor = {
+        id: 'freeloader',
+        x: s.x,
+        y: PAVEMENT.y,
+        z: s.z,
+        facing: s.facing,
+        speed: s.speed,
+        face: 'cheeky',
+      };
+      const seen = [s.x, 1.75, s.z] as const;
+      return {
+        outdoor: true,
+        without: ['street-traffic'],
+        light: { haze: 0.0015, fill: 0, room: 0.55 },
+        sun: {
+          from: [58, 24],
+          at: [-28, 0.5, 20],
+          power: 3.2,
+          color: '#ffc890',
+          reach: 14,
+          shadow: false,
+        },
+        /* Over the snow and down on its other side: first only the chair, then all of him. */
+        cam: crane(
+          { pos: [s.x + 3.6, 1.75, 26.4], look: [s.x, 1.9, 18.9], fov: 20 },
+          [s.x + 3.8, 3.4, 23],
+          { pos: [s.x + 3.3, 1.55, 21.3], look: [s.x + 0.15, 1.02, 18.7], fov: 42 },
+          t,
+          1.1,
+          3.1,
+        ),
+        banks: [
+          { x: -29.5, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.45, round: 0.5, seed: 4 },
+        ],
+        chair: onHead(him),
+        cast: [
+          him,
+          {
+            id: 'shopkeeper',
+            x: -29.5,
+            y: PAVEMENT.y,
+            z: 17.95,
+            facing: 25,
+            face: 'surprised',
+            look: seen,
+          },
+          {
+            id: 'nurse',
+            x: -27.9,
+            y: PAVEMENT.y,
+            z: 17.95,
+            facing: -15,
+            face: t < 2.6 ? 'gasp' : 'giggle',
+            look: seen,
+          },
+        ],
+      };
+    },
+  },
+  {
+    /* Straight down on the sleeping street: one red dot going home. */
+    id: 'row-night',
+    stage: 'acted',
+    grade: GRADE,
+    ...NIGHT,
+    seconds: 3,
+    at: (t) => {
+      const s = walk(
+        [
+          [-34, 25.2],
+          [-28, 25.8],
+        ],
+        1.4,
+        t,
+        -0.5,
+      );
+      const him: StillActor = {
+        id: 'freeloader',
+        x: s.x,
+        z: s.z,
+        facing: s.facing,
+        speed: s.speed,
+        face: 'sleepy',
+      };
+      return {
+        outdoor: true,
+        without: ['street-traffic'],
+        cam: glide(
+          { pos: [-24, 30, 33], look: [-27, 0, 23.5], fov: 44 },
+          { pos: [-25, 17, 32], look: [-28.5, 0, 24.4], fov: 40 },
+          t,
+          0,
+          3,
+        ),
+        chair: onHead(him),
+        cast: [him],
+      };
+    },
+  },
+];

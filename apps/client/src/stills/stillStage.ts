@@ -58,6 +58,24 @@ export interface StillActor {
   readonly worn?: Outfit;
 }
 
+/** The World's red chair (`film4/ChairProp.tsx`): where its feet are, and how it is held. */
+export interface StageChair {
+  readonly at: Vec3;
+  /** Degrees about the upright: 0, its front is to +Z. */
+  readonly turn: number;
+  /** Degrees its front goes down, and its right side. */
+  readonly tilt?: number;
+  readonly roll?: number;
+  /**
+   * On its back on somebody's head, both his paws free: who, how far above
+   * his head bone it lies, and how far behind it its feet are, metres.
+   * It rides on the head itself, so it nods when he does; `at` is not used.
+   */
+  readonly on?: { readonly id: CharacterId; readonly up: number; readonly back: number };
+  /** A lamp of its own from above, so that the eye finds it in a dark room: its power, colour and height. */
+  readonly lit?: { readonly power: number; readonly color: string; readonly height: number };
+}
+
 /** A ploughed ridge of snow, for the foreground of a winter street. */
 export interface StillBank {
   readonly x: number;
@@ -83,6 +101,7 @@ export interface StillSpec {
   readonly cam?: StillLens;
   readonly cast?: readonly StillActor[];
   readonly banks?: readonly StillBank[];
+  readonly chair?: StageChair;
   /** The food pilot: on the floor, or in a paw. */
   readonly food?: readonly StillFood[];
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
@@ -92,6 +111,8 @@ export interface StillSpec {
     readonly sky?: number;
     readonly haze?: number;
     readonly fill?: number;
+    /** How much of the page's own light from everywhere is left, 0 to 1: less of it, and a sun has something to do. */
+    readonly room?: number;
     /** A soft light on faces alone, from a source the picture has (`faceLight.ts`). */
     readonly face?: FaceLight;
   };
@@ -104,6 +125,8 @@ export interface StillSpec {
     readonly color: string;
     /** Metres each way that it throws shadows. */
     readonly reach: number;
+    /** False: a light with no shadows of its own, over a page whose own sun has them. */
+    readonly shadow?: boolean;
   };
   /**
    * The station's clock (`rail.html`): seconds since the `hour` and `minute`

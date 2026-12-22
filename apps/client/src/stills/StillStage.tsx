@@ -34,6 +34,8 @@ import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { STATION_CLOCK } from './stationClock.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
+import { RoomLight } from '../film4/RoomLight.tsx';
+import { ChairProp } from '../film4/ChairProp.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
 
@@ -205,7 +207,7 @@ function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React
       target={target}
       color={sun.color}
       intensity={sun.power}
-      castShadow
+      castShadow={sun.shadow !== false}
       shadow-mapSize={[4096, 4096]}
       shadow-camera-left={-sun.reach}
       shadow-camera-right={sun.reach}
@@ -340,6 +342,8 @@ export function StillStage(): React.JSX.Element {
       {(spec.banks ?? []).map((bank, i) => (
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
+      {spec.light?.room === undefined ? null : <RoomLight share={spec.light.room} />}
+      {spec.chair === undefined ? null : <ChairProp chair={spec.chair} />}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight
         ref={fill}

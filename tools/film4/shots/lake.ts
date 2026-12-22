@@ -1,0 +1,118 @@
+/** The Green in winter: the ducks queue for the one hole in the ice, and he queues behind them. */
+
+import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
+import { ease, glide, onHead, sitting, walk, type ActedShot } from '../shot.ts';
+
+const PAGE = {
+  page: 'districts.html',
+  query: 'district=green&panel=off&hour=14&minute=40',
+} as const;
+
+/** The jetty's boards from the deck to its end, and their height. */
+const JETTY = {
+  from: [12.08, 15.4],
+  to: [12.4, 20.1],
+  y: 0.29,
+} as const;
+/** The Damp Biscuit's floor, and a place at the counter between the customer and the menu. */
+const COUNTER = { x: 14.55, z: 2.05, y: 0.42, turn: 184 } as const;
+
+/** The end of the ducks' queue, a place behind the last of them, and the floor there. */
+const END = { x: 46.9, z: 44.95, y: 2.9, turn: -135 } as const;
+
+export const LAKE: readonly ActedShot[] = [
+  {
+    id: 'tub',
+    stage: 'acted',
+    ...PAGE,
+    seconds: 3.5,
+    at: (t) => {
+      const s = walk([JETTY.from, JETTY.to], 1.3, t);
+      const him: StillActor = {
+        id: 'freeloader',
+        x: s.x,
+        y: JETTY.y,
+        z: s.z,
+        facing: s.facing,
+        speed: s.speed,
+        face: 'cheeky',
+      };
+      return {
+        outdoor: true,
+        cam: glide(
+          { pos: [20.6, -0.75, 29.4], look: [13.4, 1.0, 17], fov: 46 },
+          { pos: [18.4, -0.6, 27], look: [12.6, 1.0, 18.4], fov: 42 },
+          t,
+          0,
+          3.5,
+        ),
+        chair: onHead(him),
+        cast: [him],
+      };
+    },
+  },
+  {
+    id: 'queue',
+    stage: 'acted',
+    ...PAGE,
+    seconds: 5,
+    at: (t) => {
+      const round = ease(t, 3.7, 4.2);
+      const { actor, chair } = sitting(END, {
+        id: 'freeloader',
+        clip: 'seated-phone',
+        face: t < 3.9 ? 'deadpan' : 'side-eye',
+        look: [END.x - 2 + round * 1.2, END.y + 0.5 + round * 0.4, END.z - 2 + round * 2.6],
+      });
+      return {
+        outdoor: true,
+        cam: glide(
+          { pos: [40.2, 1.85, 39.5], look: [38, 1.25, 35], fov: 44 },
+          { pos: [47.2, 3.95, 48.3], look: [44.6, 3.05, 42.5], fov: 44 },
+          t,
+          0.3,
+          3.6,
+        ),
+        chair,
+        cast: [
+          actor,
+          {
+            id: 'caretaker',
+            x: 46.6,
+            y: 2.9,
+            z: 42.6,
+            facing: 8,
+            clip: 'hands-hips',
+            face: 'suspicious',
+            look: [END.x, END.y + 0.5, END.z],
+          },
+        ],
+      };
+    },
+  },
+  {
+    id: 'biscuit',
+    stage: 'acted',
+    ...PAGE,
+    seconds: 3.5,
+    at: (t) => {
+      const { actor, chair } = sitting(COUNTER, {
+        id: 'freeloader',
+        clip: t < 1.2 ? null : 'sip-mug',
+        face: t < 1.2 ? 'hungry' : 'love-struck',
+        look: [14.99, 1.6, 0.21],
+      });
+      return {
+        cam: glide(
+          { pos: [16.5, 1.75, -0.1], look: [14.3, 0.95, 2.6], fov: 50 },
+          { pos: [15.9, 1.5, 0.35], look: [14.35, 0.95, 2.3], fov: 44 },
+          t,
+          0,
+          3.5,
+        ),
+        chair,
+        cast: [actor],
+      };
+    },
+  },
+];

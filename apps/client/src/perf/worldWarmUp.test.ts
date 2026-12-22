@@ -1,7 +1,7 @@
 import { createElement as h, lazy, Suspense, type ComponentType } from 'react';
 import { act, createRoot } from '@react-three/fiber';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { DefaultLoadingManager, Mesh, type WebGLRenderer } from 'three';
+import { BoxGeometry, DefaultLoadingManager, Mesh, type WebGLRenderer } from 'three';
 import { GRAPHICS_TIERS } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
@@ -86,19 +86,19 @@ async function arriving(): Promise<{
   await act(async () => {
     store = root.render([
       h(WorldWarmUp, { key: 'warm' }),
-      h('primitive', { key: 'the player, who is always in', object: new Mesh() }),
+      h('primitive', { key: 'the player, who is always in', object: new Mesh(new BoxGeometry()) }),
       h(Suspense, { key: 'place', fallback: h(PlaceComing) }, h(Place)),
     ]);
     await Promise.resolve();
   });
   return {
-    wait: (ms) =>
-      act(async () => {
-        for (let t = 0; t < ms; t += 50) {
+    wait: async (ms) => {
+      for (let t = 0; t < ms; t += 50)
+        await act(async () => {
           await vi.advanceTimersByTimeAsync(50);
           store?.getState().advance(performance.now());
-        }
-      }),
+        });
+    },
     land: () =>
       act(async () => {
         come({ default: () => null });

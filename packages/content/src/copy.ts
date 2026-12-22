@@ -1104,6 +1104,7 @@ export const SHELL_COPY = {
   'nav.word.shut': 'Shut',
   'nav.open.until': 'Open until {time}',
   'nav.shut.until': 'Shut, opens {time}',
+  'nav.show.way': 'Show me the way',
   'nav.back.game': 'Back to the game',
   'nav.back.list': 'Back to the list',
   'nav.back.place': 'Back to the place',

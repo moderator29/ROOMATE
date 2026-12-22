@@ -46,7 +46,6 @@ import {
   MEND_CROWD,
   interiorAt,
   levelOf,
-  knockLine,
   neighbourAtDoor,
   type CharacterId,
   type PortalDef,
@@ -58,6 +57,7 @@ import {
 import {
   buildObstacles,
   restFrameFor,
+  knockLine,
   rotaMinute,
   simMinute,
   staffCrowd,
@@ -697,7 +697,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
@@ -996,18 +996,13 @@ export function FlatGame({
         takes that corner while they are driving.
       */}
         {driving || showcaseOn ? null : (
-          <Live>
-            {(clock) => (
-              <WayOut
-                place={place}
-                portals={walkThrough}
-                hour={clock.minuteOfDay / 60}
-                extras={placed}
-                block={levelOf(place) !== null}
-                onTake={onTake}
-              />
-            )}
-          </Live>
+          <WayOut
+            place={place}
+            portals={walkThrough}
+            extras={placed}
+            block={levelOf(place) !== null}
+            onTake={onTake}
+          />
         )}
         <LiftPanel
           place={place}

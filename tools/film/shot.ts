@@ -118,7 +118,9 @@ export interface FilmShot {
 export async function shotsFrom(file: string): Promise<readonly FilmShot[]> {
   const path = resolve(file);
   if (!existsSync(path)) throw new Error(`No shot list at ${path}`);
-  const loaded = (await import(pathToFileURL(path).href)) as { SHOTS?: readonly FilmShot[] };
+  const loaded = (await import(pathToFileURL(path).href)) as {
+    SHOTS?: readonly FilmShot[];
+  };
   if (loaded.SHOTS === undefined) throw new Error(`${path} exports no SHOTS`);
   const seen = new Set<string>();
   for (const shot of loaded.SHOTS) {

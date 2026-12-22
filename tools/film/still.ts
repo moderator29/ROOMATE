@@ -11,7 +11,7 @@
  * the machine's render lock by itself: do not wrap it in `flock`.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
 import { FPS, placeOf, shotsFrom } from './shot.ts';
@@ -21,10 +21,9 @@ import { Turns } from './turns.ts';
 export const LOCK = '/tmp/roomate-render.lock';
 const SHARED = 'http://127.0.0.1:5301';
 
-const list = flag('shots');
+const list = flag('shots') ?? '';
 const out = resolve(flag('out') ?? '');
-if (list === undefined || flag('out') === undefined)
-  throw new Error('--shots <list.ts> --out <folder>');
+if (list === '' || flag('out') === undefined) throw new Error('--shots <list.ts> --out <folder>');
 const only = flag('only')?.split(',');
 const upright = has('upright');
 const [width = 1280, height = 720] = (flag('size') ?? (upright ? '720x1280' : '1280x720'))
@@ -32,14 +31,7 @@ const [width = 1280, height = 720] = (flag('size') ?? (upright ? '720x1280' : '1
   .map(Number);
 const moments = (flag('at') ?? '0,0.5,1').split(',');
 
-const all = await shotsFrom(list);
-for (const id of only ?? [])
-  if (!all.some((s) => s.id === id)) throw new Error(`No shot ${id} in ${list}`);
-/* Same place together, places in the order they first come. */
-const chosen = all.filter((s) => only === undefined || only.includes(s.id));
-const places = [...new Set(chosen.map(placeOf))];
-chosen.sort((a, b) => places.indexOf(placeOf(a)) - places.indexOf(placeOf(b)));
-
+if (!existsSync(list)) throw new Error(`No shot list at ${list}`);
 mkdirSync(out, { recursive: true });
 const turns = new Turns({ lock: LOCK, seconds: 140, hardSeconds: 290, rest: 5 });
 const studio = new Studio(flag('url') ?? SHARED, () => turns.breathe());
@@ -48,6 +40,15 @@ await turns.take();
 console.log(`waited ${((Date.now() - asked) / 1000).toFixed(0)} s for the machine`);
 let failed = 0;
 try {
+  /* Read once it is this one's turn: the wait can be long, and a list is edited meanwhile. */
+  const all = await shotsFrom(list);
+  for (const id of only ?? [])
+    if (!all.some((s) => s.id === id)) throw new Error(`No shot ${id} in ${list}`);
+  /* Same place together, places in the order they first come. */
+  const chosen = all.filter((s) => only === undefined || only.includes(s.id));
+  const places = [...new Set(chosen.map(placeOf))];
+  chosen.sort((a, b) => places.indexOf(placeOf(a)) - places.indexOf(placeOf(b)));
+
   for (const shot of chosen) {
     const last = Math.round(shot.seconds * FPS) - 1;
     const frames = [

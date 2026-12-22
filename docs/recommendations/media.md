@@ -33,6 +33,13 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 - The contact shadows under the feet are drawn: soft discs in the scene, then darker and tighter by hand.
 - The Boss has the game's painted brows switched off, and his fur darkened towards his approved sheet. The game shows him paler, with light brows, until his face is fixed there.
 
+- The empty street, wide and tall, is a second frame with nobody in it, from the same camera. In the wide one a passer-by behind the Boss is painted out from the shopfront beside them. The foot shadows are in the cast cut-outs.
+
+**The cast cut-outs and the bowl**
+
+- Cut out of the studio, with a soft shadow drawn under the feet. A few poses are 5 to 9% smaller, to fit the arms in. The Boss has the painted brows off.
+- The bowl of cereal is built for the website. There is no cereal in the shop yet.
+
 **The front of No. 14**
 
 - The windows are retouched and the lamp is turned up. Lane landing graded it again for morning light and made the night wall and the window frame from it.

@@ -48,6 +48,12 @@ export const SIT_STEPS = {
   ],
 } as const;
 
+/**
+ * Where he looks on the way: back over his shoulder at the seat until
+ * `until`, by this much to that side and down (radians), then up and ahead.
+ */
+export const SIT_LOOK = { until: 0.27, yaw: 0.75, pitch: 0.3, ahead: 0.72 } as const;
+
 /** The seconds the keys are written across; the rig scrubs it, so this is only its length. */
 export const SIT_IN_CLIP_SECONDS = 2;
 
@@ -76,23 +82,23 @@ const SIT_IN: AuthoredClipDef = {
   loop: false,
   keys: [
     k(0, STAND),
-    /* A look over his shoulder at where he is going to sit. */
-    k(at(0.1), STAND, { head: { x: 6, y: -26 }, spine: { x: 3, y: -8 } }),
-    k(at(0.26), STAND, { head: { x: 9, y: -30 }, spine: { x: 5, y: -8 } }),
-    k(at(SIT_BEATS.turned), STAND, { head: { x: 8, y: -14 }, spine: { x: 8, y: -3 } }),
+    /* The look at where he is going to sit is the rig's (`SIT_LOOK`): his eyes go first, then his head. */
+    k(at(0.1), STAND, { head: { x: 2 }, spine: { x: 2, y: -6 } }),
+    k(at(0.26), STAND, { head: { x: 2 }, spine: { x: 4, y: -6 } }),
+    k(at(SIT_BEATS.turned), STAND, { head: { x: 0 }, spine: { x: 6, y: -3 } }),
     k(at(SIT_BEATS.crouched), STAND, REACH_BACK, {
-      spine: { x: 28 },
-      chest: { x: 8 },
-      head: { x: -20 },
+      spine: { x: 24 },
+      chest: { x: 6 },
+      head: { x: -22 },
     }),
     k(at(SIT_BEATS.down), SEATED, PRESSED, {
-      spine: { x: 20 },
-      chest: { x: 6 },
+      spine: { x: 16 },
+      chest: { x: 4 },
       head: { x: -14 },
     }),
-    /* The landing goes up through him: chest folds as the cushion gives, chin after it. */
-    k(at(0.67), SEATED, PRESSED, { spine: { x: 24 }, chest: { x: 10 }, head: { x: -4 } }),
-    k(at(SIT_BEATS.sunk), SEATED, PRESSED, { spine: { x: 6 }, chest: { x: 4 }, head: { x: 0 } }),
+    /* The landing goes up through him: chest folds as the cushion gives, chin a little after it. */
+    k(at(0.67), SEATED, PRESSED, { spine: { x: 19 }, chest: { x: 7 }, head: { x: -13 } }),
+    k(at(SIT_BEATS.sunk), SEATED, PRESSED, { spine: { x: 5 }, chest: { x: 3 }, head: { x: -3 } }),
     /* Back he goes, paws coming in to his lap on the way, and the breath out. */
     k(at(SIT_BEATS.over), SEATED, { spine: { x: -8 }, chest: { x: -2 }, head: { x: 0, y: 5 } }),
     k(at(SIT_BEATS.done), SEATED),

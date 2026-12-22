@@ -10,10 +10,7 @@
  */
 
 import { Vector3, type Object3D } from 'three';
-import { aim, type Leg } from './seatedLegs.ts';
-
-/** How far down the thigh a resting wrist lies: the paw reaches on to the knee. */
-const PAW_ALONG_THIGH = 0.6;
+import { aim } from './seatedLegs.ts';
 
 export interface Arm {
   readonly upper: Object3D;
@@ -82,28 +79,4 @@ export function gripPaws(arms: readonly Arm[], targets: readonly Vector3[], weig
     arm.fore.getWorldPosition(elbow);
     aim(arm.fore, arm.hand, aimAt.subVectors(target, elbow).normalize(), weight);
   });
-}
-
-const lap = [new Vector3(), new Vector3()] as const;
-const kneeAt = new Vector3();
-
-/**
- * Lays each paw on its own thigh, for a sitter with nothing in them. The
- * clip's arms are one length and the cast's are twenty, so on most of them
- * "paws on the knees" was paws held out over nothing. `liftM` is how far
- * his wrist rides over the thigh bone: the thigh's own thickness.
- */
-export function restPaws(
-  arms: readonly Arm[],
-  legs: readonly Leg[],
-  liftM: number,
-  weight: number,
-): void {
-  legs.forEach((leg, i) => {
-    const at = lap[i === 0 ? 0 : 1];
-    leg.thigh.getWorldPosition(at);
-    at.lerp(leg.shin.getWorldPosition(kneeAt), PAW_ALONG_THIGH);
-    at.y += liftM;
-  });
-  gripPaws(arms, lap, weight);
 }

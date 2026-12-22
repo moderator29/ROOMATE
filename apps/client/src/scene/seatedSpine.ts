@@ -29,7 +29,7 @@ export function findTrunk(find: (name: string) => Object3D | undefined): Trunk |
   const bones = (...names: readonly string[]): Object3D[] =>
     names.flatMap((name) => find(`mixamorig:${name}`) ?? []);
   const hips = find('mixamorig:Hips');
-  const spine = bones('Spine1', 'Spine2');
+  const spine = bones('Spine', 'Spine1', 'Spine2');
   const neck = bones('Neck', 'Head');
   return hips === undefined || spine.length === 0 || neck.length === 0
     ? null
@@ -41,8 +41,8 @@ const axis = new Vector3();
 const parent = new Quaternion();
 const turn = new Quaternion();
 
-function tip(bone: Object3D, angle: number): void {
-  axis.copy(side);
+function tip(bone: Object3D, about: Vector3, angle: number): void {
+  axis.copy(about);
   if (bone.parent !== null) {
     axis.applyQuaternion(bone.parent.getWorldQuaternion(parent).invert());
   }
@@ -50,12 +50,21 @@ function tip(bone: Object3D, angle: number): void {
   bone.updateMatrixWorld(true);
 }
 
-/** Leans him back `angle` radians. `forward` is the way he faces, level, in the world. */
-export function leanBack(trunk: Trunk, forward: Vector3, angle: number): void {
+/**
+ * Leans him back `angle` radians, and `over` to his right, on to the arm he
+ * has out. `forward` is the way he faces, level, in the world.
+ */
+export function leanBack(trunk: Trunk, forward: Vector3, angle: number, over = 0): void {
   if (Math.abs(angle) < 1e-4) return;
   side.set(forward.z, 0, -forward.x).normalize();
   const { curl, level } = REST.seat.recline;
-  tip(trunk.hips, -angle);
-  for (const bone of trunk.spine) tip(bone, (angle * curl) / trunk.spine.length);
-  for (const bone of trunk.neck) tip(bone, (angle * level) / trunk.neck.length);
+  tip(trunk.hips, side, -angle);
+  for (const bone of trunk.spine) {
+    tip(bone, side, (angle * curl) / trunk.spine.length);
+    tip(bone, forward, over / trunk.spine.length);
+  }
+  for (const bone of trunk.neck) {
+    tip(bone, side, (angle * level) / trunk.neck.length);
+    tip(bone, forward, -over / trunk.neck.length);
+  }
 }

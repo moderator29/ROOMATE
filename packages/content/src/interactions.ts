@@ -207,9 +207,6 @@ export const REST = {
    * unless it says share; shares are of his height.
    */
   bed: {
-    /** Seconds to get in, and to get up. */
-    inSeconds: 4.6,
-    outSeconds: 3.8,
     /** Stood with his back to the bed: his hip bone this far outside its edge. */
     standOffM: 0.26,
     /** Sat on the edge: his hip bone this far in from it. */
@@ -346,6 +343,8 @@ export const REST = {
       'park-bench': 0.26,
       wheelchair: 0.28,
     } as Readonly<Record<string, number>>,
+    /** How far over the cushion `backShareOf` is read, metres. */
+    backReadAtM: 0.15,
     /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
     backSlopeOf: { 'sofa/open': 0.55 } as Readonly<Record<string, number>>,
     /**
@@ -355,40 +354,70 @@ export const REST = {
      * (`curl`) and his neck and head this one (`level`), so he looks at the room.
      */
     recline: {
-      softLeast: 7,
-      softMost: 34,
+      softLeast: 20,
+      softMost: 50,
       hardMost: 14,
-      curl: 0.5,
-      level: 0.4,
+      /** How far his back presses into upholstery before it holds him. */
+      pressM: 0.03,
+      curl: 0.75,
+      level: 0.25,
       /** Of the lean left while a clip has him doing something, and how fast he leans. */
       busyShare: 0.4,
       rate: 5,
     },
     /**
      * The way down onto it (`scene/seatStage.ts`, beats in `clips/sit.ts`):
-     * how long, and to get up; where his hips are stood in front of it, past
+     * its lengths are `ACTION_SECONDS.sit`. Where his hips are stood in front of it, past
      * its front edge; how far they are back and down when he is bent; how far
      * the cushion gives as he lands; and how much too far he leans back
      * before he settles.
      */
     sitDown: {
-      inSeconds: 2.1,
-      outSeconds: 1.5,
-      /** Times as fast when he has already been sent somewhere. */
-      hurry: 2.2,
-      standOffM: 0.12,
+      standOffM: 0.08,
       /** How far his hips drop while he steps round, so a planted leg reaches. */
       stepDipM: 0.025,
-      crouchShare: { back: 0.2, down: 0.3 },
+      crouchShare: { back: 0.18, down: 0.42 },
       giveSoftM: 0.035,
       giveHardM: 0.006,
       springGain: 1.7,
       overLean: 0.16,
     },
+    /**
+     * His paws with nothing in them (`scene/seatedPaws.ts`): how far down the
+     * thigh each lies (the one that would be on the seat, when his arm is too
+     * short for it, nearer his hip), or on the seat beside him, clear of his
+     * hip and ahead of it. `stretch` is how much of his arm it may take and
+     * `bend` how far the wrist lies along what it is on.
+     */
+    paws: {
+      farThigh: 0.66,
+      nearThigh: 0.4,
+      clearM: 0.03,
+      aheadM: -0.05,
+      /** With that arm out he sits a little over to it, degrees. */
+      overDegrees: 6,
+      overSeatM: 0.045,
+      stretch: 1.04,
+      bend: 0.75,
+    },
+    /**
+     * What gives under him (`scene/seatDent.ts`), metres: how deep his hips,
+     * a thigh, his back and a paw go in, how wide each is felt, and how much
+     * light each takes. `puff` is how much of the depth stands up round it.
+     */
+    dent: {
+      hips: { depth: 0.045, radius: 0.2, shade: 0.62 },
+      thigh: { depth: 0.025, radius: 0.13, shade: 0.55 },
+      back: { depth: 0.04, radius: 0.2, shade: 0.58 },
+      paw: { depth: 0.014, radius: 0.07, shade: 0.5 },
+      backUpM: 0.13,
+      puff: 0.3,
+      shadeMost: 0.62,
+    },
     /** How much of its sway his tail keeps while it is folded up beside him. */
     tailStirs: 0.08,
     /** In upholstery his calf dents the front edge: how far past it his knee joint stops. */
-    kneeClearSoftM: 0.045,
+    kneeClearSoftM: 0.008,
     /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
     hipOverSoftM: 0.09,
     soft: ['sofa', 'armchair'] as readonly string[],

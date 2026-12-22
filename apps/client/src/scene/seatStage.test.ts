@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACTION_SECONDS,
   CHARACTERS,
   GLASSHOUSE,
   REST,
@@ -56,7 +57,7 @@ describe('the way down onto a seat', () => {
   });
 
   it('never jumps: no beat moves his hips more than a step a frame at thirty a second', () => {
-    const frame = 1 / 30 / REST.seat.sitDown.inSeconds;
+    const frame = 1 / 30 / ACTION_SECONDS.sit.enter;
     let was = when(0);
     for (let k = frame; k <= 1; k += frame) {
       const now = when(k);

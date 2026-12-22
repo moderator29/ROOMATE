@@ -25,6 +25,7 @@ import {
   Vector3,
 } from 'three';
 import {
+  REST,
   furnitureModelUrl,
   runOf,
   type FurnitureModel,
@@ -33,6 +34,7 @@ import {
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
+import { takeSeat } from '../seatDent.ts';
 import { watchForeground } from '../camera/foregroundFade.ts';
 import { hangsOnWall } from './wallMounts.ts';
 
@@ -51,7 +53,7 @@ const CUT_ABOVE = 1.2;
 /** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
 const GLOW_INTENSITY = 3;
 
-function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
+function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureModel): void {
   const { tint, glow } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
@@ -63,6 +65,7 @@ function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
     if (tall) for (const material of list) takeCutaway(material);
+    if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (by !== null) material.color.multiply(by);
@@ -117,7 +120,7 @@ export function FurnitureModelView({
 }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
   const placed = useMemo(() => {
-    prepare(scene, object.height > CUT_ABOVE, model);
+    prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
@@ -163,6 +166,7 @@ export function FurnitureModelView({
     object.width,
     object.height,
     object.depth,
+    object.kind,
   ]);
 
   const fading = useMemo(

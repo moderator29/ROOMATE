@@ -35,6 +35,7 @@ import {
 } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
+  ACTION_SECONDS,
   BODY_FEEL,
   CUTAWAY,
   FACE_DRAW,
@@ -53,6 +54,7 @@ import {
   seatOfBack,
   SIT_BEATS,
   SIT_IN_CLIP_SECONDS,
+  SIT_LOOK,
   SIT_STEPS,
   STAND_HIP_M,
   seatSpine,
@@ -129,9 +131,11 @@ import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts'
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
-import { createSeatMoment, seatMoment, seatPlan } from './seatStage.ts';
+import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
-import { findArms, gripPaws, restPaws } from './pawGrip.ts';
+import { findArms, gripPaws } from './pawGrip.ts';
+import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
+import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { bedIdOf, leaveCover, takeCover } from './sleptIn.ts';
 import { withoutParts } from './meshSkip.ts';
@@ -519,7 +523,7 @@ function GlbRig({
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
-      const looking = lookFor(motion.current);
+      const looking = sit?.current.look ?? lookFor(motion.current);
       faceDriver.current.update(
         delta,
         motion.current.expression ??
@@ -593,7 +597,7 @@ function GlbRig({
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
-        lookAt: lookFor(motion.current),
+        lookAt: sit?.current.look ?? lookFor(motion.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
@@ -658,7 +662,12 @@ function GlbRig({
           facingRoot.getWorldQuaternion(facingTurn);
           facingRoot.getWorldScale(rigScale);
           if (trunk !== null) {
-            leanBack(trunk, facingAhead.set(0, 0, 1).applyQuaternion(facingTurn), recline.current);
+            leanBack(
+              trunk,
+              facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
+              recline.current,
+              sitsOver((sit.current.paws?.seatY ?? null) !== null) * lapWeight.current,
+            );
           }
           bendLegs(
             legs,
@@ -676,8 +685,18 @@ function GlbRig({
         current.current === 'seat-in'
           ? (sit?.current.lap ?? 0)
           : MathUtils.damp(lapWeight.current, lapGoal, 6, delta);
-      if (lapWeight.current > 0.001 && legs.length > 0 && arms.length > 0) {
-        restPaws(arms, legs, REST.sitPawOverThighM * rigScale.y, lapWeight.current);
+      if (sit !== null) sit.current.paw = null;
+      const paws = sit?.current.paws ?? null;
+      if (
+        lapWeight.current > 0.001 &&
+        paws !== null &&
+        hipBone &&
+        legs.length > 0 &&
+        arms.length > 0
+      ) {
+        facingAhead.set(0, 0, 1).applyQuaternion(facingTurn);
+        const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
+        if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
       }
       const grip = motion.current.grip ?? null;
       gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
@@ -1283,6 +1302,10 @@ function readBedBones(
   };
 }
 
+const spotAt = new Vector3();
+const spotTo = new Vector3();
+const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
+
 /** A seat he steps up to and sits down on: not a car's, and not one his legs lie out along. */
 function staysOnFeet(seat: RestFrame): boolean {
   return seat.pose === 'sit' && seat.exact !== true && seat.front !== 'along';
@@ -1534,7 +1557,59 @@ export function CharacterRig({
     if (sitting.planted > 0) stepRound(bones, room, g, k, 0, SIT_STEPS, sitting.planted);
     else for (const foot of feet) foot.down = false;
     lastIn.current = k;
+    pressOn(bones, room);
   };
+  /** The seat he is on, for what of it gives; and where on it he presses. */
+  const pressed = useRef<SeatPlan | null>(null);
+  const spots = useMemo(() => createSpots(5), []);
+  /** Tells the upholstery where he is on it (`seatDent.ts`). */
+  const pressOn = (bones: BedBoneSet, room: Object3D): void => {
+    const plan = pressed.current;
+    const { load } = sitting;
+    if (plan === null || plan.softY === null || load <= 0) {
+      leaveSeat(spots);
+      return;
+    }
+    const { dent } = REST.seat;
+    const top = room.localToWorld(spotAt.set(0, plan.softY, 0)).y;
+    const [hips, left, right, back, paw] = spots;
+    if (!hips || !left || !right || !back || !paw) return;
+    bones.hips.getWorldPosition(spotAt);
+    Object.assign(hips, { x: spotAt.x, y: top, z: spotAt.z }, dent.hips);
+    hips.depth = dent.hips.depth * load + sitting.under;
+    [left, right].forEach((spot, i) => {
+      const thigh = bones.thighs[i];
+      const knee = bones.knees[i];
+      if (!thigh || !knee) return;
+      thigh.getWorldPosition(spotAt).lerp(knee.getWorldPosition(spotTo), 0.5);
+      Object.assign(spot, { x: spotAt.x, y: top, z: spotAt.z }, dent.thigh);
+      spot.depth *= load;
+      spot.shade *= load;
+    });
+    hips.shade *= load;
+    if (plan.backAt === null) back.depth = back.shade = 0;
+    else {
+      room.localToWorld(spotAt.set(plan.backAt.x, plan.backAt.y, plan.backAt.z));
+      Object.assign(back, { x: spotAt.x, y: spotAt.y, z: spotAt.z }, dent.back);
+      const leant = Math.min(1, sitting.lean);
+      back.depth *= leant;
+      back.shade *= leant;
+    }
+    const down = sit.current.paw;
+    if (down === null) paw.depth = paw.shade = 0;
+    else Object.assign(paw, { x: down.x, y: top, z: down.z }, dent.paw);
+    pressSeat(spots, spots);
+  };
+  /** He is on no seat: nothing holds him there and it comes back up. */
+  const offSeat = (): void => {
+    sit.current.land = null;
+    sit.current.look = null;
+    sit.current.paws = null;
+    if (pressed.current === null) return;
+    pressed.current = null;
+    leaveSeat(spots);
+  };
+  useEffect(() => () => leaveSeat(spots), [spots]);
   /** Seconds his bones have been there to read. */
   const bodyFor = useRef(0);
   /** His ankle over his sole, read while he still stands. */
@@ -1606,6 +1681,9 @@ export function CharacterRig({
     hip: null,
     recline: 0,
     lap: 0,
+    look: null,
+    paws: null,
+    paw: null,
     land: null,
   });
   /** The origin that put him on this seat, kept while he gets up. */
@@ -1656,7 +1734,7 @@ export function CharacterRig({
     const lying = seat?.pose === 'lie';
     if (lying) {
       /* Staged, so a straight ramp: each beat eases itself (`bedStage.ts`). */
-      const seconds = target === 1 ? REST.bed.inSeconds : REST.bed.outSeconds;
+      const seconds = target === 1 ? ACTION_SECONDS.sleep.enter : ACTION_SECONDS.sleep.leave;
       settled.current = MathUtils.clamp(
         settled.current + (target === 1 ? delta : -delta) / seconds,
         0,
@@ -1664,10 +1742,10 @@ export function CharacterRig({
       );
     } else if (seat !== null && staysOnFeet(seat)) {
       /* Staged too (`seatStage.ts`); called away, he is up twice as fast. */
-      const { inSeconds, outSeconds, hurry } = REST.seat.sitDown;
-      const rush = here.speed > MOVEMENT.walkSpeed * 0.2 ? hurry : 1;
+      const { enter, leave, leaveHurried } = ACTION_SECONDS.sit;
+      const up = here.speed > MOVEMENT.walkSpeed * 0.2 ? leaveHurried : leave;
       settled.current = MathUtils.clamp(
-        settled.current + (target === 1 ? delta / inSeconds : (-delta / outSeconds) * rush),
+        settled.current + (target === 1 ? delta / enter : -delta / up),
         0,
         1,
       );
@@ -1684,7 +1762,7 @@ export function CharacterRig({
       anchor.current = null;
       seatedAt.current = null;
       sit.current.weight = 0;
-      sit.current.land = null;
+      offSeat();
       settled.current = 0;
       lie.current.tip = 0;
       lie.current.pose = null;
@@ -1762,7 +1840,7 @@ export function CharacterRig({
       lie.current.pose = asleep ? clips.asleep : clips.into;
       lie.current.time = asleep ? null : k * BED_IN_SECONDS;
       sit.current.weight = 0;
-      sit.current.land = null;
+      offSeat();
       /* The group is the bed's own frame, for the cover; the body moves inside it. */
       g.position.set(plan.anchor.x, plan.anchor.y, plan.anchor.z);
       g.rotation.y = plan.facing;
@@ -2075,9 +2153,19 @@ export function CharacterRig({
         g.rotation.y = sitting.facing;
         ontoY.current = plan.hipY;
         farIn.current = k;
+        sit.current.paws = pawsRest(characterId, asIs, (plan.softY ?? 0) + worldFloor(g), scale[1]);
+        /* The seat first, over the shoulder it is coming round to; then up, and ahead of him. */
+        const round = Math.sign(shortestTurn(here.facing, plan.facing)) || 1;
+        sit.current.look =
+          target === 0 || k >= SIT_LOOK.ahead
+            ? null
+            : k < SIT_LOOK.until
+              ? { yaw: -round * SIT_LOOK.yaw, pitch: SIT_LOOK.pitch }
+              : LOOK_AHEAD;
+        pressed.current = plan;
         sit.current.land = landHim;
       } else {
-        sit.current.land = null;
+        offSeat();
         if (wanted !== null && !exact && hip !== null) seatedAt.current = seatOrigin(wanted, hip);
         const at = seatedAt.current ?? seat.origin;
         g.position.set(

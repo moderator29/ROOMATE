@@ -113,3 +113,35 @@ export function seatSpine(who: CharacterId): readonly number[] {
 export function seatOfBack(who: CharacterId): number {
   return Math.max(...seatSpine(who).slice(0, 4));
 }
+
+/**
+ * How wide he is beside his hip where he meets the seat, metres each side,
+ * leant back with his thighs forward: a paw comes down just past it. (`lap` is
+ * his outline at a belt's height, sat straight.)
+ */
+export const SEAT_SIDE: Readonly<Partial<Record<CharacterId, number>>> = {
+  boss: 0.256,
+  billpayer: 0.215,
+  freeloader: 0.213,
+  bosslady: 0.157,
+  landlord: 0.304,
+  cryptodegen: 0.203,
+  nightowl: 0.204,
+  gymbro: 0.169,
+  rider: 0.18,
+  shopkeeper: 0.238,
+  cook: 0.222,
+  server: 0.229,
+  caretaker: 0.227,
+  meterreader: 0.247,
+  nurse: 0.194,
+  student: 0.158,
+  influencer: 0.221,
+  musician: 0.197,
+  techbro: 0.193,
+  banker: 0.184,
+};
+
+export function seatSide(who: CharacterId): number {
+  return SEAT_SIDE[who] ?? 0.21;
+}

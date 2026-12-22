@@ -41,7 +41,8 @@ import {
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { reclineFor, seatForward, seatOrigin } from '../restFit.ts';
-import { findArms, restPaws } from '../pawGrip.ts';
+import { findArms } from '../pawGrip.ts';
+import { layPaws, pawsRest, sitsOver } from '../seatedPaws.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
 import { findTrunk, leanBack } from '../seatedSpine.ts';
 import { mendWeights } from '../tailWeights.ts';
@@ -209,10 +210,20 @@ export async function loadBody(url: string): Promise<LoadedBody> {
             trunk,
             facing,
             name === 'seated' ? recline : recline * REST.seat.recline.busyShare,
+            name === 'seated' ? sitsOver(frame.hipOver !== undefined) : 0,
           );
         }
         bendLegs(legs, facing, 1, floor + ankleOver);
-        if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
+        if (name === 'seated') {
+          layPaws(
+            arms,
+            legs,
+            hipBone,
+            facing,
+            pawsRest(who, frame, frame.origin.y + REST.sitSink, 1),
+            1,
+          );
+        }
         const out = readBody(true);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3, type Quaternion } from 'three';
-import { BED_BEATS, REST, SEAT_BODY_DEFAULT, seatBody } from '@roomate/content';
+import { ACTION_SECONDS, BED_BEATS, REST, SEAT_BODY_DEFAULT, seatBody } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
 import {
   bedBody,
@@ -137,7 +137,7 @@ describe('getting into bed', () => {
 
   it('never jumps between two frames, in or out', () => {
     let last = bodyAt(plan, 0).bones;
-    const frames = Math.round(REST.bed.outSeconds * 30);
+    const frames = Math.round(ACTION_SECONDS.sleep.leave * 30);
     for (let i = 1; i <= frames; i++) {
       const next = bodyAt(plan, i / frames).bones;
       for (const part of ['hips', 'head'] as const) {

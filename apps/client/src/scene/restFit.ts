@@ -12,8 +12,10 @@
  * Lying down is solved from the drawn bones instead: see `bedStage.ts`.
  */
 
+import type { Vector3 } from 'three';
 import { REST, SPINE_HEIGHTS_M } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
+import type { PawsRest } from './seatedPaws.ts';
 
 /** How far under a seat's surface the origin of a body `heightM` tall goes. */
 export function sitDropFor(heightM: number): number {
@@ -42,6 +44,12 @@ export interface SitDrawing {
   recline: number;
   /** How far his paws are in his lap while he is on his way down. */
   lap: number;
+  /** Where the staging has him look, as a turn from where he faces; null to look where he likes. */
+  look: { readonly yaw: number; readonly pitch: number } | null;
+  /** How his paws rest on this seat, or null while he is not on one. */
+  paws: PawsRest | null;
+  /** Where that paw came down, in the world, or null. */
+  paw: Vector3 | null;
   /** Puts him on the seat, called when his clip is on his bones; null where nothing stages him. */
   land: (() => void) | null;
 }
@@ -52,15 +60,12 @@ export interface SeatedAt {
   readonly z: number;
 }
 
-/** His backrest is measured this far over the cushion (`REST.seat.backShareOf`). */
-const BACK_READ_AT_M = 0.15;
-
 /** How far ahead of the seat's anchor his hip bone goes. */
 export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thigh'>): number {
   const front = frame.front ?? REST.seat.frontM;
   if (front === 'along') return 0;
   /* The backrest where the small of his back is: it slopes, and is read further up. */
-  const over = (frame.hipOver ?? REST.sitHipOverSeatM) - BACK_READ_AT_M;
+  const over = (frame.hipOver ?? REST.sitHipOverSeatM) - REST.seat.backReadAtM;
   const leaning =
     frame.back === undefined ? 0 : hip.back - frame.back - over * (frame.backSlope ?? 0);
   const past = frame.hipOver === undefined ? REST.seat.kneeClearM : REST.seat.kneeClearSoftM;
@@ -68,6 +73,47 @@ export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thig
 }
 
 const DEG = Math.PI / 180;
+
+/** Where his spine bends, metres over his hip bone: each joint gives back its share of the lean. */
+const SPINE_BENDS_M = [0.06, 0.16, 0.28] as const;
+
+/** Whether any of his back is on the backrest with his pelvis rolled back `roll` radians. */
+function backTouches(
+  frame: RestFrame,
+  back: number,
+  top: number,
+  hipAhead: number,
+  spine: readonly number[],
+  scale: number,
+  roll: number,
+): boolean {
+  const hipOver = frame.hipOver ?? REST.sitHipOverSeatM;
+  const give = (roll * REST.seat.recline.curl) / SPINE_BENDS_M.length;
+  /* The bend he has reached: how high up him, and where the curl has carried it to. */
+  let from = 0;
+  let behind = 0;
+  let over = hipOver;
+  let angle = roll;
+  let bend = 0;
+  for (let i = 0; i < spine.length; i += 1) {
+    const up = SPINE_HEIGHTS_M[i] ?? 0;
+    const next = SPINE_BENDS_M[bend];
+    if (next !== undefined && up > next) {
+      behind += Math.sin(angle) * (next - from) * scale;
+      over += Math.cos(angle) * (next - from) * scale;
+      from = next;
+      angle -= give;
+      bend += 1;
+    }
+    const out = (spine[i] ?? 0) * scale;
+    const height = over + Math.cos(angle) * (up - from) * scale - Math.sin(angle) * out;
+    if (height < 0 || height > top) continue;
+    const reach = behind + Math.sin(angle) * (up - from) * scale + Math.cos(angle) * out;
+    const face = hipAhead + back + (height - REST.seat.backReadAtM) * (frame.backSlope ?? 0);
+    if (reach >= face + (frame.hipOver === undefined ? 0 : REST.seat.recline.pressM)) return true;
+  }
+  return false;
+}
 
 /**
  * How far his pelvis rolls back for his back to meet the backrest, radians.
@@ -82,21 +128,12 @@ export function reclineFor(
   scale: number,
 ): number {
   if (frame.back === undefined || frame.backTop === undefined) return 0;
-  const hipOver = frame.hipOver ?? REST.sitHipOverSeatM;
   const { softLeast, softMost, hardMost } = REST.seat.recline;
   const soft = frame.hipOver !== undefined;
   const most = soft ? softMost : hardMost;
   for (let lean = soft ? softLeast : 0; lean < most; lean += 1) {
-    const sin = Math.sin(lean * DEG);
-    const cos = Math.cos(lean * DEG);
-    for (let i = 0; i < spine.length; i += 1) {
-      const up = SPINE_HEIGHTS_M[i] ?? 0;
-      const out = spine[i] ?? 0;
-      const over = hipOver + (up * cos - out * sin) * scale;
-      if (over < 0 || over > frame.backTop) continue;
-      const face = hipAhead + frame.back + (over - BACK_READ_AT_M) * (frame.backSlope ?? 0);
-      if ((out * cos + up * sin) * scale >= face) return lean * DEG;
-    }
+    if (backTouches(frame, frame.back, frame.backTop, hipAhead, spine, scale, lean * DEG))
+      return lean * DEG;
   }
   return most * DEG;
 }

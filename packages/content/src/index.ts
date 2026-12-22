@@ -172,6 +172,7 @@ export * from './clips/keys.js';
 export * from './clips/knock.js';
 export * from './clips/bed.js';
 export * from './clips/sit.js';
+export * from './clips/actionLengths.js';
 export * from './clips/standing.js';
 export * from './clips/seatBody.js';
 export * from './clips/stageRoom.js';

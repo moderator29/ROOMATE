@@ -14,7 +14,7 @@
 
 import { REST, SIT_BEATS } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
-import type { Spot } from './bedStage.ts';
+import type { Point, Spot } from './bedStage.ts';
 
 /** The seat as one sitter uses it. Metres in the room; heights over the room's floor. */
 export interface SeatPlan {
@@ -26,6 +26,10 @@ export interface SeatPlan {
   readonly hipY: number;
   /** How far the cushion gives as he lands, metres. */
   readonly giveM: number;
+  /** Upholstery's top, which gives under him and has room for a paw; null on anything firm. */
+  readonly softY: number | null;
+  /** Where his back meets the backrest, or null where there is none. */
+  readonly backAt: Point | null;
 }
 
 /** `forward`: how far ahead of the seat's anchor his own hips go (`seatForward`). */
@@ -34,12 +38,27 @@ export function seatPlan(frame: RestFrame, forward: number): SeatPlan {
   const lip = typeof frame.front === 'number' ? frame.front : REST.seat.frontM;
   const out = Math.max(forward, lip + REST.seat.sitDown.standOffM);
   const { sitDown } = REST.seat;
+  const top = frame.origin.y + REST.sitSink;
+  const { dent } = REST.seat;
+  const behind =
+    frame.back === undefined
+      ? null
+      : frame.back + (dent.backUpM - REST.seat.backReadAtM) * (frame.backSlope ?? 0);
   return {
     facing: frame.facing,
     stand: { x: frame.head.x + ahead.x * out, z: frame.head.z + ahead.z * out },
     sit: { x: frame.head.x + ahead.x * forward, z: frame.head.z + ahead.z * forward },
     hipY: frame.origin.y + REST.sitSink + (frame.hipOver ?? REST.sitHipOverSeatM),
     giveM: frame.hipOver === undefined ? sitDown.giveHardM : sitDown.giveSoftM,
+    softY: frame.hipOver === undefined ? null : top,
+    backAt:
+      behind === null
+        ? null
+        : {
+            x: frame.head.x - ahead.x * behind,
+            y: top + dent.backUpM,
+            z: frame.head.z - ahead.z * behind,
+          },
   };
 }
 
@@ -62,10 +81,23 @@ export interface SeatMoment {
   lean: number;
   /** How far his paws are laid in his lap. */
   lap: number;
+  /** How much of his weight is on the seat. */
+  load: number;
 }
 
 export function createSeatMoment(): SeatMoment {
-  return { facing: 0, x: 0, z: 0, drop: 0, under: 0, bent: 0, planted: 1, lean: 0, lap: 0 };
+  return {
+    facing: 0,
+    x: 0,
+    z: 0,
+    drop: 0,
+    under: 0,
+    bent: 0,
+    planted: 1,
+    lean: 0,
+    lap: 0,
+    load: 0,
+  };
 }
 
 const share = (from: number, to: number, value: number): number =>
@@ -109,6 +141,7 @@ export function seatMoment(
   moment.planted = 1 - smooth(B.down, B.over, k);
   const leaning = smooth(B.down + 0.05, B.over, k);
   moment.lean = leaning * (1 + sitDown.overLean * (1 - smooth(B.over, B.done, k)));
+  moment.load = smooth(B.down - 0.03, B.down + 0.05, k);
   moment.lap = smooth(B.sunk, B.done, k);
   return moment;
 }

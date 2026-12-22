@@ -15,8 +15,9 @@ it('gives every page its own card, with a picture that exists', () => {
     const own = sharedAs(html, page);
     const { title, line } = SHARE[page];
     expect(own).toContain(`<title>${title}</title>`);
-    expect(own.split(title)).toHaveLength(3);
-    expect(own.split(line)).toHaveLength(3);
+    /* The page's own, the open graph's and the twitter card's. */
+    expect(own.split(title)).toHaveLength(4);
+    expect(own.split(line)).toHaveLength(4);
     expect(own).toContain(`content="https://roomate.test/${page}"`);
     expect(own).toContain(`/share/${page}.jpg`);
     expect(own).not.toContain('/share/home.jpg');

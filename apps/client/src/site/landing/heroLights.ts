@@ -29,23 +29,30 @@ export const TYPE: Readonly<Record<HourLook, 'ink' | 'snow'>> = {
 };
 
 /**
- * The sky that has to be plain behind "A raccoon life sim", in per cent of the
- * picture: left, top, width, height. The line stands inside it on every
- * screen; `heroContrast.test.ts` reads the pictures' own pixels there.
+ * The sky that has to be plain behind "Your flat. Your roommates. Your
+ * problem.", in per cent of the picture: left, top, width, height. The words
+ * stand inside these on every screen, on one line or on two; `heroContrast.test.ts` reads the
+ * pictures' own pixels there.
  */
-export const CLEAR_SKY: { readonly wide: Rect; readonly tall: Rect } = {
-  wide: [37, 7, 29, 16],
-  tall: [22, 11, 56, 23],
+export const CLEAR_SKY: { readonly wide: readonly Rect[]; readonly tall: readonly Rect[] } = {
+  wide: [[35.5, 29.9, 31.2, 6.1]],
+  tall: [
+    [21, 35, 58, 6],
+    [32, 35, 36, 8.5],
+  ],
 };
 
-/** The same for the headline, which is large and needs less: where it is three lines, and two. */
+/** The same for the headline, which is large and needs less: line by line, and as each shape of screen crops it. */
 export const HEADLINE_SKY: { readonly wide: readonly Rect[]; readonly tall: readonly Rect[] } = {
   wide: [
-    [37, 10, 29, 30],
-    [35, 21, 32.5, 17],
+    [36, 7, 29, 6],
+    [35, 13, 32.6, 8],
+    [33.5, 21, 34.4, 7.5],
+    /* After it comes a full stop, on a window ledge: every letter is inside these. */
+    [35.5, 14, 32, 18],
   ],
   tall: [
-    [12, 16, 74, 24],
-    [9, 30, 82, 14],
+    [13, 10, 74, 24.5],
+    [14.5, 27, 71, 12],
   ],
 };

@@ -150,7 +150,7 @@ export function DayDock(): React.JSX.Element {
       </div>
       <div className={styles.slot}>
         <span className={styles.greeting} aria-hidden={up}>
-          {HERO.hours[look].join(' ')}
+          {NAV.street}
         </span>
         <div className={styles.go} inert={!up}>
           <PlayKey label={again ? NAV.continue : NAV.play} size="compact" testId="site-dock-play" />

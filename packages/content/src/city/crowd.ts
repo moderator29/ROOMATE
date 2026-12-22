@@ -1370,6 +1370,30 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * Elbow room on the pavement near the player (`world/life/elbowRoom.ts`):
+ * however people come to be there, no two bodies stand in one place.
+ */
+export const ELBOW_ROOM = {
+  /** Centre to centre, and round the player himself, who never gives way. */
+  apartM: 0.56,
+  playerM: 0.64,
+  /** Only this near him: further off nobody can tell. */
+  withinM: 14,
+  /** Seconds ahead a walker sees who is coming, and steps off their line. */
+  foreseeS: 1.1,
+  /** The furthest anybody is moved off their own way, and how fast, metres a second. */
+  mostM: 0.95,
+  stepMps: 1.5,
+  /** Somebody standing shuffles over slower than a walker steps. */
+  shuffleMps: 0.5,
+  /** With nobody near they drift back to their own way, by this time constant, and are on it within `homeM`. */
+  backS: 1.4,
+  homeM: 0.004,
+  /** Slower than this is not a step: the feet stay down. */
+  stillMps: 0.12,
+} as const;
+
+/**
  * How wide a walker goes round the camera (`world/life/sidestep.ts`): this
  * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
  * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres;

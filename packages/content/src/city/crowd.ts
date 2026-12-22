@@ -1551,17 +1551,8 @@ export const TERRACE_SITTERS = {
  */
 export const COUNTER_QUEUE = {
   most: 3,
-  /** Along the front from the middle of the counter to the one being served. */
-  firstM: 0.75,
-  /**
-   * The two behind stand past the counter's end, tucked in by the glass: in
-   * line with the first they filled the footway from the wall to the walkers.
-   */
-  nextM: 1.8,
-  tuckM: 0.75,
-  spacingM: 0.7,
-  /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.1,
+  /** One behind the other along the wall, from the player's own place back. */
+  spacingM: 0.8,
   drawWithinM: 60,
 } as const;
 

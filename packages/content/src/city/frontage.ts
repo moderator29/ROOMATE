@@ -60,8 +60,8 @@ export const FRONTAGE = {
     /** Tables along the front, and how far apart. */
     tables: 2,
     pitchM: 2.1,
-    /** Out from the glass. */
-    outM: 1.15,
+    /** Out from the glass: tucked against it, so the clear lane goes by outside (`PAVEMENT_ROOM`). */
+    outM: 0.5,
     /** The parasol: pole height and canopy radius, city metres. */
     parasolH: 1.9,
     parasolR: 1.05,
@@ -73,7 +73,7 @@ export const FRONTAGE = {
   },
   board: {
     /** The A-board stands this far out and beside the door. */
-    outM: 1.2,
+    outM: 0.4,
     sideM: 1.5,
   },
   crates: {

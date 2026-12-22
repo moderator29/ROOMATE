@@ -92,6 +92,8 @@ export interface KitShop {
   readonly ink: string;
   /** What its awning says, as a place on the sign sheet, when it has an awning. */
   readonly sloganSlot?: number;
+  /** Serves through its doorway: a counter stands across it, so no door leaf does. */
+  readonly hatch?: boolean;
   /** Its banner on the sign sheet (`bannerUv`), hung out over the pavement at one end of the front. */
   readonly banner?: { readonly slot: number; readonly side: -1 | 1 };
 }
@@ -521,10 +523,25 @@ function door(f: Frame, dx: number, width: number, height: number, top: number):
   );
 }
 
+/** The doorway of a shop that serves through it: its frame, the light over it, and nothing in it. */
+function hatchway(f: Frame, dx: number, width: number, height: number, top: number): void {
+  const { site, plot } = f;
+  const z = f.zf - plot.style.reveal + 0.06;
+  for (const side of [-1, 1] as const)
+    site.box('trim', [dx + side * (width / 2 + 0.03), top / 2, z], [0.07, top, 0.12], f.frame);
+  site.box('trim', [dx, height + 0.04, z], [width + 0.12, 0.08, 0.12], f.frame);
+  if (top > height + 0.25)
+    site.addPainted('glass', glassPane(dx, (height + top) / 2, width, top - height - 0.08, z));
+}
+
 /** A shop's door, seen through: stiles, rails and a kick panel round clear glass. */
 function shopDoor(f: Frame, dx: number, width: number, height: number, top: number): void {
   if (!f.full) {
     door(f, dx, width, height, top);
+    return;
+  }
+  if (f.plot.shop?.hatch === true) {
+    hatchway(f, dx, width, height, top);
     return;
   }
   const { site, plot } = f;

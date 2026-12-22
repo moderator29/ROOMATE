@@ -65,6 +65,7 @@ function Body({
     /* A feeling's posture reads in profile, so a mood cell turns side-on. */
     facing: cell.expression === undefined ? 0 : Math.PI / 2,
     speed: cell.speed ?? 0,
+    onTheSpot: cell.speed !== undefined,
     action: cell.sit === true ? 'sit' : null,
     clip: cell.clip,
     expression: cell.expression ?? null,

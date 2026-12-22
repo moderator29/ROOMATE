@@ -73,6 +73,25 @@ describe('a leg bent to put its ankle on a point', () => {
     expect(shin.getWorldPosition(new Vector3()).z).toBeGreaterThan(0.05);
   });
 
+  it('comes nearer every time under a build scaled unevenly, whichever way he is turned', () => {
+    for (const turned of [0, 0.7, 1.9, 3]) {
+      const { thigh, shin, foot } = leg();
+      const hips = thigh.parent;
+      if (hips === null) throw new Error('no hips');
+      const build = new Object3D();
+      build.scale.set(1.25, 0.9, 1.1);
+      build.add(hips);
+      hips.rotation.set(0.2, turned, 0.3);
+      build.updateWorldMatrix(true, true);
+      const target = thigh.getWorldPosition(new Vector3()).add(new Vector3(0.14, -0.26, 0.1));
+      for (let i = 0; i < 6; i += 1) reachFoot(thigh, shin, foot, target, ahead);
+      expect(
+        foot.getWorldPosition(new Vector3()).distanceTo(target),
+        `turned ${String(turned)}`,
+      ).toBeLessThan(1e-3);
+    }
+  });
+
   it('reaches straight for a point further than it is long', () => {
     const { thigh, shin, foot } = leg();
     reachFoot(thigh, shin, foot, new Vector3(1, 0.4, 0), ahead);

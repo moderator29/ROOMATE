@@ -44,6 +44,27 @@ export const RIPPLE = {
   bodyWithinMetres: 6,
 } as const;
 
+/**
+ * What a raccoon notices with nobody talking: somebody coming close, and
+ * somebody near him starting something. His ears prick, his eyes go, his
+ * head follows, and then he leaves it be.
+ */
+export const NOTICE = {
+  /** Metres: this near he is noticed coming, and past this he has gone again. */
+  comesWithinMetres: 2.2,
+  goesBeyondMetres: 3,
+  /** Metres: this near, something started is noticed. */
+  startsWithinMetres: 4,
+  /** Seconds before the head goes, and how long it stays on a passer-by and on something started. */
+  afterSeconds: 0.18,
+  passerSeconds: 1.2,
+  startSeconds: 1.7,
+  /** Seconds before the same body is worth another look. */
+  againSeconds: 14,
+  /** Radians off straight ahead: further round than this he hears it and does not turn. */
+  behind: 2.1,
+} as const;
+
 /** How a feeling sits in the body, degrees laid over whatever he is doing. */
 export interface MoodPosture {
   /** Forward bend of the spine (positive) or a lean back (negative). */

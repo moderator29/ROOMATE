@@ -13,8 +13,11 @@
  *   `&far=1` the light models; `&cols=6` sets the grid.
  * - `?view=atlas` is the goods' label sheet, every label inked.
  *
+ *
  * Nothing waits on a clock: `window.roomateGoods.ready` turns true once the
- * labels are inked in the real typeface and a frame has been drawn.
+ * labels are inked in the real typeface and a frame has been drawn. After
+ * that `window.roomateGoods.show('view=...')` clears the stage and draws
+ * another view, so one page load can be photographed many times.
  */
 
 import {
@@ -22,6 +25,7 @@ import {
   Box3,
   Color,
   DirectionalLight,
+  Group,
   HemisphereLight,
   type Matrix4,
   Mesh,
@@ -60,14 +64,16 @@ declare global {
   interface Window {
     roomateGoods?: {
       ready: boolean;
+      /** Clears the stage and draws another view on it. */
+      show: (query: string) => void;
       /** What the last frame cost. */
       tally: () => { calls: number; triangles: number; programs: number; textures: number };
     };
   }
 }
 
-const query = new URLSearchParams(window.location.search);
-const view = query.get('view') ?? 'bay';
+/** What is being shown; `show` replaces it. */
+let query = new URLSearchParams(window.location.search);
 
 const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, Number(query.get('dpr') ?? window.devicePixelRatio)));
@@ -81,6 +87,9 @@ document.body.appendChild(renderer.domElement);
 setPropEnvironment(createRoomEnvironment(renderer));
 
 const scene = new Scene();
+/** Everything a view puts up, and takes down again. */
+const set = new Group();
+scene.add(set);
 scene.background = new Color(PALETTE.wallUpper);
 scene.add(
   new HemisphereLight(
@@ -119,7 +128,7 @@ function ground(wide: number, deep: number, wallAt: number): void {
   );
   wall.position.set(0, 2, wallAt);
   wall.receiveShadow = true;
-  scene.add(floor, wall);
+  set.add(floor, wall);
 }
 
 /** Drawn exactly as the game draws props: painted, merged, one mesh a surface. */
@@ -129,7 +138,7 @@ function stand(parts: readonly Part[], at: readonly [number, number, number], tu
     const drawn = new Mesh(mesh.geometry, paintedMaterialFor(mesh.surface, mesh.opacity));
     drawn.castShadow = mesh.surface !== 'glass' && mesh.surface !== 'glow';
     drawn.receiveShadow = true;
-    scene.add(drawn);
+    set.add(drawn);
   }
 }
 
@@ -230,12 +239,24 @@ function atlasView(): void {
   document.body.appendChild(page);
 }
 
-if (view === 'sheet') sheetView();
-else if (view === 'atlas') atlasView();
-else bayView();
+function strike(): void {
+  for (const thing of set.children) if (thing instanceof Mesh) thing.geometry.dispose();
+  set.clear();
+}
 
-window.roomateGoods = {
+function show(asked: string): void {
+  query = new URLSearchParams(asked);
+  strike();
+  const view = query.get('view') ?? 'bay';
+  if (view === 'sheet') sheetView();
+  else if (view === 'atlas') atlasView();
+  else bayView();
+  renderer.render(scene, camera);
+}
+
+const stage = {
   ready: false,
+  show,
   tally: () => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
@@ -243,14 +264,13 @@ window.roomateGoods = {
     textures: renderer.info.memory.textures,
   }),
 };
+window.roomateGoods = stage;
 
-/* Inked once in whatever face is to hand, and again in the real one: draw after that. */
+/* The face first, so that every label is inked once and in the real one. */
 void document.fonts.load('800 40px "Mona Sans"').then(() => {
+  show(window.location.search);
   requestAnimationFrame(() => {
     renderer.render(scene, camera);
-    requestAnimationFrame(() => {
-      renderer.render(scene, camera);
-      if (window.roomateGoods !== undefined) window.roomateGoods.ready = true;
-    });
+    stage.ready = true;
   });
 });

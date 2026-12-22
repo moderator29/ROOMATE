@@ -74,7 +74,7 @@ export function bar(fine: boolean, from: At, to: At, r: number, near = 8, end = 
       [end, long],
       [0, long],
     ],
-    fine ? near : 3,
+    fine ? near : r > 0.032 ? 7 : r > 0.016 ? 4 : 3,
   )
     .applyQuaternion(turn)
     .translate(...from);
@@ -172,6 +172,39 @@ export const stuck = (
   paper = '#ffffff',
 ): Piece => print(label, flat(wide, tall, [at[0], at[1], at[2] + PROUD]), paper);
 
+/**
+ * A label that follows a turned body's own outline from `low` to `high`, so
+ * a waisted bottle never comes through it.
+ */
+export function hugging(
+  fine: boolean,
+  label: LabelId,
+  corners: readonly Corner[],
+  low: number,
+  high: number,
+  arc: number,
+  paper = '#ffffff',
+  section: Section = {},
+  ease = 2,
+): Piece {
+  const line = eased(corners, fine ? ease : 0);
+  const reach = (y: number): number => {
+    let r = 0;
+    line.forEach(([r1, y1], i) => {
+      const [r0, y0] = line[i - 1] ?? [r1, y1];
+      if (y >= Math.min(y0, y1) && y <= Math.max(y0, y1) && y1 !== y0)
+        r = Math.max(r, r0 + ((r1 - r0) * (y - y0)) / (y1 - y0));
+    });
+    return r + PROUD;
+  };
+  const steps = fine ? 5 : 2;
+  const strip: [number, number][] = Array.from({ length: steps + 1 }, (_, i) => {
+    const y = low + ((high - low) * i) / steps;
+    return [reach(y), y];
+  });
+  return print(label, spun(strip, fine ? 9 : 3, { ...section, arc }), paper);
+}
+
 /** A label round the front of a turned body. */
 export const around = (
   fine: boolean,
@@ -182,7 +215,8 @@ export const around = (
   arc: number,
   paper = '#ffffff',
   section: Section = {},
-): Piece => print(label, wrapped(r, low, high, arc, fine ? 7 : 3, section), paper);
+): Piece =>
+  print(label, wrapped(r, low, high, arc, fine ? 7 : Math.ceil(arc / 0.45), section), paper);
 
 /** A flat ellipse or circle with thickness, facing +z. */
 export const token = (

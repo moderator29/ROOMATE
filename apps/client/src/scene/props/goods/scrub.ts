@@ -6,7 +6,19 @@
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
 import { type At, type Corner, cut, dice, hoop, seated, set } from './form.ts';
-import { around, bar, board, box, drum, folded, patch, stuck, turned, wire } from './kit.ts';
+import {
+  around,
+  bar,
+  board,
+  box,
+  drum,
+  folded,
+  hugging,
+  patch,
+  stuck,
+  turned,
+  wire,
+} from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { glass, gloss, type GoodsMaker, matte, type Piece } from './piece.ts';
 
@@ -15,13 +27,13 @@ function bottle(
   fine: boolean,
   body: string,
   outline: readonly Corner[],
-  label: readonly [LabelId, radius: number, low: number, high: number, arc: number],
+  label: readonly [LabelId, low: number, high: number, arc: number],
   how: { deep?: number; square?: number } = {},
 ): Piece[] {
   const section = { deep: 0.62, square: 2.8, ...how };
   return [
     gloss(body, seated(turned(fine, outline, { ...section, near: 22, far: 9 }), 0.2, 0.14)),
-    around(fine, ...label, T.paper, section),
+    hugging(fine, label[0], outline, label[1], label[2], label[3], T.paper, section),
   ];
 }
 
@@ -57,7 +69,7 @@ const floorCleaner: GoodsMaker = (fine, [body = T.leaf, top = T.mustard]) => [
       [0.021, 0.212],
       [0, 0.212],
     ],
-    ['floors', 0.0566, 0.026, 0.122, 1.1],
+    ['floors', 0.026, 0.122, 1.1],
   ),
   loop(fine, body, 0.046, 0.12, 0.196),
   cap(fine, top, 0.026, 0.034, [0, 0.206, 0]),
@@ -141,7 +153,7 @@ const softener: GoodsMaker = (fine, [body = T.blush, top = T.plum]) => [
       [0.026, 0.188],
       [0, 0.188],
     ],
-    ['softener', 0.0575, 0.026, 0.106, 1.0],
+    ['softener', 0.026, 0.106, 1.0],
     { square: 2.2, deep: 0.66 },
   ),
   cap(fine, top, 0.031, 0.04, [0, 0.184, 0]),
@@ -205,7 +217,7 @@ const toiletCleaner: GoodsMaker = (fine, [body = T.cobalt, top = T.tomato]) => {
         [0.018, 0.16],
         [0, 0.16],
       ],
-      ['toilet', 0.0446, 0.02, 0.1, 1.3],
+      ['toilet', 0.02, 0.1, 1.3],
       { deep: 0.64 },
     ),
     gloss(body, hook),
@@ -232,7 +244,7 @@ const drainUnblocker: GoodsMaker = (fine, [body = T.black, top = T.mustard]) => 
       [0.018, 0.17],
       [0, 0.17],
     ],
-    ['drains', 0.048, 0.028, 0.122, 1.05],
+    ['drains', 0.036, 0.11, 1.5],
     { square: 4, deep: 0.8 },
   ),
   cap(fine, top, 0.023, 0.032, [0, 0.166, 0]),
@@ -539,7 +551,7 @@ const pegs: GoodsMaker = (fine, [basket = T.rattan, tone = T.tomato, second = T.
     ),
     ...Array.from({ length: fine ? 11 : 5 }, (_, i) =>
       one(
-        [(roll() - 0.5) * 0.1, 0.082 + roll() * 0.018, (roll() - 0.5) * 0.1],
+        [(roll() - 0.5) * 0.1, 0.074 + roll() * 0.018, (roll() - 0.5) * 0.1],
         [roll() * 2.4, roll() * 3, 1 + roll()],
         tones[i % 4] ?? tone,
       ),

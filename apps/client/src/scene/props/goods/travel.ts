@@ -227,8 +227,8 @@ const rucksack: GoodsMaker = (fine, [cloth = T.forest, trim = T.mustard]) => [
         [0.017, 0.036],
         [0.015, 0.004],
       ],
-      { near: 14, far: 6 },
-    ).translate(0.158, 0.16, 0.04),
+      { near: 12, far: 5 },
+    ).translate(0.138, 0.132, 0.016),
   ),
 ];
 
@@ -318,7 +318,15 @@ const luggageStrap: GoodsMaker = (
 };
 
 const packingCubes: GoodsMaker = (fine, [first = T.teal, second = T.mustard, third = T.brick]) => {
-  const one = (w: number, h: number, d: number, at: At, tone: string, turn: number): Piece[] => {
+  const one = (
+    w: number,
+    h: number,
+    d: number,
+    at: At,
+    tone: string,
+    turn: number,
+    top = false,
+  ): Piece[] => {
     const place = (shape: BufferGeometry): BufferGeometry => set(shape, at, [0, turn, 0]);
     return [
       matte(tone, place(block([w, h, d], h * 0.32, [0, h / 2, 0], fine))),
@@ -327,21 +335,26 @@ const packingCubes: GoodsMaker = (fine, [first = T.teal, second = T.mustard, thi
         T.white,
         place(box(fine, [0.007, 0.022, 0.004], 0.0015, [w * 0.3, h * 0.55, d / 2 + 0.002])),
       ),
-      print(
-        'holes',
-        place(
-          flat(w * 0.62, d * 0.56, [0, 0, 0])
-            .rotateX(-Math.PI / 2)
-            .translate(0, h + 0.0012, 0),
-        ),
-        tone,
-      ),
+      /* Only the top one shows its mesh: the others have a cube on it. */
+      ...(top
+        ? [
+            print(
+              'holes',
+              place(
+                flat(w * 0.62, d * 0.56, [0, 0, 0])
+                  .rotateX(-Math.PI / 2)
+                  .translate(0, h + 0.0012, 0),
+              ),
+              tone,
+            ),
+          ]
+        : []),
     ];
   };
   return [
     ...one(0.26, 0.08, 0.18, [0, 0, 0], first, 0),
     ...one(0.21, 0.066, 0.16, [-0.012, 0.08, 0], second, 0.08),
-    ...one(0.15, 0.052, 0.12, [0.012, 0.146, 0], third, -0.1),
+    ...one(0.15, 0.052, 0.12, [0.012, 0.146, 0], third, -0.1, true),
   ];
 };
 
@@ -694,21 +707,23 @@ const beachTowel: GoodsMaker = (fine, [cloth = T.tomato, trim = T.white]) => {
   const long = 0.3;
   return [
     matte(cloth, bar(fine, [-long / 2, 0.06, 0], [long / 2, 0.06, 0], 0.06, 26)),
-    print(
-      'stripes',
-      set(
-        turned(
-          fine,
-          [
-            [0.0608, -long * 0.42],
-            [0.0608, long * 0.42],
-          ],
-          { near: 14, far: 5, ease: 0, arc: 2.6 },
+    /* Wide stripes, all the way round, as the cloth rolled up. */
+    ...[-0.126, -0.044, 0.044, 0.126].map((x) =>
+      matte(
+        trim,
+        set(
+          turned(
+            fine,
+            [
+              [0.0607, -0.017],
+              [0.0607, 0.017],
+            ],
+            { near: 26, far: 8, ease: 0 },
+          ),
+          [x, 0.06, 0],
+          [0, 0, Math.PI / 2],
         ),
-        [0, 0.06, 0],
-        [0.5, 0, Math.PI / 2],
       ),
-      cloth,
     ),
     ...[-1, 1].flatMap((side) =>
       [0.044, 0.028, 0.012].map((r, i) =>
@@ -820,8 +835,8 @@ const snorkel: GoodsMaker = (fine, [rubber = T.cobalt, tube = T.mustard]) => {
       wire(
         fine,
         [
-          [-0.05, 0.016, 0.06],
-          [-0.08, 0.014, 0.05],
+          [-0.05, 0.0145, 0.06],
+          [-0.08, 0.0145, 0.05],
           [-0.106, 0.04, 0.02],
           [-0.108, 0.13, 0.0],
           [-0.1, 0.24, -0.02],
@@ -851,15 +866,16 @@ const snorkel: GoodsMaker = (fine, [rubber = T.cobalt, tube = T.mustard]) => {
 };
 
 const postcards: GoodsMaker = (fine, [rack = T.cobalt]) => {
-  const lean = (shape: BufferGeometry): BufferGeometry => set(shape, [0, 0.03, 0.01], [-0.2, 0, 0]);
+  const lean = (shape: BufferGeometry): BufferGeometry =>
+    set(shape, [0, 0.012, 0.018], [-0.2, 0, 0]);
   return [
     matte(
       T.paper,
-      lean(set(board(false, [0.15, 0.1, 0.002], 0.002, 0), [0.026, 0.084, -0.01], [0, 0, -0.16])),
+      lean(set(board(false, [0.15, 0.1, 0.002], 0.002, 0), [0.026, 0.072, -0.0008], [0, 0, -0.16])),
     ),
     print(
       'cardCity',
-      lean(set(flat(0.143, 0.094, [0, 0, 0.0014]), [0.026, 0.084, -0.01], [0, 0, -0.16])),
+      lean(set(flat(0.143, 0.094, [0, 0, 0.0014]), [0.026, 0.072, -0.0008], [0, 0, -0.16])),
       T.white,
     ),
     matte(
@@ -872,7 +888,7 @@ const postcards: GoodsMaker = (fine, [rack = T.cobalt]) => {
       T.white,
     ),
     gloss(rack, box(fine, [0.16, 0.012, 0.09], 0.004, [0, 0.006, -0.01])),
-    gloss(rack, box(fine, [0.16, 0.044, 0.006], 0.003, [0, 0.022, 0.03])),
+    gloss(rack, box(fine, [0.16, 0.026, 0.006], 0.003, [0, 0.013, 0.03])),
     gloss(
       rack,
       set(box(fine, [0.12, 0.13, 0.004], 0.002, [0, 0.065, 0]), [0, 0.006, -0.024], [-0.2, 0, 0]),

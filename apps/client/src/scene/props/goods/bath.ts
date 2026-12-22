@@ -15,6 +15,7 @@ import {
   flat,
   hoop,
   pushed,
+  roundel,
   seated,
   set,
   sheet,
@@ -26,6 +27,7 @@ import {
   box,
   drum,
   folded,
+  hugging,
   laid,
   patch,
   stuck,
@@ -41,11 +43,19 @@ function bottle(
   fine: boolean,
   body: string,
   outline: readonly Corner[],
-  label: readonly [LabelId, radius: number, low: number, high: number, arc: number],
-  { deep = 0.62, square = 2.6, paper = T.paper as string, tall = 0.2 } = {},
+  label: readonly [LabelId, low: number, high: number, arc: number],
+  {
+    deep = 0.62,
+    square = 2.6,
+    paper = T.paper,
+    tall = 0.2,
+  }: { deep?: number; square?: number; paper?: string; tall?: number } = {},
 ): Piece[] {
   const shape = turned(fine, outline, { deep, square, ease: 2, far: 10 });
-  return [gloss(body, seated(shape, tall, 0.12)), around(fine, ...label, paper, { deep, square })];
+  return [
+    gloss(body, seated(shape, tall, 0.12)),
+    hugging(fine, label[0], outline, label[1], label[2], label[3], paper, { deep, square }),
+  ];
 }
 
 /** A pump: a collar, a stem and a flat spout. */
@@ -69,7 +79,7 @@ const showerGel: GoodsMaker = (fine, [body = T.teal, cap = T.white]) => [
       [0.03, 0.212, 0.02],
       [0, 0.214],
     ],
-    ['gel', 0.0485, 0.082, 0.165, 1.25],
+    ['gel', 0.082, 0.165, 1.25],
     { paper: cap },
   ),
   gloss(cap, drum(fine, 0.036, 0.034, 0.004, { deep: 0.62, square: 2.6 })),
@@ -87,7 +97,7 @@ const shampoo: GoodsMaker = (fine, [body = T.mustard, cap = T.white]) => [
       [0.02, 0.18],
       [0, 0.18],
     ],
-    ['shampoo', 0.0425, 0.03, 0.112, 1.4],
+    ['shampoo', 0.03, 0.112, 1.4],
     { deep: 0.8, square: 2.2 },
   ),
   gloss(cap, drum(fine, 0.024, 0.034, 0.004, { near: 16 }).translate(0, 0.176, 0)),
@@ -105,7 +115,7 @@ const conditioner: GoodsMaker = (fine, [body = T.white, cap = T.mustard]) => [
       [0.028, 0.182],
       [0, 0.182],
     ],
-    ['conditioner', 0.0425, 0.026, 0.108, 1.3],
+    ['conditioner', 0.026, 0.108, 1.3],
     { deep: 0.7 },
   ),
   gloss(cap, drum(fine, 0.03, 0.03, 0.004, { deep: 0.7, square: 2.6 }).translate(0, 0.18, 0)),
@@ -168,7 +178,7 @@ const bodyLotion: GoodsMaker = (fine, [body = T.blush, cap = T.white]) => [
       [0.015, 0.178],
       [0, 0.178],
     ],
-    ['lotion', 0.0428, 0.034, 0.126, 1.5],
+    ['lotion', 0.034, 0.126, 1.5],
     { deep: 1, square: 2 },
   ),
   ...pump(fine, cap, 0.174),
@@ -245,7 +255,7 @@ const sunCream: GoodsMaker = (fine, [body = T.lemon, cap = T.tomato]) => [
       [0.026, 0.178, 0.03],
       [0, 0.18],
     ],
-    ['sunCream', 0.0535, 0.06, 0.142, 1.15],
+    ['sunCream', 0.06, 0.142, 1.15],
     { deep: 0.5, paper: T.white },
   ),
   gloss(cap, drum(fine, 0.032, 0.03, 0.004, { deep: 0.55 })),
@@ -343,8 +353,7 @@ const toothpaste: GoodsMaker = (fine, [body = T.white, cap = T.cobalt]) => {
       [
         [r * 0.5, 0],
         [r, 0.012],
-        [r, long * 0.35],
-        [r, long * 0.7],
+        ...[0.2, 0.3, 0.4, 0.5, 0.6, 0.8].map((k): Corner => [r, long * k]),
         [r, long],
       ],
       { near: 18, far: 8, ease: 1 },
@@ -365,12 +374,11 @@ const toothpaste: GoodsMaker = (fine, [body = T.white, cap = T.cobalt]) => {
     const a = (v - 0.5) * 1.5;
     const dent = 1 - 0.3 * Math.exp(-(((k - 0.45) / 0.14) ** 2));
     return [
-      -k * long,
+      k * long,
       r + Math.cos(a) * r * (1 - 0.92 * k ** 1.5) * dent + 0.0014,
       -Math.sin(a) * r * (1 + 0.3 * k),
     ];
   });
-  label.rotateY(Math.PI);
   return [
     gloss(body, lay(skin)),
     gloss(body, lay(box(fine, [r * 2.6, 0.014, 0.004], 0.0015, [0, long + 0.004, 0]))),
@@ -418,7 +426,7 @@ const hairBrush: GoodsMaker = (fine, [back = T.walnut, pad = T.blush]) => {
     for (let i = 0; i < across; i += 1) {
       const [u, v] = [(i + 0.5) / across - 0.5, (j + 0.5) / down - 0.5];
       if (Math.hypot(u, v) > 0.6) continue;
-      const at: At = [u * 0.056, 0.034, v * 0.09 - 0.05];
+      const at: At = [u * 0.056, 0.026, v * 0.09 - 0.05];
       pins.push(matte(T.black, bar(fine, at, [at[0] * 1.1, 0.054, at[2]], 0.0014, 3)));
     }
   return [
@@ -605,7 +613,15 @@ const handMirror: GoodsMaker = (fine, [frame = T.brass, back = T.walnut]) => {
   const stand = (shape: BufferGeometry): BufferGeometry => set(shape, [0, 0, 0], [-0.24, 0, 0]);
   return [
     gloss(frame, stand(token(fine, 0.066, 0.076, 0.014, 0.005, 30).translate(0, 0.18, 0))),
-    gloss(T.chrome, stand(token(fine, 0.055, 0.065, 0.002, 0.0005, 30).translate(0, 0.18, 0.0078))),
+    print(
+      'glass',
+      stand(
+        roundel(0.0585, fine ? 28 : 10, [0, 0, 0])
+          .scale(0.94, 1.1, 1)
+          .translate(0, 0.18, 0.0074),
+      ),
+      T.white,
+    ),
     gloss(
       frame,
       stand(

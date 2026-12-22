@@ -3,9 +3,9 @@
  * and tied. Metres, standing on zero, front to +z.
  */
 
-import type { BufferGeometry } from 'three';
+import { type BufferGeometry, Vector3 } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, cut, hoop, pillow, pushed, rod, seam, set } from './form.ts';
+import { type At, type Corner, cut, eased, flat, pillow, pushed, rod, seam, set } from './form.ts';
 import { bar, board, box, folded, patch, stuck, turned, wire } from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
@@ -20,9 +20,20 @@ function lying(
   piping: string,
   at: At,
   turn: number,
+  /** How far its edges hang down over what it lies on. */
+  drape = 0,
 ): Piece[] {
   const lie = (shape: BufferGeometry): BufferGeometry =>
-    set(shape.rotateX(-Math.PI / 2), [at[0], at[1] + plump * 0.42, at[2]], [0, turn, 0]);
+    set(
+      drape === 0
+        ? shape.rotateX(-Math.PI / 2)
+        : pushed(shape.rotateX(-Math.PI / 2), (p) => {
+            const [a, b] = [Math.min(1, ((2 * p.x) / w) ** 2), Math.min(1, ((2 * p.z) / d) ** 2)];
+            p.y -= drape * (1 - ((1 - a) * (1 - b)) ** 0.55);
+          }),
+      [at[0], at[1] + plump * 0.42, at[2]],
+      [0, turn, 0],
+    );
   /* Its own weight flattens the underside. */
   const settle = (shape: BufferGeometry): BufferGeometry =>
     pushed(shape, (p) => {
@@ -130,41 +141,55 @@ function linen(
 const duvetCover: GoodsMaker = (fine, [cloth = T.cobalt, second = T.white, band = T.paper]) =>
   linen(fine, cloth, second, 'stripes', 3, band);
 const spareBedding: GoodsMaker = (fine, [cloth = T.forest, second = T.oat, tie = T.oak]) => [
-  ...linen(fine, cloth, second, 'dots', 4, tie),
+  ...linen(fine, cloth, second, null, 4, tie),
   ...lying(fine, 0.27, 0.19, 0.09, T.white, second, [0, 0.128, 0], 0.03),
 ];
 
 const fittedSheet: GoodsMaker = (fine, [cloth = T.sage, elastic = T.white]) => {
   /* Never folded. Balled: one lump of cloth and its elastic. */
-  const lump = pushed(
-    turned(
-      fine,
-      [
-        [0, 0],
-        [0.1, 0.006, 0.03],
-        [0.13, 0.07, 0.05],
-        [0.09, 0.14, 0.05],
-        [0, 0.156],
-      ],
-      { near: 30, far: 11, ease: 5 },
-    ),
-    (p) => {
-      const a = Math.atan2(p.x, p.z);
-      const k = 1 + 0.08 * Math.sin(a * 5 + p.y * 38) + 0.05 * Math.sin(a * 9 - p.y * 61);
-      p.x *= k;
-      p.z *= k * 0.84;
-      p.y *= 1 + 0.05 * Math.sin(a * 4);
-    },
+  const profile: readonly Corner[] = [
+    [0, 0],
+    [0.1, 0.006, 0.03],
+    [0.13, 0.07, 0.05],
+    [0.09, 0.14, 0.05],
+    [0, 0.156],
+  ];
+  const crumple = (p: Vector3): void => {
+    const a = Math.atan2(p.x, p.z);
+    const k = 1 + 0.08 * Math.sin(a * 5 + p.y * 38) + 0.05 * Math.sin(a * 9 - p.y * 61);
+    p.x *= k;
+    p.z *= k * 0.84;
+    p.y *= 1 + 0.05 * Math.sin(a * 4);
+  };
+  const lump = pushed(turned(fine, profile, { near: 30, far: 11, ease: 5 }), crumple);
+  /* A place on the lump itself: how far round, how high. */
+  const outline = eased(profile, 5);
+  const on = (a: number, y: number, proud: number): Vector3 => {
+    let r = 0;
+    outline.forEach(([r1, y1], i) => {
+      const [r0, y0] = outline[i - 1] ?? [r1, y1];
+      if (y1 > y0 && y >= y0 && y <= y1) r = r0 + ((r1 - r0) * (y - y0)) / (y1 - y0);
+    });
+    const p = new Vector3(Math.sin(a) * (r + proud), y, Math.cos(a) * (r + proud));
+    crumple(p);
+    return p;
+  };
+  const steps = fine ? 20 : 10;
+  const hem = rod(
+    Array.from({ length: steps }, (_, i): At => {
+      const a = (i / steps) * Math.PI * 2;
+      const { x, y, z } = on(a, 0.09 + 0.034 * Math.sin(a + 0.9), 0.0005);
+      return [x, y, z];
+    }),
+    0.0046,
+    fine ? 40 : 10,
+    fine ? 5 : 3,
+    true,
   );
-  const line = (r: number, y: number, tilt: number): BufferGeometry =>
-    set(
-      hoop(r, 0.0044, 0, fine ? 30 : 10, fine ? 5 : 3).scale(1, 1, 0.84),
-      [0, y, 0.006],
-      [tilt, 0, tilt * 0.6],
-    );
+  const front = Math.max(...[-0.4, -0.2, 0, 0.2].map((a) => on(a, 0.05, 0).z));
   return [
     matte(cloth, lump),
-    matte(elastic, line(0.128, 0.082, 0.5)),
+    matte(elastic, hem),
     matte(
       cloth,
       set(
@@ -182,14 +207,14 @@ const fittedSheet: GoodsMaker = (fine, [cloth = T.sage, elastic = T.white]) => {
         [0.7, 0.6, -0.7],
       ),
     ),
-    stuck('dontAsk', 0.05, 0.025, [-0.02, 0.07, 0.122], T.paper),
+    stuck('dontAsk', 0.056, 0.028, [-0.012, 0.052, front], T.paper),
   ];
 };
 
 const pillows: GoodsMaker = (fine, [cloth = T.white, piping = T.cobalt]) => [
   ...lying(fine, 0.42, 0.27, 0.17, cloth, piping, [0, 0, 0], 0),
   /* One too thick, and one too flat on top of it. */
-  ...lying(fine, 0.4, 0.26, 0.08, cloth, piping, [0.01, 0.142, 0], 0.06),
+  ...lying(fine, 0.4, 0.26, 0.08, cloth, piping, [0.01, 0.142, 0], 0.06, 0.062),
 ];
 
 const goodPillow: GoodsMaker = (fine, [cloth = T.white, piping = T.brass]) => [
@@ -205,7 +230,7 @@ const woolBlanket: GoodsMaker = (fine, [cloth = T.forest, stripe = T.mustard]) =
   const long = 0.32;
   const r = 0.072;
   const ends = [-1, 1].flatMap((side) =>
-    (fine ? [r * 0.94, r * 0.7, r * 0.46, r * 0.22] : [r * 0.94, r * 0.5]).map((k, i) =>
+    (fine ? [r * 0.94, r * 0.7, r * 0.46, r * 0.22] : [r * 0.94]).map((k, i) =>
       matte(
         i % 2 === 0 ? stripe : cloth,
         set(
@@ -310,12 +335,12 @@ export const mask =
       [-0.088, -0.03],
     ];
     const lean = (shape: BufferGeometry): BufferGeometry =>
-      set(shape, [0, 0.074, 0.006], [-0.16, 0, 0]);
+      set(shape, [0, 0.074, -0.0064], [-0.16, 0, 0]);
     return [
       matte(
         T.paper,
         set(
-          board(fine, [0.18, 0.15, 0.005], 0.008, 0.001, [0, 0.075, 0]),
+          board(fine, [0.18, 0.172, 0.005], 0.008, 0.001, [0, 0.086, 0]),
           [0, 0, 0],
           [-0.16, 0, 0],
         ),
@@ -367,17 +392,17 @@ export const mask =
             ),
           )
         : []),
-      stuck(label, 0.07, 0.03, [0, 0.026, 0.0], T.paper),
+      print(label, set(flat(0.09, 0.045, [0, 0.145, 0.0034]), [0, 0, 0], [-0.16, 0, 0]), T.paper),
       matte(
         cloth,
         wire(
           fine,
           [
-            [-0.1, 0.09, -0.004],
-            [-0.115, 0.1, -0.03],
+            [-0.1, 0.09, -0.018],
+            [-0.115, 0.1, -0.034],
             [0, 0.11, -0.05],
-            [0.115, 0.1, -0.03],
-            [0.1, 0.09, -0.004],
+            [0.115, 0.1, -0.034],
+            [0.1, 0.09, -0.018],
           ],
           0.004,
           16,
@@ -443,19 +468,8 @@ const hotBottle: GoodsMaker = (fine, [knit = T.brick, rubber = T.cream]) => {
     ),
     print(
       'warm',
-      lean(
-        cut(
-          [
-            [-0.03, 0],
-            [0.03, 0],
-            [0.03, 0.03],
-            [-0.03, 0.03],
-          ],
-          0.002,
-          0,
-          false,
-        ).translate(0, 0.09, 0.037),
-      ),
+      /* Sewn across the ribs. */
+      lean(flat(0.074, 0.037, [0, 0.104, 0.0402])),
       T.paper,
     ),
   ];
@@ -469,33 +483,24 @@ const beanBag: GoodsMaker = (fine, [cloth = T.mustard, seams = T.ink]) => {
       if (p.y > 0.14) p.y -= dent * 0.1 * Math.min(1, (p.y - 0.14) / 0.1);
       p.y += p.y > 0.12 ? Math.max(0, -p.z) * 0.36 : 0;
     });
-  const body = turned(
-    fine,
-    [
-      [0, 0],
-      [0.24, 0, 0.04],
-      [0.33, 0.1, 0.12],
-      [0.22, 0.3, 0.12],
-      [0.06, 0.36, 0.06],
-      [0, 0.36],
-    ],
-    { near: 32, far: 12, ease: 3 },
-  );
+  const outline: readonly Corner[] = [
+    [0, 0],
+    [0.24, 0, 0.04],
+    [0.33, 0.1, 0.12],
+    [0.22, 0.3, 0.12],
+    [0.06, 0.36, 0.06],
+    [0, 0.36],
+  ];
+  const around = fine ? 30 : 12;
+  const body = turned(fine, outline, { near: around, far: around, ease: 3 });
+  /* Six seams, each laid along a column of the cloth's own points so it never dips under. */
   const lines = Array.from({ length: 6 }, (_, i): BufferGeometry => {
-    const a = (i / 6) * Math.PI * 2 + 0.3;
-    const [s, c] = [Math.sin(a), Math.cos(a)];
-    return wire(
-      fine,
-      [
-        [s * 0.27, 0.02, c * 0.27],
-        [s * 0.311, 0.1, c * 0.311],
-        [s * 0.262, 0.226, c * 0.262],
-        [s * 0.15, 0.318, c * 0.15],
-        [s * 0.03, 0.36, c * 0.03],
-      ],
-      0.0036,
-      7,
-    );
+    const a = (i / 6 + 1 / 12) * Math.PI * 2;
+    const run = eased(outline, fine ? 3 : 0)
+      .slice(fine ? 2 : 1)
+      .filter(([r]) => r > 0.02)
+      .map(([r, y]): At => [Math.sin(a) * r, y, Math.cos(a) * r]);
+    return rod(run, fine ? 0.0042 : 0.006, fine ? run.length : 3, 3);
   });
   return [matte(cloth, sag(body)), ...lines.map((line) => matte(seams, sag(line)))];
 };
@@ -528,9 +533,10 @@ const floorCushion: GoodsMaker = (fine, [cloth = T.brick, piping = T.cream]) => 
           ],
           { near: 8, far: 4 },
         )
-          .rotateX(sz * 1.35)
-          .rotateY(sx * sz * 0.7)
-          .translate(sx * 0.23, 0.094, sz * 0.23),
+          /* Hung from the corner of the seam, out and a little down. */
+          .rotateX(1.85)
+          .rotateY(Math.atan2(sx, sz))
+          .translate(sx * 0.214, 0.1, sz * 0.214),
       ),
     ),
   ),

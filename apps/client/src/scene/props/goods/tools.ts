@@ -6,7 +6,7 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, block, cut, dice, flat, hoop, roundel, seated, set, sheet } from './form.ts';
+import { type At, block, cut, dice, flat, hoop, rod, roundel, seated, set, sheet } from './form.ts';
 import {
   around,
   bar,
@@ -642,7 +642,11 @@ const ductTape: GoodsMaker = (fine, [tape = T.steel, core = T.card]) => {
     ...roll(0.05, T.black),
     gloss(
       T.black,
-      set(box(false, [0.034, 0.047, 0.0016], 0, [0, 0, 0]), [0.078, 0.074, 0.032], [0, 0.62, 0]),
+      set(
+        box(false, [0.034, 0.047, 0.0016], 0, [0, 0, 0]),
+        [0.0575, 0.074, 0.041],
+        [0, Math.atan2(-0.932, -0.362), 0],
+      ),
     ),
     print('glue', set(flat(0.06, 0.03, [0, 0, 0]), [0, 0.024, 0.0686], [0, 0, 0]), T.mustard),
   ];
@@ -769,11 +773,11 @@ const paintTin: GoodsMaker = (fine, [paint = T.teal, metal = T.steel]) => [
     wire(
       fine,
       [
-        [-0.079, 0.13, 0],
-        [-0.084, 0.09, 0.05],
-        [0, 0.05, 0.098],
-        [0.084, 0.09, 0.05],
-        [0.079, 0.13, 0],
+        [-0.079, 0.136, 0],
+        [-0.088, 0.146, 0.05],
+        [0, 0.152, 0.1],
+        [0.088, 0.146, 0.05],
+        [0.079, 0.136, 0],
       ],
       0.0026,
       16,
@@ -841,7 +845,7 @@ const paintBrushes: GoodsMaker = (fine, [wet = T.tomato, second = T.cobalt]) => 
 
 const paintRoller: GoodsMaker = (fine, [wet = T.mustard, grip = T.black]) => {
   const lie = (shape: BufferGeometry): BufferGeometry =>
-    set(shape, [0.01, 0.052, -0.01], [0, 0.32, 0]);
+    set(shape, [0.01, 0.0425, -0.01], [0, 0.32, 0]);
   return [
     gloss(
       T.graphite,
@@ -1029,7 +1033,7 @@ const toolBelt: GoodsMaker = (fine, [leather = T.walnut, second = T.oak]) => {
           [0.138, 0.15],
           [0.14, 0.15],
         ],
-        { deep: 0.42, near: 34, far: 10, ease: 0 },
+        { deep: 0.42, near: 34, far: 8, ease: 0 },
       ),
     ),
     ...pouch(-0.066, 0.09, 0.12),
@@ -1052,7 +1056,10 @@ const toolBelt: GoodsMaker = (fine, [leather = T.walnut, second = T.oak]) => {
       ),
     ),
     gloss(T.brass, box(fine, [0.046, 0.05, 0.008], 0.004, [0.0, 0.17, 0.0605])),
-    /* The peg it hangs on in the shop. */
+    /* The card it hangs on in the shop, and the two pegs through it. */
+    ...(fine ? [-0.08, 0.08] : [0]).map((x) =>
+      gloss(T.steel, bar(fine, [x, 0.158, 0], [x, 0.158, 0.054], 0.004, 6)),
+    ),
     matte(T.card, box(false, [0.2, 0.17, 0.02], 0, [0, 0.085, 0])),
   ];
 };
@@ -1133,7 +1140,7 @@ const punctureKit: GoodsMaker = (fine, [tin = T.tomato, rubber = T.black]) => {
             [-0.066, 0.032],
           ],
           0.028,
-          0.004,
+          0.0015,
           fine,
           [
             [
@@ -1147,7 +1154,7 @@ const punctureKit: GoodsMaker = (fine, [tin = T.tomato, rubber = T.black]) => {
         0.014,
       ),
     ),
-    matte(T.cream, box(false, [0.122, 0.006, 0.066], 0, [0, 0.008, 0])),
+    matte(T.cream, box(false, [0.122, 0.006, 0.066], 0, [0, 0.012, 0])),
     gloss(tin, lid(board(fine, [0.132, 0.076, 0.008], 0.006, 0.002, [0, 0.038, 0]))),
     print('puncture', lid(flat(0.1, 0.05, [0, 0.038, 0.0046])), T.paper),
     ...(
@@ -1212,7 +1219,7 @@ export function key(fine: boolean, metal: string, at: At, turn: number, k = 1): 
 }
 
 const doorChain: GoodsMaker = (fine, [metal = T.brass, card = T.forest]) => {
-  const n = fine ? 9 : 4;
+  const n = 9;
   return onCard(
     fine,
     card,
@@ -1222,17 +1229,33 @@ const doorChain: GoodsMaker = (fine, [metal = T.brass, card = T.forest]) => {
       gloss(metal, board(fine, [0.03, 0.09, 0.008], 0.006, 0.002, [-0.066, 0.07, 0])),
       gloss(metal, board(fine, [0.03, 0.05, 0.008], 0.006, 0.002, [0.07, 0.076, 0])),
       matte(T.black, box(false, [0.007, 0.056, 0.002], 0, [-0.066, 0.068, 0.004])),
-      ...Array.from({ length: n }, (_, i) => {
-        const t = i / (n - 1);
-        return gloss(
-          metal,
-          set(
-            hoop(0.0085, 0.002, 0, fine ? 10 : 6, 3).scale(1, 1, 1.45),
-            [-0.058 + t * 0.122, 0.078 - Math.sin(t * Math.PI) * 0.042, 0.008],
-            [i % 2 === 0 ? Math.PI / 2 : 0.2, 0, Math.PI / 2 + (t - 0.5) * 1.6],
-          ),
-        );
-      }),
+      ...(fine
+        ? Array.from({ length: n }, (_, i) => {
+            const t = i / (n - 1);
+            return gloss(
+              metal,
+              set(
+                hoop(0.0085, 0.002, 0, fine ? 10 : 6, 3).scale(1, 1, 1.45),
+                [-0.058 + t * 0.122, 0.078 - Math.sin(t * Math.PI) * 0.042, 0.008],
+                [i % 2 === 0 ? Math.PI / 2 : 0.2, 0, Math.PI / 2 + (t - 0.5) * 1.6],
+              ),
+            );
+          })
+        : [
+            /* Across the shop the links run together. */
+            gloss(
+              metal,
+              rod(
+                Array.from({ length: 5 }, (_, i): At => {
+                  const t = i / 4;
+                  return [-0.058 + t * 0.122, 0.078 - Math.sin(t * Math.PI) * 0.042, 0.008];
+                }),
+                0.0055,
+                6,
+                4,
+              ),
+            ),
+          ]),
       ...[-0.066, 0.07].map((x) =>
         gloss(
           T.steel,
@@ -1345,6 +1368,11 @@ const fridgeLock: GoodsMaker = (fine, [body = T.steel, strap = T.tomato]) => [
   ...[-0.1, 0.1].map((x) =>
     gloss(T.white, block([0.056, 0.018, 0.056], 0.008, [x, 0.012, 0], fine, 1)),
   ),
+  /* The note, stood on the pad where the thief will put a paw. */
+  matte(
+    T.paper,
+    set(board(fine, [0.062, 0.034, 0.002], 0.002, 0), [0.1, 0.038, 0.024], [-0.2, 0, 0]),
+  ),
   gloss(body, block([0.05, 0.062, 0.03], 0.009, [0, 0.036, 0.024], fine)),
   ...[-1, 0, 1].map((i) =>
     gloss(
@@ -1373,9 +1401,7 @@ const fridgeLock: GoodsMaker = (fine, [body = T.steel, strap = T.tomato]) => [
   ),
   print(
     'notYours',
-    flat(0.052, 0.026, [0, 0, 0])
-      .rotateX(-Math.PI / 2)
-      .translate(0.1, 0.0218, 0),
+    set(flat(0.058, 0.029, [0, 0, 0.0019]), [0.1, 0.038, 0.024], [-0.2, 0, 0]),
     T.paper,
   ),
 ];

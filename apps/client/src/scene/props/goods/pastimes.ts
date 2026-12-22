@@ -473,7 +473,7 @@ function gameBox(
   h: number,
   d: number,
   tone: string,
-  label: LabelId,
+  label: LabelId | null,
   top: At,
   turn = 0,
 ): Piece[] {
@@ -482,15 +482,20 @@ function gameBox(
   return [
     matte(T.paper, place(box(fine, [w - 0.004, h * 0.5, d - 0.004], 0.002, [0, h * 0.25, 0]))),
     matte(tone, place(box(fine, [w, h * 0.78, d], 0.003, [0, h * 0.61, 0]))),
-    print(
-      label,
-      place(
-        flat(lw, lw / 1.5, [0, 0, 0])
-          .rotateX(-Math.PI / 2)
-          .translate(0, h + 0.001, 0),
-      ),
-      T.white,
-    ),
+    /* The one underneath has no lid to show. */
+    ...(label === null
+      ? []
+      : [
+          print(
+            label,
+            place(
+              flat(lw, lw / 1.5, [0, 0, 0])
+                .rotateX(-Math.PI / 2)
+                .translate(0, h + 0.001, 0),
+            ),
+            T.white,
+          ),
+        ]),
   ];
 }
 
@@ -558,7 +563,7 @@ const jigsaw: GoodsMaker = (fine, [tone = T.teal, second = T.brick]) => {
     );
   };
   return [
-    ...gameBox(fine, 0.25, 0.044, 0.18, second, 'game', [0, 0, 0]),
+    ...gameBox(fine, 0.25, 0.044, 0.18, second, null, [0, 0, 0]),
     ...gameBox(fine, 0.25, 0.044, 0.18, tone, 'jigsaw', [0.004, 0.044, -0.004], 0.07),
     bit(-0.07, 0.115, 0.4, tone),
     bit(0.02, 0.122, 1.2, T.mustard),
@@ -1224,8 +1229,8 @@ const skateboard: GoodsMaker = (fine, [deck = T.mustard, wheels = T.tomato]) => 
   const kick = (shape: BufferGeometry): BufferGeometry => {
     const spots = shape.getAttribute('position');
     for (let i = 0; i < spots.count; i += 1) {
-      const over = Math.max(0, Math.abs(spots.getY(i)) - 0.15);
-      spots.setZ(i, spots.getZ(i) + over * 0.42);
+      const over = Math.max(0, Math.abs(spots.getY(i)) - 0.165);
+      spots.setZ(i, spots.getZ(i) + over * 0.52);
     }
     shape.computeVertexNormals();
     return shape;
@@ -1342,8 +1347,8 @@ const fishingRod: GoodsMaker = (fine, [grip = T.oak, reel = T.tomato]) => {
           0.007,
           fine,
         ),
-        [0.0, 0.36, 0.042],
-        [0, 0.2, -0.4],
+        [0.016, 0.42, 0.036],
+        [0, 0.2, -0.75],
       ),
     ),
     matte(T.oak, box(fine, [0.13, 0.03, 0.1], 0.006, [0, 0.015, 0])),
@@ -1586,9 +1591,13 @@ const tent: GoodsMaker = (fine, [cloth = T.mustard, door = T.brick]) => {
     flap(-1),
     matte(T.ink, box(false, [w * 1.9, 0.004, d * 1.94], 0, [0, 0.003, 0])),
     gloss(T.steel, bar(fine, [0, h, d * 1.06], [0, h, -d * 1.06], 0.005, 6)),
-    ...(fine ? [1, -1] : [1]).map((z) =>
-      gloss(T.steel, bar(fine, [0, 0, z * d], [0, h + 0.03, z * d], 0.005, 6)),
+    /* An A of poles at the front, so the way in is clear, and one upright at the back. */
+    ...[-1, 1].map((x) =>
+      gloss(T.steel, bar(fine, [x * w, 0, d * 1.01], [-x * 0.022, h + 0.026, d * 1.01], 0.0055, 6)),
     ),
+    ...(fine
+      ? [gloss(T.steel, bar(true, [0, 0, -d * 1.0], [0, h + 0.026, -d * 1.0], 0.005, 6))]
+      : []),
     ...[1, -1].flatMap((s) =>
       [1, -1].flatMap((z) => [
         matte(
@@ -1620,8 +1629,8 @@ const tent: GoodsMaker = (fine, [cloth = T.mustard, door = T.brick]) => {
 /** A corner of a sleeping bag and a lantern, seen through the door. */
 const sleeper = (fine: boolean): Piece[] => [
   matte(T.cobalt, box(fine, [0.13, 0.04, 0.34], 0.018, [-0.03, 0.024, 0.02])),
-  glow(T.bulb, drum(fine, 0.016, 0.04, 0.004, { near: 12, far: 6 }).translate(0.07, 0.01, 0.15)),
-  gloss(T.black, drum(fine, 0.018, 0.01, 0.002, { near: 12, far: 6 }).translate(0.07, 0.048, 0.15)),
+  glow(T.bulb, drum(fine, 0.016, 0.04, 0.004, { near: 12, far: 4 }).translate(0.07, 0.01, 0.15)),
+  gloss(T.black, drum(fine, 0.018, 0.01, 0.002, { near: 12, far: 4 }).translate(0.07, 0.048, 0.15)),
 ];
 
 const sleepingBag: GoodsMaker = (fine, [cloth = T.tomato, inside = T.mustard]) => {
@@ -1649,7 +1658,7 @@ const sleepingBag: GoodsMaker = (fine, [cloth = T.tomato, inside = T.mustard]) =
       );
     }),
     ...[-1, 1].flatMap((side) =>
-      (fine ? [0.07, 0.05, 0.03, 0.012] : [0.07, 0.03]).map((k, i) =>
+      (fine ? [0.07, 0.05, 0.03, 0.012] : [0.07]).map((k, i) =>
         matte(
           i % 2 === 0 ? inside : cloth,
           bar(

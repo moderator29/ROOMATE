@@ -5,7 +5,8 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { block, cut, eased, flat, PROUD, seated, set, spun, wrapped } from './form.ts';
+import { block, type Corner, cut, eased, flat, PROUD, seated, set, spun, wrapped } from './form.ts';
+import { hugging } from './kit.ts';
 import { type GoodsMaker, gloss, matte, type Piece, print } from './piece.ts';
 
 const turnOf = (fine: boolean, near = 22, far = 11): number => (fine ? near : far);
@@ -30,22 +31,16 @@ function cap(fine: boolean, r: number, y: number, tall: number): BufferGeometry 
 export const washingUp: GoodsMaker = (fine, [liquid = T.leafLight, trim = T.white]) => {
   const [a, e] = [turnOf(fine), easeOf(fine, 3)];
   const section = { deep: 0.6 };
-  const body = spun(
-    eased(
-      [
-        [0, 0],
-        [0.044, 0, 0.008],
-        [0.047, 0.05, 0.03],
-        [0.04, 0.1, 0.04],
-        [0.045, 0.15, 0.03],
-        [0.02, 0.19, 0.022],
-        [0.02, 0.2],
-      ],
-      e,
-    ),
-    a,
-    section,
-  );
+  const corners: readonly Corner[] = [
+    [0, 0],
+    [0.044, 0, 0.008],
+    [0.047, 0.05, 0.03],
+    [0.04, 0.1, 0.04],
+    [0.045, 0.15, 0.03],
+    [0.02, 0.19, 0.022],
+    [0.02, 0.2],
+  ];
+  const body = spun(eased(corners, e), a, section);
   const collar = spun(
     eased(
       [
@@ -62,7 +57,7 @@ export const washingUp: GoodsMaker = (fine, [liquid = T.leafLight, trim = T.whit
   return [
     gloss(liquid, seated(body, 0.2, 0.14)),
     gloss(trim, collar),
-    print('dishes', wrapped(0.0425, 0.062, 0.14, 1.5, fine ? 8 : 3, section), T.paper),
+    hugging(fine, 'dishes', corners, 0.062, 0.14, 1.5, T.paper, section, 3),
   ];
 };
 

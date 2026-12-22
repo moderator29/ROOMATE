@@ -239,9 +239,13 @@ export function fanHead(fine: boolean, r: number, cage: string, blades: string, 
     ...spokes.map((shape) => gloss(cage, place(shape))),
     gloss(cage, place(ring(r, 0, r * 0.035))),
     ...(fine ? [gloss(cage, place(ring(r * 0.62, r * 0.31, r * 0.014)))] : []),
+    /* The shaft the blades turn on. */
+    ...(fine
+      ? [gloss(blades, place(bar(true, [0, 0, -r * 0.14], [0, 0, r * 0.34], r * 0.07, 5)))]
+      : []),
     gloss(
       blades,
-      place(facing(drum(fine, r * 0.2, r * 0.08, r * 0.02, { near: 16 }), [0, 0, r * 0.33])),
+      place(facing(drum(fine, r * 0.2, r * 0.08, r * 0.02, { near: 14 }), [0, 0, r * 0.33])),
     ),
     gloss(
       cage,
@@ -275,8 +279,8 @@ const deskFan: GoodsMaker = (fine, [body = T.teal, blades = T.white]) => [
         [0.055, 0, 0.006],
         [0.05, 0.016, 0.008],
         [0.012, 0.026, 0.01],
-        [0.009, 0.06],
-        [0, 0.06],
+        [0.009, 0.124],
+        [0, 0.124],
       ],
       { near: 22 },
     ).translate(0, 0, -0.02),
@@ -874,7 +878,7 @@ const ringLight: GoodsMaker = (fine, [body = T.black]) => {
   return [
     gloss(body, tube(0.1, -0.007, 0.016)),
     glow(T.bulb, tube(0.1, 0.005, 0.0125)),
-    gloss(body, bar(fine, [0, 0.046, 0], [0, 0.2, 0], 0.0065, 8)),
+    gloss(body, bar(fine, [0, 0.046, -0.004], [0, 0.262, -0.004], 0.0065, 8)),
     ...legs.map((leg) => gloss(body, leg)),
     gloss(body, box(fine, [0.05, 0.09, 0.01], 0.006, [0, y, -0.002])),
     print('phone', flat(0.042, 0.08, [0, y, 0.0042]), T.white),

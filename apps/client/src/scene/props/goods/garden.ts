@@ -5,7 +5,19 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, dice, leaf, pillow, pushed, rod, seated, set, toned } from './form.ts';
+import {
+  type At,
+  dice,
+  leaf,
+  pillow,
+  pushed,
+  rod,
+  run,
+  seated,
+  set,
+  sheet,
+  toned,
+} from './form.ts';
 import { around, bar, box, turned, wire } from './kit.ts';
 import { gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
 
@@ -335,6 +347,23 @@ const bonsai: GoodsMaker = (fine, [glaze = T.ink]) => {
         5,
       ),
     ),
+    ...(fine
+      ? [
+          matte(
+            T.walnut,
+            wire(
+              true,
+              [
+                [-0.014, 0.146, 0],
+                [0.008, 0.166, 0.018],
+                [0.02, 0.176, 0.034],
+              ],
+              0.004,
+              4,
+            ),
+          ),
+        ]
+      : []),
     cloud([0.082, 0.138, 0.01], 0.05, T.leaf),
     cloud([-0.076, 0.168, 0.008], 0.045, T.leaf),
     cloud([-0.006, 0.206, 0], 0.064, T.leafDark),
@@ -387,11 +416,11 @@ const palm: GoodsMaker = (fine, [basket = T.rattan, band = T.black]) => {
       [s * reach * 1.9, 0.17 + tall * 0.94, c * reach * 1.9],
     ];
     out.push(matte(T.leafDark, rod(path, 0.006, fine ? 8 : 3, fine ? 4 : 3)));
+    const stalk = run(path);
     const pairs = fine ? 6 : 2;
     for (let k = 0; k < pairs; k += 1) {
       const t = 0.42 + (0.58 * k) / (pairs - 1);
-      const x = reach * (t < 0.7 ? 0.28 + (t - 0.42) * 1.6 : 0.73 + (t - 0.7) * 3.9);
-      const y = 0.17 + tall * (t < 0.7 ? 0.5 + (t - 0.42) * 1.25 : 0.85 + (t - 0.7) * 0.32);
+      const { x, y, z } = stalk.getPointAt(t);
       for (const side of [-1, 1])
         out.push(
           ...blade(
@@ -400,7 +429,7 @@ const palm: GoodsMaker = (fine, [basket = T.rattan, band = T.black]) => {
             0.2 * (1.15 - t * 0.5),
             0.036,
             0.9,
-            [s * x, y, c * x],
+            [x, y, z],
             [0.95, a + side * 0.95, 0],
             3,
           ).slice(0, fine ? 2 : 1),
@@ -468,13 +497,16 @@ const soil: GoodsMaker = (fine, [bag = T.forest, trim = T.mustard]) => {
         ),
       ),
     ),
+    /* The label lies on the bag's own face, wherever the soil has pushed it. */
     print(
       'soilBag',
       lean(
-        pushed(pillow(0.25, 0.3, 0.13, fine)[0] ?? turned(fine, []), (p) => {
-          p.z = p.z * (1.12 - p.y * 1.6) + 0.0016;
-          p.x *= 0.74;
-          p.y = p.y * 0.62 - 0.006;
+        sheet(fine ? 8 : 3, fine ? 8 : 3, (u, v) => {
+          const [a, b] = [(u * 2 - 1) * 0.7, (v * 2 - 1) * 0.56 - 0.06];
+          const fill = ((1 - a * a) * (1 - b * b)) ** 0.55;
+          const draw = 1 - 0.07 * a * a * b * b - 0.035 * (a * a + b * b);
+          const y = b * 0.15 * draw;
+          return [a * 0.125 * draw, y, fill * 0.065 * (1.12 - y * 1.6) + (fine ? 0.0022 : 0.006)];
         }),
       ),
       trim,

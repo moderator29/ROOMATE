@@ -5,9 +5,8 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, block, cut, hoop, roundedRect, seated, set, sheet } from './form.ts';
+import { type At, block, cut, hoop, roundedRect, seated, set, sheet, wrapped } from './form.ts';
 import {
-  around,
   bar,
   board,
   box,
@@ -813,9 +812,9 @@ const scales: GoodsMaker = (fine, [body = T.teal, bowl = T.white]) => [
 
 const cutlery: GoodsMaker = (fine, [grip = T.forest, tray = T.oak]) => {
   const handle = (x: number, z: number): Piece =>
-    gloss(grip, laid(board(fine, [0.013, 0.09, 0.009], 0.005, 0.003), 0.024).translate(x, 0, z));
+    gloss(grip, laid(board(fine, [0.013, 0.09, 0.009], 0.005, 0.003), 0.018).translate(x, 0, z));
   const stem = (x: number): Piece =>
-    gloss(T.steel, box(false, [0.006, 0.004, 0.05], 0, [x, 0.024, -0.012]));
+    gloss(T.steel, box(false, [0.006, 0.004, 0.05], 0, [x, 0.018, -0.012]));
   const tines = fine ? [-0.0075, -0.0025, 0.0025, 0.0075] : [-0.006, 0.006];
   const spoon = (x: number, k: number): Piece =>
     gloss(
@@ -829,7 +828,7 @@ const cutlery: GoodsMaker = (fine, [grip = T.forest, tray = T.oak]) => {
           [0, 0.006],
         ],
         { deep: 1.6, near: 12, far: 5 },
-      ).translate(x, 0.02, -0.05),
+      ).translate(x, 0.0135, -0.05),
     );
   return [
     matte(
@@ -844,9 +843,9 @@ const cutlery: GoodsMaker = (fine, [grip = T.forest, tray = T.oak]) => {
     matte(T.cream, box(false, [0.19, 0.006, 0.23], 0, [0, 0.01, 0])),
     ...[-0.066, -0.022, 0.022, 0.066].flatMap((x) => [handle(x, 0.05), ...(fine ? [stem(x)] : [])]),
     ...tines.map((dx) =>
-      gloss(T.chrome, box(false, [0.0024, 0.003, 0.034], 0, [-0.066 + dx, 0.025, -0.07])),
+      gloss(T.chrome, box(false, [0.0024, 0.003, 0.034], 0, [-0.066 + dx, 0.0165, -0.07])),
     ),
-    gloss(T.chrome, box(fine, [0.02, 0.004, 0.018], 0.0015, [-0.066, 0.0245, -0.046])),
+    gloss(T.chrome, box(fine, [0.02, 0.004, 0.018], 0.0015, [-0.066, 0.016, -0.046])),
     gloss(
       T.chrome,
       laid(
@@ -862,7 +861,7 @@ const cutlery: GoodsMaker = (fine, [grip = T.forest, tray = T.oak]) => {
           0.0008,
           fine,
         ),
-        0.025,
+        0.0155,
       ).translate(-0.022, 0, -0.034),
     ),
     spoon(0.022, 1.15),
@@ -986,7 +985,7 @@ const binLiners: GoodsMaker = (fine, [bag = T.black, sleeve = T.leafLight]) => [
     ),
   ),
   matte(sleeve, drum(fine, 0.0418, 0.08, 0.0005, { near: 24 }).translate(0, 0.045, 0)),
-  around(fine, 'liners', 0.0418, 0.058, 0.112, 2.1, sleeve),
+  print('liners', wrapped(0.0418, 0.05, 0.12, 1.5, fine ? 8 : 3).rotateY(-0.16), sleeve),
   matte(
     bag,
     sheet(fine ? 6 : 2, 1, (u, v) => [0.02 + u * 0.05, 0.004 + v * 0.162, 0.036 - u * u * 0.02]),
@@ -1019,7 +1018,7 @@ const foil: GoodsMaker = (fine, [card = T.cobalt]) => {
   const [w, h, d] = [0.32, 0.056, 0.056];
   return [
     matte(card, box(fine, [w, h, d], 0.003, [0, h / 2, 0])),
-    stuck('foil', 0.22, 0.05, [-0.02, h / 2, d / 2], T.white),
+    stuck('foil', 0.19, 0.0475, [-0.05, h / 2 - 0.002, d / 2], T.white),
     matte(
       card,
       set(box(fine, [w, 0.05, 0.003], 0.001, [0, 0.025, 0]), [0, h, -d / 2 + 0.002], [-0.35, 0, 0]),
@@ -1032,8 +1031,8 @@ const foil: GoodsMaker = (fine, [card = T.cobalt]) => {
       T.chrome,
       sheet(fine ? 10 : 3, fine ? 4 : 1, (u, v) => [
         (u - 0.5) * (w - 0.03),
-        h + 0.016 - v * v * 0.03 + Math.sin(u * 31) * 0.0014 * v,
-        0.006 + v * (0.03 + 0.012 * Math.sin(u * 23)),
+        h + 0.016 - v * v * 0.013 + Math.sin(u * 31) * 0.0014 * v,
+        0.006 + v * (0.022 + 0.006 * Math.sin(u * 23)),
       ]),
     ),
   ];

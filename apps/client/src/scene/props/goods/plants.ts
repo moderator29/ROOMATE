@@ -196,7 +196,7 @@ export const herbs: GoodsMaker = (fine, [glaze = T.white, wood = T.oak]) => {
             T.leaf,
             rod(
               [
-                [x + dx, top, dz],
+                [x + dx, top - 0.012, dz],
                 [x + dx * 1.6, top + tall * 0.6, dz * 1.6],
                 [x + dx * 2.6, top + tall, dz * 2.6],
               ],
@@ -216,14 +216,14 @@ export const herbs: GoodsMaker = (fine, [glaze = T.white, wood = T.oak]) => {
       const basil = name === 'basil';
       const long = (basil ? 0.058 : 0.04) * (0.8 + roll() * 0.4);
       const blades = leaf(long, long * (basil ? 0.72 : 0.6), 0.5, fine, basil ? 0.34 : 0.18, 4);
-      const stem = 0.02 + roll() * (basil ? 0.05 : 0.07);
+      const stem = 0.014 + roll() * 0.044;
       for (const blade of blades) {
         out.push(
           matte(
             basil ? T.leafLight : T.leaf,
             set(
               blade,
-              [x + Math.sin(turn) * 0.008, top + stem, Math.cos(turn) * 0.008],
+              [x + Math.sin(turn) * 0.002, top + stem, Math.cos(turn) * 0.002],
               [tilt, turn, 0],
             ),
           ),

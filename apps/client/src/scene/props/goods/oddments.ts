@@ -240,20 +240,16 @@ const bottleCaps: GoodsMaker = (fine, [lid = T.mustard]) => {
     ...Array.from({ length: fine ? 40 : 9 }, (_, i) => {
       const a = roll() * Math.PI * 2;
       const level = Math.floor(i / (fine ? 8 : 2));
-      const r = 0.024 + roll() * 0.018;
+      const r = 0.022 + roll() * 0.018;
       return cap(
-        [
-          Math.sin(a + i) * r,
-          0.006 + level * (fine ? 0.02 : 0.022) + roll() * 0.006,
-          Math.cos(a + i) * r,
-        ],
+        [Math.sin(a + i) * r, 0.0155 + level * 0.0145 + roll() * 0.004, Math.cos(a + i) * r],
         [roll() * 1.8 - 0.9, roll() * 6, roll() * 1.8 - 0.9],
         i,
       );
     }),
     gloss(lid, drum(fine, 0.049, 0.02, 0.004, { near: 24 }).translate(0, 0.144, 0)),
     cap([0.076, 0, 0.03], [0, 0, 0], 0),
-    cap([0.082, 0.004, 0.056], [0.2, 0.4, 0.1], 1),
+    cap([0.084, 0, 0.062], [0, 0.4, 0], 1),
   ];
 };
 
@@ -565,7 +561,7 @@ const gnome: GoodsMaker = (fine, [hat = T.tomato, coat = T.cobalt]) => [
         [0.018, 0.2, 0.02],
         [0, 0.25],
       ],
-      { near: 22, far: 9 },
+      { near: 22, far: 8 },
     ),
   ),
   ...[-1, 1].map((side) =>
@@ -583,9 +579,13 @@ const gnome: GoodsMaker = (fine, [hat = T.tomato, coat = T.cobalt]) => [
       ),
     ),
   ),
-  /* Fishing in nothing. */
-  gloss(T.oak, bar(fine, [0.034, 0.058, 0.046], [0.052, 0.15, 0.1], 0.0032, 6)),
-  matte(T.white, bar(false, [0.052, 0.15, 0.1], [0.052, 0.012, 0.104], 0.0009, 3)),
+  /* Fishing in nothing, with a red float to prove it. */
+  gloss(
+    T.tomato,
+    drum(fine, 0.0085, 0.015, 0.003, { near: 10, far: 3 }).translate(0.074, 0.02, 0.12),
+  ),
+  gloss(T.oak, bar(fine, [0.03, 0.05, 0.036], [0.074, 0.205, 0.118], 0.0046, 7)),
+  matte(T.white, bar(false, [0.074, 0.204, 0.118], [0.074, 0.03, 0.12], 0.0014, 3)),
 ];
 
 const lavaLamp: GoodsMaker = (fine, [liquid = T.plum, wax = T.tomato, metal = T.brass]) => {
@@ -966,11 +966,11 @@ const windChime: GoodsMaker = (fine, [wood = T.walnut, metal = T.brass]) => {
       const long = 0.13 + i * 0.016;
       return [
         gloss(metal, bar(fine, [x, y - 0.03, z], [x, y - 0.03 - long, z], 0.0066, 9)),
-        ...(fine ? [matte(T.white, bar(false, [x, y, z], [x, y - 0.03, z], 0.001, 3))] : []),
+        matte(T.white, bar(false, [x, y, z], [x, y - 0.03, z], 0.0012, 3)),
       ];
     }).flat(),
-    matte(T.white, bar(false, [0, y, 0], [0, 0.03, 0], 0.001, 3)),
-    gloss(wood, drum(fine, 0.022, 0.01, 0.003, { near: 16, far: 7 }).translate(0, 0.17, 0)),
+    matte(T.white, bar(false, [0, y, 0], [0, 0.07, 0], 0.001, 3)),
+    gloss(wood, drum(fine, 0.022, 0.01, 0.003, { near: 16, far: 5 }).translate(0, 0.17, 0)),
     matte(
       T.tomato,
       cut(
@@ -984,11 +984,11 @@ const windChime: GoodsMaker = (fine, [wood = T.walnut, metal = T.brass]) => {
         0.005,
         0.0015,
         fine,
-      ),
+      ).translate(0, 0.036, 0),
     ),
     gloss(
       T.white,
-      hoop(0.011, 0.002, 0, fine ? 12 : 6, 4)
+      hoop(0.011, 0.002, 0, fine ? 12 : 6, fine ? 4 : 3)
         .rotateX(Math.PI / 2)
         .translate(0, y + 0.024, 0),
     ),

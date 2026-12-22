@@ -178,6 +178,15 @@ export const block = (size: At, edge: number, at: At, fine = true, cuts = 2): Bu
     : new BoxGeometry(size[0], size[1], size[2])
   ).translate(...at);
 
+/** The line a rod runs along, for hanging things on it. */
+export const run = (points: readonly At[], closed = false): CatmullRomCurve3 =>
+  new CatmullRomCurve3(
+    points.map((p) => new Vector3(...p)),
+    closed,
+    'catmullrom',
+    0.5,
+  );
+
 /** A rod or a wire through points, round in section. */
 export function rod(
   points: readonly At[],
@@ -186,18 +195,7 @@ export function rod(
   around = 6,
   closed = false,
 ): BufferGeometry {
-  return new TubeGeometry(
-    new CatmullRomCurve3(
-      points.map((p) => new Vector3(...p)),
-      closed,
-      'catmullrom',
-      0.5,
-    ),
-    along,
-    thick,
-    around,
-    closed,
-  );
+  return new TubeGeometry(run(points, closed), along, thick, around, closed);
 }
 
 /** A ring lying flat: a rim, a band, a coaster's edge. */
@@ -388,15 +386,40 @@ export function leaf(
   return [face, turnedOver(face)];
 }
 
-/** Moves every point of a shape, then works its shading out again. */
+/**
+ * Moves every point of a shape, then works its shading out again. Points that
+ * were one smooth place before (where a turned shape closes on itself) are
+ * shaded as one again, so no line runs down the front of it.
+ */
 export function pushed(shape: BufferGeometry, move: (at: Vector3) => void): BufferGeometry {
   const spots = shape.getAttribute('position');
+  const before = shape.getAttribute('normal');
   const at = new Vector3();
+  const one = new Map<string, number[]>();
   for (let i = 0; i < spots.count; i += 1) {
-    move(at.fromBufferAttribute(spots, i));
+    const key = [
+      ...at.fromBufferAttribute(spots, i).toArray(),
+      ...new Vector3().fromBufferAttribute(before, i).toArray(),
+    ]
+      .map((n) => Math.round(n * 2e4))
+      .join(' ');
+    const same = one.get(key);
+    if (same === undefined) one.set(key, [i]);
+    else same.push(i);
+    move(at);
     spots.setXYZ(i, at.x, at.y, at.z);
   }
   shape.computeVertexNormals();
+  const normals = shape.getAttribute('normal');
+  const sum = new Vector3();
+  for (const same of one.values()) {
+    if (same.length === 1) continue;
+    sum.set(0, 0, 0);
+    for (const i of same) sum.add(at.fromBufferAttribute(normals, i));
+    if (sum.lengthSq() < 1e-9) continue;
+    sum.normalize();
+    for (const i of same) normals.setXYZ(i, sum.x, sum.y, sum.z);
+  }
   return shape;
 }
 

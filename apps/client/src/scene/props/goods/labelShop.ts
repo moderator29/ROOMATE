@@ -159,6 +159,28 @@ const skyline: Draw = (g, w, h) => {
   }
 };
 
+/** What a mirror shows: a bright window, the wall beside it, and the top of somebody's ears. */
+const reflection: Draw = (g, w, h) => {
+  const wall = g.createLinearGradient(0, 0, w, h);
+  wall.addColorStop(0, '#dfe9ec');
+  wall.addColorStop(0.5, '#9fb4bd');
+  wall.addColorStop(1, '#6c808b');
+  g.fillStyle = wall;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,0.8)';
+  for (const [x, wide] of [
+    [0.42, 0.2],
+    [0.7, 0.07],
+  ] as const) {
+    g.beginPath();
+    g.moveTo(w * x, 0);
+    g.lineTo(w * (x + wide), 0);
+    g.lineTo(w * (x + wide - 0.34), h);
+    g.lineTo(w * (x - 0.34), h);
+    g.fill();
+  }
+};
+
 /** Something on television: the flat's own drama. */
 const show: Draw = (g, w, h) => {
   skyline(g, w, h);
@@ -492,6 +514,7 @@ export const SHOP_LABELS = {
   shaving: square(solid(['STUBBLE'])),
   soap: wide(tag('SOAP')),
   perfume: wide(tag('OFF OUT')),
+  glass: { size: [2, 4], draw: reflection },
   cotton: square(product('FLUFF', heart)),
   razors: square(solid(['CLOSE'], spark)),
   makeUp: {
@@ -509,7 +532,7 @@ export const SHOP_LABELS = {
   stains: square(solid(['WHAT', 'STAIN?'])),
   toilet: square(solid(['NOT', 'ME'])),
   drains: square(solid(['HAIR', 'AGAIN'])),
-  fresh: square(product('WHO WAS IT', sprig)),
+  fresh: square(solid(['WHO', 'WAS IT'])),
   bags: wide(heading(PAPER, INK, 'BIN BAGS')),
   scrub: wide(solid(['SCRUB'])),
   /* Kitchen. */

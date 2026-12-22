@@ -6,9 +6,9 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, block, cut, dice, roundedRect, set } from './form.ts';
-import { bar, board, box, drum, turned, wire } from './kit.ts';
-import { gloss, type GoodsMaker, matte, type Piece } from './piece.ts';
+import { type At, block, cut, dice, flat, pushed, rod, roundedRect, set, sheet } from './form.ts';
+import { bar, board, box, drum, facing, turned, wire } from './kit.ts';
+import { gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
 
 /** A pillow lying flat, its middle at `at`. */
 const headrest = (fine: boolean, w: number, d: number, tone: string, at: At): Piece[] => [
@@ -73,12 +73,29 @@ const bunkBed: GoodsMaker = (fine, [frame = T.oak, first = T.cobalt, second = T.
     ...(fine ? [0.18, 0.4, 0.62, 0.84] : [0.4]).map((y) =>
       matte(frame, bar(fine, [0.32, y, d / 2 + 0.012], [0.55, y, d / 2 + 0.012], 0.012, 8)),
     ),
-    matte(T.mustard, box(fine, [0.036, 0.11, 0.034], 0.009, [0.4, 0.8, d / 2 + 0.022])),
+
     ...(fine
-      ? [matte(T.mustard, box(true, [0.036, 0.034, 0.066], 0.011, [0.4, 0.738, d / 2 + 0.04]))]
+      ? [
+          matte(T.mustard, box(true, [0.036, 0.11, 0.034], 0.009, [0.4, 0.8, d / 2 + 0.022])),
+          matte(T.mustard, box(true, [0.036, 0.034, 0.066], 0.011, [0.4, 0.738, d / 2 + 0.04])),
+        ]
       : []),
   ];
 };
+
+/** The line a blanket takes over the sofa bed: depth, height, from its front hem back. */
+const BLANKET: readonly (readonly [number, number])[] = [
+  [0.722, 0.12],
+  [0.722, 0.2],
+  [0.722, 0.262],
+  [0.7, 0.286],
+  [0.6, 0.29],
+  [0.48, 0.29],
+  [0.36, 0.292],
+  [0.3, 0.304],
+  [0.2, 0.306],
+  [0.1, 0.306],
+];
 
 const sofaBed: GoodsMaker = (fine, [cloth = T.teal, wood = T.oak, blanket = T.mustard]) => {
   const [w, d] = [1.3, 0.62];
@@ -102,7 +119,7 @@ const sofaBed: GoodsMaker = (fine, [cloth = T.teal, wood = T.oak, blanket = T.mu
             gloss(
               wood,
               set(
-                drum(true, 0.013, 0.01, 0.003, { near: 10 }),
+                drum(true, 0.013, 0.01, 0.003, { near: 7 }),
                 [x + dx, 0.5, -0.166],
                 [Math.PI / 2 - 0.3, 0, 0],
               ),
@@ -116,8 +133,36 @@ const sofaBed: GoodsMaker = (fine, [cloth = T.teal, wood = T.oak, blanket = T.mu
       matte(wood, box(fine, [0.045, 0.155, 0.045], 0.009, [x * (w / 2 - 0.07), 0.077, 0.66])),
     ]),
     ...headrest(fine, 0.4, 0.27, T.white, [-0.36, 0.34, 0.02]),
-    matte(blanket, block([0.62, 0.045, 0.56], 0.02, [0.28, 0.296, 0.36], fine, 1)),
-    matte(blanket, box(false, [0.6, 0.17, 0.018], 0, [0.28, 0.215, 0.72])),
+    /* A blanket somebody slept under: rucked across the seat and hanging off the front. */
+    matte(
+      blanket,
+      sheet(fine ? 12 : 4, fine ? 9 : 5, (u, v) => {
+        const step = v * (BLANKET.length - 1);
+        const low = Math.min(BLANKET.length - 2, Math.floor(step));
+        const [[z0, y0], [z1, y1]] = [BLANKET[low] ?? [0, 0], BLANKET[low + 1] ?? [0, 0]];
+        const t = step - low;
+        /* Rucks lift it off the seat; they never push it in. */
+        const ruck = 0.007 * (1 + Math.sin(u * 13 + v * 5) * Math.sin(v * 9 + 1));
+        return [
+          -0.04 + u * 0.64 + 0.03 * Math.sin(v * 6),
+          y0 + (y1 - y0) * t + (low < 2 ? 0 : ruck),
+          z0 + (z1 - z0) * t + (low < 2 ? ruck : 0),
+        ];
+      }),
+    ),
+    matte(
+      blanket,
+      rod(
+        Array.from({ length: 7 }, (_, i): At => [
+          -0.03 + i * 0.105,
+          0.318 + 0.008 * Math.sin(i * 2.1),
+          0.12 + 0.02 * Math.sin(i * 1.7),
+        ]),
+        0.026,
+        fine ? 10 : 5,
+        fine ? 6 : 4,
+      ),
+    ),
   ];
 };
 
@@ -163,6 +208,12 @@ const shoeRack: GoodsMaker = (fine, [wood = T.oak, first = T.tomato, second = T.
         matte(wood, box(false, [w - 0.03, 0.014, fine ? 0.034 : 0.18], 0, [0, y, z])),
       ),
     ),
+    /* What each shelf's slats are nailed to. */
+    ...(fine ? [0.075, 0.245, 0.415] : []).flatMap((y) =>
+      [-1, 1].map((x) =>
+        matte(wood, box(false, [0.018, 0.018, d - 0.05], 0, [x * (w / 2 - 0.022), y, 0])),
+      ),
+    ),
     ...shoe(fine, first, [-0.24, 0.267, 0.01], 0.08),
     ...shoe(fine, first, [-0.17, 0.267, 0.01], -0.04),
     ...shoe(fine, second, [0.02, 0.097, 0.01], 0),
@@ -185,7 +236,7 @@ const coatStand: GoodsMaker = (fine, [wood = T.walnut, coat = T.mustard, scarf =
         [0.03, 0.04, 0.02],
         [0, 0.04],
       ],
-      { near: 28 },
+      { near: 18, far: 6 },
     ),
   ),
   gloss(
@@ -217,48 +268,80 @@ const coatStand: GoodsMaker = (fine, [wood = T.walnut, coat = T.mustard, scarf =
           [s * 0.13, y + 0.05, c * 0.13],
         ],
         0.0105,
-        8,
+        fine ? 5 : 2,
       ),
     );
   }),
-  /* A coat, hung by its shoulder. */
+  /* A coat, hung by its loop: the cloth falls in folds and widens at the hem. */
   matte(
     coat,
-    cut(
-      [
-        [-0.05, 0],
-        [0.05, 0],
-        [0.12, -0.05],
-        [0.14, -0.28],
-        [0.1, -0.29],
-        [0.1, -0.52],
-        [-0.12, -0.52],
-        [-0.11, -0.28],
-        [-0.15, -0.27],
-        [-0.12, -0.05],
-      ],
-      0.09,
-      0.03,
-      fine,
-    ).translate(0.03, 1.09, 0.13),
+    pushed(
+      turned(
+        fine,
+        [
+          [0, -0.55],
+          [0.118, -0.55],
+          [0.108, -0.34],
+          [0.092, -0.14],
+          [0.072, -0.05, 0.03],
+          [0.03, -0.006, 0.014],
+          [0, 0],
+        ],
+        { deep: 0.46, near: 22, far: 7 },
+      ),
+      (p) => {
+        const down = Math.min(1, -p.y / 0.55);
+        const k = 1 + 0.13 * down * Math.sin(Math.atan2(p.x, p.z) * 7 + 0.6);
+        p.x *= k;
+        p.z *= k;
+      },
+    ).translate(0.03, 1.13, 0.1),
+  ),
+  ...[-1, 1].map((x) =>
+    matte(
+      coat,
+      rod(
+        [
+          [0.03 + x * 0.034, 1.088, 0.1],
+          [0.03 + x * 0.104, 0.98, 0.108],
+          [0.03 + x * 0.122, 0.82, 0.118],
+          [0.03 + x * 0.116, 0.7, 0.13],
+        ],
+        0.03,
+        fine ? 6 : 3,
+        fine ? 8 : 4,
+      ),
+    ),
+  ),
+  ...(fine ? [-1, 1] : []).map((x) =>
+    matte(
+      coat,
+      rod(
+        [
+          [0.03 + x * 0.03, 1.118, 0.092],
+          [0.03 + x * 0.034, 1.09, 0.128],
+          [0.036, 1.0, 0.147],
+        ],
+        0.0095,
+        4,
+        5,
+      ),
+    ),
   ),
   ...(fine
-    ? [-0.16, -0.26, -0.36].map((y) =>
+    ? [0.95, 0.86, 0.77].map((y, i) =>
         gloss(
           T.black,
-          set(
-            drum(true, 0.009, 0.005, 0.001, { near: 9 }),
-            [0.03, 1.09 + y, 0.175],
-            [Math.PI / 2, 0, 0],
-          ),
+          facing(drum(true, 0.0095, 0.006, 0.001, { near: 6 }), [0.046, y, 0.144 + i * 0.005]),
         ),
       )
     : []),
-  matte(T.black, box(false, [0.004, 0.42, 0.003], 0, [0.014, 0.84, 0.176])),
-  matte(scarf, box(fine, [0.05, 0.42, 0.022], 0.009, [-0.115, 0.86, 0.03])),
-  matte(scarf, box(fine, [0.05, 0.34, 0.022], 0.009, [-0.135, 0.9, -0.02])),
-  ...[0.7, 0.77].map((y) =>
-    matte(T.white, box(false, [0.052, 0.014, 0.024], 0, [-0.115, y, 0.03])),
+  /* The scarf goes over the next arm, one end longer than the other. */
+  matte(scarf, box(fine, [0.052, 0.42, 0.02], 0.009, [-0.1, 0.905, 0.004])),
+  matte(scarf, box(fine, [0.052, 0.32, 0.02], 0.009, [-0.1, 0.955, -0.05])),
+  matte(scarf, box(false, [0.052, 0.022, 0.074], 0.01, [-0.1, 1.116, -0.023])),
+  ...(fine ? [0.73, 0.8] : []).map((y) =>
+    matte(T.white, box(false, [0.054, 0.014, 0.022], 0, [-0.1, y, 0.004])),
   ),
 ];
 
@@ -315,31 +398,9 @@ const fullMirror: GoodsMaker = (fine, [frame = T.oak, note = T.lemon]) => {
         ]).translate(0, h / 2, 0),
       ),
     ),
-    gloss(T.chrome, lean(board(false, [w - 0.066, h - 0.066, 0.004], 0.014, 0, [0, h / 2, 0.004]))),
-    /* The sky it is showing: two soft bars of light across the glass. */
-    ...(
-      [
-        [0.02, 0.09, 0.05],
-        [0.14, 0.03, 0.02],
-      ] as const
-    ).map(([x, wide, drop]) =>
-      gloss(
-        T.white,
-        lean(
-          cut(
-            [
-              [x - wide / 2 - 0.12, 0.3 + drop],
-              [x + wide / 2 - 0.12, 0.3 + drop],
-              [x + wide / 2, 0.94],
-              [x - wide / 2, 0.94],
-            ],
-            0.001,
-            0,
-            false,
-          ).translate(0, 0, 0.0068),
-        ),
-      ),
-    ),
+    /* What it shows: the light from a window across the room. */
+    print('glass', lean(flat(w - 0.068, h - 0.068, [0, h / 2, 0.006])), T.white),
+    matte(T.taupe, lean(board(false, [w - 0.06, h - 0.06, 0.004], 0.014, 0, [0, h / 2, -0.002]))),
     matte(
       note,
       lean(set(box(false, [0.07, 0.07, 0.001], 0, [0, 0, 0]), [-0.14, 0.86, 0.0075], [0, 0, 0.09])),
@@ -513,7 +574,7 @@ const trunk: GoodsMaker = (fine, [body = T.forest, leather = T.walnut, metal = T
   const [w, h, d] = [0.72, 0.26, 0.4];
   return [
     matte(body, block([w, h, d], 0.012, [0, h / 2 + 0.01, 0], fine)),
-    matte(body, block([w + 0.012, 0.085, d + 0.012], 0.026, [0, h + 0.045, 0], fine)),
+    matte(body, block([w + 0.012, 0.085, d + 0.012], 0.026, [0, h + 0.045, 0], fine, 1)),
     ...[-0.22, 0.22].flatMap((x) => [
       matte(leather, box(fine, [0.045, h + 0.092, d + 0.024], 0.009, [x, h / 2 + 0.046, 0])),
       gloss(metal, box(fine, [0.058, 0.05, 0.01], 0.004, [x, h - 0.03, d / 2 + 0.014])),
@@ -523,13 +584,7 @@ const trunk: GoodsMaker = (fine, [body = T.forest, leather = T.walnut, metal = T
         [0.034, h + 0.045].map((y) =>
           gloss(
             metal,
-            block(
-              [0.05, 0.05, 0.05],
-              0.01,
-              [x * (w / 2 - 0.017), y, z * (d / 2 - 0.017)],
-              fine && z > 0,
-              1,
-            ),
+            block([0.05, 0.05, 0.05], 0.01, [x * (w / 2 - 0.017), y, z * (d / 2 - 0.017)], fine, 1),
           ),
         ),
       ),
@@ -548,7 +603,7 @@ const trunk: GoodsMaker = (fine, [body = T.forest, leather = T.walnut, metal = T
             [x * w * 0.5, 0.2, 0.07],
           ],
           0.0095,
-          10,
+          6,
         ),
       ),
     ),

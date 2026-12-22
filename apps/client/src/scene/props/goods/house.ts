@@ -5,7 +5,7 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, cut, dice, flat, hoop, pushed, seated, set, sheet, spun } from './form.ts';
+import { type At, cut, dice, flat, hoop, pushed, rod, seated, set, sheet, spun } from './form.ts';
 import { bar, board, box, drum, folded, laid, patch, stuck, turned, wire } from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { glow, gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
@@ -48,7 +48,8 @@ const paperLantern: GoodsMaker = (fine, [paper = T.white, wood = T.black]) => {
       wire(
         fine,
         [
-          [0, 0.262, 0],
+          [-0.034, 0.268, 0],
+          [0, 0.272, 0],
           [0.004, 0.3, 0],
           [0.03, 0.31, 0.01],
           [0.05, 0.28, 0.03],
@@ -71,7 +72,7 @@ const stringLights: GoodsMaker = (fine, [flex = T.forest]) => {
     ];
   });
   return [
-    matte(flex, wire(fine, spots, 0.0028, n * 4)),
+    matte(flex, rod(spots, 0.0028, n * (fine ? 4 : 2), fine ? 6 : 3)),
     ...spots.flatMap(([x, y, z], i): Piece[] => [
       glow(
         i % 4 === 1 ? '#ffc46a' : T.bulb,
@@ -84,7 +85,7 @@ const stringLights: GoodsMaker = (fine, [flex = T.forest]) => {
             [0, 0.023],
           ],
           { near: 8, far: 4, ease: 1 },
-        ).translate(x * 1.14, y + 0.004, z * 1.14),
+        ).translate(x + (x / Math.hypot(x, z)) * 0.0065, y, z + (z / Math.hypot(x, z)) * 0.0065),
       ),
     ]),
     gloss(T.white, box(fine, [0.034, 0.028, 0.026], 0.005, [0.13, 0.014, 0.03])),
@@ -228,7 +229,7 @@ const blackoutBlind: GoodsMaker = (fine, [cloth = T.ink, trim = T.steel]) => [
     gloss(trim, box(fine, [0.012, 0.23, 0.066], 0.005, [x, 0.125, 0.004])),
   ),
   matte(trim, box(fine, [0.33, 0.012, 0.09], 0.004, [0, 0.006, 0.004])),
-  gloss(T.white, bar(fine, [0.134, 0.21, 0.036], [0.134, 0.08, 0.038], 0.002, 5)),
+  gloss(T.white, bar(fine, [0.134, 0.196, 0.026], [0.134, 0.08, 0.031], 0.002, 5)),
   gloss(
     trim,
     turned(
@@ -240,7 +241,7 @@ const blackoutBlind: GoodsMaker = (fine, [cloth = T.ink, trim = T.steel]) => [
         [0, 0.02],
       ],
       { near: 10, far: 5 },
-    ).translate(0.134, 0.062, 0.038),
+    ).translate(0.134, 0.062, 0.031),
   ),
 ];
 
@@ -304,15 +305,19 @@ const fruitBowl: GoodsMaker = (fine, [glaze = T.cobalt, inside = T.cream]) => [
   ...apple(fine, [-0.03, 0.026, 0.01], T.tomato),
   gloss(
     T.brass,
-    set(hoop(0.018, 0.0022, 0, fine ? 16 : 7, 4), [0.045, 0.05, 0.028], [0.6, 0, -0.5]),
+    set(hoop(0.018, 0.0022, 0, fine ? 16 : 7, 4), [0.045, 0.035, 0.028], [0.35, 0, 0.3]),
   ),
   gloss(
     T.steel,
-    set(box(fine, [0.01, 0.003, 0.05], 0.001, [0, 0, 0]), [0.06, 0.045, 0.002], [0.1, 0.7, -0.4]),
+    set(box(fine, [0.01, 0.003, 0.05], 0.001, [0, 0, 0]), [0.056, 0.032, 0.002], [0.05, 0.7, 0.45]),
   ),
   gloss(
     T.steel,
-    set(box(fine, [0.01, 0.003, 0.05], 0.001, [0, 0, 0]), [0.036, 0.04, -0.008], [0.2, -0.3, -0.3]),
+    set(
+      box(fine, [0.01, 0.003, 0.05], 0.001, [0, 0, 0]),
+      [0.036, 0.024, -0.008],
+      [0.1, -0.3, 0.15],
+    ),
   ),
 ];
 
@@ -735,15 +740,17 @@ const floorLamp: GoodsMaker = (fine, [metal = T.black, shade = T.cream, trim = T
         ),
       ]
     : []),
+  /* The bar the shade sits on, over the bulb. */
+  gloss(trim, bar(fine, [-0.122, 0.86, 0], [0.122, 0.86, 0], 0.0026, 5)),
   gloss(trim, hoop(0.1502, 0.0022, 0.741, fine ? 30 : 9, 3)),
-  gloss(trim, hoop(0.1052, 0.0022, 0.939, fine ? 30 : 9, 3)),
+  ...(fine ? [gloss(trim, hoop(0.1052, 0.0022, 0.939, 30, 3))] : []),
   gloss(
     trim,
     wire(
       fine,
       [
-        [0.05, 0.75, 0],
-        [0.05, 0.7, 0.001],
+        [0.05, 0.86, 0],
+        [0.05, 0.75, 0.001],
         [0.05, 0.66, 0],
       ],
       0.0016,

@@ -228,7 +228,8 @@ const iron: GoodsMaker = (fine, [body = T.teal, trim = T.white]) => {
       ).scale(1, 1, 1.15),
     ),
     gloss(T.tomato, drum(fine, 0.014, 0.008, 0.002, { near: 16 }).translate(0.03, 0.062, 0)),
-    glass(T.sky, box(fine, [0.05, 0.016, 0.052], 0.006, [-0.02, 0.05, 0])),
+    /* The water window, just proud of the body on both sides. */
+    glass(T.sky, box(fine, [0.05, 0.018, 0.093], 0.006, [-0.02, 0.044, 0])),
     matte(
       T.black,
       wire(
@@ -474,6 +475,9 @@ const microwave: GoodsMaker = (fine, [body = T.cream, trim = T.black]) => {
       T.steel,
       bar(fine, [0.066, 0.05, d / 2 + 0.018], [0.066, 0.174, d / 2 + 0.018], 0.0055, 8),
     ),
+    ...[0.06, 0.164].map((y) =>
+      gloss(T.steel, box(false, [0.008, 0.008, 0.02], 0, [0.066, y, d / 2 + 0.009])),
+    ),
     stuck('microwave', 0.066, 0.033, [0.13, 0.168, d / 2], T.white),
     ...[0, 1, 2, 3, 4, 5].map((i) =>
       gloss(
@@ -661,11 +665,11 @@ const airFryer: GoodsMaker = (fine, [body = T.black, trim = T.brass]) => [
   gloss(trim, bar(fine, [0, 0.092, 0.148], [0, 0.036, 0.152], 0.011, 10)),
   gloss(
     trim,
-    set(hoop(0.026, 0.003, 0, fine ? 22 : 9, 4), [0, 0.18, 0.103], [Math.PI / 2 - 0.42, 0, 0]),
+    set(hoop(0.026, 0.003, 0, fine ? 22 : 9, 4), [0, 0.18, 0.099], [Math.PI / 2 - 0.42, 0, 0]),
   ),
   glow(
     '#ffb04a',
-    set(board(false, [0.026, 0.012, 0.002], 0.002, 0), [0, 0.18, 0.105], [-0.42, 0, 0]),
+    set(board(false, [0.026, 0.012, 0.002], 0.002, 0), [0, 0.18, 0.101], [-0.42, 0, 0]),
   ),
 ];
 

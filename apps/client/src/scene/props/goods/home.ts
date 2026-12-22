@@ -21,6 +21,7 @@ import {
   spun,
   wrapped,
 } from './form.ts';
+import { bar } from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { type GoodsMaker, glass, gloss, matte, type Piece, print } from './piece.ts';
 
@@ -402,8 +403,9 @@ export const bedsideLamp: GoodsMaker = (fine, [base = T.cream, shade = T.oat, me
     { surface: 'glow', colour: T.bulb, shape: bulb },
     matte(shade, drum),
     matte(T.white, lining),
+    gloss(metal, bar(fine, [-0.079, 0.29, 0], [0.079, 0.29, 0], 0.0018, 4)),
     matte(shade, band(0.203, 0.0916)),
-    matte(shade, band(0.327, 0.0764)),
+    ...(fine ? [matte(shade, band(0.327, 0.0764))] : []),
     matte(T.charcoal, flex),
   ];
 };

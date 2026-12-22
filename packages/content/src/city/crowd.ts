@@ -480,6 +480,12 @@ export const CROWD = {
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
     settlePasses: 8,
+    /**
+     * A gap this close to whole is whole. Without it a pair pushed exactly to
+     * its gap came out a rounding error short and was pushed again, so every
+     * tick ran all the passes: 8 of 8 measured, 2 with it (22 December).
+     */
+    settledMetres: 0.002,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -503,6 +509,8 @@ export const CROWD = {
      * pass behind and around the cast and never through them.
      */
     castClearMetres: 1.1,
+    /** And to a player, who walks at them: two bodies side by side, never one inside the other. */
+    playerClearMetres: 0.75,
   },
   /**
    * Where people stand once they get somewhere, and how many of them
@@ -960,8 +968,6 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
-  /** Left out: their own girth. Below one, a slighter build. */
-  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
@@ -996,7 +1002,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
-    girthScale: 0.88,
   },
   {
     /* The young: about seven tenths of an adult, with a child's proportions. */
@@ -1079,9 +1084,8 @@ export const CROWD_LOOKS = {
     '#d9d4cd',
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
-  /** Height and girth multipliers, the same narrow range the cast uses. */
+  /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
-  girth: { min: 0.9, max: 1.12 },
 } as const;
 
 /**
@@ -1412,6 +1416,13 @@ export const CITY_PASSERS = {
   laneJitterM: 0.25,
   /** Shoulder to shoulder in a group, and how far a third walks behind. */
   besideM: 0.62,
+  /** How fast one steps aside for somebody, on top of their walk, metres a second. */
+  giveWayMps: 1.2,
+  /** Getting less than this share of a step along, they are up against something. */
+  heldShare: 0.2,
+  /** The room they give each townsperson within `givesRoomWithinM` of the player, centre to centre. */
+  givesRoomM: 0.55,
+  givesRoomWithinM: 15,
   behindM: 0.7,
   pace: { min: 0.95, max: 1.45 },
   /** Chance a second a walking group stops at a window, and for how long. */

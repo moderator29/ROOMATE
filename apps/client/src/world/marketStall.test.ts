@@ -17,6 +17,8 @@ import {
   CROWD_KINDS,
   PERSON_SCALE,
   MARKET_STALL_BUILT,
+  REST,
+  SHOP_COUNTER,
   TOWNSPERSON_HEIGHT_M,
 } from '@roomate/content';
 import { FIGURE } from './life/body.ts';
@@ -43,6 +45,11 @@ describe('the market stall against the market', () => {
     /* Shoulders are at `shoulderY` in the body's own metres; a counter
        that reaches them hides the one thing a shopper looks at. */
     expect(MARKET_STALL_BUILT.height).toBeLessThan(SHORTEST * 0.7);
+  });
+
+  it('stands at a raccoon’s worktop, like every other counter', () => {
+    expect(MARKET_STALL_BUILT.height).toBeCloseTo(REST.cutFor.worktopM, 5);
+    expect(SHOP_COUNTER.height).toBeCloseTo(REST.cutFor.worktopM, 5);
   });
 
   it('never hides anybody behind it', () => {

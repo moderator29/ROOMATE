@@ -551,7 +551,6 @@ function CrowdDrawn({
       const { person, info, fromLens } = entry;
       const m = modelIndex(info.model);
       const height = FIGURE_HEIGHT_M * person.look.height;
-      const girth = person.look.girth;
       const seat = bake.seat[m] ?? 0.4;
       const ground = person.floorY ?? 0;
       const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
@@ -575,7 +574,6 @@ function CrowdDrawn({
           speed: 0,
           activity: 'standing',
           height: 1,
-          girth: 1,
           young: false,
           tint: new Color(),
           talk: null,
@@ -591,7 +589,6 @@ function CrowdDrawn({
         slot.speed = person.speed;
         slot.activity = person.activity;
         slot.height = height;
-        slot.girth = girth;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
         const said = talking.get(person.id);
@@ -637,7 +634,7 @@ function CrowdDrawn({
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
         s.position.set(info.at.x, y, info.at.z);
-        s.scale.set(height * girth, height * breath, height * girth);
+        s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
         if (liteMesh !== null && liteData !== null && fromLens >= liteFrom) {
@@ -662,7 +659,7 @@ function CrowdDrawn({
         ground + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
-      const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
+      const patch = GROUND_SHADOW.radiusMetres * (height / FIGURE_HEIGHT_M / 1.3);
       s.scale.set(patch, 1, patch);
       s.matrix.compose(s.position, s.rotation, s.scale);
       shadeMesh.setMatrixAt(shadeCount, s.matrix);

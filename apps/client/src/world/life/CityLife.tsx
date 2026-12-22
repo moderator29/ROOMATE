@@ -27,6 +27,7 @@ import {
   type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdCastSpot,
   type CrowdVehicle,
   type SimClock,
   signalSeconds,
@@ -38,17 +39,13 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { andTownsfolk, givenRoom } from './givenRoom.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createNudges } from './nudge.ts';
-import {
-  reportCharacters,
-  spotsOfKind,
-  useCharacterSource,
-  type CharacterSpot,
-} from '../presence/characterSpots.ts';
+import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
 
@@ -180,7 +177,7 @@ export function CityLife({
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
-  const cast = useRef<CharacterSpot[]>([]);
+  const cast = useRef<CrowdCastSpot[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -217,8 +214,8 @@ export function CityLife({
       dtSeconds: dt,
       weather,
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
-      /* The roommates playing a scene here: walked round, never through, never hidden. */
-      cast: spotsOfKind('staged', cast.current),
+      /* The roommates playing a scene here, and the players: walked round, never through. */
+      cast: givenRoom(cast.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -230,7 +227,7 @@ export function CityLife({
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: cast.current,
+      cast: andTownsfolk(cast.current, stepped.snapshot.people, viewerRef.current),
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),

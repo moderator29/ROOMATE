@@ -4,7 +4,13 @@ import { FOOD_PROPS } from './props/food.js';
 import { CATALOGUE } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { forSale } from './missingWearables.js';
-import { WORN_MODELS, fitsBuild, hasWornModel, isReleased, type WornModels } from './wornModels.js';
+import {
+  WORN_MODELS,
+  fitsWearer,
+  hasWornModel,
+  isReleased,
+  type WornModels,
+} from './wornModels.js';
 import { buyable } from './buyables.js';
 import { PLACEABLES } from './placeables.js';
 import { shopShelves } from './shelves.js';
@@ -87,7 +93,7 @@ describe('the one gate for clothes', () => {
     model: '/assets/garments/full-suit.glb',
     liftedFrom: 'banker',
     slots: ['body', 'legs'],
-    fits: { girth: [0.85, 1.05] },
+    fits: { models: ['banker', 'billpayer', 'freeloader'] },
   } as const;
   const HELD: WornModels = { 'full-suit': { ...SUIT, released: false } };
   const PASSED: WornModels = { 'full-suit': { ...SUIT, released: true } };
@@ -100,13 +106,14 @@ describe('the one gate for clothes', () => {
     expect(isReleased('flat-cap', PASSED)).toBe(false);
   });
 
-  it('is never offered to a build it does not fit, and is to one it does', () => {
-    expect(fitsBuild('full-suit', { girth: 1 }, PASSED)).toBe(true);
-    expect(fitsBuild('full-suit', { girth: 1.2 }, PASSED)).toBe(false);
-    expect(fitsBuild('full-suit', { girth: 0.7 }, PASSED)).toBe(false);
-    /* No range stated, or nobody asking: it fits. */
-    expect(fitsBuild('flat-cap', { girth: 1.4 }, PASSED)).toBe(true);
-    expect(fitsBuild('full-suit', undefined, PASSED)).toBe(true);
+  it('is never offered to a character it does not fit, and is to one it does', () => {
+    expect(fitsWearer('full-suit', 'banker', PASSED)).toBe(true);
+    expect(fitsWearer('full-suit', 'freeloader', PASSED)).toBe(true);
+    /* His own fur stands through it: not listed, so never offered. */
+    expect(fitsWearer('full-suit', 'boss', PASSED)).toBe(false);
+    /* No list stated, or nobody asking: it fits. */
+    expect(fitsWearer('flat-cap', 'boss', PASSED)).toBe(true);
+    expect(fitsWearer('full-suit', undefined, PASSED)).toBe(true);
   });
 
   it('today sells nothing worn, on the shelf or at the till, whatever has a row', () => {

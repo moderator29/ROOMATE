@@ -3,7 +3,7 @@
  *
  * A row here is a real model file: cloth that sits right on a raccoon and
  * moves with the body. A row is drawn on whoever owns the thing; it is sold
- * only once its `released` is true, and only to builds it fits. This is the
+ * only once its `released` is true, and only to the characters it fits. This is the
  * one gate for clothes: a lifted or generated garment arrives as a row here
  * and nowhere else. It is empty on purpose (22 December). Every worn thing in the game was a few
  * boxes and spheres built in code, and none passed that look; they stay in
@@ -12,6 +12,7 @@
  * files that would fill this registry.
  */
 
+import type { CharacterId } from './characters.js';
 import type { WearSlot } from './wearables.js';
 
 /** One fitted model of a worn thing: the file, the slots it fills, who it fits, and whether it is sold. */
@@ -28,11 +29,13 @@ export interface WornModel {
    */
   readonly slots?: readonly WearSlot[];
   /**
-   * The builds it fits, as the range of girth it has been seen right on,
-   * lowest and highest. Left out, it fits every build. A raccoon outside
-   * the range is never shown it, sold it or dressed in it.
+   * The characters it fits, by id. Not a range of size: every raccoon is
+   * drawn as modelled, and what breaks a fit is the model itself (long fur,
+   * a wide apron of its own), which no one number says. Left out, it fits
+   * everyone. A raccoon not listed is never shown it, sold it or dressed
+   * in it; judged by eye on the whole cast (`tools/garments/fit.ts`).
    */
-  readonly fits?: { readonly girth: readonly [number, number] };
+  readonly fits?: { readonly models: readonly CharacterId[] };
   /**
    * On sale. A row with this false is real cloth that is drawn on whoever
    * owns it, and is not on any shelf: it has a model, and has not yet been
@@ -56,15 +59,15 @@ export function isReleased(itemId: string, models: WornModels = WORN_MODELS): bo
 }
 
 /**
- * Whether a worn thing fits this build. True for anything with no stated
- * range, and for a caller that does not say which build is asking.
+ * Whether a worn thing fits this character. True for anything with no
+ * stated list, and for a caller that does not say who is asking.
  */
-export function fitsBuild(
+export function fitsWearer(
   itemId: string,
-  build?: { readonly girth: number },
+  characterId?: string,
   models: WornModels = WORN_MODELS,
 ): boolean {
   const fits = models[itemId]?.fits;
-  if (fits === undefined || build === undefined) return true;
-  return build.girth >= fits.girth[0] && build.girth <= fits.girth[1];
+  if (fits === undefined || characterId === undefined) return true;
+  return fits.models.some((id) => id === characterId);
 }

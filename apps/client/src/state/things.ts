@@ -35,7 +35,7 @@ import {
   TILL,
   WEAR_SLOTS,
   buyable,
-  fitsBuild,
+  fitsWearer,
   slotFor,
   takenOffBy,
   type ObjectDef,
@@ -530,12 +530,12 @@ export const useThings = create<ThingsStore>((set, get) => {
       if (slot === undefined) return { ok: false, reason: NOT_WORN };
 
       /*
-       * A garment is never put on a build it breaks on, and whatever it
+       * A garment is never put on a character it breaks on, and whatever it
        * shares a slot with comes off first and goes back in the bag: a
        * second cap leaves you holding the first, and a suit takes off the
        * top and the trousers it replaces (`takenOffBy` in `packages/content`).
        */
-      if (!fitsBuild(line.itemId, useProfile.getState().build)) {
+      if (!fitsWearer(line.itemId, useProfile.getState().characterId)) {
         return { ok: false, reason: NOT_YOUR_SIZE };
       }
       let next = inventory;

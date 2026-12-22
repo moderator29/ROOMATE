@@ -13,7 +13,7 @@
  *   drawn too plainly to charge for: it is withdrawn until its model is raised.
  * - **Things that are worn** have a model when `WORN_MODELS` holds a row.
  *   Having one is not being sold: a row is sold once it is `released`, and
- *   only to the builds it fits (`onSale`, `fitsBuild`). It is empty on purpose (22 December): every worn thing in the game
+ *   only to the characters it fits (`onSale`, `fitsWearer`). It is empty on purpose (22 December): every worn thing in the game
  *   was a few boxes and spheres built in code, and none sat right on a head.
  *   `docs/team/garment-inventory.md` lists them and the files needed.
  * - **Food and drink** have a model when the shared food registry

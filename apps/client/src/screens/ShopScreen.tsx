@@ -58,7 +58,7 @@ export function ShopScreen(): React.JSX.Element {
   const [paying, setPaying] = useState(false);
 
   /* Clothes that do not fit this raccoon's build are never put in front of him. */
-  const shelves = useMemo(() => shopShelves(playerBuild), [playerBuild]);
+  const shelves = useMemo(() => shopShelves(characterId), [characterId]);
   const tabs = useMemo<readonly { readonly id: Filter; readonly label: string }[]>(
     () => [
       { id: 'all', label: t('shop.filter.all') },

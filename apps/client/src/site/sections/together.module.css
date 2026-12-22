@@ -4,6 +4,8 @@
  */
 
 .together {
+  --hour-before: var(--site-noon);
+
   padding-top: 0;
   padding-bottom: 0;
 }

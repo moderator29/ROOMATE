@@ -114,6 +114,52 @@ for (const [width, height] of SIZES) {
   });
 }
 
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+] as const) {
+  test(`every key and field can be brought clear of the dock at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.waitForTimeout(1_600);
+    const stuck = await page.evaluate(async () => {
+      const dock = document.querySelector('[data-testid="site-dock"]');
+      if (dock === null) return ['no dock'];
+      const drawn = (): Promise<void> =>
+        new Promise((done) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              done();
+            });
+          });
+        });
+      const left: string[] = [];
+      const controls = document.querySelectorAll<HTMLElement>(
+        'main button, main a, main input, footer button, footer a',
+      );
+      for (const one of controls) {
+        const page = one.getBoundingClientRect().top + window.scrollY;
+        let clear = false;
+        let met = false;
+        /* Slowly past it, as a thumb would: pinned scenes only show theirs part of the way. */
+        for (let at = page - 700; at <= page + 100 && !clear; at += 120) {
+          window.scrollTo({ top: at, behavior: 'instant' });
+          await drawn();
+          const box = one.getBoundingClientRect();
+          if (box.width < 2 || !one.checkVisibility({ visibilityProperty: true })) continue;
+          met = true;
+          clear = box.top >= 0 && box.bottom <= dock.getBoundingClientRect().top;
+        }
+        if (met && !clear) left.push(`${one.tagName} ${one.textContent.slice(0, 40)}`);
+      }
+      return left;
+    });
+    expect(stuck).toEqual([]);
+  });
+}
+
 test('the gold key reads at 4.5 to 1 or better', async ({ page }) => {
   await open(page);
   const ratio = await page.getByTestId('site-hero-play').evaluate((key) => {

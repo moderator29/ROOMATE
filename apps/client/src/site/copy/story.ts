@@ -120,12 +120,6 @@ export const COMING = {
       status: 'planned',
     },
     {
-      id: 'districts',
-      title: 'New districts',
-      body: 'The rest of Saltmere, a lake resort and a park. The beach is open already.',
-      status: 'building',
-    },
-    {
       id: 'travel',
       title: 'Trains and flights',
       body: 'Check in, board and fly. Or take the train, in a seat that fits a raccoon.',

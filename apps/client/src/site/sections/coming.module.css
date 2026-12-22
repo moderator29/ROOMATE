@@ -27,17 +27,24 @@
   list-style: none;
 }
 
-/* The building fills the screen from edge to edge, snow along its roof. */
+/* The building fills the screen from edge to edge. */
 .house {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(28px, 3.4vw, 64px) clamp(16px, 3.6vw, 76px);
+  --across: clamp(16px, 3.6vw, 76px);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(28px, 3.4vw, 64px) var(--across);
   padding: clamp(36px, 4.4vw, 84px) max(var(--site-gutter), env(safe-area-inset-right, 0px))
     max(calc(var(--site-dock) + 24px), 8vw);
   margin: 0 calc(-1 * var(--site-gutter));
-  border-top: 14px solid var(--site-snow);
   background: url('/media/landing/wall-night.webp') center top / 900px auto;
   list-style: none;
+}
+
+/* Nine of them: five over four, and the four stand between the five. */
+.house > li {
+  width: calc((100% - 4 * var(--across)) / 5);
 }
 
 .window {
@@ -318,15 +325,9 @@
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .house {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  /* Four to a row, and the last two in the middle. */
+  /* Three threes. */
   .house > li {
-    width: 21%;
+    width: calc((100% - 2 * var(--across)) / 3);
   }
 }
 
@@ -346,8 +347,8 @@
 
   .house {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
     padding-top: 22px;
   }
 
@@ -388,7 +389,7 @@
   }
 
   .house {
-    gap: 12px 28px;
+    gap: 12px 10px;
     padding-top: 16px;
   }
 
@@ -398,6 +399,7 @@
 
   .name {
     margin-top: 6px;
+    font-size: 0.9375rem;
   }
 
   .status {
@@ -437,7 +439,9 @@
   }
 
   .house {
-    gap: 18px 24px;
+    --across: 24px;
+
+    row-gap: 18px;
     padding-top: 16px;
   }
 
@@ -462,14 +466,7 @@
   }
 
   .house {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px 10px;
     padding-bottom: 40px;
-  }
-
-  /* Ten in threes: the last one has the middle to itself. */
-  .house > li:last-child {
-    grid-column: 2;
   }
 
   .frame {

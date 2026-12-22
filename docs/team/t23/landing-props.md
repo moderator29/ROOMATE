@@ -42,6 +42,19 @@ That is 267 KB if every piece takes its whole allowance, so **not all can**: the
 - **The Freeloader's real arm**, as already ordered on the lane page (GRIP first).
 - **Its shelves are drawn flat**: jars, milk, a cake box, leftovers, the pot. Wanted as one render of the game's own fridge, open, stocked, straight on: 760 x 900 drawn, 120 KB, record line as above with "fridge" for "stairwell". The model is `kind: 'fridge'` (`kitchen.ts`); **what is inside it up close was not checked by this lane**, so look before promising it. The pot must be a piece of its own, because it is taken out.
 
+## The flat, 07:30 (a new photograph, before the other props)
+
+With the clips off the page, the window into the flat is where the page shows the real game. Today's picture cannot be brought to 8 by crop or one even grade: the Bill-Payer's shirt and brow are burnt out, the light is evening brown on a morning page, the Gym Bro has his back to us, flat grey patches lie on the floor, and upright the lower half is empty floorboards.
+
+- **What it is:** the kitchen of Flat 3B on the same morning as the hero. Breakfast has gone, and three flatmates look at whoever is at the window, each with something to hide. A whole frame, staged like the hero, never pieced together.
+- **Upright 1:2, 1200x2400, composed for it, not cropped. Wide 16:9, 2880x1620.** Sizes as the hero's (640, 828, 1200; 1280, 1920, 2880), names `landing/flat-tall-<w>.webp`, `landing/flat-wide-<w>.webp`. 110 KB and 200 KB at most for the largest.
+- **Camera:** at the raccoons' eye height, outside the window looking in, 35 to 40 mm. No looking down on them.
+- **Light:** the hero's low sun, coming in through the window from the left and lying across the table and the floor, warm; the fridge's cold light as the second colour. Nothing lighter than 240 on a white shirt or white fur, and nothing brown over the whole room.
+- **Upright, per cent of the picture:** faces and hands x 8 to 92, y 30 to 58; nobody's back to us; the table's edge below them, y 58 to 78, with the empty cereal box and one bowl; floor or table only below y 78. The fridge at about x 50, y 20 to 45, and the cooker in view, because the page puts a key on each (`FLAT_SPOTS`); tell the landing lane where the fridge, the cooker and the table land.
+- **At the window first:** before anybody scrolls, only the middle of the room shows behind the glass, about x 25 to 60, y 38 to 56 upright. The Freeloader's face belongs there.
+- **Steam from the kettle and dust in the sunbeam** are welcome if the game draws them.
+- Record: as the hero's, in media's words, with the same fields.
+
 ## Rent day, 18:00 (being rebuilt, placeholders for now)
 
 The green sofa again, four hours before it is carried out: the flatmates stand behind it, and duck when they are asked for the rent.

@@ -428,6 +428,9 @@ export const MEET_LINES: readonly MeetLine[] = [
   { id: 'F1-29', at: at('evening', 16.2), who: 'billpayer', text: 'Fine. Bring it in. Quick hug.' },
 ];
 
+/** Seconds into the mall set at which the shop's sheet slides in over the right of the frame. */
+export const MALL_SHEET_OPENS = 12.6;
+
 /* ------------------------------------------------------------ the end */
 
 export const MEET_MOTTO = [

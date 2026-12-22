@@ -18,7 +18,7 @@ import {
   Vector3,
   type AnimationClip,
 } from 'three';
-import { HANDHELD_PROPS, LIPS_AHEAD_M, type HandheldPropId } from '@roomate/content';
+import { HANDHELD_PROPS, LIPS_AHEAD_M, type HandheldPropId, type Paw } from '@roomate/content';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { authoredClips } from '../clips/authorClips.ts';
 import { faceOf, loadFile } from '../clips/posedBody.testkit.ts';
@@ -27,6 +27,7 @@ import { findArms } from '../pawGrip.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { jointPaws } from './pawJoints.ts';
 import { HandheldDriver, type PropState } from './driver.ts';
+import { LedPaws, type Led, type LedReport } from './ledPaws.ts';
 
 export interface PlacedThing {
   readonly seen: boolean;
@@ -56,6 +57,8 @@ export interface Performer {
   readonly triangles: readonly number[];
   /** The body `seconds` into a clip, the driver run from the clip's start to there. */
   at(clip: string, seconds: number): Moment;
+  /** Standing idle with his paws led, long enough to have got there; `report` is how it went. */
+  led(led: Led): { readonly moment: Moment; report(paw: Paw): LedReport | null };
 }
 
 export async function loadPerformer(
@@ -203,8 +206,79 @@ export async function loadPerformer(
   /* On the bench's worktop unless a test takes it away (`surface`). */
   driver.holder.userData['surface'] = true;
 
+  const read = (): Moment => {
+    root.updateMatrixWorld(true);
+    const points: Vector3[] = [];
+    const v = new Vector3();
+    for (const mesh of meshes) {
+      const count = mesh.geometry.getAttribute('position').count;
+      for (let i = 0; i < count; i += 1) {
+        mesh.getVertexPosition(i, v);
+        points.push(v.clone().applyMatrix4(mesh.matrixWorld));
+      }
+    }
+    /* Read now: once the clip is stopped the bones go back to how they were bound. */
+    const places = new Map<string, Vector3>();
+    const turns = new Map<string, Quaternion>();
+    scene.traverse((child) => {
+      if (!('isBone' in child) || child.isBone !== true) return;
+      places.set(child.name, child.getWorldPosition(new Vector3()));
+      turns.set(child.name, child.getWorldQuaternion(new Quaternion()));
+    });
+    const joint = (bone: string): Vector3 => {
+      const found = places.get(bone);
+      if (found === undefined) throw new Error(`${url} has no ${bone}`);
+      return found;
+    };
+    const jointTurn = (bone: string): Quaternion => {
+      const found = turns.get(bone);
+      if (found === undefined) throw new Error(`${url} has no ${bone}`);
+      return found;
+    };
+    const mouth = lips
+      .clone()
+      .applyQuaternion(jointTurn('mixamorigHead'))
+      .add(joint('mixamorigHead'));
+    const things = new Map<HandheldPropId, PlacedThing>();
+    for (const child of driver.holder.children) {
+      const prop = child.name as HandheldPropId;
+      const matrix = child.matrixWorld.clone();
+      things.set(prop, {
+        seen: child.visible,
+        matrix,
+        state: states.get(prop) ?? null,
+        point: (local) => new Vector3(...local).applyMatrix4(matrix),
+      });
+    }
+    const moment: Moment = {
+      thing: (prop) => {
+        const found = things.get(prop);
+        if (found !== undefined) return found;
+        const matrix = new Matrix4();
+        return { seen: false, matrix, state: null, point: (l) => new Vector3(...l) };
+      },
+      points,
+      paw: (side) => paws[side].flatMap((i) => points[i] ?? []),
+      joint,
+      jointTurn,
+      mouth,
+      spots: { right: driver.spots.right.clone(), left: driver.spots.left.clone() },
+    };
+    return moment;
+  };
+
+  const ledPaws = new LedPaws(arms);
+
   return {
     triangles,
+    led: (led) => {
+      const stop = play('idle', 0);
+      ledPaws.update(led, 100, lean);
+      const moment = read();
+      const reports = { right: ledPaws.report('right'), left: ledPaws.report('left') };
+      stop();
+      return { moment, report: (paw) => reports[paw] };
+    },
     at: (name, seconds) => {
       /* The first frame of the clip, where the driver reads his reach, then the frame asked for. */
       let stop = play(name, 0);
@@ -229,63 +303,7 @@ export async function loadPerformer(
         turn('mixamorigHead', looking.left, looking.down);
       }
       driver.update(name, seconds, lean);
-      root.updateMatrixWorld(true);
-      const points: Vector3[] = [];
-      const v = new Vector3();
-      for (const mesh of meshes) {
-        const count = mesh.geometry.getAttribute('position').count;
-        for (let i = 0; i < count; i += 1) {
-          mesh.getVertexPosition(i, v);
-          points.push(v.clone().applyMatrix4(mesh.matrixWorld));
-        }
-      }
-      /* Read now: once the clip is stopped the bones go back to how they were bound. */
-      const places = new Map<string, Vector3>();
-      const turns = new Map<string, Quaternion>();
-      scene.traverse((child) => {
-        if (!('isBone' in child) || child.isBone !== true) return;
-        places.set(child.name, child.getWorldPosition(new Vector3()));
-        turns.set(child.name, child.getWorldQuaternion(new Quaternion()));
-      });
-      const joint = (bone: string): Vector3 => {
-        const found = places.get(bone);
-        if (found === undefined) throw new Error(`${url} has no ${bone}`);
-        return found;
-      };
-      const jointTurn = (bone: string): Quaternion => {
-        const found = turns.get(bone);
-        if (found === undefined) throw new Error(`${url} has no ${bone}`);
-        return found;
-      };
-      const mouth = lips
-        .clone()
-        .applyQuaternion(jointTurn('mixamorigHead'))
-        .add(joint('mixamorigHead'));
-      const things = new Map<HandheldPropId, PlacedThing>();
-      for (const child of driver.holder.children) {
-        const prop = child.name as HandheldPropId;
-        const matrix = child.matrixWorld.clone();
-        things.set(prop, {
-          seen: child.visible,
-          matrix,
-          state: states.get(prop) ?? null,
-          point: (local) => new Vector3(...local).applyMatrix4(matrix),
-        });
-      }
-      const moment: Moment = {
-        thing: (prop) => {
-          const found = things.get(prop);
-          if (found !== undefined) return found;
-          const matrix = new Matrix4();
-          return { seen: false, matrix, state: null, point: (l) => new Vector3(...l) };
-        },
-        points,
-        paw: (side) => paws[side].flatMap((i) => points[i] ?? []),
-        joint,
-        jointTurn,
-        mouth,
-        spots: { right: driver.spots.right.clone(), left: driver.spots.left.clone() },
-      };
+      const moment = read();
       stop();
       return moment;
     },

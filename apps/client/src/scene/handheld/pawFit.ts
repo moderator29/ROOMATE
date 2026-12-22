@@ -125,6 +125,34 @@ const knuckleTurn = new Quaternion();
 const fingerTurn = new Quaternion();
 const thumbNow = new Quaternion();
 
+/** A bit of his skin with the paw turned as `knuckleTurn`, `fingerTurn` and `thumbNow` say, in the hand's units. */
+function bent(
+  { at, shares: [k, f, t] }: Skin,
+  paw: PawBones,
+  /** The fingers' joint, from the hand. */
+  middle: Vector3,
+  out: Vector3,
+): Vector3 {
+  out.copy(at).multiplyScalar(1 - k - f - t);
+  if (k + f > 0) {
+    part.copy(at).sub(paw.knuckle.position).applyQuaternion(knuckleTurn).add(paw.knuckle.position);
+    out.addScaledVector(part, k);
+    part
+      .copy(at)
+      .sub(middle)
+      .applyQuaternion(fingerTurn)
+      .add(paw.finger.position)
+      .applyQuaternion(knuckleTurn)
+      .add(paw.knuckle.position);
+    out.addScaledVector(part, f);
+  }
+  if (t > 0) {
+    part.copy(at).sub(paw.thumb.position).applyQuaternion(thumbNow).add(paw.thumb.position);
+    out.addScaledVector(part, t);
+  }
+  return out;
+}
+
 /**
  * The close that puts this paw round a thing. `at` and `back` are the grip:
  * where the thing's origin is in the hand's frame, metres, and its turn
@@ -144,27 +172,7 @@ export function fitPaw(
   const middle = paw.knuckle.position.clone().add(paw.finger.position);
   /* How far a point of his skin is from the thing, with the paw closed so. */
   const clear = ({ at, shares: [k, f, t] }: Skin): number => {
-    total.copy(at).multiplyScalar(1 - k - f - t);
-    if (k + f > 0) {
-      part
-        .copy(at)
-        .sub(paw.knuckle.position)
-        .applyQuaternion(knuckleTurn)
-        .add(paw.knuckle.position);
-      total.addScaledVector(part, k);
-      part
-        .copy(at)
-        .sub(middle)
-        .applyQuaternion(fingerTurn)
-        .add(paw.finger.position)
-        .applyQuaternion(knuckleTurn)
-        .add(paw.knuckle.position);
-      total.addScaledVector(part, f);
-    }
-    if (t > 0) {
-      part.copy(at).sub(paw.thumb.position).applyQuaternion(thumbNow).add(paw.thumb.position);
-      total.addScaledVector(part, t);
-    }
+    bent({ at, shares: [k, f, t] }, paw, middle, total);
     moved.copy(total).multiplyScalar(metres).sub(grip.at).applyQuaternion(grip.turnInverse);
     return clearOf(solid, [moved.x, moved.y, moved.z]);
   };
@@ -238,4 +246,33 @@ export function fitPaw(
     fold: best.fold * DEG,
     swing: best.swing * DEG,
   };
+}
+
+/**
+ * Where an empty paw closed so touches a flat thing it is laid on: the
+ * skin of its fingers furthest out past the palm, in the hand's frame,
+ * metres.
+ */
+export function fingertips(
+  base: Object3D,
+  hand: Object3D,
+  paw: PawBones,
+  close: PawClose,
+  metres: number,
+): Vector3 {
+  knuckleTurn.setFromAxisAngle(ACROSS, paw.sign * close.knuckle);
+  fingerTurn.setFromAxisAngle(ACROSS, paw.sign * close.finger);
+  const middle = paw.knuckle.position.clone().add(paw.finger.position);
+  const all = skinOf(base, hand)
+    .filter(({ shares }) => shares[2] < 0.2)
+    .map((one) => bent(one, paw, middle, new Vector3()).multiplyScalar(metres));
+  /* The palm is on -x for the right paw. */
+  const down = (point: Vector3): number => -paw.sign * point.x;
+  const lowest = Math.max(...all.map(down));
+  const touching = all.filter((point) => down(point) > lowest - PAW_JOINTS.pressM);
+  const at = touching
+    .reduce((sum, point) => sum.add(point), new Vector3())
+    .divideScalar(Math.max(1, touching.length));
+  at.x = -paw.sign * lowest;
+  return at;
 }

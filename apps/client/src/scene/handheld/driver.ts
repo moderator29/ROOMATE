@@ -53,7 +53,6 @@ import {
   easiest,
   lipsOf,
   pawRound,
-  reachTo,
   restOfArm,
   type Approach,
   type ArmRest,
@@ -61,6 +60,7 @@ import {
   type RoundHold,
 } from './armReach.ts';
 import { palmOf } from './palm.ts';
+import { reachIn, setWorldTurn } from './reachIn.ts';
 import { EASY, closePaw, fitPaw, pawBones, type PawBones, type PawClose } from './pawFit.ts';
 
 /** What a thing looks like right now, beyond where it is. */
@@ -123,7 +123,6 @@ const offset = new Vector3();
 const yaw = new Quaternion();
 const handWorld = new Quaternion();
 const handWant = new Quaternion();
-const parentWorld = new Quaternion();
 const turn = new Quaternion();
 const axisNow = new Vector3();
 const restAt = new Vector3();
@@ -234,15 +233,6 @@ export function sippingNow(clip: string, seconds: number): number {
 /** Whether a clip has something in his paws: it says where he looks, second by second. */
 export function hasHandheld(clip: string): boolean {
   return HANDHELD_CUES[clip as EverydayClip] !== undefined;
-}
-
-/** Sets a bone's turn in the world. */
-function setWorldTurn(bone: Object3D, world: Quaternion): void {
-  if (bone.parent) {
-    bone.parent.getWorldQuaternion(parentWorld);
-    bone.quaternion.copy(parentWorld.invert().multiply(world));
-  } else bone.quaternion.copy(world);
-  bone.updateMatrixWorld(true);
 }
 
 interface Placed {
@@ -510,7 +500,7 @@ export class HandheldDriver {
     want.applyMatrix4(headMove);
     lipsTurn.premultiply(yaw.setFromRotationMatrix(headMove));
     if (pour !== null) this.pouring(base, paw, side, hold, pour);
-    this.reachIn(base, side, paw, want.clone(), lipsTurn, weight);
+    this.toFace(base, side, paw, want.clone(), lipsTurn, weight);
   }
 
   /** Each arm as it was modelled, his mouth, and how each round thing comes to it: read once. */
@@ -595,7 +585,7 @@ export class HandheldDriver {
   }
 
   /** The paw brought to his face, `weight` of the way, by an arm with its elbow out and its turn shared. */
-  private reachIn(
+  private toFace(
     base: Object3D,
     side: Side,
     paw: Paw,
@@ -608,28 +598,7 @@ export class HandheldDriver {
       this.put(side, place, turnWorld, weight);
       return;
     }
-    const { upper, fore: lower, hand } = side.arm;
-    upper.getWorldPosition(shoulderAt);
-    lower.getWorldPosition(elbowAt);
-    hand.getWorldPosition(wrist);
-    const lengths = [shoulderAt.distanceTo(elbowAt), elbowAt.distanceTo(wrist)] as const;
-    const back = bodyTurn.clone().invert();
-    const pose = reachTo(
-      rest,
-      new Vector3(),
-      place.clone().sub(shoulderAt).applyQuaternion(back),
-      turnWorld.clone().premultiply(back),
-      lengths,
-    );
-    for (const [bone, turned] of [
-      [upper, pose.upper],
-      [lower, pose.fore],
-    ] as const) {
-      bone.getWorldQuaternion(handWorld);
-      setWorldTurn(bone, handWorld.slerp(turned.premultiply(bodyTurn), weight));
-    }
-    hand.getWorldQuaternion(handWorld);
-    setWorldTurn(hand, handWorld.slerp(turnWorld, weight));
+    reachIn(side.arm, rest, bodyTurn, place, turnWorld, weight);
   }
 
   /**

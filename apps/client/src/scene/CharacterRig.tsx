@@ -83,6 +83,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
+import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
@@ -279,6 +280,13 @@ function GlbRig({
     () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
     [arms, characterId],
   );
+  /** His paws while a player leads them (`handheld/ledPaws.ts`). */
+  const ledPaws = useMemo(() => {
+    if (handheld === null) return null;
+    const made = new LedPaws(arms);
+    handheld.holder.add(made.holder);
+    return made;
+  }, [arms, handheld]);
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {
@@ -584,7 +592,9 @@ function GlbRig({
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
       const idleLap =
-        sit !== null && (motion.current.grip ?? null) === null && current.current === 'seated';
+        sit !== null &&
+        (motion.current.grip ?? motion.current.led ?? null) === null &&
+        current.current === 'seated';
       lapWeight.current = MathUtils.damp(
         lapWeight.current,
         idleLap ? sit.current.weight : 0,
@@ -604,6 +614,7 @@ function GlbRig({
         handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
         if (player) for (const sound of handheld.due) playSound(sound);
       }
+      if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
       clipPose.keep();
     }
 

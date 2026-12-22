@@ -13,8 +13,7 @@
 import {
   ExtrudeGeometry,
   Group,
-  Matrix4,
-  Mesh,
+  type Mesh,
   Quaternion,
   Shape,
   SphereGeometry,
@@ -36,29 +35,10 @@ import {
 } from '@roomate/content';
 import { foodParts, type FoodKind } from '../props/food/index.ts';
 import { strand, turned } from '../props/food/form.ts';
-import { glass, gloss, matte, type Piece } from '../props/food/piece.ts';
+import { glass, gloss, matte } from '../props/food/piece.ts';
 import { liquid } from './liquid.ts';
-import { paintedMaterialFor } from '../props/materials.ts';
-import { paintParts, placeParts, type Part } from '../props/shapes.tsx';
+import { meshOf, pieceMesh } from './pieceMesh.ts';
 import type { PropState, PropView } from './driver.ts';
-
-const HERE = new Matrix4();
-
-/** One part as a mesh of its own, painted as the game paints a prop. */
-function meshOf(part: Part): Mesh {
-  const [painted] = paintParts(placeParts([part], HERE));
-  if (painted === undefined) return new Mesh();
-  const mesh = new Mesh(painted.geometry, paintedMaterialFor(painted.surface, painted.opacity));
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-function partOf({ surface, colour, shape }: Piece): Part {
-  return { shape: { form: 'made', geometry: shape }, colour, surface, at: [0, 0, 0] };
-}
-
-const pieceMesh = (piece: Piece): Mesh => meshOf(partOf(piece));
 
 function group(...children: readonly Object3D[]): Group {
   const made = new Group();

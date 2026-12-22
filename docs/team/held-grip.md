@@ -26,6 +26,34 @@ Each raccoon's own palm is measured and the grip moved by the difference, and hi
 | `tray`                               | `onPalm(back)`            | 0 for the middle                                                                                     |
 | `two-paw`                            | not built yet             | keep the data; until then such a thing is carried by the carry clip                                  |
 
+## Led live, with no clip
+
+For anything a player drives with a thumb: chopping, stirring, feeding food to a knife. Set `Motion.led` each frame (`apps/client/src/scene/handheld/ledPaws.ts`) and clear it to let go.
+
+```ts
+motion.led = {
+  right: { thing: HELD_TOOLS['chef-knife'], at, turn, shape: knife }, // knife = buildTool('chef-knife'), made once
+  left: { thing: null, at: onTheCarrot, turn: alongTheBoard }, // empty: laid flat, fingertips tucked
+};
+```
+
+- `at` is a world point: where the thing's **working point** goes (two fifths of the way along the edge, the bowl of the spoon, the middle of the pan's underside). For an empty paw it is where the fingertips rest.
+- `turn` is a world turn: **+y** from the handle to the working end, **+z** the side that goes down. For an empty paw, +y the way the fingers point, +z down. The wrist, elbow and fingers follow.
+- `reaching: true` sends an open paw to where it would take the thing, which you still draw. Drop the flag and it is in the paw at the same place.
+- In a test, `LedPaws.report(paw)` says how far short the arm fell, and the wrist's bend and twist.
+- Your own thing: a `HeldThing` (`id`, `grip`, `solid`, `work`) and its drawn shape.
+
+What suits these arms, measured on all twenty at a worktop of each one's own height, x to his left, z ahead, from the front of his belly:
+
+| Paw          | Working point              | Points                             |
+| ------------ | -------------------------- | ---------------------------------- |
+| Knife, right | 0.06 to his right, 0.07 on | across him to his left, 17° ahead  |
+| Steady, left | 0.03 to his left, 0.08 on  | ahead and 35° to his right         |
+| Spoon, right | 0.07 to his right, 0.09 on | down, leaning a little ahead, left |
+| Pan, left    | 0.05 to his right, 0.13 on | straight across to his right       |
+
+A knife pointed straight ahead does not work: its length pushes his paw back into his belly and folds the wrist past 100°. The Boss falls 6 cm short of the knife point and the pan at these places; bring his work closer or lean him from the hips.
+
 ## Limits
 
 - Proved round radii of 0.038 and 0.040 (the bottle, the mug). Nothing fatter has been tried: past that, expect the fingers to lie along it, and look before relying on it.

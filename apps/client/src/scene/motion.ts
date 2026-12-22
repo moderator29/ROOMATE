@@ -13,6 +13,7 @@ import {
 } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { Vector3 } from 'three';
+import type { Led } from './handheld/ledPaws.ts';
 
 /** What the rig reads each frame. Driven players update this without rendering. */
 export interface Motion {
@@ -92,6 +93,12 @@ export interface Motion {
    * to the clip.
    */
   grip?: readonly [Vector3, Vector3] | null;
+  /**
+   * What each paw is doing for a player leading it live: a knife's edge
+   * brought down here, a spoon taken round there, a paw keeping a carrot
+   * still (`handheld/ledPaws.ts`). Null or unset leaves the paws alone.
+   */
+  led?: Led | null;
 }
 
 /** Where a raccoon's eyes are above his feet, metres: aim `lookAt` here to meet them. */

@@ -41,7 +41,6 @@ import {
   venueById,
   venueStockLines,
   type Outfit,
-  type RoomId,
   type WearSlot,
   t,
 } from '@roomate/content';
@@ -628,9 +627,6 @@ export function countsOf(things: PersistedThings): Readonly<Record<string, numbe
 export function placedInFlat(things: PersistedThings): readonly ObjectDef[] {
   return placedObjects(FLAT_3B, things.placements);
 }
-
-/** The rooms a thing may be put down in, in the order the flat lists them. */
-export const PLACEABLE_ROOMS: readonly RoomId[] = FLAT_3B.rooms.map((room) => room.id);
 
 /** Whether this exact spot would take this line, for a plan that shades it. */
 export function spotTakes(

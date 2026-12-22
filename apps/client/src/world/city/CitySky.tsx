@@ -7,7 +7,7 @@
  * after. These are the approved gallery skies (wide-street-01,
  * the-sky-is-on-fire, rooftop-night), cut to 2k WebP and fetched once the
  * street is open — never on first load. The light itself stays
- * `OutdoorLight`'s and `SkyLight`'s: this is only the picture behind.
+ * `OutdoorLight`'s: this is only the picture behind.
  */
 
 import { useEffect } from 'react';

@@ -159,16 +159,6 @@ export function edges(samples: Float32Array, rate: number, ms = 4): Float32Array
   return samples;
 }
 
-/** Adds `source` into `into` from sample `at`, times `gain`. */
-export function mixInto(into: Float32Array, source: Float32Array, at: number, gain = 1): void {
-  const start = Math.max(0, Math.floor(at));
-  const skip = start - Math.floor(at);
-  for (let i = skip; i < source.length && start + i - skip < into.length; i += 1) {
-    const j = start + i - skip;
-    into[j] = (into[j] ?? 0) + (source[i] ?? 0) * gain;
-  }
-}
-
 /** A plain small room (four combs, two all-passes): the glue on a mix. */
 export function room(
   dry: Float32Array,

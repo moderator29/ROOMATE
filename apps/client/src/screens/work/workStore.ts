@@ -22,7 +22,6 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { z } from 'zod';
 import {
-  ROSTERS,
   WORK,
   oddJobById,
   rosterById,
@@ -498,9 +497,6 @@ export const useWork = create<WorkStore>((set, get) => {
     },
   };
 });
-
-/** Every Roster, so the board can list what there is to sign on to. */
-export const ROSTER_LIST = ROSTERS;
 
 /** The misses a Roster forgives, for the line that says how many are left. */
 export const MISSES_ALLOWED = WORK.missesAllowed;

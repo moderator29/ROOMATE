@@ -158,28 +158,3 @@ function lanesAt(
   }
   return lanes;
 }
-
-/** The lane nearest a point, for pulling a hailed car in at a kerb. */
-export function laneNearest(
-  lanes: readonly TrafficLane[],
-  at: { readonly x: number; readonly z: number },
-): TrafficLane | null {
-  let best: TrafficLane | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (const lane of lanes) {
-    const dx = lane.toX - lane.fromX;
-    const dz = lane.toZ - lane.fromZ;
-    const length = Math.hypot(dx, dz);
-    if (length === 0) continue;
-    const t = Math.max(
-      0,
-      Math.min(1, ((at.x - lane.fromX) * dx + (at.z - lane.fromZ) * dz) / (length * length)),
-    );
-    const distance = Math.hypot(lane.fromX + dx * t - at.x, lane.fromZ + dz * t - at.z);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = lane;
-    }
-  }
-  return best;
-}

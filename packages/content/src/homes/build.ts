@@ -21,27 +21,6 @@ import { assemble, shellWalls, streetDoor, type Piece, type ShellSpec } from '..
 import { STYLE_FINISH } from './styles.js';
 import type { HomeStyle } from './types.js';
 
-/** Heights things hang at. The flat's own, so every home matches it. */
-export const MOUNT = {
-  sill: 0.95,
-  picture: 1.3,
-  shelf: 1.68,
-  high: 2.05,
-  worktop: 0.94,
-  table: 0.75,
-  desk: 0.75,
-  coffeeTable: 0.4,
-  bedside: 0.5,
-  /** A split air conditioner: high on the wall, under the cornice. */
-  airCon: 1.98,
-  /** A television on the wall, at the eye height of somebody on a sofa. */
-  wallTv: 1.05,
-  /** A ceiling fan's hub, under a 2.6 m ceiling with room for the blades. */
-  ceilingFan: 2.2,
-  /** A curtain pole, just under the cornice. */
-  curtain: 0.25,
-} as const;
-
 /** A low inside wall, the kind the camera looks over. */
 export function low(
   id: string,
@@ -89,21 +68,6 @@ export function groundFloor(
   const shell: ShellSpec = { ...spec.shell, width: spec.width, depth: spec.depth };
   const front = spec.rooms[0]?.id ?? spec.id;
   return floorOf(spec, shellWalls(shell), [streetDoor(shell, doorRoom(spec.rooms, shell, front))]);
-}
-
-/** A floor up a stair: four walls and no street door. */
-export function upperFloor(
-  spec: HomeFloorSpec & { readonly inner: readonly WallDef[] },
-): InteriorDef {
-  const { id, width: w, depth: d } = spec;
-  const walls: readonly WallDef[] = [
-    { id: `${id}-north`, from: [0, 0], to: [w, 0], kind: 'exterior', thickness: 0.2 },
-    { id: `${id}-west`, from: [0, 0], to: [0, d], kind: 'exterior', thickness: 0.2 },
-    { id: `${id}-south`, from: [0, d], to: [w, d], kind: 'low', thickness: 0.2 },
-    { id: `${id}-east`, from: [w, 0], to: [w, d], kind: 'low', thickness: 0.2 },
-    ...spec.inner,
-  ];
-  return floorOf(spec, walls, []);
 }
 
 function floorOf(

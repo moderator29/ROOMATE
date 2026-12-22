@@ -16,8 +16,7 @@
  * **The city tier** (`docs/QUALITY-BAR.md`, 14 December). Given `city`, the
  * sun casts a soft shadow map fitted round the player and moved with them,
  * the fog becomes height fog that lies on the street and leaves the tower
- * tops clear, and the fills are taken down because the sky's own image
- * (`render/SkyLight.tsx`) is lighting the street as well.
+ * tops clear, and the fills are taken down.
  */
 
 import { useEffect, useMemo, useRef } from 'react';

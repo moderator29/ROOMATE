@@ -6,14 +6,7 @@
  * `packages/sim/src/navigation/standing.ts`; nothing here decides anything.
  */
 
-import { DESTINATION_LOCKS, type DestinationLock } from '@roomate/content';
-import {
-  standingCounts,
-  standingOf,
-  type DestinationRecord,
-  type StandingView,
-  type UnlockState,
-} from '@roomate/sim';
+import { standingCounts, type DestinationRecord, type UnlockState } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useJar } from '../state/jar.ts';
 import { REGISTRY } from './registry.ts';
@@ -30,14 +23,6 @@ export function useUnlockState(): UnlockState {
   const papers = useJar((s) => s.papers);
   const day = useGameStore((s) => s.clock.day);
   return { papers: papers.map((paper) => paper.id), day };
-}
-
-export function standingFor(
-  record: DestinationRecord,
-  state: UnlockState,
-  locks: readonly DestinationLock[] = DESTINATION_LOCKS,
-): StandingView {
-  return standingOf(record, locks, state);
 }
 
 export { standingCounts };

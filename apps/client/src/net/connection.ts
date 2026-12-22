@@ -9,7 +9,6 @@
 import { Client, type Room } from '@colyseus/sdk';
 import {
   CLIENT_MESSAGE,
-  NET,
   ROOM_CODE_LENGTH,
   SERVER_MESSAGE,
   isUsableRoomCode,
@@ -976,5 +975,3 @@ export class HouseConnection {
     if (room) await room.leave(true);
   }
 }
-
-export const SEND_INTERVAL_MS = 1000 / NET.sendHz;

@@ -38,5 +38,3 @@ export interface DrawnVehicle {
   /** The hero car being driven: its driver's door, its dash, and his belt. */
   readonly hero?: { readonly door: number; readonly dash: number; readonly belted: boolean };
 }
-
-export const LAMPS_OFF: VehicleLamps = { head: 0, tail: 0, indicator: 'none', reverse: false };

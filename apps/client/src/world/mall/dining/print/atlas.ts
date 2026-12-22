@@ -107,8 +107,3 @@ export function diningPrint(): PrintAtlas {
   shared ??= new PrintAtlas(PRINT_ATLAS_SIZE);
   return shared;
 }
-
-/** What the atlas holds on the GPU, with mipmaps. */
-export function diningPrintBytes(): number {
-  return PRINT_ATLAS_SIZE * PRINT_ATLAS_SIZE * 4 * (4 / 3);
-}

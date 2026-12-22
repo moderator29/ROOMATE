@@ -14,7 +14,7 @@
  */
 
 import { create } from 'zustand';
-import { HOME_KERB, type ServiceId } from '@roomate/content';
+import { HOME_KERB } from '@roomate/content';
 import {
   advanceRide,
   boardRide,
@@ -158,8 +158,3 @@ export const useKerb = create<KerbStore>((set, get) => ({
     });
   },
 }));
-
-/** Which service the quote on the table is for, if there is one. */
-export function serviceOf(quote: FareQuote | null): ServiceId | null {
-  return quote?.service ?? null;
-}

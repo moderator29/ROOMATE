@@ -253,17 +253,3 @@ export async function sellItem(itemId: string): Promise<Result<Till>> {
   if (error !== null) return { ok: false, refusal: moneyRefusal(error.message) };
   return tillFrom(data);
 }
-
-/** Send Coin to another roommate. Returns the sender's new balance. */
-export async function sendCoin(toProfileId: string, amountMinor: number): Promise<Result<number>> {
-  const client = supabase();
-  if (client === null) return { ok: false, refusal: unconfiguredRefusal() };
-  const { data, error } = await client.rpc('send_coin', {
-    to_profile: toProfileId,
-    amount_minor: amountMinor,
-  });
-  if (error !== null) return { ok: false, refusal: moneyRefusal(error.message) };
-  const parsed = minorUnits.nonnegative().safeParse(data);
-  if (!parsed.success) return readFailed();
-  return { ok: true, value: parsed.data };
-}

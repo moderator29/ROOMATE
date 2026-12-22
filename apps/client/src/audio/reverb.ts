@@ -82,13 +82,3 @@ export function setRoomWet(amount: number): void {
   if (Math.abs(gain.value - target) < 0.001) return;
   gain.setTargetAtTime(target, active.context.currentTime, RAMP);
 }
-
-/**
- * What the send is doing: whether it was built, how wet it is right now, and
- * how long its tail is. Read-only, and read by the audio proof script — the
- * alternative is trusting that a node nobody can see is connected.
- */
-export function roomReverbProbe(): { ready: boolean; wet: number; tail: number } {
-  if (!send) return { ready: false, wet: 0, tail: 0 };
-  return { ready: true, wet: send.wet.gain.value, tail: SECONDS };
-}

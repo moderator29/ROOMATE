@@ -640,15 +640,3 @@ export function buildAirframe(
     gearDark: merge(gearDark),
   };
 }
-
-/** Triangles in one shape at one detail level, every slot together. */
-export function airframeTriangles(frame: AirframeDef, lod: AirframeLod): number {
-  const parts = buildAirframe(frame, lod);
-  let n = 0;
-  for (const slot of AIRFRAME_SLOTS) {
-    const g = parts[slot];
-    n += (g.index === null ? g.getAttribute('position').count : g.index.count) / 3;
-    g.dispose();
-  }
-  return n;
-}

@@ -84,18 +84,6 @@ export function duckPulse(graph: BusGraph, def: DuckDef): void {
   }
 }
 
-/** Hold the buses down while something lasts (a voice speaking), or let go. */
-export function duckHold(graph: BusGraph, def: DuckDef, held: boolean): void {
-  const now = graph.context.currentTime;
-  for (const bus of DUCKED_BUSES) {
-    const to = def[bus];
-    if (to >= 1) continue;
-    const param = graph.ducks[bus].gain;
-    param.cancelScheduledValues(now);
-    param.setTargetAtTime(held ? to : 1, now, (held ? def.attack : def.release) / 3);
-  }
-}
-
 /** The graph's gains as they stand, for the probe. */
 export function busReadout(graph: BusGraph): Readonly<Record<SoundBus | 'master', number>> {
   const read = (node: GainNode): number => Math.round(node.gain.value * 1000) / 1000;

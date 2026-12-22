@@ -14,7 +14,7 @@
  */
 
 import { create } from 'zustand';
-import { HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
+import { HOME_UNIT, MARKET_ROW, type PortalDef } from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { landingFor } from './arrive.ts';
 import { standingAt } from '../venue/stands.ts';
@@ -128,8 +128,3 @@ export const usePlace = create<PlaceState>((set, get) => ({
     set({ place, landing, arrivals: get().arrivals + 1, crossing: null, refused: null });
   },
 }));
-
-/** The portal a crossing names, for anything that needs more than the id. */
-export function crossingPortal(crossing: Crossing): PortalDef | null {
-  return portalById(crossing.portalId);
-}

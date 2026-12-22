@@ -46,6 +46,23 @@ Session C replaces session B, which a usage limit stopped. `docs/team/SESSION-B.
 - "Done" is a picture you looked at or a spec run on the tip. A number comes with how it was measured.
 - Your own mistake is reported at once.
 
+## Scoring a view (from the coordinator, 22 December, 09:47 UTC)
+
+The founder scores the game 3.5 out of 10 and wants at least 9 in looks, animation, flow and character making, at **uniform** quality. Score every view on eight lines. **The lowest line is the score.** Name it in every report. Below 8, fix that line and shoot again before anything is rolled out.
+
+1. First glance: one subject, a light direction, real darks and brights.
+2. Density in the foreground, the middle and the background.
+3. Materials read as themselves: bevels, contact shadows, nothing floating or cutting through.
+4. Three things alive.
+5. Every change eased; actions have anticipation, contact and settle.
+6. One type scale and spacing scale, `--rm-*` tokens, one gold action, all states, in thumb reach, nothing overlapping at 360x740.
+7. Could only be ROOMATE: one detail to smile at.
+8. Not cheaper than our best screen.
+
+Each report also names three things that would lift the view further. Small ones in scope are simply done.
+
+Session D runs map, navigation, city life, games, new areas and landing on `t23-*` branches. The map will link to commerce's place cards and world's home.
+
 | Lane     | Client port | Server port |
 | -------- | ----------- | ----------- |
 | motion   | 5301        | 2601        |

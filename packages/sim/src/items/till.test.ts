@@ -44,6 +44,8 @@ describe('an intent id', () => {
     expect(isIntentId('short')).toBe(false);
     expect(isIntentId('has spaces in it')).toBe(false);
     expect(isIntentId('x'.repeat(TILL.intentIdMax + 1))).toBe(false);
+    expect(isIntentId('x'.repeat(TILL.intentIdMax))).toBe(true);
+    expect(isIntentId('x'.repeat(TILL.intentIdMin))).toBe(true);
   });
 });
 
@@ -107,7 +109,7 @@ describe('buying once', () => {
 
   it('refuses a malformed intent before looking at anything else', () => {
     const done = buyOnce(till(), intent('no', FOOD), AT);
-    expect(done.ok ? '' : done.code).toBe('bad-intent');
+    expect(done.ok ? '' : done.code).toBe('invalid');
   });
 
   it('says how many coins short, and leaves the till exactly as it was', () => {

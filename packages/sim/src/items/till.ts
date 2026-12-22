@@ -23,6 +23,7 @@
  */
 
 import { TILL, buyable, type Buyable } from '@roomate/content';
+import { purseIntentIdSchema, type PurseRefusal } from '@roomate/shared';
 import { canAfford, type WalletClock } from '../economy/wallet.js';
 import { owns, type ItemPlace } from './owned.js';
 import { buyItem, type Holdings } from './purchase.js';
@@ -60,7 +61,15 @@ export interface Till {
   readonly receipts: readonly PurchaseReceipt[];
 }
 
-export type TillRefusalCode = 'bad-intent' | 'mismatch' | 'unknown' | 'owned' | 'short' | 'refused';
+/**
+ * Why the till said no. These are a subset of the wire's refusal codes
+ * (`PURSE_REFUSALS` in `packages/shared`), which is where the list lives:
+ * the server passes a till refusal on without translating it.
+ */
+export type TillRefusalCode = Extract<
+  PurseRefusal,
+  'invalid' | 'mismatch' | 'unknown' | 'owned' | 'short'
+>;
 
 export interface TillRefusal {
   readonly ok: false;
@@ -82,19 +91,16 @@ export interface TillDone {
 export type TillResult = TillDone | TillRefusal;
 
 export const TILL_REFUSAL: Readonly<Record<TillRefusalCode, string>> = {
-  'bad-intent': 'The till did not understand that. Try again.',
+  invalid: 'The till did not understand that. Try again.',
   mismatch: 'The till did not understand that. Try again.',
   unknown: 'Nobody sells that.',
   owned: 'You already own that one.',
   short: 'Not enough coins for that yet.',
-  refused: 'The till would not take that.',
 };
 
-const INTENT_ID = /^[A-Za-z0-9_-]+$/;
-
-/** Whether a string can be an intent id at all. */
+/** Whether a string can be an intent id at all: the wire's own format. */
 export function isIntentId(id: string): boolean {
-  return id.length >= TILL.intentIdMin && id.length <= TILL.intentIdMax && INTENT_ID.test(id);
+  return purseIntentIdSchema.safeParse(id).success;
 }
 
 /** A thing a player holds one of: anything worn, and any keepsake. */
@@ -118,12 +124,12 @@ export function reviewPurchase(
   count = 1,
   unitPriceMinor?: number,
 ): TillRefusal | { readonly ok: true; readonly totalMinor: number } {
-  if (!Number.isInteger(count) || count <= 0) return refuse('bad-intent');
+  if (!Number.isInteger(count) || count <= 0) return refuse('invalid');
   const item = buyable(itemId);
   if (item === undefined) return refuse('unknown');
   if (ownedOnce(item) && (count > 1 || owns(holdings.inventory, itemId))) return refuse('owned');
   const unit = unitPriceMinor ?? item.priceMinor;
-  if (!Number.isInteger(unit) || unit <= 0) return refuse('refused');
+  if (!Number.isInteger(unit) || unit <= 0) return refuse('invalid');
   const total = unit * count;
   if (!canAfford(holdings.wallet, total)) {
     return refuse('short', Math.max(0, total - holdings.wallet.balanceMinor));
@@ -143,7 +149,7 @@ export function buyOnce(
   at: WalletClock,
   unitPriceMinor?: number,
 ): TillResult {
-  if (!isIntentId(intent.id)) return refuse('bad-intent');
+  if (!isIntentId(intent.id)) return refuse('invalid');
 
   const settled = till.receipts.find((receipt) => receipt.intentId === intent.id);
   if (settled !== undefined) {
@@ -157,9 +163,9 @@ export function buyOnce(
   if (!review.ok) return review;
 
   const done = buyItem(till.holdings, intent.itemId, at, intent.count, unitPriceMinor);
-  if (!done.ok) return refuse('refused', 0, done.reason);
+  if (!done.ok) return refuse('invalid', 0, done.reason);
   const txn = done.holdings.wallet.ledger.at(-1);
-  if (txn === undefined) return refuse('refused');
+  if (txn === undefined) return refuse('invalid');
 
   const receipt: PurchaseReceipt = {
     intentId: intent.id,

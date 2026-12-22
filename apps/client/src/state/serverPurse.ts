@@ -231,11 +231,11 @@ const GUEST_KEY = 'roomate.purse.guest.v1';
  * Read with the same schema the server answers with, so a hand-edited key is
  * a missing key and a new one is asked for.
  */
-export async function guestIdentity(transport: PurseTransport): Promise<string | null> {
+export async function guestKey(transport: PurseTransport): Promise<PurseGuest | null> {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(GUEST_KEY) ?? 'null');
     const kept = purseGuestSchema.safeParse(stored);
-    if (kept.success) return `Guest ${kept.data.playerId}.${kept.data.secret}`;
+    if (kept.success) return kept.data;
   } catch {
     /* Unreadable or blocked: ask for a new one below. */
   }
@@ -246,5 +246,11 @@ export async function guestIdentity(transport: PurseTransport): Promise<string |
   } catch {
     /* A browser that keeps nothing gets a purse for this visit only. */
   }
-  return `Guest ${made.body.playerId}.${made.body.secret}`;
+  return made.body;
+}
+
+/** The same key as the `Authorization` value the purse's HTTP routes read. */
+export async function guestIdentity(transport: PurseTransport): Promise<string | null> {
+  const key = await guestKey(transport);
+  return key === null ? null : `Guest ${key.playerId}.${key.secret}`;
 }

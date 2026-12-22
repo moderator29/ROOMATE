@@ -72,6 +72,8 @@ export interface ResidentSpotDef {
    * whatever the station faces (a seat).
    */
   readonly face: 'in' | 'out' | 'left' | 'right' | 'kept';
+  /** Light of its own after dark: a shop's glass, a lamp, a stop's board. Nobody idles anywhere else then. */
+  readonly lit?: true;
   /** How many residents fit here at once. */
   readonly holds: number;
 }

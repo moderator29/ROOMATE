@@ -22,7 +22,7 @@ import {
 import type { StopKind } from '../city/crowd.js';
 import type { ResidentSpotDef } from './residentTypes.js';
 
-type Where = Pick<ResidentSpotDef, 'along' | 'out' | 'face'> & { readonly holds?: number };
+type Where = Pick<ResidentSpotDef, 'along' | 'out' | 'face' | 'lit'> & { readonly holds?: number };
 
 /** Out on the pavement. */
 function street(
@@ -72,47 +72,47 @@ function away(id: string, place: string, holds: number): ResidentSpotDef {
 }
 
 export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
-  /* Number 14 and the corner it stands on. */
+  /* The Green Crate's corner: its step, its counter and its terrace. */
+  street('crate-step', GROCER, 'market', -7, 0, { along: 2.6, out: 0.2, face: 'left' }),
+  street('crate-counter', GROCER, 'market', -7, 0, { face: 'in', lit: true }),
+  street('crate-chair-near', GROCER, 'cafe', -8.2, -1.6, { face: 'kept' }),
+  street('crate-chair-far', GROCER, 'cafe', -8.2, -2.8, { face: 'kept' }),
+  street('crate-chair-nap', GROCER, 'cafe', -8.2, -3.7, { face: 'kept' }),
+  /* The works corner, across from it. */
+  street('bucket-counter', HARDWARE_STALL, 'market', 7, 0, { face: 'in', lit: true }),
+  street('bucket-chair-near', HARDWARE_STALL, 'cafe', 8.2, -1.6, { face: 'kept' }),
+  street('bucket-chair-far', HARDWARE_STALL, 'cafe', 8.2, -3.7, { face: 'kept' }),
+  street('works-lamp', SEED_DISTRICT, 'transport', 12, 19, { along: 2, face: 'in', lit: true }),
+  /* Number 14 and the parade west of it. */
   street('fourteen-step', HOME_BUILDING, 'home', -18.3, 18.9, {
-    along: 0.9,
+    along: 0.6,
     out: 0.2,
     face: 'left',
   }),
   street('fourteen-door', HOME_BUILDING, 'home', -18.3, 18.9, {
-    along: -3.2,
-    out: -0.1,
+    along: -3.4,
+    out: 0.1,
     face: 'in',
   }),
-  street('fourteen-corner', HOME_BUILDING, 'home', -18.3, 18.9, {
-    along: 4.6,
-    out: -0.2,
-    face: 'out',
-    holds: 2,
-  }),
-  street('corner-bench', SEED_DISTRICT, 'green', -8.2, 17.8, { face: 'kept' }),
-  street('crate-bench', SEED_DISTRICT, 'green', -8.2, 8.2, { face: 'kept' }),
-  street('crate-steps', SEED_DISTRICT, 'transport', -12, 19, { face: 'kept', holds: 2 }),
-  /* The parade west of it. */
-  street('late-window', CORNER_SHOP, 'browse', -29.9, 18.6, { face: 'in' }),
-  street('late-counter', CORNER_SHOP, 'market', -32.1, 18.9, { face: 'in' }),
-  street('late-bench', SEED_DISTRICT, 'green', -34.2, 17.8, { face: 'kept' }),
+  street('crate-steps', SEED_DISTRICT, 'transport', -12, 19, { face: 'kept', lit: true }),
+  street('late-window', CORNER_SHOP, 'browse', -29.9, 18.6, { out: 0.3, face: 'in', lit: true }),
+  street('late-counter', CORNER_SHOP, 'market', -32.1, 18.9, { face: 'in', lit: true }),
+  street('parade-chair', SEED_DISTRICT, 'cafe', -38.4, 17.8, { face: 'kept' }),
   street('thread-rail', CLOTHING_STALL, 'market', -41.2, 18.9, { face: 'in' }),
-  /* The grocer's side street and the works corner opposite. */
-  street('crate-counter', GROCER, 'market', -7, 0, { face: 'in' }),
-  street('bucket-counter', HARDWARE_STALL, 'market', 7, 0, { face: 'in' }),
-  street('works-lamp', SEED_DISTRICT, 'transport', 12, 19, { along: 2, out: 0, face: 'in' }),
+  street('south-bench', SEED_DISTRICT, 'green', -24.4, 33.1, { face: 'kept' }),
   /* The hall's end of the Row. */
-  street('hall-coffee', MARKET_BUILDING, 'market', 37.9, 18.8, { face: 'in' }),
-  street('hall-produce', MARKET_BUILDING, 'market', 31.9, 18.8, { face: 'in' }),
-  street('hall-bench', SEED_DISTRICT, 'green', 53.8, 17.8, { face: 'kept' }),
-  street('long-window', SHOWROOM, 'browse', 43.1, -18.6, { face: 'in' }),
-  /* Fairlight Square, from its east pavement. */
-  street('square-bench', SQUARE_BLOCK, 'green', -70.2, 8.2, { face: 'kept' }),
-  street('square-gate', SQUARE_BLOCK, 'green', -70.2, -17.8, {
-    along: 2.2,
-    out: 0,
-    face: 'kept',
+  street('hall-coffee', MARKET_BUILDING, 'market', 37.9, 18.8, { face: 'in', lit: true }),
+  street('hall-produce', MARKET_BUILDING, 'market', 31.9, 18.8, { face: 'in', lit: true }),
+  street('long-chair', SEED_DISTRICT, 'cafe', 25.4, -17.8, { face: 'kept' }),
+  street('long-window', SHOWROOM, 'browse', 47.5, -18.6, {
+    along: -1,
+    out: 0.3,
+    face: 'in',
+    lit: true,
   }),
+  /* Fairlight Square. */
+  street('square-bench', SQUARE_BLOCK, 'green', -88, 4.2, { face: 'kept' }),
+  { ...street('square-gate', SQUARE_BLOCK, 'green', -70.2, 4, { face: 'kept' }), by: null },
 
   /* Behind doors. */
   inside('in-fourteen', HOME_BUILDING, 'home', -18.3, 18.9, 6),
@@ -128,6 +128,9 @@ export const RESIDENT_SPOTS: readonly ResidentSpotDef[] = [
   away('at-forkyard', FORKYARD_PLACE, 5),
 ];
 
+/** In winter it is full night from here to here, hours: the light runs ahead of the clock. */
+export const RESIDENT_DARK = { from: 18.75, to: 7 } as const;
+
 export const RESIDENT_TRAVEL = {
   /** The pace the timetable allows for, metres a second. Slower than they walk, so they can stop. */
   paceMetresPerSecond: 1.12,
@@ -139,3 +142,6 @@ export const RESIDENT_TRAVEL = {
   /** Nobody goes anywhere for less than this. */
   leastStayMinutes: 20,
 } as const;
+
+/** The seat of a café chair (`world/frontage`), metres before the frontage's own scale. */
+export const TERRACE_CHAIR_SEAT_M = 0.46;

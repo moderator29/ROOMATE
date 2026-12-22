@@ -26,6 +26,7 @@ import type { SimClock } from '../../clock/clock.js';
 import {
   ridesBetween,
   walkMinutes,
+  weekOf,
   whereIs,
   type WeekStop,
   type Whereabouts,
@@ -89,10 +90,10 @@ export function residentStation(ground: CrowdGround, spot: ResidentSpotDef): Cro
     base = { x: spot.near.x, z: spot.near.z, facing: 0 };
   } else {
     let nearest = NEAR_M;
-    for (const station of ground.stations) {
+    for (const station of [...(ground.seats ?? []), ...ground.stations]) {
       if (station.kind !== spot.by) continue;
       const d = Math.hypot(station.x - spot.near.x, station.z - spot.near.z);
-      if (d > nearest) continue;
+      if (d >= nearest) continue;
       nearest = d;
       base = station;
     }
@@ -155,8 +156,9 @@ export interface ResidentCast {
 }
 
 /**
- * The residents of this ground. Empty on ground that is not theirs: a
- * street with none of their spots has none of them on it.
+ * The residents of this ground: everybody whose whole week it has a place
+ * for. A street with none of their spots has none of them on it, and one
+ * bench gone takes only the people who sat there.
  */
 export function createResidentCast(
   ground: CrowdGround,
@@ -167,14 +169,12 @@ export function createResidentCast(
     const station = residentStation(ground, spot);
     if (station !== null) stations.set(spot.id, station);
   }
-  const home = stations.size === RESIDENT_SPOTS.length;
+  const placed = residents.filter((def) => weekOf(def).every((stop) => stations.has(stop.spot.id)));
   const look = lookOf();
   return {
     ground,
     stations,
-    walkers: home
-      ? residents.map((def, i) => ({ def, index: FIRST_INDEX + i, look, walks: new Map() }))
-      : [],
+    walkers: placed.map((def, i) => ({ def, index: FIRST_INDEX + i, look, walks: new Map() })),
   };
 }
 
@@ -182,7 +182,8 @@ export function createResidentCast(
 export function residentPlace(cast: ResidentCast, def: ResidentDef, stop: WeekStop): CrowdStation {
   const station = cast.stations.get(stop.spot.id);
   if (station === undefined) throw new Error(`Nothing on this ground for ${stop.spot.id}.`);
-  if (stop.with === null) return station;
+  /* Two at a table are already facing each other. */
+  if (stop.with === null || station.seatY !== undefined) return station;
   const side = def.id < stop.with ? 1 : -1;
   const angle = station.facing + Math.PI / 2 + CHAT_TURN;
   const r = CONVERSATION.ringM.pair * side;

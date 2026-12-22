@@ -6,10 +6,19 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CITY_PASSERS, MARKET_ROW, MARKET_ROW_MARKET, SNOW_CREW, WEATHERS } from '@roomate/content';
+import {
+  CITY_PASSERS,
+  MARKET_ROW,
+  MARKET_ROW_MARKET,
+  RESIDENT_ROOM,
+  SNOW_CREW,
+  WEATHERS,
+} from '@roomate/content';
 import { outOfBlocks, type CrowdPerson } from '@roomate/sim';
 import { crowdGroundFor, generateDistrict } from '@roomate/world';
 import { createPassers } from './passers.ts';
+import { pedCrossings } from '../road/pedCrossings.ts';
+import { districtRoads } from '../road/districtRoads.ts';
 
 const layout = generateDistrict(MARKET_ROW);
 const ground = crowdGroundFor(layout, MARKET_ROW_MARKET);
@@ -199,4 +208,32 @@ describe('passers-by in the weather', () => {
     expect(wet.windows).toBe(0);
     expect(wet.inward).toBeGreaterThan(dry.inward + CITY_PASSERS.rainInM * 0.5);
   }, 30_000);
+});
+
+describe('round a resident', () => {
+  it('passers walk through and never stand about', () => {
+    const near = { x: -3, z: 4 };
+    const quiet = [{ x: -7, z: 0 }];
+    const crossings = pedCrossings(districtRoads(layout));
+    const passers = createPassers(MARKET_ROW.seed, ground, crossings);
+    let through = 0;
+    for (let i = 0; i < 3000; i += 1) {
+      passers.step({
+        dt: 0.05,
+        hour: 13,
+        viewer: near,
+        vehicles: [],
+        cast: [],
+        weather: { density: 1, pace: 1 },
+        snow: false,
+        quiet,
+      });
+      for (const p of passers.people) {
+        if (Math.hypot(p.x + 7, p.z) > RESIDENT_ROOM.quietM - 3) continue;
+        through += 1;
+        expect(p.speed, p.id).toBeGreaterThan(0);
+      }
+    }
+    expect(through).toBeGreaterThan(0);
+  });
 });

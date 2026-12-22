@@ -36,6 +36,7 @@ import {
   WORKWEAR,
   getPersonality,
   getWeather,
+  RESIDENT_ROOM,
   residentById,
   type PauseReason,
   type StopKind,
@@ -439,6 +440,7 @@ function chooseFor(
   rng: RngState,
   minuteOfDay: number,
   seated: ReadonlySet<string>,
+  roomOf: (x: number, z: number) => boolean,
 ): { choice: Choice; rng: RngState } {
   const { ground } = state;
   const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres, minuteOfDay);
@@ -496,6 +498,8 @@ function chooseFor(
     });
   }
 
+  /* Round a resident nobody else stands about: it is their corner, not a crowd's. */
+  if (roomOf(mind.x, mind.z)) options.length = 1;
   const picked = pickWeighted(rng, options, (option) => Math.max(0, option.weight));
   const choice = picked.value ?? { id: 'carry-on', weight: 1, station: null, partnerId: null };
   if (choice.id !== 'talk' || third === undefined) return { choice, rng: picked.state };
@@ -524,6 +528,8 @@ interface StepWork {
   rng: RngState;
   /** Benches a resident is on, by station id: nobody else sits there, and whoever was gets up. */
   readonly seated: ReadonlySet<string>;
+  /** Whether a spot is close enough to a resident that others leave it to them. */
+  readonly roomOf: (x: number, z: number) => boolean;
 }
 
 function advanceMind(
@@ -634,7 +640,15 @@ function advanceMind(
 
   if (minute < next.nextDecisionMinute) return next;
 
-  const chosen = chooseFor(state, next, neighbours, work.rng, context.minuteOfDay, work.seated);
+  const chosen = chooseFor(
+    state,
+    next,
+    neighbours,
+    work.rng,
+    context.minuteOfDay,
+    work.seated,
+    work.roomOf,
+  );
   work.rng = chosen.rng;
   const choice = chosen.choice;
   const decided: Mind = { ...next, nextDecisionMinute: minute + CROWD.decideEveryMinutes };
@@ -913,10 +927,18 @@ export function stepCrowd(
    * routine's own pose — so it walks to its post, rather than being put
    * there.
    */
+  const reacted = stepResidents(state, input, minute);
+  const settled = reacted.people.filter((person) => person.resident?.doing !== 'walk');
+  const roomOf = (x: number, z: number): boolean =>
+    settled.some((one) => Math.hypot(one.x - x, one.z - z) < RESIDENT_ROOM.quietM);
+  /* Whoever has come to a counter a resident is at does their business inside. */
+  const gone = new Set<string>();
   const arrivals: Arrival[] = [];
   for (const candidate of candidates) {
     const { pose, citizen } = candidate;
-    if (candidate.staying) {
+    if (candidate.staying && roomOf(pose.x, pose.z)) {
+      gone.add(citizen.id);
+    } else if (candidate.staying) {
       arrivals.push(stationArrival(state.ground, citizen.id, pose.span.to, pose.span.kind));
     } else if (pose.reason !== null && candidate.tier === 'middle') {
       arrivals.push(
@@ -924,13 +946,8 @@ export function stepCrowd(
       );
     }
   }
-  const reacted = stepResidents(state, input, minute);
-  const handed = assignPosts(
-    arrivals,
-    state.posts,
-    reacted.people.filter((person) => person.resident?.doing !== 'walk'),
-  );
-  indoors += handed.inside.size;
+  const handed = assignPosts(arrivals, state.posts, settled);
+  indoors += handed.inside.size + gone.size;
   /*
    * The shift onto, off or between posts is carried in the eased offset
    * rather than drawn as a jump: somebody who arrives at a door steps along
@@ -942,7 +959,7 @@ export function stepCrowd(
   const placed: Candidate[] = [];
   for (const candidate of candidates) {
     const id = candidate.citizen.id;
-    if (handed.inside.has(id)) continue;
+    if (handed.inside.has(id) || gone.has(id)) continue;
     const post = handed.posts[id];
     const held = state.posts[id];
     const pose = post === undefined ? candidate.pose : { ...candidate.pose, x: post.x, z: post.z };
@@ -967,6 +984,7 @@ export function stepCrowd(
   const work: StepWork = {
     queues: { ...state.queues },
     rng: state.rng,
+    roomOf,
     seated: new Set(
       reacted.people.flatMap((person) =>
         person.seatY === null

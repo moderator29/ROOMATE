@@ -157,7 +157,9 @@ test.describe('the journeys', () => {
     await page.screenshot({ path: `${OUT}/journey-8-shop-${size}.png` });
 
     // A card is the thing itself; tapping it opens the till.
-    await page.getByTestId('shop-buy-desk-lamp').click();
+    /* The shop opens on Food; the basket is on the whole shelf. */
+    await page.getByRole('tab', { name: 'All' }).click();
+    await page.getByTestId('shop-buy-laundry-basket').click();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/journey-9-confirm-${size}.png` });
 

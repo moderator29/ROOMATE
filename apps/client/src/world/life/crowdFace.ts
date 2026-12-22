@@ -30,10 +30,13 @@ export function crowdFaceCue(input: CrowdFaceInput): CrowdFaceCue | null {
 
 /** The expression, `seconds` into this person's stay in the slot; null is their own idle face. */
 export function crowdFace(input: CrowdFaceInput, seconds: number): Expression | null {
-  const { resident } = input;
-  if (resident?.gesture != null) return RESIDENT_FACE.gesture[resident.gesture];
+  const resident = input.resident ?? null;
+  if (resident !== null && resident.gesture !== null)
+    return RESIDENT_FACE.gesture[resident.gesture];
   const own =
-    resident == null || resident.doing === 'walk' ? undefined : RESIDENT_FACE.doing[resident.doing];
+    resident === null || resident.doing === 'walk'
+      ? undefined
+      : RESIDENT_FACE.doing[resident.doing];
   if (own !== undefined) return own;
   const cue = crowdFaceCue(input);
   if (cue === null) return null;

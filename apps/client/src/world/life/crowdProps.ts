@@ -25,6 +25,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PASTIMES } from '@roomate/content';
 import type { Pastime } from '@roomate/sim';
 
+/**
+ * A broom held `gripY` up, leant so its bristles come to the ground: the
+ * handle's drop is `length * cos(lean)`, and the bristles are the rest.
+ */
+export const BROOM = { length: 1.02, gripY: 0.66, lean: 0.92 } as const;
+
 export const PROP_KINDS: readonly Pastime[] = [
   'phone',
   'coffee',
@@ -80,7 +86,7 @@ export function propGeometry(kind: Pastime): BufferGeometry {
     }
     case 'sweeping': {
       /* The handle runs from the hands down and forward to the head on the ground. */
-      const length = 1.05;
+      const length = BROOM.length;
       const stick = new CylinderGeometry(0.012, 0.012, length, 5);
       stick.translate(0, -length / 2, 0);
       const head = new BoxGeometry(0.28, 0.06, 0.07);
@@ -92,7 +98,7 @@ export function propGeometry(kind: Pastime): BufferGeometry {
         painted(head, 0x3b3f46),
         painted(bristles, 0xc9a86a),
       ]);
-      broom.rotateX(-0.42);
+      broom.rotateX(-BROOM.lean);
       return broom;
     }
     case 'grit': {
@@ -199,7 +205,7 @@ export function placeProp(
   } else if (kind === 'sweeping') {
     forward = 0.16;
     right = 0.08;
-    up = 0.62;
+    up = BROOM.gripY;
     yaw += Math.sin(seconds * PASTIMES.sweepHz * Math.PI * 2) * PASTIMES.sweepSwing;
   }
   at.set(
@@ -231,6 +237,8 @@ export function gripProp(
   matrix.decompose(at, keep, scaleOf);
   if (kind === 'parcel' || kind === 'sweeping' || kind === 'grit') {
     inPaw.addVectors(paws.left, paws.right).multiplyScalar(0.5);
+    /* Its other end is on the ground, whatever the paws are doing. */
+    if (kind === 'sweeping') inPaw.y = at.y;
   } else {
     inPaw.copy(paws.right);
   }

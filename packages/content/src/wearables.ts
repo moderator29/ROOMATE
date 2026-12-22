@@ -18,7 +18,9 @@
  * that is. That keeps this file true whatever the skeleton turns out to be.
  */
 
+import { catalogueItem } from './catalogue/index.js';
 import { SHOP_ITEMS } from './shop.js';
+import { WORN_MODELS, type WornModels } from './wornModels.js';
 
 /** Where a worn thing sits. One item per slot: putting one on takes the last one off. */
 export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'back' | 'legs' | 'hands' | 'feet';
@@ -126,16 +128,69 @@ export function wearablesForSlot(slot: WearSlot): readonly WearableDef[] {
 }
 
 /**
+ * The slot a thing is kept in, by either list that can say: the corner
+ * shop's own wearables first, then the catalogue.
+ */
+function slotOf(itemId: string): WearSlot | undefined {
+  return wearableFor(itemId)?.slot ?? catalogueItem(itemId)?.wearSlot;
+}
+
+/**
+ * Every slot a worn thing fills: the one it is kept in first, then any
+ * others its model's manifest names. Empty for a thing that is not worn.
+ */
+export function slotsOf(itemId: string, models: WornModels = WORN_MODELS): readonly WearSlot[] {
+  const slot = slotOf(itemId);
+  if (slot === undefined) return [];
+  return [slot, ...(models[itemId]?.slots ?? []).filter((extra) => extra !== slot)];
+}
+
+/**
+ * What comes off when this goes on, as item ids.
+ *
+ * Anything sharing a slot with it, either way round: a suit takes off the
+ * top and the trousers whose slots it fills, and trousers take off a suit
+ * that fills the legs, because half a suit is not a thing a raccoon wears.
+ */
+export function takenOffBy(
+  outfit: Outfit,
+  itemId: string,
+  models: WornModels = WORN_MODELS,
+): readonly string[] {
+  const taking = new Set(slotsOf(itemId, models));
+  return worn(outfit)
+    .map((entry) => entry.itemId)
+    .filter(
+      (wornId) => wornId !== itemId && slotsOf(wornId, models).some((slot) => taking.has(slot)),
+    );
+}
+
+/** `equip` against a given registry of fitted models, for the rules' own tests. */
+export function equipIn(models: WornModels, outfit: Outfit, itemId: string): Outfit {
+  const slot = slotOf(itemId);
+  if (slot === undefined) return outfit;
+  if (outfit[slot] === itemId) return outfit;
+  const off = new Set(takenOffBy(outfit, itemId, models));
+  const next: Partial<Record<WearSlot, string>> = {};
+  for (const entry of worn(outfit)) {
+    if (!off.has(entry.itemId)) next[entry.slot] = entry.itemId;
+  }
+  next[slot] = itemId;
+  return next;
+}
+
+/**
  * Put an item on.
  *
- * Returns the outfit unchanged when the item is not wearable, so a caller can
- * route every "use this" through here without testing first. Whatever was in
- * the slot comes off: a raccoon has one head.
+ * Returns the outfit unchanged when the item is not worn at all, so a caller
+ * can route every "use this" through here without testing first. Anything
+ * the catalogue or the corner shop gives a slot can be put on, garments
+ * included; whether it is drawn or sold is not this function's business.
+ * Whatever it shares a slot with comes off (`takenOffBy`): a raccoon has one
+ * head, and a suit is a top and trousers at once.
  */
 export function equip(outfit: Outfit, itemId: string): Outfit {
-  const wearable = wearableFor(itemId);
-  if (wearable === undefined) return outfit;
-  return { ...outfit, [wearable.slot]: itemId };
+  return equipIn(WORN_MODELS, outfit, itemId);
 }
 
 /** Take whatever is in a slot off. Taking off an empty slot is not an error. */
@@ -148,9 +203,8 @@ export function unequip(outfit: Outfit, slot: WearSlot): Outfit {
 
 /** Whether this exact item is being worn right now. */
 export function isWearing(outfit: Outfit, itemId: string): boolean {
-  const wearable = wearableFor(itemId);
-  if (wearable === undefined) return false;
-  return outfit[wearable.slot] === itemId;
+  const slot = slotOf(itemId);
+  return slot !== undefined && outfit[slot] === itemId;
 }
 
 /**

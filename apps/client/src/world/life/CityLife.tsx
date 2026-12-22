@@ -15,11 +15,20 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
+import {
+  CLOCK,
+  CROWD,
+  LAMPS,
+  RESIDENT_ROOM,
+  SLEET,
+  isWetWeather,
+  type WeatherId,
+} from '@roomate/content';
 import {
   clockHour,
   createClock,
   createCrowd,
+  createReactions,
   lampGlow,
   stepCrowd,
   tickClock,
@@ -31,15 +40,14 @@ import {
   type SimClock,
   signalSeconds,
 } from '@roomate/sim';
-import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
+import type { DistrictLayout, MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
-import { districtRoadNetwork } from '../road/districtNetwork.ts';
-import { layoutRoads } from '../road/layout.ts';
+import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
@@ -51,6 +59,9 @@ import {
   type CharacterSpot,
 } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
+import { streetGround } from './streetGround.ts';
+import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { marketRowFrontage } from '../marketRowSolid.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
 import { createFootsteps } from './playerOnFoot.ts';
 import { useDriving } from '../../state/driving.ts';
@@ -144,22 +155,28 @@ export function CityLife({
 }: CityLifeProps): React.JSX.Element {
   const lite = useCrowdLite();
   /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
-  const crossings = useMemo(() => pedCrossings(layoutRoads(districtRoadNetwork(layout))), [layout]);
-  /*
-   * The townsfolk cross at the mid-block zebras, where the traffic gives way
-   * to them at any time; the lights' crossings are the passers-by's, who
-   * wait for the walking figure (`passers.ts`).
-   */
+  const crossings = useMemo(() => pedCrossings(districtRoads(layout)), [layout]);
   const ground = useMemo(
-    () => ({
-      ...crowdGroundFor(layout, market),
-      crossings: crossings.filter((crossing) => crossing.nodeId === null),
-    }),
+    () =>
+      streetGround(
+        layout,
+        market,
+        crossings,
+        layout === MARKET_ROW_LAYOUT ? marketRowFrontage() : null,
+      ),
     [layout, market, crossings],
   );
   const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
-  const [remembered] = useState(readResidentMemory);
-  const crowd = useRef(createCrowd(layout.def.seed, ground, start, CROWD.population, remembered));
+  /*
+   * Planned once a street, not once a render: everybody's whole day is a
+   * tenth of a second of work, and handed straight to `useRef` it was done
+   * again, and dropped, each time the lamps or the sky moved on.
+   */
+  const opening = useMemo(
+    () => createCrowd(layout.def.seed, ground, start, CROWD.population, readResidentMemory()),
+    [layout.def.seed, ground, start],
+  );
+  const crowd = useRef(opening);
   const footsteps = useMemo(() => createFootsteps(), []);
   /* Where the residents stand, for the passers-by to walk round. */
   const residentSpots = useRef<CharacterSpot[]>([]);
@@ -194,17 +211,14 @@ export function CityLife({
   // A new district, or a new hour from the harness, starts the street again.
   useEffect(() => {
     clock.current = start;
-    /* The residents keep what they know of you through a change of hour. */
-    crowd.current = createCrowd(
-      layout.def.seed,
-      ground,
-      start,
-      CROWD.population,
-      crowd.current.reactions.memory,
-    );
-    roles.current = rolesOf(crowd.current);
+    /* The residents keep what they know of you through a change of hour, saved or not. */
+    crowd.current = {
+      ...opening,
+      reactions: createReactions(crowd.current.reactions.memory),
+    };
+    roles.current = rolesOf(opening);
     people.current = [];
-  }, [ground, layout.def.seed, start]);
+  }, [opening, start]);
 
   useFrame(({ clock: three }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);
@@ -225,8 +239,7 @@ export function CityLife({
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
       /* The roommates playing a scene here: walked round, never through, never hidden. */
       cast: spotsOfKind('staged', cast.current),
-      player:
-        useDriving.getState().riding === null ? footsteps.step(viewerRef.current, delta) : null,
+      player: useDriving.getState().riding === null ? footsteps.step(viewerRef.current, dt) : null,
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -244,7 +257,14 @@ export function CityLife({
       viewer: viewerRef.current,
       vehicles: vehicles.current,
       cast: [...cast.current, ...residentSpots.current],
-      yielded: residents.length,
+      yielded:
+        RESIDENT_ROOM.groupsEach *
+        residentSpots.current.filter(
+          (spot) =>
+            Math.hypot(spot.x - viewerRef.current.x, spot.z - viewerRef.current.z) <
+            RESIDENT_ROOM.nearM,
+        ).length,
+      quiet: residentSpots.current,
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),

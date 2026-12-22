@@ -69,8 +69,12 @@ export interface LocalPlayerProps {
   readonly arrivals?: number;
   readonly obstacles: Obstacles;
   readonly input: InputSource;
-  /** Called every frame with the predicted state, for the camera and the network. */
-  readonly onMove?: (state: MoverState) => void;
+  /**
+   * Called every frame with the predicted state, for the camera and the
+   * network, and the seconds the mover was stepped by to reach it: less than
+   * the frame took, on a slow machine.
+   */
+  readonly onMove?: (state: MoverState, steppedSeconds: number) => void;
   /**
    * The clip to hold while the player is part way through an interaction.
    * Null when they are free; movement overrides it either way.
@@ -180,7 +184,7 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
-    onMove?.(state.current);
+    onMove?.(state.current, 0);
   }, [arrivals, onMove]);
 
   useFrame((_, delta) => {
@@ -253,7 +257,7 @@ export function LocalPlayer({
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
-    onMove?.(next);
+    onMove?.(next, dt);
   });
 
   return (

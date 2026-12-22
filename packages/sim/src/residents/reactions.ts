@@ -306,7 +306,7 @@ export function stepReactions(
     const { doing } = now;
     const live = doing !== null && doing.t >= 0 ? doing : null;
     const said =
-      live?.line != null
+      live !== null && live.line !== null
         ? { say: live.line, key: `${person.def.id}:${live.line}` }
         : live === null
           ? mutter(person, elapsed)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Matrix4, Vector3 } from 'three';
-import { PROP_KINDS, placeProp, propGeometry } from './crowdProps.ts';
+import { BROOM, PROP_KINDS, placeProp, propGeometry } from './crowdProps.ts';
 
 describe('the things in the crowd’s hands', () => {
   it('builds every prop small: well under a hundred triangles each but the broom', () => {
@@ -27,5 +27,16 @@ describe('the things in the crowd’s hands', () => {
     // Facing +z, the raised phone is in front and higher than the hand at the side.
     expect(reading.z).toBeGreaterThan(body.z + 0.1);
     expect(reading.y).toBeGreaterThan(at('phone', false).y);
+  });
+});
+
+describe('a broom', () => {
+  it('sweeps the ground, not the earth under it', () => {
+    const geometry = propGeometry('sweeping');
+    geometry.computeBoundingBox();
+    const lowest = BROOM.gripY + (geometry.boundingBox?.min.y ?? -9);
+    expect(lowest).toBeGreaterThan(-0.03);
+    expect(lowest).toBeLessThan(0.04);
+    geometry.dispose();
   });
 });

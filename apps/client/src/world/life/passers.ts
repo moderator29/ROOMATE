@@ -26,7 +26,13 @@
  * Seeded: the same district, the same street.
  */
 
-import { CITY_PASSERS, CROWD_DENSITY_BY_HOUR, PASSER_CROSSING, SNOW_CREW } from '@roomate/content';
+import {
+  CITY_PASSERS,
+  CROWD_DENSITY_BY_HOUR,
+  PASSER_CROSSING,
+  RESIDENT_ROOM,
+  SNOW_CREW,
+} from '@roomate/content';
 import {
   clearOfCast,
   clearOfVehicles,
@@ -126,6 +132,8 @@ export interface Passers {
     readonly weather: { readonly density: number; readonly pace: number };
     /** This many groups stay in, their places on the street taken by residents. */
     readonly yielded?: number;
+    /** Where residents are: groups pass through round them, and do not stop, wait or start there. */
+    readonly quiet?: readonly { readonly x: number; readonly z: number }[];
     /** Snow on the ground: the grit crew is out. */
     readonly snow: boolean;
     /** Raining: everybody hurries in close under the awnings, and nobody stops. */
@@ -264,7 +272,7 @@ export function createPassers(
       const sample = samples[Math.floor(roll() * samples.length)];
       if (sample === undefined) return false;
       const d = Math.hypot(sample.x - viewer.x, sample.z - viewer.z);
-      if (d < min || d > max) continue;
+      if (d < min || d > max || isQuiet(sample)) continue;
       group.ring = sample.ring;
       group.s = sample.s + roll() * SAMPLE_M;
       return true;
@@ -277,6 +285,9 @@ export function createPassers(
   let snowing = false;
   let raining = false;
   let yielded = 0;
+  let quiet: readonly { readonly x: number; readonly z: number }[] = [];
+  const isQuiet = (p: { readonly x: number; readonly z: number }): boolean =>
+    quiet.some((one) => Math.hypot(one.x - p.x, one.z - p.z) < RESIDENT_ROOM.quietM);
 
   const renew = (group: Group, index: number, hour: number): void => {
     const share =
@@ -351,7 +362,7 @@ export function createPassers(
     const [from, to] = group.dir > 0 ? [before, group.s] : [group.s, before];
     const span = mod(to - from);
     for (const kerb of kerbs) {
-      if (mod(kerb.s - from) > span) continue;
+      if (mod(kerb.s - from) > span || isQuiet(kerb.near)) continue;
       if (roll() >= X.chance) return;
       along(ring, group.s, at);
       group.cross = {
@@ -486,9 +497,11 @@ export function createPassers(
       wet = false,
       signalClock,
       yielded: taken = 0,
+      quiet: around = [],
     }) {
       raining = wet;
       yielded = taken;
+      quiet = around;
       if (rings.length === 0) return;
       density = weather.density;
       paceScale = weather.pace;
@@ -540,7 +553,7 @@ export function createPassers(
         } else {
           const before = group.s;
           group.s += group.dir * group.pace * dt;
-          if (!group.gritter && !raining && roll() < P.windowPerSecond * dt) {
+          if (!group.gritter && !raining && roll() < P.windowPerSecond * dt && !isQuiet(at)) {
             group.stopped =
               P.windowSeconds.min + (P.windowSeconds.max - P.windowSeconds.min) * roll();
           }

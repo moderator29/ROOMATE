@@ -131,6 +131,11 @@ export interface CrowdGround {
   readonly blocks?: readonly CrowdBlock[];
   /** Optional: where the road is crossed. */
   readonly crossings?: readonly CrowdCrossing[];
+  /**
+   * Optional: benches and café chairs as the scene draws them, for the
+   * residents (`residents.ts`). Nobody else is sent to one.
+   */
+  readonly seats?: readonly CrowdStation[];
 }
 
 /** A kerb end this far from a ring at most is on that ring. */

@@ -5,12 +5,13 @@
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session and prefiltered once per canvas. Until it arrives, and if it
- * never does, the scene keeps whatever light it already had. A sky that
+ * never does, a street is lit by a stand-in of the same colours (`standInSky.ts`) and an
+ * interior by its own lamps. A sky that
  * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   EquirectangularReflectionMapping,
@@ -21,6 +22,7 @@ import {
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { LATE_DRESSING, hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
 import { DressLate, useArriveLate } from '../../perf/arriveLate.ts';
+import { standInSky } from './standInSky.ts';
 
 interface Sky {
   /** Prefiltered, for `scene.environment`. */
@@ -120,16 +122,21 @@ export function HdriEnvironment({
     };
   }, [gl, hdri, background, wanted]);
 
-  useEffect(() => {
-    if (sky === null) return;
+  /*
+   * Out of doors there is always a sky to reflect, from before the shaders
+   * are built. One layout effect for both, so no frame is drawn between the
+   * stand-in going and the file's own light arriving.
+   */
+  useLayoutEffect(() => {
+    if (sky === null && late) return;
     const before = { environment: scene.environment, background: scene.background };
-    scene.environment = sky.light;
-    if (background) scene.background = sky.image;
+    scene.environment = sky === null ? standInSky(gl, hdri) : sky.light;
+    if (background && sky !== null) scene.background = sky.image;
     return () => {
       scene.environment = before.environment;
-      if (background) scene.background = before.background;
+      if (background && sky !== null) scene.background = before.background;
     };
-  }, [sky, scene, background]);
+  }, [sky, scene, background, gl, hdri, late]);
 
   /* A late sky eases in over `LATE_DRESSING.fadeSeconds`; any other is at full strength at once. */
   const eased = useRef(late && dressLate ? 0 : 1);

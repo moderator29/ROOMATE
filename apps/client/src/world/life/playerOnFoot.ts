@@ -12,6 +12,11 @@ const JUMP_MPS = 12;
 const FOLLOW = 12;
 
 export interface Footsteps {
+  /**
+   * `dt` is the time the game stepped, not the time that passed: a long
+   * frame moves the player only as far as its cap, and measured against the
+   * clock on the wall he would seem to stand still while he walked.
+   */
   step(at: { readonly x: number; readonly z: number }, dt: number): PlayerOnFoot;
 }
 

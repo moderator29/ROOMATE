@@ -68,42 +68,83 @@ export const RESIDENT_REACT = {
 /** Too busy, or too asleep, to look up when somebody only walks past. */
 export const RESIDENT_HEEDLESS: ReadonlySet<ResidentDoing> = new Set(['nap']);
 
+/** A direction in the body's own frame: out to the arm's side, up, and ahead. */
+export type ArmAim = readonly [out: number, up: number, ahead: number];
+
+/** Where an arm points: the upper arm, then the forearm. */
+export interface ArmPose {
+  readonly upper: ArmAim;
+  readonly fore: ArmAim;
+}
+
 /**
- * The gestures as turns off the pose the clip left: `out` lifts an arm
- * sideways, `raise` lifts it forward, `elbow` bends the forearm up. Radians,
- * seconds, metres and beats a second.
+ * The gestures. An arm is given a direction to point in, not a turn to add:
+ * the raccoons' idles hold their arms differently, and a turn that waves on
+ * one scratches the chin of another. The rest are radians, metres, seconds
+ * and beats a second.
  */
 export const RESIDENT_GESTURE = {
-  /** The upper arm out level, the forearm up beside the head and beating. */
-  wave: { out: 1.2, raise: 0.3, elbow: 1.45, swing: 0.36, hz: 2, inS: 0.3, outS: 0.4 },
+  /** The elbow out at the shoulder, the paw up beside the ears and beating outwards. */
+  wave: {
+    arm: { upper: [0.92, 0.3, 0.15], fore: [0.35, 1, 0.1] } satisfies ArmPose,
+    swing: 0.45,
+    hz: 2,
+    inS: 0.3,
+    outS: 0.4,
+  },
   /** Both forearms up, paws open, the chest back a little. */
   object: {
-    raise: 0.5,
-    out: 0.42,
-    elbow: 1.3,
+    arm: { upper: [0.6, -0.7, 0.3], fore: [0.55, 0.45, 0.75] } satisfies ArmPose,
     lean: 0.13,
-    beat: 0.18,
+    beat: 0.35,
     hz: 1.7,
     inS: 0.16,
     outS: 0.45,
   },
-  startle: { hopM: 0.09, lean: 0.2, out: 0.9, elbow: 0.9, inS: 0.08, outS: 0.2 },
+  startle: {
+    arm: { upper: [0.9, -0.1, 0.1], fore: [0.6, 0.8, 0.2] } satisfies ArmPose,
+    hopM: 0.09,
+    lean: 0.2,
+    inS: 0.08,
+    outS: 0.2,
+  },
   /** A turn of the chest towards somebody else's trouble. */
   witness: { twist: 0.3, inS: 0.35, outS: 0.5 },
   /** Asleep sitting up: chin on chest, listing slowly to one side, and a catch back at the end. */
   nap: { chin: 0.6, list: 0.22, periodS: 7, catchShare: 0.12 },
   /** The phone at arm's length, chin up. */
-  film: { raise: 1.15, elbow: 0.35, chin: -0.12, bob: 0.06, hz: 0.4 },
+  film: {
+    arm: { upper: [0.25, 0.05, 1], fore: [0, 0.4, 1] } satisfies ArmPose,
+    chin: -0.12,
+  },
   /** Head back, looking up at the thing that is broken, one paw to the chin. */
-  inspect: { chin: -0.3, raise: 0.35, elbow: 2, hz: 0.13, sway: 0.25 },
+  inspect: {
+    arm: { upper: [0.2, -0.75, 0.6], fore: [-0.35, 1, 0.45] } satisfies ArmPose,
+    chin: -0.3,
+    hz: 0.13,
+    sway: 0.25,
+  },
   /** One paw out over the counter, tapping the point home. */
-  haggle: { raise: 0.45, elbow: 0.95, beat: 0.3, hz: 0.9 },
+  haggle: {
+    arm: { upper: [0.25, -0.7, 0.7], fore: [0, 0.1, 1] } satisfies ArmPose,
+    beat: 0.35,
+    hz: 0.9,
+  },
   /** The parcel held in front, both arms round it. */
-  deliver: { raise: 0.3, elbow: 1.2, in: 0.12 },
-  /** Both paws on the broom, the shoulders going with it. */
-  sweep: { raise: 0.45, elbow: 0.85, twist: 0.16 },
-  /** Strumming nothing, eyes shut, knees going. */
-  perform: { raise: 0.35, elbow: 1.35, strum: 0.4, hz: 1.6, nod: 0.12 },
+  deliver: { arm: { upper: [0.25, -0.85, 0.45], fore: [-0.3, 0.05, 1] } satisfies ArmPose },
+  /** Both paws on the broom in front, the shoulders going with it. */
+  sweep: {
+    arm: { upper: [0.15, -0.85, 0.5], fore: [-0.4, -0.15, 0.9] } satisfies ArmPose,
+    twist: 0.2,
+  },
+  /** Strumming nothing, knees going. */
+  perform: {
+    left: { upper: [0.5, -0.6, 0.4], fore: [0.2, 0.7, 0.6] } satisfies ArmPose,
+    right: { upper: [0.35, -0.85, 0.1], fore: [-0.5, 0.05, 0.8] } satisfies ArmPose,
+    strum: 0.5,
+    hz: 1.6,
+    nod: 0.12,
+  },
 } as const;
 
 /** The face each gesture wears, and each thing they do when nobody is about. */
@@ -142,6 +183,14 @@ export const RESIDENT_MUTTER: Readonly<Partial<Record<ResidentDoing, readonly st
 
 /** Who is drawn as a full model first: a resident counts as this much nearer the lens than they are. */
 export const RESIDENT_NEARER = { byM: 4, reactingByM: 9 } as const;
+
+/**
+ * Room for them to be seen in. Each resident within `nearM` of the player
+ * keeps `groupsEach` groups of passers-by in; within `quietM` of one, the
+ * passers who are out walk through and do not stop, wait or start there; and
+ * nobody new is cast as the raccoon of a resident within `ownFaceM`.
+ */
+export const RESIDENT_ROOM = { nearM: 30, groupsEach: 6, quietM: 9, ownFaceM: 16 } as const;
 
 /** How often a mutter shows: this many seconds long, once in each stretch. */
 export const RESIDENT_MUTTER_EVERY = { stretchS: 13, showS: 3.6 } as const;

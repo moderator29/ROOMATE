@@ -7,7 +7,8 @@
  * full models to be drawn (never for a number of seconds), then takes
  * `stills` frames `everyMs` apart. `keys` is held down between the first and
  * the last still (`w`, `a+w`), so a reaction to the player walking up can be
- * seen in order. Prints the frame's cost and who was near for each still.
+ * seen in order. `LIFE_SWIPES` is a list of drags across the picture, one
+ * before each still (`120:0,0:0`), to look round as a player does. Prints the frame's cost and who was near for each still.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -83,11 +84,46 @@ try {
   console.log('ready after', Math.round((Date.now() - from) / 1000), 's, steady', steady);
   const held = keys === '' ? [] : keys.split('+');
   const stills = Number(count);
+  const swipes = (process.env['LIFE_SWIPES'] ?? '')
+    .split(',')
+    .map((one) => one.split(':').map(Number) as [number, number]);
   for (let i = 0; i < stills; i += 1) {
+    const [dx = 0, dy = 0] = swipes[i] ?? [];
+    if (dx !== 0 || dy !== 0) {
+      const at = {
+        /* The right half: the left is the stick. */
+        x: width * 0.76 - dx / 2,
+        y: height * 0.45 - dy / 2,
+      };
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.down();
+      await page.mouse.move(at.x + dx, at.y + dy, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(Number(every));
+    }
+    if (i === 1) {
+      /* Having looked round: walk this long, then stand and be looked at. */
+      const walkMs = Number(process.env['LIFE_WALK_MS'] ?? 0);
+      if (walkMs > 0) {
+        for (const key of held) await page.keyboard.down(key);
+        await page.waitForTimeout(walkMs);
+        for (const key of held) await page.keyboard.up(key);
+        held.length = 0;
+      }
+    }
     const path = join(outDir, stills === 1 ? `${name}.jpg` : `${name}-${String(i + 1)}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 88 });
     const now = await stats();
-    const say = ['x', 'z', 'drawCalls', 'triangles', 'crowdNear', 'crowdFar', 'residents']
+    const say = [
+      'x',
+      'z',
+      'cameraYaw',
+      'drawCalls',
+      'triangles',
+      'crowdNear',
+      'crowdFar',
+      'residents',
+    ]
       .map((key) => `${key}=${JSON.stringify(now[key])}`)
       .join(' ');
     console.log('saved', path, say);

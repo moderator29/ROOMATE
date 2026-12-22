@@ -111,8 +111,8 @@ export const FRONTAGE = {
   },
 } as const;
 
-/** How far over the pavement the light a lit window throws is laid, metres: over the snow swept aside there. */
-export const WINDOW_LIGHT_LIFT_M = 0.08;
+/** How far over the pavement the light a lit window throws is laid, metres: under anybody's paw. */
+export const WINDOW_LIGHT_LIFT_M = 0.012;
 
 /**
  * What lies in the snow outside Number 14 (`world/winter/snowRelief.ts`):
@@ -135,7 +135,6 @@ export const SNOW_RELIEF = {
   path: {
     stepM: 0.22,
     widthM: 0.72,
-    /** Under `WINDOW_LIGHT_LIFT_M`, or the light of the windows would pass below it. */
     bermM: 0.05,
     line: [
       [-18.3, 17.1],

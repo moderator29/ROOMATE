@@ -57,12 +57,13 @@ test.describe('comedy on screen', () => {
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     const answers = sheet.getByRole('button');
     await expect(answers).toHaveCount(5);
-    /* The HUD steps back while the flat waits on the player. */
-    await expect(page.getByTestId('hud-strip')).toHaveCount(0);
-    /* The hide key stays reachable, faint. */
-    const hide = page.getByTestId('hud-hide');
-    await expect(hide).toBeVisible();
-    await expect(hide).toHaveCSS('opacity', '0.35');
+    /* The HUD rests where it stands: dimmed, still there, and doing nothing. */
+    await expect(page.getByTestId('hud-strip')).toHaveCount(1);
+    const phone = page.getByTestId('phone-key');
+    await expect(page.getByTestId('hud-hide')).toHaveCSS('opacity', '0.38');
+    await phone.click({ force: true });
+    await expect(page.getByTestId('phone')).toHaveCount(0);
+    await expect(sheet).toBeVisible();
     for (const answer of await answers.all()) {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

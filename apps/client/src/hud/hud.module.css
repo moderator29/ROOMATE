@@ -142,10 +142,6 @@
   outline-offset: 2px;
 }
 
-.statusChipOpen {
-  border-color: var(--c-gold);
-}
-
 .minis {
   display: flex;
   align-items: center;
@@ -159,12 +155,36 @@
   gap: 4px;
 }
 
+.need {
+  color: var(--hud-quiet);
+}
+
+/* While a need is fine it is only a mark; its level speaks when it is low. */
+.need[data-level='ok'] .mini {
+  display: none;
+}
+
 .need[data-level='low'] svg {
-  color: var(--rm-warn);
+  color: var(--hud-gold);
+  animation: needCall 1.6s var(--ease-io) infinite;
 }
 
 .need[data-level='empty'] svg {
   color: var(--rm-bad);
+  animation: needCall 0.9s var(--ease-io) infinite;
+}
+
+@keyframes needCall {
+  50% {
+    color: var(--rm-warn);
+    transform: scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .need svg {
+    animation: none;
+  }
 }
 
 .mini {
@@ -185,7 +205,7 @@
 }
 
 .need[data-level='low'] .miniFill {
-  background: var(--rm-warn);
+  background: var(--hud-gold);
 }
 
 .need[data-level='empty'] .miniFill {
@@ -372,7 +392,7 @@
  */
 .needs {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -641,8 +661,13 @@
 }
 
 .choiceFlavour {
+  font-family: var(--font-text);
+  font-weight: 400;
   color: var(--id-text-soft);
-  font-style: italic;
+}
+
+.verb strong {
+  font-size: var(--t-body);
 }
 
 .ring {
@@ -1314,7 +1339,7 @@
  * late and hangs over it on the way.
  */
 .sayAnchor > * {
-  transform: translateX(var(--shift, 0));
+  transform: translate(var(--shift, 0), var(--drop, 0));
 }
 
 /*
@@ -1455,6 +1480,37 @@
   transform: translate3d(var(--mx), var(--my), 0) translateY(-50%);
   opacity: var(--mark, 0);
   transition: opacity var(--dur-base) var(--ease);
+}
+
+/*
+ * What somebody out of shot just said: one short line on the edge nearest
+ * him, over the tabs that point at people, never a bubble with no head.
+ */
+.edgeLine {
+  position: absolute;
+  top: calc(40% - 28px);
+  left: 0;
+  z-index: 4;
+  max-width: min(280px, 62%);
+  margin: 0;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
+  border-radius: 0 10px 10px 0;
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  translate: 0 -100%;
+  pointer-events: none;
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.edgeLine[data-side='right'] {
+  right: 0;
+  left: auto;
+  border-right: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
+  border-left: 0;
+  border-radius: 10px 0 0 10px;
 }
 
 /* The tab hangs off whichever edge the roommate is past. */
@@ -1659,16 +1715,12 @@
 
 .hud .statusChipOpen,
 .hud .iconButton[aria-expanded='true'] {
-  background: var(--hud-ink);
-  color: var(--hud-glass-press);
+  background: var(--hud-raised);
+  color: var(--hud-ink);
 }
 
-.statusChipOpen .mini {
-  background: color-mix(in srgb, var(--hud-glass-press) 18%, transparent);
-}
-
-.hud .statusChipOpen .need[data-level='ok'] .miniFill {
-  background: var(--hud-glass-press);
+.statusChipOpen .need {
+  color: var(--hud-ink);
 }
 
 .statusCard {
@@ -1724,10 +1776,6 @@
 }
 
 /* The needs, folded: quiet while they are fine, coloured only in trouble. */
-.need[data-level='ok'] .miniFill {
-  background: var(--hud-quiet);
-}
-
 .mini {
   background: color-mix(in srgb, var(--c-cream) 14%, transparent);
 }
@@ -1886,23 +1934,27 @@
 }
 
 /*
- * While a bit has the room (the catch cam, the choice), the hide key steps
- * back with the rest of the HUD but stays where it was, faint and still
- * live: the way back is exactly where the way out was.
+ * While a bit has the room (the catch cam, the choice) the HUD rests where it
+ * stands: dimmed, never gone, so nothing under a thumb disappears. The marks
+ * that hang in the world step out until the scene is over.
  */
-:global(:root[data-comedy-staged]) [data-testid='hud-hide'] {
-  opacity: 0.35;
-  transition: opacity var(--motion-enter) var(--ease-out);
+:global([data-hud-rest]),
+:global([data-hud-rest='keys'] > *),
+:global([data-world-rest]) {
+  transition:
+    opacity var(--motion-enter) var(--ease-out),
+    visibility var(--motion-enter);
 }
 
-:global(:root[data-comedy-staged]) [data-testid='hud-hide']:focus-visible {
-  opacity: 1;
+/* The corner dims key by key, so the way out in it stays bright. */
+:global(:root[data-comedy-staged] [data-hud-rest='']),
+:global(:root[data-comedy-staged] [data-hud-rest='keys'] > :not([data-hud-live])) {
+  opacity: 0.38;
 }
 
-@media (hover: hover) {
-  :global(:root[data-comedy-staged]) [data-testid='hud-hide']:hover {
-    opacity: 1;
-  }
+:global(:root[data-comedy-staged] [data-world-rest]) {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* --- held upright --------------------------------------------------------- */
@@ -2141,9 +2193,16 @@
     left: 0;
   }
 
-  /* Lines nobody in shot is saying: over the arc, under the middle. */
+  /* The player's own line: over the arc, under the middle. */
   .selfBubbles {
     bottom: calc(var(--safe-bottom) + 236px);
+  }
+
+  /* The sheet is along the bottom here, so his line stands on it. */
+  :global(:root[data-comedy-sheet]) .selfBubbles {
+    bottom: calc(var(--comedy-sheet-height, 0px) + var(--s-2));
+    left: 50%;
+    width: min(300px, 86%);
   }
 
   .roomTitle {

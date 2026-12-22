@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
@@ -21,6 +22,11 @@ export interface SheetProps {
   readonly testId?: string;
   /** Night glass (the default) or the phone's paper (`ui/finish.module.css`). */
   readonly finish?: 'night' | 'light';
+  /**
+   * A long list over the game: held upright it opens at half the height with
+   * the list scrolling in it, and a pull up on the handle makes it tall.
+   */
+  readonly half?: boolean;
 }
 
 /**
@@ -46,9 +52,13 @@ export function Sheet({
   children,
   testId,
   finish = 'night',
+  half = false,
 }: SheetProps): React.JSX.Element | null {
   const panel = useDismissable(open, onClose);
   const { mounted, state } = usePresence(open, EXIT_MS);
+  const [tall, setTall] = useState(false);
+  /* Each opening starts at half again. */
+  if (!mounted && tall) setTall(false);
   useOpenCloseFeedback(open);
   if (!mounted) return null;
 
@@ -62,7 +72,12 @@ export function Sheet({
         aria-hidden="true"
       />
       <div
-        className={cx(styles.panel, finish === 'light' && styles.light, leaving && styles.panelOut)}
+        className={cx(
+          styles.panel,
+          finish === 'light' && styles.light,
+          half && !tall && styles.half,
+          leaving && styles.panelOut,
+        )}
         data-rm={finish === 'light' ? 'day' : 'ink'}
         role="dialog"
         aria-modal="true"
@@ -74,7 +89,19 @@ export function Sheet({
         ref={panel}
         data-testid={testId}
       >
-        <SheetHandle onClose={onClose} />
+        {half ? (
+          <SheetHandle
+            onClose={() => {
+              if (tall) setTall(false);
+              else onClose();
+            }}
+            onOpen={() => {
+              setTall(true);
+            }}
+          />
+        ) : (
+          <SheetHandle onClose={onClose} />
+        )}
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <IconButton icon={X} label={t('kit.sheet.close')} onClick={onClose} feedback="none" />

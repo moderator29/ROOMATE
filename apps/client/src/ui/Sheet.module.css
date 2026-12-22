@@ -51,6 +51,17 @@
   animation: riseIn var(--motion-smooth) var(--ease-smooth);
 }
 
+/* A long list opens at half, so the game is still there above it. */
+@media (orientation: portrait) {
+  .panel {
+    transition: max-height var(--motion-state) var(--ease-smooth);
+  }
+
+  .half {
+    max-height: min(50dvh, calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px)));
+  }
+}
+
 /* Wider than it is tall: a side panel, because the room is there to use. */
 @media (orientation: landscape) {
   .panel {

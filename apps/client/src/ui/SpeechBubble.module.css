@@ -3,7 +3,7 @@
   display: inline-block;
   max-width: 220px;
   padding: var(--s-2) var(--s-3);
-  border: 0;
+  border: 1.5px solid var(--c-ink);
   border-radius: 14px;
   background: var(--c-cream);
   color: var(--c-ink);
@@ -17,9 +17,11 @@
 .bubble::after {
   content: '';
   position: absolute;
-  bottom: -5px;
-  width: 13px;
-  height: 13px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  border: solid var(--c-ink);
+  border-width: 0 1.5px 1.5px 0;
   border-radius: 0 0 3px;
   background: var(--c-cream);
   transform: rotate(45deg);

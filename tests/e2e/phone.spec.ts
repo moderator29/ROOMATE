@@ -11,6 +11,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
@@ -33,7 +34,8 @@ async function openFlat(page: Page): Promise<void> {
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
-  await page.waitForTimeout(3500);
+  /* A scene rests the phone key until it is answered. */
+  await answerAnyBeat(page);
 }
 
 test.describe('the phone', () => {
@@ -135,6 +137,7 @@ test.describe('the phone', () => {
     // It is still there after a reload.
     await page.reload();
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
+    await answerAnyBeat(page);
     await page.getByTestId('phone-key').click();
     await page.getByTestId('phone-app-messages').click();
     await expect(page.getByTestId('phone-thread-row')).toHaveCount(1);

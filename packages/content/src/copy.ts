@@ -442,6 +442,7 @@ export const SHELL_COPY = {
   'recap.nicknames': 'New names: {names}',
   /* Comedy, on screen (COMEDY.md §4). */
   'comedy.choice.label': 'Your move',
+  'comedy.choice.wait': 'Or you improvise in {seconds}s',
   'comedy.chips.label': 'What it changed',
   'comedy.clip': 'Clip it',
   'comedy.clip.label': 'Clip the last bit and share it',
@@ -912,6 +913,8 @@ export const SHELL_COPY = {
   'hud.pair.close': 'Fold the list away',
   'hud.status.open': 'How you are',
   'hud.status.close': 'Fold it away',
+  'hud.devices.open': 'Fan and AC controls',
+  'hud.devices.close': 'Put the controls away',
   'hud.hide': 'Hide buttons',
   'hud.show': 'Show buttons',
   'hud.emote': 'Emote',

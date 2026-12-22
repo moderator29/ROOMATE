@@ -7,7 +7,7 @@
  * so the scene plays on. Nothing sits in the middle of the screen.
  */
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { t, type ChoiceKind } from '@roomate/content';
 import {
   Camera,
@@ -23,7 +23,8 @@ import {
   type IconComponent,
 } from '../ui/icons/index.ts';
 import { useInputHold } from '../input/useInputHold.ts';
-import { vars } from '../ui/index.ts';
+import { prefersReducedMotion, vars } from '../ui/index.ts';
+import { motionMs } from '../ui/motion.ts';
 import { answer } from './stage.ts';
 import { useComedyView } from './useComedyView.ts';
 import styles from './comedy.module.css';
@@ -44,6 +45,8 @@ const ICON: Readonly<Record<ChoiceKind, IconComponent>> = {
 export function ChoiceSheet(): React.JSX.Element | null {
   const choice = useComedyView((s) => s.choice);
   const sheet = useRef<HTMLElement | null>(null);
+  const answerIn = useComedyView((s) => s.answerIn);
+  const nudges = useComedyView((s) => s.nudges);
   const open = choice !== null;
   /* The stick rests while an answer is owed, by the one owner of rest. */
   useInputHold(open);
@@ -56,11 +59,25 @@ export function ChoiceSheet(): React.JSX.Element | null {
     const taken = window.innerWidth - element.getBoundingClientRect().left;
     root.dataset['comedySheet'] = '';
     root.style.setProperty('--comedy-sheet', `${String(Math.round(taken))}px`);
+    root.style.setProperty('--comedy-sheet-height', `${String(element.offsetHeight)}px`);
     return () => {
       delete root.dataset['comedySheet'];
+      root.style.removeProperty('--comedy-sheet-height');
       root.style.removeProperty('--comedy-sheet');
     };
   }, [open]);
+
+  /* A press on a resting key: the sheet lifts and settles, once. */
+  const answered = useRef(nudges);
+  useEffect(() => {
+    if (nudges === answered.current) return;
+    answered.current = nudges;
+    if (prefersReducedMotion()) return;
+    sheet.current?.animate([{ translate: '0 0' }, { translate: '0 -8px' }, { translate: '0 0' }], {
+      duration: motionMs('--motion-enter'),
+      easing: 'ease-out',
+    });
+  }, [nudges]);
 
   if (choice === null) return null;
   return (
@@ -71,7 +88,11 @@ export function ChoiceSheet(): React.JSX.Element | null {
       data-testid="comedy-choice"
     >
       <header className={styles.sheetHead}>
-        <span className={styles.kicker}>{t('comedy.choice.label')}</span>
+        <span className={styles.kicker} data-testid="comedy-answer-in">
+          {answerIn === null
+            ? t('comedy.choice.label')
+            : t('comedy.choice.wait', { seconds: answerIn })}
+        </span>
         {choice.title === '' ? null : <h2 className={styles.ask}>{choice.title}</h2>}
       </header>
       <ul className={styles.answers}>

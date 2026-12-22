@@ -7,6 +7,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 import { jpegShot } from './helpers/jpegShot.ts';
 
 const PROFILE = JSON.stringify({
@@ -29,7 +30,7 @@ const TODAY_SCRIPT = `Math.floor((Date.now() / 60000 - new Date().getTimezoneOff
  * software-rendered machine shared with other jobs that alone took most of
  * the default 30 seconds (53 seconds seen, 15 December).
  */
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 160_000 });
 
 async function openWith(page: Page, back: number, current: number): Promise<void> {
   await page.addInitScript(`
@@ -40,6 +41,8 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   `);
   await page.goto('/#play');
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
+  /* The opening beat puts the chip away until it is answered. */
+  await answerAnyBeat(page);
 }
 
 /** The top row carries the chip; held upright it is in the "How you are" card. */

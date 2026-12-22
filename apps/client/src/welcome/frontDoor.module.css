@@ -353,11 +353,7 @@
 
 @media (hover: hover) {
   .gold:hover:not(:disabled) {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, rgb(255 255 255 / 100%) 24%, var(--c-earned)),
-      color-mix(in srgb, rgb(255 255 255 / 100%) 6%, var(--c-earned))
-    );
+    filter: brightness(1.05);
   }
 }
 

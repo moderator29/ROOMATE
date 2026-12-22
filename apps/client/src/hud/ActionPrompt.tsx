@@ -225,6 +225,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           setSheetOpen(false);
         }}
         testId="verb-sheet"
+        half
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
@@ -261,7 +262,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                   {/* Flavour, and it has to read as flavour: an ordinary
                       line here sat at the same weight as the name above it
                       and told the player what to do. */}
-                  <em className={styles.choiceFlavour}>{def.label}</em>
+                  <span className={styles.choiceFlavour}>{def.label}</span>
                 </span>
               </button>
             ))}

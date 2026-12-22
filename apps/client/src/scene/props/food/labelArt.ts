@@ -353,6 +353,37 @@ export const ART = {
     size: [2, 1],
     draw: packet('#fbf4e4', '#1b2338', ['HOT SAUCE', '#c4281c'], ['Not joking.', '#1b2338']),
   },
+  cereal: {
+    at: [4, 7],
+    size: [2, 1],
+    draw: (g, w, h) => {
+      wash(g, '#e8542f', 0, 0, w, h);
+      raccoon(g, w * 0.16, h * 0.5, h * 0.27);
+      words(g, 'CRUMBS', w * 0.64, h * 0.42, 52, '#fff3d6', w * 0.62);
+      words(g, 'Now with less in it', w * 0.64, h * 0.74, 19, '#fff3d6', w * 0.62, 700);
+    },
+  },
+  cerealBowl: {
+    at: [6, 7],
+    size: [2, 1],
+    draw: (g, w, h) => {
+      wash(g, '#e8542f', 0, 0, w, h);
+      blob(g, '#f9a63a', w / 2, h * 0.98, w * 0.5, h * 0.92);
+      blob(g, '#fbf4e4', w / 2, h * 0.42, w * 0.34, h * 0.15);
+      const roll = dice(29);
+      for (let i = 0; i < 46; i += 1) {
+        const [turn, out] = [roll() * Math.PI * 2, Math.sqrt(roll())];
+        const [x, y] = [Math.cos(turn) * out * w * 0.28, Math.sin(turn) * out * h * 0.1];
+        blob(g, i % 3 === 0 ? '#c47a26' : '#e2a044', w / 2 + x, h * 0.4 + y, 9, 6, turn);
+      }
+      g.fillStyle = '#2f6fd0';
+      g.beginPath();
+      g.moveTo(w * 0.16, h * 0.42);
+      g.bezierCurveTo(w * 0.2, h * 1.02, w * 0.8, h * 1.02, w * 0.84, h * 0.42);
+      g.bezierCurveTo(w * 0.78, h * 0.66, w * 0.22, h * 0.66, w * 0.16, h * 0.42);
+      g.fill();
+    },
+  },
   tea: {
     at: [2, 6],
     size: [2, 1],

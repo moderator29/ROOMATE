@@ -60,6 +60,8 @@ export type Surface =
   | 'glass'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
+  /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
+  | 'print'
   | 'oak-slats';
 
 export type PartShape =
@@ -77,7 +79,9 @@ export type PartShape =
   /** A flat patch lying on the floor: rugs, light pools, contact shadows. */
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
-  | { readonly form: 'disc'; readonly radius: number };
+  | { readonly form: 'disc'; readonly radius: number }
+  /** Shaped once by its own builder and kept; every use of it is a copy. */
+  | { readonly form: 'made'; readonly geometry: BufferGeometry };
 
 export interface PartExtra {
   /** Rotation in radians, applied about the part's own centre. */
@@ -208,6 +212,8 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       plane.rotateX(-Math.PI / 2);
       return plane;
     }
+    case 'made':
+      return shape.geometry.clone();
     case 'disc': {
       const circle = new CircleGeometry(shape.radius, 14);
       circle.rotateX(-Math.PI / 2);
@@ -313,11 +319,13 @@ function painted(geometry: BufferGeometry, colour: string, alpha: number | null)
   const items = alpha === null ? 3 : 4;
   const data = new Float32Array(count * items);
   const rgb = new Color(colour);
+  /* A made shape may be shaded already: the part's colour is laid over that. */
+  const under = geometry.hasAttribute('color') ? geometry.getAttribute('color') : undefined;
   for (let vertex = 0; vertex < count; vertex += 1) {
     const at = vertex * items;
-    data[at] = rgb.r;
-    data[at + 1] = rgb.g;
-    data[at + 2] = rgb.b;
+    data[at] = rgb.r * (under?.getX(vertex) ?? 1);
+    data[at + 1] = rgb.g * (under?.getY(vertex) ?? 1);
+    data[at + 2] = rgb.b * (under?.getZ(vertex) ?? 1);
     if (alpha !== null) data[at + 3] = alpha;
   }
   geometry.setAttribute('color', new BufferAttribute(data, items));

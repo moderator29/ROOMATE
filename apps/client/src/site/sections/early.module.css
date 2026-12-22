@@ -2,6 +2,9 @@
 
 /* The same wall as eight o'clock, and one lamp left on over the door. */
 .porch {
+  --hour-before: var(--site-night-1);
+  --hour-after: var(--site-night-0);
+
   overflow: clip;
   background: url('/media/landing/wall-night.webp') center top / 900px auto;
 }
@@ -224,5 +227,68 @@ button.row {
 @media (max-width: 560px) {
   .form {
     flex-direction: column;
+  }
+}
+
+/* Beside each other they are one screen, whatever the screen. */
+@media (min-width: 901px) {
+  .porch {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+  }
+}
+
+/* A phone on its side: the words on the left, the panel on the right. */
+@media (max-height: 560px) and (min-width: 640px) {
+  .porch {
+    --site-t-title: 2rem;
+
+    min-height: 100svh;
+    padding-top: 40px;
+    padding-bottom: var(--site-dock);
+  }
+
+  .wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px;
+  }
+
+  .panel {
+    padding: 8px 18px 14px;
+  }
+
+  .row {
+    min-height: 44px;
+    font-size: 1.0625rem;
+  }
+
+  .bell {
+    width: 30px;
+    height: 30px;
+  }
+
+  .note {
+    min-height: 1.4em;
+    margin: 4px 0 8px;
+    font-size: 1rem;
+  }
+
+  .input,
+  .join {
+    height: 48px;
+    min-height: 48px;
+  }
+
+  .lamp {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 900px) {
+  .porch {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
   }
 }

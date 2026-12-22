@@ -208,7 +208,8 @@ describe('a brand new life, on the tour', () => {
     flat.run(1);
     expect(useTourCard.getState().card).toBe('move');
     flat.run(400, () => somethingOpen(flat));
-    expect(livedMinutes(flat) - unseen).toBeGreaterThanOrEqual(TOUR.holdsUntilMinutes);
+    /* A hair under, for the sums of a thousand small steps. */
+    expect(livedMinutes(flat) - unseen).toBeGreaterThan(TOUR.holdsUntilMinutes - 0.01);
     expect(livedMinutes(flat) - unseen).toBeLessThan(TOUR.holdsUntilMinutes + 2);
   });
 

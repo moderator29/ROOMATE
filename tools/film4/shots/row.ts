@@ -44,8 +44,8 @@ export const ROW: readonly ActedShot[] = [
         light: { haze: 0.0015, fill: 0, room: 0.55 },
         sun: { from: [58, 24], at: [-28, 0.5, 20], power: 3.2, color: '#ffc890', reach: 14 },
         cam: glide(
-          { pos: [s.x + 4.2, 1.55, 27.2], look: [s.x - 0.1, 1.72, 19.9], fov: 25 },
-          { pos: [s.x + 3.7, 2.9, 26.3], look: [s.x + 0.1, 1.05, 19.9], fov: 28 },
+          { pos: [s.x + 4, 1.6, 27], look: [s.x - 0.1, 1.86, 19.9], fov: 18 },
+          { pos: [s.x + 3.4, 2.95, 26.2], look: [s.x - 0.35, 1.22, 19.6], fov: 23 },
           t,
           1.7,
           2.9,

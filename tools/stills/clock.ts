@@ -25,7 +25,10 @@ export function watchGl(): void {
   const proto = WebGL2RenderingContext.prototype;
   const times: GlTimes = { build: 0, draw: 0, upload: 0, links: 0 };
   const seen = new Set<WebGL2RenderingContext>();
-  const finish = proto.finish as (this: WebGL2RenderingContext) => void;
+  const drain = Reflect.get(proto, 'finish');
+  const finish = (gl: WebGL2RenderingContext): void => {
+    Reflect.apply(drain, gl, []);
+  };
   /* Taken before the film clock stops the page's own. */
   const now = performance.now.bind(performance);
   const timed = (name: 'build' | 'draw' | 'upload', run: () => unknown): unknown => {
@@ -42,7 +45,7 @@ export function watchGl(): void {
       if (waits) {
         times.links += 1;
         timed('draw', () => {
-          finish.call(this);
+          finish(this);
         });
       }
       return timed(name, () => own.apply(this, args));
@@ -65,7 +68,7 @@ export function watchGl(): void {
     times,
     settle: () => {
       timed('draw', () => {
-        for (const gl of seen) finish.call(gl);
+        for (const gl of seen) finish(gl);
       });
     },
   };

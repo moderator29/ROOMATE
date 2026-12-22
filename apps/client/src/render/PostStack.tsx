@@ -127,7 +127,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     ];
     made.addPass(new EffectPass(camera, ...effects));
     return made;
-  }, [gl, scene, camera, postSamples, Occlusion, bloom, edgeFilter, lut, sky]);
+  }, [gl, scene, camera, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
 
   /* The stack is sized here, not when it is built: a resize resizes it
      rather than rebuilding every pass. */

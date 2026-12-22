@@ -238,7 +238,7 @@
  * links beside them. Three fields is then 290px including the card's own
  * padding, and nothing is shrunk to make it fit.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .card {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     padding: var(--s-3);
@@ -261,8 +261,7 @@
 }
 
 /*
- * One column only where there is genuinely no width for two: a phone held
- * upright, where the rotate card is what a player should be reading anyway.
+ * One column where there is no width for two: a phone held upright.
  */
 @media (max-width: 620px) {
   .card {

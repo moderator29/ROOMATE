@@ -15,6 +15,18 @@ export const COMEDY_TUNING = {
   checkEveryMinutes: 10,
   /** And takes the chance this often when one is eligible. */
   takeChance: 0.3,
+  /**
+   * Alone, no bit starts while the player is still arriving: until this many
+   * seconds of play on this visit, and until they have walked this far. The
+   * first look then falls `settleMinutes` later or more, at a minute of the
+   * flat's own, so two flats do not open on the same second.
+   */
+  arrival: { quietSeconds: 20, walkedMetres: 1, settleMinutes: 3 },
+  /**
+   * Sim minutes left alone after a job a player chose is done, so a scene
+   * lands on a player looking at a clean sink and never on the last wipe.
+   */
+  afterJobMinutes: 2,
   /** How well a character fits a role nobody wrote them into. */
   defaultFit: 1,
   /** A real player is this much more likely to be cast in a role they fit. */

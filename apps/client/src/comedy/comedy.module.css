@@ -48,42 +48,35 @@
   height: fit-content;
   max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
   margin-block: auto;
-  padding: var(--s-2) var(--s-3) var(--s-2) calc(var(--s-3) + 2px);
-  overflow: hidden;
+  padding: var(--s-3);
+  overflow: hidden auto;
+  /* Solid: words over a room are read, not looked through. */
+  background: var(--c-night);
   animation: sheetIn var(--motion-enter) var(--ease-out) both;
 }
 
-/* The one thin gold line: this is the moment the scene is waiting on. */
-.sheet::before {
-  content: '';
-  position: absolute;
-  top: var(--s-3);
-  bottom: var(--s-3);
-  left: 0;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--v2-accent);
-}
-
 .sheetHead {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 0 var(--s-1);
 }
 
 .kicker {
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
-  font-weight: var(--v2-weight-strong);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--v2-weight-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--v2-text-soft);
 }
 
-/* The bit's title: the one place the brand face is used. */
 .ask {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-size: var(--t-heading);
   font-weight: 700;
   line-height: 1.15;
   color: var(--v2-text);
@@ -113,8 +106,8 @@
   min-height: var(--touch-min);
   padding: 3px var(--s-2);
   border: 1px solid transparent;
-  border-radius: var(--v2-radius-row);
-  background: var(--v2-ink-row);
+  border-radius: var(--hud-radius);
+  background: var(--c-night-lift);
   color: var(--v2-text);
   text-align: start;
 }
@@ -122,12 +115,12 @@
 @media (hover: hover) {
   .answer:hover:not(:disabled) {
     border-color: var(--v2-line-strong);
-    background: var(--v2-ink-row-hover);
+    background: var(--c-night-rise);
   }
 }
 
 .answer:active:not(:disabled) {
-  background: var(--v2-ink-row-hover);
+  background: var(--c-night-rise);
 }
 
 .answerIcon {
@@ -135,8 +128,6 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid var(--v2-line);
-  border-radius: 8px;
   color: var(--v2-text);
 }
 
@@ -146,13 +137,10 @@
 }
 
 .answerLabel {
-  overflow: hidden;
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
   font-weight: var(--v2-weight-strong);
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .answerWay {
@@ -217,33 +205,14 @@
   align-items: center;
   gap: var(--s-2);
   min-height: var(--chip);
-  padding: 4px var(--s-3) 4px calc(var(--s-2) + 4px);
+  padding: 4px var(--s-3) 4px var(--s-2);
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--hud-radius);
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
   font-weight: var(--v2-weight-body);
   line-height: 1.25;
   animation: chipIn var(--motion-enter) var(--ease-out) both;
-}
-
-.chip::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--chip-accent, var(--v2-line-strong));
-}
-
-.chip:nth-child(2) {
-  animation-delay: 90ms;
-}
-
-.chip:nth-child(3) {
-  animation-delay: 180ms;
 }
 
 .chipMark {
@@ -297,7 +266,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 10vh;
+  height: 10dvh;
   background: var(--v2-letterbox);
   animation: barIn 180ms var(--ease-out) both;
 }
@@ -324,12 +293,12 @@
 
 /* --- Clip it -------------------------------------------------------------- */
 
-/* On the left edge, above the stick, for a few seconds after a bit. */
+/* Right edge, under the top row (and Nosy's key), for a few seconds after a bit. */
 .clipChip {
   position: fixed;
   z-index: 20;
-  left: calc(var(--safe-left) + var(--s-3));
-  bottom: calc(var(--safe-bottom) + 132px);
+  right: calc(var(--safe-right) + var(--s-3));
+  top: calc(var(--safe-top) + var(--s-2) + (var(--key) + var(--s-2) + var(--key-reach)) * 2);
   animation: chipIn var(--motion-enter) var(--ease-out) both;
 }
 
@@ -344,12 +313,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
+  position: relative;
+  height: var(--hud-key);
+  min-height: 0;
   padding: 0 var(--s-3);
-  border-radius: 12px;
+  border-radius: var(--hud-radius);
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
   font-weight: var(--v2-weight-strong);
+}
+
+/* Drawn at `--hud-key`, pressed at 44. */
+.clipKey::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--hud-key) - var(--touch-min)) / 2) 0;
 }
 
 @media (hover: hover) {
@@ -477,5 +455,62 @@
   .bars::after,
   .dot {
     animation: none;
+  }
+}
+
+/*
+ * Held upright the choice stands along the bottom edge, as wide as the hand:
+ * every answer on one line of its own, whole, with the scene above it. The
+ * HUD has stepped back for it, so the corner is free.
+ */
+@media (orientation: portrait) {
+  .sheet {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-width: 560px;
+    max-height: 60dvh;
+    margin: 0 auto;
+    padding: var(--s-3) var(--s-3) calc(var(--safe-bottom) + var(--s-2));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    animation-name: sheetUp;
+  }
+
+  .answer {
+    padding: 2px var(--s-3) 2px var(--s-2);
+  }
+
+  .answerIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .answerLabel {
+    font-size: var(--t-body);
+  }
+
+  .chips {
+    top: calc(var(--safe-top) + var(--s-2) + (var(--hud-key) + var(--s-2)) * 2);
+    left: calc(var(--safe-left) + var(--s-3));
+    max-width: min(320px, 74vw);
+  }
+
+  /* Clear of the objective while it stands open. */
+  :global(html):has([data-testid='quest-toggle'][aria-expanded='true']) .chips {
+    top: calc(var(--safe-top) + 148px);
+  }
+
+  .clipChip {
+    top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }

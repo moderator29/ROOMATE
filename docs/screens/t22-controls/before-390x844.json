@@ -1,0 +1,170 @@
+[
+  {
+    "id": "hall",
+    "frames": 134,
+    "x": 1.3,
+    "z": 2.6,
+    "cameraDistance": 3.899999999999995,
+    "cameraLevel": "room",
+    "cameraPitch": 20.626381049801214,
+    "cameraFov": 70,
+    "cameraArm": 3.899999999999994,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 121.24554093502611,
+      "top": 390.0995775069209,
+      "right": 251.17489784015368,
+      "bottom": 622.8144837903764
+    },
+    "heightPx": 233,
+    "share": 27.6,
+    "inFrame": true
+  },
+  {
+    "id": "living-a",
+    "frames": 168,
+    "x": 3.6,
+    "z": 2,
+    "cameraDistance": 3.899999999999995,
+    "cameraLevel": "room",
+    "cameraPitch": 20.626381049801214,
+    "cameraFov": 70,
+    "cameraArm": 3.899999999999994,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 145.0128982463,
+      "top": 396.405816888541,
+      "right": 279.21469518036486,
+      "bottom": 637.1044996543275
+    },
+    "heightPx": 241,
+    "share": 28.6,
+    "inFrame": true
+  },
+  {
+    "id": "living-b",
+    "frames": 202,
+    "x": 5.2,
+    "z": 3.2,
+    "cameraDistance": 3.899999999999995,
+    "cameraLevel": "room",
+    "cameraPitch": 20.626381049801214,
+    "cameraFov": 70,
+    "cameraArm": 3.899999999999994,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 137.20683072881496,
+      "top": 398.75093505135567,
+      "right": 273.1848468519021,
+      "bottom": 642.753136344576
+    },
+    "heightPx": 244,
+    "share": 28.9,
+    "inFrame": true
+  },
+  {
+    "id": "kitchen",
+    "frames": 236,
+    "x": 10.2,
+    "z": 2.2,
+    "cameraDistance": 3.899999999999995,
+    "cameraLevel": "room",
+    "cameraPitch": 20.626381049801214,
+    "cameraFov": 70,
+    "cameraArm": 3.899999999999994,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 153.72149399606573,
+      "top": 398.4017789080691,
+      "right": 289.4317724142812,
+      "bottom": 641.9061725938531
+    },
+    "heightPx": 244,
+    "share": 28.9,
+    "inFrame": true
+  },
+  {
+    "id": "bathroom",
+    "frames": 270,
+    "x": 10.5,
+    "z": 7.8,
+    "cameraDistance": 1.3429687500000007,
+    "cameraLevel": "room",
+    "cameraPitch": 21.444255524129424,
+    "cameraFov": 70,
+    "cameraArm": 1.3429687500000005,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": -125.69163183935775,
+      "top": 342.3418293568659,
+      "right": 339.33188251348963,
+      "bottom": 1113.4726225120946
+    },
+    "heightPx": 771,
+    "share": 91.4,
+    "inFrame": false
+  },
+  {
+    "id": "bedroom-a",
+    "frames": 304,
+    "x": 2.4,
+    "z": 7.8,
+    "cameraDistance": 1.3429687500000007,
+    "cameraLevel": "room",
+    "cameraPitch": 21.444255524129424,
+    "cameraFov": 70,
+    "cameraArm": 1.3429687500000005,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": -62.31839158777663,
+      "top": 312.41896046254703,
+      "right": 285.6996084252293,
+      "bottom": 896.5068077097757
+    },
+    "heightPx": 584,
+    "share": 69.2,
+    "inFrame": false
+  },
+  {
+    "id": "bedside",
+    "frames": 338,
+    "x": 2.2,
+    "z": 7.2,
+    "cameraDistance": 2.1914062499992504,
+    "cameraLevel": "room",
+    "cameraPitch": 22.896065988183448,
+    "cameraFov": 70,
+    "cameraArm": 2.19140625,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 94.25579701778283,
+      "top": 351.4400799100282,
+      "right": 319.2304985937677,
+      "bottom": 739.7929112509951
+    },
+    "heightPx": 388,
+    "share": 46,
+    "inFrame": true
+  },
+  {
+    "id": "bedroom-c",
+    "frames": 372,
+    "x": 13.4,
+    "z": 7.8,
+    "cameraDistance": 1.3429687500000007,
+    "cameraLevel": "room",
+    "cameraPitch": 21.444255524129424,
+    "cameraFov": 70,
+    "cameraArm": 1.3429687500000005,
+    "cameraArmWanted": 4.2,
+    "playerBox": {
+      "left": 75.14938539478781,
+      "top": 342.7777373426408,
+      "right": 541.9968981023017,
+      "bottom": 1116.7831120889782
+    },
+    "heightPx": 774,
+    "share": 91.7,
+    "inFrame": false
+  }
+]

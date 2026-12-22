@@ -51,6 +51,7 @@ import {
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  CUTAWAY,
   CROWD_LOD,
   STRAINED_CROWD_NEAR,
   CYCLING,
@@ -73,6 +74,8 @@ import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCast
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear, type NearBands } from './nearTier.ts';
+import { playerBody } from '../../scene/cameraView.ts';
+import { occlusionFade, playCameraLive } from '../../scene/nearFade.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -545,13 +548,16 @@ function CrowdDrawn({
       if (id !== null) holderOf.set(id, i);
     });
 
+    const him =
+      playCameraLive() && playerBody.stamp > 0
+        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
+        : null;
     const shownNow: typeof visible = [];
     let farNearestM = Infinity;
     for (const entry of visible) {
       const { person, info, fromLens } = entry;
       const m = modelIndex(info.model);
       const height = FIGURE_HEIGHT_M * person.look.height;
-      const girth = person.look.girth;
       const seat = bake.seat[m] ?? 0.4;
       const ground = person.floorY ?? 0;
       const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
@@ -575,7 +581,6 @@ function CrowdDrawn({
           speed: 0,
           activity: 'standing',
           height: 1,
-          girth: 1,
           young: false,
           tint: new Color(),
           talk: null,
@@ -591,7 +596,6 @@ function CrowdDrawn({
         slot.speed = person.speed;
         slot.activity = person.activity;
         slot.height = height;
-        slot.girth = girth;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
         const said = talking.get(person.id);
@@ -603,7 +607,17 @@ function CrowdDrawn({
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
       /* Never a far copy beside the lens: he is left out, with his shadow and all he holds. */
       info.solid = farSolid(drawnNear ? 1 : info.solid, fromLens, delta);
-      const out = !drawnNear && info.solid === 0;
+      /*
+       * Nor is anybody drawn across the bottom of the picture, between the
+       * lens and the player (`scene/nearFade.ts`). A full model eases itself
+       * out; what would be left without him goes the same way.
+       */
+      let across = false;
+      if (him !== null) {
+        s.sphere.center.set(info.at.x, y + height / 2, info.at.z);
+        across = occlusionFade(camera.position, s.sphere.center, him) === 0;
+      }
+      const out = across || (!drawnNear && info.solid === 0);
       leaveOut(person.id, out);
       if (out) continue;
       shownNow.push(entry);
@@ -637,7 +651,7 @@ function CrowdDrawn({
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
         s.position.set(info.at.x, y, info.at.z);
-        s.scale.set(height * girth, height * breath, height * girth);
+        s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
         if (liteMesh !== null && liteData !== null && fromLens >= liteFrom) {
@@ -662,7 +676,7 @@ function CrowdDrawn({
         ground + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
-      const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
+      const patch = GROUND_SHADOW.radiusMetres * (height / FIGURE_HEIGHT_M / 1.3);
       s.scale.set(patch, 1, patch);
       s.matrix.compose(s.position, s.rotation, s.scale);
       shadeMesh.setMatrixAt(shadeCount, s.matrix);

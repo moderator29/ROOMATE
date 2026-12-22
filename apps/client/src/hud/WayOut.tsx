@@ -60,7 +60,7 @@ import { useJarClock } from '../state/jar.ts';
 import { ridesTheTrain, useTrainRide } from '../state/trainRide.ts';
 import styles from './wayOut.module.css';
 
-const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
+const ICON_PROPS = { size: 20, 'aria-hidden': true } as const;
 
 const PORTAL_ICON = {
   door: <DoorOpen {...ICON_PROPS} />,
@@ -180,7 +180,6 @@ export function WayOut({
 
   const shown = portals.slice(0, MOST);
   const here = nameOf(place);
-  const near = shown.some(({ portal }) => portal.to !== null);
   const towns = useMemo(() => {
     if (!open) return [];
     const minuteOfDay = mapMinute(clock);
@@ -258,8 +257,9 @@ export function WayOut({
       ) : null}
 
       <div
-        className={cx(styles.key, near ? styles.near : undefined)}
+        className={styles.key}
         data-testid="go-slot"
+        data-hud-rest=""
         /* Which ways out are in reach, for the end-to-end specs to wait on. */
         data-ways={shown.map(({ portal }) => portal.id).join(' ')}
       >
@@ -274,7 +274,7 @@ export function WayOut({
         />
       </div>
 
-      <Sheet open={open} title={here ?? t('go.title')} onClose={close} testId="go-sheet">
+      <Sheet open={open} title={here ?? t('go.title')} onClose={close} testId="go-sheet" half>
         <nav className={styles.sheet} aria-label={t('wayout.aria')}>
           {shown.length === 0 && !block ? null : (
             <section className={styles.group} data-testid="way-out">
@@ -352,9 +352,7 @@ export function WayOut({
                   travel(town);
                 }}
               >
-                <span className={cx(styles.tile, town.kind === 'home' ? styles.lead : undefined)}>
-                  {PLACE_ICON[town.kind]}
-                </span>
+                <span className={styles.tile}>{PLACE_ICON[town.kind]}</span>
                 <span className={styles.text}>
                   <span className={styles.label}>{town.name}</span>
                   <span className={styles.under}>{wayLine(town)}</span>

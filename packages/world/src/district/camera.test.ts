@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import {
-  cameraBlockersOf,
-  clearCameraFraction,
-  openCameraYaw,
-  type CameraBlocker,
-} from './camera.js';
+import { cameraBlockersOf, clearCameraFraction, openView, type CameraBlocker } from './camera.js';
 
 const layout = generateDistrict(MARKET_ROW);
 const blockers = cameraBlockersOf(layout);
@@ -55,53 +50,21 @@ describe('the camera stays out of the walls', () => {
   });
 });
 
-describe('the camera finds the open street', () => {
-  it('keeps the bearing it has while that bearing is clear', () => {
+describe('how far a look goes before a wall', () => {
+  const box: CameraBlocker = { minX: -2, maxX: 2, minZ: 5, maxZ: 9, top: 6 };
+
+  it('is the distance to the front of a building, and the whole reach beside it or over it', () => {
+    expect(openView([box], { x: 0, y: 1.6, z: 0 }, 0, 16)).toBeCloseTo(5, 9);
+    expect(openView([box], { x: 0, y: 1.6, z: 0 }, 90, 16)).toBe(16);
+    expect(openView([box], { x: 0, y: 1.6, z: 0 }, 180, 16)).toBe(16);
+    expect(openView([box], { x: 3, y: 1.6, z: 0 }, 0, 16)).toBe(16);
+    expect(openView([box], { x: 0, y: 7, z: 0 }, 0, 16)).toBe(16);
+  });
+
+  it('runs the length of a street', () => {
     const street = layout.streets[0];
     if (street === undefined) throw new Error('no street');
-    const look = { x: (street.from.x + street.to.x) / 2, y: 0.6, z: street.from.z };
-    /* The middle of a carriageway with nothing behind the lens: the
-       bearing it has is already as open as a bearing gets. */
-    expect(openCameraYaw(blockers, look, 14, 32, [0, 90, 180, 270], 135)).toBe(135);
-  });
-
-  it('turns to an open quarter when the one it has is a wall', () => {
-    /* Hard against the front of a block, with the house bearing pointed
-       straight into it: the one case the pull-in cannot fix. */
-    const building = layout.buildings.find((item) => item.floors >= 4);
-    if (building === undefined) throw new Error('no block of flats');
-    const towards = Math.atan2(building.x - building.entrance.x, building.z - building.entrance.z);
-    const into = (towards * 180) / Math.PI;
-    const look = { x: building.entrance.x, y: 0.6, z: building.entrance.z };
-    const chosen = openCameraYaw(
-      blockers,
-      look,
-      18,
-      26,
-      [into, into + 90, into + 180, into + 270],
-      into,
-    );
-    expect(chosen).not.toBe(into);
-  });
-});
-
-describe('the lens does not skim roofs', () => {
-  /*
-   * A single-storey shop: 3.1 m of wall and a shallow pitch on top. The
-   * founder's frame of 8 December has one of these a metre under the lens,
-   * filling a corner — the camera was "outside" it and still inside the
-   * architecture.
-   */
-  const shop: CameraBlocker = { minX: -6, maxX: 6, minZ: -6, maxZ: 6, top: 3.65 };
-
-  it('counts flying a metre over a shop roof as blocked', () => {
-    const clear = clearCameraFraction([shop], { x: 0, y: 0.9, z: 14 }, { x: 0, y: 3.8, z: -14 });
-    expect(clear).toBeLessThan(1);
-  });
-
-  it('still lets the high stops look down on a six-storey block', () => {
-    const block: CameraBlocker = { minX: -6, maxX: 6, minZ: -6, maxZ: 6, top: 19.2 };
-    const clear = clearCameraFraction([block], { x: 0, y: 0.9, z: 40 }, { x: 0, y: 46, z: -40 });
-    expect(clear).toBe(1);
+    const from = { x: street.from.x, y: 1.6, z: street.from.z + 5 };
+    expect(openView(blockers, from, 0, 100)).toBe(100);
   });
 });

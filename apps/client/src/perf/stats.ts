@@ -70,8 +70,21 @@ export interface PerfStats {
    * him. And which control the player's own push came from. The spec that
    * proves he never moves by himself reads both.
    */
+  /**
+   * The camera as drawn this frame, for the measured shooter
+   * (`tools/dev/shoot-camera.ts`): pitch and lens in degrees, the indoor arm
+   * in metres as it is and as the stop asked for it, and the raccoon's box
+   * on screen in CSS pixels. Written only behind `?debug=1`.
+   */
+  cameraPitch: number;
+  cameraFov: number;
+  cameraArm: number;
+  cameraArmWanted: number;
+  playerBox: { left: number; top: number; right: number; bottom: number };
   driver: string;
   inputDevice: string;
+  /** How hard the thumb stick is pushed as the input holds it, 0 to 1. Written when it changes, not when it is read. */
+  stickPush: number;
   /**
    * Raccoons whose model is still loading, so only their soft shadow is on
    * the floor (`scene/ArrivingShadow.tsx`). The no-capsule e2e reads it.
@@ -100,6 +113,13 @@ export interface PerfStats {
   doorsOpen: number;
   /** The camera's compass bearing in degrees, as drawn: the stick is read against it. */
   cameraYaw: number;
+  /** How much of the first look on arrival is still turned in, 1 held to 0 over (`camera/arrival.ts`). */
+  arrivalLook: number;
+  /** How far along the world is (`perf/worldLoad.ts`): a still waits for `ready`. Written only behind `?debug=1`. */
+  worldStage: string;
+  /** Late dressing the home has asked for, and how much of it has landed and faded up. A still waits for both to match. */
+  dressingDue: number;
+  dressingIn: number;
   /** Which way the local raccoon faces, in radians, 0 towards +Z. */
   facing: number;
   /**
@@ -173,8 +193,14 @@ export const perfStats: PerfStats = {
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,
+  cameraPitch: 0,
+  cameraFov: 0,
+  cameraArm: 0,
+  cameraArmWanted: 0,
+  playerBox: { left: 0, top: 0, right: 0, bottom: 0 },
   driver: 'nobody',
   inputDevice: 'none',
+  stickPush: 0,
   raccoonsArriving: 0,
   nearestRaccoonM: Infinity,
   nearFadeMin: 1,
@@ -183,6 +209,10 @@ export const perfStats: PerfStats = {
   doorsHung: 0,
   doorsOpen: 0,
   cameraYaw: 45,
+  arrivalLook: 0,
+  worldStage: 'code',
+  dressingDue: 0,
+  dressingIn: 0,
   facing: 0,
   driveSpeedMps: 0,
   driveParked: 0,

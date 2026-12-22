@@ -1,0 +1,62 @@
+[
+  {
+    "name": "row",
+    "size": "390x844",
+    "horizon": 36.1,
+    "height": 31.9,
+    "ears": 43.2,
+    "feet": 75.2,
+    "middle": 47,
+    "looks": 325,
+    "faces": 180,
+    "at": [
+      -32.1,
+      20.1
+    ],
+    "pitch": 11,
+    "fov": 70,
+    "distance": 5,
+    "draws": 101,
+    "triangles": 264333
+  },
+  {
+    "name": "number14",
+    "size": "390x844",
+    "horizon": 36.1,
+    "height": 122.8,
+    "ears": 46.7,
+    "feet": 169.4,
+    "middle": 13,
+    "looks": 325,
+    "faces": 270,
+    "at": [
+      -18.3,
+      18.5
+    ],
+    "pitch": 11,
+    "fov": 70,
+    "distance": 5,
+    "draws": 105,
+    "triangles": 236359
+  },
+  {
+    "name": "square",
+    "size": "390x844",
+    "horizon": 36.1,
+    "height": 22,
+    "ears": 45.3,
+    "feet": 67.3,
+    "middle": 48.4,
+    "looks": 125,
+    "faces": 270,
+    "at": [
+      -93.4,
+      0
+    ],
+    "pitch": 11,
+    "fov": 70,
+    "distance": 5,
+    "draws": 98,
+    "triangles": 309333
+  }
+]

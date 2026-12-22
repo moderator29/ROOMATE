@@ -34,7 +34,15 @@ To approach: walk to `interactSpot(object)`, turn until the back is to the seat,
 
 ## A bed
 
-`restFrameFor(object, 'lie', 0)`: `head` is the pillow, `facing` runs from head to feet, `across` is the mattress width, and the mattress top is `origin.y - REST.lieLift`. One sleeper to a bed (`restCapacity`).
+`restFrameFor(object, 'lie', 0)`, the same for a bed and a sofa, whichever way it is turned:
+
+- `head`: the pillow's point. `facing`: from head to feet. The surface top is `origin.y - REST.lieLift`.
+- `front`: metres from the pillow to the foot of the mattress (on a sofa, to its far end).
+- `across`: the width under him, square to `facing`, twice the way to the nearer side. On a sofa that is its depth, never its length. `across / 2` out from his line is the edge he sits on to get in.
+- `pillowM`: how high the drawn pillow or cushion stands over that surface, before a head squashes it. Data: `RestAnchor.pillowM`.
+- `scene/clips/bedSweep.test.ts` holds all of these to the drawn furniture, in every interior.
+
+One sleeper to a bed (`restCapacity`). On a sofa the back stands on one side of him, so he gets in from the front only.
 
 How they get in, sleep, turn over and get up is yours: `lieStage` in `scene/restFit.ts`, `scene/duvet.ts`, `scene/bedClip.ts` and the `lie*`, `breath*` and `cover` numbers in `REST`. I am not editing any of those. Keep the body inside `across`, the head on `head`, and the feet inside the mattress.
 

@@ -195,3 +195,14 @@
     animation: none;
   }
 }
+
+/* Held upright it stands over the action arc (`hud/hud.module.css`), whose
+   main key has the corner itself. */
+@media (orientation: portrait) {
+  .call {
+    bottom: calc(
+      var(--safe-bottom) + var(--arc-c) + var(--arc-r) + var(--bar-key) / 2 + var(--s-3) +
+        var(--below, 0) * 56px
+    );
+  }
+}

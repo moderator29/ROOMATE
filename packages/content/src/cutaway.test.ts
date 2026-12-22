@@ -11,7 +11,8 @@
  * to stand over his silhouette is past it, at every indoor camera stop.
  */
 import { describe, expect, it } from 'vitest';
-import { CAMERA_LADDER, CUTAWAY } from './palette.js';
+import { CAMERA_LADDER } from './camera.js';
+import { CUTAWAY } from './palette.js';
 
 /**
  * How far in front of the raccoon a surface can sit and still be drawn over

@@ -1,0 +1,92 @@
+/**
+ * The first look: on arriving somewhere the lens stands a quarter to the
+ * front of him, so the player sees his own face once before he sees his
+ * back; then it eases round to where the rig would have it.
+ *
+ * It is an extra turn on top of the rig's own bearing, held for a moment
+ * and then eased to nothing. It ends early the moment he walks, and it
+ * starts from the turn already on screen, so nothing jumps.
+ *
+ * The hold is counted from the moment the player can see him, not from the
+ * moment the scene was mounted: a room still under its loading veil, or a
+ * raccoon not yet drawn, spends none of it (`stepArrival`). Pure: the rig
+ * says what is on screen and keeps the state.
+ */
+
+import { CAMERA_ARRIVAL } from '@roomate/content';
+
+/** The short way round from one bearing to another, in degrees, -180 to 180. */
+function turnBetween(from: number, to: number): number {
+  return ((((to - from + 540) % 360) + 360) % 360) - 180;
+}
+
+/**
+ * The extra turn that puts the lens a quarter to the front of him.
+ *
+ * `facing` is the way he looks and `bearing` where the rig's lens stands
+ * from him, both in degrees with 0 towards +Z. The lens is in front of him
+ * when its bearing is his facing; a quarter off that, on whichever side is
+ * the shorter way from where the rig is. `range` holds it as a drag is held
+ * indoors, so a room cut for one side is never looked at from the other.
+ */
+export function arrivalTurn(
+  facing: number,
+  bearing: number,
+  range: number = Number.POSITIVE_INFINITY,
+  tuning: typeof CAMERA_ARRIVAL = CAMERA_ARRIVAL,
+): number {
+  const left = turnBetween(bearing, facing - tuning.frontQuarterDegrees);
+  const right = turnBetween(bearing, facing + tuning.frontQuarterDegrees);
+  const turn = Math.abs(left) <= Math.abs(right) ? left : right;
+  return Number.isFinite(range) ? Math.min(range, Math.max(-range, turn)) : turn;
+}
+
+/**
+ * How much of that turn is left, 1 to 0: all of it while it is held, then
+ * eased out. `sinceMs` is how long since he arrived; `leftAtMs` is when he
+ * first walked, or null if he has not: the ease starts at whichever comes
+ * first.
+ */
+export function arrivalShare(
+  sinceMs: number,
+  leftAtMs: number | null,
+  tuning: typeof CAMERA_ARRIVAL = CAMERA_ARRIVAL,
+): number {
+  const easeFrom = Math.min(tuning.holdMs, leftAtMs ?? Number.POSITIVE_INFINITY);
+  if (sinceMs <= easeFrom) return 1;
+  const t = Math.min(1, (sinceMs - easeFrom) / tuning.easeMs);
+  /* In and out, so it neither starts nor lands with a jolt. */
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/** The first look as the rig keeps it between frames. */
+export interface ArrivalClock {
+  /** The extra turn taken when he arrived, in degrees. */
+  readonly turn: number;
+  /** How long the player has been able to see him. */
+  sinceMs: number;
+  /** When, on that clock, he first walked; null until he does. */
+  leftAtMs: number | null;
+}
+
+/**
+ * One frame of the first look; returns how much of the turn is left.
+ *
+ * `seen` is whether the player can see him this frame: the veil is off and
+ * his body is drawn. Until then the lens waits at the front quarter and the
+ * clock stands still, so the two seconds are never spent behind a cover.
+ * Walking is counted even unseen: someone who is already moving is not
+ * turned to face the lens. A long frame counts for a short one, so a hitch
+ * as the room appears does not spend the hold.
+ */
+export function stepArrival(
+  clock: ArrivalClock,
+  deltaMs: number,
+  seen: boolean,
+  walking: boolean,
+  tuning: typeof CAMERA_ARRIVAL = CAMERA_ARRIVAL,
+): number {
+  if (seen) clock.sinceMs += Math.min(deltaMs, tuning.longestFrameMs);
+  if (walking && clock.leftAtMs === null) clock.leftAtMs = clock.sinceMs;
+  return arrivalShare(clock.sinceMs, clock.leftAtMs, tuning);
+}

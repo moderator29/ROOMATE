@@ -18,6 +18,10 @@ export interface WorldLoad {
   readonly stage: WorldStage;
   /** 0 to 1, only ever forward until the next `begin`. */
   readonly fraction: number;
+  /** The flat's curtain (`hud/Curtain.tsx`) is over the room: true until it has fully lifted. */
+  readonly curtainUp: boolean;
+  /** The loading card (`app/GameReveal.tsx`) is over the world: true until it has fully lifted, not only until the world is ready. */
+  readonly veilUp: boolean;
   /** Goes up each time anything at all arrives, even when the bar cannot move for it. */
   readonly news: number;
   /** A file asked for since `begin` will not come. */
@@ -30,6 +34,8 @@ const SHARE = { code: 0.2, files: 0.55, shaders: 0.25 } as const;
 export const useWorldLoad = create<WorldLoad>(() => ({
   stage: 'code',
   fraction: 0,
+  curtainUp: false,
+  veilUp: false,
   news: 0,
   failed: false,
 }));
@@ -72,6 +78,17 @@ export function worldFailed(): void {
 
 export function worldReady(): void {
   useWorldLoad.setState({ stage: 'ready', fraction: 1 });
+}
+
+/**
+ * Whether the player can see the room: no loading card, no curtain, and a
+ * world behind them. The one answer to "may anything be shown or asked yet,
+ * and does his time count": the tour, the flat's scenes and the camera's
+ * first look all wait for it.
+ */
+export function roomInSight(): boolean {
+  const { stage, curtainUp, veilUp } = useWorldLoad.getState();
+  return stage === 'ready' && !curtainUp && !veilUp;
 }
 
 /** Whether a world is still being got ready. */

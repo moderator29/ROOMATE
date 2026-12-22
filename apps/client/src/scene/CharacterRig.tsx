@@ -35,7 +35,6 @@ import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.j
 import {
   BODY_FEEL,
   CUTAWAY,
-  DEFAULT_BUILD,
   FACE_DRAW,
   FACE_RIGS,
   clipChain,
@@ -50,10 +49,12 @@ import {
   ladenManner,
   STAGE_FACING,
   SUNBURN_TINT,
+  CHARACTER_SIZE,
   clampBuild,
   getCharacter,
   STAND_IN_MODEL,
   type CharacterBuild,
+  STAGE_ROOM,
   type CharacterId,
 } from '@roomate/content';
 import {
@@ -84,6 +85,7 @@ import {
   type MoodPosture,
 } from '@roomate/content';
 import { authoredClips } from './clips/authorClips.ts';
+import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
@@ -97,6 +99,7 @@ import {
   playCameraLive,
   solidity,
 } from './nearFade.ts';
+import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis } from './walk/walkRig.ts';
@@ -106,7 +109,7 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
-import { bodiesHere, bodyHere } from './bodiesHere.ts';
+import { bodyAt, bodiesHere, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { slipPast } from './walk/slipPast.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
@@ -124,6 +127,7 @@ import { fitRestFrame, lieStage, seatOrigin, type SeatedAt, type SitDrawing } fr
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
+const playerChest = new Vector3();
 const onScreen = new Vector3();
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
@@ -157,6 +161,7 @@ function GlbRig({
   player = false,
   framed = false,
   sit = null,
+  aside,
 }: {
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
@@ -164,6 +169,8 @@ function GlbRig({
   readonly framed?: boolean;
   /** What the seat and his skeleton tell each other (`SitDrawing`): null where nobody sits. */
   readonly sit?: { readonly current: SitDrawing } | null;
+  /** The step aside he is taking, which his feet walk (`MakeWay.tsx`). */
+  readonly aside?: BodyHere['aside'];
   /** Set while getting into bed: the clip the staging wants under him. */
   readonly lie?: { readonly current: LieDrawing };
   readonly url: string;
@@ -190,7 +197,7 @@ function GlbRig({
   }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
-    () => [...gltf.animations, ...authoredClips(gltf.scene, gltf.animations)],
+    () => [...onTheMark(gltf.animations), ...authoredClips(gltf.scene, gltf.animations)],
     [gltf.animations, gltf.scene],
   );
   const { actions } = useAnimations(clips, wrapper);
@@ -396,14 +403,21 @@ function GlbRig({
     /*
      * A ghost while he stands between the camera and the player, solid
      * otherwise (`nearFade.ts`). The chest is the measuring point, the same
-     * height the cutaway tube aims at, and the player is where that tube
-     * points; with no tube running there is no player to hide.
+     * height the cutaway tube aims at. The player is where that tube points,
+     * or, out of doors where there is none, where his body was last drawn:
+     * without that nobody on a street ever faded, and a passer-by stood
+     * across the whole picture.
      */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
     const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    const focus = cutaway.uCutRadius.value > 0 ? cutaway.uCutFocus.value : null;
+    const focus =
+      cutaway.uCutRadius.value > 0
+        ? cutaway.uCutFocus.value
+        : playerBody.stamp > 0
+          ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
+          : null;
     /*
      * Only someone standing in the way fades. The player never does, and
      * nobody lying in bed does: a sleeper is below every line of sight, and
@@ -459,8 +473,9 @@ function GlbRig({
       group.visible = seated.current;
     }
 
-    /* Pushing at a wall covers no floor: he stands there, he does not tread air. */
-    const speed = walkRig.current?.stalled === true ? 0 : motion.current.speed;
+    /* A step aside is walked, not slid; a hair's breadth is not a step. */
+    const stepping = aside !== undefined && aside.speed > STEP_ASIDE_SPEED ? aside.speed : 0;
+    const speed = Math.max(motion.current.speed, stepping);
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
@@ -983,21 +998,22 @@ function shortestTurn(a: number, b: number): number {
 }
 
 /**
- * The scale a build becomes. The build itself is content: `CharacterBuild`,
- * `BUILD_RANGE` and `clampBuild` all live in `packages/content`, and the rig
- * clamps whatever it is handed so no stored or hand-edited number can make
- * something that is not a raccoon.
+ * How big a raccoon is drawn. The player and the cast are drawn as they were
+ * modelled, whatever build a saved profile carries. Somebody in the
+ * background may be a little smaller or bigger, and a child is smaller still
+ * (`youngBody.ts` gives him his own proportions), always by the same amount
+ * every way: height one way and girth the other squashed the faces the
+ * founder approved.
  *
- * It is applied to a wrapper, never to the skinned mesh: the model is seated
- * with its feet on that wrapper's origin, so scaling about it keeps the feet
- * on the floor, and the mixer, the skeleton and the clips never see it.
- * Nothing the simulation reads changes — the collision radius is a tuning
- * number in `packages/content`, so a wider raccoon still walks the same
- * doorways and the client and the server stay in step.
+ * It is applied to a wrapper, never to the skinned mesh, so the feet stay on
+ * the floor and the mixer, the skeleton and the clips never see it.
  */
-export function buildScale(build: CharacterBuild = DEFAULT_BUILD): [number, number, number] {
-  const fitted = clampBuild(build);
-  return [fitted.girth, fitted.height, fitted.girth];
+export function buildScale(build?: CharacterBuild): [number, number, number] {
+  if (build === undefined) return [1, 1, 1];
+  const { min, max } = CHARACTER_SIZE.folk;
+  const { height, young } = clampBuild(build);
+  const size = young === true ? height : MathUtils.clamp(height, min, max);
+  return [size, size, size];
 }
 
 export interface CharacterRigProps {
@@ -1009,8 +1025,8 @@ export interface CharacterRigProps {
    */
   readonly motion: MotionRef;
   /**
-   * Overrides the build the character is defined with: what a player's own
-   * height and build sliders write to.
+   * For somebody in the background: a little bigger or smaller, or a child.
+   * The player and the cast are given none (`buildScale`).
    */
   readonly build?: CharacterBuild | undefined;
   /**
@@ -1041,9 +1057,14 @@ export interface CharacterRigProps {
   readonly carrying?: readonly string[] | undefined;
   /** The player's own raccoon, which the near fade never touches. */
   readonly player?: boolean;
+  /** He steps aside for others (`MakeWay.tsx`). Left out for anybody a scene has placed. */
+  readonly makesWay?: boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
 }
+
+/** Metres a second from which a step aside takes his feet with it. */
+const STEP_ASIDE_SPEED = 0.5;
 
 /** A steady share, 0 to 1, that is each raccoon's own. */
 function ownShare(id: string): number {
@@ -1061,6 +1082,7 @@ export function CharacterRig({
   carrying,
   player = false,
   framed = false,
+  makesWay = false,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
@@ -1085,7 +1107,7 @@ export function CharacterRig({
   const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? STAND_IN_MODEL;
-  const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
+  const scale = useMemo(() => buildScale(player ? undefined : build), [player, build]);
   /** The duvet's drape over him, read off his lying body, and how long he has been read. */
   const drape = useRef<DrapeGrid | null>(null);
   const readFor = useRef(0);
@@ -1117,10 +1139,10 @@ export function CharacterRig({
   const seatedAt = useRef<SeatedAt | null>(null);
   /** The pieces of his own look the model does not carry (`CHARACTER_TRIMMINGS`). */
   const trimmings = CHARACTER_TRIMMINGS[characterId];
-  /** Where he stands, for the doors: see `bodiesHere.ts`. */
+  /** Where he stands, for the doors and for the others: see `bodiesHere.ts`. */
   const spot = useMemo(
-    () => ({ x: motion.current.x, z: motion.current.z, resting: false, knocking: false }),
-    [motion],
+    () => bodyAt(characterId, makesWay, motion.current),
+    [characterId, makesWay, motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
@@ -1132,8 +1154,16 @@ export function CharacterRig({
     const here = motion.current;
     const wanted = here.rest ?? null;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
-    spot.x = here.x;
-    spot.z = here.z;
+    const on = wanted === null ? here : { ...wanted.origin, facing: wanted.facing };
+    spot.told.x = on.x;
+    spot.told.z = on.z;
+    spot.told.facing = on.facing;
+    spot.told.clip =
+      here.clip ?? here.action ?? (here.speed > STAGE_ROOM.passingSpeed ? 'walk' : null);
+    /* On his feet he is drawn a step aside from anybody he would be inside. */
+    const stood = { x: here.x + spot.aside.x, z: here.z + spot.aside.z };
+    spot.x = stood.x;
+    spot.z = stood.z;
     spot.resting = wanted !== null;
     spot.knocking = here.clip === 'door-knock';
     // The anchor is held after the raccoon lets go of it, so getting up is
@@ -1183,10 +1213,10 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
-      g.position.set(here.x, 0, here.z);
+      g.position.set(stood.x, 0, stood.z);
       g.rotation.y = here.facing;
     } else if (lying) {
-      const stage = lieStage(seat, here, k, heightM);
+      const stage = lieStage(seat, { ...here, ...stood }, k, heightM);
       sit.current.weight = stage.pose === 'sit' ? 1 - MathUtils.smoothstep(stage.tip, 0, 0.3) : 0;
       sit.current.floorY = worldFloor(g);
       g.position.set(stage.x, stage.y, stage.z);
@@ -1288,9 +1318,9 @@ export function CharacterRig({
       if (wanted !== null && !exact && hip !== null) seatedAt.current = seatOrigin(wanted, hip);
       const at = seatedAt.current ?? seat.origin;
       g.position.set(
-        MathUtils.lerp(here.x, at.x, k),
+        MathUtils.lerp(stood.x, at.x, k),
         MathUtils.lerp(0, at.y, k),
-        MathUtils.lerp(here.z, at.z, k),
+        MathUtils.lerp(stood.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
       if (cover.current) cover.current.visible = false;
@@ -1317,11 +1347,12 @@ export function CharacterRig({
             motion={motion}
             characterId={characterId}
             measured={body !== undefined}
-            young={(build ?? character?.build)?.young === true}
+            young={build?.young === true}
             lie={lie}
             player={player}
             framed={framed}
             sit={sit}
+            aside={spot.aside}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a

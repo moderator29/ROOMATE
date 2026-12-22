@@ -1,16 +1,15 @@
 /*
  * The phone: a side sheet shaped like a device the raccoon is holding.
  *
- * CLAUDE.md §3 — a landscape screen is 390 pixels tall, so this never slides
- * up from the bottom and never eats the horizon. It comes in from the side
- * the thumb is not steering with, it is the full height between the safe
- * insets, and every row in it clears 44px with type at 14px or more.
+ * Held sideways it comes in from the side the thumb is not steering with, the
+ * full height between the safe insets. Held upright it is lifted into view
+ * from the bottom edge, the width of the hand holding it (the last block of
+ * this file). Every row clears 44px with type at 14px or more.
  *
- * Its finish is the game's light, polished one (ART-DIRECTION, Interface:
- * "bright and warm, not a dark console menu"; recommendations UI-081): a
- * warm paper screen in a slim graphite body with a soft shadow, ink type,
- * and app icons on tinted tiles. It arrives and leaves on the motto's
- * smooth curve. Its controls make no sound.
+ * It wears the kit's ink sheet, like every other panel over the game: no
+ * device frame, one icon family on one tile, off-white for the one action.
+ * It arrives and leaves on the motto's smooth curve. Its controls make no
+ * sound.
  */
 
 .scrim {
@@ -28,56 +27,50 @@
 }
 
 /*
- * Every colour the phone's apps use is named here once; the context-theme
- * layer may tint accents through these variables, never the surfaces. The
- * shared accents the apps name directly (warn, earned, coral, the night
- * quarter's neon) are taken a step deeper inside the phone, so a light
- * screen never carries a pale accent as text. The primary action is ink on
- * paper, never gold: gold is only for things earned.
+ * Every colour the phone's apps use is named here once, off the kit's ink
+ * roles; the context-theme layer may tint accents through these variables,
+ * never the surfaces.
  */
 .phone {
-  --phone-bg: var(--c-device-screen);
-  --phone-raised: var(--c-device-raised);
-  --phone-sunken: var(--c-device-sunken);
-  --phone-hover: var(--c-device-hover);
-  --phone-line: var(--c-device-line);
-  --phone-text: var(--c-device-ink);
-  --phone-muted: var(--c-device-muted);
-  --phone-mine: var(--c-device-ink);
-  --phone-mine-ink: var(--c-device-raised);
-  --phone-accent: var(--c-device-ink);
-  --phone-accent-ink: var(--c-device-raised);
-  --phone-primary: var(--c-device-ink);
-  --phone-primary-hover: color-mix(in srgb, var(--c-device-ink) 86%, var(--c-device-raised));
-  --phone-primary-ink: var(--c-device-raised);
-  --phone-focus: var(--c-device-ink);
-  --phone-offline: var(--c-device-line-strong);
+  --phone-bg: var(--rm-surface);
+  --phone-raised: var(--rm-surface-raised);
+  --phone-sunken: var(--rm-surface-sunken);
+  --phone-hover: var(--rm-ink-700);
+  --phone-line: var(--rm-line);
+  --phone-text: var(--rm-text);
+  --phone-muted: var(--rm-text-soft);
+  --phone-mine: var(--rm-fill);
+  --phone-mine-ink: var(--rm-on-fill);
+  --phone-accent: var(--rm-fill);
+  --phone-accent-ink: var(--rm-on-fill);
+  --phone-primary: var(--rm-fill);
+  --phone-primary-hover: var(--rm-fill-hover);
+  --phone-primary-ink: var(--rm-on-fill);
+  --phone-focus: var(--rm-text);
+  --phone-offline: var(--rm-text-faint);
   --phone-control: 40px;
-  --phone-badge-ink: var(--c-device-raised);
-  --c-warn: var(--c-device-warn);
-  --c-earned: var(--c-device-earned);
-  --c-coral: var(--c-device-alert);
-  --c-coral-text: var(--c-device-alert);
-  --c-accent-nightlife: var(--c-device-nightlife);
+  --phone-badge-ink: var(--rm-day-0);
+  --c-warn: var(--rm-warn);
+  --c-earned: var(--rm-earned);
+  --c-coral: var(--rm-bad);
+  --c-coral-text: var(--rm-bad);
+  --c-accent-nightlife: var(--rm-text-soft);
 
   position: fixed;
   z-index: 41;
-  top: calc(var(--safe-top) + var(--s-2));
-  bottom: calc(var(--safe-bottom) + var(--s-2));
-  right: calc(var(--safe-right) + var(--s-2));
+  top: 0;
+  bottom: 0;
+  right: 0;
   /* Narrow enough that most of the game still shows beside it. */
-  width: clamp(272px, 36vw, 320px);
+  width: calc(clamp(272px, 36vw, 340px) + var(--safe-right));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  /* The body: a slim graphite rim with a hairline of light on its edge. */
-  border: 4px solid var(--c-device-body);
-  border-radius: 22px;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 0;
+  border: 0;
+  border-radius: var(--rm-r-l) 0 0 var(--rm-r-l);
   background: var(--phone-bg);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c-device-raised) 18%, transparent),
-    0 18px 40px -12px rgb(0 0 0 / 55%),
-    0 4px 12px -4px rgb(0 0 0 / 35%);
+  box-shadow: var(--rm-e-2);
   color: var(--phone-text);
   outline: none;
   animation: phoneIn var(--motion-smooth) var(--ease-smooth);
@@ -86,7 +79,10 @@
 /* Left-handed: the stick is on the right, so the phone comes in on the left. */
 :global(html[data-stick='right']) .phone {
   right: auto;
-  left: calc(var(--safe-left) + var(--s-2));
+  left: 0;
+  width: calc(clamp(272px, 36vw, 340px) + var(--safe-left));
+  padding: var(--safe-top) 0 var(--safe-bottom) var(--safe-left);
+  border-radius: 0 var(--rm-r-l) var(--rm-r-l) 0;
 }
 
 .leaving {
@@ -119,7 +115,6 @@
   justify-content: space-between;
   gap: var(--s-2);
   padding: 0 var(--s-2) 0 var(--s-3);
-  border-bottom: 1px solid var(--phone-line);
 }
 
 .heading {
@@ -170,7 +165,7 @@
 .back:focus-visible,
 .close:focus-visible,
 .tile:focus-visible,
-.walletRow:focus-visible {
+.mateRow:focus-visible {
   outline: 2px solid var(--phone-focus);
   outline-offset: -2px;
 }
@@ -184,21 +179,16 @@
   padding: var(--s-2);
 }
 
-/* --- the app grid -------------------------------------------------------- */
+/* --- the five places ----------------------------------------------------- */
 
-.apps {
+.places {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-2) var(--s-1);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-1);
   align-content: start;
 }
 
-/*
- * An app is an icon over its name, as on any phone. A name that does not
- * fit wraps under the icon; it is never cut short ("The Short Lease" came
- * back as "The Short…" once, and a place the phone will not name is a place
- * the player has to guess at).
- */
+/* A place is an icon over its one word. */
 .tile {
   composes: own from '../../ui/family.module.css';
   position: relative;
@@ -216,36 +206,23 @@
   cursor: pointer;
 }
 
-/*
- * The icon: a rounded tile tinted in the app's own colour (`--tint`, set
- * per app), the glyph in a deeper step of it. One soft lift, no outline.
- */
+/* The icon: one tile and one ink for every place, told apart by its glyph. */
 .tileIcon {
   display: grid;
   place-items: center;
   width: var(--phone-control);
   height: var(--phone-control);
-  border-radius: 12px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tint, var(--c-device-ink)) 12%, var(--c-device-raised)),
-    color-mix(in srgb, var(--tint, var(--c-device-ink)) 22%, var(--c-device-raised))
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--c-device-ink)) 18%, transparent),
-    0 2px 6px -3px color-mix(in srgb, var(--tint, var(--c-device-ink)) 55%, transparent);
-  color: color-mix(in srgb, var(--tint, var(--c-device-ink)) 72%, var(--c-device-ink));
+  border-radius: var(--rm-r-m);
+  background: var(--phone-raised);
+  color: var(--phone-text);
   transition:
     transform var(--motion-press) var(--ease-smooth),
-    box-shadow var(--motion-state) var(--ease-smooth);
+    background-color var(--motion-state) var(--ease-smooth);
 }
 
 @media (hover: hover) {
   .tile:hover .tileIcon {
-    transform: translateY(-1px);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--c-device-ink)) 30%, transparent),
-      0 4px 10px -4px color-mix(in srgb, var(--tint, var(--c-device-ink)) 60%, transparent);
+    background: var(--phone-hover);
   }
 }
 
@@ -263,8 +240,7 @@
   overflow-wrap: break-word;
 }
 
-.badge,
-.keyMark {
+.badge {
   position: absolute;
   top: -6px;
   right: -6px;
@@ -275,7 +251,7 @@
   place-items: center;
   border-radius: var(--radius-pill);
   border: 2px solid var(--phone-bg, var(--c-ink));
-  background: var(--c-coral);
+  background: var(--rm-bad-600);
   color: var(--phone-badge-ink, var(--c-ink));
   font-family: var(--font-display);
   font-size: var(--t-small);
@@ -283,16 +259,10 @@
   line-height: 1;
 }
 
-/* On the home grid the count sits on the app's icon, not the tile's corner. */
+/* The count sits on the place's icon, not the tile's corner. */
 .badge {
   top: -3px;
   right: calc(50% - var(--phone-control) / 2 - 8px);
-}
-
-/* --- the key in the top strip ------------------------------------------- */
-
-.key {
-  position: relative;
 }
 
 /* --- messages ------------------------------------------------------------ */
@@ -344,86 +314,61 @@
   padding-left: var(--s-2);
 }
 
-/* --- wallet -------------------------------------------------------------- */
+/* --- mates ---------------------------------------------------------------- */
 
-.wallet {
+.mates {
   display: grid;
-  gap: var(--s-2);
-  padding: var(--s-2) var(--s-1);
+  gap: var(--s-1);
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
 }
 
-.balanceLabel {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--phone-muted);
-  opacity: 0.72;
-}
-
-.balance {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--t-title);
-  font-weight: 800;
-  color: var(--phone-text);
-}
-
-.rent {
-  font-family: var(--font-text);
-  font-size: var(--t-small);
-  color: var(--phone-muted);
-}
-
-.rent[data-rent='soon'] {
-  /* The lifted coral: plain coral on night does not clear contrast. */
-  color: var(--c-coral-text);
-  font-weight: 700;
-}
-
-.walletRow {
+.mateRow {
   composes: own from '../../ui/family.module.css';
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--phone-line);
-  border-radius: var(--radius-m);
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--rm-r-m);
   background: var(--phone-raised);
   color: var(--phone-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
 }
 
 @media (hover: hover) {
-  .walletRow:hover {
+  .mateRow:hover {
     background: var(--phone-hover);
   }
 }
 
-.walletRow:active {
+.mateRow:active {
   background: var(--phone-hover);
   transform: translateY(1px);
 }
 
-.rowTitle {
-  display: block;
-  font-family: var(--font-display);
+.mateWord {
+  flex: 1;
+  font-family: var(--font-text);
   font-size: var(--t-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.rowLine {
-  display: block;
-  font-family: var(--font-text);
+.mateCount {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--rm-bad-600);
+  color: var(--phone-badge-ink);
   font-size: var(--t-small);
-  color: var(--phone-muted);
+  font-weight: 800;
 }
 
 /* --- motion -------------------------------------------------------------- */
@@ -478,13 +423,10 @@
 }
 
 /*
- * A phone held sideways is 390 pixels tall, and the app grid has to fit in
- * it whole: four groups cut off at the "You" heading reads as a screen that
- * ran out of room, whether or not it scrolls. So the rows tighten — never
- * the type, which stays at the 14px floor, and never the targets, which
- * stay at 44. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ * A phone held sideways is 390 pixels tall: the rows tighten, never the type
+ * (14px) or the targets (44). 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   /*
    * Short screens have width to spare and none to waste downwards, so the
    * device takes a little more of it — but never so much that the game
@@ -492,7 +434,7 @@
    * (coordinator review, 14 Dec).
    */
   .phone {
-    width: clamp(300px, 40vw, 340px);
+    width: calc(clamp(300px, 40vw, 340px) + var(--safe-right));
   }
 
   .screen {
@@ -502,14 +444,58 @@
   .status {
     padding: 2px var(--s-4) 0;
   }
-
-  .apps {
-    gap: 2px var(--s-1);
-  }
 }
 
 /* Messages scrolls its own parts, so the compose bar stays put. */
 .screenFlush {
   padding: 0;
   overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  .phone,
+  :global(html[data-stick='right']) .phone {
+    --phone-control: 48px;
+
+    top: auto;
+    right: 0;
+    left: 0;
+    width: auto;
+    max-width: 640px;
+    height: min(76dvh, 680px);
+    /* The status row stays in sight above it, on a notched phone too. */
+    max-height: calc(100dvh - max(12dvh, var(--safe-top) + 60px) - var(--keyboard, 0px));
+    margin: 0 auto;
+    padding: 0 0 var(--safe-bottom);
+    border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
+    animation-name: phoneUp;
+  }
+
+  /* The game's own status row is in sight above the sheet. */
+  .status {
+    display: none;
+  }
+
+  /* As tall as the places are, not most of the screen. */
+  .phone.home {
+    height: auto;
+  }
+
+  .phone.leaving {
+    animation-name: phoneDown;
+  }
+}
+
+@keyframes phoneUp {
+  from {
+    transform: translateY(24%);
+    opacity: 0;
+  }
+}
+
+@keyframes phoneDown {
+  to {
+    transform: translateY(18%);
+    opacity: 0;
+  }
 }

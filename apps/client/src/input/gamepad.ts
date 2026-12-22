@@ -86,3 +86,50 @@ export class PadMachine {
     this.armed = false;
   }
 }
+
+const NO_PADS: readonly (PadSnapshot | null)[] = [];
+
+/** The parts of `window` and `navigator` the pad watch uses, so a test can stand in for them. */
+export interface PadHost {
+  addEventListener: (type: string, listener: () => void) => void;
+  readonly getGamepads: () => readonly (PadSnapshot | null)[];
+}
+
+/**
+ * A reader of the browser's pads that asks for them only while one is
+ * plugged in. Asking makes a new list every time, and the game asks every
+ * frame; most players never own a pad. The browser says when one arrives
+ * (after its first button press) and when it leaves.
+ */
+export function watchPads(host: PadHost): () => readonly (PadSnapshot | null)[] {
+  let plugged = 0;
+  host.addEventListener('gamepadconnected', () => {
+    plugged += 1;
+  });
+  host.addEventListener('gamepaddisconnected', () => {
+    plugged = Math.max(0, plugged - 1);
+  });
+  return () => (plugged > 0 ? host.getGamepads() : NO_PADS);
+}
+
+let reader: (() => readonly (PadSnapshot | null)[]) | null = null;
+
+/** The pads the browser has, or none where it has no such thing or none is plugged in. */
+export function connectedPads(): readonly (PadSnapshot | null)[] {
+  if (reader === null) {
+    if (
+      typeof window === 'undefined' ||
+      typeof navigator === 'undefined' ||
+      typeof navigator.getGamepads !== 'function'
+    ) {
+      return NO_PADS;
+    }
+    reader = watchPads({
+      addEventListener: (type, listener) => {
+        window.addEventListener(type, listener);
+      },
+      getGamepads: () => navigator.getGamepads(),
+    });
+  }
+  return reader();
+}

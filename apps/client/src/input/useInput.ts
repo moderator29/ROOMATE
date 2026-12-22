@@ -17,11 +17,12 @@ import { cameraView } from '../scene/cameraView.ts';
 import type { MoveInput } from '@roomate/sim';
 import { isTyping } from './typing.ts';
 import { KeyMachine } from './keys.ts';
-import { PadMachine, type PadSnapshot } from './gamepad.ts';
+import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
 import { inputSuspended, installInputLifecycle, onRest } from './lifecycle.ts';
 import { playerTurn } from './orbitGesture.ts';
 import { driveNow, type InputDevice } from './drive.ts';
+import { perfStats } from '../perf/stats.ts';
 
 /*
  * The screen is not the world.
@@ -103,12 +104,6 @@ export interface InputSource {
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
 
-/** The pads the browser has, or none where it has no such thing. */
-function pads(): readonly (PadSnapshot | null)[] {
-  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return [];
-  return navigator.getGamepads();
-}
-
 /**
  * The player's intent in screen space, from whichever device is driving,
  * and which one that was. Pure but for the three machines handed in.
@@ -147,6 +142,7 @@ export function useInput(): InputSource {
       /* The joystick lets go of its own hold; this is the value it left here. */
       if (reason !== 'fingers-up') {
         stick.current = STICK_REST;
+        perfStats.stickPush = 0;
         keys.clear();
         pad.reset();
       }
@@ -164,13 +160,14 @@ export function useInput(): InputSource {
 
   const setStick = useCallback((x: number, z: number, run: boolean): void => {
     stick.current = x === 0 && z === 0 ? STICK_REST : { x, z, run };
+    perfStats.stickPush = Math.hypot(x, z);
   }, []);
 
   const read = useCallback((): MoveInput => {
     const suspended = inputSuspended();
     /* A pad is read every frame even when something else drives, so it
        notices its own stick coming back to rest. */
-    const padMove = suspended ? STICK_REST : pad.read(pads()).move;
+    const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
     if (suspended) pad.reset();
     const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
     driveNow.device = device;

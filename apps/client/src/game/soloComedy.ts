@@ -56,6 +56,15 @@ export interface SoloComedy {
   readonly showcase: ShowcaseLog;
 }
 
+/**
+ * New dice for a player's visit. The comedy drawn from it on the first visit
+ * is kept in the flat's save, so one flat stays the same flat after a reload
+ * and two players' flats are funny at different moments.
+ */
+export function freshSeed(): string {
+  return String(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0);
+}
+
 export function openSoloComedy(seed: string): SoloComedy {
   return {
     desk: openComedyDesk(seedFromString(`${seed}:comedy`)),
@@ -76,6 +85,10 @@ export interface SoloFlat {
   readonly cleanliness: number;
   readonly landlord: LandlordState;
   readonly larder: Larder;
+  /** Still finding their feet: no bit starts yet (`arrival.ts`). */
+  readonly arriving: boolean;
+  /** On the way to, or in the middle of, something he chose: it finishes before a bit starts. */
+  readonly busy: boolean;
 }
 
 function asleep(agent: Agent): boolean {
@@ -90,6 +103,7 @@ export function soloScene(flat: SoloFlat, solo: SoloComedy): ComedyScene {
     isPlayer: true,
     awake: true,
     home: true,
+    busy: flat.busy,
     needs: flat.needs,
   };
   const mates = flat.agents.map((agent): ComedyActor => ({
@@ -116,6 +130,7 @@ export function soloScene(flat: SoloFlat, solo: SoloComedy): ComedyScene {
     ),
     cleanliness: flat.cleanliness,
     critical: isRentDay(flat.clock.day) || flat.landlord.servedDay === flat.clock.day,
+    arriving: flat.arriving,
   };
 }
 

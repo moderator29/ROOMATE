@@ -1,47 +1,30 @@
 /**
- * The phone.
+ * The phone: the one way out of the room.
  *
- * The founder's brief of 8 December: *"The phone is a major navigation
- * centre, not a button"*, and the rule that goes with it — **do not create
- * attractive app icons that open incomplete or unrelated placeholder
- * screens.** So this ships with eight apps and every one of them opens
- * something that already works: two that live on the phone (Messages and
- * the Wallet) and six that hand over to screens the game has had for weeks.
- * There is no grid of stubs behind a nice icon, and there is no app whose
- * screen is "coming soon", because there is no such screen in this product.
+ * Its home screen is the five places and nothing else, with Nosy and the
+ * gear in the header (`docs/team/places-sheet-contract.md`). What lives on
+ * the phone itself is Messages and Notices, inside Mates, and Nosy; every
+ * other tile hands over to a place's own screen.
  *
- * It replaces the unlabelled grid button that was the only way into seven
- * destinations on a phone, so nothing has been added to the HUD: one key
- * where one key was, and a great deal more behind it.
- *
- * Landscape first, as CLAUDE.md §3 requires: it is a side sheet, never a
- * bottom one, it is 390px tall at the main playing size and every row in it
- * clears 44px.
+ * Held upright it is a bottom sheet under the status row; on a wider window,
+ * a side one. Every row in it clears 44px.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
-  Backpack,
   Bell,
   BellOff,
-  UserPlus,
-  CalendarDays,
-  Car,
-  PiggyBank,
-  Hammer,
-  Map as MapIcon,
-  MessageSquare,
-  Store,
-  Trophy,
-  Users,
-  X,
   Ear,
+  PiggyBank,
+  Settings,
+  UserPlus,
+  X,
 } from '../../ui/icons/index.ts';
-import { formatCoins, t, tt } from '@roomate/content';
+import { formatCoins, t } from '@roomate/content';
 import { cx } from '../../ui/cx.ts';
-import { feedback, tap, vars } from '../../ui/index.ts';
+import { SheetHandle, feedback, tap } from '../../ui/index.ts';
 import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
@@ -56,115 +39,42 @@ import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useFlatThread } from './useFlatThread.ts';
 import { Messages } from './Messages.tsx';
 import { Nosy } from './Nosy.tsx';
-import { Tonight } from './Tonight.tsx';
 import { useContacts } from './useContacts.ts';
 import { useCastReplies } from './useCastReplies.ts';
 import { useArrivalNotice } from './useArrivalNotice.ts';
 import { useKeyboardInset } from './useKeyboardInset.ts';
 import { ContactAvatar, presenceLabel } from './ContactAvatar.tsx';
 import msg from './messages.module.css';
-import { Wallet } from './Wallet.tsx';
+import { MatesHome } from './MatesHome.tsx';
+import { PLACES, usePlacesBadge } from './placesHome.ts';
+import { usePhoneBack } from './usePhoneBack.ts';
 import styles from './phone.module.css';
 
-/** An app that lives on the phone, or one that hands over to a screen. */
-interface AppDef {
-  readonly id: string;
-  readonly label: string;
-  readonly icon: React.JSX.Element;
-  /** The app's own colour, a token: its icon tile is tinted in it. */
-  readonly tint: string;
-  /** Where it goes: a screen of the phone's own, or a route of the game's. */
-  readonly target: { readonly app: PhoneApp } | { readonly route: Route };
+/** Where Back goes from each of the phone's own screens. */
+const ABOVE: Readonly<Record<PhoneApp, PhoneApp>> = {
+  home: 'home',
+  mates: 'home',
+  nosy: 'home',
+  messages: 'mates',
+  notices: 'mates',
+};
+
+/** Arrow keys walk the row of places. */
+const STEP: Readonly<Record<string, number>> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+function walkTiles(event: React.KeyboardEvent<HTMLDivElement>): void {
+  const step = STEP[event.key];
+  if (step === undefined) return;
+  const tiles = [...event.currentTarget.querySelectorAll<HTMLElement>('button')];
+  const at = tiles.findIndex((tile) => tile === document.activeElement);
+  event.preventDefault();
+  tiles[(at + step + tiles.length) % tiles.length]?.focus();
 }
-
-const ICON = { size: 20, strokeWidth: 2 } as const;
-
-const APPS: readonly AppDef[] = [
-  {
-    id: 'messages',
-    tint: 'var(--c-jade)',
-    label: t('phone.app.messages'),
-    icon: <MessageSquare {...ICON} aria-hidden />,
-    target: { app: 'messages' },
-  },
-  {
-    id: 'friends',
-    tint: 'var(--c-violet)',
-    label: t('phone.app.friends'),
-    icon: <Users {...ICON} aria-hidden />,
-    target: { route: 'friends' },
-  },
-  {
-    id: 'wallet',
-    tint: 'var(--c-earned)',
-    label: t('phone.app.wallet'),
-    icon: <PiggyBank {...ICON} aria-hidden />,
-    target: { app: 'wallet' },
-  },
-  {
-    id: 'work',
-    tint: 'var(--c-warn)',
-    label: t('phone.app.work'),
-    icon: <Hammer {...ICON} aria-hidden />,
-    target: { route: 'work' },
-  },
-  {
-    id: 'shop',
-    tint: 'var(--c-coral)',
-    label: t('phone.app.shop'),
-    icon: <Store {...ICON} aria-hidden />,
-    target: { route: 'shop' },
-  },
-  {
-    id: 'yard',
-    tint: 'var(--m-accent-transport)',
-    label: tt('yard.title'),
-    icon: <Car {...ICON} aria-hidden />,
-    target: { route: 'forecourt' },
-  },
-  {
-    id: 'map',
-    tint: 'var(--m-accent-recreation)',
-    label: t('phone.app.map'),
-    icon: <MapIcon {...ICON} aria-hidden />,
-    target: { route: 'map' },
-  },
-  {
-    id: 'bag',
-    tint: 'var(--c-accent)',
-    label: t('phone.app.bag'),
-    icon: <Backpack {...ICON} aria-hidden />,
-    target: { route: 'inventory' },
-  },
-  {
-    id: 'ranks',
-    tint: 'var(--c-earned)',
-    label: t('tab.leaderboard'),
-    icon: <Trophy {...ICON} aria-hidden />,
-    target: { route: 'leaderboard' },
-  },
-  {
-    id: 'events',
-    tint: 'var(--c-accent-nightlife)',
-    label: t('phone.app.events'),
-    icon: <CalendarDays {...ICON} aria-hidden />,
-    target: { route: 'events' },
-  },
-  {
-    id: 'nosy',
-    tint: 'var(--c-violet-deep)',
-    label: t('phone.app.nosy'),
-    icon: <Ear {...ICON} aria-hidden />,
-    target: { app: 'nosy' },
-  },
-  {
-    id: 'notices',
-    tint: 'var(--m-accent-health)',
-    label: t('phone.app.notices'),
-    icon: <Bell {...ICON} aria-hidden />,
-    target: { app: 'notices' },
-  },
-];
 
 export function Phone(): React.JSX.Element | null {
   const open = usePhone((s) => s.open);
@@ -192,6 +102,22 @@ export function Phone(): React.JSX.Element | null {
   /* Above the early return below: a hook after it ran only once the phone
      opened, and React threw on the first press of the phone key. */
   const unseenNotices = useNotices((s) => s.unseen);
+
+  const badge = usePlacesBadge();
+  usePhoneBack(open);
+  /* Styling anywhere in the game reads this, with no React (the HUD steps out). */
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.dataset['places'] = 'open';
+    return () => {
+      delete document.documentElement.dataset['places'];
+    };
+  }, [open]);
+  /* After `useDismissable` has taken the focus: the first place is the start. */
+  const firstTile = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (open && mounted && app === 'home') firstTile.current?.focus();
+  }, [open, mounted, app]);
 
   /* Opening the flat's news is reading it. Done here rather than in the list so
      the mark happens once per visit, not once per render of a bubble. */
@@ -232,7 +158,9 @@ export function Phone(): React.JSX.Element | null {
             ? t('phone.invite.title')
             : app === 'messages' && chat.kind === 'group'
               ? t('phone.msgs.group')
-              : t(`phone.app.${app}`);
+              : app === 'mates'
+                ? t('phone.place.mates')
+                : t(`phone.app.${app}`);
 
   return createPortal(
     <>
@@ -242,16 +170,18 @@ export function Phone(): React.JSX.Element | null {
         aria-hidden="true"
       />
       <div
-        className={cx(styles.phone, leaving && styles.leaving)}
+        className={cx(styles.phone, app === 'home' && styles.home, leaving && styles.leaving)}
+        data-rm="ink"
         role="dialog"
         aria-modal="true"
         aria-label={t('phone.open')}
         inert={leaving}
         tabIndex={-1}
         ref={panel}
-        style={inset > 0 ? { bottom: `${String(inset + 8)}px` } : undefined}
+        style={inset > 0 ? { bottom: `${String(inset)}px` } : undefined}
         data-testid="phone"
       >
+        <SheetHandle onClose={hide} />
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
           {/* The flat's Jar, never the player's own coins (those are the
@@ -272,7 +202,7 @@ export function Phone(): React.JSX.Element | null {
               onClick={() => {
                 feedback('close');
                 if (inChat) openChat({ kind: 'list' });
-                else goTo('home');
+                else goTo(ABOVE[app]);
               }}
               aria-label={t('phone.back')}
               data-testid="phone-back"
@@ -334,6 +264,33 @@ export function Phone(): React.JSX.Element | null {
               )}
             </button>
           )}
+          {app === 'home' ? (
+            <>
+              <button
+                type="button"
+                className={styles.close}
+                onClick={() => {
+                  tap();
+                  goTo('nosy');
+                }}
+                aria-label={t('phone.app.nosy')}
+                data-testid="phone-app-nosy"
+              >
+                <Ear size={18} strokeWidth={2} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className={styles.close}
+                onClick={() => {
+                  leave('settings');
+                }}
+                aria-label={t('hud.settings')}
+                data-testid="phone-settings"
+              >
+                <Settings size={18} strokeWidth={2} aria-hidden />
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className={styles.close}
@@ -355,49 +312,50 @@ export function Phone(): React.JSX.Element | null {
           )}
         >
           {app === 'home' ? (
-            <>
-              <Tonight />
-              <div className={styles.apps} data-testid="phone-apps">
-                {APPS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={styles.tile}
-                    style={vars({ '--tint': item.tint })}
-                    data-testid={`phone-app-${item.id}`}
-                    onClick={() => {
-                      if ('route' in item.target) {
-                        leave(item.target.route);
-                        return;
-                      }
-                      tap();
-                      goTo(item.target.app);
-                    }}
-                  >
-                    <span className={styles.tileIcon}>{item.icon}</span>
-                    <span className={styles.tileLabel}>{item.label}</span>
-                    {item.id === 'notices' && unseenNotices > 0 ? (
-                      <span
-                        className={styles.badge}
-                        data-testid="phone-notices-unseen"
-                        aria-label={t('phone.notices.unseen', { count: unseenNotices })}
-                      >
-                        {unseenNotices}
-                      </span>
-                    ) : null}
-                    {item.id === 'messages' && unread > 0 ? (
-                      <span
-                        className={styles.badge}
-                        data-testid="phone-unread"
-                        aria-label={t('phone.unread', { count: unread })}
-                      >
-                        {unread}
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </>
+            <div className={styles.places} data-testid="phone-places" onKeyDown={walkTiles}>
+              {PLACES.map(({ id, word, icon: Icon, route }, index) => (
+                <button
+                  key={id}
+                  ref={index === 0 ? firstTile : undefined}
+                  type="button"
+                  className={styles.tile}
+                  data-testid={`phone-place-${id}`}
+                  onClick={() => {
+                    if (id !== 'mates') {
+                      leave(route);
+                      return;
+                    }
+                    tap();
+                    goTo('mates');
+                  }}
+                >
+                  <span className={styles.tileIcon}>
+                    <Icon size={22} strokeWidth={2} aria-hidden />
+                  </span>
+                  <span className={styles.tileLabel}>{word}</span>
+                  {id === 'mates' && badge > 0 ? (
+                    <span
+                      className={styles.badge}
+                      data-testid="phone-mates-count"
+                      aria-label={t('phone.unread', { count: badge })}
+                    >
+                      {badge}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {app === 'mates' ? (
+            <MatesHome
+              unread={unread}
+              unseen={unseenNotices}
+              onOpen={goTo}
+              onPeople={() => {
+                leave('friends');
+              }}
+            />
           ) : null}
 
           {app === 'messages' ? (
@@ -407,18 +365,11 @@ export function Phone(): React.JSX.Element | null {
             <Nosy
               onRoute={leave}
               onWallet={() => {
-                goTo('wallet');
-              }}
-            />
-          ) : null}
-          {app === 'notices' ? <Notices /> : null}
-          {app === 'wallet' ? (
-            <Wallet
-              onOpenJar={() => {
                 leave('jar');
               }}
             />
           ) : null}
+          {app === 'notices' ? <Notices /> : null}
         </div>
       </div>
     </>,

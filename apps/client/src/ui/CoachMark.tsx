@@ -20,6 +20,8 @@ export interface CoachMarkProps {
   readonly stepCount: number;
   readonly progressLabel: string;
   readonly testId?: string | undefined;
+  /** On its way out: it eases away and takes no more presses. */
+  readonly leaving?: boolean | undefined;
 }
 
 /**
@@ -40,9 +42,15 @@ export function CoachMark({
   stepCount,
   progressLabel,
   testId,
+  leaving = false,
 }: CoachMarkProps): React.JSX.Element {
   return (
-    <div className={cx(styles.host, styles[anchor])} data-testid={testId}>
+    <div
+      className={cx(styles.host, styles[anchor])}
+      data-testid={testId}
+      data-world-rest=""
+      data-leaving={leaving ? '' : undefined}
+    >
       <div className={styles.card} role="status">
         <span className={styles.pointer} aria-hidden />
         <p className={styles.heading}>{title}</p>

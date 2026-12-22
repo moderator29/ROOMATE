@@ -50,7 +50,6 @@ async function buyFor(page: Page, tag: string, times = 1): Promise<void> {
 }
 
 test('Cook walks to the cooker and opens the recipes over the flat', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
   test.setTimeout(600_000);
   const size = info.project.name;
   const errors: string[] = [];

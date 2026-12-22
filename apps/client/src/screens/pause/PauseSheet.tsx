@@ -16,12 +16,9 @@
  * Reading order is top to bottom, and the ways out are last, so the key
  * that ends the session is furthest from the one that resumes it.
  *
- * It is drawn as a side panel on every size we play at, not a bottom sheet:
- * `Sheet` switches at 768 px wide or 560 px tall, and both landscape phones
- * are past the first and under the second. An earlier note here described
- * the bottom-sheet behaviour and the thumb order that went with it; that
- * has not been true since panels moved to the side, because a landscape
- * screen is too short to give the bottom of itself away.
+ * `Sheet` draws it from the bottom edge held upright and from the right side
+ * on a wider window. Upright it also holds what the HUD's two rows have no
+ * place for: playing together, Nosy, and hiding the buttons.
  */
 
 import { useState } from 'react';
@@ -32,6 +29,7 @@ import {
   Compass,
   Ear,
   EyeOff,
+  Smartphone,
   Gamepad2,
   Heart,
   House,
@@ -39,11 +37,15 @@ import {
   LifeBuoy,
   Play,
   Settings,
+  Users,
 } from '../../ui/icons/index.ts';
-import { t, tp } from '@roomate/content';
-import { Button, Sheet } from '../../ui/index.ts';
+import { isPrivateFlat, mp, t, tp } from '@roomate/content';
+import { Button, Sheet, useIsUpright } from '../../ui/index.ts';
+import { usePlayNet } from '../../net/play/playStore.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
 import { useRouter } from '../../state/router.ts';
 import { useProfile } from '../../state/profile.ts';
+import { openPlaces } from '../../hud/phone/placesHome.ts';
 import { useHudHidden } from '../../hud/hudHidden.ts';
 import { useNosy } from '../../copilot/nosyStore.ts';
 import { Pockets } from '../parts/Pockets.tsx';
@@ -82,6 +84,11 @@ export function PauseSheet({
   const [helping, setHelping] = useState(false);
   const go = useRouter((s) => s.go);
   const resetTour = useProfile((s) => s.resetWelcome);
+  /* The offer the HUD's own chip makes on a wider window (`PlayNetBar`). */
+  const upright = useIsUpright();
+  const place = usePlace((s) => s.place);
+  const alone = usePlayNet((s) => !s.hosting && s.flatCode === null);
+  const canInvite = upright && alone && isPrivateFlat(place);
 
   return (
     <Sheet
@@ -192,6 +199,21 @@ export function PauseSheet({
             </Button>
           </div>
 
+          {canInvite ? (
+            <Button
+              variant="secondary"
+              block
+              icon={<Users size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                onResume();
+                usePlayNet.getState().host();
+              }}
+              testId="pause-together"
+            >
+              {mp('net.open')}
+            </Button>
+          ) : null}
+
           <p className={styles.lead}>{tp('pause.lead')}</p>
 
           <RentCard onLeave={onResume} />
@@ -214,6 +236,18 @@ export function PauseSheet({
             hour and the purse, the phone, and this menu (wave 53). The hide
             key and Nosy's ear live here instead, one tap behind pause.
           */}
+          <Button
+            variant="secondary"
+            block
+            icon={<Smartphone size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              openPlaces();
+            }}
+            testId="pause-places"
+          >
+            {tp('pause.places')}
+          </Button>
           <Button
             variant="secondary"
             block

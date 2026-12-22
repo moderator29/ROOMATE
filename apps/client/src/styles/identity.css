@@ -205,33 +205,36 @@
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   :root {
     --ctl-pad: 12px;
   }
 }
 
 /*
- * The interface at night (IDENTITY.md §6). The world and the controls over
- * it read as one look: v2's charcoal goes a step deeper and cooler and the
- * glass lets more of the lit scene through, so lamps and windows carry the
- * frame. Dusk is the halfway step. Written by `ui/useInterfaceHour.ts`.
+ * The interface over the world. In play every sheet, card and key is one
+ * ink, the kit's (`styles/system.css`), at every hour: the lamps and windows
+ * carry the time of day, not the panels. `ui/useInterfaceHour.ts` writes the
+ * attribute while the player is in the game.
  */
-html[data-hour='evening'] {
-  --c-night-deep: #040813;
-  --c-night: #0b1429;
-  --c-scrim: #040813;
-}
-
-html[data-hour='night'] {
-  --c-night-deep: #03060f;
-  --c-night: #091124;
-  --c-night-lift: #121e3f;
-  --c-night-rise: #1f2e59;
-  --c-scrim: #03060f;
-  --c-cream: #edf2fa;
-  --c-cream-soft: #b0bcd8;
-  --id-text-faint: #93a1c0;
+html[data-hour] {
+  --c-night-deep: var(--rm-ink-950);
+  --c-night: var(--rm-ink-900);
+  --c-night-lift: var(--rm-ink-800);
+  --c-night-rise: var(--rm-ink-700);
+  --c-night-line: var(--rm-ink-700);
+  --c-night-edge: var(--rm-ink-450);
+  --c-scrim: var(--rm-ink-950);
+  --c-cream: var(--rm-day-0);
+  --c-cream-soft: var(--rm-mist-200);
+  --id-text-faint: var(--rm-mist-400);
+  --id-glass: var(--hud-glass);
+  --v2-ink: var(--hud-glass);
+  --v2-line: transparent;
+  --v2-blur: none;
+  --v2-font-body: var(--rm-font);
+  --font-display: var(--rm-font);
+  --font-text: var(--rm-font);
 }
 
 /* Less motion asked for: every timing in the language collapses. */

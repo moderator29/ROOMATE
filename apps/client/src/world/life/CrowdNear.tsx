@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
   AnimationMixer,
@@ -25,6 +25,8 @@ import {
   MeshLambertMaterial,
   type AnimationAction,
   type Group,
+  type Material,
+  type Object3D,
   Quaternion,
   Vector3,
 } from 'three';
@@ -34,8 +36,10 @@ import {
   BODY_FEEL,
   CROWD,
   CROWD_MODEL_SPECIES,
+  CUTAWAY,
   FACE_RIGS,
   MOVEMENT,
+  NEAR_FADE,
   LOOK_SCALE,
   PASTIMES,
   STAGE_FACING,
@@ -52,6 +56,14 @@ import {
   resolveLifeRig,
   type LifeRig,
 } from '../../scene/motionLife.ts';
+import { playerBody } from '../../scene/cameraView.ts';
+import {
+  applyFade,
+  cornerFade,
+  occlusionFade,
+  playCameraLive,
+  solidity,
+} from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
@@ -75,7 +87,6 @@ export interface NearSlot {
   activity: CrowdActivity;
   /** Metres, soles to crown. */
   height: number;
-  girth: number;
   /** A child: drawn with a child's proportions (`youngBody.ts`). */
   young: boolean;
   tint: Color;
@@ -97,6 +108,22 @@ interface CrowdNearProps {
   readonly model: CrowdModelId;
   readonly index: number;
   readonly near: NearCrowd;
+}
+
+/** How far up a body its chest is, as a share of its height. */
+const CHEST = 0.5;
+const chest = new Vector3();
+const onScreen = new Vector3();
+
+/** Everything a slot's body is wearing, its far levels' copies too. */
+function worn(scene: Object3D): readonly Material[] {
+  const found = new Set<Material>();
+  scene.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const material: Material | Material[] = (child as Mesh).material;
+    for (const one of Array.isArray(material) ? material : [material]) found.add(one);
+  });
+  return [...found];
 }
 
 /** Scratch for the seated legs: which way the body faces. */
@@ -125,6 +152,9 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
+  /** How solid the slot is drawn (`scene/nearFade.ts`). */
+  const solid = useRef(1);
+  const camera = useThree((state) => state.camera);
   const still = useRef(1);
   const sat = useRef(0);
   /* The tail and ears (`furLife.ts`), on this slot's own material. */
@@ -235,8 +265,29 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
 
     group.position.set(slot.x, slot.y, slot.z);
+    /* Gone while they stand across the picture, like a flatmate (`scene/nearFade.ts`). */
+    chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
+    onScreen.copy(chest).project(camera);
+    const fromLens = camera.position.distanceTo(chest);
+    const live = playCameraLive();
+    const him =
+      playerBody.stamp > 0
+        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
+        : null;
+    const wantedSolid = solidity(
+      true,
+      live,
+      fromLens,
+      () => occlusionFade(camera.position, chest, him),
+      () => cornerFade(onScreen, fromLens),
+    );
+    const before = solid.current;
+    solid.current = live
+      ? before + (wantedSolid - before) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs)
+      : wantedSolid;
+    if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
     group.rotation.y = slot.facing;
-    group.scale.set(slot.height * slot.girth, slot.height, slot.height * slot.girth);
+    group.scale.setScalar(slot.height);
     body.scale.setScalar(1 / measure.height);
     body.position.set(
       -measure.centre.x / measure.height,

@@ -62,7 +62,6 @@ for (const shot of SHOTS) {
     test.setTimeout(90_000);
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
     await seedLane36(page);
     await page.goto(`/#${shot.route}`);

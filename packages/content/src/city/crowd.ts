@@ -960,8 +960,6 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
-  /** Left out: their own girth. Below one, a slighter build. */
-  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
@@ -996,7 +994,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
-    girthScale: 0.88,
   },
   {
     /* The young: about seven tenths of an adult, with a child's proportions. */
@@ -1079,9 +1076,8 @@ export const CROWD_LOOKS = {
     '#d9d4cd',
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
-  /** Height and girth multipliers, the same narrow range the cast uses. */
+  /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
-  girth: { min: 0.9, max: 1.12 },
 } as const;
 
 /**

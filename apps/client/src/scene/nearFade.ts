@@ -22,7 +22,7 @@
  * job.
  */
 
-import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { Mesh, MeshStandardMaterial, type Material, type Object3D } from 'three';
 import { NEAR_FADE } from '@roomate/content';
 
 /** Live play cameras (the game's third-person `CameraRig`) and directors' cameras (a film's shot). */
@@ -133,6 +133,7 @@ export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | nu
     camera.y + ly * t - chest.y,
     camera.z + lz * t - chest.z,
   );
+  if (t < NEAR_FADE.clearShare && off < NEAR_FADE.clearRadius) return 0;
   return off < NEAR_FADE.occludeRadius ? NEAR_FADE.occludedOpacity : 1;
 }
 
@@ -153,7 +154,7 @@ export function cornerFade(
 }
 
 /** Puts an opacity on a body's materials, blending only while it is see-through. */
-export function applyFade(materials: readonly MeshStandardMaterial[], opacity: number): void {
+export function applyFade(materials: readonly Material[], opacity: number): void {
   const blended = opacity < 0.995;
   for (const material of materials) {
     material.opacity = opacity;

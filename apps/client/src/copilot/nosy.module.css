@@ -9,7 +9,7 @@
  *
  * Placement: the right edge, one rung under the pause key, drawn exactly as
  * the pause key is, so it takes no thumb slot and nothing across the middle.
- * The sheet comes in from the right and is never a bottom sheet.
+ * The sheet comes in from the right, and from the bottom held upright.
  */
 
 /*
@@ -54,7 +54,6 @@
   background: var(--hud-glass);
   border: 1px solid var(--hud-edge);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
   transition:
     transform var(--dur-fast) var(--ease),
@@ -98,7 +97,6 @@
   border: 1px solid var(--hud-edge);
   border-left: 2px solid var(--nosy-mark);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--nosy-text);
   font-family: var(--font-text);
   font-size: var(--t-small);
@@ -809,8 +807,56 @@
  * purse, the phone, and pause, whose sheet carries "Ask Nosy" (wave 53).
  * The keyboard's slash key still opens Nosy here.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .key {
     display: none;
+  }
+}
+
+/*
+ * Held upright: a bottom sheet under the raccoon, so he and the room he is
+ * asking about stay in sight. Its key waits in the pause menu and on the
+ * phone; the hint still speaks up, under the quest.
+ */
+@media (orientation: portrait) {
+  .key {
+    display: none;
+  }
+
+  .hint {
+    top: var(--hud-left-end, calc(var(--safe-top) + 112px));
+  }
+
+  .sheet {
+    top: auto;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 640px;
+    bottom: var(--keyboard, 0px);
+    height: min(62dvh, 620px, calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px)));
+    margin: 0 auto;
+    padding: 0 0 var(--safe-bottom);
+    border: 0;
+    border-top: 1px solid var(--hud-edge);
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+    animation-name: sheetUp;
+  }
+
+  .sheetOut {
+    animation-name: sheetDown;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheetDown {
+  to {
+    transform: translateY(100%);
   }
 }

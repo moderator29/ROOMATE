@@ -93,12 +93,14 @@ export const DRIVE_FEEL = {
     pool: 48,
     exhaust: {
       /** Puffs a second standing still, and flat out. */
-      idleHz: 9,
+      idleHz: 5,
       runHz: 14,
-      lifeS: 1.5,
-      startM: 0.07,
-      endM: 0.85,
-      opacity: 0.36,
+      lifeS: 1.3,
+      startM: 0.06,
+      endM: 0.7,
+      opacity: 0.32,
+      /** Ticking over, a thread of it: this share of the puff he pulls away with. */
+      idleShare: 0.35,
       /** From the tail: how far across, as a share of the width, and how high, metres. */
       acrossShare: 0.32,
       heightM: 0.24,
@@ -171,6 +173,12 @@ export const DRIVER_LIFE = {
   armOutSteer: 0.35,
   armOutMs: 420,
   sill: [1.22, 1.02, 0.05] as const,
+  /**
+   * With an open roof over him he sits up instead of hanging out: this much
+   * higher once the engine runs, and this far in from the door, so both ears
+   * stand in the wind. His arm stays over the sill.
+   */
+  roof: { liftM: 0.34, inM: 0.07 },
   /** The window goes down this long after the key. */
   windowMs: 900,
   /** Still held up this long after his horn, he sounds it again. */

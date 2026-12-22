@@ -27,6 +27,7 @@ import {
   DRIVE_FEEL,
   DRIVER_LIFE,
   DRIVE_VIEW,
+  COURTESY_CAR,
   CYCLING,
   RIDER,
   HERO_CAR,
@@ -93,7 +94,7 @@ import {
   stepBeat,
   walkUp,
 } from './heroBeats.ts';
-import { drivenRig } from '../vehicles/hero/drivenRig.ts';
+import { drivenRig, openDoor } from '../vehicles/hero/drivenRig.ts';
 
 export interface DriveSeatProps {
   readonly vehicle: DrivableVehicle;
@@ -438,6 +439,7 @@ export function DriveSeat({
      * when he got in; the body is lerped onto the seat by the rig's own
      * settle, which is the same move that sits him on a cushion.
      */
+    drivenRig.door = openDoor(next, beats?.door ?? 0);
     const door = exitSpot(next, kind);
     const seat = seatSpot(next, kind);
     /* A kind with a model in the collection sits on the seat that model
@@ -459,12 +461,19 @@ export function DriveSeat({
             },
             rider,
           );
-    const pose = driverPose(life.current, asked.steer, next.steer, share, hanging.current);
+    const pose = driverPose(
+      life.current,
+      asked.steer,
+      next.steer,
+      share,
+      hanging.current,
+      vehicle.vehicleId === COURTESY_CAR.id,
+    );
     const rest: RestFrame =
       saddle ??
       (hero
         ? shifted(
-            lifted(heroSeatFrame(next), bounce + HERO_CAR.street.seatLiftM),
+            lifted(heroSeatFrame(next), bounce + HERO_CAR.street.seatLiftM + pose.lift),
             pose.shift,
             next.facing,
           )
@@ -530,7 +539,7 @@ export function DriveSeat({
                   tilt: pose.lean,
                   lookAt: {
                     x: stands.x + Math.sin(next.facing + pose.look.yaw) * LOOK_M,
-                    y: LOOK_HEIGHT_M + Math.tan(pose.look.pitch) * LOOK_M,
+                    y: LOOK_HEIGHT_M + pose.lift + Math.tan(pose.look.pitch) * LOOK_M,
                     z: stands.z + Math.cos(next.facing + pose.look.yaw) * LOOK_M,
                   },
                 }),

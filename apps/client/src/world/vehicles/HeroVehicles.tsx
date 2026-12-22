@@ -12,6 +12,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
+  COURTESY_CAR,
   CYCLING,
   HERO_CAR,
   PALETTE,
@@ -89,8 +90,12 @@ function rolledOf(vehicle: DrawnVehicle): number {
 export interface HeroVehiclesProps {
   /** The player's parked vehicles that have a model. */
   readonly parked: readonly DrawnVehicle[];
-  /** The kind and colour of the one being driven, or null on foot. */
-  readonly riding: { readonly kindId: VehicleKindId; readonly colour: string } | null;
+  /** The one being driven, or null on foot. */
+  readonly riding: {
+    readonly vehicleId: string;
+    readonly kindId: VehicleKindId;
+    readonly colour: string;
+  } | null;
   /** Its pose, written every frame by `DriveSeat`. */
   readonly drivenRef: { readonly current: DrawnVehicle | null };
   /** True while the brake is held. */
@@ -208,8 +213,12 @@ export function HeroVehicles({
     () => parked.filter((vehicle) => vehicle.kindId === HERO_CAR.street.kind),
     [parked],
   );
-  const heroDriving =
-    riding !== null && riding.kindId === HERO_CAR.street.kind ? riding.colour : null;
+  const heroColour = riding?.kindId === HERO_CAR.street.kind ? riding.colour : null;
+  const sunroof = riding?.vehicleId === COURTESY_CAR.id;
+  const heroDriving = useMemo(
+    () => (heroColour === null ? null : { colour: heroColour, sunroof }),
+    [heroColour, sunroof],
+  );
 
   const cycles = useMemo(() => parked.filter((vehicle) => vehicle.kindId === 'bicycle'), [parked]);
   const cycling = riding?.kindId === 'bicycle' ? riding.colour : null;

@@ -21,6 +21,14 @@ describe('the driver at the wheel', () => {
     expect(driverPose(AT_EASE, 0, 0, 1, 0).shift).toBe(0);
   });
 
+  it('sits up under an open roof, clear of its edge, and is not hanging out as well', () => {
+    const under = driverPose(AT_EASE, 0, 0, 1, 1, true);
+    expect(under.lift).toBeCloseTo(DRIVER_LIFE.roof.liftM);
+    expect(under.shift).toBeLessThan(0);
+    expect(under.lean).toBe(0);
+    expect(driverPose(AT_EASE, 0, 0, 1, 0, true).lift).toBe(0);
+  });
+
   it('looks in the mirror once when he pulls up, and not every time he creeps', () => {
     let life = AT_EASE;
     for (const speed of [0, 1, 2, 1, 0]) life = stepDriverLife(life, speed, 0.1);

@@ -78,6 +78,18 @@ export const HERO_CAR = {
       rear: { hinge: [0.946, -0.33] as const, reachM: 1.1 },
     },
   },
+  /**
+   * The open roof of the courtesy car (`hero/sunroof.ts`), in the file's own
+   * metres: the hole over the front seats, its rubber edge, and the glass
+   * panel slid back over the roof behind it.
+   */
+  sunroof: {
+    opening: { x0: -0.47, x1: 0.47, z0: -0.6, z1: 0.06 },
+    panel: { z0: -1.2, z1: -0.63, proudM: 0.022 },
+    edge: { lipM: 0.018, proudM: 0.01, deepM: 0.075 },
+    /** Only what is higher than this is roof. */
+    aboveM: 1.3,
+  },
   /** Steering: the wheel's turns lock to lock, as a share of the road wheels' angle. */
   steeringRatio: 14,
   /** The road wheels' largest angle, radians. */

@@ -138,7 +138,7 @@ export function createDriveAir(): DriveAirState {
               endM: e.endM,
               opacity:
                 e.opacity *
-                (0.7 + 0.3 * source.throttle) *
+                (e.idleShare + (1 - e.idleShare) * source.throttle) *
                 (1 - e.thinned * Math.min(1, pace / e.thinnedMps)),
             },
             ago,

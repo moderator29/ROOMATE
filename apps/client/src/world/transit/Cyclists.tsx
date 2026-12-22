@@ -53,6 +53,7 @@ import {
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { BIKE_POINTS, buildBikeKit, steerPivot, steerTurn, type BikeShape } from './bicycles.ts';
 import { BIKE_FLEET } from './bikeFleet.ts';
+import { drivenRig } from '../vehicles/hero/drivenRig.ts';
 
 /** How many bikes the cycle lanes can carry, for sizing the riders' slots. */
 export function bikeCapacity(lanes: readonly TrafficLane[]): number {
@@ -251,6 +252,8 @@ export function Cyclists({
     const clock = clockRef?.current ?? hoursRef.current * CLOCK.secondsPerSimHour;
     const walkers = spotsExcept(source, others.current);
     carPoints(walkers);
+    /* The player's own door, open into their lane: they wait for it, and ring. */
+    if (drivenRig.door !== null) walkers.push(drivenRig.door);
     state.current = stepTraffic(state.current, lanes, dt, {
       hour: hoursRef.current,
       walkers,

@@ -200,6 +200,7 @@ export function ownedKerbVehicles(
         colour: vehicle.colour,
         spin: ((hash >>> 4) % 360) * (Math.PI / 180),
         steer: (((hash >>> 12) % 7) - 3) * 0.055,
+        sunroof: vehicle.id === COURTESY_CAR.id,
       },
     });
   });

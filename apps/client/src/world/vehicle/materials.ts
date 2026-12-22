@@ -101,16 +101,13 @@ export function bodyMaterial(): MeshPhysicalMaterial {
 
 /** Rims take the rim finish as paint; the tyre is rubber. */
 export function wheelMaterial(): MeshPhysicalMaterial {
-  const material = paintMaterial({
+  return paintMaterial({
     paintRoughness: 0.28,
     paintMetalness: 0.85,
     clearcoat: 0.6,
     trimRoughness: 0.88,
     trimMetalness: 0,
   });
-  /* Lying snow does not settle on a wheel that turns, nor under an arch. */
-  material.userData.roomateSnow = true;
-  return material;
 }
 
 export function glassMaterial(): MeshPhysicalMaterial {

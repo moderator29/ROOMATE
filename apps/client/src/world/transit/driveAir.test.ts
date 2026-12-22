@@ -52,7 +52,7 @@ describe('what a car leaves in the air', () => {
     const air = createDriveAir();
     air.step({ ...IDLING, speedMps: 8 }, CAR, 0.6);
     const puffs = air.puffs.filter((puff) => puff.age < puff.life);
-    expect(puffs.length).toBeGreaterThan(3);
+    expect(puffs.length).toBeGreaterThan(2);
     const at = puffs.map((puff) => puff.z).sort((a, b) => a - b);
     for (let i = 1; i < at.length; i += 1)
       expect((at[i] ?? 0) - (at[i - 1] ?? 0)).toBeGreaterThan(0.1);

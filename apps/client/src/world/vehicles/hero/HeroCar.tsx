@@ -33,6 +33,8 @@ export interface HeroCarProps {
   readonly livery: HeroLivery;
   /** Paint over the livery's own: an owned car's colour. */
   readonly paint?: string;
+  /** The roof open, for ears. */
+  readonly sunroof?: boolean;
   /** Read every frame. Absent: parked, doors shut. */
   readonly state?: { readonly current: HeroCarState };
   /** Given the built car, for a lens or a script that needs its nodes. */
@@ -43,6 +45,7 @@ export interface HeroCarProps {
 export function HeroCar({
   livery,
   paint,
+  sunroof = false,
   state,
   rigRef,
   children,
@@ -63,7 +66,7 @@ export function HeroCar({
   /* Before the next frame is drawn, so a car handed from the kerb to the drive is never missing. */
   useLayoutEffect(() => {
     if (source === null) return undefined;
-    const built = buildHeroCar(source, livery, paint);
+    const built = buildHeroCar(source, livery, paint, sunroof);
     poseHeroCar(built, state?.current ?? PARKED);
     setRig(built);
     if (rigRef !== undefined) rigRef.current = built;
@@ -71,7 +74,7 @@ export function HeroCar({
       if (rigRef !== undefined && rigRef.current === built) rigRef.current = null;
       built.dispose();
     };
-  }, [source, livery, paint, rigRef, state]);
+  }, [source, livery, paint, sunroof, rigRef, state]);
 
   useFrame(() => {
     if (rig !== null) poseHeroCar(rig, state?.current ?? PARKED);

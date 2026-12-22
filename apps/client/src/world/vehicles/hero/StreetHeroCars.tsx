@@ -55,18 +55,28 @@ function ParkedHeroCar({
   });
   return (
     <group position={[vehicle.x, 0, vehicle.z]} rotation-y={vehicle.facing}>
-      <HeroCar livery="private" paint={vehicle.colour} state={state} />
+      <HeroCar
+        livery="private"
+        paint={vehicle.colour}
+        sunroof={vehicle.sunroof ?? false}
+        state={state}
+      />
     </group>
   );
 }
 
+export interface DrivenLook {
+  readonly colour: string;
+  readonly sunroof: boolean;
+}
+
 /** The hero car being driven, posed every frame from `DriveSeat`'s answer. */
 function DrivenHeroCar({
-  colour,
+  car,
   drivenRef,
   braking,
 }: {
-  readonly colour: string;
+  readonly car: DrivenLook;
   readonly drivenRef: { readonly current: DrawnVehicle | null };
   readonly braking: boolean;
 }): React.JSX.Element {
@@ -79,6 +89,7 @@ function DrivenHeroCar({
   useEffect(
     () => () => {
       drivenRig.shown = false;
+      drivenRig.door = null;
     },
     [],
   );
@@ -120,7 +131,7 @@ function DrivenHeroCar({
   const [belted, setBelted] = useState(false);
   return (
     <group ref={place}>
-      <HeroCar livery="private" paint={colour} state={state} rigRef={rig}>
+      <HeroCar livery="private" paint={car.colour} sunroof={car.sunroof} state={state} rigRef={rig}>
         {belted ? <CarBelt seat="driver" /> : null}
       </HeroCar>
     </group>
@@ -130,8 +141,8 @@ function DrivenHeroCar({
 export interface StreetHeroCarsProps {
   /** Owned hero-kind cars standing at the kerb. */
   readonly parked: readonly DrawnVehicle[];
-  /** The colour of the hero car being driven, or null when none is. */
-  readonly driving: string | null;
+  /** The hero car being driven, or null when none is. */
+  readonly driving: DrivenLook | null;
   readonly drivenRef: { readonly current: DrawnVehicle | null };
   readonly braking: boolean;
 }
@@ -170,7 +181,7 @@ export function StreetHeroCars({
         />
       ))}
       {driving === null ? null : (
-        <DrivenHeroCar colour={driving} drivenRef={drivenRef} braking={braking} />
+        <DrivenHeroCar car={driving} drivenRef={drivenRef} braking={braking} />
       )}
     </group>
   );

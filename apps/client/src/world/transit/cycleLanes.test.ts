@@ -17,8 +17,12 @@ import {
   stepTraffic,
   tightestGap,
   trafficJunctions,
+  vehiclePose,
 } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
+import { HOME_LANDMARK } from '../marketRowLayout.ts';
+import { openDoor } from '../vehicles/hero/drivenRig.ts';
+import { ownedKerbVehicles, withCourtesyCar } from './parked.ts';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { signalNodesOf } from '../road/signalNodes.ts';
@@ -101,5 +105,52 @@ describe('the bikes on them', () => {
     expect(corridorGap(vehicle, [{ x: 0, z: ahead, facing: Math.PI / 2 }])).toBeLessThan(5);
     /* Someone on foot beside it, with no lane of their own, still counts. */
     expect(corridorGap(vehicle, [{ x: cycle - car, z: ahead }])).toBeLessThan(5);
+  });
+});
+
+describe('a car door opened into the cycle lane', () => {
+  it('is waited for, and ridden past once it is shut', () => {
+    const kerb = ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, withCourtesyCar([])).at(-1);
+    if (kerb === undefined) throw new Error('no courtesy car');
+    const { x, z, facing } = kerb.drawn;
+    const door = openDoor({ x, z, facing }, 1);
+    if (door === null) throw new Error('the door is shut');
+    const dt = 1 / 20;
+    const half = vehicleKind('bicycle').length / 2;
+    const ride = (shutAt: number): { through: number; waited: number; after: number } => {
+      let state = seedTraffic(createTraffic('door'), cycleLanes, 8, BIKE_FLEET);
+      const waits = new Map<number, number>();
+      let [through, after] = [0, 0];
+      for (let t = 0; t < 90; t += dt) {
+        const open = t < shutAt;
+        const was = new Map(state.vehicles.map((v) => [v.id, v] as const));
+        state = stepTraffic(state, cycleLanes, dt, {
+          hour: 8,
+          fleet: BIKE_FLEET,
+          walkers: open ? [door] : [],
+        });
+        for (const bike of state.vehicles) {
+          const lane = cycleLanes.find((l) => l.id === bike.laneId);
+          const before = was.get(bike.id);
+          if (lane === undefined || before === undefined) continue;
+          const pose = vehiclePose(lane, bike);
+          if (Math.abs(pose.z - door.z) > 1.2 || Math.cos(pose.facing - facing) < 0.9) continue;
+          const toDoor = (a: { x: number }): number => (door.x - a.x) * Math.sin(facing) - half;
+          const last = toDoor(vehiclePose(lane, before));
+          const now = toDoor(pose);
+          if (last >= 0 && now < 0) {
+            if (open) through += 1;
+            else after += 1;
+          }
+          if (open && now > 0 && now < 4 && bike.speedMps < 0.1)
+            waits.set(bike.id, (waits.get(bike.id) ?? 0) + dt);
+        }
+      }
+      return { through, waited: Math.max(0, ...waits.values()), after };
+    };
+    const { through, waited, after } = ride(60);
+    expect(through).toBe(0);
+    expect(waited).toBeGreaterThan(3);
+    expect(after).toBeGreaterThan(0);
   });
 });

@@ -34,12 +34,15 @@ export interface DriverPose {
   readonly lean: number;
   /** How far along the seat to his door he has shifted, metres. */
   readonly shift: number;
+  /** How far he sits up out of the seat, metres. */
+  readonly lift: number;
 }
 
 /**
  * `asked` is the wheel the thumb wants and `share` how near flat out he is.
  * The look follows the thumb and the lean follows the car, so the head leads.
- * `out` is how far he has hung himself out of his window, 0 to 1.
+ * `out` is how far he has settled into his way of driving, 0 to 1: out of the
+ * window, or under an open roof sat up with his ears through it.
  */
 export function driverPose(
   life: DriverLife,
@@ -47,10 +50,14 @@ export function driverPose(
   steer: number,
   share: number,
   out = 0,
+  roof = false,
 ): DriverPose {
   const look =
     life.mirror > 0
       ? { yaw: -L.mirrorYaw, pitch: L.mirrorPitch }
       : { yaw: asked * L.lookYaw + out * (1 - share) * (1 - Math.abs(asked)) * L.outYaw, pitch: 0 };
-  return { look, lean: steer * share * L.leanRad + out * L.outRad, shift: out * L.outM };
+  const lean = steer * share * L.leanRad;
+  return roof
+    ? { look, lean: lean * 0.4, shift: -out * L.roof.inM, lift: out * L.roof.liftM }
+    : { look, lean: lean + out * L.outRad, shift: out * L.outM, lift: 0 };
 }

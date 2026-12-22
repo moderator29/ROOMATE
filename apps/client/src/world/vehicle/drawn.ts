@@ -38,6 +38,8 @@ export interface DrawnVehicle {
   readonly bounce?: number;
   /** A bicycle's cranks, radians, 0 with the left pedal up. */
   readonly crank?: number;
+  /** Its roof stands open (the courtesy car's does). */
+  readonly sunroof?: boolean;
   /** Lamps; dark and parked when left out. */
   readonly lamps?: VehicleLamps;
   /**

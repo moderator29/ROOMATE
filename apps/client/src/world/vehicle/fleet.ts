@@ -51,6 +51,7 @@ import {
   wheelMaterial,
 } from './materials.ts';
 import { loadStreetCars, ModelLayer } from './modelLayer.ts';
+import { CarSnowTexels, neverSnowed, topOf } from './carSnow.ts';
 import { Riders } from './riders.ts';
 import { VehicleMarks } from './marks.ts';
 import { VehicleGlow } from './glow.ts';
@@ -116,6 +117,8 @@ interface KindIds {
   readonly rim: Color;
   readonly length: number;
   readonly width: number;
+  /** The top of the bodywork, metres. */
+  readonly height: number;
 }
 
 const position = new Vector3();
@@ -185,6 +188,8 @@ export class VehicleFleet {
     readonly wheels: readonly number[];
   }[] = [];
   private readonly materials: readonly Material[];
+  /** The snow on the built bodies, and on the modelled ones. */
+  private readonly snow: CarSnowTexels;
   /** The real modelled cars, once their file has streamed in. */
   private models: ModelLayer | null = null;
   private environment: Texture | null = null;
@@ -201,6 +206,9 @@ export class VehicleFleet {
     const fur = new MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
     const top = new MeshStandardMaterial({ roughness: 0.85 });
     this.materials = [body, glass, lamps, wheel, shadow, fur, top];
+    this.snow = new CarSnowTexels(capacity);
+    this.snow.layOn(body);
+    neverSnowed(glass, lamps, wheel, fur, top);
     this.riders = new Riders(capacity, fur, top);
     this.marks = new VehicleMarks(capacity);
     this.glow = new VehicleGlow(capacity);
@@ -306,6 +314,7 @@ export class VehicleFleet {
       rim: new Color(VEHICLE_LOOK.rims[near.rim]),
       length: kind.length,
       width: kind.width,
+      height: topOf(near.body),
     });
   }
 
@@ -484,6 +493,7 @@ export class VehicleFleet {
         this.hideBuilt(slot);
         const modelLod = away < VEHICLE_FINISH.detailM * this.detail ? 'near' : 'far';
         this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
+        this.models.lay(slot, model, vehicle);
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
         this.writeDriver(slot, vehicle, away);
@@ -494,6 +504,7 @@ export class VehicleFleet {
 
       this.place(this.body, ids.body, kind.body[lod], vehicleMatrix);
       this.body.mesh.setColorAt(ids.body, paint.set(vehicle.colour));
+      this.snow.write(ids.body, vehicle, kind.height);
       if (kind.glass === null) this.glass.mesh.setVisibleAt(ids.glass, false);
       else this.place(this.glass, ids.glass, kind.glass[lod], vehicleMatrix);
       if (kind.lamps === null) this.lamps.mesh.setVisibleAt(ids.lamps, false);
@@ -571,6 +582,7 @@ export class VehicleFleet {
   dispose(): void {
     this.disposed = true;
     this.models?.dispose();
+    this.snow.dispose();
     this.body.mesh.dispose();
     this.glass.mesh.dispose();
     this.lamps.mesh.dispose();

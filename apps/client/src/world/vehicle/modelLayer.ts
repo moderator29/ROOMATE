@@ -27,6 +27,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { CarSnowTexels, neverSnowed, topOf } from './carSnow.ts';
+import type { DrawnVehicle } from './drawn.ts';
 import { STREET_CARS_URL, VEHICLE_FINISH } from '@roomate/content';
 
 export type CarLod = 'near' | 'far';
@@ -77,8 +79,8 @@ function finished(name: string, from: Material): Material {
       clearcoatRoughness: VEHICLE_FINISH.clearcoatRoughness,
     });
   }
-  /* Said to be covered already, so the weather lays no snow on the seats (`winter/snowCover.ts`). */
-  if (name === 'cabin') from.userData['roomateSnow'] = true;
+  /* The paint alone takes snow, by its own rule (`carSnow.ts`). */
+  neverSnowed(from);
   if (!(from instanceof MeshStandardMaterial)) return from;
   if (name === 'glass') {
     from.color.set(VEHICLE_FINISH.glassColour);
@@ -143,10 +145,19 @@ export class ModelLayer {
   private readonly lamps: MeshStandardMaterial | null;
   readonly cars: ReadonlySet<string>;
   private readonly source: StreetCars;
+  private readonly snow: CarSnowTexels;
+  private readonly heights = new Map<string, number>();
 
   constructor(capacity: number, source: StreetCars) {
     this.source = source;
     this.cars = new Set(source.cars.keys());
+    this.snow = new CarSnowTexels(capacity);
+    const paint = source.materials.get('paint');
+    if (paint !== undefined) this.snow.layOn(paint);
+    for (const [car, parts] of source.cars) {
+      const shell = parts.near.get('paint');
+      if (shell !== undefined) this.heights.set(car, topOf(shell));
+    }
     for (const [name, material] of source.materials) {
       let vertices = 0;
       let indices = 0;
@@ -205,6 +216,12 @@ export class ModelLayer {
     }
   }
 
+  /** The snow lying on the car in a slot. */
+  lay(slot: number, car: string, vehicle: DrawnVehicle): void {
+    const instance = this.paint?.instances[slot];
+    if (instance !== undefined) this.snow.write(instance, vehicle, this.heights.get(car) ?? 1.5);
+  }
+
   /** A car's near parts, for measuring where its plates go. */
   partsOf(car: string): readonly BufferGeometry[] {
     const parts = this.source.cars.get(car);
@@ -234,6 +251,7 @@ export class ModelLayer {
   }
 
   dispose(): void {
+    this.snow.dispose();
     for (const batch of this.batches) batch.mesh.dispose();
   }
 }

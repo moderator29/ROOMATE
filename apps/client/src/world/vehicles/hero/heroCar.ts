@@ -34,6 +34,7 @@ import {
   PlaneGeometry,
   type Texture,
 } from 'three';
+import { cutOpening, sunroofParts } from './sunroof.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
@@ -399,15 +400,26 @@ function roofSign(): Mesh {
   return mesh;
 }
 
+const opened = new WeakMap<BufferGeometry, BufferGeometry>();
+
+/** A part of the shell with the roof open, cut once for every car that has it. */
+function openRoof(whole: BufferGeometry): BufferGeometry {
+  const { opening, aboveM } = HERO_CAR.sunroof;
+  const cut = opened.get(whole) ?? cutOpening(whole, opening, aboveM);
+  opened.set(whole, cut);
+  return cut;
+}
+
 /** Build one hero car from the loaded file. */
 /**
  * The car, built. `paintColour` overrides the livery's paint: an owned car
- * wears the colour its owner bought.
+ * wears the colour its owner bought. `sunroof` opens the roof (`sunroof.ts`).
  */
 export function buildHeroCar(
   source: HeroCarSource,
   livery: HeroLivery,
   paintColour?: string,
+  sunroof = false,
 ): HeroCarRig {
   const scale = HERO_CAR.scale;
   const root = new Group();
@@ -499,17 +511,44 @@ export function buildHeroCar(
   /* The static shell. */
   for (const [name, mesh] of source.parts) {
     if (!name.startsWith('body.')) continue;
-    const part = new Mesh(mesh.geometry, materialOf(name, mesh.material));
+    const part = new Mesh(
+      sunroof ? openRoof(mesh.geometry) : mesh.geometry,
+      materialOf(name, mesh.material),
+    );
     part.name = name;
     part.castShadow = !name.endsWith('.glass');
     part.receiveShadow = true;
     shell.add(part);
+  }
+  const roof = source.parts.get('body.paint');
+  if (sunroof && roof !== undefined) {
+    const { meshes } = sunroofParts(roof.geometry);
+    for (const mesh of meshes) {
+      shell.add(mesh);
+      owned.push(mesh.geometry, mesh.material as Material);
+    }
   }
 
   /* The cabin. */
   const cabin = new Group();
   cabin.name = 'cabin';
   cabinMeshes(buildCabin(), cabin, materials);
+  if (sunroof) {
+    const { opening, aboveM } = HERO_CAR.sunroof;
+    /* The lining is in the design frame, the shell in the file's. */
+    const hole = {
+      x0: opening.x0 * scale,
+      x1: opening.x1 * scale,
+      z0: opening.z0 * scale,
+      z1: opening.z1 * scale,
+    };
+    for (const lining of cabin.children) {
+      if (!(lining instanceof Mesh)) continue;
+      const whole = lining.geometry as BufferGeometry;
+      lining.geometry = cutOpening(whole, hole, aboveM * scale);
+      whole.dispose();
+    }
+  }
   const t = cabinTextures();
   const dials = face(t.dials, DIALS_MOUNT.size[0], DIALS_MOUNT.size[1], 0.9);
   dials.position.set(...DIALS_MOUNT.at);

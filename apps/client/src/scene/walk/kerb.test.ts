@@ -8,7 +8,9 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CHARACTERS, KERB, MOVEMENT, STAND_IN_MODEL } from '@roomate/content';
 import { loadFile } from '../clips/posedBody.testkit.ts';
 import type { GroundHeight } from '@roomate/world';
+import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import { marketRowGround } from '../../world/marketRowSolid.ts';
+import { frontSteps } from '../../world/road/frontSteps.ts';
 import { createStand, stepStand } from './ground.ts';
 import { createWalker, heldAt, type WalkFrame } from './walkHarness.testkit.ts';
 
@@ -72,6 +74,17 @@ describe('Market Row', () => {
       stepStand(stand, { x: -18.32, z, facing: 0, speed: 0 }, ground, 1 / 60);
     expect(at(18)).toBeCloseTo(KERB.height, 3);
     expect(at(21)).toBe(0);
+  });
+
+  it('has him up on every front step, not in the stone', () => {
+    const ground = marketRowGround();
+    const steps = frontSteps(MARKET_ROW_LAYOUT);
+    expect(steps).toHaveLength(5);
+    for (const { wall, outM, top } of steps) {
+      /* Just inside the front of each step, where the next one up has not begun. */
+      const at = outM - 0.05;
+      expect(ground(wall.x + Math.sin(wall.yaw) * at, wall.z + Math.cos(wall.yaw) * at)).toBe(top);
+    }
   });
 });
 

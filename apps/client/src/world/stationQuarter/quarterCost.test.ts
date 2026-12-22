@@ -2,14 +2,17 @@
  * What the station quarter costs to draw, counted from what it builds, from
  * everywhere a raccoon could stand in it: the platform, the two streets, the
  * lanes behind them and the street under the line. 1,900,000 triangles until
- * 22 December, a good third of them bars and sills nobody could make out.
+ * 22 December, half of them trees behind a hill and most of the rest bars and
+ * sills nobody could make out.
  */
 
 import type { BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
-import { STATION_QUARTER as Q } from '@roomate/content';
+import { STATION_QUARTER as Q, STATION_QUARTER_LAND } from '@roomate/content';
+import { buildLand } from '../districts/Landforms.tsx';
 import { streetTiles } from '../districts/StreetBlocks.tsx';
 import { QUARTER_LOOK, quarterLots, quarterParts } from './Quarter.tsx';
+import { RIDGES } from './StationQuarter.tsx';
 import { viaductParts } from './Viaduct.tsx';
 
 /** The most its own building, street and railway may be, before trains, trees and people. */
@@ -57,5 +60,13 @@ describe('Kestrel Rise', () => {
       for (const z of [-Q.backFrontZ, Q.backFrontZ])
         expect((z - back) * lot.face).toBeGreaterThan(0);
     }
+  });
+
+  it('has a wooded ridge either side for a tenth of what it cost', () => {
+    const { ground, crowns } = buildLand(STATION_QUARTER_LAND, RIDGES);
+    /* Twenty triangles a crown at `detail` nought. */
+    const cost = (ground.index?.count ?? 0) / 3 + crowns.length * 20;
+    expect(crowns.length).toBeGreaterThan(600);
+    expect(cost).toBeLessThan(60_000);
   });
 });

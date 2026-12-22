@@ -17,7 +17,7 @@ import { Crowd } from '../life/Crowd.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
-import { Landforms } from '../districts/Landforms.tsx';
+import { Landforms, type CrownDraw } from '../districts/Landforms.tsx';
 import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { Train } from '../rail/Train.tsx';
@@ -36,6 +36,21 @@ const TRACKS = [
   { z: Q.trackZ, direction: 0, heading: 1, side: -1 },
   { z: -Q.trackZ, direction: 1, heading: -1, side: 1 },
 ] as const;
+
+/**
+ * The ridges stand 230 metres off and more: one crown for a clump of trees,
+ * and none behind the crest. They were ten thousand crowns, 800,000
+ * triangles, most of them on the far side of the hill.
+ */
+export const RIDGES: CrownDraw = {
+  share: 0.22,
+  detail: 0,
+  groundStep: 14,
+  clump: 1.9,
+  eyes: [Q.lotsFrom, 0, Q.lotsTo].flatMap((x) =>
+    [-Q.backFrontZ, 0, Q.backFrontZ].map((z) => [x, PLATFORM_TOP + 3, z] as const),
+  ),
+};
 
 function platformSpots(): PersonSpot[] {
   const out: PersonSpot[] = [];
@@ -112,7 +127,7 @@ function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): Re
       <SkyDome hours={hours} tier="mid" />
       <SeaEnvironment hours={hours} />
       <DistrictLight hours={hours} fogNear={Q.fog.near} fogFar={Q.fog.far} />
-      <Landforms specs={STATION_QUARTER_LAND} />
+      <Landforms specs={STATION_QUARTER_LAND} crowns={RIDGES} />
       <Viaduct night={night} />
       <Quarter night={night} />
       <group position-y={PLATFORM_TOP}>

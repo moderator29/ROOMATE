@@ -7,10 +7,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import {
+  BackSide,
   Euler,
   InstancedMesh,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
   SRGBColorSpace,
@@ -34,7 +36,7 @@ import {
 } from './crateShapes.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
-import type { PorterFrame } from './frame.ts';
+import { BOARD, type PorterFrame } from './frame.ts';
 
 const MOST_CRATES = 64;
 const MOST_EACH = 32;
@@ -77,9 +79,6 @@ const BACK_ROW: readonly {
   { load: 'apples', x: -0.28, up: 2, turn: 0.1 },
   { load: 'lemons', x: 0.32, up: 3, turn: 0.06 },
 ];
-
-/** The board as it rests between his ears, a little under where the rules hold it. */
-const BOARD_SITS = PORTER.trayHeight - 0.14;
 
 const m = new Matrix4();
 const q = new Quaternion();
@@ -184,6 +183,8 @@ export function Loads({
   const wood = useLoader(TextureLoader, '/assets/textures/pbr/oak-light/1k/color.webp');
   const duck = useAssetGLTF('/assets/gallery/ph-rubber-duck-toy/ph-rubber-duck-toy.glb').scene;
   const rings = useRef<Group>(null);
+  const edges = useRef<Group>(null);
+  const shades = useRef<Group>(null);
   const flock = useRef<Group>(null);
   /** The tower as it was when he started putting it down, a van at a time. */
   const carried = useRef<(readonly PorterHeld[])[]>([]);
@@ -285,7 +286,7 @@ export function Loads({
     const tower = (held: readonly PorterHeld[], sx: number, lean: number): void => {
       held.forEach((one, i) => {
         const place = porterPlace({ x: sx, held, lean }, i);
-        const y = BOARD_SITS + (place.y - PORTER.trayHeight) * squash;
+        const y = BOARD.sits + (place.y - PORTER.trayHeight) * squash;
         put(
           one.load,
           place.x,
@@ -325,6 +326,8 @@ export function Loads({
 
     /* In the air. */
     const landing = rings.current?.children ?? [];
+    const rims = edges.current?.children ?? [];
+    const darks = shades.current?.children ?? [];
     let ring = 0;
     if (state.phase === 'van') {
       for (let i = state.next; i < state.throws.length; i += 1) {
@@ -339,7 +342,24 @@ export function Loads({
         const out = place.x - 0.3 * now.throwSide * (1 - smooth(clamp01(place.share / 0.4)));
         put(one.load, out, place.y, z, tumble * -1.6, tumble * 0.8, tumble * 0.5);
         const mark = landing[ring];
+        const rim = rims[ring];
+        const dark = darks[ring];
         ring += 1;
+        if (rim !== undefined) {
+          rim.visible = one.load !== 'duck';
+          rim.position.set(out, place.y, z);
+          rim.rotation.set(tumble * -1.6, tumble * 0.8, tumble * 0.5);
+        }
+        if (dark !== undefined) {
+          /* Its shadow gathers on the floor as it comes down. */
+          const near = smooth(clamp01(place.share / 0.8));
+          dark.visible = true;
+          dark.position.set(one.landsAt, 0.01, 0);
+          dark.scale.setScalar(0.35 + 0.65 * near);
+          if (dark instanceof Mesh && dark.material instanceof MeshBasicMaterial) {
+            dark.material.opacity = 0.18 + 0.5 * near;
+          }
+        }
         if (mark !== undefined) {
           const close = clamp01(place.share / 0.75);
           mark.visible = true;
@@ -349,8 +369,9 @@ export function Loads({
       }
     }
     for (; ring < landing.length; ring += 1) {
-      const mark = landing[ring];
-      if (mark !== undefined) mark.visible = false;
+      for (const one of [landing[ring], rims[ring], darks[ring]]) {
+        if (one !== undefined) one.visible = false;
+      }
     }
 
     /* On the floor, or getting there. */
@@ -386,7 +407,7 @@ export function Loads({
         state.held.length === 0 && Math.abs(state.speed) > 0.2
           ? Math.sin(clock.elapsedTime * 18) * 0.008
           : 0;
-      board.position.set(state.x, BOARD_SITS - 0.018 + bob - now.bounce * 0.03, 0);
+      board.position.set(state.x, BOARD.sits - 0.018 + bob - now.bounce * 0.03, 0);
       board.rotation.z = -state.lean;
     }
   });
@@ -396,15 +417,49 @@ export function Loads({
       {stock.all().map((mesh) => (
         <primitive key={mesh.uuid} object={mesh} />
       ))}
-      <mesh name="board" castShadow receiveShadow>
-        <boxGeometry args={[CRATE.width + 0.08, 0.035, CRATE.depth - 0.02]} />
-        <meshStandardMaterial map={materials.wood.map} color="#b98a55" roughness={0.7} />
-      </mesh>
+      {/* A plank with a grip hung from each end: what his paws are actually holding. */}
+      <group name="board">
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * BOARD.gripOut, 0, 0]}>
+            <mesh position-y={-BOARD.gripDown / 2} castShadow>
+              <cylinderGeometry args={[0.011, 0.011, BOARD.gripDown, 6]} />
+              <meshStandardMaterial color="#d9c39a" roughness={0.9} />
+            </mesh>
+            <mesh position-y={-BOARD.gripDown} rotation-x={Math.PI / 2} castShadow>
+              <cylinderGeometry args={[0.024, 0.024, 0.15, 10]} />
+              <meshStandardMaterial color="#c8472f" roughness={0.6} />
+            </mesh>
+          </group>
+        ))}
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[CRATE.width + 0.08, 0.035, CRATE.depth - 0.02]} />
+          <meshStandardMaterial map={materials.wood.map} color="#b98a55" roughness={0.7} />
+        </mesh>
+      </group>
       <group ref={flock}>
         {ducks.map((one) => (
           <group key={one.uuid} visible={false}>
             <primitive object={one} scale={duckFit.scale} position-y={duckFit.lift} />
           </group>
+        ))}
+      </group>
+      {/* A lit edge round whatever is in the air: the one thing to watch stands off the hall behind it. */}
+      <group ref={edges}>
+        {[0, 1, 2].map((i) => (
+          <group key={i} visible={false}>
+            <mesh position-y={CRATE.height / 2 + 0.012}>
+              <boxGeometry args={[CRATE.width + 0.04, CRATE.height + 0.05, CRATE.depth + 0.04]} />
+              <meshBasicMaterial color="#fff2cc" side={BackSide} toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <group ref={shades}>
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} rotation-x={-Math.PI / 2} visible={false}>
+            <circleGeometry args={[0.3, 32]} />
+            <meshBasicMaterial color="#0a0c16" transparent opacity={0} depthWrite={false} />
+          </mesh>
         ))}
       </group>
       <group ref={rings}>

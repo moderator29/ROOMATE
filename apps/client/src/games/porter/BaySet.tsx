@@ -23,8 +23,14 @@ import {
 } from 'three';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
-import { doorTexture, floorTexture, signTexture, skyTexture } from './bayTextures.ts';
-import { VAN, WALL_Z, bayShapes } from './bayShapes.ts';
+import {
+  doorTexture,
+  floorTexture,
+  signTexture,
+  skyTexture,
+  windowTexture,
+} from './bayTextures.ts';
+import { VAN, WALL_Z, bayShapes, windowShape } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 
 const FLOOR = '/assets/textures/pbr/paving-slabs/1k';
@@ -96,7 +102,7 @@ function Floor(): React.JSX.Element {
 }
 
 function Shell(): React.JSX.Element {
-  const shapes = useMemo(() => bayShapes(), []);
+  const shapes = useMemo(() => ({ ...bayShapes(), windows: windowShape() }), []);
   const signs = useMemo(
     () => ({
       sky: skyTexture(),
@@ -104,6 +110,7 @@ function Shell(): React.JSX.Element {
       left: doorTexture('left'),
       right: doorTexture('right'),
       floor: floorTexture(),
+      windows: windowTexture(),
     }),
     [],
   );
@@ -131,13 +138,16 @@ function Shell(): React.JSX.Element {
       <mesh geometry={shapes.light}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
+      <mesh geometry={shapes.windows}>
+        <meshBasicMaterial map={signs.windows} toneMapped={false} />
+      </mesh>
       <mesh position={[0, 3.86, WALL_Z + 0.44]}>
         <planeGeometry args={[4.9, 0.766]} />
         <meshStandardMaterial
           map={signs.hall}
           emissiveMap={signs.hall}
           emissive="#ffffff"
-          emissiveIntensity={0.55}
+          emissiveIntensity={0.34}
           roughness={0.6}
         />
       </mesh>
@@ -191,7 +201,7 @@ function Bulbs(): React.JSX.Element {
   useEffect(
     () => () => {
       bulbs.geometry.dispose();
-      (bulbs.material as MeshBasicMaterial).dispose();
+      (bulbs.material).dispose();
       bulbs.dispose();
       for (const one of wire) one.dispose();
     },
@@ -289,7 +299,7 @@ export function BaySet(): React.JSX.Element {
       <Bulbs />
       <Dress asset="kit-market-pallet-stack" at={[2.75, 0, -1.7]} tall={0.62} turn={0.2} />
       <Dress asset="kit-market-crates-produce" at={[-2.95, 0, -1.2]} tall={0.75} turn={0.5} />
-      <Dress asset="kit-market-flower-buckets" at={[-1.72, 0, 1.15]} tall={0.62} turn={0.6} />
+      <Dress asset="kit-market-flower-buckets" at={[-2.35, 0, 0.35]} tall={0.62} turn={0.6} />
       <Dress asset="kit-market-keeper-thermos" at={[1.62, 0, 0.75]} tall={0.5} turn={-0.5} />
       {wide ? (
         <>

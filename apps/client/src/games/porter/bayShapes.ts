@@ -11,6 +11,7 @@ import {
   CylinderGeometry,
   ExtrudeGeometry,
   Shape,
+  ShapeGeometry,
   SphereGeometry,
   TorusGeometry,
   type BufferGeometry,
@@ -26,6 +27,8 @@ export type BayFinish = 'matte' | 'gloss' | 'metal' | 'light';
 export const VAN = { back: -2.3, bed: 0.8, width: 2.5, top: 3.0, long: 3.4 } as const;
 /** The wall of the hall. */
 export const WALL_Z = -6.2;
+
+const WINDOWS = [-11.4, -9.5, -7.6, -5.7, -3.8, -1.9, 0, 1.9, 3.8, 5.7, 7.6, 9.5, 11.4] as const;
 
 class Bay {
   private readonly parts: Record<BayFinish, BufferGeometry[]> = {
@@ -76,6 +79,30 @@ function arch(w: number, h: number, deep: number): BufferGeometry {
   return new ExtrudeGeometry(s, { depth: deep, bevelEnabled: false, curveSegments: 14 });
 }
 
+/** Every arch's glass as one shape, neighbours showing different halves of the hall inside. */
+export function windowShape(): BufferGeometry {
+  const w = 1.22;
+  const h = 1.72;
+  return mergeGeometries(
+    WINDOWS.map((x, i) => {
+      const s = new Shape();
+      s.moveTo(-w / 2, 0);
+      s.lineTo(-w / 2, h - w / 2);
+      s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true);
+      s.lineTo(w / 2, 0);
+      const pane = new ShapeGeometry(s, 14);
+      const at = pane.getAttribute('position');
+      const uv = pane.getAttribute('uv');
+      for (let p = 0; p < at.count; p += 1) {
+        const across = (at.getX(p) + w / 2) / w;
+        uv.setXY(p, ((i % 2) + 0.04 + across * 0.92) / 2, at.getY(p) / h);
+      }
+      pane.translate(x, 4.82, WALL_Z + 0.15);
+      return pane;
+    }),
+  );
+}
+
 function hall(bay: Bay): void {
   const z = WALL_Z;
   const { stone, stoneDark, glass, frame } = LOOK;
@@ -93,18 +120,13 @@ function hall(bay: Bay): void {
   bay.box('matte', stoneDark, [0, 3.5, z - 0.42], [32, 7, 0.1], 0);
   bay.box('matte', stone, [0, 7.12, z], [32, 0.24, 0.8], 0.03, 1.08);
   bay.box('matte', stoneDark, [0, 6.92, z + 0.05], [32, 0.12, 0.6], 0.02);
-  for (const x of [-11.4, -9.5, -7.6, -5.7, -3.8, -1.9, 0, 1.9, 3.8, 5.7, 7.6, 9.5, 11.4]) {
+  for (const x of WINDOWS) {
     /* The lit arch, its stone surround and its glazing bars. */
     bay.add('matte', arch(1.5, 1.95, 0.12), stone, [x, 4.72, z], 1.12);
-    bay.add('light', arch(1.22, 1.72, 0.05), glass, [x, 4.82, z + 0.1], 0.95);
     for (const at of [-0.3, 0, 0.3]) {
       bay.box('metal', frame, [x + at, 5.6, z + 0.18], [0.035, 1.6, 0.05], 0);
     }
     for (const at of [5.15, 5.6]) bay.box('metal', frame, [x, at, z + 0.18], [1.2, 0.035, 0.05], 0);
-    /* Inside, behind the glass: the upper gallery's rail, and a lamp. */
-    bay.box('light', glass, [x, 5.0, z + 0.155], [1.2, 0.36, 0.01], 0, 0.42);
-    bay.add('light', new SphereGeometry(0.15, 12, 9), LOOK.bulb, [x + 0.15, 5.86, z + 0.06], 1.7);
-    bay.box('light', glass, [x + 0.15, 6.2, z + 0.155], [0.02, 0.5, 0.01], 0, 0.3);
     bay.box('matte', stone, [x, 4.7, z + 0.12], [1.62, 0.12, 0.4], 0.02, 1.1);
   }
   /* Ground floor: shutters down either side, one up behind the van. */
@@ -226,6 +248,32 @@ function van(bay: Bay): void {
   }
 }
 
+/** The porter's own lamp: a battered yellow flood on three legs, pointed at the job. */
+export const LAMP = { x: -1.44, y: 1.2, z: 1.25 } as const;
+
+function lamp(bay: Bay): void {
+  const { x, y, z } = LAMP;
+  for (let i = 0; i < 3; i += 1) {
+    const round = (i / 3) * Math.PI * 2 + 0.5;
+    const leg = new CylinderGeometry(0.014, 0.014, 0.84, 7);
+    leg.translate(0, -0.42, 0);
+    leg.rotateX(0.36);
+    leg.rotateY(round);
+    bay.add('metal', leg, LOOK.vanDark, [x, 0.79, z]);
+  }
+  bay.add('metal', new CylinderGeometry(0.018, 0.018, 0.5, 8), '#aab2b8', [x, 0.95, z]);
+  /* The head, turned in towards him and a little up at the stack. */
+  const turned = (g: BufferGeometry): BufferGeometry => {
+    g.rotateX(-0.12);
+    g.rotateY(Math.PI - 0.88);
+    return g;
+  };
+  bay.add('gloss', turned(new RoundedBoxGeometry(0.36, 0.26, 0.1, 2, 0.025)), '#e8a91c', [x, y, z]);
+  const glass = new BoxGeometry(0.3, 0.2, 0.012);
+  glass.translate(0, 0, 0.056);
+  bay.add('light', turned(glass), '#fff3d6', [x, y, z], 1.9);
+}
+
 function floorThings(bay: Bay): void {
   /* The bay's painted lines, worn, and a drain. */
   for (const side of [-1, 1] as const) {
@@ -258,5 +306,6 @@ export function bayShapes(): Record<BayFinish, BufferGeometry> {
   hall(bay);
   van(bay);
   floorThings(bay);
+  lamp(bay);
   return bay.done();
 }

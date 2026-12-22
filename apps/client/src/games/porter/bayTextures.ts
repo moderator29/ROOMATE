@@ -119,3 +119,96 @@ export function floorTexture(): CanvasTexture {
     }
   });
 }
+
+/**
+ * Inside the hall, seen from the bay: the iron roof, its lamps, the bunting,
+ * a gallery of stock, and the early shift at their stalls. Two panes side by
+ * side, so neighbouring windows differ.
+ */
+export function windowTexture(): CanvasTexture {
+  return canvas(512, 360, (c) => {
+    const glow = c.createRadialGradient(256, 210, 30, 256, 200, 330);
+    glow.addColorStop(0, '#ffdc98');
+    glow.addColorStop(0.55, '#ee9f47');
+    glow.addColorStop(1, '#a4572a');
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 512, 360);
+    c.strokeStyle = '#7d3f1e';
+    c.lineWidth = 5;
+    for (let x = -40; x < 560; x += 64) {
+      c.beginPath();
+      c.moveTo(x, 78);
+      c.lineTo(x + 32, 34);
+      c.lineTo(x + 64, 78);
+      c.stroke();
+    }
+    c.fillStyle = '#7d3f1e';
+    c.fillRect(0, 76, 512, 8);
+    /* The gallery: a rail, and jars and sacks behind it. */
+    const jars = ['#8f2f22', '#5f7a35', '#c98a2b', '#6f4326'] as const;
+    for (let x = 6; x < 512; x += 22) {
+      const tall = 20 + ((x * 13) % 24);
+      c.fillStyle = jars[(x * 7) % jars.length] ?? jars[0];
+      c.fillRect(x, 222 - tall, 16, tall);
+    }
+    c.fillStyle = '#7d3f1e';
+    c.fillRect(0, 222, 512, 9);
+    /* Two striped stalls under it. */
+    for (const [at, colour] of [
+      [34, '#b8392a'],
+      [300, '#1f6b5e'],
+    ] as const) {
+      for (let i = 0; i < 8; i += 1) {
+        c.fillStyle = i % 2 === 0 ? colour : '#fff0d2';
+        c.beginPath();
+        c.moveTo(at + 14 + i * 18, 262);
+        c.lineTo(at + 32 + i * 18, 262);
+        c.lineTo(at + 26 + i * 21, 296);
+        c.lineTo(at + 5 + i * 21, 296);
+        c.fill();
+      }
+      c.fillStyle = '#5a2f18';
+      c.fillRect(at, 326, 176, 34);
+    }
+    /* The early shift: three pairs of ears. */
+    c.fillStyle = '#4a2817';
+    for (const [x, y] of [
+      [212, 304],
+      [118, 312],
+      [452, 306],
+    ] as const) {
+      c.beginPath();
+      c.ellipse(x, y, 21, 17, 0, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.ellipse(x, y + 42, 25, 30, 0, 0, Math.PI * 2);
+      c.fill();
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(x + side * 20, y - 4);
+        c.lineTo(x + side * 19, y - 26);
+        c.lineTo(x + side * 4, y - 14);
+        c.fill();
+      }
+    }
+    /* Lamps on their wires, and bunting between them. */
+    for (const x of [88, 214, 344, 470]) {
+      c.fillStyle = '#7d3f1e';
+      c.fillRect(x - 1, 84, 3, 44);
+      c.fillStyle = '#fff6d8';
+      c.beginPath();
+      c.arc(x, 138, 14, 0, Math.PI * 2);
+      c.fill();
+    }
+    const flags = ['#c8472f', '#fff0d2', '#1f6b5e'] as const;
+    for (let i = 0; i < 26; i += 1) {
+      c.fillStyle = flags[i % flags.length] ?? flags[0];
+      const y = 168 + Math.sin((i / 26) * Math.PI * 4) * 9;
+      c.beginPath();
+      c.moveTo(i * 20, y);
+      c.lineTo(i * 20 + 15, y);
+      c.lineTo(i * 20 + 7, y + 17);
+      c.fill();
+    }
+  });
+}

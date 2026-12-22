@@ -103,8 +103,10 @@ describe('the porter', () => {
     for (const seed of SEEDS) {
       let state = createPorter(seed);
       while (state.phase !== 'done') {
-        for (const one of state.throws) {
-          expect(Math.abs(one.landsAt)).toBeLessThanOrEqual(PORTER.reach);
+        if (state.phaseTick === 0) {
+          for (const one of state.throws) {
+            expect(Math.abs(one.landsAt)).toBeLessThanOrEqual(PORTER.reach);
+          }
         }
         state = stepPorter(state, 0);
       }

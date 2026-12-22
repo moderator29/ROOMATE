@@ -42,7 +42,7 @@ function work(grade: BeatGrade): After {
   return {
     coins: profile.coinsMinor - before.coinsMinor,
     xp: profile.xp - before.xp,
-    coinsEarned: profile.stats.coinsEarned - before.stats.coinsEarned,
+    coinsEarned: profile.stats.coinsEarnedMinor - before.stats.coinsEarnedMinor,
     standing: useWork.getState().siteShifts[shift.placeId] ?? 0,
     shifts: useWork.getState().shiftsToday,
   };
@@ -56,6 +56,7 @@ describe('a played shift', () => {
     const shift = shiftById('hall-porter');
     expect(best.coins).toBe(shift?.payMinor);
     expect(best.xp).toBe(shift?.xp);
+    expect(best.coinsEarned).toBe(shift?.payMinor);
     expect(best.standing).toBe(1);
   });
 

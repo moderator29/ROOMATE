@@ -4,9 +4,9 @@
  * keeps the camera on the tower. No rule is decided here.
  */
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { MathUtils, PerspectiveCamera, SpotLight, Vector3 } from 'three';
 import { PORTER, type CharacterId } from '@roomate/content';
 import {
   porterInput,
@@ -20,6 +20,7 @@ import {
 import { BayReflections, BaySet } from './BaySet.tsx';
 import { Cast } from './Cast.tsx';
 import { Loads, towerTop } from './Loads.tsx';
+import { LAMP } from './bayShapes.ts';
 import { LOOK } from './look.ts';
 import type { Loose, PorterFrame } from './frame.ts';
 
@@ -159,7 +160,8 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<PorterSceneProps, 'characterI
           load: event.load,
           x: event.x,
           y: 0.05,
-          z: 0,
+          /* One that came off the stack goes down in front of him, not through his feet. */
+          z: Math.abs(event.x - now.state.x) < 0.55 ? 0.42 : 0,
           vx: 0,
           vy: -5,
           vz: 0.35,
@@ -236,10 +238,12 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<PorterSceneProps, 'characterI
     /* His feet clear of the thumb on a tall screen, near the foot of a short one. */
     const middle = Math.max(HALF_TALL - 0.3, tall * 0.44);
     const over = Math.max(0, porterTop(now.state.held) - 3) * 0.25;
-    lens.current ??= { x: 0, lift: over };
+    /* Before the van opens he stands clear of the button; the start brings him down to work. */
+    const wait = now.state.tick === 0 && tall > HALF_TALL * 1.1 ? tall * 0.13 : 0;
+    lens.current ??= { x: 0, lift: -wait };
     const rate = 1 - Math.exp(-2.2 * delta);
     lens.current.x += ((calm ? 0 : now.state.x * 0.16) - lens.current.x) * rate;
-    lens.current.lift += ((calm ? 0 : over) - lens.current.lift) * rate;
+    lens.current.lift += ((calm ? 0 : over) - wait - lens.current.lift) * rate;
     const shake = calm || now.sinceTopple > 0.5 ? 0 : (0.5 - now.sinceTopple) * 0.12;
     const t = now.sinceTopple * 46;
     camera.position.set(
@@ -254,6 +258,22 @@ function Run({ frame, calm, onEvent, onEnd }: Omit<PorterSceneProps, 'characterI
     }
   });
   return null;
+}
+
+/** What the yellow lamp throws: on his face and paws, wherever in the bay he is. */
+function JobLamp(): React.JSX.Element {
+  const light = useMemo(() => {
+    const spot = new SpotLight('#fff0d8', 30, 7, 0.78, 0.9, 1.7);
+    spot.position.set(LAMP.x + 0.06, LAMP.y + 0.1, LAMP.z + 0.5);
+    spot.target.position.set(0.15, 1.35, 0);
+    return spot;
+  }, []);
+  return (
+    <>
+      <primitive object={light} />
+      <primitive object={light.target} />
+    </>
+  );
 }
 
 export function PorterScene({
@@ -305,6 +325,7 @@ export function PorterScene({
         decay={1.8}
         color="#ffb867"
       />
+      <JobLamp />
       <BayReflections />
       <BaySet />
       <Loads frame={frame} />

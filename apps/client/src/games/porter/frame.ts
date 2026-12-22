@@ -4,7 +4,11 @@
  */
 
 import { createPorter, type PorterEvent, type PorterState } from '@roomate/sim';
-import type { PorterLoad } from '@roomate/content';
+import { PORTER, type PorterLoad } from '@roomate/content';
+
+/** The board as it is drawn: on his ears, a little under where the rules hold it, a rope and a grip hung from each end,
+ * as far down as a raccoon's arms go up. */
+export const BOARD = { sits: PORTER.trayHeight - 0.14, gripOut: 0.34, gripDown: 0.33 } as const;
 
 /** A thing nobody caught, on its way to the floor or on it. */
 export interface Loose {

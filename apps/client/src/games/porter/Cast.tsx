@@ -21,7 +21,7 @@ import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../../scene/lighting/characterEnv.ts';
 import { VAN } from './bayShapes.ts';
 import { LOOK } from './look.ts';
-import type { PorterFrame } from './frame.ts';
+import { BOARD, type PorterFrame } from './frame.ts';
 
 type FrameRef = { readonly current: PorterFrame };
 
@@ -36,12 +36,16 @@ const still = (x: number, z: number, facing: number): Motion => ({
   action: null,
 });
 
+/** He is the one to watch, so the morning holds on his fur more than on the others. */
+const PORTER_ENV = 0.62;
+
 /** How the porter feels about it. */
 function porterFace(now: PorterFrame): Expression {
   if (now.sinceTopple < 1.6) return 'gasp';
   if (now.sinceMiss < 1) return 'frustrated';
   if (Math.abs(now.state.lean) > PORTER.sway.limit * 0.55) return 'nervous';
-  return now.sinceCatch < 0.9 ? 'happy' : 'neutral';
+  if (now.sinceCatch < 0.9) return now.state.run > 0 ? 'proud' : 'happy';
+  return now.state.held.length >= 5 ? 'nervous' : 'neutral';
 }
 
 function Porter({
@@ -53,30 +57,45 @@ function Porter({
 }): React.JSX.Element {
   const grip = useMemo<[Vector3, Vector3]>(() => [new Vector3(), new Vector3()], []);
   const motion = useRef<Motion>({ ...still(0, 0, 0), grip });
-  useFrame((_, delta) => {
+  const body = useRef<Group>(null);
+  useFrame(({ clock }, delta) => {
     const now = frame.current;
     const { state } = now;
     const me = motion.current;
     const resting = state.phase !== 'van';
-    me.x = state.x;
     me.speed = Math.abs(state.speed) < 0.12 ? 0 : Math.abs(state.speed);
-    const turn = me.speed === 0 ? 0 : Math.sign(state.speed) * Math.min(1, me.speed / 1.2) * 1.05;
+    const turn = me.speed === 0 ? 0 : Math.sign(state.speed) * Math.min(1, me.speed / 1.2) * 0.75;
     me.facing = ease(me.facing, turn, 12, delta);
     me.expression = porterFace(now);
     me.clip = resting && state.phaseTick > 70 ? 'cheer' : null;
-    /* A paw on each end of the board, wherever he has turned to. */
-    const across = Math.cos(me.facing) * 0.33;
-    const along = -Math.sin(me.facing) * 0.2;
-    grip[0].set(state.x + across, PORTER.trayHeight - 0.1, along + 0.1);
-    grip[1].set(state.x - across, PORTER.trayHeight - 0.1, -along + 0.1);
+    /* A paw round each grip, going up and down with the board as it tips. */
+    const tip = -state.lean * BOARD.gripOut;
+    const y = BOARD.sits - BOARD.gripDown - now.bounce * 0.03;
+    grip[0].set(state.x + BOARD.gripOut, y + tip, 0.03);
+    grip[1].set(state.x - BOARD.gripOut, y - tip, 0.03);
     me.grip = resting && state.phaseTick > 70 ? null : grip;
+    /* The load is in his whole body: he leans in under it, gives when one lands, and shakes. */
+    const g = body.current;
+    if (g !== null) {
+      const load = state.phase === 'van' ? state.held.length : 0;
+      const shake = load < 3 ? 0 : Math.sin(clock.elapsedTime * 34) * 0.0035 * (load - 2);
+      g.position.x = state.x;
+      g.rotation.z = ease(g.rotation.z, -state.lean * 0.55, 14, delta) + shake;
+      g.rotation.x = ease(g.rotation.x, 0.014 * load + 0.07 * now.bounce, 14, delta);
+    }
     const next = state.throws[state.next];
     me.lookAt =
       state.phase === 'van' && next !== undefined && state.phaseTick >= next.tick
-        ? { x: next.landsAt, y: 3.4, z: 0.8 }
+        ? { x: next.landsAt, y: 2.5, z: 1.2 }
         : null;
   });
-  return <CharacterRig characterId={characterId} motion={motion} player />;
+  return (
+    <group ref={body}>
+      <CharacterEnvIntensity.Provider value={PORTER_ENV}>
+        <CharacterRig characterId={characterId} motion={motion} player />
+      </CharacterEnvIntensity.Provider>
+    </group>
+  );
 }
 
 /** The flatmate: a dip, a heave, and a look over the edge to see how it went. */

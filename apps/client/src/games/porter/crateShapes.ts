@@ -53,13 +53,17 @@ export function crateGeometry(): BufferGeometry {
     size: readonly [number, number, number],
     at: readonly [number, number, number],
     n: number,
+    worn = true,
   ): void => {
-    const g = new RoundedBoxGeometry(size[0], size[1], size[2], 1, 0.006);
+    /* Only the four sides are ever seen close: the floor and the posts are plain. */
+    const g = worn
+      ? new RoundedBoxGeometry(size[0], size[1], size[2], 1, 0.006)
+      : new BoxGeometry(size[0], size[1], size[2]).toNonIndexed();
     g.translate(at[0], at[1], at[2]);
     parts.push(painted(g, '#ffffff', 0.78 + 0.26 * scatter(n)));
   };
   for (let i = 0; i < 4; i += 1) {
-    plank([w - 0.02, 0.016, 0.095], [0, 0.012, -d / 2 + 0.06 + (i * (d - 0.12)) / 3], i);
+    plank([w - 0.02, 0.016, 0.095], [0, 0.012, -d / 2 + 0.06 + (i * (d - 0.12)) / 3], i, false);
   }
   for (const side of [-1, 1] as const) {
     for (let row = 0; row < 2; row += 1) {
@@ -72,6 +76,7 @@ export function crateGeometry(): BufferGeometry {
         [0.034, h - 0.004, 0.034],
         [side * (w / 2 - 0.036), h / 2, back * (d / 2 - 0.036)],
         30 + side + back * 2,
+        false,
       );
     }
   }
@@ -103,11 +108,11 @@ export function goodsGeometry(load: CrateLoad): BufferGeometry {
   switch (load) {
     case 'apples':
       return rows(5, 4, (x, z, n) => {
-        const fruit = new SphereGeometry(0.056, 10, 8);
+        const fruit = new SphereGeometry(0.056, 8, 6);
         fruit.scale(1, 0.92, 1);
         const y = 0.172 + 0.03 * scatter(n);
         fruit.translate(x * 0.94, y, z * 0.94);
-        const stalk = new CylinderGeometry(0.004, 0.005, 0.03, 5);
+        const stalk = new CylinderGeometry(0.004, 0.005, 0.03, 3);
         stalk.translate(x * 0.94, y + 0.06, z * 0.94);
         const red = scatter(n + 7) > 0.3;
         return [
@@ -117,7 +122,7 @@ export function goodsGeometry(load: CrateLoad): BufferGeometry {
       });
     case 'lemons':
       return rows(4, 3, (x, z, n) => {
-        const fruit = new SphereGeometry(0.056, 10, 8);
+        const fruit = new SphereGeometry(0.056, 8, 6);
         fruit.scale(1.32, 0.96, 0.96);
         fruit.rotateY(scatter(n) * 3);
         fruit.translate(x * 0.92, 0.176 + 0.03 * scatter(n + 4), z * 0.92);
@@ -139,9 +144,9 @@ export function goodsGeometry(load: CrateLoad): BufferGeometry {
       });
     case 'eggs':
       return rows(6, 4, (x, z, n) => {
-        const cup = new CylinderGeometry(0.044, 0.03, 0.05, 8);
+        const cup = new CylinderGeometry(0.044, 0.03, 0.05, 6, 1, true);
         cup.translate(x, 0.132, z);
-        const egg = new SphereGeometry(0.034, 8, 7);
+        const egg = new SphereGeometry(0.034, 7, 5);
         egg.scale(1, 1.28, 1);
         egg.translate(x, 0.172, z);
         return [

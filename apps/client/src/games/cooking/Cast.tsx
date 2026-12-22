@@ -190,9 +190,9 @@ const PAN_LOOK = { x: KITCHEN.pan.x * 2, y: 0.5, z: 1.6 };
 const CAMERA_LOOK = { x: 0, y: 1.1, z: 3 };
 
 /** The two either side of him, metres across: shoulder to shoulder behind the same worktop. */
-const BESIDE = 0.68;
+const BESIDE = 0.73;
 /** Where the helper hangs about, half in the picture, when he is not helping. */
-const LURKS = 0.98;
+const LURKS = 1.0;
 
 /** He pushes the food along with a wooden pusher and will not be hurried or slowed. */
 function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
@@ -249,7 +249,7 @@ function Feeder({ frame, characterId }: RoleProps): React.JSX.Element {
       top + board.thick + 0.012 + (1 - reach.current) * 0.17,
       behind.z,
     );
-    pointing(turn, at.x + 0.43, at.y - (top + 0.29), at.z - (KITCHEN.near + 0.08));
+    pointing(turn, at.x + 0.5, at.y - (top + 0.21), at.z - (KITCHEN.near + 0.1));
     const plate = state.phase === 'plate' ? cookedPlate(state) : null;
     me.led = plate === null ? kit.led : null;
     me.expression = flinch

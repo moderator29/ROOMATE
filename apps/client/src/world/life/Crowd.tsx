@@ -109,11 +109,6 @@ interface CrowdProps {
    * left out or 0, nobody. One instanced mesh, one draw call (`umbrella.ts`).
    */
   readonly umbrellas?: number;
-  /**
-   * The patch each stands in: the street's own unless a place says otherwise.
-   * `heightMetres` is over the ground its owner stands on, not over nought.
-   */
-  readonly shade?: { readonly colour: string; readonly heightMetres: number };
   /** Raccoons on bikes, posed and drawn in the same far draw (`rideLink.ts`). */
   readonly ride?: RideLink | undefined;
 }
@@ -335,7 +330,6 @@ function CrowdDrawn({
   castRef,
   lite,
   umbrellas = 0,
-  shade: patchOf = GROUND_SHADOW,
   ride,
   settled,
 }: CrowdProps & {
@@ -665,7 +659,7 @@ function CrowdDrawn({
       s.rotation.identity();
       s.position.set(
         info.at.x - GROUND_SHADOW.offsetMetres,
-        ground + patchOf.heightMetres,
+        ground + GROUND_SHADOW.heightMetres,
         info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
@@ -814,7 +808,7 @@ function CrowdDrawn({
       )}
       <instancedMesh
         ref={shade}
-        args={[shadowGeometry(), shadowMaterial(patchOf.colour), capacity]}
+        args={[shadowGeometry(), shadowMaterial(), capacity]}
         renderOrder={1}
         frustumCulled={false}
         onUpdate={(mesh) => {

@@ -10,7 +10,6 @@ import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import {
   CITY_CROWD_LITE,
-  FLOOR_SHADOW,
   GRAPHICS_TIERS,
   tailwayLine,
   RIVERSIDE_CENTRAL,
@@ -107,7 +106,6 @@ export function StationCrowd({
       viewerRef={viewerRef}
       rolesRef={rolesRef}
       lite={CITY_CROWD_LITE}
-      shade={FLOOR_SHADOW}
     />
   );
 }

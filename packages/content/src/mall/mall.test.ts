@@ -15,7 +15,6 @@ import {
 import { brandById } from '../brands/index.js';
 import { mallTenantById } from './tenants.js';
 import { MALL_STOREY } from './tuning.js';
-import { FLOOR_SHADOW } from '../city/crowd.js';
 import { GALLERIA_DOOR_ID, GALLERIA_INTERIOR, GALLERIA_OFFSET, GALLERIA_PLACE } from './place.js';
 import {
   ARRIVAL_CLEAR_M,
@@ -211,11 +210,4 @@ describe('arriving on the upper floors', () => {
       }
     },
   );
-});
-
-describe('the shade under a shopper', () => {
-  it('lies on the tiles, under his feet and not over them', () => {
-    expect(FLOOR_SHADOW.heightMetres).toBeGreaterThan(0.005);
-    expect(FLOOR_SHADOW.heightMetres).toBeLessThan(0.03);
-  });
 });

@@ -926,13 +926,6 @@ export const GROUND_SHADOW = {
 } as const;
 
 /**
- * The same patch on a flat floor under a roof: a finger clear of the tiles.
- * At the street's height it hung over everybody's feet, and the flat's green
- * lit a dark carpet up instead of darkening it.
- */
-export const FLOOR_SHADOW = { colour: '#0f0c0a', heightMetres: 0.012 } as const;
-
-/**
  * The kinds of person a street holds.
  *
  * `docs/DECISIONS.md`, 8 December: the raccoons stay the cast a player

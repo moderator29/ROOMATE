@@ -19,7 +19,7 @@ import {
   Vector3,
   type InstancedMesh,
 } from 'three';
-import { COMMONEST_BUILD, FLOOR_SHADOW, MALL_CROWD } from '@roomate/content';
+import { COMMONEST_BUILD, MALL_CROWD } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { CrowdEar } from '../../../audio/CrowdEar.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
@@ -212,7 +212,6 @@ export function MallPeople({
         viewerRef={viewerRef}
         rolesRef={rolesRef}
         lite={lite}
-        shade={FLOOR_SHADOW}
       />
       {bagged.length === 0 ? null : (
         <instancedMesh

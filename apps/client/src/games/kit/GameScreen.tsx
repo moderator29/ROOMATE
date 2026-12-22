@@ -381,7 +381,7 @@ export function GameScreen<State, Event>({
               <span ref={puck} className={cx(styles.puck, stage === 'ready' && styles.showing)} />
             </span>
           ) : null}
-          {control === 'stir' || control === 'stir-tap' ? (
+          {control === 'stir' || control === 'tap-stir' ? (
             <span className={styles.ring} aria-hidden>
               <span ref={puck} className={cx(styles.puck, stage === 'ready' && styles.circling)} />
             </span>

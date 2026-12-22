@@ -6,11 +6,11 @@ import type { GameRules } from '@roomate/sim';
  * - `slide`: side to side, from anywhere on the glass.
  * - `stir`: across and up, from anywhere on the glass.
  * - `tap`: a touch, counted the moment it lands.
- * - `stir-tap`: both with one thumb. A short, still touch is a tap, counted
- *   as it lifts; anything longer or further moves the hand.
+ * - `tap-stir`: both with one thumb. Every touch is a tap the moment it
+ *   lands, and the same touch moves the hand if it is dragged.
  * - `none`: nothing to do but watch, or press the gold button.
  */
-export type GameControl = 'slide' | 'stir' | 'tap' | 'stir-tap' | 'none';
+export type GameControl = 'slide' | 'stir' | 'tap' | 'tap-stir' | 'none';
 
 /** The line along the top: where in the game this is, and how it stands. */
 export interface GameStrip {

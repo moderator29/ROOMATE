@@ -1,0 +1,70 @@
+/*
+ * The box `origin/d21-upright` gives the `map` slot, copied by its numbers so
+ * the harness shows the map where it will sit. The HUD draws the real one.
+ */
+
+.page {
+  position: relative;
+  height: 100dvh;
+}
+
+/* The older HUD's left column: its status chip and its story line. */
+.page [data-testid='street-hud'] > :has([data-testid='hud-cards']) {
+  display: none;
+}
+
+.slot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--safe-top) + 96px);
+  left: calc(var(--safe-left) + 12px);
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: var(--rm-e-3);
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .slot {
+    top: calc(var(--safe-top) + 52px);
+  }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .slot {
+    width: 128px;
+    height: 128px;
+  }
+}
+
+/* The `drive-map` slot: upright as drawn at `75536201`; sideways as this lane asks for it. */
+.driveSlot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--safe-top) + 96px);
+  left: calc(var(--safe-left) + 12px);
+  width: 144px;
+  height: 192px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-3);
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .driveSlot {
+    top: calc(var(--safe-top) + 52px);
+    right: calc(var(--safe-right) + 12px);
+    left: auto;
+    width: 228px;
+    height: 98px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 370px) {
+  .driveSlot {
+    width: 100px;
+    height: 92px;
+  }
+}

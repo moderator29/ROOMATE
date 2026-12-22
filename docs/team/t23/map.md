@@ -28,6 +28,7 @@
 ## Which districts can be entered (`entry.ts`, with a test)
 
 - **Out on the street:** Market Row. Tower Quay joins it when its plot opens.
+- **When Tower Quay opens** is session E's decision, not the map's. Studio 12A, Tern House and Keyhole Lettings stay open rooms until then, as on the base.
 - **Rooms only:** Airport Edge (the terminal), Larkhill (Fern Close homes), and Glasswharf, the thirteenth, beside the plan's twelve.
 - **Shut:** the Ring Road, Silk Walk, Lampside, the Old Lanes, the Green, the Waterfront, Hillcrest, Linden Gate.
 

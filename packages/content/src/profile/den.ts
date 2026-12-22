@@ -82,7 +82,7 @@ export const DEN: readonly DenSection[] = [
       {
         id: 'username',
         label: 'Your handle',
-        hint: 'How other players send you coins.',
+        hint: 'The name other players know you by.',
         kind: 'open',
         goes: 'handle',
       },

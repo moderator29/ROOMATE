@@ -14,8 +14,10 @@ import {
   TAILWAY_LINES,
   TAILWAY_STOPS,
 } from '@roomate/content';
+import { openStateAt } from '@roomate/sim';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import { closedWords } from '../closed.ts';
+import { districtEntry } from '../entry.ts';
 import { REGISTRY } from '../registry.ts';
 import { DISTRICT_ACCENT } from './colours.ts';
 import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
@@ -43,11 +45,9 @@ function build(): CityDrawing {
   const openPlaces = REGISTRY.records.filter(
     (record) => record.source === 'place' && record.stage === 'open' && record.kind !== 'district',
   );
-  const openDistricts = new Set(openPlaces.map((record) => record.district));
-  const stateOf = (id: string): 'open' | 'planned' => {
-    const place = `${SEED_CITY}/${id}`;
-    return openDistricts.has(place) && closedWords(place) === null ? 'open' : 'planned';
-  };
+  /* Open is what a player can go into, ground or rooms: a park has no rooms. */
+  const stateOf = (id: string): 'open' | 'planned' =>
+    districtEntry(id) !== 'shut' && closedWords(`${SEED_CITY}/${id}`) === null ? 'open' : 'planned';
   /** What was built from a kit is on the plan with the rest until its district opens. */
   const asItsDistrict = <T extends { readonly district: string | null; readonly state: DrawState }>(
     drawn: T,
@@ -275,8 +275,14 @@ function build(): CityDrawing {
 
   /* A building with an open room in it stands, mist or no mist; the rest is a plan and no place. */
   const standing = new Set(openPlaces.map((record) => record.place));
+  const allNight = new Set(
+    openPlaces
+      .filter((record) => record.purpose !== 'home' && openStateAt(record.hours, 3 * 60).open)
+      .map((record) => record.place),
+  );
   const STANDING = SOLIDS.map((solid) => {
-    if (solid.place !== null && standing.has(solid.place)) return solid;
+    if (solid.place !== null && standing.has(solid.place))
+      return allNight.has(solid.place) ? { ...solid, allNight: true } : solid;
     const drawn = asItsDistrict(solid);
     return drawn === solid ? solid : { ...drawn, place: null };
   });

@@ -21,15 +21,7 @@
  * 4. One new record: the coins, the things and the receipt, together.
  */
 
-import {
-  PURSE,
-  PURSE_SERVER,
-  WEAR_SLOTS,
-  buyable,
-  slotFor,
-  venueById,
-  type WearSlot,
-} from '@roomate/content';
+import { PURSE, PURSE_SERVER, buyable, slotFor, venueById } from '@roomate/content';
 import { NO_SPINS, type SpinBook } from './spin.js';
 import {
   EMPTY_GARAGE,
@@ -67,6 +59,7 @@ import type {
   PurseIntent,
   PurseRefusal,
   PurseView,
+  PurseWearSlot,
   PurseWorn,
   PurseWornAnswer,
 } from '@roomate/shared';
@@ -643,10 +636,9 @@ export function decideWear(
 /** Take off whatever is in one slot. */
 export function decideTakeOff(
   record: PurseRecord,
-  slot: WearSlot,
+  slot: PurseWearSlot,
   now: number,
 ): Decision<PurseWornAnswer> {
-  if (!WEAR_SLOTS.includes(slot)) return wornRefusal(record, 'unknown');
   const worn = wornOf(record);
   if (worn[slot] === undefined) return wornRefusal(record, 'not-worn-there');
   const outfit: PurseWorn = Object.fromEntries(

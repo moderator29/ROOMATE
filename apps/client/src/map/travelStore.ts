@@ -31,6 +31,8 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
+import { flatRunning } from '../state/feed.ts';
+import { dayBegun, spendMinutes } from '../state/oneClock.ts';
 import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
@@ -228,12 +230,16 @@ export const useTravel = create<TravelStore>((set, get) => ({
 function land(journey: Journey): void {
   const target = targetFor(journey.plan.to);
   const node = nodeOf(journey.plan.to);
-  const before = clockNow();
-  const after = advanceMinutes(
-    { day: before.day, minuteOfDay: before.minuteOfDay },
-    journey.plan.minutes,
-  );
-  useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
+  let after: { readonly day: number; readonly minuteOfDay: number };
+  if (dayBegun() && !flatRunning()) {
+    /* He was hungry on the way too: a journey is lived like any other minutes. */
+    spendMinutes(journey.plan.minutes);
+    after = clockNow();
+  } else {
+    const { day, minuteOfDay } = clockNow();
+    after = advanceMinutes({ day, minuteOfDay }, journey.plan.minutes);
+    useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
+  }
   if (target !== null) usePlace.getState().placeAt(target.place, target.landing);
   /*
    * Finding the place is settled here, where the journey really ends, and

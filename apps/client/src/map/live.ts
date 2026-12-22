@@ -7,7 +7,7 @@
  * not make up a whereabouts.
  */
 
-import { CLOCK, TAILWAY_LINES, type CharacterId } from '@roomate/content';
+import { TAILWAY_LINES, type CharacterId } from '@roomate/content';
 import { openStateAt, tailwayVehiclesOn, type CityPoint } from '@roomate/sim';
 import { kerbSpots } from '@roomate/world';
 import { HOME_LANDMARK, MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
@@ -22,9 +22,6 @@ const DRAWN_LINES = TAILWAY_LINES.filter(
     line.mode === 'intercity' ||
     line.id === 'loop',
 );
-
-/** Sim minutes that pass in one real second. */
-export const SIM_MINUTES_PER_SECOND = 60 / CLOCK.secondsPerSimHour;
 
 /** Every train, tram and Loop bus out at an absolute sim minute. */
 export function vehiclesAt(minute: number): readonly LiveVehicle[] {

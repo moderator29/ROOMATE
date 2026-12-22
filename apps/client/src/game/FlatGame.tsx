@@ -87,6 +87,7 @@ import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { StickFlag } from '../hud/HudFlags.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
@@ -211,6 +212,10 @@ const TrainRide = fetched(() =>
   loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => m.TrainRide),
 );
 
+/* The Green, the park and its lake (`world/theGreen`). */
+const GreenPlay = fetched(() =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => m.GreenPlay),
+);
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
 const CoastPlay = fetched(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => m.CoastPlay),
@@ -268,6 +273,7 @@ export function FlatGame({
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = sceneFor(place) === 'street';
+  const onGreen = sceneFor(place) === 'green';
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -763,6 +769,18 @@ export function FlatGame({
               motionRef={motion}
             />
           </Suspense>
+        ) : onGreen ? (
+          <Suspense key={tries} fallback={null}>
+            <GreenPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={sceneHour}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
         ) : outside ? (
           <Suspense key={tries} fallback={null}>
             <StreetScene
@@ -1071,6 +1089,7 @@ export function FlatGame({
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
+        <StickFlag />
         {inFlat && !carried ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (

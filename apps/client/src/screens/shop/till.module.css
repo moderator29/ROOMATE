@@ -13,21 +13,6 @@
   overflow: hidden;
 }
 
-.picture {
-  display: grid;
-  place-items: center;
-  height: 220px;
-  overflow: hidden;
-  border-radius: var(--rm-r-l);
-  background: var(--rm-surface-sunken);
-  color: var(--rm-text-soft);
-}
-
-.picture > span {
-  width: 220px;
-  height: 220px;
-}
-
 .priceRow {
   display: flex;
   align-items: baseline;
@@ -76,9 +61,5 @@
 @media (max-height: 560px) {
   .stage {
     height: 150px;
-  }
-
-  .picture {
-    height: 110px;
   }
 }

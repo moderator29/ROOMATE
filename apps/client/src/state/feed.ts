@@ -27,6 +27,9 @@ export function eatsInFlat(eat: Eater): () => void {
   };
 }
 
+/** Whether a flat is on screen, living the day by itself. */
+export const flatRunning = (): boolean => running !== null;
+
 export function feed(deltas: Deltas): void {
   if (Object.keys(deltas).length === 0) return;
   if (running !== null) {

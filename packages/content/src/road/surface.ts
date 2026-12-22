@@ -30,6 +30,14 @@ export const ASPHALT = {
   laneStain: 0.08,
   /** Patches per 100 square metres at full wear. */
   patchDensity: 0.9,
+  /**
+   * A patch: at most one in each square of `cellM`, its sides between `minM`
+   * and `maxM`, its edge wandering `raggedM` either way under a seal that
+   * darkens it by `seal` and is worn through in places. Metres. Never as wide
+   * as a lane or a parking bay: 2.7 m square with a ruled edge, one ended
+   * across the whole of the bay at Number 14 as a black line.
+   */
+  patch: { cellM: 4.5, minM: 0.7, maxM: 1.6, raggedM: 0.09, sealM: 0.05, seal: 0.26 },
   normalStrength: 0.9,
   /**
    * The photographed set is a fresh, coarse, near-black mix. Lifted to the

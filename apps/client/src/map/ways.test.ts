@@ -2,15 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AIRPORT,
   GROCER,
+  HAIL_FARE,
   HOME_KERB,
   HOME_UNIT,
   KERB_DESTINATIONS,
   MARKET_BUILDING,
   SEED_DISTRICT,
   TRANSIT_COPY,
+  clockLabel,
   coins,
 } from '@roomate/content';
-import { cityPointOf, discover, taxiFareMinor, planJourneys } from '@roomate/sim';
+import { cityPointOf, discover, flagRuns, taxiFareMinor, planJourneys } from '@roomate/sim';
 import { REGISTRY, STREETS, WALK_KPH, playerPoint, recordOf } from './registry.ts';
 import { kerbPoint } from '../screens/transit/rides.ts';
 import { useProfile } from '../state/profile.ts';
@@ -59,6 +61,18 @@ describe('the ways to a place', () => {
     const walk = ways.find((way) => way.kind === 'walk');
     expect(walk?.available).toBe(true);
     expect(walk?.fareMinor).toBe(0);
+  });
+
+  it('says when the first taxi runs, by the own hours, on every minute they do not', () => {
+    const from = record(AIRPORT).point;
+    const first = clockLabel(HAIL_FARE.servesFromMinute);
+    for (let minute = 0; minute < 1440; minute += 10) {
+      const taxi = waysTo(record(HOME_UNIT), from, 1440 + minute, minute, coins(500)).find(
+        (way) => way.kind === 'taxi',
+      );
+      expect(taxi?.available, clockLabel(minute)).toBe(flagRuns(minute));
+      if (!flagRuns(minute)) expect(taxi?.reason, clockLabel(minute)).toContain(first);
+    }
   });
 
   it('offers public transport only where the planner returns it', () => {

@@ -36,6 +36,7 @@ import {
   type CharacterBuild,
   type Outfit,
   type PersonalityId,
+  refiled,
   type WearSlot,
 } from '@roomate/content';
 import {
@@ -43,8 +44,9 @@ import {
   isUsername,
   levelFor,
   normaliseUsername,
-  touchStreak,
-  type Streak,
+  daysFromRuns,
+  touchNight,
+  type Nights,
 } from '@roomate/sim';
 import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
 import { reportSaveIssue } from './saveHealth.ts';
@@ -137,8 +139,6 @@ const settingsSchema = z
     nameplates: z.boolean().catch(true),
     /** Whether the Lights Out card lands at the end of a sim day. */
     lightsOut: z.boolean().catch(true),
-    /** The evening notice when today's streak day is not kept yet. */
-    streakReminder: z.boolean().catch(true),
     whoCanSend: z.enum(REACH_CHOICES).catch('anyone'),
     whoCanAsk: z.enum(REACH_CHOICES).catch('friends'),
     /*
@@ -170,7 +170,6 @@ const settingsSchema = z
     sound: true,
     nameplates: true,
     lightsOut: true,
-    streakReminder: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
     nosyHints: true,
@@ -222,6 +221,7 @@ export type PlayerStats = z.infer<typeof statsSchema>;
  */
 const outfitSchema: z.ZodType<Outfit> = z
   .partialRecord(z.enum(WEAR_SLOTS as [WearSlot, ...WearSlot[]]), z.string())
+  .transform(refiled)
   .catch({});
 
 const welcomeSchema = z
@@ -251,19 +251,48 @@ const buildSchema = z
   .catch(DEFAULT_BUILD);
 
 /**
- * Nights in, as the sim keeps it. The shape is `Streak` in
- * `packages/sim/src/profile/progress.ts`; this is the save-file copy of it,
- * validated like every other field so one bad number costs the streak alone.
+ * Nights in, as the sim keeps it (`Nights` in
+ * `packages/sim/src/profile/progress.ts`): a count that only goes up.
  */
-const streakSchema = z
-  .object({
-    days: z.number().int().nonnegative().catch(0),
-    best: z.number().int().nonnegative().catch(0),
-    lastDay: z.number().int().min(-1).catch(-1),
-  })
-  .catch({ days: 0, best: 0, lastDay: -1 });
+const nightsSchema = z.object({
+  count: z.number().int().nonnegative(),
+  lastDay: z.number().int().min(-1),
+});
 
-const FRESH_STREAK: Streak = { days: 0, best: 0, lastDay: -1 };
+const NO_NIGHTS: Nights = { count: 0, lastDay: -1 };
+
+/** Before it was a count, a save held the run of nights and the best one. */
+const olderSchema = z.object({
+  streak: z
+    .object({
+      days: z.number().int().nonnegative().catch(0),
+      best: z.number().int().nonnegative().catch(0),
+      lastDay: z.number().int().min(-1).catch(-1),
+    })
+    .optional()
+    .catch(undefined),
+  stats: z
+    .object({ daysSurvived: z.number().int().nonnegative().catch(0) })
+    .optional()
+    .catch(undefined),
+});
+
+/**
+ * An older save with its nights counted. It starts from the largest number
+ * it holds: the run it was on, its best run, or the days it recorded
+ * surviving. Never less than the screen showed him before.
+ */
+function withNights(stored: unknown): unknown {
+  if (typeof stored !== 'object' || stored === null || 'nights' in stored) return stored;
+  const old = olderSchema.safeParse(stored);
+  if (!old.success) return stored;
+  const { streak, stats } = old.data;
+  const runs = streak === undefined ? 0 : daysFromRuns(streak.days, streak.best);
+  return {
+    ...stored,
+    nights: { count: Math.max(runs, stats?.daysSurvived ?? 0), lastDay: streak?.lastDay ?? -1 },
+  };
+}
 
 /**
  * The Milepost counters the rest of the profile does not already hold.
@@ -310,8 +339,8 @@ const persistedSchema = z.object({
   handle: z.string().catch('').default(''),
   /** The line under the name in the Den. Twelve words, the player's own. */
   blurb: z.string().catch('').default(''),
-  /** Nights in: the run of sim days played in a row. */
-  streak: streakSchema.default(FRESH_STREAK),
+  /** Nights in, all told. An older save's run of nights is read by `withNights`. */
+  nights: nightsSchema.catch(NO_NIGHTS).default(NO_NIGHTS),
   /** The counters the Mileposts read, beyond the ones `stats` already keeps. */
   counters: countersSchema.default({}),
   /** The last sim day whose Lights Out card was shown. Nought means none. */
@@ -344,7 +373,6 @@ const DEFAULTS: PersistedProfile = {
     sound: true,
     nameplates: true,
     lightsOut: true,
-    streakReminder: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
     nosyHints: true,
@@ -361,7 +389,7 @@ const DEFAULTS: PersistedProfile = {
   outfit: BARE,
   handle: '',
   blurb: '',
-  streak: FRESH_STREAK,
+  nights: NO_NIGHTS,
   counters: {},
   lightsOutDay: 0,
 };
@@ -372,7 +400,7 @@ const DEFAULTS: PersistedProfile = {
  * and the rest of the save survives.
  */
 export function parseProfile(stored: unknown): PersistedProfile {
-  const result = persistedSchema.safeParse(stored);
+  const result = persistedSchema.safeParse(withNights(stored));
   return result.success ? result.data : DEFAULTS;
 }
 
@@ -588,9 +616,9 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   },
 
   touchDay: (day) => {
-    const { streak } = touchStreak(get().streak, day);
-    if (streak === get().streak) return;
-    set({ streak });
+    const nights = touchNight(get().nights, day);
+    if (nights === get().nights) return;
+    set({ nights });
     write(snapshot(get()));
   },
 
@@ -644,7 +672,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     outfit: store.outfit,
     handle: store.handle,
     blurb: store.blurb,
-    streak: store.streak,
+    nights: store.nights,
     counters: store.counters,
     lightsOutDay: store.lightsOutDay,
   };

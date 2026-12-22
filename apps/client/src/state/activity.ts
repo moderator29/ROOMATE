@@ -60,7 +60,8 @@ const sessionSchema = z.object({
 });
 
 const savedSchema = z.object({
-  session: sessionSchema.nullable(),
+  /* An activity taken out of the game leaves its session behind, never the practice beside it. */
+  session: sessionSchema.nullable().catch(null),
   skills: z.record(z.string(), z.number().int().min(0)),
   rng: z.object({ seed: z.number().int().min(0) }),
 });

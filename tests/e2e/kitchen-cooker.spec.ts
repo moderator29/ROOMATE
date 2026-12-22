@@ -1,16 +1,23 @@
 /**
- * Cook, from the flat (ACT-094 and ACT-095).
+ * Cook, from the flat (ACT-094 and ACT-095), in two halves that each fit one
+ * turn at the renderer.
  *
- * The wheel's Cook walks the raccoon to the cooker and the cupboards open
- * beside him, over the live flat, on the Larder's Cook tab. The cooker
- * offers the player one Cook, not two. A recipe on, his body cooks at the
- * hob while the pot counts down.
+ * The first: the wheel's Cook walks the raccoon to the cooker and the
+ * cupboards open beside him, over the live flat, on the Larder's Cook tab.
+ * Shopping from there is `flow-sound.spec.ts`'s, where no flat is drawn.
+ * The second, with shopping already in: a recipe opens the cooking game over
+ * it all, and walking out of that still leaves dinner and the flat.
  *
- * Stills at the four playing sizes go to `docs/screens/kitchen/`.
+ * On the phone upright too, which is how the game is played. It used to be
+ * skipped there, because an upright phone once got a card asking to be
+ * turned. That card is gone.
+ *
+ * Stills go to `docs/screens/kitchen/`.
  */
 
 import { test, expect, type Page } from '@playwright/test';
 import { jpegShot } from './helpers/jpegShot.ts';
+import { cookThrough } from './helpers/cookThrough.ts';
 
 const PROFILE = {
   name: 'Maple',
@@ -27,61 +34,80 @@ const PROFILE = {
 
 const OUT = 'docs/screens/kitchen';
 
-async function openFlat(page: Page): Promise<void> {
-  await page.addInitScript(
-    `if (!window.sessionStorage.getItem('seeded')) {
-       window.sessionStorage.setItem('seeded', '1');
-       window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))});
-       window.localStorage.removeItem('roomate.larder.v2');
-     }`,
-  );
+/** One pot of plenty's worth, already on the shelf. */
+const SHOPPING = ['long-rice', 'carrot-bunch', 'mushroom-box', 'white-onion'];
+const THINGS = {
+  items: SHOPPING.map((itemId, i) => ({
+    id: i + 1,
+    itemId,
+    count: 1,
+    place: 'stored',
+    acquiredDay: 1,
+    paidMinor: 400,
+    stacks: true,
+  })),
+  nextId: SHOPPING.length + 1,
+  placements: [],
+};
+const LARDER = {
+  places: Object.fromEntries(SHOPPING.map((_, i) => [i + 1, 'shelf'])),
+  meals: [],
+  nextMealId: -1,
+};
+
+async function openFlat(page: Page, stocked: boolean): Promise<void> {
+  const seeds = {
+    'roomate.profile.v2': PROFILE,
+    ...(stocked ? { 'roomate.things.v1': THINGS, 'roomate.larder.v2': LARDER } : {}),
+  };
+  await page.addInitScript((saved) => {
+    if (window.sessionStorage.getItem('seeded') !== null) return;
+    window.sessionStorage.setItem('seeded', '1');
+    window.localStorage.removeItem('roomate.larder.v2');
+    for (const [key, value] of Object.entries(saved)) {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    }
+  }, seeds);
   await page.goto('/#play');
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 120_000 });
 }
 
-/** Buy one of the first suggestion for a kind of food, from the list tab. */
-async function buyFor(page: Page, tag: string, times = 1): Promise<void> {
-  await page.getByTestId('larder-tab-list').click();
-  const panel = page.getByTestId(`buy-${tag}`);
-  await expect(panel).toBeVisible();
-  const first = panel.locator('[data-testid^="buy-item-"]').first();
-  for (let bought = 0; bought < times; bought += 1) await first.click();
-}
-
-test('Cook walks to the cooker and opens the recipes over the flat', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'portrait only proves the rotate card');
-  test.setTimeout(600_000);
-  const size = info.project.name;
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-
-  await openFlat(page);
+/** From the wheel to the cupboards, open over the flat. */
+async function toTheCooker(page: Page): Promise<void> {
   await page.getByTestId('radial-centre').click();
   await page.getByTestId('radial-cook').click();
-
-  /* At the cooker, the cupboards open on the Cook tab, over the flat itself. */
-  const larder = page.getByTestId('larder-screen');
-  await expect(larder).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId('larder-screen')).toBeVisible({ timeout: 120_000 });
   await expect(page.getByTestId('flat-screen')).toBeVisible();
   await expect(page.getByTestId('larder-tab-cook')).toHaveAttribute('aria-current', 'true');
-  await expect(page.locator('[data-testid^="recipe-"]').first()).toBeVisible();
-  await jpegShot(page, `${OUT}/cook-over-flat-${size}.jpg`);
+}
 
-  /* Something in, and a pot on: his body cooks at the hob. */
-  await buyFor(page, 'starch');
-  await buyFor(page, 'veg', 2);
-  await buyFor(page, 'flavour');
-  await page.getByTestId('larder-tab-stock').click();
-  await page.getByTestId('larder-putaway-all').click();
-  await page.getByTestId('larder-tab-cook').click();
-  const start = page.getByTestId('cook-pot-of-plenty');
-  await expect(start).toBeEnabled({ timeout: 10_000 });
-  await start.click();
-  await expect(page.getByTestId('cook-sheet')).toBeVisible();
-  await jpegShot(page, `${OUT}/cooking-${size}.jpg`);
-  await expect(page.getByTestId('cook-close')).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId('cook-close').click();
+function errorsOn(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
+
+test.describe.configure({ timeout: 160_000 });
+
+test('Cook walks to the cooker and opens the recipes over the flat', async ({ page }, info) => {
+  const errors = errorsOn(page);
+  await openFlat(page, false);
+  await toTheCooker(page);
+  await expect(page.locator('[data-testid^="recipe-"]').first()).toBeVisible();
+  await jpegShot(page, `${OUT}/cook-over-flat-${info.project.name}.jpg`);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('a pot is cooked over the flat, and the flat is handed back', async ({ page }, info) => {
+  const errors = errorsOn(page);
+  await openFlat(page, true);
+  await toTheCooker(page);
+  const larder = page.getByTestId('larder-screen');
+  await page.getByTestId('cook-pot-of-plenty').click();
+  await expect(page.getByTestId('cooking-start')).toBeVisible({ timeout: 120_000 });
+  await jpegShot(page, `${OUT}/cooking-${info.project.name}.jpg`);
+  await cookThrough(page);
 
   /* A tap on the flat hands it back. */
   await page.getByTestId('sheet-scrim').click({ position: { x: 10, y: 10 } });

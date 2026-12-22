@@ -119,7 +119,7 @@ export function Boarding({
   return (
     <group name="harbour-boarding">
       <group ref={boat}>
-        <BoatBody parts={parts} materials={materials} paint={paint} spec={SPEC} plate={plate} />
+        <BoatBody parts={parts} paint={paint} spec={SPEC} plate={plate} />
       </group>
       <Crowd
         peopleRef={peopleRef}

@@ -142,6 +142,8 @@ async function openFlat(page: Page): Promise<string[]> {
   await page.goto('/?debug=1#play');
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
+  /* Behind the shut door there is nothing to steer: a press lands on the door. */
+  await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: 120_000 });
   await page.waitForFunction(() => (window.__roomatePerf?.x ?? 0) !== 0, undefined, {
     timeout: 120_000,
   });

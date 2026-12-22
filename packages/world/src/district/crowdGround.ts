@@ -12,8 +12,16 @@
  */
 
 import { outOfBlocks } from '@roomate/sim';
-import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
+import type {
+  CrowdBlock,
+  CrowdBuilding,
+  CrowdGround,
+  CrowdKeeper,
+  CrowdStation,
+  CrowdWay,
+} from '@roomate/sim';
 import {
+  CROWD,
   KEEPERS,
   BUILD_SCALE,
   MARKET_STALL_BUILT,
@@ -500,6 +508,24 @@ function counterBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
   });
 }
 
+/** The buildings a pavement ring goes round, as this layout has them, with a body's room beside them. */
+function builtInside(ring: CrowdWay, layout: DistrictLayout): readonly CrowdBuilding[] {
+  const xs = ring.points.map((point) => point.x);
+  const zs = ring.points.map((point) => point.z);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const [z0, z1] = [Math.min(...zs), Math.max(...zs)];
+  const room = CROWD.wallRoomM;
+  return layout.buildings
+    .filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1)
+    .map(({ x, z, width, depth, facing }) => {
+      /* Width runs along the front, whichever way that faces. */
+      const alongX = facing === 0 || facing === 2;
+      const halfX = (alongX ? width : depth) / 2 + room;
+      const halfZ = (alongX ? depth : width) / 2 + room;
+      return { x0: x - halfX, x1: x + halfX, z0: z - halfZ, z1: z + halfZ };
+    });
+}
+
 /** Pavement rings, with any point inside a shop counter moved to the road side of it. */
 function clearOfCounters(
   ways: readonly CrowdWay[],
@@ -514,7 +540,8 @@ function clearOfCounters(
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const counters = counterBlocks(layout);
   const rings = clearOfCounters(blockRings(layout), counters);
-  const ways = market === undefined ? rings : clearOfStalls(rings, layout, market);
+  const clear = market === undefined ? rings : clearOfStalls(rings, layout, market);
+  const ways = clear.map((ring) => ({ ...ring, built: builtInside(ring, layout) }));
   /*
    * The stalls, handed to the crowd as plain boxes to keep out of. The
    * rings are moved aside above so a route does not aim through a counter;

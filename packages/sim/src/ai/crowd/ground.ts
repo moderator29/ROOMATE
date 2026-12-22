@@ -17,6 +17,16 @@ import type { Point } from '../navigate.js';
 export interface CrowdWay {
   readonly id: string;
   readonly points: readonly Point[];
+  /** The buildings the ring goes round, with the room a body needs beside them. None on open ground. */
+  readonly built?: readonly CrowdBuilding[];
+}
+
+/** One building's ground, square to the district, metres. */
+export interface CrowdBuilding {
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
 }
 
 /** Somewhere a person has a reason to be. */

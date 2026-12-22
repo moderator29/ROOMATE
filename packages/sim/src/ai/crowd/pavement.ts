@@ -1,66 +1,49 @@
 /**
- * The way back to a walk without going through a building.
+ * Nobody goes through a building to get back to their walk.
  *
- * Somebody who stopped to talk or queue has to catch their own routine up,
- * and went straight at it: over 90 seconds round the Late Shelf at eleven,
- * two dozen people walked through a block, some of them out through the shop
- * and past its keeper (22 December). Where the straight line crosses the
- * buildings, they go round by the pavement.
+ * A route is planned along the pavement and over the crossings, and was right.
+ * People were taken off it: somebody who had stopped to talk or queue went
+ * straight at the place the routine had reached meanwhile, and somebody who
+ * had been stepped aside was drawn at that same sideways offset round the
+ * next corner, which is a wall. A third way in was a line of people waiting
+ * back along the way they came, when that was out of a door. Over 90 seconds round the Late Shelf two
+ * dozen people walked through a block, some of them out through the shop
+ * and past its keeper (22 December).
  */
 
 import { CROWD } from '@roomate/content';
 import type { Point } from '../navigate.js';
-import { arcPath, nearestPointOn, pathLength, poseAlong, type CrowdWay } from './ground.js';
+import {
+  arcPath,
+  nearestPointOn,
+  pathLength,
+  poseAlong,
+  type CrowdBuilding,
+  type CrowdWay,
+} from './ground.js';
 
-interface Box {
-  readonly x0: number;
-  readonly x1: number;
-  readonly z0: number;
-  readonly z1: number;
-}
-
-const boxes = new WeakMap<CrowdWay, Box>();
-
-/** The buildings a ring of pavement goes round. */
-function builtUp(way: CrowdWay): Box {
-  const known = boxes.get(way);
-  if (known !== undefined) return known;
-  const inset = CROWD.pavementInsetM;
-  const xs = way.points.map((point) => point.x);
-  const zs = way.points.map((point) => point.z);
-  const box = {
-    x0: Math.min(...xs) + inset,
-    x1: Math.max(...xs) - inset,
-    z0: Math.min(...zs) + inset,
-    z1: Math.max(...zs) - inset,
-  };
-  boxes.set(way, box);
-  return box;
-}
-
-const inside = (box: Box, { x, z }: Point): boolean =>
+const inside = (box: CrowdBuilding, { x, z }: Point): boolean =>
   x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1;
 
-/**
- * Where somebody meant to be at `plan`, and drawn at `at` while they ease
- * back to it, is drawn: along the front of the buildings, not among them.
- */
-export function outOfBuildings(ways: readonly CrowdWay[], plan: Point, at: Point): Point {
-  const box = ways.map(builtUp).find((one) => inside(one, at) && !inside(one, plan));
-  if (box === undefined) return at;
-  const { x, z } = at;
-  const edges = [
-    { x: box.x0, z },
-    { x: box.x1, z },
-    { x, z: box.z0 },
-    { x, z: box.z1 },
-  ];
-  const far = (edge: Point): number => Math.hypot(edge.x - x, edge.z - z);
-  return edges.reduce((best, edge) => (far(edge) < far(best) ? edge : best));
+const spans = new WeakMap<CrowdWay, CrowdBuilding>();
+
+/** Everything a ring's buildings cover, so a street of a hundred is asked about block by block. */
+function spanOf(way: CrowdWay): CrowdBuilding {
+  const known = spans.get(way);
+  if (known !== undefined) return known;
+  const built = way.built ?? [];
+  const span = {
+    x0: Math.min(...built.map((box) => box.x0)),
+    x1: Math.max(...built.map((box) => box.x1)),
+    z0: Math.min(...built.map((box) => box.z0)),
+    z1: Math.max(...built.map((box) => box.z1)),
+  };
+  spans.set(way, span);
+  return span;
 }
 
-/** Whether the straight line between two points outside a box goes through it. */
-function crosses(box: Box, from: Point, to: Point): boolean {
+/** How much of the line from one point to another is walked before the building, or null if it misses it. */
+function reaches(box: CrowdBuilding, from: Point, to: Point): number | null {
   let enter = 0;
   let leave = 1;
   for (const [a, d, low, high] of [
@@ -68,7 +51,7 @@ function crosses(box: Box, from: Point, to: Point): boolean {
     [from.z, to.z - from.z, box.z0, box.z1],
   ] as const) {
     if (Math.abs(d) < 1e-9) {
-      if (a <= low || a >= high) return false;
+      if (a <= low || a >= high) return null;
       continue;
     }
     const one = (low - a) / d;
@@ -76,39 +59,51 @@ function crosses(box: Box, from: Point, to: Point): boolean {
     enter = Math.max(enter, Math.min(one, two));
     leave = Math.min(leave, Math.max(one, two));
   }
-  return enter < leave;
+  return enter < leave ? enter : null;
 }
 
-/** From one place on the pavement to another: straight, or round the block when it is in the way. */
+/**
+ * Where somebody whose place is `plan`, and who has been moved to `at`, may
+ * be: as far towards `at` as the first wall. Whoever has their place inside
+ * a building, a keeper in the doorway, is left alone.
+ */
+export function shortOfWalls(ways: readonly CrowdWay[], plan: Point, at: Point): Point {
+  let share = 1;
+  for (const way of ways) {
+    if (!inside(spanOf(way), at)) continue;
+    for (const box of way.built ?? []) {
+      if (!inside(box, at)) continue;
+      if (inside(box, plan)) return at;
+      share = Math.min(share, reaches(box, plan, at) ?? 1);
+    }
+  }
+  if (share === 1) return at;
+  return { x: plan.x + (at.x - plan.x) * share, z: plan.z + (at.z - plan.z) * share };
+}
+
+/** From one place on the pavement to another: straight, or round the block when a building is in the way. */
 export function wayBack(ways: readonly CrowdWay[], from: Point, to: Point): readonly Point[] {
-  const block = ways.find((way) => {
-    const box = builtUp(way);
-    return !inside(box, from) && !inside(box, to) && crosses(box, from, to);
-  });
+  const block = ways.find(
+    (way) =>
+      reaches(spanOf(way), from, to) !== null &&
+      way.built?.some(
+        (box) => !inside(box, from) && !inside(box, to) && reaches(box, from, to) !== null,
+      ),
+  );
   if (block === undefined) return [from, to];
   const round = arcPath(
     block,
     nearestPointOn(block, from.x, from.z),
     nearestPointOn(block, to.x, to.z),
   );
-  /* From between two of the ring's points, not back to the nearer one first. */
+  /* From between two of the ring's points: on to the next, not back to the nearer one first. */
   const [first, second] = round;
-  const onward =
+  const past =
     first !== undefined &&
     second !== undefined &&
     Math.hypot(second.x - from.x, second.z - from.z) <
-      Math.hypot(second.x - first.x, second.z - first.z)
-      ? round.slice(1)
-      : round;
-  return [from, ...onward, to];
-}
-
-/** A whole walk with every leg that cut through a block taken round it instead. */
-export function roundBlocks(ways: readonly CrowdWay[], path: readonly Point[]): readonly Point[] {
-  return path.flatMap((point, i) => {
-    const before = path[i - 1];
-    return before === undefined ? [point] : wayBack(ways, before, point).slice(1);
-  });
+      Math.hypot(second.x - first.x, second.z - first.z);
+  return [from, ...(past ? round.slice(1) : round), to];
 }
 
 /** `share` of the way back, 0 to 1. */
@@ -119,15 +114,13 @@ export function partWayBack(
   share: number,
 ): Point {
   const path = wayBack(ways, from, to);
-  if (path.length === 2) {
-    return { x: from.x + (to.x - from.x) * share, z: from.z + (to.z - from.z) * share };
-  }
   const { x, z } = poseAlong(path, pathLength(path) * share);
   return { x, z };
 }
 
 /** Where to head for next on the way back: the first corner still ahead, or the place itself. */
 export function headingBack(ways: readonly CrowdWay[], from: Point, to: Point): Point {
-  const path = wayBack(ways, from, to);
-  return path.slice(1).find((point) => Math.hypot(point.x - from.x, point.z - from.z) > 0.05) ?? to;
+  const { cornerMetres } = CROWD.wayBack;
+  const [, ...ahead] = wayBack(ways, from, to);
+  return ahead.find(({ x, z }) => Math.hypot(x - from.x, z - from.z) > cornerMetres) ?? to;
 }

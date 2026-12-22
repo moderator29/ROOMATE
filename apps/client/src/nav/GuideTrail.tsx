@@ -190,6 +190,9 @@ class Trail {
     material.map = made?.cover ?? null;
     material.normalMap = made?.lean ?? null;
     if (fresh) material.needsUpdate = true;
+    /* A print is only pressed; the ribbon has a light of its own, for the dark between lamps. */
+    material.emissive.set(GUIDE_RIBBON.colour);
+    material.emissiveIntensity = kind === 'drive' ? GUIDE_RIBBON.glow : 0;
   }
 
   private take(route: GuideRoute): void {

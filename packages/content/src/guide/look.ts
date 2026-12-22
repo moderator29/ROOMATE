@@ -72,7 +72,9 @@ export const GUIDE_RIBBON = {
   widthM: 0.95,
   colour: '#ffc02e',
   /** Over one: it is lit by the street, and has to show in the shade and by night. */
-  lift: 1.9,
+  lift: 1.7,
+  /** Its own light, for the dark between the lamps. */
+  glow: 0.42,
   /** How strong it is at its strongest, which is at a turn, and the share of that elsewhere. */
   opacity: 0.74,
   plain: 0.5,

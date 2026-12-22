@@ -5,7 +5,11 @@
 
 .map {
   position: relative;
-  display: block;
+  /* A plain button centres what is in it: the map starts at the top edge. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   width: 100%;
   height: 100%;
   padding: 0;
@@ -68,7 +72,6 @@
 
 /* In a wide box it stands beside the map, and the map keeps the outer edge. */
 .map[data-layout='beside'] {
-  display: flex;
   flex-direction: row-reverse;
   align-items: center;
 }

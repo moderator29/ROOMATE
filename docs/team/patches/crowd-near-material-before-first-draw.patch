@@ -1,0 +1,22 @@
+diff --git a/apps/client/src/world/life/CrowdNear.tsx b/apps/client/src/world/life/CrowdNear.tsx
+--- a/apps/client/src/world/life/CrowdNear.tsx
++++ b/apps/client/src/world/life/CrowdNear.tsx
+@@ -14,7 +14,7 @@
+  * on drawing that person, so nobody blinks out while a file loads.
+  */
+ 
+-import { useEffect, useMemo, useRef } from 'react';
++import { useLayoutEffect, useMemo, useRef } from 'react';
+ import { useFrame } from '@react-three/fiber';
+ import { useGLTF } from '@react-three/drei';
+ import {
+@@ -139,7 +139,8 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
+   const laughs = useRef(0);
+   const lastTalk = useRef<NearSlot['talk']>(null);
+ 
+-  useEffect(() => {
++  /* Before the first draw: after it, he is drawn once in the model's raw material, and that is a shader. */
++  useLayoutEffect(() => {
+     scene.traverse((child) => {
+       if (!(child instanceof Mesh)) return;
+       child.material = material;

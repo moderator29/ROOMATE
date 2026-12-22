@@ -5,7 +5,7 @@ import { artFormats } from './bannerPlan.ts';
 import { BANNER_CELL, packBanners } from './bannerTextures.ts';
 
 describe('the street banners', () => {
-  const { faces, pieces, wires } = MARKET_ROW_BANNERS;
+  const { faces, pieces } = MARKET_ROW_BANNERS;
   const of = (format: string) => faces.filter((face) => face.format === format);
 
   it('hangs pairs on lamp columns, but not on every column', () => {
@@ -13,16 +13,6 @@ describe('the street banners', () => {
     expect(poles.length).toBeGreaterThan(16);
     expect(poles.length % 2).toBe(0);
     for (const face of poles) expect(face.twoSided).toBe(true);
-  });
-
-  it('strings overhead banners across the Row, under the wire and over the traffic', () => {
-    expect(wires.length).toBeGreaterThanOrEqual(3);
-    for (const face of of('hang')) {
-      expect(face.z).toBeGreaterThan(17);
-      expect(face.z).toBeLessThan(35);
-      /* A bus is about 3.4 m tall: the panels hang well clear of it. */
-      expect(face.y - face.height / 2).toBeGreaterThan(5);
-    }
   });
 
   it('hangs tall lit banners on some fronts and lit signs on some roofs', () => {

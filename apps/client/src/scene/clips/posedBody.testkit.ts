@@ -97,7 +97,6 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     ...authoredClips(gltf.scene, gltf.animations),
   ];
   const scene = cloneSkeleton(gltf.scene);
-  tailOnHips(scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
   const wrapper = new Group();
   wrapper.add(scene);

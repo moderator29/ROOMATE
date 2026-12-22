@@ -29,6 +29,7 @@ import {
 } from './kitBuilding.ts';
 import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import type { LevelTile } from '../../render/levelTiles.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { addKitCounter, type KitCounterSpot } from './kitCounter.ts';
 import {
   BRICK_TILE_M,
@@ -295,6 +296,7 @@ export function KitStreet({
       drawn.push(
         <mesh
           key={`${cacheKey}:${key}`}
+          ref={stillCaster}
           geometry={geometry}
           material={materials[key]}
           castShadow={shadows && solid}

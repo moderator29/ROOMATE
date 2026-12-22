@@ -1,7 +1,7 @@
 /** The paw prints in the snow outside Number 14 (`pawPrints.ts`), one draw call. */
 
 import { useEffect, useMemo } from 'react';
-import { DoubleSide, MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial } from 'three';
 import { FRONTAGE, WINTER } from '@roomate/content';
 import { pawPrintGeometry, rowTrails } from './pawPrints.ts';
 
@@ -15,7 +15,6 @@ export function PawPrints(): React.JSX.Element {
       transparent: true,
       opacity: 0.62,
       depthWrite: false,
-      side: DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,

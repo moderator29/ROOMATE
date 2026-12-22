@@ -225,4 +225,18 @@ describe('the player on the pavement', () => {
     });
     expect(near / frames).toBeGreaterThan(8);
   });
+
+  it('has somebody walking on his own pavement the moment he arrives, even at three in the morning', () => {
+    for (const hour of [3, 12, 22]) {
+      let first = -1;
+      walk(hour, 0.1, (people) => {
+        if (first >= 0) return;
+        first = people.filter((p) => {
+          const along = Math.abs(p.x - viewer.x);
+          return Math.abs(p.z - viewer.z) < 4 && along > 5 && along < 28 && p.speed > 0;
+        }).length;
+      });
+      expect(first, `at ${String(hour)}`).toBeGreaterThan(1);
+    }
+  });
 });

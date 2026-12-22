@@ -1414,6 +1414,12 @@ export const CITY_PASSERS = {
    */
   inViewShare: 0.65,
   inViewM: 10,
+  /**
+   * Out already when he arrives, at any hour: a few on his own pavement, this
+   * far along it, coming and going. At ten at night the nearest was a street
+   * away, and a lit row with nobody on it looks shut.
+   */
+  welcome: { groups: 3, min: 7, max: 24, acrossM: 3 },
   /** They walk round the player: how wide, and from how far off they start to. */
   playerM: 0.95,
   playerFromM: 2.8,

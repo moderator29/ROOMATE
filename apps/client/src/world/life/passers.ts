@@ -298,6 +298,25 @@ export function createPassers(
     return false;
   };
 
+  /** On the player's own pavement, a short way off, one coming and the next going. */
+  const welcome = (group: Group, viewer: { x: number; z: number }, host: number): boolean => {
+    const near = samples.filter((sample) => {
+      const dx = Math.abs(sample.x - viewer.x);
+      const dz = Math.abs(sample.z - viewer.z);
+      const along = Math.max(dx, dz);
+      return Math.min(dx, dz) < P.welcome.acrossM && along > P.welcome.min && along < P.welcome.max;
+    });
+    const sample = near[Math.floor(((host + roll()) / P.welcome.groups) * near.length)];
+    if (sample === undefined) return false;
+    group.ring = sample.ring;
+    group.s = sample.s;
+    group.out = false;
+    group.stopped = 0;
+    group.dir = host % 2 === 0 ? 1 : -1;
+    group.lane = group.dir * P.laneM;
+    return true;
+  };
+
   let density = 1;
   let paceScale = 1;
   let snowing = false;
@@ -523,6 +542,11 @@ export function createPassers(
             cross: null,
           };
           renew(group, g, hour);
+          const host = g - (snowing ? SNOW_CREW.gritters : 0);
+          if (host >= 0 && host < P.welcome.groups && welcome(group, viewer, host)) {
+            groups.push(group);
+            continue;
+          }
           if (!placeAt(group, viewer, 0, P.releaseM)) group.out = true;
           groups.push(group);
         }

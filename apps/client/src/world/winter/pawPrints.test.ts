@@ -33,4 +33,18 @@ describe('paw prints in the snow', () => {
     const geometry = pawPrintGeometry(rowTrails(), 0.15);
     expect((geometry.index?.count ?? 0) / 3).toBeLessThan(6000);
   });
+
+  it('face the sky, so they are drawn once and not from both sides', () => {
+    const geometry = pawPrintGeometry(rowTrails(), 0.15);
+    const at = geometry.getAttribute('position');
+    const index = geometry.index;
+    if (index === null) throw new Error('no index');
+    for (let i = 0; i < index.count; i += 3) {
+      const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+      const up =
+        (at.getZ(b) - at.getZ(a)) * (at.getX(c) - at.getX(a)) -
+        (at.getX(b) - at.getX(a)) * (at.getZ(c) - at.getZ(a));
+      expect(up).toBeGreaterThan(0);
+    }
+  });
 });

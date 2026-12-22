@@ -38,6 +38,19 @@ import { decal, disc, placeParts, type Part, type PlacedPart } from '../scene/pr
  * whole of it by another street's width before anything appears.
  */
 const DRAW_WITHIN = 78;
+/**
+ * Nearer than this the lamps, tables and chalkboard are their own models.
+ * Past it they are the built parts, merged with everything else: from
+ * outside Number 14, 74 metres off, the seven models were 13 draw calls and
+ * 24,000 triangles for things under 40 pixels tall.
+ */
+const MODELS_WITHIN = 46;
+
+/** How much of the square is drawn for a viewer this far from its centre, metres. */
+export function squareDetail(metres: number): 'none' | 'plain' | 'full' {
+  if (metres >= DRAW_WITHIN) return 'none';
+  return metres < MODELS_WITHIN ? 'full' : 'plain';
+}
 /** How often that distance is tested, in seconds. Eight times a second. */
 const POLL_SECONDS = 0.125;
 
@@ -164,7 +177,7 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
     [centre],
   );
 
-  const [near, setNear] = useState(false);
+  const [detail, setDetail] = useState<ReturnType<typeof squareDetail>>('none');
   const since = useRef(0);
   useFrame((_state, delta) => {
     if (centre === null) return;
@@ -172,14 +185,14 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
     if (since.current < POLL_SECONDS) return;
     since.current = 0;
     const here = viewerRef.current;
-    const close = Math.hypot(here.x - centre.x, here.z - centre.z) < DRAW_WITHIN;
-    if (close !== near) setNear(close);
+    const next = squareDetail(Math.hypot(here.x - centre.x, here.z - centre.z));
+    if (next !== detail) setDetail(next);
   });
 
-  if (square === null || !near) return null;
+  if (square === null || detail === 'none') return null;
   return (
     <group position={[0, SQUARE_SURFACE_Y, 0]}>
-      <Scenery objects={objects} structure={structure} still />
+      <Scenery objects={objects} structure={structure} still plain={detail === 'plain'} />
     </group>
   );
 }

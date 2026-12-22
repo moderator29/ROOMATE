@@ -123,7 +123,8 @@ export function pawPrintGeometry(prints: readonly Print[], surfaceY: number): Bu
         position.push(print.x + u * cos + v * sin, surfaceY, print.z - u * sin + v * cos);
       }
       for (let k = 0; k < SIDES; k += 1)
-        index.push(middle + SIDES, middle + k, middle + ((k + 1) % SIDES));
+        /* Wound to face the sky, so one side is enough. */
+        index.push(middle + SIDES, middle + ((k + 1) % SIDES), middle + k);
     }
   }
   const geometry = new BufferGeometry();

@@ -30,11 +30,38 @@ export const UPPER_FLOOR_IDS = {
   },
 } as const;
 
-/** Where he comes in on each, in mall metres and degrees: off the escalator, or by the cinema. */
+interface Landing {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+}
+
+/**
+ * Where he comes in on each, in mall metres and degrees. Every one is on the
+ * open gallery with `ARRIVAL_CLEAR_M` behind him, so the lens is never in a
+ * railing, a lift or an escalator's head, and each looks at something: the
+ * floor's joke, or the fronts he has come up for.
+ */
 export const UPPER_ARRIVALS = {
-  l1: { x: -8.1, z: 1.4, facing: 36 },
-  l2: { x: -28.4, z: 0, facing: 90 },
-} as const satisfies Record<UpperFloor, unknown>;
+  /** The queue, seven metres on. */
+  l1: { x: 15.8, z: 9.9, facing: 90 },
+  /** The doughnut and its mourners, six metres on. */
+  l2: { x: -18.4, z: 9.9, facing: 99 },
+} as const satisfies Record<UpperFloor, Landing>;
+
+/** Off the escalators and out of the lifts: a few paces on from where they are used. */
+export const UPPER_LANDINGS = {
+  /** Past the head of the pair from the ground floor, with the shops down the left. */
+  l1Escalator: { x: -12.6, z: 9.9, facing: 90 },
+  /** The queue again, from its side. */
+  l1Lift: { x: 27.6, z: 2.4, facing: 350 },
+  /** Along the counters toward the food hall. */
+  l2Escalator: { x: 9.2, z: 9.9, facing: 90 },
+  l2Lift: { x: 28.4, z: -2.6, facing: 20 },
+} as const satisfies Record<string, Landing>;
+
+/** Clear floor behind an arrival, metres: what the following camera stands off, and a little. */
+export const ARRIVAL_CLEAR_M = 5;
 
 /** The floor a place stands on, for whoever draws the mall. */
 export const GALLERIA_FLOOR_OF: Readonly<Record<string, MallLevelId>> = {
@@ -48,6 +75,8 @@ const PLAN_D = SHOPFRONT_Z * 2;
 /** A balustrade's top: over his waist, under the lens. */
 const GLASS = 1.1;
 const COLUMN = 0.4;
+/** The west bridge's far edge, where the drop begins again. */
+const WEST_BRIDGE_X1 = -6;
 
 /** What is left of the atrium's drop once this floor's bridges are over it. */
 function drops(level: UpperFloor): readonly (readonly [number, number])[] {
@@ -71,13 +100,19 @@ function at(
   z: number,
   facing: number,
   kind: InteriorObjectDef['kind'],
+  lands?: Landing,
 ): InteriorObjectDef {
   return {
     ...hallBlock(id, kind, x - 0.2, x + 0.2, z - 0.2, z + 0.2, 1.1, room),
     id,
     solid: false,
     interactAt: { x: GALLERIA_OFFSET.x + x, z: GALLERIA_OFFSET.z + z, facing },
+    ...(lands === undefined ? {} : { landAt: onPlan(lands) }),
   };
+}
+
+function onPlan(at: Landing): Landing {
+  return { x: GALLERIA_OFFSET.x + at.x, z: GALLERIA_OFFSET.z + at.z, facing: at.facing };
 }
 
 function floorPlan(level: UpperFloor, name: string): InteriorDef {
@@ -132,6 +167,9 @@ function floorPlan(level: UpperFloor, name: string): InteriorDef {
               SHOPFRONT_Z,
               GLASS,
             ),
+            /* The pair up from the ground floor steps off here, and the pair to Level 2 leaves. */
+            put('escalator-in', 'stair', -10.7, -9.3, -1.7, 1.7, GLASS),
+            put('escalator-out', 'stair', -6.9, WEST_BRIDGE_X1, -1.7, 1.7, GLASS),
             put('queue', 'gate-totem', q.x0, q.x1, q.z0, q.z1, q.postHeight),
           ]
         : [
@@ -187,14 +225,15 @@ function floorPlan(level: UpperFloor, name: string): InteriorDef {
           z: GALLERIA_OFFSET.z,
           facing: 0,
         },
+        landAt: onPlan(level === 'l1' ? UPPER_LANDINGS.l1Lift : UPPER_LANDINGS.l2Lift),
       },
       ...(level === 'l1'
         ? [
-            at(UPPER_FLOOR_IDS.l1.down, room, -8.1, 1.4, arrival.facing + 180, 'stair'),
-            at(UPPER_FLOOR_IDS.l1.up, room, -7.9, -3.4, 330, 'stair'),
+            at(UPPER_FLOOR_IDS.l1.down, room, -8.1, 1.4, 216, 'stair', UPPER_LANDINGS.l1Escalator),
+            at(UPPER_FLOOR_IDS.l1.up, room, -7.9, -3.4, 330, 'stair', UPPER_LANDINGS.l1Escalator),
           ]
         : [
-            at(UPPER_FLOOR_IDS.l2.down, room, 6.6, -2.8, 0, 'stair'),
+            at(UPPER_FLOOR_IDS.l2.down, room, 6.6, -2.8, 0, 'stair', UPPER_LANDINGS.l2Escalator),
             at(UPPER_FLOOR_IDS.l2.forkyard, room, 29.2, 9.6, 90, 'sliding-door'),
           ]),
     ],

@@ -587,6 +587,12 @@ export interface ObjectDef {
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
   /**
+   * Where somebody coming *through* this door, stair or lift is put down, and
+   * the way he then faces, when that is not the spot it is used from: a few
+   * paces on, in the open, with room behind him for the lens.
+   */
+  readonly landAt?: InteractionPoint;
+  /**
    * Where a raccoon settles *on* this object once it has walked up to it.
    * Left out, the rules derive one from the footprint for anything sittable.
    */

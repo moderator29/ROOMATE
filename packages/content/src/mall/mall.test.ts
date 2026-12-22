@@ -15,8 +15,14 @@ import {
 import { brandById } from '../brands/index.js';
 import { mallTenantById } from './tenants.js';
 import { MALL_STOREY } from './tuning.js';
-import { GALLERIA_DOOR_ID, GALLERIA_INTERIOR, GALLERIA_PLACE } from './place.js';
-import { SEED_PLACES } from '../city/places.js';
+import { GALLERIA_DOOR_ID, GALLERIA_INTERIOR, GALLERIA_OFFSET, GALLERIA_PLACE } from './place.js';
+import {
+  ARRIVAL_CLEAR_M,
+  GALLERIA_LEVEL_1_INTERIOR,
+  GALLERIA_LEVEL_2_INTERIOR,
+  UPPER_ARRIVALS,
+} from './upperFloors.js';
+import { GALLERIA_LEVEL_1, GALLERIA_LEVEL_2, SEED_PLACES } from '../city/places.js';
 
 describe('Quay Galleria layout', () => {
   it('keeps one mall storey, inside the 5 to 6 m band, on every level', () => {
@@ -149,4 +155,59 @@ describe('where a raccoon comes into the Galleria', () => {
       ((place?.arrival.facing ?? 0) * 180) / Math.PI,
     );
   });
+});
+
+/* 22 December: Level 1 arrived with the lens inside the escalator's head. */
+describe('arriving on the upper floors', () => {
+  const floors = [
+    { level: 'l1', plan: GALLERIA_LEVEL_1_INTERIOR, place: GALLERIA_LEVEL_1 },
+    { level: 'l2', plan: GALLERIA_LEVEL_2_INTERIOR, place: GALLERIA_LEVEL_2 },
+  ] as const;
+
+  it.each(floors)('puts him on $level where the place says it does', ({ level, plan, place }) => {
+    const arrival = SEED_PLACES.find((seed) => seed.id === place)?.arrival;
+    const at = UPPER_ARRIVALS[level];
+    expect(plan.spawnPoints[0]).toEqual({
+      x: GALLERIA_OFFSET.x + at.x,
+      z: GALLERIA_OFFSET.z + at.z,
+    });
+    expect(arrival?.x).toBeCloseTo(GALLERIA_OFFSET.x + at.x);
+    expect(arrival?.z).toBeCloseTo(GALLERIA_OFFSET.z + at.z);
+    expect(((arrival?.facing ?? 0) * 180) / Math.PI).toBeCloseTo(at.facing);
+  });
+
+  it.each(floors)(
+    'leaves the lens open floor behind every arrival on $level',
+    ({ level, plan }) => {
+      const at = UPPER_ARRIVALS[level];
+      const landings = [
+        { x: GALLERIA_OFFSET.x + at.x, z: GALLERIA_OFFSET.z + at.z, facing: at.facing },
+        ...plan.objects.flatMap((way) => (way.landAt === undefined ? [] : [way.landAt])),
+      ];
+      expect(landings.length).toBeGreaterThan(2);
+      const solids = plan.objects.filter((object) => object.solid === true);
+      for (const landing of landings) {
+        const turn = (landing.facing * Math.PI) / 180;
+        for (let back = -0.5; back <= ARRIVAL_CLEAR_M; back += 0.25) {
+          const x = landing.x - Math.sin(turn) * back;
+          const z = landing.z - Math.cos(turn) * back;
+          /* Well behind him the lens is over his head: what is low does not stop it. */
+          const inside = solids.filter(
+            (solid) =>
+              (back < 1.5 || solid.height > 1) &&
+              Math.abs(x - solid.x) < solid.width / 2 + 0.25 &&
+              Math.abs(z - solid.z) < solid.depth / 2 + 0.25,
+          );
+          expect(
+            inside.map((solid) => solid.id),
+            `${String(back)} m behind ${JSON.stringify(landing)}`,
+          ).toEqual([]);
+          expect(x).toBeGreaterThan(0);
+          expect(x).toBeLessThan(plan.width);
+          expect(z).toBeGreaterThan(0);
+          expect(z).toBeLessThan(plan.depth);
+        }
+      }
+    },
+  );
 });

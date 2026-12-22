@@ -576,7 +576,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 70, depth: 24 },
     /* `UPPER_ARRIVALS` on the plan (`mall/upperFloors.ts`). */
-    arrival: { x: 31.9, z: 13.4, facing: Math.PI / 5 },
+    arrival: { x: 55.8, z: 21.9, facing: EAST },
     status: 'open',
   },
   {
@@ -585,7 +585,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'The cinema, the counters, and a doughnut we lost.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 70, depth: 24 },
-    arrival: { x: 11.6, z: 12, facing: EAST },
+    arrival: { x: 21.6, z: 21.9, facing: (99 * Math.PI) / 180 },
     status: 'open',
   },
   {

@@ -13,6 +13,7 @@ import {
   SEED_PLACES,
   counterpartOf,
   interiorAt,
+  type InteriorObjectDef,
   type PortalDef,
 } from '@roomate/content';
 import {
@@ -48,12 +49,15 @@ function doorstepFor(portal: PortalDef): Landing | null {
   return streetDoorstep(back.objectId);
 }
 
-function mouthOf(portal: PortalDef): Mouth | null {
+/** The door, stair or lift at the far end that leads back. */
+function objectAt(portal: PortalDef): InteriorObjectDef | undefined {
   const back = counterpartOf(portal);
-  if (back === null) return null;
-  const interior = interiorAt(back.from);
-  const object = interior?.objects.find((candidate) => candidate.id === back.objectId);
-  const at = object?.interactAt;
+  if (back === null) return undefined;
+  return interiorAt(back.from)?.objects.find((candidate) => candidate.id === back.objectId);
+}
+
+function mouthOf(portal: PortalDef): Mouth | null {
+  const at = objectAt(portal)?.interactAt;
   if (at === undefined) return null;
   return { x: at.x, z: at.z, facing: at.facing };
 }
@@ -68,6 +72,9 @@ function mouthOf(portal: PortalDef): Mouth | null {
  */
 export function landingFor(portal: PortalDef, outdoor?: Landing): Landing {
   if (portal.to === null) return { x: 0, z: 0, facing: 0 };
+  const lands = objectAt(portal)?.landAt;
+  if (lands !== undefined)
+    return { x: lands.x, z: lands.z, facing: (lands.facing * Math.PI) / 180 };
   const fallback =
     outdoor ?? doorstepFor(portal) ?? placeArrival(WORLD, placeId(...portal.to.split('/')));
   return arriveThrough(mouthOf(portal), fallback);

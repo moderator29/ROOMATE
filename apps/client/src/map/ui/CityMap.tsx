@@ -35,7 +35,7 @@ import { cx, useReducedMotion } from '../../ui/index.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
-import { MARKET_ROW_LAYOUT } from '../../world/marketRow.ts';
+import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import {
   blendCamera,
   boundsAround,

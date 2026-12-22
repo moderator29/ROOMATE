@@ -51,7 +51,7 @@ import {
   wheelMaterial,
 } from './materials.ts';
 import { loadStreetCars, ModelLayer } from './modelLayer.ts';
-import { occupantHead, occupantTorso } from './geometry/driver.ts';
+import { Riders } from './riders.ts';
 import { VehicleMarks } from './marks.ts';
 import { VehicleGlow } from './glow.ts';
 
@@ -133,9 +133,9 @@ const Y_AXIS = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
 const riderLocal = new Matrix4();
 const riderMatrix = new Matrix4();
-const riderTint = new Color();
+const riderFur = new Color();
+const riderTop = new Color();
 const OCC = VEHICLE_OCCUPANTS;
-const ZERO = new Matrix4().makeScale(0, 0, 0);
 
 /** A seat a rider can be in, in the vehicle's own frame: the hip. */
 interface RiderSeat {
@@ -165,12 +165,8 @@ export class VehicleFleet {
   private readonly lamps: Batch;
   private readonly wheels: Batch;
   private readonly shadows: InstancedMesh;
-  /**
-   * The raccoons in the moving traffic: a head and a pair of shoulders for
-   * each, `VEHICLE_OCCUPANTS.maxPerVehicle` places per slot.
-   */
-  private readonly heads: InstancedMesh;
-  private readonly torsos: InstancedMesh;
+  /** The raccoons in the moving traffic: a head and a pair of shoulders each. */
+  private readonly riders: Riders;
   private readonly riderSeats = new Map<VehicleKindId, readonly RiderSeat[]>();
   /** Plates, badges and liveries: one instanced quad for the whole street. */
   private readonly marks: VehicleMarks;
@@ -190,6 +186,8 @@ export class VehicleFleet {
   private models: ModelLayer | null = null;
   private environment: Texture | null = null;
   private disposed = false;
+  /** The share of the full detail distance this device draws near shells to. */
+  detail = 1;
 
   constructor(readonly capacity: number) {
     const body = bodyMaterial();
@@ -200,14 +198,7 @@ export class VehicleFleet {
     const fur = new MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
     const top = new MeshStandardMaterial({ roughness: 0.85 });
     this.materials = [body, glass, lamps, wheel, shadow, fur, top];
-    const places = capacity * OCC.maxPerVehicle;
-    this.heads = new InstancedMesh(occupantHead(), fur, places);
-    this.torsos = new InstancedMesh(occupantTorso(), top, places);
-    for (const mesh of [this.heads, this.torsos]) {
-      mesh.frustumCulled = false;
-      for (let i = 0; i < places; i += 1) mesh.setMatrixAt(i, ZERO);
-      mesh.setColorAt(0, riderTint.set('#ffffff'));
-    }
+    this.riders = new Riders(capacity, fur, top);
     this.marks = new VehicleMarks(capacity);
     this.glow = new VehicleGlow(capacity);
     this.body = new Batch(capacity, body, emptyGeometry('paint', true), true);
@@ -241,8 +232,8 @@ export class VehicleFleet {
     this.object.add(
       this.marks.mesh,
       this.glow.mesh,
-      this.heads,
-      this.torsos,
+      this.riders.heads,
+      this.riders.torsos,
       this.shadows,
       this.body.mesh,
       this.wheels.mesh,
@@ -323,7 +314,7 @@ export class VehicleFleet {
     shadowMatrix.makeScale(0, 0, 0);
     this.shadows.setMatrixAt(slot, shadowMatrix);
     this.shadows.instanceMatrix.needsUpdate = true;
-    this.clearRiders(slot, 0);
+    this.riders.board(slot, 0);
     this.marks.hide(slot);
     this.glow.hide(slot);
   }
@@ -385,16 +376,6 @@ export class VehicleFleet {
     return capped;
   }
 
-  /** Hide a slot's rider places from `from` on. */
-  private clearRiders(slot: number, from: number): void {
-    for (let i = from; i < OCC.maxPerVehicle; i += 1) {
-      this.heads.setMatrixAt(slot * OCC.maxPerVehicle + i, ZERO);
-      this.torsos.setMatrixAt(slot * OCC.maxPerVehicle + i, ZERO);
-    }
-    this.heads.instanceMatrix.needsUpdate = true;
-    this.torsos.instanceMatrix.needsUpdate = true;
-  }
-
   /**
    * Somebody at the wheel: every vehicle with its lamps in use is being
    * driven, and nothing in this city drives itself (wave 54). Some carry a
@@ -402,8 +383,9 @@ export class VehicleFleet {
    * size, fur and top, the same every time that vehicle is drawn. A parked
    * car, written with its lamps left out, sits empty.
    */
-  private writeDriver(slot: number, vehicle: DrawnVehicle): void {
-    const seats = vehicle.lamps === undefined ? [] : this.seatsOf(vehicle.kindId);
+  private writeDriver(slot: number, vehicle: DrawnVehicle, away: number): void {
+    const empty = vehicle.lamps === undefined || away > OCC.seenWithinM;
+    const seats = empty ? [] : this.seatsOf(vehicle.kindId);
     const seed = vehicleSeed(vehicle, slot);
     const bus = seats.length > 4;
     let placed = 0;
@@ -423,22 +405,16 @@ export class VehicleFleet {
       riderLocal.makeScale(size, size, size);
       riderLocal.setPosition(seat.x, seat.y + OCC.headAboveHipM * size, seat.z - 0.06);
       riderMatrix.multiplyMatrices(vehicleMatrix, riderLocal);
-      const at = slot * OCC.maxPerVehicle + placed;
-      this.heads.setMatrixAt(at, riderMatrix);
-      this.torsos.setMatrixAt(at, riderMatrix);
-      this.heads.setColorAt(
-        at,
-        riderTint.set(OCC.fur[roll(seed, i, 3) % OCC.fur.length] ?? '#ffffff'),
-      );
-      this.torsos.setColorAt(
-        at,
-        riderTint.set(OCC.tops[roll(seed, i, 4) % OCC.tops.length] ?? '#888888'),
+      this.riders.seat(
+        slot,
+        placed,
+        riderMatrix,
+        riderFur.set(OCC.fur[roll(seed, i, 3) % OCC.fur.length] ?? '#ffffff'),
+        riderTop.set(OCC.tops[roll(seed, i, 4) % OCC.tops.length] ?? '#888888'),
       );
       placed += 1;
     });
-    this.clearRiders(slot, placed);
-    if (this.heads.instanceColor !== null) this.heads.instanceColor.needsUpdate = true;
-    if (this.torsos.instanceColor !== null) this.torsos.instanceColor.needsUpdate = true;
+    this.riders.board(slot, placed);
   }
 
   /** Hide the code-built parts of a slot only. */
@@ -484,7 +460,7 @@ export class VehicleFleet {
         this.hide(slot);
         continue;
       }
-      const lod: Lod = away < VEHICLE_LOOK.detailM ? 'near' : 'far';
+      const lod: Lod = away < VEHICLE_LOOK.detailM * this.detail ? 'near' : 'far';
       position.set(vehicle.x, 0, vehicle.z);
       turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
       vehicleMatrix.compose(position, turn, unitScale);
@@ -492,12 +468,12 @@ export class VehicleFleet {
       const model = VEHICLE_MODELS[vehicle.kindId];
       if (this.models !== null && model !== undefined && this.models.cars.has(model)) {
         this.hideBuilt(slot);
-        const modelLod = away < VEHICLE_FINISH.detailM ? 'near' : 'far';
+        const modelLod = away < VEHICLE_FINISH.detailM * this.detail ? 'near' : 'far';
         this.models.place(slot, model, modelLod, vehicleMatrix, paint.set(vehicle.colour));
         glow = Math.max(glow, vehicle.lamps?.head ?? 0);
         this.writeShadow(slot, kind);
-        this.writeDriver(slot, vehicle);
-        this.writeMarks(slot, vehicle, model, modelLod === 'near');
+        this.writeDriver(slot, vehicle, away);
+        this.writeMarks(slot, vehicle, model, away < VEHICLE_FINISH.detailM);
         continue;
       }
       this.models?.hide(slot);
@@ -513,9 +489,10 @@ export class VehicleFleet {
       }
       this.writeWheels(ids.wheels, kind, vehicle, lod);
       this.writeShadow(slot, kind);
-      this.writeDriver(slot, vehicle);
-      this.writeMarks(slot, vehicle, null, lod === 'near');
+      this.writeDriver(slot, vehicle, away);
+      this.writeMarks(slot, vehicle, null, away < VEHICLE_LOOK.detailM);
     }
+    this.riders.pack();
     this.models?.setLampGlow(glow);
   }
 
@@ -585,12 +562,9 @@ export class VehicleFleet {
     this.lamps.mesh.dispose();
     this.wheels.mesh.dispose();
     this.shadows.dispose();
-    this.heads.geometry.dispose();
-    this.torsos.geometry.dispose();
+    this.riders.dispose();
     this.marks.dispose();
     this.glow.dispose();
-    this.heads.dispose();
-    this.torsos.dispose();
     for (const material of this.materials) material.dispose();
   }
 }

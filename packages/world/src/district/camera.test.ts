@@ -76,6 +76,23 @@ describe('the camera stays out of the walls', () => {
 });
 
 describe('the camera finds the open street', () => {
+  it('looks from the road at whoever stands at a shop front, not along the wall', () => {
+    for (const building of layout.buildings.filter(({ place }) => servesOutside(place))) {
+      const { stand } = streetCounterOf(building);
+      const inward = (building.entrance.facing * 90) % 360;
+      const along = inward + 90;
+      const bearing = openCameraYaw(
+        blockers,
+        { x: stand.x, y: 1.2, z: stand.z },
+        5,
+        11,
+        [along, along + 90, along + 180, along + 270],
+        along,
+      );
+      expect(bearing % 360, building.id).toBe((inward + 180) % 360);
+    }
+  });
+
   it('keeps the bearing it has while that bearing is clear', () => {
     const street = layout.streets[0];
     if (street === undefined) throw new Error('no street');

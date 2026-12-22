@@ -291,17 +291,18 @@ export const STREET_COUNTER = {
     depth: 0.6,
     counter: { out: -1.32, along: 0 },
     /* A shoulder to one side of each other, so neither hides the other from the street. */
-    keeper: { out: -1.87, along: -0.36 },
-    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0.36 },
+    keeper: { out: -1.87, along: -0.15 },
+    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0.55 },
     /** From its middle back: the keeper's, and nobody else's. */
     behind: 0.6,
   },
   cart: {
-    width: 1.5,
+    /* Short enough that a phone held upright shows both of them. */
+    width: 0.9,
     depth: 0.6,
     counter: { out: 0.32 - ENTRANCE_OUT_M, along: 0 },
-    keeper: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: -1.16 },
-    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 1.16 },
+    keeper: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: -0.78 },
+    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0.78 },
     behind: 0.35,
   },
   /** How far to each side people on the pavement start to walk round it. */

@@ -80,6 +80,11 @@ export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
   margin: 0.6,
   /**
+   * From less air than that at his own back, how much more is wanted for each
+   * metre out, up to the margin. None: the lens may trail along the wall.
+   */
+  opens: 0,
+  /**
    * Metres of air the lens needs **above** a roof before flying over it
    * counts as clear.
    *
@@ -112,6 +117,8 @@ export const CAMERA_CLEARANCE = {
   leastFraction: 0.46,
 } as const;
 
+type Clearance = { readonly [K in keyof typeof CAMERA_CLEARANCE]: number };
+
 /**
  * How much of the camera's wanted offset is actually clear, 0 to 1.
  *
@@ -124,7 +131,7 @@ export function clearCameraFraction(
   blockers: readonly CameraBlocker[],
   look: Point3,
   offset: Point3,
-  clearance: typeof CAMERA_CLEARANCE = CAMERA_CLEARANCE,
+  clearance: Clearance = CAMERA_CLEARANCE,
 ): number {
   if (blockers.length === 0) return 1;
   /* Only what is near enough to be in the way: a district is 118 buildings
@@ -138,7 +145,9 @@ export function clearCameraFraction(
       look.z < blocker.maxZ + reach,
   );
   if (near.length === 0) return 1;
-  const margins = near.map((blocker) => Math.min(clearance.margin, airAt(blocker, look) - 1e-6));
+  /* One for the whole front: the shop next door stands in the same line. */
+  const air = Math.min(...near.map((one) => airAt(one, look))) - 1e-6;
+  const long = Math.hypot(offset.x, offset.z);
 
   let clear = 1;
   for (let step = 1; step <= clearance.samples; step += 1) {
@@ -148,11 +157,8 @@ export function clearCameraFraction(
       y: look.y + offset.y * t,
       z: look.z + offset.z * t,
     };
-    if (
-      near.some((blocker, i) =>
-        inside(blocker, at, margins[i] ?? clearance.margin, clearance.roofHeadroom),
-      )
-    ) {
+    const margin = Math.min(clearance.margin, air + clearance.opens * long * t);
+    if (near.some((blocker) => inside(blocker, at, margin, clearance.roofHeadroom))) {
       clear = (step - 1) / clearance.samples;
       break;
     }
@@ -181,6 +187,8 @@ export const CAMERA_SWING = {
    * distance, the bearing that looks along the street wins instead.
    */
   probe: 2.4,
+  /** A bearing is judged on getting away from the wall, where lockers and boards stand (`CAMERA_CLEARANCE.opens`). */
+  opens: 0.5,
   /** The margin a different bearing has to win by. Hysteresis, in short. */
   gain: 0.3,
 } as const;
@@ -211,7 +219,10 @@ export function openCameraYaw(
 ): number {
   if (candidates.length === 0) return current;
   const clearAt = (yaw: number, reach: number): number =>
-    clearCameraFraction(blockers, look, yawOffset(reach, pitchDegrees, yaw));
+    clearCameraFraction(blockers, look, yawOffset(reach, pitchDegrees, yaw), {
+      ...CAMERA_CLEARANCE,
+      opens: swing.opens,
+    });
   /*
    * Two questions, and the first one outranks the second: can the lens
    * stand there at all, and does the view open behind it? Weighted rather

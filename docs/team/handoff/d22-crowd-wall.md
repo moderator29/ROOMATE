@@ -35,3 +35,15 @@ Branch `d22-crowd-wall` holds everything below. Small whole pieces leave it for 
 - A corner number means nothing without the camera's heading: the camera now turns to the shops on arrival, so `spot:-45:18:105` reads 279,178 where the old one, down the street, read 364,360.
 - Hold the crowd (`hold=1` in a build made by `tools/perf/tripBuild.ts`) or two readings are of two streets. Readings from before 22 December, 15:00, were not held.
 - A stall measured while a test suite runs is the suite. Run the walk alone.
+
+## The walk tool, handed over
+
+`docs/team/handoff/row-walk.patch` applies on 8662778b1 (checked). It is not in any hash of this lane.
+
+```bash
+git apply docs/team/handoff/row-walk.patch
+/home/user/lanes/heavy.sh pnpm perf:row-walk --build --dist /tmp/walk   # once a version
+flock -w 7000 /tmp/roomate-render.lock pnpm perf:row-walk --dist /tmp/walk --out /tmp/walk-out --pass stalls
+```
+
+Run it with nothing else going. Only `stalls` has been run; `stand` and `views` never.

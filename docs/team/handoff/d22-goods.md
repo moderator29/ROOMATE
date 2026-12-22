@@ -36,7 +36,7 @@ const BAYS = [
   { name: 'bath', at: [0, 0, 0], turn: 0 },
   { name: 'bath', at: [1.8, 0, 0], turn: 0 },
 ] as const;
-<ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade={false}>
+<ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
   <GoodsBays bays={BAYS} near={false} />
 </ModelBoundary>;
 ```

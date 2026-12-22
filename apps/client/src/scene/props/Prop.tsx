@@ -288,7 +288,7 @@ export function Scenery({
           </ModelBoundary>
         ))}
       {goods.length > 0 && (
-        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade={false}>
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}

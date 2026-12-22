@@ -8,7 +8,7 @@
  * the thumb throughout. Here the scene is not drawn at all until:
  *
  *  1. the player's model is in and the files the scene asked for have
- *     arrived (or the player has waited `STRAGGLERS_MS` for the rest, which
+ *     arrived (`filesIn`: or the player has waited `STRAGGLERS_MS` for the rest, which
  *     then arrive as late models always have);
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
@@ -40,17 +40,16 @@ import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
 import {
   beginWorld,
-  doorHeld,
+  filesIn,
   holdDrawing,
   setWarming,
+  worldFailed,
   worldProgress,
   worldReady,
 } from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
-/** How long files may keep coming once the player's own model is in. */
-const STRAGGLERS_MS = 4_000;
 /** The longest a world is held back for anything at all. */
 const GIVE_UP_MS = 20_000;
 /** Frames drawn behind the card before it lifts. */
@@ -65,7 +64,7 @@ function listen(): void {
   listening = true;
   const manager = DefaultLoadingManager;
   /* Whoever listened first still hears. three's types call these set; they start out undefined. */
-  const { onStart, onProgress, onLoad }: Partial<typeof manager> = manager;
+  const { onStart, onProgress, onLoad, onError }: Partial<typeof manager> = manager;
   manager.onStart = (url, loaded, total): void => {
     files.loading = true;
     onStart?.(url, loaded, total);
@@ -79,6 +78,10 @@ function listen(): void {
     files.loading = false;
     files.quietSince = performance.now();
     onLoad?.();
+  };
+  manager.onError = (url): void => {
+    worldFailed();
+    onError?.(url);
   };
 }
 listen();
@@ -184,8 +187,7 @@ export function WorldWarmUp(): null {
     if (playerLoading()) return;
     playerAt.current ??= now;
     const quiet = !files.loading && now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
-    if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;
-    if (doorHeld()) return;
+    if (!filesIn(quiet, now - playerAt.current)) return;
     step.current = 'shaders';
     void build();
   }

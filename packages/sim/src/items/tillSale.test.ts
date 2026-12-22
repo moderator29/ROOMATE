@@ -13,7 +13,6 @@ import {
   SHOP_ITEMS,
   VENUES,
   WORN_MODELS,
-  hasArt,
   onSale,
 } from '@roomate/content';
 import { openWallet, type WalletClock } from '../economy/wallet.js';
@@ -35,8 +34,7 @@ describe('what the till will sell', () => {
     expect(buyOnce(rich(), { id: 'sale-0001', itemId: 'desk-lamp', count: 1 }, AT).ok).toBe(true);
   });
 
-  it('sells food, the one exception, with no picture', () => {
-    expect(hasArt('instant-noodles')).toBe(false);
+  it('sells food, with a model or as the one exception without', () => {
     expect(buyOnce(rich(), { id: 'sale-0002', itemId: 'instant-noodles', count: 1 }, AT).ok).toBe(
       true,
     );

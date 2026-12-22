@@ -69,6 +69,7 @@ export const PANTRY: readonly CatalogueItem[] = [
     'Six. They will not last six days.',
   ),
   item('rolled-oats', 'Rolled oats', 'pantry', 20, 'Breakfast, solved, cheaply.'),
+  item('breakfast-cereal', 'Cereal', 'pantry', 24, 'Somebody finished it. Nobody saw.'),
   item('maize-meal', 'Maize meal', 'pantry', 26, 'Stir hard and keep stirring.'),
   item('semolina-bag', 'Semolina', 'pantry', 25, 'Swallows well. Fills properly.'),
   item('cooking-oil', 'Cooking oil', 'pantry', 34, 'Runs out faster than you plan for.'),

@@ -1,8 +1,10 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { extname, resolve, sep } from 'node:path';
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sharedAs } from './src/site/copy/share.ts';
+import { SITE_PAGES } from './src/site/siteRoute.ts';
 import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
 /** Below this a shared chunk costs more as a request than it saves as bytes. */
@@ -77,7 +79,7 @@ const input = {
 /**
  * Make the share card's image absolute when we know where the game lives.
  *
- * `og:image` is `/og.png` in the page, and a relative URL there is a gamble:
+ * `og:image` is `/share/home.jpg` in the page, and a relative URL there is a gamble:
  * some scrapers resolve it against the page and some — Facebook's among them
  * — want an absolute one and show nothing without it. The first time anybody
  * pastes the game into a chat is not when we want to find that out.
@@ -96,12 +98,30 @@ function absoluteShareCard(): Plugin {
         const site = process.env['VITE_SITE_URL']?.trim().replace(/\/$/, '');
         if (!site) return html;
         return html
-          .replace('content="/og.png"', `content="${site}/og.png"`)
+          .replace('content="/share/', `content="${site}/share/`)
           .replace(
             '<meta property="og:type" content="website" />',
             `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${site}/" />`,
           );
       },
+    },
+  };
+}
+
+/**
+ * A page of HTML for each public address, so a pasted link unfolds as that
+ * page (`src/site/copy/share.ts`). It is the finished `index.html` with its
+ * own title, line and picture; `vercel.json` serves `/guide` from
+ * `guide.html`, and the app inside reads the address as it always did.
+ */
+function sharePages(): Plugin {
+  return {
+    name: 'roomate-share-pages',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (dir === undefined) return;
+      const html = readFileSync(join(dir, 'index.html'), 'utf8');
+      for (const page of SITE_PAGES) writeFileSync(join(dir, `${page}.html`), sharedAs(html, page));
     },
   };
 }
@@ -178,7 +198,7 @@ function worktreeMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), absoluteShareCard(), assetGalleryData(), worktreeMeta()],
+  plugins: [react(), absoluteShareCard(), sharePages(), assetGalleryData(), worktreeMeta()],
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside

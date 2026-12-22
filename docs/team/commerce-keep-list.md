@@ -39,5 +39,5 @@ that will call it inside this transformation. Everything else in my area can go.
 
 `buyOnce`, `reviewPurchase`, `ownedOnce`, `isIntentId` (till); `priceOf`, `scaledPriceMinor`, `priceAt`,
 `sellerMultiplier`, `hasStock` (price); `outfitOfWorn` (wardrobe); `hasArt`, `onSale`,
-`sellableWithoutArt`, `WORN_MODELS`, `FOOD_MODELS`, `shopShelves`, `hasOwnObject`, `quoteAtVenue`, `TILL`.
+`sellableWithoutArt`, `WORN_MODELS`, `shopShelves`, `hasOwnObject`, `quoteAtVenue`, `TILL`.
 `sellerMultiplier` is called only by `priceAt` today; unexport it if nothing else needs it by the merge.

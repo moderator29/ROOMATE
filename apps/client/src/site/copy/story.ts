@@ -75,9 +75,9 @@ export const TOGETHER = {
     { id: 'freeloader', name: 'The Freeloader', excuse: '“I paid last week. In spirit.”' },
     { id: 'boss', name: 'The Boss', excuse: '“Send me an invoice. To my other address.”' },
     {
-      id: 'nightowl',
-      name: 'The Night Owl',
-      excuse: '“It is six in the evening. I just woke up.”',
+      id: 'billpayer',
+      name: 'The Bill-Payer',
+      excuse: '“I paid March. And April. And yours. I am resting.”',
     },
   ],
   each: 'coins each',

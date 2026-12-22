@@ -30,7 +30,7 @@ export interface Stop {
 export const STOPS = [
   { id: 'top', at: 7 * 60, label: 'Good morning' },
   { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
-  { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
+  { id: 's-characters', at: 8 * 60 + 30, label: 'The file' },
   { id: 's-day', at: 10 * 60, label: 'A day, in theory' },
   { id: 's-race', at: 11 * 60, label: 'The shop run' },
   { id: 's-world', at: 12 * 60, label: 'The city' },

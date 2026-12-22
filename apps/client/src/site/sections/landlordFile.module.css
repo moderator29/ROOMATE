@@ -1,0 +1,627 @@
+/*
+ * The Landlord, his folder, and one page of it at a time. The same low
+ * window as rent day, from the same side, in the morning's colours.
+ */
+
+.file {
+  --card: color-mix(in srgb, var(--site-pearl-light) 62%, var(--site-dusk));
+  --card-low: color-mix(in srgb, var(--card) 78%, var(--site-ink-warm));
+  --red: color-mix(in srgb, var(--site-fur-lit) 84%, var(--site-dusk));
+
+  --hour-before: var(--site-snow);
+
+  padding: 0;
+  overflow: clip;
+}
+
+.scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(420px, 0.9fr);
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  min-height: 360px;
+  padding: 0 max(var(--site-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--site-gutter), env(safe-area-inset-left, 0px));
+  overflow: clip;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 46%,
+      color-mix(in srgb, var(--site-noon) 80%, transparent) 104%
+    ),
+    var(--site-snow);
+}
+
+/* The window on the wall. */
+.sun {
+  position: absolute;
+  top: -10%;
+  left: 18%;
+  width: 56%;
+  height: 96%;
+  background:
+    linear-gradient(90deg, transparent 47.5%, var(--site-snow) 47.5% 52.5%, transparent 52.5%),
+    linear-gradient(transparent 46%, var(--site-snow) 46% 50%, transparent 50%),
+    linear-gradient(100deg, var(--site-pearl-light), var(--site-plaster));
+  opacity: 0.8;
+  transform: skewX(-18deg);
+}
+
+.head {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  padding-top: clamp(26px, 7svh, 84px);
+  margin-bottom: 0;
+}
+
+/* ---------- The Landlord ---------- */
+
+.landlord {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  align-self: end;
+  justify-self: center;
+  aspect-ratio: 640 / 565;
+  height: min(100%, 46vw);
+}
+
+.landlord img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(
+    16px 6px 0 color-mix(in srgb, var(--site-noon-shade) 70%, var(--site-ink-soft))
+  );
+  opacity: 0;
+}
+
+.landlord .now img {
+  opacity: 1;
+}
+
+/* ---------- The folder ---------- */
+
+.folder {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.folder > * {
+  grid-area: 1 / 1;
+}
+
+.under {
+  position: relative;
+  margin: -22px -20px -18px;
+  border-radius: 4px 14px 10px 10px;
+  background: linear-gradient(168deg, var(--card), var(--card-low));
+  box-shadow: 14px 12px 0 color-mix(in srgb, var(--site-noon-shade) 70%, var(--site-ink-soft));
+  transform: rotate(-1.4deg);
+}
+
+/* Its tab, and the pages that are still in it. */
+.under::before {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 38%;
+  height: 20px;
+  border-radius: 8px 12px 0 0;
+  background: var(--card);
+  content: '';
+}
+
+.under::after {
+  position: absolute;
+  inset: 16px 12px 10px 16px;
+  background: var(--site-pearl-light);
+  box-shadow: 3px 4px 0 var(--card-low);
+  content: '';
+  transform: rotate(1.5deg);
+}
+
+.page {
+  --pull: 0px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 24.5rem;
+  padding: 22px 24px 20px;
+  background: linear-gradient(
+    172deg,
+    var(--site-snow),
+    var(--site-snow) 60%,
+    var(--site-pearl-light)
+  );
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--site-ink) 40%, transparent);
+  color: var(--site-ink);
+  cursor: grab;
+  touch-action: pan-y;
+  transform: translateX(var(--pull)) rotate(calc(var(--lie) + var(--pull) * 0.03deg / 1px));
+  user-select: none;
+}
+
+.page[data-held] {
+  cursor: grabbing;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.photo {
+  composes: press from '../keys.module.css';
+  position: relative;
+  width: 104px;
+  height: 118px;
+  border: 5px solid var(--site-snow);
+  background: linear-gradient(160deg, var(--site-noon), var(--site-noon-shade));
+  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--site-ink) 50%, transparent);
+  transform: rotate(-3deg);
+}
+
+/* His own face, larger than the frame: a photograph taken in a hurry. */
+.photo img {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 178%;
+  max-width: none;
+  margin-left: -89%;
+}
+
+.photo > img {
+  clip-path: inset(0 22% 57% 21%);
+}
+
+.photo::after {
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  width: 13px;
+  height: 34px;
+  border: 3px solid var(--site-ink-soft);
+  border-radius: 8px;
+  content: '';
+}
+
+.empty {
+  border: 2px dashed;
+  border-color: color-mix(in srgb, var(--site-ink) 40%, transparent);
+  background: none;
+  box-shadow: none;
+}
+
+.where {
+  margin: 0;
+  color: var(--site-ink-soft);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.name {
+  margin: 2px 0 0;
+  font-family: var(--site-font-display);
+  font-size: clamp(1.5rem, 2.2vw, 2.125rem);
+  font-stretch: var(--site-wide);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.lines {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 1.0625rem;
+  line-height: 1.32;
+}
+
+.lines > div {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  padding-bottom: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--site-ink) 16%, transparent);
+}
+
+.lines dt {
+  color: var(--site-ink-soft);
+  font-weight: 700;
+}
+
+.lines dd,
+.lines p {
+  margin: 0;
+  font-weight: 550;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  min-height: 48px;
+}
+
+.key {
+  composes: press from '../keys.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-snow);
+  font-family: var(--site-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: transform var(--motion-press) var(--ease-smooth);
+}
+
+.key:active {
+  transform: scale(var(--press-scale));
+}
+
+.taken {
+  margin: 0;
+  color: var(--site-ink-soft);
+  font-weight: 650;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--site-ink);
+  font-weight: 700;
+  text-underline-offset: 0.24em;
+}
+
+.stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 24px;
+  padding: 1px 14px 3px;
+  border: 4px solid var(--red);
+  border-radius: 7px;
+  color: var(--red);
+  font-family: var(--site-font-display);
+  font-size: 2rem;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+  line-height: 1.1;
+  opacity: 0.84;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  text-transform: uppercase;
+  transform: rotate(-11deg);
+}
+
+/* ---------- Turning the pages ---------- */
+
+.steps {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  grid-column: 2;
+  grid-row: 3;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-bottom: calc(var(--site-dock) + 8px);
+}
+
+.step {
+  composes: press from '../keys.module.css';
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--site-ink);
+  color: var(--site-snow);
+  place-items: center;
+  transition: opacity var(--motion-state) var(--ease-smooth);
+}
+
+.step:disabled {
+  opacity: 0.3;
+}
+
+.count {
+  min-width: 3.4rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .key:hover,
+  .step:not(:disabled):hover {
+    background: var(--site-ink-soft);
+  }
+}
+
+@media (min-width: 1200px) {
+  .page {
+    min-height: min(33rem, 60svh);
+    padding: 34px 38px 30px;
+  }
+
+  .photo {
+    width: 148px;
+    height: 168px;
+  }
+
+  .top {
+    gap: 28px;
+  }
+
+  .where {
+    font-size: 1.1875rem;
+  }
+
+  .lines {
+    gap: 14px;
+    font-size: 1.3125rem;
+  }
+
+  .lines > div {
+    grid-template-columns: 4.6rem 1fr;
+    padding-bottom: 12px;
+  }
+
+  .stamp {
+    font-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page:not([data-held]) {
+    transition: transform var(--motion-smooth) var(--ease-enter);
+  }
+
+  .fromUnder {
+    animation: under var(--motion-smooth) var(--ease-enter);
+  }
+
+  .fromLeft {
+    animation: back var(--motion-smooth) var(--ease-enter);
+  }
+
+  .on .stamp {
+    animation: thump 420ms var(--ease-smooth) 480ms both;
+  }
+
+  .landlord {
+    transform: translateY(30%);
+    transition: transform var(--motion-cinema) var(--ease-enter);
+  }
+
+  .on .landlord {
+    transform: none;
+  }
+}
+
+.landlord picture {
+  display: contents;
+}
+
+@keyframes under {
+  from {
+    opacity: 0.2;
+    transform: translate(10px, 14px) rotate(2deg) scale(0.985);
+  }
+}
+
+@keyframes back {
+  from {
+    transform: translateX(-112%) rotate(-9deg);
+  }
+}
+
+@keyframes thump {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.3);
+  }
+
+  45% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.94);
+  }
+
+  70% {
+    transform: rotate(-11deg) scale(1.03);
+  }
+}
+
+/* ---------- Upright: him over the top of it ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    min-height: 640px;
+  }
+
+  .head {
+    padding-top: clamp(22px, 4svh, 60px);
+  }
+
+  .head > p {
+    margin-top: 6px;
+  }
+
+  /* He fills what the title leaves, and the folder hides him from the tie down. */
+  .landlord {
+    grid-row: 2;
+    align-self: end;
+    justify-self: end;
+    height: calc((100% - 22px) / 0.68);
+    max-height: 500px;
+    margin: 0 -10px calc((100% - 22px) * -0.27);
+  }
+
+  /* He bends to stamp it: lifted, so the folder does not hide his mouth. */
+  .landlord picture:nth-child(3) img {
+    top: -6%;
+  }
+
+  .folder {
+    grid-column: 1;
+    grid-row: 3;
+    width: min(100%, 620px);
+    margin-inline: auto;
+  }
+
+  .under {
+    margin: -14px -10px -10px;
+  }
+
+  .page {
+    min-height: 20.5rem;
+    padding: 16px 18px 12px;
+  }
+
+  .photo {
+    width: 88px;
+    height: 100px;
+  }
+
+  .lines {
+    margin: 10px 0 8px;
+    font-size: 1rem;
+  }
+
+  .stamp {
+    top: 10px;
+    right: 12px;
+    bottom: auto;
+    font-size: 1.375rem;
+    border-width: 3px;
+  }
+
+  .steps {
+    grid-column: 1;
+    grid-row: 4;
+    padding-top: 16px;
+    padding-bottom: calc(var(--site-dock) - 8px);
+  }
+}
+
+/* A small phone: the same page, set a size down. */
+@media (max-aspect-ratio: 1/1) and (max-height: 780px) {
+  .head {
+    padding-top: 18px;
+  }
+
+  .page {
+    min-height: 0;
+    padding: 12px 16px 8px;
+  }
+
+  .photo {
+    width: 74px;
+    height: 84px;
+  }
+
+  .top {
+    gap: 14px;
+  }
+
+  .name {
+    font-size: 1.3125rem;
+  }
+
+  .lines {
+    gap: 5px;
+    margin: 8px 0 4px;
+    font-size: 0.9375rem;
+  }
+
+  .lines > div {
+    grid-template-columns: 2.8rem 1fr;
+    padding-bottom: 4px;
+  }
+
+  .steps {
+    padding-top: 12px;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .scene {
+    grid-template-columns: 1fr minmax(0, 27rem);
+  }
+
+  .head {
+    padding-top: 16px;
+  }
+
+  .head h2 {
+    font-size: 2rem;
+  }
+
+  .landlord {
+    height: 100%;
+    justify-self: end;
+  }
+
+  .folder {
+    align-self: start;
+    margin-top: 40px;
+  }
+
+  .page {
+    min-height: 0;
+    padding: 12px 16px 10px;
+  }
+
+  .photo {
+    width: 60px;
+    height: 68px;
+    border-width: 3px;
+  }
+
+  .lines {
+    gap: 3px;
+    margin: 6px 0;
+    font-size: 0.9375rem;
+  }
+
+  .lines > div {
+    padding-bottom: 3px;
+  }
+
+  .steps {
+    grid-column: 1;
+    justify-self: start;
+    padding-bottom: 16px;
+  }
+
+  .count {
+    display: none;
+  }
+
+  .stamp {
+    font-size: 1.5rem;
+    border-width: 3px;
+  }
+}

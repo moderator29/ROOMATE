@@ -103,6 +103,6 @@ Then cut two layers: `arm-grip-front` is the arm's pixels inside the pot's outli
 
 ## Where things are
 
-The worktree `.claude/worktrees/fix-sit-clip-knock` stays, on the local branch `media-hands-local`, which merges two other lanes and **must not be pushed**. Every raw frame of today is in the session's scratch folder under `d21/media/raw` and will not outlive the machine.
+The worktree `.claude/worktrees/fix-sit-clip-knock` stays, on the local branch `media-hands-local`, which merges two other lanes and **must not be pushed**. The raw frames were deleted; only the final sizes are kept, so a change to the grade needs a new take.
 
 Nothing on the page uses these any more, and nobody has deleted them: `landing/hero-*-empty`, `landing/hero-*-cast`, `news-bosslady`, `news-upright`, `news-upright-tall`, and the fields `HERO_SCENE`, `HERO_CAST`, `CAST_PIECES`.

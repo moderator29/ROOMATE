@@ -177,6 +177,36 @@ function bagTile(page: Page, itemId: string) {
  * leave by the button named in `leave` so the receipt is never left open over
  * the next step.
  */
+/**
+ * Put things straight into the save, as a player who bought them earlier:
+ * nothing worn and no food is on the Shop's shelf today (no fitted models,
+ * no food models), so those are owned here rather than bought there.
+ */
+async function alreadyOwns(
+  page: Page,
+  lines: readonly { readonly itemId: string; readonly count: number; readonly stacks: boolean }[],
+): Promise<void> {
+  await page.evaluate((owned) => {
+    window.localStorage.setItem(
+      'roomate.things.v1',
+      JSON.stringify({
+        items: owned.map((line, index) => ({
+          id: index + 1,
+          itemId: line.itemId,
+          count: line.count,
+          place: 'carried',
+          acquiredDay: 1,
+          paidMinor: 1000,
+          stacks: line.stacks,
+        })),
+        nextId: owned.length + 1,
+        placements: [],
+        receipts: [],
+      }),
+    );
+  }, lines);
+}
+
 async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'): Promise<void> {
   await page.goto('/#shop');
   await atScreen(page, 'shop-screen');
@@ -289,9 +319,10 @@ test.describe('buying something means owning it', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a cap is bought, worn, and on the raccoon in the save', async ({ page }, info) => {
+  test('a cap is owned, worn, and on the raccoon in the save', async ({ page }, info) => {
     const errors = await open(page, '#home');
-    await buyInShop(page, CAP, 'shop-receipt-wear');
+    await alreadyOwns(page, [{ itemId: CAP, count: 1, stacks: false }]);
+    await page.goto('/?owned=1#inventory');
     await atScreen(page, 'inventory-screen');
 
     // In the bag first: buying a cap does not put it on your head by itself.
@@ -327,10 +358,10 @@ test.describe('buying something means owning it', () => {
     expect(errors).toEqual([]);
   });
 
-  test('food is bought, eaten in the flat, and the stack shrinks', async ({ page }, info) => {
+  test('food is owned, eaten in the flat, and the stack shrinks', async ({ page }, info) => {
     const errors = await open(page, '#home');
-    await buyInShop(page, FOOD);
-    await buyInShop(page, FOOD);
+    await alreadyOwns(page, [{ itemId: FOOD, count: 2, stacks: true }]);
+    await page.goto('/?owned=1#home');
 
     const stacked = await things(page);
     // Two tins are a stack of two, not two rows.

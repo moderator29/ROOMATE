@@ -34,8 +34,8 @@ import { StudioLights } from '../scene/studio/StudioLights.tsx';
 const OPEN = { boxes: [], arena: { minX: -500, maxX: 500, minZ: -500, maxZ: 500 } };
 const TILE_M = 0.25;
 const MARKS = 900;
-/** Who comes the other way: how far off to his side, and how far down the floor he starts. */
-const MEET = { asideM: 0.55, fromM: 8.5 };
+/** Who comes the other way: as near as two bodies get, and how far down the floor he starts. */
+const MEET = { asideM: 2 * MOVEMENT.radius, fromM: 6.6 };
 /** A ball of a foot this close to where it rests when he stands is on the ground, metres. */
 const CONTACT_M = 0.012;
 /** A lamp overhead, a little behind the camera's side, so his shadow says whether he is on the floor. */
@@ -168,6 +168,11 @@ function Walk({
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial map={floor} roughness={0.9} />
+      </mesh>
+      {/* The studio's fill washes a cast shadow out: the same shadow again, in ink. */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.002} receiveShadow>
+        <planeGeometry args={[200, 200]} />
+        <shadowMaterial transparent opacity={0.45} />
       </mesh>
       {MARK_COLOURS.map((colour, foot) => (
         <instancedMesh

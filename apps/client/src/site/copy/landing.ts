@@ -14,7 +14,7 @@ export const BRAND = {
   markLabel: 'ROOMATE',
   homeLabel: 'ROOMATE home',
   motto: 'Slow is smooth. Smooth is fast.',
-  mottoTwist: 'But living with these raccoons is never smooth.',
+  mottoTwist: 'But living with these raccoons is never smooth!',
   studio: 'EBEN STUDIO',
 } as const;
 

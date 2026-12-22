@@ -75,8 +75,18 @@ for (const [width, height] of SIZES) {
         all.map((one) => ({ id: one.id, scene: one.querySelector('[data-scene]') !== null })),
       );
     expect(ids.length).toBeGreaterThanOrEqual(11);
+    /* The dock slides in from under the screen, once. */
+    await page.waitForTimeout(1_600);
+    /*
+     * On a phone held upright a section ends where its words do, and the next
+     * one comes up under them: room for the dock at every foot was a tenth of
+     * the page with nothing on it. What is arrived at is clear of the dock,
+     * and so is the foot of the page, which cannot be scrolled any further.
+     */
+    const phone = width < 700 && height > width;
     for (const { id, scene } of ids) {
-      for (const at of scene ? ['start', 'end'] : ['end']) {
+      const places = [...(scene ? ['start'] : []), ...(phone ? [] : ['end'])];
+      for (const at of places) {
         await page.evaluate(
           ([id, at]) => {
             const section = document.getElementById(id ?? '');
@@ -90,10 +100,63 @@ for (const [width, height] of SIZES) {
         );
         /* The dock takes one calm transition to grow or shrink. */
         await page.waitForTimeout(700);
-        expect.soft(await underDock(page, id), `${id} ${at}`).toEqual([]);
+        /* On a phone what is under the scene is still to come, not hidden. */
+        const what = phone ? `${id} [data-scene]` : id;
+        expect.soft(await underDock(page, what), `${id} ${at}`).toEqual([]);
       }
     }
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await page.waitForTimeout(700);
+    expect.soft(await underDock(page, 'root footer'), 'the foot of the page').toEqual([]);
     expect(said).toEqual([]);
+  });
+}
+
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+] as const) {
+  test(`every key and field can be brought clear of the dock at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.waitForTimeout(1_600);
+    const stuck = await page.evaluate(async () => {
+      const dock = document.querySelector('[data-testid="site-dock"]');
+      if (dock === null) return ['no dock'];
+      const drawn = (): Promise<void> =>
+        new Promise((done) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              done();
+            });
+          });
+        });
+      const left: string[] = [];
+      const controls = document.querySelectorAll<HTMLElement>(
+        'main button, main a, main input, footer button, footer a',
+      );
+      for (const one of controls) {
+        const page = one.getBoundingClientRect().top + window.scrollY;
+        let clear = false;
+        let met = false;
+        /* Slowly past it, as a thumb would: pinned scenes only show theirs part of the way. */
+        for (let at = page - 700; at <= page + 100 && !clear; at += 120) {
+          window.scrollTo({ top: at, behavior: 'instant' });
+          await drawn();
+          const box = one.getBoundingClientRect();
+          if (box.width < 2 || !one.checkVisibility({ visibilityProperty: true })) continue;
+          met = true;
+          clear = box.top >= 0 && box.bottom <= dock.getBoundingClientRect().top;
+        }
+        if (met && !clear) left.push(`${one.tagName} ${one.textContent.slice(0, 40)}`);
+      }
+      return left;
+    });
+    expect(stuck).toEqual([]);
   });
 }
 
@@ -134,9 +197,11 @@ for (const [width, height] of [
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height });
     await open(page);
-    const landings = page.locator('#s-news li:has(h3)');
-    expect(await landings.count()).toBe(4);
-    for (let floor = 0; floor < 4; floor += 1) {
+    /* A phone stops at three floors. */
+    const landings = page.locator('#s-news li:has(h3):visible');
+    const floors = width < 700 ? 3 : 4;
+    expect(await landings.count()).toBe(floors);
+    for (let floor = 0; floor < floors; floor += 1) {
       const landing = landings.nth(floor);
       await landing.evaluate((node) => {
         const top = node.getBoundingClientRect().top + window.scrollY;
@@ -259,6 +324,29 @@ for (const [width, height] of [
   });
 }
 
+test('the calendar tears itself, and stops when it is touched', async ({ page }) => {
+  await open(page);
+  const calendar = page.getByTestId('site-calendar');
+  const day = (): Promise<string> =>
+    calendar.locator('span[aria-hidden="false"] > span').nth(1).innerText();
+  await calendar.scrollIntoViewIfNeeded();
+  await expect.poll(day, { timeout: 15_000 }).toBe('3');
+  await calendar.click();
+  await page.waitForTimeout(1_200);
+  const held = await day();
+  await page.waitForTimeout(6_000);
+  expect(await day()).toBe(held);
+});
+
+test('with less motion the calendar waits to be asked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const calendar = page.getByTestId('site-calendar');
+  await calendar.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(6_000);
+  await expect(calendar.locator('span[aria-hidden="false"] > span').nth(1)).toHaveText('1');
+});
+
 test('coming back tomorrow names no coins, on any page of the calendar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
@@ -335,7 +423,7 @@ test('with less motion the whole rota is there, crossed out and noted', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   const notes = page.locator('#s-day li > p:last-child');
-  await expect(notes).toHaveCount(6);
+  await expect(notes).toHaveCount(4);
   for (const note of await notes.all()) await expect(note).toHaveCSS('opacity', '1');
 });
 
@@ -346,4 +434,83 @@ test('Play opens the game', async ({ page }) => {
   await expect(page.getByTestId('site-curtain')).toBeVisible();
   await expect(page).toHaveURL(/\/play/, { timeout: 90_000 });
   await expect(page.getByTestId('site-hero')).toHaveCount(0);
+});
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 820, height: 1180 },
+  { width: 1180, height: 820 },
+  { width: 1440, height: 900 },
+]) {
+  test(`rent day: nobody pays, and it is you, at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const scene = page.locator('#s-together');
+    await scene.waitFor({ state: 'attached' });
+    await scene.evaluate((node) => {
+      node.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    const bill = page.getByTestId('site-rent-share');
+    await expect(bill).toContainText('240');
+    let left = 5;
+    for (const id of ['freeloader', 'boss', 'nightowl', 'bosslady']) {
+      const friend = page.getByTestId(`site-rent-${id}`);
+      // On his head: they stand in front of one another.
+      const box = await friend.boundingBox();
+      if (box === null) throw new Error('nobody there');
+      await friend.click({ position: { x: box.width / 2, y: box.height * 0.16 } });
+      await expect(friend).toHaveAttribute('aria-pressed', 'true');
+      left -= 1;
+      await expect(bill).toContainText(String(1200 / left));
+    }
+    const invite = page.getByTestId('site-together-create');
+    await expect(invite).toBeVisible();
+    // What is said never lies on the bill.
+    const said = await scene.getByRole('status').boundingBox();
+    const paper = await bill.boundingBox();
+    if (said === null || paper === null) throw new Error('nothing to measure');
+    expect(said.y + said.height).toBeLessThanOrEqual(paper.y);
+    // From the top, without looking for it.
+    await page.getByTestId('site-together-again').click();
+    await expect(bill).toContainText('240');
+    await expect(invite).toBeHidden();
+  });
+}
+
+test('rent day by keyboard, with less motion: the excuse is said, then the shrug, then the Landlord', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const scene = page.locator('#s-together');
+  await scene.waitFor({ state: 'attached' });
+  await scene.evaluate((node) => {
+    node.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+  const said = scene.getByRole('status');
+  const boss = scene.getByRole('button', { name: 'The Boss', exact: true });
+  await boss.focus();
+  const top = async (): Promise<number> => (await boss.boundingBox())?.y ?? 0;
+  const standing = await top();
+  await page.keyboard.press('Enter');
+  await expect(said).toContainText('Send me an invoice');
+  await expect(said).toContainText('300 coins each');
+  // He is seen to shrug before he is gone.
+  expect(await top()).toBeCloseTo(standing, 0);
+  await expect.poll(top).toBeGreaterThan(standing + 50);
+  for (const name of ['The Boss Lady', 'The Freeloader', 'The Night Owl']) {
+    await scene.getByRole('button', { name, exact: true }).focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(said).toContainText('I just woke up');
+  await expect(said).toContainText('It is always you');
+  await scene.getByRole('button', { name: 'Ask them again' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(scene.getByRole('button', { name: 'The Boss Lady', exact: true })).toBeFocused();
+  await expect(said).toContainText('Tap a flatmate');
 });

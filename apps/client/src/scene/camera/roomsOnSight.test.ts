@@ -17,7 +17,9 @@ describe('the rooms on the line from the lens to him', () => {
 
   it('names every room a line through the walls passes, and no other', () => {
     expect(roomsOnSight(rooms, { x: 24, z: 4 }, { x: 4, z: 4 })).toEqual([0, 1, 2]);
-    expect(roomsOnSight(rooms, { x: 14, z: 15 }, { x: 6, z: 5 })).toEqual([0, 1, 3]);
+    expect(roomsOnSight(rooms, { x: 18, z: 13 }, { x: 6, z: 4 })).toEqual([0, 1, 3]);
+    /* Through the corner where three rooms meet, missing the middle one. */
+    expect(roomsOnSight(rooms, { x: 14, z: 15 }, { x: 6, z: 5 })).toEqual([0, 3]);
   });
 
   it('still names his room when the lens stands outside the home', () => {

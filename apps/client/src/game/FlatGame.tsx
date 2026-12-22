@@ -800,7 +800,7 @@ export function FlatGame({
             />
           </Suspense>
         ) : onGreen ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <GreenPlay
               characterId={characterId}
               start={start}

@@ -1252,17 +1252,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         : {
             roomAmong: (others: Reservations) =>
               hasElbowRoom(interior, others, by, object, def.anim),
-            // `who` is typed as a flatmate's character; the list of bodies
-            // already leaves the asker out, so the id only has to be one.
             clearAt: (seat: number, at: Spot) =>
               placeIsFree(
-                {
-                  id: characterIdSchema
-                    .catch('boss')
-                    .parse(this.state.players.get(by)?.characterId),
-                  seat,
-                  mover: { x: at.x, z: at.z, facing: 0, speed: 0 },
-                },
+                { id: by, seat, mover: { x: at.x, z: at.z, facing: 0, speed: 0 } },
                 object,
                 def.anim,
                 this.#bodiesBut(by, interior),

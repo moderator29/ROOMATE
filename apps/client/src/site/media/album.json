@@ -140,14 +140,21 @@
   "park": {
     "width": 1600,
     "height": 900,
-    "widths": [],
-    "blur": ""
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwAwCdASoYAA0APu1iqU2ppaOiMAgBMB2JagC2yCPPtNZETNk12UUAAP7k6gv+A45DVZ+pPlGQLxYflZlCPL730V2iVDOVoxKRaxpFq22hZONwxQv27V3cO6koVU7GMdO1SJu3dkZkS5QvBUSFnapCXoc/E4us6Zl3sxYEMxjWrh5vtf7Yx8iHgAA="
   },
   "park-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
+    "width": 1000,
+    "height": 1250,
+    "widths": [
+      480,
+      960
+    ],
+    "blur": "data:image/webp;base64,UklGRhIBAABXRUJQVlA4IAYBAABwBgCdASoYAB4APu1mqk2ppaQiMAgBMB2JZAC7MvU6JnVPAGWTdRDCcvDCgb9brJE3AP1vHZgUXEDnutgA/acRxmu/8bvQbcVheBWb82590urpxpKSRQpllz6Lv375Qqw9E1YzGG89tb51kzCcRT8g8ONAeGw+oYUVJhW9lfEwwx/jwS6LZwy5KAdsljFvZRKN8mQ49FZ4/Dzy9Kaioh7adYWVADtxkaZN3o3zyinfFepkDi2ukznC4iOLfjiXAPfB/1T3s66m8Ajr29c4u4WDG/Xzhn5j43BK6qmHbrWkM72B0WtEw2TVtaOeuEafNLbk7aLQbuSa22AY9at8qu0f8nQURIAA"
   },
   "square": {
     "width": 1600,

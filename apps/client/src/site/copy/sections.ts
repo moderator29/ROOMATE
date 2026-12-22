@@ -164,7 +164,7 @@ export const WORLD = {
       plot: 'park',
       picture: 'park',
       tall: 'park-tall',
-      alt: 'Three raccoons in Terrace Gardens below a wide stair of wooden seats',
+      alt: 'Raccoons on the lawn at Terrace Gardens, below a wide stair of seats full of raccoons',
       things: ['A pool up on the deck', 'Paths, planting and somewhere to sit'],
     },
   ] as readonly Place[],

@@ -58,3 +58,4 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 - The glass house: two specks of floating dust are painted out. The crop leaves out the open top of the set and a stiff blanket on the sofa's arm.
 - Lampside: a photographer's light near the camera lights the three raccoons. The street's own lamps leave them almost black.
 - Gull Point: nothing is painted. The beach bar's sign is cut off by its own roof in the game too.
+- Terrace Gardens: nothing is painted. The picture is much brighter than the game draws this side of the stair, and the towers behind are mostly cropped out.

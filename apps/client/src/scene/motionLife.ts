@@ -90,6 +90,8 @@ export interface LifeState {
   elapsed: number;
   lookYaw: number;
   lookPitch: number;
+  /** How far his shoulders have come round after a look his head cannot reach, radians. */
+  shoulderYaw: number;
   /** Radians the idle clip may turn the head just now: eases between `IDLE_HEAD`'s two limits. */
   headLimit: number;
   wantYaw: number;
@@ -109,6 +111,7 @@ export function createLifeState(seed: number): LifeState {
     elapsed: 0,
     lookYaw: 0,
     lookPitch: 0,
+    shoulderYaw: 0,
     headLimit: IDLE_HEAD.maxYawDegrees * (Math.PI / 180),
     wantYaw: 0,
     wantPitch: 0,
@@ -153,6 +156,8 @@ export interface LifeInput {
   readonly atRest?: boolean;
   /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
   readonly peer?: number;
+  /** On his feet with nothing to keep his shoulders where they are: they may follow a look round. */
+  readonly standing?: boolean;
   /** Something at his lips, 0 to 1: his head keeps to it, whoever he is looking at (`LOOK_AT.sippingShare`). */
   readonly sipping?: number;
   /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
@@ -450,6 +455,12 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
     state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
   }
+  /* Eyes, then the head, then whatever is left over from the shoulders. */
+  const { shoulders } = LOOK_AT;
+  const rest = target === null || input.standing !== true ? 0 : target.yaw - state.wantYaw;
+  const round = MathUtils.clamp(rest * shoulders.share, -shoulders.most, shoulders.most) * still;
+  state.shoulderYaw = MathUtils.damp(state.shoulderYaw, round, shoulders.rate, input.delta);
+  turnInWorld(rig.chest, UP, state.shoulderYaw);
   const rate = target === null ? life.look.rate : LOOK_AT.rate;
   state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
   state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);

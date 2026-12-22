@@ -18,7 +18,7 @@ import {
   LOOK_AT,
   isAuthoredClip,
 } from '@roomate/content';
-import { applyLife, createLifeState, resolveLifeRig } from '../motionLife.ts';
+import { applyLife, createLifeState, eyesFor, resolveLifeRig } from '../motionLife.ts';
 import { authoredClips } from './authorClips.ts';
 import { faceOf, loadFile } from './posedBody.testkit.ts';
 
@@ -71,5 +71,63 @@ describe.each(CAST)('$id', ({ model }) => {
       mixer.uncacheRoot(root);
     }
     expect([...wrong]).toEqual([]);
+  }, 60_000);
+
+  it('follows somebody all the way round him: eyes, then the head, then the shoulders', async () => {
+    const gltf = await loadFile(model);
+    /* The stand he waits about in. */
+    const stand = authoredClips(gltf.scene, gltf.animations, faceOf(model)).find(
+      ({ name }) => name === 'stand',
+    );
+    if (stand === undefined) throw new Error('no stand');
+    const root = cloneSkeleton(gltf.scene);
+    const rig = resolveLifeRig(root);
+    const { chest, head, chestAhead, faceAhead } = rig;
+    if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
+      throw new Error('no chest or no head');
+    const mixer = new AnimationMixer(root);
+    mixer.clipAction(stand).play();
+    const state = createLifeState(1);
+    const delta = 1 / 30;
+    let most = 0;
+    let jump = 0;
+    let before: number | null = null;
+    const arrived: Record<'eyes' | 'head' | 'shoulders', number | null> = {
+      eyes: null,
+      head: null,
+      shoulders: null,
+    };
+    const ahead = 2;
+    for (let t = 0; t < 14; t += delta) {
+      /* In front of him for a moment, then stepping to his side, then all the way round and back. */
+      const yaw =
+        t < ahead ? 0 : t < ahead + 3 ? 1.9 : Math.PI * Math.sin((t - ahead - 3) * 0.7 + 0.65);
+      const look = { yaw, pitch: 0 };
+      mixer.setTime(t);
+      applyLife(rig, state, {
+        delta,
+        speed: 0,
+        moving: 0,
+        lookAt: look,
+        standing: true,
+      });
+      const [body, face] = [heading(chest, chestAhead), heading(head, faceAhead)];
+      if (body === null || face === null) throw new Error('he fell over');
+      const turned = Math.atan2(Math.sin(face - body), Math.cos(face - body));
+      most = Math.max(most, Math.abs(turned));
+      if (before !== null) jump = Math.max(jump, Math.abs(turned - before));
+      before = turned;
+      if (t < ahead) continue;
+      if (Math.abs(eyesFor(state, look).x) > 0.5) arrived.eyes ??= t;
+      if (state.lookYaw > LOOK_AT.maxYaw / 2) arrived.head ??= t;
+      if (state.shoulderYaw > LOOK_AT.shoulders.most / 2) arrived.shoulders ??= t;
+    }
+    expect((most * 180) / Math.PI, 'degrees from his chest').toBeLessThan(70);
+    expect((jump * 180) / Math.PI, 'degrees in one frame').toBeLessThan(13);
+    const { eyes, head: neck, shoulders } = arrived;
+    if (eyes === null || neck === null || shoulders === null)
+      throw new Error(`something never came round: ${JSON.stringify(arrived)}`);
+    expect(eyes).toBeLessThan(neck);
+    expect(neck).toBeLessThan(shoulders);
   }, 60_000);
 });

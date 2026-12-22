@@ -19,6 +19,12 @@ export const LOOK_AT = {
    * its own limit and the sum went right round (the Freeloader, 22 December).
    */
   mostYaw: 1.13,
+  /**
+   * What is further round than the head goes, his shoulders turn towards: this
+   * share of the rest, no more than `most` radians, and after the head has
+   * (a slower damping rate). Only on his feet and standing still.
+   */
+  shoulders: { share: 0.5, most: 0.4, rate: 3.5 },
   /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
   sippingShare: 0.1,
   /** The same for the feeling's own lean of his back. */

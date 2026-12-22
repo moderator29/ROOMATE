@@ -25,9 +25,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
 import { editFrom, onFilm, pieces, subjectX, type Piece, type Placed, type Title } from './edit.ts';
+import { gradeFilter } from './grade.ts';
 import { finish, lay } from './mix.ts';
 import { sheets } from './sheet.ts';
-import { FPS, type Caption } from './shot.ts';
+import { FPS, type Caption, type FilmShot } from './shot.ts';
 import type { Size } from './studio.ts';
 import { FFMPEG, framesIn, takeFaults } from './verdict.ts';
 import { Words } from './words.ts';
@@ -75,6 +76,17 @@ function takeOf(shot: string, tall: boolean): { file: string; own: boolean } {
   throw new Error(`No take of ${shot} in ${takes}${tall ? ' or its -upright' : ''}`);
 }
 
+function shotCalled(id: string): FilmShot | undefined {
+  return edit.shots.find((s) => s.id === id);
+}
+
+/** A shot's own grade, laid on before anything else is done with its take. */
+function graded(shot: FilmShot | undefined): string {
+  return shot?.grade === undefined
+    ? ''
+    : `,${TO_RGB},${gradeFilter(shot.grade)},${TO_FILM},format=yuv420p`;
+}
+
 /** Alpha of a sheet with round corners, for `geq`. */
 function roundCorners(radius: number): string {
   const r = radius.toFixed(1);
@@ -99,7 +111,7 @@ function print(grab: string, length: number): string {
 /** One piece, without loss, `length` frames exactly. */
 function cutPiece(piece: Piece, file: string): void {
   const { cut, shot, from, to, length } = piece;
-  const grab = `trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS`;
+  const grab = `trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS${graded(shot)}`;
   const ending = ['-map', '[v]', '-frames:v', String(length), ...EXACT, file];
   if (cut.print !== undefined) {
     const { file: take } = takeOf(shot.id, upright);
@@ -110,7 +122,7 @@ function cutPiece(piece: Piece, file: string): void {
     const tall = Math.round((size.height * 0.94) / 2) * 2;
     const at = Math.round(cut.phoneOver.at * FPS);
     const graph = [
-      `[1:v]trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS,${TO_RGB},scale=${fit},gblur=sigma=30,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7,loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
+      `[1:v]trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS${graded(shotCalled(cut.phoneOver.shot))},${TO_RGB},scale=${fit},gblur=sigma=30,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7,loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
       `[0:v]${grab},${TO_RGB},scale=-2:${String(tall)}:flags=lanczos,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundCorners(tall * 0.045)}'[ph]`,
       `[bg][ph]overlay=(W-w)/2:(H-h)/2:shortest=1:format=rgb,setsar=1,${TO_FILM},format=yuv420p[v]`,
     ].join(';');

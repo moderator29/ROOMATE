@@ -7,7 +7,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { renderMusic } from '../../apps/client/src/audio/synth/music.ts';
 import { cleanTake } from '../audio/voiceover.ts';
 import { readMono, writeWav } from '../audio/wav.ts';
@@ -16,7 +16,8 @@ import { FPS, type SoundCue } from './shot.ts';
 import { FFMPEG } from './verdict.ts';
 
 export const RATE = 48_000;
-const VOICES = resolve('assets/library/voiceover');
+const LIBRARY = 'assets/library/voiceover';
+const VOICES = resolve(LIBRARY);
 const AUDIO = resolve('apps/client/public/assets/audio');
 
 /** What music and beds keep of themselves under a voice. */
@@ -34,8 +35,9 @@ const db = (gain = 0): number => 10 ** (gain / 20);
 
 /** A sound by its name: a voice by its id, a game sound by its name, or a file from the root. */
 function read(cue: { readonly file: string; readonly voice?: boolean }): Float32Array {
-  if (cue.voice === true && !cue.file.includes('/')) {
-    const take = cleanTake(VOICES, cue.file, RATE, FFMPEG);
+  if (cue.voice === true && (!cue.file.includes('/') || cue.file.startsWith(LIBRARY))) {
+    /* The same cleaning and level the mouths were measured on (`pnpm voiceover:lips`). */
+    const take = cleanTake(VOICES, basename(cue.file, '.mp3'), RATE, FFMPEG);
     if (take === null) throw new Error(`No voice take ${cue.file} in ${VOICES}`);
     return take;
   }

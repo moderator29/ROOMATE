@@ -28,6 +28,7 @@ import { clockAt, tailwayPlatformShow, type CrowdPerson } from '@roomate/sim';
 import { FilmSlot } from '../../film/FilmSlot.tsx';
 import { pitch2ShotAsked } from '../../film/asked.ts';
 import { SHOT_CLOCK } from '../../film/shotClock.ts';
+import { STATION_CLOCK } from '../../stills/stationClock.ts';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Crowd } from '../life/Crowd.tsx';
 import { Concourse } from './Concourse.tsx';
@@ -123,6 +124,10 @@ function Clock({
 }): null {
   const filming = useMemo(() => pitch2ShotAsked() !== null, []);
   useFrame((_, delta) => {
+    if (STATION_CLOCK.seconds !== null) {
+      minuteRef.current = from + STATION_CLOCK.seconds / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
+      return;
+    }
     if (filming) {
       minuteRef.current = from + SHOT_CLOCK.current / 1000 / RAIL_REAL_SECONDS_PER_SIM_MINUTE;
       return;

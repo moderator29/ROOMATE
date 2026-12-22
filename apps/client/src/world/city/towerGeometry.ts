@@ -306,11 +306,12 @@ const LEAVES = ['#4f7a3e', '#3f6b35', '#5d8a44', '#2f5a2c', '#7b8f3e'] as const;
  * placed by a hash of the garden's corner so
  * every roof is planted differently and every device plants it the same.
  */
-function garden(out: Arrays, box: TowerBox): void {
+function garden(out: Arrays, box: TowerBox, shrubs: boolean): void {
   const kerb = new Color('#8d8476');
   const lawn = new Color(LEAVES[0]);
   sides(out, box, 0, 0, 0, 0, kerb);
   lid(out, box, lawn);
+  if (!shrubs) return;
   const w = box.maxX - box.minX;
   const d = box.maxZ - box.minZ;
   const count = Math.min(14, Math.max(2, Math.floor((w * d) / 30)));
@@ -376,7 +377,14 @@ const CROWN_LIGHTS = ['#fff1d6', '#ffc24a', '#7fe0ff', '#ffe2b0', '#b48cff', '#5
 /** The widest a lit box is and still a beacon, metres: the mast and needle tips are 0.8 and 0.9. */
 const BEACON_MOST = 1;
 
-export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
+/** Every tower close enough to be worth its relief. */
+const ALL_NEAR = (): boolean => false;
+
+/** `far` says which boxes nobody gets near: they are drawn with painted walls and no relief. */
+export function towerGeometries(
+  boxes: readonly TowerBox[],
+  far: (box: TowerBox) => boolean = ALL_NEAR,
+): TowerGeometries {
   const facades = new Map<TowerFacade, Arrays>();
   const metal = empty();
   const glow = empty();
@@ -389,7 +397,7 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
     const def = TOWER_FACADES[box.facade];
     tint.set(box.tint);
     if (box.kind === 'garden') {
-      garden(matte, box);
+      garden(matte, box, !far(box));
       continue;
     }
     if (box.kind === 'facade') {
@@ -399,13 +407,14 @@ export function towerGeometries(boxes: readonly TowerBox[]): TowerGeometries {
       const tileH = box.storey * def.storeys;
       sides(arrays, box, tileW, tileH, box.shift / def.bays, box.shift / def.storeys, tint);
       if (box.facade === 'diagrid') diagrid(metal, box, shade.set(def.frame));
-      relief(
-        stone,
-        metal,
-        box,
-        stoneTint.set(def.wall).multiply(tint).multiplyScalar(1.04),
-        shade.set(def.frame).multiply(tint),
-      );
+      if (!far(box))
+        relief(
+          stone,
+          metal,
+          box,
+          stoneTint.set(def.wall).multiply(tint).multiplyScalar(1.04),
+          shade.set(def.frame).multiply(tint),
+        );
       /* The roof of a stage: the family's wall, a shade down, in the metal batch. */
       shade.set(def.wall).multiply(tint).multiplyScalar(0.72);
       lid(metal, box, shade);

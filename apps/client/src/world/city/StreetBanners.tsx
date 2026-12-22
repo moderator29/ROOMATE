@@ -2,7 +2,7 @@
  * The city's banners and advertising (`bannerPlan.ts`, `STREET_BANNERS`),
  * drawn in a handful of calls whatever their number: the cloth banners in
  * one mesh that sways in the plants' own wind, the lit panels in another,
- * the brackets and frames in one instanced box, the lit edge strips in
+ * the brackets and frames in one batch of tiles, the lit edge strips in
  * another and the wires as lines. All faces share one painted atlas.
  *
  * Light: cloth is lit by the scene and picks up a little light of its own
@@ -12,25 +12,22 @@
 
 import { useEffect, useMemo } from 'react';
 import {
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
   Float32BufferAttribute,
-  InstancedMesh,
   LineBasicMaterial,
   LineSegments,
-  Matrix4,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  Quaternion,
-  Vector3,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { STREET_BANNERS } from '@roomate/content';
 import type { AtlasRect } from './facadeSignTextures.ts';
-import { artFormats, type BannerFace, type BannerPiece, type BannerPlan } from './bannerPlan.ts';
+import { artFormats, type BannerFace, type BannerPlan } from './bannerPlan.ts';
 import { paintBanners } from './bannerTextures.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
+import { boxTiles } from './boxTiles.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
 
 /** How many straight pieces draw one sagging wire. */
@@ -107,37 +104,6 @@ transformed.xz += aSway.xy * aSway.z * ( 0.4 + uWind ) * bannerSwing;`,
     );
 }
 
-function piecesMesh(pieces: readonly BannerPiece[], colour: string, lit: boolean): InstancedMesh {
-  const material = lit
-    ? new MeshBasicMaterial({ color: new Color(colour) })
-    : new MeshLambertMaterial({ color: new Color(colour) });
-  material.userData.roomateSnow = lit;
-  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), material, Math.max(1, pieces.length));
-  const m = new Matrix4();
-  const q = new Quaternion();
-  const up = new Vector3(0, 1, 0);
-  const p = new Vector3();
-  const s = new Vector3();
-  pieces.forEach((piece, i) => {
-    q.setFromAxisAngle(up, piece.rotationY);
-    p.set(piece.x, piece.y, piece.z);
-    s.set(piece.sx, piece.sy, piece.sz);
-    mesh.setMatrixAt(i, m.compose(p, q, s));
-  });
-  if (lit) {
-    const tone = new Color();
-    pieces.forEach((piece, i) => {
-      mesh.setColorAt(i, tone.set(piece.colour ?? STREET_BANNERS.edgeLight));
-    });
-    if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-  }
-  mesh.count = pieces.length;
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.computeBoundingSphere();
-  mesh.castShadow = !lit;
-  return mesh;
-}
-
 export function StreetBanners({
   plan,
   night,
@@ -168,16 +134,21 @@ export function StreetBanners({
       plan.faces.filter((face) => face.finish === 'lit'),
       rectOf,
     );
-    const metal = piecesMesh(
-      plan.pieces.filter((piece) => !piece.lit),
-      STREET_BANNERS.metal,
-      false,
-    );
-    const edges = piecesMesh(
-      plan.pieces.filter((piece) => piece.lit),
-      STREET_BANNERS.edgeLight,
-      true,
-    );
+    const metal = {
+      tiles: boxTiles(
+        plan.pieces.filter((piece) => !piece.lit),
+        STREET_BANNERS.metal,
+      ),
+      material: new MeshLambertMaterial({ vertexColors: true }),
+    };
+    const edges = {
+      tiles: boxTiles(
+        plan.pieces.filter((piece) => piece.lit),
+        STREET_BANNERS.edgeLight,
+      ),
+      material: new MeshBasicMaterial({ vertexColors: true }),
+    };
+    edges.material.userData.roomateSnow = true;
     const points: number[] = [];
     for (const wire of plan.wires) {
       const at = (t: number): readonly [number, number, number] => [
@@ -202,7 +173,7 @@ export function StreetBanners({
   const l = STREET_BANNERS.light;
   made.cloth.emissiveIntensity = l.fabricDay + (l.fabricNight - l.fabricDay) * lit;
   made.panel.color.setScalar(l.litDay + (l.litNight - l.litDay) * lit);
-  (made.edges.material as MeshBasicMaterial).color.setScalar(0.55 + 0.9 * lit);
+  made.edges.material.color.setScalar(0.55 + 0.9 * lit);
 
   useEffect(
     () => () => {
@@ -211,10 +182,9 @@ export function StreetBanners({
       made.panel.dispose();
       made.clothShape.dispose();
       made.panelShape.dispose();
-      for (const mesh of [made.metal, made.edges]) {
-        mesh.geometry.dispose();
-        (mesh.material as MeshBasicMaterial).dispose();
-        mesh.dispose();
+      for (const { tiles, material } of [made.metal, made.edges]) {
+        for (const tile of tiles) tile.dispose();
+        material.dispose();
       }
       made.wires.geometry.dispose();
       made.wires.material.dispose();
@@ -225,8 +195,8 @@ export function StreetBanners({
     <>
       <mesh geometry={made.clothShape} material={made.cloth} castShadow />
       <mesh geometry={made.panelShape} material={made.panel} />
-      <primitive object={made.metal} />
-      <primitive object={made.edges} />
+      <TileBatch {...made.metal} castShadow receiveShadow={false} />
+      <TileBatch {...made.edges} castShadow={false} receiveShadow={false} />
       <primitive object={made.wires} />
     </>
   );

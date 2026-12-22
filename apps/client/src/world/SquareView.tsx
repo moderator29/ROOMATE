@@ -179,7 +179,7 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
   if (square === null || !near) return null;
   return (
     <group position={[0, SQUARE_SURFACE_Y, 0]}>
-      <Scenery objects={objects} structure={structure} />
+      <Scenery objects={objects} structure={structure} still />
     </group>
   );
 }

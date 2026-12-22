@@ -43,15 +43,16 @@ export const RENDER_QUALITY = {
 } as const;
 
 /**
- * How the merged city (towers, roads) is cut up so what is off screen is
- * not drawn (`perf/tileGeometry.ts` in the client). Measured over 32 views
- * down Market Row on 21 December: in one piece, 495,000 triangles in view
- * and 332,000 in the sun's shadow map; at these numbers 159,000 and 75,000,
- * for about 48 more draw calls.
+ * How the merged city (towers, roads, street furniture) is cut up so what is
+ * off screen is not drawn (`perf/tileGeometry.ts` in the client). All tiles
+ * of a material are one draw call (`render/TileBatch.tsx`), so the size is a
+ * balance of triangles against a sphere test per tile per frame.
  */
 export const MERGED_TILES = {
   /** Side of a tile, metres. */
-  tileM: 120,
+  tileM: 60,
+  /** The same for small dressing packed close together, such as one corner's windows. */
+  closeTileM: 24,
   /** A part with fewer triangles than this stays whole. */
-  wholeUnder: 8000,
+  wholeUnder: 1000,
 } as const;

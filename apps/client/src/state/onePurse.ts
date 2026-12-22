@@ -6,10 +6,8 @@
  * "where":
  *
  * - **server**: the purse the game server owns. The store here is a mirror:
- *   it shows what the server last said and never decides. Built against
- *   backend's `docs/team/purse-contract.md`; not selectable until that page
- *   and its schemas are final and earning is settled there too, because a
- *   shop on one purse while wages land in another is two purses again.
+ *   it shows what the server last said and never decides
+ *   (`state/serverPurse.ts`, against `docs/team/purse-contract.md`).
  * - **device**: a build with no game server at all (solo, development). The
  *   same rule (`buyOnce` in `packages/sim`) runs here against this device's
  *   save. It is labelled as such and can never send coins, earn a shared
@@ -22,6 +20,14 @@
 
 import { t } from '@roomate/content';
 import type { PurchaseReceipt, TillRefusalCode, WalletClock } from '@roomate/sim';
+import { accessToken } from '../auth/session.ts';
+import { serverUrl } from '../net/config.ts';
+import {
+  createServerPurse,
+  guestIdentity,
+  httpPurseTransport,
+  type ServerPurse,
+} from './serverPurse.ts';
 import { useThings } from './things.ts';
 
 export type PurseKind = 'device' | 'server';
@@ -73,7 +79,43 @@ export const devicePurse: Purse = {
   },
 };
 
+let server: ServerPurse | null = null;
+
+/**
+ * The server's purse, made once.
+ *
+ * Signed in, the player is their account; otherwise this browser's guest
+ * key, which the server mints the first time it is asked.
+ */
+function serverPurse(): ServerPurse {
+  if (server !== null) return server;
+  const base = serverUrl().replace(/^ws/, 'http');
+  const transport = httpPurseTransport(base, (input, init) => fetch(input, init));
+  server = createServerPurse({
+    transport,
+    identity: async () => {
+      const token = await accessToken();
+      return token === undefined ? guestIdentity(transport) : `Bearer ${token}`;
+    },
+  });
+  return server;
+}
+
+/**
+ * Whether play spends the server's purse.
+ *
+ * Not yet by default: wages, rent and fares are still settled on the device
+ * (`state/jar.ts`), and a shop on one purse while wages land in another is
+ * two purses again. `VITE_PURSE=server` turns the mirror on for a local
+ * build against backend's server; the default flips in the piece of work
+ * that moves earning over and deletes the device write paths.
+ */
+function playsOnServer(): boolean {
+  const value: unknown = import.meta.env['VITE_PURSE'];
+  return value === 'server';
+}
+
 /** The purse play spends. */
 export function purse(): Purse {
-  return devicePurse;
+  return playsOnServer() ? serverPurse() : devicePurse;
 }

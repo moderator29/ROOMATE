@@ -282,6 +282,8 @@ export function FlatGame({
   const trainPhase = useTrainRide((s) =>
     s.riding === null ? null : trainRideAt(s.seconds, s.riding.cruiseSeconds).phase,
   );
+  /** On the train or in the air: the place he left still counts as his, but its controls are not drawn. */
+  const carried = onTrain !== null || riding !== null;
   const seat = useMemo(() => (riding === null ? null : cabinSeatOf(riding)), [riding]);
   useEffect(() => {
     useCabinRide.getState().onTicket(useFlight.getState().ticket);
@@ -912,7 +914,7 @@ export function FlatGame({
             </HouseScene>
           </DressLate.Provider>
         )}
-        {inFlat ? (
+        {inFlat && !carried ? (
           <>
             <ActionFeedback />
             <DevicePanel game={game} />
@@ -950,7 +952,7 @@ export function FlatGame({
         wants the brake under their thumb instead. Lane W's drive cluster
         takes that corner while they are driving.
       */}
-        {driving || showcaseOn ? null : (
+        {driving || carried || showcaseOn ? null : (
           <Live>
             {(clock) => (
               <WayOut
@@ -977,17 +979,17 @@ export function FlatGame({
             take({ ...portal, seconds: PORTAL_TIMING.door }, performance.now(), landingFor(portal));
           }}
         />
-        {atCounter === null && !driving ? (
+        {atCounter === null && !driving && !carried ? (
           <Live>
             {(clock) => <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />}
           </Live>
         ) : null}
-        {ordering === null && !driving ? (
+        {ordering === null && !driving && !carried ? (
           <Live>
             {(clock) => <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />}
           </Live>
         ) : null}
-        {inMend && !driving ? (
+        {inMend && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock, needs) => (
@@ -1002,7 +1004,7 @@ export function FlatGame({
             </Live>
           </Suspense>
         ) : null}
-        {!driving ? (
+        {!driving && !carried ? (
           <Live>
             {(clock, needs) => (
               <ActivityDesk
@@ -1017,14 +1019,14 @@ export function FlatGame({
             )}
           </Live>
         ) : null}
-        {inAirport && !driving && riding === null ? (
+        {inAirport && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />}
             </Live>
           </Suspense>
         ) : null}
-        {inOvernight && !driving ? (
+        {inOvernight && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => (
@@ -1064,14 +1066,12 @@ export function FlatGame({
             />
           )}
         </Live>
-        {/* Seated on a flight there is nowhere to walk. */}
-        {showcaseOn || riding !== null ? null : (
-          <Joystick onChange={input.setStick} side={stickSide} />
-        )}
+        {/* On a train or a flight there is nowhere to walk. */}
+        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} side={stickSide} />}
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
-        {inFlat ? (
+        {inFlat && !carried ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (
           <StreetHud />

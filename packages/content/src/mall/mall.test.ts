@@ -15,6 +15,8 @@ import {
 import { brandById } from '../brands/index.js';
 import { mallTenantById } from './tenants.js';
 import { MALL_STOREY } from './tuning.js';
+import { GALLERIA_DOOR_ID, GALLERIA_INTERIOR, GALLERIA_PLACE } from './place.js';
+import { SEED_PLACES } from '../city/places.js';
 
 describe('Quay Galleria layout', () => {
   it('keeps one mall storey, inside the 5 to 6 m band, on every level', () => {
@@ -132,5 +134,19 @@ describe('Glasswharf tenants', () => {
       expect(Math.abs(contract.front.nx) + Math.abs(contract.front.nz)).toBe(1);
       expect(contract.depth).toBeGreaterThanOrEqual(10);
     }
+  });
+});
+
+describe('where a raccoon comes into the Galleria', () => {
+  it('is the same spot by the map, by the doors and by the plan', () => {
+    const spawn = GALLERIA_INTERIOR.spawnPoints[0];
+    const door = GALLERIA_INTERIOR.objects.find((o) => o.id === GALLERIA_DOOR_ID)?.interactAt;
+    const place = SEED_PLACES.find((p) => p.id === GALLERIA_PLACE);
+    expect(spawn?.x).toBeCloseTo(place?.arrival.x ?? -1);
+    expect(spawn?.z).toBeCloseTo(place?.arrival.z ?? -1);
+    expect(door?.x).toBeCloseTo(spawn?.x ?? -1);
+    expect(((door?.facing ?? 0) + 180) % 360).toBeCloseTo(
+      ((place?.arrival.facing ?? 0) * 180) / Math.PI,
+    );
   });
 });

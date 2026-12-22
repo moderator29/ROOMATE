@@ -29,7 +29,9 @@ import {
   type InteriorDef,
   type InteriorObjectDef,
   type InteriorSetting,
+  interiorSetting,
 } from '@roomate/content';
+import { hallBlockers } from './camera/hallBlockers.ts';
 import { Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
 import { CameraRig } from './CameraRig.tsx';
@@ -243,6 +245,11 @@ export function HouseScene({
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  /* A great hall's walls, to hold the following camera in; null for every other room. */
+  const hall = useMemo(
+    () => (interiorSetting(interior.id).hall === true ? hallBlockers(interior) : null),
+    [interior],
+  );
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -304,7 +311,7 @@ export function HouseScene({
           zoom={activeZoom}
           plan={plan}
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
-          indoors
+          {...(hall === null ? { indoors: true } : { hall: true, blockers: hall })}
           rooms={interior.rooms}
         />
       )}
@@ -315,7 +322,11 @@ export function HouseScene({
         of dissolved geometry punched through the middle of it would read as
         damage, so the cutaway eases shut on the way up.
       */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
+      <Cutaway
+        focus={aim}
+        focusRef={focusRef}
+        enabled={!plan && lookingIn && !director && hall === null}
+      />
       {outside === 'own' ? null : (
         <ModelBoundary name="interior light" fade={false}>
           <InteriorRender hour={hour} focus={aim} />

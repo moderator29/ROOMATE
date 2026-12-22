@@ -19,6 +19,7 @@ import {
   FORKYARD_ARRIVAL,
   FORKYARD_COUNTERS,
   FORKYARD_PLACE,
+  CONCOURSE_ARRIVAL,
   GALLERIA_INTERIOR,
   RIVERSIDE_CENTRAL_PLACE,
   STATION_INTERIOR,
@@ -347,9 +348,12 @@ function openPlace(
       id === 'galleria'
         ? (GALLERIA_INTERIOR.spawnPoints[0] ?? { x: 2.4, z: 12 })
         : id === 'galleria-atrium'
-          ? { x: GALLERIA_OFFSET.x - 6, z: GALLERIA_OFFSET.z + 5.2 }
+          ? { x: GALLERIA_OFFSET.x - 21, z: GALLERIA_OFFSET.z + 5.4 }
           : { x: GALLERIA_OFFSET.x + 27.5, z: GALLERIA_OFFSET.z - 6 };
-    return { place: GALLERIA_PLACE, landing: { x: at.x, z: at.z, facing: Math.PI / 2 } };
+    return {
+      place: GALLERIA_PLACE,
+      landing: { x: at.x, z: at.z, facing: (CONCOURSE_ARRIVAL.facing * Math.PI) / 180 },
+    };
   }
   if (id === 'station' || id === 'station-gates') {
     /* Inside the middle doors, looking up the hall at the board; or at the gate line. */

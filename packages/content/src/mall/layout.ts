@@ -120,9 +120,14 @@ export const SERVICE_CORE: PlanRect = {
   z1: MALL_FOOTPRINT.z1,
 };
 
-/** Raised planters down the ground-floor spine, each with a tree. */
+/**
+ * Raised planters down the ground-floor spine. The first two have a tree;
+ * the third, inside the doors, is low blooms only, so whoever walks in sees
+ * over it to the escalators and the sculpture (`concourse.ts`).
+ */
 export const ATRIUM_PLANTERS: readonly PlanRect[] = [
   { x0: -2.5, x1: 2.5, z0: -2.2, z1: 2.2 },
   { x0: 12, x1: 18, z0: -2.2, z1: 2.2 },
   { x0: -27, x1: -23, z0: -2.2, z1: 2.2 },
 ];
+export const ATRIUM_TREES: readonly PlanRect[] = ATRIUM_PLANTERS.slice(0, 2);

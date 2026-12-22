@@ -21,6 +21,8 @@ import { MallSurfaces } from './MallSurfaces.tsx';
 import { ParkedCars } from './ParkedCars.tsx';
 import { MallPeople } from './people/MallPeople.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
+import { SockMobile } from './SockMobile.tsx';
+import { ConcourseNotes } from './ConcourseNotes.tsx';
 
 interface MallProps {
   /** Where lift calls are posted and car states read. */
@@ -83,6 +85,8 @@ export function Mall({
       <MallShell hour={hour} floor={play?.floor} />
       <MallDressing between={between} />
       <MallSurfaces />
+      <SockMobile />
+      <ConcourseNotes />
       <AdScreens />
       <MallBanners night={night ? 1 : 0} />
       {play === undefined ? <FoodHall /> : null}

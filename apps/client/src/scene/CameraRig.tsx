@@ -167,6 +167,12 @@ interface CameraRigProps {
    */
   readonly blockers?: readonly CameraBlocker[] | undefined;
   /**
+   * A great hall (`InteriorSetting.hall`): the street's camera, behind him,
+   * under a roof. The walls hold the lens in (`blockers`) but never choose
+   * its bearing, and the climb stops at the room stop, under the ceiling.
+   */
+  readonly hall?: boolean;
+  /**
    * Indoors, the rooms of the place: the aim slides back from an outside
    * wall so the frame is the room he is in, not the facade past it
    * (`roomFrame.ts`).
@@ -183,6 +189,7 @@ export function CameraRig({
   pitch: heldPitch,
   indoors = false,
   blockers,
+  hall = false,
   rooms,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
@@ -328,7 +335,7 @@ export function CameraRig({
       // before the gesture is read, so a pinch already past it is brought
       // back rather than held out there for a frame.
       ceiling.current = Math.min(
-        topReachableIndex(),
+        hall ? ladderIndexOf('room') : topReachableIndex(),
         readableCeiling(aspect, size.height, outdoors),
       );
       // Settle onto the nearest stop a moment after the player stops moving,
@@ -539,7 +546,7 @@ export function CameraRig({
      * frame of street. The quarters are the district's own grid, so taking
      * one of them is looking along a street rather than into a building.
      */
-    if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
+    if (!manual && !indoors && !hall && blockers !== undefined && blockers.length > 0) {
       const now = performance.now();
       if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
         yawCheckedAt.current = now;

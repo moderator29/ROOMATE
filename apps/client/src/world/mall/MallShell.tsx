@@ -11,6 +11,10 @@ import { MALL_ESCALATORS, type MallLevelId } from '@roomate/content';
 import { buildEscalator, type HandrailKey } from './escalatorModel.ts';
 import { MallBuilder } from './mallGeometry.ts';
 import { mallMaterials, type MallMaterialKey } from './mallMaterials.ts';
+import { MALL_TILES } from './mallTiles.ts';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
+import { buildConcourse } from './concourseModel.ts';
 import { buildCarPark } from './carParkModel.ts';
 import { buildMallPlanting } from './plantingModel.ts';
 import { buildMallShell } from './shellModel.ts';
@@ -41,6 +45,16 @@ const ORDER: Partial<Record<MallMaterialKey, number>> = {
   print: 1,
 };
 
+/** Each material's fittings cut across the floor, so what is behind the lens is not drawn. */
+function tiled(
+  built: ReadonlyMap<MallMaterialKey, BufferGeometry>,
+): Map<MallMaterialKey, readonly BufferGeometry[]> {
+  const out = new Map<MallMaterialKey, readonly BufferGeometry[]>();
+  for (const [key, geometry] of built)
+    out.set(key, tileGeometry(geometry, MALL_TILES.tileM, MALL_TILES.wholeUnder));
+  return out;
+}
+
 interface MallShellProps {
   /** The hour of day: shops outside their hours are shuttered. */
   readonly hour: number;
@@ -63,6 +77,7 @@ export function MallShell({ hour, floor }: MallShellProps): React.JSX.Element {
     buildMallShell(shellBuilder);
     buildMallFloor(shellBuilder);
     buildMallPlanting(fitBuilder);
+    buildConcourse(fitBuilder);
     buildShopFronts(
       fitBuilder,
       Math.floor(hour),
@@ -72,14 +87,14 @@ export function MallShell({ hour, floor }: MallShellProps): React.JSX.Element {
     for (const escalator of MALL_ESCALATORS) buildEscalator(fitBuilder, railBuilder, escalator);
     return {
       shell: shellBuilder.build(),
-      fittings: fitBuilder === shellBuilder ? null : fitBuilder.build(),
+      fittings: fitBuilder === shellBuilder ? null : tiled(fitBuilder.build()),
       rails: railBuilder.build(),
     };
   }, [hour, floor]);
   useEffect(
     () => () => {
       for (const geometry of shell.values()) geometry.dispose();
-      for (const geometry of fittings?.values() ?? []) geometry.dispose();
+      for (const tiles of fittings?.values() ?? []) for (const tile of tiles) tile.dispose();
       for (const geometry of rails.values()) geometry.dispose();
     },
     [shell, fittings, rails],
@@ -96,11 +111,11 @@ export function MallShell({ hour, floor }: MallShellProps): React.JSX.Element {
           renderOrder={ORDER[key] ?? 0}
         />
       ))}
-      {[...(fittings ?? new Map<MallMaterialKey, BufferGeometry>()).entries()].map(
-        ([key, geometry]) => (
-          <mesh
+      {[...(fittings ?? new Map<MallMaterialKey, readonly BufferGeometry[]>()).entries()].map(
+        ([key, tiles]) => (
+          <TileBatch
             key={`fittings-${key}`}
-            geometry={geometry}
+            tiles={tiles}
             material={materials.byKey[key]}
             castShadow={false}
             receiveShadow={!NO_SHADOW.has(key)}

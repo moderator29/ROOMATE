@@ -8,6 +8,7 @@
 
 import {
   ATRIUM_PLANTERS,
+  ATRIUM_TREES,
   MALL_GALLERY_PLANTER,
   MALL_GALLERY_PLANTERS,
   mallLevelY,
@@ -97,9 +98,11 @@ export function buildMallPlanting(b: Builder): void {
     b.span('soil', r.x0 + 0.3, 0, r.z0 + 0.3, r.x1 - 0.3, rim - 0.08, r.z1 - 0.3);
     const cx = (r.x0 + r.x1) / 2;
     const cz = (r.z0 + r.z1) / 2;
-    b.cylinder('bark', cx, rim - 0.1, cz, 0.16, 4.6, 10);
-    b.cylinder('bark', cx + 0.5, rim + 1.6, cz + 0.2, 0.08, 2.6, 8);
-    crown(b, cx, cz, r.x0 * 7 + r.z0);
+    if (ATRIUM_TREES.includes(r)) {
+      b.cylinder('bark', cx, rim - 0.1, cz, 0.16, 4.6, 10);
+      b.cylinder('bark', cx + 0.5, rim + 1.6, cz + 0.2, 0.08, 2.6, 8);
+      crown(b, cx, cz, r.x0 * 7 + r.z0);
+    }
     /* The ferns along both rims are real models (`MALL_DRESSING`); a low clump fills each end. */
     clump(b, r.x0 + 0.8, rim - 0.1, cz, 0.9, r.x0);
     clump(b, r.x1 - 0.8, rim - 0.1, cz, 0.9, r.x1);

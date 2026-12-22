@@ -32,6 +32,7 @@ import {
   MALL_KIOSK_SIZE,
 } from './floor.js';
 import { MALL_LIFT } from './tuning.js';
+import { CONCOURSE_ARRIVAL, CONCOURSE_STALLS, ORIGINAL_BIN, STALL_SIZE } from './concourse.js';
 
 export { GALLERIA_PLACE };
 
@@ -52,8 +53,8 @@ export const GALLERIA_DOOR_ID = 'galleria-door-plaza';
 /** The landing in front of the two glass lifts. */
 export const GALLERIA_LIFT_ID = 'galleria-lifts';
 
-/** Where a raccoon stands a pace inside the doors, in mall metres. */
-const DOOR_STAND_X = ENTRANCE_HALL.x0 + 2.4;
+/** Where he comes in, on the plan. Coming through the doors lands here too (`arriveThrough`). */
+const ARRIVAL = { x: OX + CONCOURSE_ARRIVAL.x, z: OZ + CONCOURSE_ARRIVAL.z } as const;
 
 function block(
   id: string,
@@ -158,8 +159,29 @@ export const GALLERIA_INTERIOR: InteriorDef = {
         kiosk.x + MALL_KIOSK_SIZE.width / 2,
         kiosk.z - MALL_KIOSK_SIZE.depth / 2,
         kiosk.z + MALL_KIOSK_SIZE.depth / 2,
-        MALL_KIOSK_SIZE.counter,
+        /* To its canopy: the camera stays out of it, as he does. */
+        MALL_KIOSK_SIZE.canopy,
       ),
+    ),
+    ...CONCOURSE_STALLS.map((stall) =>
+      block(
+        stall.id,
+        'info-desk',
+        stall.x - STALL_SIZE.width / 2,
+        stall.x + STALL_SIZE.width / 2,
+        stall.z - STALL_SIZE.depth / 2 - (stall.faces < 0 ? 0.4 : 0),
+        stall.z + STALL_SIZE.depth / 2 + (stall.faces > 0 ? 0.4 : 0),
+        STALL_SIZE.awning,
+      ),
+    ),
+    block(
+      'original-bin',
+      'display-case',
+      ORIGINAL_BIN.x - ORIGINAL_BIN.rope,
+      ORIGINAL_BIN.x + ORIGINAL_BIN.rope,
+      ORIGINAL_BIN.z - ORIGINAL_BIN.rope,
+      ORIGINAL_BIN.z + ORIGINAL_BIN.rope,
+      1.3,
     ),
     block(
       'info-desk',
@@ -180,7 +202,8 @@ export const GALLERIA_INTERIOR: InteriorDef = {
             GROUND_ESCALATORS[0].x + ESCALATOR_RUN + 0.4,
             -ESCALATOR_HALF,
             ESCALATOR_HALF,
-            2,
+            /* A storey tall at its head: the camera keeps out of the whole run. */
+            3.6,
           ),
         ]),
     /* The two glass shafts and the wall between them, with the landing to stand on. */
@@ -213,11 +236,11 @@ export const GALLERIA_INTERIOR: InteriorDef = {
       height: 3,
       rotation: 0,
       solid: false,
-      interactAt: { x: OX + DOOR_STAND_X, z: OZ, facing: 270 },
+      interactAt: { ...ARRIVAL, facing: CONCOURSE_ARRIVAL.facing + 180 },
     },
   ],
-  /* A pace inside the doors, looking down the atrium. */
-  spawnPoints: [{ x: OX + DOOR_STAND_X, z: OZ }],
+  /* On the paw in the floor, looking down the atrium. */
+  spawnPoints: [ARRIVAL],
 };
 
 /**

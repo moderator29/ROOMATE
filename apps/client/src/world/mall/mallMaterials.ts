@@ -34,6 +34,8 @@ import { diningPrint } from './dining/print/atlas.ts';
 export type MallMaterialKey =
   | 'floor'
   | 'inlay'
+  /** The inlay's coloured stones, polished with the floor they are set in. */
+  | 'mosaic'
   | 'unitFloor'
   | 'plaster'
   | 'stone'
@@ -114,6 +116,15 @@ export function mallMaterials(): MallMaterials {
   const byKey: Record<MallMaterialKey, Material> = {
     floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
     inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
+    mosaic: standard({
+      map: terrazzo,
+      vertexColors: true,
+      roughness: 0.12,
+      metalness: 0,
+      envMapIntensity: 0.7,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }),
     unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
     plaster: standard({ color: new Color('#e4d9c7'), roughness: 0.85 }),
     stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),

@@ -105,14 +105,9 @@ function floors(b: Builder, level: MallLevelId): void {
   if (level === 'g') {
     /* The back rooms still stand on a slab, and the hall's matting is cut in. */
     lay(b, 'plaster', BACK_OF_HOUSE, -SLAB, 0);
-    /* A dark band outlines the void above, so the ground floor reads the atrium overhead. */
-    const v = MALL_VOID;
-    b.span('inlay', v.x0, 0, v.z0 - 0.3, v.x1, 0.003, v.z0 + 0.3);
-    b.span('inlay', v.x0, 0, v.z1 - 0.3, v.x1, 0.003, v.z1 + 0.3);
-    b.span('inlay', v.x0 - 0.3, 0, v.z0, v.x0 + 0.3, 0.003, v.z1);
-    /* And cross bands on the column grid. */
+    /* Dark cross bands on the column grid; the long lines are the concourse's own inlay. */
     for (let x = -22.5; x <= 22.5; x += 7.5)
-      b.span('inlay', x - 0.15, 0, v.z0, x + 0.15, 0.003, v.z1);
+      b.span('inlay', x - 0.12, 0, -SHOPFRONT_Z + 0.4, x + 0.12, 0.003, SHOPFRONT_Z - 0.4);
     return;
   }
   /* A dark polished walkway band along the shop fronts, as the gallery reference has. */

@@ -562,7 +562,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Three floors of shops round a glass-roofed atrium.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 70, depth: 24 },
-    arrival: { x: 2.4, z: 12, facing: EAST },
+    /* `CONCOURSE_ARRIVAL` on the plan (`mall/place.ts`); its test holds the two together. */
+    arrival: { x: 10.4, z: 13.9, facing: (96 * Math.PI) / 180 },
     status: 'open',
   },
   {
@@ -780,7 +781,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'The glass hall. Every line, and the airport train.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 64, depth: 18.4 },
-    arrival: { x: 32, z: 16.2, facing: NORTH },
+    arrival: { x: 32, z: 15.6, facing: NORTH },
     status: 'open',
   },
   {

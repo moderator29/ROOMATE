@@ -144,7 +144,7 @@ export const STATION_INTERIOR: InteriorDef = {
     },
   ],
   /* A few paces in from the middle doors, looking up the hall at the board. */
-  spawnPoints: [{ x: OX, z: PLAN_D - 2.2 }],
+  spawnPoints: [{ x: OX, z: PLAN_D - 2.8 }],
 };
 
 /** What the game adds round the station it draws: the sky behind the glass and the haze. */

@@ -241,6 +241,43 @@ export class MallBuilder<Key extends string> {
     );
   }
 
+  /**
+   * A flat shape on the floor from its triangles' corners, `[x, z]` each,
+   * three to a triangle: an inlay cut to any outline. Wound either way; it
+   * always faces up.
+   */
+  inlay(
+    key: Key,
+    y: number,
+    corners: readonly (readonly [number, number])[],
+    colour?: readonly [number, number, number],
+  ): void {
+    const at: number[] = [];
+    const uv: number[] = [];
+    for (let i = 0; i + 2 < corners.length; i += 3) {
+      const [a, b, c] = [corners[i], corners[i + 1], corners[i + 2]];
+      if (a === undefined || b === undefined || c === undefined) break;
+      const up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0;
+      for (const [x, z] of up ? [a, b, c] : [a, c, b]) {
+        at.push(x, y, z);
+        uv.push(x, z);
+      }
+    }
+    const count = at.length / 3;
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(at, 3));
+    geometry.setAttribute(
+      'normal',
+      new Float32BufferAttribute(
+        Array.from({ length: count * 3 }, (_, i) => (i % 3 === 1 ? 1 : 0)),
+        3,
+      ),
+    );
+    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+    geometry.setIndex(Array.from({ length: count }, (_, i) => i));
+    this.add(key, geometry, 0, 0, 0, colour === undefined ? undefined : { colour });
+  }
+
   /** A level ring by its centre: a band of a pendant light, a rim. */
   ring(
     key: Key,

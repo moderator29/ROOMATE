@@ -37,6 +37,12 @@ export interface InteriorSetting {
    */
   readonly ownGrounds?: boolean;
   /**
+   * A great hall (the mall, the station): too big to be looked into from
+   * over its walls, so the camera follows behind him as it does on a street
+   * and is kept inside the walls.
+   */
+  readonly hall?: boolean;
+  /**
    * What the windows look out on (`homes/windowViews.ts`). The Market Row
    * terrace when absent; a home names the view its district has.
    */
@@ -78,8 +84,20 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south' },
   forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
   /* The mall draws its own world: the atrium, the roof and the street beyond its doors. */
-  galleria: { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
-  'riverside-central': { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
+  galleria: {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    hall: true,
+  },
+  'riverside-central': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    hall: true,
+  },
   'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   /*

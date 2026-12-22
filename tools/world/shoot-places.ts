@@ -54,6 +54,11 @@ async function frames(page: Page, more: number, timeout: number): Promise<void> 
     .catch(() => undefined);
 }
 
+/**
+ * The game's own word that the world is drawn (`perf/worldLoad.ts`, stage
+ * `ready`), then nothing left to fetch, then more frames: a picture is
+ * never taken of a place that is still arriving.
+ */
 async function arrived(page: Page): Promise<boolean> {
   const open = new Set<unknown>();
   let last = Date.now();
@@ -70,11 +75,15 @@ async function arrived(page: Page): Promise<boolean> {
   let drawn = 0;
   while (Date.now() - from < PATIENCE_MS) {
     await page.waitForTimeout(250);
-    /* A loading card over an undrawn world is quiet too: the place has to be on screen. */
+    const stage = await page.evaluate<string>(
+      "import('/src/perf/worldLoad.ts').then((m) => m.useWorldLoad.getState().stage)",
+    );
     const { triangles } = await counted(page);
-    drawn = triangles > DRAWN_TRIANGLES ? drawn + 1 : 0;
-    if (open.size === 0 && Date.now() - last > QUIET_MS && Date.now() - from > 9000 && drawn > 8)
+    drawn = stage === 'ready' && triangles > DRAWN_TRIANGLES ? drawn + 1 : 0;
+    if (open.size === 0 && Date.now() - last > QUIET_MS && drawn > 8) {
+      console.log(`  ready after ${String(Math.round((Date.now() - from) / 1000))} s`);
       return true;
+    }
   }
   return false;
 }

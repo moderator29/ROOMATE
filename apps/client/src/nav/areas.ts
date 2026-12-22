@@ -27,6 +27,7 @@ import {
   guideSolids,
   isWalkable,
   nearestOpen,
+  squareAt,
   walkGuide,
   type DestinationRecord,
   type DriveNet,
@@ -37,11 +38,13 @@ import {
   type GuidePlan,
   type GuidePoint,
   type GuideSpot,
+  type WalkGuide,
 } from '@roomate/sim';
 import { DOORS, REGISTRY } from '../map/registry.ts';
 import { targetFor } from '../map/travelWorld.ts';
 import { roomArea } from './indoors.ts';
 import type { GuideDoor } from './guideStore.ts';
+import { groundOf } from './groundY.ts';
 import { coastObstacles } from '../world/coast/play/coastGround.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
@@ -216,12 +219,10 @@ export function spotOf(place: string): GuideSpot | null {
   const origin = cityPointOf(REGISTRY.places, district);
   const door = DOORS.get(place) ?? null;
   if (door !== null && district === SEED_DISTRICT) {
-    /*
-     * A shop that serves from a counter on the pavement is reached at the
-     * counter, on the kerb side of it: behind it is the keeper.
-     */
-    if (streetCounters(MARKET_ROW_LAYOUT).some((one) => one.venue.place === place))
-      return { area: district, at: nearestOpen(plan.walk, door) ?? door };
+    /* A shop that serves from a counter is reached where its customers stand, wherever that is put. */
+    const counter = streetCounters(MARKET_ROW_LAYOUT).find((one) => one.venue.place === place);
+    if (counter !== undefined)
+      return { area: district, at: customerSpot(plan.walk, counter) ?? door };
     return { area: district, at: doorOf(place) === null ? door : doorstepOf(district, door) };
   }
   const city = record?.door ?? cityPointOf(REGISTRY.places, place);
@@ -250,6 +251,27 @@ function doorstepOf(
     if (isWalkable(at.x, at.z, MOVEMENT.radius, solids)) return at;
   }
   return entrance;
+}
+
+/**
+ * Where a customer stands, by the counter's own word for it. Where that is
+ * out in the road, it is the nearest pavement on the way back to the counter.
+ */
+function customerSpot(
+  walk: WalkGuide,
+  counter: GuidePoint & { readonly stand: GuidePoint },
+): GuidePoint | null {
+  const { stand } = counter;
+  /* The road is at nought, and even a dropped kerb is not. */
+  const height = groundOf(SEED_DISTRICT);
+  const metres = Math.hypot(counter.x - stand.x, counter.z - stand.z);
+  for (let back = 0; back <= metres; back += DOOR_STEP_M) {
+    const t = metres === 0 ? 0 : back / metres;
+    const at = { x: stand.x + (counter.x - stand.x) * t, z: stand.z + (counter.z - stand.z) * t };
+    const open = (walk.ground.cost[squareAt(walk.ground, at)] ?? 0) > 0;
+    if (open && height(at.x, at.z) > 0) return at;
+  }
+  return nearestOpen(walk, stand);
 }
 
 /** A building's own street door, against its wall. Null for a square, which has none. */

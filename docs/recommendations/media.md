@@ -39,4 +39,4 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 
 **The flat**
 
-- Cropped and colour graded.
+- Cropped and colour graded. In the tall picture the Boss is darkened towards his sheet, with the painted brows off, as in the hero.

@@ -133,7 +133,8 @@ export function NavHarness(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    usePlace.getState().placeAt(SEED_DISTRICT, start);
+    /* Put there, not sent there: a journey waits behind a door this page does not have. */
+    usePlace.setState({ place: SEED_DISTRICT });
     /* The game's own loop is not running here, so the hour asked for is put on its clock. */
     useGameStore
       .getState()

@@ -135,7 +135,9 @@ describe('his prints', () => {
     const behind = shown.filter((print) => print.fall.along < 8);
     expect(ahead.length).toBe(GUIDE_PRINTS.ahead);
     expect(behind.length).toBe(GUIDE_PRINTS.behind);
-    expect(shown.filter((print) => print.next)).toEqual([ahead[0]]);
+    expect(shown.filter((print) => print.next)).toEqual([
+      ahead.find((print) => (print.fall.along - 8) / GUIDE_PRINTS.stepM >= GUIDE_PRINTS.nextFrom),
+    ]);
     for (let k = 1; k < ahead.length; k += 1) {
       expect(ahead[k]?.strength).toBeLessThan(ahead[k - 1]?.strength ?? 0);
     }

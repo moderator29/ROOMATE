@@ -89,7 +89,7 @@ function painted(size: number, draw: (ctx: CanvasRenderingContext2D) => void): C
 
 const WET = new Color(GUIDE_PRINTS.wet.colour);
 const SNOW = new Color(GUIDE_PRINTS.snow.colour);
-const GLOW = new Color(GUIDE_PRINTS.glow.colour);
+const GLOW = new Color(GUIDE_PRINTS.glow.colour).multiplyScalar(GUIDE_PRINTS.glow.lift);
 const GOLD = new Color(GUIDE_CHEVRONS.colour);
 
 class Trail {

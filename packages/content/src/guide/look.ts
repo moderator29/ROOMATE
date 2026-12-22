@@ -46,15 +46,18 @@ export const GUIDE_PRINTS = {
   /** Across the square a print is drawn in; the print itself is two thirds of it. */
   sizeM: 0.4,
   /** Steps shown in front of him and behind, and how strong the first and last are. */
-  ahead: 9,
+  ahead: 11,
   behind: 4,
   nearest: 1,
-  farthest: 0.3,
+  farthest: 0.45,
+  /** The next one to light is this many steps on: nearer than that he is standing on it. */
+  nextFrom: 1.6,
   /** The colour pressed into each ground, and how much of it. */
-  wet: { colour: '#120f0d', opacity: 0.62 },
-  snow: { colour: '#7d93b3', opacity: 0.85 },
+  wet: { colour: '#0b0908', opacity: 0.74 },
+  snow: { colour: '#5f789d', opacity: 0.92 },
   /** Round the next print only. */
-  glow: { colour: '#ffc02e', opacity: 0.4, sizeM: 0.74 },
+  /* `lift` is over one because it is lit by the street, and has to show in the shade. */
+  glow: { colour: '#ffc02e', lift: 2.4, opacity: 0.55, sizeM: 0.8 },
   /** Clear of the paving's own surface, so the two never fight. */
   liftM: 0.012,
 } as const;

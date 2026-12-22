@@ -80,7 +80,7 @@ export function printsShown(
   along: number,
   holdAt: number = Number.POSITIVE_INFINITY,
 ): readonly ShownPrint[] {
-  const { stepM, ahead, behind, nearest, farthest } = GUIDE_PRINTS;
+  const { stepM, ahead, behind, nearest, farthest, nextFrom } = GUIDE_PRINTS;
   const shown: ShownPrint[] = [];
   let found = false;
   for (const fall of falls) {
@@ -91,7 +91,7 @@ export function printsShown(
       steps < 0
         ? nearest * smooth(1 + steps / behind)
         : (nearest + ((farthest - nearest) * steps) / ahead) * smooth((ahead - steps) / 1.5);
-    const next: boolean = !found && steps >= 0;
+    const next: boolean = !found && steps >= nextFrom;
     found ||= next;
     shown.push({ fall, strength, next });
   }

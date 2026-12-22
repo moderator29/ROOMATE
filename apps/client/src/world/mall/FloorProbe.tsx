@@ -6,12 +6,13 @@
  * One capture, so it costs one six-sided render at load and nothing after.
  *
  * The probe stands in the mall's own metres, wherever the scene has put the
- * mall, and waits until the scene is being drawn (`perf/WorldWarmUp.tsx`):
- * a capture behind the loading card built every shader the slow way.
+ * mall, and waits until every shader has been drawn with
+ * (`perf/WorldWarmUp.tsx`): a capture draws the whole scene at once, and
+ * behind the door that undoes using them a few at a time.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { drawingHeld } from '../../perf/worldLoad.ts';
+import { drawingHeld, whenWarm } from '../../perf/worldLoad.ts';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   CubeCamera,
@@ -39,8 +40,19 @@ export function FloorProbe({ eyeY }: { readonly eyeY: number }): React.JSX.Eleme
 
   const stand = useRef<Object3D>(null);
 
+  const warm = useRef(false);
+  useEffect(() => {
+    const callOff = whenWarm(() => {
+      warm.current = true;
+    });
+    return () => {
+      callOff();
+      warm.current = false;
+    };
+  }, []);
+
   useFrame(() => {
-    if (stand.current === null || drawingHeld()) return;
+    if (stand.current === null || !warm.current || drawingHeld()) return;
     frames.current += 1;
     if (frames.current !== SETTLE_FRAMES) return;
     stand.current.getWorldPosition(probe.camera.position);

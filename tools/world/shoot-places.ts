@@ -18,11 +18,21 @@
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, Page, Request } from '@playwright/test';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, has, launch, seedScript } from '../perf/browser.ts';
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
+/**
+ * How far the world has got, asked of the copy the game itself loaded: a dev
+ * server that has seen the file change serves it under a stamped address,
+ * and the plain one is a second copy that never leaves its first stage.
+ */
+const STAGE = `(async () => {
+  const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
+  const url = loaded.findLast((name) => name.includes('/src/perf/worldLoad.ts'));
+  return url === undefined ? 'not loaded' : (await import(url)).useWorldLoad.getState().stage;
+})()`;
 const QUIET_MS = 2500;
 const PATIENCE_MS = Number(flag('patience') ?? '100') * 1000;
 /** Fewer triangles than this is the loading card, not a place. */
@@ -60,8 +70,10 @@ async function frames(page: Page, more: number, timeout: number): Promise<void> 
  * `ready`), then nothing left to fetch, then more frames: a picture is
  * never taken of a place that is still arriving.
  */
-async function arrived(page: Page): Promise<boolean> {
-  const open = new Set<unknown>();
+/** Nothing when the place arrived, or what it was still waiting for. */
+async function arrived(page: Page): Promise<string | null> {
+  const open = new Set<Request>();
+  let stage = '';
   let last = Date.now();
   page.on('request', (request) => {
     open.add(request);
@@ -76,17 +88,16 @@ async function arrived(page: Page): Promise<boolean> {
   let drawn = 0;
   while (Date.now() - from < PATIENCE_MS) {
     await page.waitForTimeout(250);
-    const stage = await page.evaluate<string>(
-      "import('/src/perf/worldLoad.ts').then((m) => m.useWorldLoad.getState().stage)",
-    );
+    stage = await page.evaluate<string>(STAGE);
     const { triangles } = await counted(page);
     drawn = stage === 'ready' && triangles > DRAWN_TRIANGLES ? drawn + 1 : 0;
     if (open.size === 0 && Date.now() - last > QUIET_MS && drawn > 8) {
       console.log(`  ready after ${String(Math.round((Date.now() - from) / 1000))} s`);
-      return true;
+      return null;
     }
   }
-  return false;
+  const asked = [...open].slice(0, 4).map((request) => request.url());
+  return `stage ${stage}, ${String(open.size)} files open ${asked.join(' ')}`;
 }
 
 interface Shot {
@@ -116,6 +127,8 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
       if (message.type() === 'error' || message.type() === 'warning')
         errors.push(`${message.type()}: ${message.text().slice(0, 240)}`);
     });
+    /* The browser keeps 250 of these unless told otherwise, and the game asks for more. */
+    await page.addInitScript('performance.setResourceTimingBufferSize(20000)');
     await page.addInitScript(seedScript(TIER_QUALITY[shot.tier]));
     const query = [at === '' ? '' : `at=${at}`, flag('query') ?? '', 'debug=1']
       .filter((part) => part !== '')
@@ -124,12 +137,12 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
     await page.waitForFunction('window.__roomateBudget !== undefined', undefined, {
       timeout: 120_000,
     });
-    const steady = await arrived(page);
+    const waitingFor = await arrived(page);
     await page.setViewportSize({ width, height });
     await frames(page, 6, 30_000);
     const stem = `${at === '' ? 'flat' : at.replaceAll(':', '-')}${shot.suffix}-${width}x${height}`;
 
-    if (!steady) {
+    if (waitingFor !== null) {
       /* Never saved under a place's name: a picture of the loading card is not a picture of a place. */
       const seen = await page.evaluate(
         `({ frames: ${FRAMES}, place: document.querySelector('[data-testid=play-screen]')?.getAttribute('data-place') ?? null, canvases: document.querySelectorAll('canvas').length })`,
@@ -137,7 +150,7 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
       await page.screenshot({ path: join(shot.out, `NOT-ARRIVED-${stem}.png`), timeout: 60_000 });
       for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
       throw new Error(
-        `never arrived in ${String(PATIENCE_MS / 1000)} s: ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
+        `never arrived in ${String(PATIENCE_MS / 1000)} s (${waitingFor}): ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
       );
     }
     if (!has('wide-only')) {
@@ -187,7 +200,7 @@ async function main(): Promise<void> {
     for (const at of (flag('at') ?? '').split(',')) {
       await shoot(browser, at, shot).catch((error: unknown) => {
         console.log(
-          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 240)}`,
+          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 700)}`,
         );
         process.exitCode = 1;
       });

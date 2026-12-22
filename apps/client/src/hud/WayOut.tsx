@@ -189,6 +189,7 @@ export function WayOut({
       minute: clock.day * 1440 + minuteOfDay,
       minuteOfDay,
       balanceMinor: coinsMinor,
+      hunger: useGameStore.getState().needs.hunger,
     });
   }, [open, place, landing, clock, coinsMinor]);
   const travelling = journey?.phase === 'travelling';
@@ -358,6 +359,11 @@ export function WayOut({
                   <span className={styles.label}>{town.name}</span>
                   <span className={styles.under}>{wayLine(town)}</span>
                 </span>
+                {town.why === null ? null : (
+                  <span className={styles.why} data-testid="go-why">
+                    {t(`go.why.${town.why}`)}
+                  </span>
+                )}
               </button>
             ))}
             {refusal === null ? null : (

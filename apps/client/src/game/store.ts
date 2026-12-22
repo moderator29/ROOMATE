@@ -237,6 +237,8 @@ export interface GameState {
   readonly landlord: LandlordState;
   /** Every device in the home and what it is set to. */
   readonly devices: readonly DeviceState[];
+  /** A fan or an AC of this room is within his reach. */
+  readonly deviceNear: boolean;
   /** Each room's air, how it feels with the people and the fans in it, and the word. */
   readonly climate: readonly RoomAir[];
   /** The room the player is standing in, by id, or null in a doorway. */
@@ -348,6 +350,7 @@ const INITIAL_GAME_STATE: GameState = {
   },
   landlord: createLandlord(),
   devices: [],
+  deviceNear: false,
   climate: [],
   roomId: null,
   roomName: null,

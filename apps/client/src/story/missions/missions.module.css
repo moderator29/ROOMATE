@@ -116,6 +116,13 @@
   color: var(--hud-quiet);
 }
 
+/* The way there, under a new errand's line for as long as it is news. */
+.way {
+  margin-top: var(--s-2);
+  pointer-events: auto;
+  animation: pillIn var(--motion-enter) var(--ease-enter) both;
+}
+
 /* ---------- The sheet ---------- */
 
 .sheet {
@@ -234,6 +241,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .way,
   .step {
     animation: none;
   }

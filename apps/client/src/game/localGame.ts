@@ -211,6 +211,7 @@ import { useProfile } from '../state/profile.ts';
 import { useNotices } from '../state/notices.ts';
 import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
+import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
 import { roomInSight } from '../perf/worldLoad.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
@@ -1090,6 +1091,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       household: state.household,
       landlord: state.landlord,
       devices: state.home.devices,
+      deviceNear: deviceInReach(),
       climate: state.home.climate.map((air) => {
         const occupants =
           (room?.id === air.room ? 1 : 0) +
@@ -1578,9 +1580,21 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     };
   }
 
+  /** Whether he stands at a fan or an AC of the room he is in. */
+  function deviceInReach(): boolean {
+    const room = roomAt(home, state.x, state.z)?.id;
+    return state.home.devices.some((device) => {
+      if (device.kind === 'tv' || device.room !== room) return false;
+      const at = home.objects.find((object) => object.id === device.objectId);
+      return (
+        at !== undefined && Math.hypot(at.x - state.x, at.z - state.z) <= HOME_COMFORT.reachMetres
+      );
+    });
+  }
+
   /** He is at something of his own, or a breath past it: nothing opens a sheet over him. */
   function leftAlone(): boolean {
-    return simMinute() < aloneUntil;
+    return useOpening.getState().running || simMinute() < aloneUntil;
   }
 
   /**
@@ -1595,6 +1609,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /** A scene or a house event has the player: the tour stands still, out of sight. */
   function hasHim(): boolean {
     return (
+      useOpening.getState().running ||
       state.pendingEvent !== null ||
       useShowcase.getState().run !== null ||
       (useComedy.getState().soloFlat?.desk.director.running ?? null) !== null
@@ -1855,7 +1870,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     /* Behind the loading door the clock runs and he sees none of it: his own time has not begun. */
     const seen = roomInSight();
-    if (!seen) unseenMinutes += dtHours * 60;
+    if (!seen || useOpening.getState().running) unseenMinutes += dtHours * 60;
+    for (const mate of useOpening.getState().met) state.met.add(mate);
     arrival = stepArrival(arrival, seen ? dtSeconds : 0, state.x, state.z);
     if (seen) walkTheTour(dtSeconds);
     leaveAlone();

@@ -13,9 +13,9 @@
  *
  * Rules it keeps:
  *
- * - **The order never changes.** A row that cannot be taken keeps its place
- *   and says why, with a lock and no plate, so nothing moves under a thumb
- *   that is already on its way down and nothing dead looks pressable.
+ * - **Only what can be done, in an order that never changes.** The list is
+ *   what was open to him when he opened it. One that shuts under his thumb
+ *   keeps its place and says why; with nothing to do there is no chip.
  * - **Never over the characters.** The dock keeps to the outer quarter of
  *   the screen, clear of the middle `hud-layout.spec.ts` keeps empty, and
  *   steps out of the way while the stick is held.
@@ -48,6 +48,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   /* Whose list is open, not whether one is: walking up to somebody else, or
      back to the same one later, never opens a list nobody asked for. */
   const [openFor, setOpenFor] = useState<CharacterId | null>(null);
+  const [listed, setListed] = useState<readonly PairApproachId[]>([]);
   const pairId = pair?.id ?? null;
   useEffect(() => {
     setOpenFor(null);
@@ -69,7 +70,8 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   /* One offer at a time: a stranger is met on the main key, which wears
      their face. What else there is to do opens once hello is said. */
   if (pair === null || greetable.length > 0) return null;
-  const { offers } = pair;
+  const canDo = pair.offers.filter((offer) => offer.ok);
+  const offers = open ? pair.offers.filter(({ chip }) => listed.includes(chip.id)) : canDo;
   if (offers.length === 0) return null;
 
   const take = (id: PairApproachId): void => {
@@ -113,6 +115,7 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
           data-testid="pair-toggle"
           onClick={() => {
             haptic(open ? 'close' : 'open');
+            setListed(canDo.map(({ chip }) => chip.id));
             setOpenFor(open ? null : pair.id);
           }}
         >

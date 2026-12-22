@@ -7,6 +7,7 @@
 
 import { useLayoutEffect, useState, useEffect } from 'react';
 import { useRoomInSight } from '../perf/worldLoad.ts';
+import { useStorySave } from '../state/storySave.ts';
 import { useFlatCoachStep } from '../state/welcome.ts';
 import { partsToCome } from './firstMinute.ts';
 
@@ -16,7 +17,11 @@ export function useFirstMinute(): void {
   const step = useFlatCoachStep()?.id ?? null;
   const seen = useRoomInSight();
   const [seconds, setSeconds] = useState(0);
-  const toCome = partsToCome(step, seconds).join(' ');
+  /* An errand he has been sent on is never kept from him. */
+  const sent = useStorySave((s) => s.story.active !== null);
+  const toCome = partsToCome(step, seconds)
+    .filter((part) => part !== 'errand' || !sent)
+    .join(' ');
   const waiting = toCome !== '' && seen;
   useEffect(() => {
     if (!waiting) return;

@@ -922,3 +922,24 @@ export const CAMERA_ARRIVAL = {
    */
   longestFrameMs: 100,
 } as const;
+
+/**
+ * Who is speaking (`scene/camera/speakerTurn.ts`): the lens turns until the
+ * player and the speaker are both in the picture, and comes back after.
+ */
+export const CAMERA_SPEAKER = {
+  /** The share of the picture's half width a speaker has to stand inside. */
+  inside: 0.72,
+  /** Nearer the lens than this, in metres, he is a wall of fur and not a face. */
+  nearest: 1.1,
+  /** A raccoon's width, in metres, and how much of it one may hide of the other. */
+  bodyMetres: 0.62,
+  /** How far back the arm may go when a turn alone will not hold both. */
+  armScales: [1, 1.2, 1.45],
+  /** A step back counts as this many degrees of turning. */
+  stepBackDegrees: 20,
+  /** How long the turn takes to settle, in milliseconds. */
+  settleMs: 420,
+  /** Quiet for this long, in milliseconds, and the lens goes back. */
+  holdMs: 1200,
+} as const;

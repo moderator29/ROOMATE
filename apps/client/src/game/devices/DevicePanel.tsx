@@ -1,7 +1,8 @@
 /**
  * The devices in the room the raccoon is standing in, and how it feels.
  *
- * One chip on the right edge under the top row, saying how the room feels.
+ * One chip on the right edge under the top row while he stands at the fan or
+ * the AC, saying how the room feels.
  * A tap opens a row per device in this room (a fan's speed, the AC's power
  * and degrees); another tap, or the next room, puts them away, so the room
  * itself is what the player sees. It is the working control until Lane 4's radial on
@@ -29,11 +30,13 @@ export function DevicePanel({ game }: DevicePanelProps): React.JSX.Element | nul
   const roomId = useGameStore((s) => s.roomId);
   const devices = useGameStore((s) => s.devices);
   const climate = useGameStore((s) => s.climate);
+  const near = useGameStore((s) => s.deviceNear);
   /* Open for one room only: walking out of it closes the rows. */
   const [openRoom, setOpenRoom] = useState<string | null>(null);
   if (roomId === null) return null;
   const here = devices.filter((d) => d.room === roomId && d.kind !== 'tv');
-  if (here.length === 0) return null;
+  /* Offered where the fan or the AC is, and nowhere else. */
+  if (here.length === 0 || !near) return null;
   const air = climate.find((c) => c.room === roomId);
   const open = openRoom === roomId;
 

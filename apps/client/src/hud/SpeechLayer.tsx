@@ -96,9 +96,13 @@ interface Shown {
 
 export function SpeechLayer(): React.JSX.Element | null {
   const flat = useGameStore((s) => s.bubbles);
-  /* A bit's lines land in the same bubbles as the flat's, with their own hold. */
+  /* A bit's lines land in the same bubbles, and while it speaks the flat does not. */
   const joke = useComedyView((s) => s.bubbles);
-  const bubbles: readonly Line[] = useMemo(() => [...flat, ...joke], [flat, joke]);
+  const bubbles: readonly Line[] = useMemo(() => {
+    const all: readonly Line[] = joke.length > 0 ? joke : flat;
+    /* One line each, the last one: what he thought before is not left up beside what he says now. */
+    return all.filter((one, i) => !all.slice(i + 1).some((later) => later.actorId === one.actorId));
+  }, [flat, joke]);
   /* The speaker's mouth moves to his line. No voice: the words are read. */
   useBubbleVoices(bubbles);
   const [leaving, setLeaving] = useState<readonly number[]>([]);

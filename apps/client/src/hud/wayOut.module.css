@@ -141,7 +141,7 @@
 /* Doubled with its group: a composed row is a framed card, these are one list. */
 .group .row {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s-2);
   min-height: 56px;
@@ -172,6 +172,18 @@
 .lead {
   background: var(--rm-fill);
   color: var(--rm-on-fill);
+}
+
+/* Why a place stands first: what he needs, in a word. */
+.why {
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-s);
+  background: var(--rm-surface-raised);
+  color: var(--rm-text);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* A door that will not open keeps its row, quiet, and says why when tapped. */

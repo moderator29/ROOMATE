@@ -9,10 +9,11 @@
  * they move, and gives the whole picture back when he has answered.
  */
 
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
-import { useGameStore } from '../game/store.ts';
+import { useGameStore, type AgentView } from '../game/store.ts';
+import { speaking } from '../scene/camera/speakerTurn.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import { WHOLE, sceneRoom, shotOf, type Rect, type Shot } from './choiceShot.ts';
 import { cardOwed } from './cardOwed.ts';
@@ -68,6 +69,15 @@ function noteWhereHeIs(card: Element | null, him: Rect | null): void {
   card.dataset['playerBox'] = [him.left, him.top, him.right, him.bottom].map(Math.round).join(' ');
 }
 
+/** The last of the others to have spoken, while his line is up. */
+function lastToSpeak(): AgentView | undefined {
+  const id = useComedyView
+    .getState()
+    .bubbles.filter((one) => !isSelf(one.actorId))
+    .at(-1)?.actorId;
+  return id === undefined ? undefined : useGameStore.getState().agents.find((one) => one.id === id);
+}
+
 export function ChoiceFrame({
   focusRef,
 }: {
@@ -77,7 +87,21 @@ export function ChoiceFrame({
   const size = useThree((s) => s.size);
   const shot = useRef<Shot>(WHOLE);
 
+  useEffect(
+    () => () => {
+      speaking.id = null;
+    },
+    [],
+  );
+
   useFrame(({ camera }, delta) => {
+    /* The lens turns to him (`scene/camera/speakerTurn.ts`). */
+    const agent = lastToSpeak();
+    speaking.id = agent?.id ?? null;
+    if (agent !== undefined) {
+      speaking.x = agent.x;
+      speaking.z = agent.z;
+    }
     if (!(camera instanceof PerspectiveCamera)) return;
     const owed = cardOwed();
     const now = shot.current;
@@ -87,11 +111,6 @@ export function ChoiceFrame({
     if (owed) {
       const [x, , z] = focusRef.current;
       const his = onScreen(camera, size, x, z, BODY.feet);
-      const other = useComedyView
-        .getState()
-        .bubbles.filter((one) => !isSelf(one.actorId))
-        .at(-1)?.actorId;
-      const agent = useGameStore.getState().agents.find((one) => one.id === other);
       const theirs =
         agent === undefined ? null : onScreen(camera, size, agent.x, agent.z, BODY.chin);
       if (his !== null) {

@@ -940,6 +940,8 @@ export const SHELL_COPY = {
   'go.title': 'Go somewhere',
   'go.out': 'Ways out',
   'go.town': 'Around town',
+  'go.why.food': 'Feed yourself',
+  'go.why.work': 'Paid work',
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',

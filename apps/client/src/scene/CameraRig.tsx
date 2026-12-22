@@ -38,6 +38,7 @@ import {
   CAMERA_INDOOR,
   CAMERA_ORBIT,
   CAMERA_READABILITY,
+  CAMERA_SPEAKER,
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
@@ -64,6 +65,7 @@ import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { RideStage } from './camera/rideLens.ts';
+import { NO_TURN, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
 import {
   arriveHeading,
   followRide,
@@ -511,6 +513,10 @@ export function CameraRig({
   /** The first look on arrival, and whether the player has been able to see it yet. */
   const arrival = useRef<ArrivalClock | null>(null);
   const arrivalSeen = useRef(false);
+  /** Who is speaking, and how far the lens has turned and stepped back for them. */
+  const speaker = useRef<SpeakerWatch>({ shot: NO_TURN, id: null, quietMs: 0 });
+  const speakerYaw = useRef<Turning>({ at: 0, speed: 0 });
+  const speakerArm = useRef<Turning>({ at: 1, speed: 0 });
   /** The body's write count last frame, and the point watched this frame (reused). */
   const bodyStamp = useRef(playerBody.stamp);
   const watched = useMemo<[number, number, number]>(
@@ -770,7 +776,9 @@ export function CameraRig({
        */
       if (lowShare > 0) {
         const wantedArm =
-          armAt(easedPosition.current, ladderIndexOf('room'), low) * easedPush.current;
+          armAt(easedPosition.current, ladderIndexOf('room'), low) *
+          easedPush.current *
+          speakerArm.current.at;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
         /* Under this room's own ceiling: a taller room lets the arm run, a lower one holds it. */
         const arm = indoorArm(
@@ -982,6 +990,24 @@ export function CameraRig({
         );
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;
+      }
+      if (indoors && lowShare > 0) {
+        const wanted = watchSpeaker(
+          speaker.current,
+          {
+            yaw: wantedYaw,
+            from: CAMERA.yaw - CAMERA_ORBIT.indoorRange,
+            to: CAMERA.yaw + CAMERA_ORBIT.indoorRange,
+            arm: (framed * Math.cos((pitch * Math.PI) / 180)) / speakerArm.current.at,
+            halfView: (Math.atan(Math.tan((fov * Math.PI) / 360) * aspect) * 180) / Math.PI,
+          },
+          { x: t[0], z: t[2] },
+          delta * 1000,
+        );
+        const settle = reducedMotion ? 1 : CAMERA_SPEAKER.settleMs;
+        easeTo(speakerYaw.current, wanted.turn, settle, delta);
+        easeTo(speakerArm.current, wanted.arm, settle, delta);
+        wantedYaw += speakerYaw.current.at;
       }
       pitch = Math.min(Math.max(pitch + turned.tilt, 4), 88);
     }

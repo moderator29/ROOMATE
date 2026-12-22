@@ -1550,13 +1550,14 @@
 .edgeLine {
   position: absolute;
   top: calc(40% - 28px);
-  left: var(--safe-left);
+  left: calc(var(--safe-left) + var(--s-2));
   z-index: 4;
-  max-width: min(280px, 62%);
+  width: max-content;
+  max-width: min(280px, 72%);
   margin: 0;
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
   border-left: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
-  border-radius: 0 10px 10px 0;
+  border-radius: var(--hud-radius);
   background: var(--hud-glass);
   color: var(--hud-ink);
   font-size: var(--t-small);
@@ -1567,11 +1568,10 @@
 }
 
 .edgeLine[data-side='right'] {
-  right: var(--safe-right);
+  right: calc(var(--safe-right) + var(--s-2));
   left: auto;
   border-right: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
   border-left: 0;
-  border-radius: 10px 0 0 10px;
 }
 
 /* The tab hangs off whichever edge the roommate is past. */
@@ -1814,13 +1814,15 @@
 }
 
 /* Across the room: an offer to walk there, not the thing itself yet. */
-.hud button.actionButton[data-walking] {
+.hud button.actionButton[data-walking],
+:global(:root[data-errand]) .hud button.actionButton {
   background: var(--hud-glass-press);
   box-shadow: var(--shadow-ambient);
   color: var(--hud-ink);
 }
 
-.hud button.actionButton[data-walking]:active:not(:disabled) {
+.hud button.actionButton[data-walking]:active:not(:disabled),
+:global(:root[data-errand]) .hud button.actionButton:active:not(:disabled) {
   background: var(--hud-raised);
 }
 

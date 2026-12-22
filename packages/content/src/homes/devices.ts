@@ -116,6 +116,8 @@ export const HOME_COMFORT = {
    * day, so the fan and the AC have something to do.
    */
   startRoomC: 28,
+  /** How near its fan or its AC he stands to be offered it, in metres. */
+  reachMetres: 1.7,
   placeholderOutsideC: 30,
 } as const;
 

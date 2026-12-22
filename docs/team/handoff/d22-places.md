@@ -56,14 +56,22 @@ Two faults, neither of them the suspects named before (`FloorProbe`, `WorldWarmU
 
 | Floor   | Calls (limit 150) | Triangles (limit 300,000) |
 | ------- | ----------------- | ------------------------- |
-| Ground  | 207               | 416,313                   |
-| Level 1 | 135               | 319,661                   |
-| Level 2 | 221               | 615,061                   |
+| Ground  | 207               | 422,697                   |
+| Level 1 | 135               | 323,523                   |
+| Level 2 | 223               | 617,635                   |
 
 `cost.mts.txt` lists what draws them; it sums two frames, so halve its rows, and it reads
 before the crowd's models are in. The socks are 24,288 triangles, and the same again in
 the shadow map, on every floor. The atrium's sun and backdrop come from the street's
-`outdoorSky(hour, 'bright')` (`MallLight.tsx`), which the frame lane is replacing.
+`outdoorSky(hour, 'bright')` (`MallLight.tsx`), which the frame lane is replacing. The same `hour` sets the shops' opening and the light
+(`GalleriaPlace.tsx`): when `lightHour` lands, only the light takes it.
+
+## Open, seen in the pictures
+
+- A shopper within two metres is drawn as a broken, faceted figure (Level 1, left; ground
+  floor, bottom right). It looks like the far figure used up close. Cause not found.
+- Level 1's arrival puts the lens inside the escalator's head.
+- The food hall's chairs are 0.46 high (`mall/floor.ts`), over the raccoon cut of 0.30.
 
 ## Commands
 

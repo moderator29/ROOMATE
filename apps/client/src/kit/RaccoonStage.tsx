@@ -47,6 +47,8 @@ export interface RaccoonStageProps {
    * the interface's palette. Off where the screen itself is the backdrop.
    */
   readonly plate?: boolean;
+  /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
+  readonly still?: boolean;
   /** Drag, or the arrow keys, turn him round. */
   readonly interactive?: boolean;
   readonly pose?: RaccoonPose;
@@ -77,6 +79,7 @@ export function RaccoonStage({
   worn,
   ground = 'day',
   plate = true,
+  still: held = false,
   interactive = true,
   pose = 'idle',
   facing,
@@ -190,7 +193,7 @@ export function RaccoonStage({
             <div className={cx(styles.lit, ready && styles.litIn)}>
               <Studio
                 characterId={characterId}
-                animated={inView}
+                animated={inView && !held}
                 clip={pose}
                 turn={turn}
                 rock={false}

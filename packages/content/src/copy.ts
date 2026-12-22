@@ -145,8 +145,6 @@ export const SHELL_COPY = {
   'create.build.reset.height': 'Reset height',
   'create.build.reset.girth': 'Reset build',
   'create.action.undo': 'Undo last change',
-  'create.action.randomise': 'Surprise me',
-  'create.randomise.toast': 'Rolled you a new raccoon.',
   'create.name.heading': 'Name your raccoon',
   'create.name.label': 'Name',
   'create.name.placeholder': 'Raccoon OG',
@@ -155,7 +153,6 @@ export const SHELL_COPY = {
   'create.name.error.short': 'A bit longer, at least two letters.',
   'create.name.error.long': 'Fourteen characters is the limit.',
   'create.name.error.characters': 'Letters, numbers and spaces only.',
-  'create.done.toast': 'Your raccoon is ready.',
 
   // Settings
   'settings.title': 'Settings',

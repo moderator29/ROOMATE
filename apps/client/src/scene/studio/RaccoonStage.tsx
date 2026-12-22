@@ -21,6 +21,7 @@ import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'th
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   DEFAULT_BUILD,
+  FACE_RIGS,
   STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
@@ -37,6 +38,8 @@ import {
 } from '../normaliseCharacter.ts';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
+import { FaceDriver } from '../face/faceDriver.ts';
+import { installFace, type FaceSlots } from '../face/faceMesh.ts';
 import { WornItems } from '../WornItems.tsx';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
@@ -181,8 +184,24 @@ function Model({
   const { actions } = useAnimations(gltf.animations, wrapper);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
 
+  /*
+   * His face, as the flat draws it: eyes with an iris and a pupil that read
+   * through his glasses, brows, and a blink. Without it the stage showed
+   * only what the bake holds, which is a pale sliver behind a dark lens.
+   */
+  const face = useRef<FaceSlots | null>(null);
+  const faceDriver = useRef<FaceDriver | null>(null);
+
   useEffect(() => {
     tuneCharacterMaterials(scene, renderer, characterId);
+    const rig = FACE_RIGS[characterId];
+    face.current = rig === undefined ? null : installFace(scene, rig, characterId);
+    faceDriver.current =
+      rig === undefined ? null : new FaceDriver(rig, characterId.length * 2654435761);
+    return () => {
+      face.current = null;
+      faceDriver.current = null;
+    };
   }, [scene, renderer, characterId]);
 
   useEffect(() => {
@@ -244,6 +263,10 @@ function Model({
 
     // The character's own stance, laid over the clip the mixer has just run.
     applyPose(pose);
+
+    if (face.current !== null && faceDriver.current !== null) {
+      faceDriver.current.update(animated ? delta : 0, null, face.current);
+    }
 
     // The turntable: a slow rock between two three-quarter views, so the four
     // angle buttons still mean what they say and his face is never away for

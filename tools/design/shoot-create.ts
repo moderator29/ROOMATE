@@ -1,0 +1,91 @@
+/**
+ * Photographs character creation as a player meets it: the first paint, then
+ * a second raccoon dressed, then each row of choices.
+ *
+ *   flock -w 1500 /tmp/roomate-render.lock \
+ *     pnpm tsx tools/design/shoot-create.ts http://localhost:5303 <outDir> [sizes]
+ *
+ * Writes `<outDir>/create-<state>-<w>x<h>.jpg`. Console errors are printed.
+ */
+
+import { existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from '@playwright/test';
+
+const [base, outDir, sizeList = '390x844,360x740,844x390,1440x900'] = process.argv.slice(2);
+if (base === undefined || outDir === undefined) {
+  console.error('Usage: tsx tools/design/shoot-create.ts <baseUrl> <outDir> [sizes]');
+  process.exit(1);
+}
+mkdirSync(outDir, { recursive: true });
+const bundled = '/opt/pw-browsers/chromium';
+const browser = await chromium.launch({
+  ...(existsSync(bundled) ? { executablePath: bundled } : {}),
+  args: [
+    '--no-sandbox',
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+  ],
+});
+
+for (const size of sizeList.split(',')) {
+  const [width = 390, height = 844] = size.split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('ERR_CONNECTION_REFUSED'))
+      console.log(`console: ${m.text().slice(0, 200)}`);
+  });
+  page.on('pageerror', (e) => console.log(`error: ${e.message.slice(0, 200)}`));
+  const shot = async (state: string): Promise<void> => {
+    await page.screenshot({
+      path: join(outDir, `create-${state}-${size}.jpg`),
+      type: 'jpeg',
+      quality: 86,
+    });
+    console.log(`saved create-${state}-${size}.jpg`);
+  };
+  const landed = (): Promise<unknown> =>
+    page.waitForFunction(
+      () =>
+        document.querySelector('[data-testid="hero-preview"]')?.getAttribute('data-ready') ===
+        'true',
+      undefined,
+      { timeout: 120_000 },
+    );
+  const step = async (name: string): Promise<void> => {
+    const tab = page.getByRole('tab', { name });
+    if ((await tab.count()) > 0) await tab.click();
+  };
+
+  await page.goto(`${base}/#/create`);
+  await page.getByTestId('create-screen').waitFor({ timeout: 60_000 });
+  // The first paint: the portrait and the running bar, before the model lands.
+  await page.waitForTimeout(600);
+  await shot('first-paint');
+  await landed();
+  await page.waitForTimeout(1500);
+  await shot('who');
+
+  await page.getByTestId('pedestal-freeloader').click();
+  await landed();
+  await step('Look');
+  const look = page.getByTestId('accessory-strip').getByRole('button').nth(1);
+  await look.scrollIntoViewIfNeeded();
+  await look.click();
+  await page.waitForTimeout(2500);
+  await shot('look');
+
+  await step('Name');
+  await page.getByTestId('name-field').fill('');
+  await page.getByTestId('start-button').click();
+  await page.waitForTimeout(500);
+  await shot('name-missing');
+  await page.getByTestId('roll-name').click();
+
+  await step('Vibe');
+  await page.waitForTimeout(500);
+  await shot('vibe');
+  await page.close();
+}
+await browser.close();

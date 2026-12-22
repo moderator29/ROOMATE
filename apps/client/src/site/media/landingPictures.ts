@@ -4,6 +4,8 @@ export interface TwoWays {
   readonly wide: string;
   /** Composed for a phone held upright, not a crop. */
   readonly tall: string;
+  /** The same two at true sizes, for `srcset`, where a picture is kept in several. */
+  readonly sizes?: { readonly wide: string; readonly tall: string } | undefined;
 }
 
 /** A place in a picture, in per cent of it: left, top, width, height. */
@@ -15,30 +17,34 @@ const both = (name: string): TwoWays => ({
   tall: `${AT}/${name}-tall.webp`,
 });
 
-/**
- * The hero is one photograph of the running game: the street with the four in
- * it, and their shadows as the game drew them.
- */
-export const HERO_FULL: TwoWays = both('hero');
-/** The same camera a moment before they came: shown only while they hop in. */
-export const HERO_SCENE: TwoWays = {
-  wide: `${AT}/hero-wide-empty.webp`,
-  tall: `${AT}/hero-tall-empty.webp`,
+/** A picture as wide as the screen, kept at several widths; the last is the one it was shot at. */
+const sized = (name: string, wide: readonly number[], tall: readonly number[]): TwoWays => {
+  const at = (shape: string, width: number | undefined): string =>
+    `${AT}/${name}-${shape}-${String(width)}.webp`;
+  const set = (shape: string, widths: readonly number[]): string =>
+    widths.map((width) => `${at(shape, width)} ${String(width)}w`).join(', ');
+  return {
+    wide: at('wide', wide.at(-1)),
+    tall: at('tall', tall.at(-1)),
+    sizes: { wide: set('wide', wide), tall: set('tall', tall) },
+  };
 };
+
 /**
- * The four cut out of `HERO_FULL` along the outline the game drew for that
- * frame. It lies on the same pixels, so the headline can go between.
+ * The hero is one photograph for each light over the street, all from one
+ * locked camera, staged with the game's own characters and street and drawn by
+ * its renderer. What was placed, posed and lit for it is in
+ * `pictureRecord.json`. An hour with no frame of its own shows the morning.
  */
-export const HERO_CAST: TwoWays = {
-  wide: `${AT}/hero-wide-cast.webp`,
-  tall: `${AT}/hero-tall-cast.webp`,
+export const HERO_LIGHTS: { readonly morning: TwoWays } = {
+  morning: sized('hero-morning', [1280, 1920, 2880], [640, 828, 1200]),
 };
 /** Where each flatmate stands in the hero, for tapping: ears to waist, clear of the dock. */
 export const HERO_SPOTS: Readonly<Record<string, { readonly wide: Rect; readonly tall: Rect }>> = {
-  bosslady: { wide: [31.1, 43.8, 14.2, 29.2], tall: [0.0, 42.8, 24.8, 13.6] },
-  freeloader: { wide: [46.8, 45.2, 20.4, 31.8], tall: [19.6, 43.7, 39.0, 13.8] },
-  gymbro: { wide: [63.5, 45.6, 16.3, 29.4], tall: [49.1, 43.3, 23.7, 13.6] },
-  fourth: { wide: [77.8, 42.2, 20.0, 32.0], tall: [68.9, 42.1, 25.9, 14.4] },
+  bosslady: { wide: [31.4, 41.8, 12.0, 29.0], tall: [7.2, 45.4, 21.5, 15.4] },
+  freeloader: { wide: [46.9, 41.3, 15.0, 32.6], tall: [35.0, 44.8, 27.5, 17.0] },
+  gymbro: { wide: [61.9, 44.0, 10.3, 29.0], tall: [62.5, 46.9, 16.5, 14.0] },
+  fourth: { wide: [72.4, 42.6, 10.6, 28.6], tall: [79.0, 46.4, 15.8, 14.5] },
 };
 
 /** The front of No. 14, dead straight on, and the glass of the lit window in it. */

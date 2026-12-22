@@ -1,0 +1,197 @@
+/* The dim kitchen round the fridge. The light in it is the fridge's and the window's. */
+
+/* ---------- On top ---------- */
+
+.top {
+  position: absolute;
+  right: 7%;
+  bottom: 100%;
+  left: 8%;
+  display: flex;
+  height: 92px;
+  align-items: flex-end;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.top > :last-child {
+  margin-left: auto;
+}
+
+/* Lying down, because it is empty. */
+.cereal {
+  position: relative;
+  display: grid;
+  width: 118px;
+  height: 58px;
+  place-items: center;
+  border-radius: 2px;
+  background: linear-gradient(100deg, var(--site-dusk), var(--site-dusk-shade));
+  box-shadow: inset 0 -5px 6px -3px color-mix(in srgb, var(--site-ink-warm) 60%, transparent);
+  color: var(--site-ink);
+  font-size: 0.9375rem;
+  font-weight: 850;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.cereal i {
+  position: absolute;
+  top: -8px;
+  right: 4px;
+  left: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--site-dusk) 60%, var(--site-plaster));
+  transform: skewX(-42deg);
+  transform-origin: 0 100%;
+}
+
+.cereal b {
+  padding: 5px 9px 6px;
+  border-radius: 14px;
+  background: var(--site-pearl-light);
+}
+
+.pan {
+  width: 118px;
+  height: auto;
+}
+
+.iron {
+  fill: color-mix(in srgb, var(--site-ink-soft) 60%, var(--site-ink));
+}
+
+.ironLight {
+  fill: var(--site-text-faint);
+}
+
+.glint {
+  fill: none;
+  stroke: var(--site-text-faint);
+  stroke-linecap: round;
+  stroke-width: 3;
+  opacity: 0.6;
+}
+
+.plant {
+  width: 82px;
+  height: auto;
+}
+
+.leaves {
+  fill: color-mix(in srgb, seagreen 62%, var(--site-night-1));
+  stroke: color-mix(in srgb, seagreen 70%, var(--site-plaster));
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.clay {
+  fill: color-mix(in srgb, var(--site-dusk-shade) 72%, var(--site-ink-warm));
+}
+
+.clayLight {
+  fill: var(--site-dusk-shade);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaves {
+    animation: stir 6200ms var(--ease-smooth) infinite alternate;
+  }
+}
+
+@keyframes stir {
+  from {
+    transform: rotate(-1.6deg);
+  }
+
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+
+/* ---------- The floor ---------- */
+
+.floor {
+  position: relative;
+  height: calc(var(--site-dock) + 36px);
+  margin-right: calc(var(--side-r) * -1);
+  margin-left: calc(var(--side-l) * -1);
+}
+
+/* Tiles, running away under the fridge. */
+.boards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 300px;
+  perspective-origin: 50% -60px;
+}
+
+.boards::before {
+  position: absolute;
+  right: -30%;
+  bottom: 0;
+  left: -30%;
+  height: 300%;
+  background:
+    linear-gradient(color-mix(in srgb, var(--site-ink) 78%, transparent), transparent 70%),
+    repeating-conic-gradient(var(--site-snow-shade) 0 25%, var(--site-evening-shade) 0 50%) 50%
+      100% / 112px 112px;
+  content: '';
+  transform: rotateX(62deg);
+  transform-origin: 50% 100%;
+}
+
+.shadow {
+  position: absolute;
+  top: -20px;
+  right: 1%;
+  left: 1%;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--site-night-0);
+  filter: blur(11px);
+}
+
+/* It rolled out. Nobody has picked it up. */
+.orange {
+  position: absolute;
+  top: 24px;
+  left: 74%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 26%,
+    var(--site-plaster),
+    var(--site-dusk) 34%,
+    var(--site-dusk-shade) 66%,
+    var(--site-ink-warm) 130%
+  );
+  box-shadow: 9px 13px 9px -4px color-mix(in srgb, var(--site-night-0) 70%, transparent);
+}
+
+.orange i {
+  position: absolute;
+  top: 12px;
+  left: 21px;
+  width: 6px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--site-ink-warm);
+}
+
+@media (min-width: 1100px) {
+  .top {
+    right: 9%;
+    left: 5%;
+    gap: 34px;
+  }
+
+  .orange {
+    left: 66%;
+    width: 54px;
+    height: 54px;
+  }
+}

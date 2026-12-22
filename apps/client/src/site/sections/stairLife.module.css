@@ -1,0 +1,533 @@
+/* The rest of the building, on a desk: lit by its own floor's lamp, standing on its own slab. */
+
+.life {
+  display: none;
+}
+
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .life {
+    position: relative;
+    display: flex;
+    grid-area: life;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 34px;
+    height: 100%;
+    min-width: 0;
+  }
+}
+
+/* ---------- The door of 3B ---------- */
+
+.door {
+  --wood: color-mix(in srgb, var(--site-dusk-shade) 62%, var(--site-ink-warm));
+  --wood-dark: color-mix(in srgb, var(--site-dusk-shade) 38%, var(--site-ink-warm));
+
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 12px;
+  align-content: start;
+  width: 148px;
+  height: 252px;
+  padding: 58px 18px 0;
+  border: 9px solid var(--site-night-1);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(170deg, var(--wood), var(--wood-dark));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--site-text-faint) 40%, transparent);
+}
+
+.panel {
+  height: 74px;
+  border-radius: 3px;
+  background: linear-gradient(170deg, var(--wood-dark), var(--wood));
+  box-shadow:
+    inset 0 3px 4px color-mix(in srgb, var(--site-ink-warm) 80%, transparent),
+    0 1px 0 color-mix(in srgb, var(--site-dusk) 60%, transparent);
+}
+
+.plate {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  padding: 3px 9px 4px;
+  border-radius: 4px;
+  background: linear-gradient(var(--site-snow), var(--site-text-faint));
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.1;
+  transform: translateX(-50%);
+}
+
+.eye,
+.knob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.eye {
+  top: 45px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--site-plaster);
+}
+
+.knob {
+  top: 134px;
+  right: 5px;
+  width: 13px;
+  height: 13px;
+  background: radial-gradient(circle at 40% 24%, var(--site-snow), var(--site-ink-soft) 70%);
+  box-shadow: -2px 6px 5px color-mix(in srgb, var(--site-night-0) 70%, transparent);
+}
+
+.gap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7px;
+  overflow: hidden;
+  background: var(--site-pearl-light);
+}
+
+/* What gets out of it, on the floor. */
+.door::after {
+  position: absolute;
+  right: -6px;
+  bottom: -16px;
+  left: -6px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-plaster) 70%, transparent);
+  filter: blur(9px);
+  content: '';
+}
+
+.gap i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50px;
+  width: 44px;
+  background: var(--site-night-0);
+  filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gap i {
+    animation: passes 8200ms var(--ease-smooth) infinite;
+  }
+
+  .eye {
+    animation: looks 8200ms linear infinite;
+  }
+}
+
+/* To the door, a stop while it looks out, and away again. */
+@keyframes passes {
+  from,
+  20% {
+    transform: none;
+  }
+
+  34%,
+  58% {
+    transform: translateX(94px);
+  }
+
+  74%,
+  to {
+    transform: translateX(210px);
+  }
+}
+
+@keyframes looks {
+  from,
+  37% {
+    opacity: 1;
+  }
+
+  39%,
+  56% {
+    opacity: 0.1;
+  }
+
+  58%,
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Parcels ---------- */
+
+.parcels {
+  display: grid;
+  flex: none;
+  width: 116px;
+  justify-items: center;
+  transform-origin: 50% 100%;
+}
+
+.parcels i {
+  display: block;
+  width: 112px;
+  height: 58px;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--site-snow), var(--site-snow)) 82% 74% / 28px 15px no-repeat,
+    linear-gradient(
+      90deg,
+      transparent 44%,
+      color-mix(in srgb, var(--site-pearl-light) 55%, transparent) 44% 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--site-plaster-shade) 72%, var(--site-ink-warm)),
+      color-mix(in srgb, var(--site-plaster-shade) 42%, var(--site-ink-warm))
+    );
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--site-plaster) 60%, transparent);
+}
+
+.parcels i:nth-child(1) {
+  width: 52px;
+  height: 34px;
+  transform: translateX(14px) rotate(7deg);
+}
+
+.parcels i:nth-child(2) {
+  width: 84px;
+  height: 46px;
+  transform: translateX(-10px) rotate(-4deg);
+}
+
+.parcels i:nth-child(3) {
+  width: 98px;
+  transform: translateX(7px) rotate(2deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .parcels {
+    animation: teeter 5400ms var(--ease-smooth) infinite alternate;
+  }
+}
+
+@keyframes teeter {
+  from {
+    transform: rotate(-1.4deg);
+  }
+
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+/* ---------- The umbrella ---------- */
+
+.umbrella {
+  flex: none;
+  margin-right: -14px;
+  width: 70px;
+  height: 190px;
+  overflow: visible;
+}
+
+/* It leans on the suitcase; its puddle does not. */
+.umbrella > :not(.puddle) {
+  rotate: 7deg;
+  transform-origin: 36px 180px;
+}
+
+.puddle {
+  fill: color-mix(in srgb, var(--site-sky) 50%, var(--site-evening));
+  opacity: 0.8;
+}
+
+.shaft {
+  fill: none;
+  stroke: var(--site-text-faint);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.cloth {
+  fill: color-mix(in srgb, var(--site-dusk-shade) 78%, var(--site-ink-warm));
+}
+
+.clothLit {
+  fill: var(--site-dusk);
+}
+
+.drip {
+  fill: var(--site-sky);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drip {
+    animation: drips 1700ms var(--ease-exit) infinite;
+  }
+}
+
+@keyframes drips {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(13px);
+  }
+}
+
+/* Somebody else's, half the size, and never lent. */
+.small {
+  flex: none;
+  width: 120px;
+  transform: scale(0.58);
+  transform-origin: 0 100%;
+}
+
+/* ---------- Suitcases ---------- */
+
+.cases {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.caseBig,
+.caseSmall {
+  --strap: color-mix(in srgb, var(--site-night-0) 36%, transparent);
+  --skin: linear-gradient(170deg, var(--site-noon-shade), var(--site-evening-shade));
+
+  position: relative;
+  display: block;
+  width: 92px;
+  height: 126px;
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 20%,
+      var(--strap) 20% 26%,
+      transparent 26% 74%,
+      var(--strap) 74% 80%,
+      transparent 80%
+    ),
+    var(--skin);
+  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--site-snow) 60%, transparent);
+}
+
+.caseSmall {
+  --skin: linear-gradient(
+    170deg,
+    var(--site-dusk),
+    color-mix(in srgb, var(--site-dusk-shade) 52%, var(--site-ink-warm))
+  );
+
+  width: 70px;
+  height: 78px;
+}
+
+.caseBig::before,
+.caseSmall::before {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 34px;
+  height: 14px;
+  border: 5px solid var(--site-ink-soft);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  content: '';
+  transform: translateX(-50%);
+}
+
+/* ---------- The sofa ---------- */
+
+/* It comes in past the letterboxes, has a rest in the open beside the lift, and takes the stairs. */
+.walk {
+  --rest: 83px;
+
+  position: absolute;
+  z-index: 2;
+  bottom: -9px;
+  left: 50%;
+  width: 205px;
+  margin-left: -102px;
+  transform: translateX(var(--rest));
+}
+
+/* On this floor's wall, where a letterbox belongs, so a sofa can stop under them. */
+.hall {
+  margin-bottom: 128px;
+}
+
+.sofa {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 9px color-mix(in srgb, var(--site-night-0) 80%, transparent));
+}
+
+.sofaBack {
+  fill: color-mix(in srgb, seagreen 66%, var(--site-evening));
+}
+
+.sofaLit {
+  fill: color-mix(in srgb, var(--site-noon) 50%, seagreen);
+}
+
+.cushion {
+  fill: color-mix(in srgb, seagreen 78%, var(--site-noon));
+}
+
+.sofaArm {
+  fill: color-mix(in srgb, seagreen 82%, var(--site-night-1));
+}
+
+.sofaFoot {
+  fill: color-mix(in srgb, seagreen 48%, var(--site-night-1));
+}
+
+.footA,
+.footB,
+.tail {
+  fill: var(--site-fur);
+}
+
+.rings {
+  fill: none;
+  stroke: var(--site-fur-deep);
+  stroke-width: 8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .walk {
+    animation: carried 17s var(--ease-smooth) infinite;
+  }
+
+  .sofa {
+    animation: heave 560ms var(--ease-smooth) infinite alternate;
+  }
+
+  .footA,
+  .footB {
+    animation: tread 560ms var(--ease-smooth) infinite alternate;
+  }
+
+  .footB {
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes carried {
+  from {
+    transform: translateX(640px);
+  }
+
+  30%,
+  68% {
+    transform: translateX(var(--rest));
+  }
+
+  to {
+    transform: translateX(-1300px);
+  }
+}
+
+@keyframes heave {
+  from {
+    transform: rotate(-1.4deg);
+  }
+
+  to {
+    transform: translateY(-4px) rotate(1.4deg);
+  }
+}
+
+@keyframes tread {
+  from {
+    transform: translate(8px, 0);
+  }
+
+  to {
+    transform: translate(-8px, -6px);
+  }
+}
+
+/* ---------- The cat ---------- */
+
+.cat {
+  overflow: visible;
+}
+
+.catBody {
+  fill: color-mix(in srgb, var(--site-text-faint) 62%, var(--site-night-3));
+}
+
+.catHead {
+  fill: color-mix(in srgb, var(--site-text-faint) 88%, var(--site-night-3));
+}
+
+.catLit {
+  fill: var(--site-snow-shade);
+  opacity: 0.6;
+}
+
+.catTail {
+  fill: none;
+  stroke: color-mix(in srgb, var(--site-text-faint) 62%, var(--site-night-3));
+  stroke-linecap: round;
+  stroke-width: 9;
+  transform-origin: 80px 86px;
+}
+
+.catEyes {
+  fill: var(--site-plaster);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catTail {
+    animation: flick 3100ms var(--ease-smooth) infinite alternate;
+  }
+
+  .catEyes {
+    animation: winks 5300ms linear infinite;
+  }
+}
+
+@keyframes flick {
+  from,
+  40% {
+    transform: none;
+  }
+
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes winks {
+  from,
+  92%,
+  to {
+    transform: none;
+  }
+
+  95% {
+    transform: scaleY(0.08);
+  }
+}

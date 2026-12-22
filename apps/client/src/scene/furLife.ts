@@ -29,6 +29,7 @@ import {
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
 import { joinFamily } from '../render/foundation/shaderFamily.ts';
+import { easeAlongFur } from './furSwing.ts';
 import { bindPlace, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
@@ -54,7 +55,7 @@ export interface FurUniforms {
 }
 
 const VERTEX_HEAD = /* glsl */ `
-attribute vec2 ${ATTRIBUTE};
+attribute vec3 ${ATTRIBUTE};
 uniform float roomateFurTail;
 uniform float roomateFurTip;
 uniform float roomateFurLift;
@@ -79,12 +80,14 @@ const VERTEX_BODY = /* glsl */ `
   float tailW = ${ATTRIBUTE}.x;
   if (tailW > 0.001) {
     vec3 fromRoot = transformed - roomateFurPivot;
-    float a = (roomateFurTail + roomateFurTip * tailW) * tailW;
+    /* The swing's own share grows slowly along the fur, or a triangle at the root folds over. */
+    float swingW = ${ATTRIBUTE}.z;
+    float a = (roomateFurTail + roomateFurTip * swingW) * swingW;
     float c = cos(a);
     float s = sin(a);
     fromRoot = vec3(c * fromRoot.x + s * fromRoot.z, fromRoot.y, -s * fromRoot.x + c * fromRoot.z);
     /* A lift curls the tail up as it swings. */
-    fromRoot.y += roomateFurLift * tailW * length(fromRoot.xz);
+    fromRoot.y += roomateFurLift * swingW * length(fromRoot.xz);
     /* Sat down, it stands up beside his hip, clear of the backrest. */
     float tuckShare = min(1.0, tailW * ${FUR_LIFE.tuckRoot.toFixed(3)});
     vec3 tucked = vec3(fromRoot.x * ${FUR_LIFE.tuckIn.toFixed(3)}, max(0.0, -fromRoot.z) * ${FUR_LIFE.tuckUp.toFixed(3)}, fromRoot.y * ${FUR_LIFE.tuckFlat.toFixed(3)}) + roomateFurTuckTo;
@@ -121,11 +124,16 @@ export interface FurShape {
   readonly height: number;
 }
 
+const marked = new WeakMap<BufferGeometry, FurShape>();
+
 /**
  * Marks each vertex with how much it is tail and how much (and which side)
  * it is ear, from the bind pose. Returns where the hinges are.
  */
 export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 | null): FurShape {
+  /* One shape however many raccoons wear it. */
+  const known = marked.get(geometry);
+  if (known !== undefined) return known;
   const position = geometry.getAttribute('position');
   const count = position.count;
   let minY = Infinity;
@@ -158,7 +166,8 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   const rootZ = back + reach * FUR_LIFE.tailRootShare;
   const headX = head?.x ?? hips.x;
   const earY = maxY - height * FUR_LIFE.earDepth;
-  const values = new Float32Array(count * 2);
+  const held = new Float32Array(count);
+  const values = new Float32Array(count * 3);
   let ears = 0;
   /* Where the tail is across him: some already lie to one side. */
   let across = 0;
@@ -174,7 +183,7 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
       const past = Math.max(rootZ - z, Math.abs(x - hips.x) - height * 0.2);
       const behind = smooth(hips.z - height * 0.06, hips.z - height * 0.12, z);
       const tail = band * behind * smooth(0, reach * 0.35, past);
-      values[i * 2] = tail;
+      held[i] = values[i * 3] = tail;
       across += tail * (x - hips.x);
       fur += tail;
     }
@@ -183,12 +192,16 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
       smooth(earY, earY + height * FUR_LIFE.earDepth * 0.5, y) *
       smooth(height * 0.03, height * 0.07, Math.abs(off));
     if (ear > 0.01) ears += 1;
-    values[i * 2 + 1] = ear * Math.sign(off);
+    values[i * 3 + 1] = ear * Math.sign(off);
   }
-  geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
+  if (tailed) {
+    const swing = easeAlongFur(geometry, held, height * FUR_LIFE.swingOver);
+    for (let i = 0; i < count; i += 1) values[i * 3 + 2] = swing[i] ?? 0;
+  }
+  geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 3));
   const tuckTo = new Vector3(...FUR_LIFE.tuckTo).multiplyScalar(height);
   if (fur > 0) tuckTo.x -= (across / fur) * FUR_LIFE.tuckIn;
-  return {
+  const shape: FurShape = {
     pivot: tailed ? new Vector3(hips.x, hips.y, rootZ) : null,
     tuckTo,
     earY,
@@ -196,6 +209,8 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     hasEars: ears > 0,
     height,
   };
+  marked.set(geometry, shape);
+  return shape;
 }
 
 /**
@@ -209,7 +224,7 @@ export function injectFur(
   made: FurUniforms,
 ): void {
   Object.assign(shader.uniforms, made);
-  if (shader.vertexShader.includes(`attribute vec2 ${ATTRIBUTE};`)) return;
+  if (shader.vertexShader.includes(`attribute vec3 ${ATTRIBUTE};`)) return;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`);

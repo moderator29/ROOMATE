@@ -225,7 +225,7 @@ describe('a raccoon’s tail and ears', () => {
       fragmentShader: ShaderChunk.common,
     } as unknown as WebGLProgramParametersWithUniforms;
     material.onBeforeCompile(shader, {} as WebGLRenderer);
-    expect(shader.vertexShader.split('attribute vec2 roomateFur;').length).toBe(2);
+    expect(shader.vertexShader.split('attribute vec3 roomateFur;').length).toBe(2);
     expect(shader.uniforms['roomateFurTail']).toBe(second?.roomateFurTail);
   });
 

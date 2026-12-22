@@ -115,6 +115,8 @@ export const FUR_LIFE = {
   tailMinReach: 0.08,
   /** Its hinge sits this share of its reach inside the back. */
   tailRootShare: 0.15,
+  /** The length of fur over which it goes from none of the swing to all of it. */
+  swingOver: 0.16,
   /** The ears are the top of the head down this far. */
   earDepth: 0.08,
   /** A slow sway, radians either side, over this many seconds. */

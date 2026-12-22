@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 266800,
+      "bytes": 69588,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod2.glb"
     }
   ],
-  "totalBytes": 613596,
+  "totalBytes": 416384,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

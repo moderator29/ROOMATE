@@ -13,13 +13,20 @@ export interface PortraitProps {
   readonly label?: string | undefined;
 }
 
-/** Where the cast's cut-outs live: one posed render of the real model each. */
-const cutOut = (characterId: CharacterId): string => `/media/landing/cast/${characterId}.webp`;
+/**
+ * One posed render of the real model each, and its head and shoulders cut
+ * out small (`tools/portraits/cast-heads.ts`): a row of a dozen faces is not
+ * a dozen whole raccoons to fetch.
+ */
+const PICTURE = {
+  head: (characterId: CharacterId): string => `/assets/portraits/cast/${characterId}.webp`,
+  body: (characterId: CharacterId): string => `/media/landing/cast/${characterId}.webp`,
+};
 
 /**
  * A still of the real raccoon, in a pose with some character to it: the same
  * cut-out the landing page uses, so he is one raccoon from the first page to
- * the last. `head` is that picture cropped to head and shoulders, the same
+ * the last. `head` is that picture cut to head and shoulders, the same
  * crop for every one of the cast. For anywhere a face or a figure is wanted
  * and a live canvas is not: a row, a tile, an empty state, the first paint
  * of a stage.
@@ -41,7 +48,7 @@ export function Portrait({
       role="img"
       aria-label={label ?? character.name}
     >
-      <img className={styles.picture} src={cutOut(characterId)} alt="" draggable={false} />
+      <img className={styles.picture} src={PICTURE[cut](characterId)} alt="" draggable={false} />
     </span>
   );
 }

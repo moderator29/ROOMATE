@@ -88,7 +88,7 @@ The site and the standing review:
 - [ ] Coordinator: review pictures, merge lanes into the base, full checks on the merged base, two independent audits
   - [ ] `docs/team/REGISTER.md` on the base is stale: 13 agents, session B "starting"; `t22-lead` has 14 of 17; today's lanes are in neither (A-005)
   - [ ] The twenty questions with recommended answers (A-016) and the Meshy balance check (A-015): no record found
-- [ ] `ledger` (A, lane `d22-ledger`): `docs/founder/ASKS-LEDGER.md`, `docs/founder/ASSETS-NEEDED.md`, the four index pages, and `tools/guards/ledger.test.ts`
+- [x] `ledger` (A, lane `d22-ledger`): `docs/founder/ASKS-LEDGER.md`, `docs/founder/ASSETS-NEEDED.md`, the four index pages, and `tools/guards/ledger.test.ts`
 
 Paused or waiting on the founder:
 

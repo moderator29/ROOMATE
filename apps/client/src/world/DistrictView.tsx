@@ -30,10 +30,10 @@ import {
   type LodTuning,
 } from '@roomate/world';
 import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
-import { type Batch } from './districtMaterials.ts';
+import { trianglesOfBatch, type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
-import { DISTRICT_LOD, DISTRICT_TILE_M } from './lodTuning.ts';
-import { batchOfTileKey, tileKey } from '../perf/tiles.ts';
+import { DISTRICT_LOD, DISTRICT_TILE_M, DISTRICT_WHOLE_UNDER } from './lodTuning.ts';
+import { batchOfTileKey, tiledGroups } from '../perf/tiles.ts';
 import { districtRoadNetwork } from './road/districtNetwork.ts';
 import { layoutRoads } from './road/layout.ts';
 import { fixtureParts } from './road/RoadFixtures.tsx';
@@ -176,8 +176,11 @@ export function DistrictView({
      * By batch and by tile (`perf/tiles.ts`): each tile is its own mesh with
      * its own bounding sphere, so the tiles out of view are not drawn.
      */
-    return groupBy([...fixed, ...instances], (instance) =>
-      tileKey(batchKeyOf(instance), instance.x, instance.z, DISTRICT_TILE_M),
+    return tiledGroups(
+      groupBy([...fixed, ...instances], batchKeyOf),
+      DISTRICT_TILE_M,
+      (batch) => trianglesOfBatch(batch as Batch),
+      DISTRICT_WHOLE_UNDER,
     );
   }, [layout, plan, onPlan, fixed]);
 

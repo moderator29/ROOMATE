@@ -616,8 +616,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#publishHousehold();
       this.#hold = createFlatHold(opened.day);
       this.#holdClock = opened;
-      if (this.keepsDevices()) {
-        this.#devices = createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5);
+      // The devices are the ones this room's own place lists, whichever place that is.
+      const place = this.interior();
+      if (this.keepsDevices() && place !== null) {
+        this.#devices = createHomeState(place, INSULATION[place.id] ?? 0.5);
         this.state.devicesLive = true;
         this.#publishDevices();
       }
@@ -1496,8 +1498,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       answer({ ok: false, objectId: intent.objectId, code });
     };
     const home = this.#devices;
+    const place = this.interior();
     const player = this.state.players.get(client.sessionId);
-    if (home === null || player === undefined) {
+    if (home === null || place === null || player === undefined) {
       refuse('not-live');
       return;
     }
@@ -1506,7 +1509,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       refuse('no-such-device');
       return;
     }
-    if (roomAt(FLAT_3B, player.x, player.z)?.id !== device.room) {
+    if (roomAt(place, player.x, player.z)?.id !== device.room) {
       refuse('too-far');
       return;
     }
@@ -1550,8 +1553,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const home = this.#devices;
     // A room that does not keep devices hands back what the home came with, untouched:
     // saving the household must not forget what a fan was set to.
-    if (home === null) return this.#devicesAsTaken;
-    const fresh = createHomeState(FLAT_3B, home.insulation);
+    const place = this.interior();
+    if (home === null || place === null) return this.#devicesAsTaken;
+    const fresh = createHomeState(place, home.insulation);
     return home.devices
       .filter((device) => {
         const was = fresh.devices.find((other) => other.objectId === device.objectId);

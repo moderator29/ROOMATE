@@ -14,6 +14,7 @@ A flat's room keeps one `HomeState`, the sim's own (`packages/sim/src/homes/devi
 
 **Lights and doors, said plainly:**
 
+- **The devices are the place's own list, not one flat's.** The room builds its `HomeState` from the interior it is a room of (`interior()`, the same seam its walls and seats come from): every object of that place whose kind is in content's `DEVICE_OF_KIND`. The same-room rule reads that place's own rooms. A home under a new id with new rooms and new devices needs no change here; a place with no interior keeps none. Insulation is `INSULATION[place id]`, middling when content lists none. Proved by a room of another place in `devicesRoom.test.ts`, which the earlier code failed (it showed that place Flat 3B's six devices).
 - **A lamp is not a device today.** Content gives the flat's lamps no switch and the sim no state for one, so there is nothing for anybody to agree on yet. The day a lamp is added to `DEVICE_OF_KIND` with its settings, the room carries it with no change here: one line of content, which is the homes lane's and is asked for, not made.
 - **A door is not held.** Its leaf follows where bodies are, and positions are already shared, so two clients agree without a message (bodies' rule, recorded in `backend-contract.md`).
 - The fridge door is already the room's (`state.fridge`).

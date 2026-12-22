@@ -5,12 +5,14 @@
  * setting, a late joiner too; the sim's own rule refuses what it should;
  * a device is set from its own room of the flat and no other; a saved home
  * has its devices as they were left; and with the switch off nothing is
- * kept and the ask says so.
+ * kept and the ask says so; and a room of another place keeps that place's
+ * own devices, not this flat's.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { matchMaker } from '@colyseus/core';
 import { DEVICE_MESSAGE, deviceAnswerSchema, type DeviceAnswer } from '@roomate/shared';
+import { DEVICE_OF_KIND, FLAT_3B, type InteriorDef } from '@roomate/content';
 import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { HouseRoom } from './HouseRoom.js';
 import { Homes } from '../home/homes.js';
@@ -30,6 +32,19 @@ import {
 } from './testFlat.js';
 
 let live = true;
+let place: InteriorDef = FLAT_3B;
+
+/**
+ * Another home: the same floor under another id, with one device of its own
+ * (the living room's fan, under a name this flat does not use) and nothing else plugged in.
+ */
+const THE_DEN: InteriorDef = {
+  ...FLAT_3B,
+  id: 'the-den',
+  objects: FLAT_3B.objects
+    .filter((object) => object.id === 'fan-living' || DEVICE_OF_KIND[object.kind] === undefined)
+    .map((object) => (object.id === 'fan-living' ? { ...object, id: 'fan-den' } : object)),
+};
 const homes = new Homes(new MemoryHomeStore());
 const purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES, Date.now, {
   serverHousehold: true,
@@ -37,6 +52,11 @@ const purse = new Purse(new MemoryPurseStore(), STARTER_PURSE_RULES, Date.now, {
 
 class TestHouse extends HouseRoom {
   readonly #live = live;
+  readonly #place = place;
+
+  protected override interior(): InteriorDef | null {
+    return this.#place;
+  }
 
   protected override keepsDevices(): boolean {
     return this.#live;
@@ -258,5 +278,23 @@ describe('with the switch off', () => {
       code: 'not-live',
     });
     await ada.room.leave();
+  }, 30_000);
+});
+
+describe('a room of another place', () => {
+  it('keeps that place’s own devices, and knows none of this flat’s', async () => {
+    live = true;
+    place = THE_DEN;
+    const den = await openFlat();
+    place = FLAT_3B;
+    const ada = await walkIn(test.endpoint, den, 'Ada', IN_THE_LIVING_ROOM);
+    const bo = await walkIn(test.endpoint, den, 'Bo', IN_THE_KITCHEN);
+    await until('the den’s fan is read', () => devicesSeenBy(bo)['fan-den'] !== undefined);
+    expect(Object.keys(devicesSeenBy(ada))).toEqual(['fan-den']);
+    expect(await ask(ada, 'fan-living', 1)).toMatchObject({ ok: false, code: 'no-such-device' });
+    expect(await ask(bo, 'fan-den', 1)).toMatchObject({ ok: false, code: 'too-far' });
+    expect(await ask(ada, 'fan-den', 2)).toMatchObject({ ok: true, setting: 2 });
+    await until('both read the den’s fan on 2', () => devicesSeenBy(bo)['fan-den']?.setting === 2);
+    await Promise.all([ada.room.leave(), bo.room.leave()]);
   }, 30_000);
 });

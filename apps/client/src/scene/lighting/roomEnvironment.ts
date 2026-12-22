@@ -14,12 +14,12 @@ import { PALETTE } from '@roomate/content';
 import { createGradientEnvironment } from './gradientEnvironment.ts';
 
 /**
- * How strongly the room shows in a raccoon's reflections. Scene tuning that
- * belongs in `packages/content` beside the stage's own `env.intensity`;
- * another agent owns that package this pass, so it is named here and flagged
- * in the report.
+ * How strongly the room shows on a raccoon: about what the room's own sky
+ * gives everything else in it (`HOUR_LOOKS`, 0.15 to 0.16 by day). At 1.15 he
+ * wore a cream light nothing beside him wore, and it turned the Boss's
+ * chocolate fur tan, his mask grey and his dark glasses brown (22 December).
  */
-export const ROOM_ENV_INTENSITY = 1.15;
+export const ROOM_ENV_INTENSITY = 0.15;
 
 export function createRoomEnvironment(renderer: WebGLRenderer): Texture {
   return createGradientEnvironment(renderer, {

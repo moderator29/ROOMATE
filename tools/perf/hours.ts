@@ -156,6 +156,9 @@ async function main(): Promise<void> {
       deviceScaleFactor: Number(flag('dsf') ?? '2'),
     });
     const page = await context.newPage();
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.error(message.text().slice(0, 1500));
+    });
     await page.addInitScript(ROOTS);
     await page.addInitScript(seedScript(TIER_QUALITY.mid));
     const query = [

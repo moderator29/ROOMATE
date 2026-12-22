@@ -1,6 +1,7 @@
 /**
  * The mall's light: the luminaires as a warm, even fill that does not
- * change with the hour; daylight through the skylight and the west glass
+ * change with the hour (`MALL_LIGHT`, the mall's own and not the street's);
+ * daylight through the skylight and the west glass
  * by day, with the sun casting the ribs' shadows down the atrium. The sky
  * the polished floor, the steel and the glass reflect is the render
  * foundation's (`RenderFoundation`, district `mall`); until its image has
@@ -12,25 +13,25 @@ import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color, type MeshStandardMaterial, Object3D, PMREMGenerator, Vector3 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { outdoorSky } from '../OutdoorLight.tsx';
+import { MALL_LIGHT } from '@roomate/content';
+import { LightShafts } from './LightShafts.tsx';
 import { mallMaterials } from './mallMaterials.ts';
 
 interface MallLightProps {
   readonly hour: number;
 }
 
-/** The luminaires: warm white, 3500 K or so, the same at noon and at midnight. */
-const LAMPS = new Color('#ffe9cf');
-const FLOOR_BOUNCE = new Color('#cbbfae');
-/** The sky through the skylight after dark. */
-const NIGHT_SKY = new Color('#0b1322');
+const L = MALL_LIGHT;
+const LAMPS = new Color(L.fill.lamps);
+const FLOOR_BOUNCE = new Color(L.fill.floor);
+const DAY_SKY = new Color(L.sky.day);
+const NIGHT_SKY = new Color(L.sky.night);
 const DAY_GLASS = new Color('#dbeaf0');
 const NIGHT_GLASS = new Color('#122038');
 
 export function MallLight({ hour }: MallLightProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
-  const sky = useMemo(() => outdoorSky(hour, 'bright'), [hour]);
   /* Daylight by the sun's height: full from mid-morning, none after dusk. */
   const daylight = Math.max(0, Math.min(1, Math.sin(((hour - 6) / 12) * Math.PI) * 2.5));
   /* The sun crosses from east to west on the south side of the sky, highest at one. */
@@ -59,23 +60,26 @@ export function MallLight({ hour }: MallLightProps): React.JSX.Element {
   }, [gl, scene]);
 
   useEffect(() => {
-    scene.background = NIGHT_SKY.clone().lerp(sky.behind, daylight);
+    scene.background = NIGHT_SKY.clone().lerp(DAY_SKY, daylight);
     /* After dark the skylight is a deep blue roof, not a pale one. */
     const skylight = mallMaterials().byKey.skyGlass as MeshStandardMaterial;
     skylight.color.copy(NIGHT_GLASS).lerp(DAY_GLASS, daylight);
     skylight.opacity = 0.3 + (1 - daylight) * 0.45;
-  }, [scene, sky, daylight]);
+  }, [scene, daylight]);
 
   return (
     <>
-      <hemisphereLight args={[LAMPS, FLOOR_BOUNCE, 0.3 + daylight * 0.37]} />
-      <ambientLight color={LAMPS} intensity={0.08} />
+      <hemisphereLight
+        args={[LAMPS, FLOOR_BOUNCE, L.fill.night + (L.fill.day - L.fill.night) * daylight]}
+      />
+      <ambientLight color={LAMPS} intensity={L.fill.ambient} />
+      {daylight > 0 ? <LightShafts sun={sun} strength={daylight} /> : null}
       <primitive object={target} position={[0, 0, 0]} />
       <directionalLight
         target={target}
         position={[sun.x, sun.y, sun.z]}
-        color={sky.sun}
-        intensity={sky.sunIntensity * 2.6 * daylight}
+        color={L.sun.colour}
+        intensity={L.sun.intensity * daylight}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}

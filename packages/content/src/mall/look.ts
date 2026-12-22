@@ -44,3 +44,24 @@ export function mallGrade(shared: Grade, hour: number): Grade {
     ],
   };
 }
+
+/**
+ * The atrium's own light. It used to read the street's sun and sky; it is a
+ * room with a glass roof, and is lit to be looked at in: a strong warm sun
+ * through the ribs, little fill, so the ground between the lit patches is
+ * dark enough for a pale raccoon to stand out against.
+ */
+export const MALL_LIGHT = {
+  sun: { colour: '#ffdcae', intensity: 3.3 },
+  /** Behind the glass, by day and by night. */
+  sky: { day: '#b9c6cf', night: '#0b1322' },
+  /** The lamps and what the stone gives back: the only fill there is. By day the sun does more. */
+  fill: { lamps: '#ffe3c0', floor: '#8f7a66', night: 0.32, day: 0.3, ambient: 0.05 },
+  /** The floor's stone, laid over its own picture. */
+  floorTint: '#c2ab95',
+  /**
+   * The shafts the sun makes in the air under the skylight: one a rib bay,
+   * `width` metres across at the top, `strength` of the sun's own colour.
+   */
+  shafts: { x0: -21, x1: 21, count: 7, width: 2.6, strength: 0.11, spread: 1.25 },
+} as const;

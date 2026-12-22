@@ -16,7 +16,7 @@ import {
   MeshStandardMaterial,
   type Texture,
 } from 'three';
-import { MATERIAL_LIBRARY } from '@roomate/content';
+import { MALL_LIGHT, MATERIAL_LIBRARY } from '@roomate/content';
 import {
   brushedTexture,
   darkStoneTexture,
@@ -114,7 +114,13 @@ export function mallMaterials(): MallMaterials {
       metalness: MATERIAL_LIBRARY[id].metalness,
     });
   const byKey: Record<MallMaterialKey, Material> = {
-    floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
+    floor: standard({
+      map: terrazzo,
+      color: new Color(MALL_LIGHT.floorTint),
+      roughness: 0.09,
+      metalness: 0,
+      envMapIntensity: 0.9,
+    }),
     inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
     mosaic: standard({
       map: terrazzo,

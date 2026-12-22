@@ -157,7 +157,7 @@ export const CONCOURSE_NOTES = {
 
 /** The light a shop front throws on the floor in front of it, and a stall's under its awning. */
 export const CONCOURSE_POOLS = {
-  shop: { reach: 3.6, colour: '#ffcf8f', strength: 0.34 },
+  shop: { reach: 3.6, colour: '#ffcf8f', strength: 0.5 },
   stall: { radius: 2.1, colour: '#ffc983', strength: 0.5 },
   plinth: { radius: 1.7, colour: '#ffe2ad', strength: 0.85 },
 } as const;

@@ -11,7 +11,13 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
-import { MALL_FLOOR_SURFACE, MALL_PBR, MALL_WALL_SURFACE, TEXTURE_LADDER } from '@roomate/content';
+import {
+  MALL_FLOOR_SURFACE,
+  MALL_LIGHT,
+  MALL_PBR,
+  MALL_WALL_SURFACE,
+  TEXTURE_LADDER,
+} from '@roomate/content';
 import { loadPbrSet, wearPbr } from '../../render/foundation/pbr.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
@@ -78,7 +84,7 @@ export function MallSurfaces(): null {
           material.map = tile(colour, metres);
           material.normalMap = tile(normal, metres);
           material.normalScale.set(scale, scale);
-          material.color.set('#ffffff');
+          material.color.set(key === 'floor' ? MALL_LIGHT.floorTint : '#ffffff');
           material.needsUpdate = true;
         }
       })

@@ -17,7 +17,7 @@ import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
 import type { InputSource } from '../input/useInput.ts';
-import { perfStats } from '../perf/stats.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
@@ -182,6 +182,22 @@ export function LocalPlayer({
     motion.current.rest = null;
     onMove?.(state.current);
   }, [arrivals, onMove]);
+
+  /*
+   * Behind `?debug=1` only: stand him somewhere, for the camera's measured
+   * stills (`tools/dev/shoot-camera.ts`). Nothing a player can reach.
+   */
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const place = (x: number, z: number, facing: number): void => {
+      state.current = { x, z, facing, speed: 0 };
+    };
+    const host = window as unknown as { __roomatePlace?: typeof place };
+    host.__roomatePlace = place;
+    return () => {
+      if (host.__roomatePlace === place) delete host.__roomatePlace;
+    };
+  }, []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);

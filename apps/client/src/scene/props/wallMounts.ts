@@ -49,6 +49,26 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'garage-door',
 ]);
 
+/** Hung from the ceiling, which the low camera never takes away. */
+const FROM_CEILING: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'ceiling-light',
+  'ceiling-fan',
+  'pendant-lamp',
+]);
+
+/** Higher off the floor than any table or counter: a sconce, a wall cupboard, a high shelf. */
+const HUNG_ABOVE_M = 1.2;
+
+/**
+ * True for anything that goes when the wall near the low camera fades
+ * (`camera/wallFade.ts`): the wall-mounted kinds, and whatever else is
+ * fixed up a wall rather than standing on the floor or a surface.
+ */
+export function hangsOnWall(object: Pick<InteriorObjectDef, 'kind' | 'elevation'>): boolean {
+  if (WALL_MOUNTED.has(object.kind)) return true;
+  return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
+}
+
 /** The small things that sit on a surface and would be left behind by one. */
 const CARRIED_BY_SURFACE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'mug',

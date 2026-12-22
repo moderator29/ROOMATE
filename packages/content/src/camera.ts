@@ -648,22 +648,22 @@ export const CAMERA_INDOOR = {
   closeArm: 2.6,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
   minArm: 1.2,
-  /** The steepest it looks down on him, in degrees, when a wall leaves no room behind him. */
-  steepest: 86,
-  /** How far inside the flat's outer walls the lens is kept, in metres. */
-  wallMargin: 0.25,
   /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */
   armInMs: 90,
   armOutMs: 450,
   /**
-   * The near-wall fade. A wall starts to fade `fadeMargin` metres in front
-   * of him (toward the camera) and is at its most faded `fadeSoftness`
-   * metres further on. At most `fadeMost` of it is screened away: the wall
-   * is still there to read, it does not vanish.
+   * The near-wall fade. A wall, and what hangs on it, is gone where it
+   * stands between him and the lens: it starts to go `fadeMargin` metres in
+   * front of him (toward the camera) and is `fadeMost` gone `fadeSoftness`
+   * metres further on. The margin is under his own radius, so a wall he
+   * stands right against on the camera's side cannot hide him; the band is
+   * narrow, so the dither is an edge and never a patch; and `fadeMost` is
+   * all of it, because the lens may stand outside the flat and a wall left
+   * a fifth there is a haze over the whole room.
    */
-  fadeMargin: 0.6,
-  fadeSoftness: 1.4,
-  fadeMost: 0.82,
+  fadeMargin: 0.1,
+  fadeSoftness: 0.35,
+  fadeMost: 1,
   /** How long the fade takes to come in and go, in milliseconds, so moving between stops never pops. */
   fadeEaseMs: 260,
 } as const;
@@ -745,4 +745,35 @@ export const CAMERA_LOCATOR = {
   pulseMs: 1700,
   /** How much the ring grows and shrinks over that breath. */
   pulseAmount: 0.12,
+} as const;
+
+/**
+ * Furniture in the way of the low indoor camera (`scene/camera/foregroundFade.ts`).
+ *
+ * A wall between the lens and him fades in the shader. A piece of furniture
+ * drawn from a model cannot be cut that way without showing its hollow
+ * inside, so the whole piece goes to a ghost instead, in two cases: it
+ * stands between the lens and him and is tall enough to cover part of him,
+ * or it stands right under the lens and would fill the bottom of the frame.
+ */
+export const CAMERA_FOREGROUND = {
+  /** Nearer him than this, on the camera's side, a piece is beside him, not in front. Metres. */
+  margin: 0.35,
+  /** How far to the side of the line from the lens to him a piece still counts, beyond its own half width. */
+  sideReach: 0.4,
+  /** The same, for a piece right under the lens. */
+  nearSideReach: 1.0,
+  /**
+   * Within this of the lens, along the floor, a piece is "right under" it;
+   * a wide piece counts from further off, by this share of its half width,
+   * because a sofa two metres away fills more frame than a stool at one.
+   */
+  nearLens: 1.2,
+  nearReachShare: 0.9,
+  /** How much of a piece in the way is left: enough to know a chair is there. */
+  ghost: 0.14,
+  /** A piece must stand this far over the line from the lens to his feet to count as covering him. */
+  coverRise: 0.08,
+  /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
+  easeMs: 220,
 } as const;

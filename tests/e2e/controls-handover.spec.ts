@@ -12,6 +12,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { answerAnyBeat } from './helpers/comedy.ts';
 import { takeWay } from './helpers/go.ts';
 import { where } from './helpers/walk.ts';
 
@@ -133,6 +134,8 @@ test('a walk to something in the flat ends when he leaves the flat', async ({ pa
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
   test.setTimeout(300_000);
   await open(page);
+  /* The opening scene hides the HUD until it is answered. */
+  await answerAnyBeat(page, 20_000);
   await expect(page.getByTestId('hud')).toBeVisible();
   const home = await page.getByTestId('play-screen').getAttribute('data-place');
 

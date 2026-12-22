@@ -177,7 +177,8 @@ describe('buttons outside the family only go down', () => {
     const found: string[] = [];
     for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
       const name = relative(CLIENT, path).split('\\').join('/');
-      if (MEMBERS.has(name) || HARNESS.test(name)) continue;
+      /* The kit (`kit/`, 22 December) is the newer family; `oneLook.test.ts` polices it. */
+      if (MEMBERS.has(name) || HARNESS.test(name) || name.startsWith('kit/')) continue;
       const source = read(path);
       const sheets = new Map(
         [...source.matchAll(/import (\w+) from '([^']+\.module\.css)'/g)].map((m) => [

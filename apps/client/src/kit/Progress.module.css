@@ -1,0 +1,73 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-2);
+  font-family: var(--rm-font);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rm-sp-3);
+}
+
+.label {
+  composes: label from './type.module.css';
+  font-size: var(--rm-fs-small);
+}
+
+.detail {
+  composes: number from './type.module.css';
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+}
+
+.track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-quiet-hover);
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rm-fill);
+  transform: scaleX(var(--rm-share, 0));
+  transform-origin: left;
+  transition: transform var(--rm-dur-slow) var(--rm-ease-move);
+}
+
+.earned {
+  background: var(--rm-gold-500);
+}
+
+.ok {
+  background: var(--rm-ok);
+}
+
+.warn {
+  background: var(--rm-warn);
+}
+
+.bad {
+  background: var(--rm-bad);
+}
+
+.running {
+  width: 40%;
+  transform: none;
+  animation: run var(--rm-dur-run) var(--rm-ease-move) infinite;
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}

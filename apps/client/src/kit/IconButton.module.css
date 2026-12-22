@@ -1,0 +1,104 @@
+.key {
+  composes: control from './control.module.css';
+  flex: none;
+  border-radius: var(--rm-r-m);
+}
+
+.m {
+  width: var(--rm-ctl-m);
+  height: var(--rm-ctl-m);
+}
+
+.s {
+  composes: reach from './control.module.css';
+  width: var(--rm-ctl-s);
+  height: var(--rm-ctl-s);
+  min-width: var(--rm-ctl-s);
+  min-height: var(--rm-ctl-s);
+  border-radius: var(--rm-r-s);
+}
+
+.quiet {
+  background: var(--rm-quiet);
+  color: var(--rm-text);
+}
+
+.secondary {
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.primary {
+  background: var(--rm-gold-500);
+  color: var(--rm-ink-900);
+}
+
+@media (hover: hover) {
+  .quiet:hover:not(:disabled, :active) {
+    background: var(--rm-quiet-hover);
+  }
+
+  .secondary:hover:not(:disabled, :active) {
+    background: var(--rm-fill-hover);
+  }
+
+  .primary:hover:not(:disabled, :active) {
+    background: var(--rm-gold-300);
+  }
+}
+
+.quiet[data-force='hover'] {
+  background: var(--rm-quiet-hover);
+}
+
+.secondary[data-force='hover'] {
+  background: var(--rm-fill-hover);
+}
+
+.primary[data-force='hover'] {
+  background: var(--rm-gold-300);
+}
+
+.quiet:active:not(:disabled),
+.quiet[data-force='pressed'] {
+  background: var(--rm-quiet-press);
+}
+
+.secondary:active:not(:disabled),
+.secondary[data-force='pressed'] {
+  background: var(--rm-fill-press);
+}
+
+.primary:active:not(:disabled),
+.primary[data-force='pressed'] {
+  background: var(--rm-gold-600);
+}
+
+/* Held on: the solid control, whatever it was at rest. */
+.on:not(:disabled) {
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.key:disabled {
+  background: var(--rm-off);
+  color: var(--rm-on-off);
+}
+
+.count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-bad-600);
+  color: var(--rm-day-0);
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--rm-surface);
+}

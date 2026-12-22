@@ -6,6 +6,7 @@ import {
   GUIDE_RIBBON,
   HOME_UNIT,
   KERB,
+  MINI_MAP,
   MOVEMENT,
   PLAYABLE_CHARACTER_IDS,
   SEED_DISTRICT,
@@ -392,4 +393,10 @@ test('the marks lie on the street itself: the road, the pavement over a full ker
   }
   /* Every door stands on something: nobody walks up to a light in a hole. */
   for (const door of area.landmarks) expect(height(door.x, door.z)).toBeGreaterThan(0);
+});
+
+test('the ground is painted as far as the driving map can see from the edge of a place', () => {
+  const { aheadShare, reachM, sheetMarginM } = MINI_MAP;
+  /* To the top edge, ahead of a car that sits low in the box. */
+  expect(sheetMarginM).toBeGreaterThanOrEqual(reachM.drive * (1 + 2 * aheadShare.drive));
 });

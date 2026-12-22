@@ -25,8 +25,8 @@ export const MINI_MAP = {
   turnRate: 5,
   /** The ground is painted once, at this many pixels a metre at most. */
   sheetPxPerM: 6,
-  /** Metres of country painted past the edge of a place. */
-  sheetMarginM: 24,
+  /** Metres painted past the edge of a place: as far as the driving map looks ahead, or it shows an empty band. */
+  sheetMarginM: 98,
   /** How often the follower looks at where the player is. */
   lookMs: 125,
   /** A message about the way stays on the card this long. */

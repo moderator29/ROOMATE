@@ -121,6 +121,8 @@ export function useGuideFollower(place: string): void {
     let before = performance.now();
     let plannedAt = before;
     let notedAt = before;
+    /* Said once a trip: a driver who keeps going the other way has heard it. */
+    let toldAgain = false;
     const look = (): void => {
       const now = performance.now();
       const seconds = Math.min(1, (now - before) / 1000);
@@ -176,7 +178,8 @@ export function useGuideFollower(place: string): void {
         }
         plannedAt = now;
         notedAt = now;
-        planFrom(place, at, driving, GUIDE_COPY.again);
+        planFrom(place, at, driving, toldAgain ? null : GUIDE_COPY.again);
+        toldAgain = true;
       }
     };
     look();

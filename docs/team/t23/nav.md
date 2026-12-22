@@ -16,7 +16,7 @@ The map's language while the player is moving: a mini map, a way that is always 
 - [ ] The driving map at 100 px (780x360) and at the other sizes
 - [ ] The flat's floor plan, seen
 - [ ] Night, winter and rain; the other playing sizes
-- [ ] Street names in the next turn (`0d32bc8e5` on `t23-map`, waiting for the lead's word)
+- [x] Street names in the next turn
 - [ ] Ferries on the water: the lines and both piers onto the map lane's one river (`packages/content/src/city/river.ts`, not landed yet), with a test that no ferry point is on land. Until then no ferry is drawn
 - [ ] Cost of a frame on a phone (nobody has measured one)
 
@@ -40,11 +40,11 @@ Offsets leave out the safe areas.
 | Screen                   | On foot (`map`)                                      | At the wheel (`drive-map`, as drawn at `75536201` on `d21-upright`) |
 | ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------- |
 | Phone upright            | 96 x 96, x 12, y 96, or y 146 with the job line open | 144 x 192, x 12, y 96                                               |
-| 844x390                  | 96 x 96, x 12, y 52                                  | 128 x 176, x 704, y 52                                              |
-| 780x360                  | 96 x 96, x 12, y 52                                  | 100 x 148, x 668, y 52                                              |
+| 844x390                  | 96 x 96, x 12, y 52                                  | 228 x 98, x 604, y 52                                               |
+| 780x360                  | 96 x 96, x 12, y 52                                  | 100 x 92, x 668, y 52                                               |
 | 700 px or more both ways | 128 x 128                                            | asked for: 168 x 216 from the same corner                           |
 
-The driving box is a square map with 48 px under it for the next turn. It mirrors when the stick is on the right. Neither map holds a size of its own: each measures the box it is in.
+The map is always square and picks where its words go from the shape of its box: under it in a tall box, beside it in a wide one, over its foot in a square one. Beside, the map keeps to the edge of the screen the box is on, so it mirrors with the stick. Names wrap to a second line and are not cut.
 
 Alone the driving map covers 8.4 percent at 390x844, 10.4 at 360x740 and 6.8 at 844x390; the map on foot 2.8 at 390x844. This lane has not measured the whole HUD while driving.
 
@@ -86,7 +86,7 @@ Dropping the shared pin on any map calls these by itself. `status` is `none`, `g
 - **Another district is a ride, never a line.** Market Row and Tower Quay are not joined in 3D.
 - **A turn is named by the street if it has a name, else by what stands at the corner, else plainly.** No street has a name in the data yet. The map lane will own them; they go in `GuideArea.streetNames`, by road segment.
 - **A car has parked when it has stopped within 4 m of its bay**, not when it goes by. Found on the drive trial: it said to park, at 18 km/h, up to 7 m early, and never found the way again if he drove on. Now a car that goes by its bay is off the way like any other.
-- **Paw prints on the pavement, one gold ribbon on the road.** Each print keeps its place, so he walks up to it. The ribbon starts at the bumper and stays bright past the turn, so a car over the turn does not hide where it goes.
+- **Paw prints on the pavement, one gold ribbon on the road.** The prints are laid by the walk's own rules (`content/gait`, `gaitPhase.ts`): his stride, left and right, where each foot lands. The ribbon starts at the bumper and stays bright past the turn, so a car over the turn does not hide where it goes.
 - **The pin is drawn over whatever stands in front of it, and waits at the edge of the picture when the door is out of it.** The street's camera often looks down the road and not at the door, so without this the prints led out of the picture.
 - **A turn is called in time, not metres**: 8 seconds ahead and never later than 60 m, then "Turn here" (`GUIDE_CALL`).
 - **With no coin, only home is promised.** The free long walk goes home and is never drawn as a route.
@@ -248,6 +248,13 @@ A car stands parallel to the kerb, 4.4 m long and 1.85 m wide, its road side 0.1
 | Halyard Street | `halyard-street-south` | left  | 64.8 to 81.2             | 16.4   | 54.4, 87.0                | 54.4, 99.0               |
 
 Segment ids on Market Row are written short: `…` stands for `mainland/riverside/`.
+
+## Asked of others
+
+- **Walk or bodies**: one line where the player's rig is made, `lendStride(() => rig.gait)` from `nav/strideNow.ts`. Until then the same rules are run beside the rig over the same floor, so spacing and landings match, but after a stop the leading foot is a guess.
+- **Drive**: `useSignalClock(signalClock)` in `StreetScene`, accepted.
+- **Winter street**: the bank cut back at the bays below.
+- **Market Row**: the five pavement counters are drawn but are not in the set the raccoon bumps into, so he can walk through them. Each stands in front of its shop's door and leaves under half a metre to the kerb; the customer's spot in `venue/stands.ts` (`STAND_OUT`) falls 0.6 m past the kerb, in the road. The guide ends in front of the counter, on the pavement.
 
 ## Found in the world
 

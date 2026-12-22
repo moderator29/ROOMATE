@@ -98,8 +98,6 @@ export const REST = {
   sitHipOverSeatM: 0.14,
   /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
   sitPawOverThighM: 0.12,
-  /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
-  lieEdgeInM: 0.12,
   /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of
@@ -108,26 +106,10 @@ export const REST = {
    */
   lieLift: 0.04,
   /**
-   * Lying down as a movement, 14 December. The founder put his raccoon to
-   * bed and watched him kneel: the generated `lie` clip is a sleep on the
-   * knees, not on the back. So a lie is staged: sit on the edge of the bed
-   * facing out, then swing round and lie back along it, the body tipped
-   * onto its back about its own feet. Shares of `lieSeconds`, in order.
-   */
-  lieSeconds: 2.6,
-  /** Getting up again, the same stages played backwards. */
-  lieRiseSeconds: 2,
-  /** Where the sit on the edge is done and the lie back begins, 0 to 1. */
-  lieEdgeShare: 0.4,
-  /** How far from the bed's centre line the edge sit is, in metres. */
-  lieEdgeM: 0.32,
-  /**
    * Feet to the middle of the head, as a share of height: how far from
    * the pillow the feet go, so a smaller body still has its head on it.
    */
   lieHeadShare: 0.86,
-  /** How far the back sits behind the feet' plane, as a share of height. */
-  lieBackShare: 0.075,
   /**
    * Asleep: one slow breath, its depth as a share of the body's front-to-back
    * size, and the cover that comes up over him once he is flat. The cover's
@@ -145,16 +127,18 @@ export const REST = {
     from: 0.9,
     /** Fabric over the highest point of him: a breath's rise and a little air. */
     clearance: 0.022,
+    /** Its own thickness where it lies flat on the made bed, over that bed's folds. */
+    thick: 0.04,
     /** Beyond his sides, before it tucks into the mattress. */
     sideMargin: 0.22,
     /** Past his toes, before it tucks in at the foot. */
     footMargin: 0.26,
     /** Feet to where it stops below his chin. */
-    reachShare: 0.6,
+    reachShare: 0.54,
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 20,
+    smoothing: 34,
     /**
      * How far the cloth drops per softening pass where nothing holds it up,
      * metres: its weight, so it sags between shoulder, hip and feet and lies
@@ -162,21 +146,86 @@ export const REST = {
      */
     sag: 0.012,
     /** How fast the cloth falls away from the nearest part of him, metres per metre. */
-    fall: 1.6,
+    fall: 0.95,
     /**
      * The share of his depth the cloth follows below the turned-back edge.
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.42,
+    squash: 0.5,
+    /** Passes that smooth it into one form where he is not drawn under it. */
+    settle: 14,
     /** Metres below the turned edge over which the cloth comes down to that share. */
-    edgeBlend: 0.08,
+    edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
-    fold: { depth: 0.1, roll: 0.018 },
-    colour: '#e8dfcb',
-    sheetColour: '#f7f2e8',
+    /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
+    fold: { depth: 0.08, roll: 0.018, slope: 0.3 },
+    /** The bed's own bedding, turned back up over him: the made bed's colours. */
+    colour: '#e7e4e1',
+    sheetColour: '#f6f4f0',
+  },
+  /**
+   * In bed, 22 December: where the body goes on each beat of `bed-in`
+   * (`BED_BEATS`), solved from the drawn bones (`scene/bedStage.ts`). Metres
+   * unless it says share; shares are of his height.
+   */
+  bed: {
+    /** Seconds to get in, and to get up. */
+    inSeconds: 4.6,
+    outSeconds: 3.8,
+    /** Stood with his back to the bed: his hip bone this far outside its edge. */
+    standOffM: 0.26,
+    /** Sat on the edge: his hip bone this far in from it. */
+    edgeInM: -0.03,
+    /** Sat on the edge, how far his backside sinks into the mattress. */
+    seatSinkM: 0.04,
+    /** How far over he is when he rests on his elbow, nought upright to one lying. */
+    elbowLean: 0.56,
+    /** Half a bed's width where the frame does not say: a single. */
+    halfAcrossM: 0.5,
+    /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */
+    hipFromHeadShare: 0.4,
+    /** How far onto his side he lies, degrees: under 90 keeps his face a little up. */
+    rollDegrees: 62,
+    /** The pillow's top over the mattress, squashed under a head. */
+    pillowM: 0.07,
+    /** How much of a pillow's height is left under a head: the rest is squashed. */
+    pillowSquash: 0.65,
+    /** Turned back, the duvet's edge is this far past where his feet will lie, towards the foot. */
+    turnBackM: 0.06,
+    /** How far a body sinks into bedding. */
+    sinkM: 0.02,
+    /** What is under each bone when he lies on his side, as shares of `SeatBody`. */
+    hipSideShare: 0.46,
+    chestSideShare: 0.5,
+    /** His cheek and its fur sink into the pillow, so less than his hips' share. */
+    headSideShare: 0.44,
+    /** Under a knee and under a foot, lying. */
+    kneeM: 0.06,
+    footM: 0.045,
+    /**
+     * Lying, his body slopes from his propped head down to his hips: where
+     * the rig starts from, radians, how fast it closes on what it measures
+     * each pass, and the most it may be.
+     */
+    slopeGuess: 0.3,
+    slopeGain: 0.6,
+    slopeMost: 0.6,
+    /** Stepping round to the bedside: how high a foot lifts, and how far his hips drop so his legs can reach. */
+    stepLiftM: 0.045,
+    stepDipM: 0.05,
+    /** How far along the bed from where his hips will lie he may sit down, to save steps. */
+    sitSlackM: 0.2,
+    /** How high the hop over the edge of the mattress goes. */
+    hopM: 0.07,
+    /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */
+    faceShiftM: 0.07,
+    /** The cover is pulled up over this share of getting in, ending at the end. */
+    coverShare: 0.17,
+    /** Of that pull, the share spent bringing it up to his hips, where his paw takes it. */
+    pull: { reachShare: 0.38 },
   },
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,

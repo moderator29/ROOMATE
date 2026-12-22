@@ -19,6 +19,8 @@ import { type BufferGeometry, Color, type Object3D, Mesh, Vector3 } from 'three'
 
 export interface DrapeTuning {
   readonly clearance: number;
+  /** How thick it lies where nothing is under it: over the made bed's own folds. */
+  readonly thick: number;
   readonly sideMargin: number;
   readonly footMargin: number;
   readonly reachShare: number;
@@ -27,8 +29,9 @@ export interface DrapeTuning {
   readonly sag: number;
   readonly fall: number;
   readonly squash: number;
+  readonly settle: number;
   readonly edgeBlend: number;
-  readonly fold: { readonly depth: number; readonly roll: number };
+  readonly fold: { readonly depth: number; readonly roll: number; readonly slope: number };
   readonly colour: string;
   readonly sheetColour: string;
 }
@@ -71,12 +74,16 @@ const FALL = 9;
 export interface DrapeBed {
   readonly mattressY: number;
   readonly across?: number | undefined;
+  /** How far past his feet's own point the mattress runs: the cover goes to its foot. */
+  readonly foot?: number | undefined;
 }
 
-/** How far the duvet may lip over a bed's edge: inside any side rail, so no rail runs through it. */
-const LIP = 0.004;
-/** Over a bed's edge, how far the duvet hangs down its side. */
-const HANG = 0.13;
+/**
+ * How far inside a bed's edge the blanket stops. It is his blanket, laid on
+ * the made bed, so it stays on top of it: hung over the sides it read as a
+ * second, wider bed.
+ */
+const INSIDE = 0.03;
 
 export function startDrape(
   points: Float32Array,
@@ -84,7 +91,7 @@ export function startDrape(
   t: DrapeTuning,
   bed?: DrapeBed,
 ): DrapeGrid {
-  const zFoot = t.footMargin;
+  const zFoot = bed?.foot === undefined ? t.footMargin : Math.max(t.footMargin, bed.foot - INSIDE);
   const zTop = -heightM * t.reachShare;
   let widest = 0;
   const lows: number[] = [];
@@ -99,8 +106,9 @@ export function startDrape(
   const mattressY =
     bed?.mattressY ?? (lows.length > 0 ? (lows[Math.floor(lows.length * 0.04)] ?? 0) : 0);
   /* Over his sides and down, but never off the bed into the air. */
-  const onBed = bed?.across === undefined ? Infinity : bed.across / 2 + LIP;
-  const half = Math.max(widest + 0.02, Math.min(widest + t.sideMargin, onBed));
+  const onBed = bed?.across === undefined ? Infinity : bed.across / 2 - INSIDE;
+  /* On a bed it is the bed's duvet, edge to edge; anywhere else it is as wide as he is and a margin. */
+  const half = Number.isFinite(onBed) ? Math.max(onBed, widest + 0.02) : widest + t.sideMargin;
   const nx = Math.max(3, Math.ceil((half * 2) / t.cell) + 1);
   const nz = Math.max(3, Math.ceil((zFoot - zTop) / t.cell) + 1);
   const grid: DrapeGrid = {
@@ -110,7 +118,7 @@ export function startDrape(
     nx,
     nz,
     mattressY,
-    hang: bed?.across === undefined ? TUCK : HANG,
+    hang: TUCK,
     raw: new Float32Array(nx * nz).fill(Number.NEGATIVE_INFINITY),
   };
   fill(grid, points);
@@ -185,7 +193,7 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
         }
       }
       him[r * nx + i] = top;
-      need[r * nx + i] = Math.max(top, t.clearance * 0.5);
+      need[r * nx + i] = Math.max(top, t.thick);
     }
   }
   /*
@@ -216,6 +224,33 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
     }
     h = Float32Array.from(next);
   }
+  /*
+   * Then one form. Below the turned edge he is not drawn, so the cloth need
+   * not clear every paw and knee of him there: it is smoothed freely into a
+   * ridge along his line, and held to his real shape only at the edge.
+   */
+  for (let pass = 0; pass < t.settle; pass++) {
+    for (let r = 0; r < nz; r++) {
+      const held = (squashAt(grid, t, r) - t.squash) / Math.max(1e-6, 1 - t.squash);
+      for (let i = 0; i < nx; i++) {
+        let sum = 0;
+        let count = 0;
+        for (let a = -1; a <= 1; a++) {
+          for (let b = -1; b <= 1; b++) {
+            const rr = r + a;
+            const ii = i + b;
+            if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
+            sum += h[rr * nx + ii] ?? 0;
+            count++;
+          }
+        }
+        const k = r * nx + i;
+        const now = h[k] ?? 0;
+        next[k] = Math.max(t.thick, now + (sum / count - now) * (1 - held));
+      }
+    }
+    h = Float32Array.from(next);
+  }
   /* The sides and the foot fall into the mattress and tuck under it. */
   for (let r = 0; r < nz; r++) {
     /* Under the turned edge he is drawn, so there it may not go through him. */
@@ -235,7 +270,7 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
        * mattress, never a wall of cloth standing at the bed's edge.
        */
       const under = drawn ? (him[k] ?? 0) : 0;
-      const tucked = (h[k] ?? 0) * keep - TUCK * (1 - keep);
+      const tucked = (h[k] ?? 0) * keep + t.thick * 0.35 * (1 - keep);
       h[k] = under > 0 ? Math.max(tucked, under) : tucked;
     }
   }
@@ -277,9 +312,16 @@ export function drapeMesh(grid: DrapeGrid, t: DrapeTuning): DrapeMesh {
       const side = j === 0 ? -1 : 1;
       positions[v] = skirtCol ? side * (grid.half + out) : -grid.half + i * dx;
       /* The rolled edge turns over and down, showing the duvet's thickness. */
+      /*
+       * The turned edge comes down to the bed in a slope as long as it is
+       * high. Where he is, that is inside his shoulders and unseen; beside
+       * him it is the end of a blanket, not a wall of cloth.
+       */
       positions[v + 1] =
-        skirtRow || skirtCol ? -grid.hang : last ? Math.max(0, top - t.fold.roll * 3) : top + roll;
-      positions[v + 2] = skirtRow ? out : -(row * dz) - (last ? t.fold.roll * 1.5 : 0);
+        skirtRow || skirtCol ? -grid.hang : last ? Math.min(top, t.fold.roll) : top + roll;
+      positions[v + 2] = skirtRow
+        ? out
+        : -(row * dz) - (last ? t.fold.roll * 1.5 + top * t.fold.slope : 0);
       colours[v] = c.r;
       colours[v + 1] = c.g;
       colours[v + 2] = c.b;

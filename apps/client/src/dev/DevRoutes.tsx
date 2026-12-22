@@ -61,6 +61,11 @@ const DoorSheet = lazy(async () => {
   return { default: module.DoorSheet };
 });
 
+const MotionStage = lazy(async () => {
+  const module = await import('./MotionStage.tsx');
+  return { default: module.MotionStage };
+});
+
 const PassingSheet = lazy(async () => {
   const module = await import('./PassingSheet.tsx');
   return { default: module.PassingSheet };
@@ -120,6 +125,14 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <Showcase query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('motion')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <MotionStage query={query} />
       </Suspense>
     );
   }

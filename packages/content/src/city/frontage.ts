@@ -374,7 +374,7 @@ export const DEEP_END_FRONT = {
       facingDeg: 10,
       clip: 'pose-arms-folded',
     },
-    { id: 'door-2', model: 'bosslady', x: 1.6, z: 1.75, facingDeg: 50, clip: 'hands-hips' },
+    { id: 'door-2', model: 'nurse', x: 1.6, z: 1.75, facingDeg: 50, clip: 'hands-hips' },
     { id: 'q-1', model: 'influencer', x: 2.75, z: 1.1, facingDeg: 270, clip: 'phone-type' },
     { id: 'q-2', model: 'student', x: 3.5, z: 1.15, facingDeg: 265, clip: 'shiver' },
     { id: 'q-3', model: 'techbro', x: 4.25, z: 1.05, facingDeg: 300, clip: 'talk' },

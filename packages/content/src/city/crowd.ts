@@ -1198,9 +1198,9 @@ export interface CrowdCasting {
  *
  * The trades wear the trade: whoever works the stalls is a caretaker, a
  * server or a cook (`KEEPERS_ONLY` says why not a shopkeeper), the early and night rounds are riders and meter readers, the odd
- * jobs are the caretaker. The desk crowd is spread across the three flat
- * raccoons at a low weight each, so the cast a player picks is seen on the
- * street without one of them being everywhere.
+ * jobs are the caretaker. Nobody is ever drawn as one of the player's
+ * flatmates (`isFlatmate`): a stranger with the Freeloader's face is him, in
+ * two places at once.
  *
  * A role is a job; the weights are read within it.
  */
@@ -1217,15 +1217,15 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'desk-hours': [
     { model: 'server', weight: 2 },
-    { model: 'billpayer', weight: 2 },
-    { model: 'freeloader', weight: 2 },
-    { model: 'boss', weight: 1 },
+    { model: 'banker', weight: 2 },
+    { model: 'techbro', weight: 2 },
+    { model: 'influencer', weight: 1 },
     { model: 'meterreader', weight: 1 },
   ],
   'odd-jobs': [
     { model: 'caretaker', weight: 3 },
     { model: 'rider', weight: 2 },
-    { model: 'freeloader', weight: 1 },
+    { model: 'student', weight: 1 },
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
@@ -1259,9 +1259,9 @@ const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
   musician: 2.5,
   techbro: 3,
   banker: 2.5,
-  billpayer: 2,
-  freeloader: 2,
-  boss: 1.5,
+  billpayer: 0,
+  freeloader: 0,
+  boss: 0,
   rider: 2,
   server: 1.5,
   meterreader: 1,
@@ -1278,7 +1278,7 @@ export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map
 /**
  * Who stands behind each counter. A keeper is a named regular, so they are
  * always the same raccoon: the coffee stall is the cook, the hardware and
- * house stalls the caretaker, the dealer the boss.
+ * house stalls the caretaker, the dealer the banker.
  */
 export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   pell: 'shopkeeper',
@@ -1289,8 +1289,8 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   orla: 'cook',
   tam: 'server',
   bruno: 'caretaker',
-  noor: 'billpayer',
-  dace: 'boss',
+  noor: 'influencer',
+  dace: 'banker',
 };
 
 /**

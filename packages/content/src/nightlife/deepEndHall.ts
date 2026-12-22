@@ -140,7 +140,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['nurse', -1.4, -2.4, 60, 'dance'],
     ['server', -0.4, 0.8, 90, 'cheer'],
     ['cryptodegen', 0.8, -1.2, 75, 'dance'],
-    ['bosslady', 1.6, 2.0, 100, 'dance'],
+    ['shopkeeper', 1.6, 2.0, 100, 'dance'],
     ['banker', 2.6, -2.6, 85, 'dance'],
     ['student', 3.4, 0.2, 90, 'cheer'],
     ['influencer', -6.2, 0.6, 85, 'dance'],
@@ -150,7 +150,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['student', -1.0, 2.9, 110, 'dance'],
     ['banker', 0.2, -3.0, 80, 'dance'],
     ['server', 2.0, -0.2, 90, 'dance'],
-    ['bosslady', 3.0, -1.6, 95, 'cheer'],
+    ['nurse', 3.0, -1.6, 95, 'cheer'],
     ['cryptodegen', -2.6, 1.0, 85, 'dance'],
     ['influencer', 4.6, -0.8, 100, 'dance'],
   ] as const

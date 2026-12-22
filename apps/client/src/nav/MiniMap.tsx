@@ -10,12 +10,12 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GUIDE_COPY, MINI_MAP, type MiniMapMode, type PlaceCategory } from '@roomate/content';
-import { cityPointOf, nextStep, type GuideStep } from '@roomate/sim';
+import { GUIDE_COPY, MINI_MAP, type MiniMapMode } from '@roomate/content';
+import { nextStep, type GuideStep } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { lightAt, paletteAt } from '../map/draw/colours.ts';
-import { REGISTRY } from '../map/registry.ts';
 import { useRouter } from '../state/router.ts';
+import { cameraView } from '../scene/cameraView.ts';
 import { cx } from '../ui/cx.ts';
 import {
   ArrowUp,
@@ -49,7 +49,6 @@ const ICONS: Readonly<Record<GuideStep['say'], IconComponent>> = {
 };
 
 const NO_CARS: readonly ParkedVehicle[] = [];
-const accentToken = (filter: PlaceCategory): string => `--m-accent-${filter}`;
 const fill = (line: string, key: string, value: string): string => line.replace(`{${key}}`, value);
 
 /** The next thing to do in words, and how far off it is. */
@@ -129,6 +128,7 @@ function Map({
   const [size, setSize] = useState(0);
   const ratio = Math.min(2, Math.max(1, window.devicePixelRatio));
   const street = GUIDED_AREAS.includes(place);
+  const foot = mode === 'foot' && status !== 'none' ? MINI_MAP.stripPx : 0;
   const reach = street ? MINI_MAP.reachM[mode] : MINI_MAP.roomReachM;
 
   /* As wide as the box it was put in, whatever that box is. */
@@ -171,26 +171,6 @@ function Map({
     };
   }, [place, palette, size, reach, ratio, street]);
 
-  const places = useMemo(() => {
-    if (!street) return [];
-    const origin = cityPointOf(REGISTRY.places, place);
-    /* A canvas cannot read a custom property, so each accent is looked up once. */
-    const tokens = getComputedStyle(document.documentElement);
-    return REGISTRY.records.flatMap((record) =>
-      record.source === 'place' &&
-      record.stage === 'open' &&
-      record.district === place &&
-      record.door !== null
-        ? [
-            {
-              x: record.door.x - origin.x,
-              z: record.door.z - origin.z,
-              colour: tokens.getPropertyValue(accentToken(record.filter)).trim(),
-            },
-          ]
-        : [],
-    );
-  }, [place, street]);
   const cars = street ? parked : NO_CARS;
 
   useEffect(() => {
@@ -200,7 +180,13 @@ function Map({
     face.width = size * ratio;
     face.height = size * ratio;
     const every = 1000 / MINI_MAP.fps[mode];
-    const upFor = (facing: number): number => (mode === 'drive' ? facing - Math.PI : 0);
+    /*
+     * Up on the map is up on the screen: the way the camera looks on foot, so
+     * a trail that runs off to the right does so on both, and the way the car
+     * points at the wheel.
+     */
+    const upFor = (facing: number): number =>
+      mode === 'drive' ? facing - Math.PI : (cameraView.yaw * Math.PI) / 180;
     const end = door ?? (target !== null && target.spot.area === place ? target.spot.at : null);
     let bearing: number | null = null;
     let drawnAt = 0;
@@ -231,13 +217,14 @@ function Map({
         facing,
         bearing,
         pxPerM: size / 2 / reach,
-        drop: size * MINI_MAP.aheadShare[mode],
+        /* Written over at the foot, the map is centred in what is left of it. */
+        drop: size * MINI_MAP.aheadShare[mode] - foot / 2,
+        foot,
         sheet: painted,
         tokens: palette.tokens,
         way: route === null ? [] : wayLeft(route.points, along),
         end,
         cars,
-        places,
         driving: mode === 'drive',
       });
     };
@@ -245,7 +232,7 @@ function Map({
     return () => {
       cancelAnimationFrame(asked);
     };
-  }, [size, ratio, reach, mode, route, target, door, place, cars, places, palette]);
+  }, [size, ratio, reach, mode, route, target, door, place, cars, palette, foot]);
 
   /* The words change a few times a minute: four looks a second is plenty. */
   const [line, setLine] = useState<Said | null>(null);

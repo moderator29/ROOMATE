@@ -90,6 +90,12 @@ const smooth = (t: number): number => {
   return held * held * (3 - 2 * held);
 };
 
+/** How much of the marker is drawn at this distance from the lens: none right in front of it. */
+export function pinShown(metres: number): number {
+  const { goneM, wholeM } = GUIDE_TRAIL.pin;
+  return smooth((metres - goneM) / (wholeM - goneM));
+}
+
 function painted(size: number, draw: (ctx: CanvasRenderingContext2D) => void): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -118,8 +124,8 @@ function Trail({ route }: { readonly route: GuideRoute }): React.JSX.Element {
   const made = useMemo(() => {
     const plane = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const print = new MeshBasicMaterial({
-      map: painted(128, (ctx) => {
-        drawPrint(ctx, 128, kind, MAP_DAY.route);
+      map: painted(256, (ctx) => {
+        drawPrint(ctx, 256, kind, MAP_DAY.route);
       }),
       color: new Color('#ffffff'),
       transparent: true,
@@ -165,13 +171,15 @@ function Trail({ route }: { readonly route: GuideRoute }): React.JSX.Element {
     work.drawn = -1;
   }, [prints, work]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const sprite = pin.current;
     const end = route.points[route.points.length - 1];
     const { heightM, bobM, bobSeconds } = GUIDE_TRAIL.pin;
     if (sprite !== null && end !== undefined) {
       const bob = Math.sin((clock.elapsedTime / bobSeconds) * Math.PI * 2) * bobM;
       sprite.position.set(end.x, heightM + bob, end.z);
+      made.marker.opacity = pinShown(camera.position.distanceTo(sprite.position));
+      sprite.visible = made.marker.opacity > 0;
     }
     const ring = mesh.current;
     const along = guideNow.following?.along ?? 0;
@@ -185,7 +193,7 @@ function Trail({ route }: { readonly route: GuideRoute }): React.JSX.Element {
       if (ahead < feel.startM * 0.5) continue;
       if (ahead > feel.aheadM || count >= GUIDE_TRAIL.most) break;
       const grown =
-        smooth((ahead - feel.startM * 0.5) / (ease * 0.4)) * smooth((feel.aheadM - ahead) / ease);
+        smooth((ahead - feel.startM * 0.5) / (ease * 0.2)) * smooth((feel.aheadM - ahead) / ease);
       if (grown <= 0.02) continue;
       work.turn.setFromAxisAngle(work.up, print.facing);
       work.at.set(print.x, print.y, print.z);

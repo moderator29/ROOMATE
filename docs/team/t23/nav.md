@@ -11,9 +11,12 @@ The map's language while the player is moving: a mini map, a way that is always 
 - [x] Trail on the ground and the marker at its end
 - [x] The shared pin (`usePin`) sets the way
 - [ ] First view: on foot at 390x844 over the live street
-- [ ] The driving map, seen while driving
+- [ ] The driving map against the real drive (`d22-drive`), in a throwaway worktree. **Unproven until then**: every test of it feeds a stand-in
+- [ ] The driving map at 100 px (780x360) and at the other sizes
 - [ ] The flat's floor plan, seen
-- [ ] The other five playing sizes, night, rain
+- [ ] Night, winter and rain; the other playing sizes
+- [ ] Street names in the next turn (`0d32bc8e5` on `t23-map`, waiting for the lead's word)
+- [ ] Ferries on the water: the lines and both piers onto the map lane's one river (`packages/content/src/city/river.ts`, not landed yet), with a test that no ferry point is on land. Until then no ferry is drawn
 - [ ] Cost of a frame on a phone (nobody has measured one)
 
 ## Mounting
@@ -33,13 +36,20 @@ At the wheel the car's place comes from the drive lane's `driveNow()` and `usePa
 
 Offsets leave out the safe areas.
 
-| Screen                   | On foot (the HUD lane's box)                         | At the wheel (accepted, the HUD lane places it)                   |
-| ------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------- |
-| Phone upright            | 96 x 96, x 12, y 96, or y 146 with the job line open | 144 x 192, x 12, y 96, or y 146 with the job line open            |
-| Phone sideways           | 96 x 96, x 12, y 52                                  | 128 x 176, right 12, y 52; left 12 when the stick is on the right |
-| 700 px or more both ways | 128 x 128                                            | 168 x 216, from the same corner, y 92 or higher                   |
+| Screen                   | On foot (`map`)                                      | At the wheel (`drive-map`, as drawn at `75536201` on `d21-upright`) |
+| ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| Phone upright            | 96 x 96, x 12, y 96, or y 146 with the job line open | 144 x 192, x 12, y 96                                               |
+| 844x390                  | 96 x 96, x 12, y 52                                  | 128 x 176, x 704, y 52                                              |
+| 780x360                  | 96 x 96, x 12, y 52                                  | 100 x 148, x 668, y 52                                              |
+| 700 px or more both ways | 128 x 128                                            | asked for: 168 x 216 from the same corner                           |
 
-The driving box is a square map with 48 px under it for the next turn. Alone it covers 8.4 percent at 390x844, 10.4 at 360x740, 6.8 at 844x390 and 3.8 at 820x1180. The whole HUD while driving has not been measured against 35 and 55 percent. Its clearances were read from the stylesheets on `d21-upright` and `d22-drive`; the tightest, sideways above "Get out", is about 10 px and needs measuring.
+The driving box is a square map with 48 px under it for the next turn. It mirrors when the stick is on the right. Neither map holds a size of its own: each measures the box it is in.
+
+Alone the driving map covers 8.4 percent at 390x844, 10.4 at 360x740 and 6.8 at 844x390; the map on foot 2.8 at 390x844. This lane has not measured the whole HUD while driving.
+
+**On foot, up on the map is up on the screen**: it turns with the camera, so a trail that leaves to the right does so on both. At the wheel, up is the way the car points. A tick on the rim marks north.
+
+**Surfaces by night.** The strip under the map is the kit's ink at every hour, set in one place (`--nav-surface`, `--nav-text`, `--nav-soft` on `.map` in `miniMap.module.css`). The design lane's hook on `t22-design` replaces those three lines when it lands.
 
 ## Setting a way
 
@@ -86,6 +96,20 @@ Dropping the shared pin on any map calls these by itself. `status` is `none`, `g
 - Every open place in the registry to every other: a way on foot, or a ride the map sells with an empty purse at four hours of the day.
 
 Not covered: walls moved by an event, and people and cars in the way.
+
+## Cost
+
+Measured in headless Chromium on the shared build machine, not on a phone, with other lanes' work running:
+
+| Work                                                             | Time                             | When                                                       |
+| ---------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| One frame of the map, 96 px on foot / 144 px driving, both at 2x | 0.04 ms / 0.03 ms of script      | at most 15 / 24 times a second, and not when nothing moved |
+| Painting the ground, Market Row                                  | 59 ms the first time, 4 ms after | place entered, or the light moves a quarter hour           |
+| Building the city's drawing (map lane)                           | 58 ms                            | once                                                       |
+| Working out the walkable ground and the lanes                    | 138 ms together                  | first way asked for; the lanes now only when driving       |
+| One route on foot                                                | 2.5 ms                           | a new target, or the way is left                           |
+
+The trail adds two meshes while a way is shown, and none otherwise.
 
 ## Found in the world
 

@@ -51,16 +51,24 @@ function meets(a: GuidePoint, b: GuidePoint, c: GuidePoint, d: GuidePoint): numb
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
 }
 
-/** The middle of the road at each painted crossing, as a line up and down the road. */
-function crossingLines(area: GuideArea): readonly (readonly [GuidePoint, GuidePoint])[] {
+interface CrossingLine {
+  /** The middle of the road there, as a line up and down it. */
+  readonly from: GuidePoint;
+  readonly to: GuidePoint;
+  /** Kerb to middle, metres. */
+  readonly half: number;
+}
+
+function crossingLines(area: GuideArea): readonly CrossingLine[] {
   return area.crossings.map(({ a, b }) => {
     const dir = headingBetween(a, b);
     const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
     const reach = 2.2;
-    return [
-      { x: mid.x - dir.z * reach, z: mid.z + dir.x * reach },
-      { x: mid.x + dir.z * reach, z: mid.z - dir.x * reach },
-    ];
+    return {
+      from: { x: mid.x - dir.z * reach, z: mid.z + dir.x * reach },
+      to: { x: mid.x + dir.z * reach, z: mid.z - dir.x * reach },
+      half: apartM(a, b) / 2,
+    };
   });
 }
 
@@ -74,11 +82,18 @@ function footSteps(area: GuideArea, route: FootRoute): readonly GuideStep[] {
     const b = points[k];
     if (a === undefined || b === undefined) continue;
     const span = apartM(a, b);
-    for (const [c, d] of crossings) {
+    for (const { from: c, to: d, half } of crossings) {
       const t = meets(a, b, c, d);
       if (t === null) continue;
       const at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
-      steps.push({ say: 'cross', along: walked + span * t, at, by: null, onto: null });
+      /* Said at the kerb, where it is any use, and not in the middle of the road. */
+      steps.push({
+        say: 'cross',
+        along: Math.max(0, walked + span * t - half),
+        at,
+        by: null,
+        onto: null,
+      });
     }
     walked += span;
     /* The bend here, taking in every small bend close behind it. */

@@ -8,7 +8,7 @@ import { guidePlan } from './areas.ts';
 import { feedDrive } from './driveFeed.ts';
 import { lendPose, poseNow } from './guidePose.ts';
 import { guideToPin, useGuide } from './guideStore.ts';
-import { printsOf } from './GuideTrail.tsx';
+import { pinShown, printsOf } from './GuideTrail.tsx';
 import { sayStep } from './MiniMap.tsx';
 import { placeOn, wayLeft } from './paintMini.ts';
 import { planFrom } from './useGuideFollower.ts';
@@ -74,10 +74,10 @@ test('the room he is already in counts as found', () => {
 });
 
 describe('the map’s face', () => {
-  const frame = { size: 96, at: { x: 10, z: 10 }, pxPerM: 1, drop: 0 };
+  const frame = { size: 96, at: { x: 10, z: 10 }, pxPerM: 1, drop: 0, foot: 0 };
 
   test('north is up on foot, and the way the car points is up at the wheel', () => {
-    expect(placeOn({ ...frame, bearing: 0 }, { x: 10, z: 0 }, 12)).toEqual({
+    expect(placeOn({ ...frame, bearing: 0 }, { x: 10, z: 0 }, 12)).toMatchObject({
       x: 48,
       y: 38,
       on: true,
@@ -93,6 +93,9 @@ describe('the map’s face', () => {
     expect(held.on).toBe(false);
     expect(held.x).toBeCloseTo(84);
     expect(held.y).toBeCloseTo(48 + 18);
+    /* With words along the foot, nothing is held under them. */
+    const above = placeOn({ ...frame, bearing: 0, foot: 24 }, { x: 10, z: 300 }, 12);
+    expect(above.y).toBeCloseTo(96 - 12 - 24);
   });
 
   test('only what is left of the way is drawn', () => {
@@ -119,7 +122,7 @@ test('prints alternate paws, keep their stride and stay put', () => {
   expect(prints.length).toBeGreaterThan(18);
   const [a, b, c] = prints;
   expect(Math.sign((a?.z ?? 0) - 19.3)).toBe(-Math.sign((b?.z ?? 0) - 19.3));
-  expect((a?.x ?? 0) - (c?.x ?? 0)).toBeCloseTo(1.9);
+  expect((a?.x ?? 0) - (c?.x ?? 0)).toBeCloseTo(1.6);
 });
 
 test('the words name the corner when there is one', () => {
@@ -159,4 +162,11 @@ describe('getting in and getting out', () => {
     giveBack();
     expect(poseNow()).toBeNull();
   });
+});
+
+test('the marker is gone before it can fill the screen, and whole from a street away', () => {
+  expect(pinShown(3)).toBe(0);
+  expect(pinShown(5)).toBe(0);
+  expect(pinShown(6.5)).toBeCloseTo(0.5);
+  expect(pinShown(20)).toBe(1);
 });

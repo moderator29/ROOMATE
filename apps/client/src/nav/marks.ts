@@ -90,6 +90,62 @@ export function drawPin(ctx: Ink, x: number, y: number, height: number, colour: 
   ctx.restore();
 }
 
+/** The pin's stand-in at the map's edge: a disc with its point towards the place. */
+export function drawPointer(
+  ctx: Ink,
+  x: number,
+  y: number,
+  size: number,
+  towards: number,
+  colour: string,
+): void {
+  const r = size * 0.36;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(towards);
+  const shape = (grow: number, fill: string): void => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + grow, -Math.PI * 0.22, Math.PI * 1.22);
+    ctx.lineTo(0, -size * 0.66 - grow * 1.3);
+    ctx.closePath();
+    ctx.fill();
+  };
+  shape(size * 0.13, PAPER);
+  shape(0, colour);
+  ctx.fillStyle = PAPER;
+  oval(ctx, 0, 0, r * 0.4, r * 0.4);
+  ctx.restore();
+}
+
+/** A small arrowhead on the map's rim: north. */
+export function drawTick(
+  ctx: Ink,
+  x: number,
+  y: number,
+  size: number,
+  towards: number,
+  colour: string,
+  halo: string,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(towards);
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.55);
+  ctx.lineTo(size * 0.45, size * 0.5);
+  ctx.lineTo(0, size * 0.25);
+  ctx.lineTo(-size * 0.45, size * 0.5);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = halo;
+  ctx.stroke();
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.restore();
+}
+
 /** A car from above, nose along `heading` (radians clockwise from up). */
 export function drawCar(
   ctx: Ink,
@@ -119,7 +175,24 @@ export function drawCar(
   ctx.restore();
 }
 
-/** One print, going up the canvas: a raccoon's hand of five on foot, a chevron at the wheel. */
+/** Rubs chalk out of what is drawn, the same grains every time. */
+function wear(ctx: Ink, size: number): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  let seed = 7;
+  const roll = (): number => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let k = 0; k < 900; k += 1) {
+    ctx.globalAlpha = 0.25 + roll() * 0.6;
+    const r = size * (0.003 + roll() * roll() * 0.013);
+    oval(ctx, roll() * size, roll() * size, r * (1 + roll()), r, roll() * Math.PI);
+  }
+  ctx.restore();
+}
+
+/** One print, going up the canvas: a raccoon's hand of five on foot, a chevron at the wheel, in worn chalk. */
 export function drawPrint(ctx: Ink, size: number, kind: 'foot' | 'drive', ink: string): void {
   const at = (share: number): number => share * size;
   if (kind === 'drive') {
@@ -136,6 +209,7 @@ export function drawPrint(ctx: Ink, size: number, kind: 'foot' | 'drive', ink: s
     };
     chevron(0.26, PAPER);
     chevron(0.16, ink);
+    wear(ctx, size);
     return;
   }
   const paw = (grow: number, colour: string): void => {
@@ -153,4 +227,5 @@ export function drawPrint(ctx: Ink, size: number, kind: 'foot' | 'drive', ink: s
   };
   paw(0.045, PAPER);
   paw(0, ink);
+  wear(ctx, size);
 }

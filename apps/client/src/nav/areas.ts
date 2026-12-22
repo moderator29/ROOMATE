@@ -24,6 +24,7 @@ import {
   nearestOpen,
   walkGuide,
   type DestinationRecord,
+  type DriveNet,
   type GuideArea,
   type GuideLandmark,
   type GuidePlan,
@@ -138,7 +139,14 @@ export function guidePlan(id: string): GuidePlan | null {
   if (held !== undefined) return held;
   const area = guideArea(id);
   if (area === null) return null;
-  const made = { walk: walkGuide(area), drive: driveNet(area) };
+  let roads: DriveNet | null | undefined;
+  const made: GuidePlan = {
+    walk: walkGuide(area),
+    /* The lanes and their bays take as long again, and only a driver asks. */
+    get drive() {
+      return (roads ??= driveNet(area));
+    },
+  };
   plans.set(id, made);
   return made;
 }

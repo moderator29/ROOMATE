@@ -6,7 +6,7 @@
 import type { GuidePoint } from '@roomate/sim';
 import { MINI_MAP } from '@roomate/content';
 import type { MapTokens } from '../map/draw/colours.ts';
-import { drawCar, drawPin, drawYou } from './marks.ts';
+import { drawCar, drawPin, drawPointer, drawTick, drawYou } from './marks.ts';
 import type { GroundSheet } from './sheet.ts';
 
 export interface MiniFrame {
@@ -19,14 +19,15 @@ export interface MiniFrame {
   /** How far the map is turned: 0 is north up. */
   readonly bearing: number;
   readonly pxPerM: number;
-  /** Pixels the player sits below the middle. */
+  /** Pixels the player sits below the middle; less than nothing is above it. */
   readonly drop: number;
+  /** Pixels at the foot of the map that the next turn is written over. */
+  readonly foot: number;
   readonly sheet: GroundSheet | null;
   readonly tokens: MapTokens;
   readonly way: readonly GuidePoint[];
   readonly end: GuidePoint | null;
   readonly cars: readonly (GuidePoint & { readonly heading: number })[];
-  readonly places: readonly (GuidePoint & { readonly colour: string })[];
   readonly driving: boolean;
 }
 
@@ -35,11 +36,13 @@ export interface Placed {
   readonly y: number;
   /** False when the point was off the map and is held at its edge. */
   readonly on: boolean;
+  /** From the player to it, radians clockwise from up. */
+  readonly towards: number;
 }
 
 /** A point of the ground on the map's face. Pure, so it is tested. */
 export function placeOn(
-  frame: Pick<MiniFrame, 'size' | 'at' | 'bearing' | 'pxPerM' | 'drop'>,
+  frame: Pick<MiniFrame, 'size' | 'at' | 'bearing' | 'pxPerM' | 'drop' | 'foot'>,
   point: GuidePoint,
   inset: number,
 ): Placed {
@@ -56,9 +59,14 @@ export function placeOn(
   const share = Math.min(
     1,
     room(x, -half + inset, half - inset),
-    room(y, -half + inset - frame.drop, half - inset - frame.drop),
+    room(y, -half + inset - frame.drop, half - inset - frame.drop - frame.foot),
   );
-  return { x: half + x * share, y: half + frame.drop + y * share, on: share === 1 };
+  return {
+    x: half + x * share,
+    y: half + frame.drop + y * share,
+    on: share === 1,
+    towards: Math.atan2(x, -y),
+  };
 }
 
 /** What is left of a way from a distance along it. */
@@ -111,24 +119,19 @@ export function paintMini(ctx: CanvasRenderingContext2D, frame: MiniFrame): void
   }
   ctx.restore();
 
-  for (const place of frame.places) {
-    const spot = placeOn(frame, place, 0);
-    if (!spot.on) continue;
-    ctx.beginPath();
-    ctx.arc(spot.x, spot.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = place.colour;
-    ctx.fill();
-    ctx.lineWidth = 1.75;
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
-  }
   for (const car of frame.cars) {
     const spot = placeOn(frame, car, inset);
     drawCar(ctx, spot.x, spot.y, spot.on ? 20 : 16, Math.PI - car.heading + bearing, tokens.car);
   }
   if (frame.end !== null) {
     const spot = placeOn(frame, frame.end, inset);
-    drawPin(ctx, spot.x, spot.on ? spot.y : spot.y + 10, spot.on ? 26 : 20, tokens.pin);
+    if (spot.on) drawPin(ctx, spot.x, spot.y, 26, tokens.pin);
+    else drawPointer(ctx, spot.x, spot.y, 18, spot.towards, tokens.pin);
+  }
+  if (bearing !== 0) {
+    /* Which way north has gone, as a tick on the rim. */
+    const north = placeOn(frame, { x: at.x, z: at.z - size / pxPerM }, 8);
+    drawTick(ctx, north.x, north.y, 9, north.towards, tokens.label, tokens.labelHalo);
   }
   const heading = Math.PI - frame.facing + bearing;
   if (frame.driving) drawCar(ctx, half, half + drop, 26, heading, tokens.you);

@@ -90,7 +90,10 @@ describe('on foot', () => {
       }
     }
     const steps = stepsOf(AREA, route, 'The Bench');
-    expect(steps.some((step) => step.say === 'cross')).toBe(true);
+    const cross = must(steps.find((step) => step.say === 'cross'));
+    /* 20 m along the pavement to the paint: said there, not 6 m on in the middle of the road. */
+    expect(cross.along).toBeGreaterThan(16);
+    expect(cross.along).toBeLessThan(23);
     expect(steps.at(-1)).toMatchObject({ say: 'arrive', by: 'The Bench' });
   });
 

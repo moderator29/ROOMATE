@@ -3,6 +3,16 @@
  * the harness shows the map where it will sit. The HUD draws the real one.
  */
 
+.page {
+  position: relative;
+  height: 100dvh;
+}
+
+/* The older HUD's left column: its status chip and its story line. */
+.page [data-testid='street-hud'] > :has([data-testid='hud-cards']) {
+  display: none;
+}
+
 .slot {
   position: absolute;
   z-index: 2;

@@ -11,6 +11,8 @@ export const MINI_MAP = {
   reachM: { foot: 42, drive: 62 },
   /** Indoors a room fills it: metres either side of him, at most. */
   roomReachM: 7,
+  /** Pixels at the foot of the on-foot map that the next turn is written over. */
+  stripPx: 24,
   /** Marks keep this far in from the map's edge, clear of its round corners. */
   insetPx: 12,
   /** At the wheel the car sits this share of the size below the middle: more road ahead. */
@@ -31,7 +33,7 @@ export const MINI_MAP = {
 
 /** Paw prints on the pavement on foot, chevrons down the lane at the wheel. */
 export const GUIDE_TRAIL = {
-  foot: { everyM: 0.95, sizeM: 0.6, sideM: 0.2, startM: 1.3, aheadM: 26 },
+  foot: { everyM: 0.8, sizeM: 0.72, sideM: 0.24, startM: 0.9, aheadM: 22 },
   drive: { everyM: 4.2, sizeM: 1.5, sideM: 0, startM: 6, aheadM: 90 },
   most: 32,
   /** Metres over which the trail comes up from nothing at each end. */
@@ -40,5 +42,6 @@ export const GUIDE_TRAIL = {
   liftM: 0.035,
   opacity: 0.92,
   /** The marker over the end of the way. */
-  pin: { sizeM: 0.85, heightM: 1.9, bobM: 0.08, bobSeconds: 2.4 },
+  /* Nearer the lens than `goneM` it would stand between the player and his raccoon. */
+  pin: { sizeM: 0.85, heightM: 1.9, bobM: 0.08, bobSeconds: 2.4, goneM: 5, wholeM: 8 },
 } as const;

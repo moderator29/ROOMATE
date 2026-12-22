@@ -5,17 +5,21 @@
  * It is the game's street, stick and street HUD, put together the way
  * `FlatGame` does, with the lane's trail and map added. Nothing is staged.
  *
- * `?to=` a place on Market Row by the end of its address; `?from=x,z,facing`
+ * The street HUD here is the older one, whose left column stands where the
+ * upright HUD (`origin/d21-upright`) keeps room for the map, so that column is
+ * hidden. Everything else is the game's.
+ *
+ * `?walk=1` walks him along the way; `?to=` a place on Market Row by the end of its address; `?from=x,z,facing`
  * where he stands (the doorstep of Number 14 by default); `?hour=` with
  * `?debug=1`, as in the game.
  */
 
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { SEED_DISTRICT } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import { StreetHud } from '../../hud/StreetHud.tsx';
 import { Joystick } from '../../input/Joystick.tsx';
-import { useInput } from '../../input/useInput.ts';
+import { useInput, type InputSource } from '../../input/useInput.ts';
 import type { Motion } from '../../scene/motion.ts';
 import { streetDoorstep } from '../../world/marketRowLayout.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -24,8 +28,9 @@ import { debugHour } from '../../perf/stats.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { GuideTrail } from '../GuideTrail.tsx';
 import { SlotMap } from '../MiniMap.tsx';
-import { useGuidePose } from '../guidePose.ts';
-import { useGuide } from '../guideStore.ts';
+import { useGuidePose, type GuidePoseRef } from '../guidePose.ts';
+import { wayLeft } from '../paintMini.ts';
+import { guideNow, useGuide } from '../guideStore.ts';
 import styles from './harness.module.css';
 
 const StreetScene = lazy(() =>
@@ -42,12 +47,31 @@ function startAt(): MoverState {
   return { ...streetDoorstep(), speed: 0 };
 }
 
+/** `?walk=1`: the stick, held along the way being shown. Let go when there is none. */
+function alongTheWay(own: InputSource, at: GuidePoseRef): InputSource {
+  return {
+    setStick: own.setStick,
+    read: () => {
+      const { route } = useGuide.getState();
+      const along = guideNow.following?.along;
+      if (route === null || along === undefined) return own.read();
+      const ahead = wayLeft(route.points, along + 0.9)[0];
+      if (ahead === undefined) return own.read();
+      const dx = ahead.x - at.current.x;
+      const dz = ahead.z - at.current.z;
+      const metres = Math.hypot(dx, dz);
+      return metres < 0.15 ? own.read() : { x: dx / metres, z: dz / metres, run: false };
+    },
+  };
+}
+
 export function NavHarness(): React.JSX.Element {
   const [start] = useState(startAt);
-  const input = useInput();
+  const own = useInput();
   const focus = useRef<[number, number, number]>([start.x, 0.6, start.z]);
   const motion = useRef<Motion>({ ...start, action: null });
   useGuidePose(motion);
+  const input = useMemo(() => (query.get('walk') === '1' ? alongTheWay(own, motion) : own), [own]);
 
   useEffect(() => {
     usePlace.getState().placeAt(SEED_DISTRICT, start);
@@ -60,7 +84,7 @@ export function NavHarness(): React.JSX.Element {
   }, [start]);
 
   return (
-    <div style={{ position: 'relative', height: '100dvh' }}>
+    <div className={styles.page}>
       <Suspense fallback={null}>
         <StreetScene
           characterId="billpayer"

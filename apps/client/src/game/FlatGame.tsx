@@ -390,7 +390,7 @@ export function FlatGame({
     [items, placements],
   );
 
-  const obstacles = useMemo(() => buildObstacles(interior), [interior]);
+  const obstacles = useMemo(() => buildObstacles(home), [home]);
 
   const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
   /*
@@ -425,7 +425,8 @@ export function FlatGame({
   const game = useGame({
     spawn,
     playerId: characterId,
-    interior,
+    /* The home as it is lived in: a table cleared for a scene is not another flat. */
+    interior: home,
     ...(seed === undefined ? {} : { seed }),
   });
 

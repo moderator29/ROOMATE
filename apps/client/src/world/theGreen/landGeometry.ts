@@ -7,7 +7,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { GREEN_COLOURS, GREEN_PLAN, GREEN_WINTER } from '@roomate/content';
 import type { Batch } from '../districts/batch.ts';
-import { adopt, layTexture, TILE_METRES } from './build.ts';
+import { adopt } from './build.ts';
 import { fbm2, hash2 } from '../districts/noise.ts';
 import { GRID, groundAt, LOOP, pathDistance, SHORE, shoreAt, WALK, type P } from './greenPlan.ts';
 
@@ -59,7 +59,6 @@ export function lawnGeometry(winter = false): BufferGeometry {
   geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
-  layTexture(geometry, TILE_METRES.lawn ?? 2);
   return geometry;
 }
 
@@ -117,7 +116,6 @@ function strip(
     geometry.setIndex(index.map((_, i) => index[i - (i % 3) + (2 - (i % 3))] ?? 0));
     geometry.computeVertexNormals();
   }
-  layTexture(geometry, TILE_METRES.gravel ?? 4);
   return geometry;
 }
 

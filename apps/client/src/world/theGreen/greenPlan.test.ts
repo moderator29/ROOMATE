@@ -1,4 +1,3 @@
-import { BoxGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   GREEN_BENCHES,
@@ -10,7 +9,6 @@ import {
   greenPoint,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
-import { layTexture } from './build.ts';
 import {
   BANDSTAND,
   ducksAt,
@@ -223,21 +221,5 @@ describe('The Green', () => {
         );
       }
     }
-  });
-});
-
-describe('layTexture', () => {
-  it('covers the same metres per tile on every face, whatever the size of the piece', () => {
-    const box = new BoxGeometry(6, 2, 4);
-    layTexture(box, 2);
-    const uv = box.getAttribute('uv');
-    const span = (face: number, pick: 'getX' | 'getY'): number => {
-      const values = [0, 1, 2, 3].map((n) => uv[pick](face * 4 + n));
-      return Math.max(...values) - Math.min(...values);
-    };
-    /* Faces in three's order: +x, -x, +y, -y, +z, -z. */
-    expect([span(0, 'getX'), span(0, 'getY')]).toEqual([2, 1]);
-    expect([span(2, 'getX'), span(2, 'getY')]).toEqual([3, 2]);
-    expect([span(4, 'getX'), span(4, 'getY')]).toEqual([3, 1]);
   });
 });

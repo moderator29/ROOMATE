@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { holdDismiss } from './dismissStack.ts';
+import { useLeaving } from './leaving.ts';
 
 /** Everything a keyboard can land on inside a dialog. */
 const FOCUSABLE =
@@ -18,9 +19,11 @@ export function useDismissable(
   onClose: () => void,
 ): React.RefObject<HTMLDivElement | null> {
   const panel = useRef<HTMLDivElement | null>(null);
+  const leaving = useLeaving();
 
   useEffect(() => {
-    if (!open) return;
+    /* Escape goes to the screen arriving, never to a sheet of the one being left. */
+    if (!open || leaving) return;
     /* While this is up, Escape belongs to it and not to the screen under
      * it. See `dismissStack.ts`. */
     const release = holdDismiss();
@@ -64,7 +67,7 @@ export function useDismissable(
       window.removeEventListener('keydown', onKey);
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, leaving]);
 
   return panel;
 }

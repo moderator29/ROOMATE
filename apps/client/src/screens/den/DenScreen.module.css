@@ -76,10 +76,6 @@
   color: var(--c-earned);
 }
 
-.lapsed {
-  color: var(--c-cream-soft);
-}
-
 .blurb {
   font-size: var(--t-small);
   color: var(--c-cream-soft);

@@ -18,22 +18,21 @@
  * a little more, and the spot stays where the rules already put it.
  */
 
+import { REST } from '../interactions.js';
 import { BUILD_SCALE } from './crowd.js';
 
 export const MARKET_STALL = {
   /**
    * The counter, in metres: along the front, up, and front to back.
    *
-   * The height is measured against the people standing at it rather than
-   * chosen. Lane S computed the crowd off its own constants: a median
-   * townsperson is 1.31 m, and at the old 1.1 m the counter cut a keeper
-   * across the face — 16% of him stood above it — while a short citizen at
-   * 0.94 m vanished behind it altogether. A real market counter is about
-   * 0.90 m against a 1.70 m adult, which is 53%; 0.69 m is that ratio
-   * against 1.31 m, and the canopy and the width follow it down.
+   * The height is a raccoon's worktop as it stands on the pavement, so the
+   * city's ruler is taken off here and put back in `MARKET_STALL_BUILT`.
+   * It was 0.69 m of the kit's, 0.84 m built, sized for the people before
+   * 14 December: at today's height that is a chin, and the keepers and
+   * shoppers looked like heads left on the counter.
    */
   width: 2.4,
-  height: 0.69,
+  height: REST.cutFor.worktopM / BUILD_SCALE,
   /**
    * Front to back.
    *

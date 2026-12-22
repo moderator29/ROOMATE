@@ -8,6 +8,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { cookThrough } from './helpers/cookThrough.ts';
 
 const OUT = 'docs/screens/laneN';
 
@@ -155,13 +156,9 @@ test('the kitchen, at every size', async ({ page }, info) => {
   await page.screenshot({ path: `${OUT}/cook-${size}.png`, fullPage: true });
 
   await page.getByTestId('cook-pot-of-plenty').click();
-  await expect(page.getByTestId('cook-sheet')).toBeVisible();
+  await expect(page.getByTestId('cooking-start')).toBeVisible({ timeout: 90_000 });
   await page.screenshot({ path: `${OUT}/cooking-${size}.png` });
-  await expect(page.getByTestId('cook-status')).toContainText(/pot of plenty/i, {
-    timeout: 15_000,
-  });
-  await page.screenshot({ path: `${OUT}/cooked-${size}.png` });
-  await page.getByTestId('cook-close').click();
+  await cookThrough(page);
 
   await page.getByTestId('larder-tab-list').click();
   await page.screenshot({ path: `${OUT}/list-${size}.png`, fullPage: true });

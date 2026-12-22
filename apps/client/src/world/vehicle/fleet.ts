@@ -31,6 +31,7 @@ import {
   type Texture,
 } from 'three';
 import {
+  STREET_CARS_SERVED,
   VEHICLE_FINISH,
   VEHICLE_LOOK,
   VEHICLE_MODELS,
@@ -240,6 +241,7 @@ export class VehicleFleet {
       this.lamps.mesh,
       this.glass.mesh,
     );
+    if (!STREET_CARS_SERVED) return;
     void loadStreetCars()
       .then((cars) => {
         if (this.disposed) return;

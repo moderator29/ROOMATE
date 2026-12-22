@@ -38,11 +38,13 @@ import { useProfile } from '../state/profile.ts';
 import { Threshold } from '../threshold/Threshold.tsx';
 import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
+import { DaysCard } from './DaysCard.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 import type { TitleSceneProps } from './TitleScene.tsx';
 import styles from './frontDoor.module.css';
+import { useLeaving } from '../ui/leaving.ts';
 
 /**
  * The live seafront brings three.js with it, so the still stands until it is
@@ -133,7 +135,9 @@ function Intro(): React.JSX.Element {
 /** The whole screen is the start key until it is pressed. */
 function Press(): React.JSX.Element {
   const pressed = useFrontDoor((s) => s.pressed);
+  const leaving = useLeaving();
   useEffect(() => {
+    if (leaving) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.repeat) return;
       pressed();
@@ -142,7 +146,7 @@ function Press(): React.JSX.Element {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [pressed]);
+  }, [pressed, leaving]);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   return (
     <button
@@ -280,14 +284,7 @@ function Menu({
             </p>
           ))}
         </section>
-        <section className={styles.card} aria-label={frontLine('front.streak.heading')}>
-          <h2 className={styles.cardHead}>{frontLine('front.streak.heading')}</h2>
-          {glance.nights.map((line) => (
-            <p key={line} className={styles.cardLine}>
-              {line}
-            </p>
-          ))}
-        </section>
+        <DaysCard lines={glance.nights} />
       </div>
     </>
   );

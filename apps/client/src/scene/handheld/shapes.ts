@@ -14,6 +14,7 @@ import {
   ExtrudeGeometry,
   Group,
   type Mesh,
+  type MeshStandardMaterial,
   Quaternion,
   Shape,
   SphereGeometry,
@@ -22,6 +23,7 @@ import {
   type Object3D,
 } from 'three';
 import {
+  BOTTLE_EDGE,
   BOTTLE_FULL,
   BOTTLE_INSIDE,
   HANDHELD_PROPS,
@@ -36,6 +38,7 @@ import {
 import { foodParts, type FoodKind } from '../props/food/index.ts';
 import { strand, turned } from '../props/food/form.ts';
 import { glass, gloss, matte } from '../props/food/piece.ts';
+import { edgedGlass } from '../props/materials.ts';
 import { liquid } from './liquid.ts';
 import { meshOf, pieceMesh } from './pieceMesh.ts';
 import type { PropState, PropView } from './driver.ts';
@@ -95,6 +98,13 @@ function drops(
   };
 }
 
+let clear: MeshStandardMaterial | null = null;
+/** Every bottle's plastic: one material, made with the first. */
+function plastic(): MeshStandardMaterial {
+  clear ??= edgedGlass(BOTTLE_EDGE);
+  return clear;
+}
+
 /**
  * The shop's bottle. Its maker hands back the water, the glass, the cap
  * and the label in that order (`food/firstWeek.ts`, `bottle`).
@@ -103,7 +113,8 @@ function waterBottle(): PropView {
   const tall = HANDHELD_PROPS['water-bottle'].size[1];
   /* All of the shop's bottle but its water, which here has to be drunk. */
   const [, ...rest] = foodParts('food-water-bottle' satisfies FoodKind, tall).map(meshOf);
-  const cap = rest[1];
+  const [shell, cap] = rest;
+  if (shell !== undefined) shell.material = plastic();
   const water = liquid(BOTTLE_INSIDE, WATER_LOOK);
   const spilt = drops(HANDHELD_PROPS['water-bottle'].mouth?.point ?? [0, tall, 0]);
   const root = group(water.mesh, ...rest, spilt.root);

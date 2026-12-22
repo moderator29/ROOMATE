@@ -118,14 +118,14 @@ describe('the activity store', () => {
   });
 
   it('refunds a cancelled slot into the purse', () => {
-    const film = def('cinema');
+    const lanes = def('bowling');
     const at = { day: 2, minuteOfDay: 12 * 60 + 5 };
-    useActivity.getState().join(film.id, at, FRESH, 'press-1', OPEN);
-    expect(useProfile.getState().coinsMinor).toBe(coins(500) - film.priceMinor);
+    useActivity.getState().join(lanes.id, at, FRESH, 'press-1', OPEN);
+    expect(useProfile.getState().coinsMinor).toBe(coins(500) - lanes.priceMinor);
     const gone = useActivity.getState().leave(simMinute(at) + 1, at, false);
     expect(gone.ok).toBe(true);
     if (!gone.ok) return;
-    expect(gone.refundedMinor).toBe(film.priceMinor);
+    expect(gone.refundedMinor).toBe(lanes.priceMinor);
     expect(useProfile.getState().coinsMinor).toBe(coins(500));
     expect(useActivity.getState().session).toBeNull();
   });
@@ -147,5 +147,29 @@ describe('the activity store', () => {
     expect(
       parseActivity({ session: null, skills: { sky: 50, hacking: 9 }, rng: { seed: 1 } }).skills,
     ).toEqual({ sky: 50 });
+  });
+
+  it('keeps the practice in a save whose activity is no longer in the game', () => {
+    for (const activityId of ['sky-gym', 'sky-pool', 'jog-loop', 'picnic', 'beach-day', 'cinema']) {
+      const saved = parseActivity({
+        session: {
+          activityId,
+          requestId: 'press-1',
+          bookedAt: 10,
+          startsAt: 10,
+          endsAt: 70,
+          endedAt: null,
+          early: false,
+          priceMinor: 0,
+          paid: true,
+          settled: false,
+        },
+        skills: { fitness: 40 },
+        rng: { seed: 7 },
+      });
+      expect(saved.session, activityId).toBeNull();
+      expect(saved.skills, activityId).toEqual({ fitness: 40 });
+      expect(saved.rng.seed).toBe(7);
+    }
   });
 });

@@ -5,8 +5,8 @@ import { SITE_PAGES, type SitePage } from '../siteRoute.ts';
 export const FAQ_PAGE = {
   title: 'Asked, answered.',
   intro: 'What ROOMATE is, how to play, accounts, friends and devices, in short answers.',
-  updated: '21 December 2026',
-  updatedIso: '2026-12-21',
+  updated: '22 December 2026',
+  updatedIso: '2026-12-22',
 } as const;
 
 export const PAGE_NAMES: Readonly<Record<SitePage, string>> = {

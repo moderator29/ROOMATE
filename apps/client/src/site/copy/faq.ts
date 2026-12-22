@@ -89,7 +89,7 @@ export const FAQ: readonly FaqGroup[] = [
         id: 'lost',
         question: 'I forgot my password.',
         answer: [
-          'Choose Sign in, then Forgot password, and we will email you a link to set a new one.',
+          'Choose Sign in, then Forgot password. We email you a four-digit code, and you set a new one.',
         ],
       },
       {

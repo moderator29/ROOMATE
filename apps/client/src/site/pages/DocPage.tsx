@@ -8,10 +8,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
-import { ChevronDown, ChevronRight } from '../../ui/icons/site.ts';
+import {
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  Coins,
+  Gamepad2,
+  House,
+} from '../../ui/icons/site.ts';
 import { DOC_TEXT, DOCS, type DocSection } from '../copy/docs.ts';
 import { COLLECTION_IDS, COLLECTIONS_PAGE, COLLECTIONS_TEXT } from '../copy/collections.ts';
 import { FAQ } from '../copy/faq.ts';
+import { HELP } from '../copy/help.ts';
 import { Footer } from '../landing/Footer.tsx';
 import { Nav } from '../landing/Nav.tsx';
 import { PlayKey } from '../PlayKey.tsx';
@@ -25,6 +33,8 @@ import { AskBox } from './AskBox.tsx';
 import { FAQ_PAGE, PAGE_HOUR, RELATED } from './pageMeta.ts';
 import sections from '../sections/sections.module.css';
 import styles from './docPage.module.css';
+
+const QUICK_ICONS = { house: House, coins: Coins, pad: Gamepad2, help: CircleHelp } as const;
 
 export interface DocPageProps {
   readonly page: SitePage;
@@ -103,6 +113,17 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
       <Nav current={page} />
       <main id="main" tabIndex={-1} className={styles.page} data-testid={`site-page-${page}`}>
         <header className={cx(styles.top, sections[PAGE_HOUR[page]])}>
+          <nav className={styles.pages} aria-label={HELP.sections}>
+            {RELATED.map((link) => (
+              <SiteLink
+                key={link.page}
+                href={`/${link.page}`}
+                ariaCurrent={link.page === page ? 'page' : undefined}
+              >
+                {link.label}
+              </SiteLink>
+            ))}
+          </nav>
           <h1>{head.title}</h1>
           <div className={styles.under}>
             <div>
@@ -113,6 +134,30 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
             </div>
             <AskBox page={page} />
           </div>
+          {page === 'guide' ? (
+            <div className={styles.quick}>
+              <h2>{HELP.start}</h2>
+              <ul>
+                {HELP.quick.map((one) => {
+                  const Icon = QUICK_ICONS[one.icon];
+                  return (
+                    <li key={one.to}>
+                      <button
+                        type="button"
+                        className={styles.quickKey}
+                        onClick={() => {
+                          jumpTo(one.to);
+                        }}
+                      >
+                        <Icon size={28} />
+                        {one.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </header>
 
         <div className={styles.layout}>
@@ -161,7 +206,7 @@ export function DocPage({ page }: DocPageProps): React.JSX.Element {
             ) : page === 'collections' ? (
               <CollectionsBody />
             ) : (
-              <DocBody doc={DOCS[page]} />
+              <DocBody page={page} doc={DOCS[page]} />
             )}
 
             <footer className={styles.next}>

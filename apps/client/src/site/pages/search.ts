@@ -4,7 +4,7 @@
  * "ren" finds rent; a hit in a title counts for more than one in the text.
  */
 
-import { DOCS } from '../copy/docs.ts';
+import { DOCS, type DocBlock } from '../copy/docs.ts';
 import { FAQ } from '../copy/faq.ts';
 import type { SitePage } from '../siteRoute.ts';
 
@@ -47,17 +47,30 @@ function entry(page: SitePage, id: string, title: string, texts: readonly string
   };
 }
 
+function linesOf(block: DocBlock): readonly string[] {
+  switch (block.kind) {
+    case 'list':
+      return block.items;
+    case 'steps':
+      return block.items.map((step) => `${step.do}. ${step.why}`);
+    case 'p':
+    case 'review':
+      return [block.text];
+    /* Each fault is an answer of its own, below; the figures have no lines. */
+    default:
+      return [];
+  }
+}
+
 const INDEX: readonly Entry[] = [
   ...(['guide', 'rules', 'privacy', 'terms'] as const).flatMap((page) =>
     DOCS[page].sections.map((section) =>
-      entry(
-        page,
-        section.id,
-        section.title,
-        section.blocks.flatMap((block) =>
-          block.kind === 'controls' ? [] : block.kind === 'list' ? block.items : [block.text],
-        ),
-      ),
+      entry(page, section.id, section.title, section.blocks.flatMap(linesOf)),
+    ),
+  ),
+  ...DOCS.guide.sections.flatMap((section) =>
+    section.blocks.flatMap((block) =>
+      block.kind === 'fix' ? [entry('guide', block.id, block.problem, block.tries)] : [],
     ),
   ),
   ...FAQ.flatMap((group) =>

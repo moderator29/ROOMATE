@@ -28,6 +28,8 @@ import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
+import * as plumbing from './kinds/plumbing.ts';
+import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
@@ -49,7 +51,7 @@ export const BUILDERS: Record<BuiltKind, PropBuilder> = {
 
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),
-  sink: withLook(kitchen.sink, modern.sink),
+  sink: withLook(plumbing.sink, modern.sink),
   counter: withLook(kitchen.counter, modern.counter),
   cupboard: kitchen.cupboard,
   kettle: kitchen.kettle,
@@ -72,9 +74,9 @@ export const BUILDERS: Record<BuiltKind, PropBuilder> = {
   bed: withLook(rooms.bed, modern.bed),
   wardrobe: rooms.wardrobe,
   desk: rooms.desk,
-  toilet: withLook(rooms.toilet, modern.toilet),
+  toilet: withLook(plumbing.toilet, modern.toilet),
   shower: withLook(rooms.shower, modern.shower),
-  basin: withLook(rooms.basin, modern.basin),
+  basin: withLook(plumbing.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -91,13 +93,13 @@ export const BUILDERS: Record<BuiltKind, PropBuilder> = {
   lift: building.lift,
   postbox: building.postbox,
 
-  mug: clutter.mug,
+  mug: wares.mug,
   books: clutter.books,
   bowl: clutter.bowl,
   bottle: clutter.bottle,
   laptop: clutter.laptop,
-  slippers: clutter.slippers,
-  basket: clutter.basket,
+  slippers: wares.slippers,
+  basket: wares.basket,
 
   /* The park and the square: sheet `batch-2D-park-and-square.png`. */
   'park-bench': park.parkBench,

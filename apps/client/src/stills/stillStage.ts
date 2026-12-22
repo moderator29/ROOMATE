@@ -98,6 +98,12 @@ export interface StillSpec {
     /** Metres each way that it throws shadows. */
     readonly reach: number;
   };
+  /**
+   * The station's clock (`rail.html`): seconds since the `hour` and `minute`
+   * of the page's address, at the pace the trains really keep. Left out, it
+   * runs from the moment the page loaded.
+   */
+  readonly station?: number;
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
 }

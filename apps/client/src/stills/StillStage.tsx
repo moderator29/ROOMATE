@@ -30,6 +30,7 @@ import {
 import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
+import { STATION_CLOCK } from './stationClock.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
 import { SnowBank } from './SnowBank.tsx';
@@ -227,6 +228,7 @@ export function StillStage(): React.JSX.Element {
     window.roomateStill = {
       /* At once, not when React next has a moment: the frame drawn after it must hold it. */
       set: (next) => {
+        STATION_CLOCK.seconds = next.station ?? null;
         flushSync(() => {
           setSpec(next);
         });

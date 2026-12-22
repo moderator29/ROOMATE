@@ -67,6 +67,11 @@ type Stage = typeof globalThis & {
 };
 
 const SMALL = { width: 320, height: 180 } as const;
+/** The same for a page whose interface is filmed: small, but held the way it is played. */
+const smallOf = (full: Size): Size => {
+  const k = 360 / Math.max(full.width, full.height);
+  return { width: Math.round(full.width * k), height: Math.round(full.height * k) };
+};
 const FRAME_MS = 1000 / FPS;
 /** While a place loads, time runs in longer steps. */
 const LOAD_MS = 60;
@@ -383,7 +388,7 @@ export class Studio {
     });
     const touch = shot.stage === 'play';
     const context = await this.browser.newContext({
-      viewport: html ? full : SMALL,
+      viewport: html ? smallOf(full) : SMALL,
       /* A phone's layout with a film's drawing: the screen is told to be a large one. */
       screen: { width: 1920, height: 1920 },
       deviceScaleFactor: dpr,

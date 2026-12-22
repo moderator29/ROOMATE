@@ -4,8 +4,23 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { PURSE, PURSE_SERVER, VENUES, WEAR_SLOTS, buyable, coins } from '@roomate/content';
-import { honestClaimCapMinor, ledgerBalances, priceOf, type PurseRules } from '@roomate/sim';
+import {
+  MARKET_ROW_MARKET,
+  PURSE,
+  PURSE_SERVER,
+  VENUES,
+  WEAR_SLOTS,
+  buyable,
+  coins,
+  onSale,
+} from '@roomate/content';
+import {
+  honestClaimCapMinor,
+  ledgerBalances,
+  priceAt,
+  priceOf,
+  type PurseRules,
+} from '@roomate/sim';
 import { PURSE_WEAR_SLOTS, type PurseIntent } from '@roomate/shared';
 import {
   balanceOf,
@@ -87,6 +102,22 @@ function rich(): PurseRecord {
   return claimed;
 }
 
+/** A purse that already owns these, the way the one-time claim leaves it. */
+function owning(itemIds: readonly string[]): PurseRecord {
+  const claimed = decideClaimLocal(
+    fresh(),
+    {
+      intentId: 'claim-owning',
+      statedMinor: PURSE.start,
+      owned: itemIds.map((itemId) => ({ itemId, count: 1 })),
+    },
+    NOW,
+    true,
+  ).next;
+  if (claimed === undefined) throw new Error('expected a write');
+  return claimed;
+}
+
 /** Everything that must be true of a record whatever was done to it. */
 function sound(record: PurseRecord): void {
   const wallet = record.till.holdings.wallet;
@@ -159,20 +190,17 @@ describe('buying from the catalogue', () => {
     });
   });
 
-  it('refuses a thing nobody sells, and a second of something owned once', () => {
+  it('refuses a thing nobody sells, and a thing in the catalogue that is not on sale', () => {
     expect(decideIntent(fresh(), buy('press-0001', 'yacht'), RULES, NOW).answer).toMatchObject({
       ok: false,
       code: 'unknown',
     });
-    const capped = after(rich(), buy('press-0002', CAP));
-    expect(decideIntent(capped, buy('press-0003', CAP), RULES, NOW).answer).toMatchObject({
-      ok: false,
-      code: 'owned',
-    });
-    expect(decideIntent(rich(), buy('press-0004', CAP, 2), RULES, NOW).answer).toMatchObject({
-      ok: false,
-      code: 'owned',
-    });
+    // The cap is in the catalogue and has no model yet, so no shop sells it.
+    expect(buyable(CAP)).toBeDefined();
+    expect(onSale(CAP)).toBe(false);
+    const refused = decideIntent(rich(), buy('press-0002', CAP), RULES, NOW);
+    expect(refused.next).toBeUndefined();
+    expect(refused.answer).toMatchObject({ ok: false, code: 'unknown' });
   });
 });
 
@@ -198,6 +226,34 @@ describe('buying at a venue', () => {
       expect(refused.next).toBeUndefined();
       expect(refused.answer).toMatchObject({ ok: false, code: 'unknown' });
     }
+  });
+
+  it('prices a market stall through the same function, and refuses two sellers at once', () => {
+    const stall = MARKET_ROW_MARKET.stalls[0];
+    if (stall === undefined) throw new Error('the market has no stalls');
+    const shown = priceAt(NOODLES, { kind: 'stall', id: stall.id });
+    const bought = decideIntent(
+      fresh(),
+      {
+        intentId: 'press-0001',
+        kind: 'spend',
+        what: { type: 'item', id: NOODLES, params: { stallId: stall.id } },
+      },
+      RULES,
+      NOW,
+    );
+    expect(bought.answer).toMatchObject({ ok: true, receipt: { unitPriceMinor: shown } });
+    const both = decideIntent(
+      fresh(),
+      {
+        intentId: 'press-0002',
+        kind: 'spend',
+        what: { type: 'item', id: NOODLES, params: { stallId: stall.id, venueId: 'x' } },
+      },
+      RULES,
+      NOW,
+    );
+    expect(both.answer).toMatchObject({ ok: false, code: 'unknown' });
   });
 });
 
@@ -481,8 +537,8 @@ describe('wearing', () => {
     const fed = after(fresh(), buy('press-0001', NOODLES));
     expect(decideWear(fed, NOODLES, NOW).answer).toMatchObject({ ok: false, code: 'unknown' });
 
-    let record = after(rich(), buy('press-0002', CAP));
-    record = after(record, buy('press-0003', HEADPHONES));
+    // Not on sale, so not bought: carried over from an old save, as a wardrobe is.
+    const record = owning([CAP, HEADPHONES]);
     const on = decideWear(record, CAP, NOW);
     expect(on.answer).toEqual({ ok: true, worn: { head: CAP } });
     if (on.next === undefined) throw new Error('expected a write');

@@ -352,6 +352,8 @@ app.get('/rooms/:code', (req, res) => {
       roomId: room.roomId,
       clients: room.clients,
       full: room.clients >= NET.maxPlayers,
+      // Whether the flat is on the process that answered. For whoever is on call.
+      here: room.processId === matchMaker.processId,
       taken: Array.isArray(taken) ? taken.filter((id) => typeof id === 'string') : [],
     });
   })().catch(() => {

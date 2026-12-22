@@ -21,15 +21,7 @@
  * 4. One new record: the coins, the things and the receipt, together.
  */
 
-import {
-  PURSE,
-  PURSE_SERVER,
-  WEAR_SLOTS,
-  buyable,
-  slotFor,
-  venueById,
-  type WearSlot,
-} from '@roomate/content';
+import { PURSE, PURSE_SERVER, WEAR_SLOTS, buyable, slotFor, type WearSlot } from '@roomate/content';
 import { NO_SPINS, type SpinBook } from './spin.js';
 import {
   EMPTY_GARAGE,
@@ -38,7 +30,8 @@ import {
   firstPlace,
   honestClaimCapMinor,
   ownedOnce,
-  priceOf,
+  priceAt,
+  type Seller,
   stacksInBag,
   credit,
   debit,
@@ -357,20 +350,36 @@ function earnedLastHour(record: PurseRecord, now: number): number {
   return total;
 }
 
+/**
+ * Who is selling, from what the client named. At most one of `venueId`,
+ * `brandId` and `stallId`; none is the corner shop at the catalogue's price.
+ * Null for a seller named badly: two at once, or not a string.
+ */
+function sellerOf(params: Readonly<Record<string, string | number | boolean>>): Seller | null {
+  const named = (['venue', 'brand', 'stall'] as const).filter(
+    (kind) => params[`${kind}Id`] !== undefined,
+  );
+  if (named.length === 0) return { kind: 'shop' };
+  const kind = named[0];
+  if (named.length > 1 || kind === undefined) return null;
+  const id = params[`${kind}Id`];
+  return typeof id === 'string' ? { kind, id } : null;
+}
+
 /** Buy a thing from the catalogue: commerce's `buyOnce`, and nothing else. */
 function decideItem(record: PurseRecord, intent: PurseIntent, now: number): Decision {
   const count = intent.what.count ?? 1;
   /*
-   * A shop charges what it shows: the price is `priceOf`, the one function
-   * the screen also calls, with the venue's own multiplier. A venue this
-   * server does not know sells nothing.
+   * A shop charges what it shows: the price is `priceAt`, the one function
+   * the screen also calls, for the seller the client names: a venue, a
+   * brand's shelves or a market stall. A seller this server does not know
+   * sells nothing. Whether the thing is on sale at all is `buyOnce`'s.
    */
-  const venueId = intent.what.params?.['venueId'];
+  const seller = sellerOf(intent.what.params ?? {});
+  if (seller === null) return refuse(record, 'unknown');
   let unitPriceMinor: number | undefined;
-  if (venueId !== undefined) {
-    const venue = typeof venueId === 'string' ? venueById(venueId) : undefined;
-    if (venue === undefined) return refuse(record, 'unknown');
-    unitPriceMinor = priceOf(intent.what.id, venue.priceMultiplier);
+  if (seller.kind !== 'shop') {
+    unitPriceMinor = priceAt(intent.what.id, seller);
     if (unitPriceMinor === undefined) return refuse(record, 'unknown');
   }
   const result = buyOnce(

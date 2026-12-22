@@ -1,12 +1,12 @@
 /**
- * Counts days played, and keeps the count in step with a server's.
+ * Keeps the days played up to date.
  *
- * - A game day finished in the flat (a new day recap) counts today, signed
- *   in or not. That is the only thing that counts; opening the game does not.
- * - Signed in: what the server holds is read once, and taken if it is more.
+ * - Signed in: the server's figure is read once.
+ * - A game day finished in the flat (a new day recap) counts today. That is
+ *   the only thing that counts; opening the game does not.
  *
  * It never nudges him to play, says nothing about days he was away, and
- * names no coins: the game server pays the prizes and says so itself.
+ * names no coins.
  */
 
 import { useEffect, useRef } from 'react';
@@ -15,17 +15,17 @@ import { useDayRecap } from '../../state/dayRecap.ts';
 import { useDailyStreak } from '../../state/dailyStreak.ts';
 
 export function useStreakKeeper(): void {
-  const signedIn = useSession((s) => s.status === 'signedIn');
+  const account = useSession((s) => s.player?.id);
   const recap = useDayRecap((s) => s.pending);
   const seenRecap = useRef(recap);
 
   useEffect(() => {
-    if (signedIn) void useDailyStreak.getState().refresh();
-  }, [signedIn]);
+    if (account !== undefined) void useDailyStreak.getState().refresh();
+  }, [account]);
 
   useEffect(() => {
     if (recap === null || recap === seenRecap.current) return;
     seenRecap.current = recap;
-    useDailyStreak.getState().keep();
+    void useDailyStreak.getState().keep();
   }, [recap]);
 }

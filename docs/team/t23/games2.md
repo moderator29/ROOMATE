@@ -10,7 +10,7 @@ The audit, the money ruling's first use and the shared kit are the first games l
 - [ ] c. Cooking: the everyday lane's grips, its own sounds, the cold plate
 - [ ] d. Chores from the wheel: ten seconds of doing, a small gesture each
 - [ ] e. A night out: the queue, the door and the bar, in the game
-- [x] g-first. Days played: count, words, tests, counted on the device until the game server does
+- [x] g-first. Days played: count, words, tests, shown from the server's figure
 - [ ] g. Events, mileposts and collections you can see in the flat
 
 ## 1. The scene that cuts in
@@ -85,13 +85,14 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 The founder's rule: days are counted and never fall. Settled 22 December with the backend: the game server will count them, for guests too, and that number is the only one a player sees. It will also pay the prizes. We built no route and no database function: the one we wrote was taken out again (`7cbf8d3c5` has it).
 
-- **The count** goes up by one on each real day a day is finished in the flat, signed in or not, and nothing takes it down (`packages/sim/src/streak/daily.ts`). Until the server counts, the device does.
-- **One place reads a server's count:** `readDaysPlayed()` in `apps/client/src/lib/streak.ts`. Today it reads the old streak row and the player keeps whichever is larger. When the backend sends its field names, only that function changes.
-- **The game no longer calls `keep_streak_day`.** It counted days in a row and paid the old wallet, which play cannot spend.
-- **An old save** starts from the larger of the two numbers it held, the run or the best. "Nights in" does the same, and also looks at the days it recorded surviving.
+- **Signed in:** he sees the server's figure for his account, the larger of the old streak row's two numbers, and never one a device counted. Offline he sees the last figure this device was given for him, marked as not synced. Signing out clears it from the phone.
+- **Until the game server counts,** a finished day still calls `keep_streak_day`, as the live version does, so nobody loses a day whichever goes live first. Once the server's own count has arrived it is not called.
+- **A guest** in a build with accounts sees no count and no card. In a build with no accounts at all the device counts by the same rule (`packages/sim/src/streak/daily.ts`).
+- **One place knows where the count comes from:** `apps/client/src/lib/streak.ts`. The backend's two fields go in through `serverCounted()`; nothing calls it until their names arrive.
+- **What `keep_streak_day` still does:** it counts days in a row and can pay the old wallet, which play cannot spend. The game reads nothing of that and says nothing of it.
+- **The old count on a device** goes to the account signed in, once, or is dropped. **"Nights in"** starts an old save from the largest number it held, and also looks at the days it recorded surviving.
 - **Mileposts** at 3, 7, 14, 30, 60 and 100 days: the card says the day and one line, and never speaks of coins.
 - **Loss wording is gone** from the count, notices, settings, the den, lights out and the front screen. A test reads the words for it.
-- **Known gap:** the device keeps one count, not one for each account. Two people signing in on one phone would both see the larger.
 
 **For the HUD lane** (`hud/streak`; only the card's coins line was touched here, to keep the types true):
 

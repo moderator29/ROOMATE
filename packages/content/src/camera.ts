@@ -784,6 +784,11 @@ export const CAMERA_FOREGROUND = {
   nearSpread: 0.45,
   /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
   nearSoft: 0.5,
+  /**
+   * The piece he is using is never taken away under him, but if it stands in
+   * the way it lets him show through: a sofa seen from behind, with him on it.
+   */
+  inUse: 0.42,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 220,
 } as const;

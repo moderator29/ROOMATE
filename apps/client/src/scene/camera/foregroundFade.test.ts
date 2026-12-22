@@ -92,18 +92,16 @@ describe('the pass over the pieces', () => {
     expect(seen.at(-1)).toBe(1);
   });
 
-  it('never ghosts the piece he is using', () => {
+  it('never takes away the piece he is using: in the way, it only lets him show through', () => {
     const seen: number[] = [];
-    const stop = watchForeground(
-      { reach: 0.6, top: 2, hung: false, id: 'sofa', x: 0, z: 1.1 },
-      (opacity) => seen.push(opacity),
-    );
+    const sofa = { reach: 1.1, top: 0.8, hung: false, id: 'sofa', x: 0.4, z: 3.0 };
+    const stop = watchForeground(sofa, (opacity) => seen.push(opacity));
     keepForeground('sofa');
-    for (let frame = 0; frame < 20; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
-    expect(seen).toEqual([]);
+    for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
+    expect(seen.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
     keepForeground(null);
-    stepForegroundFade(EYE, FOCUS, 1, 0.05);
-    expect(seen.at(-1)).toBeLessThan(1);
+    for (let frame = 0; frame < 120; frame += 1) stepForegroundFade(EYE, FOCUS, 1, 0.05);
+    expect(seen.at(-1)).toBe(0);
     stop();
   });
 });

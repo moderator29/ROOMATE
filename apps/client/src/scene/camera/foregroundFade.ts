@@ -91,7 +91,7 @@ interface Watched {
 
 const watched = new Set<Watched>();
 
-/** The piece he is using or walking to: a sofa he lies on stays a sofa. */
+/** The piece he is using or walking to: never taken away, only let through. */
 let kept: string | null = null;
 
 /** Name the piece in use, or null when there is none. The rig calls this. */
@@ -124,10 +124,12 @@ export function stepForegroundFade(
 ): void {
   const ease = 1 - Math.exp((-delta * 1000) / CAMERA_FOREGROUND.easeMs);
   for (const entry of watched) {
+    const ruled = foregroundOpacity(entry.thing, eye, focus, strength, sideSlope);
+    /* In use and in the way: he shows through it, and it stays a sofa. */
     const wanted =
-      kept !== null && entry.thing.id === kept && !entry.thing.hung
-        ? 1
-        : foregroundOpacity(entry.thing, eye, focus, strength, sideSlope);
+      kept !== null && entry.thing.id === kept && !entry.thing.hung && ruled < 1
+        ? Math.max(ruled, CAMERA_FOREGROUND.inUse)
+        : ruled;
     if (Math.abs(wanted - entry.shown) < 0.004) {
       if (entry.shown !== wanted && (wanted === 1 || wanted === 0)) {
         entry.shown = wanted;

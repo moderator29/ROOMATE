@@ -33,6 +33,8 @@ export interface RestObject {
   readonly depth?: number | undefined;
   /** Which piece of the prop kit draws it, when its kind's own model does not. */
   readonly kit?: string | undefined;
+  /** Which of its kind's builds draws it. */
+  readonly look?: string | undefined;
   readonly restAt?: readonly RestAnchor[] | undefined;
 }
 

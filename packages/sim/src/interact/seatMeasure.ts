@@ -43,9 +43,11 @@ export function toEdge(object: RestObject, anchor: RestAnchor, aside = 0): numbe
 /** The seat's size at one of its anchors. */
 export function seatAt(object: RestObject, anchor: RestAnchor): SeatMeasure {
   const of = REST.seat.frontOf[object.kind] ?? toEdge(object, anchor);
+  const shares = REST.seat.backShareOf;
   const share =
-    (object.kit === undefined ? undefined : REST.seat.backShareOfKit[object.kit]) ??
-    REST.seat.backShareOf[object.kind];
+    shares[object.kit ?? ''] ??
+    shares[`${object.kind}/${object.look ?? ''}`] ??
+    shares[object.kind];
   const behind = toEdge(object, anchor, 180);
   return {
     cushionM: anchor.surfaceY,

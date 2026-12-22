@@ -7,7 +7,7 @@
  */
 
 import { AUTO_DOOR, REST } from '@roomate/content';
-import { CapsuleGeometry, CylinderGeometry, type BufferGeometry } from 'three';
+import { CylinderGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const LEVER_HEIGHT_M = REST.cutFor.doorHandleM;
@@ -29,7 +29,7 @@ export function leverGeometry(): BufferGeometry {
     new CylinderGeometry(neck.radius, neck.radius, neck.out, 10)
       .rotateX(Math.PI / 2)
       .translate(0, 0, side * (face + neck.out / 2)),
-    new CapsuleGeometry(bar.radius, bar.length, 4, 10)
+    new CylinderGeometry(bar.radius, bar.radius, bar.length + bar.radius * 2, 12)
       .rotateZ(Math.PI / 2)
       .translate(-bar.length / 2, 0, side * (face + neck.out)),
   ]);

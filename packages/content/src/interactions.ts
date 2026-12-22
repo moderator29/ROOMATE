@@ -210,11 +210,14 @@ export const REST = {
     kneeClearM: 0.08,
     /**
      * How much of a seat's depth is behind his back: the backrest, and on
-     * the boucle sofa the scatter cushions he leans on. A kind not named has
-     * nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
+     * the boucle sofa the scatter cushions he leans on. Asked by the piece of
+     * the kit that draws it, then its kind and look, then its kind; one not
+     * named has nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
      */
     backShareOf: {
       sofa: 0.595,
+      'sofa/open': 0.31,
+      'kit/luxe/rattan-sofa': 0.3,
       armchair: 0.175,
       chair: 0.235,
       'waiting-bench': 0.145,
@@ -222,7 +225,6 @@ export const REST = {
       'park-bench': 0.26,
       wheelchair: 0.28,
     } as Readonly<Record<string, number>>,
-    backShareOfKit: { 'kit/luxe/rattan-sofa': 0.3 } as Readonly<Record<string, number>>,
     /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
     hipOverSoftM: 0.09,
     soft: ['sofa', 'armchair'] as readonly string[],

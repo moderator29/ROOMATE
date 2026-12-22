@@ -86,6 +86,10 @@ What it did not measure, and is still unknown:
 - Redis under load, or Redis going away. Not tested.
 - More than two processes, and the ceiling of either.
 
+## 3b. MEASURED: flatmates the room runs (switch on, 22 December)
+
+With `ROOM_SERVER_FLATMATES` on, 240 flats of one player each (three flatmates run by each room) used 0.459 of a core against 0.329 with it off, and sent each player 247 bytes a second against 234. With two players a flat (two flatmates each): 0.427 against 0.387, and 458 bytes against 453. One 12 second window each, one process, this machine. The table, the method and what it corrected are in `docs/team/flatmates-contract.md`. A full flat of four runs no flatmates and costs nothing extra, so section 3's figures stand for full flats.
+
 ## 4. ESTIMATED from the above
 
 Each line says what it assumes. None of these has been run.

@@ -69,19 +69,34 @@ A client that has drifted corrects at the next leg, because every leg starts fro
 
 ## Tick rate and size
 
-|                                              | Value                                                             | Standing                                                                                                                          |
-| -------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| The room's tick                              | 10 times a second (`NET.tickHz`)                                  | as today                                                                                                                          |
-| Flatmates stepped                            | 5 times a second (every second tick, a 0.2 second step)           | built                                                                                                                             |
-| One step of a full flat's cast (four agents) | 0.04 ms mean (0.026 to 0.047 across five runs of a simulated day) | **measured** on this machine, in a loop with no room around it                                                                    |
-| The worst single step, engine cold           | 31 to 46 ms                                                       | **measured**, twice                                                                                                               |
-| The worst single step, engine warm           | 3 to 10 ms                                                        | **measured**, five runs                                                                                                           |
-| State changes for the whole cast             | 0.42 a real second (913 over one sim day)                         | **measured**                                                                                                                      |
-| Bytes down per player for the flatmates      | about 10 to 20 a second                                           | **estimated**: 0.42 changes of roughly 25 to 45 bytes each. A player is sent 941 bytes a second today (`SCALE-PLAN.md` section 3) |
+|                                              | Value                                                             | Standing                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The room's tick                              | 10 times a second (`NET.tickHz`)                                  | as today                                                                             |
+| Flatmates stepped                            | 5 times a second (every second tick, a 0.2 second step)           | built                                                                                |
+| One step of a full flat's cast (four agents) | 0.04 ms mean (0.026 to 0.047 across five runs of a simulated day) | **measured** on this machine, in a loop with no room around it                       |
+| The worst single step, engine cold           | 31 to 46 ms                                                       | **measured**, twice                                                                  |
+| The worst single step, engine warm           | 3 to 10 ms                                                        | **measured**, five runs                                                              |
+| State changes for the whole cast             | 0.42 a real second (913 over one sim day)                         | **measured**                                                                         |
+| Bytes down per player for the flatmates      | 13 a second with three flatmates, 5 with two                      | **measured** with the load tool at 240 flats (below); the estimate had been 10 to 20 |
 
 **The slow step, found.** It is the cast's very first step, and it is two things at once. All four flatmates make their first decision on it, each with a path search (`decide` and `navigate`, in `stepAgents`); and it is the first time the engine runs that code, so it runs it uncompiled. Warm, the same step costs 3 to 10 ms; cold it cost 31 ms in one run and 46 in another. Neither is longer than the room's tick, which is 100 ms (I wrote that it was in the first draft of this page, from a wrong tick rate), but a third of a tick is too much to take from a room that has only just opened. So the server runs a throwaway cast for 400 steps when it starts with the switch on (`warmFlatmates`), before any room exists. `flatmates.test.ts` holds the bound: over a simulated day, after warming, no step takes more than a third of a tick of processor time, and the mean stays under a millisecond.
 
-**Cost at the scale in `SCALE-PLAN.md`** (240 flats, 960 players, one process, 0.51 of a core measured): four agents at five steps a second is 240 x 5 x 0.04 ms, about 50 ms of each second, **about 0.05 of a core, a tenth more** (estimated from the measured step). Not yet measured with the load tool and the switch on; it must be before anybody relies on it.
+**Cost at 240 flats, measured with the load tool** (22 December, 07:17 UTC, `tools/load/run.sh 2610 12 "240:0"` with `LOAD_PER` and `ROOM_SERVER_FLATMATES` set, one 12 second window each, one process, inside the render lock so no page was drawing; another lane's typecheck was running beside it at the end, machine load 1.9 to 2.9):
+
+| 240 flats, each with | Flatmates the room runs in each | Switch | Cores used | Mean tick | Worst tick | Bytes down per player a second |
+| -------------------- | ------------------------------- | ------ | ---------- | --------- | ---------- | ------------------------------ |
+| 1 player             | 3                               | on     | 0.459      | 0.069 ms  | 2.92 ms    | 247                            |
+| 1 player             | none                            | off    | 0.329      | 0.037 ms  | 2.16 ms    | 234                            |
+| 2 players            | 2                               | on     | 0.427      | 0.060 ms  | 4.25 ms    | 458                            |
+| 2 players            | none                            | off    | 0.387      | 0.041 ms  | 2.20 ms    | 453                            |
+
+What it says, against what was estimated:
+
+- **Processor: 0.13 of a core more for 720 flatmates (one player a flat), 0.04 more for 480 (two players).** I estimated 0.05 for the first case from the bare loop; **the measurement is two and a half times that.** The loop timed the step alone. A room also writes the changes into its state and encodes them for each client, and these twelve seconds are a flat's first, when every flatmate sets off at once. Use the measured figures: 0.18 ms of processor a second for each flatmate in the first case (0.13 of a core over 720), 0.08 in the second (0.04 over 480).
+- **Bytes: 13 more a second per player with three flatmates, 5 more with two.** The estimate was 10 to 20. Against 234 to 453 a second already sent, it is a few per cent.
+- **The tick:** the mean rose by 0.02 to 0.03 ms and the worst stayed under 5 ms, with the server warmed at start. No tick came near the 100 ms it has.
+- **A full flat costs nothing:** four players leave no bed for a flatmate, so the room runs none. The cost is highest for a player alone waiting for a friend.
+- One window each, on a shared machine. It is a first reading: enough to correct the estimate, not enough to plan a fleet on.
 
 ## Who is in the cast
 
@@ -180,7 +195,7 @@ function playersIn(
 2. A player cannot hold a seat a flatmate has, and a flatmate never takes a seat a player holds.
 3. A late joiner reads the same flatmates as somebody there from the start.
 4. Switch off: the room's state and every existing test are as they are today.
-5. The step's cost and the bytes sent, measured with the load tool at 240 flats, in `SCALE-PLAN.md`.
+5. The step's cost and the bytes sent, measured with the load tool at 240 flats: done, in the table above.
 
 ## What would be saved with the home (pending; nothing in `supabase/` yet)
 

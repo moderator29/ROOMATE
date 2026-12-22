@@ -186,6 +186,8 @@
 
   /* What always stands over the live game: ink the room still shows through. */
   --rm-surface-over: color-mix(in srgb, var(--rm-ink-900) 74%, transparent);
+  /* The hairline of light along the edge of a pane that stands over it. */
+  --rm-edge-over: rgb(255 255 255 / 14%);
 }
 
 /* ---------- Roles on daylight: the default ground ---------- */
@@ -193,6 +195,8 @@
 [data-rm='day'] {
   --rm-surface: var(--rm-day-50);
   --rm-surface-raised: var(--rm-day-0);
+  /* What is picked up off a raised row: one step nearer the light. */
+  --rm-surface-lifted: var(--rm-day-0);
   --rm-surface-sunken: var(--rm-day-100);
   --rm-text: var(--rm-ink-900);
   --rm-text-soft: var(--rm-ink-600);
@@ -225,6 +229,7 @@
 [data-rm='ink'] {
   --rm-surface: var(--rm-ink-900);
   --rm-surface-raised: var(--rm-ink-800);
+  --rm-surface-lifted: var(--rm-ink-700);
   --rm-surface-sunken: var(--rm-ink-950);
   --rm-text: var(--rm-day-0);
   --rm-text-soft: var(--rm-mist-200);

@@ -73,9 +73,16 @@ export interface StudioGroundProps {
   readonly pool: boolean;
   /** One of the interface's two sets; left out, the character test's own. */
   readonly set?: StageSet | undefined;
+  /** A built place's own shadow under him: its colour and how dark it goes. */
+  readonly shadow?: { readonly colour: string; readonly strength: number } | undefined;
 }
 
-export function StudioGround({ settle, pool, set }: StudioGroundProps): React.JSX.Element {
+export function StudioGround({
+  settle,
+  pool,
+  set,
+  shadow: under,
+}: StudioGroundProps): React.JSX.Element {
   const material = useMemo(() => {
     const look = set === undefined ? undefined : STAGE_SETS[set].ground;
     return new ShaderMaterial({
@@ -84,8 +91,8 @@ export function StudioGround({ settle, pool, set }: StudioGroundProps): React.JS
       uniforms: {
         uPool: { value: new Color(look?.pool ?? STAGE_GROUND.pool) },
         uRim: { value: new Color(look?.rim ?? STAGE_GROUND.rim) },
-        uShadow: { value: new Color(look?.shadow ?? shadow.colour) },
-        uStrength: { value: look?.strength ?? 1 },
+        uShadow: { value: new Color(under?.colour ?? look?.shadow ?? shadow.colour) },
+        uStrength: { value: under?.strength ?? look?.strength ?? 1 },
         uSettle: { value: 0 },
         uPoolShown: { value: 0 },
       },
@@ -94,7 +101,7 @@ export function StudioGround({ settle, pool, set }: StudioGroundProps): React.JS
       side: DoubleSide,
       toneMapped: false,
     });
-  }, [set]);
+  }, [set, under]);
 
   useFrame(() => {
     const shown = material.uniforms['uSettle'];

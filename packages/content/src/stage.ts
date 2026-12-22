@@ -101,65 +101,172 @@ export type StageSet = keyof typeof STAGE_SETS;
 
 /**
  * The moving-in set (22 December): the hall of the flat on the evening he
- * arrives. An ink wall, a warm oak floor, the front door standing open with
- * the light of the landing behind it, and his boxes not yet unpacked. It is
- * a stage set, not a room of the game: nothing here is walked on.
+ * arrives. An ink wall, oak boards, the front door open on a lit landing with
+ * the stairs going up, his boxes still taped shut. It is a stage set, not a
+ * room of the game: nothing here is walked on.
+ *
+ * One lamp does the work. It hangs on the landing, behind him and to his
+ * side, and its light comes through the doorway and nowhere else: along the
+ * boards, round his edge, and past him as his shadow.
  *
  * Metres, with the raccoon standing at the origin and facing the camera.
  */
 export const STAGE_HOME = {
+  /** The landing's light as it comes through the door. */
+  light: {
+    /** Where it stands for what it lights and shades in the hall. */
+    from: [2.35, 2.75, -3.35] as const,
+    colour: '#ffb765',
+    /**
+     * On the boards and the boxes. On him it is only a breath: a hard light
+     * from straight behind lights the turned-under tips of his fur, which
+     * show as a dotted line round every tuft. His edge is `onHim.rim`.
+     */
+    onSet: 6.4,
+    onRaccoon: 0.8,
+    /** The cone it is cast in, and the size of its one shadow map. */
+    angle: 0.86,
+    shadowMap: 1024,
+    softness: 3,
+  },
+  /**
+   * The studio's four lights as they are in this hall: the front of him goes
+   * from the lamp's warmth on one side to the evening's blue on the other.
+   */
+  onHim: {
+    ambient: { sky: '#eef0ff', ground: '#c99a68', intensity: 2.35 },
+    key: { colour: '#ffe1b4', intensity: 3.1, position: [3.0, 2.7, 2.3] as const },
+    rim: { colour: '#ffb765', intensity: 3.4, position: [3.4, 2.0, -0.55] as const },
+    kicker: { colour: '#6f8dff', intensity: 1.9, position: [-3.2, 1.6, -0.35] as const },
+  },
+  /** What moves in the hall besides him. Metres, seconds and radians. */
+  alive: {
+    dust: {
+      count: 60,
+      size: 2.6,
+      strength: 0.75,
+      from: [-0.95, 0.1, -1.2] as const,
+      to: [1.15, 1.7, -0.25] as const,
+    },
+    glow: { size: 1.5, strength: 0.55, swell: 0.035, rate: 1.7 },
+    box: { first: 3.2, every: 8.5, for: 0.9, twist: 0.07, tilt: 0.035, hop: 0.016 },
+  },
+  /** What the hall has of its own: evening blue from above, warmth off the boards. */
+  hall: {
+    sky: '#5f76c4',
+    ground: '#8a5a34',
+    ambient: 0.5,
+    /** The soft light on this side of the wall, from beside the lens. */
+    fill: '#ffe2bd',
+    fillFrom: [1.4, 2.2, 3.2] as const,
+    fillStrength: 0.42,
+  },
+  /** The landing: a warm globe in its own small room. */
+  landing: {
+    lamp: [0.86, 1.74, -2.5] as const,
+    lampRadius: 0.1,
+    lampColour: '#fff1cf',
+    glow: '#ffc06a',
+    ambient: 0.22,
+    strength: 2.7,
+    wall: '#e3bf8c',
+    left: -0.2,
+    right: 1.95,
+    back: -5.5,
+    ceiling: 3.1,
+  },
+  /** The flight up: its first riser, one step, and how many are drawn. */
+  stair: {
+    left: 0.86,
+    width: 1.0,
+    z: -2.95,
+    rise: 0.17,
+    going: 0.27,
+    steps: 9,
+    tread: '#a56f3c',
+    riser: '#f1e3ca',
+    runner: '#26386f',
+    runnerWidth: 0.62,
+    rail: '#5a3216',
+    post: '#f1e3ca',
+    railHeight: 0.78,
+  },
   wall: {
     z: -1.45,
+    thick: 0.12,
     width: 14,
     height: 4.2,
-    colour: '#1b2a57',
-    high: '#0d1730',
-    glow: '#ffcf7a',
+    colour: '#2b3f7d',
     /** The dado rail's height, and the width of a panel under it. */
     dado: 0.98,
     panel: 0.62,
   },
-  skirting: { height: 0.14, depth: 0.04, colour: '#d9d2c4' },
-  /** The open doorway: its middle, width and height, and the light in it. */
+  skirting: { height: 0.14, depth: 0.04, colour: '#4a5fa3' },
+  /** The open doorway: its middle, width and height, and its joinery. */
   door: {
     x: 0.92,
     width: 0.92,
     height: 2.06,
     frame: 0.09,
-    frameColour: '#efe8da',
-    light: '#ffe2a3',
-    lightLow: '#ffb84d',
-    /** The landing's woodwork against its light: the rail and the boards. */
-    deep: '#7a4a1c',
-    leaf: '#22366c',
+    frameColour: '#fff0d6',
+    leaf: '#31478a',
     handle: '#ffc02e',
   },
   floor: {
     size: 14,
-    plank: 0.16,
+    plank: 0.13,
     board: 1.35,
-    light: '#a9763f',
-    dark: '#7a4f27',
-    seam: '#3f2812',
-    /** How far the door's light reaches across the boards, and its warmth. */
-    spill: 2.6,
-    spillColour: '#ffd9a0',
-    /** The room falls away into ink beyond this many metres from him. */
-    falloff: 2.5,
-    shade: '#0d1730',
+    light: '#a8713d',
+    dark: '#74481f',
+    /** How much the boards shine back at the lens where the light falls. */
+    shine: 0.5,
   },
-  /** His boxes: middle on the floor, size, and a turn in radians. */
+  /** The dark under his feet. Warm: it is on oak. */
+  contact: { colour: '#170b04', strength: 1 },
+  mat: {
+    at: [0.68, -0.86],
+    size: [0.54, 0.34],
+    colour: '#8d6a3f',
+    edge: '#2a1c10',
+    words: 'WIPE PAWS',
+  },
+  /** His boxes: middle on the floor, size, a turn in radians, and what he wrote on it. */
   boxes: [
-    { at: [-0.98, -0.78], size: [0.56, 0.5, 0.5], turn: 0.22 },
-    { at: [-1.02, -0.8], size: [0.42, 0.34, 0.4], turn: -0.16, on: 0.5 },
-    { at: [-0.5, -1.1], size: [0.36, 0.3, 0.34], turn: 0.5 },
-    { at: [-2.1, -0.9], size: [0.6, 0.44, 0.5], turn: -0.3 },
-    { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: 0.4 },
-    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: -0.2, on: 0.4 },
+    { at: [-0.71, -0.74], size: [0.52, 0.42, 0.44], turn: 0.12, words: 'KITCHEN?' },
+    {
+      at: [-0.76, -0.76],
+      size: [0.4, 0.27, 0.36],
+      turn: -0.1,
+      on: 0.42,
+      words: 'SOCKS',
+      occupied: true,
+    },
+    { at: [-0.56, -1.14], size: [0.36, 0.46, 0.34], turn: 0.1, words: '' },
+    { at: [-2.1, -0.9], size: [0.6, 0.44, 0.5], turn: -0.3, words: 'NOT MINE' },
+    { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: -0.4, words: 'MISC.' },
+    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: 0.2, on: 0.4, words: '' },
   ],
-  card: '#c79a63',
-  cardShade: '#a67c4b',
-  tape: '#ead9ae',
+  /** What he did it with, still on the boards: a roll of tape and the marker. */
+  roll: { at: [-0.62, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
+  pen: { at: [-0.42, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },
+  /** The timber the hooks are screwed to. */
+  rail: { at: [-0.78, 1.7, -1.44], size: [0.74, 0.1, 0.022], colour: '#a8713d' },
+  card: '#c0925a',
+  tape: '#ecdcae',
+  ink: '#3a2412',
+  /** Our own models, by gallery name: where they stand and how tall or wide they are. */
+  props: {
+    hooks: { model: 'kit-hall-coat-hooks', at: [-0.74, 1.62, -1.43], width: 0.6, turn: 0 },
+    plant: {
+      model: 'kit-living-plant-calathea',
+      at: [-0.54, 0.46, -1.14],
+      height: 0.44,
+      turn: 0.6,
+    },
+    stand: { model: 'kit-hall-umbrella-stand', at: [1.62, 0, -1.2], height: 0.62, turn: 0.3 },
+  },
+  /** Somebody's coat, on the second hook: where it hangs from, and how long it is. */
+  coat: { at: [-0.84, 1.67, -1.4], length: 0.72, colour: '#a8452f' },
   /** A lamp already plugged in, out where a wide screen can see it. */
   lamp: { x: -2.75, z: -1.05, height: 1.5, shade: '#ffd27a', pole: '#2a3a6e' },
 } as const;

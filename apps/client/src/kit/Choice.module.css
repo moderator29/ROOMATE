@@ -47,8 +47,15 @@
   white-space: nowrap;
 }
 
+/* Chosen: the tile lifts off the row in a ring of gold. The faces round it stay as they were. */
 .tall.on {
-  box-shadow: 0 0 0 3px var(--rm-gold-500);
+  background: var(--rm-surface-lifted);
+  box-shadow:
+    0 0 0 2px var(--rm-surface),
+    0 0 0 4.5px var(--rm-gold-500),
+    var(--rm-e-3);
+  color: var(--rm-text);
+  transform: translateY(-3px);
 }
 
 .tick {
@@ -82,7 +89,7 @@
   background: var(--rm-quiet-press);
 }
 
-.on {
+.choice.on:not(.tall) {
   background: var(--rm-fill);
   color: var(--rm-on-fill);
 }

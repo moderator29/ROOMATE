@@ -17,13 +17,24 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { BufferAttribute, BufferGeometry, MathUtils, Mesh, Vector3, type Group } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  MathUtils,
+  Mesh,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Vector3,
+  type Group,
+} from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
+  CHARACTER_LIGHT,
   EXPRESSIONS,
   FACE_RIGS,
   STAGE_GREETING,
   STAGE_GREETING_SECONDS,
+  STAGE_HOME,
   type Expression,
   STAGE_FACING,
   standClipFor,
@@ -50,6 +61,7 @@ import { WornItems } from '../WornItems.tsx';
 import { useFramesUntil } from './useFramesUntil.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
+import { CALM } from './calm.ts';
 import { MoveInSet } from './MoveInSet.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
 import { tuneCharacterMaterials } from './characterMaterial.ts';
@@ -111,10 +123,6 @@ const LENS = {
     (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
 } as const;
 
-/** A player who has asked for less motion gets him standing, with no drop. */
-const CALM =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** How finely, and how far, the camera steps back to clear a screen's keys. */
 const HEADROOM_STEP = 1.02;
 const HEADROOM_STEPS = 40;
@@ -130,19 +138,30 @@ const HEADROOM_STEPS = 40;
  */
 function Framing({
   headroom = 0,
+  footroom = 0,
   onFramed,
 }: {
   readonly headroom?: number | undefined;
+  readonly footroom?: number | undefined;
   readonly onFramed?: ((topPx: number) => void) | undefined;
 }): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
-    const aspect = size.height > 0 ? size.width / size.height : 1;
+    /* What a screen lays over the foot of the stage is not his to stand in. */
+    const room = Math.max(1, size.height - footroom);
+    const aspect = size.width / room;
     const target = CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine;
     const crown = new Vector3();
-    let back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
+    let back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect) * (size.height / room);
+    if (camera instanceof PerspectiveCamera) {
+      if (footroom > 0) {
+        /* The picture is slid up, not tilted: he stays square to the lens. */
+        const slide = (footroom - headroom) / 2;
+        camera.setViewOffset(size.width, size.height, 0, slide, size.width, size.height);
+      } else camera.clearViewOffset();
+    }
     let topPx = 0;
     /*
      * A screen may keep keys over the top of the stage. The camera steps back
@@ -161,7 +180,7 @@ function Framing({
     onFramed?.(topPx);
     /* A still stage drew its frame before the camera moved. */
     invalidate();
-  }, [camera, size.width, size.height, invalidate, headroom, onFramed]);
+  }, [camera, size.width, size.height, invalidate, headroom, footroom, onFramed]);
   return null;
 }
 
@@ -255,6 +274,10 @@ function Model({
 
   useEffect(() => {
     tuneCharacterMaterials(scene, renderer, characterId);
+    /* His long shadow, where the place has a lamp to throw it. */
+    scene.traverse((child) => {
+      if (child instanceof Mesh) child.castShadow = true;
+    });
     const rig = FACE_RIGS[characterId];
     face.current = rig === undefined ? null : installFace(scene, rig, characterId);
     faceDriver.current =
@@ -420,10 +443,12 @@ function Model({
 export type StagePlace = 'home';
 
 function Studio({
+  characterId,
   settle,
   set,
   place,
 }: {
+  readonly characterId: CharacterId;
   readonly settle: Settle;
   readonly set: StageSet | undefined;
   readonly place: StagePlace | undefined;
@@ -437,9 +462,12 @@ function Studio({
   if (place === 'home') {
     return (
       <>
-        <StudioLights />
+        <StudioLights
+          rig={STAGE_HOME.onHim}
+          exposure={CHARACTER_LIGHT.grade.exposure[characterId] ?? 1}
+        />
         <MoveInSet />
-        <StudioGround settle={settle} pool={false} set="ink" />
+        <StudioGround settle={settle} pool={false} shadow={STAGE_HOME.contact} />
       </>
     );
   }
@@ -479,6 +507,11 @@ export interface RaccoonStageProps {
    */
   readonly headroom?: number | undefined;
   /**
+   * What a screen lays over the foot of the stage, in CSS pixels: his feet
+   * stay above it, and the floor runs on underneath.
+   */
+  readonly footroom?: number | undefined;
+  /**
    * Where the top of him was framed, in CSS pixels from the canvas's top
    * edge. Pass a stable function: it is called again whenever it changes.
    */
@@ -504,6 +537,7 @@ export function RaccoonStage({
   onStats,
   onSeated,
   headroom,
+  footroom,
   onFramed,
   set,
   place,
@@ -518,6 +552,8 @@ export function RaccoonStage({
       camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
+      /* Only a built place has a lamp that casts: elsewhere there is no shadow pass at all. */
+      shadows={place === undefined ? false : { type: PCFShadowMap }}
       flat
       frameloop={animated ? 'always' : 'demand'}
       onCreated={({ camera }) => {
@@ -525,8 +561,8 @@ export function RaccoonStage({
       }}
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
-      <Framing headroom={headroom} onFramed={onFramed} />
-      <Studio settle={settle} set={set} place={place} />
+      <Framing headroom={headroom} footroom={footroom} onFramed={onFramed} />
+      <Studio characterId={characterId} settle={settle} set={set} place={place} />
       {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
       {/* His own wait: while a new raccoon's file loads, the set he walks into stays up. */}
       <Suspense fallback={null}>

@@ -28,9 +28,8 @@
 }
 
 .plate {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
 }
 
 .top {
@@ -53,15 +52,32 @@
   gap: var(--rm-sp-2);
 }
 
-/* Who he is, set wide under the stage. */
+/*
+ * Who he is, set wide on the boards in front of him. The floor goes to the
+ * ink of the choices under it, so the hall has no bottom edge.
+ */
 .caption {
+  position: relative;
   flex: none;
-  padding: var(--rm-sp-3) calc(var(--rm-gutter) - var(--rm-sp-2)) 0;
+  margin-top: auto;
+  padding: var(--rm-sp-12) var(--rm-gutter) var(--rm-sp-1);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--rm-surface) 58%, transparent) 38%,
+    color-mix(in srgb, var(--rm-surface) 88%, transparent) 66%,
+    var(--rm-surface) 98%
+  );
+  pointer-events: none;
   animation: named var(--rm-dur-base) var(--rm-ease-out) both;
 }
 
 .count {
   composes: label from '../kit/type.module.css';
+}
+
+/* Named through the caption, so the colour outranks the type scale's own. */
+.caption .count {
   color: var(--rm-earned);
 }
 
@@ -71,6 +87,9 @@
 
 .tagline {
   composes: body from '../kit/type.module.css';
+}
+
+.caption .tagline {
   color: var(--rm-text-soft);
 }
 
@@ -93,7 +112,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 164px;
+  height: 150px;
   padding: var(--rm-sp-3) 0;
   animation: arrive var(--rm-dur-base) var(--rm-ease-out) both;
 }

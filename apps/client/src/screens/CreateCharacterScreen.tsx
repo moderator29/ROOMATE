@@ -52,7 +52,7 @@ import {
   Tabs,
 } from '../kit/index.ts';
 import { tap } from '../ui/haptics.ts';
-import { useIsRoomy } from '../ui/useMediaQuery.ts';
+import { useIsRoomy, useMediaQuery } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
@@ -101,6 +101,14 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>): Draft {
  * row (12 px in, 44 px tall) and 12 px of clear air under it.
  */
 const KEYS_CLEAR = 68;
+/**
+ * Upright, who he is stands over the foot of the stage: the count, the name
+ * and the line under it, and a hand's width of floor above them. The boards
+ * run on underneath into the ink of the choices.
+ */
+const NAME_CLEAR = 136;
+/** One column: everything the stylesheet does not put side by side. */
+const COLUMN_QUERY = '(max-width: 999px) and (min-height: 561px)';
 
 export function CreateCharacterScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -111,6 +119,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
   const welcomeStep = useWelcomeStep();
   const roomy = useIsRoomy();
+  const column = useMediaQuery(COLUMN_QUERY);
 
   const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
   const [history, setHistory] = useState(() => createHistory(openingDraft(useProfile.getState())));
@@ -298,6 +307,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
             worn={worn}
             build={build}
             headroom={KEYS_CLEAR}
+            footroom={column ? NAME_CLEAR : undefined}
             ground="ink"
             place="home"
             className={styles.hero}
@@ -309,7 +319,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               <IconButton
                 icon={ArrowLeft}
                 label={t('nav.back')}
-                variant="secondary"
+                variant="glass"
                 feedback="cancel"
                 onClick={() => {
                   back('home');
@@ -319,7 +329,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               <IconButton
                 icon={Undo2}
                 label={t('create.action.undo')}
-                variant="secondary"
+                variant="glass"
                 disabled={!canUndo(history)}
                 onClick={() => {
                   setHistory((current) => undo(current));
@@ -328,21 +338,21 @@ export function CreateCharacterScreen(): React.JSX.Element {
               />
             </div>
             {roomy ? (
-              <Button icon={Shuffle} onClick={surprise} testId="create-randomise">
+              <Button variant="glass" icon={Shuffle} onClick={surprise} testId="create-randomise">
                 {CREATE_COPY.surprise}
               </Button>
             ) : (
               <IconButton
                 icon={Shuffle}
                 label={CREATE_COPY.surprise}
-                variant="secondary"
+                variant="glass"
                 onClick={surprise}
                 testId="create-randomise"
               />
             )}
           </header>
         </div>
-        {/* Who he is, under his feet and never over them. Keyed, so a new raccoon's name arrives. */}
+        {/* Who he is, on the boards in front of his feet and never over them. Keyed, so a new raccoon's name arrives. */}
         <div className={styles.caption} key={characterId} aria-live="polite">
           <p className={styles.count}>
             {t('create.count', {

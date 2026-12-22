@@ -4243,6 +4243,7 @@ Builds the entry above. What was decided, and why.
 - **A body that arrives already in bed is not cut until its model has finished fading in**, and getting up puts a material back only if the mesh still wears the bed's copy. The cut used to be taken from the see-through copies a late model fades in with (`ModelBoundary`), so anybody born asleep (a roommate in bed when the player walks in) got up invisible.
 - **A scene's own `sleep-bed` clip is ignored in a staged bed**, where it would lay the old pose inside the new one. The clip stays for the films that play it away from a bed frame.
 - `tools/dev/shoot-sequence.ts` and `?motion=` (`apps/client/src/dev/MotionStage.tsx`) are how any action is judged from now on: one raccoon, one object, the page's own clock, tiled stills.
+
 ## 22 December 2026: navigation becomes five places
 
 Decided by the coordinator under the founder's delegation ("any big decisions please think of the best way that help the platform").
@@ -4369,3 +4370,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: creation's hall is lit by one lamp (lane `design`)
+
+- **The hall is a real set with one real shadow.** A lamp on the landing lights it through the doorway; the wall, the boxes and the raccoon stand in that light, so the bright shape on the boards is the door's and the long dark one is his. Why: light that was painted on never reached him, and the picture had no direction. One 1024 shadow map, and only a stage with a built place has it.
+- **The set has its own lighting function** (`moveInMaterial.ts`), apart from the scene's lights. Why: those are measured against the approved sheets, and the set must neither change them nor be washed out by them.
+- **A raccoon's edge light comes from beside him, never from straight behind.** Lit from behind, the turned-under tips of his fur show as a dotted line round every tuft.
+- **Keys over a stage are glass** (`variant="glass"`), a chosen tile is lifted ink in a gold ring, and a tab's bar is gold.

@@ -58,12 +58,17 @@ export interface RaccoonStageProps {
   readonly facing?: number | undefined;
   /** Height and build, as the player set them. */
   readonly build?: CharacterBuild | undefined;
-  /** Layout only: the stage fills whatever box this gives it. */
   /**
    * Keys the screen keeps over the top of the stage: the top of him stays
    * this many pixels under the stage's top edge (read back as `data-top`).
    */
   readonly headroom?: number | undefined;
+  /**
+   * What the screen lays over the foot of the stage, in pixels: his feet
+   * stay above it and the floor runs on underneath.
+   */
+  readonly footroom?: number | undefined;
+  /** Layout only: the stage fills whatever box this gives it. */
   readonly className?: string | undefined;
   readonly testId?: string | undefined;
 }
@@ -93,6 +98,7 @@ export function RaccoonStage({
   facing,
   build,
   headroom,
+  footroom,
   className,
   testId,
 }: RaccoonStageProps): React.JSX.Element {
@@ -152,7 +158,10 @@ export function RaccoonStage({
   }, []);
 
   const portrait = (
-    <span className={styles.portrait}>
+    <span
+      className={styles.portrait}
+      style={footroom === undefined ? undefined : { paddingBottom: footroom }}
+    >
       <Portrait characterId={characterId} cut="body" size="fill" label={name} />
     </span>
   );
@@ -213,6 +222,7 @@ export function RaccoonStage({
                 worn={outfit}
                 onSeated={landed}
                 headroom={headroom}
+                footroom={footroom}
                 onFramed={framed}
                 set={plate ? ground : undefined}
                 place={place}

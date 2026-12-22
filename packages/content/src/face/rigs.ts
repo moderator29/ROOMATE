@@ -150,7 +150,7 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   cryptodegen: {
     eye: { x: 0.15, y: 0.635, rx: 0.05, ry: 0.045, style: 'hidden', iris: 0x3a2418, lid: 0x272224 },
     lens: { x: 0.16, y: 0.635, rx: 0.14, ry: 0.065, colour: 0x272224 },
-    brow: { x: 0.16, y: 0.72, colour: 0x383539 },
+    brow: { x: 0.15, y: 0.745, colour: 0x383539 },
     nose: { y: 0.576, rx: 0.048, ry: 0.026 },
     mouth: { y: 0.47, halfWidth: 0.11, muzzle: 0xd8cfd1, sculpted: true },
     neutral: { mouthCurve: 0.95, mouthOpen: 0.75, teeth: 1, mouthWidth: 1.05 },
@@ -180,9 +180,11 @@ export const FACE_RIGS: Partial<Readonly<Record<CharacterId, FaceRig>>> = {
   gymbro: {
     eye: { x: 0.14, y: 0.6, rx: 0.045, ry: 0.04, style: 'hidden', iris: 0x3a2418, lid: 0x49261c },
     lens: { x: 0.15, y: 0.595, rx: 0.12, ry: 0.055, colour: 0x49261c },
-    brow: { x: 0.15, y: 0.665, colour: 0x632518 },
+    brow: { x: 0.15, y: 0.63, colour: 0x3d140c },
     nose: { y: 0.545, rx: 0.047, ry: 0.025 },
     mouth: { y: 0.488, halfWidth: 0.09, muzzle: 0xf6c2a9 },
+    /* His headband. */
+    hat: 0xc1000d,
     neutral: { mouthCurve: 0.4 },
     /* All teeth, all the time: a grin, a grimace and a war cry are the same mouth. */
     expressions: {

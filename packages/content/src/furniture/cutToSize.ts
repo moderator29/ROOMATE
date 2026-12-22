@@ -14,6 +14,7 @@
 
 import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
 import { REST } from '../interactions.js';
+import { KIND_POINTS } from '../points/kindPoints.js';
 
 const { cut } = REST.seat;
 const { cutFor } = REST;
@@ -71,9 +72,18 @@ function standsOn(thing: InteriorObjectDef, base: InteriorObjectDef): boolean {
   return Math.abs(across) <= base.width / 2 && Math.abs(through) <= base.depth / 2;
 }
 
+/** A chair whose place gives it no seat of its own is sat on where its kind says. */
+function kindSeat(piece: InteriorObjectDef): InteriorObjectDef['restAt'] {
+  const def = piece.kind === 'chair' ? KIND_POINTS.chair?.[0] : undefined;
+  if (def?.surfaceY === undefined) return undefined;
+  const { x, z, rotation } = piece;
+  return [{ x, z, surfaceY: def.surfaceY, facing: rotation + def.facing, pose: 'sit' }];
+}
+
 function cutPiece(piece: InteriorObjectDef): InteriorObjectDef {
   const rested = RESTED[piece.kind];
-  const was = piece.restAt?.[0]?.surfaceY;
+  const restAt = piece.restAt ?? kindSeat(piece);
+  const was = restAt?.[0]?.surfaceY;
   const top = TOPS[piece.kind];
   const tall =
     rested !== undefined && was !== undefined ? rested / was : (top ?? piece.height) / piece.height;
@@ -93,10 +103,10 @@ function cutPiece(piece: InteriorObjectDef): InteriorObjectDef {
     ...drawIn(piece.x, piece.z),
     depth: piece.depth * deep,
     height: piece.height * tall,
-    ...(piece.restAt === undefined
+    ...(restAt === undefined
       ? {}
       : {
-          restAt: piece.restAt.map((anchor) => ({
+          restAt: restAt.map((anchor) => ({
             ...anchor,
             ...drawIn(anchor.x, anchor.z),
             surfaceY: anchor.surfaceY * tall,

@@ -161,7 +161,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   float t = roomateFaceE.w;
 
   // ---- Mouth: the painted one is covered with the muzzle round it first.
-  float hw = roomateFaceMouth.y * roomateFaceC.w;
+  float suck = roomateFaceG.z;
+  float hw = roomateFaceMouth.y * roomateFaceC.w * (1.0 - 0.45 * suck);
   float my = roomateFaceMouth.x;
   float noseBottom = roomateFaceMouth.z - roomateFaceMouth.w;
   vec2 eraseR = vec2(roomateFaceMouth.y * ${n(eraseWide)}, roomateFaceMouth.y * ${n(eraseTall)});
@@ -252,17 +253,21 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // The lower lip catches the light along its top: it is a lip, with a front to it.
   float lowerLit = roomateCover(max(abs(p.y - (lowerY - thick * 0.55)) - thick * 0.22, withinOpen + ow * 0.2), px, thick * 0.3) * step(0.08, open);
   col = mix(col, col * 1.16 + vec3(0.02, 0.0, 0.0), lowerLit * 0.5 * mask);
-  // Drinking: the lips push out into a small ring round the rim, lit on top and shaded under,
-  // and each cheek beside them falls into a soft hollow.
-  float suck = roomateFaceG.z;
+  // Drinking: the lips push out into a small ring round the rim, lit on top and shaded under
+  // and at its sides, and each cheek beside them falls into a soft hollow.
   if (suck > 0.01) {
-    vec2 pr = vec2(roomateFaceMouth.y * 0.42, roomateFaceMouth.y * 0.3);
+    float m = roomateFaceMouth.y;
     vec2 pq = p - vec2(0.0, my);
-    float pout = roomateCover(roomateEllipse(pq, pr), px, pr.y * 0.35) * (1.0 - lips);
-    col = mix(col, col * (0.86 + 0.24 * smoothstep(-pr.y, pr.y, pq.y)) + vec3(0.03, 0.006, 0.006), pout * suck * mask);
-    vec2 hollow = vec2(ax - roomateFaceMouth.y * 1.25, p.y - my - roomateFaceMouth.y * 0.12);
-    float hollowIn = roomateCover(roomateEllipse(hollow, vec2(roomateFaceMouth.y * 0.3, roomateFaceMouth.y * 0.5)), px, roomateFaceMouth.y * 0.28);
-    col = mix(col, col * 0.74, hollowIn * suck * mask);
+    vec2 pr = vec2(m * 0.5, m * 0.42);
+    float ringD = roomateEllipse(pq, pr);
+    float around = roomateCover(ringD - m * 0.08, px, m * 0.12) * (1.0 - roomateCover(ringD, px, m * 0.08));
+    float pout = roomateCover(ringD, px, m * 0.08) * (1.0 - lips);
+    float up = smoothstep(-pr.y, pr.y, pq.y);
+    col = mix(col, col * 0.55, around * mix(1.0, 0.45, up) * suck * mask);
+    col = mix(col, col * vec3(1.0, 0.82, 0.8) * mix(0.72, 1.22, up), pout * suck * mask);
+    vec2 hollow = vec2(ax - m * 1.35, pq.y - m * 0.1 + (ax - m * 1.35) * 0.5);
+    float hollowIn = roomateCover(roomateEllipse(hollow, vec2(m * 0.34, m * 0.75)), px, m * 0.3);
+    col = mix(col, col * 0.5, hollowIn * suck * mask);
   }
   col = mix(col, ownMouth, roomateFaceFixed.w);
   rough = mix(rough, ownRough, roomateFaceFixed.w);
@@ -393,6 +398,11 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float yc = roomateFaceBrow.y + roomateFaceB.w * roomateFaceEye.w * ${n(browLift)} * move
       - roomateFaceC.x * roomateFaceEye.w * ${n(browTilt)} * move * tb
       + roomateFaceEye.w * 0.22 * (1.0 - tb * tb);
+    // Pressed down hard, a brow comes to rest on the top of the frame with its slant kept: never drawn over the lens.
+    float slant = abs(roomateFaceC.x * roomateFaceEye.w * ${n(browTilt)} * move);
+    float lowest = roomateFaceBrow.y + roomateFaceB.w * roomateFaceEye.w * ${n(browLift)} * move - slant;
+    float rest = min(lensTop + roomateFaceBrow.w * 0.5, roomateFaceBrow.y - roomateFaceBrow.w * 0.3);
+    yc += max(rest - lowest, 0.0) * hasLens;
     float w = roomateFaceBrow.w * (1.0 - 0.4 * (tb + 1.0) * 0.5) * (0.6 + 0.4 * sqrt(max(1.0 - tb * tb, 0.0)));
     float d = max(abs(p.y - yc) - w * 0.5, abs(xb) - L * 0.5) + fur * 0.005;
     // Behind shades the brow is bigger, so its edge is softer: fur, not paint.

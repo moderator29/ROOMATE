@@ -49,7 +49,6 @@ const personSized = ({ cushionM, backM, lipM }: SeatMeasure): boolean =>
 /** Place and kind, built before the ruling and still to be recut by whoever owns the place. */
 const TO_RECUT: readonly string[] = [
   'block-a/tern-house sofa',
-  'block-i/the-mend waiting-bench',
   'f12/12a armchair',
   'f12/12a chair',
   'f12/12a sofa',
@@ -58,19 +57,11 @@ const TO_RECUT: readonly string[] = [
   'fern-close/glasshouse armchair',
   'fern-close/glasshouse chair',
   'fern-close/number-9 chair',
-  'motor-row/keyturn-motors chair',
-  'motor-row/keyturn-motors sofa',
-  'motor-row/short-lease-glasswharf chair',
-  'motor-row/short-lease-glasswharf sofa',
   'number-4/f0 armchair',
   'number-4/f0 chair',
   'number-4/f0 sofa',
   'number-4/f1 chair',
   'number-4/f1 sofa',
-  'plaza-block/forkyard chair',
-  'plaza-block/glasswharf-plaza park-bench',
-  'terminal-block/riverside-international gate-seats',
-  'tower-quay/keyhole-lettings chair',
 ];
 
 describe('the measure of a seat', () => {

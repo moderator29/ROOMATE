@@ -133,3 +133,54 @@ export const STREET_SCENE: StreetSceneDef = {
     pause(1200),
   ],
 };
+
+/**
+ * Who plays it on the street of the game. The film's five live in the flat,
+ * and are up there while this goes round and round outside; one of them is
+ * the player. So the street's own people have the same bad morning.
+ */
+const PASSING_CAST: Readonly<Record<string, CharacterId>> = {
+  gymbro: 'techbro',
+  nightowl: 'student',
+  billpayer: 'banker',
+  boss: 'influencer',
+  freeloader: 'musician',
+};
+/** Takes the place of whichever of them the player is. */
+const PASSING_SPARE: CharacterId = 'server';
+
+/** The same scene with nobody in it the player knows, and not the player. */
+export function streetScenePassing(player: CharacterId): StreetSceneDef {
+  const played = (who: CharacterId): CharacterId => {
+    const by = PASSING_CAST[who] ?? who;
+    return by === player ? PASSING_SPARE : by;
+  };
+  const named = <T>(spots: Readonly<Record<string, T>>): Record<string, T> =>
+    Object.fromEntries(
+      Object.entries(spots).map(([key, spot]) => {
+        const [where, who] = key.split('#');
+        return [who === undefined ? key : `${String(where)}#${played(who as CharacterId)}`, spot];
+      }),
+    );
+  const { roles, cast, marks, entrances } = STREET_SCENE;
+  return {
+    ...STREET_SCENE,
+    roles: {
+      culprit: played(roles.culprit),
+      owner: played(roles.owner),
+      witness: played(roles.witness),
+      authority: played(roles.authority),
+      bystander: played(roles.bystander),
+    },
+    cast: cast.map((one) => ({ ...one, character: played(one.character) })),
+    marks: named({
+      ...marks,
+      /* He walks off between these two, and some of the street's heads are wider than the film's. */
+      'room:chat#boss': { x: -7.4, z: Z - 0.4, facingDeg: 270 },
+      'room:chat#freeloader': { x: -7.2, z: Z + 0.72, facingDeg: 250 },
+    }),
+    entrances: Object.fromEntries(
+      Object.entries(entrances ?? {}).map(([who, spot]) => [played(who as CharacterId), spot]),
+    ),
+  };
+}

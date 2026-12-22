@@ -227,6 +227,38 @@ function underHim(thing: Standing): boolean {
   return keptAt !== null && Math.hypot(thing.x - keptAt.x, thing.z - keptAt.z) < reachOf(thing);
 }
 
+/** Everybody else who is sat or lying down, and where: each one's own rig says so. */
+const sitters = new Map<object, { readonly x: number; readonly z: number }>();
+
+/** Name the spot somebody other than the player is sat on, or null once he is up. */
+export function keepSeatOf(
+  who: object,
+  spot: { readonly x: number; readonly z: number } | null,
+): void {
+  if (spot === null) sitters.delete(who);
+  else sitters.set(who, spot);
+}
+
+/** How far past the edge of a seat somebody on it may be, in metres: he sits forward, his knees clear of it. */
+const SAT_ON_EDGE_M = 0.12;
+
+/** Whether somebody sits on the piece: take it away and he sits on nothing. */
+function satOn(thing: Standing): boolean {
+  if (sitters.size === 0 || thing.hung) return false;
+  const cos = Math.cos(thing.turn);
+  const sin = Math.sin(thing.turn);
+  for (const { x, z } of sitters.values()) {
+    const dx = x - thing.x;
+    const dz = z - thing.z;
+    if (
+      Math.abs(dx * cos - dz * sin) <= thing.halfWidth + SAT_ON_EDGE_M &&
+      Math.abs(dx * sin + dz * cos) <= thing.halfDepth + SAT_ON_EDGE_M
+    )
+      return true;
+  }
+  return false;
+}
+
 /** Register a piece. `show` is called only when its opacity changes. Returns its unregister. */
 export function watchForeground(
   thing: Standing,
@@ -312,7 +344,12 @@ function wantedOpacity(
    * side (a sofa seen from behind, with him on it) he shows through it, and
    * a piece that cannot be seen through goes only if it hides him.
    */
-  if (!inUse || piece.thing.hung) return gone;
+  if (!inUse || piece.thing.hung) {
+    if (gone === 1 || !satOn(piece.thing)) return gone;
+    /* A friend sits on it: he is not left on the air, and it is seen through only where it hides the player. */
+    const hides = coveredShare(piece.thing, eye, focus) > CAMERA_FOREGROUND.coverSatOn;
+    return piece.ghosts && hides ? CAMERA_FOREGROUND.inUse : 1;
+  }
   const over =
     strength > 0.5 &&
     piece.thing.top > keptBodyY + CAMERA_FOREGROUND.inUseRise &&

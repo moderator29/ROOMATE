@@ -536,6 +536,7 @@ export function StreetScene({
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
           <StreetStory
+            player={characterId}
             {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
             onPose={(pose) => {
               staged.current = pose.actors.filter((a) => a.onStage);

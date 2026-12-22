@@ -21,7 +21,7 @@ import {
   type Points,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { STREET_SCENE, WINTER } from '@roomate/content';
+import { STREET_SCENE, WINTER, streetScenePassing, type CharacterId } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
 import { blockScene, type StagePose } from '../../comedy/gate/blocking.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
@@ -227,14 +227,21 @@ void main() {
 }
 
 export function StreetStory({
+  player,
   onPose,
   time,
 }: {
+  /** Whoever the player is: nobody on the pavement has their face, or their flatmates'. */
+  readonly player: CharacterId;
   readonly onPose?: (pose: StagePose, t: number) => void;
   /** The film's clock, when a film is being made; the story loops on its own otherwise. */
   readonly time?: () => number;
 }): React.JSX.Element {
-  const scene = STREET_SCENE;
+  const directed = time !== undefined;
+  const scene = useMemo(
+    () => (directed ? STREET_SCENE : streetScenePassing(player)),
+    [directed, player],
+  );
   const { blocking, fallAt, moments } = useMemo(() => {
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
     const fall = laid.directions.find((d) => d.beat === 'fall');

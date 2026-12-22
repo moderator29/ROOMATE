@@ -12,25 +12,35 @@ import {
   DUPLEX_GROUND,
   FLAT_3B,
   GLASSHOUSE,
+  GLASSHOUSE_PLACE,
   type InteriorDef,
   NIGHT_HOME,
+  NUMBER_4_GROUND,
+  TERN_12A,
   TERN_HOUSE_12A,
 } from '@roomate/content';
 import { setDoorOpen } from '../game/doorSwing.ts';
 import { HouseScene } from '../scene/HouseScene.tsx';
+import { lampsOn } from '../world/visits/lampsOn.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 
 const STOCK = ['yoghurt-pot', 'fresh-milk', 'eggs-dozen', 'block-cheese', 'orange-fizz'];
 
-const HOMES: Readonly<Record<string, InteriorDef>> = {
-  glasshouse: GLASSHOUSE,
-  'number-4': DUPLEX_GROUND,
-  '12a': TERN_HOUSE_12A,
+interface FriendsHome {
+  readonly place: string;
+  readonly interior: InteriorDef;
+}
+
+const HOMES: Readonly<Record<string, FriendsHome>> = {
+  glasshouse: { place: GLASSHOUSE_PLACE, interior: GLASSHOUSE },
+  'number-4': { place: NUMBER_4_GROUND, interior: DUPLEX_GROUND },
+  '12a': { place: TERN_12A, interior: TERN_HOUSE_12A },
 };
 
 export function FlatSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
   const hour = Number(query.get('hour') ?? '20');
-  const asked = HOMES[query.get('home') ?? ''] ?? FLAT_3B;
+  const friends = HOMES[query.get('home') ?? ''];
+  const asked = friends?.interior ?? FLAT_3B;
   const cleared = query.get('clear') ?? '';
   const home = useMemo(() => {
     const away = cleared.split(',');
@@ -41,7 +51,12 @@ export function FlatSet({ query }: { readonly query: URLSearchParams }): React.J
     setDoorOpen('fridge', open ? 1 : 0);
   }, [open]);
   const night = hour < 6 || hour >= 18;
-  const look = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
+  const flat = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
+  /* A friend's home has its own lamps, the same ones the game lights. */
+  const look =
+    friends === undefined
+      ? flat
+      : (lampsOn(friends.place, friends.interior, hour).homeLight ?? DAY_HOME);
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <HouseScene

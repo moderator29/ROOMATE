@@ -171,7 +171,8 @@ function lampMaterial(): MeshStandardMaterial {
     vertexColors: true,
     roughness: 0.4,
     emissive: new Color('#ffeedd'),
-    emissiveIntensity: 0,
+    /* The night is in the shader below, which multiplies this: at nought no lamp ever lit. */
+    emissiveIntensity: 1,
   });
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms): void => {
     shader.uniforms['uKitNight'] = night;

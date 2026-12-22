@@ -12,7 +12,7 @@
  *   (all of them when `ids` is left out); `&way=1` picks a colourway and
  *   `&far=1` the light models; `&cols=6` sets the grid.
  * - `?view=window&name=fullbar` is a shop's window from the pavement, and with
- *   `&cam=near` at the glass in full models (aimed with `&x=`).
+ *   `&cam=near` at the glass in full models (`&side=left`, or the right).
  * - `?view=household&name=toilet` is a mug, slippers, basket, toilet, basin or sink,
  *   and with `&look=modern` the interior kit's.
  * - `?view=atlas` is the goods' label sheet, every label inked.
@@ -211,9 +211,10 @@ function windowView(): void {
     shapes.push(geometry);
     set.add(drawn);
   }
-  const x = Number(query.get('x') ?? 0);
-  if (near) aim(new Vector3(x + 0.3, 1.35, 3), new Vector3(x, 0.72, 0), 42);
-  else aim(new Vector3(0.8, 1.9, 7.4), new Vector3(0, 0.8, 0), 42);
+  /* Across the walk both sides of the door are in the picture; at the glass, one of them. */
+  const aside = query.get('side') === 'left' ? -1.05 : 1.05;
+  if (near) aim(new Vector3(aside + 0.25, 1.3, 2.9), new Vector3(aside, 0.72, 0), 50);
+  else aim(new Vector3(0.9, 1.9, 8.6), new Vector3(0, 0.8, 0), 44);
 }
 
 function bayView(): void {

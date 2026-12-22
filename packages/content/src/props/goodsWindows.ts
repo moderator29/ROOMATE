@@ -162,7 +162,7 @@ export const GOODS_WINDOW_BACK: Readonly<Record<GoodsWindowName, GoodsTone>> = {
   callbox: 'teal',
   'late-bloom': 'deepSage',
   'tumble-box': 'cobalt',
-  'well-kept': 'forest',
+  'well-kept': 'teal',
   'velvet-hour': 'plum',
   'dog-ear-books': 'walnut',
   'still-open': 'ink',

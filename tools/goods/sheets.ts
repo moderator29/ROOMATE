@@ -48,6 +48,7 @@ export const SHEETS: Readonly<Record<string, () => string[]>> = {
   windows: () =>
     GOODS_WINDOW_NAMES.flatMap((name) => [
       `window-${name}=view=window+name=${name}@${SIZE}`,
-      `window-${name}-near=view=window+name=${name}+cam=near@${SIZE}`,
+      `window-${name}-left=view=window+name=${name}+cam=near+side=left@${SIZE}`,
+      `window-${name}-right=view=window+name=${name}+cam=near@${SIZE}`,
     ]),
 };

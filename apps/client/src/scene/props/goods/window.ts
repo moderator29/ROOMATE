@@ -26,10 +26,13 @@ import {
   placeParts,
   type Vec3,
 } from '../shapes.tsx';
-import { LIT } from '../goodsShelving.ts';
+import { LIT, litBoard } from '../goodsShelving.ts';
 import { goodsPieces } from './index.ts';
 
 const { plinth, depth, board, gap, margin } = GOODS_WINDOW;
+
+/** What the board fades to at its foot, away from the light. */
+const SHADE = T.black;
 
 /** The width a thing takes when it is turned. */
 function wide({ id, turn = 0 }: GoodsShown): number {
@@ -69,8 +72,9 @@ export function windowParts(
 ): Part[] {
   const width = windowWidth(things);
   const parts: Part[] = [
-    box(T.charcoal, [0, plinth / 2, 0], [width, plinth, depth]),
+    box(T.black, [0, plinth / 2, 0], [width, plinth, depth]),
     box(T[back], [0, (plinth + board) / 2, -depth / 2 + 0.012], [width, board - plinth, 0.024]),
+    litBoard(T[back], SHADE, width, plinth, board, -depth / 2 + 0.025),
     box(T.oak, [0, board + 0.02, -depth / 2 + 0.07], [width, 0.04, 0.14]),
     box(LIT, [0, board - 0.006, -depth / 2 + 0.11], [width - 0.06, 0.012, 0.03], {
       surface: 'glow',
@@ -85,6 +89,9 @@ export function windowParts(
     const at: Vec3 = [x + room / 2, plinth + one.on, reach];
     x += room + gap;
     const fine = full.has(one);
+    /* A dark mat under it, so that it stands there: these cast no shadow. */
+    const mat = [room + 0.012, 0.003, Math.min(thick + 0.012, depth - 0.08)] as const;
+    parts.push(box(one.on > 0 ? T.walnut : T.graphite, [at[0], at[1] + 0.0005, at[2]], mat));
     if (one.on > 0) {
       const deep = Math.min(depth - 0.06, thick + 0.05);
       parts.push(box(T.taupe, [at[0], plinth + one.on / 2, at[2]], [room + 0.03, one.on, deep]));

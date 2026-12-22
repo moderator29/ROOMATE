@@ -64,10 +64,10 @@ export const PORTER = {
     stiff: 18,
     stiffLostEach: 1.9,
     leastStiff: 3.5,
-    damping: 2.6,
+    damping: 2.1,
     /** How hard an off-centre load pulls, and how hard a sudden run throws it. */
-    pull: 8.5,
-    shove: 0.1,
+    pull: 22,
+    shove: 0.26,
     /** Sideways metres for each metre up at which the lot goes. */
     limit: 0.36,
     /** Crates that stay in his paws when the rest go. */

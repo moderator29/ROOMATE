@@ -9,6 +9,7 @@ import {
   stepPorter,
   type PorterState,
 } from './porter.js';
+import { THUMBS, averagePorter } from './thumbs.testkit.js';
 import { handStep, newHand, replayGame, startRun, tickRun } from './kit.js';
 
 type Thumb = (state: PorterState) => number;
@@ -95,6 +96,22 @@ describe('the porter', () => {
       expect(state.score).toBeGreaterThanOrEqual(0);
     }
     expect(seen).toBeGreaterThan(0);
+  });
+
+  it('gives a careless thumb a spill to laugh at, and never an empty board', () => {
+    const [first] = averagePorter(THUMBS.careless, 150);
+    expect(first?.spilt).toBeGreaterThan(0.5);
+    expect(first?.empty).toBe(0);
+    expect(first?.carried).toBeGreaterThan(3);
+  });
+
+  it('does not let a careful thumb win the third van every time', () => {
+    const vans = averagePorter(THUMBS.careful, 150);
+    expect(vans[0]?.good).toBeCloseTo(1);
+    expect(vans[2]?.good).toBeLessThan(0.92);
+    expect(vans[2]?.good).toBeGreaterThan(0.7);
+    /* The tower is a danger to an ordinary thumb, not only to a jerk of one. */
+    expect(averagePorter(THUMBS.average, 150)[2]?.topples).toBeGreaterThan(0.4);
   });
 
   it('puts every throw where he can reach it', () => {

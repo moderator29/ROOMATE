@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import type { Vector3 } from 'three';
 import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
 import { MOVEMENT } from '@roomate/content';
 import type { CharacterClip, CharacterId, Expression, HandTool } from '@roomate/content';
@@ -46,6 +47,10 @@ export interface Ride {
   readonly rest: RestFrame;
   /** What he does in the seat: hands on the wheel, say. Absent: the plain sit. */
   readonly clip?: CharacterClip;
+  /** Where his paws close, left then right, in the world: a wheel's rim, a handlebar. */
+  readonly grip?: readonly [Vector3, Vector3] | null;
+  /** The face he makes for now; absent, his own. */
+  readonly face?: Expression | null;
 }
 
 export interface LocalPlayerProps {
@@ -242,10 +247,12 @@ export function LocalPlayer({
     }
     motion.current.gesture = gesture;
     /* Written only when it changes, like the clip: a duet sets his face too. */
-    if (expression !== shownFace.current) {
-      motion.current.expression = expression;
-      shownFace.current = expression;
+    const face = ride?.face ?? expression;
+    if (face !== shownFace.current) {
+      motion.current.expression = face;
+      shownFace.current = face;
     }
+    motion.current.grip = ride?.grip ?? null;
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());

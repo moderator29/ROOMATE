@@ -139,6 +139,11 @@ export const TRANSIT_COPY = {
   'drive.out': 'Get out',
   'drive.out.stop': 'Stop first',
   'drive.brake': 'Brake',
+  /* What he says on getting in (`GET_IN_GAGS`), thought rather than announced. */
+  'drive.gag.horn': 'That was the horn.',
+  'drive.gag.seat': 'Who drives this? A giraffe?',
+  'drive.gag.mirror': 'Mirror. Seat. Snack. Go.',
+  'drive.gag.belt': 'Belt on. Dignity off.',
   /* The read-out beside the pedal: a number and its unit, nothing else. */
   'drive.speed.unit': 'km/h',
   'drive.speed.label': 'Speed',

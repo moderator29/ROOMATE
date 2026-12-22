@@ -72,9 +72,6 @@ function DrivenHeroCar({
   const place = useRef<Group>(null);
   const state = useRef<HeroCarState>(PARKED);
   const since = useRef(0);
-  const last = useRef<{ x: number; z: number; speed: number } | null>(null);
-  const pitch = useRef(0);
-  const roll = useRef(0);
   const brakeRef = useRef(braking);
   brakeRef.current = braking;
   useFrame((_, delta) => {
@@ -87,18 +84,7 @@ function DrivenHeroCar({
     group.position.set(pose.x, 0, pose.z);
     group.rotation.y = pose.facing;
 
-    const was = last.current;
-    const moved = was === null ? 0 : Math.hypot(pose.x - was.x, pose.z - was.z);
-    const speed = delta > 0 ? moved / delta : 0;
-    const accel = was === null || delta <= 0 ? 0 : (speed - was.speed) / delta;
-    last.current = { x: pose.x, z: pose.z, speed };
     const steer = pose.steer ?? 0;
-    /* Squat under power, dip on the brake, lean out of a corner: eased, small. */
-    const ease = Math.min(1, delta * 6);
-    pitch.current += (Math.max(-0.03, Math.min(0.03, -accel * 0.006)) - pitch.current) * ease;
-    roll.current +=
-      (Math.max(-0.035, Math.min(0.035, -steer * speed * 0.012)) - roll.current) * ease;
-
     const rolledM = (pose.spin ?? 0) * vehicleKind(pose.kindId).wheelRadius;
     const hero = pose.hero;
     state.current = withDriverDoor(
@@ -106,8 +92,11 @@ function DrivenHeroCar({
         ...PARKED,
         steer,
         rolledM,
-        pitch: pitch.current,
-        roll: roll.current,
+        /* On the springs the drive steps (`stepSprings`): dip, roll out, settle. */
+        pitch: pose.pitch ?? 0,
+        roll: -(pose.roll ?? 0),
+        bounce: pose.bounce ?? 0,
+        headlamps: Math.min(1, pose.lamps?.head ?? 0),
         /* The pedal, or the stick pulled back: the drive says which lamps are lit. */
         braking: brakeRef.current || (pose.lamps?.tail ?? 0) >= 1,
         dash: hero?.dash ?? 1,

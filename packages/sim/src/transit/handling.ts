@@ -7,6 +7,7 @@
  */
 
 import { DRIVE_FEEL, DRIVING, type VehicleKind } from '@roomate/content';
+import type { Bump } from './driveAmong.js';
 import type { DriveInput, DriveState, Spot } from './driving.js';
 
 function clamp(value: number, low: number, high: number): number {
@@ -87,13 +88,75 @@ export function leanOf(
   };
 }
 
-/** One lean eased toward another over a frame. */
-export function easeLean(from: Lean, to: Lean, seconds: number): Lean {
-  const share = 1 - Math.exp((-Math.max(0, seconds) * 1000) / DRIVE_FEEL.lean.easeMs);
-  return {
-    roll: from.roll + (to.roll - from.roll) * share,
-    pitch: from.pitch + (to.pitch - from.pitch) * share,
-  };
+/** The body on its springs: where it is, and how fast each part is moving. */
+export interface Springs extends Lean {
+  /** How far the body is up on its springs, metres. */
+  readonly heave: number;
+  readonly rollRate: number;
+  readonly pitchRate: number;
+  readonly heaveRate: number;
+}
+
+export const AT_REST_ON_SPRINGS: Springs = {
+  roll: 0,
+  pitch: 0,
+  heave: 0,
+  rollRate: 0,
+  pitchRate: 0,
+  heaveRate: 0,
+};
+
+/** No spring is stepped further than this in one go: past it a stiff one runs away. */
+const SPRING_STEP_S = 1 / 60;
+
+/** One step of the body on its springs, toward the lean its forces ask for. */
+export function stepSprings(
+  from: Springs,
+  want: Lean,
+  seconds: number,
+  kind?: Pick<VehicleKind, 'wheels'>,
+): Springs {
+  const s = DRIVE_FEEL.springs;
+  const damping = kind?.wheels === 2 ? s.twoWheelDamping : s.damping;
+  const steps = Math.max(1, Math.ceil(seconds / SPRING_STEP_S));
+  const dt = Math.max(0, seconds) / steps;
+  let { roll, pitch, heave, rollRate, pitchRate, heaveRate } = from;
+  const pull = (at: number, rate: number, to: number, slack: number): number =>
+    rate + (s.stiffness * s.stiffness * (to - at) - 2 * slack * s.stiffness * rate) * dt;
+  for (let k = 0; k < steps; k += 1) {
+    rollRate = pull(roll, rollRate, want.roll, damping);
+    pitchRate = pull(pitch, pitchRate, want.pitch, s.damping);
+    heaveRate = pull(heave, heaveRate, 0, s.damping);
+    roll += rollRate * dt;
+    pitch += pitchRate * dt;
+    heave = clamp(heave + heaveRate * dt, -s.heaveMaxM, s.heaveMaxM);
+  }
+  return { roll, pitch, heave, rollRate, pitchRate, heaveRate };
+}
+
+/** What a bump does to the body: a kerb throws it up, a wall or a bumper nods the nose. */
+export function kickSprings(from: Springs, bump: Bump, forwards: boolean): Springs {
+  const s = DRIVE_FEEL.springs;
+  if (bump.what === 'kerb') {
+    const up = Math.min(s.kickMax, bump.speedMps * s.kerbKick);
+    return {
+      ...from,
+      heaveRate: from.heaveRate + up,
+      pitchRate: from.pitchRate - up * (forwards ? 1 : -1),
+    };
+  }
+  const nod = Math.min(s.kickMax, bump.speedMps * s.bumpNod);
+  return { ...from, pitchRate: from.pitchRate + nod * (forwards ? 1 : -1) };
+}
+
+/** The shiver of the road under the wheels, metres, `coveredM` into the drive. */
+export function roadShiver(coveredM: number, speedShare: number): number {
+  const s = DRIVE_FEEL.springs;
+  const [long, short] = s.roadWaveM;
+  const wave =
+    Math.sin((coveredM / long) * Math.PI * 2) * 0.6 +
+    Math.sin((coveredM / short) * Math.PI * 2) * 0.4;
+  return wave * s.roadM * clamp(speedShare, 0, 1) + 0;
 }
 
 /** A point of a driven car's body, with the way the car points. */

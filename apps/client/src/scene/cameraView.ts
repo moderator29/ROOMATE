@@ -65,7 +65,11 @@ export const playerFacing = { radians: 0 };
  * and out; the rig eases to the chase view (`DRIVE_VIEW`) and back. A plain
  * record for the same reason as `playerFacing`.
  */
-export const driveView = { active: false };
+export const driveView = {
+  active: false,
+  /** How near flat out he is going, 0 to 1: the view opens up with it (`DRIVE_FEEL.breathe`). */
+  pace: 0,
+};
 
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {

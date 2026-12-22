@@ -22,6 +22,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Vector3 } from 'three';
 import {
   DRIVE_FEEL,
   DRIVE_VIEW,
@@ -39,9 +40,11 @@ import {
   seatSpot,
   exitSpot,
   bodySpots,
-  easeLean,
+  AT_REST_ON_SPRINGS,
+  kickSprings,
   leanOf,
-  LEVEL,
+  roadShiver,
+  stepSprings,
   NOT_WAITING,
   stepDriveAmong,
   stepPastPeople,
@@ -50,7 +53,7 @@ import {
   topSpeedOf,
   type Bounds,
   type DriveState,
-  type Lean,
+  type Springs,
   type Obstacles,
   type RestFrame,
   type YieldWait,
@@ -68,6 +71,8 @@ import { reportDrivenCar, soundDrivenHorn } from '../presence/drivenCar.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { playSound } from '../../audio/bus.ts';
 import { bumpSound } from './bumps.ts';
+import { nextGetInGag, playGetInGag, type GetInGag } from './getInGag.ts';
+import { wheelGrip } from '../vehicles/hero/wheelGrip.ts';
 import { endDrive, reportDrive, roadAt } from './driveNav.ts';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { drivePace } from './driveBench.ts';
@@ -107,6 +112,11 @@ export function heroSeatFrame(pose: { x: number; z: number; facing: number }): R
     pose: 'sit',
     exact: true,
   };
+}
+
+/** A seat frame carried up and down with the body it is bolted to. */
+function lifted(rest: RestFrame, up: number): RestFrame {
+  return { ...rest, origin: { ...rest.origin, y: rest.origin.y + up } };
 }
 
 export function DriveSeat({
@@ -149,7 +159,10 @@ export function DriveSeat({
   const hourRef = useRef(hour);
   hourRef.current = hour;
   /* The body on its springs, eased; and how long somebody has held it up. */
-  const lean = useRef<Lean>(LEVEL);
+  const body = useRef<Springs>(AT_REST_ON_SPRINGS);
+  const grip = useMemo(() => [new Vector3(), new Vector3()] as const, []);
+  /* The one small thing that happens on getting in, and whether it has. */
+  const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
 
   /* A fresh vehicle is a fresh drive: getting out of one and into another
@@ -161,7 +174,8 @@ export function DriveSeat({
     seated.current = 0;
     leaving.current = 0;
     heard.current = new Set();
-    lean.current = LEVEL;
+    body.current = AT_REST_ON_SPRINGS;
+    gag.current = nextGetInGag();
     wait.current = NOT_WAITING;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
 
@@ -170,6 +184,7 @@ export function DriveSeat({
     driveView.active = true;
     return () => {
       driveView.active = false;
+      driveView.pace = 0;
     };
   }, []);
 
@@ -231,6 +246,7 @@ export function DriveSeat({
         const cue = bumpSound(among.bump);
         playSound(cue.sound, cue.options);
         perfStats.driveBumps += 1;
+        body.current = kickSprings(body.current, among.bump, from.speedMps >= 0);
       }
       /* However hard the stick is pushed, nobody on foot is driven through:
          the car stops short of them or is held off their toes (DECISIONS
@@ -245,7 +261,7 @@ export function DriveSeat({
         playSound('hornCar');
         soundDrivenHorn();
       }
-      lean.current = easeLean(lean.current, leanOf(from, past.state, dt, kind), dt);
+      body.current = stepSprings(body.current, leanOf(from, past.state, dt, kind), dt, kind);
       spin.current =
         (spin.current + (past.state.coveredM - from.coveredM) / kind.wheelRadius) % (Math.PI * 2);
       state.current = past.state;
@@ -263,6 +279,10 @@ export function DriveSeat({
     /* Brake lamps: the pedal, the stick pulled back, or getting out. */
     const slowing = asked.brake || Math.sign(asked.throttle) * next.speedMps < -0.05;
 
+    const share = Math.min(1, Math.abs(next.speedMps) / Math.max(topSpeedOf(kind), 0.001));
+    const bounce = body.current.heave + roadShiver(next.coveredM, share);
+    driveView.pace = share;
+
     /* The car, in the fleet's spare slot. */
     drivenRef.current = {
       x: next.x,
@@ -273,8 +293,9 @@ export function DriveSeat({
       spin: spin.current,
       /* The sim's wheel is -1 to 1; the picture's is radians. */
       steer: next.steer * VEHICLE_SHAPE.steerMax,
-      roll: lean.current.roll,
-      pitch: lean.current.pitch,
+      roll: body.current.roll,
+      pitch: body.current.pitch,
+      bounce,
       lamps: {
         head: night ? VEHICLE_LOOK.levels.headNight : VEHICLE_LOOK.levels.headDay,
         tail: slowing
@@ -306,7 +327,7 @@ export function DriveSeat({
        draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without
        one keeps the seat worked out from its box. */
     const rest: RestFrame = hero
-      ? heroSeatFrame(next)
+      ? lifted(heroSeatFrame(next), bounce)
       : model === undefined
         ? {
             origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
@@ -315,10 +336,27 @@ export function DriveSeat({
             pose: 'sit',
           }
         : seatFrameOf(model, next);
+    /* His paws are on the rim from the moment the belt is home, and go round with it. */
+    const held = hero && beats?.clip === 'drive' && beats.belted ? grip : null;
+    if (held !== null) {
+      wheelGrip(
+        {
+          x: next.x,
+          z: next.z,
+          facing: next.facing,
+          steer: next.steer * VEHICLE_SHAPE.steerMax,
+          roll: body.current.roll,
+          pitch: body.current.pitch,
+          bounce,
+        },
+        held,
+      );
+    }
+    const face = out ? null : playGetInGag(gag.current, seated.current);
     rideRef.current =
       beats === null
         ? { x: door.x, z: door.z, facing: next.facing, rest }
-        : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip };
+        : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip, face, grip: held };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to
@@ -326,7 +364,6 @@ export function DriveSeat({
      * lead eases, so the lens never snaps. `docs/FEEL.md` §7: the raccoon is
      * never lost — he is in the cabin the aim is on.
      */
-    const share = Math.min(1, Math.abs(next.speedMps) / Math.max(topSpeedOf(kind), 0.001));
     const wanted =
       Math.sign(next.speedMps) *
       Math.min(DRIVE_VIEW.leadMaxM, Math.abs(next.speedMps) * DRIVE_VIEW.leadSeconds) *

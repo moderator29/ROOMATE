@@ -38,6 +38,7 @@ import {
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
+  DRIVE_FEEL,
   DRIVE_VIEW,
   ROOM_FRAME,
   INTERIOR_KIT,
@@ -258,6 +259,8 @@ export function CameraRig({
   const easedPush = useRef(1);
   /** How far into the chase view the camera is, 0 on foot to 1 at the wheel. */
   const chase = useRef(0);
+  /** How near flat out the drive is, eased: the view opens up with it. */
+  const pace = useRef(0);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
   /** How far in a small room has brought the camera, eased; null before the first frame. */
@@ -429,6 +432,13 @@ export function CameraRig({
       framed = clampDistance(fitted, pitch, t[1], size.height, outdoors ? { fov } : null);
       /* The chase arm is measured for a car, not for a raccoon's readable size. */
       framed *= 1 + (DRIVE_VIEW.chaseDistanceScale - 1) * chase.current;
+      /* It breathes with the pace: a little further back and a little wider flat out. */
+      const breathe = DRIVE_FEEL.breathe;
+      const paceWanted = driveView.active && !reducedMotion ? driveView.pace : 0;
+      pace.current +=
+        (paceWanted - pace.current) * (1 - Math.exp((-delta * 1000) / breathe.easeMs));
+      framed *= 1 + breathe.arm * pace.current;
+      fov += breathe.fovDeg * pace.current;
       /*
        * The low indoor camera: an arm from his chest, as long as the stop
        * asks, held under the ceiling and inside the flat. Blended into the

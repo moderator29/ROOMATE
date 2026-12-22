@@ -464,7 +464,7 @@ export class VehicleFleet {
         continue;
       }
       const lod: Lod = away < VEHICLE_LOOK.detailM * this.detail ? 'near' : 'far';
-      position.set(vehicle.x, 0, vehicle.z);
+      position.set(vehicle.x, vehicle.bounce ?? 0, vehicle.z);
       turn.setFromAxisAngle(Y_AXIS, vehicle.facing);
       /* A driven car leans on its springs; the shadow under it stays flat. */
       const roll = vehicle.roll ?? 0;

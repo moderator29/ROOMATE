@@ -57,10 +57,73 @@ export const DRIVE_FEEL = {
     rollMaxRad: 0.05,
     pitchPerMps2: 0.0045,
     pitchMaxRad: 0.032,
-    easeMs: 160,
     /** Two wheels lean the other way, into the turn, and further. */
     twoWheelRollPerMps2: 0.03,
     twoWheelRollMaxRad: 0.2,
+  },
+  /**
+   * The springs the body rides on. Slacker than critical, so it dips on the
+   * brake, comes back past level once and is still: that one overshoot is
+   * what reads as weight. A two-wheeler is balanced rather than sprung and
+   * does not overshoot.
+   */
+  springs: {
+    /** How quickly it swings, radians a second. */
+    stiffness: 11,
+    /** 1 is no overshoot at all. */
+    damping: 0.42,
+    twoWheelDamping: 1,
+    /** Mounting a kerb throws the body up at this share of the pace it met it, up to a limit. */
+    kerbKick: 0.07,
+    /** Meeting a wall or a bumper nods the nose, radians a second for each metre a second. */
+    bumpNod: 0.1,
+    kickMax: 0.6,
+    /** The most the body rises or drops on them, metres. */
+    heaveMaxM: 0.05,
+    /** The road under it: a small shiver that grows with speed, metres, and its two wavelengths. */
+    roadM: 0.0035,
+    roadWaveM: [3.1, 1.27] as const,
+  },
+  /** The view breathes: it sits back and opens up with speed, and settles as he slows. */
+  breathe: {
+    /** Degrees of view added flat out. */
+    fovDeg: 7,
+    /** The arm longer by this share flat out. */
+    arm: 0.16,
+    easeMs: 650,
+  },
+  /**
+   * What the car leaves in the air. Exhaust shows in the cold only, thick
+   * while it idles and in one good puff as it pulls away; a wet road throws
+   * spray off the back tyres. All one pool of soft points.
+   */
+  air: {
+    pool: 48,
+    exhaust: {
+      /** Puffs a second standing still, and flat out. */
+      idleHz: 5,
+      runHz: 9,
+      lifeS: 1.5,
+      startM: 0.07,
+      endM: 0.62,
+      opacity: 0.3,
+      /** From the tail: how far across, as a share of the width, and how high, metres. */
+      acrossShare: 0.32,
+      heightM: 0.24,
+      driftMps: 0.7,
+      riseMps: 0.32,
+    },
+    spray: {
+      /** Only on a road this wet, 0 to 1, and faster than this. */
+      fromWet: 0.3,
+      fromMps: 3.5,
+      hz: 22,
+      lifeS: 0.45,
+      startM: 0.08,
+      endM: 0.5,
+      opacity: 0.2,
+      riseMps: 0.9,
+    },
   },
   /**
    * What the traffic sees of a driven car: points along its body no further
@@ -86,3 +149,18 @@ export const COURTESY_CAR = {
   kindId: 'hatchback',
   colour: '#3f6f8c',
 } as const;
+
+/**
+ * One small thing goes wrong, or right, every time he gets in. The first is
+ * always the horn: he climbs in elbow first and the whole street hears it.
+ * After that they take turns. `at` is seconds after he is in the seat.
+ */
+export const GET_IN_GAGS = [
+  { line: 'drive.gag.horn', sound: 'hornCar', face: 'embarrassed', at: 0.25 },
+  { line: 'drive.gag.seat', sound: null, face: 'side-eye', at: 0.8 },
+  { line: 'drive.gag.mirror', sound: null, face: 'smug', at: 0.8 },
+  { line: 'drive.gag.belt', sound: null, face: 'happy', at: 0.8 },
+] as const;
+
+/** How long the line hangs and the face holds, milliseconds. */
+export const GET_IN_GAG_MS = 2600;

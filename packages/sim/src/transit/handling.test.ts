@@ -5,7 +5,17 @@
 import { describe, expect, it } from 'vitest';
 import { DRIVE_FEEL, DRIVING, TRAFFIC, vehicleKind } from '@roomate/content';
 import { parkedAt, stepDrive, type DriveState } from './driving.js';
-import { bodySpots, easeLean, leanOf, LEVEL, readoutKph, stickToDrive } from './handling.js';
+import {
+  AT_REST_ON_SPRINGS,
+  LEVEL,
+  bodySpots,
+  kickSprings,
+  leanOf,
+  readoutKph,
+  roadShiver,
+  stepSprings,
+  stickToDrive,
+} from './handling.js';
 import {
   createTraffic,
   seedTraffic,
@@ -143,15 +153,60 @@ describe('the body on its springs', () => {
     expect(Math.abs(bike.roll)).toBeGreaterThan(Math.abs(car.roll));
     expect(Math.abs(bike.roll)).toBeLessThanOrEqual(DRIVE_FEEL.lean.twoWheelRollMaxRad);
   });
+});
 
-  it('eases rather than snaps', () => {
-    const target = { roll: 0.05, pitch: 0.03 };
-    const one = easeLean(LEVEL, target, STEP);
-    expect(one.roll).toBeGreaterThan(0);
-    expect(one.roll).toBeLessThan(target.roll / 2);
-    let lean = LEVEL;
-    for (let t = 0; t < 1.5; t += STEP) lean = easeLean(lean, target, STEP);
-    expect(lean.roll).toBeCloseTo(target.roll, 3);
+describe('the body on its springs', () => {
+  const nose = { roll: 0, pitch: 0.03 };
+
+  it('dips, comes back past level once, and is still inside a second and a half', () => {
+    let body = AT_REST_ON_SPRINGS;
+    for (let t = 0; t < 1.5; t += STEP) body = stepSprings(body, nose, STEP, CAR);
+    expect(body.pitch).toBeCloseTo(nose.pitch, 3);
+    let least = 1;
+    for (let t = 0; t < 1.5; t += STEP) {
+      body = stepSprings(body, LEVEL, STEP, CAR);
+      least = Math.min(least, body.pitch);
+    }
+    expect(least).toBeLessThan(-0.003);
+    expect(least).toBeGreaterThan(-nose.pitch / 2);
+    expect(Math.abs(body.pitch)).toBeLessThan(0.001);
+  });
+
+  it('does not snap on the first frame', () => {
+    expect(stepSprings(AT_REST_ON_SPRINGS, nose, STEP, CAR).pitch).toBeLessThan(nose.pitch / 2);
+  });
+
+  it('never rolls a bicycle past the lean it asked for', () => {
+    let body = AT_REST_ON_SPRINGS;
+    for (let t = 0; t < 2; t += STEP) {
+      body = stepSprings(body, { roll: 0.2, pitch: 0 }, STEP, BIKE);
+      expect(body.roll).toBeLessThanOrEqual(0.2001);
+    }
+  });
+
+  it('jumps on a kerb, nods at a wall, and stays finite through a long frame', () => {
+    const kerb = kickSprings(AT_REST_ON_SPRINGS, { what: 'kerb', speedMps: 8 }, true);
+    let most = 0;
+    let body = kerb;
+    for (let t = 0; t < 1.5; t += STEP) {
+      body = stepSprings(body, LEVEL, STEP, CAR);
+      most = Math.max(most, body.heave);
+    }
+    expect(most).toBeGreaterThan(0.01);
+    expect(most).toBeLessThanOrEqual(DRIVE_FEEL.springs.heaveMaxM);
+    expect(Math.abs(body.heave)).toBeLessThan(0.001);
+    const wall = kickSprings(AT_REST_ON_SPRINGS, { what: 'wall', speedMps: 6 }, true);
+    expect(stepSprings(wall, LEVEL, STEP, CAR).pitch).toBeGreaterThan(0);
+    const long = stepSprings(wall, nose, 0.5, CAR);
+    expect(Math.abs(long.pitch)).toBeLessThan(0.1);
+  });
+
+  it('shivers with the road at speed and is dead still parked', () => {
+    expect(roadShiver(12.3, 0)).toBe(0);
+    let most = 0;
+    for (let m = 0; m < 20; m += 0.1) most = Math.max(most, Math.abs(roadShiver(m, 1)));
+    expect(most).toBeGreaterThan(0.001);
+    expect(most).toBeLessThanOrEqual(DRIVE_FEEL.springs.roadM);
   });
 });
 

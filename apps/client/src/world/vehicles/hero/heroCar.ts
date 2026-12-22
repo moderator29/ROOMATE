@@ -53,6 +53,7 @@ import {
   type CabinParts,
   type CabinSlot,
 } from './cabin.ts';
+import { WHEEL_TURN_PER_STEER } from './wheelGrip.ts';
 import { cabinTextures } from './cabinTextures.ts';
 
 /** The file's parts, by mesh name (`body.paint`, `door.fl.glass`, `wheel.tyre`). */
@@ -529,7 +530,7 @@ export function poseHeroCar(rig: HeroCarRig, state: HeroCarState): void {
     const open = doorEase(state.doors[door]);
     rig.doors[door].rotation.y = (sign * open * (HERO_CAR.door.openDeg[door] * Math.PI)) / 180;
   }
-  rig.steering.rotation.z = -state.steer * HERO_CAR.steeringRatio * 0.12;
+  rig.steering.rotation.z = -state.steer * WHEEL_TURN_PER_STEER;
   const spin = state.rolledM / rig.radius;
   for (const wheel of rig.wheels) {
     wheel.steer.rotation.y = wheel.front ? state.steer : 0;

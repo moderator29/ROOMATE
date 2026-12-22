@@ -34,6 +34,8 @@ export interface DrawnVehicle {
    */
   readonly roll?: number;
   readonly pitch?: number;
+  /** How far the body is up on them, metres; the wheels stay on the road. */
+  readonly bounce?: number;
   /** Lamps; dark and parked when left out. */
   readonly lamps?: VehicleLamps;
   /**

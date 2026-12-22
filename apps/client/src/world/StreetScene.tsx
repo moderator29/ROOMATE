@@ -114,6 +114,7 @@ import {
   withCourtesyCar,
 } from './transit/parked.ts';
 import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
+import { DriveAir } from './transit/DriveAir.tsx';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
 import type { DrawnVehicle } from './vehicle/drawn.ts';
@@ -706,6 +707,13 @@ export function StreetScene({
             viewerRef={viewer}
             walkersRef={walkers}
             stoppedRef={stopped}
+          />
+        )}
+        {riding === null ? null : (
+          <DriveAir
+            drivenRef={driven}
+            cold={winter || isWetWeather(weather.id)}
+            night={sky.night}
           />
         )}
         {/* The engine of the car he drives: idle, driving, pulling away. */}

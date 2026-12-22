@@ -5,6 +5,7 @@
  * clips and faces.
  */
 
+import type { WorldStage } from '../perf/worldLoad.ts';
 import type { StillFood } from './food/stillFood.ts';
 import type {
   AnimHint,
@@ -102,6 +103,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** How far along the game's own world is; `ready` once two real frames are drawn. */
+      world: () => WorldStage;
       /** Shader programs the renderer has built, and how many of the cast have arrived. */
       tally: () => { readonly programs: number; readonly cast: number };
       /** The page's own top-level parts, by name, with how much each draws. */

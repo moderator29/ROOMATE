@@ -60,5 +60,15 @@
     "graded",
     "A light near the camera on the three. Not cropped. Next pass: the Cook and the Server need different poses."
   ],
-  "stills/square-tall": ["graded", "A light near the camera on the three. Not cropped."]
+  "stills/square-tall": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/glasswharf": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/glasswharf-tall": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/market-row": [
+    "graded",
+    "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
+  ],
+  "stills/market-row-tall": [
+    "graded",
+    "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
+  ]
 }

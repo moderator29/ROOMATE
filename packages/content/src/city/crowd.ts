@@ -1454,8 +1454,14 @@ export const TERRACE_SITTERS = {
  * the counter, so the player's own place in front of it stays free. Metres.
  */
 export const COUNTER_QUEUE = {
-  most: 3,
-  /** One behind the other along the wall, from the player's own place back. */
+  most: 2,
+  /**
+   * How far from the player's own place at the counter the first of them
+   * waits, metres: room to be served in, and out of the way of the lens,
+   * which looks past them at him.
+   */
+  fromM: 1.6,
+  /** One behind the other along the wall. */
   spacingM: 0.8,
   drawWithinM: 60,
 } as const;

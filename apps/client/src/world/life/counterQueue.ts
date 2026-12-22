@@ -1,9 +1,9 @@
 /**
- * The queue at a pavement counter: one being served at one end of it and a
- * couple behind them, while the shop is open. The player's own place, the
- * first at the counter, is always left free (`STREET_COUNTER`).
+ * The queue at a pavement counter: one waiting to be next, or two in the
+ * busy hours, while the shop is open. The player's own place, the first at
+ * the counter, is always left free, with room round it (`STREET_COUNTER`).
  *
- * They stand and chat; the crowd's own shoppers still come and go through
+ * They only stand; the crowd's own shoppers still come and go through
  * the simulation. This is only so that a shop with fruit out has somebody
  * wanting it.
  */
@@ -54,29 +54,21 @@ export function createCounterQueue(
     const people = Array.from({ length: Q.most }, (_, i): CrowdPerson | null => {
       const look = looks[c * Q.most + i]?.look;
       if (look === undefined) return null;
-      const at = (i + 1) * Q.spacingM;
+      const at = Q.fromM + i * Q.spacingM;
       return {
         id: `queue:${station.id}:${String(i)}`,
         index: 32_000 + c * Q.most + i,
         tier: 'middle',
         x: station.x + along.x * at,
         z: station.z + along.z * at,
-        /* The one being served faces the counter; the rest look along the line at it. */
-        facing: i === 0 ? station.facing : Math.atan2(-along.x, -along.z) + (i - 1.5) * 0.5,
+        /* Both watch the counter; whoever is further back leans out to see what takes so long. */
+        facing: Math.atan2(-along.x, -along.z) + i * 0.35,
         speed: 0,
-        activity: i === 0 ? 'standing' : 'talking',
+        activity: 'standing',
         look,
         workwear: null,
         seatY: null,
         reason: null,
-        ...(i === 0
-          ? {}
-          : {
-              talk: {
-                id: `queue:${station.id}`,
-                members: [1, 2].map((m) => `queue:${station.id}:${String(m)}`),
-              },
-            }),
       };
     }).filter((person): person is CrowdPerson => person !== null);
     return { station, roll, people };
@@ -91,9 +83,7 @@ export function createCounterQueue(
         if (Math.hypot(station.x - viewer.x, station.z - viewer.z) > Q.drawWithinM) continue;
         /* One at least while it trades: a lit shop with nobody at it looks shut. */
         const count = Math.max(1, Math.round(share * Q.most + roll * 0.9));
-        /* A pair is what talks: never one half of it. */
-        const shown = count === 2 ? 1 : Math.min(count, people.length);
-        for (let i = 0; i < shown; i += 1) {
+        for (let i = 0; i < Math.min(count, people.length); i += 1) {
           const person = people[i];
           if (person !== undefined) out.push(person);
         }

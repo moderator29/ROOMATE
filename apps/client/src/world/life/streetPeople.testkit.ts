@@ -7,6 +7,7 @@ import {
   signalSeconds,
   stepCrowd,
   tickClock,
+  type CrowdCastSpot,
   type CrowdPerson,
 } from '@roomate/sim';
 import { crowdGroundFor } from '@roomate/world';
@@ -26,6 +27,7 @@ const ground = {
   crossings: crossings.filter(({ nodeId }) => nodeId === null),
 };
 const putOut = marketRowFrontage().blocks;
+export const stations = ground.stations;
 export const pavement = pavementNow(MARKET_ROW_LAYOUT, ground, putOut);
 export const places = streetWallPlaces(MARKET_ROW_LAYOUT, ground, crossings, putOut);
 
@@ -34,6 +36,8 @@ export function streetAt(
   hour: number,
   viewer: { readonly x: number; readonly z: number },
   seconds = 30,
+  /** A player standing there, whom the crowd gives room. */
+  cast: readonly CrowdCastSpot[] = [],
 ): CrowdPerson[] {
   const seed = MARKET_ROW.seed;
   const crew = createSnowCrew(seed, ground);
@@ -61,6 +65,7 @@ export function streetAt(
       previousClock,
       viewer,
       dtSeconds: dt,
+      cast,
     });
     state = next;
     passers.step({
@@ -68,7 +73,7 @@ export function streetAt(
       hour,
       viewer,
       vehicles: [],
-      cast: [],
+      cast,
       weather: snapshot.weather,
       snow: true,
       signalClock: signalSeconds(clock.day, clock.minuteOfDay),

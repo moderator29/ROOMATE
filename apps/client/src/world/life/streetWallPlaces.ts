@@ -15,6 +15,8 @@ const BOLLARD_M = 0.1;
 /** Kept free round a door, and round where people wait at a zebra. */
 const DOOR_M = 0.75;
 const KERB_M = 3.6;
+/** And round whoever is being served at a counter on the pavement. */
+const SERVED_M = 0.8;
 
 const boxOf = ({ minX, maxX, minZ, maxZ }: Bounds): CrowdBlock => ({
   x: (minX + maxX) / 2,
@@ -65,5 +67,8 @@ export function streetWallPlaces(
     };
   });
   const waits = crossings.flatMap(({ a, b }) => [a, b].map((at) => ({ ...at, radius: KERB_M })));
-  return wallPlaces(slices, things, blocks, [...doors, ...waits]);
+  const served = ground.stations
+    .filter(({ id, line }) => line !== undefined || id.startsWith('stall-'))
+    .map(({ x, z }) => ({ x, z, radius: SERVED_M }));
+  return wallPlaces(slices, things, blocks, [...doors, ...waits, ...served]);
 }

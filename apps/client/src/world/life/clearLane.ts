@@ -62,7 +62,7 @@ const at = (slice: Slice, into: number): { readonly x: number; readonly z: numbe
 /** How fast anybody steps over to the wall and off it, metres a second. */
 const STEP_MPS = 1.2;
 /** Nobody is sent further than this for a place, metres. */
-const REACH_M = 14;
+const REACH_M = 20;
 /** Two places this near along the wall are side by side, metres. */
 const BESIDE_M = 1.1;
 /** This close to it, they are there. */

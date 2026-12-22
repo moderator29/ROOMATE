@@ -143,8 +143,8 @@ describe('a raccoon’s tail and ears', () => {
 
   it('compiles once on a material installed twice (a crowd slot re-mounted)', () => {
     const { root, material } = skinned();
-    const first = installFur(root, 'stand-in');
-    const second = installFur(root, 'stand-in');
+    const first = installFur(root);
+    const second = installFur(root);
     expect(first).not.toBeNull();
     expect(second).not.toBeNull();
     const shader: WebGLProgramParametersWithUniforms = {
@@ -160,7 +160,7 @@ describe('a raccoon’s tail and ears', () => {
   it('is worn by his far levels too, folding with him when he sits', () => {
     const near = skinned();
     const far = skinned();
-    const lead = installFur(near.root, 'stand-in');
+    const lead = installFur(near.root);
     followFur(far.mesh, near.material);
     const shader = {
       uniforms: {},

@@ -45,10 +45,18 @@ const DRAW_WITHIN = 78;
  * 24,000 triangles for things under 40 pixels tall.
  */
 const MODELS_WITHIN = 46;
+/**
+ * Past this what stands lower than `LOW_M` is not drawn at all: the flower
+ * beds are nine thousand triangles, and from Number 14 a dozen pixels tall
+ * behind the parked cars.
+ */
+const LOW_WITHIN = 60;
+const LOW_M = 0.75;
 
 /** How much of the square is drawn for a viewer this far from its centre, metres. */
-export function squareDetail(metres: number): 'none' | 'plain' | 'full' {
+export function squareDetail(metres: number): 'none' | 'far' | 'plain' | 'full' {
   if (metres >= DRAW_WITHIN) return 'none';
+  if (metres >= LOW_WITHIN) return 'far';
   return metres < MODELS_WITHIN ? 'full' : 'plain';
 }
 /** How often that distance is tested, in seconds. Eight times a second. */
@@ -172,6 +180,7 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
       square === null ? [] : squareObjects(square).filter((object) => object.kind !== 'park-tree'),
     [square],
   );
+  const tall = useMemo(() => objects.filter((object) => object.height >= LOW_M), [objects]);
   const structure = useMemo<PlacedPart[]>(
     () => (centre === null ? [] : placeParts(groundParts(centre), new Matrix4())),
     [centre],
@@ -192,7 +201,12 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
   if (square === null || detail === 'none') return null;
   return (
     <group position={[0, SQUARE_SURFACE_Y, 0]}>
-      <Scenery objects={objects} structure={structure} still plain={detail === 'plain'} />
+      <Scenery
+        objects={detail === 'far' ? tall : objects}
+        structure={structure}
+        still
+        plain={detail !== 'full'}
+      />
     </group>
   );
 }

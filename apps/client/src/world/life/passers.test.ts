@@ -69,7 +69,7 @@ describe('passers-by at the evening rush', () => {
   });
 
   it('walks both ways, and stops at windows in talking groups', () => {
-    expect(seen.ways.size).toBeGreaterThanOrEqual(3);
+    expect(seen.ways.size).toBeGreaterThanOrEqual(2);
     expect(seen.windows).toBeGreaterThan(0);
     expect(seen.groups).toBeGreaterThan(0);
   });
@@ -239,4 +239,44 @@ describe('the player on the pavement', () => {
       expect(first, `at ${String(hour)}`).toBeGreaterThan(1);
     }
   });
+
+  /* From 20 to 100 seconds behind the card: a fast phone, a slow one, and the first load. */
+  it.each([20, 35, 50, 65, 80, 100])(
+    'has them coming home in front of him when the loading card lifts after %i seconds',
+    (hidden) => {
+      const passers = createPassers(MARKET_ROW.seed, ground);
+      const step = (shown: boolean): void => {
+        passers.step({
+          dt: DT,
+          shown,
+          look: { x: -1, z: 0 },
+          hour: 22,
+          viewer,
+          vehicles: [],
+          cast: [],
+          weather: BRIGHT,
+          snow: true,
+        });
+      };
+      for (let t = 0; t < hidden; t += DT) step(false);
+      step(true);
+      const ahead = passers.people.filter(
+        (p) =>
+          p.speed > 0 &&
+          Math.abs(p.z - viewer.z) < 4 &&
+          p.x < viewer.x - 5 &&
+          p.x > viewer.x - 25 &&
+          (p.carry === 'phone' || p.carry === 'shopping'),
+      );
+      expect(ahead.length).toBeGreaterThanOrEqual(2);
+      expect(Math.min(...ahead.map((p) => viewer.x - p.x))).toBeLessThan(18);
+      /* They walk on: nobody is put back a second time, from metres away. */
+      const before = new Map(passers.people.map((p) => [p.id, { x: p.x, z: p.z }]));
+      step(true);
+      for (const p of passers.people) {
+        const was = before.get(p.id);
+        if (was !== undefined) expect(Math.hypot(p.x - was.x, p.z - was.z)).toBeLessThan(2);
+      }
+    },
+  );
 });

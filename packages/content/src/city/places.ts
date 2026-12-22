@@ -19,7 +19,6 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
-import { QUAY_PLAN } from '../districts/kit/towerQuay.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
 
@@ -340,46 +339,6 @@ const LISTED_DISTRICTS: readonly SeedPlace[] = RIVERSIDE_DISTRICTS.filter(
   (plot) => plot.status === 'listed',
 ).map(listedDistrict);
 
-/**
- * Tower Quay: open, built from the district kit (`districts/kit/towerQuay.ts`).
- * A journey there puts a raccoon down on Quay Street, looking at the towers.
- */
-const TOWER_QUAY_PLOT = districtPlot('tower-quay');
-/** Meridian Square, the plaza with the clock, and the walk along the river. */
-export const MERIDIAN_SQUARE = `${SEED_CITY}/tower-quay/meridian-square`;
-export const QUAY_WALK = `${SEED_CITY}/tower-quay/quay-walk`;
-const SQUARE = QUAY_PLAN.plaza;
-const BUILT_DISTRICTS: readonly SeedPlace[] =
-  TOWER_QUAY_PLOT === undefined
-    ? []
-    : [
-        { ...listedDistrict(TOWER_QUAY_PLOT), arrival: QUAY_PLAN.arrival, status: 'open' },
-        {
-          id: MERIDIAN_SQUARE,
-          name: 'Meridian Square',
-          line: 'Granite, a clock that is never wrong, and coffee.',
-          position: {
-            x: (SQUARE.minX + SQUARE.maxX) / 2,
-            y: 0,
-            z: (SQUARE.minZ + SQUARE.maxZ) / 2,
-          },
-          size: { width: SQUARE.maxX - SQUARE.minX, depth: SQUARE.maxZ - SQUARE.minZ },
-          /* By the tables, looking at the clock. */
-          arrival: { x: 10, z: 14, facing: -Math.PI * 0.75 },
-          status: 'open',
-        },
-        {
-          id: QUAY_WALK,
-          name: 'The Quay Walk',
-          line: 'Benches, a railing, the river and the far bank.',
-          position: { x: 8, y: 0, z: (QUAY_PLAN.quay.fromZ + QUAY_PLAN.quay.edgeZ) / 2 },
-          size: { width: 300, depth: QUAY_PLAN.quay.fromZ - QUAY_PLAN.quay.edgeZ },
-          /* At the viewer, looking over the water. */
-          arrival: { x: 0, z: -3, facing: Math.PI },
-          status: 'open',
-        },
-      ];
-
 /** Market Row's own plot: its size on the map is the layout's. */
 const MARKET_ROW_PLOT = districtPlot('market-row');
 /** Airport Edge's plot, for Lane 1's terminal district. */
@@ -576,7 +535,6 @@ export const SEED_PLACES: readonly SeedPlace[] = [
    * `listed`, so the map draws them dimmed and travel never offers them.
    */
   ...LISTED_DISTRICTS,
-  ...BUILT_DISTRICTS,
   {
     id: GLASSWHARF_DISTRICT,
     name: 'Glasswharf',

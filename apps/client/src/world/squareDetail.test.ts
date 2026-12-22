@@ -10,7 +10,8 @@ describe('Fairlight Square from a distance', () => {
 
   it('is seen plain from outside Number 14 and full by anybody standing on it', () => {
     const off = Math.hypot(ROW_ARRIVAL.x - centre.x, ROW_ARRIVAL.z - centre.z);
-    expect(squareDetail(off)).toBe('plain');
+    expect(squareDetail(off)).toBe('far');
+    expect(squareDetail(50)).toBe('plain');
     expect(squareDetail(Math.hypot(square.width, square.depth) / 2)).toBe('full');
     expect(squareDetail(100)).toBe('none');
   });

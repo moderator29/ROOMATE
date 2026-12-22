@@ -305,7 +305,8 @@ export const STREET_KIT = {
   cabinet: { width: 0.9, depth: 0.35, height: 1.25 },
   hydrant: { radius: 0.12, height: 0.75 },
   hoops: { count: 3, gap: 0.8, radius: 0.4, tube: 0.025 },
-  sign: { pole: 2.4, face: 0.6 },
+  /** The post's height and radius, the face across, and how far each plate stands off the post's middle. */
+  sign: { pole: 2.4, poleR: 0.03, face: 0.6, clearM: 0.034 },
   treePit: { size: 1.2 },
   tree: { trunkHeight: 2.6, trunkRadius: 0.09, crown: 2.2, crownHeight: 4.2 },
 } as const;

@@ -44,7 +44,6 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   SEED_DISTRICT,
-  TOWER_QUAY,
   interiorAt,
   levelOf,
   knockLine,
@@ -77,6 +76,8 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { PlaceComing } from '../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -146,7 +147,6 @@ import { useTrainRide } from '../state/trainRide.ts';
 import { TrainRideHud } from '../world/rail/ride/TrainRideHud.tsx';
 import { useFlight } from '../state/flight.ts';
 import { TripBeat } from '../world/coast/play/TripBeat.tsx';
-import { QuayHud } from '../world/towerQuay/QuayHud.tsx';
 import { CoastTripHud } from '../world/coast/play/CoastTripHud.tsx';
 import { ActionFeedback } from './ActionFeedback.tsx';
 import { DeviceAnimator } from './devices/DeviceAnimator.tsx';
@@ -220,11 +220,6 @@ const TrainRide = lazy(() =>
 );
 
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
-const QuayPlay = lazy(() =>
-  loadChunk(() => import('../world/towerQuay/QuayPlay.tsx')).then((m) => ({
-    default: m.QuayPlay,
-  })),
-);
 const CoastPlay = lazy(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
     default: m.CoastPlay,
@@ -283,8 +278,6 @@ export function FlatGame({
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
   const outside = place === SEED_DISTRICT;
-  /* Tower Quay: the second district of Riverside a raccoon can walk (`world/towerQuay`). */
-  const onQuay = place === TOWER_QUAY;
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
@@ -777,18 +770,6 @@ export function FlatGame({
               motionRef={motion}
             />
           </Suspense>
-        ) : onQuay ? (
-          <Suspense fallback={null}>
-            <QuayPlay
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              input={driver}
-              hours={sceneHour}
-              focusRef={focus}
-              motionRef={motion}
-            />
-          </Suspense>
         ) : outside ? (
           <Suspense key={tries} fallback={null}>
             <StreetScene
@@ -800,6 +781,7 @@ export function FlatGame({
               motionRef={motion}
             >
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>
@@ -883,6 +865,7 @@ export function FlatGame({
             */}
               <AdaptiveQuality />
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors
@@ -897,7 +880,7 @@ export function FlatGame({
               ) : inOvernight ? (
                 <>
                   {/* The Overnight's staff and the guests the hour puts there. */}
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<PlaceComing />}>
                     <OvernightPeople place={place} />
                     <OvernightPlanting place={place} />
                   </Suspense>
@@ -906,20 +889,20 @@ export function FlatGame({
               ) : (
                 <>
                   {commerceLight === undefined ? null : (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <CommercePlace place={place} hour={commerceLight} />
                     </Suspense>
                   )}
                   {inDeepEnd ? (
                     /* The club draws its own hall, light and crowd, centred on its plan. */
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
                         <DeepEndHall open />
                       </group>
                     </Suspense>
                   ) : null}
                   {inAirport ? (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <PlacePeople crowd={AIRPORT_CROWD} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />
@@ -962,7 +945,6 @@ export function FlatGame({
         ) : (
           <PlaceTitle place={place} />
         )}
-        {onQuay ? <QuayHud at={motion} minuteOfDay={sceneHour * 60} /> : null}
         <TripBeat />
         {/*
         Go: every way out of here and every place in town, behind one key

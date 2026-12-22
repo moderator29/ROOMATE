@@ -68,24 +68,6 @@ export interface PlacePanelProps {
   readonly onOpenArea: () => void;
 }
 
-/** The most places a district's own list shows: the rest are on the map. */
-const INSIDE_MAX = 8;
-
-/** What is open inside a district, the landmarks first. */
-export function openInside(district: DestinationRecord): readonly DestinationRecord[] {
-  const rank = { landmark: 0, major: 1, local: 2 } as const;
-  return REGISTRY.records
-    .filter(
-      (entry) =>
-        entry.district === district.id &&
-        entry.id !== district.id &&
-        entry.source === 'place' &&
-        entry.stage === 'open',
-    )
-    .sort((a, b) => rank[a.prominence] - rank[b.prominence] || a.name.localeCompare(b.name))
-    .slice(0, INSIDE_MAX);
-}
-
 function districtName(record: DestinationRecord): string | null {
   if (record.district === null || record.district === record.id) return null;
   return REGISTRY.places.get(record.district)?.name ?? null;
@@ -113,7 +95,6 @@ export function PlacePanel({
     ? Math.max(REGISTRY.places.get(record.place)?.size.width ?? 200, 160) * 1.3
     : 60;
   const canGo = !area && !here && record.stage === 'open';
-  const inside = area ? openInside(record) : [];
   const found = useDiscoveries((state) => state.record);
   const seen = wasRewarded(found, record.place);
   const pays = record.source === 'place' && !seen ? discoveryRewardOf(record.place) : 0;
@@ -223,31 +204,6 @@ export function PlacePanel({
                 <li key={mode} className={styles.tag}>
                   <span aria-hidden="true">{REACH_ICON[mode]}</span>
                   {t(`nav.reach.${mode}`)}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {inside.length === 0 ? null : (
-          <section className={styles.panelSection} data-testid="panel-inside">
-            <h3 className={styles.sectionLabel}>{t('nav.inside')}</h3>
-            <ul className={styles.nearList}>
-              {inside.map((entry) => (
-                <li key={entry.id}>
-                  <span style={vars({ '--accent': accentOf(entry.filter) })}>
-                    <MapRow
-                      onClick={() => {
-                        onPick(entry.id);
-                      }}
-                    >
-                      <span className={styles.nearMark} aria-hidden="true">
-                        <MarkGlyph mark={entry.mark} />
-                      </span>
-                      <span className={styles.nearName}>{entry.name}</span>
-                      <span className={styles.nearGap}>{PLACE_CATEGORY_LABEL[entry.filter]}</span>
-                    </MapRow>
-                  </span>
                 </li>
               ))}
             </ul>

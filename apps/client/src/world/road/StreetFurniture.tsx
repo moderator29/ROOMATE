@@ -38,6 +38,7 @@ import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import { BENCH_SLAT, benchPieces } from './streetBench.ts';
+import { signPlates } from './streetSign.ts';
 import { bareTree } from './streetTree.ts';
 import { winterAsked } from '../winter/season.ts';
 import { hash2 } from '../districts/noise.ts';
@@ -97,6 +98,7 @@ const SLAT = new RoundedBoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide, 1, 0.0
 const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
 
 /** The street's tree out of leaf (`streetTree.ts`). */
+const PLATES = signPlates(K.sign.clearM, 28);
 const BARE = { near: bareTree('near'), far: bareTree('far') };
 
 /** What stands for a shape once the camera is a few strides off: its outline, without the bevels. */
@@ -104,6 +106,7 @@ const PLAIN: ReadonlyMap<BufferGeometry, BufferGeometry> = new Map<BufferGeometr
   [BARE.near.bark, BARE.far.bark],
   [BARE.near.snow, BARE.far.snow],
   [SOFT, BOX],
+  [PLATES, signPlates(K.sign.clearM, 14)],
   [SLAT, new BoxGeometry(1, BENCH_SLAT.thick, BENCH_SLAT.wide)],
   [CYL, new CylinderGeometry(1, 1, 1, 7)],
   [POST, new CylinderGeometry(1, 1, 1, 5, 1, true)],
@@ -367,23 +370,14 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
         {
           geometry: POST,
           material: steel,
-          local: m4(0, K.sign.pole / 2, 0, 0.04, K.sign.pole, 0.04),
+          local: m4(0, K.sign.pole / 2, 0, K.sign.poleR, K.sign.pole, K.sign.poleR),
         },
         ...(sign
           ? [
               {
-                geometry: CYL,
+                geometry: PLATES,
                 material: sign,
-                local: m4(
-                  0,
-                  K.sign.pole - K.sign.face / 2,
-                  0,
-                  K.sign.face / 2,
-                  0.02,
-                  K.sign.face / 2,
-                  0,
-                  Math.PI / 2,
-                ),
+                local: m4(0, K.sign.pole - K.sign.face / 2, 0, K.sign.face / 2, K.sign.face / 2, 1),
               },
             ]
           : []),

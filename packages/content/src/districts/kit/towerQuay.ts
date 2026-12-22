@@ -12,8 +12,17 @@
  * client, the map and the drive lane read one plan.
  */
 
+import { TOWER_QUAY } from '../../homes/places.js';
 import type { RoadNetwork } from '../../road/types.js';
+import { ROAD_CLASSES } from '../../road/classes.js';
 import type { TowerCrown, TowerFacade } from '../../city/towers.js';
+
+/**
+ * The ids of the square with the clock and of the walk along the river. Only
+ * ids while the district is `listed`: neither is a place anybody can go to.
+ */
+export const MERIDIAN_SQUARE = `${TOWER_QUAY}/meridian-square`;
+export const QUAY_WALK = `${TOWER_QUAY}/quay-walk`;
 
 export const QUAY_PLAN = {
   /** The whole walkable plan. */
@@ -37,6 +46,51 @@ export const QUAY_PLAN = {
   arrival: { x: 24, z: 31.6, facing: Math.PI },
   fog: { near: 140, far: 1500 },
 } as const;
+
+/** How far the ground runs past the district's own edge, to the towers on the horizon, metres. */
+const FAR_M = 330;
+const SOUTH_END_Z = 260;
+
+/** Half the width of a road with its pavements. */
+const halfRoad = (id: 'main' | 'commercial'): number =>
+  ROAD_CLASSES[id].bands.reduce((sum, band) => sum + band.width, 0) / 2 + ROAD_CLASSES[id].pavement;
+
+interface Slab {
+  readonly x: number;
+  readonly z: number;
+  readonly width: number;
+  readonly depth: number;
+}
+
+const between = (minX: number, maxX: number, minZ: number, maxZ: number): Slab => ({
+  x: minX,
+  z: minZ,
+  width: maxX - minX,
+  depth: maxZ - minZ,
+});
+
+/**
+ * Every slab behind the footways, its top at the kerb's height: the blocks
+ * between the roads, the quay walk, and the lanes' ends where it runs across
+ * them. What the scene draws and what people stand on (`streetHeight`).
+ */
+export const TOWER_QUAY_BLOCKS: readonly Slab[] = (() => {
+  const { quay, boulevardZ, plumbLaneX, halyardStreetX } = QUAY_PLAN;
+  const [main, lane] = [halfRoad('main'), halfRoad('commercial')];
+  const columns = [
+    [-FAR_M, plumbLaneX - lane],
+    [plumbLaneX + lane, halyardStreetX - lane],
+    [halyardStreetX + lane, FAR_M],
+  ] as const;
+  return [
+    ...columns.flatMap(([minX, maxX]) => [
+      between(minX, maxX, quay.fromZ, boulevardZ - main),
+      between(minX, maxX, boulevardZ + main, SOUTH_END_Z),
+    ]),
+    between(-FAR_M, FAR_M, quay.edgeZ, quay.fromZ),
+    ...[plumbLaneX, halyardStreetX].map((x) => between(x - lane, x + lane, quay.fromZ, -29.98)),
+  ];
+})();
 
 /** The roads, as the road kit reads them (`world/road/layout.ts`). */
 export const TOWER_QUAY_ROADS: RoadNetwork = {

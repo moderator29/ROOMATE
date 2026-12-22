@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Vector3 } from 'three';
 import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
 import {
   clockHour,
@@ -38,6 +39,7 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
@@ -61,6 +63,9 @@ export interface CityLifeSample extends CrowdSnapshot {
   /** How far up the street lamps are, 0 to 1. */
   readonly lamps: number;
 }
+
+/** Which way the camera looks, written every frame. */
+const LOOK = new Vector3();
 
 interface CityLifeProps {
   readonly layout: DistrictLayout;
@@ -216,7 +221,7 @@ export function CityLife({
     people.current = [];
   }, [opening, start]);
 
-  useFrame(({ clock: three }, delta) => {
+  useFrame(({ clock: three, camera }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);
     const previous = clock.current;
     const now = frozen ? previous : tickClock(previous, dt);
@@ -243,6 +248,8 @@ export function CityLife({
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     passers.step({
       dt: frozen ? 0 : dt,
+      look: camera.getWorldDirection(LOOK),
+      shown: useWorldLoad.getState().stage === 'ready',
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,

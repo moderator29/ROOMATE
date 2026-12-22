@@ -42,6 +42,7 @@ import {
   type CrowdGround,
   type CrowdPerson,
   type CrowdVehicle,
+  type Pastime,
   type RngState,
 } from '@roomate/sim';
 
@@ -105,6 +106,8 @@ interface Group {
   visit: number;
   /** In the snow, one of the crew pushing a grit bin along the pavement. */
   gritter: boolean;
+  /** Coming home with it: only those out on his pavement when he arrives. */
+  carry: Pastime | null;
   /** On the way across a road, or null on the pavement. */
   cross: Crossing | null;
 }
@@ -118,6 +121,10 @@ export interface Passers {
   readonly capacity: number;
   step(input: {
     readonly dt: number;
+    /** The player can see the world: false while it is still behind the loading card. */
+    readonly shown?: boolean;
+    /** Which way the picture looks, flat on the ground: whoever is out when he arrives is out there. */
+    readonly look?: { readonly x: number; readonly z: number };
     readonly hour: number;
     readonly viewer: { readonly x: number; readonly z: number };
     readonly vehicles: readonly CrowdVehicle[];
@@ -274,6 +281,7 @@ export function createPassers(
   const people: CrowdPerson[] = [];
   const at = { x: 0, z: 0, tx: 0, tz: 0 };
   let started = false;
+  let seen = false;
 
   /** Somewhere on a pavement `min` to `max` metres from the viewer, or null. */
   const placeAt = (
@@ -299,22 +307,37 @@ export function createPassers(
   };
 
   /** On the player's own pavement, a short way off, one coming and the next going. */
-  const welcome = (group: Group, viewer: { x: number; z: number }, host: number): boolean => {
+  const welcome = (
+    group: Group,
+    viewer: { x: number; z: number },
+    host: number,
+    look: { x: number; z: number } | undefined,
+  ): void => {
     const near = samples.filter((sample) => {
       const dx = Math.abs(sample.x - viewer.x);
       const dz = Math.abs(sample.z - viewer.z);
       const along = Math.max(dx, dz);
+      if (
+        look !== undefined &&
+        (sample.x - viewer.x) * look.x + (sample.z - viewer.z) * look.z <= 0
+      )
+        return false;
       return Math.min(dx, dz) < P.welcome.acrossM && along > P.welcome.min && along < P.welcome.max;
     });
+    /* Nearest first: the first of them is a few steps off, the last at the lit shops. */
+    const off = (sample: { x: number; z: number }): number =>
+      Math.hypot(sample.x - viewer.x, sample.z - viewer.z);
+    near.sort((a, b) => off(a) - off(b));
     const sample = near[Math.floor(((host + roll()) / P.welcome.groups) * near.length)];
-    if (sample === undefined) return false;
+    if (sample === undefined) return;
     group.ring = sample.ring;
     group.s = sample.s;
     group.out = false;
     group.stopped = 0;
     group.dir = host % 2 === 0 ? 1 : -1;
     group.lane = group.dir * P.laneM;
-    return true;
+    group.cross = null;
+    group.carry = P.welcome.carry[host % P.welcome.carry.length] ?? null;
   };
 
   let density = 1;
@@ -343,6 +366,7 @@ export function createPassers(
     /* While out, `stopped` counts down to asking again. */
     group.stopped = group.out ? P.outSeconds : 0;
     group.cross = null;
+    group.carry = null;
     group.visit += 1;
   };
 
@@ -519,7 +543,19 @@ export function createPassers(
   return {
     people,
     capacity: most,
-    step({ dt, hour, viewer, vehicles, cast, weather, snow, wet = false, signalClock }) {
+    step({
+      dt,
+      shown = true,
+      look,
+      hour,
+      viewer,
+      vehicles,
+      cast,
+      weather,
+      snow,
+      wet = false,
+      signalClock,
+    }) {
       raining = wet;
       if (rings.length === 0) return;
       density = weather.density;
@@ -539,18 +575,22 @@ export function createPassers(
             out: false,
             visit: 0,
             gritter: false,
+            carry: null,
             cross: null,
           };
           renew(group, g, hour);
-          const host = g - (snowing ? SNOW_CREW.gritters : 0);
-          if (host >= 0 && host < P.welcome.groups && welcome(group, viewer, host)) {
-            groups.push(group);
-            continue;
-          }
           if (!placeAt(group, viewer, 0, P.releaseM)) group.out = true;
           groups.push(group);
         }
       }
+      /* When the card lifts, not when the street is built: a slow load walked them all away. */
+      if (shown && !seen) {
+        for (let host = 0; host < P.welcome.groups; host += 1) {
+          const group = groups[host + (snowing ? SNOW_CREW.gritters : 0)];
+          if (group !== undefined) welcome(group, viewer, host, look);
+        }
+      }
+      seen = shown;
       people.length = 0;
       live.clear();
       groups.forEach((group, g) => {
@@ -625,6 +665,7 @@ export function createPassers(
           person.speed = stopped ? 0 : group.pace;
           person.workwear = group.gritter ? SNOW_CREW.workwear : null;
           if (group.gritter) person.carry = 'grit';
+          else if (group.carry !== null && m === 0) person.carry = group.carry;
           else delete person.carry;
           person.activity =
             stopped && group.size > 1 ? 'talking' : stopped ? 'standing' : 'walking';

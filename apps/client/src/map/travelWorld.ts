@@ -8,7 +8,7 @@
  * and the one place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, TOWER_QUAY, TRAVEL_LANDING } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, TRAVEL_LANDING } from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
 import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
 import { marketRowObstacles } from '../world/marketRowSolid.ts';
@@ -21,7 +21,7 @@ import { DOORS } from './registry.ts';
  * and the street itself. A place that is not one of these is still a real
  * destination — you arrive at its door, on the street outside.
  */
-export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DISTRICT, TOWER_QUAY];
+export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DISTRICT];
 
 /**
  * The doorstep of every building the street generator placed, in district

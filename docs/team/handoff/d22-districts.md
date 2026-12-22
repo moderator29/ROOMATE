@@ -75,3 +75,8 @@ Put the pair beside `docs/screens/d21-frame/street-day-390x844-after.jpg` and `s
 ## Only in /tmp until now
 
 The two scripts beside this file. Nothing else in the scratch folder is needed.
+
+## 22 December, 14:30: Market Row goes in alone
+
+- Market Row's cut is on the base in its own commits: `bfa027e34` (the row), `97b8064d0` (nothing hangs over the road), `da5bb982d` (Tower Quay as data), `dc059a26e` (joined with the base). This branch now holds the same tree.
+- **Tower Quay is `listed` again.** Its scene is still here (`apps/client/src/world/towerQuay/`, seen with `districts.html?district=quay`), and nothing opens it. The lines that opened it (FlatGame, travelWorld, PlacePanel, destinations, places) are in `80d5f43c1`; bring them back when its counts and its winter are done.

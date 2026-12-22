@@ -266,13 +266,6 @@ export const EARLY = {
 export const FAQ_BLOCK = {
   title: 'Questions people ask at 3am',
   all: 'Read every answer',
-  shelves: 'Whose shelf is whose',
-  shelf: [
-    { id: 'lady', label: 'BOSS LADY. Hands off.', food: ['milk', 'tub', 'tub'] },
-    { id: 'free', label: 'Freeloader (all of it)', food: ['pizza', 'jar'] },
-    { id: 'owl', label: 'Night Owl', food: ['can', 'can', 'can'] },
-    { id: 'you', label: 'You', food: [] },
-  ],
 } as const;
 
 export const FINAL = {

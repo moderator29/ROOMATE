@@ -40,6 +40,8 @@
 .noon {
   --site-surface: var(--site-noon-shade);
 
+  --hour-before: var(--site-snow);
+
   background: var(--site-noon);
 }
 
@@ -48,6 +50,8 @@
   --site-text-soft: var(--site-ink-warm);
   --site-text-faint: var(--site-ink-warm);
 
+  --hour-before: var(--site-noon);
+
   background: var(--site-plaster);
 }
 
@@ -55,6 +59,8 @@
   --site-surface: var(--site-dusk-shade);
   --site-text-soft: var(--site-ink-warm);
   --site-text-faint: var(--site-ink-warm);
+
+  --hour-before: var(--site-plaster);
 
   background: var(--site-dusk);
 }
@@ -70,6 +76,8 @@
 .evening {
   --site-surface: var(--site-evening-shade);
 
+  --hour-before: var(--site-dusk);
+
   background: var(--site-evening);
 }
 
@@ -77,6 +85,49 @@
   --site-surface: var(--site-night-1);
 
   background: var(--site-night-0);
+}
+
+/*
+ * The hour changing. The light of the hour before lies across the new one as
+ * a long slanted shadow and draws back as the reader arrives, so by the time
+ * a section fills the screen it is gone. Browsers without scroll timelines
+ * simply cut, and so does anybody who asked for less motion.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .noon,
+    .plaster,
+    .dusk,
+    .evening {
+      isolation: isolate;
+    }
+
+    .noon::before,
+    .plaster::before,
+    .dusk::before,
+    .evening::before {
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 100svh;
+      background: var(--hour-before);
+      clip-path: polygon(0 0, 100% 0, 100% 12%, 0 82%);
+      content: '';
+      pointer-events: none;
+      transform-origin: 50% 0;
+      animation: draw-back linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes draw-back {
+  to {
+    transform: scaleY(0);
+  }
 }
 
 .inner {
@@ -191,12 +242,12 @@
 }
 
 .available::before {
-  background: var(--site-gold);
+  background: var(--site-plaster-shade);
   opacity: 1;
 }
 
 .building::before {
-  background: linear-gradient(0deg, var(--site-gold) 50%, currentcolor 50%);
+  background: linear-gradient(0deg, var(--site-plaster-shade) 50%, currentcolor 50%);
   opacity: 0.8;
 }
 

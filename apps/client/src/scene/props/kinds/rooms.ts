@@ -11,28 +11,6 @@ import { FLOOR, PALETTE, PROPS, containerFor, type InteriorObjectDef } from '@ro
 import { box, cylinder, round, type Part, type PartExtra } from '../shapes.tsx';
 import { carcass, NODE } from './kitchen.ts';
 
-export function bed(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  const mattress = h * 0.55;
-  return [
-    // Frame and headboard.
-    round(PALETTE.woodWarm, [0, mattress * 0.6, 0], [w, mattress * 0.7, d]),
-    round(PALETTE.woodWarm, [0, h * 0.95, -d / 2 + 0.05], [w, h * 0.9, 0.1]),
-    round(PALETTE.woodWarm, [0, h * 0.45, d / 2 - 0.05], [w, h * 0.5, 0.1]),
-    // Mattress, quilt turned down, and a pillow.
-    round(PROPS.linen, [0, mattress + 0.07, 0], [w - 0.1, 0.16, d - 0.14]),
-    round(PROPS.linenBlue, [0, mattress + 0.18, d * 0.1], [w - 0.08, 0.1, d * 0.66]),
-    ...[-w * 0.18, w * 0.18].map((x) =>
-      box(PROPS.linenDeep, [x, mattress + 0.235, d * 0.1], [0.06, 0.012, d * 0.64]),
-    ),
-    round(PROPS.linen, [0, mattress + 0.2, -d / 2 + 0.28], [w - 0.24, 0.14, 0.34]),
-    ...[-w / 2 + 0.09, w / 2 - 0.09].flatMap((x) => [
-      box(PALETTE.woodWarm, [x, 0.08, -d / 2 + 0.09], [0.08, 0.16, 0.08]),
-      box(PALETTE.woodWarm, [x, 0.08, d / 2 - 0.09], [0.08, 0.16, 0.08]),
-    ]),
-  ];
-}
-
 export function wardrobe(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;

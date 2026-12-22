@@ -29,7 +29,12 @@ import type { ViewSky } from '@roomate/content';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
-const RADIUS = 110;
+/*
+ * Inside the indoor camera's far plane (100 m, `HouseScene`) from anywhere in
+ * a home: at 110 m the horizon was cut away whenever the camera stood in the
+ * room, and the windows looked out on the flat background colour.
+ */
+const RADIUS = 84;
 const HEIGHT = 160;
 /** The eye height the horizon is painted at, above the room's floor. */
 const EYE = 1.6;

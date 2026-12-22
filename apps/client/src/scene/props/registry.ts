@@ -62,7 +62,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lamp: living.lamp,
   sideboard: living.sideboard,
 
-  bed: withLook(rooms.bed, modern.bed),
+  bed: fine.bed,
   wardrobe: rooms.wardrobe,
   desk: fine.desk,
   toilet: withLook(fine.toilet, modern.toilet),

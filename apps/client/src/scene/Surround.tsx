@@ -19,7 +19,7 @@ import {
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { placeParts } from './props/shapes.tsx';
-import { surroundParts, type PlanBounds } from './surround.ts';
+import { surroundParts, type Outlook, type PlanBounds } from './surround.ts';
 import { ViewHorizon } from './outside/ViewHorizon.tsx';
 
 /** The town's lit windows, as `surround.ts` paints them. */
@@ -31,6 +31,22 @@ const TOWN_GLOW = '#ffd29a';
  * photographed from the home's storey.
  */
 const BAKED_VIEWS: ReadonlySet<string> = new Set(['duplex-row']);
+
+/** How close to a side wall an opening counts as a window in that wall, in metres. */
+const WINDOW_AT_WALL = 0.4;
+
+/** What this interior looks out on: a baked still if its view has one, and which sides have windows. */
+function outlookOf(interior: InteriorDef, setting: InteriorSetting): Outlook {
+  const bounds = planBounds(interior);
+  const panes = interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window');
+  return {
+    baked: setting.view !== undefined && BAKED_VIEWS.has(setting.view),
+    windows: {
+      west: panes.some((o) => o.x - bounds.minX < WINDOW_AT_WALL),
+      east: panes.some((o) => bounds.maxX - o.x < WINDOW_AT_WALL),
+    },
+  };
+}
 
 /** The plan an interior covers: every room, whichever are being drawn. */
 export function planBounds(interior: InteriorDef): PlanBounds {
@@ -60,7 +76,10 @@ export function Surround({
     () =>
       setting.ownGrounds === true
         ? []
-        : placeParts(surroundParts(planBounds(interior), setting, phase), new Matrix4()),
+        : placeParts(
+            surroundParts(planBounds(interior), setting, phase, outlookOf(interior, setting)),
+            new Matrix4(),
+          ),
     [interior, setting, phase],
   );
   if (setting.ownGrounds === true) return null;

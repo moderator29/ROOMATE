@@ -1246,7 +1246,8 @@ export const SKYLINE = {
 export const PROP_SURFACES = {
   matte: { roughness: 0.82, env: 0.35 },
   gloss: { roughness: 0.3, env: 0.85 },
-  glass: { roughness: 0.06, env: 1.1, opacity: 0.32 },
+  /* Clear enough to see the street through: at 0.32 a window read as a pale blue panel. */
+  glass: { roughness: 0.06, env: 0.7, opacity: 0.16 },
 } as const;
 
 /**

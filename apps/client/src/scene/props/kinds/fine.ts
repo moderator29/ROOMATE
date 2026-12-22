@@ -13,7 +13,7 @@
  * width, depth and height, and anything sat on keeps its top where it was.
  */
 
-import { KIT_COLOURS, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { KIT_COLOURS, PALETTE, PROPS, REST, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, disc, lathe, soft, tube, type Part, type Vec3 } from '../shapes.tsx';
 
 /** Polished: porcelain and chrome hold a highlight. */
@@ -672,4 +672,118 @@ export function bottle(o: InteriorObjectDef): Part[] {
       { sides: 9 },
     ),
   ];
+}
+
+/**
+ * The names of a bed's made duvet, so whoever puts a sleeper under a cover
+ * can turn the made one back first (`scene/duvet.ts` draws the sleeper's).
+ * A single bed has one; a double has a half each side of its centre line,
+ * so one sleeper's half can go while the other stays made.
+ */
+export const BED_NODE = {
+  duvet: 'duvet',
+  duvetLeft: 'duvet-left',
+  duvetRight: 'duvet-right',
+} as const;
+
+/** Wider than this, a bed sleeps two and its duvet is in two halves. */
+const DOUBLE_FROM = 1.25;
+/** How far the made duvet reaches up the bed from its foot, as a share of the mattress. */
+const DUVET_REACH = 0.66;
+const DUVET_THICK = 0.085;
+const PILLOW = { width: 0.62, depth: 0.4, height: 0.12 } as const;
+
+/** The duvet names a bed of this width carries. */
+export function bedDuvetNodes(width: number): readonly string[] {
+  return width > DOUBLE_FROM ? [BED_NODE.duvetLeft, BED_NODE.duvetRight] : [BED_NODE.duvet];
+}
+
+/**
+ * A bed: an oak platform on tapered legs, an upholstered headboard, a
+ * mattress with a fitted sheet, a pillow where each head lies, and a made
+ * duvet turned back at the chest.
+ *
+ * The contract's numbers are read, never restated: the mattress top is the
+ * rest anchor's `surfaceY` and each pillow is centred on a rest anchor. The
+ * duvet is a node of its own (`BED_NODE`), in the palette's linen and white,
+ * a shade off the sleeper's cover (`REST.cover`), so the made bed and the
+ * slept-in one read as the same bedding.
+ */
+export function bed(o: InteriorObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const top = o.restAt?.[0]?.surfaceY ?? h * 0.93;
+  const mattress = 0.2;
+  const deck = top - mattress;
+  const head = -d / 2;
+  const length = d - 0.12;
+  /* The house palette, or the interior kit's on a kit bed: one bedding, two finishes. */
+  const kit = o.look === 'modern';
+  const wood = kit ? KIT_COLOURS.oak : PALETTE.woodWarm;
+  const cloth = kit ? KIT_COLOURS.cream : PROPS.linen;
+  const white = kit ? KIT_COLOURS.appliance : PROPS.applianceWhite;
+  /* Where each head lies, in the bed's own frame: the rest anchors, turned back by the bed's rotation. */
+  const turn = (o.rotation * Math.PI) / 180;
+  const heads = (o.restAt ?? []).map((rest): readonly [number, number] => {
+    const dx = rest.x - o.x;
+    const dz = rest.z - o.z;
+    return [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)];
+  });
+  const pillows = heads.length > 0 ? heads : [[0, head + 0.36] as const];
+  const duvetLength = length * DUVET_REACH;
+  const duvetZ = d / 2 - 0.04 - duvetLength / 2;
+  const halves = bedDuvetNodes(w);
+  const parts: Part[] = [
+    /* The platform, its legs, and the headboard standing behind the mattress. */
+    soft(wood, [0, deck - 0.07, 0.02], [w, 0.14, d - 0.04], 0.012),
+    ...corners(1, 0).map(([sx, , sz]) =>
+      cylinder(
+        wood,
+        [sx * (w / 2 - 0.09), (deck - 0.14) / 2, sz * (d / 2 - 0.12)],
+        [0.03, 0.02, deck - 0.14],
+      ),
+    ),
+    soft(cloth, [0, deck + 0.34, head + 0.045], [w, 0.82, 0.09], 0.03),
+    box(wood, [0, deck - 0.02, head + 0.02], [w - 0.04, 0.3, 0.04]),
+    /* The mattress, and the fitted sheet a hair proud of it at the head end. */
+    soft(white, [0, top - mattress / 2, 0.03], [w - 0.06, mattress, length], 0.04),
+    soft(
+      white,
+      [0, top - 0.02, head + 0.08 + (length * (1 - DUVET_REACH)) / 2],
+      [w - 0.07, 0.045, length * (1 - DUVET_REACH) + 0.08],
+      0.02,
+    ),
+    ...pillows.map(([x, z]) =>
+      soft(
+        white,
+        [x, top + PILLOW.height / 2 - 0.012, Math.max(z, head + 0.12 + PILLOW.depth / 2)],
+        [Math.min(PILLOW.width, w / pillows.length - 0.12), PILLOW.height, PILLOW.depth],
+        0.05,
+        { turn: [0.06, 0, 0] },
+      ),
+    ),
+  ];
+  /* The made duvet: one piece on a single, a half each side of the centre line on a double. */
+  halves.forEach((node, i) => {
+    const half = halves.length === 1 ? w + 0.04 : w / 2 + 0.02;
+    const x = halves.length === 1 ? 0 : (i === 0 ? -1 : 1) * (half / 2 - 0.0);
+    const named = { node, pivot: [x, top, duvetZ] as Vec3 };
+    parts.push(
+      soft(
+        cloth,
+        [x, top + DUVET_THICK / 2 - 0.01, duvetZ],
+        [half, DUVET_THICK, duvetLength + 0.06],
+        0.035,
+        named,
+      ),
+      /* The sheet turned back over its top edge, rolled. */
+      soft(
+        white,
+        [x, top + DUVET_THICK - 0.012, duvetZ - duvetLength / 2 + REST.cover.fold.depth / 2],
+        [half - 0.01, 0.03, REST.cover.fold.depth + 0.04],
+        0.014,
+        named,
+      ),
+    );
+  });
+  return parts;
 }

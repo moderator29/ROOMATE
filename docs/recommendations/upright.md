@@ -50,6 +50,7 @@ The server will send `dayDone {day, clean, paid, amountMinor}` to each player wh
 4. **Not clean:** "The flat was grimy. No bonus." in the quiet ink, because tomorrow can be different.
 5. **Late or early.** The message and the card can arrive in either order. Keep the last `dayDone` by its day; the row unfolds if the card is already open. A message for another day is not shown.
 6. **The purse moves once.** The amount is already in the server's purse, so the card shows it and never adds it. The "+N" by the purse stays quiet for that change while the card is open.
-7. **Alone, nothing changes.** Offline has no message and the card is as it is today.
+7. **Paid once.** Today the client adds `PURSE.dayBonus` itself when any day ends (`state/dayRecap.ts`). It has to stop doing that in a flat whose server pays the bonus, before the server's payment is switched on.
+8. **Alone, nothing changes.** Offline has no message and the card is as it is today.
 
 Size: S for the row and its two states, once the message is on the client.

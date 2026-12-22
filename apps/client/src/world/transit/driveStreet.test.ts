@@ -26,7 +26,13 @@ import {
 import { HOME_LANDMARK, HOME_ON_STREET, MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
 import { drivablesOf } from './drivable.ts';
 import { lanesOfDistrict, roadsOfDistrict } from './lanes.ts';
-import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf, withCourtesyCar } from './parked.ts';
+import {
+  ownedKerbVehicles,
+  parkedClearOf,
+  parkedVehiclesOf,
+  streetCars,
+  withCourtesyCar,
+} from './parked.ts';
 
 const ROADS = roadsOfDistrict(MARKET_ROW_LAYOUT);
 const STEP = 1 / 30;
@@ -199,5 +205,25 @@ describe('leaving the kerb outside home', () => {
       return along > 0 && along < 10 && aside < 1.5;
     };
     expect(parkedClearOf(parked, [lent.drawn]).filter(ahead)).toHaveLength(0);
+  });
+
+  it('changes nothing on the street when he gets in any of his cars, or gets out of it again', () => {
+    const home = row([BOUGHT, { ...BOUGHT, id: 'veh-2', kindId: 'pickup' }]);
+    const { parked, mine } = streetCars(MARKET_ROW_LAYOUT, home, home, null);
+    expect(mine).toHaveLength(3);
+    for (const { record } of home) {
+      const driving = streetCars(MARKET_ROW_LAYOUT, home, home, record.id);
+      expect(driving.parked, `driving ${record.id}`).toEqual(parked);
+      expect(driving.mine).toHaveLength(2);
+      /* Left forty metres down the Row, behind whatever is parked there. */
+      const moved = home.map((pair) =>
+        pair.record.id === record.id
+          ? { ...pair, drawn: { ...pair.drawn, x: pair.drawn.x - 40 } }
+          : pair,
+      );
+      const out = streetCars(MARKET_ROW_LAYOUT, home, moved, null);
+      expect(out.parked, `out of ${record.id}`).toEqual(parked);
+      expect(out.mine).toHaveLength(3);
+    }
   });
 });

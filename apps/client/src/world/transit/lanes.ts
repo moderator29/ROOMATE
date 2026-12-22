@@ -12,6 +12,7 @@
 import { DRIVE_SIDE, ROAD_CLASSES, ROAD_SECTION_OF_DISTRICT, TRAFFIC } from '@roomate/content';
 import { trafficLane, type TrafficLane } from '@roomate/sim';
 import type { Bounds, DistrictLayout } from '@roomate/world';
+import type { PedCrossing } from '../road/pedCrossings.ts';
 
 /**
  * The right-hand side of a street, looking along it: traffic keeps right.
@@ -203,5 +204,27 @@ export function roadsOfDistrict(layout: DistrictLayout): readonly Bounds[] {
       minZ: Math.min(street.from.z, street.to.z) - (alongX ? half : 0),
       maxZ: Math.max(street.from.z, street.to.z) + (alongX ? half : 0),
     };
+  });
+}
+
+/** The lanes with the plain zebras painted across them, from the two kerbs each one joins. */
+export function withZebras(
+  lanes: readonly TrafficLane[],
+  crossings: readonly PedCrossing[],
+): readonly TrafficLane[] {
+  const plain = crossings.filter((crossing) => crossing.nodeId === null);
+  return lanes.map((lane) => {
+    const ux = (lane.toX - lane.fromX) / lane.length;
+    const uz = (lane.toZ - lane.fromZ) / lane.length;
+    const zebras = plain.flatMap(({ a, b }) => {
+      const side = (p: { readonly x: number; readonly z: number }): number =>
+        (p.x - lane.fromX) * uz - (p.z - lane.fromZ) * ux;
+      /* It crosses this lane when its two kerbs are either side of it. */
+      if (side(a) * side(b) >= 0) return [];
+      const alongM = ((a.x + b.x) / 2 - lane.fromX) * ux + ((a.z + b.z) / 2 - lane.fromZ) * uz;
+      if (alongM < 0 || alongM > lane.length) return [];
+      return [{ fromM: alongM - TRAFFIC.zebra.halfM, toM: alongM + TRAFFIC.zebra.halfM }];
+    });
+    return zebras.length === 0 ? lane : { ...lane, zebras };
   });
 }

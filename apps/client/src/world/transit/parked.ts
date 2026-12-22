@@ -235,6 +235,29 @@ export function parkedClearOf(
 }
 
 /**
+ * The cars standing on the street: the generator's own, and the player's that
+ * he is not driving.
+ *
+ * The generator's keep clear of his places in the row (`home`), whichever of
+ * his cars is out. Clearing round the cars still at the kerb instead put a van
+ * back in the bay ahead the moment he took the seat, on his own nose.
+ */
+export function streetCars(
+  layout: DistrictLayout,
+  home: readonly KerbVehicle[],
+  kerb: readonly KerbVehicle[],
+  ridden: string | null,
+): { readonly parked: readonly DrawnVehicle[]; readonly mine: readonly DrawnVehicle[] } {
+  return {
+    parked: parkedClearOf(
+      parkedVehiclesOf(layout),
+      home.map((pair) => pair.drawn),
+    ),
+    mine: kerb.filter((pair) => pair.record.id !== ridden).map((pair) => pair.drawn),
+  };
+}
+
+/**
  * The player's row with the courtesy car at the end of it.
  *
  * Everybody finds one car at their kerb they may take (`COURTESY_CAR`),

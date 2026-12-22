@@ -124,7 +124,7 @@ export function createDriveAir(): DriveAirState {
           exhaustDue -= 1;
           count += 1;
           const ago = Math.min(exhaustDue / hz, seconds);
-          const at = back(from(tail - 0.04, -kind.width * e.acrossShare), ago);
+          const at = back(from(tail - 0.04, kind.width * e.acrossShare), ago);
           const push = e.driftMps * (1 + source.throttle);
           put(
             {

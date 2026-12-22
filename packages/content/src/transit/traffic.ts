@@ -124,6 +124,8 @@ export const TRAFFIC = {
   junctionLookAheadM: 16,
   junctionGuardM: 13,
   junctionClearM: 7,
+  /** A plain zebra: how far short of the stripes a vehicle waits, and half their width along the road. */
+  zebra: { lineBackM: 1, halfM: 2 },
   /** Speed limit on a district street, whatever the vehicle could do. */
   streetSpeedKph: 26,
   /** Streets shorter than this carry no traffic: a yard is not a road. */

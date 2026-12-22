@@ -174,7 +174,11 @@ describe('walls still hold', () => {
 
   it('does nothing at all for a step of no time', () => {
     const start = parkedAt(0, 0, 0);
-    expect(stepDriveAmong(start, FORWARD, CAR, 0, world([]))).toEqual({ state: start, bump: null });
+    expect(stepDriveAmong(start, FORWARD, CAR, 0, world([]))).toEqual({
+      state: start,
+      bump: null,
+      against: null,
+    });
   });
 });
 

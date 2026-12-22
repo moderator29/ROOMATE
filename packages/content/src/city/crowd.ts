@@ -1600,7 +1600,7 @@ export const HOP_ASIDE = {
   clearM: 0.45,
   /** Stood aside at least this long, and at most this long if the car just sits there. */
   seconds: 3,
-  mostSeconds: 12,
+  mostSeconds: 5,
   /**
    * The horn is worth this long: whoever comes to the road in front of him
    * in that time, this far ahead of the bumper, lets him by as well. Asked

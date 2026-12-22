@@ -37,6 +37,12 @@ import {
   type TrafficJunction,
 } from './signals.js';
 
+/** A plain zebra across a lane, as metres along it. */
+export interface Zebra {
+  readonly fromM: number;
+  readonly toM: number;
+}
+
 /** One direction of one street, as a ring a vehicle runs round. */
 export interface TrafficLane {
   readonly id: string;
@@ -56,6 +62,8 @@ export interface TrafficLane {
    * so no two vehicles can ever be waiting for each other.
    */
   readonly priority: number;
+  /** The plain zebras across it: nobody drives on to one he cannot drive off. */
+  readonly zebras?: readonly Zebra[];
   /**
    * Metres of the lane that are on the district's streets, when it runs on
    * past the edge to wrap out of sight (`TRAFFIC.runOutM`). Left out, the
@@ -576,6 +584,42 @@ function signalGap(
 }
 
 /**
+ * The gap to a zebra this vehicle must not drive on to yet, or Infinity: one
+ * with no room on its far side for the whole vehicle. A queue would otherwise
+ * stand across the stripes for as long as the light ahead was red. Once the
+ * nose is properly over the line it carries on and clears it.
+ */
+function zebraGap(
+  lane: TrafficLane,
+  vehicle: TrafficVehicle,
+  kind: VehicleKind,
+  leader: Leader,
+): number {
+  if (leader.speedMps >= TRAFFIC_SIGNALS.queueMps) return Number.POSITIVE_INFINITY;
+  let nearest = Number.POSITIVE_INFINITY;
+  const nose = (vehicle.alongM + kind.length / 2) % lane.length;
+  for (const zebra of lane.zebras ?? []) {
+    const line = zebra.fromM - TRAFFIC.zebra.lineBackM;
+    const across = zebra.toM - line;
+    const past = ringGap(line, nose, lane.length);
+    if (past < across) {
+      /* A slow nose a hand over the line is still short of the stripes: it stays there. */
+      const holding =
+        past < TRAFFIC.zebra.lineBackM / 2 &&
+        vehicle.speedMps < TRAFFIC_SIGNALS.queueMps &&
+        leader.gapM < across - past + kind.length + TRAFFIC.stopGapM;
+      if (holding) nearest = 0;
+      continue;
+    }
+    const toLine = ringGap(nose, line, lane.length);
+    if (toLine > TRAFFIC.junctionLookAheadM) continue;
+    if (leader.gapM < toLine + across + kind.length + TRAFFIC.stopGapM)
+      nearest = Math.min(nearest, toLine + TRAFFIC.stopGapM);
+  }
+  return nearest;
+}
+
+/**
  * The gap to the stop line of an occupied crossing, or to a vehicle stalled
  * in this vehicle’s own path.
  *
@@ -743,10 +787,11 @@ export function stepTraffic(
     }
 
     const toWalker = walkerGap(lane, vehicle, kind, walkers);
-    const toJunction = junctionGap(lane, vehicle, kind, poses, crossings, lights, {
-      gapM: leaderGap,
-      speedMps: leaderSpeed,
-    });
+    const leader = { gapM: leaderGap, speedMps: leaderSpeed };
+    const toJunction = Math.min(
+      junctionGap(lane, vehicle, kind, poses, crossings, lights, leader),
+      zebraGap(lane, vehicle, kind, leader),
+    );
     const gap = Math.min(leaderGap, toWalker, toJunction);
     /* The impatient few creep on to a hand's width once they have waited (`TRAFFIC.nudge`). */
     const nudging =

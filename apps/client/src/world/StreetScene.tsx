@@ -107,17 +107,18 @@ import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
-import { cycleLanesOfDistrict, lanesOfDistrict, roadsOfDistrict } from './transit/lanes.ts';
+import {
+  cycleLanesOfDistrict,
+  lanesOfDistrict,
+  roadsOfDistrict,
+  withZebras,
+} from './transit/lanes.ts';
+import { pedCrossings } from './road/pedCrossings.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
 import { createRideLink } from './life/rideLink.ts';
 import { districtRoads } from './road/districtRoads.ts';
 import { signalNodesOf } from './road/signalNodes.ts';
-import {
-  ownedKerbVehicles,
-  parkedClearOf,
-  parkedVehiclesOf,
-  withCourtesyCar,
-} from './transit/parked.ts';
+import { ownedKerbVehicles, streetCars, withCourtesyCar } from './transit/parked.ts';
 import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveAir } from './transit/DriveAir.tsx';
 import { DriveSeat } from './transit/DriveSeat.tsx';
@@ -234,7 +235,14 @@ export function StreetScene({
    * this street; one entry is all this scene has today.
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
-  const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
+  const lanes = useMemo(
+    () =>
+      withZebras(
+        lanesOfDistrict(MARKET_ROW_LAYOUT),
+        pedCrossings(districtRoads(MARKET_ROW_KIT_LAYOUT)),
+      ),
+    [],
+  );
   /* The cycle lanes, and the slots the far crowd keeps for their riders. */
   const cycleLanes = useMemo(() => cycleLanesOfDistrict(MARKET_ROW_LAYOUT), []);
   const bikeRide = useMemo(() => createRideLink(bikeCapacity(cycleLanes)), [cycleLanes]);
@@ -261,25 +269,26 @@ export function StreetScene({
    */
   const left = useDriving((s) => s.left);
   const riding = useDriving((s) => s.riding);
-  const kerb = useMemo(() => {
-    /* The player's own, and the one car anybody may take, last in the row. */
-    const row = ownedKerbVehicles(
-      MARKET_ROW_LAYOUT,
-      HOME_LANDMARK,
-      withCourtesyCar(ownGarage.vehicles),
-    );
-    return row.map((pair) => {
-      const moved = left[pair.record.id];
-      return moved === undefined || !stillThere(pair.record.id, moved, today)
-        ? pair
-        : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
-    });
-  }, [ownGarage, left, today]);
+  /* The player's own, and the one car anybody may take, last in the row. */
+  const row = useMemo(
+    () => ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, withCourtesyCar(ownGarage.vehicles)),
+    [ownGarage],
+  );
+  const kerb = useMemo(
+    () =>
+      row.map((pair) => {
+        const moved = left[pair.record.id];
+        return moved === undefined || !stillThere(pair.record.id, moved, today)
+          ? pair
+          : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
+      }),
+    [row, left, today],
+  );
   /* The one being driven is drawn by `DriveSeat` instead: a car cannot be
      at the kerb and under the player at the same time. */
-  const mine = useMemo(
-    () => kerb.filter((pair) => pair.record.id !== riding?.vehicleId).map((pair) => pair.drawn),
-    [kerb, riding],
+  const { parked: dressing, mine } = useMemo(
+    () => streetCars(MARKET_ROW_LAYOUT, row, kerb, riding?.vehicleId ?? null),
+    [row, kerb, riding],
   );
   const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
   /* The same list for the map's "your car is here" (`transit/driveNav.ts`). */
@@ -290,10 +299,7 @@ export function StreetScene({
   /* Owned vehicles with a model in the collection are drawn as that model
      by `HeroVehicles`; the rest stay in the fleet's instanced meshes. */
   const owned = useMemo(() => splitOwned(mine), [mine]);
-  const parked = useMemo(
-    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...owned.fleet],
-    [mine, owned],
-  );
+  const parked = useMemo(() => [...dressing, ...owned.fleet], [dressing, owned]);
   /*
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.

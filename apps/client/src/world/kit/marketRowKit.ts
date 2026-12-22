@@ -22,7 +22,7 @@ import { hash2 } from '../districts/noise.ts';
 import { streetCounters } from '../venue/stands.ts';
 import type { KitPlot } from './kitBuilding.ts';
 import type { KitCounterSpot } from './kitCounter.ts';
-import { DISPLAYS, type SignBoard } from './kitTextures.ts';
+import { BANNER_SLOTS, DISPLAYS, type Banner, type SignBoard } from './kitTextures.ts';
 
 /** The buildings the kit draws, by the generator's own ids. */
 export const MARKET_ROW_REBUILT: ReadonlySet<string> = new Set([
@@ -70,6 +70,13 @@ const SLOGANS: Readonly<Record<number, string>> = {
   [DISPLAYS.cafe]: 'Strong coffee, weak chairs',
   [DISPLAYS.books]: 'Read it before you chew it',
 };
+/** The same line cut to be read down a banner, from along the street. */
+const BANNER_WORDS: Readonly<Record<number, readonly string[]>> = {
+  [DISPLAYS.clothes]: ['WORN', 'ONCE', 'LOVED', 'TWICE'],
+  [DISPLAYS.grocer]: ['FRUIT', 'ONLY', 'SLIGHTLY', 'DROPPED'],
+  [DISPLAYS.cafe]: ['STRONG', 'COFFEE', 'WEAK', 'CHAIRS'],
+  [DISPLAYS.books]: ['READ IT', 'BEFORE', 'YOU', 'CHEW IT'],
+};
 const SLOGAN_BOARD = { ground: '#efe6d2', ink: '#4a2c22' } as const;
 
 /** The front each building wears, chosen by eye so no two neighbours match. */
@@ -99,6 +106,7 @@ function seedOf(id: string): number {
 export interface MarketRowKitPlan {
   readonly plots: readonly KitPlot[];
   readonly signs: readonly SignBoard[];
+  readonly banners: readonly Banner[];
   readonly counters: readonly KitCounterSpot[];
   /** The places whose pavement counter the kit draws, so nothing else does. */
   readonly counterPlaces: ReadonlySet<string>;
@@ -116,6 +124,7 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
   const names = KIT_SHOP_NAMES[kit.id] ?? [];
   const signs: SignBoard[] = [];
   const plots: KitPlot[] = [];
+  const banners: Banner[] = [];
   const boards = kit.signage.boards;
   const slogans = new Map<number, number>();
   const sloganSlot = (display: number): number | undefined => {
@@ -160,6 +169,9 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
     signs.push({ name, ground: board.ground, ink: board.ink, style: kit.signage.style });
     const display = SHOP_DISPLAY[building.id] ?? TRADE_OF[name] ?? seed % 4;
     const slogan = home ? undefined : sloganSlot(display);
+    const words = home ? undefined : BANNER_WORDS[display];
+    const bannerSlot = words === undefined ? -1 : banners.length;
+    if (words !== undefined) banners.push({ words, ground: board.ground, ink: board.ink });
     /* A side is seen where no neighbour stands against it. */
     const side = (lx: number, lz: number): boolean => {
       const px = building.x + lx * cos + lz * sin;
@@ -189,6 +201,10 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
             signSlot: slot,
             display,
             ...(slogan === undefined ? {} : { sloganSlot: slogan }),
+            /* At the end nearer Number 14, where the first view of the Row comes from. */
+            ...(bannerSlot < 0 || bannerSlot >= BANNER_SLOTS
+              ? {}
+              : { banner: { slot: bannerSlot, side: cos >= 0 ? 1 : -1 } as const }),
             ground: board.ground,
             ink: board.ink,
           },
@@ -221,5 +237,5 @@ export function marketRowKitPlan(layout: DistrictLayout): MarketRowKitPlan {
       display: plot.shop?.display ?? DISPLAYS.grocer,
     });
   }
-  return { plots, signs, counters, counterPlaces };
+  return { plots, signs, banners, counters, counterPlaces };
 }

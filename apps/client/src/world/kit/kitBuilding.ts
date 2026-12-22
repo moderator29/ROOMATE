@@ -20,7 +20,7 @@ import type { DistrictKit, KitBuildingStyle } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { buildShopRoom, ROOM_DEPTH } from './kitRoom.ts';
-import { roomUv, shopUv, signUv } from './kitTextures.ts';
+import { roomUv, shopUv, signUv, BANNER_SHAPE, bannerUv } from './kitTextures.ts';
 
 export type KitKey =
   | 'brick'
@@ -74,6 +74,8 @@ export interface KitShop {
   readonly ink: string;
   /** What its awning says, as a place on the sign sheet, when it has an awning. */
   readonly sloganSlot?: number;
+  /** Its banner on the sign sheet (`bannerUv`), hung out over the pavement at one end of the front. */
+  readonly banner?: { readonly slot: number; readonly side: -1 | 1 };
 }
 
 export interface KitPlot {
@@ -577,6 +579,32 @@ function shopHead(style: KitBuildingStyle): number {
   return style.shopHeight - board - 0.12;
 }
 
+/**
+ * A banner on an iron arm, square to the wall, so it is read by whoever walks
+ * along the street: an awning's own line only faces the other pavement. Clear
+ * of the awning's end, and of a raccoon's ears.
+ */
+function banner(f: Frame, slot: number, side: -1 | 1): void {
+  const { site, plot } = f;
+  const h = 1.42;
+  const w = h * BANNER_SHAPE;
+  const x = side * (plot.width / 2 - 0.13);
+  const top = 3.36;
+  const z = f.zf + 0.2 + w / 2;
+  site.box('trim', [x, top + 0.03, f.zf + (w + 0.34) / 2], [0.035, 0.035, w + 0.34], METAL);
+  if (f.full) site.box('trim', [x, top - h - 0.015, z], [0.03, 0.03, w + 0.04], METAL);
+  for (const turn of [-Math.PI / 2, Math.PI / 2])
+    site.pane(
+      'signs',
+      [x + Math.sign(turn) * 0.012, top - h / 2, z],
+      w,
+      h,
+      bannerUv(slot),
+      undefined,
+      turn,
+    );
+}
+
 /** The ground floor when it trades. */
 function shopfront(f: Frame, ground: number, shop: KitShop): void {
   const { site, plot } = f;
@@ -736,8 +764,9 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
   if (cut !== 'lobby' && hash2(plot.seed, 61.9) < style.awnings)
     awning(f, open + 0.16, head + 0.02);
   else boardLamps(f, open, ground + 0.12);
+  if (shop.banner !== undefined) banner(f, shop.banner.slot, shop.banner.side);
   /* A hanging sign out from one pilaster on some. */
-  if (f.full && cut !== 'lobby' && hash2(plot.seed, 77.7) < 0.45) {
+  if (f.full && shop.banner === undefined && cut !== 'lobby' && hash2(plot.seed, 77.7) < 0.45) {
     const cx = W / 2 - pil / 2;
     site.box('trim', [cx, ground + 1.5, f.zf + 0.42], [0.03, 0.03, 0.84], METAL);
     site.box('trim', [cx, ground + 1.1, f.zf + 0.5], [0.05, 0.62, 0.62], board);

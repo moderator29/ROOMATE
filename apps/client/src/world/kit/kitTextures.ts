@@ -493,8 +493,53 @@ export function signUv(slot: number): readonly [number, number, number, number] 
   return [col / 2, 1 - (row + 1) / 16, (col + 1) / 2, 1 - row / 16];
 }
 
-/** A sheet of shop names in the game's own type, one board to a slot. */
-export function signSheet(boards: readonly SignBoard[]): Texture | null {
+/** A cloth banner hung out from a wall: a few short words, one under another. */
+export interface Banner {
+  readonly words: readonly string[];
+  readonly ground: string;
+  readonly ink: string;
+}
+
+/** How many banners one sheet holds. They take the right column's last four rows of boards. */
+export const BANNER_SLOTS = 6;
+/** Width over height, as painted. */
+export const BANNER_SHAPE = 170 / 256;
+/** With banners on the sheet, the first board slot they cover. */
+export const BANNERS_FROM_SLOT = 25;
+
+/** The part of a sign sheet banner `slot` is. */
+export function bannerUv(slot: number): readonly [number, number, number, number] {
+  const from = 0.5 + ((slot % BANNER_SLOTS) * 170) / 2048;
+  return [from, 0, from + 170 / 2048, 0.25];
+}
+
+function paintBanner(g: CanvasRenderingContext2D, banner: Banner, slot: number): void {
+  const x = 1024 + slot * 170;
+  const y = 768;
+  g.fillStyle = banner.ground;
+  g.fillRect(x, y, 170, 256);
+  g.strokeStyle = banner.ink;
+  g.lineWidth = 4;
+  g.strokeRect(x + 9, y + 9, 152, 238);
+  g.fillStyle = banner.ink;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const step = 214 / banner.words.length;
+  banner.words.forEach((word, i) => {
+    /* Each word as large as its line allows: short ones shout. */
+    let size = Math.min(58, step * 0.98);
+    g.font = `800 ${String(size)}px "Baloo 2", system-ui, sans-serif`;
+    size = Math.min(size, (size * 138) / Math.max(1, g.measureText(word).width));
+    g.font = `800 ${size.toFixed(1)}px "Baloo 2", system-ui, sans-serif`;
+    g.fillText(word, x + 85, y + 23 + step * (i + 0.5));
+  });
+}
+
+/** A sheet of shop names in the game's own type, one board to a slot, and any banners. */
+export function signSheet(
+  boards: readonly SignBoard[],
+  banners: readonly Banner[] = [],
+): Texture | null {
   const pair = canvas(2048, 1024);
   if (pair === null) return null;
   const [c, g] = pair;
@@ -530,6 +575,9 @@ export function signSheet(boards: readonly SignBoard[]): Texture | null {
           : '700 40px "Baloo 2", system-ui, sans-serif';
       g.fillText(board.name, x + 512, y + 34, 900);
     }
+  });
+  banners.slice(0, BANNER_SLOTS).forEach((banner, slot) => {
+    paintBanner(g, banner, slot);
   });
   return textureOf(c, true, false);
 }

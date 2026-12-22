@@ -586,6 +586,7 @@ export function StreetScene({
           kit={MARKET_ROW_KIT}
           plots={MARKET_ROW_KIT_PLAN.plots}
           signs={MARKET_ROW_KIT_PLAN.signs}
+          banners={MARKET_ROW_KIT_PLAN.banners}
           counters={MARKET_ROW_KIT_PLAN.counters}
           night={sky.night}
           shadows={settings.shadows}

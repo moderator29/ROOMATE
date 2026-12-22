@@ -11,7 +11,7 @@ import {
 } from './kitBuilding.ts';
 import { addKitCounter, KIT_COUNTER } from './kitCounter.ts';
 import { MARKET_ROW_REBUILT, marketRowKitPlan } from './marketRowKit.ts';
-import { SIGN_SLOTS } from './kitTextures.ts';
+import { BANNERS_FROM_SLOT, SIGN_SLOTS } from './kitTextures.ts';
 
 const plan = marketRowKitPlan(MARKET_ROW_LAYOUT);
 
@@ -123,6 +123,18 @@ describe('every district kit', () => {
         expect(batches[style.finish].size).toBeGreaterThan(10);
         expect(batches.panes.size).toBeGreaterThan(6);
       }
+    }
+  });
+
+  it('hangs a banner off every shop, clear of heads, of the awning and of the name boards', () => {
+    const shops = plan.plots.flatMap((plot) => (plot.shop === null ? [] : [plot.shop]));
+    expect(shops.every((shop) => shop.banner !== undefined)).toBe(true);
+    expect(new Set(shops.map((shop) => shop.banner?.slot)).size).toBe(shops.length);
+    /* The sheet's last rows are the banners': no board may be painted under them. */
+    expect(plan.signs.length).toBeLessThanOrEqual(BANNERS_FROM_SLOT);
+    for (const banner of plan.banners) {
+      expect(banner.words.length).toBeLessThanOrEqual(4);
+      for (const word of banner.words) expect(word.length).toBeLessThanOrEqual(8);
     }
   });
 });

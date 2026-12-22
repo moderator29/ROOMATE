@@ -21,7 +21,14 @@ import type { DistrictKit } from '@roomate/content';
 import { projectedMaterial, surfaceMaterial } from '../districts/surfaceMaterial.ts';
 import { addKitBuilding, KIT_KEYS, kitBatches, type KitKey, type KitPlot } from './kitBuilding.ts';
 import { addKitCounter, type KitCounterSpot } from './kitCounter.ts';
-import { BRICK_TILE_M, brickMaps, paneMaps, signSheet, type SignBoard } from './kitTextures.ts';
+import {
+  BRICK_TILE_M,
+  brickMaps,
+  paneMaps,
+  signSheet,
+  type Banner,
+  type SignBoard,
+} from './kitTextures.ts';
 
 /** Metres. Plots are grouped by the tile their centre falls in. */
 export const KIT_TILE_M = 64;
@@ -83,6 +90,8 @@ export interface KitStreetProps {
   readonly plots: readonly KitPlot[];
   /** The names on the district's sign sheet, in slot order. */
   readonly signs: readonly SignBoard[];
+  /** Banners on the same sheet (`KitShop.banner`), six at most. */
+  readonly banners?: readonly Banner[];
   readonly counters?: readonly KitCounterSpot[];
   /** How far up the night is, 0 to 1. */
   readonly night: number;
@@ -101,6 +110,8 @@ interface KitMaterials extends Record<KitKey, Material> {
   readonly glass: MeshBasicMaterial;
 }
 
+const NO_BANNERS: readonly Banner[] = [];
+
 /** What only shows, and never stands in the sun: no shadow from it or on it. */
 const UNLIT: ReadonlySet<KitKey> = new Set(['glow', 'room', 'glass']);
 
@@ -108,6 +119,7 @@ export function KitStreet({
   kit,
   plots,
   signs,
+  banners = NO_BANNERS,
   counters,
   night,
   viewerRef,
@@ -159,7 +171,7 @@ export function KitStreet({
   const materials = useMemo((): KitMaterials => {
     const bricks = brickMaps();
     const glass = paneMaps();
-    const sheet = signSheet(signs);
+    const sheet = signSheet(signs, banners);
     const brick =
       bricks === null
         ? new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
@@ -210,7 +222,7 @@ export function KitStreet({
         blending: AdditiveBlending,
       }),
     };
-  }, [signs]);
+  }, [signs, banners]);
 
   useEffect(
     () => () => {

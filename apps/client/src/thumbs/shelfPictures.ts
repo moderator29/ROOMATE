@@ -12,6 +12,7 @@
 
 import {
   BoxGeometry,
+  CanvasTexture,
   CircleGeometry,
   Group,
   Mesh,
@@ -20,6 +21,7 @@ import {
   OrthographicCamera,
   PCFSoftShadowMap,
   PlaneGeometry,
+  SRGBColorSpace,
   Scene,
   ShadowMaterial,
   type WebGLRenderer,
@@ -33,6 +35,7 @@ import {
   painted,
   shopLights,
 } from '../scene/shop/shopSet.ts';
+import { stoodUp } from '../scene/shop/standing.ts';
 import { propShapeFor } from './shapes.ts';
 import { buildProp, release, withPictureRenderer } from './render.ts';
 
@@ -140,12 +143,13 @@ function take(
   const thing = buildProp(itemId);
   const shape = propShapeFor(itemId);
   if (thing === null || shape === undefined) return null;
-  thing.rotation.y = yawOf(itemId);
+  const stand = stoodUp(thing, shape);
+  stand.rotation.y = yawOf(itemId);
   gl.toneMapping = NoToneMapping;
   const eye = lens(slot.width, slot.height, STANDS_AT, scale);
 
   const lit = new Scene();
-  lit.add(thing, shopLights(FILL).group);
+  lit.add(stand, shopLights(FILL).group);
   gl.render(lit, eye);
   const picture = gl.domElement.toDataURL('image/png');
 
@@ -212,7 +216,7 @@ function take(
   }
 
   const shaded = new Scene();
-  shaded.add(thing, lamp, catchers);
+  shaded.add(stand, lamp, catchers);
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = PCFSoftShadowMap;
   gl.shadowMap.needsUpdate = true;
@@ -229,17 +233,79 @@ function take(
   return { thing: picture, shade };
 }
 
-/** Page pixels wide one length of board is before it repeats. */
+/** Page pixels wide one length of wall and shelf is before it repeats. */
 export const BAY_WIDTH = 480;
 /** Page pixels to a metre the empty shelf is taken at: only the grain of the wood says so. */
 const BAY_SCALE = 400;
+/** The wall's boards, in page pixels, and how far their paint wanders from board to board. */
+const PLANK = 60;
+const WANDER = [0, 0.05, -0.04, 0.02, -0.05, 0.03, -0.02, 0.04] as const;
+
+let wall: string | null = null;
+
+/**
+ * The shop's wall: tongue-and-groove in the same navy as the wall behind the
+ * keeper, so the shelves are in his shop and not on a page. One strip of it,
+ * which repeats both ways.
+ */
+export function shopWall(): string | null {
+  if (wall !== null) return wall;
+  const sheet = document.createElement('canvas');
+  sheet.width = BAY_WIDTH * DENSITY;
+  sheet.height = 8;
+  const pen = sheet.getContext('2d');
+  if (pen === null) return null;
+  pen.fillStyle = SHOP_PAINT.deep;
+  pen.fillRect(0, 0, sheet.width, sheet.height);
+  const plank = PLANK * DENSITY;
+  WANDER.forEach((by, at) => {
+    pen.fillStyle = by > 0 ? SHOP_PAINT.paper : SHOP_PAINT.ink;
+    pen.globalAlpha = Math.abs(by);
+    pen.fillRect(at * plank, 0, plank, sheet.height);
+    pen.fillStyle = SHOP_PAINT.ink;
+    pen.globalAlpha = 0.42;
+    pen.fillRect(at * plank, 0, 3, sheet.height);
+    pen.fillStyle = SHOP_PAINT.paper;
+    pen.globalAlpha = 0.1;
+    pen.fillRect(at * plank + 3, 0, 2, sheet.height);
+  });
+  wall = sheet.toDataURL('image/png');
+  return wall;
+}
+
+/** The strip light over a shelf: how far down from its top, and how thick, in page pixels. */
+const STRIP = { at: 7, thick: 4 } as const;
+
+/** The strip light and what it does to the wall under it, for the back of a bay. */
+function stripLight(above: number): CanvasTexture | null {
+  const sheet = document.createElement('canvas');
+  sheet.width = 8;
+  sheet.height = above * DENSITY;
+  const pen = sheet.getContext('2d');
+  if (pen === null) return null;
+  const from = (STRIP.at + STRIP.thick) * DENSITY;
+  const fall = pen.createLinearGradient(0, from, 0, sheet.height * 0.94);
+  fall.addColorStop(0, 'rgba(255, 240, 208, 0.42)');
+  fall.addColorStop(0.35, 'rgba(255, 240, 208, 0.17)');
+  fall.addColorStop(1, 'rgba(255, 240, 208, 0)');
+  pen.fillStyle = fall;
+  pen.fillRect(0, from, 8, sheet.height - from);
+  pen.fillStyle = SHOP_PAINT.ink;
+  pen.fillRect(0, (STRIP.at - 4) * DENSITY, 8, 4 * DENSITY);
+  pen.fillStyle = SHOP_PAINT.bulb;
+  pen.fillRect(0, STRIP.at * DENSITY, 8, STRIP.thick * DENSITY);
+  const map = new CanvasTexture(sheet);
+  map.colorSpace = SRGBColorSpace;
+  return map;
+}
 
 const bays = new Map<string, Promise<string | null>>();
 
 /**
  * One length of empty shelf, seen by the same camera under the same lamp:
- * the board, its edge, and the wall in exactly the page's own colour, so the
- * picture has no edge of its own.
+ * the strip light and its fall on the wall, the board, and the rail along
+ * its edge that the price tickets hang from. It repeats along the page, and
+ * the wall itself (`shopWall`) shows through it.
  * `above` is from the front of the board up, `below` from there down.
  */
 export function shelfBay(above: number, below: number): Promise<string | null> {
@@ -261,28 +327,35 @@ export function shelfBay(above: number, below: number): Promise<string | null> {
           map.repeat.set(1, 0.24);
           wood.map = map;
         }
-        /* Longer than the picture, so its shade has no end in it either. */
-        const board = new Mesh(new BoxGeometry(wide * 3, thick, deep), wood);
-        wood.map?.repeat.set(3, 0.24);
+        const board = new Mesh(new BoxGeometry(wide * 1.001, thick, deep), wood);
         board.position.set(0, -thick / 2, front - deep / 2);
-
-        const wall = new Mesh(
-          new PlaneGeometry(wide * 3, 6),
-          new MeshBasicMaterial({ color: SHOP_PAINT.noon }),
+        const rail = new Mesh(
+          new BoxGeometry(wide * 1.001, thick * 0.62, 0.008),
+          painted(SHOP_PAINT.ink, 0.35),
         );
-        wall.position.set(0, 0, front - deep - 0.004);
-        const shade = new Mesh(
-          new PlaneGeometry(wide * 3, 6),
-          new ShadowMaterial({ opacity: 0.3 }),
-        );
-        shade.position.set(0, 0, front - deep - 0.002);
-        shade.receiveShadow = true;
-        room.add(board, wall);
+        rail.position.set(0, -thick * 0.56, front + 0.004);
+        room.add(board, rail);
         const scene = new Scene();
         scene.add(room, shopLights(FILL).group);
-        gl.render(scene, lens(BAY_WIDTH, above + below, STANDS_AT + below, BAY_SCALE));
+        const eye = lens(BAY_WIDTH, above + below, STANDS_AT + below, BAY_SCALE);
+        const light = stripLight(above);
+        if (light !== null) {
+          /* Square to the lens and behind everything: it is on the wall, and it is not lit. */
+          const fall = new Mesh(
+            new PlaneGeometry(wide * 1.001, above / BAY_SCALE),
+            new MeshBasicMaterial({ map: light, transparent: true, depthWrite: false }),
+          );
+          fall.quaternion.copy(eye.quaternion);
+          fall.position
+            .set(0, (above / 2 - STANDS_AT) / BAY_SCALE, -6)
+            .applyQuaternion(eye.quaternion);
+          fall.renderOrder = -1;
+          room.add(fall);
+        }
+        gl.render(scene, eye);
         const picture = gl.domElement.toDataURL('image/png');
         wood.map?.dispose();
+        light?.dispose();
         dropScene(room);
         return picture;
       }),

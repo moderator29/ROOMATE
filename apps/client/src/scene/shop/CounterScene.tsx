@@ -33,20 +33,27 @@ import { propShapeFor } from '../../thumbs/shapes.ts';
 import { buildProp, release } from '../../thumbs/render.ts';
 import { cutaway } from '../props/materials.ts';
 import { StageRaccoon, type StageClip, type StageTurn } from '../studio/RaccoonStage.tsx';
+import { stoodUp } from './standing.ts';
 import { SHOP_FILL, SHOP_KEY, SHOP_PAINT, oakBoards, painted } from './shopSet.ts';
 
 /** The counter's top, cut for a raccoon (`docs/DECISIONS.md`, "The world is cut for raccoons"). */
 const TOP = 0.6;
 const SET = {
   counter: { width: 4.4, depth: 0.58, thick: 0.045 },
-  keeper: [-0.2, 0, -0.5] as const,
-  thing: [0.2, 0.17] as const,
+  keeper: [-0.27, 0.12, -0.47] as const,
+  thingX: 0.17,
   wall: -0.98,
   shelf: { depth: 0.2, thick: 0.026, at: 0.76 },
   lamp: [0.02, 1.66, -0.1] as const,
 } as const;
-/** Where the eye stands: over the player's own side of the counter. */
-const EYE = { from: [0.02, 1.06, 1.78] as const, at: [0.02, 0.945, 0] as const, fov: 28 };
+/** The counter's edge on the player's side, and how far in from it a paw should reach. */
+const EDGE = SET.counter.depth / 2;
+const REACH = 0.05;
+/**
+ * Where the eye stands: over the player's own side of the counter, close and
+ * wide, so the thing between them is near and the keeper is a whole raccoon.
+ */
+const EYE = { from: [-0.02, 1.02, 1.36] as const, at: [-0.02, 0.865, 0] as const, fov: 41 };
 /** Narrower than this the eye steps back, so he and the thing still fit across. */
 const NARROW = 1.24;
 
@@ -69,7 +76,17 @@ const STOCK: readonly (readonly [id: string, x: number])[] = [
   ['apple-bag', 1.36],
 ];
 
-function useThing(itemId: string): { readonly group: Group; readonly scale: number } | null {
+interface Thing {
+  /** What was built, to let go of. */
+  readonly group: Group;
+  /** The same, standing on zero. */
+  readonly stand: Group;
+  readonly scale: number;
+  /** Metres it reaches from front to back, as shown. */
+  readonly deep: number;
+}
+
+function useThing(itemId: string): Thing | null {
   const made = useMemo(() => {
     const shape = propShapeFor(itemId);
     const group = shape === undefined ? null : buildProp(itemId);
@@ -80,11 +97,12 @@ function useThing(itemId: string): { readonly group: Group; readonly scale: numb
         node.receiveShadow = true;
       }
     });
+    const stand = stoodUp(group, shape);
     const largest = Math.max(shape.width, shape.depth, shape.height);
     /* A sofa will not go on a counter: it is shown as a model of itself. */
     const scale =
       placeableFor(itemId) === undefined ? 1 : Math.min(1, SHOP_COUNTER.largestOnCounter / largest);
-    return { group, scale };
+    return { group, stand, scale, deep: shape.depth * scale };
   }, [itemId]);
   useEffect(
     () => () => {
@@ -107,7 +125,7 @@ function Stocked({
   if (thing === null) return null;
   return (
     <primitive
-      object={thing.group}
+      object={thing.stand}
       position={[x, SET.shelf.at, SET.wall + SET.shelf.depth / 2]}
       rotation={[0, x * 0.3, 0]}
     />
@@ -150,8 +168,8 @@ function OnTheCounter({
   });
   if (thing === null) return null;
   return (
-    <group ref={holder} position={[SET.thing[0], TOP, SET.thing[1]]}>
-      <primitive object={thing.group} scale={thing.scale} />
+    <group ref={holder} position={[SET.thingX, TOP, EDGE - REACH - thing.deep / 2]}>
+      <primitive object={thing.stand} scale={thing.scale} />
     </group>
   );
 }
@@ -302,8 +320,8 @@ function Notice(): React.JSX.Element | null {
   }, []);
   if (paper === null) return null;
   return (
-    <mesh position={[-0.43, TOP + 0.088, 0.12]} rotation={[-0.14, 0.32, 0]} castShadow>
-      <planeGeometry args={[0.14, 0.175]} />
+    <mesh position={[-0.4, TOP + 0.074, 0.2]} rotation={[-0.14, 0.32, 0]} castShadow>
+      <planeGeometry args={[0.12, 0.15]} />
       <meshStandardMaterial map={paper} roughness={0.9} side={2} />
     </mesh>
   );
@@ -434,20 +452,47 @@ function KeeperShadow({ children }: { readonly children: React.ReactNode }): Rea
   return <group ref={root}>{children}</group>;
 }
 
-/** What he is doing: waiting, fetching what was asked for, or ringing it up. */
-export type KeeperMood = 'waiting' | 'fetching' | 'selling';
+/** What he is doing: waiting, fetching what was asked for, ringing it up, or shaking his head. */
+export type KeeperMood = 'waiting' | 'fetching' | 'selling' | 'refusing';
 
 const CLIP_OF: Readonly<Record<KeeperMood, StageClip>> = {
   waiting: 'idle',
   fetching: 'stand-use',
   selling: 'stand-use',
+  refusing: 'idle',
 };
 /** Radians he is turned by: to the player, to the thing, to the player again. */
 const TURN_OF: Readonly<Record<KeeperMood, number>> = {
-  waiting: -0.25,
-  fetching: 0.2,
-  selling: -0.1,
+  waiting: -0.05,
+  fetching: 0.3,
+  selling: 0.1,
+  refusing: -0.05,
 };
+
+/** Turns him to what he is doing. A no is a shake of the head: twice, and done. */
+function KeeperTurn({
+  mood,
+  still,
+  turn,
+}: {
+  readonly mood: KeeperMood;
+  readonly still: boolean;
+  readonly turn: { readonly current: StageTurn };
+}): null {
+  const since = useRef(0);
+  const last = useRef(mood);
+  useFrame(({ clock }) => {
+    if (last.current !== mood) {
+      last.current = mood;
+      since.current = clock.elapsedTime;
+    }
+    const age = clock.elapsedTime - since.current;
+    const shake =
+      mood === 'refusing' && !still && age < 1 ? Math.sin(age * Math.PI * 4) * 0.55 * (1 - age) : 0;
+    turn.current.yaw = TURN_OF[mood] + shake;
+  });
+  return null;
+}
 
 export interface CounterSceneProps {
   /** What stands on the counter, or null while it is being taken away. */
@@ -471,7 +516,6 @@ export function CounterScene({
 }: CounterSceneProps): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: TURN_OF.waiting, dragging: false });
   const settle = useRef(1);
-  turn.current.yaw = TURN_OF[mood];
   /* The flat's own view-clearing must not eat a tin that stands near the lens. */
   useLayoutEffect(() => {
     cutaway.uCutRadius.value = 0;
@@ -485,6 +529,7 @@ export function CounterScene({
       frameloop={still ? 'demand' : 'always'}
     >
       <PauseWhenHidden resting={still ? 'demand' : 'always'} />
+      <KeeperTurn mood={mood} still={still} turn={turn} />
       <LetGoOfCanvas />
       <color attach="background" args={[SHOP_PAINT.deep]} />
       <Eye />

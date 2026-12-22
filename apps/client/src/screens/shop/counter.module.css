@@ -10,7 +10,7 @@
 /* The room at the top of the screen. Its own wall colour until it is drawn. */
 .scene {
   position: relative;
-  height: clamp(236px, 36svh, 380px);
+  height: clamp(272px, 40svh, 420px);
   overflow: hidden;
   background: var(--rm-hour-evening);
 }
@@ -40,7 +40,7 @@
   position: absolute;
   top: calc(64px + env(safe-area-inset-top));
   right: var(--rm-gutter);
-  max-width: min(46%, 260px);
+  max-width: min(48%, 260px);
   margin: 0;
   padding: var(--rm-sp-2) var(--rm-sp-3);
   border-radius: var(--rm-r-m);
@@ -48,7 +48,7 @@
   color: var(--rm-text);
   font-weight: var(--rm-fw-strong);
   line-height: 1.3;
-  transform-origin: 0 70%;
+  transform-origin: 0 40%;
   animation: speak var(--rm-dur-enter) var(--rm-ease-out) both;
 }
 
@@ -59,7 +59,7 @@
 .bubble::before {
   content: '';
   position: absolute;
-  bottom: 14px;
+  top: 18px;
   left: -5px;
   width: 14px;
   height: 14px;

@@ -10,13 +10,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatCoinsFull, t, type Buyable } from '@roomate/content';
 import { Icon, Price } from '../../kit/index.ts';
 import { BadgeCheck } from '../../ui/icons/index.ts';
-import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import {
   BOARD,
   SHADE_REACH,
   shelfBay,
   shelfScale,
+  shopWall,
   standingPicture,
   type ShelfSlot,
   type StandingPicture,
@@ -26,7 +26,7 @@ import styles from './shelves.module.css';
 /** How far past the screen a shelf may be and still have its goods put out. */
 const AHEAD = '320px';
 /** Page pixels under the board where the ticket hangs. */
-const TICKET = 58;
+const TICKET = 62;
 
 export interface ShelfOfGoods {
   readonly id: string;
@@ -110,7 +110,7 @@ function Good({
             </>
           )}
         </span>
-        <span className={cx(styles.ticket, short && styles.beyond)}>
+        <span className={styles.ticket} data-rm="day">
           {owned ? (
             <span className={styles.owned} title={t('shop.owned')}>
               <Icon icon={BadgeCheck} size="s" />
@@ -262,13 +262,16 @@ function Board({
 
 export function Shelves({ shelves, ...rest }: ShelvesProps): React.JSX.Element {
   const wall = useRef<HTMLDivElement>(null);
+  const [boards] = useState(shopWall);
   const [room, setRoom] = useState<{ width: number; tall: number } | null>(null);
   useLayoutEffect(() => {
     const element = wall.current;
     if (element === null) return undefined;
     const measure = (): void => {
-      const width = Math.floor(element.clientWidth);
-      const tall = window.innerHeight < 560 ? 92 : width < 600 ? 112 : 140;
+      /* Inside the page's own margin, like everything else on it. */
+      const margin = Number.parseFloat(getComputedStyle(element).getPropertyValue('--rm-gutter'));
+      const width = Math.floor(element.clientWidth - 2 * (Number.isFinite(margin) ? margin : 0));
+      const tall = window.innerHeight < 560 ? 100 : width < 600 ? 122 : 150;
       setRoom((was) => (was?.width === width && was.tall === tall ? was : { width, tall }));
     };
     measure();
@@ -279,7 +282,12 @@ export function Shelves({ shelves, ...rest }: ShelvesProps): React.JSX.Element {
     };
   }, []);
   return (
-    <div className={styles.wall} ref={wall}>
+    <div
+      className={styles.wall}
+      ref={wall}
+      data-rm="ink"
+      style={boards === null ? undefined : { backgroundImage: `url(${boards})` }}
+    >
       {room === null
         ? null
         : shelves.map((shelf, at) => (

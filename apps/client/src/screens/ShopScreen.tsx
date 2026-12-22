@@ -197,7 +197,7 @@ export function ShopScreen(): React.JSX.Element {
     setFailure(null);
     setToPlace(false);
     setSerial((n) => n + 1);
-    setMood('fetching');
+    setMood(short > 0 ? 'refusing' : 'fetching');
     setLine(
       short > 0
         ? KEEPER_LINES.short.replace('{amount}', formatCoinsFull(short))
@@ -255,7 +255,10 @@ export function ShopScreen(): React.JSX.Element {
         /* A refusal that could pass on a second try keeps this intent, so
            trying again can only ever be the same one purchase. */
         setFailure(refused);
-        if (refused !== null) setLine(KEEPER_LINES.failed);
+        if (refused !== null) {
+          setLine(KEEPER_LINES.failed);
+          setMood('refusing');
+        }
       })
       .finally(() => {
         setPaying(false);

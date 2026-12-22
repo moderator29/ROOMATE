@@ -23,9 +23,9 @@ import { interiorTextureUrl } from '@roomate/content';
 
 /** The shop's paint, from the interface's own palette so the screen is one thing. */
 export const SHOP_PAINT = {
-  /** `--rm-hour-evening`: the wall behind the keeper. */
+  /** `--rm-hour-evening`: the shop's walls, behind the keeper and behind the shelves. */
   deep: '#2c4a90',
-  /** `--rm-hour-noon`: the wall behind the shelves. */
+  /** `--rm-hour-noon`: the glow round the neon. */
   noon: '#a9cdf0',
   /** `--rm-ink-900`: metal, the till, the lamp's shade. */
   ink: '#0d1730',

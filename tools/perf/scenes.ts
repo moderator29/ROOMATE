@@ -11,6 +11,7 @@
  * full list runs locally and writes `docs/perf/BUDGETS.md`.
  */
 
+import { HOME_UNIT } from '../../packages/content/src/city/places.ts';
 import type { SceneKind } from '../../packages/content/src/perf/budgets.ts';
 
 export interface PerfScene {
@@ -22,8 +23,32 @@ export interface PerfScene {
   readonly ci: boolean;
 }
 
+/** Flat 3B room by room: `flat-<room>`, stood where a player crosses it, facing the lens. */
+const FLAT_ROOMS = [
+  ['hall', 1.3, 2.6],
+  ['living', 5.2, 3.2],
+  ['kitchen', 10.2, 2.2],
+  ['corridor', 7, 5.5],
+  ['study', 13.6, 2.6],
+  ['terrace', 16.4, 2.4],
+  ['laundry', 14.2, 5.5],
+  ['bedroom-a', 2.4, 7.8],
+  ['bedroom-b', 5.8, 7.1],
+  ['balcony', 8.3, 7.5],
+  ['bathroom', 10.5, 7.8],
+  ['bedroom-c', 13.4, 7.8],
+  ['dressing', 16.4, 7],
+] as const;
+
 export const PERF_SCENES: readonly PerfScene[] = [
   { id: 'flat', label: 'Flat 3B, the opening', kind: 'interior', query: '', ci: true },
+  ...FLAT_ROOMS.map(([room, x, z]): PerfScene => ({
+    id: `flat-${room}`,
+    label: `Flat 3B, ${room}, 12:00`,
+    kind: 'interior',
+    query: `at=place:${HOME_UNIT}&x=${String(x)}&z=${String(z)}&f=0.785&hour=12`,
+    ci: false,
+  })),
   {
     id: 'street-day',
     /* The stand every number since 20 December was taken from, on the road by the counter. */

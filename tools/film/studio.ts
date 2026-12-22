@@ -197,8 +197,7 @@ export class Studio {
     await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, async () => {
       if (!html) return;
       /* The interface lays itself out for the size it is played at, so a hand finds its button. */
-      await page.setViewportSize(full);
-      await pause(200);
+      await this.resize(place, shot, 0, full, size);
       for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
     });
     const hands = new Hands(page, place.cdp, shot.hands ?? [], full, exact);
@@ -261,6 +260,8 @@ export class Studio {
       /* No time passes: React only takes the new size in with a frame. */
       await this.step(place, shot, frame, 0, true);
     }
+    /* A page of its own, a sheet or a map, may lay its canvas out narrower than the frame. */
+    if (shot.html ?? shot.stage === 'play') return;
     throw new Error(`${shot.id}: the canvas never came to ${String(size.width)} pixels across`);
   }
 

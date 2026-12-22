@@ -9,7 +9,8 @@
 | Is a thing sold with a model? (light, for the first screen) | `packages/content/src/props/goodsSale.ts`: `hasGoodsModel`, `GOODS_HELD_BACK` |
 | Rows, sizes, how a paw takes it                             | `props/goods.ts`: `GOODS_PROPS`, `goodsProp`                                  |
 | Named stock lists and the bay's size                        | `props/goodsBays.ts`: `GOODS_BAYS`, `GOODS_BAY`                               |
-| Makers, labels, shelves                                     | `apps/client/src/scene/props/goods/`                                          |
+| The empty shelving, drawn with the room                     | `scene/props/goodsShelving.ts`                                                |
+| Makers, labels, stock                                       | `apps/client/src/scene/props/goods/`                                          |
 | The only way in from the game                               | `scene/props/LateGoods.tsx`                                                   |
 | Written by `pnpm goods:measure`, never by hand              | `goodsMeasures.ts`, `goodsHeld.ts`, `goodsIds.ts`                             |
 
@@ -36,10 +37,12 @@ const BAYS = [
   { name: 'bath', at: [0, 0, 0], turn: 0 },
   { name: 'bath', at: [1.8, 0, 0], turn: 0 },
 ] as const;
-<ModelBoundary name="the shop goods" fallback={<PlaceComing />} fade="once open">
+<ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
   <GoodsBays bays={BAYS} near={false} />
 </ModelBoundary>;
 ```
+
+The room draws the shelving itself, so a shop whose goods are late stands there with bare shelves and their price rail. A few bays have one live thing (`GOODS_BAY_LIFE`: a price card that swings when somebody passes, a fly on the fruit), asleep beyond 4.5 m and still for a player who asked for less motion.
 
 `near` true builds the front row in full: for the bay he stands at, not the whole shop. Several bays of the same or different names cost the calls of one.
 
@@ -77,31 +80,39 @@ Before it goes to players: the till does not sell these goods yet, and the ticke
 
 The floor in that shop: `packages/content/src/palette.ts`, `FLOOR.boardRun` is 1.9 m, `boardWidth` 0.34 m and `boardJoint` the orange `#b2865f`, drawn by `roomFloor` in `apps/client/src/scene/Apartment.tsx` for every room whose floor is `board`, the flat's included.
 
-## Shop fronts: one row, not a bay
+## Shop windows (for the places and districts lanes)
 
-A light bay is too heavy for a mall front or a Market Row room. What fits is one row of light goods (300 triangles or fewer each, 183 on average) on the front's own shelf, with no fixture and no tickets. The counts below are the goods' real light triangles, laid end to end with 0.12 m between, over both windows (4.2 m; Fullbar 11.7 m) or the back shelf.
+Six to ten chosen things a front, on blocks before a dark board under a strip of light: `GOODS_WINDOWS` in `props/goodsWindows.ts`, built by `goods/window.ts`. One list for each side of the door.
 
-| Front                      | Now    | One row of goods | Triangles |
-| -------------------------- | ------ | ---------------- | --------- |
-| Fullbar                    | 528    | 28               | 5,358     |
-| Callbox                    | 828    | 14               | 2,214     |
-| Late Bloom                 | 996    | 11               | 3,016     |
-| Tumble Box                 | 2,568  | 12               | 2,671     |
-| Well Kept                  | 4,500  | 17               | 2,222     |
-| Velvet Hour                | 7,008  | 17               | 2,070     |
-| Dog-Ear Books              | 7,500  | 12               | 2,172     |
-| Still Open                 | 3,930  | 14               | 2,294     |
-| The Late Shelf, back shelf | room's | 26               | 2,733     |
-| Half Moon Books, back      | room's | 35               | 5,820     |
-| Second Thread, back        | room's | 17               | 2,849     |
-| The Copper Kettle, back    | room's | 27               | 7,441     |
+| Name                | Shop              | Triangles from the pavement | In full, at the glass |
+| ------------------- | ----------------- | --------------------------- | --------------------- |
+| `fullbar`           | Fullbar           | 2,112                       | 12,112                |
+| `callbox`           | Callbox           | 1,390                       | 8,904                 |
+| `late-bloom`        | Late Bloom        | 2,257                       | 13,476                |
+| `tumble-box`        | Tumble Box        | 2,041                       | 10,499                |
+| `well-kept`         | Well Kept         | 1,154                       | 7,130                 |
+| `velvet-hour`       | Velvet Hour       | 1,248                       | 5,932                 |
+| `dog-ear-books`     | Dog-Ear Books     | 1,562                       | 7,662                 |
+| `still-open`        | Still Open        | 1,532                       | 8,372                 |
+| `aisle-nine`        | Aisle Nine        | 2,132                       | 13,052                |
+| `nestwell`          | Nestwell          | 1,895                       | 11,072                |
+| `late-shelf`        | The Late Shelf    | 1,375                       | 8,838                 |
+| `half-moon-books`   | Half Moon Books   | 1,484                       | 7,710                 |
+| `thimble-and-twine` | Thimble and Twine | 976                         | 8,018                 |
+| `second-thread`     | Second Thread     | 1,573                       | 9,634                 |
+| `penny-loaf`        | Penny Loaf        | 1,586                       | 8,362                 |
+| `copper-kettle`     | The Copper Kettle | 2,357                       | 11,942                |
 
-- Well Kept, Velvet Hour, Dog-Ear Books and Still Open come out lighter than what they replace.
-- To ask for: Fullbar 2,700 (14 goods, every second place), Callbox 2,200, Late Bloom 3,000, Tumble Box 2,700.
-- Glint Case, Off The Rail and Mirror Test: nothing here suits them. There is no jewellery and no clothing in these goods.
-- The Copper Kettle is over what its room can take: use the mugs, plates and kettle on a third of the shelf, about 2,500.
-- Calls: the goods share one label sheet and the game's painted surfaces, but a joined set is still up to five meshes. It adds no calls only if its parts go into the front's own merge, which `placeParts` and `paintParts` allow; the printed labels are one call for the whole floor.
-- Not built: `stockParts` lays whole bays. A front needs a one-row version of it.
+Nothing for Glint Case, Off The Rail and Mirror Test: these goods hold no jewellery and no dresses.
+
+**Drawn for you.** Hand every front of a floor to `GoodsWindows` at once: three calls for all of them (painted things, printed labels, light strips), and the one front he stands at (3.2 m) is swapped for the full models, which adds up to five calls while he is there. `at` is the middle of the doorway on the floor, `turn` 0 faces +z, `aside` is from there to the middle of each side's glass (Glasswharf: 2.35 for a 7.5 m front). Fetch it late, as `GoodsBays` above.
+
+```tsx
+const WINDOWS = [{ name: 'callbox', at: [x, floorY, z], turn, aside: 2.35 }] as const;
+<GoodsWindows windows={WINDOWS} />;
+```
+
+**Or poured into your own merge:** `placedWindow({ name, at, turn, aside })` gives placed parts; put them with yours before `paintParts` and only the labels are a new call.
 
 ## For commerce
 

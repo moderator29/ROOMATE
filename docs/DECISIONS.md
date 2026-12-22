@@ -4409,8 +4409,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 ### 22 December 2026, the shop's goods (lane `d22-goods`)
 
-- **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the place's door stays shut until they stand on the shelves (`perf/PlaceComing.tsx`, the wait every place uses). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.
+- **The goods load with the shop.** Their makers, labels and tables are a chunk of their own (`scene/props/LateGoods.tsx`), and the door waits for them as for a late file (`scene/props/GoodsComing.tsx`). The till asks a bare list of ids (`props/goodsSale.ts`). `tools/guards/goodsLoadLate.test.ts` fails when anything on the way into the game reaches them.
 - **A paw's inputs are measured, never typed.** `pnpm goods:measure` reads where each good is taken and the solid the fingers stop at off the drawn model (`props/goodsHeld.ts`). A person says only which part is the handle (`HANDLE_AT`).
 - **Ink is always readable.** A label's paper is let down with white until it stands 3.6 to 1 from the ink, whatever colour the thing is.
 - **Held back from sale:** the fishing rod, the nail clippers and the small telescope, each with its reason in `GOODS_HELD_BACK`. A smaller range that is all right beats a full one with faults.
 - **The label sheet is 2048 px, not 1024** as first written, with room for 210 priced tickets in a session.
+- **Goods fill a shop, they are not the shop.** The door waits a few seconds for them and then opens on bare shelves, which the room draws itself, and the goods ease in. A lost download never keeps anybody outside.
+- **A window is six to ten chosen things, not a shelf of stock**, in light models from the pavement and in full only at the front he stands at. A shop these goods do not suit has no window set rather than a false one.
+- **The toilet's seat point moves from 0.42 to 0.30** with its new model, by the raccoon-cut table.

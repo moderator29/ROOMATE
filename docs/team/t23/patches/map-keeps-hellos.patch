@@ -1,0 +1,66 @@
+From dff6e5704f3ffa6bb2c14a3602f43fdb0d65107a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:38:40 +0000
+Subject: [PATCH] Looking at the map no longer forgets who he has said hello to
+
+The flat's save now also carries his hellos and the days he ate. The map
+writes the same save while it is up, and wrote only the parts it knew.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uxFCgUWArSnwKDsQaU
+---
+ apps/client/src/state/oneClock.test.ts | 14 ++++++++++++++
+ apps/client/src/state/oneClock.ts      | 12 +++++++++---
+ 2 files changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/apps/client/src/state/oneClock.test.ts b/apps/client/src/state/oneClock.test.ts
+index cb6862d6a..fdcbd8c58 100644
+--- a/apps/client/src/state/oneClock.test.ts
++++ b/apps/client/src/state/oneClock.test.ts
+@@ -80,6 +80,20 @@ describe('one clock, on the map and in the game', () => {
+     leave();
+   });
+ 
++  it('keeps what else the flat saved: who he has said hello to, and the days he ate', () => {
++    writeFlatSave({
++      clock: NOON,
++      needs: createNeeds(),
++      household: createHousehold(),
++      met: ['billpayer', 'freeloader'],
++      daysFed: 2,
++    });
++    watch(10);
++    endWatch();
++    expect(readFlatSave()).toMatchObject({ met: ['billpayer', 'freeloader'], daysFed: 2 });
++    expect(readFlatSave()?.clock.minuteOfDay).toBeCloseTo(NOON.minuteOfDay + 10, 1);
++  });
++
+   it('wakes on the saved day after a reload, and begins no first day by itself', () => {
+     writeFlatSave({ clock: NOON, needs: createNeeds(), household: createHousehold() });
+     useGameStore.getState().patch({ clock: { day: 1, minuteOfDay: 0 } });
+diff --git a/apps/client/src/state/oneClock.ts b/apps/client/src/state/oneClock.ts
+index 19d31f70e..d90ce23da 100644
+--- a/apps/client/src/state/oneClock.ts
++++ b/apps/client/src/state/oneClock.ts
+@@ -52,9 +52,15 @@ export function wakeDay(): void {
+ function write(): void {
+   sinceSave = 0;
+   const { clock, household, needs } = useGameStore.getState();
+-  /* The flat's comedy memory rides in the same save, and stays in it. */
+-  const comedy = useComedy.getState().soloFlat ?? readFlatSave()?.comedy;
+-  writeFlatSave({ clock, household, needs, ...(comedy === undefined ? {} : { comedy }) });
++  /* Whatever else the flat keeps in the same save (his hellos, its comedy) stays in it. */
++  const comedy = useComedy.getState().soloFlat;
++  writeFlatSave({
++    ...readFlatSave(),
++    clock,
++    household,
++    needs,
++    ...(comedy === null ? {} : { comedy }),
++  });
+ }
+ 
+ /** Spends sim minutes on the day: his needs, the flat's dirt and rent, and the hour. */
+-- 
+2.43.0
+

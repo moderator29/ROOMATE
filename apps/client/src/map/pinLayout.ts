@@ -8,7 +8,7 @@
  */
 
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
-import type { DrawnDistrict } from './draw/types.ts';
+import type { CityDrawing, DrawnDistrict } from './draw/types.ts';
 import {
   projectorOf,
   toGround,
@@ -17,6 +17,7 @@ import {
   type MapView,
   type ScreenPoint,
 } from './draw/projection.ts';
+import { inRing } from './draw/shapes.ts';
 import type { MapLevelId } from './motion.ts';
 
 export interface PlacePin {
@@ -43,10 +44,12 @@ const RANK = { landmark: 0, major: 1, local: 2 } as const;
 /** Two pins nearer than this, in pixels, share one. */
 const PIN_GAP = 34;
 const EDGE = 26;
+/** How finely a name looks for room round its district, and how far to each side, in pixels. */
+const SEARCH = { x: 18, y: 14, reach: 108 } as const;
 /** A name keeps this far off the side of the screen, in pixels. */
 const MARGIN = 4;
 /** The corner the round keys stand in, in pixels: nothing is written under them. */
-const KEYS = { width: 64, height: 136 } as const;
+const KEYS = { width: 116, height: 66 } as const;
 
 const overlaps = (a: Box, b: Box): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -120,16 +123,28 @@ export function placePins(
 
 /**
  * District names, open ones first, each by its own district and never over
- * another: a name with no room under its district is tried over it, across it
- * and to either side before it is left off.
+ * another, where it covers the fewest roofs. One with no room at all is left
+ * off until the map comes closer.
  */
 export function areaNames(
-  districts: readonly DrawnDistrict[],
+  drawing: Pick<CityDrawing, 'districts' | 'solids' | 'areas'>,
   view: MapView,
   frame: MapFrame,
   you: CityPoint,
 ): readonly AreaName[] {
   const p = projectorOf(view, frame);
+  const { districts } = drawing;
+  /* A name stays by its district, and there goes where it covers the fewest roofs. */
+  const roofs = drawing.solids
+    .map((solid) => toScreen(p, solid))
+    .filter((at) => onScreen(at, frame));
+  const under = (box: Box): number =>
+    roofs.filter((at) => at.x > box.x0 && at.x < box.x1 && at.y > box.y0 && at.y < box.y1).length;
+  /* Glasswharf written across the Waterfront's beach names the beach. */
+  const astray = (id: string, at: CityPoint): boolean =>
+    drawing.areas.some(
+      (area) => area.district !== null && area.district !== id && inRing(area.ring, at.x, at.z),
+    );
   const pin = toScreen(p, you);
   const taken: Box[] = [
     { x0: pin.x - 22, x1: pin.x + 22, y0: pin.y - 50, y1: pin.y },
@@ -159,29 +174,39 @@ export function areaNames(
           z: district.centre.z - district.size.depth / 2 - 10,
         });
         const centre = toScreen(p, district.centre);
-        /* Under it, over it, across it, then a little to either side of each. */
-        const spots: readonly ScreenPoint[] = [0, -44, 44, -80, 80].flatMap((aside) =>
-          [foot, head, centre, { x: foot.x, y: foot.y + 20 }].map((at) => ({
-            x: at.x + aside,
-            y: at.y,
-          })),
-        );
+        /* Everywhere over and round it; what each spot costs decides. */
+        const spots: ScreenPoint[] = [];
+        for (let y = Math.min(head.y, centre.y) - 24; y <= foot.y + 24; y += SEARCH.y)
+          for (let aside = -SEARCH.reach; aside <= SEARCH.reach; aside += SEARCH.x)
+            spots.push({ x: centre.x + aside, y });
         const low = frame.left + half + MARGIN;
         const high = frame.width - frame.right - half - MARGIN;
-        for (const spot of spots) {
-          if (!onScreen(spot, frame)) continue;
+        const open = spots.flatMap((spot) => {
+          if (!onScreen(spot, frame)) return [];
           /* A name that would run off the side is pulled in beside its district. */
           const on = { x: Math.max(low, Math.min(high, spot.x)), y: spot.y };
           const box: Box = { x0: on.x - half, x1: on.x + half, y0: on.y - 12, y1: on.y + 12 };
-          if (taken.some((other) => overlaps(other, box))) continue;
+          if (taken.some((other) => overlaps(other, box))) return [];
           /* Never on a neighbour: a name belongs to the district it is nearest. */
           const at = toGround(p, on);
-          const own = gapTo(district, at);
-          if (districts.some((other) => gapTo(other, at) < own && !meet(other, district))) continue;
-          taken.push(box);
-          return [{ district, at }];
-        }
-        return [];
+          if (districts.some((other) => other !== district && closer(other, district, at)))
+            return [];
+          return [
+            {
+              box,
+              at,
+              cost:
+                under(box) * 0.4 +
+                gapTo(district, at) / 7 +
+                (astray(district.id, at) ? 9 : 0) +
+                Math.hypot(on.x - centre.x, on.y - centre.y) / 9,
+            },
+          ];
+        });
+        const won = open.sort((a, b) => a.cost - b.cost)[0];
+        if (won === undefined) return [];
+        taken.push(won.box);
+        return [{ district, at: won.at }];
       })
   );
 }
@@ -194,10 +219,19 @@ function gapTo({ centre, size }: DrawnDistrict, at: CityPoint): number {
   );
 }
 
-/** Two plots that share ground, as Glasswharf and The Waterfront do. */
-const meet = (a: DrawnDistrict, b: DrawnDistrict): boolean =>
-  Math.abs(a.centre.x - b.centre.x) < (a.size.width + b.size.width) / 2 &&
-  Math.abs(a.centre.z - b.centre.z) < (a.size.depth + b.size.depth) / 2;
+/**
+ * Whether a point reads as `other`'s rather than `own`'s. By the edge of the
+ * plot; where two plots share ground, as Glasswharf and The Waterfront do, by
+ * the nearer middle.
+ */
+function closer(other: DrawnDistrict, own: DrawnDistrict, at: CityPoint): boolean {
+  const share =
+    Math.abs(other.centre.x - own.centre.x) < (other.size.width + own.size.width) / 2 &&
+    Math.abs(other.centre.z - own.centre.z) < (other.size.depth + own.size.depth) / 2;
+  if (!share) return gapTo(other, at) < gapTo(own, at);
+  const far = ({ centre }: DrawnDistrict): number => Math.hypot(centre.x - at.x, centre.z - at.z);
+  return far(other) < far(own);
+}
 
 export interface Signpost {
   readonly id: string;

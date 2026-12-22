@@ -6,7 +6,7 @@
  */
 
 import type { MapPalette } from './colours.ts';
-import { paintGround } from './paintGround.ts';
+import { paintGround, paintStops } from './paintGround.ts';
 import { paintSolids } from './paintSolids.ts';
 import { projectorOf, type MapFrame, type MapView } from './projection.ts';
 import type { CityDrawing } from './types.ts';
@@ -22,4 +22,5 @@ export function paintCity(ctx: CanvasRenderingContext2D, options: PaintOptions):
   const p = projectorOf(options.view, options.frame);
   paintGround(ctx, p, options.frame, options.drawing, options.palette);
   paintSolids(ctx, p, options.frame, options.drawing, options.palette);
+  paintStops(ctx, p, options.frame, options.drawing, options.palette);
 }

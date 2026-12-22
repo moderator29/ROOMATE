@@ -9,18 +9,18 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AIRPORT_DISTRICT, PHASE_LABEL, SEED_CITY, t, type PlaceCategory } from '@roomate/content';
 import {
-  clockPhase,
-  discover,
-  formatClock,
-  walkRoute,
-  type CityPoint,
-  type Measured,
-} from '@roomate/sim';
+  WINTER,
+  AIRPORT_DISTRICT,
+  PHASE_LABEL,
+  SEED_CITY,
+  t,
+  type PlaceCategory,
+} from '@roomate/content';
+import { clockPhase, discover, formatClock, walkRoute, type Measured } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { skyIcon } from '../../hud/skyIcon.ts';
-import { Button, Icon, IconButton } from '../../kit/index.ts';
+import { Button, Icon, IconButton, type Ground } from '../../kit/index.ts';
 import { useGarage } from '../../state/garage.ts';
 import { useJarClock } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -31,10 +31,10 @@ import { usePlace } from '../../world/place/placeStore.ts';
 import { weatherToday } from '../../world/weatherNow.ts';
 import { cityDrawing } from '../draw/city.ts';
 import { lightAt, paletteAt } from '../draw/colours.ts';
-import type { MapFrame, MapView } from '../draw/projection.ts';
-import { boxOf } from '../draw/shapes.ts';
-import { distanceLabel, mapMinute, minutesLabel, openingOf } from '../format.ts';
+import type { MapFrame } from '../draw/projection.ts';
+import { distanceLabel, mapMinute, openingOf } from '../format.ts';
 import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
+import { CITY_WITHIN, cityView, cornersOf, districtRecords } from '../cityView.ts';
 import { fitView, viewAt } from '../motion.ts';
 import { areaNames, pinPoint, placePins, signposts } from '../pinLayout.ts';
 import { REGISTRY, STREETS, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.ts';
@@ -42,7 +42,7 @@ import { useSavedPlaces } from '../saved.ts';
 import { startJourney } from '../startJourney.ts';
 import { useTravel } from '../travelStore.ts';
 import { pointAlong, waysTo } from '../ways.ts';
-import { BrowseList, PlaceDisc, type ListTab } from './BrowseList.tsx';
+import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
 import { CompassKey } from './CompassKey.tsx';
 import { FloatKey, SignpostKey } from './controls.tsx';
 import { ArrivalCard, TripCard, WaysList } from './GoPanel.tsx';
@@ -71,50 +71,11 @@ type SheetView = 'list' | 'place' | 'go';
 const TOP_PX = 64;
 const SIDE_PX = 364;
 const SIDE_FROM_PX = 900;
-/** Metres past which a district is a signpost at the edge, not part of the first picture. */
-const CITY_REACH_M = 800;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
-const QUICK_PICKS = 3;
-
-const DISTRICTS = REGISTRY.records.filter(
-  (record) => record.kind === 'district' && record.city === SEED_CITY,
-);
-
-/** A district's corners, or a share of the way out to them when it may run off the edge. */
-function cornersOf(place: string, share = 0.86): readonly CityPoint[] {
-  const record = recordOf(place);
-  const size = REGISTRY.places.get(place)?.size;
-  if (record === null || size === undefined) return [];
-  const box = boxOf(record.point.x, record.point.z, size.width * share, size.depth * share);
-  return [
-    { x: box.minX, z: box.minZ },
-    { x: box.maxX, z: box.minZ },
-    { x: box.maxX, z: box.maxZ },
-    { x: box.minX, z: box.maxZ },
-  ];
-}
-
-/** The city as a player thinks of it; a far-off airport joins it where the screen is wide enough. */
-function cityView(frame: MapFrame): MapView {
-  const wide = (frame.width - frame.left - frame.right) / Math.max(1, frame.height) > 1.25;
-  const points = DISTRICTS.filter(
-    (record) => wide || Math.hypot(record.point.x, record.point.z) < CITY_REACH_M,
-  ).flatMap((record) => cornersOf(record.place, wide ? 0.9 : 0.6));
-  return fitView(points, frame, { margin: wide ? 26 : 8 });
-}
-
-const WITHIN = (() => {
-  const points = DISTRICTS.flatMap((record) => cornersOf(record.place));
-  const xs = points.map((point) => point.x);
-  const zs = points.map((point) => point.z);
-  return {
-    minX: Math.min(...xs),
-    maxX: Math.max(...xs),
-    minZ: Math.min(...zs),
-    maxZ: Math.max(...zs),
-  };
-})();
+/** Two on a phone, with room to say how far and whether it is open; three where there is width. */
+const QUICK_PICKS = { phone: 2, wide: 3 } as const;
+const QUICK_WIDE_PX = 600;
 
 function useSize(target: React.RefObject<HTMLElement | null>): { width: number; height: number } {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
@@ -176,7 +137,13 @@ export function CityMap(): React.JSX.Element {
 
   const { width, height } = useSize(root);
   const side = width > height && (width >= SIDE_FROM_PX || height < 560);
-  const sizes = useMemo(() => sheetSizes(height, head, TOP_PX), [height, head]);
+  /* On the way and at the door the head says it all: the sheet is that tall and no taller. */
+  const bare =
+    view === 'go' && selected !== null && (arrival !== null || journey?.phase === 'travelling');
+  const sizes = useMemo(
+    () => sheetSizes(height, head, bare ? height : TOP_PX),
+    [height, head, bare],
+  );
   const frame: MapFrame = useMemo(
     () =>
       side
@@ -235,7 +202,7 @@ export function CityMap(): React.JSX.Element {
       live: live.current,
       edges: shade.current,
       drawing: cityDrawing(),
-      within: WITHIN,
+      within: CITY_WITHIN,
       /* It opens a little closer and lower, over your own street, and rises to the city. */
       view: reduced
         ? open
@@ -323,7 +290,7 @@ export function CityMap(): React.JSX.Element {
   }, [setOff, engine, journeyRoute]);
   const arrivedAt = arrival?.place ?? null;
   useEffect(() => {
-    if (arrivedAt !== null) setRest('half');
+    if (arrivedAt !== null) setRest('peek');
   }, [arrivedAt]);
 
   /* ---------- Lists ---------- */
@@ -345,8 +312,8 @@ export function CityMap(): React.JSX.Element {
     () =>
       rows
         .filter((entry) => entry.record.stage === 'open' && entry.record.id !== hereId)
-        .slice(0, QUICK_PICKS),
-    [rows, hereId],
+        .slice(0, width >= QUICK_WIDE_PX ? QUICK_PICKS.wide : QUICK_PICKS.phone),
+    [rows, hereId, width],
   );
 
   const near = useMemo(
@@ -393,20 +360,22 @@ export function CityMap(): React.JSX.Element {
     () =>
       settled?.level !== 'city' || narrowed
         ? []
-        : areaNames(cityDrawing().districts, settled.view, settled.frame, player),
+        : areaNames(cityDrawing(), settled.view, settled.frame, player),
     [settled, narrowed, player],
   );
   const posts = useMemo(() => {
     if (settled === null) return [];
     const things =
       settled.level === 'city'
-        ? DISTRICTS.filter((record) => record.status === 'open').map((record) => ({
-            id: record.id,
-            name: record.name,
-            /* The airport is known by its plane; any other district by the map's own mark. */
-            mark: record.place === AIRPORT_DISTRICT ? 'plane' : record.mark,
-            at: record.point,
-          }))
+        ? districtRecords
+            .filter((record) => record.status === 'open')
+            .map((record) => ({
+              id: record.id,
+              name: record.name,
+              /* The airport is known by its plane; any other district by the map's own mark. */
+              mark: record.place === AIRPORT_DISTRICT ? 'plane' : record.mark,
+              at: record.point,
+            }))
         : [];
     return signposts(things, settled.view, settled.frame);
   }, [settled]);
@@ -468,6 +437,10 @@ export function CityMap(): React.JSX.Element {
   }, [view, stepBack]);
 
   const phase = clockPhase({ day: clock.day, minuteOfDay });
+  /* A winter city is snowing whatever the day's roll, as the HUD's clock says. Sleet names itself. */
+  const snowing = palette.snowy && weather.id !== 'sleet';
+  /* The one line that turns the sheet and the keys to ink after dark; the kit's hook replaces it. */
+  const ground: Ground = palette.light.night > 0.5 ? 'ink' : 'day';
   const time = formatClock({ day: clock.day, minuteOfDay });
   const canGo =
     selected?.stage === 'open' && selected.kind !== 'district' && selected.id !== hereId;
@@ -509,7 +482,7 @@ export function CityMap(): React.JSX.Element {
       </label>
       {side || rest !== 'peek' ? null : (
         <div className={styles.quick} data-testid="map-quick">
-          {quick.map(({ record, walkMinutes }) => (
+          {quick.map(({ record, metres, basis }) => (
             <Button
               key={record.id}
               variant="quiet"
@@ -522,7 +495,10 @@ export function CityMap(): React.JSX.Element {
                 <PlaceDisc record={record} />
                 <span className={styles.quickText}>
                   <span className={styles.quickName}>{record.name}</span>
-                  <span className={styles.quickTime}>{minutesLabel(walkMinutes)}</span>
+                  <span className={styles.quickTime}>
+                    {distanceLabel(metres, basis)} ·{' '}
+                    <OpenWord record={record} minuteOfDay={minuteOfDay} />
+                  </span>
                 </span>
               </span>
             </Button>
@@ -569,10 +545,9 @@ export function CityMap(): React.JSX.Element {
       </div>
     );
 
-  const travelling = view === 'go' && selected !== null && (riding !== null || arrival !== null);
   let sheetHead: React.ReactNode = view === 'list' ? browseHead : placeHead;
-  if (travelling && arrival === null) sheetHead = <TripCard record={selected} />;
-  if (travelling && arrival !== null)
+  if (bare && selected !== null && arrival === null) sheetHead = <TripCard record={selected} />;
+  if (bare && arrival !== null)
     sheetHead = (
       <ArrivalCard
         arrival={arrival}
@@ -605,7 +580,7 @@ export function CityMap(): React.JSX.Element {
         {t('map.go')}
       </Button>
     );
-  if (view === 'go' && !travelling && selected !== null)
+  if (view === 'go' && !bare && selected !== null)
     foot = (
       <Button
         variant="primary"
@@ -629,7 +604,8 @@ export function CityMap(): React.JSX.Element {
     <div
       ref={root}
       className={cx(styles.root, side && styles.rootSide)}
-      data-rm="day"
+      style={{ background: palette.tokens.land }}
+      data-rm={ground}
       data-testid="map-screen"
       data-level={settled?.level ?? 'city'}
       data-night={palette.light.night > 0.5 ? 'yes' : 'no'}
@@ -672,11 +648,14 @@ export function CityMap(): React.JSX.Element {
           role="img"
           aria-label={t('nav.sky', {
             time,
-            sky: t('hud.clock.sky', { phase: PHASE_LABEL[phase], weather: weather.name }),
+            sky: t('hud.clock.sky', {
+              phase: PHASE_LABEL[phase],
+              weather: snowing ? WINTER.skyName : weather.name,
+            }),
           })}
           data-testid="map-sky"
         >
-          <Icon icon={skyIcon(phase, weather.id)} size="m" />
+          <Icon icon={skyIcon(phase, weather.id, snowing)} size="m" />
           <span aria-hidden="true">{time}</span>
         </span>
       </div>
@@ -762,7 +741,7 @@ export function CityMap(): React.JSX.Element {
             onPick={pick}
           />
         ) : null}
-        {view === 'go' && !travelling ? (
+        {view === 'go' && !bare ? (
           <WaysList ways={ways} chosen={chosen} onChoose={setPicked} />
         ) : null}
       </MapSheet>

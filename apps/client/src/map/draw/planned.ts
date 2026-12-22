@@ -28,7 +28,7 @@ export interface Sketch {
 }
 
 /** The roofs a district is known by from above, before its name is read. */
-const ROOFS: Readonly<Record<DistrictCharacter, readonly string[]>> = {
+export const ROOFS: Readonly<Record<DistrictCharacter, readonly string[]>> = {
   'high-street': [],
   'towers-and-plazas': [],
   airport: [],
@@ -54,7 +54,33 @@ interface Pen {
   readonly areas: DrawnArea[];
   readonly roads: DrawnRoad[];
   readonly trees: DrawnTree[];
+  /** How far its streets wander from straight, metres, and where each wave starts. */
+  readonly bend: number;
+  readonly phase: readonly [number, number];
 }
+
+const WAVE = { x: 58, z: 66 } as const;
+
+/** A point of the sketch's own grid, where its wandering streets really put it. */
+const bent = (pen: Pen, x: number, z: number): CityPoint => ({
+  x: x + Math.sin(z / WAVE.z + pen.phase[0]) * pen.bend,
+  z: z + Math.sin(x / WAVE.x + pen.phase[1]) * pen.bend,
+});
+
+/** The turn a street has at a point of the grid, for the houses that face it. */
+const turnAt = (pen: Pen, x: number): number =>
+  -Math.atan((pen.bend / WAVE.x) * Math.cos(x / WAVE.x + pen.phase[1]));
+
+/** 0 in the middle of a plot, 1 on the round edge that just touches its sides. */
+const outness = (plot: DistrictPlot, x: number, z: number): number =>
+  Math.hypot(
+    (x - plot.centre.x) / (plot.size.width / 2),
+    (z - plot.centre.z) / (plot.size.depth / 2),
+  );
+
+/** Whether a building stands here: always in the middle, seldom at the edge. */
+const settled = (pen: Pen, x: number, z: number): boolean =>
+  pen.roll() > Math.max(0, outness(pen.plot, x, z) - 0.7) / 0.42;
 
 interface Block {
   readonly width: number;
@@ -77,9 +103,10 @@ function inside(plot: DistrictPlot, x: number, z: number, margin: number): boole
   );
 }
 
-function build(pen: Pen, x: number, z: number, block: Block): boolean {
+function build(pen: Pen, gridX: number, gridZ: number, block: Block): boolean {
   const reach = Math.max(block.width, block.depth) / 2;
-  if (!inside(pen.plot, x, z, reach + 2) || !pen.clear(x, z, reach)) return false;
+  const { x, z } = bent(pen, gridX, gridZ);
+  if (!inside(pen.plot, gridX, gridZ, reach + 2) || !pen.clear(x, z, reach)) return false;
   pen.solids.push({
     id: `${pen.plot.id}/sketch-${String(pen.solids.length)}`,
     group: null,
@@ -89,7 +116,7 @@ function build(pen: Pen, x: number, z: number, block: Block): boolean {
     z,
     width: block.width,
     depth: block.depth,
-    out: block.out ?? 0,
+    out: (block.out ?? 0) + turnAt(pen, gridX),
     base: block.base ?? 0,
     height: block.height,
     floors: Math.max(1, Math.round(block.height / 3.2)),
@@ -104,8 +131,15 @@ function build(pen: Pen, x: number, z: number, block: Block): boolean {
   return true;
 }
 
-function plant(pen: Pen, x: number, z: number, r: number, kind: DrawnTree['kind'] = 'round'): void {
-  if (!inside(pen.plot, x, z, r) || !pen.clear(x, z, r * 0.6)) return;
+function plant(
+  pen: Pen,
+  gridX: number,
+  gridZ: number,
+  r: number,
+  kind: DrawnTree['kind'] = 'round',
+): void {
+  const { x, z } = bent(pen, gridX, gridZ);
+  if (!inside(pen.plot, gridX, gridZ, r) || !pen.clear(x, z, r * 0.6)) return;
   pen.trees.push({ x, z, r, kind, tone: pen.roll(), state: 'planned' });
 }
 
@@ -140,6 +174,19 @@ const edges = (plot: DistrictPlot) => ({
   maxZ: plot.centre.z + plot.size.depth / 2,
 });
 
+/** A straight street of the grid, bent, and stopped where the houses thin out. */
+function street(pen: Pen, from: CityPoint, to: CityPoint): void {
+  const steps = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 10);
+  const end = 0.86 + pen.roll() * 0.18;
+  const points: CityPoint[] = [];
+  for (let k = 0; k <= steps; k += 1) {
+    const x = from.x + ((to.x - from.x) * k) / steps;
+    const z = from.z + ((to.z - from.z) * k) / steps;
+    if (outness(pen.plot, x, z) < end) points.push(bent(pen, x, z));
+  }
+  if (points.length > 2) lane(pen, points);
+}
+
 /** Streets both ways, with a run of buildings along each side of every east-west one. */
 function terraces(
   pen: Pen,
@@ -157,17 +204,11 @@ function terraces(
   const columnGap = (maxX - minX) / options.columns;
   for (let k = 0; k < options.rows; k += 1) {
     const z = minZ + rowGap * (k + 0.5);
-    lane(pen, [
-      { x: minX + EDGE, z },
-      { x: maxX - EDGE, z },
-    ]);
+    street(pen, { x: minX + EDGE, z }, { x: maxX - EDGE, z });
   }
   for (let k = 1; k < options.columns; k += 1) {
     const x = minX + columnGap * k;
-    lane(pen, [
-      { x, z: minZ + rowGap / 2 },
-      { x, z: maxZ - rowGap / 2 },
-    ]);
+    street(pen, { x, z: minZ + rowGap / 2 }, { x, z: maxZ - rowGap / 2 });
   }
   for (let k = 0; k < options.rows; k += 1) {
     const z = minZ + rowGap * (k + 0.5);
@@ -178,7 +219,8 @@ function terraces(
         const at = x + block.width / 2;
         const crossing = Math.abs(((at - minX + columnGap / 2) % columnGap) - columnGap / 2);
         const front = z + side * (options.set + block.depth / 2);
-        if (crossing > block.width / 2 + 5 || options.columns === 1)
+        const room = crossing > block.width / 2 + 5 || options.columns === 1;
+        if (settled(pen, at, front) && room)
           build(pen, at, front, { ...block, out: side === 1 ? Math.PI : 0 });
         if (pen.roll() < options.tree)
           plant(
@@ -236,6 +278,8 @@ function villas(pen: Pen): void {
     for (let j = 0; j < rows; j += 1) {
       const x = minX + w * (i + 0.5);
       const z = minZ + d * (j + 0.5);
+      /* An estate has no square corners either. */
+      if (i !== 1 && j !== 1 && pen.roll() < 0.4) continue;
       if (!pen.clear(x, z, 16)) continue;
       area(pen, 'park', roundedBox(boxOf(x, z, w - 18, d - 18), 7));
       build(pen, x - 8, z - 8, { width: 30, depth: 17, height: 8 });
@@ -246,10 +290,7 @@ function villas(pen: Pen): void {
     }
   }
   for (let k = 1; k < rows; k += 1)
-    lane(pen, [
-      { x: minX + EDGE, z: minZ + d * k },
-      { x: maxX - EDGE, z: minZ + d * k },
-    ]);
+    street(pen, { x: minX + EDGE, z: minZ + d * k }, { x: maxX - EDGE, z: minZ + d * k });
   scatter(pen, 60, [3, 4.4], 'tall');
 }
 
@@ -310,11 +351,7 @@ function promenade(pen: Pen): void {
 function park(pen: Pen): void {
   const { minX, maxX, minZ, maxZ } = edges(pen.plot);
   const { x, z } = pen.plot.centre;
-  area(
-    pen,
-    'park',
-    roundedBox({ minX: minX + 5, maxX: maxX - 5, minZ: minZ + 5, maxZ: maxZ - 5 }, 40),
-  );
+  area(pen, 'park', blob(x, z, (maxX - minX) * 0.48, (maxZ - minZ) * 0.47, 0.16, pen.roll));
   area(pen, 'water', blob(x - 62, z - 34, 58, 34, 0.24, pen.roll));
   const loop = blob(x, z, (maxX - minX) * 0.41, (maxZ - minZ) * 0.38, 0.1, pen.roll);
   const first = loop[0];
@@ -329,7 +366,7 @@ function harbour(pen: Pen): void {
   area(
     pen,
     'beach',
-    roundedBox({ minX: minX + 8, maxX: maxX - 14, minZ: maxZ - 58, maxZ: maxZ - 8 }, 22),
+    blob((minX + maxX) / 2 + 6, maxZ - 42, (maxX - minX) * 0.36, 24, 0.24, pen.roll),
   );
   for (let x = minX + 18; x < maxX - 20; x += 17)
     build(pen, x, pen.plot.centre.z - 82, {
@@ -384,15 +421,27 @@ const DRAW: Readonly<Record<DistrictCharacter, (pen: Pen) => void>> = {
   'gated-villas': villas,
 };
 
+/** How far each kind of district's streets wander. A park's paths and a mall's walk do their own. */
+const BEND: Partial<Readonly<Record<DistrictCharacter, number>>> = {
+  'family-homes': 9,
+  'hillside-homes': 11,
+  'old-town': 7,
+  nightlife: 5,
+  'gated-villas': 5,
+};
+
 export function sketchOf(plot: DistrictPlot, clear: Clear): Sketch {
+  const roll = rollFrom(`sketch:${plot.id}`);
   const pen: Pen = {
     plot,
-    roll: rollFrom(`sketch:${plot.id}`),
+    roll,
     clear,
     solids: [],
     areas: [],
     roads: [],
     trees: [],
+    bend: BEND[plot.character] ?? 0,
+    phase: [roll() * Math.PI * 2, roll() * Math.PI * 2],
   };
   DRAW[plot.character](pen);
   return pen;

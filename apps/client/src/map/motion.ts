@@ -20,17 +20,17 @@ import {
 export type MapLevelId = 'city' | 'district' | 'local' | 'destination';
 
 /** How the map stands: turned so a building shows two sides, leaning by how close it is. */
-export const MAP_BEARING = (20 * Math.PI) / 180;
+export const MAP_BEARING = (14 * Math.PI) / 180;
 const DEGREE = Math.PI / 180;
 
 export const MAP_LIMITS = {
   /** Pixels a metre: the furthest and the closest. */
-  far: 0.14,
+  far: 0.13,
   near: 9,
   /** A finger may pull this far past a limit, as a share, and it eases back. */
   give: 0.16,
   /** The lean at the far and near ends, and how far fingers may change it. */
-  leanFar: 33 * DEGREE,
+  leanFar: 28 * DEGREE,
   leanNear: 52 * DEGREE,
   leanGive: 26 * DEGREE,
   leanLeast: 0,

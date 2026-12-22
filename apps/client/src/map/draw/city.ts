@@ -6,14 +6,22 @@
  * Importing this file builds nothing.
  */
 
-import { RIVERSIDE_DISTRICTS, SEED_CITY, TAILWAY_LINES, TAILWAY_STOPS } from '@roomate/content';
+import {
+  RIVER_LINE,
+  onRiver,
+  RIVERSIDE_DISTRICTS,
+  SEED_CITY,
+  TAILWAY_LINES,
+  TAILWAY_STOPS,
+} from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
 import { REGISTRY } from '../registry.ts';
 import { DISTRICT_ACCENT } from './colours.ts';
 import { HERO_AREAS, HERO_ROADS, HERO_SOLIDS, heroTrees, landmarksIn, placeAt } from './heroes.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
-import { DECKS, RIVER_LINE, WATERS, countryside, onWater } from './land.ts';
+import { DECKS, WATERS, countryside } from './land.ts';
 import { sketchOf, type Clear } from './planned.ts';
+import { cityness, suburbs } from './suburbs.ts';
 import { cityRoads } from './roads.ts';
 import { boxOf, inRing, lineGap, rollFrom, roundedBox } from './shapes.ts';
 import type {
@@ -64,7 +72,7 @@ function build(): CityDrawing {
   const clearFor =
     (own: string | null): Clear =>
     (x, z, margin) =>
-      !onWater(x, z, margin + 3) &&
+      !onRiver(x, z, margin + 3) &&
       ROADS.every((road) => lineGap(road.points, x, z) > road.width / 2 + road.pavement + margin) &&
       HERO_SOLIDS.every(
         (solid) =>
@@ -138,7 +146,7 @@ function build(): CityDrawing {
 
   /* ---------- Scenery ---------- */
 
-  const COUNTRY = countryside(clearFor(null));
+  const COUNTRY = countryside(clearFor(null), cityness);
 
   function countryTrees(): readonly DrawnTree[] {
     const roll = rollFrom('riverside-woods');
@@ -180,7 +188,7 @@ function build(): CityDrawing {
     for (let k = 0; k < 520; k += 1) {
       const at = { x: -900 + roll() * 2000, z: -1250 + roll() * 2150 };
       const near = woods.some((area) => inRing(area.ring, at.x, at.z));
-      if (near || !clear(at.x, at.z, 8)) continue;
+      if (near || cityness(at.x, at.z) > 0.2 || !clear(at.x, at.z, 8)) continue;
       const count = 1 + Math.floor(roll() * 3);
       for (let i = 0; i < count; i += 1)
         trees.push({
@@ -202,13 +210,30 @@ function build(): CityDrawing {
     return RIVER_LINE.flatMap((point, k): DrawnTree[] => {
       if (k % 2 === 1) return [];
       return ([-1, 1] as const).flatMap((side): DrawnTree[] => {
-        const at = { x: point.x + roll() * 10, z: point.z + side * (34 + roll() * 10) };
+        const at = {
+          x: point.x + roll() * 10,
+          z: point.z + side * (point.width / 2 + 9 + roll() * 10),
+        };
         return clear(at.x, at.z, 1)
           ? [{ ...at, r: 3.6 + roll() * 1.8, kind: 'round', tone: roll(), state: 'scenery' }]
           : [];
       });
     });
   }
+
+  /* ---------- Between the districts ---------- */
+
+  const SUBURBS = suburbs({
+    avenues: ROADS.filter((road) => road.rank === 'avenue'),
+    plots: RIVERSIDE_DISTRICTS,
+    solids: [...KIT_SOLIDS, ...HERO_SOLIDS, ...SKETCHES.flatMap((sketch) => sketch.solids)],
+    roads: [
+      ...SKETCHES.flatMap((sketch) => sketch.roads),
+      ...ROADS.filter((road) => road.drivable),
+    ],
+    /* A house may stand right up to a district, on nothing already there. */
+    clear: clearFor('suburbs'),
+  });
 
   /* ---------- Rail ---------- */
 
@@ -230,19 +255,26 @@ function build(): CityDrawing {
     ...KIT_SOLIDS,
     ...HERO_SOLIDS,
     ...SKETCHES.flatMap((sketch) => sketch.solids),
+    ...SUBURBS.solids,
   ];
 
   return {
     districts: DISTRICTS,
     areas: [
       ...COUNTRY,
+      ...SUBURBS.areas,
       ...SKETCHES.flatMap((sketch) => sketch.areas),
       ...WATERS,
       ...DECKS,
       ...ROW_AREAS,
       ...HERO_AREAS,
     ],
-    roads: [...SKETCHES.flatMap((sketch) => sketch.roads), ...ROADS, ...HERO_ROADS],
+    roads: [
+      ...SUBURBS.roads,
+      ...SKETCHES.flatMap((sketch) => sketch.roads),
+      ...ROADS,
+      ...HERO_ROADS,
+    ],
     rails: RAILS,
     stations: TAILWAY_STOPS.filter(
       (stop) => stop.kind === 'station' && stop.district !== 'saltmere',
@@ -264,6 +296,7 @@ function build(): CityDrawing {
       ...bankTrees(),
       ...heroTrees(ROW.square),
       ...SKETCHES.flatMap((sketch) => sketch.trees),
+      ...SUBURBS.trees,
     ],
   };
 }

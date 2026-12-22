@@ -6,7 +6,7 @@
 
 import type { CityPoint } from '@roomate/sim';
 import { fade, type MapPalette } from './colours.ts';
-import { RIVER_LINE } from './land.ts';
+import { RIVER_LINE } from '@roomate/content';
 import { onGround, trace } from './paintGround.ts';
 import { screenHeading, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
 
@@ -157,7 +157,10 @@ function paintClouds(ctx: Ink, { p, frame, palette, seconds }: LiveOptions): voi
     ctx.globalAlpha = alpha * 0.5;
     ctx.fillStyle = palette.tokens.shadow;
     draw(x + 16, y + 46, cloud.size * 0.94, k === EARED);
-    ctx.globalAlpha = alpha * (light.night > 0.5 ? 0.3 : 0.86);
+    /* A shaded belly under a lit top, so a white cloud still shows over white ground. */
+    ctx.globalAlpha = alpha * (light.night > 0.5 ? 0.34 : 0.9);
+    ctx.fillStyle = palette.lit('#b9c8dd');
+    draw(x + 2, y + 5, cloud.size, k === EARED);
     ctx.fillStyle = palette.lit(light.cloud > 0.5 ? '#dfe4ea' : '#ffffff');
     draw(x, y, cloud.size, k === EARED);
   });
@@ -177,7 +180,8 @@ export function paintEdges(ctx: Ink, frame: MapFrame, palette: MapPalette): void
   const y = frame.top + (frame.height - frame.top - frame.bottom) / 2;
   const reach = Math.hypot(frame.width - frame.left, frame.height - frame.bottom) / 2;
   const light = ctx.createRadialGradient(x, y, reach * 0.5, x, y, reach * 1.12);
-  const deep = palette.light.night > 0.5 ? '#050a17' : '#1f5a45';
+  const far = palette.snowy ? '#5f7fb0' : '#1f5a45';
+  const deep = palette.light.night > 0.5 ? '#050a17' : far;
   light.addColorStop(0, fade(deep, 0));
   light.addColorStop(1, fade(deep, 0.5));
   ctx.clearRect(0, 0, frame.width, frame.height);
@@ -210,10 +214,29 @@ function paintRain(ctx: Ink, { frame, palette, seconds }: LiveOptions): void {
   ctx.stroke();
 }
 
+const FLAKES = 70;
+
+/** Snow falls on a winter city all day: a few soft flakes, slow and swaying. */
+function paintSnowfall(ctx: Ink, { frame, palette, seconds }: LiveOptions): void {
+  if (!palette.snowy || palette.light.wet) return;
+  ctx.fillStyle = palette.light.night > 0.5 ? 'rgba(214, 226, 255, 0.8)' : '#ffffff';
+  ctx.beginPath();
+  for (let k = 0; k < FLAKES; k += 1) {
+    const seat = (k * 0.6180339) % 1;
+    const y = ((k * 61.3 + seconds * (17 + seat * 20)) % (frame.height + 20)) - 10;
+    const x = seat * frame.width + Math.sin(seconds * 0.7 + k) * 12;
+    const r = 0.9 + ((k * 7) % 10) * 0.12;
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
 export function paintLive(ctx: Ink, options: LiveOptions): void {
   paintGlints(ctx, options);
   paintRoute(ctx, options);
   paintVehicles(ctx, options);
   paintClouds(ctx, options);
+  paintSnowfall(ctx, options);
   paintRain(ctx, options);
 }

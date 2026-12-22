@@ -3,12 +3,14 @@
  * and the light of the hour that turns one into the other.
  *
  * Two tables and one rule. The tables are the drawing's own tokens, because a
- * canvas cannot read a stylesheet. The rule is `paletteAt`: the game's hour
- * and weather in, one resolved set of colours out, which every map paints
+ * canvas cannot read a stylesheet; winter has its own pair, because snow is
+ * another ground and not a tint. The rule is `paletteAt`: the game's hour,
+ * weather and season in, one resolved set of colours out, which every map paints
  * with. Anything not in the table (a wall, an awning) goes through `lit`.
  */
 
-import { getWeather, isWetWeather, type WeatherId } from '@roomate/content';
+import { getWeather, isWetWeather, type Season, type WeatherId } from '@roomate/content';
+import { seasonNow } from '../../world/winter/season.ts';
 import type { AreaKind } from './types.ts';
 
 type Rgb = readonly [number, number, number];
@@ -44,6 +46,11 @@ export interface MapTokens {
   readonly pin: string;
   readonly label: string;
   readonly labelHalo: string;
+  /** Lying snow, lit and in shade. Bare ground's own colours in summer, when none lies. */
+  readonly snow: string;
+  readonly snowShade: string;
+  /** Ice along the banks. */
+  readonly ice: string;
 }
 
 export const MAP_DAY: MapTokens = {
@@ -90,6 +97,9 @@ export const MAP_DAY: MapTokens = {
   pin: '#c8322b',
   label: '#0d1730',
   labelHalo: 'rgba(255, 255, 255, 0.92)',
+  snow: '#ffffff',
+  snowShade: '#dfe8f2',
+  ice: '#e6f2f7',
 };
 
 export const MAP_NIGHT: MapTokens = {
@@ -136,6 +146,90 @@ export const MAP_NIGHT: MapTokens = {
   pin: '#ff8a7a',
   label: '#ffffff',
   labelHalo: 'rgba(8, 15, 36, 0.88)',
+  snow: '#7f92c4',
+  snowShade: '#5c6fa3',
+  ice: '#6f8fc4',
+};
+
+/** The city under snow: white ground, black cleared roads, dark water. */
+export const MAP_WINTER_DAY: MapTokens = {
+  ...MAP_DAY,
+  land: '#e4ebf5',
+  landDeep: '#cdd9ea',
+  area: {
+    water: '#1f4f6e',
+    park: '#d3dfe6',
+    beach: '#e9e2d0',
+    square: '#d9dbe0',
+    wharf: '#c9b79c',
+    wood: '#b9cbd4',
+    field: '#eef2f8',
+    crop: '#d9e2ee',
+    hill: '#d3deed',
+    plot: '#d7dce6',
+    yard: '#ccd3df',
+    runway: '#4c566a',
+    apron: '#aab4c4',
+    path: '#c3ccd9',
+  },
+  waterDeep: '#143a56',
+  waterEdge: '#a9cfe0',
+  bank: '#f7fafd',
+  glint: '#9fd0e4',
+  road: '#566279',
+  roadMain: '#3b465d',
+  roadPlanned: '#8d98ad',
+  kerb: '#ffffff',
+  paint: '#e8d9a0',
+  tree: '#2f5f58',
+  treeLight: '#4f7f70',
+  treeTall: '#1f4b4a',
+  shadow: 'rgba(52, 80, 142, 0.34)',
+  paperWall: '#eee6da',
+  window: '#3e5872',
+  labelHalo: 'rgba(255, 255, 255, 0.95)',
+  snow: '#fbfdff',
+  snowShade: '#cfdcee',
+  ice: '#cfe6f0',
+};
+
+export const MAP_WINTER_NIGHT: MapTokens = {
+  ...MAP_NIGHT,
+  land: '#3a4d80',
+  landDeep: '#2e3f6d',
+  area: {
+    water: '#0a1c3c',
+    park: '#38507c',
+    beach: '#4e5676',
+    square: '#4b5680',
+    wharf: '#4b4a5e',
+    wood: '#2b4068',
+    field: '#435689',
+    crop: '#374a7c',
+    hill: '#324575',
+    plot: '#35446f',
+    yard: '#2f3d66',
+    runway: '#1c2440',
+    apron: '#33406a',
+    path: '#4a5988',
+  },
+  waterDeep: '#061330',
+  waterEdge: '#4a6da6',
+  bank: '#5f74ab',
+  glint: '#86a9e0',
+  road: '#1b2545',
+  roadMain: '#141c38',
+  roadPlanned: '#28345c',
+  kerb: '#6c80b6',
+  paint: '#b99a5c',
+  tree: '#1c3b50',
+  treeLight: '#2a5162',
+  treeTall: '#142f44',
+  shadow: 'rgba(6, 12, 38, 0.46)',
+  window: '#ffcf7d',
+  snow: '#8a9fd4',
+  snowShade: '#5b70ab',
+  ice: '#5f82bd',
 };
 
 /**
@@ -157,6 +251,7 @@ export const DISTRICT_ACCENT: Readonly<Record<string, string>> = {
 };
 
 export interface MapLight {
+  readonly season: Season;
   /** 0 by day, 1 in the dark. */
   readonly night: number;
   /** 0 to 1: the warm hour either side of sunset and sunrise. */
@@ -170,6 +265,8 @@ export interface MapLight {
 export interface MapPalette {
   readonly light: MapLight;
   readonly tokens: MapTokens;
+  /** Snow lies on whatever faces up and stands still. */
+  readonly snowy: boolean;
   /** A colour of the world's own, as this hour lights it; `shade` is 1 facing the light. */
   readonly lit: (colour: string, shade?: number) => string;
 }
@@ -219,11 +316,20 @@ const step = (from: number, to: number, value: number): number => {
 /** The hours the light turns, on the game's own day. */
 const SUN = { dawn: 5.2, up: 7, down: 18, dark: 20.4 } as const;
 
-export function lightAt(minuteOfDay: number, weather: WeatherId): MapLight {
+/**
+ * The light of a minute of the day. The season is the city's own unless one is
+ * given, so every map is in the same weather as the street outside.
+ */
+export function lightAt(
+  minuteOfDay: number,
+  weather: WeatherId,
+  season: Season = seasonNow(),
+): MapLight {
   const hour = (((minuteOfDay / 60) % 24) + 24) % 24;
   const night = hour < 12 ? 1 - step(SUN.dawn, SUN.up, hour) : step(SUN.down, SUN.dark, hour);
   const sky = getWeather(weather);
   return {
+    season,
     night,
     glow: Math.max(0, 1 - Math.abs(night - 0.5) * 2) * (1 - sky.tintStrength * 0.7),
     cloud: 1 - sky.sunScale,
@@ -237,16 +343,19 @@ const GREY: Rgb = [146, 160, 176];
 const NIGHT_LIGHT: Rgb = [0.36, 0.43, 0.68];
 
 export function paletteAt(light: MapLight): MapPalette {
+  const snowy = light.season === 'winter';
+  const day = snowy ? MAP_WINTER_DAY : MAP_DAY;
+  const dark = snowy ? MAP_WINTER_NIGHT : MAP_NIGHT;
   const wash = (colour: string): string => {
     if (!colour.startsWith('#')) return colour;
     const grey = blendRgb(parse(colour), GREY, light.cloud * 0.34 * (1 - light.night * 0.6));
     return write(blendRgb(grey, WARM, light.glow * 0.2));
   };
-  const token = (day: string, night: string): string => wash(mixToken(day, night, light.night));
+  const token = (from: string, to: string): string => wash(mixToken(from, to, light.night));
   const area = Object.fromEntries(
     (Object.keys(MAP_DAY.area) as AreaKind[]).map((kind) => [
       kind,
-      token(MAP_DAY.area[kind], MAP_NIGHT.area[kind]),
+      token(day.area[kind], dark.area[kind]),
     ]),
   ) as Record<AreaKind, string>;
   /* What a player reads keeps its own colour whatever the sky does. */
@@ -267,8 +376,8 @@ export function paletteAt(light: MapLight): MapPalette {
             [
               key,
               marks.includes(key)
-                ? (light.night > 0.5 ? MAP_NIGHT : MAP_DAY)[key]
-                : token(MAP_DAY[key], MAP_NIGHT[key]),
+                ? (light.night > 0.5 ? dark : day)[key]
+                : token(day[key], dark[key]),
             ],
           ],
     ),
@@ -279,12 +388,12 @@ export function paletteAt(light: MapLight): MapPalette {
     const seen = known.get(key);
     if (seen !== undefined) return seen;
     const base = parse(colour);
-    const dark: Rgb = [
+    const unlit: Rgb = [
       base[0] * NIGHT_LIGHT[0],
       base[1] * NIGHT_LIGHT[1],
       base[2] * NIGHT_LIGHT[2],
     ];
-    const hour = blendRgb(base, dark, light.night);
+    const hour = blendRgb(base, unlit, light.night);
     const turned: Rgb =
       shade > 1
         ? blendRgb(hour, [255, 250, 235], (shade - 1) * (1 - light.night * 0.7))
@@ -293,5 +402,5 @@ export function paletteAt(light: MapLight): MapPalette {
     known.set(key, out);
     return out;
   };
-  return { light, tokens: { ...flat, area }, lit };
+  return { light, tokens: { ...flat, area }, snowy, lit };
 }

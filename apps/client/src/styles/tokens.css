@@ -34,8 +34,6 @@
    * is used for nothing else; each carries a white glyph. The drawing itself
    * is a canvas and keeps its own tables (`map/draw/colours.ts`).
    */
-  --map-ground: #b3d48c;
-  --map-ground-night: #1d3350;
   --map-you: #cfe0ff;
   --map-tail: #a9b2c4;
   --map-pin-food: #c4551f;

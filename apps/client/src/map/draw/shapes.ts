@@ -37,8 +37,11 @@ function spline(a: number, b: number, c: number, d: number, t: number): number {
   );
 }
 
-/** The outline of a band `width` across, along a line. */
-export function ribbon(points: readonly CityPoint[], width: number): readonly CityPoint[] {
+/** The outline of a band along a line, as wide at each point as it is told. */
+export function ribbon(
+  points: readonly CityPoint[],
+  widthAt: (index: number) => number,
+): readonly CityPoint[] {
   const left: CityPoint[] = [];
   const right: CityPoint[] = [];
   points.forEach((point, i) => {
@@ -47,8 +50,9 @@ export function ribbon(points: readonly CityPoint[], width: number): readonly Ci
     const dx = after.x - before.x;
     const dz = after.z - before.z;
     const length = Math.hypot(dx, dz) || 1;
-    const nx = (-dz / length) * (width / 2);
-    const nz = (dx / length) * (width / 2);
+    const half = widthAt(i) / 2;
+    const nx = (-dz / length) * half;
+    const nz = (dx / length) * half;
     left.push({ x: point.x + nx, z: point.z + nz });
     right.push({ x: point.x - nx, z: point.z - nz });
   });

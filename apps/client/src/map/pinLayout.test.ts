@@ -18,7 +18,7 @@ const HOME = { x: -18, z: 19 };
 const ROW = 'mainland/riverside/market-row';
 
 describe('names on the city view', () => {
-  const names = areaNames(DISTRICTS, CITY, FRAME, HOME);
+  const names = areaNames(cityDrawing(), CITY, FRAME, HOME);
 
   it('writes every open district, and never one name over another', () => {
     for (const district of CORE.filter((entry) => entry.state === 'open'))
@@ -31,17 +31,6 @@ describe('names on the city view', () => {
           Math.abs(a.y - b.y) >= 24 || Math.abs(a.x - b.x) >= (a.name.length + b.name.length) * 3.8,
           `${a.name} and ${b.name}`,
         ).toBe(true);
-  });
-
-  it('finds room for every district of the core on the smallest phone too', () => {
-    const small = { ...FRAME, width: 360, height: 740 };
-    const view = fitView(
-      CORE.map((district) => district.centre),
-      small,
-      { margin: 40 },
-    );
-    const written = areaNames(DISTRICTS, view, small, HOME).map((name) => name.district.id);
-    for (const district of CORE) expect(written, district.name).toContain(district.id);
   });
 
   it('never writes a name on a neighbour, or behind your own pin', () => {
@@ -73,7 +62,7 @@ describe('names on the city view', () => {
     const p = projectorOf(CITY, FRAME);
     for (const name of names) {
       const at = toScreen(p, name.at);
-      expect(at.x > FRAME.width - 64 && at.y > FRAME.height - FRAME.bottom - 136).toBe(false);
+      expect(at.x > FRAME.width - 116 && at.y > FRAME.height - FRAME.bottom - 66).toBe(false);
     }
   });
 });

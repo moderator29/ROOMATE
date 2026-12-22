@@ -111,6 +111,17 @@ const sameFrame = (a: MapFrame, b: MapFrame): boolean =>
   a.top === b.top &&
   a.bottom === b.bottom;
 
+/** What a map at `view`, flying to `to`, should be labelled as. */
+export function boundFor(
+  view: MapView,
+  to: MapView | null,
+  frame: MapFrame,
+  frameGoal: MapFrame,
+): Settled {
+  if (to === null) return { view, frame, level: levelOf(view, frame) };
+  return { view: to, frame: frameGoal, level: levelOf(to, frameGoal) };
+}
+
 export class MapEngine {
   private view: MapView;
   private frame: MapFrame;
@@ -298,7 +309,7 @@ export class MapEngine {
     if ((resting && !this.rested) || level !== this.level) {
       this.rested = resting;
       this.level = level;
-      this.options.onSettle({ view: this.view, frame: this.frame, level });
+      this.options.onSettle(this.bound());
     }
     if (!resting || now - this.liveAt >= IDLE_FRAME_MS) {
       this.liveAt = now;
@@ -306,6 +317,11 @@ export class MapEngine {
       for (const { element, at } of this.carried.values()) this.put(element, at, p);
     }
   };
+
+  /** Where the map is, or is flying to: names are laid out once, for where they will stand. */
+  private bound(): Settled {
+    return boundFor(this.view, this.flight?.to ?? null, this.frame, this.frameGoal);
+  }
 
   /** One step of whatever is under way. True while the view is changing. */
   private advance(now: number, dt: number): boolean {
@@ -444,6 +460,7 @@ export class MapEngine {
     }
     ctx.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
     paintCity(ctx, { view: this.view, frame, palette: this.palette, drawing });
+    still.dataset.painted = 'yes';
     this.painted = {
       view: this.view,
       middle: toScreen(projectorOf(this.view, frame), { x: this.view.cx, z: this.view.cz }),

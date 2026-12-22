@@ -7,15 +7,10 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--map-ground);
   color: var(--rm-text);
   font-family: var(--rm-font);
   font-size: var(--rm-fs-body);
   user-select: none;
-}
-
-.root[data-night='yes'] {
-  background: var(--map-ground-night);
 }
 
 .stage {
@@ -46,6 +41,18 @@
   left: 0;
   transform-origin: 0 0;
   will-change: transform;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.still[data-painted='yes'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    transition: none;
+  }
 }
 
 .live {
@@ -107,6 +114,8 @@
 }
 
 .areaKey > button {
+  --halo: var(--rm-day-0);
+
   min-height: 0;
   padding: 4px 8px;
   background: transparent;
@@ -131,29 +140,26 @@
 }
 
 .areaPlanned .areaKey > button {
-  color: var(--rm-ink-600);
   font-size: var(--rm-fs-small);
-  font-stretch: 100%;
-  font-weight: 600;
+  font-stretch: 104%;
+  font-weight: 650;
 }
 
 .areaLock {
   display: inline-flex;
-  scale: 0.8;
-  opacity: 0.7;
+  scale: 0.84;
+  filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1.5px var(--halo));
 }
 
 .root[data-night='yes'] .areaKey > button {
+  --halo: var(--rm-ink-950);
+
   color: var(--rm-day-0);
   text-shadow:
     0 0 2px var(--rm-ink-950),
     0 0 3px var(--rm-ink-950),
     0 0 6px var(--rm-ink-950),
     0 0 10px var(--rm-ink-950);
-}
-
-.root[data-night='yes'] .areaPlanned .areaKey > button {
-  color: var(--rm-mist-200);
 }
 
 .pin {
@@ -345,7 +351,7 @@
 .floatKey {
   display: block;
   border-radius: var(--rm-r-m);
-  background: var(--rm-day-0);
+  background: var(--rm-surface-raised);
   box-shadow: var(--rm-e-1);
 }
 
@@ -389,8 +395,8 @@
   height: var(--rm-ctl-m);
   padding: 0 var(--rm-sp-3);
   border-radius: var(--rm-r-m);
-  background: var(--rm-day-0);
-  color: var(--rm-ink-900);
+  background: var(--rm-surface-raised);
+  color: var(--rm-text);
   font-weight: var(--rm-fw-strong);
   font-variant-numeric: tabular-nums;
   box-shadow: var(--rm-e-1);
@@ -400,7 +406,8 @@
   position: absolute;
   right: calc(var(--safe-right) + 12px);
   bottom: 16px;
-  display: grid;
+  display: flex;
+  align-items: flex-end;
   gap: var(--rm-sp-2);
   transition: bottom var(--rm-dur-enter) var(--rm-ease-out);
 }
@@ -428,7 +435,7 @@
 }
 
 .tailRing {
-  fill: var(--rm-ink-900);
+  fill: var(--rm-text);
 }
 
 /* ---------- The sheet ---------- */
@@ -537,7 +544,7 @@
   padding: 0 var(--rm-sp-3);
   border-radius: var(--rm-r-m);
   background: var(--rm-surface-raised);
-  box-shadow: inset 0 0 0 1.5px var(--rm-day-200);
+  box-shadow: inset 0 0 0 1.5px var(--rm-line);
   color: var(--rm-text-faint);
 }
 
@@ -576,7 +583,8 @@
 
 .quick {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: var(--rm-sp-2);
   margin-top: var(--rm-sp-3);
 }
@@ -610,20 +618,23 @@
 
 .quickName {
   overflow: hidden;
-  font-size: var(--rm-fs-small);
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  font-size: var(--rm-fs-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .quickTime {
-  display: none;
+  overflow: hidden;
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .quick .disc {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 
 .filters {
@@ -804,9 +815,19 @@
   text-underline-offset: 4px;
 }
 
-/* The narrowest phone keeps the whole name and lets the mark go. */
+/* His fur is the darkest in the house: closer in, and lit, so he has a face at this size. */
+.youFace > span {
+  scale: 1.42;
+  translate: 0 5%;
+  filter: brightness(1.75) contrast(0.94);
+}
+
 @media (max-width: 374px) {
-  .quick .disc {
-    display: none;
+  .quick > button {
+    padding: 0 6px;
+  }
+
+  .quickName {
+    font-size: var(--rm-fs-small);
   }
 }

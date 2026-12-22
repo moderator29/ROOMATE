@@ -75,10 +75,10 @@ export const AVENUES: readonly AvenueDef[] = [
     bus: 'bus-1',
     joins: ['tower-quay', 'lampside'],
     points: [
-      { x: 262, z: 80 },
-      { x: 287, z: 34 },
-      { x: 290, z: -70 },
-      { x: 312, z: -150 },
+      { x: 240, z: 80 },
+      { x: 233, z: 8 },
+      { x: 254, z: -84 },
+      { x: 302, z: -150 },
       { x: 380, z: -260 },
     ],
   },
@@ -129,9 +129,9 @@ export const AVENUES: readonly AvenueDef[] = [
     joins: ['old-lanes', 'harbour'],
     points: [
       { x: -60, z: 330 },
-      { x: 110, z: 318 },
-      { x: 270, z: 350 },
-      { x: 380, z: 420 },
+      { x: 90, z: 312 },
+      { x: 210, z: 356 },
+      { x: 318, z: 384 },
     ],
   },
   {
@@ -139,8 +139,8 @@ export const AVENUES: readonly AvenueDef[] = [
     bus: 'bus-1',
     joins: ['harbour', 'central-bus'],
     points: [
-      { x: 270, z: 350 },
-      { x: 236, z: 220 },
+      { x: 210, z: 356 },
+      { x: 226, z: 210 },
       { x: 200, z: 66 },
     ],
   },

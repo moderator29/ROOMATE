@@ -63,6 +63,26 @@ Third cut: the glass is clear; where a view has a baked still no houses are buil
 
 The bed is built from parts in place of the one-mesh models, so the made duvet is a node: `duvet` on a single, `duvet-left` and `duvet-right` on a double, inside the group named for the bed's object id. Mattress top is the rest anchor's `surfaceY` (0.56 in the flat, as before); each pillow is centred on a rest anchor and its top is 0.108 above the mattress.
 
+Fourth cut, after review:
+
+- The bed is raised: a padded headboard of panels, an oak rail on a dark recessed plinth and splayed legs, a quilted duvet with a fat rolled turn-down, a throw in the flat's blue, a smooth plump pillow under the head and a second stood behind it (`flat-props/bed-old-beside-new-dev-camera.jpg`, the old one-mesh bed on the left). The pillow stands as high as the rest contract says (`RestAnchor.pillowM`, bodies).
+- The shared glass is back at its old values. A home's window pane is a surface of its own (`pane`), so no other glass in the game changed.
+- The window still is shot down the lane: a near house with detail, the lane's trees and lamps, the far tree line; lit lamps at night. Its middle now faces each wall (the seams between its mirrored copies used to), and its horizon lies on the eye line.
+- The lane harness draws the game's own sky colours (`audit/harness-game-sky-day.jpg`); the bakes are packed as shot.
+- The TV's lead is a slack cable, not two rods. The TV's glow on the wall is not built: a flat disc behind the set had a hard edge and was taken out again. It needs a soft-edged decal.
+
+Measured with `pnpm perf:frame --scenes flat` after merging the base (390x844, mid tier, `docs/perf/t22-world/frame-flat-390x844-mid.json`): 111.2 draw calls and 156,304 triangles a frame, all passes. Lane `frame`'s figure for the base is 101 and 153,000. Triangles are inside the 175,000 ceiling. The ten extra draw calls are not explained: by owner, the built room is 11.5 picture and 4 shadow calls, wall art 1, the horizon 1, node groups (doors, wardrobes, the three duvets) 3 picture and 16 shadow. The duvets are 3 of each; the three bed models they replace were 3 of each. Built props by `builtCost.test.ts`: 26,922 triangles.
+
+Fern Close in the harness, measured with `tools/world/measure-lane.ts` (390x844, mid tier, people and cars on):
+
+| Framing           | Draw calls | Triangles |
+| ----------------- | ---------: | --------: |
+| From the pavement |         80 |   263,979 |
+| At the Glasshouse |         73 |   206,175 |
+| From above        |        117 |   314,982 |
+
+Against the outdoor place allowance in `docs/perf/RULES.md` (150 calls and 300,000 triangles, less 40 and 70,000 kept for people: 110 and 230,000), the pavement view is 34,000 triangles over and the view from above is 7 calls and 85,000 triangles over.
+
 What is not proved: the same views from the play camera. Upright, the game camera in the flat frames floor (living room at x 3.6, z 2.0 and x 5.2, z 3.2; kitchen 10.2, 2.2; bathroom 10.5, 7.8; bedroom A 2.4, 7.8; hall 1.3, 2.6; bedroom C 13.4, 7.8). Lane `controls` has those positions.
 
 ## Still open in the flat (next, in order)

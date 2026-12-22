@@ -63,7 +63,10 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [x] Flat 3B: wall art from the game's own places in place of the print models
 - [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
 - [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
-- [ ] The 28 things on sale (`hasArt`, commerce) to the same close-range standard
+- [ ] Shop furniture, the eight cheapest first (laundry basket, footstool, side table, dining chair, bar stool, folding table and the next two), then the rest of the 28 on sale
+- [ ] TV glow on the wall at night (needs a soft-edged decal)
+- [ ] Rides declared as data (`docs/team/rides-answer.md`), if the lead schedules it
+- [ ] Fern Close under the outdoor budget: tile the lane's merged homes by lot, chunk the trees, cull by distance
 - [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
 - [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
 - [ ] Flat 3B: small props wait for the modelled piece under them

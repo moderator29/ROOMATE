@@ -62,4 +62,21 @@ describe('room to arrive in', () => {
     expect(seen(room, [following, leaving], 0)).toEqual(['gone past him']);
     expect(seen(room, [{ ...following, id: 'later' }], 0, ARRIVAL_ROOM.holdS)).toEqual(['later']);
   });
+
+  it('counts the hold from when the card lifts, and clears the way again then', () => {
+    const room = createArrivalRoom();
+    const step = (
+      people: readonly CrowdPerson[],
+      dt: number,
+      shown: boolean,
+    ): readonly string[] => {
+      const now = [...people];
+      room.step(now, { x: 0, z: 0 }, { x: 1, z: 0 }, dt, shown);
+      return now.map((p) => p.id);
+    };
+    step([], 60, false);
+    const following = { ...at('from behind', -4), facing: Math.PI / 2 };
+    expect(step([at('beside the lens', -6), following], 0.1, true)).toEqual([]);
+    expect(step([{ ...following, id: 'another' }], 0.1, true)).toEqual([]);
+  });
 });

@@ -88,6 +88,7 @@ export * from './film/worldTour.js';
 export * from './city/heroCorner.js';
 export * from './city/crowd.js';
 export * from './city/crowdMotion.js';
+export * from './city/pavementRoom.js';
 export * from './city/market.js';
 export * from './city/keepers.js';
 export * from './city/purpose.js';

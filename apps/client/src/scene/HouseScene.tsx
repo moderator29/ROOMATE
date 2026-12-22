@@ -18,7 +18,7 @@ import { useMemo, useRef } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
-import { NeutralToneMapping, PCFShadowMap, Vector3 } from 'three';
+import { AgXToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
   DEFAULT_HOUR,
@@ -264,14 +264,11 @@ export function HouseScene({
         antialias: !settings.post,
         powerPreference: 'high-performance',
         /*
-         * R3F defaults to ACES, which is a film curve: it desaturates the
-         * greens and pulls the midtones down, and the flat came out muddy
-         * under it. Reference 04 is flat, clean, saturated colour, which is
-         * what the Khronos neutral curve preserves while still rolling off a
-         * highlight instead of clipping it. The exposure lift is small and
-         * deliberate: the references are a bright room.
+         * The curve the post stack uses, for the tier that has no stack: with
+         * any other here, the room turned yellow the moment a slow phone
+         * stepped down. Where the stack runs it does this itself.
          */
-        toneMapping: NeutralToneMapping,
+        toneMapping: AgXToneMapping,
         toneMappingExposure: LIGHTING.exposure,
       }}
       camera={{

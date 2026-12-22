@@ -100,6 +100,43 @@ export function resample(
   return { points: out, dirs };
 }
 
+/** How far a sample may sit off the straight and still be left out: a millimetre. */
+const STRAIGHT_M = 0.001;
+/** The longest piece a straight is drawn in, so a tile never owns the length of a street. */
+const LONGEST_M = 24;
+
+/**
+ * The samples worth keeping of lines drawn side by side: the ends, and the
+ * bends. Between two kept samples every line runs straight and evenly, so
+ * dropping the rest moves nothing. The lines have one length and are sampled
+ * together (a strip's two edges; one line on its own).
+ */
+export function bendsOf(...lines: readonly (readonly P2[])[]): number[] {
+  const count = lines[0]?.length ?? 0;
+  if (count === 0) return [];
+  const straight = (from: number, to: number): boolean =>
+    lines.every((line) => {
+      const a = line[from];
+      const b = line[to];
+      if (!a || !b || distance(a, b) > LONGEST_M) return false;
+      for (let k = from + 1; k < to; k += 1) {
+        const p = line[k];
+        const even = add(a, scale(sub(b, a), (k - from) / (to - from)));
+        if (!p || distance(p, even) > STRAIGHT_M) return false;
+      }
+      return true;
+    });
+  const kept = [0];
+  let from = 0;
+  for (let k = 2; k < count; k += 1) {
+    if (straight(from, k)) continue;
+    from = k - 1;
+    kept.push(from);
+  }
+  if (count > 1) kept.push(count - 1);
+  return kept;
+}
+
 /** A centripetal-free Catmull-Rom through the given points, sampled densely. */
 export function smoothThrough(points: readonly P2[], step: number): P2[] {
   if (points.length < 3) return [...points];

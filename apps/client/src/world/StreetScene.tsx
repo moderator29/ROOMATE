@@ -94,6 +94,7 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
 import { CityPost } from './city/CityPost.tsx';
+import { beyondReach } from './city/towerReach.ts';
 import { TowerShadows } from './city/TowerShadows.tsx';
 import { RowPaving } from './city/RowPaving.tsx';
 import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx';
@@ -275,6 +276,10 @@ export function StreetScene({
    * shadows, the post stack and the streamed surfaces it draws.
    */
   const { tier, settings } = useGraphicsTier();
+  const farTower = useMemo(
+    () => beyondReach(MARKET_ROW_LAYOUT, settings.towerReliefM),
+    [settings.towerReliefM],
+  );
   const streetLevel = useMemo(() => streetLevelAsked(), []);
   const winter = useMemo(() => winterAsked(), []);
   /* A winter afternoon is short: the light runs ahead of the clock (`winter/light.ts`). */
@@ -538,6 +543,7 @@ export function StreetScene({
             night={sky.night}
             shadows={settings.shadows}
             hour={sky.hour}
+            far={farTower}
           />
           <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
           <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />

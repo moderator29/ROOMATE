@@ -15,15 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  CITY_CROWD_LITE,
-  CLOCK,
-  CROWD,
-  LAMPS,
-  SLEET,
-  isWetWeather,
-  type WeatherId,
-} from '@roomate/content';
+import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
 import {
   clockHour,
   createClock,
@@ -58,6 +50,7 @@ import {
   type CharacterSpot,
 } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
+import { useCrowdLite } from './useCrowdLite.ts';
 
 export interface CityLifeSample extends CrowdSnapshot {
   /** Milliseconds the last simulation tick took. Measured, never guessed. */
@@ -145,6 +138,7 @@ export function CityLife({
   snowCrew = false,
   onSample,
 }: CityLifeProps): React.JSX.Element {
+  const lite = useCrowdLite();
   /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
   const crossings = useMemo(() => pedCrossings(districtRoads(layout)), [layout]);
   /*
@@ -286,7 +280,7 @@ export function CityLife({
         capacity={CROWD.population + passers.capacity + crew.capacity + terrace.capacity}
         viewerRef={viewerRef}
         rolesRef={roles}
-        lite={CITY_CROWD_LITE}
+        lite={lite}
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
         ride={ride}
       />

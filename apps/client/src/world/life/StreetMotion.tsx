@@ -265,7 +265,7 @@ export function StreetMotion({
 }): React.JSX.Element {
   const time = useMemo(() => ({ value: 0 }), []);
   const banners = useMemo(() => {
-    const geometry = new PlaneGeometry(B.width, B.height, 6, 8);
+    const geometry = new PlaneGeometry(B.width, B.height, 4, 5);
     /* uv.x runs from the column out: the plane's left edge is the hem. */
     const mesh = instanced(geometry, bannerMaterial(time), bannersFor(lamps));
     /* Cloth that moves in the wind does not hold a cap of snow. */

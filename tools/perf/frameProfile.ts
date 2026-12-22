@@ -88,3 +88,16 @@ export function summariseProfile(
       })),
   };
 }
+
+export interface Spread {
+  readonly low: number;
+  readonly middle: number;
+  readonly high: number;
+}
+
+/** The least, the median and the most of a run of frames; all zero for none. */
+export function spreadOf(values: readonly number[]): Spread {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (i: number): number => Math.round(sorted[i] ?? 0);
+  return { low: at(0), middle: at(sorted.length >> 1), high: at(sorted.length - 1) };
+}

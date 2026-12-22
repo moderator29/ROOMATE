@@ -40,7 +40,7 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 **The cast cut-outs and the bowl**
 
 - Cut out of the studio, with a soft shadow drawn under the feet. A few poses are 5 to 9% smaller, to fit the arms in. The Boss has the painted brows off.
-- The bowl of cereal is built for the website. There is no cereal in the shop yet.
+- The bowl of cereal is built for the website. The shop sells the box it comes from, not the bowl.
 
 **The front of No. 14**
 
@@ -49,3 +49,12 @@ Every picture starts as a frame of the game's own models, clips and lighting. Th
 **The flat**
 
 - Cropped and colour graded. In the tall picture the Boss is darkened towards his sheet, with the painted brows off, as in the hero.
+
+**The map's place photos**
+
+- Each is one frame of the real place with its own crowd in it, from a camera a player does not have, with two or three of the cast posed in front. All are cropped, brightened and colour graded.
+- The Boss has the painted brows off in every one.
+- Riverside Central: soft contact shadows are drawn under the three flatmates' feet.
+- The glass house: three grey discs of steam from the mug are painted out, and the open top of the set is cropped off.
+- Lampside: a photographer's light near the camera lights the three raccoons. The street's own lamps leave them almost black.
+- Gull Point: nothing is painted. The beach bar's sign is cut off by its own roof in the game too.

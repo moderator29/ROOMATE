@@ -35,6 +35,7 @@ import {
   type FrontFinish,
   type SignAtlas,
   type UnitContract,
+  type ShopUnitSlot,
 } from '@roomate/content';
 import { type MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
@@ -149,7 +150,20 @@ function signQuads(contracts: readonly UnitContract[], atlas: SignAtlas): Buffer
  * static builder (`MallShell.tsx`), so the shops add no draw call of their
  * own: they share the shell's meshes, one per material.
  */
-export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): void {
+export function buildShopFronts(
+  b: MallBuilder<MallMaterialKey>,
+  hour: number,
+  /**
+   * Which shops are fitted out behind their glass. Left out, all of them.
+   * The game fits only the floor the player is on: a shop two floors up
+   * shows its front and sign across the atrium, and its shelves to nobody.
+   * `fits` takes the fit-outs into a builder of their own when given.
+   */
+  only?: {
+    readonly fitted: (unit: ShopUnitSlot) => boolean;
+    readonly fits?: MallBuilder<MallMaterialKey>;
+  },
+): void {
   MALL_UNITS.forEach((unit, index) => {
     const contract = unitContract(unit);
     const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
@@ -158,7 +172,8 @@ export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): 
       return;
     }
     frame(b, contract, brand);
-    fitOut(b, contract, brand, index * 7);
+    if (only === undefined || only.fitted(unit))
+      fitOut(only?.fits ?? b, contract, brand, index * 7);
     /* Shut outside the brand's own hours: the shutter comes down behind the glass. */
     if (!openAt(brand, hour * 60)) shutter(b, contract);
   });

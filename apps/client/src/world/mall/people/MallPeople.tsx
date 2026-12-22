@@ -41,6 +41,10 @@ interface MallPeopleProps {
   };
   /** Shops that run their own flows: their own people are drawn there. */
   readonly ownFlows?: readonly string[];
+  /** The most people drawn, nearest the eye first. Left out, the mall's own number. */
+  readonly capacity?: number | undefined;
+  /** Where the far figures turn into the lightest one (the street's rule, by device tier). */
+  readonly lite?: { readonly fromMetres: number; readonly cell: number } | undefined;
 }
 
 const GROUND = {
@@ -53,6 +57,8 @@ export function MallPeople({
   seconds,
   viewerRef,
   ownFlows,
+  capacity,
+  lite,
 }: MallPeopleProps): React.JSX.Element {
   const cast = useMemo(() => mallCast(hour, ownFlows), [hour, ownFlows]);
   const { people, roles, movers } = useMemo(() => {
@@ -200,9 +206,10 @@ export function MallPeople({
       <CrowdEar peopleRef={peopleRef} viewerRef={viewerRef} />
       <Crowd
         peopleRef={peopleRef}
-        capacity={MALL_CROWD.capacity}
+        capacity={capacity ?? MALL_CROWD.capacity}
         viewerRef={viewerRef}
         rolesRef={rolesRef}
+        lite={lite}
       />
       {bagged.length === 0 ? null : (
         <instancedMesh

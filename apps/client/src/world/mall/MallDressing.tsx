@@ -167,8 +167,22 @@ export function PieceInstances({
   );
 }
 
-export function MallDressing(): React.JSX.Element {
-  const pieces = useMemo(() => [...MALL_DRESSING, ...shopDressing()], []);
+interface MallDressingProps {
+  /** Stand only the furniture between these heights: the floor a player is on (the game). */
+  readonly between?: readonly [number, number] | undefined;
+}
+
+export function MallDressing({ between }: MallDressingProps): React.JSX.Element {
+  const pieces = useMemo(() => {
+    const all = [...MALL_DRESSING, ...shopDressing()];
+    if (between === undefined) return all;
+    return all
+      .map((piece) => ({
+        ...piece,
+        places: piece.places.filter((place) => place.y >= between[0] && place.y < between[1]),
+      }))
+      .filter((piece) => piece.places.length > 0);
+  }, [between]);
   return (
     <>
       {pieces.map((piece, i) => (

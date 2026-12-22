@@ -24,6 +24,8 @@ import { flag, has, launch, seedScript } from '../perf/browser.ts';
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
 const QUIET_MS = 2500;
 const PATIENCE_MS = 100_000;
+/** Fewer triangles than this is the loading card, not a place. */
+const DRAWN_TRIANGLES = 20_000;
 
 interface Counted {
   readonly drawCalls: number;
@@ -65,9 +67,14 @@ async function arrived(page: Page): Promise<boolean> {
       last = Date.now();
     });
   const from = Date.now();
+  let drawn = 0;
   while (Date.now() - from < PATIENCE_MS) {
     await page.waitForTimeout(250);
-    if (open.size === 0 && Date.now() - last > QUIET_MS && Date.now() - from > 9000) return true;
+    /* A loading card over an undrawn world is quiet too: the place has to be on screen. */
+    const { triangles } = await counted(page);
+    drawn = triangles > DRAWN_TRIANGLES ? drawn + 1 : 0;
+    if (open.size === 0 && Date.now() - last > QUIET_MS && Date.now() - from > 9000 && drawn > 8)
+      return true;
   }
   return false;
 }
@@ -94,6 +101,10 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
   try {
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning')
+        errors.push(`${message.type()}: ${message.text().slice(0, 240)}`);
+    });
     await page.addInitScript(seedScript(TIER_QUALITY[shot.tier]));
     const query = [at === '' ? '' : `at=${at}`, flag('query') ?? '', 'debug=1']
       .filter((part) => part !== '')
@@ -110,7 +121,10 @@ async function shoot(browser: Browser, at: string, shot: Shot): Promise<void> {
       await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
       console.log(`${stem}: ${JSON.stringify(await counted(page))}${steady ? '' : ' NOT STEADY'}`);
     }
-    if (has('near-only')) return;
+    if (has('near-only') || !steady) {
+      for (const error of [...new Set(errors)].slice(0, 12)) console.log(`  ERROR ${error}`);
+      return;
+    }
 
     /* The wheel, rolled back: the room stop, where the whole place reads. */
     await page.mouse.move(width / 2, height / 2);
@@ -149,7 +163,9 @@ async function main(): Promise<void> {
   try {
     for (const at of (flag('at') ?? '').split(',')) {
       await shoot(browser, at, shot).catch((error: unknown) => {
-        console.log(`${at}: FAILED ${error instanceof Error ? error.message : String(error)}`);
+        console.log(
+          `${at}: FAILED ${(error instanceof Error ? error.message : String(error)).slice(0, 160)}`,
+        );
       });
     }
   } finally {

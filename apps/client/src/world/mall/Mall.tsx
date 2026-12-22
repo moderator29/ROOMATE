@@ -5,6 +5,8 @@
  * scene that holds it (`MallLight.tsx` in the harness).
  */
 
+import { useMemo } from 'react';
+import { MALL_STOREY, mallLevelY, type MallLevelId } from '@roomate/content';
 import { useSoundZone } from '../../audio/engine/hooks.ts';
 import { EntranceDoors, type Sensed } from './EntranceDoors.tsx';
 import { Escalators } from './Escalators.tsx';
@@ -41,6 +43,18 @@ interface MallProps {
   };
   /** Shops that run their own flows, drawn by the caller. */
   readonly ownFlows?: readonly string[];
+  /**
+   * The game, with the player on this floor: that floor's shops and
+   * furniture, a crowd of `crowd` at most, and nothing of the car park or
+   * the food hall, which nobody on this floor can see.
+   */
+  readonly play?:
+    | {
+        readonly floor: MallLevelId;
+        readonly crowd: number;
+        readonly lite: { readonly fromMetres: number; readonly cell: number };
+      }
+    | undefined;
 }
 
 /** The atrium's sound zone, while the mall is the place the ear is in. */
@@ -56,17 +70,23 @@ export function Mall({
   onEnterUnit,
   viewerRef,
   ownFlows,
+  play,
 }: MallProps): React.JSX.Element {
   useSoundZone(ZONE);
+  const between = useMemo((): readonly [number, number] | undefined => {
+    if (play === undefined) return undefined;
+    const y = mallLevelY(play.floor);
+    return [y - 0.5, y + MALL_STOREY.height - 0.5];
+  }, [play]);
   return (
     <group>
-      <MallShell hour={hour} />
-      <MallDressing />
+      <MallShell hour={hour} floor={play?.floor} />
+      <MallDressing between={between} />
       <MallSurfaces />
       <AdScreens />
       <MallBanners night={night ? 1 : 0} />
-      <FoodHall />
-      <ParkedCars />
+      {play === undefined ? <FoodHall /> : null}
+      {play === undefined ? <ParkedCars /> : null}
       <ShopFronts night={night} {...(onEnterUnit === undefined ? {} : { onEnter: onEnterUnit })} />
       <Escalators seconds={seconds} />
       <Lifts desk={desk} ambient={ambient} seconds={seconds} />
@@ -75,6 +95,8 @@ export function Mall({
         hour={hour}
         seconds={seconds}
         viewerRef={viewerRef}
+        capacity={play?.crowd}
+        lite={play?.lite}
         {...(ownFlows === undefined ? {} : { ownFlows })}
       />
       <FloorProbe />

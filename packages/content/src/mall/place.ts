@@ -219,3 +219,13 @@ export const GALLERIA_INTERIOR: InteriorDef = {
   /* A pace inside the doors, looking down the atrium. */
   spawnPoints: [{ x: OX + DOOR_STAND_X, z: OZ }],
 };
+
+/**
+ * What the game draws of the mall round a player on the ground floor.
+ *
+ * The harness page draws all three floors and 380 people for the films:
+ * 209 draw calls and 896,000 triangles, which no phone is asked to carry.
+ * In the game the crowd is the nearest `crowd`, under the street's own
+ * rules for who is a full model (`CROWD_LOD`, by device tier).
+ */
+export const GALLERIA_PLAY = { crowd: 70 } as const;

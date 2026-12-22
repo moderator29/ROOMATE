@@ -11,7 +11,8 @@
 
 import { useCallback, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { GALLERIA_OFFSET } from '@roomate/content';
+import { GALLERIA_OFFSET, GALLERIA_PLAY } from '@roomate/content';
+import { useCrowdLite } from '../life/useCrowdLite.ts';
 import type { Sensed } from './EntranceDoors.tsx';
 import { LiftDesk } from './Lifts.tsx';
 import { Mall } from './Mall.tsx';
@@ -50,6 +51,8 @@ export function GalleriaPlace({ motion, hour }: GalleriaPlaceProps): React.JSX.E
     here.current = [{ x, z }];
   });
   const sensed = useCallback((): readonly Sensed[] => here.current, []);
+  const lite = useCrowdLite();
+  const play = useMemo(() => ({ floor: 'g' as const, crowd: GALLERIA_PLAY.crowd, lite }), [lite]);
   /* Whole hours: the light and the shops' hours do not need the minute. */
   const whole = Math.floor(hour);
   const night = whole < 7 || whole >= 19;
@@ -66,6 +69,7 @@ export function GalleriaPlace({ motion, hour }: GalleriaPlaceProps): React.JSX.E
         night={night}
         hour={whole}
         viewerRef={viewer}
+        play={play}
       />
       <MallOutside hour={whole} />
     </group>

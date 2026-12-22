@@ -11,7 +11,7 @@
  * in as he lowers and out as he gets up.
  */
 
-import { Quaternion, Vector3, type Object3D } from 'three';
+import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
 
 export interface Leg {
   readonly thigh: Object3D;
@@ -32,14 +32,14 @@ export function findLegs(find: (name: string) => Object3D | undefined): Leg[] {
 }
 
 /** How far below level the thigh rests, in radians: a cushion gives a little. */
-const THIGH_DROP = 0.12;
+const THIGH_DROP = 0.05;
 
 const from = new Vector3();
 const to = new Vector3();
 const a = new Vector3();
 const b = new Vector3();
 const want = new Vector3();
-const DOWN = new Vector3(0, -1, 0);
+const ahead = new Vector3();
 const turn = new Quaternion();
 const world = new Quaternion();
 const parent = new Quaternion();
@@ -63,16 +63,58 @@ export function aim(bone: Object3D, child: Object3D, target: Vector3, weight: nu
   bone.updateMatrixWorld(true);
 }
 
+/** How far the knees open to each side, as a share of the thigh. */
+const KNEE_SPLAY = 0.2;
+
+const side = new Vector3();
+const knee = new Vector3();
+const footWas = [new Quaternion(), new Quaternion()] as const;
+
 /**
  * Bends both legs into a seated pose. `forward` is the way he faces, level,
  * in the world; `weight` 0 leaves the clip alone and 1 is fully seated.
+ *
+ * The thighs lie level along the seat and the shins hang from the knee. On a
+ * low seat a hanging shin would go through the floor, so with `ankleY`, the
+ * height his ankles are at when his soles are down, each shin swings out in
+ * front just enough to stand its foot on the floor instead. The feet keep the
+ * way the clip held them, so a flat sole stays flat.
  */
-export function bendLegs(legs: readonly Leg[], forward: Vector3, weight: number): void {
+export function bendLegs(
+  legs: readonly Leg[],
+  forward: Vector3,
+  weight: number,
+  ankleY = -Infinity,
+): void {
   if (weight <= 0.001) return;
-  want.copy(forward).setY(0).normalize().multiplyScalar(Math.cos(THIGH_DROP));
-  want.y = -Math.sin(THIGH_DROP);
-  for (const leg of legs) {
+  ahead.copy(forward).setY(0).normalize();
+  side.set(ahead.z, 0, -ahead.x);
+  legs.forEach((leg, index) => {
+    const was = footWas[index === 0 ? 0 : 1];
+    leg.foot.getWorldQuaternion(was);
+    want
+      .copy(ahead)
+      .multiplyScalar(Math.cos(THIGH_DROP))
+      .addScaledVector(side, index === 0 ? KNEE_SPLAY : -KNEE_SPLAY)
+      .setY(-Math.sin(THIGH_DROP))
+      .normalize();
     aim(leg.thigh, leg.shin, want, weight);
-    aim(leg.shin, leg.foot, DOWN, weight);
-  }
+    leg.shin.getWorldPosition(knee);
+    const length = knee.distanceTo(leg.foot.getWorldPosition(b));
+    const drop = MathUtils.clamp((knee.y - ankleY) / Math.max(1e-4, length), 0, 1);
+    want
+      .copy(ahead)
+      .multiplyScalar(Math.sqrt(1 - drop * drop))
+      .setY(-drop);
+    aim(leg.shin, leg.foot, want, weight);
+    turnTo(leg.foot, was, weight);
+  });
+}
+
+/** Turns `bone` towards a turn in the world. */
+function turnTo(bone: Object3D, target: Quaternion, weight: number): void {
+  bone.getWorldQuaternion(world).slerp(target, weight);
+  if (bone.parent) world.premultiply(bone.parent.getWorldQuaternion(parent).invert());
+  bone.quaternion.copy(world);
+  bone.updateMatrixWorld(true);
 }

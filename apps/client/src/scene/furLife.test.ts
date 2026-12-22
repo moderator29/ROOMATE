@@ -13,7 +13,14 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FUR_LIFE } from '@roomate/content';
-import { FurDriver, injectFur, installFur, markFur, type FurUniforms } from './furLife.ts';
+import {
+  FurDriver,
+  followFur,
+  injectFur,
+  installFur,
+  markFur,
+  type FurUniforms,
+} from './furLife.ts';
 
 /** A stand-in raccoon, 1.3 tall, facing +z: a body, a tail out behind the hips, two ears on top. */
 function standIn(): ReturnType<typeof mergeGeometries> {
@@ -22,6 +29,26 @@ function standIn(): ReturnType<typeof mergeGeometries> {
   const earL = new BoxGeometry(0.06, 0.1, 0.04).translate(-0.15, 1.25, 0);
   const earR = new BoxGeometry(0.06, 0.1, 0.04).translate(0.15, 1.25, 0);
   return mergeGeometries([body, tail, earL, earR].map((g) => g.toNonIndexed()));
+}
+
+/** The stand-in on two bones, in a material of its own. */
+function skinned(): { root: Group; mesh: SkinnedMesh; material: MeshStandardMaterial } {
+  const hips = new Bone();
+  hips.name = 'mixamorigHips';
+  hips.position.set(0, 0.45, 0);
+  const head = new Bone();
+  head.name = 'mixamorigHead';
+  head.position.set(0, 0.55, 0);
+  hips.add(head);
+  const geometry = standIn();
+  if (geometry === null) throw new Error('stand-in did not merge');
+  const material = new MeshStandardMaterial();
+  const mesh = new SkinnedMesh(geometry, material);
+  mesh.add(hips);
+  mesh.updateMatrixWorld(true);
+  mesh.bind(new Skeleton([hips, head]));
+  const root = new Group().add(mesh);
+  return { root, mesh, material };
 }
 
 describe('a raccoon’s tail and ears', () => {
@@ -59,6 +86,7 @@ describe('a raccoon’s tail and ears', () => {
     const uniforms: FurUniforms = {
       roomateFurTail: { value: 0 },
       roomateFurLift: { value: 0 },
+      roomateFurTuck: { value: 0 },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -92,6 +120,7 @@ describe('a raccoon’s tail and ears', () => {
     const uniforms = (tail: number): FurUniforms => ({
       roomateFurTail: { value: tail },
       roomateFurLift: { value: 0 },
+      roomateFurTuck: { value: 0 },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -111,21 +140,7 @@ describe('a raccoon’s tail and ears', () => {
   });
 
   it('compiles once on a material installed twice (a crowd slot re-mounted)', () => {
-    const hips = new Bone();
-    hips.name = 'mixamorigHips';
-    hips.position.set(0, 0.45, 0);
-    const head = new Bone();
-    head.name = 'mixamorigHead';
-    head.position.set(0, 0.55, 0);
-    hips.add(head);
-    const geometry = standIn();
-    if (geometry === null) throw new Error('stand-in did not merge');
-    const material = new MeshStandardMaterial();
-    const mesh = new SkinnedMesh(geometry, material);
-    mesh.add(hips);
-    mesh.updateMatrixWorld(true);
-    mesh.bind(new Skeleton([hips, head]));
-    const root = new Group().add(mesh);
+    const { root, material } = skinned();
     const first = installFur(root, 'stand-in');
     const second = installFur(root, 'stand-in');
     expect(first).not.toBeNull();
@@ -138,5 +153,22 @@ describe('a raccoon’s tail and ears', () => {
     material.onBeforeCompile(shader, {} as WebGLRenderer);
     expect(shader.vertexShader.split('attribute vec2 roomateFur;').length).toBe(2);
     expect(shader.uniforms['roomateFurTail']).toBe(second?.roomateFurTail);
+  });
+
+  it('is worn by his far levels too, folding with him when he sits', () => {
+    const near = skinned();
+    const far = skinned();
+    const lead = installFur(near.root, 'stand-in');
+    followFur(far.mesh, near.material);
+    const shader = {
+      uniforms: {},
+      vertexShader: `#include <common>\nvoid main() {\n#include <begin_vertex>\n}`,
+      fragmentShader: ShaderChunk.common,
+    } as unknown as WebGLProgramParametersWithUniforms;
+    far.material.onBeforeCompile(shader, {} as WebGLRenderer);
+    expect(lead).not.toBeNull();
+    expect(shader.uniforms['roomateFurTuck']).toBe(lead?.roomateFurTuck);
+    expect(shader.vertexShader).toContain('roomateFurTuck * tailW');
+    expect(far.mesh.geometry.getAttribute('roomateFur').count).toBeGreaterThan(0);
   });
 });

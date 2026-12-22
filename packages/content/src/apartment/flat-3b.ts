@@ -685,17 +685,17 @@ export const FLAT_3B: ApartmentDef = {
       interactAt: { x: 4.2, z: 3.1, facing: 0 },
       /*
        * Two cushions and a lie-down, measured off the sofa the scene draws
-       * (our own low linen sofa, `rm-sofa-low-linen`): its seat cushions sit
-       * at 0.52 m, 65% of its height, their middles 0.48 m either side of
+       * (21 December, `seatSweep.test.ts` keeps it so): its seat cushions sit
+       * at 0.43 m, their middles 0.48 m either side of
        * the frame's centre, and the sofa is turned to face the television.
        * `interactAt` above is the floor in front — where a raccoon stands on
        * the way to one of these, never where it ends up.
        */
       restAt: [
-        { x: 3.72, z: 3.84, surfaceY: 0.52, facing: 180, pose: 'sit' },
-        { x: 4.68, z: 3.84, surfaceY: 0.52, facing: 180, pose: 'sit' },
+        { x: 3.72, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
+        { x: 4.68, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
         // A nap runs along the sofa, head on the left-hand arm.
-        { x: 3.35, z: 3.84, surfaceY: 0.52, facing: 90, pose: 'lie' },
+        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie' },
       ],
     },
     {

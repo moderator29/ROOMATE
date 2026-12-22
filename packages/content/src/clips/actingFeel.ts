@@ -158,7 +158,7 @@ export const SLEEP_BREATH = {
 export const IDLE_ARM_RELAX = { leftElbow: 55, rightElbow: 0 } as const;
 
 /** A fixed piece of a character's own look, drawn beside the model (`Trimmings.tsx`). */
-export type TrimmingId = 'bun' | 'hem' | 'whistle' | 'clipboard';
+export type TrimmingId = 'bun' | 'whistle' | 'clipboard';
 
 /**
  * What a character always has on, when the model does not carry it. The
@@ -167,15 +167,13 @@ export type TrimmingId = 'bun' | 'hem' | 'whistle' | 'clipboard';
  * until a model of her own is approved.
  */
 export const CHARACTER_TRIMMINGS: Readonly<Record<string, readonly TrimmingId[]>> = {
-  bosslady: ['bun', 'hem', 'whistle', 'clipboard'],
+  bosslady: ['bun', 'whistle', 'clipboard'],
 };
 
 /** The trimmings' colours: her bun and scrunchie, a whistle's steel and cord, the clipboard. */
 export const TRIMMING_COLOURS = {
   fur: '#8f857c',
   plum: '#6b3f8f',
-  /** The cardigan as it renders: the re-dyed knit's own plum, darker than her accent. */
-  knit: '#52304f',
   steel: '#c9ccd1',
   cord: '#2a2326',
   board: '#9a6b43',

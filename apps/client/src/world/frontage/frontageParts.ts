@@ -23,6 +23,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FRONTAGE } from '@roomate/content';
 import type { LevelTile } from '../../render/levelTiles.ts';
+import { cart } from './cart.ts';
 import type { BuiltPlace } from './plan.ts';
 
 const SNOW = '#eef2f6';
@@ -325,6 +326,7 @@ function placed(
     else if (b.kind === 'crates') crates(p, b.pick, winter, fine);
     else if (b.kind === 'planters') planters(p, winter, fine);
     else if (b.kind === 'lockers') lockers(p, winter);
+    else if (b.cart !== undefined) cart(p, b.cart, winter, fine);
     else bike(p, b.pick, winter, fine);
     /* A bike leans a little on its hoop; everything else stands upright. */
     const lean =

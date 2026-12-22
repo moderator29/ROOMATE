@@ -10,6 +10,7 @@ import { FRONTAGE, FRONTAGE_AREAS, FRONTAGE_SCALE } from '@roomate/content';
 import { servesOutside, type BuildingRecord, type DistrictLayout } from '@roomate/world';
 import { HOME_LANDMARK } from '../marketRowLayout.ts';
 import type { StreetPiece } from '../road/furnish.ts';
+import type { CartTrade } from './cart.ts';
 
 /** A model from the gallery, stood at a point and turned. */
 export interface ModelPlace {
@@ -22,12 +23,19 @@ export interface ModelPlace {
 
 /** Something built in code, by kind, at a point, turned to face `facing` (radians, 0 = +Z). */
 export interface BuiltPlace {
-  readonly kind: 'parasol' | 'heater' | 'crates' | 'planters' | 'lockers' | 'bike';
+  readonly kind: 'parasol' | 'heater' | 'crates' | 'planters' | 'lockers' | 'bike' | 'cart';
   readonly x: number;
   readonly z: number;
   readonly facing: number;
   /** 0 to 1: picks a colour or a variant, the same on every device. */
   readonly pick: number;
+  /** A shop's cart (`cart.ts`): its size, its two colours and what it sells. */
+  readonly cart?: {
+    readonly width: number;
+    readonly depth: number;
+    readonly colours: readonly [string, string];
+    readonly trade: CartTrade;
+  };
 }
 
 export interface FrontagePlan {
@@ -92,6 +100,8 @@ export function planFrontage(
   hoops: readonly StreetPiece[],
   /** Where nothing may be put out: across from where people wait to cross. */
   keepClear: (x: number, z: number) => boolean = () => false,
+  /** Where the lens stands behind somebody at a counter: nothing overhead there, no parasol. */
+  underTheLens: (x: number, z: number) => boolean = () => false,
   /** Lots that dress their own front: the club's rope and canopy. */
   skip: ReadonlySet<string> = new Set(),
 ): FrontagePlan {
@@ -139,8 +149,8 @@ export function planFrontage(
       const side = door > 0 ? -1 : 1;
       for (let k = 0; k < t.tables; k += 1) {
         const u = door + side * (F.doorClearM + 1.1 + k * t.pitchM);
-        if (!free(u)) continue;
         const c = at(u, t.outM);
+        if (!free(u) || underTheLens(c.x, c.z)) continue;
         tables.push({ x: c.x, y, z: c.z, facing: front.facing, scale: FRONTAGE_SCALE });
         for (const s of [-1, 1]) {
           const ch = at(u + s * 0.62, t.outM);

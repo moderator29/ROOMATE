@@ -30,7 +30,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+import { Raycaster, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
@@ -56,7 +56,7 @@ import { connectedPads, PadMachine } from '../input/gamepad.ts';
 import { padCamera } from '../input/padCamera.ts';
 import { inputSuspended, onRest } from '../input/lifecycle.ts';
 import { indoorArm } from './camera/indoorArm.ts';
-import { wallFadeUniforms } from './camera/wallFade.ts';
+import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { arrivalShare, arrivalTurn } from './camera/arrival.ts';
@@ -128,6 +128,14 @@ const FADE_OFF =
   typeof window !== 'undefined' &&
   debugEnabled() &&
   new URLSearchParams(window.location.search).get('camfade') === '0';
+/** Behind `?debug=1` only: `arm=3.95` holds the indoor arm at a length, for a before and after of a retune. */
+const ARM_AS =
+  typeof window !== 'undefined' && debugEnabled()
+    ? ((): number | null => {
+        const asked = Number(new URLSearchParams(window.location.search).get('arm') ?? 'NaN');
+        return Number.isFinite(asked) && asked > 0 ? asked : null;
+      })()
+    : null;
 const corner = new Vector3();
 /* Reused every frame: the lens and the point it watches, for the furniture fade. */
 const fadeEye: [number, number, number] = [0, 0, 0];
@@ -327,14 +335,70 @@ export function CameraRig({
       out.metres = Math.round((high - low) * 100) / 100;
       return out;
     };
+    /*
+     * How much of him something stands in front of, 0 to 3: a line from the
+     * lens to his feet, his chest and his head, stopped by anything drawn
+     * solid on the way. A wall already faded there, a piece cleared or
+     * ghosted, a decal and his own body do not count. For counting, over a
+     * walk, how often the picture has something between the lens and him.
+     */
+    const ray = new Raycaster();
+    const from = new Vector3();
+    const to = new Vector3();
+    const eyeAt: [number, number, number] = [0, 0, 0];
+    const focusAt: [number, number, number] = [0, 0, 0];
+    const blocked = (): number => {
+      scene.updateMatrixWorld();
+      from.copy(camera.position);
+      eyeAt[0] = from.x;
+      eyeAt[1] = from.y;
+      eyeAt[2] = from.z;
+      focusAt[0] = playerBody.x;
+      focusAt[1] = playerBody.y;
+      focusAt[2] = playerBody.z;
+      let count = 0;
+      for (const height of [0.15, 0.7, 1.15]) {
+        to.set(playerBody.x, playerBody.y + height, playerBody.z);
+        const span = from.distanceTo(to);
+        ray.set(from, to.sub(from).normalize());
+        ray.far = span - 0.35;
+        const hit = ray.intersectObjects(scene.children, true).find((found) => {
+          const mesh = found.object as Mesh;
+          if (!(mesh as { isMesh?: boolean }).isMesh) return false;
+          if ((mesh as { isSkinnedMesh?: boolean }).isSkinnedMesh) return false;
+          for (let up: Object3D | null = mesh; up !== null; up = up.parent)
+            if (!up.visible) return false;
+          const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+          if (material === undefined || !material.visible) return false;
+          if (material.transparent || material.opacity < 0.9 || !material.depthWrite) return false;
+          const fades = material.customProgramCacheKey().includes('wall-fade');
+          if (
+            fades &&
+            wallFadeAt(
+              [found.point.x, found.point.y, found.point.z],
+              eyeAt,
+              focusAt,
+              wallFadeUniforms.uFadeStrength.value,
+            ) > 0.5
+          )
+            return false;
+          return true;
+        });
+        if (hit !== undefined) count += 1;
+      }
+      return count;
+    };
     const host = window as unknown as {
+      __roomateBlocked?: typeof blocked;
       __roomateSkins?: typeof skins;
       __roomateDrawnBox?: typeof drawn;
     };
     host.__roomateSkins = skins;
+    host.__roomateBlocked = blocked;
     host.__roomateDrawnBox = drawn;
     return () => {
       if (host.__roomateSkins === skins) delete host.__roomateSkins;
+      if (host.__roomateBlocked === blocked) delete host.__roomateBlocked;
       if (host.__roomateDrawnBox === drawn) delete host.__roomateDrawnBox;
     };
   }, [scene, camera]);
@@ -637,7 +701,7 @@ export function CameraRig({
         const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
         const wantedArm = (low.closeArm + (low.roomArm - low.closeArm) * share) * easedPush.current;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
-        const arm = indoorArm(wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
+        const arm = indoorArm(ARM_AS ?? wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
         perfStats.cameraArm = arm;
         perfStats.cameraArmWanted = wantedArm;

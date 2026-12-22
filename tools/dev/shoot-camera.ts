@@ -129,6 +129,32 @@ const browser = await chromium.launch({
 });
 
 /* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
+/**
+ * A walk through the flat, a step at a time: hall, living room, kitchen,
+ * along the corridor, bedroom A to its bed, back, and bedroom C. With
+ * `SHOOT_ROUTE=1` the shooter takes no stills: it walks this once and
+ * counts the steps where something stands between the lens and him.
+ */
+const ROUTE: readonly (readonly [number, number])[] = [
+  [1.3, 2.6],
+  [3.6, 2.0],
+  [5.2, 3.2],
+  [7.4, 2.6],
+  [10.2, 2.2],
+  [10.2, 4.4],
+  [10.0, 5.5],
+  [5.0, 5.5],
+  [2.6, 5.5],
+  [2.6, 6.6],
+  [2.4, 7.8],
+  [2.6, 5.5],
+  [11.0, 5.5],
+  [12.8, 5.6],
+  [13.2, 6.6],
+  [13.4, 7.8],
+];
+const STEP_M = 0.35;
+
 const wanted =
   only === undefined
     ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
@@ -160,6 +186,50 @@ for (const size of sizeList.split(',')) {
   await page
     .waitForSelector('[data-testid="flat-curtain"]', { state: 'detached', timeout: 60_000 })
     .catch(() => undefined);
+
+  if (process.env['SHOOT_ROUTE'] === '1') {
+    let steps = 0;
+    let any = 0;
+    let most = 0;
+    let points = 0;
+    const where: string[] = [];
+    for (let leg = 0; leg + 1 < ROUTE.length; leg += 1) {
+      const [ax = 0, az = 0] = ROUTE[leg] ?? [];
+      const [bx = 0, bz = 0] = ROUTE[leg + 1] ?? [];
+      const length = Math.hypot(bx - ax, bz - az);
+      const count = Math.max(1, Math.round(length / STEP_M));
+      for (let i = 1; i <= count; i += 1) {
+        const x = ax + ((bx - ax) * i) / count;
+        const z = az + ((bz - az) * i) / count;
+        await page.evaluate(
+          ({ px, pz, facing }) => {
+            (
+              window as unknown as { __roomatePlace?: (x: number, z: number, f: number) => void }
+            ).__roomatePlace?.(px, pz, facing);
+          },
+          { px: x, pz: z, facing: Math.atan2(bx - ax, bz - az) },
+        );
+        await afterFrames(page, 2);
+        const hidden = await page.evaluate(
+          () =>
+            (window as unknown as { __roomateBlocked?: () => number }).__roomateBlocked?.() ?? -1,
+        );
+        steps += 1;
+        points += Math.max(hidden, 0);
+        if (hidden > 0) {
+          any += 1;
+          where.push(`${x.toFixed(1)},${z.toFixed(1)}:${String(hidden)}`);
+        }
+        if (hidden >= 2) most += 1;
+      }
+    }
+    const line = `${size} route ${process.env['SHOOT_QUERY'] ?? ''}: ${String(steps)} steps, something in front of him at ${String(any)} (${((any / steps) * 100).toFixed(0)}%), two or more of feet, chest and head at ${String(most)}, ${String(points)} of ${String(steps * 3)} points`;
+    console.log(line);
+    console.log(where.join(' '));
+    writeFileSync(join(outDir, `${label}-route-${size}.txt`), `${line}\n${where.join(' ')}\n`);
+    await context.close();
+    continue;
+  }
 
   const rows: (Reading & {
     id: string;

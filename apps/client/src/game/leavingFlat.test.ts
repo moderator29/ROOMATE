@@ -100,3 +100,29 @@ describe('leaving the flat', () => {
     expect(justEaten.length, 'eaten, and then it had never happened').toBeGreaterThan(0);
   });
 });
+
+describe('another screen over the flat', () => {
+  it('comes back to the hour and the hunger that screen left', () => {
+    const game = eating();
+    run(2);
+    game.stop();
+    const { needs } = useGameStore.getState();
+    useGameStore.setState({
+      clock: { day: 2, minuteOfDay: 700 },
+      needs: { ...needs, hunger: 21 },
+    });
+    game.catchUp();
+    game.start();
+    expect(useGameStore.getState().clock.minuteOfDay).toBeCloseTo(700, 0);
+    expect(hunger()).toBeCloseTo(21, 0);
+    game.stop();
+  });
+
+  it('does not live the day while the screen is up', () => {
+    const game = eating();
+    game.stop();
+    const { minuteOfDay } = useGameStore.getState().clock;
+    run(200);
+    expect(useGameStore.getState().clock.minuteOfDay).toBe(minuteOfDay);
+  });
+});

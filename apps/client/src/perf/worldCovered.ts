@@ -10,8 +10,16 @@ import { create } from 'zustand';
 
 export const useWorldCovered = create<{ readonly by: number }>()(() => ({ by: 0 }));
 
+let covers = 0;
+
+/** How often it has been covered so far: a new number is a rest that has to be left out of any count of frames. */
+export function timesCovered(): number {
+  return covers;
+}
+
 /** The world is covered from now until the returned call, which may be made twice. */
 export function coverWorld(): () => void {
+  covers += 1;
   useWorldCovered.setState(({ by }) => ({ by: by + 1 }));
   let lifted = false;
   return () => {

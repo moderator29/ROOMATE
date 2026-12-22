@@ -16,6 +16,7 @@ import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, Color, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { CITY_SKY_VEIL, TOWER_SHADOW } from '@roomate/content';
 import { towerShadows, type TowerBox } from '@roomate/world';
+import { taskEach } from '../../perf/taskEach.ts';
 import { outdoorSun } from '../../scene/lighting/outdoorSun.ts';
 
 /** The sun is re-aimed every five minutes of game time, not every frame. */
@@ -36,6 +37,61 @@ function smoothstep(from: number, to: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Towers whose shadows are worked out and painted in one go: a few milliseconds of work. */
+const AT_ONCE = 200;
+
+function spareCanvas(): HTMLCanvasElement {
+  const made = document.createElement('canvas');
+  made.width = TOWER_SHADOW.texels;
+  made.height = TOWER_SHADOW.texels;
+  return made;
+}
+
+/**
+ * Paints the shadows white on clear, a few hundred towers at a time beside
+ * the picture in use, which is swapped only when the new one is whole. All at
+ * once it stopped the game for a quarter of a second every time the sun moved
+ * a step, which by day is every few seconds. Each shadow is filled by itself,
+ * solid, so where two overlap they are as dark as one.
+ */
+function paintShadows(
+  canvas: HTMLCanvasElement,
+  boxes: readonly TowerBox[],
+  toSun: Vec3,
+  done: () => void,
+): () => void {
+  const aside = spareCanvas();
+  const [paint, shown] = [aside.getContext('2d'), canvas.getContext('2d')];
+  if (paint === null || shown === null) return () => undefined;
+  const scale = TOWER_SHADOW.texels / TOWER_SHADOW.span;
+  const half = TOWER_SHADOW.span / 2;
+  paint.fillStyle = '#ffffff';
+  let wanted = true;
+  const jobs = Array.from({ length: Math.ceil(boxes.length / AT_ONCE) }, (_, i) => () => {
+    if (!wanted) return;
+    const some = boxes.slice(i * AT_ONCE, (i + 1) * AT_ONCE);
+    for (const shadow of towerShadows(some, toSun, TOWER_SHADOW.reach)) {
+      paint.beginPath();
+      for (const [x, z] of shadow) paint.lineTo((x + half) * scale, (z + half) * scale);
+      paint.fill();
+    }
+  });
+  taskEach([
+    ...jobs,
+    () => {
+      if (!wanted) return;
+      /* A texel and a half of blur: the shadow of a tower is soft at this distance. */
+      shown.globalCompositeOperation = 'copy';
+      shown.filter = 'blur(1.5px)';
+      shown.drawImage(aside, 0, 0);
+      done();
+    },
+  ]);
+  return () => {
+    wanted = false;
+  };
+}
+
 export function TowerShadows({
   boxes,
   hour,
@@ -43,14 +99,11 @@ export function TowerShadows({
   focusRef,
 }: TowerShadowsProps): React.JSX.Element {
   const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
-  const toSun = useMemo(() => outdoorSun(step).toLight, [step]);
+  const aim = outdoorSun(step).toLight;
+  /* The moon stands still all night: the same light is the same picture. */
+  const toSun = useMemo<Vec3>(() => [aim[0], aim[1], aim[2]], [aim[0], aim[1], aim[2]]);
 
-  const canvas = useMemo(() => {
-    const made = document.createElement('canvas');
-    made.width = TOWER_SHADOW.texels;
-    made.height = TOWER_SHADOW.texels;
-    return made;
-  }, []);
+  const canvas = useMemo(spareCanvas, []);
   const texture = useMemo(() => new CanvasTexture(canvas), [canvas]);
   const geometry = useMemo(() => new PlaneGeometry(TOWER_SHADOW.span, TOWER_SHADOW.span), []);
   const focus = useMemo(() => ({ value: new Vector3() }), []);
@@ -80,30 +133,19 @@ export function TowerShadows({
     return made;
   }, [texture, focus]);
 
+  const height = toSun[1] / Math.hypot(toSun[0], toSun[1], toSun[2]);
+  const opacity =
+    TOWER_SHADOW.strength *
+    (1 - cloud * (1 - CITY_SKY_VEIL.sunlight)) *
+    smoothstep(TOWER_SHADOW.lowSun, TOWER_SHADOW.fullSun, height);
+  /* A high sun and the night have no long shadows: nothing is painted that nobody sees. */
+  const shown = opacity > 0.01;
   useEffect(() => {
-    const context = canvas.getContext('2d');
-    if (context === null) return;
-    const size = TOWER_SHADOW.texels;
-    const scale = size / TOWER_SHADOW.span;
-    const half = TOWER_SHADOW.span / 2;
-    context.clearRect(0, 0, size, size);
-    context.fillStyle = '#ffffff';
-    /* A texel and a half of blur: the shadow of a tower is soft at this distance. */
-    context.filter = 'blur(1.5px)';
-    context.beginPath();
-    for (const shadow of towerShadows(boxes, toSun, TOWER_SHADOW.reach)) {
-      shadow.forEach(([x, z], i) => {
-        const px = (x + half) * scale;
-        const py = (z + half) * scale;
-        if (i === 0) context.moveTo(px, py);
-        else context.lineTo(px, py);
-      });
-      context.closePath();
-    }
-    /* One fill for every shadow: where two overlap they are as dark as one. */
-    context.fill('nonzero');
-    texture.needsUpdate = true;
-  }, [canvas, texture, boxes, toSun]);
+    if (!shown) return undefined;
+    return paintShadows(canvas, boxes, toSun, () => {
+      texture.needsUpdate = true;
+    });
+  }, [canvas, texture, boxes, toSun, shown]);
 
   useEffect(
     () => () => {
@@ -114,11 +156,6 @@ export function TowerShadows({
     [texture, geometry, material],
   );
 
-  const height = toSun[1] / Math.hypot(toSun[0], toSun[1], toSun[2]);
-  const opacity =
-    TOWER_SHADOW.strength *
-    (1 - cloud * (1 - CITY_SKY_VEIL.sunlight)) *
-    smoothstep(TOWER_SHADOW.lowSun, TOWER_SHADOW.fullSun, height);
   useEffect(() => {
     material.opacity = opacity;
   }, [material, opacity]);
@@ -134,7 +171,7 @@ export function TowerShadows({
       material={material}
       rotation={[-Math.PI / 2, 0, 0]}
       position={[0, TOWER_SHADOW.lift, 0]}
-      visible={opacity > 0.01}
+      visible={shown}
       renderOrder={1}
     />
   );

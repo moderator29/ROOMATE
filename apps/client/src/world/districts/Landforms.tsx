@@ -96,8 +96,8 @@ function graniteColour(
 }
 
 /** One weathered boulder, faceted: an icosahedron pushed in and out by noise, flatter underneath. */
-function chunkyBoulder(): BufferGeometry {
-  const geometry = new IcosahedronGeometry(1, 1);
+function chunkyBoulder(detail: 0 | 1): BufferGeometry {
+  const geometry = new IcosahedronGeometry(1, detail);
   const pos = geometry.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -111,7 +111,12 @@ function chunkyBoulder(): BufferGeometry {
 }
 
 /** Boulders along a granite shore: where the land meets the water, all the way round. */
-function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): void {
+function placeBoulders(
+  spec: LandformSpec,
+  eyes: CrownDraw['eyes'],
+  out: Matrix4[],
+  colours: Color[],
+): void {
   const granite = spec.granite ?? 0;
   if (granite <= 0) return;
   const rand = seeded(Math.round(spec.seed * 1000) + 31);
@@ -121,6 +126,12 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
   const samples = Math.min(700, Math.round(perimeter / 6));
   const q = new Quaternion();
   const axis = new Vector3();
+  const put = (m: Matrix4, colour: Color): void => {
+    const at = [m.elements[12], m.elements[13] + 2, m.elements[14]] as const;
+    if (eyes?.every((eye) => buriedM(spec, eye, at) > BURIED_M) === true) return;
+    out.push(m);
+    colours.push(colour);
+  };
   for (let i = 0; i < samples; i++) {
     const a = ((i + rand() * 0.8) / samples) * Math.PI * 2;
     const dx = Math.cos(a) * spec.rx;
@@ -136,14 +147,14 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
       const lz = dz * off;
       const width = 3 + rand() * 4;
       q.setFromAxisAngle(axis.set(0, 1, 0), rand() * Math.PI);
-      out.push(
+      put(
         new Matrix4().compose(
           new Vector3(spec.x + lx * cos + lz * sin, spec.level - 1, spec.z - lx * sin + lz * cos),
           q,
           new Vector3(width, 6 + rand() * granite * 0.45, width * (0.7 + rand() * 0.5)),
         ),
+        GRANITE.clone().lerp(GRANITE_DARK, 0.3 + rand() * 0.4),
       );
-      colours.push(GRANITE.clone().lerp(GRANITE_DARK, 0.3 + rand() * 0.4));
     }
     for (let k = 0; k < 3; k++) {
       const out1 = r + (rand() - 0.2) * (12 / Math.max(spec.rx, spec.rz));
@@ -152,7 +163,7 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
       const size = 1.1 + rand() * rand() * 4.6;
       axis.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize();
       q.setFromAxisAngle(axis, rand() * Math.PI);
-      out.push(
+      put(
         new Matrix4().compose(
           new Vector3(
             spec.x + lx * cos + lz * sin,
@@ -166,8 +177,8 @@ function placeBoulders(spec: LandformSpec, out: Matrix4[], colours: Color[]): vo
             size * (0.8 + rand() * 0.6),
           ),
         ),
+        GRANITE.clone().lerp(GRANITE_DARK, 0.2 + rand() * 0.6),
       );
-      colours.push(GRANITE.clone().lerp(GRANITE_DARK, 0.2 + rand() * 0.6));
     }
   }
 }
@@ -282,7 +293,7 @@ export function buildLand(
       crowns.push(m);
       crownColours.push(colour);
     }
-    placeBoulders(spec, boulders, boulderColours);
+    placeBoulders(spec, eyes, boulders, boulderColours);
   }
   const ground = mergeGeometries(parts);
   for (const p of parts) p.dispose();
@@ -300,6 +311,8 @@ export interface CrownDraw {
   readonly detail: 0 | 1;
   /** Metres between the ground's grid lines, over the default six. */
   readonly groundStep?: number;
+  /** The shore's boulders' subdivision, over the default one: nought where nobody comes near them. */
+  readonly boulderDetail?: 0 | 1;
   /** Each crown stands for a clump this many times as wide, over the default one. */
   readonly clump?: number;
   /**
@@ -336,7 +349,8 @@ export function Landforms({
   );
   const crownsRef = useRef<InstancedMesh>(null);
   const bouldersRef = useRef<InstancedMesh>(null);
-  const boulderGeometry = useMemo(chunkyBoulder, []);
+  const boulderDetail = crowns.boulderDetail ?? 1;
+  const boulderGeometry = useMemo(() => chunkyBoulder(boulderDetail), [boulderDetail]);
   const boulderMaterial = useMemo(
     () => new MeshStandardMaterial({ roughness: 0.88, metalness: 0, flatShading: true }),
     [],

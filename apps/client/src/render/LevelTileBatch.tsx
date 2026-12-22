@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Material } from 'three';
 import { useReleased } from '../world/landscape/useReleased.ts';
-import { LevelBatch, type LevelTile } from './levelTiles.ts';
+import { LevelBatch, type LevelTile, type NearTile } from './levelTiles.ts';
 import { stillCaster } from './stillCasters.ts';
 
 export function LevelTileBatch({
@@ -12,15 +12,18 @@ export function LevelTileBatch({
   material,
   castShadow,
   receiveShadow,
+  nearM,
 }: {
-  readonly tiles: readonly LevelTile[];
+  readonly tiles: readonly (LevelTile | NearTile)[];
   readonly material: Material;
   readonly castShadow: boolean;
   readonly receiveShadow: boolean;
+  /** How near the camera comes before a tile is drawn as built, metres. */
+  readonly nearM?: number;
 }): React.JSX.Element | null {
   const batch = useMemo(
-    () => (tiles.length === 0 ? null : new LevelBatch(tiles, material)),
-    [tiles, material],
+    () => (tiles.length === 0 ? null : new LevelBatch(tiles, material, nearM)),
+    [tiles, material, nearM],
   );
   useReleased(batch, (gone) => void gone?.mesh.dispose());
   useFrame(({ camera }) => {

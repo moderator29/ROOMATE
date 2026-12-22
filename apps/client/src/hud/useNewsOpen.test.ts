@@ -33,13 +33,13 @@ afterAll(() => {
 interface Card {
   readonly open: () => boolean;
   readonly mounts: () => number;
-  readonly say: (news: string) => Promise<void>;
+  readonly say: (news: string | null) => Promise<void>;
 }
 
 async function card(first: string): Promise<Card> {
   let open = false;
   let mounts = 0;
-  const Probe = ({ news }: { readonly news: string }): null => {
+  const Probe = ({ news }: { readonly news: string | null }): null => {
     [open] = useNewsOpen(news);
     useEffect(() => {
       mounts += 1;
@@ -47,7 +47,7 @@ async function card(first: string): Promise<Card> {
     return null;
   };
   const root = createRoot(box());
-  const say = (news: string): Promise<void> =>
+  const say = (news: string | null): Promise<void> =>
     act(async () => {
       root.render(h(StrictMode, null, h(Probe, { news })));
       await Promise.resolve();
@@ -85,6 +85,12 @@ describe('the objective opens on news and folds', () => {
     await pass(NEWS_MS / 2 + 100);
     expect(again.open()).toBe(false);
     expect((await card('meet:1')).open()).toBe(false);
+  });
+
+  it('is folded while there is no news to show', async () => {
+    const one = await card('meet:4');
+    await one.say(null);
+    expect(one.open()).toBe(false);
   });
 
   it('opens again when a step is done', async () => {

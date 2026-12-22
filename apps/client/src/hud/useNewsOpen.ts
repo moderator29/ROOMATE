@@ -21,7 +21,10 @@ export function useNewsOpen(
 ): [open: boolean, setOpen: React.Dispatch<React.SetStateAction<boolean>>] {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (news === null) return;
+    if (news === null) {
+      setOpen(false);
+      return;
+    }
     const now = performance.now();
     const since = firstShown.get(news) ?? now;
     firstShown.set(news, since);

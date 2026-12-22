@@ -14,6 +14,7 @@ import { formatCoins, formatNumber, formatPercent, type QuestDef } from '@roomat
 import { Award, CalendarX } from '../ui/icons/index.ts';
 import { QuestCard as QuestCardView, feedback, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { useGameStore, type QuestEvent } from '../game/store.ts';
 import { useNewsOpen } from './useNewsOpen.ts';
 import styles from './hud.module.css';
@@ -80,9 +81,15 @@ export function QuestCard(): React.JSX.Element | null {
     };
   }, [event]);
 
-  /* A job that counts whole things has news each time one is done; a share creeps. */
+  const inSight = useWorldLoad((s) => s.stage === 'ready');
+  /* A job that counts whole things has news each time one is done; a share
+     creeps. Nothing is news behind the loading cover: nobody could read it. */
   const news =
-    quest === null ? null : COUNTED.has(quest.kind) ? `${quest.id}:${String(value)}` : quest.id;
+    quest === null || !inSight
+      ? null
+      : COUNTED.has(quest.kind)
+        ? `${quest.id}:${String(value)}`
+        : quest.id;
   const [open, setOpen] = useNewsOpen(news);
 
   if (moment !== null) return <QuestMoment event={moment} />;

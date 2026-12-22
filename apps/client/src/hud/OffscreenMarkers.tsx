@@ -32,6 +32,8 @@ import styles from './hud.module.css';
 
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
+  /* Close enough to greet, in shot or not: the main key already names them. */
+  const beside = useGameStore((s) => s.greetable.length > 0);
   const ids = useGameStore((s) => s.agents.map((a) => a.id).join(','));
   // Whoever is mid-sentence. A roommate speaks when he is greeted, which is
   // exactly the moment the arrow to him stops being useful.
@@ -83,7 +85,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
     };
   }, []);
 
-  if (quest !== MEET_QUEST_ID || ids === '') return null;
+  if (quest !== MEET_QUEST_ID || ids === '' || beside) return null;
 
   return (
     <div

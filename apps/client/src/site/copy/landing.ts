@@ -31,6 +31,7 @@ export const STOPS = [
   { id: 'top', at: 7 * 60, label: 'Good morning' },
   { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
   { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
+  { id: 's-day', at: 10 * 60, label: 'A day, in theory' },
   { id: 's-world', at: 12 * 60, label: 'The city' },
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
   { id: 's-together', at: 18 * 60, label: 'Rent day' },
@@ -97,7 +98,7 @@ export const HERO = {
   cast: [
     { id: 'bosslady', name: 'The Boss Lady', line: 'I labelled it. In capital letters.' },
     { id: 'freeloader', name: 'The Freeloader', line: 'What breakfast? This is my breakfast.' },
-    { id: 'boss', name: 'The Boss', line: 'I would like it noted that I was asleep.' },
+    { id: 'gymbro', name: 'The Gym Bro', line: 'Breakfast? I had eleven eggs. Mine.' },
     { id: 'fourth', name: 'The Bill-Payer', line: 'I paid for that breakfast.' },
   ],
 } as const;

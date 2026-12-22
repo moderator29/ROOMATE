@@ -1,0 +1,91 @@
+{
+  "stills/flat": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped at the right and the foot."
+  ],
+  "stills/flat-tall": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped top and foot."
+  ],
+  "stills/home": ["graded", "Taken with the mug off the coffee table."],
+  "stills/home-tall": ["graded", "Cut from the same frame."],
+  "stills/airport": ["retouched", "The Boss's painted brows are switched off."],
+  "stills/airport-tall": ["retouched", "The Boss's painted brows are switched off."],
+  "stills/coast": [
+    "retouched",
+    "The Boss's painted brows are off; the photographer put shadow discs under the feet."
+  ],
+  "stills/coast-tall": ["retouched", "As the wide one."],
+  "stills/lampside": [
+    "retouched",
+    "The photographer put shadow discs under the feet. An extra light on the cast."
+  ],
+  "stills/lampside-tall": ["retouched", "As the wide one."],
+  "stills/mall": ["graded", "Cropped."],
+  "stills/mall-tall": ["graded", "Cropped."],
+  "stills/station": ["graded", ""],
+  "stills/station-tall": ["graded", ""],
+  "landing/hero-wide": [
+    "graded",
+    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
+  ],
+  "landing/hero-wide-empty": [
+    "graded",
+    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
+  ],
+  "landing/hero-wide-cast": [
+    "graded",
+    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
+  ],
+  "landing/hero-tall-empty": [
+    "graded",
+    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
+  ],
+  "landing/hero-tall-cast": [
+    "graded",
+    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
+  ],
+  "landing/facade-wide": ["retouched", "The windows are retouched and one lamp is turned up."],
+  "landing/facade-tall": ["retouched", "As the wide one."],
+  "landing/wall-night": ["retouched", "Made from the front of No. 14."],
+  "landing/window-frame": ["retouched", "Made from the front of No. 14."],
+  "landing/flat-wide": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Cropped at the right and the foot."
+  ],
+  "landing/flat-tall": [
+    "graded",
+    "The living room at half past seven in the evening. The bin bag and the fan taken off the set. Not cropped."
+  ],
+  "landing/news-bosslady": ["retouched", "Cut from the wide hero."],
+  "landing/news-upright": ["retouched", "Drawn phones showing the flat's picture."],
+  "landing/news-upright-tall": ["retouched", "As the wide one."],
+  "landing/cast": [
+    "retouched",
+    "Shadows drawn under the feet, the Boss browless, a few poses made 5 to 9% smaller."
+  ],
+  "landing/bowl": ["retouched", "A bowl built for the website, with a drawn shadow."],
+  "landing/you": ["drawing", "A flat shape, not a picture of the game."],
+  "food": ["graded", "The shop's foods, cut out of the studio, no shadow."],
+  "guide": ["graded", ""],
+  "reel": ["graded", ""],
+  "stills/square": [
+    "graded",
+    "A light near the camera on the three. Not cropped. Next pass: the Cook and the Server need different poses."
+  ],
+  "stills/square-tall": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/glasswharf": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/glasswharf-tall": ["graded", "A light near the camera on the three. Not cropped."],
+  "stills/market-row": [
+    "graded",
+    "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
+  ],
+  "stills/market-row-tall": [
+    "graded",
+    "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
+  ],
+  "landing/hero-tall": [
+    "graded",
+    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
+  ]
+}

@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import {
   SLOT_LABEL,
   buyable,
+  fillsOf,
   formatCoinsFull,
   showsOn,
   t,
@@ -32,7 +33,7 @@ import {
   Sheet,
   Thumb,
 } from '../../kit/index.ts';
-import { Backpack, Home, Shirt } from '../../ui/icons/index.ts';
+import { Backpack, Home, Shirt, Utensils } from '../../ui/icons/index.ts';
 import styles from './till.module.css';
 
 /**
@@ -121,6 +122,7 @@ export function TillSheet({
   const failure = shown.stage === 'ask' ? shown.failure : undefined;
   const placeable = thing?.placeable === true;
   const priceMinor = priceOf(item.id) ?? item.priceMinor;
+  const fills = fillsOf(item.id);
 
   const footer =
     shown.stage === 'receipt' ? (
@@ -213,12 +215,13 @@ export function TillSheet({
           </dl>
         ) : (
           <div className={styles.priceRow}>
-            <Price
-              amountMinor={priceMinor}
-              size="l"
-              tone={cannotAfford ? 'short' : 'plain'}
-              testId="shop-till-price"
-            />
+            <Price amountMinor={priceMinor} size="l" testId="shop-till-price" />
+            {fills === undefined ? null : (
+              <span className={styles.have}>
+                <Utensils size={16} aria-hidden />
+                {t('shop.fills', { amount: String(fills) })}
+              </span>
+            )}
             <span className={styles.have}>
               {t('till.youHave')} <Price amountMinor={purseMinor} size="s" />
             </span>
@@ -240,7 +243,7 @@ export function TillSheet({
             testId="shop-till-failure"
           />
         ) : (
-          <p className={styles.shortLine} role="alert" data-testid="shop-till-failure">
+          <p className={styles.failLine} role="alert" data-testid="shop-till-failure">
             {failure.line}
           </p>
         )}

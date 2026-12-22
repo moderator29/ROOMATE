@@ -99,6 +99,62 @@ export function clearanceAt(x: number, z: number, obstacles: Obstacles): number 
   return least;
 }
 
+/** Squared distance from a point to the segment from `a` to `b`. */
+function toSegmentSq(px: number, pz: number, a: Position, b: Position): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const lengthSq = dx * dx + dz * dz;
+  const along = lengthSq === 0 ? 0 : ((px - a.x) * dx + (pz - a.z) * dz) / lengthSq;
+  const t = Math.min(1, Math.max(0, along));
+  const ex = a.x + dx * t - px;
+  const ez = a.z + dz * t - pz;
+  return ex * ex + ez * ez;
+}
+
+/** True when the segment from `a` to `b` passes through the rectangle. */
+function crossesBounds(a: Position, b: Position, box: Bounds): boolean {
+  let from = 0;
+  let to = 1;
+  for (const [start, end, min, max] of [
+    [a.x, b.x, box.minX, box.maxX],
+    [a.z, b.z, box.minZ, box.maxZ],
+  ] as const) {
+    const run = end - start;
+    if (run === 0) {
+      if (start < min || start > max) return false;
+      continue;
+    }
+    const one = (min - start) / run;
+    const two = (max - start) / run;
+    from = Math.max(from, Math.min(one, two));
+    to = Math.min(to, Math.max(one, two));
+    if (from > to) return false;
+  }
+  return true;
+}
+
+/**
+ * True when a circle of `radius` can go straight from `a` to `b` and touch
+ * nothing on the way. Exact, not sampled: the answer does not depend on how
+ * long the line is or how fast anybody walks it.
+ */
+export function clearLine(a: Position, b: Position, radius: number, obstacles: Obstacles): boolean {
+  if (blocked(a.x, a.z, radius, obstacles) || blocked(b.x, b.z, radius, obstacles)) return false;
+  const radiusSq = radius * radius;
+  for (const box of obstacles.boxes) {
+    if (crossesBounds(a, b, box)) return false;
+    /* Both ends are clear, so only a corner can be nearer than the radius. */
+    if (
+      toSegmentSq(box.minX, box.minZ, a, b) < radiusSq ||
+      toSegmentSq(box.minX, box.maxZ, a, b) < radiusSq ||
+      toSegmentSq(box.maxX, box.minZ, a, b) < radiusSq ||
+      toSegmentSq(box.maxX, box.maxZ, a, b) < radiusSq
+    )
+      return false;
+  }
+  return true;
+}
+
 /** The eight headings a wedged raccoon tries, in a fixed order. */
 const COMPASS: readonly Position[] = [
   { x: 0, z: 1 },

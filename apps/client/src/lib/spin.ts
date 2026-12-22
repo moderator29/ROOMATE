@@ -18,7 +18,7 @@ import { drawFrom, drawPreimage } from '@roomate/sim';
 import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import { supabase } from './supabase.ts';
 import { unconfiguredRefusal, type Refusal } from './messages.ts';
-import type { Result } from './economy.ts';
+import type { Result } from './result.ts';
 import { isNetworkError, type DbError } from './support.ts';
 
 export interface SpinState {

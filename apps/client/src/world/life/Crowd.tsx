@@ -51,7 +51,7 @@ import {
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CROWD_LOD,
-  STRAINED_CROWD_SHARE,
+  STRAINED_CROWD_NEAR,
   CYCLING,
   CROWD_MODEL_IDS,
   GROUND_SHADOW,
@@ -64,12 +64,13 @@ import {
 } from '@roomate/content';
 import { conversationBeat, pastimeOf, type CrowdPerson, type TalkAct } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
+import { localFrustum } from './localFrustum.ts';
 import { FRAME, bakeFar, type RideFit } from './crowdBake.ts';
 import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
-import { chooseNear } from './nearTier.ts';
+import { chooseNear, type NearBands } from './nearTier.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -77,6 +78,8 @@ import { useRelief } from '../../perf/relief.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
+import { kindBatch } from '../../render/kindBatch.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -130,11 +133,12 @@ interface Viewer {
 /** A floor gap above this is another storey. */
 const STOREY_GAP_M = 2;
 
-const NEAR_BANDS = {
+const NEAR_BANDS: NearBands = {
   radius: CROWD_LOD.nearRadiusMetres,
   release: CROWD_LOD.nearReleaseMetres,
   swapMargin: CROWD_LOD.nearSwapMarginMetres,
 };
+const STRAINED_BANDS: NearBands = { ...NEAR_BANDS, ...STRAINED_CROWD_NEAR };
 
 /** How far up or down a person's floor is from the viewer's; zero where a place has one floor. */
 function floorGap(person: CrowdPerson, viewer: Viewer): number {
@@ -323,22 +327,18 @@ function CrowdDrawn({
   /* When each conversation in sight began, on this device's clock: its turns run from there. */
   const talkBegan = useRef(new Map<string, number>());
   const saidRef = useRef<readonly SaidNow[]>([]);
-  /* What is in people's hands: one instanced mesh per kind of prop (`crowdProps.ts`). */
-  const handMeshes = useRef(new Map<string, InstancedMesh>());
-  const hands = useMemo(
-    () => ({
-      material: propMaterial(),
-      kinds: PROP_KINDS.map((kind) => ({ kind, geometry: propGeometry(kind) })),
-    }),
-    [],
-  );
-  useEffect(
-    () => () => {
-      hands.material.dispose();
-      for (const one of hands.kinds) one.geometry.dispose();
-    },
-    [hands],
-  );
+  /* What is in people's hands, every kind of prop in one draw (`crowdProps.ts`). */
+  const hands = useMemo(() => {
+    const material = propMaterial();
+    const shapes = PROP_KINDS.map((kind) => [kind, propGeometry(kind)] as const);
+    const batch = kindBatch(shapes, material, capacity);
+    for (const [, geometry] of shapes) geometry.dispose();
+    return { batch, material };
+  }, [capacity]);
+  useReleased(hands, (gone) => {
+    gone.batch.dispose();
+    gone.material.dispose();
+  });
   const brollyParts = useMemo(
     () => ({
       geometry: umbrellaGeometry(),
@@ -402,8 +402,7 @@ function CrowdDrawn({
     const shadeMesh = shade.current;
     if (farMesh === null || shadeMesh === null) return;
     const s = scratch;
-    s.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    s.frustum.setFromProjectionMatrix(s.view);
+    localFrustum(camera, farMesh, s.frustum, s.view);
     const viewer = viewerRef.current;
     const people = peopleRef.current;
     const playerModel = playerModelRef.current;
@@ -462,11 +461,8 @@ function CrowdDrawn({
     /* The near tier, measured from the camera (`nearTier.ts`). */
     const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
     const cam = camera.position;
-    const room = useRelief.getState().strained
-      ? Math.ceil(crowdNear * STRAINED_CROWD_SHARE)
-      : crowdNear;
     const holders = chooseNear(
-      near.slots.slice(0, room).map((slot) => slot?.id ?? null),
+      near.slots.map((slot) => slot?.id ?? null),
       visible.map(({ person, info }) => ({
         id: person.id,
         d: Math.hypot(
@@ -475,7 +471,7 @@ function CrowdDrawn({
           info.at.z - cam.z,
         ),
       })),
-      NEAR_BANDS,
+      useRelief.getState().strained ? STRAINED_BANDS : NEAR_BANDS,
     );
 
     const wanted = near.slots.map((_, i) => byId.get(holders[i] ?? '')?.info.model ?? null);
@@ -489,7 +485,7 @@ function CrowdDrawn({
     let liteCount = 0;
     let shadeCount = 0;
     let brollyCount = 0;
-    const handCounts = new Map<string, number>();
+    hands.batch.begin();
     const brollyMesh = brolly.current;
     const bakeData = bake.bakeAttribute.array as Float32Array;
     const liteMesh = farLite.current;
@@ -612,9 +608,7 @@ function CrowdDrawn({
 
       /* Something in their hands: a phone, a coffee, the shopping, a broom. */
       const pastime = pastimeOf(person);
-      const handMesh = pastime === null ? undefined : handMeshes.current.get(pastime);
-      if (pastime !== null && handMesh !== undefined) {
-        const n = handCounts.get(pastime) ?? 0;
+      if (pastime !== null) {
         placeProp(
           pastime,
           { x: info.at.x, y, z: info.at.z, facing: info.facing },
@@ -623,8 +617,7 @@ function CrowdDrawn({
           state.clock.elapsedTime + hashUnit(person.id) * 3,
           s.matrix,
         );
-        handMesh.setMatrixAt(n, s.matrix);
-        handCounts.set(pastime, n + 1);
+        hands.batch.put(pastime, s.matrix);
       }
 
       /* Under an umbrella in the wet: held a little forward, tipped into the walk. */
@@ -697,10 +690,7 @@ function CrowdDrawn({
     }
     shadeMesh.count = shadeCount;
     shadeMesh.instanceMatrix.needsUpdate = true;
-    for (const [kind, mesh] of handMeshes.current) {
-      mesh.count = handCounts.get(kind) ?? 0;
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    hands.batch.end();
     if (brollyMesh !== null) {
       brollyMesh.count = brollyCount;
       brollyMesh.instanceMatrix.needsUpdate = true;
@@ -754,20 +744,7 @@ function CrowdDrawn({
         />
       ) : null}
       <TalkBubbles talkRef={saidRef} />
-      {hands.kinds.map(({ kind, geometry }) => (
-        <instancedMesh
-          key={kind}
-          ref={(mesh) => {
-            if (mesh === null) handMeshes.current.delete(kind);
-            else handMeshes.current.set(kind, mesh);
-          }}
-          args={[geometry, hands.material, capacity]}
-          frustumCulled={false}
-          onUpdate={(mesh) => {
-            mesh.count = 0;
-          }}
-        />
-      ))}
+      <primitive object={hands.batch.mesh} />
       {models.map((model, index) =>
         model === null ? null : (
           /*

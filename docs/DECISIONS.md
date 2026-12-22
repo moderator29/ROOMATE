@@ -4326,3 +4326,78 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **22 December 2026: `pg` 8.23.1 is added to the game server** (and `@types/pg` 8.23.1 for its types), the first new dependency of this work. Why: the purse must be kept in Postgres before a second server process can run, and the game server must connect as a database role of its own rather than hold the service-role key, which rules out the REST interface the other server code uses with a key. `pg` is the standard Postgres client for Node, with no native build step. The store is written against a one-method interface, so the library is used in one file (`apps/server/src/purse/postgresStore.ts`).
 - **The game server's database credential is a least-privilege login role,** a member of `roomate_game`, which can execute `purse_read` and `purse_write` and nothing else. One variable, `PURSE_DATABASE_URL`. Creating the role on the hosted project is the founder's step (`docs/DEPLOY.md`, "The purse").
 - **Coin between players moves through the purse** (`Purse.give`, one write), not Supabase's `send_coin`. Guests can send and take Coin; a visit's pocket money cannot. A token in the intent is no longer read: who pays is the connection. The server's Supabase link is now used only to ask who a signed-in player is. `send_coin`, `buy_item` and `sell_item` are still called by client files (`lib/economy.ts`, `lib/wallet.ts`, `screens/account/LiveShop.tsx`, `net/play/SendCoinSheet.tsx` reads the old shape); the migration that drops them follows the deletion of those files, which are commerce's.
+
+## 22 December 2026: a rough model is not sold, and clothes fit by character
+
+- **A thing whose model is too plain to charge for leaves the shelf.** The founder's ruling, through the lead: "An item without a real render is NOT on sale. A faceted cone for a lamp must not reach a till." A placeable row can now be marked `rough` (the right thing, drawn too plainly) beside `stand-in` (drawn as something else); `fitToSell` is what the shelf and the till ask, and `hasOwnObject` still gives an owned thing its picture. Seven rows are marked today: three lamps and four rugs. They stay owned and stay where they stand. The list for world is `docs/team/commerce-shop-art.md`. Why a mark in the registry and not a list in the shop: the till on the server asks the same function, so nothing can be bought by naming its id.
+- **A garment fits a list of characters, not a range of girth.** Garments proved that builds are no longer applied to bodies and that what breaks a fit is the model itself (long fur, an apron of its own). `WORN_MODELS[id].fits` is `{ models: CharacterId[] }` and the check is `fitsWearer(itemId, characterId)`; `fitsBuild` is deleted.
+
+## 22 December 2026: the landing, round two (lane `d22-landing2`)
+
+- **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
+- **A place with no photograph keeps its frame and says so.** No stand-in picture and no hidden card.
+- **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
+- **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
+- **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.
+
+## 22 December 2026: the coordinator's rulings of the day (main session)
+
+Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 December (`docs/refs/chat-prompts/2026-12-22-big-universe-generational.md`). Each has its reason.
+
+- **Order of work now.** Movement first (walking, sitting, sleeping, hand-held actions), then the rebuilt home, then the world's places and districts, driving, the first screens and the HUD. Films stay paused. Why: his words, "the biggest problem is character movement and actions", and the rooms at "1.2/10".
+- **No retouched game pictures.** Allowed: camera, time, weather, posing, removing a set object, noted extra lights, cropping, one even grade. Not allowed: painting, compositing, darkening one character, resizing characters, switching off face parts. `apps/client/src/site/media/pictureRecord.json` and its test hold the record; the re-shoot list only shrinks. Why: the hero was scored 8.5 on a composite.
+- **A shot waits for the world, never for seconds.** A stills tool waits for the world-load stage `ready` and a seated skinned mesh. Why: early shots produced the "missing raccoon" pictures.
+- **Numbers are measured.** A size on screen comes from the posed outline, a slide from the clip, a count from a test. Never pixel-counted from a picture, and never a phone figure without a phone.
+- **Standing rule for every lane.** Re-read your own diff before a push; every bug fix has a test the old code fails; your own mistakes are reported at once; "done" needs a picture looked at or a spec run on the tip; "seen" means seen on the stage. Why: his words, "stop making mistakes ... always cross check".
+- **Play camera.** Upright default: the raccoon is 20 percent of the screen height, pinch 16 to 30, remembered (`CAMERA_SUBJECT.presets` on `t22-controls`). The founder is shown 20 beside 25 and picks. Why: "this character still look big", and the recommendations lane found the same. Models are never rescaled.
+- **The world is cut for raccoons.** One table in content (`REST.seat.cut`, `REST.cutFor`), measured against all 20 bodies: seat 0.30 high and 0.35 deep, 0.75 wide per sitter, armrest 0.48, bed top 0.34, table and desk 0.56 with knee room 0.50, worktop, island and basin 0.60 with things to reach within 0.15 of the front edge, stool 0.45 with a footrest at 0.28, door handle 0.62. Height and depth are scaled, width is not. Feet that cannot reach hang toes-down. A guard fails a seat over 0.34 high or 0.40 deep without a named exception.
+- **The home is rebuilt from scratch as Loft 3B** (`docs/design/LOFT-3B-PLAN.md` on `t22-world`): 26 by 18 m, the player's own room added, kit first (wall treatments per room, ceiling per interior, lamp pools, rooms drawn only in view). The first proof is the living room alone at 8 or better; the old flat stays until the switch, behind a flag, and for the films. The second home is a different type (a townhouse with stairs) on the same kit.
+- **No place may look like the rejected sheet.** Every area (roads, malls, station, beach, shops) is rebuilt view by view to 8 or better, first view shown alone before the rest. Districts are built from kits plus hero places; quality over count.
+- **Walking.** Sim speeds stay (2.2 and 3.6 m/s). Full stick is a trot, light stick a stroll; legs are driven by ground really covered from stride data measured per raccoon; turns are stepped. Measured before: 79 to 96 cm of foot slide per step. Lane `d22-walk` owns locomotion; `motion` keeps standing, sitting and sleep.
+- **Faces stay in the shader.** Look and react come from a head and neck turn with the eyes leading, ears and tail on their own bones, and one "notice" queue. No face bones, no extra quads. Why: weeks of work on approved models against two days.
+- **One action system** (`docs/team/action-contract.md` on `t22-motion`): approach, align, enter, hold, leave, with cancel; the server holds the seat. Hand-held actions (`d22-everyday`) are its first customer.
+- **The Boss's colour.** Room light on raccoons 1.15 to about 0.15; his texture regraded to the approved sheet by a deterministic tool with the original kept, then the 0.42 grade removed. Anything derived from raccoon colours is frozen until then.
+- **Clothes.** A garment is sold only to models it is measured to fit (`fits: { models }`), and released only after clean stage sheets standing and walking and two seated frames on three body types. An empty shelf is better than a bad garment.
+- **Goods.** A shop tab with nothing fit to sell is hidden. Lane `d22-goods` makes the catalogue's missing models (333 of 354 had none) from CC0 sources and a hand-built kit; no paid generator without the founder's word.
+- **Shader programs.** The load lane owns one material factory per family and a guard on the street's program count (154 measured, aim 100 to 110), and warms programs in slices behind the loading card.
+- **Shared flatmates** are built server-first behind `ROOM_SERVER_FLATMATES` (off). The backend lands last.
+- **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
+- **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
+- **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+### 22 December 2026, later rulings (coordinator)
+
+- **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.
+- **One motion and surface language.** The `--rm-*` tokens, with the HUD's values: press 90, state 140, enter 260, exit 180, tall enter 360, tall exit 240, scene 520, reveal 760 ms. Reduced motion is 0 ms, but a spinner or a running bar still turns, because it says "working".
+- **Driving.** The courtesy car at the home kerb is free. Bumps never hurt and never cost money. A raccoon on foot is never driven through. A driven car is a hold on its driver's seat: no new network message.
+- **Built places come into play** in this order: mall, station, Lampside, Gull Point, airport, the Mend. A view is at most 150 draw calls; inside a building at most 300,000 triangles, a street about 350,000.
+- **Clothes are released** only after a clean close sheet, standing and walking, on every listed model, and seated on three body types. Order: suit, denim jacket (its own `outer` slot), T-shirt, trousers, shoes.
+- **Shop goods** roll out from the code-made kit: 2,000 triangles near, 300 far, no paid generator.
+- **Sending Coin is off by default** (`VITE_SEND_COIN`) until the two-guest test passes.
+- **Loft 3B** is approved with the player's own room and a gallery at least 2.6 m wide; the living room alone must reach 8 first.
+- **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
+- **What stands on a faded piece of furniture fades with it**, by the same amount.
+- **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+- **Ears and tails move in the shader** (corrects "ears and tail on their own bones" above): all 20 raccoons, near, far and crowd, have 28 joints and no ear or tail bone. One shared bend, written by the walk lane, trails the tail when he moves and lays it beside him when he sits. The approved models are not re-rigged.
+- **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
+- **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
+- **Coin gifts between players are hidden, not refused,** while sending Coin is off.
+- **Work pays a fixed wage.** The server cannot see a game being played, so no Coin rides on a score a phone reports. Skill earns the best score, a stamp and standing at that job, which opens better shifts. Wages move from the device to the server behind a switch, one payment per run.
+- **An activity is offered only when it can be played.** The 22 December audit (`docs/team/t23/games.md` on `t23-games`) found 15 of 17 activities out of reach and every game at 3 or under. They stay hidden until each is a real game of 40 to 90 seconds, then get a desk where they belong.
+- **One finger system:** the joints in `scene/handheld` (everyday lane), for every hand, held or empty.
+- **Sheets over play follow the clock** (`ground="clock"`): daylight in the day, ink from 18:42 to 06:12. Full screens stay on daylight; creation stays on ink, as a stage over a live scene. The city map turns with the hour.
+- **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
+- **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.
+
+## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
+
+- **The player stands at about 20 percent of the screen's height**, indoors and outdoors. Why: the founder said the character still looks a bit big; a pair sheet at 20 and 25 percent showed more of the room at 20 with nothing hiding him. Models are not rescaled. He can still ask for 25.
+- **Residents carry their approved names** (the Caretaker, the Cook), and no flatmate's model plays a stranger. Personal names only on his word.
+- **Needs change through the running flat, never around it.** The flat keeps its own copy of hunger, energy and the rest, so a screen that writes them from outside is undone a moment later. Every screen that feeds, tires or cheers uses `awayNeeds` (see `screens/larder/feltInFlat.ts`).
+- **No scene starts on a player who is doing or walking to a chosen job.** One exception: the 3am scene may wake a sleeper, because it is written for that and gives the lost sleep back.
+- **The long walk home is always free.** From anywhere in the city to the flat, costing time and no Coin, shown as a journey. Nobody can be stranded.
+- **Winter light on the clock:** gold from 15:30, lamps 16:39, last sun 17:14, full night about 18:45. Before, it was night by 18:00 and most play was in the dark.
+- **Pay follows what the server counts** (shifts done at a place), never the phone's word on how well one was played.
+- **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.
+- **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
+- **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.

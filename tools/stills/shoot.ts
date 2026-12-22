@@ -3,7 +3,7 @@
  * camera and its raccoons where a plan asks, and writes PNGs.
  *
  *   flock -w 1500 /tmp/roomate-render.lock npx tsx tools/stills/shoot.ts <plan.json> \
- *     [--only a,b] [--size 960x540] [--live 400] [--out <dir>] [--url http://127.0.0.1:5207]
+ *     [--clock] [--only a,b] [--size 960x540] [--live 400] [--out <dir>] [--url http://127.0.0.1:5207]
  *
  * A plan is one page and many frames of it, so a place loads once. The
  * page's clock is taken over (`tools/film4/pageClock.ts`), so a plan gives
@@ -20,6 +20,8 @@ import { join, resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { takeClock } from '../film4/pageClock.ts';
 import { FPS, specAt, type Beat } from './clip.ts';
+import { watchGl } from './clock.ts';
+import { profiled } from './profile.ts';
 import { flag, launch, seedScript } from '../perf/browser.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
@@ -55,6 +57,7 @@ type Stage = typeof globalThis & {
     find: () => unknown;
     matte: () => string;
     boxes: () => unknown;
+    world: () => string;
     /** Shader programs the renderer has built, and how many of the cast have arrived. */
     tally: () => { readonly programs: number; readonly cast: number };
     parts: () => string[];
@@ -73,16 +76,20 @@ const SLOW_MS = 3000;
 async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> {
   for (let i = 0; i < count; i += 1) {
     const from = Date.now();
-    const [before, after] = await page.evaluate((ms) => {
+    const [before, after, spent] = await page.evaluate((ms) => {
       const stage = globalThis as Stage;
       const was = stage.roomateStill?.tally();
+      const clock = globalThis.stillClock;
+      if (clock !== undefined)
+        Object.assign(clock.times, { build: 0, draw: 0, upload: 0, links: 0 });
       stage.__filmStep?.(ms);
-      return [was, stage.roomateStill?.tally()];
+      clock?.settle();
+      return [was, stage.roomateStill?.tally(), clock?.times] as const;
     }, frame);
     const took = Date.now() - from;
     if (took > SLOW_MS)
       console.log(
-        `one frame took ${(took / 1000).toFixed(1)}s: ${JSON.stringify({ before, after })}`,
+        `one frame took ${(took / 1000).toFixed(1)}s: ${JSON.stringify({ before, after, ...spent })}`,
       );
   }
 }
@@ -122,6 +129,10 @@ async function main(): Promise<void> {
       viewport: SMALL,
       deviceScaleFactor: 1,
     });
+    if (process.argv.includes('--clock'))
+      await context.addInitScript({
+        content: `var __name = (f) => f; (${watchGl.toString()})();`,
+      });
     await context.addInitScript({ content: `var __name = (f) => f; (${takeClock.toString()})();` });
     await context.addInitScript({ content: seedScript('high') });
     await context.addInitScript({
@@ -160,7 +171,7 @@ async function main(): Promise<void> {
     let same = 0;
     let frames = 0;
     let staged = false;
-    while (frames < 24 || quiet < 8) {
+    while (frames < 24 || quiet < (plan.page.startsWith('index.html') ? 1 : 8)) {
       if ((Date.now() - began) / 1000 > (flag('live') === undefined ? 150 : 270)) {
         for (const p of [...problems].slice(0, 6)) console.log('page:', p);
         throw new Error(
@@ -186,17 +197,31 @@ async function main(): Promise<void> {
         await page.waitForLoadState('domcontentloaded');
       }
       frames += 1;
+      /* Code that does not load never will: give the machine back at once. */
+      const broken = [...problems].find((said) => said.includes('does not provide an export'));
+      if (broken !== undefined) throw new Error(`The page is broken: ${broken}`);
       await page.waitForTimeout(50);
       if (inFlight !== waiting) {
         waiting = inFlight;
         same = 0;
       } else same += 1;
-      if (frames % 20 === 0)
+      if (frames % 200 === 0)
         console.log(`frame ${String(frames)} ${since()}, ${String(inFlight)} in flight`);
       /* A few requests never end (a game server that is not there): a count that
          has stood still this long is as loaded as it will be. */
       const loadingStill = inFlight > 0 && same < 30;
-      quiet = loadingStill || (!staged && plan.own !== true) ? 0 : quiet + 1;
+      /* The game says itself when its world is drawn. The harness pages have no
+         such word, so there a quiet network has to do. Either way the cast must be in. */
+      const [world, cast] = await page
+        .evaluate(() => {
+          const still = (globalThis as Stage).roomateStill;
+          return [still?.world(), still?.tally().cast ?? 0] as const;
+        })
+        .catch(() => ['code', 0] as const);
+      const castIn = cast >= (first?.spec.cast?.length ?? 0);
+      const inGame = plan.page.startsWith('index.html');
+      const waits = inGame ? world !== 'ready' : loadingStill;
+      quiet = waits || !castIn || (!staged && plan.own !== true) ? 0 : quiet + 1;
     }
     loading = false;
     console.log(`loaded ${since()}, ${String(frames)} frames`);
@@ -244,9 +269,16 @@ async function main(): Promise<void> {
       }
       console.log(`${shot.name} whole ${since()}`);
     };
+    let named = false;
     const take = async (shot: PlanShot): Promise<void> => {
       await page.setViewportSize(SMALL);
       await page.evaluate((spec) => (globalThis as Stage).roomateStill?.set(spec), shot.spec);
+      /* The first frame at full size is the slow one: on the clock, it is named too. */
+      if (process.argv.includes('--clock') && !named) {
+        named = true;
+        const costs = await profiled(page, () => step(page, 1, SETTLE_MS));
+        for (const cost of costs) console.log(`  ${cost}`);
+      }
       await step(page, shot.steps ?? 20, SETTLE_MS);
       for (let i = 0; i < 60 && inFlight > 0; i += 1) {
         await page.waitForTimeout(100);
@@ -280,7 +312,7 @@ async function main(): Promise<void> {
     };
     for (const shot of shots) await take(shot);
     /* Held open, the plan is read again each time it is saved: framing by eye,
-       on a page that has already loaded, until the time is up or `stop` is set. */
+       on a page that has already loaded, until the time is up or a plan with `stop` is shot. */
     const until = began + Number(flag('live') ?? '0') * 1000;
     let last = planText;
     while (Date.now() < until) {
@@ -289,9 +321,9 @@ async function main(): Promise<void> {
       if (next === last) continue;
       last = next;
       const again = JSON.parse(next) as Plan & { readonly stop?: boolean };
-      if (again.stop === true) break;
       for (const shot of again.shots) await take(shot);
       console.log(`round done ${since()}`);
+      if (again.stop === true) break;
     }
     for (const p of [...problems].slice(0, 6)) console.log('page:', p);
   } finally {

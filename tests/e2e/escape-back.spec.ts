@@ -70,19 +70,19 @@ test.describe('Escape on a keyboard', () => {
      * some browsers bind it that way. A screen that jumped out from under a
      * half-typed message would be worse than having no key at all.
      */
-    await openShell(page, 'send');
-    await expect(page.getByTestId('send-screen')).toBeVisible({ timeout: 30_000 });
+    await openShell(page, 'stash');
+    await expect(page.getByTestId('stash-screen')).toBeVisible({ timeout: 30_000 });
 
-    const field = page.getByTestId('send-to');
+    const field = page.getByTestId('goal-label');
     await field.click();
     await field.fill('Scrapper');
     await page.keyboard.press('Escape');
 
     await page.waitForTimeout(500);
-    await expect(page.getByTestId('send-screen')).toBeVisible();
+    await expect(page.getByTestId('stash-screen')).toBeVisible();
 
     /* And once the field is not the one holding the keyboard, it works. */
-    await page.getByTestId('send-screen').click({ position: { x: 5, y: 5 } });
+    await page.getByTestId('stash-screen').click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('jar-screen')).toBeVisible({ timeout: 10_000 });
   });
@@ -100,11 +100,10 @@ test.describe('Escape on a keyboard', () => {
     /* The bag starts empty, so the sheet needs something to open on. A
      * basket, bought the way a player buys one, then on to the Bag from the
      * Shop so history holds the Shop behind it. */
-    await page.getByRole('tab', { name: 'All' }).click();
+    await page.getByRole('tab', { name: 'For the flat' }).click();
     await page.getByTestId('shop-buy-laundry-basket').click();
     await page.getByTestId('shop-confirm').click();
-    await page.getByTestId('shop-receipt-keep').click();
-    await expect(page.getByTestId('shop-receipt')).toBeHidden();
+    await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
     await page.getByTestId('shop-to-bag').click();
     await expect(page.getByTestId('inventory-screen')).toBeVisible({ timeout: 10_000 });
 

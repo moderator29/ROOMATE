@@ -1554,8 +1554,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (!player) return;
 
     // A deliberate leave goes straight away. A dropped connection gets a
-    // window to come back to the same raccoon, as the brief asks.
-    if (code === CloseCode.CONSENTED) {
+    // window to come back to the same raccoon, as the brief asks. Whoever the
+    // room itself put out, for a message the game does not have, gets none.
+    if (code === CloseCode.CONSENTED || code === CloseCode.WITH_ERROR) {
       this.#remove(client.sessionId);
       return;
     }

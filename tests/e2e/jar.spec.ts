@@ -12,6 +12,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { seed } from './jarSeed';
 
+/** Whether the build under test lets Coin be sent: set for the run and the dev server alike. */
+const SENDING = process.env['VITE_SEND_COIN'] === '1';
+
 /**
  * Go to a screen and wait until the shell has finished crossing to it.
  *
@@ -46,9 +49,8 @@ test.describe('the Jar', () => {
     await expect(page.getByTestId('jar-balance-amount')).toContainText('799');
     // Nothing is being saved for yet, so the goal panel offers to open one.
     await expect(page.getByTestId('jar-open-goal')).toBeVisible();
-    // One request is waiting on the player, and one of theirs is still out.
-    await expect(page.getByTestId('request-1')).toBeVisible();
-    await expect(page.getByTestId('pay-1')).toBeVisible();
+    // One request is waiting on the player, drawn only where it can be paid.
+    await expect(page.getByTestId('pay-1')).toHaveCount(SENDING ? 1 : 0);
     // A lapsed paper beats everything else on the Papers row.
     await expect(page.getByTestId('jar-papers')).toContainText('lapsed');
 
@@ -56,7 +58,34 @@ test.describe('the Jar', () => {
   });
 });
 
+test.describe('with sending shut', () => {
+  test.skip(SENDING, 'This build has sending open.');
+
+  test('no money screen offers a way to send Coin, and the old links lead to the Jar', async ({
+    page,
+  }) => {
+    const errors = watchConsole(page);
+    await seed(page);
+    for (const hash of ['#send', '#ask']) {
+      await open(page, hash, 'jar-screen');
+      await expect(page).toHaveURL(/#jar$/);
+    }
+    await expect(page.getByTestId('jar-stash')).toBeVisible();
+    await expect(page.getByTestId('jar-trail')).toBeVisible();
+    for (const gone of ['jar-send', 'jar-ask', 'jar-owed', 'jar-waiting', 'pay-1']) {
+      await expect(page.getByTestId(gone), gone).toHaveCount(0);
+    }
+    // What was sent before is history, and history is not hidden.
+    await open(page, '#trail', 'trail-screen');
+    await expect(page.getByText('The pizza')).toBeVisible();
+
+    expect(errors, errors.join(' | ')).toEqual([]);
+  });
+});
+
 test.describe('Send', () => {
+  test.skip(!SENDING, 'Sending Coin is shut: run with VITE_SEND_COIN=1.');
+
   test('the guard stops a send the player cannot afford', async ({ page }) => {
     const errors = watchConsole(page);
     await seed(page);
@@ -162,6 +191,8 @@ test.describe('the Trail', () => {
 });
 
 test.describe('Ask', () => {
+  test.skip(!SENDING, 'Sending Coin is shut: run with VITE_SEND_COIN=1.');
+
   test('pays a request once: the row goes and the coins move once', async ({ page }) => {
     const errors = watchConsole(page);
     await seed(page);

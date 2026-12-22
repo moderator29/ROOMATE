@@ -194,6 +194,30 @@ function nearestOnRings(
   return best;
 }
 
+/**
+ * A step aside for the player: somebody walking at him along (tx, tz) eases
+ * out to a shoulder's width as they come up and back as they pass, on
+ * whichever side of him they already were.
+ */
+export function roundPlayer(
+  player: { readonly x: number; readonly z: number },
+  x: number,
+  z: number,
+  tx: number,
+  tz: number,
+): { readonly x: number; readonly z: number } {
+  const dx = x - player.x;
+  const dz = z - player.z;
+  const ahead = Math.abs(dx * tx + dz * tz);
+  const side = dx * tz - dz * tx;
+  if (ahead >= P.playerFromM || Math.abs(side) >= P.playerM) return { x, z };
+  const t = 1 - ahead / P.playerFromM;
+  /* All the way out for the last stride before him, not only level with him. */
+  const ease = Math.min(1, t * 1.6);
+  const by = ((side < 0 ? -P.playerM : P.playerM) - side) * ease * ease * (3 - 2 * ease);
+  return { x: x + tz * by, z: z - tx * by };
+}
+
 export function createPassers(
   seed: string,
   ground: CrowdGround,
@@ -258,11 +282,15 @@ export function createPassers(
     min: number,
     max: number,
   ): boolean => {
-    for (let tries = 0; tries < 24; tries += 1) {
+    const inView = roll() < P.inViewShare;
+    for (let tries = 0; tries < 48; tries += 1) {
       const sample = samples[Math.floor(roll() * samples.length)];
       if (sample === undefined) return false;
       const d = Math.hypot(sample.x - viewer.x, sample.z - viewer.z);
       if (d < min || d > max) continue;
+      /* On a street that runs past him: near him one way, however far the other. */
+      const off = Math.min(Math.abs(sample.x - viewer.x), Math.abs(sample.z - viewer.z));
+      if (inView && tries < 36 && off > P.inViewM) continue;
       group.ring = sample.ring;
       group.s = sample.s + roll() * SAMPLE_M;
       return true;
@@ -560,7 +588,8 @@ export function createPassers(
           if (stopped) lateral += inward * P.windowStepM;
           let x = at.x + nx * lateral - tx * back;
           let z = at.z + nz * lateral - tz * back;
-          const outOf = outOfBlocks(ground.blocks, x, z);
+          const round = roundPlayer(viewer, x, z, tx, tz);
+          const outOf = outOfBlocks(ground.blocks, round.x, round.z);
           const clearCast = clearOfCast(cast, outOf.x, outOf.z);
           const clear = clearOfVehicles(vehicles, clearCast.x, clearCast.z);
           x = clear.x;

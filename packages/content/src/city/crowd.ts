@@ -1405,6 +1405,16 @@ export const CITY_PASSERS = {
   releaseM: 58,
   /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
   spawnM: { min: 44, max: 56 },
+  /**
+   * The share of groups put on the streets the player can see along, and how
+   * far either side of him such a street runs. Placed anywhere near, most of
+   * them walked behind the blocks and the Row looked shut at ten at night.
+   */
+  inViewShare: 0.65,
+  inViewM: 10,
+  /** They walk round the player: how wide, and from how far off they start to. */
+  playerM: 0.95,
+  playerFromM: 2.8,
   /** Either side of the pavement's centre line, by direction, and a little jitter. */
   laneM: 0.55,
   laneJitterM: 0.25,
@@ -1465,6 +1475,21 @@ export const TERRACE_SITTERS = {
   tableM: 1.7,
   /** A stool somebody from the crowd is on, within this, is left to them. */
   takenM: 0.45,
+  drawWithinM: 60,
+} as const;
+
+/**
+ * People waiting at a shop that serves over a counter on the pavement
+ * (`world/life/counterQueue.ts`): how many by day, and beside which end of
+ * the counter, so the player's own place in front of it stays free. Metres.
+ */
+export const COUNTER_QUEUE = {
+  most: 3,
+  /** Along the front from the middle of the counter to the one being served. */
+  firstM: 0.75,
+  spacingM: 0.78,
+  /** Nobody queues in a ruler-straight line. */
+  staggerM: 0.14,
   drawWithinM: 60,
 } as const;
 

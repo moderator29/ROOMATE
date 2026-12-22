@@ -69,7 +69,8 @@ describe('the road of Market Row', () => {
     ['gutter', 2643.4],
     ['kerb', 5300.3],
     ['paving', 19_726.6],
-    ['paint', 15_501.6],
+    /* Less by the zebra's wider gaps (22 December): fewer bars, not lost ones. */
+    ['paint', 15_336.6],
   ] as const)('%s covers what it covered', (part, was) => {
     expect(Math.abs(areaOf(parts[part]) - was)).toBeLessThan(0.5);
   });

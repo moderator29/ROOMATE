@@ -597,13 +597,13 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
   const segments: ResolvedSegment[] = [];
   const paint: Paint[] = [];
   let paintIndex = 0;
-  const wearOf = (cls: RoadClass): number =>
+  const wearOf = (cls: RoadClass, harder: number): number =>
     Math.min(
       0.95,
-      cls.wear * MARKINGS.wearScale * (0.6 + 0.8 * hash01(network.seed, paintIndex++)),
+      harder * cls.wear * MARKINGS.wearScale * (0.6 + 0.8 * hash01(network.seed, paintIndex++)),
     );
-  const push = (colour: Paint['colour'], tris: P2[], cls: RoadClass): void => {
-    if (tris.length > 0) paint.push({ colour, tris, wear: wearOf(cls) });
+  const push = (colour: Paint['colour'], tris: P2[], cls: RoadClass, harder = 1): void => {
+    if (tris.length > 0) paint.push({ colour, tris, wear: wearOf(cls, harder) });
   };
 
   for (const segment of network.segments) {
@@ -792,7 +792,7 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
 
     /* Zebra bars, along the road, repeated across it. */
     for (const crossing of crossings) {
-      const { bar, gap } = MARKINGS.zebra;
+      const { bar, gap, wear } = MARKINGS.zebra;
       const across = half * 2;
       const count = Math.floor((across + gap) / (bar + gap));
       const first = -((count * (bar + gap) - gap) / 2) + bar / 2;
@@ -801,6 +801,7 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
           'white',
           lineAlong(resolved, first + k * (bar + gap), crossing.from, crossing.to, bar),
           cls,
+          wear,
         );
       }
     }

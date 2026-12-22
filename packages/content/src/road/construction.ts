@@ -87,8 +87,12 @@ export const MARKINGS = {
   edge: { width: 0.15 },
   stopLine: { width: 0.3 },
   giveWay: { width: 0.2, dash: 0.6, gap: 0.3 },
-  /** Zebra bars run along the road, repeated across it. */
-  zebra: { bar: 0.5, gap: 0.5, length: 3.0 },
+  /**
+   * Zebra bars run along the road, repeated across it. Wider apart than they
+   * are broad, and worn harder than the lines: every tyre on the street
+   * crosses them.
+   */
+  zebra: { bar: 0.5, gap: 0.72, length: 3.0, wear: 2.1 },
   /** The stop line stands this far back from the crossing. */
   stopBack: 1.2,
   /** Parking bays: the T at each bay end, and the bay length. */

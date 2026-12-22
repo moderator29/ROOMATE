@@ -6,7 +6,12 @@
  */
 
 import { DEEP_END_LOT, MARKET_ROW } from '@roomate/content';
-import { facingRadians, generateDistrict, type BuildingRecord } from '@roomate/world';
+import {
+  facingRadians,
+  generateDistrict,
+  type BuildingRecord,
+  type DressingRecord,
+} from '@roomate/world';
 
 const GENERATED = generateDistrict(MARKET_ROW);
 
@@ -29,11 +34,30 @@ const atClubKerb = (x: number, z: number): boolean =>
   Math.abs(x - CLUB_LOT.entrance.x) < CLUB_KERB.along &&
   Math.abs(z - CLUB_LOT.entrance.z) < CLUB_KERB.across;
 
+/**
+ * The Late Shelf's delivery, stood at the kerb between the shop and Number
+ * 14: the near thing on the road side of the first view down the Row. Gives
+ * its place up to a car of the player's own (`parkedClearOf`).
+ */
+const ROW_DELIVERY: DressingRecord = {
+  id: 'late-shelf-delivery',
+  kind: 'car',
+  x: -24.2,
+  z: 20.65,
+  rotationY: Math.PI / 2,
+  scale: 1,
+  colour: GENERATED.def.palette.trim,
+  bay: 'loading',
+};
+
 export const MARKET_ROW_LAYOUT = {
   ...GENERATED,
-  dressing: GENERATED.dressing.filter(
-    (item) => item.kind === 'stall' || (item.kind === 'car' && !atClubKerb(item.x, item.z)),
-  ),
+  dressing: [
+    ...GENERATED.dressing.filter(
+      (item) => item.kind === 'stall' || (item.kind === 'car' && !atClubKerb(item.x, item.z)),
+    ),
+    ROW_DELIVERY,
+  ],
 };
 
 /** The landmark id of the player's own building, written down once. */

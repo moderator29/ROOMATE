@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { CITY_PASSERS, MARKET_ROW, MARKET_ROW_MARKET, SNOW_CREW, WEATHERS } from '@roomate/content';
 import { outOfBlocks, type CrowdPerson } from '@roomate/sim';
 import { crowdGroundFor, generateDistrict } from '@roomate/world';
-import { createPassers } from './passers.ts';
+import { createPassers, roundPlayer } from './passers.ts';
 
 const layout = generateDistrict(MARKET_ROW);
 const ground = crowdGroundFor(layout, MARKET_ROW_MARKET);
@@ -199,4 +199,30 @@ describe('passers-by in the weather', () => {
     expect(wet.windows).toBe(0);
     expect(wet.inward).toBeGreaterThan(dry.inward + CITY_PASSERS.rainInM * 0.5);
   }, 30_000);
+});
+
+describe('the player on the pavement', () => {
+  it('is walked round, by somebody coming straight at him as well', () => {
+    const player = { x: 0, z: 0 };
+    let before: { readonly x: number; readonly z: number } | null = null;
+    for (let x = -4; x <= 4; x += 0.05) {
+      const at = roundPlayer(player, x, 0.1, 1, 0);
+      expect(Math.hypot(at.x, at.z)).toBeGreaterThan(0.7);
+      /* Eased: never a sideways jump. */
+      if (before !== null) expect(Math.abs(at.z - before.z)).toBeLessThan(0.06);
+      before = at;
+    }
+  });
+
+  it('has people on his own street at ten at night', () => {
+    let near = 0;
+    let frames = 0;
+    walk(22, 20, (people) => {
+      near += people.filter(
+        (p) => Math.abs(p.z - viewer.z) < 18 && Math.abs(p.x - viewer.x) < 45,
+      ).length;
+      frames += 1;
+    });
+    expect(near / frames).toBeGreaterThan(8);
+  });
 });

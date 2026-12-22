@@ -6,15 +6,17 @@ import { worktreePort } from './tools/dev/worktree.ts';
  * The playing sizes, the phone held upright first: that is how the game is
  * played (the founder, 21 December 2026). Sideways, tablet and desktop all
  * stay good. Every `*-shots.spec.ts` in this repository photographs whatever
- * is in this list; `upright.spec.ts` adds the small phone and the upright
- * tablet for itself.
+ * is in this list; `upright.spec.ts` sets its own upright sizes and runs in
+ * the first project only.
  *
  * The mid-tier mobile profile stands in for the 2021 Android reference phone.
  */
 export const SCREEN_SIZES = [
   { name: 'phone-upright', width: 390, height: 844 },
+  { name: 'phone-upright-small', width: 360, height: 740 },
   { name: 'phone', width: 844, height: 390 },
   { name: 'phone-small', width: 780, height: 360 },
+  { name: 'tablet-upright', width: 820, height: 1180 },
   { name: 'tablet', width: 1180, height: 820 },
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;

@@ -126,6 +126,33 @@ test('the day can be driven from the keyboard', async ({ page }) => {
   await expect(dial).toHaveAttribute('aria-valuetext', /07:00, Move in/);
 });
 
+test('the fridge opens, the pot goes, and the fridge shuts', async ({ page }) => {
+  const said = await open(page);
+  const key = page.getByTestId('site-fridge');
+  const inside = page.getByRole('group', { name: 'Inside the fridge' });
+  await expect(key).toHaveAccessibleName('Open the fridge');
+  await key.focus();
+  await page.keyboard.press('Enter');
+  await expect(inside.getByText('Yours')).toBeVisible();
+  await expect(inside.getByText('It was like this when I got here.')).toBeVisible();
+  await expect(inside.getByText('Yours')).toHaveCount(0);
+  await expect(key).toHaveAccessibleName('Close the fridge');
+  await key.click();
+  await expect(key).toHaveAttribute('aria-expanded', 'false');
+  /* What was taken stays taken. */
+  await key.click();
+  await expect(inside.getByText('Yours')).toHaveCount(0);
+  expect(said).toEqual([]);
+});
+
+test('with less motion the whole rota is there, crossed out and noted', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const notes = page.locator('#s-day li > p:last-child');
+  await expect(notes).toHaveCount(6);
+  for (const note of await notes.all()) await expect(note).toHaveCSS('opacity', '1');
+});
+
 test('Play opens the game', async ({ page }) => {
   test.setTimeout(120_000);
   await open(page);

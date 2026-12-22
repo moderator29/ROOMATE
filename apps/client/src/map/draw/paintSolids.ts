@@ -308,14 +308,16 @@ function paintWindows(
     if (lit === undefined) return;
     ctx.fillStyle = night > 0.3 ? colour : MAP_NIGHT.window;
     ctx.fill(lit);
-    if (night < 0.3 || w * p.view.scale < 2.4) return;
-    /* A little of it gets into the wall round the glass. */
-    shining(ctx, () => {
-      ctx.globalAlpha = 0.2 * night;
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = Math.min(stepX - w, stepY - h) * 0.9;
-      ctx.stroke(lit);
-    });
+  });
+  if (night < 0.3 || w * p.view.scale < 2.8) return;
+  /* A little of it gets into the wall round the glass. */
+  const [warm] = lights;
+  if (warm === undefined) return;
+  shining(ctx, () => {
+    ctx.globalAlpha = 0.22 * night;
+    ctx.strokeStyle = ROOM_LIGHTS[1];
+    ctx.lineWidth = Math.min(stepX - w, stepY - h) * 0.9;
+    ctx.stroke(warm);
   });
 }
 

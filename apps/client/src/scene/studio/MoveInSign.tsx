@@ -10,6 +10,7 @@ import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from 'three';
 import { STAGE_HOME } from '@roomate/content';
 import { useCalm } from './calm.ts';
 import { setMaterial } from './moveInMaterial.ts';
+import { signText } from './signLines.ts';
 
 const { sign } = STAGE_HOME;
 const [WIDE, TALL, DEEP] = sign.size;
@@ -29,13 +30,23 @@ function draw(paper: CanvasTexture, says: string): void {
   const face = `'Mona Sans', system-ui, sans-serif`;
   pen.font = `650 ${String(Math.round(height * 0.17))}px ${face}`;
   pen.fillText(sign.says, width / 2, height * 0.24);
-  /* As large as the paper takes: a short name fills it, a long one still fits. */
-  let size = height * 0.52;
-  pen.font = `800 ${String(Math.round(size))}px ${face}`;
-  const across = pen.measureText(says).width;
-  if (across > width * 0.86) size *= (width * 0.86) / across;
-  pen.font = `800 ${String(Math.round(size))}px ${face}`;
-  pen.fillText(says, width / 2, height * 0.62);
+  /* The typeface's narrow cut, where the browser can set it: larger letters in the same width. */
+  const set = (px: number, narrow: boolean): void => {
+    if ('fontStretch' in pen) pen.fontStretch = narrow ? 'condensed' : 'normal';
+    pen.font = `800 ${String(px)}px ${face}`;
+  };
+  const narrow = says.length > 9;
+  set(100, narrow);
+  const { lines, size } = signText(
+    says,
+    width / height,
+    (line) => pen.measureText(line).width / 100,
+  );
+  set(Math.round(size * height), narrow);
+  lines.forEach((line, row) => {
+    pen.fillText(line, width / 2, height * (0.63 + (row - (lines.length - 1) / 2) * size * 0.98));
+  });
+  if ('fontStretch' in pen) pen.fontStretch = 'normal';
   paper.needsUpdate = true;
 }
 

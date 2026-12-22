@@ -7,7 +7,7 @@ const { run, boxes, wall, door } = STAGE_HOME;
 const tail = 0.55;
 const tailHalf = 0.13;
 
-const comingIn = (): HallWalk => new HallWalk(run.from, Math.PI / 2, true);
+const comingIn = (): HallWalk => new HallWalk(run.from, -Math.PI / 2, true);
 
 function until(walk: HallWalk, done: () => boolean, frame = 1 / 60): number {
   let seconds = 0;
@@ -22,9 +22,14 @@ describe('crossing the hall', () => {
   it('is through the door and readable within 400 ms, and on his mark within the second', () => {
     const walk = comingIn();
     walk.go(run.inBy, true);
-    expect(until(walk, () => walk.x > 0.45)).toBeLessThan(0.4);
-    const rest = until(walk, () => walk.arrived());
-    expect(rest).toBeLessThan(0.8);
+    /* All of him inside an upright phone's right-hand edge, a metre off at the wall. */
+    const seen = until(walk, () => walk.x + 0.24 < 1);
+    expect(seen).toBeLessThan(0.32);
+    const rest = until(walk, () => {
+      expect(walk.x + 0.24, 'he goes out of the picture again').toBeLessThan(1);
+      return walk.arrived();
+    });
+    expect(rest).toBeLessThan(0.7);
     expect(Math.hypot(walk.x, walk.z)).toBeLessThan(0.03);
   });
 

@@ -126,12 +126,12 @@ export const STAGE_VIBES: Readonly<Record<PersonalityId, StageAct>> = {
   chill: { clip: 'shrug', seconds: 1.7, face: 'happy' },
   /* He leaves a trail, and has just found the end of it. */
   messy: { clip: 'sock-sniff', seconds: 2.6, face: 'disgusted' },
-  /* Three jobs, two paws, one phone. */
-  hustler: { clip: 'phone-type', seconds: 2.4, face: 'scheming' },
+  /* You look like somebody who needs a fourth job. */
+  hustler: { clip: 'pose-wink', seconds: 1.6, face: 'scheming' },
   /* Awake at three, and there is a tune in it. */
-  nightowl: { clip: 'dance-groove', seconds: 2.6, face: 'sleepy' },
-  /* You. The rota. Now. */
-  bossy: { clip: 'argue-point', seconds: 1.9, face: 'deadpan' },
+  nightowl: { clip: 'broom-guitar', seconds: 2.8, face: 'happy' },
+  /* He has written the rota. He is waiting. */
+  bossy: { clip: 'pose-arms-folded', seconds: 2.2, face: 'deadpan' },
 };
 
 /** His name has gone up on the wall: he approves of it. */

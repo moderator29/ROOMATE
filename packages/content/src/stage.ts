@@ -165,6 +165,18 @@ export const STAGE_HOME = {
     at: [0, 1.22, 0.2] as const,
     angle: 0.13,
   },
+  /**
+   * A little from beside the lens into the doorway, for him alone: with only
+   * the stairs' light behind him, the side of him we see came in black. It is
+   * narrow, so it has let go of him by the time he is on his mark.
+   */
+  arriving: {
+    colour: '#ffe1c0',
+    from: [0.1, 1.5, 3.4] as const,
+    at: [0.95, 0.75, -1.6] as const,
+    angle: 0.15,
+    strength: 2.6,
+  },
   /** What moves in the hall besides him. Metres, seconds and radians. */
   alive: {
     dust: {
@@ -190,11 +202,14 @@ export const STAGE_HOME = {
    * Metres, seconds and radians.
    */
   run: {
-    from: [0.05, -2.14] as const,
-    /** Along the landing, square through the doorway so his tail clears it, then to his mark. */
+    from: [1.88, -2.06] as const,
+    /**
+     * Off the foot of the stairs and slantwise through the doorway to his
+     * mark. From this side he only ever comes further into an upright phone's
+     * picture; from the other he crossed the doorway and out past its edge.
+     */
     inBy: [
-      [0.84, -2.08],
-      [0.85, -1.2],
+      [0.86, -1.62],
       [0, 0],
     ] as const,
     outBy: [

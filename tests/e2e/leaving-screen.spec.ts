@@ -157,7 +157,5 @@ test('leaving play never saves an older day over a newer one', async ({ page }, 
   const days = await page.evaluate<number[]>('window.__days');
   expect(days.length, 'the flat saved as he left').toBeGreaterThan(before);
   expect(days.at(-1), 'the day was running').toBeGreaterThan(days[0] ?? 0);
-  expect(days, 'an older day was saved over a newer one').toEqual(
-    [...days].sort((a, b) => a - b),
-  );
+  expect(days, 'an older day was saved over a newer one').toEqual([...days].sort((a, b) => a - b));
 });

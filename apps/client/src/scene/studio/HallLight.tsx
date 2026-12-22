@@ -18,7 +18,7 @@ import {
 } from 'three';
 import { CHARACTER_LIGHT, STAGE_HOME, type CharacterId } from '@roomate/content';
 
-const { light, onHim, lightFor, face } = STAGE_HOME;
+const { light, onHim, lightFor, face, arriving } = STAGE_HOME;
 const { ambient, key, rim, kicker } = onHim;
 
 /** How quickly the lights follow a change of raccoon, in reciprocal seconds. */
@@ -66,6 +66,7 @@ export function HallLight({
   const [first] = useState(() => amountsFor(characterId));
   const past = useTarget([0, 0.45, 0.1]);
   const head = useTarget(face.at);
+  const doorway = useTarget(arriving.at);
   useFrame((_, delta) => {
     const want = amountsFor(characterId);
     [sky, front, edge, cool, soft].forEach((one, i) => {
@@ -101,6 +102,15 @@ export function HallLight({
         target={head}
         color={face.colour}
         angle={face.angle}
+        penumbra={1}
+        decay={0}
+      />
+      <spotLight
+        position={arriving.from}
+        target={doorway}
+        color={arriving.colour}
+        intensity={arriving.strength}
+        angle={arriving.angle}
         penumbra={1}
         decay={0}
       />

@@ -209,18 +209,11 @@ function hoursOf(place: string | null): Pick<CrowdStation, 'opens' | 'closes'> {
 /**
  * The keeper of a counter, standing behind it.
  *
- * `behind` is how far past the standing point the counter's own far side
- * is: a pace for a doorway, the counter's depth and a body for a stall.
- * The venue table already names every keeper and gives them a look, so a
- * regular is data we have had all along and never put on the pavement.
+ * `at` is where they stand and `toward` who they look at. The venue table
+ * already names every keeper and gives them a look, so a regular is data we
+ * have had all along and never put on the pavement.
  */
-function keeperAt(
-  place: string | null,
-  x: number,
-  z: number,
-  facing: number,
-  behind: number,
-): { keeper?: CrowdKeeper } {
+function keeperAt(place: string | null, at: Spot, toward: Spot): { keeper?: CrowdKeeper } {
   if (place === null) return {};
   const venue = venueAt(place);
   if (venue === undefined) return {};
@@ -230,10 +223,10 @@ function keeperAt(
       name: venue.keeper.name,
       fur: venue.keeper.look.fur,
       outfit: venue.keeper.look.outfit,
-      x: x + Math.sin(facing) * behind,
-      z: z + Math.cos(facing) * behind,
+      x: at.x,
+      z: at.z,
       /* Facing back out at whoever is being served. */
-      facing: facing + Math.PI,
+      facing: Math.atan2(toward.x - at.x, toward.z - at.z),
     },
   };
 }
@@ -297,8 +290,9 @@ export const STREET_COUNTER = {
     width: 2.8,
     depth: 0.6,
     counter: { out: -1.32, along: 0 },
-    keeper: { out: -1.87, along: 0 },
-    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0 },
+    /* A shoulder to one side of each other, so neither hides the other from the street. */
+    keeper: { out: -1.87, along: -0.36 },
+    stand: { out: PAVEMENT_ROOM.wallM - ENTRANCE_OUT_M, along: 0.36 },
     /** From its middle back: the keeper's, and nobody else's. */
     behind: 0.6,
   },
@@ -701,10 +695,13 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
         ? {}
         : keeperAt(
             building.place,
-            outside === null ? x + Math.cos(facing) * BESIDE_DOOR_M : x,
-            outside === null ? z - Math.sin(facing) * BESIDE_DOOR_M : z,
-            facing,
-            outside === null ? 1.6 : Math.hypot(outside.keeper.x - x, outside.keeper.z - z),
+            outside?.keeper ?? {
+              x: x + Math.sin(inward) * 1.6 + Math.cos(inward) * BESIDE_DOOR_M,
+              z: z + Math.cos(inward) * 1.6 - Math.sin(inward) * BESIDE_DOOR_M,
+            },
+            outside === null
+              ? { x: x + Math.cos(inward) * BESIDE_DOOR_M, z: z - Math.sin(inward) * BESIDE_DOOR_M }
+              : { x, z },
           )),
     });
   }

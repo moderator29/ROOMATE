@@ -409,6 +409,15 @@
     animation: back var(--motion-smooth) var(--ease-enter);
   }
 
+  /* The stamp lands and the folder feels it. Two names, so that each page starts it again. */
+  .on .thudOne {
+    animation: thudOne 260ms var(--ease-smooth) 655ms;
+  }
+
+  .on .thudTwo {
+    animation: thudTwo 260ms var(--ease-smooth) 655ms;
+  }
+
   .on .stamp {
     animation: thump 420ms var(--ease-smooth) 480ms both;
   }
@@ -437,6 +446,26 @@
 @keyframes back {
   from {
     transform: translateX(-112%) rotate(-9deg);
+  }
+}
+
+@keyframes thudOne {
+  35% {
+    transform: translateY(4px) rotate(0.35deg);
+  }
+
+  70% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes thudTwo {
+  35% {
+    transform: translateY(4px) rotate(0.35deg);
+  }
+
+  70% {
+    transform: translateY(-1px);
   }
 }
 

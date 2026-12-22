@@ -115,7 +115,12 @@ export function LandlordFile(): React.JSX.Element {
           ))}
         </div>
 
-        <div className={styles.folder}>
+        <div
+          className={cx(
+            styles.folder,
+            blank ? null : at % 2 === 0 ? styles.thudOne : styles.thudTwo,
+          )}
+        >
           <span className={styles.under} aria-hidden="true" />
           <div
             key={at}

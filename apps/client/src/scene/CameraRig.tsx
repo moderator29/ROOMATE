@@ -225,6 +225,8 @@ interface CameraRigProps {
    * (`roomFrame.ts`).
    */
   readonly rooms?: readonly RoomSpan[] | undefined;
+  /** Indoors, how high the ceiling is, in metres: the lens stays under it. */
+  readonly ceilingY?: number | undefined;
 }
 
 export function CameraRig({
@@ -237,6 +239,7 @@ export function CameraRig({
   indoors = false,
   blockers,
   rooms,
+  ceilingY = INTERIOR_KIT.ceiling,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
@@ -626,7 +629,7 @@ export function CameraRig({
         const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
         const wantedArm = (low.closeArm + (low.roomArm - low.closeArm) * share) * easedPush.current;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
-        const arm = indoorArm(wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
+        const arm = indoorArm(wantedArm, ceilingY, pitch, low.aimHeight);
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
         perfStats.cameraArm = arm;
         perfStats.cameraArmWanted = wantedArm;
@@ -882,8 +885,7 @@ export function CameraRig({
       perfStats.cameraFov = fov;
       camera.updateMatrixWorld();
       measureBox(camera, t[0], t[2], size.width, size.height, perfStats.playerBox);
-      perfStats.roomShare =
-        room === undefined ? -1 : roomShare(camera, room, 0, INTERIOR_KIT.ceiling);
+      perfStats.roomShare = room === undefined ? -1 : roomShare(camera, room, 0, ceilingY);
     }
   });
 

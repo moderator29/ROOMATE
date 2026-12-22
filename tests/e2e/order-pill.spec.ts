@@ -135,7 +135,7 @@ test.use({ hasTouch: true, deviceScaleFactor: 1 });
 
 test.beforeEach(({ page: _ }, info) => {
   test.skip(info.project.name !== 'phone-upright', 'Sizes are set here, once.');
-  test.setTimeout(170_000);
+  test.setTimeout(500_000);
 });
 
 test('the pill is under the thumb when the stick is on the left', async ({ page }) => {

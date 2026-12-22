@@ -18,8 +18,8 @@ import { type Material, Mesh, type Object3D, Plane, Vector3 } from 'three';
 
 export interface BedClip {
   readonly plane: Plane;
-  /** Shared materials swapped for his own copies while he is in bed. */
-  readonly swapped: Map<Mesh, Material | Material[]>;
+  /** Shared materials swapped for his own copies while he is in bed: what was there, and what was put. */
+  readonly swapped: Map<Mesh, { was: Material | Material[]; put: Material | Material[] }>;
   /** His own materials that carry the plane. */
   readonly clipped: Set<Material>;
 }
@@ -51,9 +51,13 @@ export function clipUnder(root: Object3D, bed: BedClip): void {
     const list = Array.isArray(was) ? was : [was];
     if (list.every((m) => bed.clipped.has(m))) return;
     const mine = list.map((m) => own(m, bed));
-    if (mine.some((m, i) => m !== list[i]) && !bed.swapped.has(mesh)) bed.swapped.set(mesh, was);
     for (const m of mine) clip(m, bed);
-    mesh.material = Array.isArray(was) ? mine : (mine[0] ?? was);
+    const put = Array.isArray(was) ? mine : (mine[0] ?? was);
+    if (mine.some((m, i) => m !== list[i])) {
+      /* The first thing it wore is what goes back; a later copy of a copy is only ours to drop. */
+      bed.swapped.set(mesh, { was: bed.swapped.get(mesh)?.was ?? was, put });
+    }
+    mesh.material = put;
   });
 }
 
@@ -76,9 +80,19 @@ export function releaseBedClip(bed: BedClip): void {
   for (const m of bed.clipped) {
     m.clippingPlanes = [];
     m.needsUpdate = true;
-    if (m.userData['bedCopy'] === true) m.dispose();
   }
   bed.clipped.clear();
-  for (const [mesh, was] of bed.swapped) mesh.material = was;
+  for (const [mesh, { was, put }] of bed.swapped) {
+    /*
+     * Only if it still wears what was put on it. A mesh given a material of
+     * its own since (the rig's, when the model arrived with him already in
+     * bed) keeps that one: put back, the older one was the see-through copy
+     * a late model fades in with, and he got up invisible.
+     */
+    if (mesh.material === put) mesh.material = was;
+    for (const m of Array.isArray(put) ? put : [put]) {
+      if (m.userData['bedCopy'] === true && m.userData['ownedByRig'] !== true) m.dispose();
+    }
+  }
   bed.swapped.clear();
 }

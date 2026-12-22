@@ -292,3 +292,29 @@ button.row {
     min-height: 100svh;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .porch {
+    padding-top: 48px;
+    padding-bottom: 32px;
+  }
+
+  .wrap {
+    gap: 66px;
+  }
+
+  .row {
+    min-height: 48px;
+  }
+
+  .note {
+    min-height: 1.4em;
+    margin: 10px 0 12px;
+  }
+
+  .input,
+  .join {
+    height: 54px;
+    min-height: 54px;
+  }
+}

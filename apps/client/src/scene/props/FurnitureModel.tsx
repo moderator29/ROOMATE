@@ -11,6 +11,7 @@
  * drawn as modules side by side, each fitted to its share of the run.
  */
 
+import { bedMounted } from '../sleptIn.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
@@ -33,9 +34,9 @@ import {
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { takeCutaway } from './materials.ts';
+import { takeSeat } from '../seatDent.ts';
 import { watchForeground } from '../camera/foregroundFade.ts';
 import { hangsOnWall } from './wallMounts.ts';
-import { takePresses } from './seatPress.ts';
 
 const DEG = Math.PI / 180;
 
@@ -64,7 +65,7 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
     if (tall) for (const material of list) takeCutaway(material);
-    if (soft) for (const material of list) takePresses(material);
+    if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (by !== null) material.color.multiply(by);
@@ -82,6 +83,8 @@ interface FurnitureModelProps {
   readonly model: FurnitureModel;
   /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
   readonly fadeSeconds?: number;
+  /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
+  readonly level?: 0 | 1;
 }
 
 /**
@@ -116,13 +119,20 @@ export function FurnitureModelView({
   object,
   model,
   fadeSeconds,
+  level = 0,
 }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
+    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
+    if (level === 1 && object.kind === 'pendant-lamp') {
+      copy.traverse((child) => {
+        child.castShadow = false;
+      });
+    }
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
@@ -165,6 +175,8 @@ export function FurnitureModelView({
     object.width,
     object.height,
     object.depth,
+    object.kind,
+    level,
   ]);
 
   const fading = useMemo(
@@ -264,6 +276,12 @@ export function FurnitureModelView({
     elevation,
     hung,
   ]);
+
+  /* A bed somebody got out of is still that bed when its model is mounted again. */
+  useEffect(
+    () => (root.current === null ? undefined : bedMounted(object.id, root.current)),
+    [object.id, placed],
+  );
 
   return (
     <group

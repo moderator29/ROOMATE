@@ -1,6 +1,5 @@
 /** The end of the page: the links, the motto, and the mark from edge to edge. */
 
-import { useState } from 'react';
 import { BRAND, FOOTER } from '../copy/landing.ts';
 import { RoomateMark } from '../brand/RoomateMark.tsx';
 import { lessMotion } from '../day/useScene.ts';
@@ -10,7 +9,6 @@ import styles from './footer.module.css';
 const MARK_HEIGHT = 213;
 
 export function Footer(): React.JSX.Element {
-  const [twist, setTwist] = useState(false);
   return (
     <footer className={styles.footer} data-testid="site-footer">
       <nav className={styles.columns} aria-label={FOOTER.label}>
@@ -28,17 +26,9 @@ export function Footer(): React.JSX.Element {
             </ul>
           </div>
         ))}
-        <button
-          type="button"
-          className={styles.motto}
-          aria-expanded={twist}
-          onClick={() => {
-            setTwist(!twist);
-          }}
-        >
-          {BRAND.motto}
-          <span hidden={!twist}>{BRAND.mottoTwist}</span>
-        </button>
+        <p className={styles.motto}>
+          {BRAND.motto} <span>{BRAND.mottoTwist}</span>
+        </p>
       </nav>
       <RoomateMark height={MARK_HEIGHT} label={BRAND.markLabel} className={styles.mark} />
       <div className={styles.base}>

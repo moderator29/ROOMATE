@@ -19,6 +19,7 @@
 
 import {
   Color,
+  DataTexture,
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
@@ -235,6 +236,10 @@ export function surfaceMaterial(
   return material;
 }
 
+/** One white pixel: a map that changes nothing. */
+const PLAIN = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+PLAIN.needsUpdate = true;
+
 /**
  * A material wearing maps made in code (the kit's brick), projected in
  * world metres the same way the baked sets are, so a wall built from many
@@ -252,6 +257,9 @@ export function projectedMaterial(
     vertexColors: options.vertexColors ?? false,
     map: maps.color,
     normalMap: maps.normal,
+    /* These say nothing here. They are worn so that it shares the baked sets' shader. */
+    roughnessMap: PLAIN,
+    aoMap: PLAIN,
   });
   const strength = options.normalScale ?? 1;
   material.normalScale.set(strength, strength);

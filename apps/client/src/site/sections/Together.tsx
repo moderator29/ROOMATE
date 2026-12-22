@@ -1,21 +1,21 @@
 /**
  * Six in the evening: the rent.
  *
- * The share is the biggest thing on the page and the flatmates stand in
- * front of it. They turn up one at a time and it is split again for each,
- * from all of it down to a fifth; the last place is yours. Ask one for the money and it ducks, with a reason, and the
- * number goes up for whoever is left. It ends where the game does: the rent
- * is 1,200 coins and you are the one who pays it.
+ * The four of them behind the kitchen table, the bill on it, and the jar.
+ * Ask one for the money and he shrugs, a moth leaves the jar, and he sinks
+ * behind the table; the bill is split between whoever is left. When all four
+ * have gone under, somebody else stands up. It ends where the game does: the
+ * rent is 1,200 coins and you are the one who pays it.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { vars } from '../../ui/style.ts';
 import { useSiteAccount } from '../account/siteAccount.ts';
 import { RENT_COINS, TOGETHER } from '../copy/story.ts';
-import { CAST_CUT, YOU } from '../media/landingPictures.ts';
-import { lessMotion } from '../day/useScene.ts';
+import { CAST_CUT } from '../media/landingPictures.ts';
 import { useInView } from '../useInView.ts';
+import { RentJar } from './RentJar.tsx';
 import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import { useCount } from './useCount.ts';
@@ -23,32 +23,64 @@ import styles from './together.module.css';
 
 /** The whole flat: four flatmates and you. */
 const EVERYBODY = TOGETHER.friends.length + 1;
-/** They turn up one by one, and the share drops each time. */
-const TURN_UP_MS = 380;
+
+/** Long enough to read the last excuse before anybody else speaks. */
+const LAST_WORD_MS = 2300;
+
+/** How long a shrug is held when nothing is allowed to travel. */
+const SHRUG_MS = 1100;
+
+/** He looks up once by himself, so everybody can see that they answer. */
+const GLANCES = 'freeloader';
+
+/** Where each stands behind the table: across it in per cent, and how far back, as a share of his height. */
+const PLACE: Readonly<Record<string, readonly [number, number]>> = {
+  bosslady: [21, 0.13],
+  freeloader: [43, 0],
+  boss: [62, 0.15],
+  nightowl: [81, 0.01],
+};
 
 export function Together(): React.JSX.Element {
   /** Who has been asked, in order. */
   const [asked, setAsked] = useState<readonly string[]>([]);
+  /** How often anybody has been, so the moth knows. */
+  const [times, setTimes] = useState(0);
   const [ref, seen] = useInView<HTMLDivElement>('0px 0px -20% 0px');
   const signedIn = useSiteAccount((s) => s.status === 'signedIn');
   const openCard = useSiteAccount((s) => s.openCard);
-  const [here, setHere] = useState(() => (lessMotion() ? EVERYBODY : 1));
+  /** Whoever is still pretending, and you. */
+  const paying = EVERYBODY - asked.length;
+  const nobody = paying === 1;
+  /** The last one has had his say, and the Landlord is up. */
+  const [heard, setHeard] = useState(false);
+  const alone = nobody && heard;
   useEffect(() => {
-    if (!seen || here === EVERYBODY) return;
-    const next = window.setTimeout(() => {
-      setHere(here + 1);
-    }, TURN_UP_MS);
+    if (!nobody) return undefined;
+    const timer = window.setTimeout(() => {
+      setHeard(true);
+    }, LAST_WORD_MS);
     return () => {
-      window.clearTimeout(next);
+      window.clearTimeout(timer);
+      setHeard(false);
     };
-  }, [seen, here]);
-  const settled = here === EVERYBODY;
-  /** Whoever has turned up and is still pretending, and you. */
-  const paying = here - asked.length;
+  }, [nobody]);
+  /** Whoever was asked last, until he ducks: with less motion this is what holds the shrug. */
+  const [shrugs, setShrugs] = useState<string | null>(null);
+  useEffect(() => {
+    if (shrugs === null) return undefined;
+    const timer = window.setTimeout(() => {
+      setShrugs(null);
+    }, SHRUG_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [shrugs]);
+  const first = useRef<HTMLButtonElement>(null);
   const share = RENT_COINS / paying;
   const count = useCount(share);
   const last = TOGETHER.friends.find((friend) => friend.id === asked.at(-1));
-  const said = settled && paying === 1 ? TOGETHER.alone : (last?.excuse ?? TOGETHER.theory);
+  const from = alone || last === undefined ? 50 : (PLACE[last.id]?.[0] ?? 50);
 
   return (
     <section
@@ -56,84 +88,123 @@ export function Together(): React.JSX.Element {
       className={cx(shared.section, shared.dusk, styles.together)}
       aria-labelledby="together-title"
     >
-      <div className={cx(shared.inner, styles.scene)} data-scene="">
-        <div className={styles.top}>
+      <div ref={ref} className={cx(styles.scene, seen && styles.on)} data-scene="">
+        <span className={styles.sun} aria-hidden="true" />
+        <div className={styles.words}>
           <SectionHead id="together-title" title={TOGETHER.title} className={styles.head} />
-          <p className={styles.lede}>{TOGETHER.lede}</p>
-        </div>
-
-        <div ref={ref} className={styles.table}>
-          <p
-            className={styles.share}
-            aria-live={settled ? 'polite' : 'off'}
-            data-testid="site-rent-share"
-          >
-            <span
-              ref={count}
-              className={styles.number}
-              style={vars({ '--digits': String(String(share).length) })}
-            />
-            <span className={styles.each}>
-              {settled && paying === 1 ? TOGETHER.yours : TOGETHER.each}
-            </span>
-          </p>
-          <ul className={styles.friends} aria-label={TOGETHER.friendsLabel}>
-            {TOGETHER.friends.map((friend, index) => {
-              const ducked = asked.includes(friend.id);
-              return (
-                <li key={friend.id} style={vars({ '--i': String(index) })}>
-                  <button
-                    type="button"
-                    className={cx(
-                      styles.friend,
-                      seen && index < here && styles.here,
-                      ducked && styles.ducked,
+          <div className={styles.says} role="status">
+            {last === undefined ? (
+              <p className={styles.lede}>{TOGETHER.lede}</p>
+            ) : (
+              <div
+                key={alone ? 'alone' : last.id}
+                className={styles.bubble}
+                style={vars({ '--from': `${String(from)}%` })}
+              >
+                <p>{alone ? TOGETHER.alone : last.excuse}</p>
+                <span className="site-visually-hidden">
+                  {share} {nobody ? TOGETHER.yours : TOGETHER.each}
+                </span>
+                {alone ? (
+                  <div className={styles.keys}>
+                    <button
+                      type="button"
+                      className={styles.key}
+                      onClick={() => {
+                        setAsked([]);
+                        first.current?.focus({ preventScroll: true });
+                      }}
+                      data-testid="site-together-again"
+                    >
+                      {TOGETHER.again}
+                    </button>
+                    {signedIn ? null : (
+                      <button
+                        type="button"
+                        className={styles.key}
+                        onClick={() => {
+                          openCard('signup');
+                        }}
+                        data-testid="site-together-create"
+                      >
+                        {TOGETHER.invite}
+                      </button>
                     )}
-                    disabled={!settled}
-                    aria-pressed={ducked}
-                    aria-label={friend.name}
-                    onClick={() => {
-                      setAsked(
-                        ducked ? asked.filter((id) => id !== friend.id) : [...asked, friend.id],
-                      );
-                    }}
-                    data-testid={`site-rent-${friend.id}`}
-                  >
-                    <img src={CAST_CUT(friend.id)} alt="" loading="lazy" decoding="async" />
-                  </button>
-                </li>
-              );
-            })}
-            <li
-              className={cx(
-                styles.you,
-                settled && styles.here,
-                settled && paying === 1 && styles.alone,
-              )}
-              style={vars({ '--i': String(TOGETHER.friends.length) })}
-            >
-              <img src={YOU} alt="" loading="lazy" decoding="async" />
-              <span>{TOGETHER.you}</span>
-            </li>
-          </ul>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className={styles.foot}>
-          <p className={styles.said} role="status">
-            <span key={said}>{said}</span>
+        <ul className={styles.cast} aria-label={TOGETHER.friendsLabel}>
+          {TOGETHER.friends.map((friend, index) => {
+            const gone = asked.includes(friend.id);
+            const [at, back] = PLACE[friend.id] ?? [50, 0];
+            return (
+              <li
+                key={friend.id}
+                className={cx(styles.place, back > 0.1 && styles.behind)}
+                style={vars({
+                  '--at': `${String(at)}%`,
+                  '--back': String(back),
+                  '--i': String(index),
+                })}
+              >
+                <button
+                  ref={index === 0 ? first : undefined}
+                  type="button"
+                  className={cx(
+                    styles.friend,
+                    gone && styles.gone,
+                    shrugs === friend.id && styles.shrugs,
+                    times === 0 && friend.id === GLANCES && styles.glances,
+                  )}
+                  aria-pressed={gone}
+                  aria-label={friend.name}
+                  onClick={() => {
+                    setTimes(times + 1);
+                    setShrugs(gone ? null : friend.id);
+                    setAsked(gone ? asked.filter((id) => id !== friend.id) : [...asked, friend.id]);
+                  }}
+                  data-testid={`site-rent-${friend.id}`}
+                >
+                  <img
+                    className={styles.stood}
+                    src={CAST_CUT(friend.id)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {seen ? (
+                    <img
+                      className={styles.shrug}
+                      src={CAST_CUT(friend.id, true)}
+                      alt=""
+                      decoding="async"
+                    />
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {seen ? (
+          <img
+            className={cx(styles.landlord, alone && styles.risen)}
+            src={CAST_CUT('landlord')}
+            alt=""
+            decoding="async"
+          />
+        ) : null}
+
+        <div className={styles.table}>
+          <p className={styles.bill} data-testid="site-rent-share">
+            <span className="site-visually-hidden">{share}</span>
+            <span ref={count} className={styles.number} aria-hidden="true" />{' '}
+            <span className={styles.each}>{nobody ? TOGETHER.yours : TOGETHER.each}</span>
           </p>
-          {signedIn ? null : (
-            <button
-              type="button"
-              className={shared.ghostKey}
-              onClick={() => {
-                openCard('signup');
-              }}
-              data-testid="site-together-create"
-            >
-              {TOGETHER.invite}
-            </button>
-          )}
+          <RentJar label={TOGETHER.jar} asked={times} className={styles.jar} />
         </div>
       </div>
     </section>

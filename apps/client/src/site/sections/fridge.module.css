@@ -336,7 +336,7 @@
 }
 
 .prints svg:nth-child(3) {
-  top: 78px;
+  top: 72px;
   right: 12px;
   opacity: 0.45;
   transform: rotate(-12deg);
@@ -610,5 +610,18 @@
 
   .magnets {
     bottom: 18px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fridge {
+    --room: 392px;
+    --plinth: 56px;
+  }
+
+  .prints {
+    top: 196px;
+    right: 26px;
+    scale: 0.8;
   }
 }

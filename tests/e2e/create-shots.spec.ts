@@ -64,7 +64,7 @@ async function openCreate(page: Page): Promise<string[]> {
 test.describe('the creator', () => {
   test.setTimeout(180_000);
 
-  test('stands in one panel at every playing size', async ({ page }, info) => {
+  test('fits every playing size', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
     const size = sizeOf(page);
@@ -127,7 +127,7 @@ test.describe('the creator', () => {
     info.annotations.push({ type: 'frame', description: size });
   });
 
-  test('dresses the raccoon the rows are set to', async ({ page }, info) => {
+  test('casts the raccoon the rows are set to', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
     test.skip(view.width !== 844, 'One size is enough to prove the controls work.');
@@ -136,21 +136,28 @@ test.describe('the creator', () => {
     const errors = await openCreate(page);
 
     // The dice hands back a different name every time it is pressed.
+    await page.getByRole('tab', { name: 'Name' }).click();
     const field = page.getByTestId('create-screen').locator('input').first();
     const before = await field.inputValue();
     await page.getByTestId('roll-name').click();
     await expect(field).not.toHaveValue(before);
 
     // A raccoon tap re-casts the hero, and the key it came from stays ringed.
-    const tiles = page.getByTestId('create-screen').locator('[aria-pressed]');
+    await page.getByRole('tab', { name: 'Who' }).click();
+    const tiles = page.getByTestId('cast-strip').locator('[aria-pressed]');
     const count = await tiles.count();
-    expect(count, 'the panel has no option tiles').toBeGreaterThan(20);
+    expect(count, 'the cast row has no raccoons to pick').toBeGreaterThan(8);
     await page.getByTestId('pedestal-freeloader').click();
     await expect(page.getByTestId('pedestal-freeloader')).toHaveAttribute('aria-pressed', 'true');
-    // An accessory tap puts it on, and the row names it.
-    await page.getByTestId('look-bucket-hat').click();
-    await expect(page.getByTestId('look-bucket-hat')).toHaveAttribute('aria-pressed', 'true');
-    // The new raccoon loads and is seated before the clothes go on.
+    // The gold key is never dead: with no name it opens Name and says why.
+    await page.getByRole('tab', { name: 'Name' }).click();
+    await field.fill('');
+    await page.getByRole('tab', { name: 'Vibe' }).click();
+    await page.getByTestId('start-button').click();
+    await expect(page.getByTestId('name-field')).toBeVisible();
+    await expect(page.getByTestId('create-screen').getByRole('alert')).toBeVisible();
+    await page.getByTestId('roll-name').click();
+    // The new raccoon loads and is seated.
     await page.waitForTimeout(10_000);
     await page.screenshot({ path: `${OUT}/create-dressed.png` });
 

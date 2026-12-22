@@ -42,18 +42,42 @@ That is 267 KB if every piece takes its whole allowance, so **not all can**: the
 - **The Freeloader's real arm**, as already ordered on the lane page (GRIP first).
 - **Its shelves are drawn flat**: jars, milk, a cake box, leftovers, the pot. Wanted as one render of the game's own fridge, open, stocked, straight on: 760 x 900 drawn, 120 KB, record line as above with "fridge" for "stairwell". The model is `kind: 'fridge'` (`kitchen.ts`); **what is inside it up close was not checked by this lane**, so look before promising it. The pot must be a piece of its own, because it is taken out.
 
-## Rent day, 18:00 (being rebuilt, placeholders for now)
+## The flat, 07:30 (a new photograph, before the other props)
 
-The green sofa again, four hours before it is carried out: the flatmates stand behind it, and duck when they are asked for the rent.
+With the clips off the page, the window into the flat is where the page shows the real game. Today's picture cannot be brought to 8 by crop or one even grade: the Bill-Payer's shirt and brow are burnt out, the light is evening brown on a morning page, the Gym Bro has his back to us, flat grey patches lie on the floor, and upright the lower half is empty floorboards.
 
-| Id             | What it is                                                                                                                  | Model                                                                                             | Drawn at               | KB      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------- | ------- |
-| `sofa-front`   | The flat's sofa, straight on, empty                                                                                         | `kind: 'sofa'`, id `sofa`                                                                         | 1100 x 400             | 60      |
-| `room-dusk`    | The living room wall behind it at 18:00 in winter, low light through the window. **A real frame, whole, with nobody in it** | The flat, `stills/FlatSet.tsx`                                                                    | 1920 wide, 828 upright | 150, 60 |
-| Four flatmates | Standing, front on, lit by that same window; and each one's ears alone, listening                                           | The Boss Lady, the Freeloader, the Boss, the Night Owl. Today's cut-outs are lit for another room | 300 x 435 each         | 25 each |
-| `landlord`     | In the doorway, one frame, for when everybody has ducked                                                                    | The Landlord                                                                                      | 260 x 420              | 30      |
+- **What it is:** the kitchen of Flat 3B on the same morning as the hero. Breakfast has gone, and three flatmates look at whoever is at the window, each with something to hide. A whole frame, staged like the hero, never pieced together.
+- **Upright 1:2, 1200x2400, composed for it, not cropped. Wide 16:9, 2880x1620.** Sizes as the hero's (640, 828, 1200; 1280, 1920, 2880), names `landing/flat-tall-<w>.webp`, `landing/flat-wide-<w>.webp`. 110 KB and 200 KB at most for the largest.
+- **Camera:** at the raccoons' eye height, outside the window looking in, 35 to 40 mm. No looking down on them.
+- **Light:** the hero's low sun, coming in through the window from the left and lying across the table and the floor, warm; the fridge's cold light as the second colour. Nothing lighter than 240 on a white shirt or white fur, and nothing brown over the whole room.
+- **Upright, per cent of the picture:** faces and hands x 8 to 92, y 30 to 58; nobody's back to us; the table's edge below them, y 58 to 78, with the empty cereal box and one bowl; floor or table only below y 78. The fridge at about x 50, y 20 to 45, and the cooker in view, because the page puts a key on each (`FLAT_SPOTS`); tell the landing lane where the fridge, the cooker and the table land.
+- **At the window first:** before anybody scrolls, only the middle of the room shows behind the glass, about x 25 to 60, y 38 to 56 upright. The Freeloader's face belongs there.
+- **Steam from the kettle and dust in the sunbeam** are welcome if the game draws them.
+- Record: as the hero's, in media's words, with the same fields.
 
-If the whole joke can be one real frame each way (all standing; all ducked), that is better than cut-outs. **Ask the landing lane before shooting this row**: the layout is not settled.
+## Rent day, 18:00 (the layout is settled: shoot it)
+
+The kitchen table at six in the evening. The four stand behind it, the bill and an empty jar on it. Ask one for the money: he shrugs and ducks behind the table, down to his eyes, and the bill goes up. When all four are down, the Landlord stands up. One low sun from the left, about 30 degrees above the table, warm; every shadow goes right and down.
+
+| Id                             | What it is                                                                                                   | Model                                                                          | Shape                           | KB      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------- | ------- |
+| `rent-jar`                     | The rent jar, empty but for one button; label facing out, blank or saying RENT. See-through, with its shadow | The flat's own jar                                                             | 480 x 640, cut out              | 30      |
+| `rent-table`                   | The front half of the kitchen table, seen from just above, bare, with the window's light across it           | The flat's own table                                                           | 1920 x 520; 860 x 560 upright   | 60, 40  |
+| `rent-wall`                    | The wall behind it with the window's light on it, nobody there. The upper left stays quiet, for the words    | The flat, `stills/FlatSet.tsx`                                                 | 1920 x 1200; 860 x 1240 upright | 80, 50  |
+| Four flatmates, two poses each | As today's `bosslady`, `freeloader`, `boss`, `nightowl` and their `-poked` files, same canvas and same feet  | Same poses, lit by this sun. The Boss Lady's second pose should be a shrug too | 768 x 1114, cut out             | 40 each |
+| `landlord`                     | One hand out for the money                                                                                   | Same pose, lit by this sun                                                     | 768 wide, cut out               | 40      |
+
+Kept drawn by the page: the bill (its number counts), the moth and the speech bubble.
+
+## Clips of the game moving (today's are a 5; these replace them)
+
+"Things that happen", at 15:00, scored 5 and its phone crop lost the joke. It came off the page and went back on the same day, 22 December: the founder asks for more scenes from inside the game, and these show the real one moving until better ones are filmed. Wanted, to replace it:
+
+- **Two or three clips of the real game, filmed upright for 390x844.** Composed for that shape, not cropped from a wider one.
+- **The joke is readable inside the first second,** with the sound off, and the last frame meets the first so it can loop.
+- **One subject each,** faces to the camera, nothing important in the bottom 90 px (the clock bar lies there) or the top 60.
+- 4 to 6 seconds, no interface, no sound track; H.264 MP4, 780x1688, 900 KB each at most, with its own first frame as a WebP poster of 60 KB at most.
+- Record line: what was staged for the clip, in media's words. It is never called gameplay footage (`copy/pictureWords.test.ts`).
 
 ## Early access and Questions, one night scene (not started)
 
@@ -65,7 +89,7 @@ One dark kitchen lit by the open fridge, and the door of the building with its b
 | ----- | ---------------- | ------------------------------------------------------------------------------------------------- |
 | 07:00 | Hero             | A staged photograph, one render. A few flakes over it are drawn by the page, off with less motion |
 | 10:00 | A day, in theory | The whole kitchen: fridge, shelves, food, the pot, notes, magnets, and the arm                    |
-| 18:00 | Rent day         | Flat orange. The cast are renders, lit for another room; "you" is an outline                      |
+| 18:00 | Rent day         | The wall, the table, the jar, the bill and the moth. The cast are renders, warmed by a filter     |
 | 20:00 | What is coming   | The blinds and the lights. The wall and window frames are pictures, retouched before the rule     |
 | 22:00 | News             | Everything in the table above, the stairs and the lamps                                           |
 | 23:30 | Early access     | The bell panel and the lamp. The wall is a picture, retouched before the rule                     |

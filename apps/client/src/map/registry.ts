@@ -7,7 +7,7 @@
  * join of `SEED_PLACES` and `DESTINATIONS` (`docs/design/MAP.md`).
  */
 
-import { INTERIORS, SEED_DISTRICT, TRAVEL_MODES } from '@roomate/content';
+import { INTERIORS, SEED_DISTRICT, THE_GREEN, TRAVEL_MODES } from '@roomate/content';
 import {
   ancestorOfKind,
   buildRegistry,
@@ -19,6 +19,7 @@ import {
   type RegistryInput,
 } from '@roomate/sim';
 import { districtDoors, districtStreets } from '@roomate/world';
+import { greenOrigin } from './greenGate.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 
 /** Every door the generator laid in Market Row, in district metres. */
@@ -71,7 +72,7 @@ export function playerPoint(
   local: { readonly x: number; readonly z: number } | null,
 ): CityPoint {
   if (kindOfId(place) === 'district' && local !== null) {
-    const origin = cityPointOf(REGISTRY.places, place);
+    const origin = place === THE_GREEN ? greenOrigin() : cityPointOf(REGISTRY.places, place);
     return { x: origin.x + local.x, z: origin.z + local.z };
   }
   const parts = place.split('/');

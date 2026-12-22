@@ -72,9 +72,6 @@ export const FLAT_SPOTS: Readonly<
 /** Who stands at the window before anybody has scrolled: this point of the room is behind the glass. */
 export const FLAT_FIRST = { wide: [36, 58], tall: [39, 46] } as const;
 
-/** The fifth of the rent: an outline of a raccoon, until somebody moves in. */
-export const YOU = `${AT}/you.webp`;
-
 /** The breakfast somebody ate. */
 export const BOWL = `${AT}/bowl.webp`;
 

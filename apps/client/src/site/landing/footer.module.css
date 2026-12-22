@@ -48,11 +48,10 @@
 }
 
 .motto {
-  composes: press from '../keys.module.css';
+  margin: 0;
   justify-self: end;
   align-self: start;
   max-width: 24ch;
-  min-height: 44px;
   font-size: var(--site-t-heading);
   font-weight: 700;
   line-height: 1.15;
@@ -62,18 +61,6 @@
 
 .motto span {
   color: var(--site-ink-soft);
-}
-
-.motto span:not([hidden]) {
-  display: block;
-  animation: say var(--motion-smooth) var(--ease-enter);
-}
-
-@keyframes say {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 
 .mark {
@@ -113,5 +100,41 @@
   .motto {
     grid-column: 1 / -1;
     justify-self: start;
+  }
+}
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .footer {
+    padding-top: 44px;
+  }
+
+  .columns {
+    gap: 16px 24px;
+  }
+
+  /* The small print is two words: they share a line. */
+  .columns > :nth-child(3) {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .columns > :nth-child(3) .columnTitle {
+    margin: 0;
+  }
+
+  .columns > :nth-child(3) ul {
+    display: flex;
+    gap: 22px;
+  }
+
+  .link {
+    font-size: 1.0625rem;
+  }
+
+  .mark {
+    width: 62%;
+    margin: 24px auto 12px;
   }
 }

@@ -6,13 +6,11 @@ import {
   Bell,
   Brush,
   ChefHat,
-  Coffee,
   Drama,
   Hand,
   Heart,
   House,
   MessageCircle,
-  Moon,
   Palette,
   Settings,
   Shirt,
@@ -44,7 +42,6 @@ import {
   Modal,
   NeedBar,
   NightCity,
-  OptionTile,
   Panel,
   PlayerListPanel,
   QuestCard,
@@ -246,18 +243,6 @@ const STATE_ROWS: readonly StateRow[] = [
     ),
   },
   {
-    id: 'tile',
-    render: (refused, testId) => (
-      <OptionTile
-        label="Hoodie"
-        art={<Shirt size={26} strokeWidth={2.4} />}
-        disabled={refused}
-        onClick={noop}
-        testId={testId}
-      />
-    ),
-  },
-  {
     id: 'field',
     render: (refused, testId) => (
       <Field
@@ -434,31 +419,6 @@ export function Gallery(): React.JSX.Element {
             { id: 'locked', label: 'Locked', disabled: true },
           ]}
         />
-        <div className={styles.grid}>
-          <OptionTile
-            label="Red hoodie"
-            selected
-            art={<Shirt size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Shades"
-            art={<Moon size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Mug"
-            note="120"
-            art={<Coffee size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Gold chain"
-            locked
-            art={<Sparkles size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-        </div>
       </Row>
 
       <Row title="Menu rows">

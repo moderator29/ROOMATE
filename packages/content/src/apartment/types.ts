@@ -57,7 +57,8 @@ export type FloorSurface =
 export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
 
 /** The interior kit's styles: `interior/styles.ts`. */
-export type InteriorStyleId = 'modern-home' | 'clinical';
+export type InteriorStyleId =
+  'modern-home' | 'clinical' | 'grocer' | 'hall' | 'bar' | 'hotel' | 'showroom';
 
 /**
  * One room of any interior, named by a plain string.
@@ -686,6 +687,8 @@ export interface InteriorDef {
    * `interior/styles.ts`, full-height walls and ceilings. Wins over `finish`.
    */
   readonly style?: InteriorStyleId;
+  /** Floor to ceiling in metres, on a style. Left out, the kit's own: a hall stands taller. */
+  readonly ceiling?: number;
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;

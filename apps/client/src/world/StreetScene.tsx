@@ -491,6 +491,7 @@ export function StreetScene({
   return (
     <>
       <Canvas
+        resize={{ offsetSize: true }}
         shadows={{ enabled: settings.shadows, type: PCFShadowMap }}
         dpr={[1, 2]}
         gl={{
@@ -678,6 +679,7 @@ export function StreetScene({
               ride={bikeRide}
               breathe={winter}
               snowCrew={winter}
+              putOut={MARKET_ROW_FRONTAGE.blocks}
             />
           </GroundProvider>
         </group>

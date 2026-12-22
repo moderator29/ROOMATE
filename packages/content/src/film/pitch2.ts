@@ -29,7 +29,6 @@
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { FilmKey } from '../city/film.js';
-import { MARKET_ROW_MARKET } from '../city/market.js';
 import { DEEP_END_FILM, DEEP_END_HALL } from '../nightlife/deepEndHall.js';
 import {
   boardingLineUp,
@@ -276,9 +275,9 @@ const HERO_CORNER: Pitch2Shot = {
 
 /* ------------------------------------------------------------- the market */
 
-/** The coffee cart on Market Row: its stand in the city, from the hall's front. */
+/** The coffee cart on Market Row where it stood when this was filmed, from the hall's front. */
 const MARKET_HALL = { x: 41, z: 11.55 } as const;
-const CART = MARKET_ROW_MARKET.stalls[1].stand;
+const CART = { x: -6, z: 7.3 } as const;
 const CART_X = MARKET_HALL.x + CART.x;
 const CART_Z = MARKET_HALL.z + CART.z;
 /** Where a customer stands at a stall: a pace out from its counter. */

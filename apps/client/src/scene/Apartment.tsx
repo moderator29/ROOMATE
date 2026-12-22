@@ -353,10 +353,9 @@ const LENS_OUT = 6;
 const BEYOND = '#7a6b5c';
 
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
-function roomCeiling(room: Footprint, colour: string, extra: PartExtra = {}): Part {
+function roomCeiling(room: Footprint, top: number, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
   const d = room.z[1] - room.z[0];
-  const top = INTERIOR_KIT.ceiling;
   return box(
     colour,
     [room.x[0] + w / 2, top + INTERIOR_KIT.ceilingSlab / 2, room.z[0] + d / 2],
@@ -667,7 +666,13 @@ const WholeInterior = memo(function WholeInterior({
   );
   const style: InteriorStyle | undefined =
     apartment.style === undefined ? undefined : INTERIOR_STYLES[apartment.style];
-  const heights = style === undefined ? LEGACY_HEIGHTS : KIT_HEIGHTS;
+  const heights = useMemo<WallHeights>(
+    () =>
+      style === undefined
+        ? LEGACY_HEIGHTS
+        : { ...KIT_HEIGHTS, full: apartment.ceiling ?? KIT_HEIGHTS.full },
+    [style, apartment.ceiling],
+  );
   const swap = useMemo(
     () => interiorSwap(apartment.id, apartment.style),
     [apartment.id, apartment.style],
@@ -747,7 +752,7 @@ const WholeInterior = memo(function WholeInterior({
       // room is lit by its glazing, its downlights and its lamps, not
       // left in the shade of the slab over it.
       for (const room of visible) {
-        flat.push(roomCeiling(room, PROPS.applianceWhite, { surface: 'floor' }));
+        flat.push(roomCeiling(room, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
       }
       /*
        * The lens stands south-east of him, and in a room on those two sides
@@ -770,7 +775,7 @@ const WholeInterior = memo(function WholeInterior({
       // building reads as storeys rather than open-topped boxes.
       for (const room of visible) {
         if (room === focusRoom || inFrontOf(room, focusRoom)) continue;
-        flat.push(roomCeiling(room, CEILING.colour));
+        flat.push(roomCeiling(room, heights.full, CEILING.colour));
       }
     }
     const floorAndCeiling = placeParts(flat, world);

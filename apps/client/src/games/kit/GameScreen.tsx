@@ -328,6 +328,7 @@ export function GameScreen<State, Event>({
           }
         >
           <Canvas
+            resize={{ offsetSize: true }}
             className={cx(styles.canvas, stage !== 'loading' && styles.shown)}
             dpr={[1, 2]}
             shadows="percentage"

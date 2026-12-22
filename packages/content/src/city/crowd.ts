@@ -483,7 +483,7 @@ export const CROWD = {
      */
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
-    settlePasses: 8,
+    settlePasses: 12,
     /**
      * A gap this close to whole is whole. Without it a pair pushed exactly to
      * its gap came out a rounding error short and was pushed again, so every
@@ -1422,14 +1422,11 @@ export const PASSER_CROSSING = {
   hurry: 1.4,
   /**
    * Where the groups waiting at one kerb stand: on the right of the way over,
-   * so the ones coming the other way pass, and the second behind the first.
-   * With both taken a group walks on: they all used to wait on the one spot,
-   * seven of them inside each other at the corner by Number 14. Metres.
+   * so the ones coming the other way pass. One group at a time, for a second
+   * behind the first would stand in the clear lane (`PAVEMENT_ROOM`): with the
+   * place taken a group walks on. Metres.
    */
-  waits: [
-    { right: 0.75, back: 0 },
-    { right: 0.75, back: 1.35 },
-  ],
+  waits: [{ right: 0.75, back: 0 }],
 } as const;
 
 /**
@@ -1457,18 +1454,15 @@ export const TERRACE_SITTERS = {
  * the counter, so the player's own place in front of it stays free. Metres.
  */
 export const COUNTER_QUEUE = {
-  most: 3,
-  /** Along the front from the middle of the counter to the one being served. */
-  firstM: 0.75,
+  most: 2,
   /**
-   * The two behind stand past the counter's end, tucked in by the glass: in
-   * line with the first they filled the footway from the wall to the walkers.
+   * How far from the player's own place at the counter the first of them
+   * waits, metres: room to be served in, and out of the way of the lens,
+   * which looks past them at him.
    */
-  nextM: 1.8,
-  tuckM: 0.75,
-  spacingM: 0.7,
-  /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.1,
+  fromM: 1.6,
+  /** One behind the other along the wall. */
+  spacingM: 0.8,
   drawWithinM: 60,
 } as const;
 

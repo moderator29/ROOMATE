@@ -50,18 +50,20 @@ export const FRONTAGE_AREAS: readonly FrontageArea[] = [
 export const FRONTAGE = {
   /** Pavement top: the district's slab. */
   surfaceY: 0.14,
-  /** Where the shop's strip sits, metres out from the entrance line. */
-  stripOutM: 0.75,
+  /** From the glass to the middle of what a shop puts by its door, metres. */
+  stripM: 0.38,
   /** Kept clear either side of a door, metres along the front. */
   doorClearM: 1.1,
+  /** And either side of a counter, with whoever serves, is served and waits. */
+  counterClearM: 3,
   /** One in this many shopfronts puts out a café terrace; the rest a board or crates. */
   terraceEvery: 3,
   terrace: {
     /** Tables along the front, and how far apart. */
     tables: 2,
     pitchM: 2.1,
-    /** Out from the glass. */
-    outM: 1.15,
+    /** Out from the glass: tucked against it, so the clear lane goes by outside (`PAVEMENT_ROOM`). */
+    outM: 0.5,
     /** The parasol: pole height and canopy radius, city metres. */
     parasolH: 1.9,
     parasolR: 1.05,
@@ -73,7 +75,7 @@ export const FRONTAGE = {
   },
   board: {
     /** The A-board stands this far out and beside the door. */
-    outM: 1.2,
+    outM: 0.4,
     sideM: 1.5,
   },
   crates: {

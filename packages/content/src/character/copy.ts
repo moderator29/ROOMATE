@@ -12,15 +12,13 @@ export const CREATE_COPY = {
   banner: 'Make your raccoon',
   rowName: 'Name',
   rowRaccoon: 'Raccoon',
-  rowAccessories: 'Accessories',
   rowPersonality: 'Personality',
-  rowBuild: 'Build',
   /** The dice beside the name field. */
   rollName: 'Roll a name',
   start: 'Move in',
   /** The key that rolls a whole raccoon. */
   surprise: 'Surprise me',
   nameHint: 'What the flat will call you.',
-  /** The four rows of choices, one word each. */
-  steps: { who: 'Who', name: 'Name', look: 'Look', vibe: 'Vibe' },
+  /** The rows of choices, one word each. */
+  steps: { who: 'Who', name: 'Name', vibe: 'Vibe' },
 } as const;

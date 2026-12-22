@@ -3,8 +3,18 @@
  *
  * The raccoon is the screen: the real model, large, on a lit stage, turning
  * under a thumb. Everything chosen shows on him at once. Under him is one
- * row of choices at a time (who, name, look, vibe), each a key to press, and
- * one gold key that moves him in. Nothing here is a form.
+ * row of choices at a time (who, name, vibe), each a key to press, and one
+ * gold key that moves him in. Nothing here is a form.
+ *
+ * What is not here, on purpose (22 December):
+ * - No Look step. Every worn thing in the game today is a stand-in shape
+ *   with no fitted model (`hasArt` in `@roomate/content`), and the first
+ *   screen does not hand a new player something the shop will not sell. A
+ *   raccoon who already wears one keeps it; the step returns when
+ *   `WORN_MODELS` has rows.
+ * - No build. Build scales the model (girth and height), and a rescaled
+ *   raccoon has not been shown to fit a seat, a bed or a grip. He keeps the
+ *   build his character has.
  *
  * A phone held upright stacks stage, choices and the key. A phone on its
  * side, a tablet and a desktop put the stage on the left and the choices in
@@ -15,20 +25,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Dices, Shuffle, Undo2 } from '../ui/icons/index.ts';
 import {
-  BUILD_PRESETS,
   CREATE_ACCESSORIES,
   CREATE_COPY,
   DEFAULT_ACCESSORY_IDS,
-  NO_LOOK,
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
   WEAR_SLOTS,
-  accessoriesFor,
-  buildPresetFor,
   fitAccessories,
   getCharacter,
+  hasArt,
   t,
-  toggleAccessory,
   type WearSlot,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
@@ -51,6 +57,7 @@ import {
   applyChange,
   canUndo,
   createHistory,
+  defaultBuildFor,
   outfitFrom,
   randomiseDraft,
   rollName,
@@ -60,7 +67,7 @@ import {
 } from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
 
-const STEPS = ['who', 'name', 'look', 'vibe'] as const;
+const STEPS = ['who', 'name', 'vibe'] as const;
 type Step = (typeof STEPS)[number];
 
 /** The slots the accessories row can fill, taken off when it leaves them empty. */
@@ -82,7 +89,7 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
             (look) => look.slot !== null && profile.outfit[look.slot] === look.id,
           ).map((look) => look.id)
         : DEFAULT_ACCESSORY_IDS,
-    ),
+    ).filter(hasArt),
   };
 }
 
@@ -116,12 +123,10 @@ export function CreateCharacterScreen(): React.JSX.Element {
   };
 
   const chosen = getCharacter(characterId);
-  const preset = buildPresetFor(build);
   const blurb = PERSONALITIES.find((one) => one.id === personality)?.blurb ?? '';
   const nameError = touched ? displayNameError(name) : null;
   const outfit = outfitFrom(draft);
   const worn = useMemo(() => Object.values(outfit), [outfit]);
-  const looks = useMemo(() => accessoriesFor(characterId), [characterId]);
 
   const finish = (): void => {
     if (displayNameError(name) !== null) {
@@ -148,7 +153,14 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const surprise = (): void => {
     const rolled = randomiseDraft(draft, rng.current);
     rng.current = rolled.rng;
-    setHistory((current) => applyChange(current, 'randomise', rolled.draft));
+    /* The roll picks who he is and how he is. His build stays his character's
+     * own, and he wears only what has a real model. */
+    const next: Draft = {
+      ...rolled.draft,
+      build: defaultBuildFor(rolled.draft.characterId),
+      accessoryIds: rolled.draft.accessoryIds.filter(hasArt),
+    };
+    setHistory((current) => applyChange(current, 'randomise', next));
     tap([10, 24, 10]);
   };
 
@@ -173,7 +185,10 @@ export function CreateCharacterScreen(): React.JSX.Element {
           picture={<Portrait characterId={character.id} size="fill" label={character.name} />}
           selected={character.id === characterId}
           onClick={() => {
-            change(withCharacter(draft, character.id), 'character');
+            change(
+              { ...withCharacter(draft, character.id), build: defaultBuildFor(character.id) },
+              'character',
+            );
           }}
           testId={`pedestal-${character.id}`}
         />
@@ -208,31 +223,6 @@ export function CreateCharacterScreen(): React.JSX.Element {
     />
   );
 
-  const look = (
-    <div
-      className={styles.wrap}
-      role="group"
-      aria-label={CREATE_COPY.rowAccessories}
-      data-testid="accessory-strip"
-    >
-      {looks.map((one) => (
-        <Choice
-          key={one.id}
-          label={one.name}
-          selected={
-            one.id === NO_LOOK
-              ? draft.accessoryIds.length === 0
-              : draft.accessoryIds.includes(one.id)
-          }
-          onClick={() => {
-            change({ accessoryIds: toggleAccessory(draft.accessoryIds, one.id) }, 'look');
-          }}
-          testId={`look-${one.id}`}
-        />
-      ))}
-    </div>
-  );
-
   const vibe = (
     <div className={styles.vibe}>
       <div
@@ -254,28 +244,10 @@ export function CreateCharacterScreen(): React.JSX.Element {
         ))}
       </div>
       <p className={styles.blurb}>{blurb}</p>
-      <div
-        className={styles.wrap}
-        role="group"
-        aria-label={CREATE_COPY.rowBuild}
-        data-testid="build-row"
-      >
-        {BUILD_PRESETS.map((one) => (
-          <Choice
-            key={one.id}
-            label={one.name}
-            selected={one.id === preset.id}
-            onClick={() => {
-              change({ build: one.build }, 'build');
-            }}
-            testId={`build-${one.id}`}
-          />
-        ))}
-      </div>
     </div>
   );
 
-  const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, look, vibe };
+  const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, vibe };
 
   return (
     <Surface ground="day" className={styles.screen} testId="create-screen">

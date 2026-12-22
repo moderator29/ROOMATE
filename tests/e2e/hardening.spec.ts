@@ -62,13 +62,13 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   // And the creator is still there, one tap from the title screen.
   await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
-  /* The creator since 22 December: the raccoon on his stage and four rows of
-   * keys (who, name, look, vibe), as steps on a narrow screen and all at once
+  /* The creator since 22 December: the raccoon on his stage and three rows of
+   * keys (who, name, vibe), as steps on a narrow screen and all at once
    * on a roomy one. Move in works from any of them. */
   await page.getByTestId('pedestal-freeloader').click();
   await createStep(page, 'Vibe');
   await page.getByTestId('personality-messy').click();
-  await expect(page.getByTestId('build-row')).toBeVisible();
+  await expect(page.getByTestId('personality-messy')).toHaveAttribute('aria-pressed', 'true');
   await createStep(page, 'Name');
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();

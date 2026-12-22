@@ -186,7 +186,7 @@ function Model({
   // One copy per mount: three pedestals must not share a skeleton.
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const { actions } = useAnimations(gltf.animations, wrapper);
-  const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
+  const pose = useMemo(() => resolvePose(scene, characterId, true), [scene, characterId]);
   const greeting = useMemo<Expression>(() => {
     const wanted = STAGE_GREETING[characterId];
     return EXPRESSIONS.find((one) => one === wanted) ?? 'wink';

@@ -1,6 +1,6 @@
 /**
  * Photographs character creation as a player meets it: the first paint, then
- * a second raccoon dressed, then each row of choices.
+ * a second raccoon picked, the name refusal, and how he is.
  *
  *   flock -w 1500 /tmp/roomate-render.lock \
  *     pnpm tsx tools/design/shoot-create.ts http://localhost:5303 <outDir> [sizes]
@@ -69,12 +69,8 @@ for (const size of sizeList.split(',')) {
 
   await page.getByTestId('pedestal-freeloader').click();
   await landed();
-  await step('Look');
-  const look = page.getByTestId('accessory-strip').getByRole('button').nth(1);
-  await look.scrollIntoViewIfNeeded();
-  await look.click();
   await page.waitForTimeout(2500);
-  await shot('look');
+  await shot('picked');
 
   await step('Name');
   await page.getByTestId('name-field').fill('');

@@ -87,12 +87,12 @@ export const STAGE_GROUND = {
 export const STAGE_SETS = {
   day: {
     sweep: { core: '#ffffff', mid: '#e9f0f8', edge: '#d3dfee', panel: '#e6edf6', warm: '#ffd467' },
-    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#2b3142', strength: 1 },
+    ground: { pool: '#ffffff', rim: '#dbe5f1', shadow: '#4a5670', strength: 0.62 },
     place: { door: '#ffffff', floor: '#cfdbea' },
   },
   ink: {
     sweep: { core: '#33477f', mid: '#16244a', edge: '#050a17', panel: '#050a17', warm: '#ffc02e' },
-    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 1.15 },
+    ground: { pool: '#3a4f8a', rim: '#101b3a', shadow: '#02050c', strength: 0.8 },
     place: { door: '#2c3f75', floor: '#0a1226' },
   },
 } as const;

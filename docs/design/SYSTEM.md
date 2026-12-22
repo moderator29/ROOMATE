@@ -157,9 +157,13 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 
 ## 9. The raccoon, and the cast under light
 
-**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait` (a row, a toast, an empty state, the stage's first paint). No drawn stand-in, no paper doll, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
+**One raccoon everywhere.** The interface shows the real 3D model, lit and posed, through `RaccoonStage` (character creation, wardrobe, a shop's try-on, profile), and a still of that same model through `Portrait`: the cast's posed cut-outs in `public/media/landing/cast/` (the media lane's, the same pictures the landing page uses), whole or cropped to head and shoulders with one crop for every raccoon. No drawn stand-in, no paper doll, no T-pose, no empty box. One stage per screen: it is one canvas, and it stops drawing off screen and when the tab is hidden.
 
 **The stage is a lit place.** It stands on the ground's own set (`STAGE_SETS` in `packages/content/src/stage.ts`): a sweep of light and a lit floor with a soft two-lobe contact shadow, in the daylight or the ink palette. `plate={false}` gives a see-through canvas where the screen itself is the backdrop.
+
+**A sense of place, and of life.** On a set the sweep carries a floor line and a doorway of light behind him (`STAGE_PLACE`): enough to say he has just come in, and nothing else. He breathes and shifts his weight, and his head is held with his body so the idle cannot lift his chin or turn him away. When he is picked his face makes its one reaction (`STAGE_GREETING`, from the expressions the game already has) and then rests; a newly picked raccoon steps in from the side instead of popping. `still` holds one frame for a picture or a measurement.
+
+**What a stage may offer to change.** Only what has a real model. Worn things are listed only when `hasArt` says they have a fitted model (none today, so creation has no Look step). Build is not offered: it scales the model per axis (girth and height, 0.9 to 1.15), and a rescaled raccoon has not been shown to fit a seat, a bed or a grip.
 
 **The rig** (`STAGE_LIGHTS`, `CHARACTER_LIGHT`): no filmic tone mapping on the stage (colour goes straight from linear to the screen, so a bake is not washed out); a near-white sky and warm ground hemisphere at 3.1; a soft warm key from front left above at 2.3; a warm rim at 1.2 and a cool kicker at 0.5 behind; the character's own wrapped key and edge light at 0.10 and 0.14; environment at 0.45 for gold and lenses.
 

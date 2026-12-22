@@ -147,7 +147,7 @@ export const SHELL_COPY = {
   'create.action.undo': 'Undo last change',
   'create.name.heading': 'Name your raccoon',
   'create.name.label': 'Name',
-  'create.name.placeholder': 'Raccoon OG',
+  'create.name.placeholder': 'Scrapper',
   'create.name.hint': 'Two to fourteen characters.',
   'create.name.error.empty': 'Your raccoon needs a name.',
   'create.name.error.short': 'A bit longer, at least two letters.',

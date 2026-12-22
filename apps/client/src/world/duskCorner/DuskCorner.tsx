@@ -16,6 +16,7 @@ import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { CornerStreet } from './CornerStreet.tsx';
+import { lightHour } from '../winter/light.ts';
 
 const C = DUSK_CORNER;
 const KERB = C.medianHalf + C.carriageway;
@@ -40,7 +41,7 @@ function spots(): PersonSpot[] {
 }
 
 function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const hours = lightHour(minuteOfDay / 60);
   const night = hours < 6 || hours > 19.2;
   const peopleRef = useRef(useMemo(() => placePeople('palm-corner', spots()), []));
   const viewerRef = useRef(viewer);

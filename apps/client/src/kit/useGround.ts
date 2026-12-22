@@ -2,8 +2,8 @@
  * Which ground something stands on: one it is told, or the game clock's.
  *
  * `clock` is for anything opened over play. Daylight while the city's lamps
- * are off, ink while they are on (`LAMPS`, the hours the street itself goes
- * by), so a sheet pulled up at night is not a white flash over a dark street.
+ * are off, ink while they are on (`LAMPS`, by the light's hour, which runs
+ * ahead of the clock on a winter afternoon: `lightHour`), so a sheet pulled up at night is not a white flash over a dark street.
  * It is settled at the moment of opening and holds until it is opened again:
  * a sheet never turns over in the player's hands.
  *
@@ -14,6 +14,7 @@
 import { useState } from 'react';
 import { LAMPS } from '@roomate/content';
 import { useGameStore } from '../game/store.ts';
+import { lightHour } from '../world/winter/light.ts';
 import type { Ground } from './Surface.tsx';
 
 const DAY_MINUTES = 1440;
@@ -22,8 +23,9 @@ export type GroundAsk = Ground | 'clock' | 'clock-live';
 
 /** The ground at a time of day, in minutes since midnight. */
 export function groundAt(minuteOfDay: number): Ground {
-  /* Compared in minutes: an hour through a division lands a hair short of the boundary. */
-  const minute = ((minuteOfDay % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+  const clock = ((minuteOfDay % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+  /* Compared in minutes, with a hair's give: an hour through a division lands just short of the boundary. */
+  const minute = lightHour(clock / 60) * 60 + 1e-6;
   return minute >= LAMPS.onHour * 60 || minute < LAMPS.offHour * 60 ? 'ink' : 'day';
 }
 

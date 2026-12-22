@@ -154,9 +154,21 @@ export const KERB_SNOW = {
   /**
    * The skin up close: a fine noise bump (metres of wavelength, strength)
    * so it reads as packed crystals, not plaster, and the sparkle of the odd
-   * crystal catching the light (share of the surface, brightness).
+   * crystal catching the light: the share of crystals that do, how bright,
+   * how far apart crystals lie and how big one is, metres. A glint is a
+   * point of light, so it fades out before the lens is close enough to show
+   * it has a size (`clearM` gone, `fullM` all there).
    */
-  grain: { scale: 0.045, bump: 0.16, sparkle: 0.02, glint: 1.2 },
+  grain: {
+    scale: 0.045,
+    bump: 0.16,
+    sparkle: 0.04,
+    glint: 1.2,
+    everyM: 0.018,
+    radiusM: 0.0035,
+    clearM: 1.5,
+    fullM: 4,
+  },
   /** How high the tyre-grey foot reaches, metres. */
   dirtyToM: 0.12,
   /** A bank's light of its own, so it reads white in the shade and at dusk. */

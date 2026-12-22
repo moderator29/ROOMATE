@@ -81,12 +81,6 @@ export const WINTER = {
   /* 2.2 until 16 December: the skyline went to milk behind the first block ("looks dry"). */
   fogDensityScale: 1.6,
   /**
-   * The winter sky, a gradient from the fog's own colour at the horizon up
-   * through `mid` to `zenith`, so the far city melts into it and the
-   * cold grade has nothing bright blue to fight. Three keys by the hour;
-   * at dusk a low warm glow sits on one side, where the sun went down.
-   */
-  /**
    * Breath in the cold (Lane F, CH-25): every raccoon near the lens breathes
    * out a small cloud now and then. Seconds between breaths (each raccoon
    * keeps its own beat), how long a cloud lives, how far it drifts forward
@@ -120,26 +114,10 @@ export const WINTER = {
    * from midday, by `shiftH` hours from `fullFrom` to `holdTo`, and falls
    * back to the clock by `endAt`, so half past five is blue dusk with the
    * windows and lamps lit, not grey daylight (15 December, the founder's
-   * note on the 17.6 still). Hours.
+   * note on the 17.6 still). Hours. On the clock the sun is low and gold from
+   * half past three, the lamps come on at 16:39, the last of the sun goes at 17:14 and it is
+   * full night at about 18:45 (`light.test.ts`); at 3.4 hours, until 22
+   * December, over half of all play was in the dark.
    */
-  /* shiftH was 2.6 until 16 December: at 16:30 the street was still grey day; now it glows. */
-  light: { shiftH: 3.4, rampFrom: 12, fullFrom: 16.5, holdTo: 18.8, endAt: 24 },
-
-  sky: {
-    day: { zenith: '#8a9db6', mid: '#b4c0cf', glow: '#d9d6d2' },
-    dusk: { zenith: '#1a2448', mid: '#4a4c86', glow: '#e3a08e' },
-    night: { zenith: '#060a17', mid: '#141c35', glow: '#2a2c3a' },
-    /** Hours: day holds until `duskFrom`, dusk is deepest at `duskAt`, night from `nightFrom`. */
-    duskFrom: 16,
-    duskAt: 19.3,
-    nightFrom: 21.5,
-    /** The morning, mirrored: night until `dawnFrom`, day from `dayFrom`. */
-    dawnFrom: 5.5,
-    dayFrom: 8.5,
-    /** Where the glow sits, degrees round from north, and how wide, degrees. */
-    glowAzimuthDeg: 250,
-    glowWidthDeg: 120,
-    /** How strongly the warm band all round the horizon shows at deepest dusk, 0 to 1. */
-    bandShare: 0.45,
-  },
+  light: { shiftH: 1.75, rampFrom: 12, fullFrom: 16.5, holdTo: 18.8, endAt: 24 },
 } as const;

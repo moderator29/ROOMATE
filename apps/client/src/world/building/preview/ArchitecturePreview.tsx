@@ -56,6 +56,7 @@ import { Measure, type RenderCost } from '../../preview/Measure.tsx';
 import { SkyDome, skyColours } from './SkyDome.tsx';
 import { StreetGround, STREET } from './StreetGround.tsx';
 import '../../preview/preview.css';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 declare global {
   interface Window {
@@ -309,6 +310,7 @@ export function ArchitecturePreview(): React.JSX.Element {
         <FollowCamera viewerRef={viewerRef} />
         <OrbitControls target={[frame.look[0], frame.look[1], frame.look[2]]} makeDefault />
         <Measure onSample={setCost} />
+        <WorldLens />
       </Canvas>
       {showPanel && cost !== null ? (
         <aside className="preview__panel">

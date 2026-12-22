@@ -283,6 +283,8 @@ function cabinMeshes(parts: CabinParts, into: Group, materials: Map<CabinSlot, M
     mesh.name = `cabin.${slot}`;
     mesh.castShadow = slot !== 'mirror';
     mesh.receiveShadow = true;
+    /* Under the roof: no snow lies on the seats and the dash (`world/winter/snowCover.ts`). */
+    mesh.userData.roomateNoSnow = true;
     into.add(mesh);
   }
 }

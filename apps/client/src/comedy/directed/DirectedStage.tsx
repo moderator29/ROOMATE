@@ -55,6 +55,7 @@ import {
   type Locate,
   type StagedCast,
 } from './stager.ts';
+import type { ShotAim } from '../../scene/shotAim.ts';
 import { STAGE_ACTOR_PREFIX, stagedFeet, type StagedFeet } from './stageFeet.ts';
 import { CerealCrumbs, EmptyBowl, CerealBox } from './BreakfastThings.tsx';
 import styles from './DirectedStage.module.css';
@@ -155,6 +156,8 @@ function Director({
       tz + Math.cos(azimuth * DEG) * flat,
     );
     camera.lookAt(tx, ty, tz);
+    /* What the shot is of: `HouseScene` cuts away only the walls that stand before it. */
+    camera.userData['shotAim'] = [tx, tz] satisfies ShotAim;
     directorAzimuth.current = azimuth * DEG;
     if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov;

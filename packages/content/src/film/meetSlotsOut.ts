@@ -249,7 +249,7 @@ export const MEET_ROOF: MeetSlotTake = {
     camera: [
       /* Behind them: the rail, the city, the sleet in the lamps. */
       { t: 0, target: [16.5, 1.2, -1.5], azimuth: 0, pitch: 6, distance: 4.6 },
-      { t: 6.0, target: [16.5, 1.2, -1.5], azimuth: 8, pitch: 6, distance: 4.0 },
+      { t: 6.0, target: [16.5, 1.2, -1.5], azimuth: -5, pitch: 6, distance: 4.0 },
       /* Round in front: their faces in the last of the light. */
       { t: 6.05, target: [16.5, 0.85, RAIL_Z], azimuth: 165, pitch: 6, distance: 2.6, cut: true },
       { t: ROOF_END, target: [16.5, 0.85, RAIL_Z], azimuth: 190, pitch: 8, distance: 2.4 },

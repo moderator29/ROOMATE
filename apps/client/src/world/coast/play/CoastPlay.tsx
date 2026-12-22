@@ -24,6 +24,7 @@ import type { InputSource } from '../../../input/useInput.ts';
 import type { Motion } from '../../../scene/motion.ts';
 import { coastTown } from '../CoastTown.tsx';
 import { coastCameraBlockers, coastGroundY, coastObstacles } from './coastGround.ts';
+import { WorldLens } from '../../../film4/WorldLens.tsx';
 
 const AIM = 0.6;
 
@@ -130,6 +131,7 @@ export function CoastPlay({
         </Grounded>
       </Suspense>
       {children}
+      <WorldLens />
     </Canvas>
   );
 }

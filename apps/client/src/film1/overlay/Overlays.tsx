@@ -10,9 +10,11 @@
  * location card with its gold rule, and the end card (`sets/EndCardSet.tsx`).
  */
 
+import { createPortal } from 'react-dom';
 import { Clock3 } from '../../ui/icons/index.ts';
 import {
   CHARACTERS,
+  MALL_SHEET_OPENS,
   MEET_LINES,
   MEET_MOTTO,
   MEET_ROSTER,
@@ -231,6 +233,10 @@ export function lineSeconds(line: MeetLine): number {
   return MEET_TAKES[line.id] ?? 2.4;
 }
 
+const MALL = meetSet('mall');
+/** From here the shop's sheet covers the right of the frame, and a caption sits beside it. */
+const SHOP_OPEN = MALL.from + MALL_SHEET_OPENS;
+
 function Caption({ t }: { readonly t: number }): React.JSX.Element | null {
   const line = MEET_LINES.find((l) => span(t, l.at, l.at + lineSeconds(l) + 0.25));
   if (line === undefined) return null;
@@ -240,6 +246,7 @@ function Caption({ t }: { readonly t: number }): React.JSX.Element | null {
   return (
     <div
       className={styles['caption']}
+      data-beside={line.at >= SHOP_OPEN && line.at < MALL.to ? 'sheet' : undefined}
       style={{ opacity: k, transform: `translate(-50%, ${String((1 - k) * 8)}px)` }}
     >
       <span className={styles['captionName']} style={{ background: colour, color: inkOn(colour) }}>
@@ -289,7 +296,8 @@ function Dip({ t }: { readonly t: number }): React.JSX.Element | null {
 
 export function Overlays(): React.JSX.Element {
   const t = useFilmFrame() / MEET_FPS;
-  return (
+  /* On the body, after everything: a game sheet is there too, and a caption or a dip goes over it. */
+  return createPortal(
     <div className={styles['layer']}>
       <Hook t={t} />
       <Broadcast t={t} />
@@ -300,6 +308,7 @@ export function Overlays(): React.JSX.Element {
       <Caption t={t} />
       <Motto t={t} />
       <Dip t={t} />
-    </div>
+    </div>,
+    document.body,
   );
 }

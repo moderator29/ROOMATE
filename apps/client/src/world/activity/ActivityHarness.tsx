@@ -23,6 +23,7 @@ import { EquipmentSet } from './EquipmentSet.tsx';
 import { SportsCentreShell } from './SportsCentreShell.tsx';
 import { CENTRE_COLOURS } from './materials.ts';
 import './harness.css';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 type View = 'gym' | 'pool' | 'hall';
 
@@ -193,6 +194,7 @@ export function ActivityHarness(): React.JSX.Element {
           </Suspense>
         ) : null}
         <Measure onSample={setCost} />
+        <WorldLens />
       </Canvas>
       {showPanel ? (
         <div className="activity-harness__panel">

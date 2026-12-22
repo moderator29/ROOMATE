@@ -8,12 +8,13 @@
  * Mount it after the page's own camera, so its frame is the last word.
  */
 
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { worldShot, type WorldKey, type WorldShot } from '@roomate/content';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
-import { worldShotAsked } from './asked.ts';
+import { shotHanded, worldShotAsked } from './asked.ts';
 import { stillAsked } from '../stills/stillAsked.ts';
 
 /** The site's photographer (`tools/stills/`): its own chunk, and only a development build ever asks for it. */
@@ -21,7 +22,13 @@ const StillStage = lazy(() =>
   import('../stills/StillStage.tsx').then((m) => ({ default: m.StillStage })),
 );
 
-type Started = typeof globalThis & { roomateWorldStart?: (atSeconds?: number) => void };
+type Started = typeof globalThis & {
+  roomateWorldStart?: (atSeconds?: number) => void;
+  /** Another shot of the same place, without loading it again. */
+  roomateWorldShot?: (shot: WorldShot) => void;
+  /** Whether a loading card or curtain still covers the place, for the film tools. */
+  roomateWorldCovered?: () => boolean;
+};
 
 /** Ease in and out: a drone that starts and stops without a jolt. */
 function ease(u: number): number {
@@ -170,10 +177,26 @@ function Lens({ shot }: { readonly shot: WorldShot }): null {
 }
 
 export function WorldLens(): React.JSX.Element | null {
-  const shot = useMemo(() => {
+  const [shot, setShot] = useState<WorldShot | null>(() => {
+    const handed = shotHanded();
+    if (handed !== null) return handed;
     const id = worldShotAsked();
-    return id === null ? undefined : worldShot(id);
-  }, []);
+    return id === null ? null : (worldShot(id) ?? null);
+  });
+  const filmed = shot !== null;
+  useEffect(() => {
+    if (!filmed) return;
+    const page = globalThis as Started;
+    page.roomateWorldShot = setShot;
+    page.roomateWorldCovered = () => {
+      const { curtainUp, veilUp } = useWorldLoad.getState();
+      return curtainUp || veilUp;
+    };
+    return () => {
+      delete page.roomateWorldCovered;
+      delete page.roomateWorldShot;
+    };
+  }, [filmed]);
   if (stillAsked()) {
     return (
       <Suspense fallback={null}>
@@ -181,5 +204,6 @@ export function WorldLens(): React.JSX.Element | null {
       </Suspense>
     );
   }
-  return shot === undefined ? null : <Lens shot={shot} />;
+  /* A `hold` leaves the camera to the page: the game's own, or a set's. */
+  return shot === null ? null : <Lens key={shot.id} shot={shot} />;
 }

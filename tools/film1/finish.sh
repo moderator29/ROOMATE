@@ -1,8 +1,8 @@
 #!/bin/bash
 S=${FILM1_WORK:-/tmp/claude-0/s/645978994928/scratchpad/l2f1}
-W=/home/user/ROOMATE/.claude/worktrees/agent-a3430eb1d00d351ee
-rm -f $S/finish.flag
-$S/queue.sh $S/order.txt
+W=$(cd "$(dirname "$0")/../.." && pwd)
+cd $W || exit 1
+FILM1_WORK=$S tools/film1/queue.sh $S/order.txt || exit 1
 echo CAPTURE_DONE
 [ "$1" = capture ] && exit 0
 cd $W

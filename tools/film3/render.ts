@@ -24,6 +24,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
+import { blindDraws, mayGoBlind } from '../film/blind.ts';
 
 const FPS = 30;
 const FFMPEG = '/usr/bin/ffmpeg';
@@ -84,6 +85,7 @@ interface FilmControl {
 type Stepped = typeof globalThis & {
   roomateFilm?: FilmControl;
   __filmStep?: () => void;
+  __filmBlind?: boolean;
 };
 
 /**
@@ -151,12 +153,17 @@ async function settle(page: Page, inFlight: { count: number }): Promise<void> {
 }
 
 /** One frame on: the film's frame, then the page's animation frames. */
-async function step(page: Page, frame: number): Promise<void> {
-  await page.evaluate((f) => {
-    const g = globalThis as Stepped;
-    g.roomateFilm?.go(f);
-    g.__filmStep?.();
-  }, frame);
+async function step(page: Page, frame: number, blind = false): Promise<void> {
+  await page.evaluate(
+    ([f, unseen]) => {
+      const g = globalThis as Stepped;
+      g.__filmBlind = unseen;
+      g.roomateFilm?.go(f);
+      g.__filmStep?.();
+      g.__filmBlind = false;
+    },
+    [frame, blind] as const,
+  );
 }
 
 function setOf(sets: FilmControl['sets'], frame: number): { from: number; to: number; id: string } {
@@ -188,7 +195,7 @@ async function main(): Promise<void> {
     });
     /* tsx names functions with a helper the page does not have: give it one. */
     await context.addInitScript({
-      content: `var __name = (f) => f; (${takeClock.toString()})();`,
+      content: `var __name = (f) => f; (${takeClock.toString()})(); (${blindDraws.toString()})();`,
     });
     if (process.argv.includes('--clean')) {
       /* Picture only, for film 4's character moments: no captions, titles or card over it. */
@@ -248,7 +255,7 @@ async function main(): Promise<void> {
         await page.evaluate((f) => (globalThis as Stepped).roomateFilm?.go(f), frame);
         await settle(page, inFlight);
       }
-      await step(page, frame);
+      await step(page, frame, !options.stillsOnly && mayGoBlind(frame, first, options.from));
       if (frame < options.from) continue;
       if (wanted.has(frame)) {
         await page.screenshot({

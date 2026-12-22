@@ -38,6 +38,7 @@ import { JumpScene } from './JumpScene.tsx';
 import styles from './jump.module.css';
 import { useCoversWorld } from '../../perf/worldCovered.ts';
 import { isTyping } from '../../input/typing.ts';
+import { WorldLens } from '../../film4/WorldLens.tsx';
 
 const COPY = ACTIVITY_COPY.jump;
 
@@ -208,6 +209,7 @@ export function JumpExperience({
             publish(jump);
           }}
         />
+        <WorldLens />
       </Canvas>
 
       {caption === '' ? null : (

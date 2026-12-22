@@ -13,7 +13,7 @@ import type * as ProfileModule from './profile.ts';
 import type * as PurseModule from './onePurse.ts';
 
 const AT = { day: 2, minuteOfDay: 600 };
-const INTENT = { id: 'intent-test-0001', itemId: 'desk-lamp', count: 1 };
+const INTENT = { id: 'intent-test-0001', itemId: 'laundry-basket', count: 1 };
 const KEY = 'roomate.things.v1';
 
 interface FakeStorage extends Storage {
@@ -68,11 +68,11 @@ describe('the till and the save', () => {
     const done = things.useThings.getState().buyOnce(INTENT, AT);
     expect(done.ok).toBe(true);
     const stored: unknown = JSON.parse(store.getItem(KEY) ?? 'null');
-    expect(things.parseThings(stored).items.map((line) => line.itemId)).toEqual(['desk-lamp']);
+    expect(things.parseThings(stored).items.map((line) => line.itemId)).toEqual(['laundry-basket']);
     expect(things.parseReceipts(stored).map((receipt) => receipt.intentId)).toEqual([INTENT.id]);
   });
 
-  it('after a reload the same intent is a replay: one lamp, one charge', async () => {
+  it('after a reload the same intent is a replay: one basket, one charge', async () => {
     const store = storage();
     const first = await boot(store);
     const start = first.profile.useProfile.getState().coinsMinor;
@@ -135,7 +135,7 @@ describe('the one purse, on a device', () => {
     store.refuse = true;
     const unsaved = await one
       .purse()
-      .buy({ intentId: INTENT.id, itemId: 'desk-lamp', count: 1 }, AT);
+      .buy({ intentId: INTENT.id, itemId: 'laundry-basket', count: 1 }, AT);
     expect(unsaved.ok ? null : [unsaved.code, unsaved.retry]).toEqual(['unsaved', true]);
     store.refuse = false;
     const dear = await one
@@ -149,7 +149,7 @@ describe('the one purse, on a device', () => {
     const { one } = await boot(storage());
     const none = await one
       .purse()
-      .buy({ intentId: 'intent-test-0010', itemId: 'desk-lamp', count: 1, venueId: 'no-such' }, AT);
+      .buy({ intentId: 'intent-test-0010', itemId: 'laundry-basket', count: 1, venueId: 'no-such' }, AT);
     expect(none.ok ? '' : none.code).toBe('venue');
   });
 

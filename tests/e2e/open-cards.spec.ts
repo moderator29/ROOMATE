@@ -26,18 +26,18 @@ interface Size {
   readonly height: number;
 }
 
-/** In two halves, because one flat drawn in software is slow at the larger ones. */
-const SIZES: Readonly<Record<'phones' | 'tablets and a desk', readonly Size[]>> = {
+/** In three parts, because one flat drawn in software is slow at the larger ones. */
+const SIZES: Readonly<Record<'phones' | 'tablets' | 'a desk', readonly Size[]>> = {
   phones: [
     { width: 390, height: 844 },
     { width: 360, height: 740 },
     { width: 844, height: 390 },
   ],
-  'tablets and a desk': [
+  tablets: [
     { width: 820, height: 1180 },
     { width: 1180, height: 820 },
-    { width: 1440, height: 900 },
   ],
+  'a desk': [{ width: 1440, height: 900 }],
 };
 
 interface Box {
@@ -135,6 +135,9 @@ async function openFlat(page: Page, address: string): Promise<void> {
   );
   await page.goto(address);
   await expect(page.getByTestId('hud-status-toggle')).toBeVisible({ timeout: 150_000 });
+  /* The front door has gone up, so what is seen is the room and him in it. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
+  await expect(page.getByTestId('flat-curtain')).toHaveCount(0);
   await holdInFlat(page, null);
 }
 

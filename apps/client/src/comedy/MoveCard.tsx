@@ -9,6 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import type { IconComponent } from '../ui/icons/index.ts';
 import { useGround } from '../kit/index.ts';
 import { useInputHold } from '../input/useInputHold.ts';
@@ -26,13 +27,13 @@ export interface MoveCardProps {
   readonly children: ReactNode;
 }
 
-export function MoveCard({
-  title,
-  label,
-  aside,
-  testId,
-  children,
-}: MoveCardProps): React.JSX.Element {
+/** Nobody is asked anything until the front door is off the room. */
+export function MoveCard(props: MoveCardProps): React.JSX.Element | null {
+  const inSight = useWorldLoad((s) => s.stage === 'ready' && !s.curtainUp);
+  return inSight ? <StandingCard {...props} /> : null;
+}
+
+function StandingCard({ title, label, aside, testId, children }: MoveCardProps): React.JSX.Element {
   const card = useRef<HTMLElement | null>(null);
   const nudges = useComedyView((s) => s.nudges);
   const ground = useGround('clock', true);

@@ -8,9 +8,17 @@
  * and the one place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, THE_GREEN, TOWER_QUAY, TRAVEL_LANDING } from '@roomate/content';
+import {
+  INTERIORS,
+  SEED_DISTRICT,
+  THE_GREEN,
+  TOWER_QUAY,
+  TRAVEL_LANDING,
+  hostOf,
+  interiorAt,
+} from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
-import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
+import { ancestryOf, clearLanding, radiansFromDegrees, type PlaceNode } from '@roomate/world';
 import { marketRowObstacles } from '../world/marketRowSolid.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
@@ -68,6 +76,16 @@ export function targetFor(to: string): TravelTarget | null {
   }
   const id = asPlaceId(to);
   if (id === null) return null;
+  /* Somebody lives there: the journey ends on the step, and he knocks. */
+  const door = hostOf(to)?.door;
+  const step =
+    door === undefined
+      ? undefined
+      : interiorAt(door.place)?.objects.find((object) => object.id === door.objectId)?.interactAt;
+  if (door !== undefined && step !== undefined) {
+    const landing = { x: step.x, z: step.z, facing: radiansFromDegrees(step.facing) };
+    return { place: door.place, landing, inside: false };
+  }
   const target = travelTarget([...ancestryOf(id)], FACTS);
   if (target === null || target.place !== SEED_DISTRICT) return target;
   /*

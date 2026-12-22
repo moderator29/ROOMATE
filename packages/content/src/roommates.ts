@@ -157,6 +157,11 @@ export const ROOMMATES: readonly RoommateDef[] = FLATMATES.filter(
   (mate) => CHARACTERS.find((character) => character.id === mate.id)?.model !== null,
 );
 
+/** One of the people the player lives with: never the face of a stranger. */
+export function isFlatmate(id: string): boolean {
+  return FLATMATES.some((mate) => mate.id === id);
+}
+
 /** Which verbs satisfy a goal. The AI asks the player's own catalogue. */
 export const GOAL_VERBS: Readonly<Record<GoalId, readonly string[]>> = {
   sleep: ['sleep', 'nap'],

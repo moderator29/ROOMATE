@@ -23,12 +23,12 @@ interface Drawn {
 export function handScript(): void {
   const g = globalThis as unknown as { __filmThumbs?: (list: readonly Drawn[]) => void };
   const skin =
-    '<svg viewBox="0 0 100 260" width="100" height="260" style="position:absolute;left:-50px;top:-34px;overflow:visible">' +
+    '<svg viewBox="0 0 100 900" width="100" height="900" style="position:absolute;left:-50px;top:-34px;overflow:visible">' +
     '<defs><linearGradient id="film-skin" x1="0" x2="1"><stop offset="0" stop-color="#b98670"/>' +
     '<stop offset=".42" stop-color="#efcab4"/><stop offset="1" stop-color="#c4937b"/></linearGradient>' +
     '<radialGradient id="film-nail" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#fbe9df"/>' +
     '<stop offset="1" stop-color="#e9c0ab"/></radialGradient></defs>' +
-    '<path d="M12 260 L15 62 C16 20 34 2 50 2 C66 2 84 20 85 62 L90 260 Z" fill="url(#film-skin)"/>' +
+    '<path d="M-6 900 L15 62 C16 20 34 2 50 2 C66 2 84 20 85 62 L104 900 Z" fill="url(#film-skin)"/>' +
     '<path d="M31 34 C31 17 41 10 50 10 C59 10 69 17 69 34 L68 52 C60 58 40 58 32 52 Z" fill="url(#film-nail)"/>' +
     '<path d="M24 112 C38 120 62 120 77 112 M25 119 C40 126 60 126 76 119" stroke="#a8765f" stroke-width="1.6" fill="none" opacity=".45"/></svg>';
   const made: HTMLDivElement[] = [];

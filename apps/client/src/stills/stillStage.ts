@@ -6,6 +6,7 @@
  */
 
 import type { WorldStage } from '../perf/worldLoad.ts';
+import type { FaceLight } from './faceLight.ts';
 import type { StillFood } from './food/stillFood.ts';
 import type {
   AnimHint,
@@ -87,7 +88,13 @@ export interface StillSpec {
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
-  readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
+  readonly light?: {
+    readonly sky?: number;
+    readonly haze?: number;
+    readonly fill?: number;
+    /** A soft light on faces alone, from a source the picture has (`faceLight.ts`). */
+    readonly face?: FaceLight;
+  };
   /** A low sun of the photographer's own, over the hour's: which way it comes from, how strong, and round which spot. */
   readonly sun?: {
     /** Degrees round from the camera's side, and up from the road. */
@@ -98,6 +105,12 @@ export interface StillSpec {
     /** Metres each way that it throws shadows. */
     readonly reach: number;
   };
+  /**
+   * The station's clock (`rail.html`): seconds since the `hour` and `minute`
+   * of the page's address, at the pace the trains really keep. Left out, it
+   * runs from the moment the page loaded.
+   */
+  readonly station?: number;
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
 }

@@ -70,7 +70,8 @@ export function HomeLights({ look, objects, centre }: HomeLightsProps): React.JS
         shadow-camera-near={1}
         shadow-camera-far={40}
         shadow-bias={-0.0006}
-        shadow-normalBias={0.02}
+        /* A low sun rakes the table top: at 0.02 it striped it with its own shadow. */
+        shadow-normalBias={0.05}
         shadow-radius={5}
       />
       {lamps.map(({ lamp, object }) => (

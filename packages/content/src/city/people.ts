@@ -135,7 +135,26 @@ export interface PlaceCrowdDef {
 }
 
 /**
+ * Who is drawn when a place's crowd names one of the player's flatmates. The
+ * tables were written before the flat had its four, and a passenger or a
+ * doctor with the Freeloader's face is the Freeloader, twice.
+ */
+const FLATMATE_STAND_INS: Readonly<Partial<Record<CharacterId, CharacterId>>> = {
+  boss: 'meterreader',
+  billpayer: 'banker',
+  freeloader: 'student',
+  bosslady: 'influencer',
+};
+
+/**
  * Who stands in for a member of a crowd cast as the player's own raccoon, so
  * nobody walks past their twin. The first one that is not the player is used.
  */
 export const CROWD_STAND_INS: readonly CharacterId[] = ['caretaker', 'student'];
+
+/** The raccoon a stranger is drawn as: never a flatmate, never the player's own. */
+export function strangerFor(model: CharacterId, player: CharacterId): CharacterId {
+  const wanted = FLATMATE_STAND_INS[model] ?? model;
+  if (wanted !== player) return wanted;
+  return CROWD_STAND_INS.find((id) => id !== player) ?? wanted;
+}

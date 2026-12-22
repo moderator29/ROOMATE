@@ -6,7 +6,7 @@
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { flushSync, useFrame, useThree } from '@react-three/fiber';
 import { FLAT_3B, GLASSHOUSE, REST } from '@roomate/content';
 import { restFrameFor, type RestFrame } from '@roomate/sim';
 import {
@@ -27,9 +27,11 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { lightFaces } from './faceLight.ts';
 import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
+import { STATION_CLOCK } from './stationClock.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
 import { SnowBank } from './SnowBank.tsx';
@@ -225,7 +227,13 @@ export function StillStage(): React.JSX.Element {
   useEffect(() => registerDirectorCamera(), []);
   useEffect(() => {
     window.roomateStill = {
-      set: setSpec,
+      /* At once, not when React next has a moment: the frame drawn after it must hold it. */
+      set: (next) => {
+        STATION_CLOCK.seconds = next.station ?? null;
+        flushSync(() => {
+          setSpec(next);
+        });
+      },
       find: () => {
         const heads: { name: string; head: Vec3 }[] = [];
         scene.traverseVisible((node) => {
@@ -318,6 +326,7 @@ export function StillStage(): React.JSX.Element {
     const { sky, haze, fill: bounce } = spec.light ?? {};
     if (sky !== undefined) scene.backgroundIntensity = sky;
     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
+    if (cast.current !== null) lightFaces(scene, cast.current, lens, spec.light?.face);
     if (fill.current !== null) {
       fill.current.intensity = bounce ?? 0;
       fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
@@ -332,7 +341,14 @@ export function StillStage(): React.JSX.Element {
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
-      <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      <pointLight
+        ref={fill}
+        name="still-fill"
+        color="#fff3e2"
+        distance={7}
+        decay={2}
+        intensity={0}
+      />
       {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>

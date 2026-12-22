@@ -259,6 +259,7 @@ export function DriveSeat({
         /* No car yet: he waits at the handle, and never sits on nothing. */
         drivenRig.shown ? undefined : up.seconds,
       );
+    perfStats.driveBeat = out ? leaving.current.at : entering.current.at - up.seconds;
     const beats = hero
       ? out
         ? heroGetOut(leaving.current.at)

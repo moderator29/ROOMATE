@@ -61,7 +61,8 @@ export const HERO_CAR = {
     private: { paint: '#3f6f8c', sign: false },
   } satisfies Readonly<Record<HeroLivery, { paint: string; sign: boolean }>>,
   paint: { metalness: 0.42, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.05 },
-  glass: { colour: '#1c2a33', opacity: 0.34, roughness: 0.03 },
+  /** Clear enough to see who is driving from the road behind. */
+  glass: { colour: '#1c2a33', opacity: 0.18, roughness: 0.03 },
   /** Doors: how far each swings, degrees, and how long the swing takes. */
   door: {
     openDeg: { fl: 64, fr: 64, rl: 68, rr: 68 } satisfies Readonly<Record<HeroDoor, number>>,

@@ -118,6 +118,8 @@ export interface PerfStats {
   /** The way the driven car points, radians, and the metres this drive has covered. */
   driveFacing: number;
   driveCoveredM: number;
+  /** Seconds into getting in, from the handle, or into getting out: for a still of one beat. */
+  driveBeat: number;
   /** The street's people: full models drawn, flipbook figures drawn. */
   crowdNear: number;
   crowdFar: number;
@@ -190,6 +192,7 @@ export const perfStats: PerfStats = {
   driveBumps: 0,
   driveFacing: 0,
   driveCoveredM: 0,
+  driveBeat: 0,
   crowdNear: 0,
   crowdFar: 0,
   crowdUmbrellas: 0,

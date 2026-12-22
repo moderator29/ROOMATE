@@ -38,6 +38,27 @@ import { decal, disc, placeParts, type Part, type PlacedPart } from '../scene/pr
  * whole of it by another street's width before anything appears.
  */
 const DRAW_WITHIN = 78;
+/**
+ * Nearer than this the lamps, tables and chalkboard are their own models.
+ * Past it they are the built parts, merged with everything else: from
+ * outside Number 14, 74 metres off, the seven models were 13 draw calls and
+ * 24,000 triangles for things under 40 pixels tall.
+ */
+const MODELS_WITHIN = 46;
+/**
+ * Past this what stands lower than `LOW_M` is not drawn at all: the flower
+ * beds are nine thousand triangles, and from Number 14 a dozen pixels tall
+ * behind the parked cars.
+ */
+const LOW_WITHIN = 60;
+const LOW_M = 0.75;
+
+/** How much of the square is drawn for a viewer this far from its centre, metres. */
+export function squareDetail(metres: number): 'none' | 'far' | 'plain' | 'full' {
+  if (metres >= DRAW_WITHIN) return 'none';
+  if (metres >= LOW_WITHIN) return 'far';
+  return metres < MODELS_WITHIN ? 'full' : 'plain';
+}
 /** How often that distance is tested, in seconds. Eight times a second. */
 const POLL_SECONDS = 0.125;
 
@@ -159,12 +180,13 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
       square === null ? [] : squareObjects(square).filter((object) => object.kind !== 'park-tree'),
     [square],
   );
+  const tall = useMemo(() => objects.filter((object) => object.height >= LOW_M), [objects]);
   const structure = useMemo<PlacedPart[]>(
     () => (centre === null ? [] : placeParts(groundParts(centre), new Matrix4())),
     [centre],
   );
 
-  const [near, setNear] = useState(false);
+  const [detail, setDetail] = useState<ReturnType<typeof squareDetail>>('none');
   const since = useRef(0);
   useFrame((_state, delta) => {
     if (centre === null) return;
@@ -172,14 +194,19 @@ export function SquareView({ layout, viewerRef }: SquareViewProps): React.JSX.El
     if (since.current < POLL_SECONDS) return;
     since.current = 0;
     const here = viewerRef.current;
-    const close = Math.hypot(here.x - centre.x, here.z - centre.z) < DRAW_WITHIN;
-    if (close !== near) setNear(close);
+    const next = squareDetail(Math.hypot(here.x - centre.x, here.z - centre.z));
+    if (next !== detail) setDetail(next);
   });
 
-  if (square === null || !near) return null;
+  if (square === null || detail === 'none') return null;
   return (
     <group position={[0, SQUARE_SURFACE_Y, 0]}>
-      <Scenery objects={objects} structure={structure} still />
+      <Scenery
+        objects={detail === 'far' ? tall : objects}
+        structure={structure}
+        still
+        plain={detail !== 'full'}
+      />
     </group>
   );
 }

@@ -89,8 +89,12 @@ export const MARKINGS = {
   edge: { width: 0.15 },
   stopLine: { width: 0.3 },
   giveWay: { width: 0.2, dash: 0.6, gap: 0.3 },
-  /** Zebra bars run along the road, repeated across it. */
-  zebra: { bar: 0.5, gap: 0.5, length: 3.0 },
+  /**
+   * Zebra bars run along the road, repeated across it. Wider apart than they
+   * are broad, and worn harder than the lines: every tyre on the street
+   * crosses them.
+   */
+  zebra: { bar: 0.5, gap: 0.72, length: 3.0, wear: 2.1 },
   /** The stop line stands this far back from the crossing. */
   stopBack: 1.2,
   /** Parking bays: the T at each bay end, and the bay length. */
@@ -148,17 +152,17 @@ export const STREETLIGHT = {
   commercial: {
     height: 8,
     reach: 1.2,
-    colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    colour: '#ffddb4',
+    intensity: 105,
+    range: 13,
     bothSides: true,
   },
   market: {
     height: 8,
     reach: 1.2,
-    colour: '#ffcf96',
-    intensity: 120,
-    range: 16,
+    colour: '#ffddb4',
+    intensity: 105,
+    range: 13,
     bothSides: true,
   },
   residential: {
@@ -185,8 +189,12 @@ export const STREETLIGHT = {
     range: 11,
     bothSides: false,
   },
-  /** The lamp's cone: light within this cosine of straight down. */
-  coneCos: 0.05,
+  /**
+   * The lamp's cone: light within this cosine of straight down, easing to
+   * full 0.4 above it. At 0.05 every lamp lit thirteen metres of road each
+   * way and the pools ran into one brown flood; a real lantern is cut off.
+   */
+  coneCos: 0.72,
   /** The sun's elevation, in degrees, below which the lamps are lit. */
   onBelowSunDeg: 4,
 } as const;
@@ -234,8 +242,10 @@ export const SIGNAL_HARDWARE = {
   /** Middle of the traffic head above the footway. */
   headY: 2.65,
   head: { width: 0.3, height: 0.86, depth: 0.24 },
-  /** The dark back plate with a pale border that frames a head. */
-  backplate: { width: 0.58, height: 1.12 },
+  /** The hood over each lens: how far it reaches, and how much of the way round it wraps. */
+  hood: { reach: 0.17, wrap: 0.62 },
+  /** Bottle green housings with a dark face, and the push button on the pole. */
+  paint: { housing: '#3f4f49', face: '#1b1e20', button: '#d99a2b', buttonY: 0.86 },
   lens: { radius: 0.095, step: 0.27 },
   /** The walking-figure head, lower on the same pole. */
   walkY: 1.95,
@@ -257,9 +267,12 @@ export const SIGNAL_HARDWARE = {
  */
 export const DISTRICT_ROAD_LIGHT = {
   radius: 6,
-  height: 5.5,
-  colour: '#ffd3a0',
-  intensity: 70,
+  /** Shop light comes out of the glass at head height, and dies on the kerb. */
+  height: 2.5,
+  colour: '#ffdcb0',
+  intensity: 11,
+  range: 5.4,
+  coneCos: 0.1,
 } as const;
 
 /**
@@ -281,7 +294,8 @@ export const STREET_KIT = {
     side: ['tree', 'utility'],
     gated: ['tree', 'tree'],
   },
-  bench: { length: 1.8, depth: 0.55, seatY: 0.45, backY: 0.82 },
+  /** Cut for raccoons: the seat's top and the armrest's, metres. */
+  bench: { length: 1.8, depth: 0.38, seatY: 0.3, armY: 0.48 },
   /** Along the kerb from the bench to its bin. */
   binBesideBench: 1.4,
   bin: { radius: 0.24, height: 0.95 },
@@ -291,7 +305,8 @@ export const STREET_KIT = {
   cabinet: { width: 0.9, depth: 0.35, height: 1.25 },
   hydrant: { radius: 0.12, height: 0.75 },
   hoops: { count: 3, gap: 0.8, radius: 0.4, tube: 0.025 },
-  sign: { pole: 2.4, face: 0.6 },
+  /** The post's height and radius, the face across, and how far each plate stands off the post's middle. */
+  sign: { pole: 2.4, poleR: 0.03, face: 0.6, clearM: 0.034 },
   treePit: { size: 1.2 },
   tree: { trunkHeight: 2.6, trunkRadius: 0.09, crown: 2.2, crownHeight: 4.2 },
 } as const;

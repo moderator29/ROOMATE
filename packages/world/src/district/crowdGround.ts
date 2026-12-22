@@ -22,6 +22,7 @@ import {
   TAILWAY_STOPS,
   squareObjects,
   stopKindForVenue,
+  interiorAt,
   venueAt,
   type KeeperId,
   type StopKind,
@@ -260,6 +261,23 @@ function parkedCarBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
     });
   }
   return out;
+}
+
+/**
+ * A shop that serves from the pavement, metres out from its entrance (which
+ * is 1.1 m clear of the glass) toward the road. The footway is 2.8 m deep and
+ * has to hold all of it: the keeper with his back to the glass, the counter,
+ * whoever is being served, and still a lane along the kerb to walk by.
+ *
+ * The counter used to stand at 0.95 on the very spot the crowd's shopper was
+ * sent to (1.2), so the shopper stood inside it with his tail out of the
+ * front, and a player being served stood in the road.
+ */
+export const STREET_COUNTER = { keeper: -0.62, counter: -0.02, stand: 0.8 } as const;
+
+/** Whether this place serves over a counter on the pavement: it trades and has no room of its own. */
+export function servesOutside(place: string | null): boolean {
+  return place !== null && venueAt(place) !== undefined && interiorAt(place) === null;
 }
 
 /**
@@ -522,8 +540,10 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
     const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
     // A pace out from the door, facing back at it: where somebody stands
     // when they are about to go in, or have just come out.
-    const x = building.entrance.x + out.x * 1.2;
-    const z = building.entrance.z + out.z * 1.2;
+    const outside = servesOutside(building.place);
+    const pace = outside ? STREET_COUNTER.stand : 1.2;
+    const x = building.entrance.x + out.x * pace;
+    const z = building.entrance.z + out.z * pace;
     stations.push({
       id: `door-${building.id}`,
       kind,
@@ -537,7 +557,15 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
        * unless this is the market hall and its own keeper has gone out to
        * stand at a stall, which is where the trade actually happens.
        */
-      ...(manned.has(building.id) ? {} : keeperAt(building.place, x, z, inward, 1.6)),
+      ...(manned.has(building.id)
+        ? {}
+        : keeperAt(
+            building.place,
+            x,
+            z,
+            inward,
+            outside ? STREET_COUNTER.stand - STREET_COUNTER.keeper : 1.6,
+          )),
     });
   }
 

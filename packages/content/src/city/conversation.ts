@@ -138,6 +138,49 @@ export const FUR_LIFE = {
   /** How sharply it folds at the root, so no fur is left half way, hanging through the seat. */
   tuckRoot: 1.6,
   tuckTo: [0.11, -0.06, 0.07] as const,
+  /**
+   * The tail on the move, on a spring: radians it is left behind per radian a
+   * second of turn, its swing and its bob with each step, and how far a push
+   * (metres a second a second) drops or throws it. The tip is on a softer
+   * spring of its own and goes `tipReach` as far.
+   */
+  trail: {
+    perTurn: 0.09,
+    stepSway: 0.3,
+    stepLift: 0.2,
+    perPush: 0.014,
+    most: 0.8,
+    rate: 13,
+    damping: 0.35,
+    tipReach: 1.5,
+    tipRate: 9,
+    tipDamping: 0.3,
+    /** Metres a second from which each step swings it in full. */
+    fullFrom: 0.5,
+    /** Seconds: a frame longer than this moves the tail no further than this one would. */
+    longestFrame: 0.1,
+  },
+  /**
+   * A big belly (`GaitManner.belly`), hung on a spring of its own: where its
+   * middle is off the hips (up, forward) and how far round it reaches (across,
+   * up, deep), then how far it goes to either side, up and down with a step
+   * and forward with a stop. All shares of his height.
+   */
+  belly: {
+    at: [0.04, 0.1] as const,
+    reach: [0.21, 0.2, 0.18] as const,
+    across: 0.034,
+    drop: 0.036,
+    /** Carried this far out ahead of him while he walks. */
+    ahead: 0.03,
+    /** Share of his height per metre a second a second of push. */
+    perPush: 0.0035,
+    most: 0.05,
+    /** How long after his hips the side to side goes, as a share of a stride. */
+    late: 0.12,
+    rate: 13,
+    damping: 0.28,
+  },
   /** An ear's twitch: how far, how quick, and how often each ear goes. */
   twitch: 0.45,
   twitchSeconds: 0.22,

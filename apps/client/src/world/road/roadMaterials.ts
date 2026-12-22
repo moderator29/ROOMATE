@@ -99,6 +99,10 @@ export function setRoadMaterialSet(set: Partial<RoadMaterialSet>): void {
       material.map = maps.map;
       material.roughnessMap = maps.roughnessMap;
       material.normalMap = maps.normalMap;
+      if (id === 'asphalt') {
+        material.color.setScalar(ASPHALT.photo.lift);
+        material.normalScale.setScalar(ASPHALT.photo.normal);
+      }
       material.needsUpdate = true;
     }
   }

@@ -77,6 +77,7 @@ import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
 import { PlaceComing } from '../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -120,6 +121,7 @@ import {
   AirportVisit,
   AirportWorld,
   CommercePlace,
+  DeepEndHall,
   FlightBoards,
   KerbTravellers,
   MendVisit,
@@ -186,12 +188,6 @@ import {
 } from '../story/missions/index.ts';
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
-
-/* The Deep End's hall is fetched when somebody walks in, not on first load. */
-const DeepEndHall = lazy(async () => ({
-  default: (await loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx')))
-    .DeepEndHall,
-}));
 
 /**
  * Where the player lies in room 904: the bed as a rest object, through the
@@ -465,6 +461,7 @@ export function FlatGame({
   /* The chore's real body (`BODY_WORK`), phase by phase: one render per phase. */
   const actionClip = useGameStore((s) => s.action?.clip ?? null);
   const actionHeld = useGameStore((s) => s.action?.held ?? null);
+  const inHand = useGameStore((s) => s.inHand);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
@@ -683,7 +680,7 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
@@ -780,6 +777,7 @@ export function FlatGame({
               motionRef={motion}
             >
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               <PlayPresence motion={motion} projector />
               <StoryArc from={motion} />
             </StreetScene>
@@ -815,6 +813,7 @@ export function FlatGame({
                     carrying={carrying}
                     clip={cooking ? 'cook' : actionClip}
                     held={actionHeld}
+                    inHand={inFlat ? inHand : null}
                   />
                 </CharacterSunburn>
               ) : null}
@@ -863,6 +862,7 @@ export function FlatGame({
             */}
               <AdaptiveQuality />
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors

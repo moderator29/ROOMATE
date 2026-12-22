@@ -31,6 +31,8 @@ export interface ModelBoundaryProps {
    * fading every material in a flat at once costs more than the pop it hides.
    */
   readonly fade?: boolean;
+  /** Called once the model can be seen, however late it came; never, if it does not come. */
+  readonly onShown?: (() => void) | undefined;
 }
 
 /**
@@ -52,6 +54,7 @@ export function ModelBoundary({
   fallback = null,
   broken = null,
   fade = true,
+  onShown,
 }: ModelBoundaryProps): React.JSX.Element {
   const waited = useRef(false);
   return (
@@ -64,7 +67,13 @@ export function ModelBoundary({
           </>
         }
       >
-        {fade ? <ArriveFade waited={waited}>{children}</ArriveFade> : children}
+        {fade ? (
+          <ArriveFade waited={waited} onShown={onShown}>
+            {children}
+          </ArriveFade>
+        ) : (
+          children
+        )}
       </Suspense>
     </Catch>
   );
@@ -164,15 +173,18 @@ export const ShownAtOnce = createContext(false);
  */
 function ArriveFade({
   waited,
+  onShown,
   children,
 }: {
   readonly waited: RefObject<boolean>;
+  readonly onShown: (() => void) | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
   const filmed = useContext(ShownAtOnce);
   const get = useThree((state) => state.get);
   const group = useRef<Group>(null);
   const arrival = useRef<Arrival | null>(null);
+  const shown = useRef(onShown);
   const stopFading = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
@@ -200,6 +212,7 @@ function ArriveFade({
    */
   useEffect(() => {
     if (group.current?.visible === false) arrival.current = { at: 'landed' };
+    else shown.current?.();
   }, [waited, filmed, get]);
 
   useFrame(({ gl, camera, scene }, delta) => {
@@ -231,6 +244,7 @@ function ArriveFade({
     if (now.at === 'sending') {
       if (!sendSome(gl, now.queue, performance.now())) return;
       root.visible = true;
+      shown.current?.();
       arrival.current =
         now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
       return;

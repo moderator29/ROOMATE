@@ -98,8 +98,9 @@ The beach's top (`SEA_BEACH.bermHeight`) is where a promenade or seawall starts.
   render `<CoastLight hours={hours} target={...} />` and `<SkyDome hours={hours} />` instead of the
   flat background; weather scales go through `seaSkyAt(hours, weather)` once Lane 5 adds the
   weather argument (the keys already carry `haze` and `cloudCover` for it to scale).
-  The solar arc (`SEA_SOLAR_ARC`) is proposed as the world's one sun; `TIME_OF_DAY` stays for
-  interiors, where a setting disc is never seen.
+  The world has one sun and one sky out of doors since 22 December: `OUTDOOR_SUN` and
+  `CITY_SKY_KEYS`. `seaSkyAt` turns them the way the coast lies (`COAST_BEARING`) and adds the
+  water's colours; `TIME_OF_DAY` lights rooms only.
 - **Lane 14 (rail):** `RailHarness.tsx` replaces drei `<Sky>` with `<SkyDome>` so there is one sky.
 - **Lane 27 (resorts and water):** a resort beach mounts `<Seafront>` with its own `shore`; the
   pool stays Lane 31's.

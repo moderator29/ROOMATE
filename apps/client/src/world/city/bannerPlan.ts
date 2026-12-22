@@ -1,7 +1,6 @@
 /**
  * Where the city's banners hang (`STREET_BANNERS`): pairs on lamp columns in
- * district sequences, a few spans of overhead banners across the Row, tall
- * lit banners down the bigger fronts, lit signs on the lower roofs and the
+ * district sequences, tall lit banners down the bigger fronts, lit signs on the lower roofs and the
  * roadside billboards. Pure, so the placement is tested without a renderer
  * (`bannerPlan.test.ts`); the same inputs give the same street everywhere.
  */
@@ -11,7 +10,7 @@ import type { BuildingRecord, Fascia, TowerBox } from '@roomate/world';
 import type { StreetlightSpot } from '../road/streetlights.ts';
 
 /** The shape of a banner's face, which is also its cell in the atlas. */
-export type BannerFormat = 'pole' | 'hang' | 'facade' | 'board' | 'crown';
+export type BannerFormat = 'pole' | 'facade' | 'board' | 'crown';
 
 export interface BannerFace {
   readonly art: string;
@@ -46,17 +45,9 @@ export interface BannerPiece {
   readonly colour?: string;
 }
 
-/** A wire across the street, sagging between two columns. */
-export interface BannerWire {
-  readonly from: readonly [number, number, number];
-  readonly to: readonly [number, number, number];
-  readonly sag: number;
-}
-
 export interface BannerPlan {
   readonly faces: readonly BannerFace[];
   readonly pieces: readonly BannerPiece[];
-  readonly wires: readonly BannerWire[];
 }
 
 export interface BannerInputs {
@@ -86,6 +77,15 @@ function slotOf(lamp: StreetlightSpot): { segment: string; side: string; index: 
   const found = LAMP_SLOT.exec(lamp.id);
   if (found === null) return null;
   return { segment: found[1] ?? '', side: found[2] ?? '', index: Number(found[3]) };
+}
+
+/** Whether a lamp column carries a printed pair, so nothing else is hung on it. */
+export function wearsBanners(lampId: string): boolean {
+  const segment = LAMP_SLOT.exec(lampId)?.[1];
+  return (
+    segment !== undefined &&
+    STREET_BANNERS.lamp.streets.some((street) => segment.includes(street.match))
+  );
 }
 
 function poleBanners(
@@ -162,48 +162,6 @@ function hangPair(
         rotationY: Math.atan2(lamp.toRoad.x, lamp.toRoad.z),
         lit: false,
       });
-    }
-  }
-}
-
-function overheadBanners(
-  fascias: readonly Fascia[],
-  faces: BannerFace[],
-  wires: BannerWire[],
-): void {
-  const k = STREET_BANNERS.overhead;
-  /* Wired from front to front across the Row, above the shop canopies. */
-  const south = fascias.filter((f) => f.z > 0 && f.z < k.streetZ).map((f) => f.z);
-  const north = fascias.filter((f) => f.z > k.streetZ && f.z < k.streetZ * 2).map((f) => f.z);
-  if (south.length === 0 || north.length === 0) return;
-  const fromZ = Math.max(...south) + 0.2;
-  const toZ = Math.min(...north) - 0.2;
-  let panel = 0;
-  for (let i = 0; i < k.spans; i += 1) {
-    const x = k.fromX + ((k.toX - k.fromX) * i) / Math.max(1, k.spans - 1);
-    const from = [x, k.height, fromZ] as const;
-    const to = [x, k.height, toZ] as const;
-    wires.push({ from, to, sag: k.sag });
-    const span = toZ - fromZ;
-    for (let p = 0; p < k.perSpan; p += 1) {
-      /* Across the street, front to front, clear of the walls. */
-      const t = (1 - k.spread) / 2 + (k.spread * (p + 0.5)) / k.perSpan;
-      const wireY = k.height - k.sag * 4 * t * (1 - t);
-      faces.push({
-        art: pick(k.sequence, panel + i),
-        format: 'hang',
-        x,
-        y: wireY - k.drop - k.tall / 2,
-        z: fromZ + span * t,
-        /* The faces look down the street. */
-        rotationY: Math.PI / 2,
-        width: Math.min(k.width, (span * k.spread) / k.perSpan - 0.4),
-        height: k.tall,
-        finish: 'fabric',
-        sway: k.sway,
-        twoSided: true,
-      });
-      panel += 1;
     }
   }
 }
@@ -383,12 +341,10 @@ function billboards(faces: BannerFace[], pieces: BannerPiece[]): void {
 export function planBanners(inputs: BannerInputs): BannerPlan {
   const faces: BannerFace[] = [];
   const pieces: BannerPiece[] = [];
-  const wires: BannerWire[] = [];
   poleBanners(inputs.lamps, faces, pieces);
-  overheadBanners(inputs.fascias, faces, wires);
   frontBanners(inputs, faces, pieces);
   billboards(faces, pieces);
-  return { faces: faces.filter((face) => bannerArt(face.art) !== undefined), pieces, wires };
+  return { faces: faces.filter((face) => bannerArt(face.art) !== undefined), pieces };
 }
 
 /** Every art and the formats it is drawn in, once each, in a stable order. */

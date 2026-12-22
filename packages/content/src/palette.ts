@@ -172,7 +172,7 @@ export const FLOOR = {
   tile: 0.5,
   jointWidth: 0.018,
   /** Joint colours, barely darker than the floor so it reads as one surface. */
-  boardJoint: '#b2865f',
+  boardJoint: '#a4968a',
   tileJoint: '#c6c4b2',
   /** The side of the slab and the dark line along its top edge. */
   slabSide: '#9a7450',
@@ -927,6 +927,15 @@ export const MOVEMENT = {
   acceleration: 18,
   deceleration: 22,
   turnRateDegPerSec: 720,
+  /**
+   * Turning back on himself he brakes, turns and drives off again instead of
+   * wheeling round at full pace: past `from` degrees off the way he wants to
+   * go his pace drops, down to `pace` of it by `full` degrees, and until it
+   * has dropped he turns at only `turnShare` of his rate: he plants before he
+   * comes round. About a tenth of a second is lost on a full reversal and
+   * none on an ordinary corner.
+   */
+  pivot: { from: 75, full: 150, pace: 0.25, turnShare: 0.3 },
   /** Joystick tilt above this runs. */
   runTilt: 0.9,
   /** Crossfade between idle, walk and run, in milliseconds. */
@@ -970,11 +979,8 @@ export const BODY_FEEL = {
   runHysteresis: 0.35,
   /** How fast the standing stance fades in and out, in reciprocal seconds. */
   stanceFade: 8,
-  /** Radians of forward lean at full sprint, and into a hard turn. */
+  /** Radians of forward lean at full sprint. Starts, stops and turns are `GAIT_FEEL.weight`. */
   leanPitchAtRun: 0.1,
-  leanRollAtTurn: 0.085,
-  /** Turn rate, in radians a second, that counts as a hard turn. */
-  turnForFullRoll: 5,
   /** How fast the lean itself follows, in reciprocal seconds. */
   leanDamping: 7,
   /**

@@ -7,7 +7,7 @@ const laid = layBeats(STREET_SCENE.beats, { cast: STREET_SCENE.roles, level: 0 }
 const blocking = blockScene(
   laid.directions,
   STREET_SCENE,
-  { objects: [], rooms: [] },
+  null,
   laid.endMs,
   STREET_SCENE.ice.slideM,
 );

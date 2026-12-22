@@ -24,7 +24,8 @@ import { FacadeLife, chimneyParts } from './life/FacadeLife.tsx';
 import { Pigeons } from './life/Pigeons.tsx';
 import { winterAsked } from './winter/season.ts';
 import { winterSky } from './winter/light.ts';
-import { StreetStory } from './winter/StreetStory.tsx';
+import { coldOfAir } from '../scene/lighting/outdoorSun.ts';
+import { SnowPile, StreetStory } from './winter/StreetStory.tsx';
 import { Breath } from './winter/Breath.tsx';
 import { ColdIdle } from './winter/ColdIdle.tsx';
 import type { StagePose } from '../comedy/gate/blocking.ts';
@@ -39,7 +40,9 @@ import {
   CITY_FILM,
   CITY_LIGHT,
   MARKET_ROW_MARKET,
+  MARKET_ROW_KIT,
   pitch2Shot,
+  SNOW_CREW,
   SUNBURN_TINT,
   type CharacterId,
   isWetWeather,
@@ -63,6 +66,7 @@ import { HeroCorner } from './heroCorner/HeroCorner.tsx';
 import { Frontage } from './frontage/Frontage.tsx';
 import { DeepEndFront } from './nightlife/deepEnd/DeepEndFront.tsx';
 import { KerbSnow } from './winter/KerbSnow.tsx';
+import { PawPrints } from './winter/PawPrints.tsx';
 import {
   HOME_LANDMARK,
   MARKET_ROW_LAYOUT,
@@ -76,7 +80,10 @@ import {
   MARKET_ROW_FACADE_SIGNS,
   MARKET_ROW_BANNERS,
   MARKET_ROW_TOWER_SIGNS,
+  MARKET_ROW_KIT_PLAN,
+  MARKET_ROW_BOX_LAYOUT,
 } from './marketRow.ts';
+import { KitStreet } from './kit/KitStreet.tsx';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
 import { FacadeSigns } from './city/FacadeSigns.tsx';
@@ -105,6 +112,8 @@ import { GroundShadow } from './life/GroundShadow.tsx';
 import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
 import { createRideLink } from './life/rideLink.ts';
+import { GroundProvider } from '../scene/walk/ground.ts';
+import { marketRowGround } from './marketRowSolid.ts';
 import { districtRoads } from './road/districtRoads.ts';
 import { signalNodesOf } from './road/signalNodes.ts';
 import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
@@ -130,6 +139,7 @@ import { EngineTone } from '../audio/EngineTone.tsx';
 import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
+import { paintSkyAt } from './vehicle/paintSky.ts';
 
 /* The street's fog lies on the ground: installed before anything compiles. */
 installHeightFog();
@@ -307,6 +317,7 @@ export function StreetScene({
    * reference is a street after rain — and soaked when it is raining. One
    * uniform every ground material shares, so this is not a recompile.
    */
+  const cloud = weather.id === 'bright' ? 0 : 1;
   const wetness = isWetWeather(weather.id)
     ? CITY_LIGHT.wetInRain
     : CITY_LIGHT.wetByDay + (CITY_LIGHT.wetByNight - CITY_LIGHT.wetByDay) * sky.night;
@@ -343,7 +354,7 @@ export function StreetScene({
   const setNearby = useDriving((s) => s.setNearby);
   const stepOut = useDriving((s) => s.stepOut);
 
-  const onMove = (state: MoverState): void => {
+  const onMove = (state: MoverState, _steppedSeconds: number, stand: number): void => {
     /* Driving, the camera, the streaming viewer and the thing the traffic
        gives way to are all the car: `DriveSeat` writes them, and the mover
        is only along for the ride. */
@@ -361,7 +372,7 @@ export function StreetScene({
     focusRef.current[0] = state.x;
     /* Back down from the cabin: a drive aims the camera higher, and a
        raccoon back on his feet is framed at his own height again. */
-    focusRef.current[1] = CAMERA_AIM_HEIGHT;
+    focusRef.current[1] = CAMERA_AIM_HEIGHT + stand;
     focusRef.current[2] = state.z;
     viewer.current.x = state.x;
     viewer.current.z = state.z;
@@ -370,6 +381,7 @@ export function StreetScene({
     motionRef.current.z = state.z;
     motionRef.current.facing = state.facing;
     motionRef.current.speed = state.speed;
+    motionRef.current.stand = stand;
     /*
      * Where the raccoon is on the street, for the debug read-out and for the
      * walk-through tests that have to know when it has reached a counter.
@@ -466,10 +478,10 @@ export function StreetScene({
   const kit = useMemo(
     () => [
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
-      ...venueCounterInstances(MARKET_ROW_LAYOUT),
+      ...venueCounterInstances(MARKET_ROW_LAYOUT, MARKET_ROW_KIT_PLAN.counterPlaces),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
       ...overnightFrontInstances(MARKET_ROW_LAYOUT),
-      ...chimneyParts(MARKET_ROW_LAYOUT),
+      ...chimneyParts(MARKET_ROW_BOX_LAYOUT),
     ],
     [],
   );
@@ -500,13 +512,23 @@ export function StreetScene({
          * fog. It replaces the old hemisphere and ambient fill, which lit
          * every face the same and left the street without shade.
          */}
-        <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
+        <RenderFoundation district="downtown" hour={sky.hour} cloud={cloud} focusRef={focusRef} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
-        {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
+        {winter ? (
+          <Winter
+            sleet={weather.id === 'sleet'}
+            clear={weather.id === 'bright'}
+            cold={coldOfAir(sky.hour)}
+          />
+        ) : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}
         {winter ? <KerbSnow layout={MARKET_ROW_LAYOUT} /> : null}
+        {winter ? <PawPrints /> : null}
+        {winter ? (
+          <SnowPile x={SNOW_CREW.feud.x} z={SNOW_CREW.feud.z} radius={SNOW_CREW.feud.heapM} />
+        ) : null}
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
@@ -545,7 +567,12 @@ export function StreetScene({
             hour={sky.hour}
             far={farTower}
           />
-          <TowerShadows boxes={MARKET_ROW_CITY_BOXES} hour={sky.hour} focusRef={focusRef} />
+          <TowerShadows
+            boxes={MARKET_ROW_CITY_BOXES}
+            hour={sky.hour}
+            cloud={cloud}
+            focusRef={focusRef}
+          />
           <CitySigns signs={MARKET_ROW_SIGNS} night={sky.night} />
           <FacadeSigns signs={MARKET_ROW_FACADE_SIGNS} night={sky.night} />
         </group>
@@ -554,7 +581,7 @@ export function StreetScene({
           <StreetBanners plan={MARKET_ROW_BANNERS} night={sky.night} />
           <StreetBanners plan={MARKET_ROW_TOWER_SIGNS} night={sky.night} />
         </group>
-        <HeroCorner layout={MARKET_ROW_LAYOUT} winter={winter} night={sky.night} />
+        <HeroCorner layout={MARKET_ROW_BOX_LAYOUT} winter={winter} night={sky.night} />
         {streetLevel ? (
           <StreetLevelView motionRef={motionRef} />
         ) : (
@@ -567,6 +594,7 @@ export function StreetScene({
         )}
         <DistrictView
           layout={MARKET_ROW_KIT_LAYOUT}
+          street={MARKET_ROW_LAYOUT}
           viewer={viewer.current}
           viewerRef={viewer}
           night={sky.night}
@@ -576,10 +604,20 @@ export function StreetScene({
           cold={winter || isWetWeather(weather.id)}
           signalClockRef={signalClock}
         />
-        <FacadeLife layout={MARKET_ROW_LAYOUT} cold={winter || isWetWeather(weather.id)} />
+        {/* The buildings rebuilt with the district kit: walls with depth, real shopfronts. */}
+        <KitStreet
+          kit={MARKET_ROW_KIT}
+          plots={MARKET_ROW_KIT_PLAN.plots}
+          signs={MARKET_ROW_KIT_PLAN.signs}
+          banners={MARKET_ROW_KIT_PLAN.banners}
+          counters={MARKET_ROW_KIT_PLAN.counters}
+          night={sky.night}
+          shadows={settings.shadows}
+        />
+        <FacadeLife layout={MARKET_ROW_BOX_LAYOUT} cold={winter || isWetWeather(weather.id)} />
         <Pigeons
           square={MARKET_ROW_LAYOUT.square}
-          buildings={MARKET_ROW_LAYOUT.buildings}
+          buildings={MARKET_ROW_BOX_LAYOUT.buildings}
           viewerRef={viewer}
         />
         <Planting plants={MARKET_ROW_PLANTING.plants} weather={weather.id} winter={winter} />
@@ -606,7 +644,13 @@ export function StreetScene({
             link={bikeRide}
           />
         </group>
-        <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
+        <HeroVehicles
+          parked={owned.models}
+          riding={riding}
+          drivenRef={driven}
+          braking={braking}
+          sky={paintSkyAt(sky.hour)}
+        />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.
@@ -617,19 +661,21 @@ export function StreetScene({
           <KerbBoards />
         </group>
         <group name="street-crowd">
-          <CityLife
-            layout={MARKET_ROW_LAYOUT}
-            market={MARKET_ROW_MARKET}
-            viewerRef={viewer}
-            hours={hour}
-            day={today}
-            weather={weather.id}
-            onSky={setSky}
-            signalClockRef={signalClock}
-            ride={bikeRide}
-            breathe={winter}
-            snowCrew={winter}
-          />
+          <GroundProvider value={marketRowGround()}>
+            <CityLife
+              layout={MARKET_ROW_LAYOUT}
+              market={MARKET_ROW_MARKET}
+              viewerRef={viewer}
+              hours={hour}
+              day={today}
+              weather={weather.id}
+              onSky={setSky}
+              signalClockRef={signalClock}
+              ride={bikeRide}
+              breathe={winter}
+              snowCrew={winter}
+            />
+          </GroundProvider>
         </group>
         {/*
         The street draws without a shadow map, so without this the raccoon
@@ -637,7 +683,7 @@ export function StreetScene({
         `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
-        {settings.shadows ? null : <GroundShadow atRef={viewer} />}
+        {settings.shadows ? null : <GroundShadow atRef={viewer} ground={marketRowGround()} />}
         {/*
         The one sound a player makes themselves. The sound engine on the
         shell has played the street's bed and its rain for a while, so out of
@@ -654,15 +700,17 @@ export function StreetScene({
           /* His fur under a sky, not the flat's room light; home from the coast, sunburnt (`characterEnv.ts`). */
           <CharacterEnvIntensity value={OUTDOOR_ENV_INTENSITY}>
             <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-              <LocalPlayer
-                characterId={characterId}
-                start={start}
-                arrivals={arrivals}
-                obstacles={MARKET_ROW_OBSTACLES}
-                input={walking}
-                onMove={onMove}
-                rideRef={ride}
-              />
+              <GroundProvider value={marketRowGround()}>
+                <LocalPlayer
+                  characterId={characterId}
+                  start={start}
+                  arrivals={arrivals}
+                  obstacles={MARKET_ROW_OBSTACLES}
+                  input={walking}
+                  onMove={onMove}
+                  rideRef={ride}
+                />
+              </GroundProvider>
             </CharacterSunburn>
           </CharacterEnvIntensity>
         )}
@@ -693,14 +741,15 @@ export function StreetScene({
         <CityPost
           settings={settings}
           hour={sky.hour}
-          night={sky.night}
+          tier={tier}
           winter={winter}
           clear={weather.id === 'bright'}
         />
         {filming ? <FilmCamera /> : null}
         <FilmSlot stage="street" />
         <WorldLens />
-        {children}
+        {/* Everybody who shares the street stands on its pavements too. */}
+        <GroundProvider value={marketRowGround()}>{children}</GroundProvider>
       </Canvas>
       <DrivePrompt parked={atRest} enabled={crossing === null} />
     </>

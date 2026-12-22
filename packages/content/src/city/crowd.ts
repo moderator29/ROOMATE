@@ -726,33 +726,24 @@ export function getWeather(id: WeatherId): WeatherDef {
   return found;
 }
 
-/** When the lamps come on and go off again, on a bright day. */
+/** When the lamps come on, a little before the sun has set, and go off again, on a bright day. */
 export const LAMPS = {
-  onHour: 18.7,
+  onHour: 18.4,
   offHour: 6.2,
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  /**
-   * How wide the pool lies, and how hard.
-   *
-   * Three metres at four tenths was a smudge: reference
-   * `06-night-market-neon.png` reads because the light on the ground is the
-   * brightest thing in the lower half of the frame, not because the lamp
-   * head is visible. Measured by eye on the phone at 390x844, where the
-   * pavement is about four metres across in frame.
-   */
+  /** How wide the pool lies, metres. */
   radiusMetres: 4.6,
-  poolOpacity: 0.62,
   /**
-   * The share of that pool still painted, now that the road kit lights the
-   * carriageway and footways from every lamp (`world/DistrictView.tsx`).
-   * Painted at full strength on top of that light, the pavement went flat
-   * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
-   * wash keeps the block ground behind the footway from reading as dark.
+   * How much brighter the ground is in the middle of a pool, as a share of
+   * what it already shows. The road and footways are lit from every lamp by
+   * their own material (`world/DistrictView.tsx`); this is for the ground
+   * that is not, and it multiplies: wet asphalt stays near black, snow and
+   * pale stone come up warm. Until 22 December it was a flat orange added
+   * over everything, and the road between the lamps went brown.
    */
-  /* 0.3 until 16 December (follow-up 6: warm pools that read from the street camera). */
-  poolShareWithRealLight: 0.5,
+  poolLift: 0.8,
 } as const;
 
 /**
@@ -904,17 +895,10 @@ export const GROUND_SHADOW = {
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.46,
   /**
-   * Clear of the ground, whichever ground it is.
-   *
-   * The district lays its tarmac four centimetres thick and its kerbed
-   * pavements fourteen, both measured up from zero, so a disc placed a
-   * finger's width off the origin is inside the pavement and invisible —
-   * which is exactly what the first pass of this drew, or rather did not.
-   * It sits above the taller of the two. On the road that leaves it a hand
-   * clear of the tarmac, which at the distance a street is seen from is
-   * under a pixel and costs nothing.
+   * Clear of the ground its owner stands on, wherever that is: the road, a
+   * pavement, a mall's floor. The ground's own height is the caller's.
    */
-  heightMetres: 0.155,
+  heightMetres: 0.015,
   /** Sides on the fan. Sixteen is round at the distance it is seen from. */
   sides: 16,
   /**
@@ -1407,6 +1391,31 @@ export const CITY_PASSERS = {
   releaseM: 58,
   /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
   spawnM: { min: 44, max: 56 },
+  /**
+   * The share of groups put on the streets the player can see along, and how
+   * far either side of him such a street runs. Placed anywhere near, most of
+   * them walked behind the blocks and the Row looked shut at ten at night.
+   */
+  inViewShare: 0.65,
+  inViewM: 10,
+  /**
+   * Out already when he arrives, at any hour: a few on his own pavement, this
+   * far along it, coming and going. At ten at night the nearest was a street
+   * away, and a lit row with nobody on it looks shut.
+   */
+  welcome: {
+    groups: 3,
+    min: 4,
+    max: 22,
+    /** Out from the middle of the pavement, on the right of the way they walk. */
+    laneM: 0.85,
+    acrossM: 3,
+    /** Coming home with the shopping, or lit by a phone. */
+    carry: ['shopping', 'phone', 'shopping'],
+  },
+  /** They walk round the player: how wide, and from how far off they start to. */
+  playerM: 0.95,
+  playerFromM: 2.8,
   /** Either side of the pavement's centre line, by direction, and a little jitter. */
   laneM: 0.55,
   laneJitterM: 0.25,
@@ -1471,6 +1480,21 @@ export const TERRACE_SITTERS = {
 } as const;
 
 /**
+ * People waiting at a shop that serves over a counter on the pavement
+ * (`world/life/counterQueue.ts`): how many by day, and beside which end of
+ * the counter, so the player's own place in front of it stays free. Metres.
+ */
+export const COUNTER_QUEUE = {
+  most: 3,
+  /** Along the front from the middle of the counter to the one being served. */
+  firstM: 0.75,
+  spacingM: 0.78,
+  /** Nobody queues in a ruler-straight line. */
+  staggerM: 0.14,
+  drawWithinM: 60,
+} as const;
+
+/**
  * The snow crew (the founder, 16 December, follow-up 3): when it snows,
  * raccoon workers in hi-vis clear the pavements. Some shop doors have a
  * worker out front clearing the step, and a gritter or two walks the
@@ -1489,6 +1513,12 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+  /**
+   * Two neighbours beside Number 14's door, each brushing his snow onto the
+   * other's step: one heap, and it never gets smaller. By the wall, so the
+   * middle of the pavement stays open. District metres.
+   */
+  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
 } as const;
 
 /**
@@ -1688,8 +1718,8 @@ export const MOTION_LIFE = {
   /** Metres the body rises between steps, at walking pace. */
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
-  shoulderTwist: 0.12,
-  /** The head stays level while the body leans: share of the lean taken back. */
+  shoulderTwist: 0.2,
+  /** The head stays level while the body rolls from foot to foot: the share of the roll taken back. */
   headSteady: 0.6,
   /**
    * On the move, how much of the head's forward tip is taken back so the
@@ -1697,6 +1727,14 @@ export const MOTION_LIFE = {
    * the head bowed, and the founder saw the Boss walk looking at his feet.
    */
   headLevel: 0.9,
+  /** The head stays facing ahead while the shoulders turn under it: the share of their turn given back. */
+  headAhead: 0.85,
+  /** The wrist hangs this far, radians, and lags the swing by up to this much. */
+  wristHang: 0.25,
+  wristLag: 0.55,
+  /** And drops this much more at the front of the swing, so a hand is never held out flat. */
+  wristFront: 0.6,
+  wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

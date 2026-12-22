@@ -58,6 +58,8 @@ export class Riders {
     ];
     for (const mesh of [this.heads, this.torsos]) {
       mesh.frustumCulled = false;
+      /* Under a roof, and somebody: snow does not lie on them. */
+      mesh.userData.roomateNoSnow = true;
       mesh.count = 0;
     }
   }

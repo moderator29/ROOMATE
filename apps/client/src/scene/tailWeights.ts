@@ -20,12 +20,23 @@
  * glasses that are part of the art slid off it (22 December). From the head
  * joint up it is all head, blended in over the jaw.
  *
+ * The armpits are `armpitWeights.ts`.
+ *
  * Cloth lifted off a raccoon has the same faults the other way about: the
  * collar carries some of the head and nods with it. A collar sits on the
  * shoulders, so cloth hands the head's and the neck's share to the chest.
  */
 
-import { Matrix4, SkinnedMesh, Vector3, type BufferGeometry, type Object3D } from 'three';
+import {
+  BufferAttribute,
+  Matrix4,
+  SkinnedMesh,
+  Vector3,
+  type BufferGeometry,
+  type Object3D,
+  type TypedArray,
+} from 'three';
+import { easeArmpits } from './armpitWeights.ts';
 
 /** Behind the leg bones by these shares of his height the fur is leg, and tail. */
 const TAIL_FROM = 0.085;
@@ -122,6 +133,117 @@ function settleCollar({ geometry, skeleton }: SkinnedMesh): void {
   }
 }
 
+const FOOT_BONE = /(Leg|Foot|ToeBase|Toe_End)$/;
+
+/**
+ * Cuts the web between his feet. Two of the models (the Boss, the Boss Lady)
+ * were scanned with their ankles touching and came out as one piece there,
+ * so a strip of skin stretched from foot to foot on every step. Where faces
+ * join one lower leg to the other each is drawn back to its own foot and
+ * closes the hole there, and a point pulled by both feet is given to the one
+ * it stands on.
+ */
+function partFeet({ geometry, skeleton }: SkinnedMesh): void {
+  const index = geometry.index;
+  if (index === null) return;
+  const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
+  const sides = names.map((name) =>
+    FOOT_BONE.test(name) && !/UpLeg$/.test(name) ? (/Left/.test(name) ? 1 : 2) : 0,
+  );
+  const weights = geometry.getAttribute('skinWeight');
+  const joints = geometry.getAttribute('skinIndex');
+  const share = (vertex: number, side: number): number => {
+    let sum = 0;
+    for (let s = 0; s < 4; s += 1) {
+      if (sides[joints.getComponent(vertex, s)] === side) sum += weights.getComponent(vertex, s);
+    }
+    return sum;
+  };
+  const web: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (corners.some((v) => share(v, 1) > 0.5) && corners.some((v) => share(v, 2) > 0.5)) {
+      web.push(i);
+    }
+  }
+  if (web.length === 0) return;
+  for (let v = 0; v < weights.count; v += 1) {
+    const left = share(v, 1);
+    const right = share(v, 2);
+    const lost = Math.min(left, right);
+    if (lost <= 0) continue;
+    const gone = left < right ? 1 : 2;
+    const keep = (left + right) / Math.max(left, right);
+    for (let s = 0; s < 4; s += 1) {
+      const side = sides[joints.getComponent(v, s)];
+      if (side === gone) weights.setComponent(v, s, 0);
+      else if (side !== 0) weights.setComponent(v, s, weights.getComponent(v, s) * keep);
+    }
+  }
+  const patches: Patch[] = [];
+  /** The first corner met on each foot: where that foot's patch is drawn together. */
+  const middles: (number | undefined)[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    const left = corners.map((v) => share(v, 1) > 0.25);
+    if (!left.some(Boolean) || !corners.some((v) => share(v, 2) > 0.25)) continue;
+    /* Two corners on one foot and one on the other: the one is the odd one out. */
+    const mostly = left.filter(Boolean).length >= 2;
+    const odd = left.indexOf(!mostly);
+    const beside = corners[(odd + 1) % 3] ?? 0;
+    const middle = (middles[mostly ? 1 : 2] ??= beside);
+    patches.push({ corner: i + odd, beside, middle });
+  }
+  patchSkin(geometry, index, patches);
+}
+
+/** One corner of a face let go of the other foot, and what it becomes. */
+interface Patch {
+  /** Its place in the index. */
+  readonly corner: number;
+  /** The vertex it takes its colour from. */
+  readonly beside: number;
+  /** The vertex it sits on and moves with. */
+  readonly middle: number;
+}
+
+/** What says where a vertex is and which bones move it; the rest is how it looks. */
+const PLACE = /^(position|skinIndex|skinWeight)$/;
+
+/**
+ * Closes the hole each foot is left with. Every face that ran between them
+ * keeps its edge on its own foot and has its third corner drawn in to one
+ * middle, on a vertex of its own so the colour beside it carries on across.
+ */
+function patchSkin(
+  geometry: BufferGeometry,
+  index: BufferAttribute,
+  patches: readonly Patch[],
+): void {
+  const count = geometry.getAttribute('position').count;
+  for (const [name, from] of Object.entries(geometry.attributes)) {
+    const size = from.itemSize;
+    const Values = from.array.constructor as new (length: number) => TypedArray;
+    const grown = new BufferAttribute(
+      new Values((count + patches.length) * size),
+      size,
+      from.normalized,
+    );
+    const copy = (to: number, vertex: number): void => {
+      for (let c = 0; c < size; c += 1) grown.setComponent(to, c, from.getComponent(vertex, c));
+    };
+    for (let v = 0; v < count; v += 1) copy(v, v);
+    patches.forEach((patch, i) => {
+      copy(count + i, PLACE.test(name) ? patch.middle : patch.beside);
+    });
+    geometry.setAttribute(name, grown);
+  }
+  patches.forEach((patch, i) => {
+    index.setX(patch.corner, count + i);
+  });
+  index.needsUpdate = true;
+}
+
 function hangTail(mesh: SkinnedMesh, height: number): void {
   const { geometry, skeleton } = mesh;
   const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
@@ -197,6 +319,9 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   if (of === 'body') steadyHead(mesh, height);
   else settleCollar(mesh);
   hangTail(mesh, height);
+  if (of === 'body') partFeet(mesh);
+  /* After the feet: closing them gives the mesh new vertices. */
+  easeArmpits(mesh, height);
   geometry.getAttribute('skinWeight').needsUpdate = true;
   geometry.getAttribute('skinIndex').needsUpdate = true;
 }

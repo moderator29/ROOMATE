@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { useLeaving } from '../../ui/leaving.ts';
 import { usePhone } from '../../state/phone.ts';
 import { useRouter } from '../../state/router.ts';
 
@@ -28,9 +29,10 @@ export function usePhoneBack(open: boolean): void {
 
   /* Back to the game off a place the phone opened. The entry is the memory:
      the phone goes with the screen, so nothing here sees it leave. */
+  const leaving = useLeaving();
   useEffect(() => {
-    if (left && onEntry()) usePhone.getState().show();
-  }, []);
+    if (!leaving && left && onEntry()) usePhone.getState().show();
+  }, [leaving]);
 
   useEffect(() => {
     if (open && !onEntry()) {

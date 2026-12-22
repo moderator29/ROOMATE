@@ -2079,6 +2079,17 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       useComedy.getState().setAnswerer('solo', answerComedyAlone);
       frame = requestAnimationFrame(loop);
     },
+    catchUp: () => {
+      if (running) return;
+      const { clock, needs, household: held } = useGameStore.getState();
+      state.clock = clock;
+      state.needs = needs;
+      state.household = { ...held, rentMinor: household.rentMinor };
+      state.rentPaidThrough = held.rentPaidThroughDay;
+      state.lastPhase = clockPhase(clock);
+      /* What was being read when he left is put to him again, with its full time. */
+      choiceHold = NO_CHOICE_HOLD;
+    },
     stop: () => {
       if (running) {
         /*

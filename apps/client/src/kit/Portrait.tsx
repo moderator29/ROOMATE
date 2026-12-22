@@ -14,7 +14,6 @@ export interface PortraitProps {
 }
 
 /**
-/**
  * The cast's cut-outs, each shot from the kit's own stage
  * (`tools/design/cut-outs.ts`), so a tile and the big raccoon are plainly one
  * character under one light; and the head and shoulders of each cut out small

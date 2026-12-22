@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import { FOOD_PROPS } from '@roomate/content';
 import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
+import { goodsParts } from '../../scene/props/goods/index.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
@@ -40,14 +41,16 @@ function bone(root: Object3D, name: string): Object3D | null {
 }
 
 /** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
-function stand({ id, far = false, prop }: StillFood): Group {
+function stand({ id, far = false, prop, good }: StillFood): Group {
   const known = FOOD_PROPS[id];
-  if (known === undefined && prop === undefined) return bowl();
+  if (known === undefined && prop === undefined && good === undefined) return bowl();
   const began = performance.now();
   const parts =
-    prop !== undefined
-      ? BUILDERS[prop.kind]({ id, room: '', x: 0, z: 0, rotation: 0, solid: false, ...prop })
-      : foodParts(known?.kind as FoodKind, known?.height ?? 0, !far);
+    good !== undefined
+      ? goodsParts(good, !far)
+      : prop !== undefined
+        ? BUILDERS[prop.kind]({ id, room: '', x: 0, z: 0, rotation: 0, solid: false, ...prop })
+        : foodParts(known?.kind as FoodKind, known?.height ?? 0, !far);
   const group = new Group();
   for (const mesh of paintParts(placeParts(parts, new Matrix4()))) {
     group.add(new Mesh(mesh.geometry, paintedMaterialFor(mesh.surface, mesh.opacity)));

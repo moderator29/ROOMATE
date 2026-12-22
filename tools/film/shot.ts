@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { WorldMove } from '../../packages/content/src/film/worldTour.ts';
+import type { FilmPlayer } from './player.ts';
 import type { StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 
 export const FPS = 24;
@@ -102,10 +103,14 @@ export interface FilmShot {
    * interface large. Left out: 960 for the film, 432 upright.
    */
   readonly across?: number;
+  /** Who is played, and what is in the purse. Left out: the Boss, 4,000 Coins. */
+  readonly player?: FilmPlayer;
   readonly hands?: readonly Hand[];
   readonly captions?: readonly Caption[];
   readonly sounds?: readonly SoundCue[];
   readonly upright?: Upright;
+  /** Nothing moves in it, on purpose: a take that stands still is then no fault. */
+  readonly held?: boolean;
   /** Seconds used in the cut, when not the whole take. */
   readonly cut?: readonly [number, number];
 }
@@ -135,5 +140,6 @@ const EXTRA: Readonly<Record<FilmShot['stage'], string>> = {
 
 /** The address a shot opens; shots with the same one share a loaded page. */
 export function placeOf(shot: FilmShot): string {
-  return `${shot.page}?${shot.query}${EXTRA[shot.stage]}`;
+  const [query = '', hash] = shot.query.split('#');
+  return `${shot.page}?${query}${EXTRA[shot.stage]}${hash === undefined ? '' : `#${hash}`}`;
 }

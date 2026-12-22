@@ -203,7 +203,7 @@ export function WorldExplorer(): React.JSX.Element {
                       style={vars({
                         '--x': `${String(pin.x * 100)}%`,
                         '--y': `${String(pin.y * 100)}%`,
-                        ...(POLES[index] === undefined ? {} : { '--pole': POLES[index] }),
+                        ...(POLES[index] === undefined ? {} : { '--pole-wide': POLES[index] }),
                       })}
                     >
                       <button

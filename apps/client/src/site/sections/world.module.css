@@ -136,6 +136,8 @@
 }
 
 .pin {
+  --pole: 26px;
+
   position: absolute;
   top: var(--y);
   left: var(--x);
@@ -154,7 +156,7 @@
   box-shadow: 0 1px 0 var(--site-snow-shade);
   color: var(--site-ink);
   cursor: pointer;
-  transform: translate(-50%, calc(-100% - var(--pole, 26px)));
+  transform: translate(-50%, calc(-100% - var(--pole)));
   transition:
     background-color var(--motion-state) var(--ease-smooth),
     color var(--motion-state) var(--ease-smooth);
@@ -163,10 +165,10 @@
 .pin button::after {
   content: '';
   position: absolute;
-  bottom: calc(var(--pole, 26px) * -1);
+  bottom: calc(var(--pole) * -1);
   left: 50%;
   width: 3px;
-  height: var(--pole, 26px);
+  height: var(--pole);
   margin-left: -1.5px;
   background: var(--site-ink);
 }
@@ -416,6 +418,23 @@
 @media (min-width: 760px) and (max-width: 999px) and (max-aspect-ratio: 1/1) {
   .world {
     --sheet: clamp(520px, calc((100svh - var(--site-dock) - 500px) / 0.635), 1000px);
+  }
+}
+
+/* A small phone: the shops can be read on the map. */
+@media (max-width: 759px) and (max-height: 800px) and (max-aspect-ratio: 1/1) {
+  .world {
+    --sheet: 460px;
+  }
+
+  .words .things {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .pin {
+    --pole: var(--pole-wide, 26px);
   }
 }
 

@@ -24,6 +24,12 @@ export interface Motion {
   /** Metres a second. */
   speed: number;
   /**
+   * Shown walking without going anywhere (a stage, a clip sheet): the floor
+   * passes under him at `speed` like a belt. Unset everywhere he really moves,
+   * where his legs follow the ground he covers and stop when a wall stops him.
+   */
+  onTheSpot?: boolean;
+  /**
    * The action this character is in the middle of, or null when they are
    * only standing or moving. Standing still with an action plays that clip
    * instead of the idle; moving always wins, so walking away from a chore
@@ -84,6 +90,8 @@ export interface Motion {
   lookAt?: { readonly x: number; readonly y: number; readonly z: number } | null;
   /** Counts punchlines: each rise bursts the face (`FACE_FEEL.burst`). */
   burst?: number;
+  /** Counts things noticed: each rise pricks his ears (`acting/notices.ts`). */
+  prick?: number;
   /** Counts nods: each rise nods the head once (`NOD`). */
   nod?: number;
   /**

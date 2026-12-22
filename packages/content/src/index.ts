@@ -192,3 +192,7 @@ export * from './film/meetSlotTakes.js';
 export * from './film/sweepBlocking.js';
 export * from './districts/kit/types.js';
 export * from './districts/kit/kits.js';
+export * from './gait/stride.js';
+export * from './gait/strides.js';
+export * from './gait/feel.js';
+export * from './gait/manner.js';

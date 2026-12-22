@@ -624,6 +624,8 @@ export const DRIVE_VIEW = {
     /** Off a wall fast, and out again slowly. */
     wallInMs: 90,
     wallOutMs: 420,
+    /** A drag still for less than this is still in his hand. */
+    dragHeldMs: 120,
     /** Let go of, his own look round the car goes home in about this long, once it is moving. */
     lookHomeMs: 1500,
     /** A phone turned at the wheel: the lens goes over to the other hold in this. */

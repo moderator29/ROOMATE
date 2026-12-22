@@ -18,7 +18,17 @@ const frame = seat === undefined ? undefined : restFrameFor(object, 'sit', seat)
 - `frame.exact`: a car or cabin seat. The clip carries the hips; do not refit.
 - Never place a sitter from a clip's own root. `seatOrigin(frame, hip)` in `scene/restFit.ts` gives the origin that puts these hips on this cushion, for any body and any clip.
 - After the mixer, in this order: `bendLegs` (`scene/seatedLegs.ts`), then `restPaws` (`scene/pawGrip.ts`) when the paws are empty. `CharacterRig` does this already. A new sitting clip needs `seat: true` and gets both.
-- Tail: `roomateFurTuck` folds it up the back; it follows the sit weight. Do not weight a tail to a thigh.
+- Tail: `roomateFurTuck` stands it up beside his left hip, clear of the backrest; it follows the sit weight. Do not weight a tail to a thigh.
+
+### What the seated pose still needs (motion)
+
+The founder's bar is a body that has sat down, not a doll put on a seat. Placement, knees, feet, paws and tail are done after the clip; the clip owns everything above the hips:
+
+- **Lean back.** Thighs are short (0.17 to 0.22 m) and must reach the front edge, so the hips cannot go further back: on the flat's sofa the loose cushions leave a seat 0.30 m deep and his back already meets them low down. The gap is at the shoulders. Tip the spine back about 10 to 15 degrees over its lower joints and bring the head forward again by most of it, so he looks ahead.
+- **Slump.** A little forward curve in the upper spine, shoulders down. Weight on one hip, changing now and then.
+- **Seats with no back** (stool, step, bench end): no lean; elbows towards the knees.
+- Turn the spine only. Leave hips, thighs, shins and feet to `bendLegs`: it bends the knee at the front edge, hangs the shin and lets the toes drop when they cannot reach the floor. A leg swing belongs in `bendLegs` as an input; ask and I will add it.
+- `back` in `SEAT_BODY` is each body's depth behind the hip; `clips/seatFit.test.ts` fails if a lean goes through a cabin backrest.
 
 To approach: walk to `interactSpot(object)`, turn until the back is to the seat, then blend `rest`. `REST.settleSeconds` and `REST.riseSeconds` are yours to change.
 

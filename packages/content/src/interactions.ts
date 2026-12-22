@@ -1825,6 +1825,8 @@ export const APPROACH = {
   turnTilt: 0.08,
   /** How close to the spot itself the walk ends, in metres. */
   arriveMetres: 0.2,
+  /** How far off the spot he may drift while he turns before he has to walk back to it. */
+  leaveMetres: 0.35,
   /**
    * Room kept off furniture, in metres over his own radius, when he picks the
    * straightest way on. Without it he shaves corners he then catches on.

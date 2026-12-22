@@ -76,7 +76,7 @@ function Walk({
   readonly held: HandTool | null;
   readonly meet: CharacterId | null;
 }): React.JSX.Element {
-  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null, held });
+  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null, inHand: held });
   const other = useRef<Motion>({
     x: MEET.asideM,
     z: MEET.fromM,

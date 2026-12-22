@@ -201,7 +201,8 @@ export const HOME_HOSTS: readonly HomeHostDef[] = [
       },
       {
         who: 'student',
-        at: { objectId: 'chair-s1', index: 0 },
+        /* The free chair is the one nearest the hall: a visitor's, seen past nobody. */
+        at: { objectId: 'chair-s3', index: 0 },
         hours: SUPPER,
         clip: 'seated-doze',
         line: 'I am awake. Pass the bread to that side.',

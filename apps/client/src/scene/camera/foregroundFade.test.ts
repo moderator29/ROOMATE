@@ -3,6 +3,7 @@ import { CAMERA_FOREGROUND } from '@roomate/content';
 import {
   coveredShare,
   keepForeground,
+  keepSeatOf,
   standsInTheWay,
   stepForegroundFade,
   watchForeground,
@@ -254,6 +255,30 @@ describe('the pass over the pieces', () => {
     settle();
     expect(seen.at(-1)).toBe(0);
     stop();
+  });
+
+  it('never takes a sofa from under a friend who sits on it', () => {
+    const friend = {};
+    const model: number[] = [];
+    const merged: number[] = [];
+    /* This one hides his shins and no more, so nothing has to be seen through. */
+    const low: number[] = [];
+    const stops = [
+      watchForeground(piece([2, 0.9, 1], 0.1, 0.6), (o) => model.push(o)),
+      watchForeground(piece([2, 0.9, 1], 0.1, 0.6), (o) => merged.push(o), false),
+      watchForeground(piece([2, 0.9, 0.55], 0.1, 0.6), (o) => low.push(o)),
+    ];
+    settle();
+    expect([model.at(-1), merged.at(-1), low.at(-1)]).toEqual([0, 0, 0]);
+    keepSeatOf(friend, { x: 0.6, z: 0.3 });
+    settle();
+    expect(model.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
+    expect([merged.at(-1), low.at(-1)]).toEqual([1, 1]);
+    /* Up and beside it, it is a piece like any other again. */
+    keepSeatOf(friend, null);
+    settle();
+    expect([model.at(-1), merged.at(-1)]).toEqual([0, 0]);
+    for (const stop of stops) stop();
   });
 
   it('leaves a merged piece he is using whole unless it hides him: it cannot be seen through', () => {

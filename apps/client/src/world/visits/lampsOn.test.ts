@@ -10,7 +10,12 @@ describe('the lamps in a friend’s home', () => {
         `at ${String(hour)}`,
       ).toBeDefined();
     }
-    expect(lampsOn(GLASSHOUSE_PLACE, GLASSHOUSE, 12)).toEqual({});
+    expect(lampsOn(GLASSHOUSE_PLACE, GLASSHOUSE, 12).homeLight).toBeUndefined();
+  });
+
+  it('go with a room lit for the hour on the clock, so the window is dark in the evening', () => {
+    expect(lampsOn(GLASSHOUSE_PLACE, GLASSHOUSE, 20).hours).toBe(20);
+    expect(lampsOn(GLASSHOUSE_PLACE, GLASSHOUSE, 12).hours).toBe(12);
   });
 
   it('are one look for as long as they are on, so the room is not lit anew each minute', () => {

@@ -14,16 +14,20 @@ import { lightHour } from '../winter/light.ts';
 
 const LOOKS = new Map<InteriorDef, HomeLightLook>();
 
-/** The light to hand the scene, or nothing by day and anywhere that is not a friend's home. */
+/**
+ * The hour and the light to hand the scene, or nothing anywhere that is not a
+ * friend's home. Without the hour the room was lit for the day whatever the
+ * clock said, with a daylight garden in the window at eight in the evening.
+ */
 export function lampsOn(
   place: string,
   interior: InteriorDef,
   clockHour: number,
-): { readonly homeLight?: HomeLightLook } {
+): { readonly hours?: number; readonly homeLight?: HomeLightLook } {
   if (hostOf(place) === null) return {};
   const phase = viewPhase(lightHour(clockHour));
-  if (phase === 'day' || phase === 'golden') return {};
+  if (phase === 'day' || phase === 'golden') return { hours: clockHour };
   const look = LOOKS.get(interior) ?? eveningHome(interior.objects);
   LOOKS.set(interior, look);
-  return { homeLight: look };
+  return { hours: clockHour, homeLight: look };
 }

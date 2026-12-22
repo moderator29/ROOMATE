@@ -98,7 +98,7 @@ test('two players message each other, then start a group by invitation', async (
   await expect(status).toHaveAttribute('data-status', 'delivered', { timeout: SLOW });
 
   // Bo's phone says so, and reading it tells Ada.
-  await expect(bo.getByTestId('phone-key-unread')).toBeVisible({ timeout: SLOW });
+  await expect(bo.getByTestId('phone-key')).toHaveAccessibleName(/\d/u, { timeout: SLOW });
   await openMessages(bo);
   await bo.getByTestId('phone-thread-row').first().click();
   await expect(bo.getByTestId('phone-msg-theirs')).toContainText('Dinner later?');

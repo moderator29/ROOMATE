@@ -435,25 +435,23 @@
    */
   --shadow-ambient: 0 10px 22px -12px rgb(7 8 9 / 70%);
   /*
-   * The in-play material: solid ink, light icons, no frame round anything
-   * and no blur behind it (which the phone would pay for every frame). The
-   * values are the site's (`--site-*`, identity.css), so the page and the
-   * game are one set. Gold is the one thing to do, or a thing earned.
+   * The in-play material: the kit's ink (`--rm-*`, system.css), a little
+   * let through, with no frame and no blur behind it, which a phone would
+   * pay for every frame. Gold is the one thing to do, or a thing earned.
    */
-  --hud-glass: rgb(13 23 48 / 88%);
-  --hud-glass-press: #0d1730;
-  --hud-raised: #22315a;
+  --hud-glass: color-mix(in srgb, var(--rm-ink-900) 90%, transparent);
+  --hud-glass-press: var(--rm-ink-900);
+  --hud-raised: var(--rm-ink-700);
   --hud-edge: transparent;
-  --hud-line: rgb(243 247 252 / 14%);
-  --hud-ink: #f3f7fc;
-  --hud-quiet: #b4c1d8;
-  --hud-gold: #ffc02e;
-  --hud-gold-press: #f0ab12;
-  --hud-gold-ink: #3a2410;
-  --hud-blur: none;
-  --hud-radius: 12px;
+  --hud-line: var(--rm-ink-700);
+  --hud-ink: var(--rm-day-0);
+  --hud-quiet: var(--rm-mist-200);
+  --hud-gold: var(--rm-gold-500);
+  --hud-gold-press: var(--rm-gold-600);
+  --hud-gold-ink: var(--rm-ink-900);
+  --hud-radius: var(--rm-r-m);
   /* What a HUD key is drawn at; a thumb still gets 44. */
-  --hud-key: 36px;
+  --hud-key: var(--rm-ctl-s);
   --shadow-card: 0 var(--bevel-h) 0 rgb(15 16 18 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(7 8 9 / 55%);
   --shadow-glow: 0 0 24px rgb(255 255 255 / 14%);
@@ -598,10 +596,17 @@ html[data-motion='reduced'] {
      * three smaller ones round it, all within a thumb's swing of the corner.
      * `--arc-r` is centre to centre; `--arc-d` is that at 45 degrees.
      */
-    --bar-key: 40px;
+    --bar-key: 48px;
     --arc-main: 80px;
-    --arc-r: 70px;
-    --arc-d: 49.5px;
+    --arc-r: 76px;
+    --arc-d: 58px;
     --arc-c: calc(var(--s-4) + var(--arc-main) / 2);
+  }
+}
+
+/* A tablet or a desktop has the height for the bar's keys to carry their words. */
+@media (orientation: landscape) and (min-height: 561px) {
+  :root {
+    --bar-key: 48px;
   }
 }

@@ -146,25 +146,31 @@
   border-color: var(--c-gold);
 }
 
-.faces {
-  display: flex;
-}
-
-.faces > * + * {
-  margin-left: -10px;
-}
-
 .minis {
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  align-items: center;
+  gap: 10px;
 }
 
-/* One need, standing up: its colour, its level, the same three states. */
+/* One need: its mark, and its level under it in the same three states. */
+.need {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.need[data-level='low'] svg {
+  color: var(--rm-warn);
+}
+
+.need[data-level='empty'] svg {
+  color: var(--rm-bad);
+}
+
 .mini {
   position: relative;
-  width: 6px;
-  height: 22px;
+  width: 16px;
+  height: 3px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--c-ink) 85%, transparent);
@@ -172,22 +178,18 @@
 
 .miniFill {
   position: absolute;
-  inset: auto 0 0;
-  height: calc(var(--fill) * 100%);
+  inset: 0 auto 0 0;
+  width: calc(var(--fill) * 100%);
   border-radius: inherit;
-  transition: height var(--dur-slow) var(--ease);
+  transition: width var(--dur-slow) var(--ease);
 }
 
-.mini[data-level='low'] .miniFill {
-  background: var(--c-warn);
+.need[data-level='low'] .miniFill {
+  background: var(--rm-warn);
 }
 
-.mini[data-level='empty'] {
-  box-shadow: 0 0 0 1px var(--c-coral-fill);
-}
-
-.mini[data-level='empty'] .miniFill {
-  background: var(--c-coral-fill);
+.need[data-level='empty'] .miniFill {
+  background: var(--rm-bad);
 }
 
 .statusCaret {
@@ -261,12 +263,6 @@
   transition:
     opacity var(--dur-base) var(--ease),
     visibility var(--dur-base);
-}
-
-/* The hide key while the buttons are away: the one gold edge on screen. */
-.hideKeyOn {
-  border-color: var(--c-gold);
-  color: var(--c-gold);
 }
 
 /* The household is a reading on the card, not a card on the card. */
@@ -349,7 +345,6 @@
 
 .clockPill {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
 }
 
 .clockDay {
@@ -592,8 +587,6 @@
      through its weight and tracking, never by going under it. */
   font-size: var(--t-small);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   /* Cream, not gold: the quest card's kicker is the gold one, and two gold
      kickers on one screen is what made the two cards read as one pair. */
   color: var(--id-text-soft);
@@ -700,8 +693,6 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--c-gold);
 }
 
@@ -895,7 +886,7 @@
 @media (max-height: 560px) and (orientation: landscape) {
   /* Two classes: the key family's own display landed later and won, so the
      gear stayed on a phone held sideways. */
-  .iconButton.settingsButton {
+  .topRight > .settingsButton {
     display: none;
   }
 
@@ -1156,7 +1147,6 @@
   border: 1px solid var(--hud-edge);
   background: var(--hud-glass);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   animation: questIn 420ms var(--ease-smooth) both;
 }
 
@@ -1412,8 +1402,6 @@
   display: none;
   font-size: var(--t-small);
   color: var(--id-text-soft);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /*
@@ -1669,7 +1657,7 @@
   background: color-mix(in srgb, var(--hud-glass-press) 18%, transparent);
 }
 
-.statusChipOpen .mini[data-level='ok'] .miniFill {
+.hud .statusChipOpen .need[data-level='ok'] .miniFill {
   background: var(--hud-glass-press);
 }
 
@@ -1722,12 +1710,11 @@
   border: 1px solid var(--hud-edge);
   border-radius: var(--hud-radius);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
 }
 
-/* The needs, folded: quiet cream while they are fine, coloured only in trouble. */
-.miniFill {
+/* The needs, folded: quiet while they are fine, coloured only in trouble. */
+.need[data-level='ok'] .miniFill {
   background: var(--hud-quiet);
 }
 
@@ -1735,11 +1722,54 @@
   background: color-mix(in srgb, var(--c-cream) 14%, transparent);
 }
 
-.hideKeyOn {
-  color: var(--hud-ink);
+/*
+ * The kit's quiet key is a tint of its ground. Over the world there is no
+ * ground, so here the role is the plate itself.
+ */
+.hud {
+  --rm-quiet: var(--hud-glass);
+  --rm-quiet-hover: var(--rm-ink-800);
+  --rm-quiet-press: var(--rm-ink-700);
 }
 
 /* --- design system v2 (docs/BUILD-FLOW.md, ruling 4) ---------------------- */
+
+/*
+ * The keys of the bar and the arc: one size, a mark and its word, so none
+ * of them is a riddle. A phone held sideways has the height for the mark.
+ */
+.hud .actions .iconButton,
+.hud .radial [data-testid='radial-centre'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: var(--bar-key);
+  min-width: 0;
+  height: var(--bar-key);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.keyWord {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .keyWord {
+    display: none;
+  }
+}
+
+/* An open card stands over the world's labels and the edge tabs. */
+.hud > .topLeft {
+  z-index: 6;
+}
 
 /* The two corners and the marks draw at `--hud-key` and press at 44. */
 .topLeft,
@@ -1798,15 +1828,6 @@
   height: var(--hud-key);
   gap: var(--s-2);
   padding: 0 var(--s-1);
-}
-
-.faces > * + * {
-  margin-left: -12px;
-}
-
-.mini {
-  width: 5px;
-  height: 18px;
 }
 
 .actionButton {
@@ -1901,8 +1922,12 @@
 
   .clockPill .clockDay,
   .topRight [data-testid='hud-hide'][aria-pressed='false'],
-  .iconButton.settingsButton {
+  .topRight > .settingsButton {
     display: none;
+  }
+
+  .topRight {
+    justify-content: flex-end;
   }
 
   .topRight > :not(.chip) {
@@ -1932,9 +1957,9 @@
   }
 
   .statusChip {
-    justify-content: space-between;
+    justify-content: center;
     width: 88px;
-    padding: 0 var(--s-2) 0 6px;
+    padding: 0;
   }
 
   .statusCaret {
@@ -2002,9 +2027,7 @@
 
   .hud .actions .iconButton,
   .hud .radial [data-testid='radial-centre'] {
-    min-width: 0;
-    min-height: 0;
-    border-radius: 50%;
+    border-radius: 14px;
   }
 
   /* The main key: a mark and its verb, on as many as two lines. */
@@ -2109,21 +2132,6 @@
 
   .roomTitle {
     top: calc(var(--safe-top) + 132px);
-  }
-}
-
-/* A 360 px phone keeps the same row by showing two faces, not three. */
-@media (orientation: portrait) and (max-width: 379px) {
-  .faces > :nth-child(3) {
-    display: none;
-  }
-
-  .statusChip {
-    width: 76px;
-  }
-
-  .topRight {
-    left: calc(var(--safe-left) + var(--s-3) + 76px + var(--s-2));
   }
 }
 

@@ -1,7 +1,6 @@
 import { t } from '@roomate/content';
-import { ChevronDown, Coins, Target } from './icons/index.ts';
+import { ChevronDown, Coins, Flag } from './icons/index.ts';
 import { cx } from './cx.ts';
-import { vars } from './style.ts';
 import styles from './QuestCard.module.css';
 
 export interface QuestCardProps {
@@ -45,14 +44,19 @@ export function QuestCard({
         onClick={onToggle}
         data-testid="quest-toggle"
       >
-        <span
-          className={styles.ring}
-          style={vars({ '--done': `${String(Math.round(Math.min(1, progress) * 100))}%` })}
-          aria-hidden="true"
-        >
-          <span className={styles.mark}>
-            <Target size={14} />
-          </span>
+        <span className={styles.mark} aria-hidden="true">
+          <svg className={styles.ring} viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10.5" pathLength="1" />
+            <circle
+              className={styles.done}
+              cx="12"
+              cy="12"
+              r="10.5"
+              pathLength="1"
+              strokeDasharray={`${String(Math.min(1, progress))} 1`}
+            />
+          </svg>
+          <Flag size={14} />
         </span>
         <span className={styles.name}>{name}</span>
         {progressLabel === undefined ? null : (

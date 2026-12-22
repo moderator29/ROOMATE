@@ -53,23 +53,27 @@
 }
 
 /* How far along: gold, because it is being earned. */
-.ring {
+.mark {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: conic-gradient(var(--hud-gold) var(--done), var(--hud-raised) 0);
 }
 
-.mark {
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: var(--hud-glass-press);
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--hud-raised);
+  stroke-width: 2.5;
+}
+
+.done {
+  stroke: var(--hud-gold);
+  transition: stroke-dasharray var(--dur-slow) var(--ease);
 }
 
 .name {

@@ -171,25 +171,27 @@
 
 /*
  * The interface over the world. In play every sheet, card and key is one
- * ink, the site's (docs/team/TRANSFORMATION.md, One look), at every hour: the lamps and windows
+ * ink, the kit's (`styles/system.css`), at every hour: the lamps and windows
  * carry the time of day, not the panels. `ui/useInterfaceHour.ts` writes the
  * attribute while the player is in the game.
  */
 html[data-hour] {
-  --c-night-deep: #091124;
-  --c-night: #0d1730;
-  --c-night-lift: #16213f;
-  --c-night-rise: #22315a;
-  --c-night-line: #263560;
-  --c-night-edge: #7b89ad;
-  --c-scrim: #0b1329;
-  --c-cream: #f3f7fc;
-  --c-cream-soft: #b4c1d8;
-  --id-text-faint: #8f9dbd;
+  --c-night-deep: var(--rm-ink-950);
+  --c-night: var(--rm-ink-900);
+  --c-night-lift: var(--rm-ink-800);
+  --c-night-rise: var(--rm-ink-700);
+  --c-night-line: var(--rm-ink-700);
+  --c-night-edge: var(--rm-ink-450);
+  --c-scrim: var(--rm-ink-950);
+  --c-cream: var(--rm-day-0);
+  --c-cream-soft: var(--rm-mist-200);
+  --id-text-faint: var(--rm-mist-400);
   --id-glass: var(--hud-glass);
   --v2-ink: var(--hud-glass);
   --v2-line: transparent;
   --v2-blur: none;
+  --font-display: var(--rm-font);
+  --font-text: var(--rm-font);
 }
 
 /* Less motion asked for: every timing in the language collapses. */

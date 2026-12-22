@@ -54,7 +54,6 @@
   background: var(--hud-glass);
   border: 1px solid var(--hud-edge);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
   transition:
     transform var(--dur-fast) var(--ease),
@@ -98,7 +97,6 @@
   border: 1px solid var(--hud-edge);
   border-left: 2px solid var(--nosy-mark);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--nosy-text);
   font-family: var(--font-text);
   font-size: var(--t-small);

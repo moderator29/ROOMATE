@@ -263,8 +263,7 @@
   overflow-wrap: break-word;
 }
 
-.badge,
-.keyMark {
+.badge {
   position: absolute;
   top: -6px;
   right: -6px;
@@ -290,10 +289,6 @@
 }
 
 /* --- the key in the top strip ------------------------------------------- */
-
-.key {
-  position: relative;
-}
 
 /* --- messages ------------------------------------------------------------ */
 

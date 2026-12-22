@@ -898,6 +898,8 @@ export const SHELL_COPY = {
   // The wheel over the right thumb. Five verbs, and every one of them sends
   // the raccoon to a real thing in the flat and starts a real interaction.
   'hud.wheel.label': 'Actions',
+  'hud.wheel.key': 'Do',
+  'hud.emote.key': 'React',
   'hud.wheel.cook': 'Cook',
   'hud.wheel.chores': 'Chores',
   'hud.wheel.rest': 'Rest',

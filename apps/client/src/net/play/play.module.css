@@ -116,7 +116,6 @@
   border-radius: var(--hud-radius);
   background: var(--hud-glass);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
   font-family: var(--font-display);
   font-size: var(--t-small);

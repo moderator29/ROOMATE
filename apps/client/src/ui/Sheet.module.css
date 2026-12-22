@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--c-overlay);
+  background: var(--rm-scrim);
   animation: fade var(--motion-smooth) var(--ease-smooth);
 }
 
@@ -11,10 +11,17 @@
   z-index: 41;
   display: flex;
   flex-direction: column;
-  background: var(--c-night);
+  background: var(--rm-surface);
+  color: var(--rm-text);
   border: 0;
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--rm-e-2);
   outline: none;
+}
+
+/* It takes focus so a reader starts here; it is not a control to ring. */
+.panel:focus-visible {
+  outline: none;
+  box-shadow: var(--rm-e-2);
 }
 
 /* Paper: the night tokens renamed to the device's, so everything inside turns light. */
@@ -24,7 +31,6 @@
 
 .panel.light {
   background: var(--c-device-screen);
-  border-color: var(--c-device-line);
   color: var(--c-device-ink);
 }
 
@@ -40,7 +46,7 @@
   max-width: 640px;
   max-height: min(82dvh, calc(100dvh - var(--safe-top) - 72px - var(--keyboard, 0px)));
   margin: 0 auto;
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
   padding-bottom: var(--safe-bottom);
   animation: riseIn var(--motion-smooth) var(--ease-smooth);
 }
@@ -54,7 +60,7 @@
     width: min(420px, 42vw);
     max-height: none;
     margin: 0;
-    border-radius: var(--radius-l) 0 0 var(--radius-l);
+    border-radius: var(--rm-r-l) 0 0 var(--rm-r-l);
     padding-top: var(--safe-top);
     animation: slideIn var(--motion-smooth) var(--ease-smooth);
   }
@@ -69,15 +75,11 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-}
-
-.close {
-  composes: iconKey from './family.module.css';
-  display: grid;
-  place-items: center;
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
 }
 
 /*

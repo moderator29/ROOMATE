@@ -28,7 +28,6 @@
   border: 1px solid var(--hud-edge);
   background: var(--hud-glass);
   box-shadow: var(--shadow-ambient);
-  backdrop-filter: var(--hud-blur);
   color: var(--hud-ink);
   text-align: left;
   font: inherit;

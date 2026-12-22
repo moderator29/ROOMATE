@@ -57,11 +57,11 @@ function count(pattern: Pattern, keep: (path: string) => boolean): number {
 const inKit = (path: string): boolean => path.startsWith('kit/');
 const legacy = (path: string): boolean => !inKit(path) && !path.startsWith('site/');
 
-/** Counted on 22 December 2026 at 21307696. These may fall, never rise. */
+/** Counted on 22 December 2026, after the HUD moved onto the kit's tokens. These may fall, never rise. */
 const BASELINE: Readonly<Record<Pattern, number>> = {
-  uppercase: 55,
-  letterspacing: 82,
-  glass: 42,
+  uppercase: 50,
+  letterspacing: 75,
+  glass: 27,
   gradient: 86,
 };
 

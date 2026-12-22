@@ -14,10 +14,8 @@
 import { useEffect } from 'react';
 import { Eye, EyeOff } from '../ui/icons/index.ts';
 import { matchesControl, t } from '@roomate/content';
-import { cx } from '../ui/cx.ts';
-import { tap } from '../ui/index.ts';
+import { IconButton } from '../kit/index.ts';
 import { useHudHidden } from './hudHidden.ts';
-import styles from './hud.module.css';
 import { isTyping } from '../input/typing.ts';
 
 export function HideHudKey(): React.JSX.Element {
@@ -48,19 +46,13 @@ export function HideHudKey(): React.JSX.Element {
   useEffect(() => () => useHudHidden.getState().show(), []);
 
   return (
-    <button
-      type="button"
-      className={cx(styles.iconButton, hidden && styles.hideKeyOn)}
-      aria-label={hidden ? t('hud.show') : t('hud.hide')}
-      aria-pressed={hidden}
-      title={hidden ? t('hud.show') : t('hud.hide')}
-      onClick={() => {
-        tap();
-        toggle();
-      }}
-      data-testid="hud-hide"
-    >
-      {hidden ? <Eye size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
-    </button>
+    <IconButton
+      icon={hidden ? Eye : EyeOff}
+      size="s"
+      label={hidden ? t('hud.show') : t('hud.hide')}
+      pressed={hidden}
+      onClick={toggle}
+      testId="hud-hide"
+    />
   );
 }

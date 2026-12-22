@@ -135,6 +135,12 @@ interface Drawn {
   readonly mean: readonly number[] | null;
 }
 
+/** Puts the page's stopwatch a minute and a bit on (`GIVE_UP_MS`, three times over, in `WorldWarmUp`). */
+const LONG_AGO = `(() => {
+  const now = performance.now.bind(performance);
+  performance.now = () => now() + 70000;
+})()`;
+
 /** The lamps come up over the hour after they are lit, and go down before they are put out. */
 function lamps(clock: number): number {
   const hour = clock + winterShift(clock);
@@ -182,12 +188,19 @@ async function main(): Promise<void> {
       });
     }
     if (district === undefined) {
-      /* The street stands undrawn behind its card until its shaders are built. */
-      await page.waitForSelector(
-        '[data-testid="scene-loading"], [data-testid="place-transition"]',
-        { state: 'detached', timeout: 120_000 },
-      );
       await page.waitForTimeout(Number(flag('settle') ?? '20000'));
+      /* The street waits undrawn behind its card, a few shaders at a time: here it is told that it has waited long enough. */
+      await page.evaluate(LONG_AGO);
+      await page
+        .waitForSelector('[data-testid="scene-loading"], [data-testid="place-transition"]', {
+          state: 'detached',
+          timeout: 100_000,
+        })
+        .catch(async (error: unknown) => {
+          await page.screenshot({ path: join(out, 'stuck.png'), timeout: 20_000 });
+          throw error;
+        });
+      await page.waitForTimeout(3000);
     }
     const turn = Number(flag('turn') ?? '0');
     if (turn !== 0) {

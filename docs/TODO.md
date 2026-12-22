@@ -44,9 +44,10 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 - [x] Flat 3B: the horizon outside the windows is a baked still of our own lane, four lights of the day (not yet proved at the play camera)
 - [ ] Flat 3B: the near layer under the windows (the street three storeys down, in place of the slab and boxes)
 - [x] Flat 3B: wall art from the game's own places in place of the print models
-- [ ] Flat 3B: glazing clear enough to see the street through
+- [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
+- [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
 - [ ] The 28 things on sale (`hasArt`, commerce) to the same close-range standard
-- [ ] Lane harness: the game's own sky by day in place of the photographed one
+- [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
 - [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
 - [ ] Flat 3B: small props wait for the modelled piece under them
 - [ ] Doors: panelled leaf, frame, lever (after `bodies` merges `AutoDoors.tsx`)

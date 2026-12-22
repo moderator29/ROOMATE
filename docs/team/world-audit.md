@@ -59,7 +59,11 @@ Cost, measured by `apps/client/src/scene/props/builtCost.test.ts` (`BUILT_COST=1
 
 No seat height, depth or anchor moved: each piece fits its object's box and keeps its top where it was. The bed and sofa are untouched.
 
-What is not proved: no picture yet shows a window with the street in it from the play camera. Upright, the game camera in the flat frames floor (living room at x 3.6, z 2.0 and x 5.2, z 3.2; kitchen 10.2, 2.2; bathroom 10.5, 7.8; bedroom A 2.4, 7.8; hall 1.3, 2.6; bedroom C 13.4, 7.8: none had the raccoon or a wall in frame). The low interior camera (`flat-props/sheet-low-camera.jpg`) shows the raccoon, the TV and the room, but at 390 wide the windows are above the frame, and the glazing itself is drawn as a pale blue pane that hides most of what is behind it.
+Third cut: the glass is clear; where a view has a baked still no houses are built beyond the road, the ground stops at the far pavement and no neighbour block stands against a side with a window; the horizon was 110 m out, beyond the indoor camera's 100 m far plane, so it had never been drawn from inside a room, and is now at 84 m. Dev-camera pictures (`flat-props/sheet-dev-camera.jpg`, a fixed eye at head height through `?room&eye=&look=`): the living room window by day and at night with our lane in it, the wall art and the TV, and bedroom A with its window, its picture and the bed.
+
+The bed is built from parts in place of the one-mesh models, so the made duvet is a node: `duvet` on a single, `duvet-left` and `duvet-right` on a double, inside the group named for the bed's object id. Mattress top is the rest anchor's `surfaceY` (0.56 in the flat, as before); each pillow is centred on a rest anchor and its top is 0.108 above the mattress.
+
+What is not proved: the same views from the play camera. Upright, the game camera in the flat frames floor (living room at x 3.6, z 2.0 and x 5.2, z 3.2; kitchen 10.2, 2.2; bathroom 10.5, 7.8; bedroom A 2.4, 7.8; hall 1.3, 2.6; bedroom C 13.4, 7.8). Lane `controls` has those positions.
 
 ## Still open in the flat (next, in order)
 

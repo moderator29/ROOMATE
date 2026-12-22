@@ -247,6 +247,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const motion = useStaticMotion(5.2, 2.6, 160);
   motion.current.speed =
     gait === 'run' ? MOVEMENT.runSpeed : gait === 'walk' ? MOVEMENT.walkSpeed : 0;
+  motion.current.onTheSpot = gait === 'run' || gait === 'walk';
   const hint = ANIM_HINTS.find((one) => one === query.get('action'));
   motion.current.action = hint ?? null;
   const mess = useMemo(() => messFrom(query), [query]);

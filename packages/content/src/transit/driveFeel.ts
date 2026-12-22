@@ -50,6 +50,9 @@ export const DRIVE_FEEL = {
     pitchPerMps2: 0.0045,
     pitchMaxRad: 0.032,
     easeMs: 160,
+    /** Two wheels lean the other way, into the turn, and further. */
+    twoWheelRollPerMps2: 0.03,
+    twoWheelRollMaxRad: 0.2,
   },
   /**
    * What the traffic sees of a driven car: points along its body no further

@@ -107,6 +107,11 @@ The founder: "when I enter a car like a character it should then [start] in my f
 - [x] A speed read-out on the drive's cluster (km/h)
 - [x] A car anybody may take at the home kerb (`COURTESY_CAR`), so an empty garage can still drive
 - [x] `tests/e2e/drive-city.spec.ts`: walk to the car, get in, 50 m, the turn at the junction, the pedal, out; touch stick, phone upright and sideways
+- [x] Each kind's own pull, brake and turn beside its top speed (`VEHICLE_HANDLING`), with a test that every kind has a row; `stepDrive` reads them
+- [x] A bicycle leans into the turn (two wheels the other way from a car)
+- [ ] Getting in as a hold on the driver's seat (the backend's ruling, `docs/team/action-contract.md` on `t22-backend`): `holds.claim({ objectId: carId, verb: 'drive' })` when Get in is pressed, the enter beat only once it is granted, `phase` enter, hold and leave from `heroBeats`, `release` when he is out; the server then checks the pose against that car's `topSpeedKph` instead of the fastest vehicle. No new move message. Blocked here: `net/holds.ts` is not on this base
+- [ ] Passengers, the next step: a roommate claims `seat: 'front'` on the same car (`HERO_CAR.seats.front`, door `fr`), rides the driver's pose, and is put down at his own door on release
+- [ ] Feet down at a stop on a bicycle, scooter or motorbike: needs a stop clip and a ride clip from the motion lane (none exists; the rider sits the plain sit today)
 - [ ] Other players see the driver gliding without a car: the pose carries no vehicle. Plan: add `riding: { kindId, colour, facing } | null` to the pose a client reports (zod, `packages/shared`), keep the server's speed and bounds check as it is for walking, and have `RemotePlayers` put the car in the fleet's spare slots with the raccoon on its seat frame
 - [ ] The driven car does not stop at a red light or a stop line (the traffic does). Decide: a horn from the cross traffic, never a fine
 - [ ] Driver's seat cut to the raccoon with the bodies lane's `seatMeasure` once it is on the base (today: the hero car's own anchors)

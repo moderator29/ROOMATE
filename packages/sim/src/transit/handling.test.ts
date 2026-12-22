@@ -134,6 +134,16 @@ describe('the body on its springs', () => {
     expect(leanOf(fast, other, STEP).roll).toBeGreaterThan(0);
   });
 
+  it('leans a two-wheeler into the turn, the other way from a car', () => {
+    const fast: DriveState = { ...parkedAt(0, 0, 0), speedMps: 5, steer: 1 };
+    const input = { throttle: 1, steer: 1, brake: false };
+    const car = leanOf(fast, stepDrive(fast, input, CAR, STEP), STEP, CAR);
+    const bike = leanOf(fast, stepDrive(fast, input, BIKE, STEP), STEP, BIKE);
+    expect(Math.sign(bike.roll)).toBe(-Math.sign(car.roll));
+    expect(Math.abs(bike.roll)).toBeGreaterThan(Math.abs(car.roll));
+    expect(Math.abs(bike.roll)).toBeLessThanOrEqual(DRIVE_FEEL.lean.twoWheelRollMaxRad);
+  });
+
   it('eases rather than snaps', () => {
     const target = { roll: 0.05, pitch: 0.03 };
     const one = easeLean(LEVEL, target, STEP);

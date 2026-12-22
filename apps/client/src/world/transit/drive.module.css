@@ -118,7 +118,7 @@
 }
 
 /*
- * The speed: a number and its unit on the same glass as the refusal line.
+ * The speed: a number and its unit on the HUD's own tokens (`--hud-*`).
  * Tabular figures and a fixed width, so the pill does not twitch as the
  * digits change. It is read at a glance and never pressed.
  */
@@ -130,10 +130,12 @@
   min-width: 92px;
   margin: 0;
   padding: var(--s-1) var(--s-3);
-  border: 1px solid var(--id-line);
-  border-radius: var(--radius-pill);
-  background: var(--id-glass);
-  color: var(--id-text);
+  border: 0;
+  border-radius: var(--hud-radius);
+  /* The HUD's own still surface where the upright HUD has landed; its glass until then. */
+  background: var(--hud-still, var(--hud-glass));
+  box-shadow: var(--hud-rim, none);
+  color: var(--hud-ink);
   font-family: var(--font-text);
   pointer-events: none;
 }
@@ -148,7 +150,7 @@
 .speedUnit {
   font-size: var(--t-small);
   font-weight: 600;
-  opacity: 0.78;
+  color: var(--hud-quiet);
 }
 
 @keyframes driveRise {

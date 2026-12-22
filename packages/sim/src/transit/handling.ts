@@ -60,10 +60,15 @@ export const LEVEL: Lean = { roll: 0, pitch: 0 };
 
 /**
  * Where the body wants to lean after one step: out of the turn it is
- * making, nose down when it slows, nose up when it pulls. A picture of the
+ * making (into it, on two wheels), nose down when it slows, nose up when it pulls. A picture of the
  * forces, capped small, and never a rule: nothing reads it but the drawing.
  */
-export function leanOf(before: DriveState, after: DriveState, seconds: number): Lean {
+export function leanOf(
+  before: DriveState,
+  after: DriveState,
+  seconds: number,
+  kind?: Pick<VehicleKind, 'wheels'>,
+): Lean {
   if (seconds <= 0) return LEVEL;
   const l = DRIVE_FEEL.lean;
   const pull = (Math.abs(after.speedMps) - Math.abs(before.speedMps)) / seconds;
@@ -71,8 +76,13 @@ export function leanOf(before: DriveState, after: DriveState, seconds: number): 
   /* Turning left (facing grows) throws the body to the right: roll negative. */
   const sideways = yaw * Math.abs(after.speedMps);
   const forwards = after.speedMps < 0 ? -1 : 1;
+  /* A bicycle or a motorbike is balanced, not sprung: it leans into the turn. */
+  const roll =
+    kind?.wheels === 2
+      ? clamp(sideways * l.twoWheelRollPerMps2, -l.twoWheelRollMaxRad, l.twoWheelRollMaxRad)
+      : clamp(-sideways * l.rollPerMps2, -l.rollMaxRad, l.rollMaxRad);
   return {
-    roll: clamp(-sideways * l.rollPerMps2, -l.rollMaxRad, l.rollMaxRad) + 0,
+    roll: roll + 0,
     pitch: clamp(-pull * l.pitchPerMps2 * forwards, -l.pitchMaxRad, l.pitchMaxRad) + 0,
   };
 }

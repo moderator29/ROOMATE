@@ -240,7 +240,7 @@ export function DriveSeat({
     const waited = stepYieldWait(wait.current, held, seconds);
     wait.current = waited.wait;
     if (waited.horn) playSound('hornCar');
-    lean.current = easeLean(lean.current, leanOf(state.current, next, seconds), seconds);
+    lean.current = easeLean(lean.current, leanOf(state.current, next, seconds, kind), seconds);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);

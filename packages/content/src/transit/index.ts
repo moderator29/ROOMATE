@@ -2,6 +2,7 @@
 
 export * from './vehicles.js';
 export * from './driveFeel.js';
+export * from './driveHandling.js';
 export * from './fares.js';
 export * from './routes.js';
 export * from './traffic.js';

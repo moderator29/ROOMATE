@@ -13,11 +13,11 @@
  * one brake, a coast, and steering that goes slack with speed because a car
  * that turns as hard at fifty as it does in a parking space reads as ice.
  *
- * Tuning is `DRIVING` in `packages/content`. Nothing here is a typed-in
- * number.
+ * Tuning is `DRIVING` in `packages/content`, and each kind's own pull, brake
+ * and turn is `VEHICLE_HANDLING`. Nothing here is a typed-in number.
  */
 
-import { DRIVING, type VehicleKind } from '@roomate/content';
+import { DRIVING, handlingOf, type VehicleKind } from '@roomate/content';
 import { isWalkable, type Obstacles } from '../world/collision.js';
 
 /** Where a vehicle is and what it is doing. Metres, radians, seconds. */
@@ -78,12 +78,14 @@ export function stepDrive(
   if (seconds <= 0) return state;
   const top = topSpeedOf(kind);
   const floor = -top * DRIVING.reverseShare;
+  /* This kind's own pull, brake and turn (`VEHICLE_HANDLING`). */
+  const handling = handlingOf(kind.id);
 
   /* The throttle, the brake, or neither — in that order, because a brake
      that the throttle could cancel is not a brake. */
   let speed = state.speedMps;
   if (input.brake) {
-    const drop = DRIVING.brakeMps2 * seconds;
+    const drop = handling.brakeMps2 * seconds;
     speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
   } else if (input.throttle !== 0) {
     /* Asking for the other way while it still rolls is the brake first: a
@@ -91,10 +93,10 @@ export function stepDrive(
        back, it stops as hard as the pedal would. */
     const asked = clamp(input.throttle, -1, 1);
     if (speed !== 0 && Math.sign(asked) !== Math.sign(speed)) {
-      const drop = DRIVING.brakeMps2 * Math.abs(asked) * seconds;
+      const drop = handling.brakeMps2 * Math.abs(asked) * seconds;
       speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
     } else {
-      speed += asked * DRIVING.accelMps2 * seconds;
+      speed += asked * handling.accelMps2 * seconds;
     }
   } else {
     const drop = DRIVING.coastMps2 * seconds;
@@ -123,7 +125,7 @@ export function stepDrive(
    */
   const fast = Math.min(1, Math.abs(speed) / Math.max(top, 0.001));
   const bite = 1 - (1 - DRIVING.steerAtSpeed) * fast;
-  const turn = steer * DRIVING.turnPerSteer * bite * speed * seconds;
+  const turn = steer * handling.turnPerSteer * bite * speed * seconds;
   const facing = state.facing + turn;
 
   const step = speed * seconds;

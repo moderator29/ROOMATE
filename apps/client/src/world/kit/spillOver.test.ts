@@ -33,6 +33,6 @@ describe('the windows’ light on the snow', () => {
     expect(brightest).toBeLessThan(1);
     for (let i = 0; i < at.count; i += 1)
       if (colour.getX(i) > 0)
-        expect(at.getY(i) - FRONTAGE.surfaceY).toBeGreaterThan(WINDOW_LIGHT_LIFT_M);
+        expect(at.getY(i) - FRONTAGE.surfaceY).toBeGreaterThan(WINDOW_LIGHT_LIFT_M / 2);
   });
 });

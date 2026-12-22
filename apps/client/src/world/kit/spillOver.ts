@@ -12,8 +12,8 @@ import { FRONTAGE, WINDOW_LIGHT_LIFT_M } from '@roomate/content';
 
 /** Clear of the face it lies on, metres. */
 const OVER_M = 0.002;
-/** Over this much more height than the sheet's, the snow takes the light over from it. */
-const TAKE_OVER_M = 0.008;
+/** Over this much height, up to the sheet's own, the snow takes the light over from it. */
+const TAKE_OVER_M = 0.005;
 
 type Light = readonly [number, number, number];
 
@@ -53,7 +53,7 @@ export function spillOver(lying: BufferGeometry, sheets: BufferGeometry): Buffer
   if (faces === null) throw new Error('what lies on the pavement has no faces');
   const light = lightAt(sheets);
   const lit = Array.from({ length: at.count }, (_, i): Light => {
-    const over = (at.getY(i) - FRONTAGE.surfaceY - WINDOW_LIGHT_LIFT_M) / TAKE_OVER_M;
+    const over = 1 + (at.getY(i) - FRONTAGE.surfaceY - WINDOW_LIGHT_LIFT_M) / TAKE_OVER_M;
     const share = Math.min(1, Math.max(0, over));
     if (share === 0) return [0, 0, 0];
     const [r, g, b] = light(at.getX(i), at.getZ(i));

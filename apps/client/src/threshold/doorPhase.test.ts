@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THRESHOLD_WAIT } from '@roomate/content';
-import { beginWorld, worldFailed, worldProgress } from '../perf/worldLoad.ts';
+import {
+  beginWorld,
+  worldFailed,
+  worldLost,
+  worldMoved,
+  worldProgress,
+} from '../perf/worldLoad.ts';
 import { watchWait } from './doorPhase.ts';
 
 const { slowMs, stuckMs, failedMs } = THRESHOLD_WAIT;
@@ -39,6 +45,34 @@ describe('the clock behind a door', () => {
     }
   });
 
+  it('is never stuck while shaders are built, textures sent or batches drawn', () => {
+    worldProgress('files', 9, 9);
+    for (const what of ['shaders', 'textures', 'first use'] as const)
+      for (let done = 1; done <= 10; done += 1) {
+        vi.advanceTimersByTime(stuckMs - 1);
+        expect(phase).toBe('slow');
+        if (what === 'shaders') worldProgress(what, done, 254);
+        else worldMoved(what, done);
+      }
+  });
+
+  it('is stuck when the building itself stops, though the same counts are said over and over', () => {
+    worldProgress('shaders', 40, 254);
+    for (let ms = 0; ms <= stuckMs; ms += 100) {
+      vi.advanceTimersByTime(100);
+      worldProgress('shaders', 40, 254);
+      worldMoved('first use', 3);
+    }
+    expect(phase).toBe('stuck');
+  });
+
+  it('takes a page the driver held still for two minutes as one tick', () => {
+    vi.advanceTimersByTime(slowMs);
+    vi.setSystemTime(Date.now() + 120_000);
+    vi.advanceTimersToNextTimer();
+    expect(phase).toBe('slow');
+  });
+
   it('takes the offer back when something arrives after all', () => {
     vi.advanceTimersByTime(stuckMs);
     expect(phase).toBe('stuck');
@@ -52,6 +86,13 @@ describe('the clock behind a door', () => {
     vi.advanceTimersByTime(failedMs - 1);
     expect(phase).toBe('slow');
     vi.advanceTimersByTime(1);
+    expect(phase).toBe('stuck');
+  });
+
+  it('offers a way out at once when the place itself is lost, and goes on offering it', () => {
+    worldLost();
+    expect(phase).toBe('stuck');
+    vi.advanceTimersByTime(slowMs);
     expect(phase).toBe('stuck');
   });
 

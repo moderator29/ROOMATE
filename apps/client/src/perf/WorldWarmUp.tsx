@@ -8,7 +8,8 @@
  * the thumb throughout. Here the scene is not drawn at all until:
  *
  *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is
- *     in and the files the scene asked for have arrived (or the player has
+ *     in and the files the scene asked for, with whatever else fills the
+ *     place (`fillingComing`), have arrived (or the player has
  *     waited `STRAGGLERS_MS` for the rest, which then arrive as late models
  *     always have);
  *  2. the shaders are built, side by side where the browser can
@@ -42,10 +43,12 @@ import { sendSome, texturesUnder } from './sendTextures.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
 import {
   beginWorld,
+  fillingOnItsWay,
   holdDrawing,
   placeOnItsWay,
   setWarming,
   worldFailed,
+  worldMoved,
   worldProgress,
   worldReady,
 } from './worldLoad.ts';
@@ -132,6 +135,7 @@ export function WorldWarmUp(): null {
 
   const using = useRef<Using | null>(null);
   const shaders = useRef(0);
+  const textures = useRef(0);
 
   const letGo = useRef<() => void>(() => undefined);
 
@@ -193,7 +197,10 @@ export function WorldWarmUp(): null {
     /* The place before its files: the time allowed for stragglers starts when both are in. */
     if (playerLoading() || placeOnItsWay()) return;
     playerAt.current ??= now;
-    const quiet = !files.loading && now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
+    const quiet =
+      !files.loading &&
+      !fillingOnItsWay() &&
+      now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
     if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;
     step.current = 'shaders';
     void build();
@@ -221,11 +228,14 @@ export function WorldWarmUp(): null {
     target?.dispose();
     if (step.current !== 'shaders') return;
     queue.current = texturesUnder(scene);
+    textures.current = queue.current.length;
     step.current = 'textures';
   }
 
   function upload(now: number): void {
-    if (!sendSome(gl, queue.current, now)) return;
+    const all = sendSome(gl, queue.current, now);
+    worldMoved('textures', textures.current - queue.current.length);
+    if (!all) return;
     step.current = 'first use';
   }
 
@@ -241,6 +251,7 @@ export function WorldWarmUp(): null {
     if (batch.drawn !== null) {
       if (!batch.drawn()) return;
       batches.took(now - batch.at);
+      worldMoved('first use', batches.used());
       worldProgress('shaders', shaders.current + batches.used(), shaders.current * 2);
       if (batches.complete() || now - startedAt.current > GIVE_UP_MS * 3) {
         batches.end();

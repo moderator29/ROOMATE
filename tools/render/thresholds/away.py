@@ -187,7 +187,8 @@ def shell(wall, floor, frame):
             0.006,
         )
     box((0, 0.1, DOOR_H + 0.76), (side * 2, 0.2, 1.4), wall, 0)
-    box((0, 0.0, DOOR_H + 0.03), (DOOR_W + 0.12, 0.24, 0.06), frame, 0.006)
+    # Between the uprights, not across them: two faces in one plane come out black.
+    box((0, 0.0, DOOR_H + 0.03), (DOOR_W, 0.24, 0.06), frame, 0.006)
     box((0, -3, -0.05), (9, 6.4, 0.1), floor, 0)
     box((0, 1.4, -0.05), (4, 2.9, 0.1), floor, 0)
 
@@ -206,8 +207,9 @@ def glass_leaves(frame, handle, stile=0.05, rail=0.12):
                 frame,
                 0.005,
             )
-        box((c, y, DOOR_H - stile / 2), (w, 0.05, stile), frame, 0.005)
-        box((c, y, rail / 2), (w, 0.05, rail), frame, 0.005)
+        between = w - 2 * stile
+        box((c, y, DOOR_H - stile / 2), (between, 0.05, stile), frame, 0.005)
+        box((c, y, rail / 2), (between, 0.05, rail), frame, 0.005)
         box((c, y, DOOR_H / 2), (w - stile, 0.012, DOOR_H - 0.1), glass, 0).visible_shadow = False
         if handle:
             box((q * 0.085, -0.02, 1.1), (0.026, 0.026, 0.62), handle, 0.012)

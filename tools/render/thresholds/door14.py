@@ -55,8 +55,9 @@ box((0, -3, -0.05), (9, 6.4, 0.1), floor, 0)
 box((0, 0.5, -0.05), (4, 1.0, 0.1), mat("step", "#b9b3a6", 0.8, noise=40), 0)
 for q in (-1, 1):
     box((q * (OW / 2 + 0.035), 0.02, 1.43), (0.07, 0.17, 2.86), frame, 0.008)
-box((0, 0.02, DH + 0.03), (OW + 0.14, 0.17, 0.06), frame, 0.008)
-box((0, 0.02, 2.83), (OW + 0.14, 0.17, 0.06), frame, 0.008)
+# Between the uprights, not across them: two faces in one plane come out black.
+box((0, 0.02, DH + 0.03), (OW, 0.17, 0.06), frame, 0.008)
+box((0, 0.02, 2.83), (OW, 0.17, 0.06), frame, 0.008)
 box((0, 0.03, 2.57), (OW, 0.012, 0.46), glass, 0).visible_shadow = False
 for q in (-0.3, 0.3):
     box((q * OW * 0.56, 0.02, 2.57), (0.03, 0.07, 0.46), frame, 0.006)
@@ -68,9 +69,8 @@ for q in (-1, 1):
     y = 0.05
     for e in (-1, 1):
         box((c + e * (w / 2 - 0.055), y, DH / 2), (0.11, 0.055, DH - 0.012), leaf, 0.006)
-    box((c, y, DH - 0.07), (w, 0.055, 0.13), leaf, 0.006)
-    box((c, y, 0.17), (w, 0.055, 0.33), leaf, 0.006)
-    box((c, y, 0.95), (w, 0.055, 0.09), leaf, 0.006)
+    for z, h in ((DH - 0.07, 0.13), (0.17, 0.33), (0.95, 0.09)):
+        box((c, y, z), (w - 0.22, 0.055, h), leaf, 0.006)
     box((c, y, 1.3), (w - 0.2, 0.012, 1.95), glass, 0).visible_shadow = False
     box((q * 0.1, -0.03, 1.12), (0.03, 0.03, 0.5), steel, 0.013)
     for e in (-0.2, 0.2):

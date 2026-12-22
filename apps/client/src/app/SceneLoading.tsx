@@ -50,7 +50,12 @@ export function SceneLoading({
       role="status"
       aria-label={t('boot.label.assets')}
     >
-      <Threshold door={way} named open={open} fraction={measured ? fraction : undefined}>
+      <Threshold
+        door={way}
+        named={way === 'home'}
+        open={open}
+        fraction={measured ? fraction : undefined}
+      >
         {door === 'waiting' || door === 'open' || onReload === undefined ? (
           <CalmLine />
         ) : (

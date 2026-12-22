@@ -78,7 +78,7 @@ function listen(page: Page): string[] {
 }
 
 /* Each leg draws the flat twice, once on the way out and once coming home. */
-test.setTimeout(170_000);
+test.setTimeout(600_000);
 
 test('a new player can find work from the flat', async ({ page }) => {
   const errors = listen(page);

@@ -54,6 +54,7 @@
     "textures:materials": "NODE_USE_ENV_PROXY=1 tsx tools/textures/bake-materials.ts",
     "textures:oak-boards": "NODE_USE_ENV_PROXY=1 tsx tools/textures/bake-oak-boards.ts",
     "perf:budgets": "tsx tools/perf/budgets.ts",
+    "perf:trips": "tsx tools/perf/trips.ts",
     "perf:chunks": "tsx tools/perf/open-chunks.ts",
     "perf:frame": "tsx tools/perf/frame.ts",
     "perf:input": "tsx tools/perf/input.ts",

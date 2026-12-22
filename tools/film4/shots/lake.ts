@@ -3,7 +3,7 @@
 import { ease, glide, type FilmShot } from '../shot.ts';
 
 /** The end of the ducks' queue, a place behind the last of them, and the floor there. */
-const END = { x: 46.9, z: 44.95, y: 2.95, facing: -135 } as const;
+const END = { x: 46.9, z: 44.95, y: 2.9, facing: -135 } as const;
 const SEAT = 0.3;
 
 export const LAKE: readonly FilmShot[] = [
@@ -16,7 +16,7 @@ export const LAKE: readonly FilmShot[] = [
       outdoor: true,
       cam: glide(
         { pos: [39.2, 1.95, 40.6], look: [37.4, 1.2, 35.2], fov: 38 },
-        { pos: [49.6, 4.0, 47.2], look: [44.2, 2.85, 42.4], fov: 42 },
+        { pos: [50.1, 4.75, 44.4], look: [43.2, 2.5, 41.6], fov: 44 },
         t,
         0.3,
         3.6,

@@ -69,6 +69,7 @@ describe('a server started with nothing set', () => {
       players: 0,
       draining: false,
       here: { rooms: 0, players: 0 },
+      homes: ['flat-3b'],
       switches: {
         purses: 'memory',
         claimOpen: false,
@@ -123,6 +124,30 @@ describe('a server started with nothing set', () => {
         owned: [],
       }),
     ).toMatchObject({ ok: false, code: 'not-open' });
+  });
+
+  it('opens the present flat for a home it does not serve, and says so', async () => {
+    const open = async (body?: unknown): Promise<Record<string, unknown>> =>
+      (await (
+        await fetch(`${url}/rooms`, {
+          method: 'POST',
+          ...(body === undefined
+            ? {}
+            : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+        })
+      ).json()) as Record<string, unknown>;
+
+    const unserved = await open({ home: 'a-house-in-the-clouds' });
+    expect(unserved).toMatchObject({ home: 'flat-3b', why: 'not-served' });
+    const looked = (await (await fetch(`${url}/rooms/${String(unserved['code'])}`)).json()) as {
+      home?: string;
+    };
+    expect(looked.home).toBe('flat-3b');
+    // An older client names none; anything that is not a name is nobody's home.
+    for (const plain of [await open(), await open({ home: '../../etc' }), await open([])]) {
+      expect(plain).toMatchObject({ home: 'flat-3b' });
+      expect(plain).not.toHaveProperty('why');
+    }
   });
 
   it('opens a flat whose household is the room’s own notes: not live, not saved, nobody living there', async () => {

@@ -14,7 +14,6 @@
  */
 
 import {
-  FLAT_3B,
   ROOMMATES,
   type CharacterId,
   type ApartmentDef,
@@ -165,11 +164,11 @@ function viewsOf(
 
 /** The cast for a flat that has just opened, stood on its spawn points. */
 export function openCast(
+  interior: ApartmentDef,
   seed: number,
   clock: SimClock,
   played: readonly CharacterId[] = [],
   players = 0,
-  interior: ApartmentDef = FLAT_3B,
 ): FlatCast {
   const cast = roomCast(interior.sleeps, seed, played, players);
   const agents = createAgents(interior, createRng(seed), undefined, cast);
@@ -187,11 +186,11 @@ export function openCast(
  * else carries on exactly as they were.
  */
 export function recast(
+  interior: ApartmentDef,
   cast: FlatCast,
   seed: number,
   played: readonly CharacterId[],
   players: number,
-  interior: ApartmentDef = FLAT_3B,
 ): FlatCast {
   const wanted = roomCast(interior.sleeps, seed, played, players);
   const staying = cast.agents.agents.filter((agent) => wanted.some((def) => def.id === agent.id));
@@ -315,7 +314,7 @@ export function flatmateSeats(cast: FlatCast): {
 /** Where each flatmate's body is, for the last look a player's claim takes on arriving. */
 export function flatmateBodies(
   cast: FlatCast,
-  interior: InteriorDef = FLAT_3B,
+  interior: InteriorDef,
 ): { readonly id: string; readonly x: number; readonly z: number }[] {
   return cast.agents.agents.map((agent) => bodyOfAgent(agent, interior));
 }
@@ -326,9 +325,9 @@ export function flatmateBodies(
  * measured 31 to 46 ms on the build machine, and warm 3 to 10. Called once
  * when the server starts with the flatmates switched on.
  */
-export function warmFlatmates(steps = 400): void {
-  const obstacles = buildObstacles(FLAT_3B);
-  let cast = openCast(1, { day: 1, minuteOfDay: 7 * 60 });
+export function warmFlatmates(interior: ApartmentDef, steps = 400): void {
+  const obstacles = buildObstacles(interior);
+  let cast = openCast(interior, 1, { day: 1, minuteOfDay: 7 * 60 });
   for (let step = 0; step < steps; step += 1) {
     const minute = cast.clock.minuteOfDay + simMinutesFor(FLATMATE_STEP_SECONDS);
     const now: SimClock =
@@ -342,7 +341,7 @@ export function warmFlatmates(steps = 400): void {
       staged: [],
       household: null,
       obstacles,
-      interior: FLAT_3B,
+      interior,
     }).cast;
   }
 }

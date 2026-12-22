@@ -38,6 +38,8 @@ export interface HomeRecord {
   readonly members: readonly Member[];
   /** What each device was set to when the flat was last left. Only the ones not as content lists them. */
   readonly devices: readonly SavedDevice[];
+  /** Which home it was when it was saved, by interior id: whose devices those are. */
+  readonly place: string;
   /** The room keeping this household now, or null. */
   readonly lease: Lease | null;
   readonly savedAt: number;
@@ -84,6 +86,8 @@ const recordSchema = z.object({
   devices: z
     .array(z.object({ objectId: z.string(), setting: z.number().int(), targetC: z.number().int() }))
     .default([]),
+  // Saved before a flat could be any other home.
+  place: z.string().default('flat-3b'),
   lease: z.object({ by: z.string(), until: z.number() }).nullable(),
   savedAt: z.number(),
 });

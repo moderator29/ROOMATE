@@ -308,6 +308,7 @@ describe('dropped in the middle of a gift', () => {
 
     // The giver's signal goes the moment the coins have left their purse.
     giver.player.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-1',
       to: taker.player.room.sessionId,
       giftId: 'brew',
     });
@@ -327,6 +328,7 @@ describe('dropped in the middle of a gift', () => {
     });
     await settle(1500);
     giver.player.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-2',
       to: taker.player.room.sessionId,
       giftId: 'fare',
     });

@@ -27,6 +27,8 @@ export const COIN_PATHS: readonly CoinPath[] = [
     what: 'Selling things and vehicles',
     onDevice: ['state/things.ts', 'state/garage.ts'],
   },
+  { id: 'jar', what: 'Paying into the rent jar', onDevice: ['game/localGame.ts'] },
+  { id: 'housemates', what: 'Coin to a housemate the game plays', onDevice: ['state/jar.ts'] },
   { id: 'vehicles', what: 'Buying vehicles', onDevice: ['state/garage.ts'] },
   {
     id: 'fares',
@@ -52,8 +54,8 @@ export const COIN_PATHS: readonly CoinPath[] = [
   },
   {
     id: 'bills',
-    what: 'Life bills, the hospital and paying into the rent jar',
-    onDevice: ['screens/life/lifeStore.ts', 'state/mend.ts', 'game/localGame.ts'],
+    what: 'Life bills and the hospital',
+    onDevice: ['screens/life/lifeStore.ts', 'state/mend.ts'],
   },
   {
     id: 'rewards',
@@ -64,11 +66,6 @@ export const COIN_PATHS: readonly CoinPath[] = [
       'screens/life/lifeStore.ts',
       'state/discoveries.ts',
     ],
-  },
-  {
-    id: 'housemates',
-    what: 'Sending Coin to a housemate the game plays',
-    onDevice: ['state/jar.ts'],
   },
 ];
 

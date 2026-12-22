@@ -107,6 +107,12 @@ export interface NetProviderProps {
   /** Where the raccoon stands as it walks in. */
   readonly pose?: Pose;
   /**
+   * The home this client would open or draw, by its interior's id. Left out:
+   * the present flat. What the flat really is comes back in `useNetStore`'s
+   * `home`, and that is the one to draw.
+   */
+  readonly home?: string;
+  /**
    * No room at all: the flat played alone. The provider stays mounted, so
    * turning it on later never remounts the game under it.
    */
@@ -122,6 +128,7 @@ export function NetProvider({
   code,
   area,
   pose,
+  home,
   token,
   off = false,
   children,
@@ -132,6 +139,8 @@ export function NetProvider({
    */
   const poseRef = useRef(pose);
   poseRef.current = pose;
+  const homeRef = useRef(home);
+  homeRef.current = home;
   const tokenRef = useRef(token);
   tokenRef.current = token;
   const authoritative = useRef({ x: 0, z: 0, facing: 0, speed: 0, seq: 0, known: false });
@@ -265,6 +274,7 @@ export function NetProvider({
 
         const state = useNetStore.getState();
         state.setRoom(view.code, selfId);
+        state.setHome(area === undefined ? view.home : '');
         state.setFridgeOpen(view.fridge.open);
         state.setRoommates(
           view.players.map((player: NetPlayer) => ({
@@ -417,6 +427,7 @@ export function NetProvider({
         name,
         characterId,
         ...(poseRef.current === undefined ? {} : { pose: poseRef.current }),
+        ...(homeRef.current === undefined ? {} : { home: homeRef.current }),
         ...(accessToken === null ? {} : { accessToken }),
         ...(guest === null ? {} : { guest }),
       };
@@ -427,7 +438,7 @@ export function NetProvider({
       const rejoin = code ?? joined.current;
       if (rejoin === null) {
         if (house.current?.key !== attempt) {
-          const promise = openHouse();
+          const promise = openHouse(homeRef.current);
           /*
            * Parked, not awaited: the connection reports the failure and the
            * player gets a screen with a retry. Without this an unhandled

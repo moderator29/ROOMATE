@@ -18,6 +18,7 @@ import {
   PLACE_ROOM,
   mintRoomCode,
   openCoinPaths,
+  openHouseSchema,
   roomCodeSchema,
 } from '@roomate/shared';
 import { BuildingFull, HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
@@ -40,6 +41,7 @@ import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store
 import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 import { Homes, setSharedHomes } from './home/homes.js';
 import { setRoomSwitches } from './rooms/roomSwitches.js';
+import { PRESENT_HOME, SERVED_HOMES, servedHome } from './rooms/servedHomes.js';
 import { moneySwitches } from './purse/moneySwitches.js';
 import { warmFlatmates } from './rooms/flatmates.js';
 import { FileHomeStore, MemoryHomeStore, PostgresHomeStore, type HomeStore } from './home/store.js';
@@ -144,6 +146,8 @@ app.get('/health', (req, res) => {
       draining: isDraining(),
       // What this process was started with. Names and on or off only: never a value.
       switches: SWITCHES,
+      // The homes a flat can be opened as.
+      homes: SERVED_HOMES,
       // What a process is costing, for the load tool and for whoever is on call.
       tick: tickReport(),
       loopDelayMs: { mean: loopDelay.mean / 1e6, max: loopDelay.max / 1e6 },
@@ -249,6 +253,11 @@ app.post('/rooms', (req, res) => {
     return;
   }
 
+  // Anything that is not a home by name is an older client, or nobody's business: the present flat.
+  const wished = openHouseSchema.safeParse(req.body);
+  const asked = wished.success ? wished.data.home : undefined;
+  const home = (asked === undefined ? null : servedHome(asked)) ?? PRESENT_HOME;
+
   void (async () => {
     /*
      * The cap, answered here rather than only inside the room.
@@ -287,8 +296,14 @@ app.post('/rooms', (req, res) => {
       reserve(code, Date.now());
       if (SHARED) await reserveShared(matchMaker.presence, code);
       try {
-        const room = await matchMaker.createRoom(ROOM_NAME, { code });
-        res.json({ code, roomId: room.roomId });
+        const room = await matchMaker.createRoom(ROOM_NAME, { code, home: home.id });
+        res.json({
+          code,
+          roomId: room.roomId,
+          home: home.id,
+          // A home this server cannot serve is said to be, not opened half working.
+          ...(asked === undefined || asked === home.id ? {} : { why: 'not-served' }),
+        });
       } catch (error) {
         // Give the code back rather than leaving it claimable for a minute.
         release(code);
@@ -368,7 +383,9 @@ app.get('/rooms/:code', (req, res) => {
     // the flat is wearing, so two devices do not show one character
     // talking to itself. The room publishes it; we pass it through unchanged
     // and fall back to an empty list rather than guessing.
-    const taken: unknown = (room.metadata as Record<string, unknown> | undefined)?.['taken'];
+    const card = room.metadata as Record<string, unknown> | undefined;
+    const taken: unknown = card?.['taken'];
+    const home: unknown = card?.['home'];
     res.json({
       code: parsed.data,
       roomId: room.roomId,
@@ -376,6 +393,8 @@ app.get('/rooms/:code', (req, res) => {
       full: room.clients >= NET.maxPlayers,
       // Whether the flat is on the process that answered. For whoever is on call.
       here: room.processId === matchMaker.processId,
+      // Which home to draw at the door. The room's own state says it again.
+      home: typeof home === 'string' ? home : PRESENT_HOME.id,
       taken: Array.isArray(taken) ? taken.filter((id) => typeof id === 'string') : [],
     });
   })().catch(() => {
@@ -457,7 +476,7 @@ setRoomSwitches({
   sendCoin: SWITCHES.sendCoin,
 });
 // The first room should not pay for the engine compiling the agents' code.
-if (SWITCHES.flatmates) warmFlatmates();
+if (SWITCHES.flatmates) warmFlatmates(PRESENT_HOME);
 
 const identity = new CoinDesk(supabaseLinkFrom(process.env));
 /*

@@ -201,7 +201,9 @@ export const giftIntentSchema = z.object({
   giftId: giftIdSchema,
   /**
    * The client's own id for the press, sent again on every retry of it: the
-   * same id gives once. Without one, a retry is a second gift.
+   * same id gives once. Without one a retry would be a second gift, so a
+   * gift with none is refused; it is optional only so that an older client
+   * is told so.
    */
   requestId: transferRequestIdSchema.optional(),
 });

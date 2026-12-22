@@ -21,6 +21,7 @@ import {
   transferRequestIdSchema,
 } from './protocol.js';
 import { purseGuestKeySchema } from './purse.js';
+import { homePlaceIdSchema } from './homes.js';
 
 /** The room name for a shared public place: the street, the square, a shop. */
 export const PLACE_ROOM = 'place';
@@ -92,6 +93,8 @@ export const presenceJoinSchema = z.object({
   accessToken: accessTokenSchema.optional(),
   /** A browser with no account: the purse it was given by `POST /purse/guest`. */
   guest: purseGuestKeySchema.optional(),
+  /** The home this player's client would draw. The room says which it is. */
+  home: homePlaceIdSchema.optional(),
 });
 export type PresenceJoin = z.infer<typeof presenceJoinSchema>;
 

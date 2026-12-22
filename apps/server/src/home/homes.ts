@@ -22,6 +22,8 @@ export interface HomeState {
   readonly paidIn: readonly string[];
   readonly members: readonly Member[];
   readonly devices: readonly SavedDevice[];
+  /** The home those devices are in, by interior id. */
+  readonly place: string;
 }
 
 const TRIES = 5;
@@ -76,6 +78,7 @@ export class Homes {
         clock: state.clock,
         members: state.members,
         devices: state.devices,
+        place: state.place,
         paidIn: state.paidIn.slice(-HOME_SERVER.paidInKept),
         lease: this.#lease(by),
         savedAt: this.#now(),

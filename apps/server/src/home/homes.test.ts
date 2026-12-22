@@ -28,6 +28,7 @@ function fresh(jar = 25_000): HomeState {
     paidIn: [],
     members: [{ purseId: 'g_owner-of-the-flat', name: 'Ada', since: 1 }],
     devices: [],
+    place: 'flat-3b',
   };
 }
 

@@ -129,14 +129,13 @@ Built: with `params.venueId`, the server looks the venue up in content (`venueBy
 
 **The list, in the order it is built.** `COIN_PATHS` in `packages/shared/src/coinPaths.ts` is the living copy, held to the client's code by `tools/guards/coinPaths.test.ts`. A live server turns no money switch on while a path is open (`moneySwitches.ts`), whatever its environment says.
 
-| #   | Path                                                                                       | Types                                                | State  |
-| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------ |
-| 0   | Chore wages and the day bonus                                                              | paid by the room, or `chore`, `day-bonus`            | closed |
-| 1   | Shifts, odd jobs, the Roster                                                               | `shift`, `odd-job`, `roster`                         | closed |
-| 2   | Selling things and vehicles: the server's own record of what is owned and what was paid    | `sell`, `sell-vehicle`                               | open   |
-| 3   | Spending: vehicles and garage; tickets and fares; bars, counters, rooms, meals; life bills | `item` (built), `vehicle`, `fare`, `counter`, `bill` | open   |
-| 4   | Activity prizes and refunds, story, life events, first visits                              | `activity`, `story`, `event`, `visit`                | open   |
-| 5   | Sending Coin to a housemate the game plays                                                 | to decide                                            | open   |
+| #   | Path                                                                                                                                                                               | Types                                                                           | State  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| 0   | Chore wages and the day bonus                                                                                                                                                      | paid by the room, or `chore`, `day-bonus`                                       | closed |
+| 1   | Shifts, odd jobs, the Roster                                                                                                                                                       | `shift`, `odd-job`, `roster`                                                    | closed |
+| 2   | Coin that is passed on: selling things and vehicles, from the server's own record of what is owned and what was paid; paying into the rent jar; Coin to a housemate the game plays | `sell`, `sell-vehicle`; the jar has `jarPay` on the server already; `housemate` | open   |
+| 3   | Spending, by size: vehicles and garage; tickets, flights, city travel and kerb fares; hotel stays, bars, counters and meals; hospital and life bills                               | `item` (built), `vehicle`, `fare`, `counter`, `bill`                            | open   |
+| 4   | Activity prizes and refunds, story, life events, first visits                                                                                                                      | `activity`, `story`, `event`, `visit`                                           | open   |
 
 **Work.** A shift pays the wage on its card, raised by the rung the server has counted at that place (`STANDING`: 7 percent more after every five shifts, three times), in whole Coins; two a day. An odd job pays its card; four a day. A day on the Roster pays once a day and never for days gone by: in full when the server settled the expected shift that day, docked when it did not, and nothing after two docked days running until the shift is worked. Grades, lateness and any score are not read. A run id pays once. What the server cannot see, and does not pretend to: that the shift was really played, where he stood, the hour, his level or his papers. The two a day is what bounds that.
 
@@ -181,7 +180,7 @@ Decided by the server, for accounts and guests alike (built: `apps/server/src/pu
 
 A gift is one write to the giver's purse: the coins leave and are recorded as owed to the taker in the same record. The server then writes them into the taker's purse, marked with the transfer's id so that a repeat does nothing, and clears the debt. A process that dies in between leaves the debt in the record; it is paid the next time that purse is read. There is no refund path, except that coins owed to a visit that has ended come back. The taker's line is `transfer-in`, the giver's `transfer-out`.
 
-Both ways of moving Coin, `coinSend` and `gift`, are refused with `unavailable` unless the server has `PURSE_SEND_COIN=1`. Both carry a `requestId` made once per press (optional on `gift`, for older clients; without it a retry is a second gift). The same id again, in this room or a later one, is answered as it was the first time, to the presser alone, and moves nothing; for a different amount or gift it is `failed`. What must hold before the switch goes on is `apps/server/src/rooms/twoGuests.test.ts`.
+Both ways of moving Coin, `coinSend` and `gift`, are refused with `unavailable` unless the server has `PURSE_SEND_COIN=1`. Both carry a `requestId` made once per press (a `gift` with none is refused with `unavailable`: a retry of it would be a second gift). The same id again, in this room or a later one, is answered as it was the first time, to the presser alone, and moves nothing; for a different amount or gift it is `failed`. What must hold before the switch goes on is `apps/server/src/rooms/twoGuests.test.ts`.
 
 ## 11. Deleted with this, and still to delete
 

@@ -201,7 +201,11 @@ describe('a killed socket', () => {
     a.room.reconnection.minUptime = 0;
 
     // Something to lose: a gift moves the purse, a claim takes the chair.
-    a.room.send(CLIENT_MESSAGE.gift, { to: b.room.sessionId, giftId: 'brew' });
+    a.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-1',
+      to: b.room.sessionId,
+      giftId: 'brew',
+    });
     await until('the gift lands', () => {
       const seen = playersSeenBy(b);
       const giver = seen[sessionId];

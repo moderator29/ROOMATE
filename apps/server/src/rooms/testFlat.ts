@@ -37,10 +37,14 @@ export interface Flat {
   readonly code: string;
 }
 
-export async function openFlat(): Promise<Flat> {
+/** A new flat, as this home when one is named and the room under test serves it. */
+export async function openFlat(home?: string): Promise<Flat> {
   const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
   reserve(code, Date.now());
-  const room = await matchMaker.createRoom(HOUSE_ROOM, { code });
+  const room = await matchMaker.createRoom(HOUSE_ROOM, {
+    code,
+    ...(home === undefined ? {} : { home }),
+  });
   return { roomId: room.roomId, code };
 }
 

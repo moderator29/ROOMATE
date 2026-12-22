@@ -86,10 +86,10 @@ describe('who the room simulates', () => {
   });
 
   it('sends a flatmate out when a player arrives as them, and brings them back when the player goes', () => {
-    const everyone = run(openCast(7, MORNING), HOUR);
+    const everyone = run(openCast(FLAT_3B, 7, MORNING), HOUR);
     const first = ROOMMATES[0];
     if (first === undefined) throw new Error('no flatmates');
-    const without = recast(everyone, 7, [first.id], 1);
+    const without = recast(FLAT_3B, everyone, 7, [first.id], 1);
     expect(without.agents.agents.some((agent) => agent.id === first.id)).toBe(false);
     expect(Object.keys(without.views)).not.toContain(first.id);
     // Nothing they held is still held.
@@ -98,29 +98,29 @@ describe('who the room simulates', () => {
     for (const agent of without.agents.agents) {
       expect(agent).toBe(everyone.agents.agents.find((other) => other.id === agent.id));
     }
-    const back = recast(without, 7, [], 0);
+    const back = recast(FLAT_3B, without, 7, [], 0);
     expect(back.agents.agents.map((agent) => agent.id).sort()).toEqual(
       everyone.agents.agents.map((agent) => agent.id).sort(),
     );
-    expect(recast(back, 7, [], 0)).toBe(back);
+    expect(recast(FLAT_3B, back, 7, [], 0)).toBe(back);
   });
 });
 
 describe('what is sent', () => {
   it('is the same for the same seed, step for step', () => {
-    let a = openCast(42, MORNING);
-    let b = openCast(42, MORNING);
+    let a = openCast(FLAT_3B, 42, MORNING);
+    let b = openCast(FLAT_3B, 42, MORNING);
     for (let i = 0; i < HOUR * 3; i += 1) {
       a = step(a).cast;
       b = step(b).cast;
       expect(a.views).toEqual(b.views);
     }
-    const other = run(openCast(43, MORNING), HOUR * 3);
+    const other = run(openCast(FLAT_3B, 43, MORNING), HOUR * 3);
     expect(other.views).not.toEqual(a.views);
   });
 
   it('changes only when a leg begins, a thing is taken up or put down: not on every step', () => {
-    let cast = openCast(7, MORNING);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     let changes = 0;
     const steps = HOUR * 6;
     for (let i = 0; i < steps; i += 1) {
@@ -137,7 +137,7 @@ describe('what is sent', () => {
   });
 
   it('says where a walk leads and what a rest is on, never a position mid-stride', () => {
-    let cast = openCast(7, MORNING);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     let sawWalk = false;
     let sawUse = false;
     for (let i = 0; i < HOUR * 6; i += 1) {
@@ -178,7 +178,7 @@ describe('one list of who has what', () => {
       }
     }
     expect(Object.keys(held).length).toBeGreaterThan(2);
-    let cast = openCast(7, MORNING);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     for (let i = 0; i < HOUR * 18; i += 1) {
       cast = step(cast, { held }).cast;
       for (const seat of flatmateSeats(cast)) expect(held[seat.slot]).toBeUndefined();
@@ -188,7 +188,7 @@ describe('one list of who has what', () => {
   });
 
   it('names each flatmate’s seat by slot, object and seat, and puts a using body on its thing', () => {
-    let cast = openCast(7, MORNING);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     for (let i = 0; i < HOUR * 6 && flatmateSeats(cast).length === 0; i += 1)
       cast = step(cast).cast;
     const seats = flatmateSeats(cast);
@@ -197,7 +197,7 @@ describe('one list of who has what', () => {
       expect(FLAT_3B.objects.some((object) => object.id === seat.objectId)).toBe(true);
       expect(cast.agents.agents.some((agent) => agent.id === seat.by)).toBe(true);
     }
-    expect(flatmateBodies(cast)).toHaveLength(cast.agents.agents.length);
+    expect(flatmateBodies(cast, FLAT_3B)).toHaveLength(cast.agents.agents.length);
   });
 });
 
@@ -206,7 +206,7 @@ describe('a second player in the flat', () => {
     // The agents are shown one player. A second is there all the same: holding a chair, standing about.
     const held = { 'chair-1': 'second-player' };
     const first = { id: 'first-player', x: 4.2, z: 3.1 };
-    let cast = openCast(7, MORNING);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     let moves = 0;
     for (let i = 0; i < HOUR * 24; i += 1) {
       const next = step(cast, { held, player: first });
@@ -226,7 +226,7 @@ describe('a second player in the flat', () => {
     // Nobody took the second player's chair.
     expect(flatmateSeats(cast).some((seat) => seat.slot === 'chair-1')).toBe(false);
     // And the day went no worse for anybody than the same day with the first player alone.
-    const alone = run(openCast(7, MORNING), HOUR * 24, { player: first });
+    const alone = run(openCast(FLAT_3B, 7, MORNING), HOUR * 24, { player: first });
     const lowest = (of: FlatCast): number =>
       Math.min(...of.agents.agents.flatMap((agent) => Object.values(agent.needs)));
     const spent = (of: FlatCast): number =>
@@ -241,7 +241,7 @@ describe('a second player in the flat', () => {
 
 describe('a flatmate a bit is directing', () => {
   it('is not stepped, keeps what it holds, and carries on when let go', () => {
-    const before = run(openCast(7, MORNING), HOUR);
+    const before = run(openCast(FLAT_3B, 7, MORNING), HOUR);
     const staged = before.agents.agents[0];
     if (staged === undefined) throw new Error('no flatmates');
     const during = run(before, HOUR, { staged: [staged.id] });
@@ -267,8 +267,8 @@ describe('a flatmate a bit is directing', () => {
 
 describe('the flat the flatmates live in', () => {
   it('is the room’s household when the room keeps one, and their own when it does not', () => {
-    const own = run(openCast(7, MORNING), HOUR * 12);
-    expect(own.household).not.toBe(openCast(7, MORNING).household);
+    const own = run(openCast(FLAT_3B, 7, MORNING), HOUR * 12);
+    expect(own.household).not.toBe(openCast(FLAT_3B, 7, MORNING).household);
     const given = { ...own.household, balance: 123_456 };
     const kept = step(own, { household: given });
     expect(kept.household.balance).toBe(123_456);
@@ -279,8 +279,8 @@ describe('the flat the flatmates live in', () => {
 
 describe('what a step costs', () => {
   it('stays well inside one tick of the room, every step of a simulated day, once warm', () => {
-    warmFlatmates();
-    let cast = openCast(7, MORNING);
+    warmFlatmates(FLAT_3B);
+    let cast = openCast(FLAT_3B, 7, MORNING);
     let worstMs = 0;
     let totalMs = 0;
     const steps = HOUR * 24;

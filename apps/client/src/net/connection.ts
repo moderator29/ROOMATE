@@ -121,6 +121,8 @@ export interface FridgeView {
 
 export interface HouseView {
   readonly code: string;
+  /** The home this flat is, by its interior's id: draw this one, whatever was asked for. */
+  readonly home: string;
   readonly players: readonly NetPlayer[];
   readonly fridge: FridgeView;
 }
@@ -198,6 +200,8 @@ interface JoinFields {
   readonly pose?: Pose;
   /** The player's Supabase token, so the server can tell who they are. Never stored. */
   readonly accessToken?: string;
+  /** The home this client would draw. The room says which it is: `HouseView.home`. */
+  readonly home?: string;
   /** This browser's guest purse key, when nobody is signed in. */
   readonly guest?: { readonly playerId: string; readonly secret: string };
 }
@@ -207,6 +211,9 @@ export interface OpenHouse {
   readonly code: string;
   readonly roomId: string;
 }
+
+/** The home every flat has, and what a server from before homes had names opens. */
+const PRESENT_HOME = 'flat-3b';
 
 /**
  * Either open a flat or join one by code.
@@ -230,6 +237,7 @@ function joinOptions(request: JoinFields): Record<string, unknown> {
   return {
     name: request.name,
     characterId: request.characterId,
+    ...(request.home === undefined ? {} : { home: request.home }),
     ...(request.pose === undefined ? {} : { pose: request.pose }),
     ...(request.accessToken === undefined ? {} : { accessToken: request.accessToken }),
     ...(request.guest === undefined ? {} : { guest: request.guest }),
@@ -241,8 +249,13 @@ function joinOptions(request: JoinFields): Record<string, unknown> {
  * status it refused under, which `houseRefused` turns into a line a player
  * can act on.
  */
-export async function openHouse(endpoint: string = serverUrl()): Promise<OpenHouse> {
-  const response = await fetch(`${endpoint.replace(/\/$/, '')}/rooms`, { method: 'POST' });
+export async function openHouse(home?: string, endpoint: string = serverUrl()): Promise<OpenHouse> {
+  const response = await fetch(`${endpoint.replace(/\/$/, '')}/rooms`, {
+    method: 'POST',
+    ...(home === undefined
+      ? {}
+      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ home }) }),
+  });
   if (!response.ok) throw new HouseRefused(response.status);
   const body: unknown = await response.json();
   const code = readString(body, 'code');
@@ -277,6 +290,8 @@ interface RawPlayer {
 
 interface RawState {
   code: string;
+  /** Absent from a server from before homes had names; empty in a shared place. */
+  home?: string;
   players: { forEach: (cb: (player: RawPlayer, key: string) => void) => void };
   fridge: { open: boolean; openedBy: string };
 }
@@ -580,7 +595,12 @@ export class HouseConnection {
         });
       });
       this.#handlers.onState(
-        { code: state.code, players, fridge: { ...state.fridge } },
+        {
+          code: state.code,
+          home: state.home === undefined || state.home === '' ? PRESENT_HOME : state.home,
+          players,
+          fridge: { ...state.fridge },
+        },
         performance.now(),
       );
       return true;

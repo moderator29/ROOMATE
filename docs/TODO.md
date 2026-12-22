@@ -93,10 +93,11 @@ Priority B, connected lifestyle systems:
   - [x] One payer for a chore, whichever switches are on (`tools/net/oneChoreWage.test.ts`)
   - [x] A claim nobody answered is a no; a late yes is handed back (`net/holds.ts`)
   - [x] Money 1: shift wages, odd jobs and the Roster settled by the server behind `PURSE_SERVER_COINS` (off); `state/earn.ts`; `tools/net/oneShiftWage.test.ts`, `income.test.ts`, `tools/guards/coinPaths.test.ts`
-  - [ ] Room by place: `loft-3b` or `flat-3b`; a home the server cannot serve keeps everybody in the present flat
-  - [ ] Money 2: selling things and vehicles; 3: spending; 4: prizes, story, events, first visits; 5: Coin to a housemate
+  - [x] Room by place: a flat is the home it was opened as, and the server says which (`homesRoom.test.ts`, `servedHomes.test.ts`); `loft-3b` joins the list when it is whole
+  - [ ] What is left of the day's paid work, before a shift starts; unpaid practice after that
+  - [ ] The comedy tick told who is busy, from holds, by the shared rule once it is on the base
+  - [ ] Money 2: selling, the rent jar, Coin to housemates; 3: spending; 4: prizes, story, events, first visits
   - [ ] Build the action contract's first step: the `phase` message, three new phases, their timeouts, behind `ROOM_SERVER_ACTIONS` (off); waits for clip lengths in content
-  - [ ] The room is told its place and builds its floor from it (`place-ties.md` rows 1, 3, 4, 5, 9); waits for world's new id
   - [ ] Placed furniture saved with the home; outfit and profile presets on the server; what a player sees after a restart, measured
   - [ ] Placed furniture saved with the home; character, profile and outfit presets on the server; session recovery after a restart
   - [ ] Needs on the server

@@ -12,13 +12,13 @@ import type { z } from 'zod';
 import {
   CHORES,
   COMEDY_BITS,
-  FLAT_3B,
   HOLDS,
   INTERACT,
   LIVE_VOICE,
   MOVEMENT,
   MULTIPLAYER,
   type BitDef,
+  type ApartmentDef,
   type InteriorDef,
   PURSE_SERVER,
   HOME_SERVER,
@@ -117,6 +117,9 @@ import {
   type HoldEnded,
   SERVER_MESSAGE,
   coinSendIntentSchema,
+  HOME_MESSAGE,
+  openHouseSchema,
+  type HomeInstead,
   poseIntentSchema,
   presenceJoinSchema,
   reachSchema,
@@ -188,6 +191,7 @@ import {
 } from './schema.js';
 import { noteTick } from './tickStats.js';
 import { roomSwitches } from './roomSwitches.js';
+import { PRESENT_HOME, servedHome } from './servedHomes.js';
 import {
   flatmateBodies,
   flatmateSeats,
@@ -386,9 +390,6 @@ interface WatchedChore {
 /** What the gate does with a payload that is not the shape it should be. */
 type Invalid = (client: Client) => void;
 
-/** The only place there is in Stage 0: Flat 3B. */
-const HOME_LOCATION_ID = 'flat-3b';
-
 /**
  * One key for the two players of a call, whichever of them is asking.
  *
@@ -452,7 +453,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   override seatReservationTimeout = 30;
   override state = new HouseState();
 
-  readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
+  /** The home this flat is, for as long as it is open. A shared place never reads it. */
+  #home: ApartmentDef = PRESENT_HOME;
+  /** That home's floor, walls and furniture as one grid. Built when the flat opens. */
+  #floor: Obstacles | null = null;
   /**
    * The walls of the interior this room is, alone, doorways open: what a
    * reported pose may not pass through. Built the first time it is asked
@@ -473,11 +477,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #devices: DeviceHome | null = null;
   /** The device settings the saved home came with, for a room that does not keep devices. */
   #devicesAsTaken: SavedDevice[] = [];
+  /** The home those devices are in. */
+  #devicesPlace: string = PRESENT_HOME.id;
   /** The flatmates this room simulates, when it does (`flatmates.ts`). */
   #cast: FlatCast | null = null;
   #castSeed = 0;
   /** The flat with its furniture, as the flatmates walk it. */
-  #castObstacles: Obstacles | null = null;
   /** Counts the room's ticks, so the flatmates are stepped on every second one. */
   #castBeat = 0;
   /** Each player's own arrival, for comedy: when they came in and whether they have walked. */
@@ -611,6 +616,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.code = code;
     this.#code = code;
     if (this.isFlat) {
+      this.#home = this.homeFor(options);
+      this.state.home = this.#home.id;
       this.state.choresLive = this.#purse.paysSeenChores;
       // Seeded by this room as well as its code, so two sessions of one code are not one show.
       this.#comedy = openComedyDesk(comedySeedFor(code, this.roomId));
@@ -628,8 +635,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       if (this.runsFlatmates()) {
         this.#castSeed = this.flatmateSeed(code);
-        this.#castObstacles = buildObstacles(FLAT_3B);
-        this.#cast = openCast(this.#castSeed, wholeMinute(opened));
+        this.#cast = openCast(this.#home, this.#castSeed, wholeMinute(opened));
         this.state.flatmatesLive = true;
         this.#publishFlatmates(Object.keys(this.#cast.views));
       }
@@ -1306,12 +1312,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   /** What this room is, for its public card. */
   protected get locationId(): string {
-    return HOME_LOCATION_ID;
+    return this.#home.id;
   }
 
   /** Where a reported pose may be. The flat's own floor, with a margin. */
   protected poseBounds(): Bounds {
-    const arena = this.#obstacles.arena;
+    const { arena } = this.#grid();
     return {
       minX: arena.minX - 1,
       maxX: arena.maxX + 1,
@@ -1389,11 +1395,32 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   /**
    * The interior whose walls and furniture this room enforces, or null for
-   * a room that holds none. A flat: Flat 3B. `PlaceRoom` answers for the
-   * shared places on its checked list.
+   * a room that holds none. A flat: the home it was opened as. `PlaceRoom`
+   * answers for the shared places on its checked list.
    */
   protected interior(): InteriorDef | null {
-    return FLAT_3B;
+    return this.#home;
+  }
+
+  /**
+   * The home a flat opens as: the one asked for when this server serves it,
+   * and the present one for anything else. A test hands in homes of its own.
+   */
+  protected homeFor(options: unknown): ApartmentDef {
+    const asked = openHouseSchema.safeParse(options);
+    const id = asked.success ? asked.data.home : undefined;
+    return (id === undefined ? null : this.servedHome(id)) ?? PRESENT_HOME;
+  }
+
+  /** The home under this id, if this server serves it. A test adds its own. */
+  protected servedHome(id: string): ApartmentDef | null {
+    return servedHome(id);
+  }
+
+  /** The floor of the home this flat is, built once. */
+  #grid(): Obstacles {
+    this.#floor ??= buildObstacles(this.#home);
+    return this.#floor;
   }
 
   /** How long a dropped player keeps their place, in seconds. A seam for tests. */
@@ -1490,7 +1517,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       });
     }
     // The flatmates the room runs have bodies too.
-    if (this.#cast !== null) bodies.push(...flatmateBodies(this.#cast));
+    if (this.#cast !== null) bodies.push(...flatmateBodies(this.#cast, this.#home));
     return bodies;
   }
 
@@ -1588,7 +1615,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       [...this.state.players.values()].some((player) => player.characterId === def.id),
     ).map((def) => def.id);
     const before = this.#cast;
-    this.#cast = recast(before, this.#castSeed, played, this.state.players.size);
+    this.#cast = recast(this.#home, before, this.#castSeed, played, this.state.players.size);
     if (this.#cast === before) return;
     this.#publishFlatmates(Object.keys(this.#cast.views));
   }
@@ -1599,7 +1626,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * stands empty: nothing is simulated for nobody.
    */
   #stepFlatmates(): void {
-    if (this.#cast === null || this.#castObstacles === null) return;
+    if (this.#cast === null) return;
     this.#castBeat += 1;
     if (this.#castBeat % 2 !== 0) return;
     const present = [...this.state.players.entries()].filter(([, player]) => player.connected);
@@ -1633,8 +1660,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         player: eldest === null ? null : { id: eldest.id, x: eldest.x, z: eldest.z },
         staged,
         household: ownsHousehold ? this.#book.household : null,
-        obstacles: this.#castObstacles,
-        interior: FLAT_3B,
+        obstacles: this.#grid(),
+        interior: this.#home,
       });
       this.#cast = stepped.cast;
       if (ownsHousehold) this.#book = { ...this.#book, household: stepped.household };
@@ -1944,9 +1971,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#paidIn = [...taken.paidIn];
       this.#members = [...withOwner(taken.members, ownerOf(homeId), ownerName, Date.now())];
       this.#devicesAsTaken = [...taken.devices];
+      this.#devicesPlace = taken.place;
+      // What a fan was set to is a home's own: another home's list is not this one's.
+      const devices = taken.place === this.#home.id ? taken.devices : [];
       // The flat's devices are as they were left: each saved one set again by the sim's own rule.
       if (this.#devices !== null) {
-        for (const saved of taken.devices) {
+        for (const saved of devices) {
           const kind = this.#devices.devices.find((d) => d.objectId === saved.objectId)?.kind;
           const set = setDevice(
             this.#devices,
@@ -1982,6 +2012,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       paidIn: this.#paidIn,
       members: this.#members,
       devices: this.#changedDevices(),
+      // Handed back as they came when this room keeps no devices, whichever home they are in.
+      place: this.#devices === null ? this.#devicesPlace : this.#home.id,
     };
   }
 
@@ -2651,7 +2683,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * they came through, or the spot they were on when the signal dropped —
      * so they appear there to everybody else rather than at a spawn point.
      */
-    const first = join.pose === undefined ? null : this.#firstPose(join.pose);
+    const instead = this.isFlat ? this.#homeInstead(join.home) : null;
+    /*
+     * A client from before homes had names draws the present flat and could
+     * not be told otherwise: it would walk one home's rooms in another's.
+     */
+    if (instead !== null && join.home === undefined) {
+      throw new Error('This flat needs a newer version of the game. Refresh to come in.');
+    }
+    // Where they stand is a spot on the floor their client draws: on another home's it means nothing.
+    const first = join.pose === undefined || instead !== null ? null : this.#firstPose(join.pose);
     /*
      * In a shared place that pose is the only thing there is. The spawn
      * points and the obstacles this room holds are the flat's own, and a
@@ -2682,7 +2723,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
     await this.#homeTaking;
 
-    const spawn = FLAT_3B.spawnPoints[this.#nextSpawn % FLAT_3B.spawnPoints.length];
+    const { spawnPoints } = this.#home;
+    const spawn = spawnPoints[this.#nextSpawn % spawnPoints.length];
     this.#nextSpawn += 1;
 
     const player = new PlayerState();
@@ -2728,6 +2770,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // A flatmate this player is playing is not simulated as well.
     this.#recastFlatmates();
     void this.#publishMetadata();
+    if (instead !== null) client.send(HOME_MESSAGE.instead, instead);
+  }
+
+  /** What to tell a joiner whose client would draw another home than this; null when it is this one. */
+  #homeInstead(wished: string | undefined): HomeInstead | null {
+    const asked = wished ?? PRESENT_HOME.id;
+    if (asked === this.#home.id) return null;
+    const why = this.servedHome(asked) === null ? 'not-served' : 'already-open';
+    return { asked, home: this.#home.id, why };
   }
 
   override async onLeave(client: Client, code?: number): Promise<void> {
@@ -2784,7 +2835,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
        * card, and `setMetadata` replaces the card whole: without the place
        * id here, every `joinOrCreate` for the street opened a new street.
        */
-      ...(this.isFlat ? {} : { area: this.locationId }),
+      ...(this.isFlat ? { home: this.#home.id } : { area: this.locationId }),
       taken: [...new Set(taken)],
     });
   }
@@ -2962,7 +3013,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const player = this.state.players.get(sessionId);
     if (!player) return;
 
-    const object = FLAT_3B.objects.find((o) => o.id === objectId);
+    const object = this.interior()?.objects.find((o) => o.id === objectId);
     if (!object?.verbs?.some((allowed) => allowed === verb)) return;
 
     // Range check: the raccoon must actually be standing at the object. The
@@ -3229,47 +3280,43 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // The flat's pocket money stays in the flat. Strangers move real Coin.
     if (!this.isFlat) return;
     // A priced gift is Coin sent to another player: the same switch, before anything is read.
-    if (!this.sendsCoin()) {
+    // And a client that names no press cannot be answered twice the same way: its retry would pay again.
+    const { to: toId, giftId, requestId } = intent;
+    if (!this.sendsCoin() || requestId === undefined) {
       this.#refuse(client, 'gift', 'unavailable');
       return;
     }
-    const { to: toId, giftId, requestId } = intent;
     const fromId = client.sessionId;
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(toId);
     const fromPurse = this.#purseIds.get(fromId);
     if (!giver || this.#socialOf(fromId) === undefined || fromPurse === undefined) return;
-    const transferId =
-      requestId === undefined
-        ? `gift-${fromId}-${String(Date.now())}`
-        : `gift-${fromPurse}-${requestId}`;
-    if (requestId !== undefined) {
-      // This press may have gone through before, here or in a room that is gone.
-      const past = await this.#pastTransfer(fromPurse, transferId);
-      const paidTo = this.#purseIds.get(toId)?.toLowerCase();
-      const other =
-        past !== null &&
-        past !== undefined &&
-        (past.id !== giftId || (paidTo ?? past.to) !== past.to);
-      // Unreadable, or this id was a different gift or for somebody else.
-      if (past === null || other) {
-        this.#refuse(client, 'gift', 'failed');
-        return;
-      }
-      if (past !== undefined) {
-        // Told to the giver alone: nothing has moved for anybody else to see.
-        const again: SimEvent = {
-          kind: 'gift',
-          from: fromId,
-          to: toId,
-          giftId,
-          amountMinor: past.amountMinor,
-          fromBalanceMinor: giver.coinsMinor,
-          toBalanceMinor: taker?.coinsMinor ?? 0,
-        };
-        client.send(SERVER_MESSAGE.simEvents, [again]);
-        return;
-      }
+    const transferId = `gift-${fromPurse}-${requestId}`;
+    // This press may have gone through before, here or in a room that is gone.
+    const past = await this.#pastTransfer(fromPurse, transferId);
+    const paidTo = this.#purseIds.get(toId)?.toLowerCase();
+    const other =
+      past !== null &&
+      past !== undefined &&
+      (past.id !== giftId || (paidTo ?? past.to) !== past.to);
+    // Unreadable, or this id was a different gift or for somebody else.
+    if (past === null || other) {
+      this.#refuse(client, 'gift', 'failed');
+      return;
+    }
+    if (past !== undefined) {
+      // Told to the giver alone: nothing has moved for anybody else to see.
+      const again: SimEvent = {
+        kind: 'gift',
+        from: fromId,
+        to: toId,
+        giftId,
+        amountMinor: past.amountMinor,
+        fromBalanceMinor: giver.coinsMinor,
+        toBalanceMinor: taker?.coinsMinor ?? 0,
+      };
+      client.send(SERVER_MESSAGE.simEvents, [again]);
+      return;
     }
     const toPurse = this.#purseIds.get(toId);
     const toRecord = this.#purses.get(toId);
@@ -3692,12 +3739,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         { x: player.x, z: player.z, facing: player.facing, speed: player.speed },
         { x: input.x, z: input.z, run: input.run },
         dt,
-        this.#obstacles,
+        this.#grid(),
       );
 
       // Belt and braces: the step already refuses illegal moves, but never
       // write a position a raccoon could not stand in.
-      if (isWalkable(next.x, next.z, MOVEMENT.radius, this.#obstacles)) {
+      if (isWalkable(next.x, next.z, MOVEMENT.radius, this.#grid())) {
         player.x = next.x;
         player.z = next.z;
       }

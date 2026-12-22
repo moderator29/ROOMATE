@@ -110,7 +110,11 @@ describe('walking out and back in', () => {
     const b = await asGuest(flat, 'Bo', bo);
     await until('both purses show', () => coinsOf(b, a.room.sessionId) === PURSE.start);
 
-    a.room.send(CLIENT_MESSAGE.gift, { to: b.room.sessionId, giftId: 'brew' });
+    a.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-1',
+      to: b.room.sessionId,
+      giftId: 'brew',
+    });
     await until('the gift lands', () => coinsOf(b, b.room.sessionId) === PURSE.start + brew());
     expect(coinsOf(b, a.room.sessionId)).toBe(PURSE.start - brew());
 
@@ -160,7 +164,11 @@ describe('pocket money for a visit', () => {
     const b = await asGuest(flat, 'Bo', bo);
     await until('everybody is in', () => Object.keys(playersSeenBy(b)).length === 3);
 
-    visitor.room.send(CLIENT_MESSAGE.gift, { to: b.room.sessionId, giftId: 'brew' });
+    visitor.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-2',
+      to: b.room.sessionId,
+      giftId: 'brew',
+    });
     await until(
       'the gift is refused',
       () => received(visitor, SERVER_MESSAGE.socialRefused).length === 1,
@@ -173,7 +181,11 @@ describe('pocket money for a visit', () => {
     expect(coinsOf(b, visitor.room.sessionId)).toBe(PURSE.start);
 
     // Between two visits it still works, as it always did.
-    other.room.send(CLIENT_MESSAGE.gift, { to: visitor.room.sessionId, giftId: 'brew' });
+    other.room.send(CLIENT_MESSAGE.gift, {
+      requestId: 'gift-press-3',
+      to: visitor.room.sessionId,
+      giftId: 'brew',
+    });
     await until(
       'the visit gift lands',
       () => coinsOf(b, visitor.room.sessionId) === PURSE.start + brew(),

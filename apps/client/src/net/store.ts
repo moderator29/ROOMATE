@@ -39,6 +39,8 @@ interface NetStore {
   status: ConnectionStatus;
   failure: Failure | null;
   code: string;
+  /** The home the flat in hand is, as the server says it: draw this one. Empty with no flat. */
+  home: string;
   selfId: string;
   roommates: readonly Roommate[];
   /** Round trip in ms, eased so the number does not jitter. */
@@ -58,6 +60,7 @@ interface NetStore {
   setStatus: (status: ConnectionStatus, failure?: Failure) => void;
   setRoom: (code: string, selfId: string) => void;
   setRoommates: (roommates: readonly Roommate[]) => void;
+  setHome: (home: string) => void;
   setFridgeOpen: (open: boolean) => void;
   reportPing: (ms: number) => void;
   pushToast: (text: string, tone?: Toast['tone']) => void;
@@ -82,6 +85,7 @@ export const useNetStore = create<NetStore>((set) => ({
   status: 'idle',
   failure: null,
   code: '',
+  home: '',
   selfId: '',
   roommates: [],
   ping: 0,
@@ -92,6 +96,7 @@ export const useNetStore = create<NetStore>((set) => ({
   setStatus: (status, failure) => set({ status, failure: failure ?? null }),
   setRoom: (code, selfId) => set({ code, selfId }),
   setRoommates: (roommates) => set({ roommates }),
+  setHome: (home) => set({ home }),
   setFridgeOpen: (fridgeOpen) => set({ fridgeOpen }),
   reportPing: (ms) =>
     set((state) => ({

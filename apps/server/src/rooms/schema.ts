@@ -184,6 +184,8 @@ export class HouseState extends Schema {
   @type('string') code = '';
   /** The shared place this room is, or empty for a flat. */
   @type('string') area = '';
+  /** The home a flat is, by its interior's id: what everybody in it draws. Empty in a shared place. */
+  @type('string') home = '';
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
   @type(FridgeState) fridge = new FridgeState();
   /** Who is using which shared thing, by slot. */

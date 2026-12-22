@@ -108,6 +108,14 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(page.getByTestId(`mark-${HILLCREST}`)).toContainText('Not built yet');
   await shoot(page, `city-${size}`);
 
+  /* The landmark over a name answers a tap, and the map stays where it is. */
+  const hill = await page.getByTestId(`mark-${HILLCREST}`).boundingBox();
+  if (hill === null) throw new Error('Hillcrest has no name on the map.');
+  await page.mouse.click(hill.x + hill.width * 0.65, hill.y - 16);
+  await expect(page.getByTestId('said-hillcrest')).toHaveText('Nearly there.');
+  await expect(map).toHaveAttribute('data-level', 'city');
+  await expect(page.getByTestId('said-hillcrest')).toHaveCount(0);
+
   /* A district pressed on the map is flown to, and lists what is open in it. */
   await page.getByTestId(`mark-${DISTRICT}`).click();
   await expect(page.getByTestId('panel-name')).toHaveText('Market Row');

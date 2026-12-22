@@ -8,6 +8,7 @@ import {
   pitched,
   plate,
   turned,
+  type Face,
   type Model,
   type Part,
   type V3,
@@ -17,72 +18,132 @@ const UP: V3 = [0, 1, 0];
 const WARM = '#ffcf7d';
 const PANE = '#5f7f9c';
 
-/** Hillcrest: a big house on a steep hill, and far too many steps up to it. */
+/** How high Hillcrest's hill stands, and how far out it reaches at its foot, half way and top. */
+const HILL = { top: 34, rings: [44, 33.5, 26], sides: 11 } as const;
+
+/** A spot on the hillside: `turn` radians round from due south, `up` its height. */
+function onHill(turn: number, up: number, off = 0): V3 {
+  const [foot, half, top] = HILL.rings;
+  const share = Math.min(1, Math.max(0, up / HILL.top));
+  const out =
+    share < 0.5 ? foot + (half - foot) * share * 2 : half + (top - half) * (share * 2 - 1);
+  /* It is no cake: it runs out further towards the road and the sun. */
+  const uneven = 1 + 0.07 * Math.cos(turn * 2 + 0.5) + 0.05 * Math.cos(turn * 3 - 1);
+  const reach = out * (uneven + (1 - uneven) * share) + off;
+  return [Math.sin(turn) * reach, up, Math.cos(turn) * reach];
+}
+
+/** Hillcrest: a big house on a steep hill, and the path up to it, which goes the long way. */
 export function hillcrest(): Model {
-  const TOP = 34;
-  const FOOT = 44;
-  /** How high the hill stands this far down the stair: gentle at its foot, steep at the top. */
-  const ground = (z: number): number =>
-    TOP * Math.min(1, Math.max(0, (FOOT - z) / (FOOT - 12))) ** 1.15;
-  const STEPS = 30;
-  const flight = Array.from({ length: STEPS }, (_, k): Part => {
-    const z = 12 + ((k + 0.5) / STEPS) * (FOOT - 12);
-    return box({
-      at: [0, Math.max(0, ground(z) - 2.4), z],
-      size: [5.6, 3.6, (FOOT - 12) / STEPS],
-      wall: '#8c6238',
-      roof: '#ffe9bb',
-      top: 'bare',
-    });
-  });
-  const HALF = 29;
-  const bare = (x: number, z: number, y: number, tall: number): readonly Part[] =>
-    [
-      [0, 0, 1],
-      [0.5, -0.2, 0.62],
-      [-0.55, 0.1, 0.55],
-      [0.2, 0.5, 0.46],
-    ].map(([dx = 0, dz = 0, share = 1], k) =>
-      turned(
-        [x, y + (k === 0 ? 0 : tall * 0.36), z],
-        [dx, 1, dz],
+  const { top: TOP, sides } = HILL;
+  const turnOf = (k: number): number => ((k + 0.5) / sides) * Math.PI * 2;
+  const inside: V3 = [0, TOP / 2, 0];
+  const flanks = Array.from({ length: sides }, (_, k) =>
+    [0, 1].map((band): Face => {
+      const [low, high] = [(band * TOP) / 2, ((band + 1) * TOP) / 2];
+      return face(
         [
-          [0, k === 0 ? 0.9 : 0.55, '#5b4a42'],
-          [tall * share, 0.2, '#5b4a42'],
+          onHill(turnOf(k), low),
+          onHill(turnOf(k + 1), low),
+          onHill(turnOf(k + 1), high),
+          onHill(turnOf(k), high),
         ],
-        { sides: 5, skin: 'bare', cap: 'bare' },
-      ),
+        inside,
+        '#8fae78',
+        'slope',
+      );
+    }),
+  ).flat();
+  const crown = face(
+    Array.from({ length: sides }, (_, k) => onHill(turnOf(k), TOP)),
+    inside,
+    '#8fae78',
+    'slope',
+  );
+  const WIDE = 3.4;
+  /* Where the path turns back on itself, foot to door. */
+  const BENDS: readonly (readonly [turn: number, up: number])[] = [
+    [0.1, 0.4],
+    [-0.62, 8.5],
+    [0.66, 16.5],
+    [-0.56, 23.5],
+    [0.06, TOP - WIDE],
+  ];
+  const PIECES = 5;
+  const leg = (k: number): Part => {
+    const [from, to] = [BENDS[k] ?? [0, 0], BENDS[k + 1] ?? [0, 0]];
+    const spot = (n: number, raise: number, off: number): V3 => {
+      const by = n / PIECES;
+      return onHill(
+        from[0] + (to[0] - from[0]) * by,
+        from[1] + (to[1] - from[1]) * by + raise,
+        off,
+      );
+    };
+    return {
+      trim: true,
+      faces: Array.from({ length: PIECES }, (_, n) => [
+        face(
+          [spot(n, -1.5, 1), spot(n + 1, -1.5, 1), spot(n + 1, 0, 1.2), spot(n, 0, 1.2)],
+          inside,
+          '#7a5230',
+          'bare',
+        ),
+        face(
+          [spot(n, 0, 1.2), spot(n + 1, 0, 1.2), spot(n + 1, WIDE, 0.8), spot(n, WIDE, 0.8)],
+          inside,
+          n % 2 === 0 ? '#e8b974' : '#d9a55e',
+          'bare',
+        ),
+      ]).flat(),
+    };
+  };
+  const fir = (turn: number, up: number, tall: number): Part => {
+    const [x, y, z] = onHill(turn, up, -1);
+    return turned(
+      [x, y - 1, z],
+      UP,
+      [
+        [0, 4.4, '#2f5f58'],
+        [tall * 0.42, 2.6, '#2f5f58'],
+        [tall * 0.44, 3.4, '#3f7468'],
+        [tall, 0.2, '#3f7468'],
+      ],
+      { sides: 7, skin: 'round' },
     );
-  const rock = (x: number, y: number, z: number, size: number, turn: number): Part =>
-    box({ at: [x, y, z], size: [size, size * 0.7, size * 0.8], wall: '#7f8a99', turn, taper: 0.6 });
+  };
   const main = { at: [0, TOP, -6] as V3, size: [31, 14, 17] as V3 };
   const wing = (x: number) => ({ at: [x, TOP, -4] as V3, size: [13, 10, 18] as V3 });
+  const [seatX, seatY, seatZ] = onHill(0.66, 17.6, 2);
   return {
     lights: [
       { at: [0, TOP + 5, 4], colour: WARM, reach: 24 },
-      { at: [6, ground(HALF) + 5, HALF], colour: WARM, reach: 13 },
+      { at: [seatX, seatY + 5, seatZ], colour: WARM, reach: 13 },
     ],
     parts: [
-      turned(
-        [0, 0, 0],
-        UP,
+      { faces: [...flanks, crown] },
+      ...[0, 1, 2, 3].map(leg),
+      /* And across the top to the front door. */
+      plate(
         [
-          [0, 40, '#8fae78'],
-          [3, 36, '#8fae78'],
-          [11, 31, '#87a870'],
-          [21, 27, '#8fae78'],
-          [30, 24, '#87a870'],
-          [TOP, 21, '#8fae78'],
+          [-1.4, TOP + 0.2, 27],
+          [2.6, TOP + 0.2, 27],
+          [2, TOP + 0.2, 3],
+          [-2, TOP + 0.2, 3],
         ],
-        { sides: 20, skin: 'slope', cap: 'slope' },
+        [0, -1, 0],
+        '#e8b974',
       ),
-      rock(-22, 12, 18, 8, 0.4),
-      rock(24, 9, 21, 7, -0.5),
-      rock(-31, 3, 14, 6, 0.9),
-      ...bare(-18, 27, 6, 14),
-      ...bare(27, 10, 10, 15),
-      ...bare(17, 33, 3, 12),
-      ...bare(-32, -2, 5, 13),
+      /* The wood keeps to the side the sun leaves first, back to front. */
+      fir(1.9, 4, 16),
+      fir(1.62, 16, 12),
+      fir(1.5, 3, 17),
+      fir(1.28, 10, 13),
+      fir(1.0, 2, 15),
+      fir(0.62, 1, 11),
+      /* Halfway: somewhere to sit and reconsider. */
+      box({ at: [seatX, seatY, seatZ], size: [7, 2.2, 3], wall: '#c8372d', top: 'bare' }),
+      box({ at: [seatX, seatY, seatZ - 1.8], size: [7, 5.4, 1], wall: '#c8372d', top: 'bare' }),
       box({ ...main, wall: '#f3e6cd' }),
       panes(main, [4, 2], 2, PANE),
       pitched([0, TOP + 14, -6], [34, 10, 20], '#a8483a', '#f3e6cd', 'east'),
@@ -93,28 +154,6 @@ export function hillcrest(): Model {
         panes(wing(x), [2, 2], 1, PANE),
         pitched([x, TOP + 10, -4], [15, 8, 20], '#a8483a', '#f3e6cd', 'south'),
       ]),
-      ...flight,
-      /* Halfway: somewhere to sit and reconsider. */
-      box({
-        at: [2, ground(HALF) - 2, HALF],
-        size: [15, 3.8, 6.4],
-        wall: '#8c6238',
-        roof: '#ffe9bb',
-        top: 'bare',
-      }),
-      box({
-        at: [6.4, ground(HALF) + 1.8, HALF - 1.4],
-        size: [5.4, 2, 2.4],
-        wall: '#c8372d',
-        top: 'bare',
-      }),
-      box({
-        at: [6.4, ground(HALF) + 1.8, HALF - 2.8],
-        size: [5.4, 4.6, 0.9],
-        wall: '#c8372d',
-        top: 'bare',
-      }),
-      ...flight.slice(Math.round(((HALF + 3.2 - 12) / (FOOT - 12)) * STEPS)),
     ],
   };
 }
@@ -169,12 +208,31 @@ export function oldLanes(): Model {
       pitched([12.6, 27.2, 1], [21, 12, 25], '#7a4a3a', '#d6a45c', 'south'),
       box({ at: [17, 29, -5], size: [3.6, 12, 3.6], wall: '#8a5a34', lean: [1.8, 0] }),
       line(23, 17, -9, 10),
-      shirt(-7.6, 23, 17.4, 6, 9, '#e0442f'),
-      shirt(0.6, 23, 17.4, 7, 7.6, '#ffffff'),
       line(11, 19, -11, 12),
-      shirt(-9.6, 11, 19.4, 5.6, 8, '#ffc23c'),
-      shirt(-2.4, 11, 19.4, 4.6, 9, '#3f8fd0'),
-      shirt(4.4, 11, 19.4, 6, 7, '#4f9a45'),
+    ],
+    moving: [
+      {
+        parts: [
+          shirt(-7.6, 23, 17.4, 6, 9, '#e0442f'),
+          shirt(0.6, 23, 17.4, 7, 7.6, '#ffffff'),
+          shirt(-9.6, 11, 19.4, 5.6, 8, '#ffc23c'),
+          shirt(-2.4, 11, 19.4, 4.6, 9, '#3f8fd0'),
+          shirt(4.4, 11, 19.4, 6, 7, '#4f9a45'),
+        ],
+        /* Pegged along the top, blown at the foot, one after another; a tap is a gust. */
+        pose:
+          ({ seconds, tapped }) =>
+          ([x, y, z]) => {
+            const hang = (y > 13 ? 23 : 11) - y;
+            const gust = tapped === null ? 0 : Math.max(0, 1 - tapped / 1.6);
+            const blow = Math.sin(seconds * 1.7 + x * 0.22) * (0.5 + gust * 0.5) + gust * 0.5;
+            return [
+              x + hang * blow * 0.16,
+              y + hang * Math.abs(blow) * 0.14,
+              z + hang * blow * 0.2,
+            ];
+          },
+      },
     ],
   };
 }
@@ -243,10 +301,7 @@ export function glasswharf(): Model {
       '#d9fbfb',
     );
   return {
-    lights: [
-      { at: [14, 7, 5], colour: '#a5eef0', reach: 28 },
-      { at: at(22, 9, 9), colour: WARM, reach: 16 },
-    ],
+    lights: [{ at: [14, 7, 5], colour: '#a5eef0', reach: 28 }],
     parts: [
       plate(
         [
@@ -287,36 +342,56 @@ export function glasswharf(): Model {
         [0, 0, -0.3],
         '#1d3550',
       ),
-      side(-1, 0, 1, '#c8372d'),
-      side(1, 0.28, 1, '#c8372d'),
-      side(1, 0, 0.28, '#fff8ee'),
-      { faces: [face(deck, middle, '#c99a62', 'roof')] },
-      port(9, 10),
-      port(16, 10.4),
-      port(23, 11),
-      turned(
-        at(30, 7.4, 9.4),
-        [0.44, 0, 0.9],
-        [
-          [0, 2.6, '#20293c'],
-          [0.8, 1, '#20293c'],
+    ],
+    moving: [
+      {
+        lights: [{ at: at(22, 9, 9), colour: WARM, reach: 16 }],
+        parts: [
+          side(-1, 0, 1, '#c8372d'),
+          side(1, 0.28, 1, '#c8372d'),
+          side(1, 0, 0.28, '#fff8ee'),
+          { faces: [face(deck, middle, '#c99a62', 'roof')] },
+          port(9, 10),
+          port(16, 10.4),
+          port(23, 11),
+          turned(
+            at(30, 7.4, 9.4),
+            [0.44, 0, 0.9],
+            [
+              [0, 2.6, '#20293c'],
+              [0.8, 1, '#20293c'],
+            ],
+            { sides: 5, skin: 'bare', cap: 'bare' },
+          ),
+          box({ at: at(6, 0, 15), size: [9, 8, 9], wall: '#ffffff', turn: 0.45 }),
+          turned(
+            at(2, -1, 23),
+            UP,
+            [
+              [0, 2.6, '#f0b429'],
+              [7, 2.4, '#2a3448'],
+              [9, 2.4, '#2a3448'],
+            ],
+            { sides: 10 },
+          ),
         ],
-        { sides: 5, skin: 'bare', cap: 'bare' },
-      ),
-      box({ at: at(6, 0, 15), size: [9, 8, 9], wall: '#ffffff', turn: 0.45 }),
-      turned(
-        at(2, -1, 23),
-        UP,
-        [
-          [0, 2.6, '#f0b429'],
-          [7, 2.4, '#2a3448'],
-          [9, 2.4, '#2a3448'],
-        ],
-        { sides: 10 },
-      ),
-      shard(-9, 0.4, 9, 7, -1),
-      shard(9.6, 0.4, 7, 9, 2),
-      shard(13, 0.4, 10, 5, -2),
+        /* It has not stopped since. A tap and it tries once more to leave. */
+        pose: ({ seconds, tapped }) => {
+          const heave = tapped === null ? 0 : Math.max(0, 1 - tapped / 1.8);
+          const roll = Math.sin(seconds * 1.1) * (0.045 + heave * 0.06);
+          const lift = Math.sin(seconds * 0.8 + 1) * 0.7 + Math.sin(heave * Math.PI) * 1.4;
+          return ([x, y, z]) => {
+            const across = (x - 2) * 0.44 + (z - 1) * 0.9;
+            const side = -(y - 1) * roll;
+            return [x + side * 0.44, y + across * roll + lift, z + side * 0.9];
+          };
+        },
+      },
+      {
+        /* Broken glass keeps still, in front of the bow. */
+        pose: () => (point) => point,
+        parts: [shard(-9, 0.4, 9, 7, -1), shard(9.6, 0.4, 7, 9, 2), shard(13, 0.4, 10, 5, -2)],
+      },
     ],
   };
 }
@@ -506,6 +581,28 @@ export function waterfront(): Model {
       }),
       chip(-1.6, 9),
     ],
+    moving: [
+      {
+        parts: [
+          box({ at: [0, 0, 0], size: [2.6, 9, 2.6], wall: '#ffd04a', skin: 'bare', top: 'bare' }),
+        ],
+        /* One chip, over the side, end over end. There are plenty more. */
+        pose: ({ tapped }) => {
+          if (tapped === null || tapped > 2) return null;
+          const fall = Math.min(1, tapped / 0.8);
+          const spin = fall * 7.4;
+          const high = 6 + 38 * (1 - fall * fall) + Math.sin(fall * Math.PI) * 9;
+          return ([x, y, z]) => {
+            const up = y - 4.5;
+            return [
+              6 + fall * 20 + x * Math.cos(spin) - up * Math.sin(spin),
+              high + x * Math.sin(spin) + up * Math.cos(spin),
+              28 + fall * 9 + z,
+            ];
+          };
+        },
+      },
+    ],
   };
 }
 
@@ -673,100 +770,89 @@ export function silkWalk(): Model {
 
 /** Lampside: a street lamp so cool it keeps its glasses on at night. */
 export function lampside(): Model {
-  /* The glasses lie back along the globe, so they are seen from above as from the street. */
+  const DARK = '#2b2540';
+  const IRON = '#443a68';
+  /** The lantern: narrow at its foot, wide under its roof. */
+  const FOOT = 54;
+  const TALL = 31;
+  const [NARROW, WIDER] = [7.4, 6.4];
+  const half = (up: number): number => NARROW + (up / TALL) * WIDER;
+  /** It leans back a little, as anybody in sunglasses does. */
+  const back = (up: number): number => (-9 * up) / TALL;
+  /** A spot on its front glass, `x` across and `up` from its foot. */
+  const front = (x: number, up: number, off = 0.5): V3 => [x, FOOT + up, half(up) + back(up) + off];
   const lens = (x: number): Part =>
     plate(
       [
-        [x - 7.6, 54, 9],
-        [x + 7.6, 54, 9],
-        [x + 7, 48, 14.6],
-        [x + 3.6, 44.4, 17.4],
-        [x - 3.6, 44.4, 17.4],
-        [x - 7, 48, 14.6],
+        front(x - 6.2, 26),
+        front(x + 6.2, 26),
+        front(x + 5.8, 18),
+        front(x + 2.8, 12.4),
+        front(x - 2.8, 12.4),
+        front(x - 5.8, 18),
       ],
-      [0, -1.4, -1.4],
+      [0, 0, 1.4],
       '#120e22',
     );
-  const arm = (x: number): Part =>
-    plate(
+  const bar = (x: 1 | -1, z: 1 | -1): Part =>
+    turned(
+      [x * half(0), FOOT, z * half(0)],
+      [x * WIDER, TALL, z * WIDER - 9],
       [
-        [x, 54, 9],
-        [x * 1.04, 52, -8],
-        [x * 1.04, 49.6, -8],
-        [x, 51, 11],
+        [0, 1.3, DARK],
+        [Math.hypot(WIDER, TALL, z * WIDER - 9), 1.3, DARK],
       ],
-      [x > 0 ? 1.2 : -1.2, 0, 0],
-      '#120e22',
+      { sides: 5, skin: 'bare', cap: 'bare' },
     );
   return {
-    lights: [{ at: [0, 44, 0], colour: '#c792ff', reach: 58 }],
+    lights: [
+      { at: [0, FOOT + 14, 6], colour: '#c792ff', reach: 58 },
+      { at: [0, FOOT + 9, 10], colour: '#f6e4ff', reach: 17 },
+    ],
     parts: [
+      box({ at: [0, 0, 0], size: [18, 3.4, 18], wall: DARK, roof: IRON, top: 'bare' }),
+      box({ at: [0, 3.4, 0], size: [11, 6, 11], wall: DARK, roof: IRON, taper: 0.6, top: 'bare' }),
       turned(
-        [0, 0, 0],
+        [0, 8, 0],
         UP,
         [
-          [0, 13, '#2b2540'],
-          [4, 9, '#2b2540'],
-          [8, 4.6, '#3a3158'],
-          [27, 3.8, '#3a3158'],
+          [0, 2.6, IRON],
+          [FOOT - 11, 2.2, IRON],
         ],
-        { sides: 10 },
+        { sides: 8, skin: 'bare', cap: 'bare' },
       ),
-      turned(
-        [0, 27, 0],
-        UP,
-        [
-          [0, 11, '#2b2540'],
-          [2.4, 11, '#2b2540'],
-        ],
-        { sides: 12, cap: 'bare' },
-      ),
-      arm(-16.4),
-      ball([0, 44, 0], UP, 17, 18, '#e2c4ff', { skin: 'bare', sides: 18 }),
-      turned(
-        [0, 58, -2],
-        UP,
-        [
-          [0, 8, '#2b2540'],
-          [4, 5, '#2b2540'],
-          [8, 1.6, '#2b2540'],
-        ],
-        { sides: 12, skin: 'round' },
-      ),
-      arm(16.4),
-      lens(-8.6),
-      lens(8.6),
+      /* Where the lamplighter leans the ladder. */
+      box({ at: [0, FOOT - 13, 0], size: [26, 2.2, 2.6], wall: IRON, top: 'bare' }),
+      box({ at: [0, FOOT - 4, 0], size: [7, 4, 7], wall: DARK, taper: 2.1, top: 'bare' }),
+      bar(-1, -1),
+      bar(1, -1),
+      box({
+        at: [0, FOOT, 0],
+        size: [NARROW * 2, TALL, NARROW * 2],
+        wall: '#dcbcff',
+        taper: (NARROW + WIDER) / NARROW,
+        lean: [0, -9],
+        skin: 'bare',
+        top: 'bare',
+      }),
+      bar(-1, 1),
+      bar(1, 1),
+      lens(-6.7),
+      lens(6.7),
+      plate([front(-2, 26), front(2, 26), front(2, 23), front(-2, 23)], [0, 0, 1.4], '#120e22'),
       plate(
-        [
-          [-3, 54, 9.2],
-          [3, 54, 9.2],
-          [3, 51.6, 11.4],
-          [-3, 51.6, 11.4],
-        ],
-        [0, -1.2, -1.2],
-        '#120e22',
-      ),
-      plate(
-        [
-          [-13.6, 53, 10.2],
-          [-11.4, 53, 10.2],
-          [-10.4, 46.6, 16.2],
-          [-12.2, 48.4, 14.8],
-        ],
-        [0, -0.2, -0.2],
+        [front(-11, 24.6, 2), front(-9, 24.6, 2), front(-6.8, 15.6, 2), front(-8.4, 15.6, 2)],
+        [0, 0, 0.2],
         '#9a86e0',
       ),
-      /* Half a smile. It is not telling. */
-      plate(
-        [
-          [-4, 37.6, 17.4],
-          [5.6, 39, 17.2],
-          [6.4, 40.4, 17.2],
-          [-3.6, 36, 17.6],
-        ],
-        [0, -0.6, -0.6],
-        '#5a3f86',
-      ),
+      box({
+        at: [0, FOOT + TALL, -9],
+        size: [32, 9, 28],
+        wall: IRON,
+        taper: 0.12,
+        top: 'bare',
+      }),
+      ball([0, FOOT + TALL + 11, -9], UP, 3, 3, DARK, { skin: 'bare', sides: 8 }),
     ],
   };
 }
@@ -850,23 +936,36 @@ export function theGreen(): Model {
           points: side.points.map(([x, y, z]): V3 => [x * 1.18, y, z * 0.76]),
         })),
       },
-      ball([3, 26, 1], [1, 0.1, 0.5], 18, 13, '#f5c531', { skin: 'round', sides: 12 }),
-      ball([12, 42, 7], UP, 10.5, 10.5, '#f5c531', { skin: 'round', sides: 12 }),
-      turned(
-        [18, 40, 13],
-        [0.8, -0.2, 0.7],
-        [
-          [0, 4.4, '#ef7d22'],
-          [10, 1.8, '#ef7d22'],
+    ],
+    moving: [
+      {
+        lights: [{ at: [6, 26, 12], colour: WARM, reach: 20 }],
+        parts: [
+          ball([3, 26, 1], [1, 0.1, 0.5], 18, 13, '#f5c531', { skin: 'round', sides: 12 }),
+          ball([12, 42, 7], UP, 10.5, 10.5, '#f5c531', { skin: 'round', sides: 12 }),
+          turned(
+            [18, 40, 13],
+            [0.8, -0.2, 0.7],
+            [
+              [0, 4.4, '#ef7d22'],
+              [10, 1.8, '#ef7d22'],
+            ],
+            {
+              sides: 8,
+              skin: 'bare',
+              cap: 'bare',
+            },
+          ),
+          ball([10.4, 46.4, 16], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
+          ball([20.4, 46.4, 9.4], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
         ],
-        {
-          sides: 8,
-          skin: 'bare',
-          cap: 'bare',
+        /* Two hops, the second smaller. The captain has been disturbed. */
+        pose: ({ tapped }) => {
+          const by = tapped === null ? 1 : Math.min(1, tapped / 0.95);
+          const hop = Math.abs(Math.sin(by * Math.PI * 2)) * (1 - by * 0.6) * (by < 1 ? 7 : 0);
+          return ([x, y, z]) => [x, y + hop, z];
         },
-      ),
-      ball([10.4, 46.4, 16], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
-      ball([20.4, 46.4, 9.4], UP, 2, 2, '#0d1730', { skin: 'bare', sides: 8 }),
+      },
     ],
   };
 }

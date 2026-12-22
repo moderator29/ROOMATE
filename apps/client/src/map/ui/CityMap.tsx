@@ -32,7 +32,7 @@ import { usePlace } from '../../world/place/placeStore.ts';
 import { weatherToday } from '../../world/weatherNow.ts';
 import { cityDrawing } from '../draw/city.ts';
 import { lightAt, paletteAt } from '../draw/colours.ts';
-import type { MapFrame } from '../draw/projection.ts';
+import type { MapFrame, ScreenPoint } from '../draw/projection.ts';
 import { distanceLabel, mapMinute, openingOf } from '../format.ts';
 import { SIM_MINUTES_PER_SECOND, openNow, ownCarAt, vehiclesAt, whoIsIn } from '../live.ts';
 import { CITY_WITHIN, cityView, cornersOf, districtRecords, placeSpan } from '../cityView.ts';
@@ -63,7 +63,7 @@ import {
 } from './icons.ts';
 import { markOf } from './marks.tsx';
 import { MapEngine, type Settled } from './mapEngine.ts';
-import { MapPins } from './MapPins.tsx';
+import { MapPins, type Said } from './MapPins.tsx';
 import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
 import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
@@ -75,6 +75,8 @@ type SheetView = 'list' | 'place' | 'go';
 const TOP_PX = 64;
 const SIDE_PX = 364;
 const SIDE_FROM_PX = 900;
+/** How long a landmark's word stays up. */
+const SAID_MS = 2400;
 const STREET_SPAN_M = 150;
 const PLACE_SPAN_M = 74;
 /** Two on a phone, with room to say how far and whether it is open; three where there is width. */
@@ -247,7 +249,30 @@ export function CityMap(): React.JSX.Element {
     firstPalette.current = palette;
     engine?.setPalette(palette);
   }, [engine, palette]);
-  useMapGestures(stage, engineRef);
+  const [said, setSaid] = useState<Said | null>(null);
+  const onTap = useRef((at: ScreenPoint): void => {
+    const now = engineRef.current;
+    const under = now?.landmarkUnder(at) ?? null;
+    if (now === null || under === null) return;
+    const { district, foot } = under;
+    now.stir(district.id);
+    setSaid({
+      district,
+      scale: now.current.scale,
+      screen: { x: foot.x, width: frameRef.current.width },
+      turn: performance.now(),
+    });
+  });
+  useEffect(() => {
+    if (said === null) return undefined;
+    const done = window.setTimeout(() => {
+      setSaid(null);
+    }, SAID_MS);
+    return () => {
+      window.clearTimeout(done);
+    };
+  }, [said]);
+  useMapGestures(stage, engineRef, onTap);
   usePlayback();
 
   /* ---------- Ways, and the line drawn for them ---------- */
@@ -655,6 +680,7 @@ export function CityMap(): React.JSX.Element {
           you={traveller ?? player}
           characterId={characterId}
           riding={riding}
+          said={said}
           car={settled?.level === 'city' ? null : car}
           onPick={pick}
           onGather={(at) => {

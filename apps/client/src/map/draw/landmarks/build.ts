@@ -38,10 +38,30 @@ export interface Light {
   readonly reach: number;
 }
 
+/** When a moving thing is drawn: seconds the map has been open, and since it was tapped. */
+export interface Moment {
+  readonly seconds: number;
+  readonly tapped: number | null;
+}
+
+/** Parts that move by themselves, or when somebody taps them. */
+export interface Moving {
+  readonly parts: readonly Part[];
+  /** Lamps that shine on them, over and above the model's own. */
+  readonly lights?: readonly Light[];
+  /** Where each point of it is at that moment; null while it is not there at all. */
+  readonly pose: (moment: Moment) => ((point: V3) => V3) | null;
+}
+
 export interface Model {
   readonly parts: readonly Part[];
   readonly lights: readonly Light[];
+  /** Stands on the parts, and is painted after them. */
+  readonly moving?: readonly Moving[];
 }
+
+/** Nothing has moved yet: how a landmark stands in a picture that is painted once. */
+export const AT_REST: Moment = { seconds: 0, tapped: null };
 
 const minus = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: V3, b: V3): V3 => [

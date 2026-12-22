@@ -36,7 +36,7 @@ const ABOARD: readonly StillActor[] = [
 const SUN: NonNullable<StillSpec['sun']> = {
   from: [28, 24],
   at: [19.5, 0.5, -32],
-  power: 3.2,
+  power: 5,
   color: '#ffd9a0',
   reach: 12,
 };
@@ -46,6 +46,7 @@ const CHAIR = { at: [19.55, 0, -31.35], turn: -35 } as const;
 function aboard(t: number): StillSpec {
   return {
     sun: SUN,
+    light: { room: 0.55 },
     chair: CHAIR,
     cast: [
       rider('freeloader', 18.5, FAR, {
@@ -55,9 +56,9 @@ function aboard(t: number): StillSpec {
       }),
       {
         id: 'banker',
-        x: 20.7,
-        z: -31.15,
-        facing: -95,
+        x: 20.75,
+        z: -32,
+        facing: -65,
         clip: t < 2.8 ? 'talk' : null,
         face: t < 2.8 ? 'pleading' : 'sulking',
         look: t < 1.4 ? [19.55, 0.35, -31.35] : [18.5, 0.8, -30.5],
@@ -93,9 +94,10 @@ export const RAIL: readonly ActedShot[] = [
       const seen = [s.x + 0.2, 1.5, s.z] as const;
       return {
         sun: { ...SUN, at: [18, 0.5, -35.5] },
+        light: { room: 0.6 },
         cam: glide(
-          { pos: [19.2, 1.2, -36.5], look: [14.6, 1.25, -35.8], fov: 40 },
-          { pos: [21.6, 1.15, -36.5], look: [18.4, 1.2, -35.85], fov: 38 },
+          { pos: [19.6, 1.1, -36.35], look: [14.6, 1.05, -35.8], fov: 42 },
+          { pos: [22, 1.05, -36.35], look: [18.5, 1.0, -35.85], fov: 40 },
           t,
           0,
           3.5,
@@ -103,7 +105,7 @@ export const RAIL: readonly ActedShot[] = [
         chair: onHead(him),
         cast: [
           him,
-          { id: 'student', x: 16.9, z: -36.9, facing: 20, face: 'surprised', look: seen },
+          { id: 'student', x: 16.5, z: -36.75, facing: 20, face: 'surprised', look: seen },
           {
             id: 'nurse',
             x: 17.6,
@@ -135,8 +137,8 @@ export const RAIL: readonly ActedShot[] = [
     at: (t) => ({
       ...aboard(0),
       cam: glide(
-        { pos: [15.7, 1.3, -31.45], look: [20.2, 0.75, -31.35], fov: 52 },
-        { pos: [16.2, 1.15, -31.45], look: [20.2, 0.7, -31.35], fov: 48 },
+        { pos: [16.7, 1.25, -31.45], look: [20.2, 0.75, -31.35], fov: 52 },
+        { pos: [17.1, 1.1, -31.45], look: [20.2, 0.7, -31.35], fov: 48 },
         t,
         0,
         1.8,
@@ -152,8 +154,8 @@ export const RAIL: readonly ActedShot[] = [
     at: (t) => ({
       ...aboard(t),
       cam: glide(
-        { pos: [19.75, 1.05, -32.75], look: [19.45, 0.72, -30.9], fov: 58 },
-        { pos: [19.6, 1.0, -32.6], look: [19.2, 0.7, -30.8], fov: 50 },
+        { pos: [19.75, 1.05, -32.75], look: [19.6, 0.68, -30.9], fov: 60 },
+        { pos: [19.6, 1.0, -32.6], look: [19.4, 0.66, -30.8], fov: 54 },
         t,
         0,
         4,

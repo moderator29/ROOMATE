@@ -32,6 +32,7 @@ import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
+import { RoomLight } from '../film4/RoomLight.tsx';
 import { ChairProp } from '../film4/ChairProp.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
@@ -332,6 +333,7 @@ export function StillStage(): React.JSX.Element {
       {(spec.banks ?? []).map((bank, i) => (
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
+      {spec.light?.room === undefined ? null : <RoomLight share={spec.light.room} />}
       {spec.chair === undefined ? null : <ChairProp chair={spec.chair} />}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />

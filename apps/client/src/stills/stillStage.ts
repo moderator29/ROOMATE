@@ -106,7 +106,13 @@ export interface StillSpec {
   /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
-  readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
+  readonly light?: {
+    readonly sky?: number;
+    readonly haze?: number;
+    readonly fill?: number;
+    /** How much of the page's own light from everywhere is left, 0 to 1: less of it, and a sun has something to do. */
+    readonly room?: number;
+  };
   /** A low sun of the photographer's own, over the hour's: which way it comes from, how strong, and round which spot. */
   readonly sun?: {
     /** Degrees round from the camera's side, and up from the road. */

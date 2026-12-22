@@ -19,8 +19,11 @@
  */
 
 import { Matrix4, Quaternion, Vector3, type AnimationAction, type Object3D } from 'three';
-import { GAIT_FEEL, type CharacterStride } from '@roomate/content';
+import { GAIT_FEEL, PLAIN_MANNER, type CharacterStride, type GaitManner } from '@roomate/content';
+import { CHARACTER_HEIGHT_M } from '../normaliseCharacter.ts';
 import { reachFoot } from '../footPlant.ts';
+import type { WalkCarriage } from '../motionLife.ts';
+import { createBodyWeight, leanOf, stepBodyWeight, type BodyLean } from './bodyWeight.ts';
 import {
   clipTime,
   createGait,
@@ -51,6 +54,11 @@ interface FootHold {
   /** Where the ball of the foot is planted, the world's metres. */
   x: number;
   z: number;
+  /** Seconds since it left the floor. */
+  air: number;
+  /** Where it was drawn last frame. */
+  atX: number;
+  atZ: number;
   /** The way the body faced when it was put down, radians. */
   facing: number;
   /** A lifted foot's way back to the clip: what is left of where it was planted. */
@@ -73,6 +81,9 @@ const newHold = (): FootHold => ({
   lift: 0,
   x: 0,
   z: 0,
+  air: 0,
+  atX: 0,
+  atZ: 0,
   facing: 0,
   offX: 0,
   offZ: 0,
@@ -92,18 +103,36 @@ export function feetAreHis(clip: string): boolean {
   return clip === 'idle' || clip === 'walk' || clip === 'run';
 }
 
+const RAD = Math.PI / 180;
+
+/**
+ * His manner for the life layer this frame (`motionLife.ts`): the roll goes
+ * over whichever foot is taking the weight. Null before he has a rig to walk
+ * with.
+ */
+export function carriageFor(manner: GaitManner, rig: WalkRig | null): WalkCarriage | null {
+  if (rig === null) return null;
+  /* The left foot lands at the top of the cycle: the weight is over it a quarter on. */
+  const over = Math.sin(rig.gait.phase * Math.PI * 2);
+  return {
+    bounce: manner.bounce,
+    armSwing: manner.armSwing,
+    twist: manner.twist,
+    lean: manner.lean * RAD,
+    roll: manner.roll * over * RAD,
+    head: manner.head * RAD,
+  };
+}
+
 export interface WalkActions {
   readonly walk: AnimationAction | null;
   readonly run: AnimationAction | null;
 }
 
-/** A gait's own pace and reach: see `GAIT_MANNER`. */
-export interface WalkManner {
-  readonly quick: number;
-  readonly long: number;
-}
+/** The part of a raccoon's manner his legs take (`GAIT_MANNER`). */
+export type WalkManner = Pick<GaitManner, 'quick' | 'long' | 'wide' | 'heavy'>;
 
-const PLAIN: WalkManner = { quick: 1, long: 1 };
+const PLAIN: WalkManner = PLAIN_MANNER;
 
 const shortest = (from: number, to: number): number =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -140,6 +169,7 @@ export class WalkRig {
   private readonly hips: Object3D | undefined;
   private readonly clipHips = new Vector3();
   private readonly drawnHips = new Vector3(Number.NaN, 0, 0);
+  private readonly pushes = createBodyWeight();
   private lastX = Number.NaN;
   private lastZ = 0;
   private metres = 1;
@@ -247,6 +277,17 @@ export class WalkRig {
     }
   }
 
+  /**
+   * The lean and the bend of the knees his last change of pace or heading
+   * asks for (`bodyWeight.ts`). Call before the feet are held, and tip his
+   * body by it: the feet stay down and the legs take up the bend.
+   */
+  weigh(delta: number, speed: number, facing: number): BodyLean {
+    stepBodyWeight(this.pushes, delta, speed, facing, this.manner.heavy);
+    const lean = leanOf(this.pushes, facing);
+    return { ...lean, crouch: lean.crouch * this.legM };
+  }
+
   /** The foot further back the way he is setting off: it takes the first step. */
   private trailing(facing: number): 0 | 1 {
     const [left, right] = this.holds;
@@ -293,17 +334,20 @@ export class WalkRig {
       const leg = this.legs[i] as WalkLeg;
       const hold = this.holds[i] as FootHold;
       const other = this.holds[1 - i] as FootHold;
-      leg.foot.getWorldPosition(ankle);
-      leg.ball.getWorldPosition(ball);
-      leg.thigh.getWorldPosition(hip);
-      leg.shin.getWorldPosition(knee);
-      leg.foot.getWorldQuaternion(footTurn[i] as Quaternion);
+      /* Every matrix is fresh from the update above: read, not worked out again up the whole tree. */
+      ankle.setFromMatrixPosition(leg.foot.matrixWorld);
+      ball.setFromMatrixPosition(leg.ball.matrixWorld);
+      hip.setFromMatrixPosition(leg.thigh.matrixWorld);
+      knee.setFromMatrixPosition(leg.shin.matrixWorld);
+      leg.foot.matrixWorld.decompose(origin, footTurn[i] as Quaternion, down);
       const length = hip.distanceTo(knee) + knee.distanceTo(ankle);
       if (i === 0) this.legM = length;
       /* Where the clip has the ball of the foot, its stride stretched about the hip. */
       const along = (ankle.x - hip.x) * ahead.x + (ankle.z - hip.z) * ahead.z;
-      const clipX = ball.x + ahead.x * along * (stretch - 1);
-      const clipZ = ball.z + ahead.z * along * (stretch - 1);
+      /* And set out to its own side by his manner: left of `ahead` is (z, -x). */
+      const out = (i === 0 ? 1 : -1) * this.manner.wide * tall * CHARACTER_HEIGHT_M * this.striding;
+      const clipX = ball.x + ahead.x * along * (stretch - 1) + ahead.z * out;
+      const clipZ = ball.z + ahead.z * along * (stretch - 1) - ahead.x * out;
       let lift = 0;
       if (this.belt > 0) {
         /* On the spot the floor is a belt: what is planted on it is carried back with it. */
@@ -318,6 +362,8 @@ export class WalkRig {
         hold.x = clipX;
         hold.z = clipZ;
         hold.facing = facing;
+        hold.atX = clipX;
+        hold.atZ = clipZ;
         hold.offX = hold.offZ = hold.offTurn = hold.lift = 0;
       }
       if (gait.moving) {
@@ -382,7 +428,11 @@ export class WalkRig {
           hold.lift = toward(hold.lift, carried, feel.liftSpeed * tall * delta);
           lift = hold.lift;
         }
-        if (wanted && !hold.planted) {
+        /* It lands once it has stopped travelling: put down in full flight it would skid. */
+        const flying =
+          Math.hypot(clipX + hold.offX - hold.atX, clipZ + hold.offZ - hold.atZ) >
+          feel.landSpeed * delta;
+        if (wanted && !hold.planted && !flying) {
           hold.planted = true;
           hold.x = clipX + hold.offX;
           hold.z = clipZ + hold.offZ;
@@ -392,7 +442,9 @@ export class WalkRig {
           ((!inWindow && through < feel.landAfter && ball.y - sole > feel.liftBeyond * tall) ||
             (!inWindow && through > feel.liftBy && through < feel.landAfter) ||
             /* Left further behind than the leg is long: it comes up early rather than drag. */
-            (hold.x - hip.x) * ahead.x + (hold.z - hip.z) * ahead.z < -feel.behind * length)
+            (hold.x - hip.x) * ahead.x + (hold.z - hip.z) * ahead.z < -feel.behind * length ||
+            /* Or out to any side: coming back on himself, the old foot is suddenly in front. */
+            Math.hypot(hold.x - hip.x, hold.z - hip.z) > feel.beyond * length)
         ) {
           hold.early = inWindow;
           hold.planted = false;
@@ -404,14 +456,13 @@ export class WalkRig {
           hold.offX = hold.x - clipX;
           hold.offZ = hold.z - clipZ;
           hold.offTurn = hold.fromTurn;
-          hold.lift = 0;
         }
       } else if (!hold.planted && !hold.stepping) {
         /* Stopped with this foot in the air: it finishes its step onto the stance. */
         hold.stepping = true;
         hold.step = 0;
-        hold.fromX = clipX + hold.offX;
-        hold.fromZ = clipZ + hold.offZ;
+        hold.fromX = hold.atX;
+        hold.fromZ = hold.atZ;
         hold.fromTurn = hold.offTurn;
       } else if (hold.planted && !other.stepping && gait.since > standing.settleAfter) {
         const off = Math.hypot(hold.x - clipX, hold.z - clipZ);
@@ -451,11 +502,35 @@ export class WalkRig {
         x = hold.x;
         z = hold.z;
         turned = shortest(facing, hold.facing);
+        hold.air = 0;
+        /* Carried clear until it was put down: the last of that comes down on the spot. */
+        hold.lift = toward(hold.lift, 0, feel.liftSpeed * tall * delta);
+        lift = hold.lift;
       } else {
         x = clipX + hold.offX;
         z = clipZ + hold.offZ;
         turned = hold.offTurn;
+        /* The clips blend and stretch as his pace changes: a foot is swung to its new place, never found there. */
+        const far = Math.hypot(x - hold.atX, z - hold.atZ);
+        hold.air += delta;
+        /* It leaves the floor from rest and gathers speed: a toe is not flicked away in one frame. */
+        const gathered = Math.min(1, hold.air / feel.gatherSeconds);
+        const most = (feel.swingSpeed * tall * delta + feel.swingOfPace * this.pace) * gathered;
+        if (far > most) {
+          x = hold.atX + ((x - hold.atX) * most) / far;
+          z = hold.atZ + ((z - hold.atZ) * most) / far;
+          hold.offX = x - clipX;
+          hold.offZ = z - clipZ;
+        }
       }
+      if (!hold.planted && delta > 0) {
+        /* A foot in the air and travelling is off the floor, whatever the clip or the turn has it doing. */
+        const over = Math.min(1, Math.hypot(x - hold.atX, z - hold.atZ) / delta / feel.skimSpeed);
+        lift = Math.max(lift, over * feel.skimM * tall - (ball.y - sole));
+        hold.lift = Math.max(hold.lift, lift);
+      }
+      hold.atX = x;
+      hold.atZ = z;
       this.down[i] = hold.planted;
       /* The ankle rides where the clip has it over the ball, turned with the planted foot. */
       const sin = Math.sin(turned);

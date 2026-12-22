@@ -101,13 +101,14 @@ describe('how a speed is walked', () => {
     }
   });
 
-  it('keeps the steps between a slow stroll and a patter: 0.7 to 2.4 cycles a second', () => {
+  /* 2.8 on a leg of 0.36 m is what 1.8 is on a person's: a sprint, not a blur. */
+  it('keeps the steps between a slow stroll and a patter: 0.7 to 2.8 cycles a second', () => {
     for (const stride of Object.values(STRIDES)) {
       const scale: BodyScale = { metres: 1, legM: stride.legM };
       for (const speed of [0.4, 0.8, 1.1, 1.6, 2.2, 3.0, 3.6]) {
         const cadence = speed / strideAt(stride, speed, scale).strideM;
         expect(cadence).toBeGreaterThan(0.7);
-        expect(cadence).toBeLessThan(2.4);
+        expect(cadence).toBeLessThan(2.8);
       }
     }
   });

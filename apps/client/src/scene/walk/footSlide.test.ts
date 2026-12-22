@@ -9,11 +9,12 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { Vector3 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CHARACTERS, MOVEMENT, STAND_IN_MODEL, STRIDES } from '@roomate/content';
 import { loadFile } from '../clips/posedBody.testkit.ts';
 import { measureStride } from './strideMeasure.testkit.ts';
-import { createWalker, footSlide, heldAt } from './walkHarness.testkit.ts';
+import { createWalker, footSlide, heldAt, type WalkFrame } from './walkHarness.testkit.ts';
 
 /** A slow stroll, half stick, the middle of the blend, full stick (the trot), the run. */
 const SPEEDS = [0.6, MOVEMENT.walkSpeed / 2, 1.5, MOVEMENT.walkSpeed, MOVEMENT.runSpeed];
@@ -67,6 +68,46 @@ describe('planted feet stay planted', () => {
       expect(slide.worstM, `${id} at ${speed} m/s, worst step`).toBeLessThan(WORST_M);
     }
   });
+
+  /**
+   * And not by squatting. A foot is easy to hold still if the hips may sink
+   * to it: with 0.3 of a leg allowed, every number above passed and the trot
+   * was a string of lunges. His hips stay within 0.16 of a leg of where the
+   * clips alone carry them.
+   */
+  it('nobody sinks into a squat to keep his feet still', async () => {
+    const hips = (frames: readonly WalkFrame[], floorY: number): number => {
+      const at = (frame: WalkFrame, bone: string): Vector3 => {
+        const found = [...(frame.joints ?? [])].find(([name]) => name.endsWith(bone));
+        if (found === undefined) throw new Error(`no ${bone}`);
+        return found[1];
+      };
+      const first = frames[0] as WalkFrame;
+      const leg =
+        at(first, 'LeftUpLeg').distanceTo(at(first, 'LeftLeg')) +
+        at(first, 'LeftLeg').distanceTo(at(first, 'LeftFoot'));
+      const heights = frames.map(
+        (f) => (at(f, 'LeftUpLeg').y + at(f, 'RightUpLeg').y) / 2 - floorY,
+      );
+      return Math.min(...heights) / leg;
+    };
+    for (const character of CHARACTERS) {
+      for (const speed of [MOVEMENT.walkSpeed, MOVEMENT.runSpeed]) {
+        const low = async (legacy: boolean): Promise<number> => {
+          const he = createWalker(await fresh(character.id), character, { joints: true, legacy });
+          he.walk(() => heldAt(speed), 1.5);
+          return hips(
+            he.walk(() => heldAt(speed), 1.5),
+            he.floorY,
+          );
+        };
+        expect(
+          (await low(true)) - (await low(false)),
+          `${character.id} at ${String(speed)} m/s`,
+        ).toBeLessThan(0.16);
+      }
+    }
+  }, 180_000);
 
   it('is a line the old way of playing the clips does not pass', async () => {
     for (const id of ['boss', 'server', 'gymbro'] as const) {

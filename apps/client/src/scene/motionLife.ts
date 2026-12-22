@@ -144,6 +144,21 @@ export interface LifeInput {
   readonly idleClip?: boolean;
   /** A line or an emote is playing: the idle's head turn is taken out. */
   readonly acting?: boolean;
+  /** His own way of walking (`GAIT_MANNER`), as the walk rig has it this frame. */
+  readonly manner?: WalkCarriage | null;
+}
+
+/** A raccoon's manner on the move, worked out for one frame: shares of the plain walk, and radians. */
+export interface WalkCarriage {
+  readonly bounce: number;
+  readonly armSwing: number;
+  readonly twist: number;
+  /** The chest carried forward (under 0, back). */
+  readonly lean: number;
+  /** The body rolled to his left, over the planted foot. */
+  readonly roll: number;
+  /** The chin carried down (under 0, up). */
+  readonly head: number;
 }
 
 /** Where a point is from a body: yaw and pitch, as `LifeInput.lookAt` wants them. */
@@ -268,16 +283,23 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   let lift = 0;
   if (moving > 0.01) {
     const s = strideOf(rig, state, input.delta);
-    turnInWorld(rig.chest, UP, -s * life.shoulderTwist * moving);
+    const own = input.manner ?? null;
+    turnInWorld(rig.chest, UP, -s * life.shoulderTwist * (own?.twist ?? 1) * moving);
     for (const [index, sign] of [
       [0, 1],
       [1, -1],
     ] as const) {
-      const swing = s * sign * life.armSwing * moving;
+      const swing = s * sign * life.armSwing * (own?.armSwing ?? 1) * moving;
       turnInWorld(rig.arm[index], side, swing);
       turnInWorld(rig.fore[index], side, -Math.max(0, -swing) * (life.elbowSwing / life.armSwing));
     }
-    lift = life.bounce * moving * (1 - Math.abs(s) - 0.5);
+    lift = life.bounce * (own?.bounce ?? 1) * moving * (1 - Math.abs(s) - 0.5);
+    if (own !== null) {
+      /* How he carries himself: the chest, the roll over each foot, the chin. */
+      turnInWorld(rig.spine, side, own.lean * moving);
+      turnInWorld(rig.spine, forward, -own.roll * moving);
+      turnInWorld(rig.head, side, own.head * moving);
+    }
   }
 
   /*

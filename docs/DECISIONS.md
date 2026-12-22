@@ -4335,3 +4335,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Budgets kept.** `crowdNear` stays 8; the HUD covers at most 35 percent upright and 55 sideways; a media street shot may hold the render lock six minutes.
 - **Disk.** New worktrees are sparse (no `docs/screens`, no `docs/refs`); finished, clean, pushed worktrees are removed; no frame dumps are committed.
 - **Still the founder's alone:** pushing to `main`, any deploy or preview, spending money or credits, the game server's host, a new logo, which Rider picture is right, the Boss's chain.
+
+## 22 December 2026: weight and manner in the walk (lane `d22-walk`)
+
+- **A reversal costs about a tenth of a second.** Speeds stay 2.2 and 3.6 m/s, but turning back on himself past 75 degrees he brakes, plants and drives off again (`MOVEMENT.pivot`). Corners keep full pace. Why: wheeling through 180 degrees at a run in a quarter of a second has no weight, whatever the animation does.
+- **Lean and knee bend come from one rule**: every change of velocity pushes a spring kept in the world (`GAIT_FEEL.weight`). Starts, stops, turns and reversals are all that one rule.
+- **Quicker, shorter steps**: 1.95 strides a second at the trot and 2.45 at the run, where they were 1.5 and 2.05, and the hips may sink 0.08 of a leg, where it was 0.3. Why: the first version held the feet still by squatting, which passed every slide number and looked wrong in the first strip. A test now holds the hips too.
+- **Each raccoon has a manner** (`GAIT_MANNER`): pace of step, bounce, arm swing, chest, chin, roll, stance width and heaviness. It never changes how fast he goes.

@@ -4,7 +4,7 @@
  * The shipped model is loaded as the game loads it and stood in the same
  * nest of groups `CharacterRig` builds (where he is, his build, his lean,
  * the seated model). Each frame the sim's own `stepMovement` moves him, the
- * mixer poses him and `WalkRig` drives and plants him, in the rig's order.
+ * mixer poses him and `WalkRig` leans, plants and drives him, in the rig's order.
  * `legacy` plays the clips the way the rig did before 22 December (one
  * assumed speed, the mixer's clock, no planted feet), so a before and an
  * after are measured by one ruler.
@@ -17,7 +17,7 @@
 
 import { AnimationMixer, Group, Vector3, type AnimationAction, type Object3D } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { GAIT_FEEL, MOVEMENT, STRIDES, type CharacterDef } from '@roomate/content';
+import { GAIT_FEEL, GAIT_MANNER, MOVEMENT, STRIDES, type CharacterDef } from '@roomate/content';
 import { stepMovement, type MoveInput, type MoverState, type Obstacles } from '@roomate/sim';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { ClipPose } from '../clipPose.ts';
@@ -42,6 +42,8 @@ export interface WalkFrame {
   readonly balls: readonly [Vector3, Vector3];
   /** Whether the rig holds each foot planted (always false in `legacy`). */
   readonly planted: readonly [boolean, boolean];
+  /** How far he leans over his toes, radians; under 0, back on his heels. */
+  readonly pitch: number;
   /** Every joint in the world, by bone name, when the walk was asked to keep them. */
   readonly joints?: ReadonlyMap<string, Vector3>;
 }
@@ -96,7 +98,12 @@ export function createWalker(
   outer.updateMatrixWorld(true);
 
   const find = (name: string): Object3D | undefined => scene.getObjectByName(name.replace(':', ''));
-  const rig = new WalkRig(lean, find, STRIDES[character.id], options.manner);
+  const rig = new WalkRig(
+    lean,
+    find,
+    STRIDES[character.id],
+    options.manner ?? GAIT_MANNER[character.id],
+  );
   const clipPose = new ClipPose(scene);
   const ballBones = ['Left', 'Right'].map((side) => {
     const bone = find(`mixamorig:${side}ToeBase`);
@@ -124,7 +131,12 @@ export function createWalker(
     /* The same order as `CharacterRig`: the clips, the feet over them, then next frame's clip times. */
     mixer.update(dt);
     clipPose.take();
-    if (options.legacy !== true) rig.plant(dt, state.facing, true);
+    if (options.legacy !== true) {
+      const weight = rig.weigh(dt, rig.stalled ? 0 : state.speed, state.facing);
+      lean.rotation.set(weight.pitch, 0, -weight.roll);
+      lean.position.y = -weight.crouch;
+      rig.plant(dt, state.facing, true);
+    }
     outer.updateMatrixWorld(true);
     clipPose.keep();
     const speed = options.legacy !== true && rig.stalled ? 0 : state.speed;
@@ -164,6 +176,7 @@ export function createWalker(
       clip: current,
       facing: state.facing,
       speed: state.speed,
+      pitch: lean.rotation.x,
       balls: [
         (ballBones[0] as Object3D).getWorldPosition(new Vector3()),
         (ballBones[1] as Object3D).getWorldPosition(new Vector3()),

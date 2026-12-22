@@ -130,6 +130,43 @@ describe('setting off', () => {
   });
 });
 
+describe('changing his mind', () => {
+  /**
+   * Metres both feet drag along the floor (within a centimetre of it) in the
+   * second and a bit after the stick changes, averaged over the whole cast.
+   * Before the feet were kept clear of the floor on a turn, a reversal at a
+   * run averaged 23 cm and one raccoon dragged his 79.
+   */
+  const AHEAD_RUN = heldAt(MOVEMENT.runSpeed);
+  it.each([
+    ['sets off at a run', STILL, AHEAD_RUN],
+    ['turns back on himself', heldAt(MOVEMENT.walkSpeed), { x: 0, z: -1, run: false }],
+    ['turns back on himself at a run', AHEAD_RUN, { x: 0, z: -1, run: true }],
+    ['takes a corner at a run', AHEAD_RUN, { x: 1, z: 0, run: true }],
+  ] as const)(
+    'nobody drags his feet when he %s',
+    async (_, was, now) => {
+      let total = 0;
+      for (const character of CHARACTERS) {
+        const he = await walker(character.id);
+        he.walk(() => was, 2.03);
+        const frames = he.walk(() => now, 1.2);
+        for (const foot of [0, 1] as const) {
+          for (let i = 1; i < frames.length; i += 1) {
+            const at = (frames[i] as WalkFrame).balls[foot];
+            const from = (frames[i - 1] as WalkFrame).balls[foot];
+            if (Math.min(at.y, from.y) - he.floorY < 0.01) {
+              total += Math.hypot(at.x - from.x, at.z - from.z);
+            }
+          }
+        }
+      }
+      expect(total / CHARACTERS.length).toBeLessThan(0.06);
+    },
+    60_000,
+  );
+});
+
 describe('turning on the spot', () => {
   it('steps round: no foot swivels on the floor', async () => {
     const he = await walker('gymbro');

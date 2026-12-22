@@ -23,19 +23,20 @@ export const GAIT_FEEL = {
    * The steps he is aiming for, as speed in metres a second against cycles a
    * second (one cycle is a left and a right step). The stride is stretched or
    * shortened to keep this, inside `strideScale`, and the pace gives way
-   * where the stride cannot.
+   * where the stride cannot. Quick on purpose: these are short legs, and slow
+   * long steps at these speeds are a string of lunges.
    */
   cadence: [
     [0.25, 0.8],
-    [1.0, 1.4],
-    [1.9, 1.42],
-    [2.2, 1.5],
-    [3.6, 2.05],
+    [1.0, 1.5],
+    [1.9, 1.8],
+    [2.2, 1.95],
+    [3.6, 2.45],
   ],
   /** How far a clip's stride may be scaled: least, most at a stroll, most at a run. */
   strideScale: { min: 0.6, stroll: 1.45, run: 1.3 },
   /** The most floor a planted foot may pass under the body in one step, per metre of leg. */
-  stanceReach: 1.0,
+  stanceReach: 0.8,
   /** How fast the speed the gait reads follows the ground really covered, reciprocal seconds. */
   speedFollow: 14,
   /** A move of more than this in one frame is a cut, not a step, metres. */
@@ -47,11 +48,38 @@ export const GAIT_FEEL = {
   restAfter: 0.04,
   /** Seconds of meaning to walk and covering no floor before he stands instead of treading air. */
   stallAfter: 0.15,
+  /**
+   * Weight (`bodyWeight.ts`): every change of velocity leans him the way of
+   * the push, on a spring, and bends his knees.
+   */
+  weight: {
+    /** Radians of lean per metre a second gained or lost, before the spring takes its share back. */
+    leanPerSpeed: 0.17,
+    /** How fast the lean swings, radians a second, and how soon it dies: 1 has no swing back at all. */
+    leanRate: 14,
+    leanDamping: 0.42,
+    /** The most he leans over, radians. */
+    mostLean: 0.26,
+    /** How far he sits down over his feet per metre a second, as a share of the leg. */
+    crouchPerSpeed: 0.14,
+    /** A push softer than this, metres a second a second, does not bend his knees. */
+    crouchFrom: 2,
+    crouchRate: 15,
+    crouchDamping: 0.6,
+    mostCrouch: 0.24,
+  },
+  /**
+   * The head leads a turn: it looks where he will be facing this many
+   * seconds on, by at most `headLeadMost` radians, following at `headLeadRate`.
+   */
+  headLead: 0.16,
+  headLeadMost: 0.5,
+  headLeadRate: 9,
   lock: {
     /** How far through its swing a lifted foot has given up where it was planted for the clip's path. */
-    carry: 0.6,
+    carry: 0.35,
     /** And how fast one lifted early, because the leg ran out, gets there: reciprocal seconds. */
-    earlyOut: 7,
+    earlyOut: 14,
     /** How high a lifted foot is carried over the clip's own height, share of the leg, strolling and running. */
     strollLift: 0.17,
     runLift: 0.03,
@@ -61,10 +89,17 @@ export const GAIT_FEEL = {
      * its swing: the last of a landing is not travelled across the floor.
      */
     landWithin: 0.012,
+    /** Or while it is still travelling faster than this over the floor, metres a second. */
+    landSpeed: 2,
     /** A foot is never put down from higher than this share of his height: it comes down first. */
     plantBelow: 0.07,
     /** The fastest a foot in the air is moved to a new place, over the floor he covers: body heights a second. */
     shiftSpeed: 3,
+    /** The fastest it is drawn swinging at all: metres a second, and so many times the floor he covers. */
+    swingSpeed: 2.5,
+    swingOfPace: 2.4,
+    /** Seconds a foot leaving the floor takes to gather that speed. */
+    gatherSeconds: 0.1,
     /** And the fastest its carry rises or falls. */
     liftSpeed: 1.2,
     landAfter: 0.6,
@@ -75,11 +110,19 @@ export const GAIT_FEEL = {
     liftBeyond: 0.012,
     liftBy: 0.22,
     /** A planted foot this far behind the hip, per metre of leg, is lifted whatever the stride says. */
-    behind: 0.78,
+    behind: 0.55,
+    /** And so is one this far from under the hip any way at all. */
+    beyond: 0.62,
+    /** A foot travelling this fast over the floor, metres a second, is at least this far off it, metres. */
+    skimSpeed: 0.8,
+    skimM: 0.03,
     /** How far past straight a planted foot may pull the leg, as a share of its length. */
     reach: 0.985,
-    /** The most the hips come down to let a planted foot stay put, as a share of the leg. */
-    hipDrop: 0.3,
+    /**
+     * The most the hips come down to let a planted foot stay put, as a share of
+     * the leg. Small: at 0.3 the feet held and he ran in a deep squat.
+     */
+    hipDrop: 0.08,
     /** How fast the hips follow that, reciprocal seconds. */
     hipFollow: 26,
     /** How fast the whole layer eases in and out round a seat or an acted clip, reciprocal seconds. */

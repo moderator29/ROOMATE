@@ -192,3 +192,4 @@ export * from './film/sweepBlocking.js';
 export * from './gait/stride.js';
 export * from './gait/strides.js';
 export * from './gait/feel.js';
+export * from './gait/manner.js';

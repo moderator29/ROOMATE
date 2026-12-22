@@ -45,6 +45,7 @@ import {
   LOOK_SCALE,
   STRIDES,
   GAIT_FEEL,
+  GAIT_MANNER,
   STAGE_FACING,
   SUNBURN_TINT,
   clampBuild,
@@ -96,7 +97,7 @@ import {
 } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
-import { WalkRig, feetAreHis } from './walk/walkRig.ts';
+import { WalkRig, carriageFor, feetAreHis } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
@@ -243,6 +244,10 @@ function GlbRig({
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   /* His legs, tied to the floor he covers (`walk/walkRig.ts`): made once his group is in the scene. */
   const walkRig = useRef<WalkRig | null>(null);
+  const headLead = useRef(0);
+  /** The lean his pace carries, radians, and how far a push has sat him down, metres. */
+  const carried = useRef(0);
+  const sunk = useRef(0);
   useEffect(() => {
     walkRig.current = null;
   }, [scene, characterId]);
@@ -509,13 +514,58 @@ function GlbRig({
       clipPose.take();
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
+      if (lean.current) {
+        walkRig.current ??= new WalkRig(
+          lean.current,
+          (name) => findBone(scene, name),
+          STRIDES[characterId],
+          GAIT_MANNER[characterId],
+        );
+      }
+      const body = lean.current;
+      if (body) {
+        // Give back the turn the stance costs, in step with it: the stabiliser
+        // parks the body on the rest pose, which this rig authored facing away
+        // from the camera, so the correction fades in exactly as the stance does.
+        body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
+        const turn =
+          delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+        lastFacing.current = motion.current.facing;
+        /* The head goes first into a turn: it looks where he will be facing a moment on. */
+        headLead.current = MathUtils.damp(
+          headLead.current,
+          MathUtils.clamp(
+            turn * GAIT_FEEL.headLead,
+            -GAIT_FEEL.headLeadMost,
+            GAIT_FEEL.headLeadMost,
+          ),
+          GAIT_FEEL.headLeadRate,
+          delta,
+        );
+        /*
+         * Weight, before the feet are held so they stay down through it: he
+         * carries himself forward at a run, and every start, stop and turn is
+         * a push his body leans into and settles from.
+         */
+        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
+        carried.current = MathUtils.damp(
+          carried.current,
+          MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,
+          BODY_FEEL.leanDamping,
+          delta,
+        );
+        body.rotation.x = carried.current + (weight?.pitch ?? 0);
+        body.rotation.z = -(weight?.roll ?? 0);
+        sunk.current = weight?.crouch ?? 0;
+      }
       const lift = applyLife(lifeRig, life.current, {
         delta,
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
-        lookAt: lookFor(motion.current),
+        lookAt: lookFor(motion.current) ?? leadLook(headLead.current, speed),
+        manner: carriageFor(GAIT_MANNER[characterId], walkRig.current),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
@@ -541,7 +591,7 @@ function GlbRig({
           clipSits(current.current) ? 1 : 0,
         );
       }
-      if (lean.current) lean.current.position.y = lift;
+      if (lean.current) lean.current.position.y = lift - sunk.current;
       /*
        * On a seat his legs are a sitter's whatever clip has the rest of him:
        * a phone call, a wag of the finger and a flex are all authored on
@@ -582,12 +632,7 @@ function GlbRig({
         gripPaws(arms, grip, gripWeight.current);
       }
       /* Last, over everything: each foot held where it was put down. */
-      if (lean.current) {
-        walkRig.current ??= new WalkRig(
-          lean.current,
-          (name) => findBone(scene, name),
-          STRIDES[characterId],
-        );
+      if (walkRig.current) {
         walkRig.current.plant(
           delta,
           motion.current.facing,
@@ -722,32 +767,6 @@ function GlbRig({
       }
     }
 
-    // Weight. He leans into the run and banks into a turn, and both settle
-    // back as he stops: the clips alone read as a model being slid about.
-    const body = lean.current;
-    if (body) {
-      // Give back the turn the stance costs, in step with it: the stabiliser
-      // parks the body on the rest pose, which this rig authored facing away
-      // from the camera, so the correction fades in exactly as the stance does.
-      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
-      const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
-      lastFacing.current = motion.current.facing;
-      const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);
-      const bank = MathUtils.clamp(turn / BODY_FEEL.turnForFullRoll, -1, 1) * drive;
-      body.rotation.x = MathUtils.damp(
-        body.rotation.x,
-        drive * BODY_FEEL.leanPitchAtRun,
-        BODY_FEEL.leanDamping,
-        delta,
-      );
-      body.rotation.z = MathUtils.damp(
-        body.rotation.z,
-        bank * BODY_FEEL.leanRollAtTurn,
-        BODY_FEEL.leanDamping,
-        delta,
-      );
-    }
-
     const root = lean.current?.parent ?? null;
     if (sit !== null && hipBone && root) {
       if (sit.current.weight > 0) {
@@ -830,6 +849,14 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
   const tall = viewport.w / renderer.getPixelRatio();
   const px = (headMetres * tall) / (2 * Math.tan((camera.fov * Math.PI) / 360) * distance);
   return 1 - MathUtils.smoothstep(px, fullBelowPx, noneAbovePx);
+}
+
+/** On the move and turning, he looks into the turn; otherwise wherever he pleases. */
+function leadLook(
+  lead: number,
+  speed: number,
+): { readonly yaw: number; readonly pitch: number } | null {
+  return speed > BODY_FEEL.gaitStart && Math.abs(lead) > 0.02 ? { yaw: lead, pitch: 0 } : null;
 }
 
 /** Where he is looking, as a turn from where he faces, or null for nowhere in particular. */

@@ -11,7 +11,6 @@
 
 import { useEffect, useMemo } from 'react';
 import {
-  type BufferGeometry,
   Color,
   type Material,
   DataTexture,
@@ -37,7 +36,7 @@ import {
   PBR_SETS,
   type TowerFacade,
 } from '@roomate/content';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
 import type { TowerBox } from '@roomate/world';
 import { paintFacade } from './facadeMaps.ts';
 import { towerGeometries } from './towerGeometry.ts';
@@ -124,32 +123,6 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
   rooms.set(facade, behind);
   painted.set(facade, made);
   return made;
-}
-
-/** One material's tiles, each culled on its own. */
-function Tiles({
-  tiles,
-  material,
-  shadows,
-}: {
-  readonly tiles: readonly BufferGeometry[];
-  readonly material: Material;
-  readonly shadows: boolean;
-}): React.JSX.Element {
-  return (
-    <>
-      {tiles.map((tile) => (
-        <mesh
-          key={tile.id}
-          ref={stillCaster}
-          geometry={tile}
-          material={material}
-          castShadow={shadows}
-          receiveShadow={shadows}
-        />
-      ))}
-    </>
-  );
 }
 
 interface CityTowersProps {
@@ -291,15 +264,16 @@ export function CityTowers({ boxes, night, shadows, hour }: CityTowersProps): Re
     [geometries],
   );
 
+  const both = { castShadow: shadows, receiveShadow: shadows };
   return (
     <group>
       {[...geometries.facades.entries()].map(([facade, tiles]) => (
-        <Tiles key={facade} tiles={tiles} material={facadeMaterial(facade)} shadows={shadows} />
+        <TileBatch key={facade} tiles={tiles} material={facadeMaterial(facade)} {...both} />
       ))}
-      <Tiles tiles={geometries.metal} material={metal} shadows={shadows} />
-      <Tiles tiles={geometries.glow} material={glow} shadows={false} />
-      <Tiles tiles={geometries.matte} material={matte} shadows={shadows} />
-      <Tiles tiles={geometries.stone} material={stone} shadows={shadows} />
+      <TileBatch tiles={geometries.metal} material={metal} {...both} />
+      <TileBatch tiles={geometries.glow} material={glow} castShadow={false} receiveShadow={false} />
+      <TileBatch tiles={geometries.matte} material={matte} {...both} />
+      <TileBatch tiles={geometries.stone} material={stone} {...both} />
     </group>
   );
 }

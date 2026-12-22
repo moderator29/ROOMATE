@@ -32,7 +32,7 @@ import {
 import { MERGED_TILES, ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileGeometry } from '../../perf/tileGeometry.ts';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
 import type { StreetlightSpot } from './streetlights.ts';
 import { roadMaterials } from './roadMaterials.ts';
@@ -407,32 +407,23 @@ export function StreetFurniture({
     for (const spot of lamps) for (const { part, frame } of lampParts(spot, lens)) add(part, frame);
     const identity = new Matrix4();
     for (const part of extra) add(part, identity);
-    return [...byMaterial.entries()].flatMap(([material, list]) => {
+    return [...byMaterial.entries()].map(([material, list]) => {
       const geometry = mergeGeometries(list) ?? new BufferGeometry();
       for (const g of list) g.dispose();
-      return tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder).map((tile) => ({
-        material,
-        geometry: tile,
-      }));
+      const tiles = tileGeometry(geometry, MERGED_TILES.tileM, MERGED_TILES.wholeUnder);
+      return { material, tiles };
     });
   }, [pieces, lamps, lens, extra]);
   useEffect(
     () => () => {
-      for (const m of merged) m.geometry.dispose();
+      for (const { tiles } of merged) for (const tile of tiles) tile.dispose();
     },
     [merged],
   );
   return (
     <group>
-      {merged.map(({ material, geometry }) => (
-        <mesh
-          key={geometry.id}
-          ref={stillCaster}
-          geometry={geometry}
-          material={material}
-          castShadow
-          receiveShadow
-        />
+      {merged.map(({ material, tiles }) => (
+        <TileBatch key={material.id} tiles={tiles} material={material} castShadow receiveShadow />
       ))}
     </group>
   );

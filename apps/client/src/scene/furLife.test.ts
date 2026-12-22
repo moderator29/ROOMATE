@@ -118,8 +118,8 @@ describe('a raccoon’s tail and ears', () => {
   });
 
   it('leaves the tail behind on a turn, and it swings past before it settles', () => {
-    const uniforms = installFur(skinned().root, 'x') as FurUniforms;
-    const plain = installFur(skinned().root, 'y') as FurUniforms;
+    const uniforms = installFur(skinned().root) as FurUniforms;
+    const plain = installFur(skinned().root) as FurUniforms;
     const driver = new FurDriver(5);
     const calm = new FurDriver(5);
     const run = (turn: number, seconds: number): number[] => {
@@ -140,7 +140,7 @@ describe('a raccoon’s tail and ears', () => {
   });
 
   it('is not thrown by one very long frame, a tab come back to', () => {
-    const uniforms = installFur(skinned().root, 'x') as FurUniforms;
+    const uniforms = installFur(skinned().root) as FurUniforms;
     const driver = new FurDriver(5);
     const { most, tipReach } = FUR_LIFE.trail;
     driver.step(uniforms, 30, 1, false, { turn: 40, speed: 3.6, phase: 0.3, pricks: 0 });
@@ -180,8 +180,8 @@ describe('a raccoon’s tail and ears', () => {
 
   it('compiles once on a material installed twice (a crowd slot re-mounted)', () => {
     const { root, material } = skinned();
-    const first = installFur(root, 'stand-in');
-    const second = installFur(root, 'stand-in');
+    const first = installFur(root);
+    const second = installFur(root);
     expect(first).not.toBeNull();
     expect(second).not.toBeNull();
     const shader: WebGLProgramParametersWithUniforms = {
@@ -197,7 +197,7 @@ describe('a raccoon’s tail and ears', () => {
   it('is worn by his far levels too, folding with him when he sits', () => {
     const near = skinned();
     const far = skinned();
-    const lead = installFur(near.root, 'stand-in');
+    const lead = installFur(near.root);
     followFur(far.mesh, near.material);
     const shader = {
       uniforms: {},

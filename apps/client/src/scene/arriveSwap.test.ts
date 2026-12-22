@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Plane,
   Scene,
   type WebGLRenderer,
 } from 'three';
@@ -52,5 +53,41 @@ describe('a model fading in', () => {
       expect(mesh.material).toBe(later);
     });
     expect(mesh.material).toBe(later);
+  });
+
+  it('keeps the shader each material was given', () => {
+    const material = new MeshStandardMaterial();
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = 'fur';
+    };
+    material.customProgramCacheKey = () => 'fur';
+    const [swap] = seeThrough(new Mesh(undefined, material));
+    const copy = swap?.clones[0];
+    const shader = { fragmentShader: '' };
+    copy?.onBeforeCompile(shader as never, undefined as never);
+    expect([copy?.customProgramCacheKey(), shader.fragmentShader]).toEqual(['fur', 'fur']);
+  });
+
+  it('is speckled and not blended, unless it was see-through already', () => {
+    const glass = new MeshStandardMaterial({ transparent: true });
+    const root = new Group().add(
+      new Mesh(undefined, new MeshStandardMaterial()),
+      new Mesh(undefined, glass),
+    );
+    const worn = seeThrough(root).flatMap((swap) => swap.clones);
+    expect(worn.map((m) => [m.alphaHash, m.transparent])).toEqual([
+      [true, false],
+      [false, true],
+    ]);
+  });
+
+  it('is cut off by the same plane as the original, one put on later too', () => {
+    const { scene, own, mesh } = setUp();
+    drawWith(scene, seeThrough(scene));
+    const plane = new Plane();
+    own.clippingPlanes = [plane];
+    draw(scene, () => {
+      expect(mesh.material.clippingPlanes?.[0]).toBe(plane);
+    });
   });
 });

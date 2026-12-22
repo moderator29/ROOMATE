@@ -42,6 +42,9 @@ Priority B, connected lifestyle systems:
 - [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
   - [x] On the base: one till with an intent id, so no double charge (`packages/sim/src/items/till.ts`, `till.test.ts`); only things with real art are sold; the shop on the kit (`f91f996e`); audit `docs/team/commerce-audit.md`
   - [x] On the lane: the old account wallet removed, Send Coin through the purse (`28d6c025`)
+  - [x] On the lane (22 December): the shop opens on Food, best first; not-yet-affordable is quiet; rough models (lamps, rugs) leave the shelf until world raises them (`docs/team/commerce-shop-art.md`); clothes fit by character, not girth; a scroll guard on the shop, till and receipt at both holds
+  - [ ] Now: the shop's first view at 390x844 rebuilt to the founder's bar (item large and lit, on a shelf, afford state at a glance, motion on pick); then the strip shop, till, receipt with the motion written frame by frame
+  - [ ] `first-journey` needs a hold longer than 175 s to finish on this machine; `play-together`'s Coin test still asks for two signed-in accounts and must be rewritten for guests on the purse
   - [ ] Next: the client mirror of the purse, so money and owned things leave the device (A-095, A-098); shops with their own character and a bag that sorts (A-099, A-100); reasons to return beyond the streak (A-102, no owner yet)
   - [ ] `garments` (B, lane `t22-garments`, agent 14): the Banker's suit lifted and fitted to any raccoon (`35330c5b`, on the lane); 103 worn things still have no real model (`docs/team/garment-inventory.md`, A-092)
 - [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements

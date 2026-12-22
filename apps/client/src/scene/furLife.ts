@@ -28,6 +28,7 @@ import {
   type Object3D,
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
+import { joinFamily } from '../render/foundation/shaderFamily.ts';
 import { bindPlace, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
@@ -205,7 +206,7 @@ export function injectFur(
  * whatever the material already does (the face, the near fade). Returns
  * the uniforms a `FurDriver` writes, or null when there is nothing to move.
  */
-export function installFur(root: Object3D, key: string): FurUniforms | null {
+export function installFur(root: Object3D): FurUniforms | null {
   let uniforms: FurUniforms | null = null;
   mendWeights(root);
   root.traverse((node) => {
@@ -232,24 +233,20 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
       roomateFurEarY: { value: shape.earY },
       roomateFurEarX: { value: shape.earX },
     };
-    chainFur(material, made, key);
-    installed.set(material, { uniforms: made, key });
+    chainFur(material, made);
+    installed.set(material, made);
     uniforms = made;
   });
   return uniforms;
 }
 
 /** What each material's tail and ears are driven by, for his far levels to follow. */
-const installed = new WeakMap<Material, { readonly uniforms: FurUniforms; readonly key: string }>();
+const installed = new WeakMap<Material, FurUniforms>();
 
-function chainFur(material: Material, made: FurUniforms, key: string): void {
-  const before = material.onBeforeCompile.bind(material);
-  const beforeKey = material.customProgramCacheKey.bind(material);
-  material.onBeforeCompile = (shader, renderer) => {
-    before(shader, renderer);
+function chainFur(material: Material, made: FurUniforms): void {
+  joinFamily(material, 'fur', (shader) => {
     injectFur(shader, made);
-  };
-  material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
+  });
   material.needsUpdate = true;
 }
 
@@ -267,13 +264,13 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
   if (lead === undefined || hips === null || material === undefined) return;
   const shape = markFur(far.geometry, hips, bindPlace(far, /Head$/));
   const made: FurUniforms = {
-    ...lead.uniforms,
-    roomateFurPivot: { value: shape.pivot ?? lead.uniforms.roomateFurPivot.value },
+    ...lead,
+    roomateFurPivot: { value: shape.pivot ?? lead.roomateFurPivot.value },
     roomateFurTuckTo: { value: shape.tuckTo },
     roomateFurEarY: { value: shape.earY },
     roomateFurEarX: { value: shape.earX },
   };
-  chainFur(material, made, `${lead.key}-far`);
+  chainFur(material, made);
 }
 
 /**

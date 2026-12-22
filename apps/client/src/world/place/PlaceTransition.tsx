@@ -2,25 +2,33 @@
  * The crossing, on screen.
  *
  * The new place is already mounted behind this: the store swaps `place` the
- * moment a portal is taken, so what the panel is covering is the destination
+ * moment a portal is taken, so what the door is covering is the destination
  * building itself rather than nothing. It holds for the portal's own honest
- * time — a door is half a second, three flights of stairs longer, the lift
- * longest of all — or until the place is really ready to be drawn
- * (`perf/WorldWarmUp.tsx`), whichever is later, and then gets out of the way.
- * It used to lift on the clock alone, onto a world still building itself.
- * Somebody put down by a cab or a bus took no door, and gets the same panel
- * for as long as the place needs and no longer.
+ * time (a door is half a second, three flights of stairs longer, the lift
+ * longest of all) or until the place is really ready to be drawn
+ * (`perf/WorldWarmUp.tsx`), whichever is later, and then opens onto it.
+ * Somebody put down by a cab or a bus took no door, and gets the same for as
+ * long as the place needs and no longer.
  *
- * Nothing here says "loading". A door shows a wipe and no words at all; a
- * stair and a lift say where they are taking you, and the lift says which
- * floor, which is the only number in the game worth reading on a wait.
+ * A place with a picture of its own way in is waited for in front of it
+ * (`thresholds.ts` in content, `docs/design/ARRIVALS.md`); any other gets
+ * plain doors with its name on. Nothing here says "loading". A quick door
+ * says nothing at all; a stair and a lift say where they are taking you, and
+ * the lift says which floor, the one number worth reading on a wait.
  */
 
 import { useEffect, useState } from 'react';
 import { placeId } from '@roomate/world';
+import { t, thresholdOf } from '@roomate/content';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playCrossing } from '../../audio/crossing.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { useDoorPhase } from '../../threshold/doorPhase.ts';
+import { fetchDoorPictures } from '../../threshold/fetchPictures.ts';
+import { PlainDoors } from '../../threshold/PlainDoors.tsx';
+import { Threshold } from '../../threshold/Threshold.tsx';
+import { Button } from '../../ui/index.ts';
+import { motionMs } from '../../ui/motion.ts';
 import { WORLD } from './arrive.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
@@ -28,36 +36,37 @@ import styles from './transition.module.css';
 /** Below this, a crossing is a wipe with nothing written on it. */
 const WORDS_ABOVE_SECONDS = 0.8;
 
-/** The fade either side of the hold, in milliseconds. Matches `--dur-base`. */
+/** The fade in, in milliseconds, before the portal's own time starts to count. */
 const FADE_MS = 220;
 
-/** The longest a place is waited for before it is shown as it is. */
-const MAX_WAIT_MS = 25_000;
+/** How long after a place is up the next doors are fetched, in milliseconds. */
+const PICTURES_AFTER_MS = 2000;
 
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
   const placing = usePlace((s) => s.placing);
   const place = usePlace((s) => s.place);
   const settle = usePlace((s) => s.settle);
+  const from = usePlace((s) => s.from);
+  const retry = usePlace((s) => s.retry);
+  const goBack = usePlace((s) => s.goBack);
+  /* Every arrival, and every fresh try at one, is a wait of its own. */
+  const wait = usePlace((s) =>
+    s.crossing === null && !s.placing ? null : `${String(s.arrivals)}-${String(s.tries)}`,
+  );
 
   const ready = useWorldLoad((s) => s.stage === 'ready');
   const fraction = useWorldLoad((s) => s.fraction);
   /* The portal's own time is up; the world may still be on its way. */
   const [walked, setWalked] = useState(false);
-  const [waitedOut, setWaitedOut] = useState(false);
+  const door = useDoorPhase(ready, wait);
 
   useEffect(() => {
     setWalked(false);
-    setWaitedOut(false);
     if (crossing === null && !placing) return;
-    const enough = window.setTimeout(() => {
-      setWaitedOut(true);
-    }, MAX_WAIT_MS);
     if (crossing === null) {
       setWalked(true);
-      return () => {
-        window.clearTimeout(enough);
-      };
+      return;
     }
     // The world's own sounds for the crossing: a door, the stairs, the lift.
     playCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000);
@@ -69,18 +78,26 @@ export function PlaceTransition(): React.JSX.Element | null {
     );
     return () => {
       window.clearTimeout(walk);
-      window.clearTimeout(enough);
     };
-  }, [crossing, placing]);
+  }, [crossing, placing, wait]);
 
-  const leaving = (crossing !== null || placing) && walked && (ready || waitedOut);
+  const leaving = (crossing !== null || placing) && walked && ready;
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(settle, FADE_MS);
+    const timer = window.setTimeout(settle, motionMs('--motion-reveal'));
     return () => {
       window.clearTimeout(timer);
     };
   }, [leaving, settle]);
+
+  /* The next door's picture is fetched while there is time to: a door never opens late. */
+  useEffect(() => {
+    if (!ready) return;
+    const later = window.setTimeout(fetchDoorPictures, PICTURES_AFTER_MS);
+    return () => {
+      window.clearTimeout(later);
+    };
+  }, [ready]);
 
   if (crossing === null && !placing) return null;
 
@@ -90,41 +107,58 @@ export function PlaceTransition(): React.JSX.Element | null {
   const where = crossing?.toName ?? WORLD.nodes.get(placeId(...place.split('/')))?.name;
   const down = (crossing?.note ?? '').toLowerCase().includes('down');
 
+  const way = thresholdOf(place);
+  const late = door === 'slow' || door === 'stuck';
+  const label = !words ? undefined : (
+    <>
+      {where === undefined || way === null ? null : <span className={styles.where}>{where}</span>}
+      {crossing === null || crossing.note === null ? null : (
+        <span className={styles.note}>
+          {crossing.kind !== 'lift' ? (
+            <Footprints size={16} aria-hidden />
+          ) : down ? (
+            <ArrowDown size={16} aria-hidden />
+          ) : (
+            <ArrowUp size={16} aria-hidden />
+          )}
+          {crossing.note}
+        </span>
+      )}
+      {late ? <span>{t(door === 'slow' ? 'boot.label.slow' : 'arrival.stuck.line')}</span> : null}
+      {door === 'stuck' ? (
+        <span className={styles.ways}>
+          <Button variant="primary" onClick={retry} testId="arrival-retry">
+            {t('error.action.retry')}
+          </Button>
+          {from === null ? null : (
+            <Button variant="secondary" onClick={goBack} testId="arrival-back">
+              {t('error.action.back')}
+            </Button>
+          )}
+        </span>
+      ) : null}
+    </>
+  );
+
   return (
     <div
-      className={styles.scrim}
+      className={styles.crossing}
       data-leaving={leaving ? 'true' : undefined}
       data-testid="place-transition"
       data-portal={crossing?.portalId}
       role="status"
       aria-live="polite"
     >
-      {words ? (
-        <div className={styles.card}>
-          {where === undefined ? null : <span className={styles.where}>{where}</span>}
-          {crossing === null || crossing.note === null ? null : crossing.kind === 'lift' ? (
-            <span className={styles.plate}>
-              <span className={styles.arrow}>
-                {down ? (
-                  <ArrowDown size={18} strokeWidth={3} aria-hidden />
-                ) : (
-                  <ArrowUp size={18} strokeWidth={3} aria-hidden />
-                )}
-              </span>
-              {crossing.note}
-            </span>
-          ) : (
-            <span className={styles.plate}>
-              <Footprints size={18} strokeWidth={3} aria-hidden />
-              {crossing.note}
-            </span>
-          )}
-          <span className={styles.bar}>
-            {/* What is really done, not a clock: files here and shaders built. */}
-            <span className={styles.fill} style={{ transform: `scaleX(${String(fraction)})` }} />
-          </span>
-        </div>
-      ) : null}
+      {/* What is really done fills the line, not a clock: files here and shaders built. */}
+      {way === null ? (
+        <PlainDoors open={leaving} fraction={fraction} name={words ? where : undefined}>
+          {label}
+        </PlainDoors>
+      ) : (
+        <Threshold door={way} open={leaving} fraction={fraction}>
+          {label}
+        </Threshold>
+      )}
     </div>
   );
 }

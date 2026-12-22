@@ -197,12 +197,15 @@ async function main(): Promise<void> {
         await page.waitForLoadState('domcontentloaded');
       }
       frames += 1;
+      /* Code that does not load never will: give the machine back at once. */
+      const broken = [...problems].find((said) => said.includes('does not provide an export'));
+      if (broken !== undefined) throw new Error(`The page is broken: ${broken}`);
       await page.waitForTimeout(50);
       if (inFlight !== waiting) {
         waiting = inFlight;
         same = 0;
       } else same += 1;
-      if (frames % 20 === 0)
+      if (frames % 200 === 0)
         console.log(`frame ${String(frames)} ${since()}, ${String(inFlight)} in flight`);
       /* A few requests never end (a game server that is not there): a count that
          has stood still this long is as loaded as it will be. */

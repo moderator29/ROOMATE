@@ -120,6 +120,8 @@ export const INTERACT_VERBS = [
   'sweep',
   'switch-on',
   'switch-off',
+  /** At the wheel: a hold on the driver's seat, which goes where the holder goes. */
+  'drive',
 ] as const;
 export const interactVerbSchema = z.enum(INTERACT_VERBS);
 export type InteractVerb = z.infer<typeof interactVerbSchema>;

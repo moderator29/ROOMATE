@@ -45,6 +45,9 @@ export type Holds = ReadonlyMap<string, Hold>;
 
 export const NO_HOLDS: Holds = new Map();
 
+/** Uses that take the thing along with the holder, so there is no spot to walk away from. */
+const MOVES_WITH_HOLDER: ReadonlySet<InteractVerb> = new Set<InteractVerb>(['drive']);
+
 /**
  * What the room knows about the thing being asked for.
  *
@@ -305,6 +308,7 @@ export function sweepHolds(
     } else if (
       hold.phase === 'settled' &&
       !hold.dropped &&
+      !MOVES_WITH_HOLDER.has(hold.verb) &&
       hold.near.length > 0 &&
       distanceToNearest(at, hold.near) > HOLDS.leashMetres
     ) {

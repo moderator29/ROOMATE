@@ -4426,3 +4426,4 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Who builds which district.** The district lane: Market Row, Fern Close, Tower Quay. The new-areas lane: the Green, the Waterfront, Silk Walk, the Old Lanes, Hillcrest, Larkhill, Linden Gate, Ring Road. The places lane: Lampside and Airport Edge.
 - **What stands on a faded piece of furniture fades with it**, by the same amount.
 - **A walk-to stops within 20 cm of its spot** and gives up only on time he was really being walked.
+- **A driven car is an ordinary hold, with the verb `drive`, and has no leash.** The later ruling makes the driver's seat a hold with no new message. As built it could not be: a settled hold was let go 3.2 m from where the holder stood on arriving, so a driver lost the seat at the kerb. A passenger's seat is still leashed to where they got in; that needs the room to know which car goes with which driver.

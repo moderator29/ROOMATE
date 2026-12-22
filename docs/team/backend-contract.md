@@ -20,6 +20,7 @@ A seat, a bed, a cooker or a till is held by one player at a time. The client as
 - `verb` is any interaction verb (`sit`, `nap`, `sleep`, `cook`, `use` and the rest of `INTERACT_VERBS`).
 - **The server picks the seat and returns it in `claimResult`. The client takes the seat from the answer.** `freeSeat` on the client is only for predicting and for choosing what to ask for; never seat a raccoon from it.
 - `seat` in the request is a wish, read only in a shared place (street, shop) where the server does not hold the furniture's data. Even there the seat to use is the one in the answer.
+- **A driven car is a hold on its driver's seat**, with no message of its own: `claim { objectId: <the car's id>, verb: 'drive', seat: 0 }` at the door, again on arrival, again every 15 s at the wheel, `release` on getting out. A `drive` hold has no leash, since the car goes where the driver goes; everything else about it is an ordinary hold. Passengers claim `sit` with their own seat, and today their leash is measured from where they got in: a passenger riding along needs the car to say who is driving it (not built).
 - Never send `by`, a position or a capacity. Unknown fields make the whole message invalid.
 
 ### What comes back

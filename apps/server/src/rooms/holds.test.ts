@@ -201,6 +201,27 @@ describe('a thing the server holds no data for', () => {
 });
 
 describe('the wire and the catalogue', () => {
+  it('goes with the driver: the seat of a driven car is not left behind at the kerb', () => {
+    const drive = (by: string, extra: Partial<Ask> = {}): Ask =>
+      ask(by, 'courtesy-car', { verb: 'drive', at: { x: 5, z: 5 }, ...extra });
+    let holds = grant(NO_HOLDS, drive('a'), UNLISTED);
+    holds = grant(holds, drive('a', { now: 2000 }), UNLISTED);
+    // Two streets away and still at the wheel: his, and nobody else's.
+    const away = { x: 180, z: -90 };
+    const swept = sweepHolds(holds, 3000, () => away);
+    expect(swept.ended).toEqual([]);
+    expect(claimHold(swept.holds, drive('b', { at: away, now: 3000 }), UNLISTED)).toEqual({
+      ok: false,
+      code: 'taken',
+      by: 'a',
+    });
+    // It is a hold like any other in every other way: it runs out, and a passenger sits apart.
+    expect(grant(holds, ask('b', 'courtesy-car', { seat: 1 }), UNLISTED).size).toBe(2);
+    expect(sweepHolds(holds, 2001 + HOLDS.leaseSeconds * 1000, () => away).ended).toMatchObject([
+      { why: 'not-renewed' },
+    ]);
+  });
+
   it('can carry every verb the interaction catalogue has', () => {
     const wire = new Set<string>(INTERACT_VERBS);
     const missing = [...new Set(INTERACTIONS.map((def) => def.verb))].filter(

@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   VENUES,
   WORN_MODELS,
+  isReleased,
   catalogueItem,
   forSale,
   shutLine,
@@ -98,7 +99,7 @@ describe('a venue stocks from the one catalogue', () => {
     for (const shop of shelved) {
       const stock = venueStock(shop);
       /* A stall that sells only clothes has a bare rail until clothes are fitted. */
-      if (stock.length === 0 && Object.keys(WORN_MODELS).length === 0) {
+      if (stock.length === 0 && !Object.keys(WORN_MODELS).some((id) => isReleased(id))) {
         bare += 1;
         continue;
       }
@@ -137,7 +138,7 @@ describe('nothing worn is sold until its model is fitted', () => {
     for (const shop of VENUES) {
       for (const item of venueStock(shop)) {
         if (slotFor(item.id) === undefined) continue;
-        expect(item.id in WORN_MODELS, `${shop.id} sells ${item.id} unfitted`).toBe(true);
+        expect(isReleased(item.id), `${shop.id} sells ${item.id} unreleased`).toBe(true);
       }
     }
   });

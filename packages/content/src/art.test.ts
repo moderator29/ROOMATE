@@ -4,7 +4,7 @@ import { FOOD_PROPS } from './props/food.js';
 import { CATALOGUE } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { forSale } from './missingWearables.js';
-import { WORN_MODELS } from './wornModels.js';
+import { WORN_MODELS, fitsBuild, hasWornModel, isReleased, type WornModels } from './wornModels.js';
 import { buyable } from './buyables.js';
 import { PLACEABLES } from './placeables.js';
 import { shopShelves } from './shelves.js';
@@ -74,5 +74,43 @@ describe('what has art', () => {
     expect(new Set(listed.map((item) => item.id)).size).toBe(listed.length);
     for (const shelf of shelves) expect(shelf.items.length, shelf.id).toBeGreaterThan(0);
     for (const item of listed) expect(hasArt(item.id), item.id).toBe(true);
+  });
+});
+
+describe('the one gate for clothes', () => {
+  /** The registry as it will read while the suit is drawn and not yet passed, and after. */
+  const SUIT = {
+    model: '/assets/garments/full-suit.glb',
+    liftedFrom: 'banker',
+    slots: ['body', 'legs'],
+    fits: { girth: [0.85, 1.05] },
+  } as const;
+  const HELD: WornModels = { 'full-suit': { ...SUIT, released: false } };
+  const PASSED: WornModels = { 'full-suit': { ...SUIT, released: true } };
+
+  it('a row is a model, and a model is not yet a sale', () => {
+    expect(hasWornModel('full-suit', HELD)).toBe(true);
+    expect(isReleased('full-suit', HELD)).toBe(false);
+    expect(isReleased('full-suit', PASSED)).toBe(true);
+    expect(hasWornModel('flat-cap', HELD)).toBe(false);
+    expect(isReleased('flat-cap', PASSED)).toBe(false);
+  });
+
+  it('is never offered to a build it does not fit, and is to one it does', () => {
+    expect(fitsBuild('full-suit', { girth: 1 }, PASSED)).toBe(true);
+    expect(fitsBuild('full-suit', { girth: 1.2 }, PASSED)).toBe(false);
+    expect(fitsBuild('full-suit', { girth: 0.7 }, PASSED)).toBe(false);
+    /* No range stated, or nobody asking: it fits. */
+    expect(fitsBuild('flat-cap', { girth: 1.4 }, PASSED)).toBe(true);
+    expect(fitsBuild('full-suit', undefined, PASSED)).toBe(true);
+  });
+
+  it('today sells nothing worn, on the shelf or at the till, whatever has a row', () => {
+    for (const item of [...SHOP_ITEMS, ...CATALOGUE]) {
+      if (buyable(item.id)?.wearSlot === undefined) continue;
+      expect(onSale(item.id), item.id).toBe(isReleased(item.id));
+      expect(forSale(item.id), item.id).toBe(isReleased(item.id));
+    }
+    expect(Object.values(WORN_MODELS).every((row) => typeof row.released === 'boolean')).toBe(true);
   });
 });

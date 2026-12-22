@@ -55,7 +55,8 @@ export function ShopScreen(): React.JSX.Element {
   const [till, setTill] = useState<TillView | null>(null);
   const [paying, setPaying] = useState(false);
 
-  const shelves = useMemo(() => shopShelves(), []);
+  /* Clothes that do not fit this raccoon's build are never put in front of him. */
+  const shelves = useMemo(() => shopShelves(playerBuild), [playerBuild]);
   const tabs = useMemo<readonly { readonly id: Filter; readonly label: string }[]>(
     () => [
       { id: 'all', label: t('shop.filter.all') },

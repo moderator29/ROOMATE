@@ -7,11 +7,12 @@
  * models (food, clothes) those things appear without this file changing.
  */
 
-import { hasArt } from './art.js';
+import { hasArt, onSale } from './art.js';
 import { buyable, type Buyable } from './buyables.js';
 import { CATALOGUE } from './catalogue/index.js';
 import type { CatalogueCategory } from './catalogue/types.js';
 import { SHOP_ITEMS, type ShopCategory } from './shop.js';
+import { fitsBuild } from './wornModels.js';
 
 export type ShelfId = 'furniture' | 'home' | 'plants' | 'wear' | 'food' | 'kit';
 
@@ -81,7 +82,7 @@ const SHELF_LINE: Readonly<Record<ShelfId, string>> = {
 export const SHOP_LINE = 'Real things for a real flat. Rent not included.';
 
 /** Every shelf with something on it, cheapest first within a shelf. */
-export function shopShelves(): readonly Shelf[] {
+export function shopShelves(build?: { readonly girth: number }): readonly Shelf[] {
   const placed = new Map<string, ShelfId>();
   for (const item of SHOP_ITEMS) placed.set(item.id, BY_SHOP[item.category]);
   for (const item of CATALOGUE) {
@@ -89,7 +90,9 @@ export function shopShelves(): readonly Shelf[] {
   }
   const shelves = new Map<ShelfId, Buyable[]>();
   for (const [itemId, shelf] of placed) {
-    if (!hasArt(itemId)) continue;
+    if (!hasArt(itemId) || !onSale(itemId)) continue;
+    /* Clothes that do not fit this raccoon are not put in front of him. */
+    if (!fitsBuild(itemId, build)) continue;
     const item = buyable(itemId);
     if (item === undefined) continue;
     shelves.set(shelf, [...(shelves.get(shelf) ?? []), item]);

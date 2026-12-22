@@ -9,8 +9,9 @@
  *   one that is truly that thing: the same object that stands in the room is
  *   what the picture is rendered from. A row marked `standIn` (a bean bag
  *   drawn as a stool) can be placed but has no picture of its own.
- * - **Things that are worn** have a model when `WORN_MODELS` holds a fitted
- *   one. It is empty on purpose (22 December): every worn thing in the game
+ * - **Things that are worn** have a model when `WORN_MODELS` holds a row.
+ *   Having one is not being sold: a row is sold once it is `released`, and
+ *   only to the builds it fits (`onSale`, `fitsBuild`). It is empty on purpose (22 December): every worn thing in the game
  *   was a few boxes and spheres built in code, and none sat right on a head.
  *   `docs/team/garment-inventory.md` lists them and the files needed.
  * - **Food and drink** have a model when the shared food registry
@@ -27,13 +28,13 @@ import { buyable } from './buyables.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { hasOwnObject } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
-import { WORN_MODELS } from './wornModels.js';
+import { hasWornModel, isReleased } from './wornModels.js';
 
 /** Whether the game has a real model, and so a real picture, of this thing. */
 export function hasArt(itemId: string): boolean {
   const item = buyable(itemId);
   if (item === undefined) return false;
-  if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
+  if (item.wearSlot !== undefined) return hasWornModel(itemId);
   if (item.consumable) return itemId in FOOD_PROPS;
   return hasOwnObject(itemId);
 }
@@ -47,5 +48,7 @@ export function hasArt(itemId: string): boolean {
  * naming its id, on a device or on the server.
  */
 export function onSale(itemId: string): boolean {
+  /* A worn thing with a model is art; it is sold only once it is released. */
+  if (buyable(itemId)?.wearSlot !== undefined) return isReleased(itemId);
   return hasArt(itemId) || sellableWithoutArt(itemId) || brandMenuLine(itemId) !== undefined;
 }

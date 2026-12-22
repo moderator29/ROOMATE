@@ -29,12 +29,14 @@ const farness = (scale: number): number => clamp((1.3 - scale) / 0.9, 0, 1);
 export function liftOf(scale: number): (metres: number) => number {
   const far = farness(scale);
   const low = 1 + far * 0.7;
-  const cap = 26 + far * 74;
+  /* In a street a tower stops at about its podium; from a district on it is a tower again. */
+  const near = clamp((scale - 1.7) / 1.6, 0, 1);
+  const cap = 26 - near * 15 + far * 74;
   return (metres) => {
     const first = Math.min(metres, 16) * low;
     const rest = Math.max(0, metres - 16) * 0.62;
     const full = first + rest;
-    return full < cap ? full : cap + Math.log1p((full - cap) / 12) * 3;
+    return full < cap ? full : cap + Math.log1p((full - cap) / 12) * (3 - near * 1.6);
   };
 }
 
@@ -346,11 +348,9 @@ function wallColour(b: Placed, accent: string | undefined): string {
   return accent === undefined ? '#e9e4d8' : mix('#f3eee3', accent, 0.22);
 }
 
-function roofColour(b: Placed, accent: string | undefined): string {
-  if (b.solid.state !== 'planned') return b.solid.roof;
-  return accent === undefined
-    ? '#ffffff'
-    : mix('#ffffff', accent, b.solid.shape === 'gable' ? 0.42 : 0.12);
+/** A sketch's roof is its district's own, a step paler than anything that is built. */
+function roofColour(b: Placed): string {
+  return b.solid.state === 'planned' ? mix(b.solid.roof, '#ffffff', 0.26) : b.solid.roof;
 }
 
 function paintWalls(
@@ -392,7 +392,7 @@ function inset(b: Placed, by: number): Placed {
 
 function paintBox(ctx: Ink, p: Projector, b: Placed, palette: MapPalette, accent?: string): void {
   paintWalls(ctx, p, b, palette, wallColour(b, accent), b.top);
-  const roof = roofColour(b, accent);
+  const roof = roofColour(b);
   polygon(
     ctx,
     p,
@@ -474,7 +474,7 @@ function paintVault(
     const ring = Array.from({ length: steps + 1 }, (_, k) => at(k / steps, end));
     polygon(ctx, p, ring, palette.lit(wall, shadeOf(p, rx * end, rz * end)));
   }
-  const roof = roofColour(b, accent);
+  const roof = roofColour(b);
   const strips = Array.from({ length: steps }, (_, k) => k);
   /* The far side first, so the near slope lies over it. */
   if (nx * p.sin + nz * p.cos < 0) strips.reverse();
@@ -509,7 +509,7 @@ function paintRound(ctx: Ink, p: Projector, b: Placed, palette: MapPalette, acce
     ctx.closePath();
     ctx.fill();
   }
-  ctx.fillStyle = palette.lit(roofColour(b, accent), 1.06);
+  ctx.fillStyle = palette.lit(roofColour(b), 1.06);
   ctx.beginPath();
   if (b.solid.shape === 'drum') ctx.ellipse(x, top, r, r * squash, 0, 0, Math.PI * 2);
   else {
@@ -548,7 +548,7 @@ function paintTree(ctx: Ink, p: Projector, tree: DrawnTree, palette: MapPalette)
   const ground = screenY(p, tree.x, tree.z);
   const tall = tree.kind === 'tall';
   const y = ground - r * (tall ? 1.7 : 1.15) * Math.sin(p.view.tilt) * 1.3;
-  const dark = mix(tall ? tokens.treeTall : tokens.tree, tokens.treeLight, tree.tone * 0.4);
+  const dark = mix(tall ? tokens.treeTall : tokens.tree, tokens.treeLight, tree.tone * 0.55);
   if (r > 7) {
     ctx.strokeStyle = palette.lit('#7a5b40', 0.9);
     ctx.lineWidth = r * 0.2;

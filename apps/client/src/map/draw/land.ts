@@ -102,34 +102,80 @@ export const DECKS: readonly DrawnArea[] = [
   },
 ];
 
-/** Woods and fields outside every district: scenery, with no name and no pin. */
+/** Where scenery may lie: the city and a good way past it, so no pan finds the end of it. */
+const COUNTRY = { minX: -1500, maxX: 1850, minZ: -1500, maxZ: 1300 } as const;
+
+/** A box turned round its own middle. */
+function turned(
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+  angle: number,
+  at: { readonly x: number; readonly z: number },
+): readonly CityPoint[] {
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  return roundedBox(boxOf(x, z, width, depth), 3).map((point) => ({
+    x: at.x + point.x * cos - point.z * sin,
+    z: at.z + point.x * sin + point.z * cos,
+  }));
+}
+
+/**
+ * The country round the city: rises, farms and woods. Scenery, with no name
+ * and no pin. Farms are strips of two crops side by side; the woods thicken
+ * away from the city, so it sits in a clearing.
+ */
 export function countryside(
   clear: (x: number, z: number, margin: number) => boolean,
 ): readonly DrawnArea[] {
   const roll = rollFrom('riverside-country');
   const out: DrawnArea[] = [];
-  const extent = { minX: -1500, maxX: 1800, minZ: -1500, maxZ: 1300 };
-  for (let k = 0; k < 420 && out.length < 120; k += 1) {
-    const x = extent.minX + roll() * (extent.maxX - extent.minX);
-    const z = extent.minZ + roll() * (extent.maxZ - extent.minZ);
-    const wood = roll() < 0.52;
-    const rx = 45 + roll() * 70;
-    const rz = 34 + roll() * 46;
-    const ring = blob(x, z, rx, rz, wood ? 0.36 : 0.16, roll);
-    const reach = Math.max(rx, rz) * 1.15;
-    if (!clear(x, z, reach)) continue;
-    const near = out.some((other) => {
-      const at = other.ring[0];
-      return at !== undefined && Math.hypot(at.x - x - rx, at.z - z) < reach * 1.5;
-    });
-    if (near) continue;
+  const taken: { x: number; z: number; reach: number }[] = [];
+  const add = (kind: DrawnArea['kind'], ring: readonly CityPoint[]): void => {
     out.push({
       id: `country-${String(out.length)}`,
-      kind: wood ? 'wood' : 'field',
+      kind,
       ring,
       state: 'scenery',
       district: null,
     });
+  };
+  const spot = (): CityPoint => ({
+    x: COUNTRY.minX + roll() * (COUNTRY.maxX - COUNTRY.minX),
+    z: COUNTRY.minZ + roll() * (COUNTRY.maxZ - COUNTRY.minZ),
+  });
+  const claim = (at: CityPoint, reach: number): boolean => {
+    if (!clear(at.x, at.z, reach)) return false;
+    if (taken.some((other) => Math.hypot(other.x - at.x, other.z - at.z) < other.reach + reach))
+      return false;
+    taken.push({ ...at, reach });
+    return true;
+  };
+  for (let k = 0; k < 46; k += 1) {
+    const at = spot();
+    add('hill', blob(at.x, at.z, 90 + roll() * 150, 60 + roll() * 90, 0.3, roll));
+  }
+  for (let k = 0; k < 1100; k += 1) {
+    const at = spot();
+    const farm = k % 4 === 0;
+    /* Copses near the city, real woods out past it. */
+    const away = Math.min(1, Math.max(0, (Math.hypot(at.x - 40, at.z + 120) - 560) / 700));
+    const size = (0.45 + roll() * 0.75) * (1 + away * 0.9);
+    if (!claim(at, farm ? 80 : 50 * size)) continue;
+    if (!farm) {
+      add('wood', blob(at.x, at.z, 74 * size, 54 * size, 0.44, roll));
+      continue;
+    }
+    const angle = (roll() - 0.5) * 0.9;
+    const strips = 3 + Math.floor(roll() * 2);
+    const wide = 132 / strips;
+    for (let i = 0; i < strips; i += 1)
+      add(
+        i % 2 === 0 ? 'field' : 'crop',
+        turned((i - (strips - 1) / 2) * wide, 0, wide - 1.6, 84 + roll() * 22, angle, at),
+      );
   }
   return out;
 }

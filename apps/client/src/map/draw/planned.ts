@@ -10,7 +10,7 @@
  */
 
 import type { DistrictCharacter, DistrictPlot } from '@roomate/content';
-import { blob, boxOf, lineGap, rollFrom, roundedBox } from './shapes.ts';
+import { blob, boxOf, lineGap, pickFrom, rollFrom, roundedBox } from './shapes.ts';
 import type {
   CityPoint,
   DrawnArea,
@@ -26,6 +26,22 @@ export interface Sketch {
   readonly roads: readonly DrawnRoad[];
   readonly trees: readonly DrawnTree[];
 }
+
+/** The roofs a district is known by from above, before its name is read. */
+const ROOFS: Readonly<Record<DistrictCharacter, readonly string[]>> = {
+  'high-street': [],
+  'towers-and-plazas': [],
+  airport: [],
+  'transport-hub': ['#e3b04a', '#edc97c'],
+  nightlife: ['#7a55c9', '#9a78dd', '#5f45a8'],
+  'pedestrian-retail': ['#e27ba4', '#f09cbc'],
+  'old-town': ['#a94f38', '#bf6a4c', '#8f4634'],
+  'park-and-lake': ['#c98a4b'],
+  waterfront: ['#2f93bd', '#e8efe9', '#5fb4d3'],
+  'family-homes': ['#e0713f', '#ea8d58', '#d65f3a'],
+  'hillside-homes': ['#f4f6f5', '#dfe8e8'],
+  'gated-villas': ['#d8a24a', '#e4b866'],
+};
 
 /** Whether something this big, here, stays clear of roads, water and real places. */
 export type Clear = (x: number, z: number, margin: number) => boolean;
@@ -80,7 +96,7 @@ function build(pen: Pen, x: number, z: number, block: Block): boolean {
     shape: block.shape ?? 'box',
     face: 'plain',
     wall: '#f6f2e9',
-    roof: '#ffffff',
+    roof: pickFrom(ROOFS[pen.plot.character], pen.roll(), '#ffffff'),
     shop: null,
     state: 'planned',
     rank: 'fill',

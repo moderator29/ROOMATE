@@ -1111,6 +1111,17 @@ export const SHELL_COPY = {
   'nav.way.best': 'Best',
   'nav.paid.note': '{way} to {place}',
   'nav.group': '{name} and {count} more here. Tap to look closer.',
+  'nav.whole': 'See the whole city',
+  'nav.edge': '{name} is this way. Tap to go and look.',
+  'nav.open.count': '{count} places open now',
+  'nav.sheet.grab': 'Pull up for places, down for the map',
+  'nav.sheet.peek': 'Show just the map',
+  'nav.sheet.more': 'Show more places',
+  'nav.drawn': 'Drawn from the map. No photograph here yet.',
+  'nav.planned.note': 'On the city plan, not built yet. The pale ones are to come.',
+  'nav.who': 'In there now',
+  'nav.car': 'Your car, at the kerb',
+  'nav.sky': '{time}, {sky}',
   'map.none.here': 'Nothing of that kind here. Try another filter.',
 
   /*

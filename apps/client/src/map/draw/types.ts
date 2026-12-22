@@ -33,6 +33,8 @@ export type AreaKind =
   | 'wharf'
   | 'wood'
   | 'field'
+  | 'crop'
+  | 'hill'
   | 'plot'
   | 'yard'
   | 'runway'

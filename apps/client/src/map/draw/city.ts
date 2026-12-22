@@ -144,6 +144,8 @@ function build(): CityDrawing {
     const roll = rollFrom('riverside-woods');
     const trees: DrawnTree[] = [];
     for (const wood of COUNTRY.filter((area) => area.kind === 'wood')) {
+      /* One wood is a shade lighter or darker than the next, as woods are. */
+      const shade = roll();
       const xs = wood.ring.map((p) => p.x);
       const zs = wood.ring.map((p) => p.z);
       const box = {
@@ -152,19 +154,43 @@ function build(): CityDrawing {
         minZ: Math.min(...zs),
         maxZ: Math.max(...zs),
       };
-      for (let x = box.minX; x < box.maxX; x += 13) {
-        for (let z = box.minZ; z < box.maxZ; z += 13) {
+      for (let x = box.minX; x < box.maxX; x += 12) {
+        for (let z = box.minZ; z < box.maxZ; z += 12) {
           const at = { x: x + roll() * 9, z: z + roll() * 9 };
           if (!inRing(wood.ring, at.x, at.z)) continue;
           trees.push({
             ...at,
             r: 4.6 + roll() * 2.6,
             kind: roll() < 0.35 ? 'tall' : 'round',
-            tone: roll(),
+            tone: shade * 0.7 + roll() * 0.3,
             state: 'scenery',
           });
         }
       }
+    }
+    return trees;
+  }
+
+  /** Trees standing alone or in twos and threes across the meadows. */
+  function meadowTrees(): readonly DrawnTree[] {
+    const roll = rollFrom('riverside-meadow');
+    const clear = clearFor(null);
+    const woods = COUNTRY.filter((area) => area.kind === 'wood' || area.kind === 'field');
+    const trees: DrawnTree[] = [];
+    for (let k = 0; k < 520; k += 1) {
+      const at = { x: -900 + roll() * 2000, z: -1250 + roll() * 2150 };
+      const near = woods.some((area) => inRing(area.ring, at.x, at.z));
+      if (near || !clear(at.x, at.z, 8)) continue;
+      const count = 1 + Math.floor(roll() * 3);
+      for (let i = 0; i < count; i += 1)
+        trees.push({
+          x: at.x + (roll() - 0.5) * 20,
+          z: at.z + (roll() - 0.5) * 16,
+          r: 3.8 + roll() * 2.6,
+          kind: roll() < 0.3 ? 'tall' : 'round',
+          tone: roll(),
+          state: 'scenery',
+        });
     }
     return trees;
   }
@@ -234,6 +260,7 @@ function build(): CityDrawing {
     landmarks: landmarksIn(SOLIDS),
     trees: [
       ...countryTrees(),
+      ...meadowTrees(),
       ...bankTrees(),
       ...heroTrees(ROW.square),
       ...SKETCHES.flatMap((sketch) => sketch.trees),

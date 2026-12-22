@@ -67,7 +67,7 @@ function paintDistricts(ctx: Ink, drawing: CityDrawing, palette: MapPalette, sca
   for (const district of drawing.districts) {
     const accent = palette.lit(district.accent, 1);
     const open = district.state === 'open';
-    const ground = mix(open ? tokens.area.plot : tokens.land, accent, open ? 0.2 : 0.34);
+    const ground = mix(open ? tokens.area.plot : tokens.land, accent, open ? 0.2 : 0.46);
     ctx.beginPath();
     trace(ctx, district.ring, true);
     ctx.lineJoin = 'round';

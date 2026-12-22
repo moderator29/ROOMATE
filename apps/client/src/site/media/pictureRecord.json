@@ -1,0 +1,59 @@
+{
+  "stills/flat": [
+    "retouched",
+    "The Boss's painted brows are switched off. A new shoot replaces it."
+  ],
+  "stills/flat-tall": [
+    "retouched",
+    "The Boss is darkened and his painted brows are off. A new shoot replaces it."
+  ],
+  "stills/home": ["retouched", "Steam painted out; the Boss's painted brows are off."],
+  "stills/home-tall": ["retouched", "Cut from the same frame as the wide one."],
+  "stills/airport": ["retouched", "The Boss's painted brows are switched off."],
+  "stills/airport-tall": ["retouched", "The Boss's painted brows are switched off."],
+  "stills/coast": [
+    "retouched",
+    "The Boss's painted brows are off; the photographer put shadow discs under the feet."
+  ],
+  "stills/coast-tall": ["retouched", "As the wide one."],
+  "stills/lampside": [
+    "retouched",
+    "The photographer put shadow discs under the feet. An extra light on the cast."
+  ],
+  "stills/lampside-tall": ["retouched", "As the wide one."],
+  "stills/mall": ["graded", "Cropped."],
+  "stills/mall-tall": ["graded", "Cropped."],
+  "stills/station": ["graded", ""],
+  "stills/station-tall": ["graded", ""],
+  "landing/hero-wide": [
+    "retouched",
+    "Snow reshaped, a passer-by painted out, foot shadows painted, the Boss darkened and browless."
+  ],
+  "landing/hero-wide-empty": ["retouched", "The hero's street, with the same painting."],
+  "landing/hero-wide-cast": ["retouched", "The hero's four, with painted shadows."],
+  "landing/hero-wide-lights": ["retouched", "Windows and lamps drawn over the street for evening."],
+  "landing/hero-tall-empty": ["retouched", "The upright street the four are stood on."],
+  "landing/hero-tall-cast": [
+    "retouched",
+    "Photographed one by one, made smaller and put together."
+  ],
+  "landing/hero-tall-lights": ["retouched", "Windows and lamps drawn over the street for evening."],
+  "landing/facade-wide": ["retouched", "The windows are retouched and one lamp is turned up."],
+  "landing/facade-tall": ["retouched", "As the wide one."],
+  "landing/wall-night": ["retouched", "Made from the front of No. 14."],
+  "landing/window-frame": ["retouched", "Made from the front of No. 14."],
+  "landing/flat-wide": ["retouched", "The flat's picture, as above."],
+  "landing/flat-tall": ["retouched", "The flat's picture, as above."],
+  "landing/news-bosslady": ["retouched", "Cut from the wide hero."],
+  "landing/news-upright": ["retouched", "Drawn phones showing the flat's picture."],
+  "landing/news-upright-tall": ["retouched", "As the wide one."],
+  "landing/cast": [
+    "retouched",
+    "Shadows drawn under the feet, the Boss browless, a few poses made 5 to 9% smaller."
+  ],
+  "landing/bowl": ["retouched", "A bowl built for the website, with a drawn shadow."],
+  "landing/you": ["drawing", "A flat shape, not a picture of the game."],
+  "food": ["graded", "The shop's foods, cut out of the studio, no shadow."],
+  "guide": ["graded", ""],
+  "reel": ["graded", ""]
+}

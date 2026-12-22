@@ -25,7 +25,6 @@ import {
   type Scene,
   SkinnedMesh,
   Vector3,
-  Vector4,
   type WebGLRenderer,
 } from 'three';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
@@ -34,7 +33,6 @@ import type { Motion } from '../scene/motion.ts';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
 import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
 import { FoodStage } from './food/FoodStage.tsx';
-import { FootShadow } from './FootShadow.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
 
@@ -45,7 +43,6 @@ function vec(v: Vector3): Vec3 {
 }
 
 const RED = new MeshBasicMaterial({ color: '#ff0000', toneMapped: false, fog: false });
-const BOTH = new MeshBasicMaterial({ color: '#ff00ff', toneMapped: false, fog: false });
 const GREEN = new MeshBasicMaterial({ color: '#00ff00', toneMapped: false, fog: false });
 const BLACK = new MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false });
 
@@ -87,7 +84,7 @@ function drawMatte(gl: WebGLRenderer, scene: Scene, camera: Camera, cast: Object
   scene.traverseVisible((node) => {
     if (node.name === 'still-bank') dress(node, BLACK);
   });
-  for (const one of cast.children) dress(one, one.userData['apart'] === true ? BOTH : RED);
+  for (const one of cast.children) dress(one, RED);
   const { background } = scene;
   scene.background = new Color('#000000');
   gl.setRenderTarget(null);
@@ -106,18 +103,6 @@ function drawSky(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
   gl.render(scene, camera);
   scene.background = background;
   scene.overrideMaterial = overrideMaterial;
-}
-
-/** Slides the painted brows off the face: the fur under them is what is left. */
-function shaveBrows(gl: WebGLRenderer, root: Object3D): void {
-  root.traverse((node) => {
-    if (!(node instanceof SkinnedMesh)) return;
-    const { uniforms } = gl.properties.get((node as SkinnedMesh).material) as {
-      uniforms?: Readonly<Record<string, { value: unknown } | undefined>>;
-    };
-    const brow = uniforms?.['roomateFaceBrow']?.value;
-    if (brow instanceof Vector4) brow.set(9, 9, 0.001, 0.0001);
-  });
 }
 
 /** The screen box of one raccoon, from every vertex as posed. */
@@ -157,13 +142,7 @@ function restOf({ on, seat, x, z, facing }: StillActor): RestFrame | null {
   };
 }
 
-function Actor({
-  actor,
-  outdoor,
-}: {
-  readonly actor: StillActor;
-  readonly outdoor: boolean;
-}): React.JSX.Element {
+function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
   const motion = useMemo<{ current: Motion }>(
     () => ({ current: { x: actor.x, z: actor.z, facing: 0, speed: 0, action: null } }),
     // The one motion for this actor's life; the effect below writes each new spec into it.
@@ -186,13 +165,8 @@ function Actor({
       actor.look === undefined ? null : { x: actor.look[0], y: actor.look[1], z: actor.look[2] };
   }, [actor, motion]);
   return (
-    <group
-      name={`still-${actor.id}`}
-      position-y={actor.y ?? 0}
-      userData={{ apart: actor.apart === true, browless: actor.browless === true }}
-    >
+    <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
       <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
-      {outdoor ? <FootShadow x={actor.x} z={actor.z} size={actor.shadow ?? 0.95} /> : null}
     </group>
   );
 }
@@ -274,14 +248,6 @@ export function StillStage(): React.JSX.Element {
   }, [scene, spec.without]);
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera: lens }) => {
-    /* A piece of clothing shows itself again every frame, so its shape is what is left out. */
-    for (const name of spec.unworn ?? [])
-      cast.current?.traverse((node) => {
-        if (node.name === `trimming-${name}`)
-          for (const shape of node.children) shape.visible = false;
-      });
-    for (const one of cast.current?.children ?? [])
-      if (one.userData['browless'] === true) shaveBrows(gl, one);
     if (spec.cam === undefined) return;
     lens.position.set(...spec.cam.pos);
     lens.lookAt(look.set(...spec.cam.look));
@@ -317,7 +283,7 @@ export function StillStage(): React.JSX.Element {
       <group ref={cast}>
         <Suspense fallback={null}>
           {(spec.cast ?? []).map((actor, i) => (
-            <Actor key={`${actor.id}-${String(i)}`} actor={actor} outdoor={spec.outdoor === true} />
+            <Actor key={`${actor.id}-${String(i)}`} actor={actor} />
           ))}
         </Suspense>
       </group>

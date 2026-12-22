@@ -2791,3 +2791,13 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Passkeys later.** Supabase Auth's WebAuthn sign-in, on the same accounts, would remove the password for phones that support it. Medium; needs the founder's yes and a dashboard setting.
 4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
 5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).
+
+## 22 December 2026: recommendations lane, the top 5 of the upgrades list
+
+The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a top 30 and twenty small things. It was made from the pictures in `docs/screens/` and the code, and it cites this file where an idea was already here. These five change what the founder sees first.
+
+1. **U-037 The sofa sit, done right, and U-205 the raccoon at one sixth of the screen.** Hips to the back cushion, knees over the front edge, shins hanging; and a default flat framing that shows a room with him in it. His two points of today. Medium and small; bodies, motion, controls.
+2. **U-054 A held-object system with five grips, proved by U-053 drinking from a bottle.** Cylinder, handle, pinch, flat and two-hand grips cover about ninety objects; approach, align, reach, hold, act, put back, leave. The gap between the 130 written flat actions and what the body does. Large; motion.
+3. **U-097 and U-098 Getting into the car is the start of driving.** Door, seat, the camera swings behind, and an upright phone layout with steering under the left thumb and a pedal strip under the right. Large; drive, controls, HUD.
+4. **U-020, U-021 and U-022 The HUD on the edges, one action key, and presses with weight.** Choice cards become bottom sheets, one round key shows the nearest thing, every key sinks and ticks with a haptic and no sound. Small to medium; HUD, design.
+5. **U-001, U-005, U-006 and U-010 The first three screens as one product.** Loading is the flat's front door, one ink logo, the title is the live flat, and character creation puts the raccoon on a stage that fills the screen. Small to medium; load, design.

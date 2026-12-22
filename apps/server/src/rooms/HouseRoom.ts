@@ -161,7 +161,7 @@ import {
   type Groups,
 } from './groups.js';
 import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
-import { claim } from './reservations.js';
+import { claim, claimShared } from './reservations.js';
 import { serveOrder } from './counterOrders.js';
 import { sellTicket } from './nightTickets.js';
 import { atTheBar, atTheDoor } from './nightOut.js';
@@ -1056,7 +1056,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * tell "not mine" from "not a code" and learns nothing about which
      * houses exist.
      */
-    if (!claim(code, Date.now())) {
+    const mine = claim(code, Date.now());
+    // Another process may have minted it: see `claimShared`. Asked either
+    // way, so a code this process claimed is not left for another to claim.
+    const theirs = await claimShared(matchMaker.presence, code);
+    if (!mine && !theirs) {
       throw new Error('That is not a room code this server issues.');
     }
 

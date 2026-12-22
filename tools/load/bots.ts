@@ -176,6 +176,7 @@ interface Health {
   readonly rooms: number;
   readonly places: number;
   readonly players: number;
+  readonly here?: { rooms: number; players: number };
   readonly tick: { ticks: number; meanMs: number; maxMs: number };
   readonly loopDelayMs: { mean: number; max: number };
   readonly cpuMs: { user: number; system: number };
@@ -246,7 +247,12 @@ async function main(): Promise<void> {
       {
         asked: { flats: FLATS, perFlat: PER_FLAT, places: PLACES, seconds: SECONDS, hz: HZ },
         clients: { joined: bots.length, stillConnected: alive.length, joinFailures },
-        server: { rooms: after.rooms, places: after.places, players: after.players },
+        server: {
+          rooms: after.rooms,
+          places: after.places,
+          players: after.players,
+          onThisProcess: after.here ?? null,
+        },
         perClient: {
           bytesInPerSecond: round(total((bot) => bot.bytesIn) / bots.length / seconds, 0),
           framesInPerSecond: round(total((bot) => bot.framesIn) / bots.length / seconds),

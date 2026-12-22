@@ -99,6 +99,8 @@ export class Purse {
   /** The tail of each player's queue of decisions. */
   readonly #turns = new Map<string, Promise<void>>();
   readonly #listeners = new Set<Listener>();
+  /** Tells the other server processes a purse was written, when there are any. */
+  #publish: ((playerId: string) => void) | null = null;
 
   /**
    * `claimOpen` switches on the one-time claim of a browser's old save. Off
@@ -129,7 +131,38 @@ export class Purse {
     };
   }
 
+  /**
+   * Join this purse to the other server processes.
+   *
+   * After every write here the player's id is published; a process that
+   * hears another's reads the record again and tells its own listeners. The
+   * bus carries an id and nothing else: the record always comes from the
+   * store, so a message nobody should have sent can only cause a read.
+   */
+  share(bus: {
+    publish: (playerId: string) => void;
+    subscribe: (heard: (playerId: string) => void) => void;
+  }): void {
+    this.#publish = bus.publish;
+    bus.subscribe((playerId) => {
+      if (isSessionPurse(playerId) || this.#listeners.size === 0) return;
+      this.#store
+        .read(playerId)
+        .then((record) => {
+          if (record !== null) this.#notify(record);
+        })
+        .catch((error: unknown) => {
+          console.error('Could not read a purse another process wrote:', error);
+        });
+    });
+  }
+
   #tell(record: PurseRecord): void {
+    this.#notify(record);
+    if (!isSessionPurse(record.playerId)) this.#publish?.(record.playerId);
+  }
+
+  #notify(record: PurseRecord): void {
     for (const listener of this.#listeners) {
       try {
         listener(record);

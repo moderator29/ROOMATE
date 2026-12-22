@@ -19,7 +19,9 @@ import {
   originRules,
   writeAllowed as isWriteAllowed,
 } from './origins.js';
-import { release, reserve, sweepReservations } from './rooms/reservations.js';
+import { release, reserve, reserveShared, sweepReservations } from './rooms/reservations.js';
+import { RedisPresence } from '@colyseus/redis-presence';
+import { RedisDriver } from '@colyseus/redis-driver';
 import { resetTicks, tickReport } from './rooms/tickStats.js';
 import { STARTER_PURSE_RULES } from '@roomate/sim';
 import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
@@ -29,6 +31,22 @@ import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store
 import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
+
+/**
+ * More than one server process. OFF unless `REDIS_URL` is set.
+ *
+ * With it, the processes share who is where (presence) and which rooms
+ * exist (the matchmaking driver) through Redis, so a flat opened on one
+ * process is found from another, and the matchmaker opens each new room on
+ * the process with the fewest. `PUBLIC_ADDRESS` is the host and port a
+ * client reaches this process on, which the matchmaker hands out with a
+ * seat. `docs/team/SCALE-PLAN.md` has what was measured with two.
+ */
+const REDIS_URL = process.env['REDIS_URL'] ?? '';
+const SHARED = REDIS_URL !== '';
+const PUBLIC_ADDRESS = process.env['PUBLIC_ADDRESS'] ?? '';
+const PURSE_TOPIC = 'roomate:purse-changed';
+const PROCESS_TAG = randomInt(1_000_000_000).toString(36);
 const ROOM_NAME = HOUSE_ROOM;
 
 /**
@@ -98,6 +116,8 @@ app.get('/health', (req, res) => {
       maxPlayersPerRoom: NET.maxPlayers,
       uptimeSeconds: Math.round(process.uptime()),
       at: new Date().toISOString(),
+      // What THIS process holds, which with more than one is not the totals above.
+      here: { rooms: matchMaker.stats.local.roomCount, players: matchMaker.stats.local.ccu },
       // What a process is costing, for the load tool and for whoever is on call.
       tick: tickReport(),
       loopDelayMs: { mean: loopDelay.mean / 1e6, max: loopDelay.max / 1e6 },
@@ -235,6 +255,7 @@ app.post('/rooms', (req, res) => {
        * entirely until this existed.
        */
       reserve(code, Date.now());
+      if (SHARED) await reserveShared(matchMaker.presence, code);
       try {
         const room = await matchMaker.createRoom(ROOM_NAME, { code });
         res.json({ code, roomId: room.roomId });
@@ -405,7 +426,38 @@ httpServer.on('upgrade', (request, socket) => {
 
 const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
+  ...(SHARED
+    ? {
+        presence: new RedisPresence(REDIS_URL),
+        driver: new RedisDriver(REDIS_URL),
+        // Where a client reaches THIS process once the matchmaker has sent it here.
+        ...(PUBLIC_ADDRESS === '' ? {} : { publicAddress: PUBLIC_ADDRESS }),
+      }
+    : {}),
 });
+
+/*
+ * A purse written by one process is redrawn in the rooms of the others: the
+ * write is announced on the shared presence and each process tells its own
+ * rooms. Without this a press over HTTP on one process would not reach a
+ * room on another until the next write there.
+ */
+if (SHARED) {
+  purse.share({
+    publish: (playerId) => {
+      void matchMaker.presence.publish(PURSE_TOPIC, `${PROCESS_TAG}:${playerId}`);
+    },
+    subscribe: (heard) => {
+      void matchMaker.presence.subscribe(PURSE_TOPIC, (message: unknown) => {
+        if (typeof message !== 'string') return;
+        const at = message.indexOf(':');
+        // This process's own announcement: its rooms were told when it wrote.
+        if (at < 0 || message.slice(0, at) === PROCESS_TAG) return;
+        heard(message.slice(at + 1));
+      });
+    },
+  });
+}
 
 gameServer.define(ROOM_NAME, HouseRoom).filterBy(['code']);
 /*

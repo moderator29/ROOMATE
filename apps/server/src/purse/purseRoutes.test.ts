@@ -339,6 +339,33 @@ describe('limits', () => {
   });
 });
 
+describe('two processes over one directory of files', () => {
+  it('never overdraw and never lose a write, with each process racing the other', async () => {
+    // Two store objects over one directory know nothing of each other's
+    // queues, which is what two processes are. Only the lock file is shared.
+    const shared = await mkdtemp(join(tmpdir(), 'roomate-purse-two-'));
+    const one = new Purse(new FilePurseStore(shared), RULES);
+    const two = new Purse(new FilePurseStore(shared), RULES);
+    const { playerId } = await one.openGuest();
+    const press = (purse: Purse, i: number) =>
+      purse.intent(playerId, {
+        intentId: `press-two-${String(1000 + i)}`,
+        kind: 'spend',
+        what: { type: 'snack', id: 'crisps', count: 2 },
+      });
+    // 320 Coin and thirty presses of 20 Coin: sixteen can be afforded.
+    const answers = await Promise.all(
+      Array.from({ length: 30 }, (_, i) => press(i % 2 === 0 ? one : two, i)),
+    );
+    expect(answers.filter((answer) => answer.ok)).toHaveLength(16);
+    expect(answers.filter((answer) => !answer.ok && answer.code === 'short')).toHaveLength(14);
+    const view = await two.view(playerId);
+    expect(view.balanceMinor).toBe(0);
+    expect(view.entriesTotal).toBe(17);
+    await rm(shared, { recursive: true, force: true });
+  });
+});
+
 describe('two server processes', () => {
   it('cannot both write from the same read: the loser decides again', async () => {
     /*

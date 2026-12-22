@@ -70,3 +70,28 @@ export function sweepReservations(now: number): void {
 export function reservationCount(): number {
   return held.size;
 }
+
+/**
+ * The same reservation, where every server process can see it.
+ *
+ * With one process the map above is the whole story. With more than one,
+ * the process that answers `POST /rooms` is not always the one the
+ * matchmaker opens the room on, so the code is also written to the shared
+ * presence, and the room that opens claims it from there. Claiming is one
+ * atomic delete, so two processes cannot both claim one code.
+ */
+export interface SharedReservations {
+  hset(key: string, field: string, value: string): Promise<unknown>;
+  hdel(key: string, field: string): Promise<boolean>;
+}
+
+const SHARED_KEY = 'roomate:reservations';
+
+export async function reserveShared(shared: SharedReservations, code: string): Promise<void> {
+  await shared.hset(SHARED_KEY, code, '1');
+}
+
+/** True for exactly one caller per reserved code. */
+export async function claimShared(shared: SharedReservations, code: string): Promise<boolean> {
+  return (await shared.hdel(SHARED_KEY, code)) === true;
+}

@@ -69,3 +69,24 @@ The server also lets go when the holder leaves the room, when they walk more tha
 ## 2. The purse
 
 Moved to `docs/team/purse-contract.md`, the one page for money, owned things and clothes.
+
+## 3. Proposal: walls and furniture in shared places (not built; needs session A's yes)
+
+**The gap.** In a flat the server holds the flat's walls and furniture, so a pose cannot pass through a wall and a claim is checked for distance and seat count. In a shared place it holds neither: a rewritten client can walk through buildings, and a hold is one holder to a named seat with no check that the seat exists or that the player is near it.
+
+**The rule this must keep.** `bodies` owns where a seat or door is and what blocks. The server must read that, never copy it.
+
+**What already exists, and is enough for indoors.** A place that is an interior already has its data where the flat's is: `interiorAt(placeId)` in `packages/content/src/building/index.ts` returns the same `InteriorDef` the client draws and collides with, and `buildObstacles(interior)` in `packages/sim` turns it into the boxes the client walks against. The flat room calls exactly these two for Flat 3B today.
+
+**Proposed, indoors (small, all in `apps/server`):**
+
+1. `PlaceRoom` asks `interiorAt(area)` when it opens. If there is one, it builds walls with `buildObstacles({ ...interior, objects: [] })` and keeps `interior.objects`, the same two lines `HouseRoom` has.
+2. `poseBlocked` and `holdable` stop being overridden for that place: it gets the flat's wall check and the flat's hold rule (seat count from `restCapacity`, distance from `interactSpot`), from the same functions.
+3. `HouseRoom` takes the home's id the same way instead of assuming Flat 3B, which also fixes "every flat is Flat 3B to the server".
+4. Nothing in `packages/content` or `packages/sim` changes. If `bodies` moves a wall or a seat, the server moves with it on the next build, because it is the same data.
+
+**Proposed, outdoors (needs a function from `bodies` or `world`):** a street has no `InteriorDef`. The client collides with building footprints, kerbs and vehicles from `packages/world` and the scene. The server needs one pure function, owned by whoever owns that collision, of the shape `obstaclesAt(placeId): Obstacles | null`, built from the same footprints the client uses. The server would call it and nothing else. Until it exists, outdoors stays as it is: speed and outer bounds only, and that is said in the audit. Moving vehicles are not proposed: they are simulated on each device today.
+
+**What session A is asked:** (a) is `interiorAt` plus `buildObstacles` the collision the client really uses for interior places, or does the scene add solids of its own (door leaves, cabins) that the server would then disagree with; (b) who would own `obstaclesAt` for streets; (c) the bodies contract's elbow-room rule (`hasElbowRoom`, `placeIsFree`) is on `d21-bodies`: once merged, the hold rule should call it so a player cannot claim a thing from where another body stands.
+
+**Risk if built carelessly:** a wall the server has and the client does not freezes a raccoon on other players' screens for three seconds (the resync time). So it ships per place, behind a list of places checked by walking a bot through every doorway, not for all places at once.

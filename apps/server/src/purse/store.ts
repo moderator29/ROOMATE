@@ -12,7 +12,7 @@
  * its migration; the interface does not change for it.
  */
 
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { purseLineSchema, purseReceiptSchema, spinProofSchema } from '@roomate/shared';
@@ -154,13 +154,51 @@ export function parseRecord(stored: unknown): PurseRecord {
 /** A player id as a file name: ids are minted here and hold nothing else. */
 const SAFE_ID = /^[a-z]_[A-Za-z0-9_-]{8,64}$/;
 
+/** How long a lock may be held before it is taken to be a dead process's. */
+const LOCK_STALE_MS = 5000;
+/** How long a writer waits for a lock before giving up. */
+const LOCK_WAIT_MS = 4000;
+
+/**
+ * Hold a lock file, made with the one file-system call that fails if the
+ * file is already there, so two processes cannot both make it.
+ *
+ * A process that dies holding a lock leaves the file behind; one older than
+ * `LOCK_STALE_MS` is removed, which is far longer than any write takes.
+ * Returns the way to let go.
+ */
+async function lockFile(path: string): Promise<() => Promise<void>> {
+  const began = Date.now();
+  for (;;) {
+    try {
+      const handle = await open(path, 'wx');
+      await handle.close();
+      return () => rm(path, { force: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+    const age = await stat(path).then(
+      (info) => Date.now() - info.mtimeMs,
+      () => 0,
+    );
+    if (age > LOCK_STALE_MS) {
+      await rm(path, { force: true });
+      continue;
+    }
+    if (Date.now() - began > LOCK_WAIT_MS) throw new Error('A purse file stayed locked.');
+    await new Promise((resolve) => setTimeout(resolve, 2 + Math.random() * 6));
+  }
+}
+
 /**
  * Purses as files, one per player, in one directory.
  *
- * For one server process: the version check is made in this process, so two
- * processes sharing a directory are not safe and must use Postgres. A write
- * goes to a temporary file and is renamed over the old one, so a crash
- * mid-write leaves the old record whole rather than half a new one.
+ * Safe for more than one process on one machine sharing the directory: the
+ * version check and the write are made while holding a lock file, so two
+ * processes cannot both write from the same read. It is not for machines
+ * apart; that is Postgres. A write goes to a temporary file and is renamed
+ * over the old one, so a crash mid-write leaves the old record whole rather
+ * than half a new one.
  */
 export class FilePurseStore implements PurseStore {
   readonly #dir: string;
@@ -190,13 +228,18 @@ export class FilePurseStore implements PurseStore {
   write(next: PurseRecord, expected: number | null): Promise<boolean> {
     const path = this.#path(next.playerId);
     const after = (this.#queue.get(next.playerId) ?? Promise.resolve()).then(async () => {
-      const stored = await this.read(next.playerId);
-      if ((stored?.version ?? null) !== expected) return false;
       await mkdir(this.#dir, { recursive: true });
-      const temporary = `${path}.${String(process.pid)}.tmp`;
-      await writeFile(temporary, JSON.stringify(next), 'utf8');
-      await rename(temporary, path);
-      return true;
+      const unlock = await lockFile(`${path}.lock`);
+      try {
+        const stored = await this.read(next.playerId);
+        if ((stored?.version ?? null) !== expected) return false;
+        const temporary = `${path}.${String(process.pid)}.tmp`;
+        await writeFile(temporary, JSON.stringify(next), 'utf8');
+        await rename(temporary, path);
+        return true;
+      } finally {
+        await unlock();
+      }
     });
     // The queue must go on after a failed write, and must not grow for ever.
     const settled = after.catch(() => undefined);

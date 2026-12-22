@@ -234,7 +234,7 @@ export const STAGE_HOME = {
     steps: 10,
     tread: '#8a5528',
     riser: '#f4e6cd',
-    runner: '#7c2b30',
+    runner: '#6e262c',
     runnerEdge: '#f0c869',
     runnerWidth: 0.56,
     rail: '#5a3216',
@@ -315,10 +315,10 @@ export const STAGE_HOME = {
    * wrote on it. The big one says what `STAGE_ARRIVALS` gives him to say.
    */
   boxes: [
-    { at: [-0.68, -0.72], size: [0.48, 0.42, 0.42], turn: 0.1, his: true },
+    { at: [-0.63, -0.72], size: [0.46, 0.42, 0.42], turn: 0.1, his: true },
     {
-      at: [-0.72, -0.74],
-      size: [0.38, 0.26, 0.34],
+      at: [-0.66, -0.74],
+      size: [0.36, 0.26, 0.34],
       turn: -0.1,
       on: 0.42,
       words: 'SOCKS',
@@ -333,7 +333,7 @@ export const STAGE_HOME = {
   roll: { at: [-0.6, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
   pen: { at: [-0.4, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },
   /** The timber the hooks are screwed to. */
-  rail: { at: [-0.8, 1.47, -1.44], size: [0.6, 0.09, 0.022], colour: '#a8713d' },
+  rail: { at: [-0.77, 1.47, -1.44], size: [0.6, 0.09, 0.022], colour: '#a8713d' },
   card: '#c49a66',
   cardEdge: '#e4c698',
   tape: '#d9b983',
@@ -359,7 +359,7 @@ export const STAGE_HOME = {
     stand: { model: 'kit-hall-umbrella-stand', at: [1.62, 0, -1.2], height: 0.62, turn: 0.3 },
   },
   /** Somebody's coat, hung by its loop: where from, and how long it is. */
-  coat: { at: [-0.88, 1.45, -1.4], length: 0.66, colour: '#b04a30', button: '#e6b04a' },
+  coat: { at: [-0.84, 1.45, -1.4], length: 0.66, colour: '#b04a30', button: '#e6b04a' },
   /** A lamp already plugged in, out where a wide screen can see it. */
   lamp: { x: -2.75, z: -1.05, height: 1.5, shade: '#ffd27a', pole: '#2a3a6e' },
 } as const;

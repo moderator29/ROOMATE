@@ -54,6 +54,7 @@ import {
   roomAtlas,
   shopInterior,
 } from './heroTextures.ts';
+import { snowCap } from './snowCap.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
 interface Group {
@@ -134,14 +135,19 @@ function makeKit(): Kit {
   const e = HERO_CORNER.entrance;
 
   const geometry = (shape: PieceShape, material: string): BufferGeometry => {
-    const key = shape === 'plane' && material.startsWith('room:') ? material : shape;
+    /* The shrubs borrow the snow's shape, at a size where the rounding shows. */
+    const shrub = shape === 'snow' && material === 'leaf';
+    const key =
+      shape === 'plane' && material.startsWith('room:') ? material : shrub ? 'shrub' : shape;
     const held = geometries.get(key);
     if (held !== undefined) return held;
     const made =
       shape === 'box'
         ? new BoxGeometry(1, 1, 1)
         : shape === 'snow'
-          ? new RoundedBoxGeometry(1, 1, 1, 2, 0.1)
+          ? shrub
+            ? new RoundedBoxGeometry(1, 1, 1, 2, 0.1)
+            : snowCap()
           : key.startsWith('room:')
             ? roomPlane(Number(key.slice(5)))
             : new PlaneGeometry(1, 1);

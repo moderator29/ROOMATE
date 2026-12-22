@@ -1,7 +1,7 @@
 /**
  * The ploughed snow banked against the kerbs and the slush in front of it
- * (`kerbSnow.ts`), drawn: two meshes, one for the bank's skin and one for
- * the wet strip on the road. Laid on the streets the films walk
+ * (`kerbSnow.ts`), drawn: the bank's skin in tiles, so what is behind the
+ * camera costs nothing, and one mesh for the wet strip on the road. Laid on the streets the films walk
  * (`FRONTAGE_AREAS`), where the camera is, and only while there is winter.
  */
 
@@ -13,10 +13,14 @@ import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
+
+/** The banks run the length of the district and a phone sees one street of it. */
+const BANK_TILE_M = 32;
 
 function inFilmStreets(x: number, z: number): boolean {
   return FRONTAGE_AREAS.some(
@@ -51,13 +55,16 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       polygonOffsetUnits: -2,
     });
     wet.userData.roomateSnow = true;
-    const bank = new Mesh(shapes.bank, snow);
-    bank.castShadow = true;
-    bank.receiveShadow = true;
+    const banks = tileGeometry(shapes.bank, BANK_TILE_M).map((tile) => {
+      const bank = new Mesh(tile, snow);
+      bank.castShadow = true;
+      bank.receiveShadow = true;
+      return bank;
+    });
     const slush = new Mesh(shapes.slush, wet);
     slush.receiveShadow = true;
     slush.renderOrder = 1;
-    return [bank, slush] as const;
+    return [...banks, slush];
   }, [layout]);
   useEffect(
     () => () => {

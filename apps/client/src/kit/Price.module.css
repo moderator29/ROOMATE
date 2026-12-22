@@ -10,8 +10,7 @@
   color: var(--rm-text);
   font-family: var(--rm-font);
   font-size: var(--rm-price);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--rm-fw-strong);
   line-height: 1;
   white-space: nowrap;
 }
@@ -35,6 +34,7 @@
 
   font-stretch: var(--rm-wide);
   font-weight: var(--rm-fw-display);
+  letter-spacing: -0.03em;
 }
 
 .coin {

@@ -62,15 +62,11 @@
   background: var(--rm-quiet);
 }
 
-.well {
-  display: grid;
+/* The icon stands alone: no tile behind it. */
+.mark {
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--rm-r-s);
-  background: var(--rm-surface-sunken);
-  color: var(--rm-text);
+  color: var(--rm-text-soft);
 }
 
 .words {

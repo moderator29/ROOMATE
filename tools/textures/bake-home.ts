@@ -39,7 +39,7 @@ interface Source {
 const SOURCES: Readonly<Record<string, Source>> = {
   'old-brick': { slug: 'red_brick', grain: false, size: 1024 },
   velvet: { slug: 'velour_velvet', grain: true, size: 512, mean: 232 },
-  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 4 },
+  leather: { slug: 'brown_leather', grain: true, size: 512, mean: 214, matt: 0.62, creases: 6 },
   timber: { slug: 'oak_veneer_01', grain: true, size: 512, mean: 214 },
 };
 
@@ -82,13 +82,33 @@ async function bakeMaterial(id: string, source: Source): Promise<void> {
   await mkdir(dir, { recursive: true });
   const colour = await download(files, 'Diffuse');
   const { size } = source;
-  const drawn = source.grain ? await grain(colour, size, source.mean ?? 236) : colour;
+  const plain = source.grain ? await grain(colour, size, source.mean ?? 236) : colour;
+  const folds = source.creases === undefined ? null : creaseHeights(size);
+  /* Dirt and shade sit in a fold, so it is darker as well as bent. */
+  const drawn =
+    folds === null
+      ? plain
+      : await sharp(plain)
+          .toColourspace('srgb')
+          .composite([
+            {
+              input: Buffer.from(
+                Uint8Array.from({ length: size * size * 3 }, (_, i) =>
+                  Math.round(255 * (0.62 + 0.38 * (folds[Math.floor(i / 3)] ?? 1))),
+                ),
+              ),
+              raw: { width: size, height: size, channels: 3 },
+              blend: 'multiply',
+            },
+          ])
+          .png()
+          .toBuffer();
   await sharp(drawn).resize(size, size).webp({ quality: 80 }).toFile(join(dir, 'color.webp'));
   const lie = sharp(await download(files, 'nor_gl')).resize(size, size);
-  if (source.creases !== undefined) {
-    const folds = normalsOf(creaseHeights(size), size, size, source.creases, true);
+  if (folds !== null) {
+    const bent = normalsOf(folds, size, size, source.creases ?? 0, true);
     lie.composite([
-      { input: folds, raw: { width: size, height: size, channels: 3 }, blend: 'overlay' },
+      { input: bent, raw: { width: size, height: size, channels: 3 }, blend: 'overlay' },
     ]);
   }
   await lie.webp({ quality: 80 }).toFile(join(dir, 'normal.webp'));

@@ -33,6 +33,13 @@ import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 
+/** A number from the environment. Unset, empty, negative or not a number: the default. */
+function settingOf(name: string, fallback: number): number {
+  const raw = (process.env[name] ?? '').trim();
+  const value = raw === '' ? Number.NaN : Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
 /**
  * More than one server process. OFF unless `REDIS_URL` is set.
  *
@@ -48,7 +55,7 @@ const SHARED = REDIS_URL !== '';
 const PUBLIC_ADDRESS = process.env['PUBLIC_ADDRESS'] ?? '';
 const PURSE_TOPIC = 'roomate:purse-changed';
 /** How often each process checks that the others are still there. */
-const DEAD_PROCESS_CHECK_MS = Number(process.env['DEAD_PROCESS_CHECK_MS'] ?? 15_000);
+const DEAD_PROCESS_CHECK_MS = Math.max(250, settingOf('DEAD_PROCESS_CHECK_MS', 15_000));
 const PROCESS_TAG = randomInt(1_000_000_000).toString(36);
 const ROOM_NAME = HOUSE_ROOM;
 
@@ -512,14 +519,13 @@ gameServer
  * player owns is in a room, so what they lose is their place in it; they
  * rejoin by code. A second signal skips the wait.
  */
-const DRAIN_SECONDS = Number(process.env['DRAIN_SECONDS'] ?? 15);
+const DRAIN_SECONDS = settingOf('DRAIN_SECONDS', 15);
 let stopping = false;
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     if (stopping) process.exit(0);
     stopping = true;
-    const seconds = Number.isFinite(DRAIN_SECONDS) && DRAIN_SECONDS >= 0 ? DRAIN_SECONDS : 15;
-    void drain(seconds)
+    void drain(DRAIN_SECONDS)
       .then(() => gameServer.gracefullyShutdown())
       .then(() => process.exit(0));
   });

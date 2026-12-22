@@ -8,7 +8,9 @@
  * process that dies stops being offered, and a process told to stop tells
  * its players first.
  *
- * It needs `redis-server` on the machine and is skipped where there is none.
+ * It needs a Redis: `TWO_PROCESS_REDIS_URL` names one already running (the
+ * CI job's service container, emptied by nobody else), and without that it
+ * starts `redis-server` from the machine, and is skipped where there is none.
  */
 
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
@@ -28,7 +30,8 @@ import {
 } from '@roomate/shared';
 import { freePort } from './rooms/freePort.js';
 
-const hasRedis = spawnSync('redis-server', ['--version']).status === 0;
+const GIVEN_REDIS = process.env['TWO_PROCESS_REDIS_URL'] ?? '';
+const hasRedis = GIVEN_REDIS !== '' || spawnSync('redis-server', ['--version']).status === 0;
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 const NOODLES = buyable('instant-noodles')?.priceMinor ?? 0;
 
@@ -73,13 +76,13 @@ async function health(server: Running): Promise<Health | null> {
   }
 }
 
-async function startServer(port: number, redisPort: number): Promise<Running> {
+async function startServer(port: number, redisUrl: string): Promise<Running> {
   const child = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], {
     cwd: SERVER_DIR,
     env: {
       ...process.env,
       PORT: String(port),
-      REDIS_URL: `redis://localhost:${String(redisPort)}`,
+      REDIS_URL: redisUrl,
       PUBLIC_ADDRESS: `localhost:${String(port)}`,
       PURSE_DIR: join(work, 'purses'),
       DRAIN_SECONDS: '2',
@@ -144,17 +147,21 @@ async function walkIn(
 beforeAll(async () => {
   if (!hasRedis) return;
   work = await mkdtemp(join(tmpdir(), 'roomate-two-'));
-  const redisPort = await freePort();
-  const redis = spawn(
-    'redis-server',
-    ['--port', String(redisPort), '--save', '', '--appendonly', 'no', '--dir', work],
-    { stdio: 'ignore' },
-  );
-  children.push(redis);
-  await settle(700);
+  let redisUrl = GIVEN_REDIS;
+  if (redisUrl === '') {
+    const redisPort = await freePort();
+    const redis = spawn(
+      'redis-server',
+      ['--port', String(redisPort), '--save', '', '--appendonly', 'no', '--dir', work],
+      { stdio: 'ignore' },
+    );
+    children.push(redis);
+    redisUrl = `redis://localhost:${String(redisPort)}`;
+    await settle(700);
+  }
   [a, b] = await Promise.all([
-    startServer(await freePort(), redisPort),
-    startServer(await freePort(), redisPort),
+    startServer(await freePort(), redisUrl),
+    startServer(await freePort(), redisUrl),
   ]);
 }, 90_000);
 

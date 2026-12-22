@@ -86,6 +86,41 @@ jobs:
         env:
           PURSE_STORE_TEST: '1'
 
+  two-processes:
+    name: Two server processes
+    runs-on: ubuntu-latest
+    # Two real game server processes sharing one Redis: a purse written on
+    # one redrawn in a room on the other, each counting its own players, a
+    # dead process cleaned up and a stopping one drained
+    # (apps/server/src/twoProcesses.test.ts). A job of its own, so it cannot
+    # fail or skip a step of any other.
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Two processes, one Redis
+        run: pnpm exec vitest run apps/server/src/twoProcesses.test.ts
+        env:
+          TWO_PROCESS_REDIS_URL: redis://localhost:6379
+
   e2e:
     name: End-to-end
     runs-on: ubuntu-latest

@@ -96,7 +96,7 @@ export function Characters(): React.JSX.Element {
       className={cx(shared.section, shared.snow, styles.cast)}
       aria-labelledby="characters-title"
     >
-      <div className={screen.screen} data-scene="">
+      <div className={cx(screen.screen, styles.first)} data-scene="">
         <div className={styles.across}>
           <SectionHead
             id="characters-title"

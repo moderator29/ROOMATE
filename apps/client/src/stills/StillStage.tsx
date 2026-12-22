@@ -31,7 +31,7 @@ import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
 import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
 import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
-import { GroundShadow } from '../world/life/GroundShadow.tsx';
+import { FootShadow } from './FootShadow.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
 
@@ -161,8 +161,7 @@ function Actor({
   return (
     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
       <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
-      {/* The street has no shadow map on every tier: the player's own disc, under each of them. */}
-      {outdoor ? <GroundShadow atRef={motion} scale={actor.shadow ?? 1} /> : null}
+      {outdoor ? <FootShadow x={actor.x} z={actor.z} size={actor.shadow ?? 0.95} /> : null}
     </group>
   );
 }

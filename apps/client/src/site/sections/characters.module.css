@@ -279,6 +279,38 @@
   padding-bottom: 12px;
 }
 
+/* A phone on its side: the plate stands either side of them, not under. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .cast {
+    --spot: 100vw;
+  }
+
+  .first {
+    position: relative;
+  }
+
+  .first > .across:first-child p {
+    display: none;
+  }
+
+  .plate {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: var(--site-dock);
+    left: 0;
+    pointer-events: none;
+  }
+
+  .plate button {
+    pointer-events: auto;
+  }
+
+  .plate .tagline {
+    max-width: 20ch;
+  }
+}
+
 /* ---------- Who they are ---------- */
 
 .about {

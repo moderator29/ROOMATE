@@ -86,7 +86,7 @@ export function Gameplay(): React.JSX.Element {
       className={cx(shared.section, shared.plaster, styles.reel)}
       aria-labelledby="gameplay-title"
     >
-      <div className={screen.screen} data-scene="">
+      <div className={cx(screen.screen, styles.first)} data-scene="">
         <div className={styles.across}>
           <SectionHead
             id="gameplay-title"
@@ -95,26 +95,24 @@ export function Gameplay(): React.JSX.Element {
             className={screen.head}
           />
         </div>
-        <ol ref={strip} className={styles.strip} onScroll={read} aria-label={GAMEPLAY.reel}>
-          {GAMEPLAY.clips.map((clip, index) => (
-            <li key={clip.id} className={cx(styles.frame, index === middle && styles.middle)}>
-              <video
-                src={onScreen && index === middle ? `${REEL}/${clip.id}.mp4` : undefined}
-                poster={onScreen || index === START ? `${REEL}/${clip.id}.webp` : undefined}
-                style={vars({ '--at': clip.at })}
-                muted
-                loop
-                playsInline
-                preload="none"
-                aria-label={clip.title}
-              />
-              <div className={styles.words}>
-                <h3>{clip.title}</h3>
-                <p>{clip.line}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className={styles.window}>
+          <ol ref={strip} className={styles.strip} onScroll={read} aria-label={GAMEPLAY.reel}>
+            {GAMEPLAY.clips.map((clip, index) => (
+              <li key={clip.id} className={cx(styles.frame, index === middle && styles.middle)}>
+                <video
+                  src={onScreen && index === middle ? `${REEL}/${clip.id}.mp4` : undefined}
+                  poster={onScreen || index === START ? `${REEL}/${clip.id}.webp` : undefined}
+                  style={vars({ '--at': clip.at })}
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  aria-label={clip.title}
+                />
+              </li>
+            ))}
+          </ol>
+        </div>
         <div className={cx(styles.across, styles.plate)}>
           <div key={now?.id} className={styles.words} aria-live="polite">
             <h3>{now?.title}</h3>

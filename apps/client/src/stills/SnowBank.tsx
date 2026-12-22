@@ -32,7 +32,14 @@ function cleanSnow(): MeshStandardMaterial {
     emissive: new Color(KERB_SNOW.glow),
   });
   snow.userData.roomateSnow = true;
-  snow.onBeforeCompile = addSnowGrain;
+  snow.onBeforeCompile = (shader) => {
+    addSnowGrain(shader);
+    /* The street's crystals are sized for a bank across the road; these are at the lens. */
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'vSnowWorld / 0.018',
+      'vSnowWorld / 0.004',
+    );
+  };
   snow.customProgramCacheKey = () => 'roomate-still-snow';
   return snow;
 }
@@ -43,7 +50,7 @@ const NONE: readonly (readonly [number, number])[] = [];
 function pressed(x: number, z: number, prints: readonly (readonly [number, number])[]): number {
   let down = 0;
   for (const [px, pz] of prints) {
-    const far = Math.hypot((x - px) / 0.1, (z - pz) / 0.07);
+    const far = Math.hypot((x - px) / 0.045, (z - pz) / 0.07);
     if (far < 2)
       down += 0.045 * Math.exp(-(far ** 4)) - 0.012 * Math.exp(-(((far - 1.25) / 0.25) ** 2));
   }

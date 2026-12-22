@@ -69,6 +69,39 @@
   cursor: grabbing;
 }
 
+/* A phone on its side: the same, with the model as tall as the screen allows. */
+@media (max-height: 560px) and (min-width: 640px) and (max-width: 999px) {
+  .world {
+    --sheet: max(440px, calc((100svh - var(--site-dock) - 12px) / 0.635));
+  }
+
+  .first {
+    position: relative;
+    justify-content: flex-end;
+  }
+
+  .stage {
+    width: var(--sheet);
+    margin-left: auto;
+  }
+
+  .across {
+    position: absolute;
+    z-index: 1;
+    top: 56px;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .across h2 {
+    max-width: 10ch;
+  }
+
+  .across p {
+    max-width: 24ch;
+  }
+}
+
 /* The painted sheet, a little wider than the screen so there is somewhere to go. */
 .sheet {
   position: absolute;

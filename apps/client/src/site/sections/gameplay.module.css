@@ -1,9 +1,6 @@
 /* A strip of film, edge to edge: no frame, no panel, square to the screen's sides. */
 
 .reel {
-  /* As wide as leaves the whole frame, its words and its keys in one screen. */
-  --frame: min(84vw, calc((100svh - var(--site-dock) - 420px) * 16 / 9), 1280px);
-
   overflow: clip;
   padding-top: 0;
   padding-right: 0;
@@ -15,7 +12,23 @@
   padding-left: max(var(--site-gutter), env(safe-area-inset-left, 0px));
 }
 
+/* A set height, not a least one: the frame below measures itself against it. */
+.first {
+  height: 100svh;
+}
+
+/* Whatever height the title and the keys leave, so a frame always fits whole. */
+.window {
+  --shape: 1.7778;
+
+  flex: 1;
+  min-height: 150px;
+  container-type: size;
+}
+
 .strip {
+  --frame: min(84cqw, calc(100cqh * var(--shape)), 1280px);
+
   position: relative;
   display: flex;
   gap: 8px;
@@ -41,7 +54,7 @@
 .frame video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--shape);
   background: var(--site-plaster-shade);
   object-fit: cover;
   object-position: var(--at) 50%;
@@ -110,19 +123,44 @@
 
 /* Upright, each frame is taller than it is wide, framed on its own subject. */
 @media (max-aspect-ratio: 1/1) {
-  .frame video {
-    aspect-ratio: 4 / 5;
-  }
-
-  .reel {
-    --frame: min(84vw, calc((100svh - var(--site-dock) - 440px) * 4 / 5));
+  .window {
+    --shape: 0.8;
   }
 }
 
-/* A phone on its side: the whole frame has to fit the height. */
-@media (max-height: 560px) {
-  .reel {
-    --frame: min(84vw, calc((100svh - var(--site-dock) - 100px) * 16 / 9));
+/* A phone on its side: the words on the left, the film on the right. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .first {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(250px, 36%) minmax(0, 1fr);
+  }
+
+  .window {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .plate {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 0;
+  }
+
+  .first .across {
+    padding-right: 16px;
+  }
+
+  .first > .across:first-child p,
+  .words p {
+    display: none;
+  }
+
+  .keys button {
+    width: 48px;
+    height: 48px;
   }
 }
 

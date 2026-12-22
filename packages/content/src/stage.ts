@@ -127,7 +127,9 @@ export const STAGE_HOME = {
     /** The cone it is cast in, and the size of its one shadow map. */
     angle: 0.86,
     shadowMap: 1024,
-    softness: 3,
+    /** A shadow's edge in shadow-map pixels: at the thing that throws it, and per metre away. */
+    edge: 1.2,
+    edgePerMetre: 9,
   },
   /**
    * The studio's four lights as they are in this hall: the front of him goes
@@ -139,6 +141,22 @@ export const STAGE_HOME = {
     rim: { colour: '#ffb765', intensity: 3.4, position: [3.4, 2.0, -0.55] as const },
     kicker: { colour: '#6f8dff', intensity: 1.9, position: [-3.2, 1.6, -0.35] as const },
   },
+  /**
+   * How much of the hall's light one raccoon takes, where the same for all is
+   * wrong for him: `all` scales the front light so white cloth keeps its
+   * folds, `face` adds a small soft light on the face alone. It is light, so
+   * his own colours are never touched.
+   */
+  lightFor: {
+    boss: { all: 1.12, face: 3.2 },
+    billpayer: { all: 0.7, face: 0 },
+  } as Readonly<Record<string, { readonly all: number; readonly face: number }>>,
+  face: {
+    colour: '#ffe6c4',
+    from: [1.1, 1.55, 2.6] as const,
+    at: [0, 1.22, 0.2] as const,
+    angle: 0.13,
+  },
   /** What moves in the hall besides him. Metres, seconds and radians. */
   alive: {
     dust: {
@@ -149,7 +167,26 @@ export const STAGE_HOME = {
       to: [1.15, 1.7, -0.25] as const,
     },
     glow: { size: 1.5, strength: 0.55, swell: 0.035, rate: 1.7 },
-    box: { first: 3.2, every: 8.5, for: 0.9, twist: 0.07, tilt: 0.035, hop: 0.016 },
+    box: { first: 5.2, every: 8.5, for: 0.9, twist: 0.07, tilt: 0.035, hop: 0.016 },
+    /** A box with nothing in it jumps when he lands. */
+    empty: { for: 0.62, up: 0.11 },
+    /** The meter's wheel: turns a second when nothing is on, and when he is looking. */
+    meter: { idle: 0.12, runs: 1.9 },
+    /** Somebody going up the stairs, seen only as a shadow on the wall. */
+    passer: { first: 2.5, every: 14, for: 4.2 },
+    /**
+     * The hand-over from one raccoon to the next: the lamp dips, he is gone,
+     * the next one lands as it comes back. Seconds, and how low it goes.
+     */
+    dip: { out: 0.18, wait: 0.6, back: 0.26, low: 0.16 },
+  },
+  /** How he looks at a thing: a spring, so he leads in, arrives and settles. */
+  look: { stiffness: 62, damping: 11.5, spine: 0.3, neck: 0.3, head: 0.4, most: 1.05, dip: 0.09 },
+  spots: {
+    box: [-0.95, 0.35, -0.2] as const,
+    socks: [-1.0, 0.75, -0.25] as const,
+    meter: [-1.25, 1.15, -0.55] as const,
+    stairs: [1.3, 1.5, -0.35] as const,
   },
   /** What the hall has of its own: evening blue from above, warmth off the boards. */
   hall: {
@@ -170,7 +207,7 @@ export const STAGE_HOME = {
     ambient: 0.22,
     strength: 2.7,
     wall: '#e3bf8c',
-    left: -0.2,
+    left: 0.2,
     right: 1.95,
     back: -5.5,
     ceiling: 3.1,
@@ -182,35 +219,54 @@ export const STAGE_HOME = {
     z: -2.95,
     rise: 0.17,
     going: 0.27,
-    steps: 9,
-    tread: '#a56f3c',
-    riser: '#f1e3ca',
-    runner: '#26386f',
-    runnerWidth: 0.62,
+    steps: 10,
+    tread: '#8a5528',
+    riser: '#f4e6cd',
+    runner: '#7c2b30',
+    runnerEdge: '#f0c869',
+    runnerWidth: 0.56,
     rail: '#5a3216',
-    post: '#f1e3ca',
-    railHeight: 0.78,
+    post: '#f4e6cd',
+    string: '#f4e6cd',
+    railHeight: 0.74,
   },
   wall: {
     z: -1.45,
     thick: 0.12,
     width: 14,
     height: 4.2,
-    colour: '#2b3f7d',
-    /** The dado rail's height, and the width of a panel under it. */
-    dado: 0.98,
-    panel: 0.62,
+    colour: '#33498c',
+    /** The panelling below its rail is the deeper paint. */
+    panelling: '#273a75',
+    dado: 1.22,
+    panel: 0.52,
+    /** Where the last tenant's picture hung: the paint under it never saw the sun. */
+    patch: { at: [-0.1, 1.83] as const, size: [0.52, 0.42] as const },
   },
-  skirting: { height: 0.14, depth: 0.04, colour: '#4a5fa3' },
+  skirting: { height: 0.16, depth: 0.04, colour: '#5168b0' },
   /** The open doorway: its middle, width and height, and its joinery. */
   door: {
     x: 0.92,
     width: 0.92,
-    height: 2.06,
-    frame: 0.09,
-    frameColour: '#fff0d6',
+    height: 2.24,
+    /** The moulding round it, as a profile: across it from the opening, and out from the wall. */
+    moulding: [
+      [0, 0.012],
+      [0.004, 0.034],
+      [0.016, 0.046],
+      [0.028, 0.04],
+      [0.034, 0.026],
+      [0.074, 0.032],
+      [0.082, 0.05],
+      [0.1, 0.056],
+      [0.108, 0.044],
+      [0.11, 0],
+    ] as const,
+    frame: 0.11,
+    frameColour: '#ffe9c9',
     leaf: '#31478a',
-    handle: '#ffc02e',
+    brass: '#e6b04a',
+    keep: { y: 0.98, size: [0.034, 0.13, 0.012] as const },
   },
   floor: {
     size: 14,
@@ -221,52 +277,77 @@ export const STAGE_HOME = {
     /** How much the boards shine back at the lens where the light falls. */
     shine: 0.5,
   },
-  /** The dark under his feet. Warm: it is on oak. */
-  contact: { colour: '#170b04', strength: 1 },
-  mat: {
-    at: [0.68, -0.86],
-    size: [0.54, 0.34],
-    colour: '#8d6a3f',
-    edge: '#2a1c10',
-    words: 'WIPE PAWS',
+  /**
+   * The dark under each foot, in metres from the line heel to toe. Warm: it
+   * is on oak. `trail` is the start of his long shadow, drawn out from the
+   * foot along the lamp's light, so the two are one shadow.
+   */
+  contact: {
+    colour: '#170b04',
+    tight: { radius: 0.15, strength: 0.95 },
+    soft: { radius: 0.3, strength: 0.42 },
+    trail: { x: -0.23, z: 0.33, radius: 0.13, strength: 0.6 },
+    /** How far the toes reach past the toe joint, as a share of the foot. */
+    toes: 0.6,
   },
-  /** His boxes: middle on the floor, size, a turn in radians, and what he wrote on it. */
+  mat: {
+    at: [0.61, -0.36],
+    size: [0.48, 0.44],
+    turn: 0.05,
+    colour: '#a37c4b',
+    edge: '#2a1c10',
+    words: ['WIPE', 'PAWS'],
+  },
+  /**
+   * His boxes: middle on the floor, size, a turn in radians, and what he
+   * wrote on it. The big one says what `STAGE_ARRIVALS` gives him to say.
+   */
   boxes: [
-    { at: [-0.71, -0.74], size: [0.52, 0.42, 0.44], turn: 0.12, words: 'KITCHEN?' },
+    { at: [-0.68, -0.72], size: [0.48, 0.42, 0.42], turn: 0.1, his: true },
     {
-      at: [-0.76, -0.76],
-      size: [0.4, 0.27, 0.36],
+      at: [-0.72, -0.74],
+      size: [0.38, 0.26, 0.34],
       turn: -0.1,
       on: 0.42,
       words: 'SOCKS',
       occupied: true,
     },
-    { at: [-0.56, -1.14], size: [0.36, 0.46, 0.34], turn: 0.1, words: '' },
+    { at: [-0.54, -1.18], size: [0.34, 0.46, 0.3], turn: 0.1 },
     { at: [-2.1, -0.9], size: [0.6, 0.44, 0.5], turn: -0.3, words: 'NOT MINE' },
     { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: -0.4, words: 'MISC.' },
-    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: 0.2, on: 0.4, words: '' },
+    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: 0.2, on: 0.4 },
   ],
   /** What he did it with, still on the boards: a roll of tape and the marker. */
-  roll: { at: [-0.62, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
-  pen: { at: [-0.42, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },
+  roll: { at: [-0.6, 0.02], out: 0.075, core: 0.045, wide: 0.05 },
+  pen: { at: [-0.4, 0.12], long: 0.14, thick: 0.011, turn: 0.7, cap: '#c8322b' },
   /** The timber the hooks are screwed to. */
-  rail: { at: [-0.78, 1.7, -1.44], size: [0.74, 0.1, 0.022], colour: '#a8713d' },
-  card: '#c0925a',
-  tape: '#ecdcae',
+  rail: { at: [-0.8, 1.47, -1.44], size: [0.6, 0.09, 0.022], colour: '#a8713d' },
+  card: '#c49a66',
+  cardEdge: '#e4c698',
+  tape: '#d9b983',
+  tapeRoll: '#ecdcae',
   ink: '#3a2412',
+  /** The electricity, always running. On the wall by the coat. */
+  meter: {
+    at: [-0.53, 1.22, -1.42],
+    size: [0.17, 0.23, 0.07],
+    case: '#e9e2d2',
+    glass: '#10182c',
+    mark: '#e5484d',
+  },
   /** Our own models, by gallery name: where they stand and how tall or wide they are. */
   props: {
-    hooks: { model: 'kit-hall-coat-hooks', at: [-0.74, 1.62, -1.43], width: 0.6, turn: 0 },
+    hooks: { model: 'kit-hall-coat-hooks', at: [-0.8, 1.39, -1.43], width: 0.48, turn: 0 },
     plant: {
       model: 'kit-living-plant-calathea',
-      at: [-0.54, 0.46, -1.14],
-      height: 0.44,
+      at: [-0.5, 0.46, -1.18],
+      height: 0.42,
       turn: 0.6,
     },
     stand: { model: 'kit-hall-umbrella-stand', at: [1.62, 0, -1.2], height: 0.62, turn: 0.3 },
   },
-  /** Somebody's coat, on the second hook: where it hangs from, and how long it is. */
-  coat: { at: [-0.84, 1.67, -1.4], length: 0.72, colour: '#a8452f' },
+  /** Somebody's coat, hung by its loop: where from, and how long it is. */
+  coat: { at: [-0.88, 1.45, -1.4], length: 0.66, colour: '#b04a30', button: '#e6b04a' },
   /** A lamp already plugged in, out where a wide screen can see it. */
   lamp: { x: -2.75, z: -1.05, height: 1.5, shade: '#ffd27a', pole: '#2a3a6e' },
 } as const;

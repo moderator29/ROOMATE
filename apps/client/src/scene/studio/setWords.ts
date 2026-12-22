@@ -13,7 +13,7 @@ const TALL = 256;
  * @param size The letters' height, as a share of the face's.
  */
 export function setWords(
-  words: string,
+  words: readonly string[],
   aspect: number,
   at: number,
   size: number,
@@ -36,7 +36,10 @@ export function setWords(
     pen.font = `800 ${String(Math.round(TALL * size))}px 'Mona Sans', system-ui, sans-serif`;
     pen.translate(canvas.width / 2, TALL * (1 - at));
     pen.rotate(lean);
-    pen.fillText(words, 0, 0, canvas.width * 0.84);
+    const line = TALL * size * 1.02;
+    words.forEach((one, row) => {
+      pen.fillText(one, 0, (row - (words.length - 1) / 2) * line, canvas.width * 0.84);
+    });
     texture.needsUpdate = true;
   };
   write();

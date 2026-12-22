@@ -16,11 +16,13 @@
 
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, DoubleSide, ShaderMaterial } from 'three';
-import { STAGE_GROUND, STAGE_SETS, type StageSet } from '@roomate/content';
+import { Color, DoubleSide, ShaderMaterial, Vector3 } from 'three';
+import { STAGE_GROUND, STAGE_HOME, STAGE_SETS, type StageSet } from '@roomate/content';
+import type { HallCues } from './hallCues.ts';
 import { SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const { shadow } = STAGE_GROUND;
+const { contact } = STAGE_HOME;
 
 const VERTEX = /* glsl */ `
   varying vec2 vPlane;
@@ -37,8 +39,36 @@ const FRAGMENT = /* glsl */ `
   uniform float uSettle;
   uniform float uPoolShown;
   uniform float uStrength;
+  uniform float uFooted;
+  uniform vec3 uFeet[4];
   varying vec2 vPlane;
   ${SRGB_OUT}
+
+  float toLine(vec2 at, vec2 from, vec2 to) {
+    vec2 along = to - from;
+    float share = clamp(dot(at - from, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+    return length(at - from - along * share);
+  }
+  /*
+   * Each foot's own dark: tight where the paw meets the boards, soft round
+   * it, and drawn out along the lamp's light so his long shadow starts at his
+   * feet. A foot that leaves the floor takes its dark with it.
+   */
+  float feet(vec2 at) {
+    float light = 1.0;
+    for (int foot = 0; foot < 2; foot ++) {
+      vec3 heel = uFeet[foot * 2];
+      vec3 toe = uFeet[foot * 2 + 1];
+      float down = exp(-max(0.0, min(heel.y, toe.y) - 0.06) * 14.0);
+      vec2 tip = heel.xz + (toe.xz - heel.xz) * ${n(1 + contact.toes)};
+      float far = toLine(at, heel.xz, tip);
+      float trail = toLine(at, tip, tip + vec2(${n(contact.trail.x)}, ${n(contact.trail.z)}));
+      light *= 1.0 - down * ${n(contact.tight.strength)} * exp(-pow(far / ${n(contact.tight.radius)}, 3.0));
+      light *= 1.0 - down * ${n(contact.soft.strength)} * exp(-pow(far / ${n(contact.soft.radius)}, 2.0));
+      light *= 1.0 - down * ${n(contact.trail.strength)} * exp(-pow(trail / ${n(contact.trail.radius)}, 2.0));
+    }
+    return 1.0 - light;
+  }
 
   void main() {
     float radius = length(vPlane);
@@ -54,6 +84,7 @@ const FRAGMENT = /* glsl */ `
     float core = exp(-pow(distance / ${n(shadow.coreRadius)}, 2.0)) * ${n(shadow.coreStrength)};
     float spread = exp(-pow(distance / ${n(shadow.spreadRadius)}, 2.0)) * ${n(shadow.spreadStrength)};
     float dark = clamp((core + spread) * uStrength, 0.0, 1.0);
+    if (uFooted > 0.5) dark = feet(vPlane * vec2(1.0, -1.0) * ${n(STAGE_GROUND.radius)});
     colour = mix(colour, uShadow, dark);
 
     // No edge: the disc runs out of alpha before it runs out of geometry.
@@ -73,16 +104,11 @@ export interface StudioGroundProps {
   readonly pool: boolean;
   /** One of the interface's two sets; left out, the character test's own. */
   readonly set?: StageSet | undefined;
-  /** A built place's own shadow under him: its colour and how dark it goes. */
-  readonly shadow?: { readonly colour: string; readonly strength: number } | undefined;
+  /** In a built place, where his feet are: each has a shadow of its own there. */
+  readonly cues?: HallCues | undefined;
 }
 
-export function StudioGround({
-  settle,
-  pool,
-  set,
-  shadow: under,
-}: StudioGroundProps): React.JSX.Element {
+export function StudioGround({ settle, pool, set, cues }: StudioGroundProps): React.JSX.Element {
   const material = useMemo(() => {
     const look = set === undefined ? undefined : STAGE_SETS[set].ground;
     return new ShaderMaterial({
@@ -91,8 +117,12 @@ export function StudioGround({
       uniforms: {
         uPool: { value: new Color(look?.pool ?? STAGE_GROUND.pool) },
         uRim: { value: new Color(look?.rim ?? STAGE_GROUND.rim) },
-        uShadow: { value: new Color(under?.colour ?? look?.shadow ?? shadow.colour) },
-        uStrength: { value: under?.strength ?? look?.strength ?? 1 },
+        uShadow: {
+          value: new Color(cues === undefined ? (look?.shadow ?? shadow.colour) : contact.colour),
+        },
+        uStrength: { value: look?.strength ?? 1 },
+        uFooted: { value: cues === undefined ? 0 : 1 },
+        uFeet: { value: cues?.feet ?? [0, 1, 2, 3].map(() => new Vector3()) },
         uSettle: { value: 0 },
         uPoolShown: { value: 0 },
       },
@@ -101,13 +131,15 @@ export function StudioGround({
       side: DoubleSide,
       toneMapped: false,
     });
-  }, [set, under]);
+  }, [set, cues]);
 
   useFrame(() => {
     const shown = material.uniforms['uSettle'];
     if (shown) shown.value = settle.current;
     const lit = material.uniforms['uPoolShown'];
     if (lit) lit.value = pool ? 1 : 0;
+    /* Nobody standing here leaves nothing on the floor. */
+    if (shown && cues !== undefined && !cues.standing) shown.value = 0;
   });
 
   useEffect(() => () => material.dispose(), [material]);

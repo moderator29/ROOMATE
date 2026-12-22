@@ -85,6 +85,10 @@
   composes: display from '../kit/type.module.css';
 }
 
+.caption .long {
+  font-size: calc(var(--rm-fs-display) * 0.82);
+}
+
 .tagline {
   composes: body from '../kit/type.module.css';
 }

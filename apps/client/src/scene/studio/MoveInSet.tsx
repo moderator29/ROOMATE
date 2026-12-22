@@ -11,13 +11,12 @@
  * bright shape on the boards is the door's and the long dark one is his.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   DoubleSide,
   LatheGeometry,
   Mesh,
-  Object3D,
   ShaderMaterial,
   Texture,
   Vector2,
@@ -25,91 +24,18 @@ import {
 } from 'three';
 import { STAGE_HOME } from '@roomate/content';
 import { CALM } from './calm.ts';
+import { HallLight, type HallLightProps } from './HallLight.tsx';
 import { DustInTheLight } from './MoveInAlive.tsx';
+import { MoveInBoxes } from './MoveInBoxes.tsx';
 import { MoveInCoat } from './MoveInCoat.tsx';
+import { MoveInDoor } from './MoveInDoor.tsx';
 import { MoveInLanding } from './MoveInLanding.tsx';
+import { MoveInMeter } from './MoveInMeter.tsx';
 import { MoveInProp } from './MoveInProp.tsx';
-import { setMaterial } from './moveInMaterial.ts';
+import { setClock, setMaterial } from './moveInMaterial.ts';
 import { setWords } from './setWords.ts';
 
-const { roll, pen, rail, wall, skirting, door, floor, boxes, lamp, light, mat, props, alive } =
-  STAGE_HOME;
-
-/** The lamp's light in the hall, and the one shadow map. */
-function DoorLight(): React.JSX.Element {
-  const [target] = useState(() => {
-    const at = new Object3D();
-    at.position.set(0, 0.45, 0.1);
-    at.updateMatrixWorld();
-    return at;
-  });
-  return (
-    <spotLight
-      position={light.from}
-      target={target}
-      color={light.colour}
-      intensity={light.onRaccoon}
-      angle={light.angle}
-      penumbra={0.4}
-      decay={0}
-      castShadow
-      shadow-mapSize={[light.shadowMap, light.shadowMap]}
-      shadow-radius={light.softness}
-      shadow-bias={-0.0006}
-      shadow-normalBias={0.012}
-      shadow-camera-near={0.8}
-      shadow-camera-far={11}
-    />
-  );
-}
-
-type MovingBox = (typeof boxes)[number];
-
-/** How far through its small hop the restless box is, or 0 while it keeps still. */
-function restless(clock: number): number {
-  const { every, first, for: lasts } = alive.box;
-  const into = (clock - first) % every;
-  return clock < first || into > lasts ? 0 : into / lasts;
-}
-
-function Box({ box }: { readonly box: MovingBox }): React.JSX.Element {
-  const [width, height, depth] = box.size;
-  const on = 'on' in box ? box.on : 0;
-  const occupied = 'occupied' in box;
-  const mesh = useRef<Mesh>(null);
-  const material = useMemo(
-    () =>
-      setMaterial({
-        surface: 'card',
-        colour: STAGE_HOME.card,
-        second: STAGE_HOME.tape,
-        third: STAGE_HOME.ink,
-        words: box.words === '' ? null : setWords(box.words, width / height, 0.42, 0.24, -0.05),
-      }),
-    [box, width, height],
-  );
-  /* One box says one thing and holds another: every so often it shuffles. */
-  useFrame((state) => {
-    const it = mesh.current;
-    if (!occupied || CALM || it === null) return;
-    const at = restless(state.clock.elapsedTime);
-    const shake = Math.sin(at * Math.PI * 7) * Math.sin(at * Math.PI);
-    it.rotation.set(0, box.turn + shake * alive.box.twist, shake * alive.box.tilt);
-    it.position.y = on + height / 2 + Math.abs(shake) * alive.box.hop;
-  });
-  return (
-    <mesh
-      ref={mesh}
-      position={[box.at[0], on + height / 2, box.at[1]]}
-      rotation={[0, box.turn, 0]}
-      material={material}
-      castShadow
-      receiveShadow
-    >
-      <boxGeometry args={[width, height, depth]} />
-    </mesh>
-  );
-}
+const { roll, pen, rail, wall, skirting, door, floor, lamp, mat, props } = STAGE_HOME;
 
 /** Takes the set down: its paint and its written words. The models' own files stay cached. */
 function strike(set: Group): void {
@@ -121,22 +47,19 @@ function strike(set: Group): void {
   });
 }
 
-export function MoveInSet(): React.JSX.Element {
+export function MoveInSet({ characterId, cues }: HallLightProps): React.JSX.Element {
   const materials = useMemo(
     () => ({
-      wall: setMaterial({ surface: 'panelled', colour: wall.colour }),
-      skirting: setMaterial({ colour: skirting.colour }),
+      wall: setMaterial({ surface: 'panelled', colour: wall.colour, second: wall.panelling }),
+      skirting: setMaterial({ surface: 'scuffed', colour: skirting.colour }),
       floor: setMaterial({ surface: 'boards' }),
-      frame: setMaterial({ colour: door.frameColour }),
-      leaf: setMaterial({ colour: door.leaf }),
-      handle: setMaterial({ colour: door.handle }),
       mat: setMaterial({
         surface: 'coir',
         colour: mat.colour,
         second: mat.edge,
-        words: setWords(mat.words, mat.size[0] / mat.size[1], 0.5, 0.34),
+        words: setWords(mat.words, mat.size[0] / mat.size[1], 0.5, 0.36),
       }),
-      tape: setMaterial({ colour: STAGE_HOME.tape }),
+      tape: setMaterial({ colour: STAGE_HOME.tapeRoll }),
       pen: setMaterial({ colour: STAGE_HOME.ink }),
       cap: setMaterial({ colour: pen.cap }),
       rail: setMaterial({ colour: rail.colour }),
@@ -144,6 +67,9 @@ export function MoveInSet(): React.JSX.Element {
     }),
     [],
   );
+  useFrame((state) => {
+    if (!CALM) setClock.value = state.clock.elapsedTime;
+  });
   const set = useRef<Group>(null);
   useEffect(() => {
     const whole = set.current;
@@ -167,14 +93,13 @@ export function MoveInSet(): React.JSX.Element {
     turned.computeVertexNormals();
     return turned;
   }, []);
-  const post = door.width / 2 + door.frame / 2;
   const left = door.x - door.width / 2;
   const right = door.x + door.width / 2;
   const edge = wall.width / 2;
   const inWall = wall.z - wall.thick / 2;
   return (
     <group ref={set}>
-      <DoorLight />
+      <HallLight characterId={characterId} cues={cues} />
       <MoveInLanding />
 
       {/* The wall, in three pieces round the doorway: it is what shapes the light. */}
@@ -220,41 +145,15 @@ export function MoveInSet(): React.JSX.Element {
         <planeGeometry args={[floor.size, floor.size]} />
       </mesh>
 
-      {/* The front door's joinery, and the leaf swung in. */}
-      {[-post, post].map((x) => (
-        <mesh
-          key={x}
-          position={[door.x + x, door.height / 2, inWall + 0.02]}
-          material={materials.frame}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[door.frame, door.height + door.frame, wall.thick + 0.09]} />
-        </mesh>
-      ))}
+      <MoveInDoor />
+
       <mesh
-        position={[door.x, door.height + door.frame / 2, inWall + 0.02]}
-        material={materials.frame}
+        position={[mat.at[0], 0.009, mat.at[1]]}
+        rotation={[0, mat.turn, 0]}
+        material={materials.mat}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[door.width + door.frame * 2, door.frame, wall.thick + 0.09]} />
-      </mesh>
-      <group position={[right + door.frame, 0, wall.z + 0.06]} rotation={[0, -1.1, 0]}>
-        <mesh
-          position={[door.width / 2, door.height / 2, 0]}
-          material={materials.leaf}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[door.width, door.height, 0.045]} />
-        </mesh>
-        <mesh position={[door.width * 0.88, door.height * 0.48, 0.05]} material={materials.handle}>
-          <sphereGeometry args={[0.035, 16, 12]} />
-        </mesh>
-      </group>
-
-      <mesh position={[mat.at[0], 0.009, mat.at[1]]} material={materials.mat} receiveShadow>
         <boxGeometry args={[mat.size[0], 0.018, mat.size[1]]} />
       </mesh>
 
@@ -278,9 +177,8 @@ export function MoveInSet(): React.JSX.Element {
         </mesh>
       </group>
       <DustInTheLight />
-      {boxes.map((box) => (
-        <Box key={`${String(box.at[0])},${String(box.at[1])}`} box={box} />
-      ))}
+      <MoveInBoxes characterId={characterId} cues={cues} />
+      <MoveInMeter cues={cues} />
 
       {/* Our own models. Each waits for its file alone: the hall is up before them. */}
       {Object.values(props).map((prop) => (

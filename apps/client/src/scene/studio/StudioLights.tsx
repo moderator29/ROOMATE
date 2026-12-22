@@ -29,6 +29,7 @@ export interface LightRig extends Lamps {
 export function StudioLights({
   rig = STAGE_LIGHTS,
   exposure = 1,
+  front = 1,
 }: {
   readonly rig?: LightRig | undefined;
   /**
@@ -36,12 +37,18 @@ export function StudioLights({
    * much, so a dark raccoon is cut out of a room as clearly as a pale one.
    */
   readonly exposure?: number;
+  /** The light on the front of him, for a raccoon it is too much or too little for. */
+  readonly front?: number;
 }): React.JSX.Element {
   const { ambient, key, rim, kicker } = rig;
   return (
     <>
-      <hemisphereLight args={[ambient.sky, ambient.ground, ambient.intensity]} />
-      <directionalLight position={key.position} color={key.colour} intensity={key.intensity} />
+      <hemisphereLight args={[ambient.sky, ambient.ground, ambient.intensity * front]} />
+      <directionalLight
+        position={key.position}
+        color={key.colour}
+        intensity={key.intensity * front}
+      />
       <directionalLight
         position={rim.position}
         color={rim.colour}

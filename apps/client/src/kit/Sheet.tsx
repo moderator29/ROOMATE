@@ -8,7 +8,7 @@ import { useDismissable } from '../ui/useDismissable.ts';
 import { usePresence } from '../ui/usePresence.ts';
 import { vars } from '../ui/style.ts';
 import { IconButton } from './IconButton.tsx';
-import type { Ground } from './Surface.tsx';
+import { useGround, type GroundAsk } from './useGround.ts';
 import styles from './Sheet.module.css';
 
 /** Must match `--rm-dur-slow`, the exit in Sheet.module.css. */
@@ -26,8 +26,12 @@ export interface SheetProps {
   readonly detail?: string | undefined;
   /** Pinned under the scrolling body: the sheet's one or two actions. */
   readonly footer?: ReactNode;
-  /** Daylight by default; ink for a sheet over the game at night. */
-  readonly ground?: Ground;
+  /**
+   * Daylight by default. A sheet opened over play says `clock`: daylight by
+   * day, ink while the city's lamps are on, settled as it opens. The map's
+   * own sheet says `clock-live` and turns with its picture (`useGround`).
+   */
+  readonly ground?: GroundAsk;
   readonly testId?: string | undefined;
 }
 
@@ -54,6 +58,7 @@ export function Sheet({
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   useOpenCloseFeedback(open);
+  const stands = useGround(ground, open);
   if (!mounted) return null;
 
   const leaving = state === 'leaving';
@@ -66,7 +71,7 @@ export function Sheet({
   };
 
   return createPortal(
-    <div className={styles.layer} data-rm={ground}>
+    <div className={styles.layer} {...stands}>
       <div
         className={cx(styles.scrim, leaving && styles.scrimOut)}
         onClick={onClose}

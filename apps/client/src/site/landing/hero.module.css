@@ -67,6 +67,74 @@
   pointer-events: none;
 }
 
+/* ---------- The visitor's own hour ---------- */
+
+/*
+ * The one picture of the street in four lights: `data-look` on the stage is
+ * the hour somebody arrives at. The street takes a wash of colour, the four
+ * a filter to match, and at night the lamps are lit and the type is snow.
+ */
+.stage:not([data-look='morning']) .street::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--wash);
+  mix-blend-mode: multiply;
+  content: '';
+}
+
+.stage[data-look='afternoon'] {
+  --wash: linear-gradient(var(--site-snow), var(--site-pearl-light) 60%);
+}
+
+.stage[data-look='evening'] {
+  --wash: linear-gradient(
+    var(--site-sunrise),
+    var(--site-sunrise-shade) 34%,
+    var(--site-sunrise) 62%,
+    var(--site-sunrise)
+  );
+}
+
+.stage[data-look='evening'] .front {
+  filter: brightness(0.94) sepia(0.16);
+}
+
+.stage[data-look='night'] {
+  --wash: linear-gradient(
+    var(--site-night-3),
+    color-mix(in srgb, var(--site-evening-shade) 80%, var(--site-ink-soft)) 45%,
+    var(--site-night-3)
+  );
+
+  color: var(--site-snow);
+}
+
+.stage[data-look='night'] .front {
+  filter: brightness(0.7) saturate(0.86);
+}
+
+/* Lit windows and street lamps, drawn for this picture: over the wash, so they shine. */
+.lights {
+  z-index: 2;
+}
+
+/* The air round the two lamps, at the lamps' own places in the picture. */
+.stage[data-look='night'] .sky::before {
+  --glow: color-mix(in srgb, var(--site-gold-light) 34%, transparent);
+
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 57.3% 39.2%, var(--glow), transparent 11%),
+    radial-gradient(circle at 33.6% 44.3%, var(--glow), transparent 6%);
+  content: '';
+}
+
+.stage[data-look='evening'] .lights {
+  opacity: 0.7;
+}
+
 /* ---------- The greeting ---------- */
 
 .sky {
@@ -107,10 +175,27 @@
 /* Each letter can be shoved; once one has been, nothing clips it. */
 .letter {
   display: inline-block;
+  white-space: pre;
 }
 
 .title[data-loose] .word {
   overflow: visible;
+}
+
+/* ---------- Rent day ---------- */
+
+/* Down the street behind the four, on the days somebody's rent is due. */
+.landlord {
+  position: absolute;
+  z-index: 2;
+  bottom: 23%;
+  left: 47%;
+  width: 8%;
+  height: auto;
+}
+
+.stage[data-look='night'] .landlord {
+  filter: brightness(0.62) saturate(0.8);
 }
 
 /* ---------- The flatmates ---------- */
@@ -297,6 +382,18 @@
     clip-path: var(--cut-tall);
   }
 
+  .landlord {
+    bottom: 40.5%;
+    left: 17.5%;
+    width: 13%;
+  }
+
+  .stage[data-look='night'] .sky::before {
+    background:
+      radial-gradient(circle at 69.5% 31.9%, var(--glow), transparent 11%),
+      radial-gradient(circle at 4.5% 36.4%, var(--glow), transparent 8%);
+  }
+
   .title {
     top: 11.5%;
     left: 50%;
@@ -327,7 +424,6 @@
   }
 }
 
-/* A small phone: the same words in a little less height, so they stay on the snow. */
 /*
  * Longer than the picture: it keeps its whole width, so nobody at either end
  * is cut, and the snow at its foot carries on to the bottom of the screen.
@@ -338,6 +434,10 @@
     --h: 200cqw;
 
     top: 0;
+  }
+
+  .stage:not([data-look='morning']) .street::before {
+    bottom: -80cqh;
   }
 
   .street::after {
@@ -351,6 +451,7 @@
   }
 }
 
+/* A small phone: the same words in a little less height, so they stay on the snow. */
 @media (max-aspect-ratio: 3/5) and (max-height: 780px) {
   .lede {
     margin: 6px 0 12px;

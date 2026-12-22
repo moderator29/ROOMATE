@@ -19,6 +19,7 @@ import {
   roomCodeSchema,
   sessionIdSchema,
 } from './protocol.js';
+import { purseGuestKeySchema } from './purse.js';
 
 /** The room name for a shared public place: the street, the square, a shop. */
 export const PLACE_ROOM = 'place';
@@ -88,16 +89,17 @@ export const presenceJoinSchema = z.object({
   /** Where the raccoon is standing as it walks in, so it appears there. */
   pose: poseSchema.optional(),
   accessToken: accessTokenSchema.optional(),
+  /** A browser with no account: the purse it was given by `POST /purse/guest`. */
+  guest: purseGuestKeySchema.optional(),
 });
 export type PresenceJoin = z.infer<typeof presenceJoinSchema>;
 
 /**
  * Send Coin to the raccoon in front of you.
  *
- * Who and how much. No balance, ever: Supabase's `send_coin` reads it inside
- * the transaction that moves the money. The request id makes a double tap
- * cost one send rather than two. The token is the sender's own, fresh, so
- * `send_coin` can tell who is paying.
+ * Who and how much. No balance, ever: the server reads it from the sender's
+ * purse in the write that moves the coins. The request id makes a double
+ * tap cost one send rather than two. Who is paying is the connection.
  */
 export const coinSendIntentSchema = z
   .object({
@@ -108,7 +110,8 @@ export const coinSendIntentSchema = z
       .regex(/^[A-Za-z0-9-]+$/),
     to: sessionIdSchema,
     amountMinor: z.number().int().positive().max(100_000_000),
-    accessToken: accessTokenSchema,
+    /** No longer read: who is paying is the connection. Kept so an older client is not refused. */
+    accessToken: accessTokenSchema.optional(),
   })
   .strict();
 export type CoinSendIntent = z.infer<typeof coinSendIntentSchema>;

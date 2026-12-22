@@ -99,7 +99,14 @@ function walkwaySections(walkways: readonly Placed[]): Placed[] {
   return out;
 }
 
-export function BeachFurniture({ layout }: { readonly layout: BeachLayout }): React.JSX.Element {
+export function BeachFurniture({
+  layout,
+  lean,
+}: {
+  readonly layout: BeachLayout;
+  /** The phone's shapes (`COAST_DETAIL`): the same things in the same places. */
+  readonly lean: boolean;
+}): React.JSX.Element {
   const batches = useMemo<readonly Batch[]>(() => {
     const white = fabric('#f6f3ec');
     const wood = new MeshStandardMaterial({ color: '#b98e66', roughness: 0.72 });
@@ -111,19 +118,24 @@ export function BeachFurniture({ layout }: { readonly layout: BeachLayout }): Re
     return [
       {
         key: 'canopy-white',
-        geometry: canopyGeometry(0),
+        geometry: canopyGeometry(0, lean),
         material: white,
         items: layout.umbrellas,
       },
       {
         key: 'canopy-colour',
-        geometry: canopyGeometry(1),
+        geometry: canopyGeometry(1, lean),
         material: fabric(),
         items: layout.umbrellas,
         colours: B.umbrellas,
       },
-      { key: 'pole', geometry: poleGeometry(), material: pole, items: layout.umbrellas },
-      { key: 'lounger', geometry: loungerFrameGeometry(), material: wood, items: layout.loungers },
+      { key: 'pole', geometry: poleGeometry(lean), material: pole, items: layout.umbrellas },
+      {
+        key: 'lounger',
+        geometry: loungerFrameGeometry(lean),
+        material: wood,
+        items: layout.loungers,
+      },
       {
         key: 'cushion',
         geometry: loungerCushionGeometry(),
@@ -174,7 +186,7 @@ export function BeachFurniture({ layout }: { readonly layout: BeachLayout }): Re
         castShadow: false,
       },
     ];
-  }, [layout]);
+  }, [layout, lean]);
   useEffect(
     () => () => {
       for (const b of batches) b.geometry.dispose();

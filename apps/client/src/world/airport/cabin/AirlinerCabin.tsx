@@ -26,7 +26,7 @@ import {
   type Texture,
   Vector3,
 } from 'three';
-import { AIRLINER_CABIN as C, SEATBELT_SIGN, cabinRowZ } from '@roomate/content';
+import { AIRLINER_CABIN as C, SEATBELT_SIGN, cabinRowZ, type CrowdModelId } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { join } from '../../vehicles/build/geo.ts';
 import {
@@ -49,7 +49,7 @@ import {
 } from './cabinKit.ts';
 import { CabinPeople, type CabinSeat } from './CabinPeople.tsx';
 import { Crowd } from '../../life/Crowd.tsx';
-import { cabinCrowd } from './cabinCrowd.ts';
+import { cabinCrowd, type CabinSitter } from './cabinCrowd.ts';
 import {
   cabinBrandTexture,
   carpetTexture,
@@ -126,6 +126,8 @@ export interface AirlinerCabinProps {
   readonly airborne: boolean;
   /** The player's own seat, left empty for him; none in the studio. */
   readonly free?: CabinSeat | null;
+  /** Everybody the scene seats itself, so the crowd is not sat in their laps. */
+  readonly seated?: readonly CabinSitter[];
   /** The trolley and the crew out serving in the aisle; otherwise the crew greets at the door. */
   readonly service?: boolean;
   /** The entry, the galley and the jet bridge ahead of the forward bulkhead. */
@@ -239,9 +241,12 @@ function useMaps(airborne: boolean): Maps {
   return useMemo(() => ({ ...painted, window }), [painted, window]);
 }
 
+const NOBODY: readonly CabinSitter[] = [];
+
 export function AirlinerCabin({
   airborne,
   free = null,
+  seated = NOBODY,
   service = true,
   entry = false,
   signRef,
@@ -252,10 +257,13 @@ export function AirlinerCabin({
   const freeSeat = free?.seat ?? -1;
   /* Everybody else aboard, in the city's own crowd, the near ones in full. */
   const crowdRef = useRef<readonly CrowdPerson[]>([]);
-  crowdRef.current = useMemo(
-    () => cabinCrowd(freeRow < 0 ? null : { row: freeRow, seat: freeSeat }),
-    [freeRow, freeSeat],
+  const castRef = useRef<ReadonlyMap<string, CrowdModelId>>(new Map());
+  const crowd = useMemo(
+    () => cabinCrowd(freeRow < 0 ? null : { row: freeRow, seat: freeSeat }, seated),
+    [freeRow, freeSeat, seated],
   );
+  crowdRef.current = crowd.people;
+  castRef.current = crowd.models;
   const rolesRef = useRef<ReadonlyMap<string, string>>(new Map());
   const viewerRef = useRef({ x: 0, z: cabinRowZ(0) });
   const root = useRef<Group>(null);
@@ -452,7 +460,13 @@ export function AirlinerCabin({
   const placard = materials.get('placard');
   return (
     <group ref={root}>
-      <Crowd peopleRef={crowdRef} capacity={C.rows * 6} viewerRef={viewerRef} rolesRef={rolesRef} />
+      <Crowd
+        peopleRef={crowdRef}
+        capacity={C.rows * 6}
+        viewerRef={viewerRef}
+        rolesRef={rolesRef}
+        castRef={castRef}
+      />
       {kit.rows.map(({ cls, at, slot, geometry }) => {
         const mat = materials.get(slot);
         if (mat === undefined) return null;

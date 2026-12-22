@@ -212,7 +212,7 @@ export const USE_CLIP: Readonly<Record<UseVerb, StageClip>> = {
   sit: 'sit',
   lie: 'lie',
   cook: 'stand-use',
-  knock: 'reach',
+  knock: 'door-knock',
   search: 'look-around',
 };
 

@@ -19,6 +19,7 @@ import {
   vehicleKind,
 } from '@roomate/content';
 import {
+  clearOfFeet,
   createTraffic,
   footprintBounds,
   seedTraffic,
@@ -232,8 +233,11 @@ export function Traffic({
     [seed, lanes],
   );
   const state = useRef<TrafficState>(first);
+  /* False until the new road has been cleared of anybody already standing in it. */
+  const opened = useRef(false);
   useEffect(() => {
     state.current = first;
+    opened.current = false;
   }, [first]);
 
   /* The hour moves while the player stands there; the fleet does not restart. */
@@ -268,6 +272,10 @@ export function Traffic({
     walkers.length = 0;
     for (const walker of walkersRef?.current ?? []) walkers.push(walker);
     for (const spot of characterSpots()) walkers.push(spot);
+    if (!opened.current && walkers.length > 0) {
+      opened.current = true;
+      state.current = clearOfFeet(state.current, lanes, walkers);
+    }
     state.current = stepTraffic(state.current, lanes, delta, {
       hour: hoursRef.current,
       walkers,

@@ -7,7 +7,14 @@
  * and that no door object in the data already fills.
  */
 
-import { AUTO_DOOR, type InteriorObjectDef, type WallDef } from '@roomate/content';
+import {
+  AUTO_DOOR,
+  OVERNIGHT_KEYED_DOORS,
+  PORTALS,
+  type InteriorObjectDef,
+  type WallDef,
+} from '@roomate/content';
+import { openAtLeast, type FloorSpot, type Leaf } from './leafClear.ts';
 
 export interface Doorway {
   readonly id: string;
@@ -112,4 +119,115 @@ export function doorObjectAngle(door: InteriorObjectDef, open: number): number {
 export function easeSwing(t: number): number {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
+}
+
+/** A body this near a doorway's middle is in it, and the door is open whoever is knocking. */
+const IN_DOORWAY_M = 0.35;
+
+/** True while somebody is rapping on this door and nobody is stood in it: it waits for him to finish. */
+export function knockedAt(
+  door: { readonly x: number; readonly z: number },
+  bodies: readonly (FloorSpot & { readonly knocking: boolean })[],
+): boolean {
+  const off = (body: FloorSpot): number => Math.hypot(body.x - door.x, body.z - door.z);
+  return (
+    bodies.some((body) => body.knocking && off(body) < AUTO_DOOR.reach) &&
+    !bodies.some((body) => off(body) < IN_DOORWAY_M)
+  );
+}
+
+/** The door objects somebody may walk up to and go through, by id. */
+const ENTERED = new Set(
+  PORTALS.filter(
+    (portal) => portal.to !== null && OVERNIGHT_KEYED_DOORS[portal.id] === undefined,
+  ).map((portal) => portal.objectId),
+);
+
+/**
+ * Whether a door object opens to whoever walks up. A neighbour's, a locked
+ * store's and a hotel room's before the key card stay shut: they used to
+ * swing wide for anybody on the landing and then say they were locked.
+ */
+export function opensOnApproach(door: InteriorObjectDef): boolean {
+  return door.kind === 'door' && ENTERED.has(door.id);
+}
+
+/** When a door object starts to open and when it is done, as metres from its middle. */
+export function inwardReach(door: InteriorObjectDef): {
+  readonly reach: number;
+  readonly openBy: number;
+} {
+  const openBy = Math.max(door.width, door.depth) + AUTO_DOOR.inward.clear;
+  return { reach: openBy + AUTO_DOOR.inward.runUp, openBy };
+}
+
+/** One of a doorway's leaves on the floor: the first hangs from the start jamb, the second mirrors it. */
+export function leafAt(door: Doorway, index: number): Leaf {
+  const end = index === 0 ? -1 : 1;
+  const out = end * (door.width / 2 - AUTO_DOOR.gap);
+  const cos = Math.cos(door.angle);
+  const sin = Math.sin(door.angle);
+  return {
+    x: door.x + out * cos,
+    z: door.z - out * sin,
+    heading: Math.atan2(-end * cos, end * sin),
+    length: door.width / door.leaves - AUTO_DOOR.gap,
+  };
+}
+
+/** A door object's leaf on the floor, from where its hinge sits in the object. */
+export function objectLeaf(
+  door: InteriorObjectDef,
+  hinge: { readonly x: number; readonly z: number },
+): Leaf {
+  const turn = (door.rotation * Math.PI) / 180;
+  const x = hinge.x * Math.cos(turn) + hinge.z * Math.sin(turn);
+  const z = -hinge.x * Math.sin(turn) + hinge.z * Math.cos(turn);
+  return {
+    x: door.x + x,
+    z: door.z + z,
+    heading: Math.atan2(-x, -z),
+    length: Math.hypot(x, z) * 2,
+  };
+}
+
+export interface Swing {
+  /** Linear progress, 0 shut to 1 open; the leaf shows it eased. */
+  open: number;
+  /** Seconds it still stands open after the last person left. */
+  hold: number;
+  /** The side it swings to, fixed from the moment it starts to open. */
+  side: 1 | -1;
+}
+
+/** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
+export function advance(
+  swing: Swing,
+  x: number,
+  z: number,
+  people: readonly FloorSpot[],
+  step: number,
+  { reach, openBy }: { readonly reach: number; readonly openBy: number },
+): FloorSpot | null {
+  let nearest: FloorSpot | null = null;
+  let best = reach;
+  for (const person of people) {
+    const d = Math.hypot(person.x - x, person.z - z);
+    if (d < best) {
+      best = d;
+      nearest = person;
+    }
+  }
+  if (nearest !== null) {
+    swing.hold = AUTO_DOOR.holdSeconds;
+    swing.open = Math.max(
+      openAtLeast(best, reach, openBy),
+      Math.min(1, swing.open + step / AUTO_DOOR.openSeconds),
+    );
+  } else if (swing.hold > 0) {
+    swing.hold -= step;
+  } else if (swing.open > 0) {
+    swing.open = Math.max(0, swing.open - step / AUTO_DOOR.closeSeconds);
+  }
+  return nearest;
 }

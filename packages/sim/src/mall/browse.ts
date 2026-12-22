@@ -12,6 +12,7 @@
 
 import { brandMenuLine, brandShelfStock, type Brand } from '@roomate/content';
 import type { WalletClock } from '../economy/wallet.js';
+import { priceOf, scaledPriceMinor } from '../items/price.js';
 import { buyItem, type Holdings, type PurchaseResult } from '../items/purchase.js';
 
 export type UnitLineKind = 'menu' | 'shelf';
@@ -26,8 +27,7 @@ export interface UnitLine {
 
 /** A catalogue price at this brand: whole Coins, never below one. */
 export function brandShelfPrice(brand: Brand, basePriceMinor: number): number {
-  const multiplier = brand.shelves?.priceMultiplier ?? 1;
-  return Math.max(100, Math.round((basePriceMinor * multiplier) / 100) * 100);
+  return scaledPriceMinor(basePriceMinor, brand.shelves?.priceMultiplier ?? 1);
 }
 
 /** Every line the unit sells, the menu first, then the shelves. */
@@ -43,7 +43,9 @@ export function unitLines(brand: Brand): readonly UnitLine[] {
     id: item.id,
     name: item.name,
     line: item.line,
-    priceMinor: brandShelfPrice(brand, item.price),
+    /* The one price path: the base is `buyable`'s, as the till charges from. */
+    priceMinor:
+      priceOf(item.id, brand.shelves?.priceMultiplier ?? 1) ?? brandShelfPrice(brand, item.price),
     kind: 'shelf',
   }));
   return [...menu, ...shelf];

@@ -33,7 +33,9 @@ import {
 import { playSound, type SoundId } from '../audio/index.ts';
 import { useGameStore } from './store.ts';
 import { approachOpen, forgetDoors, setDoorOpen } from './doorSwing.ts';
-import { doorObjectAngle } from '../scene/autoDoors.ts';
+import { doorObjectAngle, inwardSide, objectLeaf } from '../scene/autoDoors.ts';
+import { bodiesHere } from '../scene/bodiesHere.ts';
+import { clearAngle } from '../scene/leafClear.ts';
 
 /** The child group a prop hinges on, as the prop registry names it. */
 const DOOR_NODE = 'door';
@@ -130,7 +132,12 @@ export function PropAnimator({ objects }: PropAnimatorProps): null {
           ? doorObjectAngle(object, swing.open)
           : swing.open * PLAIN_SWING;
       const door = doorOf(scene, objectId);
-      if (door) door.rotation.y = angle;
+      if (door && object !== undefined && container === undefined) {
+        /* A flat's door stops against whoever stands in its swing, as `AutoDoors` has it. */
+        const side = inwardSide(object);
+        const leaf = objectLeaf(object, door.position);
+        door.rotation.y = side * clearAngle(leaf, side, Math.abs(angle), [...bodiesHere()]);
+      } else if (door) door.rotation.y = angle;
 
       // Shut and settled: stop paying for it until somebody opens it again.
       if (target === 0 && swing.open === 0) swings.current.delete(objectId);

@@ -1,22 +1,26 @@
 /**
  * The ploughed snow banked against the kerbs and the slush in front of it
- * (`kerbSnow.ts`), drawn: two meshes, one for the bank's skin and one for
- * the wet strip on the road. Laid on the streets the films walk
+ * (`kerbSnow.ts`), drawn: the bank's skin in tiles, so what is behind the
+ * camera costs nothing, and one mesh for the wet strip on the road. Laid on the streets the films walk
  * (`FRONTAGE_AREAS`), where the camera is, and only while there is winter.
  */
 
 import { useEffect, useMemo } from 'react';
-import { Color, DoubleSide, Mesh, MeshStandardMaterial } from 'three';
+import { Color, DoubleSide, MeshStandardMaterial } from 'three';
 import { FRONTAGE_AREAS, KERB_SNOW } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { bankStretches, kerbBankGeometry } from './kerbSnow.ts';
 import { addSnowGrain } from './snowGrain.ts';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { tileGeometry } from '../../perf/tileGeometry.ts';
+import { TileBatch } from '../../render/TileBatch.tsx';
 
 /** How far past a film area the banks carry on, metres, so a shot's edge is not a cliff. */
 const MARGIN = 24;
+
+/** The banks run the length of the district and a phone sees one street of it. */
+const BANK_TILE_M = 32;
 
 function inFilmStreets(x: number, z: number): boolean {
   return FRONTAGE_AREAS.some(
@@ -26,7 +30,7 @@ function inFilmStreets(x: number, z: number): boolean {
 }
 
 export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React.JSX.Element {
-  const meshes = useMemo(() => {
+  const { banks, snow, slush, wet } = useMemo(() => {
     const roads = layoutRoads(districtRoadNetwork(layout));
     const shapes = kerbBankGeometry(roads, bankStretches(roads, inFilmStreets));
     const snow = new MeshStandardMaterial({
@@ -51,28 +55,21 @@ export function KerbSnow({ layout }: { readonly layout: DistrictLayout }): React
       polygonOffsetUnits: -2,
     });
     wet.userData.roomateSnow = true;
-    const bank = new Mesh(shapes.bank, snow);
-    bank.castShadow = true;
-    bank.receiveShadow = true;
-    const slush = new Mesh(shapes.slush, wet);
-    slush.receiveShadow = true;
-    slush.renderOrder = 1;
-    return [bank, slush] as const;
+    const banks = tileGeometry(shapes.bank, BANK_TILE_M);
+    return { banks, snow, slush: tileGeometry(shapes.slush, BANK_TILE_M), wet };
   }, [layout]);
   useEffect(
     () => () => {
-      for (const mesh of meshes) {
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
+      for (const tile of [...banks, ...slush]) tile.dispose();
+      snow.dispose();
+      wet.dispose();
     },
-    [meshes],
+    [banks, snow, slush, wet],
   );
   return (
     <>
-      {meshes.map((mesh) => (
-        <primitive key={mesh.id} object={mesh} ref={stillCaster} />
-      ))}
+      <TileBatch tiles={banks} material={snow} castShadow receiveShadow />
+      <TileBatch tiles={slush} material={wet} castShadow={false} receiveShadow renderOrder={1} />
     </>
   );
 }

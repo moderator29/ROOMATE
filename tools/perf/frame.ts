@@ -14,17 +14,30 @@
  * - main-thread script per frame, and the functions it went to, from a CPU
  *   profile taken under a 4x slowdown (`--throttle`)
  *
+ * It waits until the place has stopped arriving (no download for three
+ * seconds), then averages 120 frames and prints the least and the most, so
+ * two people measuring one build get one number. Draws are counted and not
+ * made, which leaves the script as it is and lets frames run fast here.
+ *
  * No frame rate: the machine it runs on has no GPU. Options: `--tier`,
- * `--scenes`, `--seconds <n>`, `--throttle <n>`, `--port`, `--base-url`,
- * `--still <dir>` to save a picture, `--json <file>` to keep the numbers.
+ * `--scenes`, `--frames <n>`, `--throttle <n>`, `--port`, `--base-url`,
+ * `--still <dir>` to save a picture, `--json <file>` to keep the numbers,
+ * `--arriving <ms>` to measure that long after the card instead.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { LATE_DRESSING } from '../../packages/content/src/furniture/models.ts';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
-import { summariseProfile, type CpuProfile, type ProfileRow } from './frameProfile.ts';
+import {
+  spreadOf,
+  summariseProfile,
+  type CpuProfile,
+  type ProfileRow,
+  type Spread,
+} from './frameProfile.ts';
 import { CHANGED, OWNERS } from './owners.ts';
 import { PERF_SCENES, type PerfScene } from './scenes.ts';
 
@@ -34,26 +47,34 @@ const PHONE = { width: 390, height: 844 } as const;
 const COUNTER = `(() => {
   const P = WebGL2RenderingContext.prototype;
   const ids = new WeakMap(); let next = 1; let bound = null; let view = [0, 0];
-  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0 };
+  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0, dry: false, log: [], drew: 0 };
   const pass = () => {
     const id = bound === null ? 'screen' : (ids.get(bound) ?? (ids.set(bound, next), next++));
     const key = id + ' ' + view[0] + 'x' + view[1];
     return c.passes[key] ??= { calls: 0, tris: 0, full: 0 };
   };
   const wrap = (name, before) => { const was = P[name]; P[name] = function (...a) { before(a); return was.apply(this, a); }; };
+  /* Dry, a draw is counted and not made: the script is all there, and frames come fast without a GPU. */
+  const wrapDraw = (name, before) => { const was = P[name]; P[name] = function (...a) { before(a); return c.dry ? undefined : was.apply(this, a); }; };
   wrap('bindFramebuffer', (a) => { if (a[0] !== 0x8CA8) bound = a[1]; });
   wrap('viewport', (a) => { view = [a[2], a[3]]; });
+  let calls = 0, tris = 0;
+  /* What each frame drew, for the spread. */
+  const tick = () => { if (calls > 0) c.drew++; if (c.on) c.log.push([calls, tris]); calls = 0; tris = 0; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
   const draw = (mode, count, copies) => {
+    calls++;
     if (!c.on) return;
     const p = pass(); p.calls++;
     if (mode !== 4) return;
+    tris += (count / 3) * copies;
     p.tris += (count / 3) * copies;
     if (count === 3 && copies === 1) p.full++;
   };
-  wrap('drawElements', (a) => draw(a[0], a[1], 1));
-  wrap('drawArrays', (a) => draw(a[0], a[2], 1));
-  wrap('drawElementsInstanced', (a) => draw(a[0], a[1], a[4]));
-  wrap('drawArraysInstanced', (a) => draw(a[0], a[2], a[3]));
+  wrapDraw('drawElements', (a) => draw(a[0], a[1], 1));
+  wrapDraw('drawArrays', (a) => draw(a[0], a[2], 1));
+  wrapDraw('drawElementsInstanced', (a) => draw(a[0], a[1], a[4]));
+  wrapDraw('drawArraysInstanced', (a) => draw(a[0], a[2], a[3]));
   /* Batched meshes draw through an extension of their own: one call, many ranges. */
   const ext = P.getExtension; const seenExt = new WeakSet();
   P.getExtension = function (name) {
@@ -66,7 +87,7 @@ const COUNTER = `(() => {
         const counts = a[elements ? 1 : 3], from = a[elements ? 2 : 4], many = a[elements ? 6 : 5];
         let sum = 0; for (let i = 0; i < many; i++) sum += counts[from + i];
         draw(a[0], sum, 1);
-        return real(...a);
+        return c.dry ? undefined : real(...a);
       };
     }
     return got;
@@ -116,20 +137,66 @@ interface Counted {
   readonly blits: number;
   readonly rendered: Readonly<Record<string, number>>;
   readonly began: Readonly<Record<string, number>>;
+  readonly log: readonly (readonly [calls: number, triangles: number])[];
 }
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
 
-/** Walks up and down the screen, a second and a half each way. */
-async function walkFor(page: Page, seconds: number): Promise<void> {
-  const until = Date.now() + seconds * 1000;
+/** How long nothing may have been fetched for the place to count as arrived. */
+const QUIET_MS = 3000;
+/** Stop waiting after this: a scene that never goes quiet is measured as it is, and says so. */
+const PATIENCE_MS = 90_000;
+
+/** Frames the game has to have drawn while it was quiet: a card over an undrawn world is quiet too. */
+const DRAWN_WHILE_QUIET = 30;
+const DREW = 'window.__frameCost.drew';
+
+/** Watches the page's downloads from its first; the answer is whether it went quiet in time. */
+function watchArrivals(page: Page): () => Promise<boolean> {
+  const open = new Set<unknown>();
+  let last = Date.now();
+  page.on('request', (request) => {
+    open.add(request);
+    last = Date.now();
+  });
+  for (const over of ['requestfinished', 'requestfailed'] as const)
+    page.on(over as 'requestfinished', (request) => {
+      open.delete(request);
+      last = Date.now();
+    });
+  return async () => {
+    const from = Date.now();
+    /* The home's dressing is only asked for this long after the player is in. */
+    const earliest = from + LATE_DRESSING.afterSeconds * 1000 + QUIET_MS;
+    let quietFrom: number | null = null;
+    while (Date.now() - from < PATIENCE_MS) {
+      await page.waitForTimeout(250);
+      const drew = await page.evaluate<number>(DREW);
+      if (open.size > 0 || Date.now() - last < 500) quietFrom = null;
+      else quietFrom ??= drew;
+      if (quietFrom === null || Date.now() < earliest || Date.now() - last < QUIET_MS) continue;
+      if (drew - quietFrom >= DRAWN_WHILE_QUIET) return true;
+    }
+    return false;
+  };
+}
+
+/** Walks up and down the screen, a second each way, until `count` frames are drawn. */
+async function walkFrames(page: Page, count: number): Promise<number> {
+  const from = await page.evaluate<number>(FRAMES);
+  const until = Date.now() + 60_000;
+  let drawn = 0;
   let key = 'KeyS';
-  while (Date.now() < until) {
+  while (drawn < count && Date.now() < until) {
     await page.keyboard.down(key);
-    await page.waitForTimeout(1500);
+    await page
+      .waitForFunction(`(${FRAMES}) >= ${from + count}`, undefined, { timeout: 1000 })
+      .catch(() => undefined);
     await page.keyboard.up(key);
     key = key === 'KeyS' ? 'KeyW' : 'KeyS';
+    drawn = (await page.evaluate<number>(FRAMES)) - from;
   }
+  return Math.max(1, drawn);
 }
 
 export interface FrameCost {
@@ -138,6 +205,11 @@ export interface FrameCost {
   readonly frames: number;
   readonly calls: number;
   readonly triangles: number;
+  /** Between one frame and the next: a wide spread is a scene still changing. */
+  readonly callSpread: Spread;
+  readonly triangleSpread: Spread;
+  /** False when the place never stopped arriving: the numbers will not repeat. */
+  readonly steady: boolean;
   readonly passes: Readonly<Record<string, Pass>>;
   readonly uploadBytes: number;
   readonly commits: number;
@@ -154,6 +226,7 @@ export interface FrameCost {
 async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceTier) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const arrived = watchArrivals(page);
   await page.addInitScript(COUNTER);
   await page.addInitScript(seedScript(TIER_QUALITY[tier]));
   const query = scene.query === '' ? 'debug=1' : `${scene.query}&debug=1`;
@@ -161,15 +234,23 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
   await page.waitForFunction('window.__roomateBudget !== undefined', undefined, {
     timeout: 120_000,
   });
-  await page.waitForTimeout(Number(flag('settle') ?? '20000'));
+  const arriving = flag('arriving');
+  let steady = false;
+  if (arriving === undefined) {
+    await page.evaluate('window.__frameCost.dry = true');
+    steady = await arrived();
+  } else await page.waitForTimeout(Number(arriving));
 
   const stills = flag('still');
   if (stills !== undefined) {
     mkdirSync(stills, { recursive: true });
+    await page.evaluate('window.__frameCost.dry = false');
+    await page.waitForTimeout(3000);
     await page.screenshot({ path: join(stills, `${scene.id}-${tier}.png`), timeout: 60_000 });
   }
 
-  const seconds = Number(flag('seconds') ?? '9');
+  await page.evaluate(`window.__frameCost.dry = ${arriving === undefined}`);
+  const count = Number(flag('frames') ?? '120');
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(flag('throttle') ?? '4') });
   await cdp.send('Profiler.enable');
@@ -177,26 +258,20 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
 
   /* The counters cost script of their own, so the two are taken apart. */
   await cdp.send('Profiler.start');
-  const before = await page.evaluate<number>(FRAMES);
-  await walkFor(page, seconds);
-  const drawn = (await page.evaluate<number>(FRAMES)) - before;
+  const drawn = await walkFrames(page, count);
   const { profile } = (await cdp.send('Profiler.stop')) as unknown as { profile: CpuProfile };
-  const summary = summariseProfile(profile, Math.max(1, drawn));
+  const summary = summariseProfile(profile, drawn);
 
   await page.evaluate('window.__frameCost.on = true');
-  const from = await page.evaluate<number>(FRAMES);
-  await walkFor(page, seconds);
+  const frames = await walkFrames(page, count);
   const counted = await page.evaluate<Counted>('window.__frameCost.on = false, window.__frameCost');
-  const frames = Math.max(1, (await page.evaluate<number>(FRAMES)) - from);
 
   /* Who drew it, from a few frames of their own: the wrapping costs script too. */
   await page.evaluate(OWNERS);
-  const ownedFrom = await page.evaluate<number>(FRAMES);
-  await walkFor(page, 2);
+  const ownedFrames = await walkFrames(page, Math.ceil(count / 6));
   const owned = await page.evaluate<Readonly<Record<string, Drawn>>>(
     'window.__owned?.stop() ?? {}',
   );
-  const ownedFrames = Math.max(1, (await page.evaluate<number>(FRAMES)) - ownedFrom);
 
   const per = (value: number): number => Math.round((value / frames) * 10) / 10;
   const ranked = (counts: Readonly<Record<string, number>>) =>
@@ -209,7 +284,12 @@ async function measure(page: Page, base: string, scene: PerfScene, tier: DeviceT
       .filter(([, p]) => p.calls / frames > 0.05)
       .map(([key, p]) => [key, { calls: per(p.calls), tris: per(p.tris), full: per(p.full) }]),
   );
+  /* A tick of the clock in which the game drew nothing is not a frame. */
+  const log = counted.log.filter(([, triangles]) => triangles > 0);
   const cost: FrameCost = {
+    steady,
+    callSpread: spreadOf(log.map(([calls]) => calls)),
+    triangleSpread: spreadOf(log.map(([, triangles]) => triangles)),
     id: scene.id,
     tier,
     frames,
@@ -239,6 +319,11 @@ function print(cost: FrameCost): void {
     `\n${cost.id} (${cost.tier}): ${cost.calls} calls, ${cost.triangles} triangles, ` +
       `${Math.round(cost.uploadBytes / 1024)} KB uploaded, ${cost.commits} React commits, ` +
       `${cost.scriptMs} ms script a frame, over ${cost.frames} frames`,
+  );
+  const range = ({ low, middle, high }: Spread): string => `${low} to ${high}, middle ${middle}`;
+  console.log(
+    `  spread: calls ${range(cost.callSpread)}; triangles ${range(cost.triangleSpread)}` +
+      (cost.steady ? '' : '  NOT STEADY: these numbers will not repeat'),
   );
   for (const [key, p] of Object.entries(cost.passes).sort((a, b) => b[1].tris - a[1].tris))
     console.log(`  pass ${key.padEnd(18)} ${p.calls} calls  ${p.tris} tris  ${p.full} full-screen`);

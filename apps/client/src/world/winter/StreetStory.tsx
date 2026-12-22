@@ -14,13 +14,16 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Matrix4,
   ShaderMaterial,
   SphereGeometry,
   type Points,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { STREET_SCENE, WINTER } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
 import { blockScene, type StagePose } from '../../comedy/gate/blocking.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { StagedCast } from '../../comedy/gate/StagedCast.tsx';
 import { stagedSound } from '../../comedy/sound/timeline.ts';
 import { hearingAt, useSceneSound } from '../../comedy/sound/useSceneSound.ts';
@@ -55,7 +58,28 @@ function lumpy(): SphereGeometry {
   return geometry;
 }
 
-/** A heap of snow against the kerb: a few lumps, one mesh each, nothing to load. */
+/** Where the heap's lumps lie, and how big each is, as shares of its radius. */
+const LUMPS = [
+  [0, 0, 1],
+  [0.55, 0.12, 0.72],
+  [-0.5, -0.1, 0.66],
+  [0.15, 0.45, 0.6],
+  [-0.2, -0.42, 0.55],
+] as const;
+
+/** The whole heap, a metre in radius: one mesh, so one draw and one in the shadow. */
+function heap(): BufferGeometry {
+  const lump = lumpy();
+  const place = new Matrix4();
+  const lumps = LUMPS.map(([dx, dz, s]) =>
+    lump.clone().applyMatrix4(place.makeScale(s, s * PILE_SQUASH, s).setPosition(dx, 0, dz)),
+  );
+  const made = mergeGeometries(lumps);
+  for (const geometry of [lump, ...lumps]) geometry.dispose();
+  return made;
+}
+
+/** A heap of snow against the kerb: nothing to load. */
 export function SnowPile({
   x,
   z,
@@ -65,39 +89,24 @@ export function SnowPile({
   z: number;
   radius: number;
 }): React.JSX.Element {
-  const lumps = useMemo(
-    () =>
-      [
-        [0, 0, 1],
-        [0.55, 0.12, 0.72],
-        [-0.5, -0.1, 0.66],
-        [0.15, 0.45, 0.6],
-        [-0.2, -0.42, 0.55],
-      ] as const,
-    [],
-  );
-  const geometry = useMemo(() => lumpy(), []);
+  const geometry = useMemo(heap, []);
   return (
-    <group position={[x, PILE_LIFT_M, z]}>
-      {lumps.map(([dx, dz, s]) => (
-        <mesh
-          key={`${String(dx)}:${String(dz)}`}
-          geometry={geometry}
-          position={[dx * radius, 0, dz * radius]}
-          scale={[radius * s, radius * s * PILE_SQUASH, radius * s]}
-          castShadow
-          receiveShadow
-          userData={{ roomateNoSnow: true }}
-        >
-          <meshStandardMaterial
-            color={WINTER.coverColour}
-            roughness={0.9}
-            emissive={WINTER.pileGlow}
-            emissiveIntensity={1}
-          />
-        </mesh>
-      ))}
-    </group>
+    <mesh
+      ref={stillCaster}
+      geometry={geometry}
+      position={[x, PILE_LIFT_M, z]}
+      scale={radius}
+      castShadow
+      receiveShadow
+      userData={{ roomateNoSnow: true }}
+    >
+      <meshStandardMaterial
+        color={WINTER.coverColour}
+        roughness={0.9}
+        emissive={WINTER.pileGlow}
+        emissiveIntensity={1}
+      />
+    </mesh>
   );
 }
 

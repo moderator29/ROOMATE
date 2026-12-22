@@ -13,6 +13,16 @@
  * legs is handed to the hips, blended in over a band so the seat of him
  * still creases. The mesh's own space faces +z with +y up, as `furLife.ts`
  * reads it. Shared geometry is changed once however many raccoons wear it.
+ *
+ * The head has the same trouble one joint up. The tool gave the skin of a
+ * big raccoon head to the neck and the shoulders as well, up past the eyes,
+ * so a turn or a step sheared the face by up to 14 cm at the muzzle, and
+ * glasses that are part of the art slid off it (22 December). From the head
+ * joint up it is all head, blended in over the jaw.
+ *
+ * Cloth lifted off a raccoon has the same faults the other way about: the
+ * collar carries some of the head and nods with it. A collar sits on the
+ * shoulders, so cloth hands the head's and the neck's share to the chest.
  */
 
 import { Matrix4, SkinnedMesh, Vector3, type BufferGeometry, type Object3D } from 'three';
@@ -30,6 +40,11 @@ const LEG_BONE = /(UpLeg|Leg|Foot|ToeBase|Toe_End)$/;
 const ARM_BONE = /(Shoulder|Arm|Hand\w*)$/;
 /** Over the hips by this share of his height it is his back, not a tail. */
 const BACK_FROM = 0.1;
+
+/** All head by this share of his height over the head joint. */
+const HEAD_FULL = 0.045;
+/** A raised paw is never head. */
+const PAW_BONE = /(Arm|Hand\w*)$/;
 
 const done = new WeakSet<BufferGeometry>();
 
@@ -54,10 +69,61 @@ export function bindPlace(mesh: SkinnedMesh, name: RegExp): Vector3 | null {
     .applyMatrix4(new Matrix4().copy(mesh.bindMatrix).invert());
 }
 
-function rehang(mesh: SkinnedMesh): void {
+/** Gives the head joint everything above it, whoever the rigger gave it to. */
+function steadyHead(mesh: SkinnedMesh, tall: number): void {
   const { geometry, skeleton } = mesh;
-  if (done.has(geometry)) return;
-  done.add(geometry);
+  const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
+  const headIndex = names.findIndex((name) => /Head$/.test(name));
+  const head = bindPlace(mesh, /Head$/);
+  if (headIndex < 0 || head === null) return;
+  const full = HEAD_FULL * tall;
+  const position = geometry.getAttribute('position');
+  const weights = geometry.getAttribute('skinWeight');
+  const joints = geometry.getAttribute('skinIndex');
+  for (let i = 0; i < position.count; i += 1) {
+    const share = smooth(head.y, head.y + full, position.getY(i));
+    if (share <= 0) continue;
+    let paw = 0;
+    let slot = 0;
+    for (let s = 0; s < 4; s += 1) {
+      const name = names[joints.getComponent(i, s)] ?? '';
+      if (PAW_BONE.test(name)) paw += weights.getComponent(i, s);
+      if (weights.getComponent(i, s) < weights.getComponent(i, slot)) slot = s;
+    }
+    if (paw > 0.5) continue;
+    for (let s = 0; s < 4; s += 1) if (joints.getComponent(i, s) === headIndex) slot = s;
+    /* A slot taken from another joint brings no weight of its own to the head. */
+    const own = joints.getComponent(i, slot) === headIndex ? weights.getComponent(i, slot) : 0;
+    let others = 0;
+    for (let s = 0; s < 4; s += 1) if (s !== slot) others += weights.getComponent(i, s);
+    if (others + own <= 0) continue;
+    const keep = (1 - share) / (others + own);
+    for (let s = 0; s < 4; s += 1) {
+      if (s !== slot) weights.setComponent(i, s, weights.getComponent(i, s) * keep);
+    }
+    joints.setComponent(i, slot, headIndex);
+    weights.setComponent(i, slot, own * keep + share);
+  }
+}
+
+/** Gives the chest whatever of a collar was given to the head and the neck. */
+function settleCollar({ geometry, skeleton }: SkinnedMesh): void {
+  const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
+  const chest = names.findIndex((name) => /Spine2$/.test(name));
+  if (chest < 0) return;
+  const weights = geometry.getAttribute('skinWeight');
+  const joints = geometry.getAttribute('skinIndex');
+  for (let i = 0; i < weights.count; i += 1) {
+    for (let s = 0; s < 4; s += 1) {
+      /* Two slots on one joint add up in the shader, so the weight can stay where it is. */
+      if (/(Neck|Head|HeadTop_End|headfront)$/.test(names[joints.getComponent(i, s)] ?? ''))
+        joints.setComponent(i, s, chest);
+    }
+  }
+}
+
+function hangTail(mesh: SkinnedMesh, height: number): void {
+  const { geometry, skeleton } = mesh;
   const names = skeleton.bones.map((bone) => bone.name.replace(/:/g, ''));
   const hipsIndex = names.findIndex((name) => /Hips$/.test(name));
   const hips = bindPlace(mesh, /Hips$/);
@@ -67,10 +133,6 @@ function rehang(mesh: SkinnedMesh): void {
   const joints = geometry.getAttribute('skinIndex');
   if (hipsIndex < 0 || hips === null || knee === null || ankle === null) return;
   const position = geometry.getAttribute('position');
-  geometry.computeBoundingBox();
-  const box = geometry.boundingBox;
-  const height = box === null ? 0 : box.max.y - box.min.y;
-  if (!(height > 0)) return;
   const limbs = new Set(
     names.flatMap((name, i) => (LEG_BONE.test(name) || ARM_BONE.test(name) ? [i] : [])),
   );
@@ -111,13 +173,37 @@ function rehang(mesh: SkinnedMesh): void {
       weights.setComponent(i, slot, given + least);
     }
   }
-  weights.needsUpdate = true;
-  joints.needsUpdate = true;
 }
 
-/** Hangs the tail of every skinned mesh under `root` off the hips. Safe to call again. */
-export function tailOnHips(root: Object3D): void {
+/**
+ * Puts one skinned mesh's weights on the right joints, once per geometry.
+ *
+ * Needs only the rig's joint names, so it serves a worn mesh as well as a
+ * body. `tall` is the height of the body it is on, in the mesh's own space:
+ * a body measures itself, and cloth has to be told, since a jacket is not as
+ * tall as whoever is in it.
+ */
+export function mendSkin(mesh: SkinnedMesh, of: 'body'): void;
+export function mendSkin(mesh: SkinnedMesh, of: 'cloth', tall: number): void;
+export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number): void {
+  const { geometry } = mesh;
+  if (done.has(geometry)) return;
+  done.add(geometry);
+  if (!geometry.hasAttribute('skinWeight') || !geometry.hasAttribute('skinIndex')) return;
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const height = tall ?? (box === null ? 0 : box.max.y - box.min.y);
+  if (!(height > 0)) return;
+  if (of === 'body') steadyHead(mesh, height);
+  else settleCollar(mesh);
+  hangTail(mesh, height);
+  geometry.getAttribute('skinWeight').needsUpdate = true;
+  geometry.getAttribute('skinIndex').needsUpdate = true;
+}
+
+/** Hangs every skinned mesh's tail off its hips and its head off its head joint. Safe to call again. */
+export function mendWeights(root: Object3D): void {
   root.traverse((node) => {
-    if (node instanceof SkinnedMesh) rehang(node as SkinnedMesh);
+    if (node instanceof SkinnedMesh) mendSkin(node as SkinnedMesh, 'body');
   });
 }

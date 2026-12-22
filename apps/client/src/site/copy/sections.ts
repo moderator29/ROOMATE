@@ -98,7 +98,7 @@ export const WORLD = {
       plot: 'airport',
       picture: 'airport',
       tall: 'airport-tall',
-      alt: 'The check-in desks at the airport, three raccoons holding up the queue',
+      alt: 'Airport check-in: one furious raccoon between one on the phone and one asleep',
       things: ['Desks, security and the gate', 'A real flight, in a real seat'],
     },
     {
@@ -153,7 +153,7 @@ export const WORLD = {
       plot: 'lampside',
       picture: 'lampside',
       tall: 'lampside-tall',
-      alt: 'A wet street in Lampside at night under lit signs',
+      alt: 'Three raccoons in a wet Lampside street at night under lit signs',
       things: ['Bars, a late lane, a queue at the door'],
     },
     {

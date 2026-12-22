@@ -2,14 +2,21 @@
   "airport": {
     "width": 1600,
     "height": 900,
-    "widths": [],
-    "blur": ""
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwAwCdASoYAA0APu1iqk2ppaQiMAgBMB2JQBWABDoJxmEl80tyK3AAAMxUzQLoCViedsbtGt2Ny+LF2d0mF+8LqdfOcmBS7lYFdVFVwhp7vHm8hf76zlZLUATdRpkAKq1E+ICrtA6+BINqc0UPcSZHmRD3/WmWZ/u+j4RjbjZmMI3XF/LdE5QDZkMvb95CKZvL1VKvsGCsPGQ4YpAAAA=="
   },
   "airport-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
+    "width": 1080,
+    "height": 1350,
+    "widths": [
+      480,
+      960
+    ],
+    "blur": "data:image/webp;base64,UklGRjABAABXRUJQVlA4ICQBAAAwBgCdASoYAB4APu1irE+ppSQiMBgIATAdiUAXZB/lTM7sWXXjZSCH+Ey0rkJJGPi3s83ZO/jVMvugAPqfV5Isv86JSK1OF8Jklkw872eX0nA14EAZu1wMCoKzi436N1qUqqmKNRNTOfMB9qW5R3X6b2CtAswQcCmZfu2VFoCrVCsg7WWA51hdnFK7owRNJCTeQGSWmk7WN8f7YBIbbPE2QEtKVhqMVzRBKOMWlk0MaXajbm5xZWaub2iFRHaB6V0f56W/bnqk9G0Sk9OXLWmXT8M7iu2x7ll+yaiYZcUViuqPSdIR9bCY+sLaMWnydiPNIMx4xOFUG/zGdTnTuN1P8WIeRO/dfCWaD9Nti2AKlN4pRtty5wm28dw8PZFgfcxoYAAA"
   },
   "coast": {
     "width": 1600,
@@ -83,14 +90,21 @@
   "lampside": {
     "width": 1600,
     "height": 900,
-    "widths": [],
-    "blur": ""
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "blur": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABwBACdASoYAA0APu1iqU2ppaOiMAgBMB2JbACdMoMYA0g5WLDMF2825zK9AADh4716R5iM+Elov7wgcX8bwr+W69Mms0lUxaYxmE9C9flYCCG1aP4Te0TPa/2GMWoy/TM/EaaxQWbHjI4lod+rXs+yrSvaJrJRt/C6YE+n7ho0aj3KTFqIfJPrRWwaLVEQ4OSSKPpFEy95kaQxCOSx/8qcwsibwEHHJc81Z+sHCrNFMBmFi44IEYi4AAA="
   },
   "lampside-tall": {
-    "width": 960,
-    "height": 1200,
-    "widths": [],
-    "blur": ""
+    "width": 1080,
+    "height": 1350,
+    "widths": [
+      480,
+      960
+    ],
+    "blur": "data:image/webp;base64,UklGRjYBAABXRUJQVlA4ICoBAADwBgCdASoYAB4APuVipE2pJaOiMAwBIByJbACdMzRA/3/xAywAdxoMYrdF2oF1Oy9CsgNHj4XZystTjbyu/EZgAMtGBqJcuRB/xghnPFALx6z8EbrqMc2OM7xiZK2Y1y5fIMraRyxBwrvdg3iBLvCSMdVLu7dGncis/lJyatHXlDONRbGubqpfOlv1A0ViGNVkbsKPOSCkIgUs/raMWvWj8k5H0m//oX2cLvMAioG1Zv9VXV9bznH1Ozotoe1fMj95jjGJ5z88P42c9NvzY7mcvB4EKmwtEKFJfrATazDP9KDqP/rWfUvBKr6M4/h1XWQBe9iXb9ymkEajxnX195D1nbGjPcVWDxIdbkVgtlN+nGWIHmg8ujMgwoSGawdQy6X4W8f+EElSmAAA"
   },
   "mall": {
     "width": 1280,

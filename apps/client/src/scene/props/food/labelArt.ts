@@ -106,7 +106,7 @@ export function raccoon(g: Pen, x: number, y: number, r: number, dark = INK, lig
 function crumb(g: Pen, w: number, h: number): void {
   wash(g, '#f6e2b8', 0, 0, w, h);
   const roll = dice(11);
-  for (let i = 0; i < 260; i += 1) {
+  for (let i = 0; i < 130; i += 1) {
     g.globalAlpha = 0.16 + roll() * 0.26;
     const r = 0.8 + roll() ** 3 * 4;
     blob(g, '#c4924f', roll() * w, roll() * h, r, r * 0.65, roll() * 3);

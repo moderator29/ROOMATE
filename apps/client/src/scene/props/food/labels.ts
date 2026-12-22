@@ -39,7 +39,8 @@ export function labelSheet(): CanvasTexture | null {
   const page = document.createElement('canvas');
   page.width = SIDE;
   page.height = SIDE;
-  pen = page.getContext('2d');
+  /* Kept in memory: small strokes are quicker there, and it is read back to be sent. */
+  pen = page.getContext('2d', { willReadFrequently: true });
   texture = new CanvasTexture(page);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;

@@ -4431,3 +4431,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Given means written once.** `Purse.give` no longer throws when the second write has to wait: the coins are owed, tried again two seconds later, and paid when the giver next turns up. It throws only when nothing was written, so "nothing moved" is always true when it is said.
 - **The room says who pays for chores** (`choresLive` in its state), as `household.live` says who pays the day. The device's day watch follows both by one rule (`dayPay` in `dayRecap.ts`). Before it, `PURSE_SERVER_CHORES=1` paid each watched chore 45 Coin on the server and 45 more on the device (`tools/net/oneChoreWage.test.ts`, all four settings of the two switches). The switch stays off until chores send holds.
 - **No answer to a claim is a no.** `holds.claim` answers `null` only when there is no room at all; a room that does not answer in time is `{ ok: false, code: 'no-answer' }`, and a yes that arrives late is handed back.
+
+- **Ears and tails move in the shader** (corrects "ears and tail on their own bones" above): all 20 raccoons, near, far and crowd, have 28 joints and no ear or tail bone. One shared bend, written by the walk lane, trails the tail when he moves and lays it beside him when he sits. The approved models are not re-rigged.
+- **Outdoors has its own framing**, as data per kind of place: a lower camera with the horizon about 35 to 40 percent from the top, settling along the street. Rooms keep theirs. The player's own drag always wins.
+- **Turning back on himself** he brakes, plants, then swings round (`MOVEMENT.pivot`); the speeds do not change.
+- **Coin gifts between players are hidden, not refused,** while sending Coin is off.

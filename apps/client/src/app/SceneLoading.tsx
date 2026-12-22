@@ -49,6 +49,7 @@ export function SceneLoading({ measured = false, onReload }: SceneLoadingProps):
         <span className={styles.track} aria-hidden="true">
           <span
             className={cx(measured ? styles.fill : styles.run)}
+            data-working={measured ? undefined : ''}
             style={measured ? { transform: `scaleX(${fraction.toFixed(3)})` } : undefined}
           />
         </span>

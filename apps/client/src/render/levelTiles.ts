@@ -16,6 +16,8 @@ export interface LevelTile {
   readonly near: BufferGeometry;
   /** The same as `near` for a tile that never changes. */
   readonly far: BufferGeometry;
+  /** What is left of it down the street, past `BEYOND_M`: `far` without its smallest parts. Null for nothing. */
+  readonly beyond?: BufferGeometry | null;
 }
 
 /** Something small that is only there from near to: null from far. */
@@ -28,6 +30,8 @@ export interface NearTile {
 const NEAR_M = 14;
 /** And how much further before it goes plain again, so an edge never flickers. */
 const SLACK_M = 3;
+/** Past this, metres, a hand's breadth is one point across on a phone: a tile is drawn without such parts. */
+const BEYOND_M = 50;
 
 /** Two cuts of the same ground, matched by where in the grid each tile was cut. */
 export function pairTiles(
@@ -40,48 +44,62 @@ export function pairTiles(
   return near.map((tile) => ({ near: tile, far: plain.get(keyOf(tile)) ?? tile }));
 }
 
-/** One tile in the batch: where it is, and what of it shows from near and from far. */
+/** One tile in the batch: where it is, and what of it shows, from the nearest level out. */
 interface Placed {
   readonly box: Box3;
-  readonly near: number;
-  readonly far: number | null;
-  full: boolean;
+  readonly levels: readonly (number | null)[];
+  level: number;
 }
 
 export class LevelBatch {
   readonly mesh: BatchedMesh;
   /** The tiles that change with distance. */
   private readonly placed: readonly Placed[];
+  /** How far each level but the last goes, metres. */
+  private readonly reach: readonly number[];
 
   constructor(
     tiles: readonly (LevelTile | NearTile)[],
     material: Material,
-    private readonly nearM: number = NEAR_M,
+    nearM: number = NEAR_M,
   ) {
+    this.reach = [nearM, BEYOND_M];
     const pieces: BufferGeometry[] = [];
-    const changing = tiles.flatMap(({ near, far }): Placed[] => {
-      const at = pieces.push(near) - 1;
-      if (far === near) return [];
+    const put = (piece: BufferGeometry | null): number | null =>
+      piece === null ? null : pieces.push(piece) - 1;
+    this.placed = tiles.flatMap((tile): Placed[] => {
+      const { near, far } = tile;
+      const beyond = 'beyond' in tile ? tile.beyond : undefined;
+      const levels = [put(near)];
+      if (far !== near || beyond !== undefined)
+        levels.push(far === near ? (levels[0] ?? null) : put(far));
+      if (beyond !== undefined) levels.push(put(beyond));
+      if (levels.length === 1) return [];
       near.computeBoundingBox();
       const box = near.boundingBox?.clone() ?? new Box3(new Vector3(), new Vector3());
-      return [{ box, near: at, far: far === null ? null : pieces.push(far) - 1, full: false }];
+      return [{ box, levels, level: levels.length - 1 }];
     });
     this.mesh = batchTiles(pieces, material);
-    this.placed = changing;
-    for (const { near } of changing) this.mesh.setVisibleAt(near, false);
+    for (const { levels, level } of this.placed)
+      for (const id of levels) if (id !== null) this.mesh.setVisibleAt(id, id === levels[level]);
   }
 
   /** Shows each tile at the level the camera's place asks for. */
   look(x: number, z: number): void {
     for (const tile of this.placed) {
-      const { box } = tile;
+      const { box, levels } = tile;
       const dx = Math.max(box.min.x - x, 0, x - box.max.x);
       const dz = Math.max(box.min.z - z, 0, z - box.max.z);
-      const near = Math.hypot(dx, dz) < this.nearM + (tile.full ? SLACK_M : 0);
-      if (near === tile.full) continue;
-      tile.full = near;
-      this.mesh.setVisibleAt(tile.near, near);
-      if (tile.far !== null) this.mesh.setVisibleAt(tile.far, !near);
+      const away = Math.hypot(dx, dz);
+      let level = levels.length - 1;
+      while (level > 0 && away < (this.reach[level - 1] ?? 0) + (tile.level < level ? SLACK_M : 0))
+        level -= 1;
+      if (level === tile.level) continue;
+      const [was, now] = [levels[tile.level] ?? null, levels[level] ?? null];
+      tile.level = level;
+      if (was === now) continue;
+      if (was !== null) this.mesh.setVisibleAt(was, false);
+      if (now !== null) this.mesh.setVisibleAt(now, true);
     }
   }
 

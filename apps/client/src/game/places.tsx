@@ -68,7 +68,6 @@ export const KerbTravellers = from(async () => (await airport()).KerbTravellers)
 export const OvernightPeople = from(async () => (await overnight()).OvernightPeople);
 export const OvernightPlanting = from(async () => (await overnight()).OvernightPlanting);
 export const OvernightVisit = from(async () => (await overnight()).OvernightVisit);
-export const OvernightLiftRide = from(async () => (await overnight()).OvernightLiftRide);
 
 export const CommercePlace = from(
   async () => (await loadChunk(() => import('../world/commerce/CommercePlace.tsx'))).CommercePlace,

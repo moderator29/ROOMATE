@@ -121,7 +121,6 @@ import {
   FlightBoards,
   KerbTravellers,
   MendVisit,
-  OvernightLiftRide,
   OvernightPeople,
   OvernightPlanting,
   OvernightVisit,
@@ -134,6 +133,7 @@ import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
 import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { useStay } from '../state/stay.ts';
+import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { landingFor } from '../world/place/arrive.ts';
@@ -931,20 +931,12 @@ export function FlatGame({
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
-        {inOvernight || liftRiding ? (
-          <Suspense fallback={null}>
-            <OvernightLiftRide
-              onArrive={(portal) => {
-                /* The ride was the wait; stepping out is a door's beat. */
-                take(
-                  { ...portal, seconds: PORTAL_TIMING.door },
-                  performance.now(),
-                  landingFor(portal),
-                );
-              }}
-            />
-          </Suspense>
-        ) : null}
+        <OvernightLiftRide
+          onArrive={(portal) => {
+            /* The ride was the wait; stepping out is a door's beat. */
+            take({ ...portal, seconds: PORTAL_TIMING.door }, performance.now(), landingFor(portal));
+          }}
+        />
         {atCounter === null && !driving ? (
           <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
         ) : null}

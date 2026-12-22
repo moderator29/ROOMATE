@@ -263,8 +263,8 @@ Checked against: base at `0d5c523a` for sections A to K and `52d140b9` for secti
 | A-185 | "I sent a bug on in few days ago too" (the car, L3)                                                                                       | world  | in progress | Taken to be `docs/refs/founder-bugs/2026-12-15/` (a van through a raccoon). `7dc18b24` on base (marked work in progress): no car is put down on somebody. `0a743566` on `d21-bodies`, not merged: a real raccoon on the crossing page | bodies      |
 | A-186 | "start a recommendations agents to start looking for little things big things" (L3)                                                       | team   | in progress | `docs/recommendations/` on base holds a list per area and per lane. No standing recommendations agent is named in `docs/team/REGISTER.md`                                                                                             | coordinator |
 | A-187 | "make more chaos and fun and the flow" (L3)                                                                                               | comedy | not started | `docs/founder/COMEDY-LIBRARY.md` is the source; no comedy work found since 22 December. No lane owns comedy                                                                                                                           | none        |
-| A-188 | "I don't want to see any room in this looks ... make rooms very huge different rooms quality furnishings ... 1.2/10" (L4, with a picture) | world  | not started | Picture `docs/refs/chat-prompts/img/2026-12-22-rooms-1-2-of-10.png`. The bed and windows rebuilt on `t22-world` (`096ddabf`, `6b911742`) predate the message and are not a rebuild of the rooms                                       | world       |
-| A-189 | "no area in game or place in game should have this looks" (L4)                                                                            | world  | not started | No check exists that holds other rooms to a bar. The world audit on `t22-world` is the nearest thing                                                                                                                                  | world       |
+| A-188 | "I don't want to see any room in this looks ... make rooms very huge different rooms quality furnishings ... 1.2/10" (L4, with a picture) | world  | in progress | Plan with metres, moods, flows and raccoon-scale sizes: `docs/design/LOFT-3B-PLAN.md` on `t22-world`. Nothing built yet; the old flat is untouched                                                                                    | world       |
+| A-189 | "no area in game or place in game should have this looks" (L4)                                                                            | world  | in progress | Same plan, section 1: wall treatments and ceiling height become kit features for every home. No check holds other rooms to a bar yet                                                                                                  | world       |
 | A-190 | "not only homes but roads malls new areas train beach etc many many of them are 2/10 I need 8-9/10" (L5)                                  | world  | not started | Nothing since the message. Fern Close (`a1e55700` on `t22-world`) is the one new street and is not merged                                                                                                                             | world       |
 
 ## Count by status
@@ -273,8 +273,8 @@ Checked against: base at `0d5c523a` for sections A to K and `52d140b9` for secti
 | ------------- | ---- |
 | done on base  | 28   |
 | done on lane  | 14   |
-| in progress   | 85   |
-| not started   | 52   |
+| in progress   | 87   |
+| not started   | 50   |
 | needs founder | 5    |
 | unverified    | 6    |
 | Total         | 190  |

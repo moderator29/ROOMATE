@@ -1,62 +1,44 @@
-/* Seven again: words on the sunrise, and a pair of doors the height of the screen. */
+/* Seven again: a pair of doors as big as the screen, and the street behind. */
 
 .final {
   position: relative;
-  height: 190svh;
+  height: 220svh;
 }
 
 .stage {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  height: 100svh;
-  overflow: hidden;
+  perspective: 1600px;
 }
 
-.words {
-  align-self: center;
-  padding: 40px clamp(24px, 3vw, 64px) 90px max(var(--site-gutter), env(safe-area-inset-left, 0px));
-}
-
-.head {
-  margin-bottom: clamp(24px, 3vw, 48px);
-}
-
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.keys button {
-  min-height: clamp(68px, 6vw, 96px);
-}
-
-.doorway {
-  position: relative;
-  overflow: hidden;
-  background: var(--site-sunrise-shade);
-  perspective: 1800px;
-}
-
-.picture {
+.outside {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 42% 50%;
+}
+
+/* The next day's sun is lower and warmer than yesterday's. */
+.light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--site-sunrise-shade), var(--site-sunrise) 34%, transparent 78%);
+  opacity: 0.88;
+}
+
+/* The dock has its whole height here, so the words stand above it. */
+.stage .words {
+  bottom: var(--site-dock);
+}
+
+.create {
+  min-height: 56px;
 }
 
 .left,
 .right {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: -1px;
+  bottom: -1px;
   display: flex;
   align-items: center;
-  width: 50.1%;
+  width: calc(50% + 0.5px);
   background: var(--site-evening);
   color: var(--site-gold);
   backface-visibility: hidden;
@@ -65,7 +47,7 @@
 .left {
   left: 0;
   justify-content: flex-end;
-  box-shadow: inset -3px 0 0 var(--site-night-1);
+  box-shadow: inset -4px 0 0 var(--site-night-1);
   transform-origin: 0 50%;
 }
 
@@ -76,64 +58,45 @@
 
 .left b,
 .right b {
-  font-size: min(24vw, 52svh);
+  font-size: min(46vw, 92svh);
   font-stretch: var(--site-wide);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.06em;
 }
 
-@media (max-aspect-ratio: 1/1) {
-  .stage {
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr);
+@media (max-aspect-ratio: 3/5) {
+  .create {
+    flex: none;
+    min-height: 64px;
+    padding: 0 16px;
   }
 
-  .doorway {
-    order: -1;
-  }
-
-  .words {
-    padding: 24px var(--site-gutter) calc(96px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .play {
-    flex: 1 0 100%;
-  }
-
-  .keys button {
+  .stage .play {
     flex: 1;
-    min-height: 52px;
+    width: auto;
   }
 
-  .picture {
-    object-position: 50% 78%;
-  }
-
-  .left b,
-  .right b {
-    font-size: 40vw;
+  .stage .keys {
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
-  .words {
-    padding-top: 12px;
-    padding-bottom: 76px;
-  }
-
-  .head {
-    margin-bottom: 14px;
-  }
-
-  .keys button,
-  .play {
-    min-height: 52px;
+@media (max-aspect-ratio: 1/1) {
+  .left b,
+  .right b {
+    font-size: 62vw;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .final {
     height: auto;
+  }
+
+  .left,
+  .right {
+    display: none;
   }
 }

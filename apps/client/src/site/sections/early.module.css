@@ -136,6 +136,7 @@ button.row {
   padding: 0 28px;
   border-radius: var(--site-r);
   background: var(--site-ink);
+  text-align: center;
   color: var(--site-snow);
   font-size: 1.125rem;
   font-weight: 750;

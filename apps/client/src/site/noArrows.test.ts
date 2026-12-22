@@ -8,7 +8,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = new URL('.', import.meta.url).pathname;
-const BANNED = /\bArrow(?:Right|UpRight|Left|UpLeft|BigRight)\b|CircleArrow|ArrowRightCircle/;
+/* A quoted name is a key on the keyboard, not an icon. */
+const BANNED =
+  /(?<!['"])\bArrow(?:Right|UpRight|Left|UpLeft|BigRight)\b|CircleArrow|ArrowRightCircle/;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

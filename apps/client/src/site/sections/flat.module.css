@@ -45,15 +45,26 @@
 
 /* The glazing bars stay in front of the room. */
 .glass {
+  isolation: isolate;
   background:
     linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 50% / 3.4% 100% no-repeat,
     linear-gradient(var(--site-plaster), var(--site-plaster)) 50% 36% / 100% 3% no-repeat;
 }
 
+.glass::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--site-ink);
+  opacity: var(--dark, 0);
+}
+
 /* Painted straight on the wall, so it goes past the reader's shoulder. */
 .paint {
   position: absolute;
-  top: 24%;
+  top: 26%;
+  color: var(--site-snow);
   left: calc(max(0px, (var(--w) - 100cqw) * 0.62) + var(--site-gutter));
   width: 38cqw;
 }
@@ -133,7 +144,7 @@
 
 .line {
   position: absolute;
-  bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--site-dock) + 6px);
   left: var(--site-gutter);
   max-width: min(36rem, 100cqw - 2 * var(--site-gutter));
   padding: 18px 22px;
@@ -241,6 +252,7 @@
     position: static;
     width: auto;
     padding: 120px var(--site-gutter) 48px;
+    color: var(--site-ink);
   }
 
   .room {

@@ -82,6 +82,19 @@
   margin-right: -12px;
 }
 
+/* On a wide screen the walls stand behind these two, so they get a tab of snow. */
+@media (min-aspect-ratio: 1/1) {
+  .over .actions {
+    padding: 0 6px;
+    border-radius: var(--site-r);
+    background: var(--site-snow);
+  }
+
+  .over .menu {
+    margin-right: 0;
+  }
+}
+
 @media (hover: hover) {
   .text:hover,
   .menu:hover {

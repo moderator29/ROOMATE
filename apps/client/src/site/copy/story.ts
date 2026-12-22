@@ -42,27 +42,30 @@ export const FLAT = {
 /** The weekly rent on the flat. `story.test.ts` holds it to `ECONOMY`. */
 export const RENT_COINS = 1200;
 
+/** One rent jar, and nobody but the player reaching for it: how the game works. */
 export const TOGETHER = {
   title: 'Rent is due. Who has it?',
-  lede: 'Bring real friends into the flat and split a 1200 coin week. Tap one to send them home.',
-  friendsLabel: 'Who is home on rent day',
+  lede: '1200 coins, every seven days. Tap a flatmate to ask for their share.',
+  friendsLabel: 'Ask a flatmate for the rent',
   friends: [
-    { id: 'bosslady', name: 'The Boss Lady' },
-    { id: 'freeloader', name: 'The Freeloader' },
-    { id: 'boss', name: 'The Boss' },
-    { id: 'nightowl', name: 'The Night Owl' },
+    {
+      id: 'bosslady',
+      name: 'The Boss Lady',
+      excuse: '“I manage the rent. I do not pay the rent.”',
+    },
+    { id: 'freeloader', name: 'The Freeloader', excuse: '“I paid last week. In spirit.”' },
+    { id: 'boss', name: 'The Boss', excuse: '“Send me an invoice. To my other address.”' },
+    {
+      id: 'nightowl',
+      name: 'The Night Owl',
+      excuse: '“It is six in the evening. I just woke up.”',
+    },
   ],
+  theory: 'Five of you in one flat. It is a lovely theory.',
   each: 'coins each',
-  nobody: 'coins, and nobody home',
-  /** By how many are home, none first. */
-  verdicts: [
-    'Nobody home. The landlord knocks anyway.',
-    'Just you. Peaceful. Expensive.',
-    'Two of you. One does the dishes. Not that one.',
-    'Three of you. Every argument has a winner.',
-    'A full flat. Cheapest rent, longest bathroom queue.',
-  ],
-  invite: 'Make an account to invite friends',
+  yours: 'coins, all yours',
+  alone: 'So it is you. It is always you.',
+  invite: 'Make an account, add a real friend',
 } as const;
 
 export interface RoadmapItem {
@@ -134,7 +137,7 @@ export const COMING = {
     {
       id: 'cars',
       title: 'Cars with makers and plates',
-      body: 'A showroom on Motor Row, keys, and a car that drives the city.',
+      body: 'Buy one on Motor Row, find it in your garage and drive it.',
       status: 'available',
     },
     {
@@ -224,12 +227,20 @@ export const EARLY = {
 export const FAQ_BLOCK = {
   title: 'Questions people ask at 3am',
   all: 'Read every answer',
+  shelves: 'Whose shelf is whose',
+  shelf: [
+    { id: 'lady', label: 'BOSS LADY. Hands off.', food: ['milk', 'tub', 'tub'] },
+    { id: 'free', label: 'Freeloader (all of it)', food: ['pizza', 'jar'] },
+    { id: 'owl', label: 'Night Owl', food: ['can', 'can', 'can'] },
+    { id: 'you', label: 'You', food: [] },
+  ],
 } as const;
 
 export const FINAL = {
-  title: 'New day. Your turn.',
-  lede: 'Free in your browser. Phone, tablet or computer.',
+  title: 'Your turn.',
+  turn: 'New day. Same street.',
+  lede: 'They ate it again. Come and do something about it.',
   play: 'Play now',
   create: 'Create account',
-  sceneLabel: 'Four raccoons on the step of No. 14, looking at you',
+  sceneLabel: 'The four flatmates in the snow outside, looking at you',
 } as const;

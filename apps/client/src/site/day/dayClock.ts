@@ -89,6 +89,18 @@ export function goToTime(minutes: number): void {
   window.scrollTo({ top: scrollAt(marks, minutes), behavior: 'instant' });
 }
 
+/** The stop before or after a scroll position, or null at either end of the day. */
+export function stopFrom(marks: readonly Mark[], y: number, way: 1 | -1): Mark | null {
+  const all = way === 1 ? marks : [...marks].reverse();
+  return all.find((mark) => (way === 1 ? mark.top > y + 2 : mark.top < y - 2)) ?? null;
+}
+
+/** Moves the page one stop on or back, for the arrow keys. */
+export function goToStop(way: 1 | -1): void {
+  const next = stopFrom(marks, window.scrollY, way);
+  if (next !== null) window.scrollTo({ top: Math.ceil(next.top), behavior: 'instant' });
+}
+
 export function startDay(): () => void {
   let frame = 0;
   const onScroll = (): void => {

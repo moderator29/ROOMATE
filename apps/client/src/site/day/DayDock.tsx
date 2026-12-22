@@ -14,13 +14,21 @@ import { useSiteAccount } from '../account/siteAccount.ts';
 import { NAV, STOPS } from '../copy/landing.ts';
 import { setMenu } from '../landing/menuStore.ts';
 import { PlayKey } from '../PlayKey.tsx';
-import { clockText, DAY_END, DAY_START, goToTime, startDay, useDay } from './dayClock.ts';
+import { clockText, DAY_END, DAY_START, goToStop, goToTime, startDay, useDay } from './dayClock.ts';
 import styles from './dayDock.module.css';
 
 const LENGTH = DAY_END - DAY_START;
 /** Between these the page is dark, so the dock turns light. */
 const DARK = 19 * 60 + 30;
 const LIGHT = 30 * 60 + 30;
+
+/** An arrow is a whole stop: five minutes at a time would take all day. */
+const WAYS: ReadonlyMap<string, 1 | -1> = new Map([
+  ['ArrowRight', 1],
+  ['ArrowUp', 1],
+  ['ArrowLeft', -1],
+  ['ArrowDown', -1],
+]);
 
 export function DayDock(): React.JSX.Element {
   const minutes = useDay((s) => s.minutes);
@@ -89,6 +97,12 @@ export function DayDock(): React.JSX.Element {
           value={minutes}
           aria-label={NAV.dial}
           aria-valuetext={`${clockText(minutes)}, ${label}`}
+          onKeyDown={(event) => {
+            const way = WAYS.get(event.key);
+            if (way === undefined) return;
+            event.preventDefault();
+            goToStop(way);
+          }}
           onChange={(event) => {
             goToTime(Number(event.target.value));
           }}

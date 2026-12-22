@@ -31,14 +31,18 @@ export function Hero(): React.JSX.Element {
   const front = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
-  useScene(section, (p) => {
-    const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
-    if (back.current !== null) back.current.style.transform = near;
-    if (front.current !== null) front.current.style.transform = near;
-    if (title.current !== null) {
-      title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
-    }
-  });
+  useScene(
+    section,
+    (p) => {
+      const near = `scale(${(1 + p * 0.14).toFixed(4)})`;
+      if (back.current !== null) back.current.style.transform = near;
+      if (front.current !== null) front.current.style.transform = near;
+      if (title.current !== null) {
+        title.current.style.transform = `translate3d(0, ${(p * 60).toFixed(2)}%, 0)`;
+      }
+    },
+    0,
+  );
 
   return (
     <section
@@ -48,26 +52,28 @@ export function Hero(): React.JSX.Element {
       aria-labelledby="hero-title"
       data-testid="site-hero"
     >
-      <div className={cx(scene.stage, styles.stage)}>
+      <div className={cx(scene.stage, styles.stage)} data-scene="">
         <div ref={back} className={cx(scene.box, styles.box)}>
           <TwoWay picture={HERO_SCENE} alt="" className={scene.picture} first />
         </div>
         <span className={styles.dawn} aria-hidden="true" />
 
-        <h1
-          id="hero-title"
-          ref={title}
-          className={styles.title}
-          aria-label={HERO.headline.join(' ')}
-        >
-          {HERO.headline.map((word, index) => (
-            <span key={word} className={styles.word} aria-hidden="true">
-              <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
-                {word}
+        <div className={cx(scene.box, styles.box, styles.sky)}>
+          <h1
+            id="hero-title"
+            ref={title}
+            className={styles.title}
+            aria-label={HERO.headline.join(' ')}
+          >
+            {HERO.headline.map((word, index) => (
+              <span key={word} className={styles.word} aria-hidden="true">
+                <span className={styles.wordInner} style={vars({ '--i': String(index) })}>
+                  {word}
+                </span>
               </span>
-            </span>
-          ))}
-        </h1>
+            ))}
+          </h1>
+        </div>
 
         <div
           ref={front}

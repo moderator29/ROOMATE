@@ -175,6 +175,8 @@
   --site-t-caption: 0.875rem;
   --site-gutter: clamp(20px, 4.2vw, 88px);
   --site-max: 1760px;
+  /* The dock's height and its air. No content may rest inside it. */
+  --site-dock: calc(96px + env(safe-area-inset-bottom, 0px));
   --site-section: clamp(104px, 14vw, 240px);
   --site-r: 10px;
   --site-r-lg: 24px;

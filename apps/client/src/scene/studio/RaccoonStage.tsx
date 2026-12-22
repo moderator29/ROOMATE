@@ -487,7 +487,9 @@ export function RaccoonStage({
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing headroom={headroom} onFramed={onFramed} />
       <Studio settle={settle} set={set} />
+      {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
       <Model
+        key={characterId}
         characterId={characterId}
         url={model}
         animated={animated}

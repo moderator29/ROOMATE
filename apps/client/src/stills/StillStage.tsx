@@ -7,7 +7,8 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { REST } from '@roomate/content';
+import { FLAT_3B, GLASSHOUSE, REST } from '@roomate/content';
+import { restFrameFor, type RestFrame } from '@roomate/sim';
 import {
   Bone,
   FogExp2,
@@ -138,6 +139,24 @@ function boxOf(root: Object3D, camera: Camera): [number, number, number, number]
   return box;
 }
 
+/** Where he sits: the game's own seat when the spec names one, else a bare height. */
+function restOf({ on, seat, x, z, facing }: StillActor): RestFrame | null {
+  if (on !== undefined) {
+    const home = on.home === 'flat' ? FLAT_3B : GLASSHOUSE;
+    const thing = home.objects.find((one) => one.id === on.thing);
+    const frame = thing === undefined ? undefined : restFrameFor(thing, 'sit', on.seat);
+    if (frame === undefined) throw new Error(`no seat ${on.thing} in the ${on.home}`);
+    return frame;
+  }
+  if (seat === undefined) return null;
+  return {
+    origin: { x, y: Math.max(0, seat - REST.sitSink), z },
+    head: { x, z },
+    facing: (facing * Math.PI) / 180,
+    pose: 'sit',
+  };
+}
+
 function Actor({
   actor,
   outdoor,
@@ -152,24 +171,17 @@ function Actor({
   );
   useEffect(() => {
     const m = motion.current;
+    const rest = restOf(actor);
     m.x = actor.x;
     m.z = actor.z;
-    m.facing = (actor.facing * Math.PI) / 180;
+    m.facing = rest?.facing ?? (actor.facing * Math.PI) / 180;
     m.speed = actor.speed ?? 0;
-    m.action = actor.action ?? null;
+    m.action = actor.action ?? (actor.on === undefined ? null : 'sit');
     m.clip = actor.clip ?? null;
     m.expression = actor.face ?? null;
     m.talk = actor.talk ?? 0;
     m.held = actor.held ?? null;
-    m.rest =
-      actor.seat === undefined
-        ? null
-        : {
-            origin: { x: actor.x, y: Math.max(0, actor.seat - REST.sitSink), z: actor.z },
-            head: { x: actor.x, z: actor.z },
-            facing: m.facing,
-            pose: 'sit',
-          };
+    m.rest = rest;
     m.lookAt =
       actor.look === undefined ? null : { x: actor.look[0], y: actor.look[1], z: actor.look[2] };
   }, [actor, motion]);
@@ -221,6 +233,15 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      tally: () => {
+        let arrived = 0;
+        for (const one of cast.current?.children ?? []) {
+          let skinned = false;
+          one.traverse((node) => (skinned ||= node instanceof SkinnedMesh));
+          if (skinned) arrived += 1;
+        }
+        return { programs: gl.info.programs?.length ?? 0, cast: arrived };
+      },
       parts: () =>
         scene.children.map((child) => {
           let meshes = 0;
@@ -271,13 +292,17 @@ export function StillStage(): React.JSX.Element {
   });
   /* After the street has set its own sky and air for the frame, before the frame is drawn. */
   const fill = useRef<PointLight>(null);
-  useFrame(({ camera: lens }) => {
+  useFrame(({ camera: lens, internal }) => {
     const { sky, haze, fill: bounce } = spec.light ?? {};
     if (sky !== undefined) scene.backgroundIntensity = sky;
     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
-    if (fill.current === null) return;
-    fill.current.intensity = bounce ?? 0;
-    fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
+    if (fill.current !== null) {
+      fill.current.intensity = bounce ?? 0;
+      fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
+    }
+    /* A callback with a place in the queue stops the canvas drawing itself. Where
+       the page has no post effects to draw it instead, that falls to this one. */
+    if (internal.priority === 1) gl.render(scene, lens);
   }, 0.5);
   return (
     <CharacterEnvIntensity

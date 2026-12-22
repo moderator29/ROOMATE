@@ -84,28 +84,28 @@ The floor in that shop: `packages/content/src/palette.ts`, `FLOOR.boardRun` is 1
 
 Six to ten chosen things a front, on blocks before a dark board under a strip of light: `GOODS_WINDOWS` in `props/goodsWindows.ts`, built by `goods/window.ts`. One list for each side of the door.
 
-| Name                | Shop              | Triangles from the pavement | In full, at the glass |
-| ------------------- | ----------------- | --------------------------- | --------------------- |
-| `fullbar`           | Fullbar           | 2,112                       | 12,112                |
-| `callbox`           | Callbox           | 1,390                       | 8,904                 |
-| `late-bloom`        | Late Bloom        | 2,257                       | 13,476                |
-| `tumble-box`        | Tumble Box        | 2,041                       | 10,499                |
-| `well-kept`         | Well Kept         | 1,154                       | 7,130                 |
-| `velvet-hour`       | Velvet Hour       | 1,248                       | 5,932                 |
-| `dog-ear-books`     | Dog-Ear Books     | 1,562                       | 7,662                 |
-| `still-open`        | Still Open        | 1,532                       | 8,372                 |
-| `aisle-nine`        | Aisle Nine        | 2,132                       | 13,052                |
-| `nestwell`          | Nestwell          | 1,895                       | 11,072                |
-| `late-shelf`        | The Late Shelf    | 1,375                       | 8,838                 |
-| `half-moon-books`   | Half Moon Books   | 1,484                       | 7,710                 |
-| `thimble-and-twine` | Thimble and Twine | 976                         | 8,018                 |
-| `second-thread`     | Second Thread     | 1,573                       | 9,634                 |
-| `penny-loaf`        | Penny Loaf        | 1,586                       | 8,362                 |
-| `copper-kettle`     | The Copper Kettle | 2,357                       | 11,942                |
+| Name                | Shop              | Triangles from the pavement | He is at the glass |
+| ------------------- | ----------------- | --------------------------- | ------------------ |
+| `fullbar`           | Fullbar           | 2,088                       | 6,626              |
+| `callbox`           | Callbox           | 1,296                       | 4,272              |
+| `late-bloom`        | Late Bloom        | 2,257                       | 7,058              |
+| `tumble-box`        | Tumble Box        | 2,041                       | 6,725              |
+| `well-kept`         | Well Kept         | 1,154                       | 4,270              |
+| `velvet-hour`       | Velvet Hour       | 1,248                       | 3,374              |
+| `dog-ear-books`     | Dog-Ear Books     | 1,562                       | 3,630              |
+| `still-open`        | Still Open        | 1,532                       | 3,402              |
+| `aisle-nine`        | Aisle Nine        | 2,132                       | 5,928              |
+| `nestwell`          | Nestwell          | 1,895                       | 6,272              |
+| `late-shelf`        | The Late Shelf    | 1,375                       | 4,246              |
+| `half-moon-books`   | Half Moon Books   | 1,484                       | 4,554              |
+| `thimble-and-twine` | Thimble and Twine | 976                         | 3,828              |
+| `second-thread`     | Second Thread     | 1,573                       | 5,034              |
+| `penny-loaf`        | Penny Loaf        | 1,508                       | 5,814              |
+| `copper-kettle`     | The Copper Kettle | 2,357                       | 6,967              |
 
 Nothing for Glint Case, Off The Rail and Mirror Test: these goods hold no jewellery and no dresses.
 
-**Drawn for you.** Hand every front of a floor to `GoodsWindows` at once: three calls for all of them (painted things, printed labels, light strips), and the one front he stands at (3.2 m) is swapped for the full models, which adds up to five calls while he is there. `at` is the middle of the doorway on the floor, `turn` 0 faces +z, `aside` is from there to the middle of each side's glass (Glasswharf: 2.35 for a 7.5 m front). Fetch it late, as `GoodsBays` above.
+**Drawn for you.** Hand every front of a floor to `GoodsWindows` at once: three calls for all of them (painted things, printed labels, light strips), and at the one front he stands at (3.2 m) the two to four low things nearest the glass are in full: at most 6,000 triangles and two calls more, held by `window.test.ts`. `at` is the middle of the doorway on the floor, `turn` 0 faces +z, `aside` is from there to the middle of each side's glass (Glasswharf: 2.35 for a 7.5 m front). Fetch it late, as `GoodsBays` above.
 
 ```tsx
 const WINDOWS = [{ name: 'callbox', at: [x, floorY, z], turn, aside: 2.35 }] as const;

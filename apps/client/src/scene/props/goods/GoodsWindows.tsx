@@ -1,7 +1,8 @@
 /**
  * The windows of a row of shops, drawn together: one call for the painted
  * things, one for their labels and one for the strips of light, however many
- * shops there are. The one front he is standing at is drawn in full models.
+ * shops there are. At the one front he is standing at, the few things nearest
+ * the glass are in full (`atTheGlass`).
  *
  * A place that merges its own fronts can pour `placedWindow` into that merge
  * instead, and pay for the labels alone.
@@ -81,18 +82,17 @@ export function GoodsWindows({ windows }: GoodsWindowsProps): React.JSX.Element 
     if (next !== close) setClose(next);
   });
   const placed = useMemo(() => windows.map((one) => placedWindow(one)), [windows]);
-  const far = useMemo(
-    () => paintParts(placed.filter((_, i) => i !== close).flat()),
-    [placed, close],
+  /* One merge with that front's few in it, so they cost the shine and the glass and no more. */
+  const meshes = useMemo(
+    () =>
+      paintParts(
+        windows.flatMap((one, i) => (i === close ? placedWindow(one, true) : (placed[i] ?? []))),
+      ),
+    [windows, placed, close],
   );
-  const near = useMemo(() => {
-    const one = windows[close];
-    return one === undefined ? [] : paintParts(placedWindow(one, true));
-  }, [windows, close]);
   return (
     <group ref={group} name="shop-windows">
-      <Meshes meshes={far} />
-      <Meshes meshes={near} />
+      <Meshes meshes={meshes} />
     </group>
   );
 }

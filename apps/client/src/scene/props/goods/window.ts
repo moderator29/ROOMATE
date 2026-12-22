@@ -41,8 +41,32 @@ function wide({ id, turn = 0 }: GoodsShown): number {
 export const windowWidth = (things: readonly GoodsShown[]): number =>
   things.reduce((sum, one) => sum + wide(one), 0) + gap * (things.length - 1) + margin * 2;
 
-/** One side of the door: its foot at the origin's middle, facing +z. `near` is the full models. */
-export function windowParts(things: readonly GoodsShown[], back: GoodsTone, near = false): Part[] {
+const NONE: ReadonlySet<GoodsShown> = new Set();
+
+/**
+ * What a raccoon with his nose to the glass sees in full: the two to four low
+ * things nearest it, as far as `GOODS_WINDOW.full` triangles go. The rest are
+ * behind them and stay light.
+ */
+export function atTheGlass(name: GoodsWindowName): ReadonlySet<GoodsShown> {
+  const chosen = new Set<GoodsShown>();
+  let left: number = GOODS_WINDOW.full.triangles;
+  const shown: readonly GoodsShown[] = GOODS_WINDOWS[name].flat();
+  for (const one of shown.filter(({ on }) => on <= 0.14)) {
+    const cost = GOODS_PROPS[one.id].triangles;
+    if (chosen.size === GOODS_WINDOW.full.things || cost > left) continue;
+    chosen.add(one);
+    left -= cost;
+  }
+  return chosen;
+}
+
+/** One side of the door: its foot at the origin's middle, facing +z. `full` is what is built in full. */
+export function windowParts(
+  things: readonly GoodsShown[],
+  back: GoodsTone,
+  full: ReadonlySet<GoodsShown> = NONE,
+): Part[] {
   const width = windowWidth(things);
   const parts: Part[] = [
     box(T.charcoal, [0, plinth / 2, 0], [width, plinth, depth]),
@@ -55,18 +79,22 @@ export function windowParts(things: readonly GoodsShown[], back: GoodsTone, near
   let x = -width / 2 + margin;
   for (const one of things) {
     const room = wide(one);
-    const at: Vec3 = [x + room / 2, plinth + one.on, 0.02];
+    const { depth: thick } = GOODS_PROPS[one.id];
+    /* The low things stand nearest the glass, the high ones behind them. */
+    const reach = Math.min(0.1 - one.on * 0.4, depth / 2 - thick / 2 - 0.03);
+    const at: Vec3 = [x + room / 2, plinth + one.on, reach];
     x += room + gap;
+    const fine = full.has(one);
     if (one.on > 0) {
-      const deep = Math.min(depth - 0.06, GOODS_PROPS[one.id].depth + 0.05);
+      const deep = Math.min(depth - 0.06, thick + 0.05);
       parts.push(box(T.taupe, [at[0], plinth + one.on / 2, at[2]], [room + 0.03, one.on, deep]));
     }
-    for (const { surface, colour, shape } of goodsPieces(one.id, near, 0)) {
+    for (const { surface, colour, shape } of goodsPieces(one.id, fine, 0)) {
       parts.push({
         shape: { form: 'made', geometry: shape },
         colour,
         /* Far off, a shine is a colour: one surface less for every front. */
-        surface: near || surface === 'goods-print' ? surface : 'solid',
+        surface: fine || surface === 'goods-print' ? surface : 'solid',
         at,
         turn: [0, one.turn ?? 0, 0],
       });
@@ -84,12 +112,13 @@ export interface PlacedWindow {
   readonly aside: number;
 }
 
-/** Both sides, placed, to pour into the front's own merge (`paintParts`). */
+/** Both sides, placed (`near`: he is at the glass), to pour into the front's own merge (`paintParts`). */
 export function placedWindow({ name, at, turn, aside }: PlacedWindow, near = false): PlacedPart[] {
   const front = composeMatrix(at, [0, turn, 0]);
+  const full = near ? atTheGlass(name) : NONE;
   return GOODS_WINDOWS[name].flatMap((things, side) =>
     placeParts(
-      windowParts(things, GOODS_WINDOW_BACK[name], near),
+      windowParts(things, GOODS_WINDOW_BACK[name], full),
       front.clone().multiply(composeMatrix([side === 0 ? -aside : aside, 0, 0], [0, 0, 0])),
     ),
   );

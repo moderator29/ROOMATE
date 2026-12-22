@@ -32,6 +32,8 @@ export const GOODS_WINDOW = {
   gap: 0.09,
   /** How far each side of the plinth reaches past the things on it. */
   margin: 0.08,
+  /** The most that is drawn in full at the front he stands at. */
+  full: { things: 4, triangles: 6_000 },
 } as const;
 
 const on =

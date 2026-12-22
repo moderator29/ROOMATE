@@ -7,7 +7,7 @@ import {
 } from '@roomate/content';
 import { paintParts } from '../shapes.tsx';
 import { frontAt } from './GoodsWindows.tsx';
-import { type PlacedWindow, placedWindow, windowWidth } from './window.ts';
+import { atTheGlass, type PlacedWindow, placedWindow, windowWidth } from './window.ts';
 
 /** Glass each side of the door, in metres, and the triangles the front may spend. */
 const FRONTS: Readonly<Record<GoodsWindowName, readonly [glass: number, triangles: number]>> = {
@@ -53,6 +53,16 @@ describe.each(GOODS_WINDOW_NAMES)('the window of %s', (name) => {
   it('keeps to what the front may spend', () => {
     const cost = weigh(paintParts(placedWindow(at(name))));
     expect(cost).toBeLessThanOrEqual(triangles);
+  });
+
+  it('shows two to four of them in full at the glass, for 6,000 triangles and three calls', () => {
+    const full = atTheGlass(name);
+    expect(full.size).toBeGreaterThanOrEqual(2);
+    expect(full.size).toBeLessThanOrEqual(4);
+    const [far, near] = [false, true].map((close) => paintParts(placedWindow(at(name), close)));
+    if (far === undefined || near === undefined) throw new Error('no window');
+    expect(weigh(near) - weigh(far)).toBeLessThanOrEqual(6_000);
+    expect(near.length - far.length).toBeLessThanOrEqual(3);
   });
 });
 

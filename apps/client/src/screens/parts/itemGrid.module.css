@@ -390,15 +390,6 @@
 }
 
 /* The raccoon inside the till card, when the thing being bought is worn. */
-.tryOn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  width: 100%;
-  margin-bottom: var(--s-2);
-}
-
 .tileHead {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

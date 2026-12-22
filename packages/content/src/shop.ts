@@ -93,25 +93,6 @@ export const ITEM_USE_REFUSAL = {
   full: 'No point. You are fine as you are.',
 } as const;
 
-export const SHOP_CATEGORY_LABEL: Readonly<Record<ShopCategory, string>> = {
-  food: 'Food',
-  home: 'Home',
-  style: 'Style',
-  kit: 'Kit',
-  tech: 'Tech',
-  odd: 'Oddities',
-};
-
-/** One line per shelf, so the shop says what it is selling you. */
-export const SHOP_CATEGORY_LINE: Readonly<Record<ShopCategory, string>> = {
-  food: 'Eat now, regret later. Fills the raccoon.',
-  home: 'Things that make the flat less of a crime scene.',
-  style: 'Nobody needs it. Everybody notices it.',
-  kit: 'Tools. They make the chores hurt less.',
-  tech: 'Plugs in, lights up, usually works.',
-  odd: 'Found behind the bins. Priced accordingly.',
-};
-
 /**
  * The corner shop's stock for Gate 1.
  *

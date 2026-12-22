@@ -228,4 +228,27 @@
   .news {
     min-height: 100svh;
   }
+
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .title {
+    font-size: 2.25rem;
+  }
+
+  .item:not([open]) .date b {
+    display: none;
+  }
+
+  /* The open story's picture takes the height the headlines leave. */
+  .story img {
+    height: max(320px, 100svh - 700px);
+    aspect-ratio: auto;
+  }
+
+  .story p {
+    max-width: 38rem;
+  }
 }

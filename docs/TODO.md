@@ -16,8 +16,25 @@ Priority B, connected lifestyle systems:
 
 - [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
 - [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements
-- [ ] Raccoon inventory: every model, rig, clip and garment audited; then the exact list of files the founder needs to send (owner: `motion` with `commerce`)
-- [ ] NPC routines, neighbours, street life with purpose (after `motion`'s action system lands)
+  - [x] One gate for every message; hostile-payload, flood and oversize tests (`gate.test.ts`)
+  - [x] Shared holds in room state; multi-client tests with a killed socket (`holdsRoom.test.ts`)
+  - [x] Poses stopped at walls, a run's pace indoors
+  - [x] Audit `docs/team/backend-audit.md`; contract `docs/team/backend-contract.md`
+  - [x] One server purse behind one small store (memory, files); HTTP and room transport into the same handler (`docs/team/purse-contract.md`)
+  - [x] The buy path is commerce's `buyOnce`, priced by `priceOf`; flat pocket money, tickets, stays and garage on the purse; room-memory purse deleted
+  - [x] Worn outfit on `PlayerState`; wear and take-off intents; purse pushed to its owner
+  - [x] Spin decided by the server; a gift as one write; claim carries the wardrobe (switched off), cap worked out from the wages
+  - [x] Purse migration with row level security and SQL test (repo only; never applied to the hosted project)
+  - [x] Load tool `tools/load`, measured runs, `docs/team/SCALE-PLAN.md`
+  - [ ] Client mirror of the purse and the claim's client half (`commerce`); `claim` and `release` sent by the action system (`motion`); spin screen calls the server
+  - [x] Postgres store adapter behind `PURSE_DATABASE_URL`, tested in CI as a least-privilege role; founder's steps in `docs/DEPLOY.md`
+  - [x] Send-Coin through the purse; the Supabase money path removed from the server
+  - [x] `docs/ARCHITECTURE.md`
+  - [ ] Buy path refuses items without art (waiting for commerce's function name)
+  - [ ] Market stalls and mall brands priced through `priceOf` (commerce extends it)
+  - [ ] Migration that drops the old wallet functions, after commerce deletes the client files that call them
+  - [ ] The door reads `worn` from the purse; proposal for walls and furniture in shared places
+  - [ ] Two processes on this machine behind a switch, measured
 
 Priority C, the world:
 

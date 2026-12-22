@@ -52,7 +52,6 @@ export function useScene(
       },
       { rootMargin: '10% 0px' },
     );
-    step();
     watcher.observe(node);
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask);
